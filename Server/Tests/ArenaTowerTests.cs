@@ -99,6 +99,12 @@ public sealed class ArenaTowerTests
         long points = await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId);
         Assert.Equal(reward, points);
         var state = await SocialFixture.Get(player, Tower);
+        Assert.Equal(2,state.GetProperty("winStreak").GetInt32());
+        Assert.Equal(3,state.GetProperty("flags").GetInt32());
+        var accountRules=AstralOath.Server.Entry.PlayerRank.Rules;
+        var xp=accountRules.VictoryExperience(1,true)+accountRules.VictoryExperience(1,false);
+        Assert.Equal(xp,await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p",playerId));
+        Assert.Equal(accountRules.Level(xp),state.GetProperty("playerRank").GetInt32());
         Assert.Equal(1, state.GetProperty("highestCleared").GetInt32());
         Assert.Equal(2, state.GetProperty("currentStage").GetInt32());
         var record = await SocialFixture.Get(player, Tower + "/stages/1/clear-team");

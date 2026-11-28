@@ -48,11 +48,9 @@ Shader "AstralOath/UI/InfoPanelSkill"
             float4 frag(Varyings input) : SV_Target
             {
                 float4 panel = tex2D(_MainTex, input.uv);
-                #if !defined(UNITY_COLORSPACE_GAMMA)
-                // Reduce linear-light bleed through the painted surface while retaining the source shadow and corners.
-                float paintedSurface = smoothstep(0.75, 0.96, panel.a);
-                panel.a = lerp(panel.a, 1.0 - pow(1.0 - panel.a, 1.36), paintedSurface);
-                #endif
+                // The nine-sliced skin includes a soft external shadow and a nearly opaque painted body.
+                float paintedSurface = smoothstep(0.60, 0.82, panel.a);
+                panel.a = lerp(panel.a, 1.0 - pow(1.0 - panel.a, 2.8), paintedSurface);
                 panel *= input.color;
                 return float4(panel.rgb * panel.a, panel.a);
             }

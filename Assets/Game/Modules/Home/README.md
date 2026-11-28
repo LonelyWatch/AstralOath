@@ -131,3 +131,8 @@ Windows 独立客户端默认可缩放窗口，主页右上角按钮或 F11 切�
 Home/Res/Prefab/HeroInformation.prefab 和 ArtifactInformation.prefab 是只读模板信息窗。通过目录地址 home/hero-information 和 home/artifact-information 加载。查看其他玩家抽到的物品时无需拥有实例，窗口也不修改查看者的库存。HeroInformationBinder 使用 HomeHeroArt（成长、属性、职业、星座、立绘和技能），技能图标可打开已有技能说明预制。ArtifactInformationBinder 使用 ArtifactArtCatalog 的模板基础属性、技能及全幅原画，提供技能与背景故事页签。当前英雄窗复用原银色双层框及 cm_preview_bg；神器窗复用原九宫格渐变框、装饰、职业徽章、等级数字和五段突破槽。英雄位置型刻印及每级数值来自 Configs/hero-catalog-imprints.json，覆盖全部 70 名实装角色。刻印查阅与技能强化说明均复用通用信息弹板。神器大图提供旋转、拖动、缩放和双击复位；输入手势与背包内神器画廊共用 ArtifactPaintingGestures。来源及当前核验状态见 docs/development/channel-summon-announcements.md。
 
 神器技能说明按配置模板标明可成长的数值，并以金色显示。固定触发条件、回合数和背景故事保留正文颜色。跨品质的成长数值由共享 ArtifactTemplate 格式化。
+
+公开英雄资料采用角色对应的燃魂标记、独立强化行及多份右侧状态条。英雄名字、属性短标、等级及上限按 11.4 秒画面区分字重与明度。OwnedHeroStats 为角色页和竞技场编队共用成长基础属性，为更换装备战力预览和竞技场共用装备及套装、神器成长和战力计算。
+英雄详情右侧目录和普通竞技场编队、模拟战选人使用同一嵌套资源 `Common/Res/Prefab/HeroRosterCard.prefab`。英雄页仍显示持有英雄的等级、元素和星数，延续原有焦点预览与左右展开操作。公用层的生成入口与依赖见 [Common 模块](../../Common/README.md)。
+
+R52 final-edit.xml 的 RosterPowerIncludesOwnedLevelGearSetAndArtifactExactlyOnce 实测通过，覆盖同角色升等、四件速度套、神器攻血与战力系数。

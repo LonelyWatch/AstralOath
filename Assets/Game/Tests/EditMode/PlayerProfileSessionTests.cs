@@ -52,6 +52,20 @@ namespace AstralOath.Client.Tests
         [Test] public void GreetingCountsScalarsNormalizesNewlinesAndRejectsControls()
         {Assert.That(PlayerProfileRules.ValidGreeting(new string('中',50)),Is.True);Assert.That(PlayerProfileRules.ValidGreeting(new string('中',51)),Is.False);Assert.That(PlayerProfileRules.ValidGreeting("a\0b"),Is.False);Assert.That(PlayerProfileRules.NormalizeGreeting(" hi\r\nthere "),Is.EqualTo("hi\nthere"));Assert.That(PlayerProfileRules.ValidGreeting(""),Is.True);}
         [UnityTest] public IEnumerator OtherPlayerCannotSubmit()=>Done(OtherCannotWrite());
+        [UnityTest] public IEnumerator RankAdvancesWithoutProfileEditAndCannotRewind()=>Done(RankOnly());
+        private static async Task RankOnly()
+        {
+            var api=new Api();using var session=new PlayerProfileSession(api);
+            foreach(var experience in new long[]{10,125,90})
+            {
+                api.read=Own(4);
+                api.read.rank=new ProfileRank{available=true,value=experience>=100?2:1,experience=experience,
+                    currentThreshold=experience>=100?100:0,nextThreshold=experience>=100?200:100};
+                await session.ReadAsync(null,default);
+            }
+            Assert.That(session.Self.rank.value,Is.EqualTo(2));
+            Assert.That(session.Self.rank.Progress,Is.EqualTo(.25f));
+        }
         private async Task OtherCannotWrite()
         {var api=new Api();using var s=new PlayerProfileSession(api);var other=Own(1);other.isSelf=false;other.canEdit=false;try{await s.SubmitAsync(other,new ProfileActionRequest{kind="greeting",greeting="x"},default);Assert.Fail();}catch(InvalidOperationException){}Assert.That(api.calls,Is.Empty);}
         [UnityTest] public IEnumerator StaleSelfReadCannotRollBackReceipt()=>Done(StaleRead());

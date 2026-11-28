@@ -284,7 +284,7 @@ namespace AstralOath.Editor
                 ("expand", expand), ("expandLabel", expandLabel), ("rosterExpandIcon", expandPlate.gameObject),
                 ("rosterCollapseIcon", collapsePlate.gameObject), ("rosterCollapsedFooter", footer),
                 ("rosterExpandedHint", expandedHint.gameObject), ("rosterCapacity", capacity),
-                ("rosterScroll", scroll), ("rosterRow", BuildHeroRosterCard(roster))
+                ("rosterScroll", scroll), ("rosterRow", NestedHeroRosterCard(roster))
             });
         }
 
@@ -307,46 +307,5 @@ namespace AstralOath.Editor
             return field;
         }
 
-        private static GameObject BuildHeroRosterCard(RectTransform parent)
-        {
-            var card = Area(parent, "Hero card template", 0, 0, 1, 1);
-            var button = Button(card, DraftSprite("hero_bg_normal"), Color.white);
-            AddRosterPlateShadow(button.targetGraphic);
-            button.transition = Selectable.Transition.None;
-            var selection = Picture(card, "Selected plate", DraftSprite("hero_bg_selected"), 0, 0, 1, 1);
-            selection.enabled = false;
-
-            // unit_bar.csb uses the native slanted silhouette to clip the actual wide original portrait.
-            var crop = Picture(card, "Hero card clip", DraftSprite("hero_bg_mask"), 0, 0, 1, 1);
-            crop.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-            var portrait = RosterPicture(crop.rectTransform, "Wide portrait", null, 125, 10, 222, 89, true);
-            var role = RosterPicture(card, "Class", null, 42, 23, 32, 32, true);
-            var name = RosterName(card);
-            // n_lv uses right-aligned native digits at 0.85 scale. The rightmost digit
-            // ends at x=71. Max replaces both digits in the same space.
-            var first = RosterPicture(card, "Level units", null, 53.15f, 62.7f, 17.85f, 25.5f, true);
-            var second = RosterPicture(card, "Level tens", null, 39.42f, 62.7f, 17.85f, 25.5f, true);
-            var maximum = RosterPicture(card, "Max level", BagArt("hero_lv_max"), 20.85f, 62.7f, 51.85f, 25.5f, true);
-            maximum.enabled = false;
-            var element = RosterPicture(card, "Element", null, 70, 67, 34, 34, true);
-            var hidden = Area(card, "Level sprite references", 0, 0, 0, 0);
-            hidden.gameObject.SetActive(false);
-            var bindings = new List<(string Key, Object Target)>
-            {
-                ("name", name), ("portrait", portrait), ("selection", selection), ("element", element), ("role", role),
-                ("rosterLevelFirst", first), ("rosterLevelSecond", second), ("rosterLevelMax", maximum)
-            };
-            for (int index = 0; index < 10; ++index)
-                bindings.Add(("rosterLevelDigit" + index, RosterPicture(hidden, "Digit " + index,
-                    DraftSprite("TeamBadges/hero_lv_" + index), 0, 0, 0, 0)));
-            for (int index = 0; index < 6; index++)
-            {
-                var star = RosterPicture(card, "Star " + (index + 1), null, 103 + index * 10, 69, 26.1f, 25.23f, true);
-                bindings.Add(("star" + index, star));
-            }
-            Bind(card, bindings.ToArray());
-            card.gameObject.SetActive(false);
-            return card.gameObject;
-        }
     }
 }

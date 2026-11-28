@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 
 namespace AstralOath.Client.Arena
 {
-    public sealed class ArenaTowerBinder
+    public sealed partial class ArenaTowerBinder
     {
         private const string TeamWindow = "arena/tower/team";
         private readonly ArenaTower view;
@@ -23,12 +23,17 @@ namespace AstralOath.Client.Arena
         private readonly Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam;
         private readonly Func<CancellationToken, Task<TowerHeroDto[]>> inventory;
         private readonly Func<int, string[], CancellationToken, Task> startBattle;
+        private readonly Func<int, string[], CancellationToken, Task> quickBattle;
         private readonly Func<string, Sprite> portrait;
         private readonly Func<string, string> heroName;
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
         private readonly Func<Task> home, simulation, shop;
         private readonly Action<string> notice;
-        private readonly List<string> lastSelection = new List<string>();
+        private readonly Func<CancellationToken,Task<TowerSquadsDto>> loadSquads,addSquad;
+        private readonly Func<TowerSquadDto,CancellationToken,Task> saveSquad;
+        private readonly Func<int,CancellationToken,Task> selectSquad;
+        private readonly Action<string> headerAction;
+        private TowerPageDto pageData;
         private BindingScope page;
         private GameObject highlight;
         private TowerStageDto selected;
@@ -38,12 +43,20 @@ namespace AstralOath.Client.Arena
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
             Func<CancellationToken, Task<TowerHeroDto[]>> inventory, Func<int, string[], CancellationToken, Task> startBattle,
             Func<string, Sprite> portrait, Func<Task> home, Func<Task> simulation, Func<Task> shop, Action<string> notice,
-            Func<string, string> heroName = null, ArenaDraftArt draftArt = null)
+            Func<string, string> heroName = null, ArenaDraftArt draftArt = null,
+            Func<CancellationToken,Task<TowerSquadsDto>> loadSquads=null,
+            Func<TowerSquadDto,CancellationToken,Task> saveSquad=null,
+            Func<int,CancellationToken,Task> selectSquad=null,
+            Func<CancellationToken,Task<TowerSquadsDto>> addSquad=null,Action<string> headerAction=null,
+            Func<int,string[],CancellationToken,Task> quickBattle=null)
         {
             this.view = view; this.locale = locale; this.windows = windows; listing = list;
             this.clearTeam = clearTeam; this.inventory = inventory; this.startBattle = startBattle;
             this.portrait = portrait; this.home = home; this.simulation = simulation; this.shop = shop;
             this.notice = notice; this.heroName = heroName;
+            this.loadSquads=loadSquads; this.saveSquad=saveSquad; this.selectSquad=selectSquad;
+            this.addSquad=addSquad; this.headerAction=headerAction;
+            this.quickBattle=quickBattle;
             art = draftArt ? draftArt.Heroes.ToDictionary(h => h.Id, StringComparer.Ordinal) : new Dictionary<string, ArenaDraftArt.Hero>();
         }
 
@@ -80,6 +93,7 @@ namespace AstralOath.Client.Arena
 
         private void Render(BindingScope scope, TowerPageDto state)
         {
+            pageData=state;
             var list = view.List;
             view.Text("rank").text = locale.Resolve("tower.rank." + state.rankId);
             view.RankIcon.sprite = view.RankArt(state.rankId);
@@ -213,110 +227,42 @@ namespace AstralOath.Client.Arena
                     }
                     return;
                 }
-                var heroes = await inventory(scope.Token);
+                var rosterTask=inventory(scope.Token);
+                var squadsTask=loadSquads(scope.Token);
+                await Task.WhenAll(rosterTask,squadsTask);
                 scope.Token.ThrowIfCancellationRequested();
-                title.text = Format("tower.stage", stage.stage);
-                overlay.Require<GameText>("enemyInfo").text = Format("tower.level", stage.level);
-                overlay.Require<GameText>("reward").text = stage.cleared ? locale.Resolve("tower.cleared") : Format("tower.points",stage.reward);
-                var chosen = new List<string>();
-                var byId = heroes.ToDictionary(h => h.instanceId);
-                chosen.AddRange(lastSelection.Where(byId.ContainsKey).Take(4));
-                if (chosen.Count == 0) chosen.AddRange(heroes.Take(4).Select(h => h.instanceId));
+                var heroes=await rosterTask;
+                var squads=await squadsTask;
+                var byId=heroes.ToDictionary(h=>h.instanceId);
+                var chosen=new string[4];
+                PaintFormationFooter(overlay,stage);
                 var surfaces = new ArenaDraftPortrait[8];
                 scope.Add(() => { foreach (var model in surfaces) model?.Dispose(); });
                 for (int i = 0; i < 8; i++)
                     surfaces[i] = new ArenaDraftPortrait(overlay.Require<RawImage>((i < 4 ? "ally" : "enemy") + "Model" + (i % 4)), miniature: true);
-                RefreshModels();
-                int lastFrame = -1;
+                BindFormation(scope,overlay,stage,heroes,squads,slots=>
+                {
+                    chosen=slots;
+                    RefreshModels();
+                });
+                int lastFrame=-1;
                 void Tick()
                 {
-                    if (scope.Token.IsCancellationRequested || Time.frameCount == lastFrame) return;
-                    lastFrame = Time.frameCount;
-                    foreach (var model in surfaces) model.Tick(Time.unscaledDeltaTime);
+                    if(scope.Token.IsCancellationRequested || Time.frameCount==lastFrame)return;
+                    lastFrame=Time.frameCount;
+                    foreach(var model in surfaces)model.Tick(Time.unscaledDeltaTime);
                 }
-                Canvas.willRenderCanvases += Tick;
-                scope.Add(() => Canvas.willRenderCanvases -= Tick);
-                var confirm = overlay.Require<GameButton>("confirm");
-                confirm.interactable = chosen.Count > 0;
-                confirm.Bind(scope, _ => Begin(stage.stage, chosen));
-                var list = overlay.Require<ScrollRect>("list");
-                var filterRows = new List<(GameObject Row, string Name, int Level, Action Rebind)>();
-                foreach (var hero in heroes.OrderByDescending(h => h.level))
-                {
-                    var row = Clone(overlay.Require<GameObject>("row"), list.content, scope);
-                    var face = row.Require<Image>("portrait");
-                    SetPortrait(face, hero.heroId);
-                    art.TryGetValue(hero.heroId, out var definition);
-                    if (definition != null && definition.Card) { face.sprite = definition.Card; face.enabled = true; }
-                    for (int i=0; i<6; i++) row.Require<Image>("star"+i).enabled = i < hero.stars;
-                    string name = hero.displayName ?? heroName?.Invoke(hero.heroId) ?? definition?.Name;
-                    row.Require<GameText>("label").text = name;
-                    row.Require<GameText>("level").text = Format("tower.level", hero.level);
-                    var role = row.Require<Image>("role");
-                    role.sprite = definition?.ClassIcon;
-                    role.enabled = role.sprite;
-                    var mark = row.Require<GameObject>("selected");
-                    mark.SetActive(chosen.Contains(hero.instanceId));
-                    var choose = row.Require<GameButton>("choose");
-                    // GameButton releases its binding on disable. A search may hide and restore a roster row.
-                    void BindChoice() => choose.Bind(scope, _ =>
-                    {
-                        if (!chosen.Remove(hero.instanceId))
-                        {
-                            if (chosen.Count == 4)
-                            {
-                                GameUiFeedback.Play(choose, GameUiFeedback.Sound.Blocked);
-                                return Task.CompletedTask;
-                            }
-                            chosen.Add(hero.instanceId);
-                        }
-                        mark.SetActive(chosen.Contains(hero.instanceId));
-                        confirm.interactable = chosen.Count > 0;
-                        RefreshModels();
-                        return Task.CompletedTask;
-                    });
-                    BindChoice();
-                    filterRows.Add((row.gameObject,name ?? "",hero.level,BindChoice));
-                }
-                var query = overlay.Require<TMP_InputField>("query");
-                query.SetTextWithoutNotify("");
-                UnityAction<string> filter = term =>
-                {
-                    foreach(var item in filterRows)
-                    {
-                        bool visible = item.Name.IndexOf(term.Trim(),StringComparison.OrdinalIgnoreCase) >= 0;
-                        if (item.Row.activeSelf == visible) continue;
-                        item.Row.SetActive(visible);
-                        if (visible) item.Rebind();
-                    }
-                    list.StopMovement();
-                    list.verticalNormalizedPosition = 1f;
-                };
-                query.onValueChanged.AddListener(filter);
-                scope.Add(() => query.onValueChanged.RemoveListener(filter));
-                bool descending=true;
-                var order=overlay.Require<GameText>("order");
-                order.text=locale.Resolve("tower.level_order");
-                overlay.Require<GameButton>("sort").Bind(scope,_ =>
-                {
-                    descending=!descending;
-                    order.text=locale.Resolve(descending ? "tower.level_order" : "tower.level_ascending");
-                    var ordered=descending ? filterRows.OrderByDescending(r=>r.Level) : filterRows.OrderBy(r=>r.Level);
-                    foreach(var item in ordered) item.Row.transform.SetAsLastSibling();
-                    list.StopMovement();
-                    list.verticalNormalizedPosition=1f;
-                    return Task.CompletedTask;
-                });
-                list.StopMovement();
-                list.verticalNormalizedPosition = 1f;
+                Canvas.willRenderCanvases+=Tick;
+                scope.Add(()=>Canvas.willRenderCanvases-=Tick);
                 void RefreshModels()
                 {
-                    overlay.Require<GameText>("teamSize").text = Format("tower.members",chosen.Count);
+                    overlay.Require<GameText>("teamSize").text = chosen.Where(id=>!string.IsNullOrEmpty(id) && byId.ContainsKey(id)).Sum(id=>(long)byId[id].combatPower).ToString("N0");
                     for (int i = 0; i < surfaces.Length; i++)
                     {
                         bool ally = i < 4;
                         int at = i % 4;
-                        var member = ally && at < chosen.Count ? byId[chosen[at]] : null;
+                        TowerHeroDto member=null;
+                        if(ally && !string.IsNullOrEmpty(chosen[at]))byId.TryGetValue(chosen[at],out member);
                         string id = ally ? member?.heroId : at < stage.heroIds.Length ? stage.heroIds[at] : null;
                         string side = ally ? "ally" : "enemy";
                         ArenaDraftArt.Hero definition = null;
@@ -325,14 +271,14 @@ namespace AstralOath.Client.Arena
                         var role = overlay.Require<Image>(side + "Class" + at);
                         role.sprite = definition?.ClassIcon;
                         role.enabled = role.sprite;
-                        SetElement(overlay.Require<Image>(side + "Tint" + at),definition?.Element);
-                        if (ally) overlay.Require<GameText>("slot"+at).text = member?.displayName ?? definition?.Name ?? "";
+                        var badge=overlay.Require<BindingMap>(side + "Level" + at);
+                        SetElement(badge.Require<Image>("element"),definition?.Element);
                         var fallback = overlay.Require<Image>(side + "Face" + at);
                         SetPortrait(fallback, id);
                         if (definition != null && surfaces[i].Show(definition.MakeModel()))
                             fallback.enabled = false;
                         else surfaces[i].Clear();
-                        overlay.Require<GameText>(side + "Level" + at).text = id == null ? "" : (member?.level ?? stage.level).ToString("D2");
+                        if (id != null) HeroLevelBadgeBinder.Show(badge, member?.level ?? stage.level, view.Digit);
                     }
                 }
             }
@@ -340,16 +286,15 @@ namespace AstralOath.Client.Arena
             catch (Exception) when (!scope.Token.IsCancellationRequested) { title.text = locale.Resolve("arena.error.request_failed"); }
         }
 
-        private async Task Begin(int stage, List<string> chosen)
+        private async Task Begin(int stage, string[] chosen,bool quick)
         {
-            if (starting || chosen.Count < 1 || chosen.Count > 4 || page == null) return;
+            if (starting || !chosen.Any(id=>!string.IsNullOrEmpty(id)) || page == null) return;
             var scope = page;
             starting = true;
             var ids = chosen.ToArray();
-            lastSelection.Clear(); lastSelection.AddRange(ids);
             windows.CloseOverlay(TeamWindow);
             view.Button("challenge").interactable = false;
-            try { await startBattle(stage, ids, scope.Token); }
+            try { await (quick?quickBattle:startBattle)(stage,ids,scope.Token); }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
             finally
@@ -388,13 +333,9 @@ namespace AstralOath.Client.Arena
             role.sprite = hero?.ClassIcon;
             role.enabled = role.sprite;
             if (!map.Require<GameObject>("stars").activeSelf) return;
-            SetElement(map.Require<Image>("plate"),hero?.Element);
-            var tens=map.Require<Image>("tens");
-            var ones=map.Require<Image>("ones");
-            tens.sprite = view.Digit(level/10%10);
-            ones.sprite = view.Digit(level%10);
-            tens.enabled = tens.sprite;
-            ones.enabled = ones.sprite;
+            var levelBadge=map.Require<BindingMap>("level");
+            SetElement(levelBadge.Require<Image>("element"),hero?.Element);
+            HeroLevelBadgeBinder.Show(levelBadge,level,view.Digit);
             int stars = Mathf.Clamp(Mathf.Max(hero?.BaseStars ?? 0, (level+9)/10), 1, 6);
             var rail=(RectTransform)map.Require<GameObject>("stars").transform;
             float margin=(1f-(stars-1)*.137f-.205f)*.5f;

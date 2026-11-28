@@ -4,6 +4,8 @@ import argparse
 from ImportArenaArt import MODULES, BORDERS, UNCOMPRESSED_UI, metadata, read_source, texture_importer, write
 
 ARENA = ["img/base_pvp", "img/pvp_slot_select", "img/_box_r_w2", "img/icon_menu_pvplog",
+         "item/token_pvpkey", "img/icon_menu_name_set", "img/hero_dedi_p_1", "img/icon_menu_quick",
+         "img/hero_config_btn_add2", "img/hero_config_btn_remove", "img/_tap_select_blue3",
          "img/icon_menu_store", "img/battle_pvp_hud_bar_bg", "img/game_hud_bar_none",
          "img/_btn_white", "img/icon_filter_knight", "img/cm_icon_etcbp"] + [
              "img/game_hud_bar_" + element for element in ("fire","ice","wind","dark","light")] + [
@@ -26,6 +28,13 @@ def main():
     options = args.parse_args()
     root = options.source.resolve(strict=True)
     BORDERS.update({"_box_r_w2": (14, 14, 14, 14), "pvp_slot_select": (77, 8, 77, 8), "_btn_white": (10, 10, 10, 10)})
+    roster=["hero_bg_normal","hero_bg_selected","hero_bg_mask","cm_icon_check_b","cm_icon_st_banned","cm_icon_star_j",
+            "cm_icon_star","hero_lv_max"]+["hero_lv_"+str(i) for i in range(10)]
+    for name in roster:
+        path=MODULES.parent/"Common/Res/Textures/HeroRoster"/(name+".png")
+        UNCOMPRESSED_UI.add(name)
+        write(path,read_source(root,"img/"+name+".png"),options.check)
+        metadata(path,options.check,texture_importer(path,True))
     for module, folder, images in [("Arena", "Tower", ARENA), ("Shop", "Arena", SHOP)]:
         for key in images:
             path = MODULES / module / "Res/Textures" / folder / (Path(key).name + ".png")

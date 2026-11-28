@@ -32,12 +32,22 @@ internal static class TowerEndpoints
                 return Error(503, "database_unavailable");
             }
         });
+        group.MapGet("/squads", async (HttpContext http, TowerStore store, CancellationToken ct) =>
+            Results.Ok(await store.Squads(Owner(http), ct)));
+        group.MapPost("/squads", async (SquadNumber input, HttpContext http, TowerStore store, CancellationToken ct) =>
+            Results.Ok(await store.AddSquad(Owner(http), input.Number, ct)));
+        group.MapPut("/squads/selected/{number:int}", async (int number, HttpContext http, TowerStore store, CancellationToken ct) =>
+            Results.Ok(await store.UpdateSquad(Owner(http), number, null, ct)));
+        group.MapPut("/squads/{number:int}", async (int number, TowerSquad input, HttpContext http, TowerStore store, CancellationToken ct) =>
+            Results.Ok(await store.UpdateSquad(Owner(http), number, input, ct)));
         group.MapGet("", async (HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.List(Owner(http), ct)));
         group.MapGet("/stages/{stage:int}/clear-team", async (int stage, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.ClearTeam(Owner(http), stage, ct)));
         group.MapPost("/stages/{stage:int}/challenge", async (int stage, TowerChallenge input, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.Challenge(Owner(http), stage, input, ct)));
+        group.MapPost("/stages/{stage:int}/quick", async (int stage, TowerChallenge input, HttpContext http, TowerStore store, CancellationToken ct) =>
+            Results.Ok(await store.QuickBattle(Owner(http), stage, input, ct)));
         group.MapGet("/battles/{id}", async (string id, ulong? after, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.Read(Owner(http), id, after ?? 0, ct)));
         group.MapPost("/battles/{id}/commands", async (string id, BattlePreviewCommand command, HttpContext http, TowerStore store, CancellationToken ct) =>

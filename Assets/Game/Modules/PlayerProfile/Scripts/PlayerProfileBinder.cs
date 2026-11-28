@@ -75,7 +75,7 @@ namespace AstralOath.Client.PlayerProfile
             Get<GameObject>("profileContent").SetActive(true);
             Get<GameText>("serverId").text=L("uid")+" "+(current.uid??"—");
             Get<GameText>("displayName").text=current.displayName??"";
-            Get<GameText>("rank").text=current.rank?.available==true&&current.rank.value.HasValue?"Rank. "+current.rank.value.Value:"Rank. —";
+            Get<GameText>("rank").text=current.rank?.available==true ? "Rank. "+current.rank.value : "Rank. —";
             Get<GameText>("greetingText").text=current.greetingIsDefault?L("greetingDefault"):current.greeting??"";
             Record("season",current.seasonRecord);Record("best",current.bestRecord);
             bool own=current.isSelf&&current.canEdit;

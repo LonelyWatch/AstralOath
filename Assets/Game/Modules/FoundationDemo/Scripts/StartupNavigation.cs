@@ -426,6 +426,6 @@ namespace AstralOath.Client.FoundationDemo
             return ShowPageWithMail(open);
         }
 
-        private Task ShowHome() => ShowPageWithMail(home.OpenAsync);
+        private Task ShowHome() => ShowPageWithMail(OpenHomeWithProfileAsync);
     }
 }

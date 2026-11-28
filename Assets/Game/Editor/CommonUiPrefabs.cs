@@ -17,6 +17,7 @@ namespace AstralOath.Editor
         internal const string ChoicePath = Root + "Prefab/ChoicePopup.prefab";
         internal const string AvatarPath = Root + "Prefab/PlayerAvatar.prefab";
         internal const string PanelPath = Root + "Prefab/InfoPanel.prefab";
+        internal const string EffectPanelPath = Root + "Prefab/SkillEffectPanel.prefab";
         private const string PanelFontPath = Root + "Fonts/EpicSeven.asset";
         private const string FontPath = "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset";
 
@@ -25,7 +26,26 @@ namespace AstralOath.Editor
         {
             var font = Load<TMP_FontAsset>(FontPath);
             GenerateArenaControls();
-            Save(BuildPanel(GetPanelFont(font)), PanelPath);
+            GenerateSkillPanels();
+        }
+
+        internal static void GenerateSkillPanels()
+        {
+            var font = GetPanelFont(Load<TMP_FontAsset>(FontPath));
+            var effect = new GameObject("SkillEffectPanel",typeof(RectTransform),typeof(Image));
+            var rect=(RectTransform)effect.transform;
+            rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
+            rect.pivot=Vector2.zero;
+            var surface=effect.GetComponent<Image>();
+            surface.sprite=Load<Sprite>(Root+"Textures/_btn_small_white.png");
+            surface.type=Image.Type.Sliced;
+            surface.pixelsPerUnitMultiplier=2f/3f;
+            Bind(effect,("background",surface),("icon",PanelImage(rect,"Effect icon")),
+                ("title",PanelText(rect,"Effect title",font,28,Color.white)),
+                ("description",PanelText(rect,"Effect description",font,26,Color.white)));
+            Save(effect,EffectPanelPath);
+            Save(BuildPanel(font),PanelPath);
+            UIViewRegistry.ValidatePrefab<SkillEffectPanel>(Load<GameObject>(EffectPanelPath));
             UIViewRegistry.ValidatePrefab<InfoPanel>(Load<GameObject>(PanelPath));
         }
 
@@ -236,17 +256,26 @@ namespace AstralOath.Editor
             var burnBody = PanelText(content, "Burn Description", font, 22.5f, body.color);
             var upgradeDivider = PanelImage(content, "Upgrade Divider", "_bar_1.png", true);
             upgradeDivider.color = burnDivider.color;
-            var upgrades = PanelText(content, "Upgrades", font, 21f, new Color32(229, 229, 229, 255));
+            var upgrades = PanelText(content, "Upgrades", font, 28f, new Color32(255, 145, 40, 255));
+            var rank = PanelText(content, "Upgrade rank prototype", font, 24.4f, new Color32(255, 166, 58, 255));
+            var value = PanelText(content, "Upgrade effect prototype", font, 24.4f, new Color32(237, 235, 227, 255));
+            rank.gameObject.SetActive(false);
+            value.gameObject.SetActive(false);
 
             scroll.viewport = viewport;
             scroll.content = content;
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
+            var effectTemplate=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(EffectPanelPath),rect);
+            effectTemplate.SetActive(false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(effectTemplate);
             Bind(root, ("background", background), ("effectBackground", effectBackground), ("icon", icon),
                 ("soulIcon", soulIcon), ("cooldownIcon", cooldownIcon), ("title", title), ("metadata", metadata),
                 ("cooldown", cooldown), ("description", body), ("burnDivider", burnDivider), ("burnTitle", burnTitle),
                 ("burnCost", burnCost), ("burnIcon", burnIcon), ("burnDescription", burnBody),
-                ("upgradeDivider", upgradeDivider), ("upgrades", upgrades), ("scroll", scroll));
+                ("upgradeDivider", upgradeDivider), ("upgrades", upgrades), ("scroll", scroll),
+                ("rankPrototype",rank), ("valuePrototype",value),
+                ("effectTemplate",effectTemplate.GetComponent<BindingMap>()));
             return root;
         }
 

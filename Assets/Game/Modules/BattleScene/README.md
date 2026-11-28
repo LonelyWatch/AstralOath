@@ -261,3 +261,5 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 `BattleReturnReopensTheOriginalRoomWithoutLeavingOrReplayingDraft` 通过主页入口和真实房间 Binder 验证零次主动离房、旧局跳过和新局可进入。`ReturnedDirectoryCanCloseWhileTheRoomListIsStillLoading` 验证返回已完成时大厅可退。
 
 公共频道的只读英雄资料复用了 BattleInspectionContent 的技能说明、灵魂燃烧、强化条目及关联效果查询。Editor 使用战斗配表与同一查询生成 HomeHeroArt，不在运行时依赖 BattleScene。
+
+BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部关联状态与夹攻，按效果 ID 去重。战斗长按与公开资料页均交给 Common 的 InfoPanelBinder.ShowSkill，右侧每项单独一张 SkillEffectPanel。技能强化说明按项目全强化展示，每档均点亮；战力计算仍遵项目 CombatPowerCalculator 的已实现系数。

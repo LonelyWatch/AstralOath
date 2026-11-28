@@ -21,9 +21,9 @@ namespace AstralOath.Client.Home
                 // Both sides use one confirmed artifact snapshot. PanelValues already included its attack/health.
                 var artifact = combatPowerArtifactProgress(targetId);
                 if (artifact.stars < 0 || artifact.level < 0) return false;
-                int Evaluate(int[] values) => CombatPowerCalculator.Calculate(new BattleStats(
+                int Evaluate(int[] values) => OwnedHeroStats.CombatPower(new BattleStats(
                     values[0], values[2], values[1], values[3], values[4], values[5], values[6], values[7]),
-                    artifact.stars, artifact.level, 0m, 0m, 0m);
+                    artifact.stars, artifact.level);
                 // Owned progression is explicitly skill +0, no exclusive equipment or specialty progress in this version.
                 current = Evaluate(before);
                 proposed = Evaluate(after);

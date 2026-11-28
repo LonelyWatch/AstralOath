@@ -480,12 +480,8 @@ namespace AstralOath.Client.Home
 
         private BattleStats BaseStats(HeroInventoryItem hero)
         {
-            if (hero == null || !artwork.TryGetValue(hero.templateId,out var art) || art.growth == null) return null;
-            var growth = art.growth;
-            if (hero.stars < growth.nativeStars || hero.level > (hero.stars == 1 ? 15 : hero.stars * 10)) return null;
-            var preset = new HeroGrowthPreset(growth.id, growth.nativeStars, growth.attackCoefficientMilli,
-                growth.healthCoefficientMilli, growth.defenseCoefficientMilli, growth.speedMilli);
-            return HeroStatCalculator.Calculate(preset,hero.level,hero.stars,0,Array.Empty<HeroAwakeningStep>());
+            return hero != null && artwork.TryGetValue(hero.templateId,out var art)
+                ? OwnedHeroStats.BaseStats(hero,art.growth) : null;
         }
 
         private void SetDetailStats()

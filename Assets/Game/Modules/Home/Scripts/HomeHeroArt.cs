@@ -12,9 +12,16 @@ namespace AstralOath.Client.Home
         public sealed class Skill
         {
             public string name, description, soul, cooldown, burnTitle, burnCost, burnDescription, upgrades;
-            public string effectName, effectDescription;
-            public Sprite icon, effectIcon;
-            public bool debuff;
+            public Sprite icon;
+            public RelatedEffect[] effects;
+        }
+
+        [Serializable]
+        public sealed class RelatedEffect
+        {
+            public string name, description;
+            public Sprite icon;
+            public bool isStatus, debuff;
         }
 
         [Serializable]

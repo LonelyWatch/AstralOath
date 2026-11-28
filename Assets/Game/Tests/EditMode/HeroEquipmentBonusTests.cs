@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using AstralOath.Shared.Battle;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -17,6 +18,24 @@ namespace AstralOath.Client.Tests
     public sealed class HeroEquipmentBonusTests
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        [Test]
+        public void RosterPowerIncludesOwnedLevelGearSetAndArtifactExactlyOnce()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var growth = art.heroes.First(hero => hero.id=="c1001").growth;
+            var owned = new HeroInventoryItem{instanceId="owned",templateId="c1001",level=1,stars=3};
+            var initial = OwnedHeroStats.BaseStats(owned,growth);
+            owned.level=30;
+            var basis = OwnedHeroStats.BaseStats(owned,growth);
+            Assert.That(basis.Attack,Is.GreaterThan(initial.Attack));
+            var item = new EquipmentPiece("speed",new EquipmentStat("attack",10),Array.Empty<EquipmentStat>());
+            var equipped = OwnedHeroStats.Equipped(basis,Enumerable.Repeat(item,4).ToArray(),12,62);
+            Assert.That(equipped.Attack,Is.EqualTo(basis.Attack+52));
+            Assert.That(equipped.MaxHealth,Is.EqualTo(basis.MaxHealth+62));
+            Assert.That(equipped.Speed,Is.GreaterThan(basis.Speed));
+            Assert.That(OwnedHeroStats.CombatPower(equipped,5,15),Is.EqualTo(CombatPowerCalculator.Calculate(equipped,5,15,0m,0m,0m)));
+        }
 
         [Test]
         public void HeroBonusUsesCurrentEquipmentAndArtifactInsteadOfPreviousChange()

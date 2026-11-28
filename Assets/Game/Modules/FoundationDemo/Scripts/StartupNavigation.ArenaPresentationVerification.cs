@@ -37,9 +37,26 @@ namespace AstralOath.Client.FoundationDemo
                 await Capture("01-arena");
                 tower.Require<GameButton>("challenge").onClick.Invoke();
                 var formation = tower.Require<GameObject>("overlay").GetComponent<BindingMap>();
+                var addHero=formation.Require<GameButton>("rosterAction");
+                await Until(() => addHero.isActiveAndEnabled && addHero.interactable &&
+                    formation.Require<ScrollRect>("squads").content.childCount >= 10);
+                await Capture("02a-empty-squads");
+                addHero.onClick.Invoke();
                 await Until(() => formation.Require<GameButton>("confirm").isActiveAndEnabled &&
                     formation.Require<GameButton>("confirm").interactable);
                 await Capture("02-formation");
+                var squads = formation.Require<ScrollRect>("squads").content;
+                squads.GetChild(1).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+                await Until(() => !formation.Require<GameButton>("confirm").interactable);
+                formation.Require<GameButton>("rename").onClick.Invoke();
+                var rename = formation.Require<TMPro.TMP_InputField>("renameInput");
+                rename.SetTextWithoutNotify("备用队");
+                rename.onEndEdit.Invoke("备用队");
+                await Until(() => squads.GetChild(1).GetComponentsInChildren<GameText>(true).Any(t => t.text == "备用队"));
+                await Capture("02b-squad-renamed");
+                formation.Require<GameButton>("addSquad").onClick.Invoke();
+                await Until(() => squads.childCount == 11);
+                await Capture("02c-squad-added");
                 formation.Require<GameButton>("back").onClick.Invoke();
                 await Until(() => !formation.gameObject.activeInHierarchy);
 

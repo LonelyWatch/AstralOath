@@ -169,3 +169,5 @@ FeatureNotice进入0.18秒、退出0.16秒，用CanvasGroup与unscaled时钟平�
 ## 竞技场实机验收入口
 
 `StartupNavigation.ArenaPresentationVerification.cs` 在显式开发参数和回环测试服下，从正常的竞技场按钮、商店商品卡、频道奖励图标依次采集画面。实机结论还需检查截图内容、尺寸及当前签名版本。路由、原片与样例在[竞技场重做记录](../../../../docs/delivery/2026-11-29-arena-visual-rework.md)。
+
+返回主页时异步刷新本人资料，离开即取消读取。竞技场 ReadTowerRoster 从当前账号的角色、装备及神器快照按英雄实例 ID 汇合，应用实装成长、装备套装和神器等级，使用与管理装备同一战力函数。资料加载失败由编队读取流程呈现错误，避免把暂缺资料的战力显示成零。

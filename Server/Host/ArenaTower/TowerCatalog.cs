@@ -59,6 +59,8 @@ internal sealed class TowerCatalog
         throw new EntryProblem(404, "tower_stage_not_found");
     internal string Rank(int highest) => ranks.Last(r => r.RequiredClears <= highest).RankId;
 
+    internal BattleAiChoice? ChooseAction(BattleSnapshot snapshot) => ai.ChooseAction(snapshot);
+
     internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage)
     {
         var equipment = stage.AttackFlat + stage.DefenseFlat + stage.HealthFlat + stage.SpeedFlat == 0 ?
@@ -74,7 +76,7 @@ internal sealed class TowerCatalog
                 throw new InvalidDataException("Missing frozen artifact.");
             return new BattleOwnedHero(h.HeroId, h.Level, h.Stars, h.Awakenings, artifact, h.ArtifactLevel, h.Equipment);
         }).ToArray();
-        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders);
+        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray());
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, RulesHash, ai, automaticEnemy: true);
     }
 }

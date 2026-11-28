@@ -49,19 +49,40 @@ namespace AstralOath.Client.FoundationDemo
             var byId = art.Heroes.ToDictionary(x=>x.Id);
             await ShowPageWithMail(scope =>
             {
+                int squadCount = 0;
+                async Task<TowerSquadsDto> LoadSquads(CancellationToken ct)
+                {
+                    var result = await ReadFeature<TowerSquadsDto>("/api/arena/tower/squads",null,ct);
+                    squadCount = result.squads.Length;
+                    return result;
+                }
+                async Task<TowerSquadsDto> AddSquad(CancellationToken ct)
+                {
+                    var body = JsonUtility.ToJson(new SquadNumber { number=squadCount+1 });
+                    var result = await ReadFeature<TowerSquadsDto>("/api/arena/tower/squads", body, ct);
+                    squadCount = result.squads.Length;
+                    return result;
+                }
                 var binder = new ArenaTowerBinder(view,locale,windows,
                     ct => ReadFeature<TowerPageDto>("/api/arena/tower",null,ct),
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
-                    async ct => (await firstReads.ReadHeroesAsync(ct)).heroes.Select(x=>new TowerHeroDto
-                        { instanceId=x.instanceId,heroId=x.templateId,level=x.level,stars=x.stars }).ToArray(),
+                    ReadTowerRoster,
                     StartTowerBattle, id=>byId.TryGetValue(id,out var hero)?hero.Face:null,
                     ShowHome, ReturnToDirectory, () => OpenArenaShop(scope.Token,()=>OpenTower(token)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
-                    id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art);
+                    id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
+                    (s,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/"+s.number,JsonUtility.ToJson(s),ct,HttpMethod.Put),
+                    (n,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/selected/"+n,null,ct,HttpMethod.Put),AddSquad,
+                    key=>ObserveSocial(key switch {
+                        "more"=>OpenMore(scope.Token), "bag"=>OpenInventory(false,scope.Token),
+                        "help"=>ShowFeatureNoticeAsync(locale.Resolve("tower.title"),locale.Resolve("tower.formation_help"),scope.Token),
+                        _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
+                    }),QuickTowerBattle);
                 return binder.OpenAsync(scope);
             });
         }
 
+        [Serializable,Preserve] private sealed class SquadNumber { public int number; }
         [Serializable,Preserve] private sealed class ChallengeInput { public string requestId; public string[] heroInstanceIds; }
         [Serializable,Preserve] private sealed class ShopInput { public string requestId,offerId; }
         [Serializable,Preserve] private sealed class FailureCode { public string code; }
@@ -129,13 +150,13 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
-        private async Task<T> ReadFeature<T>(string path,string json,CancellationToken ct) where T:class
+        private async Task<T> ReadFeature<T>(string path,string json,CancellationToken ct,HttpMethod method=null) where T:class
         {
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct,token);
             deadline.CancelAfter(TimeSpan.FromSeconds(15));
             try
             {
-                using var req=new HttpRequestMessage(json==null?HttpMethod.Get:HttpMethod.Post,new Uri(endpoint,path));
+                using var req=new HttpRequestMessage(method ?? (json==null ? HttpMethod.Get : HttpMethod.Post),new Uri(endpoint,path));
                 req.Headers.Authorization=new AuthenticationHeaderValue("Bearer",await socialBearer(deadline.Token));
                 if(json!=null) req.Content=new StringContent(json,Encoding.UTF8,"application/json");
                 using var response=await exchangeHttp.SendAsync(req,deadline.Token);

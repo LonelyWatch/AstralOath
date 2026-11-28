@@ -41,6 +41,7 @@ namespace AstralOath.Editor
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ShopWindowPath));
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            GenerateHeroAvatarControls();
             Save(BuildShopItem(), ShopItemPath);
             Save(BuildShopWindow(), ShopWindowPath);
             Save(BuildArenaTower(), ArenaTowerPath);
@@ -50,6 +51,7 @@ namespace AstralOath.Editor
         {
             GenerateChannelChat();
             GenerateTowerShop();
+            GenerateSquadRosters();
             AssetDatabase.SaveAssets();
             Debug.Log("ASTRAL_TOWER_AND_CHANNEL_GENERATED");
         }
@@ -144,7 +146,7 @@ namespace AstralOath.Editor
             var rk=new List<(string,Object)>{("choose",select),("selected",selected.gameObject),("label",stageTitle),("state",stageState)};
             rk.Add(("leader",TowerBadge(row,"Defense captain",.076f,.51f,108f,false,false)));
             for(int i=0;i<4;i++)
-                rk.Add(("portrait"+i,TowerBadge(row,"Defender "+i,.458f+.115f*i,.51f,113f,true,true)));
+                rk.Add(("portrait"+i,TowerBadge(row,"Defender "+i,.458f+.115f*i,.51f,126f,true,true)));
             var glass=Button(Area(row,"Clear team",.899f,.30f,.076f,.40f),Art("_box_r_op80"),Color.white);
             rk.Add(("inspectIcon",Picture((RectTransform)glass.transform,"Magnifier",Art("cm_icon_etczoomer"),.19f,.19f,.62f,.62f,true)));
             rk.Add(("inspect",glass));

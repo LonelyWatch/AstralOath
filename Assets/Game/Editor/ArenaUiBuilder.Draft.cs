@@ -124,7 +124,7 @@ namespace AstralOath.Editor
             Object.DestroyImmediate(roster.content.GetComponent<ContentSizeFitter>());
             roster.gameObject.AddComponent<FocusedRosterScroll>().enabled = false;
             Add("roster", roster);
-            Add("row", BuildDraftRosterRow(root).gameObject);
+            Add("row", NestedHeroRosterCard(root));
             DraftTemplate(root, "Preban hero template", 92, HudSprite("_hero_s_bg_ally"), false, true, out var gridTemplate, prebanCard: true);
             Add("gridCell", gridTemplate.gameObject);
             DraftTemplate(root, "Banned portrait template", 62, DraftSprite("cm_hero_cirbg2"), false, true, out var chip);

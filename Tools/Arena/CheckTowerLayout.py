@@ -59,7 +59,9 @@ def compare(directory):
     faces = [r for r in listing.matches("Defender 0") if viewport[1] < r[1]+r[3]/2 < viewport[1]+viewport[3]]
     add("list.framed_first_heroes", len(faces), 3, 0, "34s")
     for i, r in enumerate(sorted(faces, key=lambda v: v[1])):
-        add(f"list.hero{i+1}.diameter", r[2], 63, 4, "34s")
+        # The 126 px sprite contains a 118 px ring (alpha > 140). The recorded
+        # visible ring is 130 px across on the 1200-high frame, or 65 here.
+        add(f"list.hero{i+1}.visible_diameter", r[2] * 118 / 126, 65, 3, "34s")
         add(f"list.hero{i+1}.center_x", r[0]+r[2]/2, 595+center_offset, 5, "34s")
 
     f = formation.width

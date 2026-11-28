@@ -1387,15 +1387,10 @@ namespace AstralOath.Client.BattleScene
                 burnDescription: burn ? inspectionContent.SkillBurnDescription(skill) : null,
                 upgrades: string.IsNullOrEmpty(upgrades) ? null : "<color=#ff7800>" +
                     Label("battle.inspect.enhancement_header") + "</color>\n" + upgrades);
-            var (title, description, status) = inspectionContent.SkillAuxiliaryEffect(skill);
-            InfoPanelBinder.Card? related = null;
-            if (!string.IsNullOrEmpty(title))
-            {
-                if (status is BattleStatusKind kind) related = StatusCard(kind, title, description, null);
-                else related = new InfoPanelBinder.Card(null, title, description,
-                    new Color32(64, 45, 35, 237), new Color32(198, 156, 108, 255));
-            }
-            inspection.Show(image.rectTransform, primary, related, detailRow, image.GetComponent<GameLongPress>());
+            var related = inspectionContent.SkillAuxiliaryEffects(skill).Select(effect =>
+                effect.Status is BattleStatusKind kind ? StatusCard(kind, effect.Title, effect.Description, null)
+                    : InfoPanelBinder.Card.Related(null,effect.Title,effect.Description,false)).ToArray();
+            inspection.ShowSkill(image.rectTransform, primary, related, detailRow, image.GetComponent<GameLongPress>());
         }
 
         private void InspectStatus(BattleStatusSnapshot status, Image image)
@@ -1410,9 +1405,7 @@ namespace AstralOath.Client.BattleScene
         private InfoPanelBinder.Card StatusCard(BattleStatusKind kind, string title, string description, Sprite icon)
         {
             bool debuff = statusArt.TryGet(kind, out var art) && !art.IsBuff;
-            return new InfoPanelBinder.Card(icon ? icon : art.Icon, title, description,
-                debuff ? new Color32(92, 41, 39, 242) : new Color32(27, 67, 104, 255),
-                debuff ? new Color32(255, 153, 146, 255) : new Color32(101, 190, 255, 255));
+            return InfoPanelBinder.Card.Related(icon ? icon : art.Icon,title,description,true,debuff);
         }
 
         private void CloseInspection()

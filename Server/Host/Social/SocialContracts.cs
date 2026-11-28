@@ -8,13 +8,13 @@ internal sealed record ProfileAction(string? RequestId, long? ExpectedVersion, s
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record NicknameCheck(string? Nickname);
 internal sealed record ProfileVisibility(bool SeasonVisible, bool BestVisible);
-internal sealed record ProfileUnavailable(bool Available = false, int? Value = null);
+internal sealed record AccountRank(bool Available, int Value, long Experience, long CurrentThreshold, long NextThreshold);
 internal sealed record ProfileRecord(bool Available, bool Visible, object? Data = null);
 internal sealed record ProfileHero(string InstanceId, string TemplateId, int Level, int Stars);
 internal sealed record PlayerProfileData(string PlayerId, string Uid, string RealmId, string DisplayName, string AvatarId,
     string Greeting, bool GreetingIsDefault, long Version, bool IsSelf, bool CanEdit,
     ProfileHero? RepresentativeHero, bool RepresentativeConfigured, ProfileVisibility Visibility,
-    ProfileUnavailable Rank, ProfileRecord SeasonRecord, ProfileRecord BestRecord);
+    AccountRank Rank, ProfileRecord SeasonRecord, ProfileRecord BestRecord);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record ChatNotifications([property: JsonRequired] bool Hero5, [property: JsonRequired] bool Artifact5,
     [property: JsonRequired] bool GuildPromotion, [property: JsonRequired] bool GeneralChat);

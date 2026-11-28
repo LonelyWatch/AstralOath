@@ -13,21 +13,21 @@ namespace AstralOath.Client.Tests
         private const string Path = "Assets/Game/Modules/Arena/Res/Prefab/ArenaDraft.prefab";
 
         [Test]
-        public void DraftAndInventoryShareTheRosterPlateShadow()
+        public void ThreeRostersUseOneNestedHeroRosterCard()
         {
-            var draft = AssetDatabase.LoadAssetAtPath<GameObject>(Path);
-            var hero = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
-            var normal = draft.GetComponentsInChildren<Image>(true).Single(image => image.name == "Normal plate");
-            var card = hero.GetComponentsInChildren<Image>(true).Single(image => image.name == "Hero card template");
-            var draftShadow = normal.GetComponent<Shadow>();
-            var heroShadow = card.GetComponent<Shadow>();
-            Assert.That(draftShadow, Is.Not.Null);
-            Assert.That(heroShadow, Is.Not.Null);
-            Assert.That(draftShadow.effectDistance, Is.EqualTo(heroShadow.effectDistance));
-            Assert.That(draftShadow.effectDistance.y, Is.LessThan(0));
-            Assert.That(draftShadow.effectColor, Is.EqualTo(heroShadow.effectColor));
-            Assert.That(draftShadow.effectColor.a, Is.InRange(.2f, .6f));
-            Assert.That(draftShadow.useGraphicAlpha && heroShadow.useGraphicAlpha, Is.True);
+            const string cardPath="Assets/Game/Common/Res/Prefab/HeroRosterCard.prefab";
+            var source=AssetDatabase.LoadAssetAtPath<GameObject>(cardPath);
+            Assert.That(source,Is.Not.Null);
+            foreach(var path in new[]{Path,"Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab",
+                "Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab"})
+            {
+                var page=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var nested=page.GetComponentsInChildren<BindingMap>(true)
+                    .Single(m=>PrefabUtility.GetCorrespondingObjectFromSource(m.gameObject)==source);
+                var shade=nested.Require<GameButton>("button").targetGraphic.GetComponent<Shadow>();
+                Assert.That(shade.effectDistance.y,Is.LessThan(0),path);
+                Assert.That(shade.effectColor.a,Is.InRange(.2f,.6f),path);
+            }
         }
 
         [TestCase("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset", "Heroes", "Id", "Face", "Card", "PortraitSkeleton", "ModelSkeleton")]

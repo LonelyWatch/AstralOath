@@ -22,7 +22,8 @@ public sealed class SocialProfileTests
         var me = await SocialFixture.Get(a, "/api/profile/me");
         Assert.Equal(id, me.GetProperty("playerId").GetString());
         Assert.True(me.GetProperty("isSelf").GetBoolean());
-        Assert.False(me.GetProperty("rank").GetProperty("available").GetBoolean());
+        Assert.True(me.GetProperty("rank").GetProperty("available").GetBoolean());
+        Assert.Equal(1,me.GetProperty("rank").GetProperty("value").GetInt32());
         Assert.Equal(JsonValueKind.Null, me.GetProperty("representativeHero").ValueKind);
         using var inventory = await a.GetAsync("/api/inventory/heroes"); inventory.EnsureSuccessStatusCode();
         me = await SocialFixture.Get(a, "/api/profile/me");

@@ -67,3 +67,13 @@ R41 邮件客户端继续使用本工作区已激活的 R38 后端（`127.0.0.4:
 MySQL Windows监护父与服务子分别核PID、启动时间、完整参数/路径和父子关系，再核原数据目录；不改`--no-monitor`或重启语义。真实旧R36占用→助手切换、游戏Host停止→助手恢复、最终暖启动已在Limited用户下通过，原MySQL身份全程未变，实际看见登录页。服务身份30项、诊断分类6项及MySQL身份28项通过；未把离线测试当作实际停库冷启动。[详细错误前后、回执与限制](../../docs/delivery/2026-11-27-r41-startup-fix.md)
 
 完整Runtime流程可用`Test-MySqlProcessIdentity.ps1 -RuntimeFlowPath .artifacts/windows-r38/server/Runtime.Common.ps1`回归：真实Ensure/不可覆盖写入器执行，OS/SQL边界由fixture替换，不操作真实进程或数据库。初始monitor与最终ready回执各自独立文件，不覆盖已有记录；该流程4项在PS7与PS5.1通过。
+
+### R52 独立试玩
+
+`Start-R52IsolatedTrial.ps1` 读取交付包内的 `client`、`backend` 和 `release`。根目录的 `独立试玩.cmd` 传入实际解压路径，运行时依赖从本机工作区取得。参数 `-ServicesOnly` 供原生验收运行器在打开客户端前使用；`-VerifyOnly` 用于读取文件哈希和在线状态。
+
+游戏服务使用回环端口 7852，签名资源使用 5392，隔离数据库沿用 MySQL 3307 的 `astraloath_uid_20261128`。冷启动前运行同版后端的 `migrate`。宿主机的 MySQL 进程已退出时调用现有 R38 `Ensure-R38RuntimeMySql` 恢复原数据目录。运行账号的 MySQL 配置只从本机既有的隔离环境读取。归档仅写入交付清单中列出的程序、资源、启动器、版本标识和说明。日志与进程回执留在工作区 `.artifacts/windows-r52/local/runtime/`。
+
+在 `release` 和 `backend` 发布完成后，执行 `Tools/LocalPlay/Pack-R52IsolatedTrial.ps1 -Action Prepare` 复制客户程序并校验母包内置公钥和资源源地址。`-Action Archive` 按签名清单校核每一项资源，生成 ZIP、SHA256 文件和 `archive.json`。默认读取 `.artifacts/arena-r52/final-build/Win64/player-v52-*`，`-BuildRoot` 接受具备同样目录结构的构建根。`R52-IsolatedTrial.md` 是随包说明的源文件。
+
+当前 R52 归档共 163 项、2,477,335,591 字节，109 个签名资源逐项验 SHA256，ZIP 全部条目通过 CRC 校验。普通低权限桌面实际运行根目录的双击入口后，出现完整标题、登录按钮和 App 0.1.28。1440×1080 原图、五次采样及本次进程关闭回执在 `.artifacts/windows-r52/local/normal-8714efdad90d4baa892317f5253aa379/`。当时的 MySQL 在线；本轮真实启动了新 R52 后端和新资源服务，未实际停止既有 MySQL 演练离线恢复。

@@ -70,16 +70,18 @@ internal sealed class PlayerProfileStore(string? connectionString)
     }
     private static async Task<PlayerProfileData> Snapshot(MySqlConnection db,MySqlTransaction? tx,string viewer,string target,CancellationToken ct)
     {
-        string name,avatar,greeting,uid;bool season,best;long version;
+        string name,avatar,greeting,uid;bool season,best;long version,experience;
         using(var q=Sql(db,tx,"""
             SELECT p.display_name,p.avatar_id,COALESCE(s.greeting,''),COALESCE(s.season_visible,TRUE),
-                   COALESCE(s.best_visible,TRUE),COALESCE(s.revision,0),u.uid
+                   COALESCE(s.best_visible,TRUE),COALESCE(s.revision,0),u.uid,COALESCE(pr.experience,0)
             FROM arena_player p JOIN player_public_identity u ON u.player_id=p.id
+            LEFT JOIN player_rank_progress pr ON pr.player_id=p.id AND pr.realm_id=@r
             LEFT JOIN player_profile s ON s.player_id=p.id AND s.realm_id=@r WHERE p.id=@p AND
             """+PlayerNicknameRegistry.RealmMembershipPredicate,("@p",target),("@r",Realm)))
         await using(var r=await q.ExecuteReaderAsync(ct))
         {
             if(!await r.ReadAsync(ct))throw new SocialProblem(404,"profile_not_found");
+            experience = r.GetInt64(7);
             name=r.GetString(0);avatar=r.GetString(1);greeting=r.GetString(2);season=r.GetBoolean(3);best=r.GetBoolean(4);version=r.GetInt64(5);
             uid=r.GetInt64(6).ToString(CultureInfo.InvariantCulture);
         }
@@ -91,6 +93,10 @@ internal sealed class PlayerProfileStore(string? connectionString)
         await using(var r=await q.ExecuteReaderAsync(ct))
             if(await r.ReadAsync(ct))hero=new(r.GetString(0),r.GetString(1),r.GetInt32(2),r.GetInt32(3));
         bool self=viewer==target;
-        return new(target,uid,Realm,name,avatar,greeting,greeting.Length==0,version,self,self,hero,false,new(season,best),new(),new(false,self||season),new(false,self||best));
+        var rules=PlayerRank.Rules;
+        int level=rules.Level(experience);
+        var rank=new AccountRank(true,level,experience,rules.ExperienceAtRank[level-1],
+            rules.ExperienceAtRank[Math.Min(level,rules.ExperienceAtRank.Length-1)]);
+        return new(target,uid,Realm,name,avatar,greeting,greeting.Length==0,version,self,self,hero,false,new(season,best),rank,new(false,self||season),new(false,self||best));
     }
 }

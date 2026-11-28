@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using AstralOath.Shared.Battle;
 using NUnit.Framework;
@@ -18,7 +20,8 @@ namespace AstralOath.Client.Tests
             Assert.That(catalog.skills, Is.Not.Empty);
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
             var content = Activator.CreateInstance(type, catalog);
-            string Read(string method, object value) => (string)type.GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
+            const BindingFlags member = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            string Read(string method, object value) => (string)type.GetMethod(method, member)
                 .Invoke(content, new[] { value });
             foreach (var skill in catalog.skills)
             {
@@ -44,10 +47,12 @@ namespace AstralOath.Client.Tests
                 Assert.That(Read("StatusDescription", kind), Does.Match("[\\u4e00-\\u9fff]"), kind.ToString());
             }
 
-            (string Title, string Description, BattleStatusKind? Status) Auxiliary(string id) =>
-                ((string Title, string Description, BattleStatusKind? Status))type.GetMethod("SkillAuxiliaryEffect", BindingFlags.Instance | BindingFlags.NonPublic)
+            IEnumerable<(string Title, string Description, BattleStatusKind? Status)> Related(string id) =>
+                (IEnumerable<(string,string,BattleStatusKind?)>)type.GetMethod("SkillAuxiliaryEffects", member)
                     .Invoke(content, new object[] { Array.Find(catalog.skills, skill => skill.id == id) });
-            Assert.That(Auxiliary("c1001.s1"), Is.EqualTo((string.Empty, string.Empty, (BattleStatusKind?)null)));
+            (string Title, string Description, BattleStatusKind? Status) Auxiliary(string id) => Related(id).First();
+            Assert.That(Related("c1001.s1"), Is.Empty);
+            Assert.That(Related("c1024.s3").Select(e=>e.Title), Is.EqualTo(new[]{"无法强化","防御力降低"}));
             Assert.That(Auxiliary("c1001.s2").Title, Is.EqualTo("夹攻"));
             var defense = Auxiliary("c1001.s3");
             Assert.That(defense.Title, Is.EqualTo(Read("StatusName", BattleStatusKind.DefenseUp)));

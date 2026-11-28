@@ -11,10 +11,10 @@ namespace AstralOath.Server.ArenaTower;
 
 internal sealed record TowerChallenge(string RequestId, string[] HeroInstanceIds);
 
-internal sealed class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory, ArenaBattleCatalog cache)
+internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory, ArenaBattleCatalog cache)
 {
-    private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision);
-    private const string Fields = "id,seed,rules_hash,allies,defense,revision";
+    private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision, bool Quick);
+    private const string Fields = "id,seed,rules_hash,allies,defense,revision,quick";
     private const string Owner = "player_id=@player AND realm_id=@realm";
 
     private async Task<MySqlConnection> Open(string owner, CancellationToken ct)
@@ -56,9 +56,28 @@ internal sealed class TowerStore(IConfiguration config, TowerCatalog tower, Inve
     internal async Task<object> List(string owner, CancellationToken ct)
     {
         await using var db = await Open(owner, ct);
-        int highest = await Highest(db, null, owner, ct);
-        return new { highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, highest + 1), rankId = tower.Rank(highest),
+        await using var tx = await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
+        int highest = await Highest(db, tx, owner, ct);
+        using var q = Sql(db,tx,owner,"""
+            SELECT p.display_name,COALESCE(r.experience,0),COALESCE(t.win_streak,0),
+                COALESCE(LEAST(5,t.flags+GREATEST(0,TIMESTAMPDIFF(HOUR,t.flag_clock,UTC_TIMESTAMP(6)))),5),
+                COALESCE(w.balance,0),COALESCE(g.balance,0),COALESCE(m.skystones,0)
+            FROM arena_player p
+            LEFT JOIN player_rank_progress r ON r.player_id=p.id AND r.realm_id=@realm
+            LEFT JOIN arena_tower_player t ON t.player_id=p.id AND t.realm_id=@realm
+            LEFT JOIN arena_tower_wallet w ON w.player_id=p.id AND w.realm_id=@realm AND w.currency_id='conquest_point'
+            LEFT JOIN inventory_artifact_material g ON g.player_id=p.id AND g.realm_id=@realm AND g.material_id='gold'
+            LEFT JOIN summon_wallet_materials m ON m.player_id=p.id AND m.realm_id=@realm WHERE p.id=@player
+            """);
+        await using var row = await q.ExecuteReaderAsync(ct);
+        if(!await row.ReadAsync(ct)) throw new EntryProblem(401,"unauthorized");
+        var result = new { playerName=row.GetString(0),playerRank=PlayerRank.Rules.Level(row.GetInt64(1)),opponentRank=70,
+            winStreak=row.GetInt32(2),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
+            highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, highest + 1), rankId = tower.Rank(highest),
             stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= highest + 1 }) };
+        await row.DisposeAsync();
+        await tx.CommitAsync(ct);
+        return result;
     }
 
     internal async Task<object> ClearTeam(string owner, int stage, CancellationToken ct)
@@ -79,42 +98,54 @@ internal sealed class TowerStore(IConfiguration config, TowerCatalog tower, Inve
 
     internal async Task<BattlePreviewInvitation> Challenge(string owner, int stage, TowerChallenge input, CancellationToken ct)
     {
-        var defense = tower.Stage(stage);
-        if (!Guid.TryParseExact(input.RequestId, "N", out var key) || key == Guid.Empty ||
-            input.HeroInstanceIds is not { Length: >= 1 and <= 4 } || input.HeroInstanceIds.Any(i => !Guid.TryParseExact(i, "N", out _)))
-            throw new EntryProblem(400, "invalid_tower_challenge");
-        var ids = input.HeroInstanceIds.Select(i => Guid.ParseExact(i, "N").ToString("N")).ToArray();
         await using var db = await Open(owner, ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        var (attempt, room) = await LoadChallenge(db, tx, owner, stage, input, false, ct);
+        await tx.CommitAsync(ct);
+        cache.RememberBattle(attempt.Id, attempt.Revision, room);
+        return new BattlePreviewInvitation(attempt.Id, "", "", DateTimeOffset.MaxValue, tower.RulesHash, room.Read(0))
+            { BattleContentHash = tower.BattleHash };
+    }
+
+    private async Task<(Attempt, BattlePreviewRoom)> LoadChallenge(MySqlConnection db, MySqlTransaction tx,
+        string owner, int stage, TowerChallenge input, bool quick, CancellationToken ct)
+    {
+        var defense = tower.Stage(stage);
+        if (!Guid.TryParseExact(input.RequestId, "N", out var key) || key == Guid.Empty ||
+            input.HeroInstanceIds is not { Length: >= 1 and <= 4 } || input.HeroInstanceIds.All(string.IsNullOrEmpty) ||
+            input.HeroInstanceIds.Any(i => i == null || (i.Length != 0 && !Guid.TryParseExact(i, "N", out _))))
+            throw new EntryProblem(400, "invalid_tower_challenge");
+        var slots = input.HeroInstanceIds.Select((id,i)=>(id,slot:i+1)).Where(s=>s.id.Length!=0).ToArray();
+        var ids = slots.Select(s => s.id.ToLowerInvariant()).ToArray();
         await Lock(db, tx, owner, ct);
         using var lookup = Sql(db, tx, owner, $"SELECT {Fields} FROM arena_tower_battle WHERE {Owner} AND request_id=@req", ("@req", key.ToString("N")));
         var attempt = await ReadAttempt(lookup, ct);
         BattlePreviewRoom room;
         if (attempt != null)
         {
-            if (attempt.Stage.Stage != stage || !attempt.Heroes.Select(h => h.InstanceId).SequenceEqual(ids)) throw new EntryProblem(409, "request_conflict");
+            if (attempt.Quick != quick || attempt.Stage.Stage != stage || !attempt.Heroes.Select(h => h.InstanceId).SequenceEqual(ids) ||
+                !attempt.Heroes.Select(h=>h.Slot).SequenceEqual(slots.Select(s=>s.slot))) throw new EntryProblem(409, "request_conflict");
             room = await Restore(db, tx, owner, attempt, ct);
         }
         else
         {
             if (stage > await Highest(db, tx, owner, ct) + 1) throw new EntryProblem(409, "tower_stage_locked");
             var owned = await inventory.ReadLockedFormation(db, tx, owner, ids, ct);
-            var team = owned.Select((h, i) => TowerHero.Freeze(ids[i], i + 1, h)).ToArray();
-            attempt = new Attempt("tower-" + Guid.NewGuid().ToString("N"), ArenaBattleCatalog.NewSeed(), tower.RulesHash, team, defense, 0);
+            await EnsureTowerPlayer(db,tx,owner,ct);
+            await SpendFlag(db,tx,owner,ct);
+            var team = owned.Select((h, i) => TowerHero.Freeze(ids[i], slots[i].slot, h)).ToArray();
+            attempt = new Attempt("tower-" + Guid.NewGuid().ToString("N"), ArenaBattleCatalog.NewSeed(), tower.RulesHash, team, defense, 0, quick);
             room = tower.CreateRoom(attempt.Id, attempt.Seed, team, defense);
             using var insert = Sql(db, tx, owner, """
-                INSERT INTO arena_tower_battle(id,player_id,realm_id,request_id,stage,seed,rules_hash,allies,defense,created_at)
-                VALUES(@id,@player,@realm,@req,@stage,@seed,@hash,@team,@defense,UTC_TIMESTAMP(6))
+                INSERT INTO arena_tower_battle(id,player_id,realm_id,request_id,stage,seed,rules_hash,allies,defense,quick,created_at)
+                VALUES(@id,@player,@realm,@req,@stage,@seed,@hash,@team,@defense,@quick,UTC_TIMESTAMP(6))
                 """, ("@id", attempt.Id), ("@req", key.ToString("N")), ("@stage", stage), ("@seed", attempt.Seed), ("@hash", attempt.Hash),
-                ("@team", Encode(team)), ("@defense", Encode(defense)));
+                ("@team", Encode(team)), ("@defense", Encode(defense)), ("@quick", quick));
             await insert.ExecuteNonQueryAsync(ct);
             await OperationAudit.Record(db, tx, "arena.tower.challenge", "arena_player", owner, "tower_battle", attempt.Id, null, ct);
-            await Finish(db, tx, owner, attempt, room.Read(0).Snapshot.Outcome, ct);
+            if (!quick) await Finish(db, tx, owner, attempt, room.Read(0).Snapshot.Outcome, ct);
         }
-        await tx.CommitAsync(ct);
-        cache.RememberBattle(attempt.Id, attempt.Revision, room);
-        return new BattlePreviewInvitation(attempt.Id, "", "", DateTimeOffset.MaxValue, tower.RulesHash, room.Read(0))
-            { BattleContentHash = tower.BattleHash };
+        return (attempt, room);
     }
 
     internal async Task<BattlePreviewUpdate> Read(string owner, string id, ulong after, CancellationToken ct)
@@ -162,10 +193,20 @@ internal sealed class TowerStore(IConfiguration config, TowerCatalog tower, Inve
     private static async Task Finish(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, BattleOutcome outcome, CancellationToken ct)
     {
         if (outcome == BattleOutcome.InProgress) return;
-        using var finish = Sql(db, tx, owner, "UPDATE arena_tower_battle SET outcome=@outcome WHERE id=@id", ("@outcome", (int)outcome), ("@id", a.Id));
-        await finish.ExecuteNonQueryAsync(ct);
+        using var finish = Sql(db, tx, owner, "UPDATE arena_tower_battle SET outcome=@outcome WHERE id=@id AND outcome=0", ("@outcome", (int)outcome), ("@id", a.Id));
+        if (await finish.ExecuteNonQueryAsync(ct) != 1) return;
         await OperationAudit.Record(db, tx, "arena.tower.finish", "arena_player", owner, "tower_battle", a.Id, null, ct);
-        if (outcome != BattleOutcome.AllyVictory || a.Stage.Stage <= await Highest(db, tx, owner, ct)) return;
+        bool won = outcome == BattleOutcome.AllyVictory;
+        bool first = won && a.Stage.Stage > await Highest(db,tx,owner,ct);
+        using var streak = Sql(db,tx,owner,"UPDATE arena_tower_player SET win_streak=IF(@won,win_streak+1,0) WHERE "+Owner,("@won",won));
+        await streak.ExecuteNonQueryAsync(ct);
+        if (!won) return;
+        using var xp = Sql(db,tx,owner,"""
+            INSERT INTO player_rank_progress VALUES(@player,@realm,@xp)
+            ON DUPLICATE KEY UPDATE experience=LEAST(@cap,experience+@xp)
+            """,("@xp",PlayerRank.Rules.VictoryExperience(a.Stage.Stage,first)),("@cap",PlayerRank.Rules.Maximum));
+        await xp.ExecuteNonQueryAsync(ct);
+        if (!first) return;
         using var clear = Sql(db, tx, owner, """
             INSERT INTO arena_tower_clear(player_id,realm_id,stage,first_battle_id,credited_points,cleared_at)
             VALUES(@player,@realm,@stage,@id,@reward,UTC_TIMESTAMP(6))
@@ -192,7 +233,7 @@ internal sealed class TowerStore(IConfiguration config, TowerCatalog tower, Inve
         string hash = r.GetString(2);
         if (hash != tower.RulesHash) throw new EntryProblem(409, "battle_content_mismatch");
         return new Attempt(r.GetString(0), r.GetUInt64(1), hash, Decode<TowerHero[]>(r.GetString(3)),
-            Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5));
+            Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5), r.GetBoolean(6));
     }
 
     private async Task<BattlePreviewRoom> Restore(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, CancellationToken ct)

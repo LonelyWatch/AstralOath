@@ -24,12 +24,15 @@ namespace AstralOath.Client.Common
         internal GameText BurnDescription => Bindings.Require<GameText>("burnDescription");
         internal Image UpgradeDivider => Bindings.Require<Image>("upgradeDivider");
         internal GameText Upgrades => Bindings.Require<GameText>("upgrades");
+        internal GameText RankPrototype => Bindings.Require<GameText>("rankPrototype");
+        internal GameText ValuePrototype => Bindings.Require<GameText>("valuePrototype");
+        internal GameObject EffectTemplate => Bindings.Require<BindingMap>("effectTemplate").gameObject;
         internal ScrollRect Scroll => Bindings.Require<ScrollRect>("scroll");
 
         public override void Validate()
         {
             _ = (Background, EffectBackground, Icon, SoulIcon, CooldownIcon, Title, Metadata, Cooldown, Description,
-                BurnTitle, BurnCost, BurnDivider, BurnIcon, BurnDescription, UpgradeDivider, Upgrades, Scroll);
+                BurnTitle, BurnCost, BurnDivider, BurnIcon, BurnDescription, UpgradeDivider, Upgrades, Scroll, RankPrototype, ValuePrototype, EffectTemplate);
         }
     }
 }

@@ -53,19 +53,23 @@ namespace AstralOath.Client.BattleScene
             return string.Join("\n", lines);
         }
 
-        public (string Title, string Description, BattleStatusKind? Status) SkillAuxiliaryEffect(BattleCatalogData.SkillRow skill)
+        public IEnumerable<(string Title, string Description, BattleStatusKind? Status)> SkillAuxiliaryEffects(BattleCatalogData.SkillRow skill)
         {
+            var shown = new HashSet<BattleStatusKind>();
+            bool shownDual = false;
             foreach (var effect in effects[skill.id])
             {
-                if (effect.operation == "dual_attack")
-                    return (Label("battle.inspect.dual_attack.name"), Label("battle.inspect.dual_attack.description"), null);
-                if (effect.operation == "apply_status" && Enum.TryParse(effect.status, out BattleStatusKind kind))
+                if (effect.operation == "dual_attack" && !shownDual)
+                {
+                    shownDual = true;
+                    yield return (Label("battle.inspect.dual_attack.name"), Label("battle.inspect.dual_attack.description"), null);
+                }
+                if (effect.operation == "apply_status" && Enum.TryParse(effect.status, out BattleStatusKind kind) && shown.Add(kind))
                 {
                     string title = StatusName(kind);
-                    if (!string.IsNullOrEmpty(title)) return (title, StatusDescription(kind), kind);
+                    if (!string.IsNullOrEmpty(title)) yield return (title, StatusDescription(kind), kind);
                 }
             }
-            return (string.Empty, string.Empty, null);
         }
 
         private static string StatusKey(BattleStatusKind kind) => "battle.status." + kind.ToString().ToLowerInvariant();

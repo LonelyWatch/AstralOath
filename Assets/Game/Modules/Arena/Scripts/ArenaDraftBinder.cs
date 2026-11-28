@@ -1169,11 +1169,7 @@ namespace AstralOath.Client.Arena
 
             private void SetRosterDetails(ArenaDraftArt.Hero hero)
             {
-                if (Portrait.sprite)
-                {
-                    var rect = Portrait.rectTransform;
-                    rect.anchorMin = new Vector2(rect.anchorMax.x - Portrait.sprite.rect.width / FocusedRosterScroll.CardSize.x, rect.anchorMin.y);
-                }
+                HeroRosterCard.FitPortrait(Portrait);
                 int value = Mathf.Clamp(hero.Speed, 0, 999);
                 speed[0].sprite = levelDigits[value / 100];
                 speed[1].sprite = levelDigits[value / 10 % 10];

@@ -1,0 +1,70 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Scripting;
+
+namespace AstralOath.Client.Common
+{
+    [Preserve]
+    public sealed class HeroRosterCard : UIBaseView
+    {
+        public override string PrefabPath=>"common/hero-roster-card";
+        public HeroRosterCard() { }
+        public HeroRosterCard(BindingMap row)=>BindTo(row.gameObject);
+        public GameButton Button=>Bindings.Require<GameButton>("button");
+        public RectTransform Rect=>(RectTransform)Root.transform;
+
+        public static void FitPortrait(Image image)
+        {
+            if(!image.sprite)return;
+            var rect=image.rectTransform;
+            rect.anchorMin=new Vector2(rect.anchorMax.x-image.sprite.rect.width/FocusedRosterScroll.CardSize.x,rect.anchorMin.y);
+        }
+
+        public void DisplayPower(string name,Sprite portrait,Sprite role,Sprite element,int stars,int combatPower)
+        {
+            Bindings.Require<GameText>("name").text=name;
+            var face=Bindings.Require<Image>("portrait");
+            Set(face,portrait); FitPortrait(face);
+            Set(Bindings.Require<Image>("role"),role);
+            var affinity=Bindings.Require<Image>("element");
+            Set(affinity,element);
+            var number=Mathf.Max(0,combatPower).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            float elementX=32+11*Mathf.Min(number.Length,7)+2;
+            PlaceLeft(affinity.rectTransform,elementX);
+            var star=Bindings.Require<Image>("baseStar").sprite;
+            for(int i=0;i<6;i++)
+            {
+                var image=Bindings.Require<Image>("star"+i);
+                PlaceLeft(image.rectTransform,elementX+33+10*i);
+                Set(image,i<stars?star:null);
+            }
+            for(int i=0;i<7;i++)
+            {
+                var glyph=Bindings.Require<Image>("power"+i);
+                Set(glyph,i<number.Length?Bindings.Require<Image>("rosterLevelDigit"+(number[i]-'0')).sprite:null);
+            }
+        }
+        private static void PlaceLeft(RectTransform rect,float x)
+        {
+            var min=rect.anchorMin;var max=rect.anchorMax;
+            float width=max.x-min.x;
+            min.x=x/FocusedRosterScroll.CardSize.x;
+            max.x=min.x+width;
+            rect.anchorMin=min;rect.anchorMax=max;
+        }
+        public void Mark(bool focused,bool inSquad)
+        {
+            Bindings.Require<Image>("selection").enabled=focused;
+            var check=Bindings.Require<Image>("pickedIcon");
+            var icon=check.rectTransform;
+            icon.anchorMin=new Vector2(.875f,.58f);icon.anchorMax=new Vector2(.955f,.81f);
+            check.gameObject.SetActive(inSquad);
+        }
+
+        private static void Set(Image image,Sprite sprite)
+        {
+            image.sprite=sprite;
+            image.enabled=sprite!=null;
+        }
+    }
+}

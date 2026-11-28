@@ -96,7 +96,7 @@ namespace AstralOath.Client.Home
                 Place((RectTransform)map.Require<GameButton>("rotate").transform, rotated ?
                     new Rect(.702f,1-371*span,.203f,87*span) : new Rect(.5f+236*span,.705f,244*span,.067f));
                 Place(map.Require<RectTransform>("gesturePanel"), rotated ?
-                    new Rect(.09f,1-273*span,.8175f,221*span) : new Rect(.5f-456*span,.79f,938*span,.181f));
+                    new Rect(.0875f,1-270*span,.8175f,216*span) : new Rect(.5f-456*span,.7925f,938*span,.179f));
                 Place(map.Require<RectTransform>("galleryShadow"), rotated ?
                     new Rect(-.16f,.75f,1.32f,.38f) : new Rect(.24f,.53f,.52f,.59f));
             }

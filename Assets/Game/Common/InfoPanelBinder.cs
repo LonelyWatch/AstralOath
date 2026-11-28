@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -16,14 +17,16 @@ namespace AstralOath.Client.Common
         private const float StackedCardGap = 8f;
         private readonly RectTransform container;
         private readonly Canvas canvas;
-        private readonly InfoPanel main, auxiliary;
+        private readonly InfoPanel main;
+        private readonly List<SkillEffectPanel> effects = new List<SkillEffectPanel>();
+        private readonly List<(GameText Rank, GameText Value)> upgradeRows = new List<(GameText, GameText)>();
         private readonly GameButton close;
         private readonly GraphicRaycaster raycaster;
         private GameLongPress sourceHold;
         private readonly Vector3[] corners = new Vector3[4];
         private RectTransform anchor;
         private Card currentCard;
-        private Card? currentSecondary;
+        private IReadOnlyList<Card> currentEffects = Array.Empty<Card>();
         private Rect lastLimits, lastAnchorBounds;
         private bool opensRight;
         public bool IsOpen => container && container.gameObject.activeSelf;
@@ -58,6 +61,15 @@ namespace AstralOath.Client.Common
             public string BurnCost { get; }
             public string BurnDescription { get; }
             public string Upgrades { get; }
+
+            public static Card Related(Sprite icon,string title,string description,bool isStatus,bool debuff=false)
+            {
+                var background = !isStatus ? new Color32(64,45,35,250) :
+                    debuff ? new Color32(92,41,39,250) : new Color32(27,67,104,255);
+                var text = !isStatus ? new Color32(198,156,108,255) :
+                    debuff ? new Color32(255,153,146,255) : new Color32(101,190,255,255);
+                return new Card(icon,title,description,background,text);
+            }
         }
 
         public InfoPanelBinder(GameObject prefab, RectTransform parent)
@@ -86,7 +98,6 @@ namespace AstralOath.Client.Common
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Hide);
             main = Create(prefab);
-            auxiliary = Create(prefab);
         }
 
         private InfoPanel Create(GameObject prefab)
@@ -100,6 +111,11 @@ namespace AstralOath.Client.Common
         public void Show(RectTransform source, Card content, Card? secondary = null, bool preferRight = false,
             GameLongPress hold = null)
         {
+            ShowSkill(source,content,secondary.HasValue ? new[]{secondary.Value} : Array.Empty<Card>(),preferRight,hold);
+        }
+
+        public void ShowSkill(RectTransform source,Card content,IReadOnlyList<Card> related,bool preferRight=false,GameLongPress hold=null)
+        {
             if (!source) return;
             if (sourceHold) sourceHold.HoldEnded -= Hide;
             sourceHold = hold;
@@ -108,7 +124,7 @@ namespace AstralOath.Client.Common
             raycaster.enabled = !sourceHold;
             anchor = source;
             currentCard = content;
-            currentSecondary = secondary;
+            currentEffects = content.EffectTint.HasValue ? new[]{content} : related ?? Array.Empty<Card>();
             opensRight = preferRight;
             container.SetAsLastSibling();
             container.gameObject.SetActive(true);
@@ -119,37 +135,71 @@ namespace AstralOath.Client.Common
         {
             lastLimits = limits;
             Card content = currentCard;
-            Card? secondary = currentSecondary;
-            float width = content.EffectTint.HasValue ? EffectWidth : SkillWidth;
-            SizeCard(main, content, Mathf.Min(width, limits.width), limits.height * .76f);
-            bool paired = secondary.HasValue;
-            if (paired) SizeCard(auxiliary, secondary.Value, Mathf.Min(EffectWidth, limits.width), limits.height * .38f);
-            else auxiliary.Hide();
-
-            Vector2 mainSize = main.Frame.sizeDelta;
-            Vector2 extraSize = paired ? auxiliary.Frame.sizeDelta : Vector2.zero;
-            if (paired && mainSize.x + extraSize.x - EffectSideOverlap > limits.width)
-                SizeCard(main, content, mainSize.x, Mathf.Max(110f, limits.height - extraSize.y - StackedCardGap));
+            while (effects.Count < currentEffects.Count)
+            {
+                var view=new SkillEffectPanel();
+                view.Attach(Object.Instantiate(main.EffectTemplate,container,false));
+                effects.Add(view);
+            }
+            for(int i=0;i<effects.Count;i++)
+            {
+                if(i<currentEffects.Count) SizeEffect(effects[i],currentEffects[i],Mathf.Min(EffectWidth,limits.width));
+                else effects[i].Hide();
+            }
+            if(content.EffectTint.HasValue) main.Hide();
+            else
+            {
+                float mainWidth=Mathf.Min(SkillWidth,limits.width);
+                float height=limits.height*.84f;
+                if(currentEffects.Count>0 && mainWidth+effects[0].Frame.sizeDelta.x-EffectSideOverlap>limits.width)
+                    height=Mathf.Min(height,Mathf.Max(110f,limits.height-EffectStackHeight()-StackedCardGap));
+                SizeCard(main,content,mainWidth,height);
+            }
             Place(limits, source);
+        }
+
+        private float EffectStackHeight()
+        {
+            float height=0;
+            for(int i=0;i<currentEffects.Count;i++) height+=effects[i].Frame.sizeDelta.y+(i==0?0:StackedCardGap);
+            return height;
+        }
+
+        private static void SizeEffect(SkillEffectPanel view,Card card,float width)
+        {
+            view.Show();
+            view.Background.color=card.EffectTint.GetValueOrDefault(Color.white);
+            view.Icon.enabled=card.Icon;
+            view.Icon.sprite=card.Icon;
+            Top(view.Icon.rectTransform,22f,19f,50f,50f);
+            float left=card.Icon?83f:22f;
+            view.Title.text=card.Title;
+            float titleHeight=Mathf.Max(36f,view.Title.GetPreferredValues(card.Title,width-left-18f,0f).y);
+            Top(view.Title.rectTransform,left,25f,width-left-18f,titleHeight);
+            view.Description.color=card.EffectText.GetValueOrDefault(Color.white);
+            float bodyTop=Mathf.Max(card.Icon?81f:76f,25f+titleHeight+8f);
+            float body=TextSection(view.Description,card.Description,bodyTop,width-42f);
+            Top(view.Description.rectTransform,22f,bodyTop,width-42f,body);
+            view.Frame.sizeDelta=new Vector2(width,bodyTop+body+17f);
         }
 
         private void Place(Rect limits, Rect source)
         {
             lastAnchorBounds = source;
-            Vector2 primary = main.Frame.sizeDelta;
-            Vector2 related = currentSecondary.HasValue ? auxiliary.Frame.sizeDelta : Vector2.zero;
             bool effect = currentCard.EffectTint.HasValue;
+            Vector2 primary = (effect?effects[0].Frame:main.Frame).sizeDelta;
             if (effect)
             {
                 float x = source.xMax + 70f;
                 if (x + primary.x > limits.xMax) x = source.xMin - primary.x - 70f;
-                main.Frame.anchoredPosition = new Vector2(
+                effects[0].Frame.anchoredPosition = new Vector2(
                     Mathf.Clamp(x, limits.xMin, limits.xMax - primary.x),
                     Mathf.Clamp(source.center.y + 16f, limits.yMin, limits.yMax - primary.y));
                 return;
             }
 
-            bool paired = currentSecondary.HasValue;
+            bool paired = currentEffects.Count>0;
+            Vector2 related=paired?new Vector2(effects[0].Frame.sizeDelta.x,EffectStackHeight()):Vector2.zero;
             bool sideBySide = paired && primary.x + related.x - EffectSideOverlap <= limits.width;
             float extraWidth = sideBySide ? related.x - EffectSideOverlap : 0f;
             float left = opensRight ? source.xMax + 12f : source.xMin - primary.x - 10f;
@@ -164,10 +214,16 @@ namespace AstralOath.Client.Common
             main.Frame.anchoredPosition = new Vector2(left, bottom);
             if (paired)
             {
-                auxiliary.Frame.anchoredPosition = sideBySide
-                    ? new Vector2(opensRight ? left + primary.x - EffectSideOverlap : left - extraWidth,
-                        bottom + primary.y - related.y - EffectTopInset)
-                    : new Vector2(Mathf.Clamp(left, limits.xMin, limits.xMax - related.x), bottom + primary.y + StackedCardGap);
+                float px=sideBySide ? (opensRight?left+primary.x-EffectSideOverlap:left-extraWidth)
+                    : Mathf.Clamp(left,limits.xMin,limits.xMax-related.x);
+                float top=sideBySide ? Mathf.Clamp(bottom+primary.y-EffectTopInset,limits.yMin+related.y,limits.yMax)
+                    : bottom+primary.y+StackedCardGap+related.y;
+                for(int i=0;i<currentEffects.Count;i++)
+                {
+                    top-=effects[i].Frame.sizeDelta.y;
+                    effects[i].Frame.anchoredPosition=new Vector2(px,top);
+                    top-=StackedCardGap;
+                }
                 main.Frame.SetAsLastSibling();
             }
         }
@@ -180,7 +236,7 @@ namespace AstralOath.Client.Common
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
-        private static void SizeCard(InfoPanel view, Card card, float width, float maximumHeight)
+        private void SizeCard(InfoPanel view, Card card, float width, float maximumHeight)
         {
             view.Show();
             bool effect = card.EffectTint.HasValue;
@@ -191,16 +247,16 @@ namespace AstralOath.Client.Common
             view.Icon.enabled = card.Icon;
 
             float inset = effect ? 22f : 70f;
-            float iconSize = effect ? 42f : 104f;
-            float titleLeft = card.Icon ? inset + iconSize + 12f : inset;
-            Top(view.Icon.rectTransform, inset, effect ? 15f : 53f, iconSize, iconSize);
+            float iconSize = effect ? 42f : 123f;
+            float titleLeft = card.Icon ? inset + iconSize + 14f : inset;
+            Top(view.Icon.rectTransform, inset, effect ? 15f : 47f, iconSize, iconSize);
             view.Title.text = card.Title;
-            view.Title.fontSize = effect ? 24f : 27.5f;
+            view.Title.fontSize = effect ? 24f : 31f;
             Top(view.Title.rectTransform, titleLeft, effect ? 20f : 55f, width - titleLeft - inset, 39f);
 
             bool hasSoul = !string.IsNullOrEmpty(card.Soul);
             bool hasCooldown = !string.IsNullOrEmpty(card.Cooldown);
-            view.SoulIcon.enabled = hasSoul;
+            view.SoulIcon.enabled = false;
             view.CooldownIcon.enabled = hasCooldown;
             view.Metadata.text = card.Soul;
             view.Cooldown.text = card.Cooldown;
@@ -208,17 +264,18 @@ namespace AstralOath.Client.Common
             view.Cooldown.gameObject.SetActive(hasCooldown);
             float bodyWidth = Mathf.Max(1f, width - inset * 2f);
             float metaAvailable = Mathf.Max(1f, width - titleLeft - inset);
-            float soulWidth = hasSoul ? Mathf.Min(view.Metadata.GetPreferredValues().x + 2f, Mathf.Max(1f, metaAvailable * .53f - 18f)) : 0f;
-            Top(view.SoulIcon.rectTransform, titleLeft, 110f, 19f, 27f);
-            Top(view.Metadata.rectTransform, titleLeft + 23f, 110f, soulWidth, 35f);
-            float cooldownLeft = titleLeft + (hasSoul ? 34f + soulWidth : 0f);
+            view.Metadata.fontSize = view.Cooldown.fontSize = 24.5f;
+            float soulWidth = hasSoul ? Mathf.Min(view.Metadata.GetPreferredValues().x + 3f, metaAvailable * .48f) : 0f;
+            Top(view.Metadata.rectTransform, titleLeft, 121f, soulWidth, 35f);
+            float cooldownLeft = titleLeft + (hasSoul ? 10f + soulWidth : 0f);
             float cooldownWidth = hasCooldown
                 ? Mathf.Clamp(view.Cooldown.GetPreferredValues().x + 3f, 1f, Mathf.Max(1f, width - inset - cooldownLeft - 29f))
                 : 0f;
-            Top(view.Cooldown.rectTransform, cooldownLeft, 110f, cooldownWidth, 35f);
-            Top(view.CooldownIcon.rectTransform, cooldownLeft + cooldownWidth + 3f, 109f, 26f, 28f);
+            Top(view.Cooldown.rectTransform, cooldownLeft, 121f, cooldownWidth, 35f);
+            Top(view.CooldownIcon.rectTransform, cooldownLeft + cooldownWidth + 3f, 119f, 26f, 29f);
 
-            float heading = effect ? (card.Icon ? 64f : 60f) : 168f;
+            float heading = effect ? (card.Icon ? 64f : 60f) : 178f;
+            view.Description.fontSize = 26.5f;
             view.Description.color = card.EffectText ?? new Color32(136, 136, 136, 255);
             float bottom = TextSection(view.Description, card.Description, 0f, bodyWidth);
             bool hasBurn = !string.IsNullOrEmpty(card.BurnDescription);
@@ -247,9 +304,33 @@ namespace AstralOath.Client.Common
             {
                 bottom += 13f;
                 Top(view.UpgradeDivider.rectTransform, 0f, bottom, bodyWidth, 10f);
-                bottom += 18f;
-                bottom += TextSection(view.Upgrades, card.Upgrades, bottom, bodyWidth);
+                bottom += 21f;
+                var lines=card.Upgrades.Split('\n');
+                bottom += TextSection(view.Upgrades, lines[0], bottom, bodyWidth)+4f;
+                for(int i=1;i<lines.Length;i++)
+                {
+                    if(upgradeRows.Count<i)
+                    {
+                        var rank=Object.Instantiate(view.RankPrototype,view.Scroll.content);
+                        var value=Object.Instantiate(view.ValuePrototype,view.Scroll.content);
+                        rank.name="Upgrade rank "+i;
+                        value.name="Upgrade effect "+i;
+                        upgradeRows.Add((rank,value));
+                    }
+                    var row=upgradeRows[i-1];
+                    int split=lines[i].IndexOf(' ');
+                    row.Rank.text=split<0?string.Empty:lines[i].Substring(0,split);
+                    row.Value.text=split<0?lines[i]:lines[i].Substring(split).TrimStart();
+                    row.Rank.gameObject.SetActive(true);
+                    row.Value.gameObject.SetActive(true);
+                    float rowHeight=Mathf.Max(35f,row.Value.GetPreferredValues(row.Value.text,bodyWidth-56f,0f).y+3f);
+                    Top(row.Rank.rectTransform,0,bottom,53f,rowHeight);
+                    Top(row.Value.rectTransform,56f,bottom,bodyWidth-56f,rowHeight);
+                    bottom+=rowHeight;
+                }
+                HideUpgradeRows(lines.Length-1);
             }
+            else HideUpgradeRows(0);
 
             float padding = effect ? 18f : 64f;
             float height = Mathf.Min(maximumHeight, heading + bottom + padding);
@@ -260,6 +341,15 @@ namespace AstralOath.Client.Common
             view.Scroll.content.sizeDelta = new Vector2(0f, Mathf.Max(bottom, height - heading - padding));
             view.Scroll.content.anchoredPosition = Vector2.zero;
             view.Scroll.StopMovement();
+        }
+
+        private void HideUpgradeRows(int keep)
+        {
+            for(int i=keep;i<upgradeRows.Count;i++)
+            {
+                upgradeRows[i].Rank.gameObject.SetActive(false);
+                upgradeRows[i].Value.gameObject.SetActive(false);
+            }
         }
 
         private static float TextSection(GameText label, string text, float top, float width)
@@ -315,7 +405,7 @@ namespace AstralOath.Client.Common
             sourceHold = null;
             anchor = null;
             currentCard = default;
-            currentSecondary = null;
+            currentEffects = Array.Empty<Card>();
             if (container) container.gameObject.SetActive(false);
         }
 

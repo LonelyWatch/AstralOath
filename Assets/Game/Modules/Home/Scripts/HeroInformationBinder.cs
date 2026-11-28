@@ -25,14 +25,15 @@ namespace AstralOath.Client.Home
             Canvas.willRenderCanvases+=portrait.Tick;
             scope.Add(()=>{ Canvas.willRenderCanvases-=portrait.Tick;portrait.Dispose(); });
             var inspect=new InfoPanelBinder(map.Require<GameObject>("skillTemplate"),(RectTransform)view.Root.transform);
-            scope.Add(inspect.Dispose);
+            Canvas.willRenderCanvases+=inspect.Tick;
+            scope.Add(()=>{Canvas.willRenderCanvases-=inspect.Tick;inspect.Dispose();});
             var name=map.Require<GameText>("name");
             name.text=hero.name;
             var stars=map.Require<RectTransform>("stars");
             stars.anchorMin=new Vector2(.036f,stars.anchorMin.y);
             stars.anchorMax=new Vector2(.036f,stars.anchorMax.y);
             stars.offsetMin=new Vector2(Mathf.Min(520,name.preferredWidth)+10,0);
-            stars.offsetMax=new Vector2(stars.offsetMin.x+151,0);
+            stars.offsetMax=new Vector2(stars.offsetMin.x+170,0);
             int grade = hero.growth?.nativeStars ?? 5;
             for(int i=0;i<stars.childCount;i++) stars.GetChild(i).gameObject.SetActive(i<grade);
             for(int i=1;i<=6;i++) map.Require<Image>("limit"+i).enabled = i==grade;
@@ -63,17 +64,15 @@ namespace AstralOath.Client.Home
                 var icon=map.Require<Image>("skillIcon"+i);
                 icon.sprite=skill.icon;
                 icon.enabled=icon.sprite;
+                map.Require<Image>("skillSoul"+i).enabled=!string.IsNullOrEmpty(skill.burnCost);
                 var anchor = map.Require<RectTransform>("skillAnchor"+i);
                 Hook(button,()=>
                 {
-                    InfoPanelBinder.Card? effect = null;
-                    if (!string.IsNullOrEmpty(skill.effectName))
-                        effect = new InfoPanelBinder.Card(skill.effectIcon,skill.effectName,skill.effectDescription,
-                            skill.debuff ? new Color32(92,41,39,242) : new Color32(27,67,104,255),
-                            skill.debuff ? new Color32(255,153,146,255) : new Color32(101,190,255,255));
-                    inspect.Show(anchor,new InfoPanelBinder.Card(skill.icon,skill.name,skill.description,
+                    var effects=Array.ConvertAll(skill.effects, effect=>InfoPanelBinder.Card.Related(effect.icon,
+                        effect.name,effect.description,effect.isStatus,effect.debuff));
+                    inspect.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,skill.name,skill.description,
                         soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
-                        burnDescription:skill.burnDescription,upgrades:skill.upgrades),effect,preferRight:true);
+                        burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true);
                 });
             }
             view.Show();

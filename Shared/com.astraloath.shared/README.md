@@ -1,5 +1,7 @@
 # AstralOath.Shared
 
+竞技场建局可向 `BattleCatalogData.CreateOwnedDuel` 传入已保存的己方位置。只布置实际参战角色，并保留阵型中间的空位。省略该参数的既有调用按原顺序入场。战斗指令与回放使用冻结后的阵位。
+
 `BattlePreviewFactory.CreateOwnedDuel` 接受两侧独立的一至四名成长英雄，并将各自冻结的等级、装备和神器带入同一战斗规则。固定防守竞技场早期可一人守关，玩家可部署更多角色。
 
 `CombatPowerCalculator.Calculate`接收已且仅一次包含装备/套装/神器攻血的最终永久面板、真实神器星级/实例等级及显式技能/专武/转职系数。规则ID为`combat-power.project-v1.historical-p1.source-r4262-artifact.owned-progress-zero`，采用历史P1与已核33条神器原表，decimal最后floor；47项纯回归通过。当前项目尚无技能强化/专武/转职进度，Home显式传0，不猜模板进度。未知神器不能用确认未穿的(0,0)代替。这是明示项目CP，不称2026原版绝对CP还原；详细来源与边界见[专题](../../docs/development/combat-power.md)。

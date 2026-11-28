@@ -71,9 +71,9 @@ namespace AstralOath.Client.Home
 
         private int[] PanelValues(string hero, BattleStats plain, EquipmentPiece[] pieces)
         {
-            var values = EquipmentStatCalculator.Calculate(plain,pieces);
             var artifact = artifactStats(hero);
-            return new[] { values.Attack + artifact.attack, values.Defense, values.MaxHealth + artifact.health,
+            var values = OwnedHeroStats.Equipped(plain,pieces,artifact.attack,artifact.health);
+            return new[] { values.Attack, values.Defense, values.MaxHealth,
                 values.Speed, values.CritChanceBp, values.CritDamageBp, values.EffectivenessBp, values.EffectResistanceBp };
         }
 

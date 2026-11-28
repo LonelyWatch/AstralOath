@@ -9,6 +9,9 @@ namespace AstralOath.Client.Arena
     [Serializable, Preserve] public sealed class TowerPageDto
     {
         public int highestCleared, currentStage;
+        public int playerRank, opponentRank, winStreak;
+        public long flags, conquestPoints, gold, crystals;
+        public string playerName;
         public string rankId;
         public TowerStageDto[] stages;
     }
@@ -27,7 +30,18 @@ namespace AstralOath.Client.Arena
     [Serializable, Preserve] public sealed class TowerHeroDto
     {
         public string instanceId, heroId, displayName;
-        public int level, stars, slot;
+        public int level, stars, slot, combatPower;
+    }
+    [Serializable, Preserve] public sealed class TowerSquadDto
+    {
+        public int number;
+        public string name;
+        public string[] heroInstanceIds;
+    }
+    [Serializable, Preserve] public sealed class TowerSquadsDto
+    {
+        public int selectedSquad;
+        public TowerSquadDto[] squads;
     }
 
     public sealed class ArenaTower : UIBaseView

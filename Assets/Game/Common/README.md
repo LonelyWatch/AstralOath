@@ -84,3 +84,11 @@ HeaderBackButton 与 TopBarToken 供顶部导航复用。全屏子页由 UIPageL
 ### R47热更接入说明
 
 FeatureNotice预制新增既有CanvasGroup，普通FoundationDemo Binder负责0.18/0.16秒淡入淡出和取消释放。大面板的背景/空白阻挡控件按语义在各热更View/Binder运行时设GameButton.KeepBrightnessOnPress=true；不能只关Selectable.transition，因为GameButton仍递归压暗子图形。真实小按钮维持原反馈，Common控件源码和AOT边界不变。本轮用户免回归，无新连续视听验收。
+技能详情共用 InfoPanel.prefab，右侧每个状态或机制各实例化 SkillEffectPanel.prefab。战斗长按与图鉴点击共享该布局、图标和状态色。强化等级与每档效果独立排版，长说明可换行；当前项目所有强化档均点亮。CommonUiPrefabs.GenerateSkillPanels 生成两个预制。Common 为 AOT，本轮变更需要随新母包分发。
+### 三处英雄目录的公共卡条
+
+竞技场编队、英雄页与模拟战选人以嵌套预制引用 `Assets/Game/Common/Res/Prefab/HeroRosterCard.prefab`。斜边遮罩、宽头像、焦点底板、职业、元素、星级和数字位置共用一份布局。卡面常量美术位于 `Common/Res/Textures/HeroRoster`；运行时角色资源和不同页面的数值由所属模块绑定。卡面按原图宽度在遮罩里对齐。滑动、近大远小和松手吸附沿用 `FocusedRosterScroll`，页面选择仅影响自己的业务。
+
+执行 `AstralOath.Editor.ArenaUiBuilder.GenerateSquadRosters` 可同时更新公共卡与引用它的三个预制。EditMode 的 `ThreeRostersUseOneNestedHeroRosterCard` 检查三个页面实际挂载的是同一个嵌套资源。
+
+竞技场关卡列表和通关阵容的方形头像共用 `Res/Prefab/HeroAvatar.prefab`。头像包含脸、边框、可选职业和星级，以及嵌套的 `HeroLevelBadge.prefab`。布阵双方的头顶等级也使用同一个等级预制。等级按两位独立原图显示，1 级为 `01`。`hp_bar.csb` 中两张数字的中心相隔 8 个源单位，每张图的原始 26×34 尺寸缩放到 53%。执行 `ArenaUiBuilder.GenerateTowerShop()` 会依次生成等级、头像与竞技场预制。图片使用 Common 下的 `Textures/EnhancementDigits/itxt_num*_b.png`，元素和竞技场专用底片由所属页面提供。

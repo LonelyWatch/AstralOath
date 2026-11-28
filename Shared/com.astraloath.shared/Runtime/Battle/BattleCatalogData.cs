@@ -155,18 +155,20 @@ namespace AstralOath.Shared.Battle
         }
 
         public static BattleMatch CreateOwnedDuel(string battleId, ulong seed, BattleCatalogData data,
-            IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleOwnedHero> defenders)
+            IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleOwnedHero> defenders, IReadOnlyList<int> allySlots = null)
         {
             if (allies == null || defenders == null || allies.Count < 1 || allies.Count > 4 ||
                 defenders.Count < 1 || defenders.Count > 4 || allies.Any(hero => hero == null) || defenders.Any(hero => hero == null))
                 throw new ArgumentException("Both formations require one to four heroes.");
+            if (allySlots != null && (allySlots.Count != allies.Count || allySlots.Any(i => i < 1 || i > 4) ||
+                allySlots.Distinct().Count() != allies.Count)) throw new ArgumentException("Invalid ally formation positions.");
             return CreateMatch(battleId, seed, data, allies.Select(hero => hero.HeroId).ToArray(),
-                defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders);
+                defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders, allySlots);
         }
 
         private static BattleMatch CreateMatch(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel,
-            IReadOnlyList<BattleOwnedHero> owned, IReadOnlyList<BattleOwnedHero> defenders = null)
+            IReadOnlyList<BattleOwnedHero> owned, IReadOnlyList<BattleOwnedHero> defenders = null, IReadOnlyList<int> allySlots = null)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (data.schemaVersion != 2) throw new ArgumentException("Unsupported battle catalog schema.", nameof(data));
@@ -183,7 +185,7 @@ namespace AstralOath.Shared.Battle
             var definitions = new Dictionary<string, HeroDefinition>(StringComparer.Ordinal);
             for (int index = 0; index < allies.Count; index++)
             {
-                int slot = index + 1;
+                int slot = allySlots?[index] ?? index + 1;
                 roster.Add(CreateHero(allies[index], BattleSide.Ally, "ally-", slot, owned?[index]));
             }
             for (int index = 0; index < (enemies?.Count ?? allies.Count); index++)

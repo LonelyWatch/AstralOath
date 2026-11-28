@@ -71,16 +71,18 @@ namespace AstralOath.Editor
             var time=ChatCaption(row,"Time",160,5,160,28,"",29.25f,new Color32(118,94,64,255));rowKeys.Add(("time",time));
             var body=ChatCaption(row,"Plain message",74,32,462,40,"",28,new Color32(180,180,180,255));body.enableWordWrapping=true;body.overflowMode=TextOverflowModes.Overflow;body.alignment=TextAlignmentOptions.TopLeft;rowKeys.Add(("body",body));
             var sticker=Picture(row,"Sticker",null,0,0,0,0,true);ChatPlace(sticker.rectTransform,71.5f,32,137,110);rowKeys.Add(("sticker",sticker));
-            var reward=ChatBox(row,"Summon announcement",66.5f,34,475.5f,62.5f);
+            // chat_node_reward.csb: n_broadcast x=64 and cm_ballonsm is 480 x 66 before its transparent edge.
+            var reward=ChatBox(row,"Summon announcement",64,33,480,66);
             Paint(reward,Load<Sprite>("Assets/Game/Modules/Summon/Res/Textures/cm_ballonsm.png"),Color.white,false,true).pixelsPerUnitMultiplier=1f/1.5f;
-            var rewardButton=Button(ChatBox(reward,"Item information",3,2,55,56),null,Color.clear);
+            var rewardButton=Button(ChatBox(reward,"Item information",3.5f,3.5f,53,54),null,Color.clear);
             var rewardBase=Picture((RectTransform)rewardButton.transform,"Hero portrait background",ChatArt("PortraitBackground"),.04f,.01f,.92f,.90f,true);
             rowKeys.Add(("rewardHeroBase",rewardBase));
             var rewardIcon=Picture((RectTransform)rewardButton.transform,"Reward",null,.03f,.01f,.94f,.91f,true);
             var ring=Picture((RectTransform)rewardButton.transform,"Hero ring",ChatArt("PortraitFrame"),0,-.025f,1,.99f,true);
             for(int i=0;i<5;i++)Picture((RectTransform)rewardButton.transform,"Star "+i,DraftSprite("TeamBadges/cm_icon_star"),.12f+i*.15f,.75f,.205f,.225f,true);
-            var rewardText=ChatCaption(reward,"Announcement",63,1,401,59,"",28,new Color32(110,90,64,255),wrap:true);
+            var rewardText=ChatCaption(reward,"Announcement",66,2,403,61,"",26,new Color32(114,93,62,255),wrap:true);
             rewardText.fontStyle=FontStyles.Bold;
+            rewardText.characterSpacing=-5;
             rewardText.richText=true;
             rowKeys.Add(("reward",reward.gameObject));rowKeys.Add(("rewardButton",rewardButton));rowKeys.Add(("rewardIcon",rewardIcon));rowKeys.Add(("rewardText",rewardText));rowKeys.Add(("rewardHeroRing",ring));
             reward.gameObject.SetActive(false);

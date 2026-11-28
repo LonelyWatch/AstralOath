@@ -133,6 +133,9 @@ namespace AstralOath.Client.Tests
                     .Where(m=>m.name.StartsWith("Message ")).ToArray();
                 Assert.That(rows.Length,Is.EqualTo(2));
                 Assert.That(rows[0].Require<GameText>("rewardText").text,Does.Contain(hero.name));
+                var rewardLabel=rows[0].Require<GameText>("rewardText");
+                Assert.That(rewardLabel.fontSize,Is.InRange(25f,26.5f));
+                Assert.That(rows[0].Require<GameObject>("reward").GetComponent<RectTransform>().rect.height,Is.EqualTo(99f).Within(.5f));
                 Canvas.ForceUpdateCanvases();
                 var viewport=chat.Map.Require<ScrollRect>("messages").viewport;
                 var corners=new Vector3[4];
@@ -146,10 +149,21 @@ namespace AstralOath.Client.Tests
                 Assert.That(info.Require<GameText>("name").text,Is.EqualTo(hero.name));
                 Assert.That(info.Require<Image>("imprintFormation").sprite.name,Is.EqualTo("hero_dedi_p_1234"));
                 Assert.That(info.Require<GameText>("imprintLabel").text,Does.Contain("攻击力"));
+                Assert.That(info.Require<GameText>("name").fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
+                Assert.That(info.Require<Image>("limit5").color.r,Is.LessThan(.85f));
                 Frame("02-hero");
                 info.Require<GameButton>("skill2").onClick.Invoke();
                 Assert.That(opened.Root.GetComponentsInChildren<GameText>(false).Any(t=>t.text==hero.skills[2].name),Is.True);
                 Assert.That(hero.skills[2].upgrades,Does.Contain("强化技能"));
+                var panelRoot=opened.Root.transform.Find("Battle Inspection");
+                var effects=panelRoot.GetComponentsInChildren<BindingMap>(false)
+                    .Where(m=>m.name.StartsWith("SkillEffectPanel")).ToArray();
+                Assert.That(effects.Select(m=>m.Require<GameText>("title").text),
+                    Is.EquivalentTo(new[]{"无法强化","防御力降低"}));
+                var upgradeRows=panelRoot.GetComponentsInChildren<GameText>(false)
+                    .Where(t=>t.name.StartsWith("Upgrade rank ")).ToArray();
+                Assert.That(upgradeRows.Length,Is.EqualTo(6));
+                Assert.That(upgradeRows.All(t=>t.color.r>.95f && t.color.g>.5f),Is.True);
                 Frame("03-hero-skill");
                 Close();
                 rows[1].Require<GameButton>("rewardButton").onClick.Invoke();
@@ -164,6 +178,14 @@ namespace AstralOath.Client.Tests
                 Frame("04b-artifact-story");
                 info.Require<GameButton>("zoom").onClick.Invoke();
                 Assert.That(info.Require<GameObject>("painting").activeSelf,Is.True);
+                var gesturePanel=info.Require<RectTransform>("gesturePanel");
+                var gestureIcon=gesturePanel.Find("Information").GetComponent<Image>();
+                Assert.That(gestureIcon.sprite.name,Is.EqualTo("cm_icon_etcinfor"));
+                Assert.That(gesturePanel.GetComponent<Image>().color.a,Is.InRange(.17f,.23f));
+                Assert.That(gestureIcon.color.a,Is.InRange(.36f,.44f));
+                var gestureText=info.Require<GameText>("gestureHelp");
+                Assert.That(gestureText.color.r,Is.EqualTo(gestureText.color.b).Within(.015f));
+                Assert.That(gestureText.text,Does.Contain("滚动画面"));
                 Frame("05-artifact-painting");
                 info.Require<GameButton>("rotate").onClick.Invoke();
                 Assert.That(info.Require<RectTransform>("paintingPage").localEulerAngles.z,Is.EqualTo(90f).Within(.1f));

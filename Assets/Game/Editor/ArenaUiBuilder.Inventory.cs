@@ -174,9 +174,6 @@ namespace AstralOath.Editor
 
             HomeHeroArt.Skill BuildSkill(BattleCatalogData.SkillRow skill)
             {
-                var auxiliary = inspection.SkillAuxiliaryEffect(skill);
-                StatusArtwork metadata = null;
-                if (auxiliary.Status.HasValue) statusArt.TryGetValue(auxiliary.Status.Value.ToString(), out metadata);
                 string upgrades = inspection.SkillEnhancements(skill);
                 return new HomeHeroArt.Skill
                 {
@@ -188,9 +185,17 @@ namespace AstralOath.Editor
                     burnCost = skill.soulBurnCost > 0 ? string.Format(names["battle.inspect.soul_burn"], skill.soulBurnCost) : null,
                     burnDescription = inspection.SkillBurnDescription(skill),
                     upgrades = string.IsNullOrEmpty(upgrades) ? null : "<color=#ff7800>" + names["battle.inspect.enhancement_header"] + "</color>\n" + upgrades,
-                    effectName = auxiliary.Title, effectDescription = auxiliary.Description,
-                    effectIcon = metadata == null ? null : Load<Sprite>(statusPath + metadata.asset),
-                    debuff = metadata?.group == "Debuff"
+                    effects = inspection.SkillAuxiliaryEffects(skill).Select(effect =>
+                    {
+                        StatusArtwork metadata = null;
+                        if (effect.Status.HasValue) statusArt.TryGetValue(effect.Status.Value.ToString(), out metadata);
+                        return new HomeHeroArt.RelatedEffect
+                        {
+                            name = effect.Title, description = effect.Description, isStatus = effect.Status.HasValue,
+                            icon = metadata == null ? null : Load<Sprite>(statusPath + metadata.asset),
+                            debuff = metadata?.group == "Debuff"
+                        };
+                    }).ToArray()
                 };
             }
         }

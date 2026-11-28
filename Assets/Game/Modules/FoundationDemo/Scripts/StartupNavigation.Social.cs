@@ -22,6 +22,15 @@ namespace AstralOath.Client.FoundationDemo
         private SocialPanel informationPanel;
         private string loginPlayerId;
         private Func<CancellationToken, Task<string>> socialBearer;
+        private bool openedHome;
+
+        private async Task OpenHomeWithProfileAsync(BindingScope scope)
+        {
+            await home.OpenAsync(scope);
+            if (openedHome || profileSession.Self == null)
+                _ = OptionalSocial(() => profileSession.ReadAsync(null,scope.Token));
+            openedHome = true;
+        }
 
         private void InstallSocial(Func<CancellationToken, Task<string>> bearer, GameAccountSession account)
         {
@@ -57,7 +66,7 @@ namespace AstralOath.Client.FoundationDemo
             if (token.IsCancellationRequested || data == null) return;
             loginPlayerId = data.playerId;
             home.ApplyPlayerHeader(data.displayName, Avatar(data.avatarId), rank:
-                data.rank?.available == true ? data.rank.value : null);
+                data.rank?.available == true ? data.rank.value : (int?)null, experience: data.rank?.Progress);
         }
 
         private async Task PrepareSocialAsync()

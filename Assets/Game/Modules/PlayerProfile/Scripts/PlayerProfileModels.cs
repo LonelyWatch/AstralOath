@@ -7,7 +7,23 @@ namespace AstralOath.Client.PlayerProfile
 {
     [Serializable, Preserve] public sealed class ProfileHero { public string instanceId, templateId; public int level, stars; }
     [Serializable, Preserve] public sealed class ProfileVisibility { public bool seasonVisible, bestVisible; }
-    [Serializable, Preserve] public sealed class ProfileRank { public bool available; public int? value; }
+    [Serializable, Preserve] public sealed class ProfileRank
+    {
+        public bool available;
+        public int value;
+        public long experience, currentThreshold, nextThreshold;
+
+        public float? Progress
+        {
+            get
+            {
+                if (!available || value < 1 || currentThreshold < 0 || nextThreshold < currentThreshold) return null;
+                if (nextThreshold == currentThreshold) return 1f;
+                long earned = Math.Max(currentThreshold, Math.Min(experience, nextThreshold)) - currentThreshold;
+                return (float)((double)earned / (nextThreshold - currentThreshold));
+            }
+        }
+    }
     [Serializable, Preserve] public sealed class ProfileRecord { public bool available, visible; public object data; }
     [Serializable, Preserve] public sealed class PlayerProfileData
     {

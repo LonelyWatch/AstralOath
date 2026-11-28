@@ -10,6 +10,8 @@
 
 ## 资料契约
 
+账号等级读取权威的 `player_rank_progress`，新账号显示 Rank 1。公开资料提供当前等级、累计经验、本级门槛和下一级门槛。资料编辑版本只控制资料字段；竞技场获胜后可以读取新经验，查看其他玩家资料也使用同一等级来源。
+
 - `GET /api/profile/me`、`GET /api/profile/players/{playerId}` 返回同一DTO，只有本人 `isSelf=true,canEdit=true`，目标ID为N格式GUID。
 - `GET /api/profile/uids/{uid}` 按10位公开UID精确查询同一DTO，仍需有效Bearer及同区服授权；只允许ASCII十进制 `1000000000`–`9999999999`，非法400 `invalid_player_uid`，不存在或目标不属于本区404 `profile_not_found`。查询沿用他人战绩隐私，不产生好友关系或库存初始化。
 - `POST /api/profile/nickname/check {nickname}` 返回 `{available,code,rulesVersion:1}`，不预留名字。

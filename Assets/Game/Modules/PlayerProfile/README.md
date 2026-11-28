@@ -57,3 +57,7 @@ Me响应合同也由根实际RED确认，`client-tests/profile-me-contract-red.x
 漏源层与分隔透明度另先增加两个回归，协调者真实RED `client-tests/profile-source-layers-red.xml` 两项均失败：缺 `Original record backing`，以及标题用途PNG maxAlpha255应54。之后才补源层/用途副本；新生成、回归和视听复核仍待协调者，不能用这份源码或像素离线核对代替实机效果通过。
 
 本轮排除：用户11/28进一步明确「角色小卡中，录屏里面不存在的内容暂时不做」。代表/辅助英雄、边框、个性小卡选择子页及他人特有操作没有录到，因此不继续等待补录、不制作这些子页；只保留已看见入口，置暗并交给通用未完成提示，不造临时选择页。原视频未展示改名成功、重名错误、问候语保存重进、隐私对另一账号的效果，这些服务端/持久化行为按项目规则另验，不能写作原作事实。没有录屏对应音效的实际试听；按钮沿用Common反馈，尚不称原声匹配通过。
+
+账号 Rank 从服务端 rank.available/value 读取，经验字段 experience、currentThreshold、nextThreshold 均使用 64 位整数。主页按本段累计经验比例填充，满级上下阈值相同时显示 100%。资料编辑版本与经验独立；重复或迟到的读取不会把已增加的经验回退。他人资料从对应玩家的快照取等级。
+
+R52 的 final-edit.xml 中两条大于 Int32 上限的经验反序列化用例，以及资料版本不变的经验更新／延到回执用例均已通过。已发布服务端的本人和他人 UID 查询见 .artifacts/arena-r52/published-tower-http.json。

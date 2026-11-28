@@ -39,7 +39,13 @@ namespace AstralOath.Client.PlayerProfile
         private PlayerProfileData ApplySelf(PlayerProfileData data)
         {
             if(Self!=null&&(Self.playerId!=data.playerId||Self.realmId!=data.realmId))throw new IOException("Profile identity changed.");
-            if(Self!=null&&data.version<=Self.version)return Self;
+            if(Self!=null&&data.version<Self.version)return Self;
+            // Rank advances independently of profile edits. An older read or replayed action cannot undo it.
+            if(Self?.rank?.available==true && (data.rank?.available!=true || data.rank.experience<Self.rank.experience))
+                data.rank=Self.rank;
+            if(Self!=null&&data.version==Self.version && Self.rank?.available==data.rank?.available &&
+                Self.rank?.value==data.rank?.value && Self.rank?.experience==data.rank?.experience &&
+                Self.rank?.currentThreshold==data.rank?.currentThreshold && Self.rank?.nextThreshold==data.rank?.nextThreshold)return Self;
             Self=data;Changed?.Invoke(data);return data;
         }
         public Task<PlayerProfileData> SubmitAsync(PlayerProfileData subject,ProfileActionRequest values,CancellationToken page)

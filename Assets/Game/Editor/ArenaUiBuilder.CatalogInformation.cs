@@ -39,6 +39,7 @@ namespace AstralOath.Editor
 
         private static void BuildCatalogHero(RectTransform card, RectTransform root, List<(string Key, Object Target)> keys)
         {
+            CommonUiPrefabs.GenerateSkillPanels();
             // The CSB uses an 816x610 clipped content plane inside a larger, shadow-padded 890x683 frame.
             var surround = Area(card, "Original frame shadow", -.044f, -.055f, 1.09f, 1.12f);
             Paint(surround, CommonArt("_box_black_white"), Color.white, true, true).pixelsPerUnitMultiplier = 1f / 1.5f;
@@ -56,18 +57,20 @@ namespace AstralOath.Editor
             {
                 var key = new[] { "element", "role", "zodiac" }[i];
                 keys.Add((key, Picture(card, key, null, .036f, .038f, .036f, .049f, true)));
-                keys.Add((key + "Name", Text(card, key + " label", null, 26, .075f, .036f, .19f, .051f, Mist)));
+                keys.Add((key + "Name", Text(card, key + " label", null, 28, .075f, .033f, .19f, .051f, new Color32(181,178,178,255))));
             }
-            var name = Text(card, "Hero name", null, 54, .035f, .094f, .55f, .087f, Color.white);
-            name.fontStyle = FontStyles.Bold;
+            var name = Text(card, "Hero name", null, 57, .0325f, .084f, .55f, .087f, Color.white);
             keys.Add(("name", name));
-            var stars = Area(card, "Stars", .20f, .115f, .14f, .055f);
+            var stars = Area(card, "Stars", .20f, .107f, .14f, .055f);
             keys.Add(("stars", stars));
             for (int i = 0; i < 5; i++)
                 Picture(stars, "Star " + i, DraftSprite("TeamBadges/cm_icon_star"), i * .17f, 0, .255f, 1, true);
-            Picture(card, "Rule", CommonArt("_bar_2"), .03f, .187f, .287f, .016f);
-            BuildCatalogLevel(Area(card, "Hero level", .029f, .225f, .153f, .052f), true, keys);
-            var intro = Text(card, "Introduction", null, 25, .036f, .305f, .286f, .138f, Color.white, TextAlignmentOptions.TopLeft, true);
+            var rule = Picture(card, "Rule", CommonArt("_bar_2"), .020f, .183f, .298f, .016f);
+            rule.type = Image.Type.Sliced;
+            rule.pixelsPerUnitMultiplier = 1f / 1.5f;
+            rule.color = new Color32(255,235,237,23);
+            BuildCatalogLevel(Area(card, "Hero level", .029f, .228f, .153f, .052f), true, keys);
+            var intro = Text(card, "Introduction", null, 27.5f, .033f, .301f, .286f, .138f, new Color32(220,217,214,255), TextAlignmentOptions.TopLeft, true);
             keys.Add(("intro", intro));
 
             keys.Add(("imprintFormation", Picture(card, "Imprint formation", null, .031f, .445f, .076f, .084f, true)));
@@ -81,7 +84,8 @@ namespace AstralOath.Editor
             {
                 var button = Button(Area(card, "Skill " + i, .035f + i * .0933f, .596f, .09f, .122f), null, Color.clear);
                 keys.Add(("skill" + i, button));
-                keys.Add(("skillIcon" + i, Picture((RectTransform)button.transform, "Skill icon", null, 0, 0, 1, 1, true)));
+                keys.Add(("skillIcon" + i, Picture((RectTransform)button.transform, "Skill icon", null, -.06f, -.018f, 1.12f, 1.12f, true)));
+                keys.Add(("skillSoul" + i, Picture((RectTransform)button.transform, "Soul burn", CommonArt("cm_icon_star_s"), .84f, .77f, .18f, .29f, true)));
                 keys.Add(("skillAnchor" + i, Area(card, "Skill tooltip anchor " + i, .035f + i * .0933f, .96f, .09f, .042f)));
             }
             var skillTemplate = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(CommonUiPrefabs.PanelPath), root);
@@ -94,11 +98,17 @@ namespace AstralOath.Editor
             Sprite Digit(int n) => DraftSprite("TeamBadges/hero_lv_" + n);
             Picture(host, "Level prefix", hero ? DraftSprite("TeamBadges/hero_lv") : InventoryArt("Catalog/hero_lv_artiskill"), 0, 0, .30f, 1, true);
             Picture(host, "Current level", Digit(1), .31f, 0, .16f, 1, true);
-            Picture(host, "Level separator", InventoryArt("Catalog/hero_lv_s"), .43f, 0, .16f, 1, true);
+            var separator=Picture(host, "Level separator", InventoryArt("Catalog/hero_lv_s"), .43f, 0, .16f, 1, true);
             if (!hero) { Picture(host, "Skill level limit", Digit(6), .58f, 0, .16f, 1, true); return; }
+            var capColor=new Color32(197,197,197,255);
+            separator.color=capColor;
             for (int stars = 1; stars <= 6; stars++)
-                keys.Add(("limit" + stars, Picture(host, "Native grade " + stars, Digit(stars), .58f, 0, .16f, 1, true)));
-            Picture(host, "Level units", Digit(0), .71f, 0, .16f, 1, true);
+            {
+                var limit=Picture(host, "Native grade " + stars, Digit(stars), .614f, 0, .17f, 1, true);
+                limit.color=capColor;
+                keys.Add(("limit" + stars,limit));
+            }
+            Picture(host, "Level units", Digit(0), .762f, 0, .17f, 1, true).color=capColor;
         }
 
         private static void BuildCatalogArtifact(RectTransform card, RectTransform root, List<(string Key, Object Target)> keys)
@@ -174,10 +184,14 @@ namespace AstralOath.Editor
             Picture((RectTransform)rotate.transform, "Rotate icon", InventoryArt("Catalog/icon_menu_auto"), .08f, .18f, .22f, .64f, true);
             keys.Add(("rotateLabel", Text((RectTransform)rotate.transform, "Label", null, 25, .30f, 0, .67f, 1, Mist, TextAlignmentOptions.Center)));
             var hint = Area(page, "Gesture hint", .315f, .79f, .38f, .181f);
-            Paint(hint, InventoryArt("Catalog/_box_whiteline"), new Color32(255,255,255,96), false, true).pixelsPerUnitMultiplier=1f/1.5f;
+            Paint(hint, InventoryArt("Catalog/_box_whiteline"), new Color32(103,103,103,51), false, true).pixelsPerUnitMultiplier=1f/1.5f;
             keys.Add(("gesturePanel",hint));
-            Picture(hint, "Information", SummonArt("icon_menu_info"), .47f, .075f, .06f, .225f, true);
-            keys.Add(("gestureHelp", Text(hint, "Instructions", null, 24, .04f, .30f, .92f, .67f, Mist, TextAlignmentOptions.Center, true)));
+            var info = Picture(hint, "Information", Art("cm_icon_etcinfor"), .474f, .129f, .052f, .171f, true);
+            info.color = new Color32(161,161,161,102);
+            var instructions = Text(hint, "Instructions", null, 26, .04f, .286f, .92f, .62f,
+                new Color32(255,255,255,95), TextAlignmentOptions.Center, true);
+            instructions.lineSpacing = 13;
+            keys.Add(("gestureHelp", instructions));
             painting.gameObject.SetActive(false);
         }
     }
