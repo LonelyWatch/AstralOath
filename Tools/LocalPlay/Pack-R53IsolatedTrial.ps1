@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Launcher','Prepare','Archive')][string]$Action,
     [string]$BuildRoot,
     [string]$TrialRoot,
-    [ValidateSet(53,54)][int]$ContentVersion = 53
+    [ValidateSet(53,54,55)][int]$ContentVersion = 53
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -17,9 +17,11 @@ $release = Join-Path $trial 'release'
 $identity = Join-Path $local 'trial-identity.json'
 $cmd = Join-Path $trial '独立试玩.cmd'
 $launcher = Join-Path $local "Start-R${ContentVersion}IsolatedTrial.ps1"
-if ($ContentVersion -eq 53 -and (Test-Path -LiteralPath $launcher) -and
-    (Get-FileHash -LiteralPath $launcher).Hash -ceq (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'R54-UpgradeExistingEntry.ps1')).Hash) {
-    throw '此 R53 启动器已就地升级。重建旧包请使用独立的 -TrialRoot。'
+if (Test-Path -LiteralPath $launcher) {
+    $hash = (Get-FileHash -LiteralPath $launcher).Hash
+    foreach ($redirect in Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'R*-UpgradeExistingEntry.ps1') {
+        if ($hash -ceq (Get-FileHash -LiteralPath $redirect.FullName).Hash) { throw '此试玩入口已就地升级。重建旧包请使用独立的 -TrialRoot。' }
+    }
 }
 [IO.Directory]::CreateDirectory($local) | Out-Null
 Copy-Item -LiteralPath (Join-Path $repo "Tools/LocalPlay/R${ContentVersion}-IsolatedTrial.cmd") -Destination $cmd -Force
@@ -55,7 +57,7 @@ if (!(Test-Path -LiteralPath $client)) {
 }
 $manifestPath = Join-Path $release 'manifest.json'
 $signed = Join-Path (Join-Path $repo '.artifacts/releases') (Split-Path -Leaf $build)
-if ($ContentVersion -eq 54 -and !(Test-Path -LiteralPath $release) -and (Test-Path -LiteralPath (Join-Path $signed 'manifest.json'))) {
+if ($ContentVersion -ge 54 -and !(Test-Path -LiteralPath $release) -and (Test-Path -LiteralPath (Join-Path $signed 'manifest.json'))) {
     $signedManifest = Get-Content -Raw -LiteralPath (Join-Path $signed 'manifest.json') | ConvertFrom-Json
     if ($signedManifest.version -ne $ContentVersion -or $signedManifest.schemaVersion -ne 3) { throw 'Unity 构建对应的签名内容版本不匹配。' }
     $staging = Join-Path $trial ('release-preparing-' + [guid]::NewGuid().ToString('N'))
@@ -116,6 +118,7 @@ $pin = [ordered]@{
     clientSha256=(Get-FileHash -LiteralPath (Join-Path $client 'AstralOath.exe')).Hash
     baselineSha256=(Get-FileHash -LiteralPath (Join-Path $client 'player-baseline.json')).Hash
 }
+if ($ContentVersion -ge 55) { $pin.battleSha256=(Get-FileHash -LiteralPath (Join-Path $backend 'AstralOath.Battle.dll')).Hash }
 if (Test-Path -LiteralPath $identity) {
     $prior = Get-Content -Raw -LiteralPath $identity | ConvertFrom-Json -AsHashtable
     foreach ($key in $pin.Keys) { if ($prior[$key] -cne $pin[$key]) { throw "已锁定的 R${ContentVersion} 文件发生变化：$key" } }

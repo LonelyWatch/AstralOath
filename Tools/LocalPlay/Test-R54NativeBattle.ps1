@@ -3,9 +3,9 @@
 param([Parameter(Mandatory,ParameterSetName='Battle')][ValidateSet('win','loss','opening-loss')][string]$Outcome,
       [Parameter(Mandatory,ParameterSetName='Install')][switch]$InstallOnly,
       [string]$Executable='.artifacts/windows-r52/client/AstralOath.exe',
-      [string]$CaptureDirectory, [int]$Width, [int]$Height)
+      [string]$CaptureDirectory, [int]$Width, [int]$Height, [ValidateSet(54,55)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
-$expectedVersion=54
+$expectedVersion=$ContentVersion
 if (!$Width -and !$Height) {
     if ($Outcome -eq 'loss' -or $InstallOnly) { $Width=1920; $Height=1080 }
     else { $Width=2464; $Height=1200 }
@@ -18,14 +18,14 @@ if ($baseline.appVersion -ne '0.1.28' -or $baseline.baselineId -ne '4bc3fc1a8d35
 $cacheRoot="D:/AstralOathData/windows-native/LocalLow/AstralOath/AstralOath/FoundationContent/$($baseline.baselineId)"
 $cachePointer=Join-Path $cacheRoot 'active-release'
 $before=(Get-Content -LiteralPath $cachePointer -TotalCount 1).Trim()
-$api='http://127.0.0.1:7853'
+$api=if ($ContentVersion -eq 55) {'http://127.0.0.1:7855'} else {'http://127.0.0.1:7853'}
 $feed=Invoke-RestMethod -Uri 'http://127.0.0.1:5392/manifest.json' -TimeoutSec 5 -NoProxy
 $policy=Invoke-RestMethod -Uri "$api/api/entry/version" -TimeoutSec 5 -NoProxy
-if ($feed.version -ne $expectedVersion -or $policy.realmId -ne 'undying-memory' -or $policy.minimumAppVersion -ne $baseline.appVersion) { throw 'Feed or isolated game state does not match R54.' }
+if ($feed.version -ne $expectedVersion -or $policy.realmId -ne 'undying-memory' -or $policy.minimumAppVersion -ne $baseline.appVersion) { throw 'Feed or isolated game state does not match the requested content version.' }
 if (!$InstallOnly -and $before -ne "$expectedVersion") { throw 'Complete the interactive hot update and exit its process before the battle check.' }
-if ($InstallOnly -and $before -eq "$expectedVersion") { throw 'R54 is already installed. Use the warm battle check.' }
+if ($InstallOnly -and $before -eq "$expectedVersion") { throw 'This version is already installed. Use the warm battle check.' }
 $mode=if ($InstallOnly) {'install'} else {$Outcome}
-if (!$CaptureDirectory) {$CaptureDirectory=Join-Path $repo (".artifacts/arena-r54/native/$mode-"+(Get-Date -Format yyyyMMdd-HHmmss))}
+if (!$CaptureDirectory) {$CaptureDirectory=Join-Path $repo (".artifacts/arena-r$ContentVersion/native/$mode-"+(Get-Date -Format yyyyMMdd-HHmmss))}
 $dest=[IO.Path]::GetFullPath($CaptureDirectory)
 if (Test-Path -LiteralPath $dest) { throw "Use a fresh capture directory: $dest" }
 [IO.Directory]::CreateDirectory($dest) | Out-Null
@@ -33,8 +33,8 @@ $log=Join-Path $dest 'player.log'
 $settings=@{ASTRAL_FOUNDATION_URL=$api; NO_PROXY='127.0.0.1,localhost'}
 $argsList=@('-popupwindow','-force-d3d11','-screen-fullscreen','0','-screen-width',$Width,'-screen-height',$Height,'-logFile',('"'+$log+'"'))
 if (!$InstallOnly) {
-    $name=@{win='TowerQAWin54';loss='TowerQALoss54';'opening-loss'='TowerQAOpeningLoss54'}[$Outcome]
-    $auth=Import-Clixml -LiteralPath (Join-Path $repo ".artifacts/arena-r54/private/$name.clixml")
+    $name=@{win='TowerQAWin';loss='TowerQALoss';'opening-loss'='TowerQAOpeningLoss'}[$Outcome]+$ContentVersion
+    $auth=Import-Clixml -LiteralPath (Join-Path $repo ".artifacts/arena-r$ContentVersion/private/$name.clixml")
     $settings.ASTRAL_ARENA_PLAYER_NAME=$name
     $settings.ASTRAL_TOWER_QA_PLAYER_ID=$auth.UserName
     $settings.ASTRAL_TOWER_QA_TOKEN=$auth.GetNetworkCredential().Password

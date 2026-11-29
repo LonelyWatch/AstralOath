@@ -1,5 +1,13 @@
 # Windows 本机试玩入口
 
+## R55 签到配置与战斗统计
+
+R55 继续使用 R52 母包 0.1.28。将 Host 以 Release 发布至 `.artifacts/windows-r55/backend`，用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 55 -Action Prepare -BuildRoot <本次热更输出>` 验证签名、母包及原始资源，再以 `-Action Archive` 归档。R55 启动器额外核验 `AstralOath.Battle.dll`，与 Host 一起固定权威统计实现。已升级的旧启动入口可在独立目录重新制作归档。
+
+`Switch-R53ToR54.ps1 -ContentVersion 55 -Mode Preflight` 校验现有 R52 和 R53 跳转入口，以及实际运行的 R54 程序、更新源和本机身份。R54 先前已启用签到 SQL 迁移 030，其 Host 取本机已登记的 SHA-256。关闭客户端后，`-Mode Activate` 检查 030、备份并恢复演练、比对迁移和所有业务表摘要，再将 R52、R53、R54 的旧入口一起指向 R55。保留当前玩家进度。维护时使用 `-Mode Rollback` 可恢复已启用迁移 030 的原 R54 本机服务、启动器和原生缓存指针。`Test-R54RollbackCache.ps1 -ContentVersion 55` 在工作区演练从 R55 回到 R54，检查安装锁、版本谱系和全部签名内容。[本机缓存演练](../../.artifacts/arena-r55/rollback-cache-rehearsal.json)
+
+独立对局验收使用 7855 端口和专用验收库。`Start-R53GameServer.ps1 -BackendDirectory <R55后端绝对目录> -Port 7855` 启动同一份发布文件。`Test-R55BattleStatistics.py` 通过实际 HTTP 创建单独的验收账号、首次挑战、手动提交攻击，并将逐人统计与回合事件和重连快照逐项对照。正常验收入口使用 `Prepare-R54TowerQA.ps1 -ContentVersion 55 -Outcome win` 准备本轮专用角色。资源源已切换后用 `Test-R54NativeBattle.ps1 -ContentVersion 55 -InstallOnly` 从 R52 母包安装，再用 `-Outcome win` 在新进程录制完整对局。相同脚本也支持 `loss`、`opening-loss`。[R55 实战统计回执](../../.artifacts/battle-result-stat/isolated-http.json)
+
 ## R54 竞技场开场与本机升级
 
 R54 沿用 R52 Windows 母包 0.1.28、现有桌面缓存、7852 游戏服务、5392 签名源及原玩家数据库。R52 与 R53 本机试玩入口同时转向 R54。普通玩家打开原入口，按提示安装并退出，再次启动即载入内容 54。新后端提供战斗回执的可选 `openingSnapshot`，使客户端能从敌人行动前的站位开始演出。

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AstralOath.Client.Common;
+using AstralOath.Client.Arena;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -13,6 +14,35 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        public static void GenerateTowerFormationFeedback()
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            labels=JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(x=>x.key,x=>x.text);
+            var catalog=Load<ArenaDraftArt>(DraftArtPath);
+            SetFormationEffects(catalog);
+            EditorUtility.SetDirty(catalog);
+            Save(BuildArenaTower(),ArenaTowerPath);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void SetFormationEffects(ArenaDraftArt catalog)
+        {
+            const string folder=Arena+"Res/Animations/Formation/";
+            ArenaDraftArt.NativeEffect Effect(string layer,string emitter)
+            {
+                string rig=folder+"ui_hero_config_poseff_"+layer;
+                return new ArenaDraftArt.NativeEffect
+                {
+                    Skeleton=Load<TextAsset>(rig+".spine.json"),Atlas=Load<TextAsset>(rig+".atlas.txt"),
+                    Page=Load<Texture2D>(rig+".png"),Particles=Load<TextAsset>(folder+"Particles/"+emitter+".particle.json")
+                };
+            }
+            catalog.FormationBack=Effect("back","ui_hero_config_bar_pati1");
+            catalog.FormationFront=Effect("front","ui_hero_config_pos_pati1");
+            catalog.FormationStar=Load<Texture2D>(folder+"Particles/zodiac_star1.png");
+        }
+
         private static TMP_FontAsset FormationPowerFont()
         {
             const string path="Assets/Game/Common/Res/Fonts/DinmedNumbers.asset";
@@ -146,7 +176,10 @@ namespace AstralOath.Editor
             var squadRow=Area(squad,"Squad template",0,0,1,.092f);
             squadRow.gameObject.AddComponent<LayoutElement>().preferredHeight=90;
             var squadButton=Button(squadRow,null,Color.clear);
-            var selected=Picture(squadRow,"Selected squad",InventoryArt("_tap_select_blue"),0,0,1,1);
+            // Keep the luminous column (x=84 in the 116 px texture) on the backing edge.
+            // The existing list viewport clips the feather extending past the edge.
+            var selected=Picture(squadRow,"Selected squad",InventoryArt("_tap_select_blue"),0,0,116f/84.5f,1);
+            squads.viewport.offsetMax=new Vector2(-12f,0);
             var squadLabel=Text(squadRow,"Squad name",null,27,.035f,0,.93f,1,Mist,TextAlignmentOptions.Center);
             Bind(squadRow,("choose",squadButton),("selection",selected),("name",squadLabel));
             squadRow.gameObject.SetActive(false);keys.Add(("squadRow",squadRow.gameObject));
@@ -193,15 +226,14 @@ namespace AstralOath.Editor
                     keys.Add((team+"Level"+i,levelBadge));
                     if(!enemy)
                     {
-                        foreach (var (node,key,sprite,layerIndex) in new[]{
-                            ("Glow fill","glowFill","ui_hero_position_fill",1),
-                            ("Glow ring","glow","ui_hero_position_ring",2),
-                            ("Glow edge","glowLine","ui_hero_position_line",3)})
+                        // The origin of both native skeletons is the floor center. Allow space
+                        // for the rising pillars, the ambient flash and the trailing sparks.
+                        foreach(bool front in new[]{false,true})
                         {
-                            var flare=Picture(pad,node,TowerArt(sprite),-.075f,-.195f,1.15f,1.39f,true);
-                            flare.rectTransform.SetSiblingIndex(layerIndex);
-                            flare.color=Color.clear;
-                            keys.Add((key+i,flare));
+                            var effect=Raw(pad,front?"Position light front":"Position light back",-1.5f,-4.37f,4f,9.74f);
+                            if(front)effect.transform.SetSiblingIndex(tag.GetSiblingIndex());
+                            else effect.transform.SetSiblingIndex(modelSeat.GetSiblingIndex());
+                            keys.Add(((front?"positionFront":"positionBack")+i,effect));
                         }
                         keys.Add(("seat"+i,modelSeat));
                     }
@@ -257,9 +289,9 @@ namespace AstralOath.Editor
             keys.Add(("playerRank",Text(footer,"Player rank",null,36,.008f,.024f,.22f,.17f,orange)));
             keys.Add(("playerName",Text(footer,"Player name",null,29,.008f,.186f,.233f,.14f,Color.white)));
             keys.Add(("playerTier",Text(footer,"Player tier",null,26,.008f,.33f,.23f,.14f,Gold)));
-            var swap=Area(footer,"Change positions",.239f,.125f,.072f,.316f);
-            keys.Add(("swap",Button(swap,CommonArt("_btn_small_black"),Color.white)));
-            keys.Add(("swapIcon",Picture(swap,"Formation",TowerArt("hero_dedi_p_1"),.13f,.13f,.74f,.74f,true)));
+            var symbol=Area(footer,"Formation symbol",.239f,.125f,.072f,.316f);
+            Paint(symbol,CommonArt("_btn_small_black"),Color.white,sliced:true);
+            Picture(symbol,"Formation",TowerArt("hero_dedi_p_1"),.13f,.13f,.74f,.74f,true);
             var powerBlue=new Color32(51,152,238,255);
             Text(footer,"Combat power","tower.team_power",26,.35f,.10f,.31f,.16f,powerBlue);
             Picture(footer,"Team symbol",TowerArt("cm_icon_etcbp"),.326f,.098f,.025f,.13f,true).color=powerBlue;

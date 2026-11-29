@@ -107,6 +107,12 @@ namespace AstralOath.Editor
             keys.Add(("currentStage",Text(left,"Progress target",null,26,.07f,.564f,.81f,.06f,Color.white,TextAlignmentOptions.Center)));
             keys.Add(("stageReward",Text(left,"First clear reward",null,23,.06f,.622f,.84f,.05f,gold,TextAlignmentOptions.Center)));
             var shop = CommonButton(left,"CancelButton","shop.arena",.075f,.817f,.805f,.094f);
+            var shopLabel = shop.GetComponent<BindingMap>().Require<GameText>("label");
+            shopLabel.fontStyle = FontStyles.Normal;
+            shopLabel.alignment = TextAlignmentOptions.Center;
+            Place(shopLabel.rectTransform,.19f,0,.75f,1);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shopLabel);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shopLabel.rectTransform);
             keys.Add(("shop",shop));
             Picture((RectTransform)shop.transform,"Store icon",TowerArt("icon_menu_store"),.055f,.20f,.17f,.60f,true);
             var library=Area(root,"Rank artwork",0,0,0,0);

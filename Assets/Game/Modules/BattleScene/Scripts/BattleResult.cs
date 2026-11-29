@@ -14,7 +14,7 @@ namespace AstralOath.Client.BattleScene
         {
             foreach (string key in new[] { "details", "confirm", "close" })
                 Bindings.Require<GameButton>(key);
-            foreach (string key in new[] { "detailsLabel", "confirmLabel", "closeLabel", "turn", "title", "allies", "enemies" })
+            foreach (string key in new[] { "detailsLabel", "confirmLabel", "closeLabel", "title" })
                 Bindings.Require<GameText>(key);
             Bindings.Require<RectTransform>("emblem");
             Bindings.Require<GameObject>("statistics");
@@ -24,7 +24,13 @@ namespace AstralOath.Client.BattleScene
                 Bindings.Require<Image>("face" + i);
                 Bindings.Require<GameText>("friendship" + i);
             }
-            for (int i = 0; i < 8; i++) Bindings.Require<GameText>("unit" + i);
+            for (int i = 0; i < 3; i++)
+            {
+                Bindings.Require<GameButton>("tab" + i);
+                Bindings.Require<GameText>("tabLabel" + i);
+                Bindings.Require<GameObject>("selected" + i);
+            }
+            for (int i = 0; i < 8; i++) Bindings.Require<BindingMap>("unit" + i);
         }
     }
 }

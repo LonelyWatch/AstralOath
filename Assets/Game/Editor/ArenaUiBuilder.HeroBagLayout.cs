@@ -11,6 +11,7 @@ namespace AstralOath.Editor
     public static partial class ArenaUiBuilder
     {
         private const float BagDesignScale = 1.5f;
+        private const string BagFilterTabPath = Home + "Res/Prefab/BagFilterTab.prefab";
         private const float BagRowSourceWidth = 1120f;
         private const float BagRowSourceHeight = 145f;
         // The source interface blends these translucent layers in gamma space. Their UI tint is
@@ -51,13 +52,9 @@ namespace AstralOath.Editor
             };
             for (int index = 0; index < keys.Length; ++index)
             {
-                float center = 183 + 75 * index;
-                var hotZone = BagArea(filters, "Class " + keys[index], center - 37.5f, 83, 75, 58);
-                var button = Button(hotZone, null, Color.clear);
-                DrawBagFilter(filters, "Class " + keys[index], center, classes[index], index == 0,
-                    index == 0 ? 33 : 32.2f, out var active);
-                bindings.Add(("filter_" + keys[index], button));
-                bindings.Add(("filterActive_" + keys[index], active));
+                var tab = PlaceBagFilterTab(filters,"Class "+keys[index],index,classes[index]);
+                bindings.Add(("filter_" + keys[index], tab.Require<GameButton>("button")));
+                bindings.Add(("filterActive_" + keys[index], tab.Require<Image>("selected")));
             }
             var sort = BagSortPlate(filters, 26, 91, "sort_power");
             bindings.Add(("bagSortLabel", sort));
@@ -109,16 +106,40 @@ namespace AstralOath.Editor
             BagImage(line, BagArt("_bar_2"), new Color32(255, 255, 255, 7), true);
         }
 
-        private static void DrawBagFilter(RectTransform parent, string name, float center, Sprite icon, bool selected,
-            float size, out Image active)
+        private static void BuildBagFilterTabPrefab()
         {
-            BagImage(BagArea(parent, name + " icon", center - size / 2, 118 - size / 2, size, size),
-                icon, BagInactiveIcon);
-            active = BagImage(BagArea(parent, name + " selected", center - 37.5f, 87, 75, 54),
-                BagArt("_tap_select_blue2"), Color.white, true);
-            BagImage(Area(active.rectTransform, "Selected icon", (75 - size) / 150, (62 - size) / 108,
-                size / 75, size / 54), icon, Color.white);
-            active.gameObject.SetActive(selected);
+            var root = Root("BagFilterTab");
+            var button = Button(root,null,Color.clear);
+            var normal = BagImage(Area(root,"Icon",21f/75,18.5f/58,33f/75,33f/58),BagArt("cm_icon_all"),BagInactiveIcon);
+            var selected = BagImage(Area(root,"Selected",0,4f/58,1,54f/58),BagArt("_tap_select_blue2"),Color.white,true);
+            var lit = BagImage(Area(selected.rectTransform,"Icon",21f/75,14.5f/54,33f/75,33f/54),normal.sprite,Color.white);
+            Bind(root,("button",button),("icon",normal),("selected",selected),("selectedIcon",lit));
+            UIViewRegistry.ValidatePrefab<AstralOath.Client.Home.BagFilterTab>(root.gameObject);
+            Save(root.gameObject,BagFilterTabPath);
+        }
+
+        private static BindingMap PlaceBagFilterTab(RectTransform parent,string name,int index,Sprite icon)
+        {
+            var row = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(BagFilterTabPath),parent);
+            row.name = name;
+            var rect = (RectTransform)row.transform;
+            rect.anchorMin = rect.anchorMax = Vector2.up;
+            float left = 145.5f + index * 75f;
+            rect.offsetMin = new Vector2(left,-141f)*BagDesignScale;
+            rect.offsetMax = new Vector2(left+75f,-83f)*BagDesignScale;
+            var map = row.GetComponent<BindingMap>();
+            foreach(var key in new[]{"icon","selectedIcon"})
+            {
+                var image=map.Require<Image>(key);
+                image.sprite=icon;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(image);
+            }
+            var selected=map.Require<Image>("selected").gameObject;
+            selected.SetActive(index==0);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(selected);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(row);
+            return map;
         }
 
         private static void AddEmptyBagCategory(RectTransform bag, List<(string Key, Object Target)> bindings,
@@ -133,9 +154,10 @@ namespace AstralOath.Editor
                     RosterArt("cm_icon_pararmor"), RosterArt("cm_icon_parneck"), RosterArt("cm_icon_parring"), RosterArt("cm_icon_parboots") };
             for (int index = 0; index < icons.Length; ++index)
             {
-                float center = artifact ? 183 + 75 * index : 183 + 79 * index;
-                float size = artifact && index == 1 ? 38.5f : 33f;
-                DrawBagFilter(chrome, "Category " + index, center, icons[index], index == 0, size, out _);
+                var tab = PlaceBagFilterTab(chrome, "Category " + index, index, icons[index]);
+                var button = tab.Require<GameButton>("button");
+                button.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(button);
             }
 
             var panel = BagRightArea(chrome, "Empty category detail", 29, 142, 399, 578);

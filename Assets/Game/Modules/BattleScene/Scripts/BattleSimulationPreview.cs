@@ -409,7 +409,7 @@ namespace AstralOath.Client.BattleScene
             // queued counters/passives and feedback tails, without extending Busy.
             onlineHud?.FinishSoulBurn();
             if (online != null && online.Mode != OnlineBattleMode.ArtifactTrial && Snapshot.Outcome != BattleOutcome.InProgress)
-                resultPanel ??= new BattleResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, sprites, Label, binder.PauseBattle);
+                resultPanel ??= new BattleResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, sprites, binder.PauseBattle);
             if (wasBusy)
             {
                 Refresh();

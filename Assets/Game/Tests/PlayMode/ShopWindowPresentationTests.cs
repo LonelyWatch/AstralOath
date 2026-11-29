@@ -88,6 +88,7 @@ namespace AstralOath.Client.Tests
                     return Task.FromResult(new ShopPageDto {balance=8036,offers=nextOffers});
                 }
                 var binder=new ShopWindowBinder(view,new Labels(),coordinator,new ShopExchangeRequests(),_=>Task.FromResult(page),Exchange,()=>Task.CompletedTask);
+                binder.FadePanel=SocialPanelTests.PageFades(owner.Token);
                 string navigated=null;
                 binder.Navigate=(key,ct)=>{navigated=key;return Task.CompletedTask;};
                 binder.ShowCurrencies(100000,21);
@@ -136,15 +137,19 @@ namespace AstralOath.Client.Tests
                     Assert.That(offers[i].entries.Length,Is.EqualTo(6));
                     foreach(var entry in offers[i].entries)
                         Assert.That(dialog.Require<GameText>("body").text,Does.Contain(entry));
+                    yield return new WaitForSecondsRealtime(.24f);
                     if(i==6) SaveFrame(camera,target,canvas,"shop-season-directory");
                     dialog.Require<GameButton>("confirm").onClick.Invoke();
+                    Assert.That(coordinator.IsOverlayOpen("shop/season-directory"),Is.True);
+                    yield return new WaitForSecondsRealtime(.23f);
+                    Assert.That(coordinator.IsOverlayOpen("shop/season-directory"),Is.False);
                 }
                 Assert.That(exchanges,Is.Zero);
                 items[0].Require<GameButton>("action").onClick.Invoke();
                 Assert.That(dialog.Require<GameButton>("cancel").gameObject.activeSelf,Is.True);
                 Assert.That(dialog.Require<GameText>("confirmLabel").text,Is.EqualTo("兑换"));
                 dialog.Require<GameButton>("confirm").onClick.Invoke();
-                yield return null;
+                yield return new WaitForSecondsRealtime(.23f);
                 Assert.That(exchanges,Is.EqualTo(1));
                 Assert.That(map.Require<GameText>("balance").text,Is.EqualTo(8036.ToString("N0",CultureInfo.CurrentCulture)));
                 Assert.That(map.Require<GameText>("status").text,Does.Contain("已兑换"));

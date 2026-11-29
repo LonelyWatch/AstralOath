@@ -168,6 +168,21 @@ public sealed class ArenaDraftTests
             Assert.Equal(1UL, snapshot.GetProperty("lastCommandSequence").GetUInt64());
             var duplicate = await Send(resumed, battlePath + "/commands", command);
             Assert.Equal(1, duplicate.GetProperty("status").GetInt32());
+            var otherSeat = (await Read(hostTurn ? guest : host, battlePath)).GetProperty("snapshot");
+            var actionEvents = accepted.GetProperty("events").EnumerateArray().ToArray();
+            foreach (var unit in snapshot.GetProperty("units").EnumerateArray())
+            {
+                string id = unit.GetProperty("instanceId").GetString()!;
+                JsonElement Stats(JsonElement battle) => battle.GetProperty("units").EnumerateArray()
+                    .Single(u => u.GetProperty("instanceId").GetString() == id).GetProperty("contribution");
+                var after = unit.GetProperty("contribution");
+                Assert.Equal(Stats(accepted.GetProperty("snapshot")).GetRawText(), after.GetRawText());
+                Assert.Equal(after.GetRawText(), Stats(otherSeat).GetRawText());
+                Assert.Equal(after.GetRawText(), Stats(duplicate.GetProperty("snapshot")).GetRawText());
+                var hits = actionEvents.Where(e => e.GetProperty("kind").GetInt32() == (int)AstralOath.Shared.Battle.BattleFlowEventKind.Damage);
+                long taken = hits.Where(e => e.GetProperty("targetId").GetString() == id).Sum(e => e.GetProperty("amount").GetInt64());
+                Assert.Equal(Stats(opening).GetProperty("damageTaken").GetInt64() + taken, after.GetProperty("damageTaken").GetInt64());
+            }
 
             using var guestLeaves = await guest.PostAsync(Api(roomPath + "/leave"), null, ct);
             Assert.Equal(HttpStatusCode.NoContent, guestLeaves.StatusCode);

@@ -1,0 +1,41 @@
+
+ui_hero_config_poseff_back.sct
+size: 867,119
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pillar_back1
+  rotate: true
+  xy: 2, 2
+  size: 115, 144
+  orig: 115, 144
+  offset: 0, 0
+  index: -1
+pillar_back2
+  rotate: true
+  xy: 148, 2
+  size: 115, 144
+  orig: 115, 144
+  offset: 0, 0
+  index: -1
+pos_glow
+  rotate: false
+  xy: 294, 2
+  size: 189, 100
+  orig: 189, 100
+  offset: 0, 0
+  index: -1
+pos_glow_line
+  rotate: false
+  xy: 485, 2
+  size: 189, 100
+  orig: 189, 100
+  offset: 0, 0
+  index: -1
+pos_line
+  rotate: false
+  xy: 676, 2
+  size: 189, 100
+  orig: 189, 100
+  offset: 0, 0
+  index: -1

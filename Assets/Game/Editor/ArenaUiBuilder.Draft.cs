@@ -442,6 +442,7 @@ namespace AstralOath.Editor
                 "ui_livepvp_slot_eff_0" + index, "ui_livepvp_slot_blue" + index + "_pati1")).ToArray();
             catalog.RedPick = Enumerable.Range(1, 5).Select(index => Effect(
                 "ui_livepvp_slot_eff_0" + index, "ui_livepvp_slot_red" + index + "_pati1")).ToArray();
+            SetFormationEffects(catalog);
             catalog.FinalBan = Effect("ui_livepvp_bann_eff", "ui_livepvp_bann_pati1");
             catalog.Preban = Effect("preben_effect_spine", "pre_banned_pati_1");
             catalog.PrebanFlashParticles = Load<TextAsset>(feedback + "Particles/pre_banned_pati_2.particle.json");

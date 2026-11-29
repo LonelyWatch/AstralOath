@@ -1,11 +1,13 @@
 {
   "sourceRoot": "D:/sevenepic",
-  "transfer": "Byte-identical selected PNGs; CSB files are evidence only, never imported.",
+  "transfer": "Source PNGs retain their bytes unless a fitting is recorded. CSB files are evidence only.",
   "assets": [
     {
       "source": "原始资源/img/_grow_s_white.png",
       "sha256": "0b59b48e0f453c38b1c35529d58f19459ac3465ec5e156ea6b576a73b5491e04",
-      "asset": "_grow_s_white.png"
+      "asset": "_grow_s_white.png",
+      "assetSha256": "799d64f058874524b5bb30467bbc7aa3e0756f49435b7e3e7dd70130215b0885",
+      "fitting": "Preserve source RGB and map the alpha for its (23,29,35) node tint to white-reference linear coverage, as in PlayerProfile."
     },
     {
       "source": "原始资源/img/_btn_small_white.png",

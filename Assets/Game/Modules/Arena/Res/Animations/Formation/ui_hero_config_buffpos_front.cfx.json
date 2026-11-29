@@ -1,0 +1,12 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ui_hero_config_poseff_front",
+      "ani": "intro,loop",
+      "z": "2",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

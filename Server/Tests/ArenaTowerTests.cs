@@ -33,6 +33,16 @@ public sealed class ArenaTowerTests
         Assert.Equal(Enumerable.Range(1, events.Length).Select(i => cursor + (ulong)i), events.Select(e => e.Sequence));
         Assert.Contains(events, e => e.Kind == BattleFlowEventKind.Action);
         Assert.Equal(update.Snapshot.LastEventSequence, events[^1].Sequence);
+        var reconnect = JsonSerializer.SerializeToElement(room.Read(update.Snapshot.LastEventSequence), TowerCatalog.Json);
+        Assert.Empty(reconnect.GetProperty("events").EnumerateArray());
+        foreach (var unit in reconnect.GetProperty("snapshot").GetProperty("units").EnumerateArray())
+        {
+            string id = unit.GetProperty("instanceId").GetString()!;
+            var stats = unit.GetProperty("contribution");
+            Assert.Equal(events.Where(e => e.Kind == BattleFlowEventKind.Damage && e.SourceId == id).Sum(e => (long)e.Amount), stats.GetProperty("damage").GetInt64());
+            Assert.Equal(events.Where(e => e.Kind == BattleFlowEventKind.Damage && e.TargetId == id).Sum(e => (long)e.Amount), stats.GetProperty("damageTaken").GetInt64());
+            Assert.Equal(events.Count(e => e.Kind == BattleFlowEventKind.UnitDefeated && e.SourceId == id), stats.GetProperty("kills").GetInt32());
+        }
         Assert.False(JsonSerializer.SerializeToElement(room.Read(events[0].Sequence), TowerCatalog.Json).TryGetProperty("openingSnapshot", out _));
         if (level == 1)
         {

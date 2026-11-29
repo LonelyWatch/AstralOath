@@ -41,6 +41,8 @@ namespace AstralOath.Client.Summon
         private SummonReward displayedReward;
         private SummonSkillLoop.Player featuredSkill;
         private UIPageLayers layers;
+        private GameObject openOverlay;
+        public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         private string wishRoleFilter;
         private HeroRosterPortrait[] wishPortraits;
         private SummonPresentation.Player player;
@@ -390,7 +392,8 @@ namespace AstralOath.Client.Summon
             quote = null;
             request.channel = currentChannel?.Invoke() ?? 1;
             api.Pending = request;
-            ReturnFromConfirmation();
+            await ReturnFromConfirmation();
+            token.ThrowIfCancellationRequested();
             await DrawPending(request, token);
         }
 
@@ -580,8 +583,7 @@ namespace AstralOath.Client.Summon
             state = await api.SaveWishesAsync(wishHeroes.OrderBy(id => id, StringComparer.Ordinal).ToArray(),
                 wishArtifacts.OrderBy(id => id, StringComparer.Ordinal).ToArray(), token);
             token.ThrowIfCancellationRequested();
-            ShowPanel(null);
-            RenderMain();
+            if (await FadeOutOverlay()) { ShowPanel(null); RenderMain(); }
         }
 
         private async Task OpenStorage(CancellationToken token)
@@ -890,8 +892,9 @@ namespace AstralOath.Client.Summon
             }
         }
 
-        private Task ClosePanel(CancellationToken token)
+        private async Task ClosePanel(CancellationToken token)
         {
+            if (!await FadeOutOverlay() || token.IsCancellationRequested) return;
             showingDetail = false;
             quote = null;
             if (lastReceipt != null)
@@ -902,7 +905,14 @@ namespace AstralOath.Client.Summon
             }
             ShowPanel(null);
             SetStatus(null);
-            return Task.CompletedTask;
+        }
+
+        private async Task<bool> FadeOutOverlay()
+        {
+            var closing=openOverlay;
+            if (!closing) return true;
+            if (FadePanel!=null && !await FadePanel(closing,false)) return false;
+            return closing==openOverlay && !screen.Token.IsCancellationRequested;
         }
 
         private void ShowPanel(string active)
@@ -911,29 +921,37 @@ namespace AstralOath.Client.Summon
             switch (active)
             {
                 case null:
+                    openOverlay=null;
                     layers.ShowPage(view.Panel("mainPage"));
                     break;
                 case "resultPanel":
                 case "revealPanel":
+                    openOverlay=null;
                     layers.ShowPage(view.Panel(active));
                     break;
                 case "confirmPanel":
-                    layers.ShowOverlay(view.Panel(active), () =>
+                    openOverlay=view.Panel(active);
+                    layers.ShowOverlay(openOverlay, () =>
                     {
                         quote = null;
-                        ReturnFromConfirmation();
-                        return Task.CompletedTask;
+                        return ReturnFromConfirmation();
                     });
+                    if(FadePanel!=null)_=FadePanel(openOverlay,true);
                     break;
                 default:
-                    layers.ShowOverlay(view.Panel(active), () => ClosePanel(screen.Token));
+                    openOverlay=view.Panel(active);
+                    layers.ShowOverlay(openOverlay, () => ClosePanel(screen.Token));
+                    if(FadePanel!=null)_=FadePanel(openOverlay,true);
                     break;
             }
             UpdateFeaturedSkill();
             if (active != "revealPanel") revealPortrait?.SetVisible(false);
         }
 
-        private void ReturnFromConfirmation() => ShowPanel(lastReceipt == null ? null : "resultPanel");
+        private async Task ReturnFromConfirmation()
+        {
+            if(await FadeOutOverlay())ShowPanel(lastReceipt == null ? null : "resultPanel");
+        }
 
         private string Name(string kind, string id)
         {

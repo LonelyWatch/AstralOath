@@ -50,6 +50,7 @@ namespace AstralOath.Editor
 
         private static GameObject BuildHeroInventory()
         {
+            BuildBagFilterTabPrefab();
             var root = Root("HeroInventory");
             var bag = Area(root, "Bag", 0, 0, 1, 1);
             var bagBindings = BuildNativeHeroBag(bag);

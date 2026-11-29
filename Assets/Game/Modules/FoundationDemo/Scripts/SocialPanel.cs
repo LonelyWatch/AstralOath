@@ -15,6 +15,8 @@ namespace AstralOath.Client.FoundationDemo
         private readonly WindowCoordinator windows;
         private readonly GameObject portal;
         private readonly SynchronizationContext context;
+        private readonly WindowFade fade;
+        private bool closing, presented;
         private CancellationTokenRegistration cancelled;
         private bool disposed;
         internal bool IsOpen => !disposed;
@@ -22,6 +24,9 @@ namespace AstralOath.Client.FoundationDemo
         internal Transform Parent => portal.transform;
 
         internal SocialPanel(Transform parent, int sortingOrder, CancellationToken owner)
+            : this(parent, sortingOrder, owner, true) { }
+
+        internal SocialPanel(Transform parent, int sortingOrder, CancellationToken owner, bool fadePortal)
         {
             owner.ThrowIfCancellationRequested();
             context = SynchronizationContext.Current;
@@ -37,6 +42,8 @@ namespace AstralOath.Client.FoundationDemo
             var canvas = portal.GetComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
+            if (fadePortal)
+                fade = new WindowFade(portal.AddComponent<CanvasGroup>(),lifetime.Token);
             cancelled = owner.Register(() =>
             {
                 if (context == null || context == SynchronizationContext.Current) Dispose();
@@ -46,14 +53,37 @@ namespace AstralOath.Client.FoundationDemo
 
         internal async Task OpenAsync(Func<BindingScope, Task> open)
         {
-            try { await windows.ShowPageAsync(open); }
+            if (fade != null) Canvas.preWillRenderCanvases += Present;
+            try { await windows.ShowPageAsync(open); Present(); }
             catch { Dispose(); throw; }
+        }
+
+        private void Present()
+        {
+            if (fade == null || presented || closing || disposed) return;
+            foreach (Transform child in portal.transform)
+            {
+                if (!child.gameObject.activeInHierarchy) continue;
+                presented = true;
+                Canvas.preWillRenderCanvases -= Present;
+                _ = fade.EnterAsync();
+                break;
+            }
+        }
+
+        internal async void Close()
+        {
+            if (closing || disposed) return;
+            closing = true;
+            if (fade != null && presented) await fade.ExitAsync();
+            Dispose();
         }
 
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
+            Canvas.preWillRenderCanvases -= Present;
             cancelled.Dispose();
             try { lifetime.Dispose(); }
             finally

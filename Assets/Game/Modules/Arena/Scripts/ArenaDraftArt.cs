@@ -36,6 +36,8 @@ namespace AstralOath.Client.Arena
 
         public NativeEffect[] BluePick = Array.Empty<NativeEffect>(), RedPick = Array.Empty<NativeEffect>();
         public NativeEffect FinalBan, BlueGuide, RedGuide, Preban;
+        public NativeEffect FormationBack, FormationFront;
+        public Texture2D FormationStar;
         public TextAsset PrebanFlashParticles;
         public Texture2D[] ParticleTextures = Array.Empty<Texture2D>();
         public Hero[] Heroes = Array.Empty<Hero>();

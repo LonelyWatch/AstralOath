@@ -22,6 +22,7 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] internal TextAsset hudScoreLayout;
         [SerializeField] internal BattleHudPreview.SpineEffect arrivalWarning, arrivalDust;
         [SerializeField] internal GameObject resultPrefab;
+        [SerializeField] internal Sprite[] resultStatIcons, resultKills;
         [SerializeField] internal AudioClip resultVictory, resultDefeat;
         [SerializeField] internal BattleHudPreview.SpineEffect resultEmblem;
 
@@ -32,7 +33,7 @@ namespace AstralOath.Client.BattleScene
             public string yourTurn, opponentTurn, localPlayer, opponentPlayer;
             public string clockUnavailable;
             public string invalidCommand, skillOnCooldown, presentationPending;
-            public string resultDetails, resultConfirm, resultClose, resultDraw, resultTurn, resultHealth;
+            public string resultDetails, resultConfirm, resultClose, resultDraw, resultAll, resultAmounts, resultSupport, resultMvp, resultKillCount;
 
             internal static Copy Load(TextAsset text)
             {

@@ -40,14 +40,14 @@ internal sealed class MerurinStore(IConfiguration config, SummonCatalog calendar
             }
         }
 
-        var rewards = MerurinCalendar.Rewards;
         bool available = !previous.HasValue || previous.Value < today;
-        if (available && claimed == rewards.Length)
+        if (available && claimed == MerurinCalendar.CycleLength)
         {
             cycle++;
             claimed = 0;
         }
         if (previous.HasValue && today.DayNumber - previous.Value.DayNumber > 1) streak = 0;
+        var rewards = await MerurinCalendar.Read(db, tx, player, cycle, claimed, ct);
         if (available && claim != null)
         {
             var reward = rewards[claimed++];

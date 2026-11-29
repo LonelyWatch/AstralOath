@@ -366,11 +366,20 @@ namespace AstralOath.Client.Tests
             yield return null;
             var detailsButton = map.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button").GetComponent<GameButton>();
             var details = map.transform.Find("Combat Readiness/Live Readiness/Readiness Details");
+            if (!string.IsNullOrWhiteSpace(output))
+                Capture(raycaster.eventCamera, output, "battle-readiness-closed.png");
             Click(detailsButton, raycaster, eventSystem);
             Assert.That(details.gameObject.activeInHierarchy, Is.True);
             Assert.That(details.GetComponentsInChildren<GameText>().Any(text => text.text.Contains("100")), Is.True);
             if (!string.IsNullOrWhiteSpace(output))
+            {
+                var backdrop = details.Find("Details Background").GetComponent<Image>();
+                float fadeDeadline = Time.realtimeSinceStartup + 3f;
+                while (backdrop.color.a < .999f && Time.realtimeSinceStartup < fadeDeadline)
+                    yield return null;
+                Assert.That(backdrop.color.a, Is.GreaterThanOrEqualTo(.999f));
                 Capture(raycaster.eventCamera, output, "battle-readiness-details.png");
+            }
             Click(detailsButton, raycaster, eventSystem);
             Assert.That(details.gameObject.activeInHierarchy, Is.False);
             Assert.That(initial.GetUnit(initial.CurrentActorId).Slot.Side, Is.EqualTo(BattleSide.Ally));

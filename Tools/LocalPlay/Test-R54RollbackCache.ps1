@@ -1,36 +1,49 @@
 #requires -Version 7.4
+param([ValidateSet(54,55)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 . (Join-Path $PSScriptRoot 'LocalUpgrade.Process.ps1')
 . (Join-Path $PSScriptRoot 'LocalUpgrade.Cache.ps1')
-$evidence=Join-Path $repo '.artifacts/arena-r54'
+$previous=$ContentVersion-1
+$evidence=Join-Path $repo ".artifacts/arena-r$ContentVersion"
 $nativeStore=Join-Path $evidence ('rollback-rehearsal/'+[guid]::NewGuid().ToString('N'))
-$upgradePrivate=Join-Path $evidence 'private/upgrade'
-$pin=Get-Content -Raw -LiteralPath (Join-Path $repo '.artifacts/windows-r53/local/trial-identity.json') | ConvertFrom-Json
-$native53=Join-Path 'D:/AstralOathData/windows-native/LocalLow/AstralOath/AstralOath/FoundationContent' "$($pin.baselineId)/releases/53"
+$saved=Join-Path $evidence 'private/upgrade'
+$pin=Get-Content -Raw -LiteralPath (Join-Path $repo ".artifacts/windows-r$previous/local/trial-identity.json") | ConvertFrom-Json
+$cache=Join-Path 'D:/AstralOathData/windows-native/LocalLow/AstralOath/AstralOath/FoundationContent' $pin.baselineId
+$original=Join-Path $cache "releases/$previous"
+$upgradePrivate=Join-Path $nativeStore 'cache-copy'
+[IO.Directory]::CreateDirectory($upgradePrivate) | Out-Null
+foreach ($name in @('active-release','code-boot.state')) {
+    $old=Join-Path $saved "$name.r$previous"
+    if (!(Test-Path -LiteralPath $old)) {
+        if ((Get-Content -LiteralPath (Join-Path $cache 'active-release') -TotalCount 1) -cne [string]$previous) {throw 'Source version has no saved native state.'}
+        $old=Join-Path $cache $name
+    }
+    [IO.File]::Copy($old,(Join-Path $upgradePrivate "$name.r$previous"))
+}
 [IO.Directory]::CreateDirectory((Join-Path $nativeStore 'releases')) | Out-Null
-New-Item -ItemType Junction -Path (Join-Path $nativeStore 'releases/53') -Target $native53 | Out-Null
+New-Item -ItemType Junction -Path (Join-Path $nativeStore "releases/$previous") -Target $original | Out-Null
 $pointer=Join-Path $nativeStore 'active-release'
 foreach ($f in @('install.lock','code-boot.state.startup.lock','code-boot.state.lock','code-boot.state')) {
     [IO.File]::WriteAllBytes((Join-Path $nativeStore $f),[byte[]]@())
 }
-[IO.File]::WriteAllLines($pointer,@('55','54'))
+[IO.File]::WriteAllLines($pointer,@([string]($ContentVersion+1),[string]$ContentVersion))
 $refused=$false
 try {Restore-R53ClientState $pin} catch {$refused=$_.Exception.Message -like 'Unexpected native cache lineage*'}
-if (!$refused -or (Get-Content -LiteralPath $pointer -TotalCount 1) -cne '55') {throw 'Unexpected cache lineage was not safely rejected.'}
-[IO.File]::WriteAllLines($pointer,@('54','53'))
+if (!$refused -or (Get-Content -LiteralPath $pointer -TotalCount 1) -cne [string]($ContentVersion+1)) {throw 'Unexpected cache lineage was not safely rejected.'}
+[IO.File]::WriteAllLines($pointer,@([string]$ContentVersion,[string]$previous))
 $lease=[IO.File]::Open((Join-Path $nativeStore 'install.lock'),'Open','ReadWrite','None')
 try {
     $refused=$false
     try {Restore-R53ClientState $pin} catch {$refused=$_.Exception.GetBaseException() -is [IO.IOException]}
-    if (!$refused -or (Get-Content -LiteralPath $pointer -TotalCount 1) -cne '54') {throw 'Active cache lease was not respected.'}
+    if (!$refused -or (Get-Content -LiteralPath $pointer -TotalCount 1) -cne [string]$ContentVersion) {throw 'Active cache lease was not respected.'}
 } finally {$lease.Dispose()}
 Restore-R53ClientState $pin
 foreach ($name in @('code-boot.state','active-release')) {
-    if ((Get-FileHash -LiteralPath (Join-Path $nativeStore $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $upgradePrivate "$name.r53")).Hash) {throw 'Rollback did not reproduce original boot state.'}
+    if ((Get-FileHash -LiteralPath (Join-Path $nativeStore $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $upgradePrivate "$name.r$previous")).Hash) {throw 'Rollback did not reproduce original boot state.'}
 }
 Restore-R53ClientState $pin
-$manifest=Get-Content -Raw -LiteralPath (Join-Path $native53 'manifest.json') | ConvertFrom-Json
-[ordered]@{utc=[datetime]::UtcNow;version=53;checkedSignedFiles=$manifest.files.Count;isolatedPointerRestored=$true;bootJournalRestored=$true;unknownLineageRefused=$true;concurrentInstallRefused=$true;secondRestoreNoop=$true} |
+$manifest=Get-Content -Raw -LiteralPath (Join-Path $original 'manifest.json') | ConvertFrom-Json
+[ordered]@{utc=[datetime]::UtcNow;version=$previous;checkedSignedFiles=$manifest.files.Count;isolatedPointerRestored=$true;bootJournalRestored=$true;unknownLineageRefused=$true;concurrentInstallRefused=$true;secondRestoreNoop=$true} |
     ConvertTo-Json | Tee-Object -FilePath (Join-Path $evidence 'rollback-cache-rehearsal.json')

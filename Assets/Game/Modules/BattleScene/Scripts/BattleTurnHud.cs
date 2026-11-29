@@ -119,7 +119,7 @@ namespace AstralOath.Client.BattleScene
             closeDetailsButton = closeSurface.gameObject.AddComponent<GameButton>();
             closeDetailsButton.targetGraphic = closeSurface;
             closeDetailsButton.transition = Selectable.Transition.None;
-            // bg_glow is a vertical source gradient rotated across the screen, with a stretched opaque cap.
+            // The translucent center strip of bg_glow stretches horizontally after the 90-degree rotation.
             const float glowWidth = 209f * 5.5f * SourceScale;
             detailsBackdrop = Rect(details, "Details Background", new Vector2(glowWidth * .5f, 540f),
                 new Vector2(800f * SourceScale, glowWidth)).gameObject.AddComponent<Image>();

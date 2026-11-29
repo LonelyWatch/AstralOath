@@ -188,6 +188,22 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void ExpandedBackdropUsesTheOriginalTranslucentGradientBand()
+        {
+            root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button")
+                .GetComponent<GameButton>().onClick.Invoke();
+            Invoke("Tick", 2f);
+            var image = details.Find("Details Background").GetComponent<Image>();
+            Assert.That(image.sprite.name, Is.EqualTo("_grow_s_white"));
+            Assert.That(image.type, Is.EqualTo(Image.Type.Sliced));
+            Assert.That(image.sprite.border, Is.EqualTo(new Vector4(6, 74, 6, 32)));
+            Assert.That(image.rectTransform.localEulerAngles.z, Is.EqualTo(90f).Within(.01f));
+            Assert.That(image.pixelsPerUnitMultiplier, Is.EqualTo(1f / 8.25f).Within(.0001f));
+            Assert.That((Color32)image.color, Is.EqualTo(new Color32(23, 29, 35, 255)));
+            Assert.That(image.raycastTarget, Is.False);
+        }
+
+        [Test]
         public void DetailsUsesOriginalRowStructureAndOutsideClickClosesIt()
         {
             var button = root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button").GetComponent<GameButton>();

@@ -1,0 +1,26 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ui_hero_config_poseff_back",
+      "ani": "intro,loop",
+      "z": "-3",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "ui_hero_config_bar_pati1",
+      "z": "-1",
+      "delay": "500",
+      "format": "particle",
+      "attach": "ui_hero_config_poseff_back/pati1"
+    },
+    {
+      "source": "ui_hero_config_bar_pati1",
+      "z": "-1",
+      "delay": "500",
+      "format": "particle",
+      "attach": "ui_hero_config_poseff_back/pati2"
+    }
+  ]
+}

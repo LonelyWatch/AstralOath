@@ -9,4 +9,6 @@
 
 迁移 029 新建 `merurin_attendance_claim`。玩家、区服与服务日组成主键，每次领取记录实际物品、数量、周期、当天格子和连续天数。服务器持有玩家锁，共用背包和召唤钱包的奖励入账事务，最后记录 `attendance.merurin.claim` 审计。余额超限会一起回滚，当天仍可领取。[配置与录像依据](../../../Config/Attendance/README.md)
 
-真实 MySQL 用例覆盖两个账号隔离、三次并发领取、日界前后一秒、拒绝昨日请求、漏签后继续、28 格循环、背包及钱包总额、余额超限回滚。[AttendanceTests.cs](../../Tests/AttendanceTests.cs)
+迁移 030 创建两张配置表并为已有领取记录关联物品定义。运行账号需要对 `merurin_attendance_reward_config` 和 `merurin_attendance_item_config` 的 SELECT 权限，调整配置由运维账号执行。GET 和 POST 在各自事务内查询最新配置。已领格子的物品 ID 和数量读取同周期的领取记录。日历缺少天数或配置不支持的钱包键时，两个接口都返回 503 `attendance_config_invalid`。
+
+真实 MySQL 用例覆盖两个账号隔离、并发及重试、日界、漏签、周期、余额超限回滚、在线调整物品与数量后实际入账、历史已领格子，以及配表缺行时拒绝发奖。[AttendanceTests.cs](../../Tests/AttendanceTests.cs)

@@ -301,6 +301,7 @@ namespace AstralOath.Client.FoundationDemo
             await ShowPageWithMail(scope =>
             {
                 var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, art, artifactArt, presentation, featuredLoop, locale, ShowHome, () => chatSession?.Channel ?? 1);
+                binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                 scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });

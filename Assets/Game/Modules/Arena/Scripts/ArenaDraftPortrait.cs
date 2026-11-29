@@ -21,7 +21,7 @@ namespace AstralOath.Client.Arena
         private readonly bool miniature;
         private readonly Vector2? nativeEffectSize;
         private readonly Vector2? effectRightFade;
-        private readonly bool blendCardLight, centralBanLight, turnGuide, prebanCell;
+        private readonly bool blendCardLight, centralBanLight, turnGuide, prebanCell, formationLight;
         private readonly List<Color> guideTints;
         private Mesh guideMesh;
         private RectTransform effectPlacement;
@@ -64,7 +64,7 @@ namespace AstralOath.Client.Arena
 
         internal ArenaDraftPortrait(RawImage output, bool miniature = false, Vector2? nativeEffectSize = null,
             Vector2? effectRightFade = null, bool blendCardLight = false, bool centralBanLight = false,
-            bool turnGuide = false, bool prebanCell = false)
+            bool turnGuide = false, bool prebanCell = false, bool formationLight = false)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
             this.miniature = miniature;
@@ -74,6 +74,7 @@ namespace AstralOath.Client.Arena
             this.effectRightFade = effectRightFade;
             this.blendCardLight = blendCardLight;
             this.centralBanLight = centralBanLight;
+            this.formationLight = formationLight;
             this.turnGuide = turnGuide;
             this.prebanCell = prebanCell;
             if (turnGuide && QualitySettings.activeColorSpace == ColorSpace.Linear)
@@ -167,7 +168,7 @@ namespace AstralOath.Client.Arena
             var track = new ParticleTrack { Particles = particles, Anchor = particleAnchor, Delay = delay, Bone = bone };
             particleTracks.Add(track);
             PositionTrack(track);
-            if (blendCardLight || BanLight)
+            if (blendCardLight || BanLight || formationLight)
                 foreach (var renderer in particleAnchor.GetComponentsInChildren<MeshRenderer>(true))
                     ConfigureEffectLight(renderer, particle: true);
             if (delay == 0f) particles.Play();
@@ -216,6 +217,8 @@ namespace AstralOath.Client.Arena
             // Formation can load four previews in the frame that starts the ban reveal.
             // Keep the stamp's impact visible instead of consuming its whole clip in that frame.
             if (oneShot && BanLight && !prebanCell) unscaledDeltaTime = Mathf.Min(unscaledDeltaTime, .10f);
+            // Mesh and texture allocation can make the first rendered formation frame longer than the flash.
+            if (oneShot && formationLight) unscaledDeltaTime = Mathf.Min(unscaledDeltaTime, .067f);
             float before = player.Time;
             if (unscaledDeltaTime > 0)
             {
@@ -238,6 +241,11 @@ namespace AstralOath.Client.Arena
             {
                 if (completionClip == null)
                 {
+                    if (formationLight)
+                    {
+                        foreach (var track in particleTracks) track.Particles.StopEmission();
+                        if (particleTracks.Exists(track => track.Particles.HasLiveParticles)) return;
+                    }
                     Clear();
                     return;
                 }
@@ -292,7 +300,7 @@ namespace AstralOath.Client.Arena
                 ResetFeedback();
                 ReleaseParticles();
                 if (!stage) CreateStage();
-                material.SetFloat("_PreserveBanLight", BanLight || turnGuide ? 1f : 0f);
+                material.SetFloat("_PreserveBanLight", BanLight || turnGuide || formationLight ? 1f : 0f);
                 player?.Dispose();
                 player = factory.Create(source, stage.transform);
                 player.Root.transform.localScale *= effectScale;
@@ -315,7 +323,7 @@ namespace AstralOath.Client.Arena
 
                 var mesh = player.Root.GetComponent<MeshFilter>().sharedMesh;
                 if (!mesh || mesh.vertexCount == 0) throw new InvalidOperationException("骨骼预览没有可见网格。");
-                if (blendCardLight || BanLight || turnGuide)
+                if (blendCardLight || BanLight || turnGuide || formationLight)
                     ConfigureEffectLight(player.Root.GetComponent<MeshRenderer>(), particle: false);
                 if (guideTints != null)
                 {
@@ -377,9 +385,10 @@ namespace AstralOath.Client.Arena
                 if (layer.GetInt("_DstBlend") != (int)UnityEngine.Rendering.BlendMode.One) continue;
                 layer.SetInt("_SrcAlphaBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
                 layer.SetInt("_DstAlphaBlend", (int)UnityEngine.Rendering.BlendMode.One);
-                // The guide atlas stores the emitted light in its premultiplied RGB.
-                // Let the sRGB sampler decode it directly, including the dim outer halo.
-                if (turnGuide) layer.SetFloat("_PmaSrgb", 0f);
+                // Both native additive atlases store emitted intensity in their premultiplied
+                // RGB. Unpremultiplying widens the faint light far beyond the floor tile.
+                if (turnGuide || formationLight) layer.SetFloat("_PmaSrgb", 0f);
+                if (formationLight) continue;
                 if (!particle)
                 {
                     if (effectPlacement)
@@ -441,7 +450,7 @@ namespace AstralOath.Client.Arena
             camera.allowMSAA = false;
             camera.depth = -100;
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
-            if (nativeEffectSize.HasValue && !turnGuide) material.SetFloat("_SoftEffectEdges", 1f);
+            if (nativeEffectSize.HasValue && !turnGuide && !formationLight) material.SetFloat("_SoftEffectEdges", 1f);
             if (blendCardLight) material.SetFloat("_BlendCardLight", 1f);
 
             if (effectRightFade.HasValue)

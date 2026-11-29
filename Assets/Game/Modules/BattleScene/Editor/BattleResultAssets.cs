@@ -59,42 +59,69 @@ namespace AstralOath.Client.BattleScene.Editor
 
                 var statistics = Rect(rect, "Statistics", center, 0, 0, 0, 0);
                 Stretch(statistics);
+                statistics.gameObject.AddComponent<Canvas>();
+                statistics.gameObject.AddComponent<GraphicRaycaster>();
                 bindings["statistics"] = statistics.gameObject;
                 var shield = ImageAt(statistics, "Shield", null, center, 0, 0, 0, 0);
                 Stretch(shield.rectTransform);
-                shield.color = new Color(0, 0, 0, .76f);
+                shield.color = new Color(0, 0, 0, .865f);
                 shield.raycastTarget = true;
-                var paper = ImageAt(statistics, "Panel", null, center, 0, 0, 920, 470);
-                paper.color = new Color32(22, 29, 38, 252);
-                bindings["title"] = Text(statistics, "Title", center, 0, 190, 640, 54, 35);
-                bindings["turn"] = Text(statistics, "Turn", center, 0, 145, 480, 44, 23);
-                for (int side = 0; side < 2; side++)
+                var outside = shield.gameObject.AddComponent<GameButton>();
+                outside.targetGraphic = shield;
+                outside.transition = Selectable.Transition.None;
+                bindings["close"] = outside;
+                var closeText = Text(statistics, "Close Label", center, 12, -333, 135, 32, 16);
+                closeText.color = Color.gray;
+                bindings["closeLabel"] = closeText;
+                ImageAt(statistics, "Close Icon", "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etcclose.png", center, -42, -333, 14, 14).color = Color.gray;
+                var paper = ImageAt(statistics, "Panel", "Assets/Game/Modules/Arena/Res/Textures/renew_popup_bg_alpha.png", center, 0, 10, 980, 622);
+                paper.type = Image.Type.Sliced;
+                paper.pixelsPerUnitMultiplier = 1f / 1.5f;
+                paper.raycastTarget = true;
+                var frame = paper.rectTransform;
+                var title = Text(frame, "Title", center, -353, 266, 198, 52, 26);
+                title.alignment = TextAlignmentOptions.MidlineLeft;
+                bindings["title"] = title;
+                for (int i = 0; i < 4; i++)
                 {
-                    float x = side == 0 ? -215 : 215;
-                    var heading = Text(statistics, side == 0 ? "Allies" : "Enemies", center, x, 90, 410, 50, 25);
-                    heading.color = side == 0 ? new Color32(133, 211, 255, 255) : new Color32(255, 172, 156, 255);
-                    bindings[side == 0 ? "allies" : "enemies"] = heading;
-                    for (int i = 0; i < 4; i++)
-                        bindings["unit" + (4 * side + i)] = Text(statistics, "Unit " + (4 * side + i), center,
-                            x, 37 - 44 * i, 415, 43, 22);
+                    ImageAt(frame, "Grid " + i, null, center, 0, -53 + i * 73, 904, 1).color = new Color(1, 1, 1, .055f);
                 }
-                Button(statistics, "close", center, 0, -177, 180, 65, false);
+                var divider = ImageAt(frame, "Title Divider", Common + "FeatureNotice/_bar_23.png", center, 0, 241, 920, 12);
+                divider.type = Image.Type.Sliced;
+                divider.pixelsPerUnitMultiplier = 1f / 1.5f;
+                for (int i = 0; i < 3; ++i)
+                {
+                    var tab = ImageAt(frame, "Tab " + i, null, center, 17 + i * 170, 267, 169, 54);
+                    tab.color = Color.clear;
+                    tab.raycastTarget = true;
+                    var control = tab.gameObject.AddComponent<GameButton>();
+                    control.transition = Selectable.Transition.None;
+                    bindings["tab" + i] = control;
+                    bindings["selected" + i] = ImageAt(tab.rectTransform, "Selected", "Assets/Game/Modules/Arena/Res/Textures/Draft/_tap_select_blue2.png",
+                        center, 0, 0, 169, 54).gameObject;
+                    bindings["tabLabel" + i] = Text(tab.rectTransform, "Label", center, 0, -2, 168, 50, 20);
+                }
+                var columnPrefab = ColumnPrefab();
+                for (int i = 0; i < 8; i++)
+                {
+                    var node = (GameObject)PrefabUtility.InstantiatePrefab(columnPrefab, frame);
+                    node.name = "Hero Statistics " + i;
+                    ((RectTransform)node.transform).anchoredPosition = new Vector2(-390 + 110 * i, -232) * 1.5f;
+                    bindings["unit" + i] = node.GetComponent<BindingMap>();
+                }
                 statistics.gameObject.SetActive(false);
-                var data = new SerializedObject(root.GetComponent<BindingMap>());
-                var entries = data.FindProperty("entries");
-                entries.arraySize = bindings.Count;
-                int index = 0;
-                foreach (var binding in bindings)
-                {
-                    var item = entries.GetArrayElementAtIndex(index++);
-                    item.FindPropertyRelative("key").stringValue = binding.Key;
-                    item.FindPropertyRelative("component").objectReferenceValue = binding.Value;
-                }
-                data.ApplyModifiedPropertiesWithoutUndo();
+                SaveMap(root, bindings);
                 UIViewRegistry.ValidatePrefab<BattleResult>(root);
                 var prefab = PrefabUtility.SaveAsPrefabAsset(root, Module + "Res/Prefab/BattleResult.prefab");
                 var config = new SerializedObject(Load<BattleOnlineTransitionAssets>(Module + "Configs/AstralOathOnlineTransition.asset"));
                 config.FindProperty("resultPrefab").objectReferenceValue = prefab;
+                var icons = new[] { "win_plus", "def_plus", "damage", "taken", "recovery", "weak", "strengthen", "rebirth" };
+                var iconList = config.FindProperty("resultStatIcons");
+                iconList.arraySize = icons.Length;
+                for (int i = 0; i < icons.Length; i++) iconList.GetArrayElementAtIndex(i).objectReferenceValue = Load<Sprite>(Art + "battle_pvp_icon_" + icons[i] + ".png");
+                var kills = config.FindProperty("resultKills");
+                kills.arraySize = 6;
+                for (int i = 0; i < 6; i++) kills.GetArrayElementAtIndex(i).objectReferenceValue = Load<Sprite>(Art + "_battle_pvp_" + (i + 1) + "kill.png");
                 config.FindProperty("resultVictory").objectReferenceValue = Load<AudioClip>(Module + "Res/Sounds/PvpGate/ResultVictory.wav");
                 config.FindProperty("resultDefeat").objectReferenceValue = Load<AudioClip>(Module + "Res/Sounds/PvpGate/ResultDefeat.wav");
                 var emblem = config.FindProperty("resultEmblem");
@@ -104,6 +131,57 @@ namespace AstralOath.Client.BattleScene.Editor
                 emblem.FindPropertyRelative("page").objectReferenceValue = Load<Texture2D>(source + ".png");
                 config.ApplyModifiedPropertiesWithoutUndo();
                 AssetDatabase.SaveAssetIfDirty(config.targetObject);
+
+                GameObject ColumnPrefab()
+                {
+                    var column = new GameObject("BattleResultColumn", typeof(RectTransform), typeof(BindingMap));
+                    try
+                    {
+                        var columnMap = new Dictionary<string, Object>();
+                        var body = (RectTransform)column.transform;
+                        body.sizeDelta = new Vector2(110, 100) * 1.5f;
+                        ImageAt(body, "Base", Hud + "_hero_s_bg_ally.png", center, 0, 0, 94, 94);
+                        columnMap["face"] = ImageAt(body, "Face", null, center, 0, 0, 92, 92);
+                        columnMap["frame"] = ImageAt(body, "Frame", Hud + "cm_hero_circool1.png", center, 0, 0, 96, 96);
+                        var percent = Text(body, "Percent", center, 0, 85, 83, 35, 22);
+                        percent.fontStyle = FontStyles.Bold;
+                        columnMap["percent"] = percent;
+                        var hour = ImageAt(body, "Order", Art + "cm_icon_etctime3.png", center, -34, 85, 26, 33);
+                        columnMap["turn"] = hour.gameObject;
+                        var ordinal = Text(hour.rectTransform, "Ordinal", center, 0, 0, 22, 24, 16);
+                        ordinal.color = Color.black;
+                        columnMap["turnLabel"] = ordinal;
+                        var mvp = ImageAt(body, "MVP", Common + "_btn_small_white.png", center, 0, -46, 39, 22);
+                        mvp.color = new Color32(203, 162, 98, 255);
+                        columnMap["mvp"] = mvp.gameObject;
+                        var mvpLabel = Text(mvp.rectTransform, "MVP Label", center, 0, 0, 40, 23, 16);
+                        mvpLabel.color = Color.black;
+                        columnMap["mvpLabel"] = mvpLabel;
+                        columnMap["kill"] = ImageAt(body, "Kills", null, center, 0, 52, 79, 23);
+                        var overflow = Text(body, "Kills Overflow", center, 0, 52, 102, 26, 22);
+                        overflow.color = new Color32(255, 182, 54, 255);
+                        columnMap["killOverflow"] = overflow;
+                        for (int i = 0; i < 3; ++i)
+                        {
+                            var track = Rect(body, "Metric " + i, center, 0, 108, 0, 0);
+                            track.localRotation = Quaternion.Euler(0, 0, 90);
+                            columnMap["track" + i] = track;
+                            var bar = ImageAt(track, "Bar", Art + "_progress_bar2.png", center, 0, 0, 2, 7);
+                            bar.rectTransform.pivot = new Vector2(0, .5f);
+                            columnMap["bar" + i] = bar.rectTransform;
+                            var icon = ImageAt(track, "Icon", null, center, 0, 0, 30, 30);
+                            icon.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+                            columnMap["icon" + i] = icon;
+                            var amount = Text(track, "Amount", center, 0, 0, 120, 23, 17);
+                            amount.alignment = TextAlignmentOptions.MidlineLeft;
+                            amount.rectTransform.pivot = new Vector2(0, .5f);
+                            columnMap["amount" + i] = amount;
+                        }
+                        SaveMap(column, columnMap);
+                        return PrefabUtility.SaveAsPrefabAsset(column, Module + "Res/Prefab/BattleResultColumn.prefab");
+                    }
+                    finally { Object.DestroyImmediate(column); }
+                }
 
                 GameText Text(RectTransform parent, string name, Vector2 anchor, float x, float y, float w, float h, float size)
                 {
@@ -134,6 +212,21 @@ namespace AstralOath.Client.BattleScene.Editor
                 }
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        private static void SaveMap(GameObject root, Dictionary<string, Object> bindings)
+        {
+            var data = new SerializedObject(root.GetComponent<BindingMap>());
+            var entries = data.FindProperty("entries");
+            entries.arraySize = bindings.Count;
+            int index = 0;
+            foreach (var binding in bindings)
+            {
+                var item = entries.GetArrayElementAtIndex(index++);
+                item.FindPropertyRelative("key").stringValue = binding.Key;
+                item.FindPropertyRelative("component").objectReferenceValue = binding.Value;
+            }
+            data.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static RectTransform Rect(RectTransform parent, string name, Vector2 anchor, float x, float y, float w, float h)

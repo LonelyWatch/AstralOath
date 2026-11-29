@@ -25,20 +25,18 @@ namespace AstralOath.Editor
             bindings.Add(("artifactClassStrip",strip));
             for (int index = 0; index < 8; ++index)
             {
-                float center = 183 + 75 * index;
-                var key = "artifactFilter" + index;
-                var symbol=(RectTransform)chrome.Find("Category " + index + " icon");
-                var highlight=(RectTransform)chrome.Find("Category " + index + " selected");
-                foreach (var part in new [] { symbol, highlight })
-                {
-                    part.SetParent(strip,false);
-                    part.anchoredPosition-=new Vector2(stripLeft,-stripTop)*BagDesignScale;
-                }
-                var filter = Button(BagArea(strip, key, center-stripLeft-37.5f, 0, 75, 58), null, Color.clear);
-                bindings.Add((key, filter));
-                bindings.Add(("artifactFilterActive" + index,highlight.GetComponent<Image>()));
+                var tab = chrome.Find("Category " + index).GetComponent<BindingMap>();
+                var rect = (RectTransform)tab.transform;
+                rect.SetParent(strip,false);
+                rect.anchoredPosition -= new Vector2(stripLeft,-stripTop)*BagDesignScale;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                var button = tab.Require<GameButton>("button");
+                button.enabled = true;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(button);
+                bindings.Add(("artifactFilter" + index,button));
+                bindings.Add(("artifactFilterActive" + index,tab.Require<Image>("selected")));
                 if (index > 0)
-                    bindings.Add(("artifactClassIcon" + index, symbol.GetComponent<Image>()));
+                    bindings.Add(("artifactClassIcon" + index,tab.Require<Image>("icon")));
             }
 
             var sortLabel = (GameText)bindings.Find(item => item.Key == "bagArtifactSortLabel").Target;

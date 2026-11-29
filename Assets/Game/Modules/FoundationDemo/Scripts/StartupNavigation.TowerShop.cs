@@ -78,6 +78,7 @@ namespace AstralOath.Client.FoundationDemo
                         "help"=>ShowFeatureNoticeAsync(locale.Resolve("tower.title"),locale.Resolve("tower.formation_help"),scope.Token),
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
+                binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.ShowHero = (id, level, ct) => OpenCatalogInformationAsync(true, id, ct, level);
                 return binder.OpenAsync(scope);
             });
@@ -141,6 +142,7 @@ namespace AstralOath.Client.FoundationDemo
                         firstReads.ReconcileEquipment();
                         return result;
                     },back);
+                binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.Navigate=(key,ct) => key switch
                 {
                     "more" => OpenMore(ct), "bag" => OpenInventory(false,ct),

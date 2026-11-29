@@ -1,6 +1,12 @@
 # BattleScene
 
-普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效，可查看本场双方的剩余生命，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../docs/delivery/2026-11-21-result-r24.md)。
+普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效。点击「战斗结果」可查看双方的贡献统计，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../docs/delivery/2026-11-21-result-r24.md)。
+
+2026-11-28 20:01 录屏在 05:04.5、05:05.6、05:07.4 展示「全体」「伤害量和恢复量」「战斗支援」。统计页使用原包 `result_stat.csb`、`result_stat_item.csb` 的布局和美术，八个位置嵌套同一个 `BattleResultColumn.prefab`。己方白框、对方红框，头像上方显示当前页签的队内占比、首次行动回合和个人击杀数，胜方最高贡献者显示 MVP。点击面板外可回到结算。该片段的客户端构建号及录制倍速未确认。[全体原帧](../../../../.artifacts/battle-result-stat/reference-304.5.jpg) · [伤害与恢复原帧](../../../../.artifacts/battle-result-stat/reference-305.6.jpg) · [支援原帧](../../../../.artifacts/battle-result-stat/reference-307.4.jpg)
+
+伤害、承伤、治疗、减益、增益、复活和击杀均取服务端逐人快照。本项目「全体」的进攻项合计伤害和施加减益的次数，防守项合计承伤、治疗、施加增益和复活次数。页签按双方各自总量计算队内占比，以同页双方最大单项作柱高标尺。原录屏能确认「全体」的布局和两色贡献值，该片段未给出评分权重。切换账号视角时，头像和各项数值随角色换边。[实战事件对照](../../../../.artifacts/battle-result-stat/isolated-http.json)
+
+打开统计会冻结并隐藏胜败徽章的 Spine 网格，关窗后继续同一待机动作。Unity PlayMode 已分别检查胜、负、平局以及关闭统计时的音轨。模拟战的两端和服务重启后的快照对照由 `ArenaDraftTests.TwoSeatsDraftPrivatelyAndBattleRetainsCommandsAcrossRestart` 覆盖，竞技场还有零操作开场即败与实际 HTTP 挑战的样本。[实测全体](../../../../.artifacts/r55-verification/result/Statistics-0.png) · [实测伤害和恢复](../../../../.artifacts/r55-verification/result/Statistics-1.png) · [实测战斗支援](../../../../.artifacts/r55-verification/result/Statistics-2.png)
 
 普通竞技场若由守方先手，初次读取零游标时可同时收到自动行动前的权威 `openingSnapshot`、当前快照和连续事件。入场时按前一快照放置存活角色并显示开场神器，入场动画结束后，超出其事件游标的技能、受击与死亡交给现有行动队列顺序播放。即使守方在玩家首回合前全灭玩家队伍，也须等动作完成才出现失败徽章。重复轮询使用已消费的最新游标；重连或事件截断直接恢复服务端当前状态。
 
@@ -173,6 +179,10 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 双方各四个站位使用同一个 BattleActor 预制体。退出 Play，在场景里选中站位下的实例并修改 `Hero Id`，再运行场景。模型、技能图、头像和音频引用由配表与导入清单生成，`Tools/战斗场景/更新角色资源引用` 可更新现有场景的引用。主动技能按权威流程提交，被动槽按配表触发。十人名单、使用方式、源差异和回归见[十名角色接入](../../../../docs/delivery/2026-11-13-ten-hero-roster.md)。
 
 技能、头顶状态与行动条长按共用 Common 弹板。折叠行动条时只更新可见头像和进度，展开时刷新详情行。技能和效果卡的字体、底板及分区按原始 CSB，详见 [录屏和素材对照](../../../../docs/delivery/2026-11-14-battle-inspection-ui.md)。梅赛德丝 S3 立绘及入回合的 Spine 扬尘事件分别见 [立绘](../../../../docs/delivery/2026-11-14-mercedes-s3-cutin.md) 和 [交接帧报告](../../../../docs/delivery/2026-11-14-battle-turn-handoff.md)。
+
+行动顺序展开底板由模拟战、爬塔竞技场共用。原始 `wnd/inbattle_order_detail.csb` 的 `bg_glow` 将 20×113 的 `_grow_s_white` 旋转 90°，颜色为 RGB(23,29,35)。九宫格中心在原图左上坐标 (6,32)，宽 8、高 7，对应 Unity 的左、下、右、上边距 (6,74,6,32)。Linear 项目内对这张小图的透明通道使用与玩家资料页相同的暗面遮盖率转换，保留原色和渐变位置。原角色录像 `s3-readiness.png` 与同场收起帧 `full-field.png`（2608×1200）中，将固定背景区域两帧对照，横坐标 550、950、1350、1750、1950 附近的遮盖率中位数约为 89%、88%、68%、12%、0%。验收可在设置 `ASTRAL_BATTLE_CAPTURE_DIR` 后运行 `PlayableBattleCommitsOnlyAfterTargetAndPlaysSkill`，对比其收起与渐显完成后两张图。
+
+2026-11-29 实测 `.artifacts/r55-verification/battle/battle-readiness-closed.png` 与 `battle-readiness-details.png`。在按高度等比折算的原片横坐标 950、1350、1750、1950，取 y=60 至 310、宽 21 像素色带，按 RGB(23,29,35) 求展开前后的遮盖率中位数，原片约 88%、71%、14%、0%，这轮 Unity 1920×1080 实拍约 89%、73%、15%、0%。源 PNG 与 CSB 通过 `Tools/BattleScene/ImportReadinessHud.py --check` 核对。
 
 长按浮层的世界坐标由角色状态条重投影后传给 Common Binder。独立 Buff 卡在触发图标右上并跟随移动，技能关联效果卡按主框可见边缘对齐。原版帧的测量值与边距见 [长按对照](../../../../docs/delivery/2026-11-14-battle-inspection-ui.md#长按浮层位置和透明度复核)。
 

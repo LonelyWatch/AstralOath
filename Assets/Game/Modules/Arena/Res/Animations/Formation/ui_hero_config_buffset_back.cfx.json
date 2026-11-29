@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ui_hero_config_poseff_back",
+      "ani": "set",
+      "z": "-2",
+      "format": "spine"
+    }
+  ]
+}

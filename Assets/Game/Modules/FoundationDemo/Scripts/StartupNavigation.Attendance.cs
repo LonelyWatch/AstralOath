@@ -20,8 +20,9 @@ namespace AstralOath.Client.FoundationDemo
             const string path = "/api/attendance/merurin";
             try
             {
+                bool newlyClaimed = false;
                 var state=await MerurinAttendanceSession.OpenAsync(automatic,owner,()=>ReadFeature<AttendanceCalendar>(path,null,owner),
-                    Claim,()=>{ReconcileAfterMail();QueueMailRefresh(0);});
+                    Claim,()=>{newlyClaimed=true;ReconcileAfterMail();QueueMailRefresh(0);});
                 if (state == null) return;
                 owner.ThrowIfCancellationRequested();
                 var panel = new SocialPanel(parent,175,owner);
@@ -31,9 +32,9 @@ namespace AstralOath.Client.FoundationDemo
                     var view = await views.CreateAsync<MerurinAttendance>(assets,panel.Parent,scope);
                     var art = await assets.LoadAsync<MerurinAttendanceArt>(MerurinAttendanceArt.Address,scope);
                     scope.Token.ThrowIfCancellationRequested();
-                    new MerurinAttendanceBinder().Open(view,state,art,locale,scope,panel.Dispose,(map,origin,reward)=>
+                    new MerurinAttendanceBinder().Open(view,state,art,locale,scope,panel.Close,(map,origin,reward)=>
                         ItemTooltipBinder.Show(map,origin,locale.Resolve("attendance.reward"),reward.name,reward.description,
-                            375,string.Format(locale.Resolve("attendance.quantity"),reward.quantity)));
+                            375,string.Format(locale.Resolve("attendance.quantity"),reward.quantity),preferRight:true),newlyClaimed);
                 });
             }
             catch (OperationCanceledException) when (owner.IsCancellationRequested) { }

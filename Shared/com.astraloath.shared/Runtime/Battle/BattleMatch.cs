@@ -477,10 +477,38 @@ namespace AstralOath.Shared.Battle
             BattleStatusSnapshot status = null, BattleSide? side = null, BattleOutcome? result = null,
             BattleHitKind hitKind = BattleHitKind.None, BattleEffectRejection? rejection = null,
             bool useSoulBurn = false, int? remainingHealth = null, int? maximumHealth = null,
-            bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0) =>
+            bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0)
+        {
+            if (source != null && byId.TryGetValue(source, out var unit))
+            {
+                switch (kind)
+                {
+                    case BattleFlowEventKind.TurnStarted:
+                        if (unit.Contribution.FirstTurn == 0) unit.Contribution.FirstTurn = turn;
+                        break;
+                    case BattleFlowEventKind.Damage:
+                        byId[target].Contribution.DamageTaken += amount;
+                        if (unit.Unit.Slot.Side != byId[target].Unit.Slot.Side) unit.Contribution.Damage += amount;
+                        break;
+                    case BattleFlowEventKind.Healing:
+                        unit.Contribution.Healing += amount;
+                        break;
+                    case BattleFlowEventKind.UnitDefeated:
+                        if (unit.Unit.Slot.Side != byId[target].Unit.Slot.Side) unit.Contribution.Kills++;
+                        break;
+                    case BattleFlowEventKind.UnitRevived:
+                        unit.Contribution.Revives++;
+                        break;
+                    case BattleFlowEventKind.StatusApplied:
+                        if (BattleSkillResolver.IsHarmful(statusKind.Value)) unit.Contribution.Debuffs++;
+                        else unit.Contribution.Buffs++;
+                        break;
+                }
+            }
             events.Add(new BattleFlowEvent(++eventSequence, turn, kind, source, target, amount, skillId, presentationId,
                 origin, statusKind, status, side, result, hitKind, rejection, useSoulBurn, remainingHealth, maximumHealth,
                 immortalityPreventedLethalDamage, cooldownReduction));
+        }
 
         private sealed class State
         {
@@ -492,6 +520,7 @@ namespace AstralOath.Shared.Battle
             public BattleUnit Unit { get; }
             public string Id => Unit.InstanceId;
             public int Health { get; set; }
+            public BattleContribution Contribution;
             public int InjuryAmount { get; set; }
             public bool IsExtinct { get; set; }
             public bool LethalProtectionConsumed { get; set; }
@@ -515,7 +544,8 @@ namespace AstralOath.Shared.Battle
                 new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(Cooldowns, StringComparer.Ordinal)),
                 Array.AsReadOnly(Statuses.ToArray()), ResourceAmount, InjuryAmount, OpeningAttackBonus,
                 Array.AsReadOnly(TriggeredTurnEffects.ToArray()), ArtifactCounters == null ? null :
-                    new ReadOnlyDictionary<ArtifactCounter, int>(new Dictionary<ArtifactCounter, int>(ArtifactCounters)), IsExtinct, LethalProtectionConsumed);
+                    new ReadOnlyDictionary<ArtifactCounter, int>(new Dictionary<ArtifactCounter, int>(ArtifactCounters)), IsExtinct, LethalProtectionConsumed)
+                { Contribution = Contribution };
         }
     }
 }

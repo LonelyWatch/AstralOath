@@ -13,7 +13,8 @@ namespace AstralOath.Client.Home
     public sealed class MerurinAttendanceBinder
     {
         public void Open(MerurinAttendance view, AttendanceCalendar data, MerurinAttendanceArt art,
-            ILocaleService locale, BindingScope scope, Action close, Action<BindingMap,RectTransform,AttendanceReward> showItem)
+            ILocaleService locale, BindingScope scope, Action close, Action<BindingMap,RectTransform,AttendanceReward> showItem,
+            bool newlyClaimed = false)
         {
             if (data?.rewards?.Length != 28 || data.rewards.Any(r=>r==null) ||
                 !data.rewards.Select(r=>r.day).OrderBy(i=>i).SequenceEqual(Enumerable.Range(1,28)))
@@ -21,6 +22,9 @@ namespace AstralOath.Client.Home
             var map=view.Map;
             var icons=art.icons.ToDictionary(icon=>icon.name,StringComparer.Ordinal);
             var tooltip=map.Require<BindingMap>("itemTooltip");
+            var effect=map.Require<MerurinClaimEffect>("claimEffect");
+            RectTransform claimedItem = null;
+            scope.Add(effect.Stop);
             var portrait=new HeroRosterPortrait(map.Require<RawImage>("portrait"),1024,true,positionOffset:800,framing:.98f);
             scope.Add(portrait.Dispose);
             if(!portrait.Show(art.courier)) throw new InvalidDataException("Missing attendance courier.");
@@ -39,17 +43,19 @@ namespace AstralOath.Client.Home
                 cell.Require<GameText>("quantity").text=reward.quantity==1?"":reward.quantity.ToString("N0",CultureInfo.InvariantCulture);
                 cell.Require<GameObject>("stamp").SetActive(reward.day<=data.claimedDays);
                 var inspect=cell.Require<GameButton>("inspect");
-                Listen(inspect,()=>
+                if (reward.day == data.claimedDays) claimedItem = (RectTransform)inspect.transform;
+                HoldTooltipBinding.Bind(inspect.gameObject,scope,()=>
                 {
                     tooltip.gameObject.SetActive(true);
                     tooltip.Require<Image>("tooltipIcon").sprite=image;
                     tooltip.Require<Image>("tooltipItemBackground").sprite=bg;
                     showItem(tooltip,(RectTransform)inspect.transform,reward);
-                });
+                },()=>tooltip.gameObject.SetActive(false));
             }
-            Listen(tooltip.Require<GameButton>("tooltipClose"),()=>tooltip.gameObject.SetActive(false));
             Listen(map.Require<GameButton>("confirm"),()=>close());
             view.Show();
+            if (newlyClaimed && claimedItem)
+                effect.Play(claimedItem,map.Require<BindingMap>("day"+data.claimedDays).Require<GameObject>("stamp"));
 
             void Listen(GameButton button,UnityAction action)
             {

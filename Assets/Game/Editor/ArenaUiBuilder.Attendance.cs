@@ -21,13 +21,18 @@ namespace AstralOath.Editor
         [MenuItem("Tools/游戏主页/生成梅露铃签到")]
         public static void GenerateMerurinAttendance()
         {
+            GenerateMerurinAttendancePresentation();
+            Save(BuildMailWindow().gameObject, MailWindowPath);
+            Save(BuildHome(), Assets[0].Path);
+            ConfigureCollectors();
+        }
+
+        public static void GenerateMerurinAttendancePresentation()
+        {
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
             labels = JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(row => row.key, row => row.text);
             BuildAttendanceAssets();
-            Save(BuildMailWindow().gameObject, MailWindowPath);
-            Save(BuildHome(), Assets[0].Path);
-            ConfigureCollectors();
         }
 
         private static void BuildAttendanceAssets()
@@ -37,10 +42,11 @@ namespace AstralOath.Editor
             if (!art) { art = ScriptableObject.CreateInstance<MerurinAttendanceArt>(); AssetDatabase.CreateAsset(art, AttendanceArtPath); }
             art.courier = new HomeHeroArt.Hero { id = "npc1004", skeleton = Load<TextAsset>(AttendanceFolder + "npc1004.spine.json"),
                 atlas = Load<TextAsset>(AttendanceFolder + "npc1004.atlas.txt"), page = Load<Texture2D>(AttendanceFolder + "npc1004.png") };
-            var items=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Attendance/merurin.json"))["items"];
             art.fallbackIcon=MailArt("supply_box");
-            art.icons=items.Select(item=>(string)item["icon"]).Distinct(System.StringComparer.Ordinal)
-                .Select(FindRewardIcon).Where(sprite=>sprite).ToArray();
+            // Client art catalog. The server supplies the chosen icon, item and amount for each day.
+            art.icons = new[] { "token_light", "token_gold", "icon_eq_stone_equip_2", "token_ticket_rare",
+                "ma_moragora1", "token_crystal", "ma_elemental_2", "token_ticket_special", "sp_artibox_3",
+                "sp_herobox_3", "token_ticket_moon" }.Select(FindRewardIcon).ToArray();
             art.itemBackgrounds = Enumerable.Range(1,5).Select(n => Load<Sprite>(equipment+"_itembg_stuff_"+n+".png")).ToArray();
             EditorUtility.SetDirty(art);
 
@@ -57,7 +63,7 @@ namespace AstralOath.Editor
             var icon = Picture(item,"Icon",art.icons[0],.04f,.025f,.92f,.92f,true);
             var quantity = Text(item,"Quantity",null,34,-.13f,.72f,1.26f,.32f,Color.white,TextAlignmentOptions.Center);
             quantity.enableWordWrapping=false;
-            AddAttendanceOutline(quantity);
+            quantity.fontSharedMaterial=Load<Material>(AttendanceFolder+"MerurinQuantity.mat");
             var stamp = Area(item,"Claimed",0,0,1,1);
             Paint(stamp,null,new Color32(210,198,162,158));
             Picture(stamp,"Check",Load<Sprite>(Common+"Textures/HeroRoster/cm_icon_check_b.png"),.30f,.30f,.40f,.40f,true).color=new Color32(107,193,27,255);
@@ -103,7 +109,34 @@ namespace AstralOath.Editor
             map.Add(("collected",Text(body,"Rewards received",null,32,.70f,.805f,.28f,.061f,Color.white,TextAlignmentOptions.Center)));
             var confirm=CommonButton(body,"Styles/Blue/ConfirmButton","arena.confirm",939f/1280f,633f/720f,271f/1280f,71f/720f);
             map.Add(("confirm",confirm));
+            var effect = Area(root,"Calendar claim light",0,0,1,1).gameObject.AddComponent<MerurinClaimEffect>();
+            effect.Configure(Load<Texture2D>(AttendanceFolder+"ui_calendar_eff.png"),
+                Load<TextAsset>(AttendanceFolder+"ui_calendar_eff.bytes"));
+            string lightPath=AttendanceFolder+"MerurinClaimLight.mat";
+            var light=AssetDatabase.LoadAssetAtPath<Material>(lightPath);
+            if(!light)
+            {
+                light=new Material(Load<Material>(Common+"Materials/SourceAdditive.mat"));
+                AssetDatabase.CreateAsset(light,lightPath);
+            }
+            // The original additive pass blends in display space over the light calendar paper.
+            light.SetFloat("_BackdropGamma",.78f);
+            EditorUtility.SetDirty(light);
+            AssetDatabase.SaveAssetIfDirty(light);
+            effect.material=light;
+            effect.enabled = false;
+            map.Add(("claimEffect",effect));
             var tip=NestItemTooltip(root);
+            // A held tooltip must not intercept the pointer that opened it.
+            var tipGroup = tip.gameObject.AddComponent<CanvasGroup>();
+            tipGroup.blocksRaycasts = tipGroup.interactable = false;
+            var card = tip.Require<RectTransform>("tooltipPanel");
+            var frame = card.GetComponentInChildren<Image>(true);
+            var underlay = Object.Instantiate(frame,frame.transform.parent,false);
+            underlay.name = "Calendar paper occlusion";
+            underlay.transform.SetAsFirstSibling();
+            underlay.color = new Color32(16,24,33,220);
+            underlay.raycastTarget = false;
             map.Add(("itemTooltip",tip));
             tip.gameObject.SetActive(false);
             Bind(root,map.ToArray());
@@ -121,11 +154,5 @@ namespace AstralOath.Editor
             return paths.Select(AssetDatabase.LoadAssetAtPath<Sprite>).FirstOrDefault(sprite=>sprite);
         }
 
-        private static void AddAttendanceOutline(GameText text)
-        {
-            var outline=text.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0,0,0,.80f);
-            outline.effectDistance = new Vector2(1,-1);
-        }
     }
 }

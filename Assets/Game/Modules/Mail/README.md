@@ -1,5 +1,7 @@
 # Mail
 
+签到与附件共用物品详情窗口。签到优先在按住格子的右侧展开，靠近屏幕边缘时避让；附件沿用原锚点。邮件窗口随所属页面的生命周期淡入淡出，关闭期间拦截输入。[本轮改动与验证](../../../../docs/delivery/2026-11-29-attendance-arena-followup.md)
+
 附件与梅露铃签到的物品详情共同嵌套 `Common/Res/Prefab/ItemTooltip.prefab`。邮件保留原绑定键，物品名、类别、描述、附加数量栏和浮窗避让位置由热更程序集内的 `ItemTooltipBinder` 统一设置。签到通过组合层传入同一面板的显示回调。
 
 11 月 29 日受控 PlayMode 从主页「活动」进入签到，点击第 4 天的誓约书签并关闭说明，验证了同一物品弹板的名称、正文、数量和生命周期。[共享说明实拍](../../../../.artifacts/arena-entry-fix/attendance-captures/inspect-bookmarks.png)

@@ -364,6 +364,10 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("Battle service selected a hero absent from the client catalog.");
             var slot = row["slot"];
             var form = row["form"];
+            var totals = row["contribution"];
+            var contribution = totals == null ? default : new BattleContribution((long)totals["damage"], (long)totals["damageTaken"],
+                (long)totals["healing"], (int)totals["kills"], (int)totals["debuffs"], (int)totals["buffs"],
+                (int)totals["revives"], (int)totals["firstTurn"]);
             return BattlePresentationWire.Unit((string)row["instanceId"], hero, (int)row["level"],
                 ReadEnum<BattleElement>(row["element"]),
                 new BattleSlot(Side(ReadEnum<BattleSide>(slot["side"])), (int)slot["position"]),
@@ -375,7 +379,7 @@ namespace AstralOath.Client.BattleScene
                 ((JObject)row["cooldowns"]).Properties().ToDictionary(item => item.Name, item => (int)item.Value, StringComparer.Ordinal),
                 ((JArray)row["statuses"]).OfType<JObject>().Select(ReadStatus).ToArray(), (int?)(row["resource"] as JObject)?["amount"] ?? 0,
                 (int)row["injuryAmount"], (int)row["openingAttackBonus"], (bool?)row["isExtinct"] ?? false,
-                (bool?)row["lethalProtectionConsumed"] ?? false);
+                (bool?)row["lethalProtectionConsumed"] ?? false, contribution);
         }
 
         private static BattleStatusSnapshot ReadStatus(JObject row) => row == null ? null : BattlePresentationWire.Status(

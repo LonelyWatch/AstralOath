@@ -13,8 +13,11 @@
   "presentationPending": "对方仍在播放战斗演出，请稍后重新选择",
   "resultDetails": "战斗结果",
   "resultConfirm": "确认",
-  "resultClose": "关闭",
+  "resultClose": "轻触后关闭",
   "resultDraw": "平局",
-  "resultTurn": "第 {0} 回合",
-  "resultHealth": "剩余生命"
+  "resultAll": "全体",
+  "resultAmounts": "伤害量和恢复量",
+  "resultSupport": "战斗支援",
+  "resultMvp": "MVP",
+  "resultKillCount": "{0} KILL"
 }

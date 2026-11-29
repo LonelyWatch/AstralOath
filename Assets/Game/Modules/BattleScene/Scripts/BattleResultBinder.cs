@@ -19,7 +19,7 @@ namespace AstralOath.Client.BattleScene
         private readonly string loop;
 
         internal BattleResultBinder(Transform parent, BattleOnlineTransitionAssets assets, BattleOnlineTransitionAssets.Copy copy,
-            BattleSnapshot snapshot, IReadOnlyDictionary<string, Sprite> sprites, Func<string, string> label, Action confirm)
+            BattleSnapshot snapshot, IReadOnlyDictionary<string, Sprite> sprites, Action confirm)
         {
             if (snapshot.Outcome == BattleOutcome.InProgress) throw new ArgumentException("A terminal battle snapshot is required.");
             var instance = UnityEngine.Object.Instantiate(assets.resultPrefab, parent, false);
@@ -59,16 +59,26 @@ namespace AstralOath.Client.BattleScene
                     var resultSound = UiAudioPlayback.Play(audio, audio.clip);
                     if (resultSound) scope.Add(() => UiAudioPlayback.End(ref resultSound));
                 }
+                var columns = new BattleResultColumn[8];
+                var ordered = new BattleUnitSnapshot[8];
                 BindTeam(BattleSide.Ally, 0);
                 BindTeam(BattleSide.Enemy, 4);
-                map.Require<GameText>("turn").text = string.Format(copy.resultTurn, snapshot.TurnNumber);
                 map.Require<GameText>("title").text = snapshot.Outcome == BattleOutcome.Draw ? copy.resultDraw : copy.resultDetails;
-                map.Require<GameText>("allies").text = copy.localPlayer + " · " + copy.resultHealth;
-                map.Require<GameText>("enemies").text = copy.opponentPlayer + " · " + copy.resultHealth;
                 map.Require<GameText>("detailsLabel").text = copy.resultDetails;
                 map.Require<GameText>("confirmLabel").text = copy.resultConfirm;
                 map.Require<GameText>("closeLabel").text = copy.resultClose;
                 var statistics = map.Require<GameObject>("statistics");
+                var overlay = statistics.GetComponent<Canvas>();
+                overlay.overrideSorting = true;
+                overlay.sortingLayerID = canvas.sortingLayerID;
+                overlay.sortingOrder = canvas.sortingOrder + 2;
+                var tabLabels = new[] { copy.resultAll, copy.resultAmounts, copy.resultSupport };
+                for (int i = 0; i < tabLabels.Length; i++)
+                {
+                    int tab = i;
+                    map.Require<GameText>("tabLabel" + tab).text = tabLabels[tab];
+                    Bind(map.Require<GameButton>("tab" + tab), () => SelectTab(tab));
+                }
                 Toggle(false);
                 Bind(map.Require<GameButton>("details"), () => Toggle(true));
                 Bind(map.Require<GameButton>("close"), () => Toggle(false));
@@ -77,20 +87,45 @@ namespace AstralOath.Client.BattleScene
 
                 void Toggle(bool open)
                 {
-                    statistics.SetActive(open);
+                    // The emblem uses a MeshRenderer and can draw over nested camera canvases.
+                    // Freeze its existing pose while the statistics window owns the foreground.
                     if (emblem != null) emblem.Root.SetActive(!open);
+                    statistics.SetActive(open);
+                    if (open) SelectTab(0);
+                }
+                void SelectTab(int tab)
+                {
+                    for (int i = 0; i < 3; i++) map.Require<GameObject>("selected" + i).SetActive(i == tab);
+                    var values = ordered.Select(unit => unit == null ? Array.Empty<long>() : Values(unit.Contribution, tab)).ToArray();
+                    long maximum = values.SelectMany(items => items).DefaultIfEmpty().Max();
+                    for (int side = 0; side < 2; side++)
+                    {
+                        long total = values.Skip(side * 4).Take(4).Sum(items => items.Sum());
+                        for (int i = side * 4; i < side * 4 + 4; i++)
+                        {
+                            if (columns[i] == null) continue;
+                            int share = total == 0 ? 0 : (int)Math.Round(100d * values[i].Sum() / total, MidpointRounding.AwayFromZero);
+                            columns[i].SetValues(values[i], tab == 0 ? 0 : tab == 1 ? 2 : 5, assets.resultStatIcons, maximum, share);
+                        }
+                    }
                 }
                 void BindTeam(BattleSide side, int start)
                 {
                     var units = snapshot.Units.Where(unit => unit.Slot.Side == side).OrderBy(unit => unit.Slot.Position).ToArray();
                     for (int i = 0; i < 4; i++)
                     {
-                        var line = map.Require<GameText>("unit" + (start + i));
-                        line.gameObject.SetActive(i < units.Length);
+                        var node = map.Require<BindingMap>("unit" + (start + i));
+                        node.gameObject.SetActive(i < units.Length);
                         if (side == BattleSide.Ally) map.Require<GameObject>("hero" + i).SetActive(i < units.Length);
                         if (i >= units.Length) continue;
                         var unit = units[i];
-                        line.text = label(unit.NameKey) + "     " + unit.CurrentHealth + "/" + unit.MaximumHealth;
+                        ordered[start + i] = unit;
+                        var column = columns[start + i] = new BattleResultColumn();
+                        column.Bind(node.gameObject);
+                        long best = units.Max(u => Values(u.Contribution, 0).Sum());
+                        bool winningSide = side == BattleSide.Ally ? snapshot.Outcome == BattleOutcome.AllyVictory : snapshot.Outcome == BattleOutcome.EnemyVictory;
+                        bool mvp = winningSide && best > 0 && unit == units.First(u => Values(u.Contribution, 0).Sum() == best);
+                        column.SetHero(unit, sprites[unit.DefinitionId + "_s"], mvp, assets, copy);
                         if (side != BattleSide.Ally) continue;
                         var face = map.Require<Image>("face" + i);
                         face.sprite = sprites[unit.DefinitionId + "_s"];
@@ -120,5 +155,12 @@ namespace AstralOath.Client.BattleScene
         }
 
         public void Dispose() => scope.Dispose();
+
+        private static long[] Values(BattleContribution stats, int tab)
+        {
+            if (tab == 1) return new[] { stats.Damage, stats.DamageTaken, stats.Healing };
+            if (tab == 2) return new long[] { stats.Debuffs, stats.Buffs, stats.Revives };
+            return new[] { stats.Damage + stats.Debuffs, stats.DamageTaken + stats.Healing + stats.Buffs + stats.Revives };
+        }
     }
 }

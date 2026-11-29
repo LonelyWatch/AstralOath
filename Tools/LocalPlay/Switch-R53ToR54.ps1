@@ -1,22 +1,25 @@
 #requires -Version 7.4
-[CmdletBinding()]param([ValidateSet('Preflight','Activate','Rollback')][string]$Mode='Preflight')
+[CmdletBinding()]param([ValidateSet('Preflight','Activate','Rollback')][string]$Mode='Preflight', [ValidateSet(54,55)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 . (Join-Path $PSScriptRoot 'R53Upgrade.Data.ps1')
 . (Join-Path $PSScriptRoot 'LocalUpgrade.Process.ps1')
-$oldRoot=Join-Path $repo '.artifacts/windows-r53'
-$newRoot=Join-Path $repo '.artifacts/windows-r54'
+$previous=$ContentVersion-1
+$oldRoot=Join-Path $repo ".artifacts/windows-r$previous"
+$newRoot=Join-Path $repo ".artifacts/windows-r$ContentVersion"
 $upgradeDll=Join-Path $newRoot 'backend/AstralOath.Server.dll'
-$upgradeEvidence=Join-Path $repo '.artifacts/arena-r54'
+$upgradeEvidence=Join-Path $repo ".artifacts/arena-r$ContentVersion"
 $upgradePrivate=Join-Path $upgradeEvidence 'private/upgrade'
 [IO.Directory]::CreateDirectory($upgradePrivate) | Out-Null
 $entry52=Join-Path $repo '.artifacts/windows-r52/local/Start-R52IsolatedTrial.ps1'
-$entry53=Join-Path $oldRoot 'local/Start-R53IsolatedTrial.ps1'
-$next=Join-Path $newRoot 'local/Start-R54IsolatedTrial.ps1'
-$shim=Join-Path $PSScriptRoot 'R54-UpgradeExistingEntry.ps1'
-$priorShim=Join-Path $PSScriptRoot 'R53-UpgradeExistingEntry.ps1'
-$savedEntry=Join-Path $upgradePrivate 'Start-R53IsolatedTrial.ps1'
+$previousEntry=Join-Path $oldRoot "local/Start-R${previous}IsolatedTrial.ps1"
+$redirects=@($entry52)
+if ($ContentVersion -eq 55) {$redirects+=Join-Path $repo '.artifacts/windows-r53/local/Start-R53IsolatedTrial.ps1'}
+$next=Join-Path $newRoot "local/Start-R${ContentVersion}IsolatedTrial.ps1"
+$shim=Join-Path $PSScriptRoot "R${ContentVersion}-UpgradeExistingEntry.ps1"
+$priorShim=Join-Path $PSScriptRoot "R${previous}-UpgradeExistingEntry.ps1"
+$savedEntry=Join-Path $upgradePrivate "Start-R${previous}IsolatedTrial.ps1"
 $nativeStore='D:/AstralOathData/windows-native/LocalLow/AstralOath/AstralOath/FoundationContent/4bc3fc1a8d35492697d357f385c98e6d'
 $migrationQuery='SELECT version,HEX(checksum) FROM foundation_migrations ORDER BY version'
 
@@ -26,14 +29,15 @@ function Assert-R54Pin([string]$Root,[int]$Version) {
     foreach ($item in @{backendSha256='backend/AstralOath.Server.dll';manifestSha256='release/manifest.json';signatureSha256='release/manifest.sig';clientSha256='client/AstralOath.exe';baselineSha256='client/player-baseline.json'}.GetEnumerator()) {
         if ((Get-FileHash -LiteralPath (Join-Path $Root $item.Value)).Hash -cne $pin.($item.Key)) { throw "Package identity mismatch: $($item.Value)." }
     }
+    if ($Version -ge 55 -and (Get-FileHash -LiteralPath (Join-Path $Root 'backend/AstralOath.Battle.dll')).Hash -cne $pin.battleSha256) {throw 'Shared battle assembly differs from package identity.'}
     $pin
 }
 
 function Get-R53ArchivedEntryHash {
-    $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $oldRoot 'AstralOath-R53-Windows.zip'))
+    $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $oldRoot "AstralOath-R${previous}-Windows.zip"))
     try {
-        $item=$zip.GetEntry('local/Start-R53IsolatedTrial.ps1')
-        if (!$item) {throw 'No original R53 launcher in archive.'}
+        $item=$zip.GetEntry("local/Start-R${previous}IsolatedTrial.ps1")
+        if (!$item) {throw 'No original launcher in archive.'}
         $stream=$item.Open()
         try { [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
         finally { $stream.Dispose() }
@@ -41,16 +45,18 @@ function Get-R53ArchivedEntryHash {
 }
 
 function Assert-R53Online {
-    if ((Get-FileHash -LiteralPath $entry52).Hash -cne (Get-FileHash -LiteralPath $priorShim).Hash -or
-        (Get-FileHash -LiteralPath $entry53).Hash -cne (Get-R53ArchivedEntryHash)) {throw 'Original launcher changed.'}
+    foreach ($path in $redirects) {
+        if ((Get-FileHash -LiteralPath $path).Hash -cne (Get-FileHash -LiteralPath $priorShim).Hash) {throw 'Original redirect changed.'}
+    }
+    if ((Get-FileHash -LiteralPath $previousEntry).Hash -cne (Get-R53ArchivedEntryHash)) {throw 'Original launcher changed.'}
     & $entry52 -VerifyOnly
-    if (!(Get-UpgradeProcess 7852 $oldRoot) -or !(Get-UpgradeProcess 5392 $oldRoot)) {throw 'R53 services must be running before cutover.'}
+    if (!(Get-UpgradeProcess 7852 $oldRoot) -or !(Get-UpgradeProcess 5392 $oldRoot)) {throw 'Source services must be running before cutover.'}
 }
 
 function Set-R53Entries {
-    if ((Get-FileHash -LiteralPath $savedEntry).Hash -cne (Get-R53ArchivedEntryHash)) {throw 'Stored R53 launcher does not match original archive.'}
-    Set-UpgradeEntry $savedEntry $entry53
-    Set-UpgradeEntry $priorShim $entry52
+    if ((Get-FileHash -LiteralPath $savedEntry).Hash -cne (Get-R53ArchivedEntryHash)) {throw 'Stored launcher does not match original archive.'}
+    Set-UpgradeEntry $savedEntry $previousEntry
+    foreach ($path in $redirects) {Set-UpgradeEntry $priorShim $path}
 }
 
 . (Join-Path $PSScriptRoot 'LocalUpgrade.Cache.ps1')
@@ -62,14 +68,16 @@ $newStarting=$false
 try {
     try {$held=$guard.WaitOne(30000)} catch [Threading.AbandonedMutexException] {$held=$true}
     if (!$held) {throw 'Another launcher is using the game service.'}
-    $oldPin=Assert-R54Pin $oldRoot 53
+    $oldPin=Assert-R54Pin $oldRoot $previous
     $shimHash=(Get-FileHash -LiteralPath $shim).Hash
     $active=(Get-FileHash -LiteralPath $entry52).Hash -ceq $shimHash
     if ($active) {
-        if ((Get-FileHash -LiteralPath $entry53).Hash -cne $shimHash) {throw 'Partially installed launcher.'}
+        foreach ($path in ($redirects + $previousEntry)) {
+            if ((Get-FileHash -LiteralPath $path).Hash -cne $shimHash) {throw 'Partially installed launcher.'}
+        }
         & $next -VerifyOnly
-        if (!(Get-UpgradeProcess 5392 $newRoot) -or !(Get-UpgradeProcess 7852 $newRoot)) {throw 'Expected both R54 services.'}
-        if ($Mode -ne 'Rollback') {Write-Output 'R54 is active.'; return}
+        if (!(Get-UpgradeProcess 5392 $newRoot) -or !(Get-UpgradeProcess 7852 $newRoot)) {throw 'Expected both target services.'}
+        if ($Mode -ne 'Rollback') {Write-Output "R$ContentVersion is active."; return}
         if ((Get-Process -Name AstralOath -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $repo '.artifacts/windows-r'),[StringComparison]::OrdinalIgnoreCase) })) {throw 'Close the game normally before rollback.'}
         Restore-R53ClientState $oldPin
         Stop-UpgradeProcess 7852 $newRoot
@@ -77,25 +85,29 @@ try {
         Set-R53Entries
         & $entry52 -ServicesOnly
         Assert-R53Online
-        Write-Output 'Original R53 launchers, services, and client cache restored. Current player records retained.'
+        Write-Output 'Original launchers, services, and client cache restored. Current player records retained.'
         return
     }
     Assert-R53Online
-    if ($Mode -ne 'Activate') {Write-Output 'R53 is active.'; return}
-    $newPin=Assert-R54Pin $newRoot 54
-    if ((Get-FileHash -LiteralPath $next).Hash -cne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'Start-R53IsolatedTrial.ps1')).Hash) {throw 'R54 launcher differs from release source.'}
-    Save-R53ClientState
-    if (!(Test-Path -LiteralPath $savedEntry)) {[IO.File]::Copy($entry53,$savedEntry)}
-    if ((Get-FileHash -LiteralPath $savedEntry).Hash -cne (Get-R53ArchivedEntryHash)) {throw 'R53 launcher recovery copy mismatch.'}
+    if ($Mode -ne 'Activate') {Write-Output "R$previous is active."; return}
+    $newPin=Assert-R54Pin $newRoot $ContentVersion
+    if ((Get-FileHash -LiteralPath $next).Hash -cne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'Start-R53IsolatedTrial.ps1')).Hash) {throw 'Target launcher differs from release source.'}
+    if ((Get-Process -Name AstralOath -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $repo '.artifacts/windows-r'),[StringComparison]::OrdinalIgnoreCase) })) {throw 'Close the game normally before activation.'}
+    Save-R53ClientState $previous
+    if (!(Test-Path -LiteralPath $savedEntry)) {[IO.File]::Copy($previousEntry,$savedEntry)}
+    if ((Get-FileHash -LiteralPath $savedEntry).Hash -cne (Get-R53ArchivedEntryHash)) {throw 'Source launcher recovery copy mismatch.'}
     Stop-UpgradeProcess 7852 $oldRoot
     $fenced=$true
-    $backup=Backup-R53Existing r54-fenced 29
+    $migrationNumber=if ($ContentVersion -eq 55) {30} else {29}
+    $journal=@(Invoke-R53Sql $upgradeDb 'SELECT version FROM foundation_migrations ORDER BY version')
+    if ($journal.Count -ne $migrationNumber -or ($ContentVersion -eq 55 -and $journal[-1] -cne '030_merurin_reward_config.sql')) {throw 'Unexpected migration baseline.'}
+    $backup=Backup-R53Existing "r$ContentVersion-fenced" $migrationNumber
     $before=Get-R53Progress $upgradeDb -IncludeAttendance
     $migrations=@(Invoke-R53Sql $upgradeDb $migrationQuery)
     $restored=Restore-R53Rehearsal $backup
     Test-R53Progress $before (Get-R53Progress $restored -IncludeAttendance)
     Invoke-R53Migration $restored
-    if (($migrations -join ',') -cne (@(Invoke-R53Sql $restored $migrationQuery) -join ',')) {throw 'R54 unexpectedly changes the database schema.'}
+    if (($migrations -join ',') -cne (@(Invoke-R53Sql $restored $migrationQuery) -join ',')) {throw 'Target host unexpectedly changes the database schema.'}
     Test-R53Progress $before (Get-R53Progress $restored -IncludeAttendance)
     Invoke-R53Migration $upgradeDb
     Test-R53Progress $before (Get-R53Progress $upgradeDb -IncludeAttendance)
@@ -106,13 +118,11 @@ try {
     $api=Get-UpgradeProcess 7852 $newRoot
     $feed=Get-UpgradeProcess 5392 $newRoot
     if (!$api -or !$feed) {throw 'New processes did not bind required ports.'}
-    Set-UpgradeEntry $shim $entry53
-    Set-UpgradeEntry $shim $entry52
-    & $entry52 -VerifyOnly
-    & $entry53 -VerifyOnly
-    [ordered]@{utc=[datetime]::UtcNow;contentVersion=54;baselineId=$newPin.baselineId;hostPid=$api.Id;feedPid=$feed.Id;hostSha256=$newPin.backendSha256;manifestSha256=$newPin.manifestSha256;backupVerified=$true;backupDigest=$backup.plaintextSha256;restoreVerified=$true;migrationCount=$migrations.Count;restoredSchema=$restored;preservedTables=$before} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $upgradeEvidence 'r54-inplace-upgrade.json')
+    foreach ($path in ($redirects + $previousEntry)) {Set-UpgradeEntry $shim $path}
+    foreach ($path in ($redirects + $previousEntry)) {& $path -VerifyOnly}
+    [ordered]@{utc=[datetime]::UtcNow;contentVersion=$ContentVersion;baselineId=$newPin.baselineId;hostPid=$api.Id;feedPid=$feed.Id;hostSha256=$newPin.backendSha256;manifestSha256=$newPin.manifestSha256;backupVerified=$true;backupDigest=$backup.plaintextSha256;restoreVerified=$true;migrationCount=$migrations.Count;restoredSchema=$restored;preservedTables=$before} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $upgradeEvidence "r$ContentVersion-inplace-upgrade.json")
     $fenced=$false
-    Write-Output "R54 active at 5392/7852. Verified $($before.Count) data tables including attendance."
+    Write-Output "R$ContentVersion active at 5392/7852. Verified $($before.Count) data tables including attendance."
 } catch {
     $original=$_
     if ($fenced) {

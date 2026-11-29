@@ -13,7 +13,7 @@ R52 的现场记录显示，服务器已接受出战第 1、3、4 位的请求�
 
 备战名单沿用英雄卡、搜索与筛选预制。已选关卡的敌方头像可打开公共英雄资料。选中的队伍可改名，输入之后确认保存，取消可重新打开。选择场上角色可以查看资料、下阵或移到其他位置；队伍战力与站位随操作更新。[客户端与预制](../../Assets/Game/Modules/Arena/README.md)
 
-日历 28 格全部嵌套同一个 `MerurinAttendanceDay.prefab`，签到与邮件附件复用同一个物品详情预制。第几天给什么、数量、稀有度、显示信息及图标键由服务端配置。每个服务日可自动领取一次。漏签保留累计进度，领满后下一次签到开启新周期。这些跨日规则是项目设定。迁移 029 新建领取账本，当前玩家与区服的奖励和操作记录在同一事务中提交。[奖励配置](../../Config/Attendance/merurin.json) · [服务端及跨日规则](../../Server/Host/Attendance/README.md) · [日历预制](../../Assets/Game/Modules/Home/Res/Prefab/MerurinAttendanceDay.prefab)
+日历 28 格全部嵌套同一个 `MerurinAttendanceDay.prefab`，签到与邮件附件复用同一个物品详情预制。每个服务日可自动领取一次。漏签保留累计进度，领满后下一次签到开启新周期。这些跨日规则是项目设定。迁移 029 新建领取账本，当前玩家与区服的奖励和操作记录在同一事务中提交。后续迁移 030 将原 R54 的 JSON 配置替换为两张服务端数据库表。[现行配表说明](../../Config/Attendance/README.md) · [服务端及跨日规则](../../Server/Host/Attendance/README.md) · [日历预制](../../Assets/Game/Modules/Home/Res/Prefab/MerurinAttendanceDay.prefab)
 
 ## 验证记录
 

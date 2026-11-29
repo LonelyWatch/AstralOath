@@ -4,7 +4,11 @@ from pathlib import Path
 from ImportHudEffects import MODULE, RAW_DIRECTORY, collect
 
 ROOTS = ("effect/eff_pvp_outro_victory.cfx", "effect/eff_pvp_outro_defeat.cfx",
-         "img/hero_love_icon_1.png", "img/_dim.png", "img/_gradient.png", "img/_bar_6.png")
+         "img/hero_love_icon_1.png", "img/_dim.png", "img/_gradient.png", "img/_bar_6.png",
+         "img/_progress_bar2.png", "img/cm_icon_etctime3.png",
+         *("img/_battle_pvp_%dkill.png" % count for count in range(1, 7)),
+         *("img/battle_pvp_icon_" + name + ".png" for name in
+           ("win_plus", "def_plus", "damage", "taken", "recovery", "weak", "strengthen", "rebirth")))
 OUTPUT = MODULE / "Res/Online/AstralOathBattleResult"
 
 

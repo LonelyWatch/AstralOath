@@ -26,6 +26,7 @@ namespace AstralOath.Client.Arena
         private readonly Func<string, Sprite> portrait;
         private readonly Func<string, string> heroName;
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
+        private readonly ArenaDraftArt draftArt;
         private readonly Func<Task> home, simulation, shop;
         private readonly Action<string> notice;
         private readonly Func<CancellationToken,Task<TowerSquadsDto>> loadSquads,addSquad;
@@ -37,6 +38,9 @@ namespace AstralOath.Client.Arena
         private GameObject highlight;
         private TowerStageDto selected;
         private bool starting;
+        private Func<Task> closeTeam;
+        private Func<Task> closeRename;
+        public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,int,CancellationToken,Task> ShowHero { get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
@@ -55,6 +59,7 @@ namespace AstralOath.Client.Arena
             this.notice = notice; this.heroName = heroName;
             this.loadSquads=loadSquads; this.saveSquad=saveSquad; this.selectSquad=selectSquad;
             this.addSquad=addSquad; this.headerAction=headerAction;
+            this.draftArt = draftArt;
             art = draftArt ? draftArt.Heroes.ToDictionary(h => h.Id, StringComparer.Ordinal) : new Dictionary<string, ArenaDraftArt.Hero>();
         }
 
@@ -69,7 +74,8 @@ namespace AstralOath.Client.Arena
             view.Show();
             view.Row.SetActive(false);
             view.Overlay.gameObject.SetActive(false);
-            view.Button("back").BindBack(scope, () => windows.TryCloseOverlay() ? Task.CompletedTask : home());
+            view.Button("back").BindBack(scope, () => closeRename?.Invoke() ?? closeTeam?.Invoke()
+                ?? (windows.TryCloseOverlay() ? Task.CompletedTask : home()));
             view.Button("simulation").Bind(scope, _ => simulation());
             view.Button("record").Bind(scope, _ => { notice(locale.Resolve("tower.record")); return Task.CompletedTask; });
             view.Button("shop").Bind(scope, _ => shop());
@@ -211,14 +217,20 @@ namespace AstralOath.Client.Arena
             {
                 var overlay = view.Overlay;
                 overlay.gameObject.SetActive(true);
-                scope.Add(() => { if (overlay) overlay.gameObject.SetActive(false); });
+                if (FadePanel != null) _ = FadePanel(overlay.gameObject,true);
+                closeTeam = async () =>
+                {
+                    if (FadePanel != null && !await FadePanel(overlay.gameObject,false)) return;
+                    if (!scope.Token.IsCancellationRequested) windows.CloseOverlay(TeamWindow);
+                };
+                scope.Add(() => { closeTeam=null;closeRename=null;if (overlay) overlay.gameObject.SetActive(false); });
                 overlay.Require<GameObject>("scene").SetActive(editable);
                 overlay.Require<GameObject>("history").SetActive(!editable);
                 var title = overlay.Require<GameText>(editable ? "title" : "historyTitle");
                 title.text = locale.Resolve("arena.loading");
                 var close = overlay.Require<GameButton>(editable ? "back" : "historyBack");
                 close.KeepBrightnessOnPress = !editable;
-                close.BindBack(scope, () => { windows.CloseOverlay(TeamWindow); return Task.CompletedTask; });
+                close.BindBack(scope, () => closeRename?.Invoke() ?? closeTeam());
                 var confirm = overlay.Require<GameButton>("confirm");
                 confirm.gameObject.SetActive(editable);
                 confirm.interactable = false;
@@ -309,15 +321,27 @@ namespace AstralOath.Client.Arena
             var scope = page;
             starting = true;
             var ids = chosen.ToArray();
-            windows.CloseOverlay(TeamWindow);
+            var formation = view.Overlay;
+            if (!formation.TryGetComponent<CanvasGroup>(out var input))
+                input = formation.gameObject.AddComponent<CanvasGroup>();
+            bool wasInteractable = input.interactable;
+            input.interactable = false;
             view.Button("challenge").interactable = false;
-            try { await startBattle(stage,ids,scope.Token); }
+            try
+            {
+                await startBattle(stage,ids,scope.Token);
+                if (page == scope) windows.CloseOverlay(TeamWindow);
+            }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
-            catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
+            catch (Exception) when (!scope.Token.IsCancellationRequested)
+            {
+                formation.Require<GameText>("feedback").text = locale.Resolve("arena.error.request_failed");
+            }
             finally
             {
                 if (page == scope)
                 {
+                    if (input) input.interactable = wasInteractable;
                     starting = false;
                     view.Button("challenge").interactable = selected?.unlocked == true;
                 }

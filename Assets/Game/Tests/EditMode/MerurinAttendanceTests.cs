@@ -28,6 +28,11 @@ namespace AstralOath.Client.Tests
             Assert.That(art.icons.Length, Is.EqualTo(11));
             Assert.That(art.icons.All(sprite => sprite), Is.True);
             Assert.That(art.fallbackIcon, Is.Not.Null);
+            var amount = binding.Require<BindingMap>("day1").Require<GameText>("quantity");
+            Assert.That(amount.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.GreaterThan(.1f));
+            Assert.That(amount.fontSharedMaterial.GetColor("_OutlineColor").grayscale, Is.LessThan(.1f));
+            Assert.That(binding.Require<BindingMap>("itemTooltip").GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+            Assert.That(binding.Require<MerurinClaimEffect>("claimEffect").enabled, Is.False);
         }
 
         [Test]

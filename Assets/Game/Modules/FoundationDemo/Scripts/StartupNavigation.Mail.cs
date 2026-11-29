@@ -19,7 +19,7 @@ namespace AstralOath.Client.FoundationDemo
         private Task<MailWindow> mailViewLoading;
         private MailWindow mailView;
         private GameObject mailPortal;
-        private CanvasGroup mailPortalFade;
+        private WindowFade mailFade;
         private BindingScope mailOpening;
         private Task mailRefresh, mailClosing;
         private bool mailRefreshQueued, mailReconcileQueued;
@@ -153,7 +153,6 @@ namespace AstralOath.Client.FoundationDemo
                 var canvas = mailPortal.GetComponent<Canvas>();
                 canvas.overrideSorting = true;
                 canvas.sortingOrder = 100;
-                mailPortalFade = mailPortal.GetComponent<CanvasGroup>();
                 mailPortal.SetActive(false);
             }
             return await views.CreateAsync<MailWindow>(assets, mailPortal.transform, lifetime);
@@ -172,7 +171,8 @@ namespace AstralOath.Client.FoundationDemo
             {
                 mailOpening = scope;
                 mailPortal.SetActive(true);
-                mailPortalFade.alpha = 1;
+                mailFade = new WindowFade(mailPortal.GetComponent<CanvasGroup>(), scope.Token);
+                _ = mailFade.EnterAsync();
                 scope.Add(() =>
                 {
                     if (mailOpening == scope) mailOpening = null;
@@ -206,12 +206,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             try
             {
-                double start = Time.realtimeSinceStartupAsDouble;
-                while (!opening.Token.IsCancellationRequested && Time.realtimeSinceStartupAsDouble - start < .2)
-                {
-                    if (mailPortalFade) mailPortalFade.alpha = 1f - (float)((Time.realtimeSinceStartupAsDouble - start) / .2);
-                    await Task.Delay(16, opening.Token);
-                }
+                await mailFade.ExitAsync();
                 if (mailOpening != opening) return;
                 windows.CloseOverlay(MailOverlay);
             }

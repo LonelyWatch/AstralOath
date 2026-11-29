@@ -129,6 +129,8 @@ namespace AstralOath.Client.Tests
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight=1;
             int queried = 0, launched = 0, rooms = 0, shops = 0;
+            var enteringBattle = new TaskCompletionSource<bool>();
+            bool rejectFirstEntry = true;
             string notice = null;
             string[] formation = null;
             var saved=new TowerSquadsDto {selectedSquad=1,squads=Enumerable.Range(1,10)
@@ -147,7 +149,13 @@ namespace AstralOath.Client.Tests
                     (stage, _) => { queried=stage; return Task.FromResult(new TowerTeamDto {
                         stage=stage, heroes=heroes, defenderHeroIds=new[] {"c1001","c1005","c1062","c1002"} }); },
                     _ => Task.FromResult(heroes),
-                    (stage, ids, _) => {launched=stage.stage; formation=ids; return Task.CompletedTask;},
+                    (stage, ids, _) => {
+                        launched=stage.stage;
+                        formation=ids;
+                        if (!rejectFirstEntry) return enteringBattle.Task;
+                        rejectFirstEntry=false;
+                        return Task.FromException(new IOException("Test challenge unavailable."));
+                    },
                     id => art.Heroes.First(h => h.Id == id).Face,
                     () => Task.CompletedTask,
                     () => {rooms++; return Task.CompletedTask;},
@@ -266,12 +274,38 @@ namespace AstralOath.Client.Tests
                 }
                 Focus(art.Heroes.Single(h=>h.Id=="c1001").Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
+                if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_TOWER_CAPTURE_DIR")) &&
+                    SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null)
+                {
+                    var firstPlacement=overlay.Require<RawImage>("positionFront0");
+                    float deadline=Time.realtimeSinceStartup+5f;
+                    while(firstPlacement.enabled && Time.realtimeSinceStartup<deadline)await Task.Yield();
+                    Assert.That(firstPlacement.enabled,Is.False,"The initial placement must finish before capturing the next hero.");
+                }
                 Focus(art.Heroes.Single(h=>h.Id=="c1062").Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","owned-2","",""}));
-                overlay.Require<GameButton>("swap").onClick.Invoke();
+                var footer=overlay.transform.Find("Challenge formation/Formation information");
+                foreach(string symbol in new[]{"Formation symbol","Win streak plus"})
+                {
+                    var icon=footer.Find(symbol);
+                    Assert.That(icon,Is.Not.Null);
+                    Assert.That(icon.GetComponent<Button>(),Is.Null);
+                    Assert.That(icon.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),Is.True);
+                }
+                Assert.That(overlay.Require<RawImage>("positionFront1").enabled,Is.True);
+                Assert.That(overlay.Require<RawImage>("positionBack1").enabled,Is.True);
+                await AdvanceFrames(3);
+                await Capture("06a-position-set");
+                CheckGroundLight(overlay.Require<RawImage>("positionBack1"),"The slot must emit light during placement.");
                 overlay.Require<GameButton>("position1").onClick.Invoke();
+                await AdvanceFrames(6);
                 await Capture("06-position-swap");
+                float rimSettledAt=Time.realtimeSinceStartup+.65f;
+                await AdvanceFrames(10);
+                while(Time.realtimeSinceStartup<rimSettledAt)await Task.Yield();
+                await Capture("06b-position-selected-loop");
+                CheckGroundLight(overlay.Require<RawImage>("positionBack1"),"The selected slot must retain its animated rim.");
                 overlay.Require<GameButton>("position2").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","","owned-2",""}));
                 var tablist=overlay.Require<ScrollRect>("squads").content;
@@ -303,8 +337,20 @@ namespace AstralOath.Client.Tests
                 Assert.That(power.textInfo.characterInfo.Take(power.textInfo.characterCount).Count(c=>c.isVisible),
                     Is.EqualTo(power.text.Length),"Render every digit and the thousands separator.");
                 overlay.Require<GameButton>("confirm").onClick.Invoke();
+                await Task.Yield();
+                Assert.That(overlay.gameObject.activeInHierarchy,Is.True);
+                Assert.That(overlay.Require<GameText>("feedback").text,Is.EqualTo(locale.Resolve("arena.error.request_failed")));
+                Assert.That(overlay.Require<GameButton>("confirm").IsInteractable(),Is.True);
+                overlay.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(launched, Is.EqualTo(55));
                 Assert.That(formation,Is.EqualTo(new[]{"owned-0","","owned-2",""}));
+                await Task.Yield();
+                Assert.That(overlay.gameObject.activeInHierarchy,Is.True,"Keep the formation on screen while the battle scene loads.");
+                Assert.That(overlay.GetComponent<CanvasGroup>().interactable,Is.False);
+                await Capture("08-formation-waiting-for-battle");
+                enteringBattle.SetResult(true);
+                await Task.Yield();
+                Assert.That(overlay.gameObject.activeSelf,Is.False);
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
                 Assert.That(overlay.transform.Find("Challenge formation/Quick battle mode"),Is.Null);
@@ -323,6 +369,37 @@ namespace AstralOath.Client.Tests
                 RenderTexture.ReleaseTemporary(target);
             }
 
+            async Task AdvanceFrames(int count)
+            {
+                int end=Time.frameCount+count;
+                while(Time.frameCount<end)await Task.Yield();
+            }
+
+            void CheckGroundLight(RawImage image,string message)
+            {
+                if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)return;
+                var surface=image.texture as RenderTexture;
+                Assert.That(surface,Is.Not.Null,message);
+                var effectCamera=Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==surface);
+                effectCamera.Render();
+                var original=RenderTexture.active;
+                var sample=RenderTexture.GetTemporary(128,128,0,RenderTextureFormat.ARGB32);
+                var pixels=new Texture2D(128,128,TextureFormat.RGB24,false);
+                try
+                {
+                    Graphics.Blit(surface,sample);
+                    RenderTexture.active=sample;
+                    pixels.ReadPixels(new Rect(0,0,128,128),0,0);
+                    Assert.That(pixels.GetPixels32().Count(c=>c.r>32 && c.g>20),Is.GreaterThan(8),message);
+                }
+                finally
+                {
+                    RenderTexture.active=original;
+                    RenderTexture.ReleaseTemporary(sample);
+                    Object.DestroyImmediate(pixels);
+                }
+            }
+
             async Task Capture(string name)
             {
                 string folder=Environment.GetEnvironmentVariable("ASTRAL_TOWER_CAPTURE_DIR");
@@ -330,7 +407,7 @@ namespace AstralOath.Client.Tests
                 Directory.CreateDirectory(folder);
                 await Task.Yield();
                 Canvas.ForceUpdateCanvases();
-                foreach (var model in Object.FindObjectsOfType<Camera>().Where(c=>c!=camera && c.targetTexture)) model.Render();
+                foreach (var model in Resources.FindObjectsOfTypeAll<Camera>().Where(c=>c!=camera && c.targetTexture)) model.Render();
                 camera.Render();
                 ArenaReferenceCapture.Measure(folder, name, canvas.transform, camera, target);
                 var original=RenderTexture.active;

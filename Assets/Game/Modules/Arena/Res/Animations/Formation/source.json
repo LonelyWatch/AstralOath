@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "converterSha256": "a3328010183864f67e4b6d3ea94bf97e079d67693610b6ff537442fb13d1cfe9",
+  "roots": [
+    "effect/ui_hero_config_buffpos_back.cfx",
+    "effect/ui_hero_config_buffpos_front.cfx",
+    "effect/ui_hero_config_buffset_back.cfx",
+    "effect/ui_hero_config_buffset_front.cfx"
+  ],
+  "files": [
+    {
+      "source": "原始资源/effect/ui_hero_config_bar_pati1.particle",
+      "sourceSha256": "c1d2ce11ae5ae48c3860802592de54e1727bf9fb845c5034e43d8ab77db3aa77",
+      "asset": "Particles/ui_hero_config_bar_pati1.particle.json",
+      "dependencies": [
+        "../DraftFeedback/Particles/pati_01.png"
+      ],
+      "assetSha256": "8bb3f14e363763db6d943f45d4d3c3652523a1e4c3934947271c1a6a1cc304c2"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_buffpos_back.cfx",
+      "sourceSha256": "726aa5804edcfff9029b8536c9072b22edfa6426d59f5406a860d47fa0d3b2d8",
+      "asset": "ui_hero_config_buffpos_back.cfx.json",
+      "dependencies": [
+        "Particles/ui_hero_config_bar_pati1.particle.json",
+        "ui_hero_config_poseff_back.spine.json"
+      ],
+      "assetSha256": "370150517be5d09ae032c130bda3994a565064f2a346d9f65630ae74cb57f02e"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_buffpos_front.cfx",
+      "sourceSha256": "1bb1ac441e312f9911a9dfa42a433b15207e60df4e88bdc75a11f746ce916917",
+      "asset": "ui_hero_config_buffpos_front.cfx.json",
+      "dependencies": [
+        "ui_hero_config_poseff_front.spine.json"
+      ],
+      "assetSha256": "feaef61faf9c5c31b2a6c9d4a165296795fda946757b82d14b7fbc14a99801ba"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_buffset_back.cfx",
+      "sourceSha256": "d23ebb029f48843fde99a6204cda0864cff3927e2e912eae11ead936cc0b8123",
+      "asset": "ui_hero_config_buffset_back.cfx.json",
+      "dependencies": [
+        "ui_hero_config_poseff_back.spine.json"
+      ],
+      "assetSha256": "18be45481e1b5a303e9049eaa8186131c1b0b66f8dbec1bf878d66ef5077c500"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_buffset_front.cfx",
+      "sourceSha256": "ead2c7eb9ac1a56e659698e491dca95211802c2885ad6afe1d15466f0e5d0363",
+      "asset": "ui_hero_config_buffset_front.cfx.json",
+      "dependencies": [
+        "Particles/ui_hero_config_pos_pati1.particle.json",
+        "ui_hero_config_poseff_front.spine.json"
+      ],
+      "assetSha256": "a8ec5359ad779ccfdf487ad5bfca926308b6e9d3cf415b8007666530eb3f6189"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_pos_pati1.particle",
+      "sourceSha256": "9d71163c868061adf50ef95623d03f938b454b1e38de40d7d88315707ddf9898",
+      "asset": "Particles/ui_hero_config_pos_pati1.particle.json",
+      "dependencies": [
+        "Particles/zodiac_star1.png"
+      ],
+      "assetSha256": "0071b0144c1db8f2495576684a33d8309aaa68c0b9b0620a13590cd9097d5458"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_poseff_back.atlas",
+      "sourceSha256": "6244dd55258e57f9138d5470db4536abe948d5973c09a4d426634e07544c1b3e",
+      "asset": "ui_hero_config_poseff_back.atlas.txt",
+      "dependencies": [
+        "ui_hero_config_poseff_back.png"
+      ],
+      "assetSha256": "6244dd55258e57f9138d5470db4536abe948d5973c09a4d426634e07544c1b3e"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_poseff_back.scsp",
+      "sourceSha256": "4044b691ac16359ffb3a76d23846a61cbebe883607edf9d679131197e2444732",
+      "asset": "ui_hero_config_poseff_back.spine.json",
+      "dependencies": [
+        "ui_hero_config_poseff_back.atlas.txt"
+      ],
+      "spineVersion": "2.1.27",
+      "animations": [
+        {
+          "name": "intro",
+          "duration": 0.5
+        },
+        {
+          "name": "loop",
+          "duration": 2.0
+        },
+        {
+          "name": "set",
+          "duration": 0.5
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "ui_hero_config_poseff_back.sct",
+          "asset": "ui_hero_config_poseff_back.png"
+        }
+      ],
+      "assetSha256": "51fc4493d0b7295b591199def95da21e776134eb29998922f7b11ad6bca43174"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_poseff_back.sct",
+      "sourceSha256": "72722530a4bbd00d692a2dfd4f9202afd5acfec7c079792a8fab9e3b61fcc265",
+      "asset": "ui_hero_config_poseff_back.png",
+      "dependencies": [],
+      "texture": {
+        "width": 867,
+        "height": 119,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "6cdd45f773aa7ef50f0e34361ae40d8b92c11440cc2ae5f72c4a78c38d8c8bcd"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_poseff_front.atlas",
+      "sourceSha256": "e5c4a835be7f6feae77234daa8d8bcc6e59901f262b68eded384cb2228cf359c",
+      "asset": "ui_hero_config_poseff_front.atlas.txt",
+      "dependencies": [
+        "ui_hero_config_poseff_front.png"
+      ],
+      "assetSha256": "e5c4a835be7f6feae77234daa8d8bcc6e59901f262b68eded384cb2228cf359c"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_poseff_front.scsp",
+      "sourceSha256": "cc3362d9766f40d884ce119f039b421fc04079626ac9ad913903ee2d1bdf994c",
+      "asset": "ui_hero_config_poseff_front.spine.json",
+      "dependencies": [
+        "ui_hero_config_poseff_front.atlas.txt"
+      ],
+      "spineVersion": "2.1.27",
+      "animations": [
+        {
+          "name": "intro",
+          "duration": 0.5
+        },
+        {
+          "name": "loop",
+          "duration": 2.0
+        },
+        {
+          "name": "set",
+          "duration": 0.6665999889373779
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "ui_hero_config_poseff_front.sct",
+          "asset": "ui_hero_config_poseff_front.png"
+        }
+      ],
+      "assetSha256": "535fde31eff15be97f8683498da354790c73951165c7a2a67e81c6cdd7b2d767"
+    },
+    {
+      "source": "原始资源/effect/ui_hero_config_poseff_front.sct",
+      "sourceSha256": "7b8670920ea967007830c0f371309ccf126e6176c09a24946242f7eca30dde50",
+      "asset": "ui_hero_config_poseff_front.png",
+      "dependencies": [],
+      "texture": {
+        "width": 407,
+        "height": 173,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "778406b78348ef17be117c838c5fb8f2a21fc8755d759e490246af9921f54144"
+    },
+    {
+      "source": "原始资源/particle/pati_01.sct",
+      "sourceSha256": "c54340504fd79d0844917fd4e69d46ba4261e31061c3f1edfaf005263410db59",
+      "asset": "../DraftFeedback/Particles/pati_01.png",
+      "dependencies": [],
+      "texture": {
+        "width": 120,
+        "height": 120,
+        "encoding": "SCT1:RGBA8888",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "b781ef81c5198b0e2f2124edba9756e7de944947f1edc54eba66672bf2251fd5"
+    },
+    {
+      "source": "原始资源/particle/zodiac_star1.sct",
+      "sourceSha256": "9f80904f690d2233af3390fc2aa9b406798758362d86e37d80d999fed5a84cee",
+      "asset": "Particles/zodiac_star1.png",
+      "dependencies": [],
+      "texture": {
+        "width": 128,
+        "height": 128,
+        "encoding": "SCT1:RGBA8888",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "4bb7595a4f506b6928ce6e7e384b990365353f79bdbe6751a94566ecb228f4d4"
+    }
+  ]
+}

@@ -22,6 +22,8 @@ namespace AstralOath.Client.Shop
         ShopPageDto state;
         const string Confirmation = "shop/confirm-exchange";
         const string Directory = "shop/season-directory";
+        Func<Task> closeModal;
+        public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,CancellationToken,Task> Navigate { get; set; }
 
         public void ShowCurrencies(long? gold,long? crystals)
@@ -43,7 +45,7 @@ namespace AstralOath.Client.Shop
             page=scope;
             view.Show();
             scope.Add(() => { rows?.Dispose(); view.Hide(); });
-            view.Get<GameButton>("back").BindBack(scope, () => windows.TryCloseOverlay() ? Task.CompletedTask : back());
+            view.Get<GameButton>("back").BindBack(scope, () => closeModal?.Invoke() ?? (windows.TryCloseOverlay() ? Task.CompletedTask : back()));
             foreach(string key in new[]{"refresh","featured1","featured2","packages","charge","store","skin","events",
                 "glory","trials","constellation","bell","bag","more","goldShop","crystalsShop"})
                 view.Get<GameButton>(key).Bind(scope,ct=>Navigate(key,ct));
@@ -88,6 +90,19 @@ namespace AstralOath.Client.Shop
             "season4" => 30, "season5" => 20, "season6" => 10, _ => 0
         };
 
+        void PresentModal(BindingScope scope,string name)
+        {
+            var panel=view.Get<GameObject>("modal");
+            panel.SetActive(true);
+            if(FadePanel!=null)_=FadePanel(panel,true);
+            closeModal=async () =>
+            {
+                if(FadePanel!=null && !await FadePanel(panel,false))return;
+                if(!scope.Token.IsCancellationRequested)windows.CloseOverlay(name);
+            };
+            scope.Add(()=>{closeModal=null;if(panel)panel.SetActive(false);});
+        }
+
         Task OpenDirectory(ShopOfferDto offer)
         {
             windows.ShowOverlay(Directory, scope =>
@@ -101,7 +116,7 @@ namespace AstralOath.Client.Shop
                 rect.anchoredPosition=new Vector2(0,originalPosition.y);
                 cancel.gameObject.SetActive(false);
                 close.interactable=true;
-                panel.SetActive(true);
+                PresentModal(scope,Directory);
                 controls.Require<GameText>("title").text=offer.name;
                 controls.Require<GameText>("confirmLabel").text=locale.Resolve("shop.close");
                 var names=new StringBuilder();
@@ -116,11 +131,10 @@ namespace AstralOath.Client.Shop
                 scope.Add(() =>
                 {
                     if(!panel) return;
-                    panel.SetActive(false);
                     cancel.gameObject.SetActive(true);
                     rect.anchoredPosition=originalPosition;
                 });
-                close.Bind(scope,_ => { windows.CloseOverlay(Directory); return Task.CompletedTask; });
+                close.Bind(scope,_ => closeModal());
             });
             return Task.CompletedTask;
         }
@@ -129,19 +143,16 @@ namespace AstralOath.Client.Shop
         {
             windows.ShowOverlay(Confirmation,scope =>
             {
-                var panel=view.Get<GameObject>("modal");
                 var controls=view.Get<BindingMap>("confirmation");
                 var cancel=controls.Require<GameButton>("cancel");
                 var confirm=controls.Require<GameButton>("confirm");
                 var body=controls.Require<GameText>("body");
-                panel.SetActive(true);
-                scope.Add(() => { if(panel) panel.SetActive(false); });
+                PresentModal(scope,Confirmation);
                 controls.Require<GameText>("title").text=string.Format(locale.Resolve("shop.confirm"),offer.name);
                 controls.Require<GameText>("cancelLabel").text=locale.Resolve("arena.cancel");
                 controls.Require<GameText>("confirmLabel").text=locale.Resolve("shop.exchange");
                 body.text=string.Format(locale.Resolve("shop.cost"),offer.price,state.balance,offer.owned);
-                Action close=() => windows.CloseOverlay(Confirmation);
-                cancel.Bind(scope,_ => { close(); return Task.CompletedTask; });
+                cancel.Bind(scope,_ => closeModal());
                 confirm.interactable=state.balance>=offer.price;
                 bool sending=false;
                 confirm.Bind(scope,async token =>
@@ -152,7 +163,8 @@ namespace AstralOath.Client.Shop
                     {
                         var result=await requests.SubmitAsync(offer.id,buy,token);
                         token.ThrowIfCancellationRequested();
-                        close();
+                        await closeModal();
+                        if(page.Token.IsCancellationRequested)return;
                         Render(result);
                         view.Get<GameText>("status").text=string.Format(locale.Resolve("shop.received"),offer.name);
                     }

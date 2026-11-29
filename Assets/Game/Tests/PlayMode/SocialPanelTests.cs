@@ -37,6 +37,62 @@ namespace AstralOath.Client.Tests
         private static GameObject Portal(object panel) =>
             ((Transform)PanelType.GetProperty("Parent", Hidden).GetValue(panel)).gameObject;
 
+        internal static Func<GameObject,bool,Task<bool>> PageFades(CancellationToken owner)
+        {
+            var fade=typeof(FoundationEntry).Assembly.GetType("AstralOath.Client.FoundationDemo.WindowFade",true);
+            return (Func<GameObject,bool,Task<bool>>)fade.GetMethod("ForPanels",BindingFlags.Static|BindingFlags.NonPublic)
+                .Invoke(null,new object[]{owner});
+        }
+
+        [UnityTest]
+        public IEnumerator ReopeningAnInnerPanelCancelsItsOldDismissal()
+        {
+            using var page=new BindingScope(default);
+            var panel=new GameObject("Nested dialog",typeof(RectTransform));
+            try
+            {
+                var fade=PageFades(page.Token);
+                var enter=fade(panel,true);
+                var group=panel.GetComponent<CanvasGroup>();
+                Assert.That(group.alpha,Is.Zero);
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(enter.Result,Is.True);
+                var close=fade(panel,false);
+                Assert.That(group.interactable,Is.False);
+                var reopen=fade(panel,true);
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(close.Result,Is.False);
+                Assert.That(reopen.Result,Is.True);
+                Assert.That(group.interactable,Is.True);
+                Assert.That(group.alpha,Is.EqualTo(1f));
+            }
+            finally { Object.Destroy(panel); }
+        }
+
+        [UnityTest]
+        public IEnumerator DismissingAVisiblePanelFadesBeforeReleasingItsScope()
+        {
+            var root = new GameObject("Panel fade fixture",typeof(RectTransform));
+            using var owner = new BindingScope(default);
+            var panel = Panel(root.transform,owner.Token);
+            try
+            {
+                var content = new GameObject("Visible panel",typeof(RectTransform));
+                content.transform.SetParent(Portal(panel).transform,false);
+                yield return Open(panel,_=>Task.CompletedTask);
+                var fade = Portal(panel).GetComponent<CanvasGroup>();
+                Assert.That(fade, Is.Not.Null);
+                yield return new WaitForSecondsRealtime(.24f);
+                Assert.That(fade.alpha,Is.EqualTo(1));
+                PanelType.GetMethod("Close",Hidden).Invoke(panel,null);
+                Assert.That(fade.interactable,Is.False);
+                Assert.That(Token(panel).IsCancellationRequested,Is.False);
+                yield return new WaitForSecondsRealtime(.22f);
+                Assert.That(Token(panel).IsCancellationRequested,Is.True);
+            }
+            finally { ((IDisposable)panel).Dispose(); Object.Destroy(root); }
+        }
+
         [UnityTest]
         public IEnumerator NestedSocialClosePreservesUnderlyingPageAndOverlay()
         {
@@ -106,16 +162,10 @@ namespace AstralOath.Client.Tests
             var root = new GameObject("Cached headers fixture", typeof(RectTransform));
             var mail = new GameObject("Mail overlay", typeof(RectTransform));
             mail.transform.SetParent(root.transform, false);
-            var entry = new GameObject("ChatEntry", typeof(RectTransform), typeof(BindingMap), typeof(GameButton));
-            entry.transform.SetParent(mail.transform, false);
-            var button = entry.GetComponent<GameButton>();
-            var map = entry.GetComponent<BindingMap>();
-            var serialized = new SerializedObject(map);
-            var entries = serialized.FindProperty("entries");
-            entries.arraySize = 1;
-            entries.GetArrayElementAtIndex(0).FindPropertyRelative("key").stringValue = "button";
-            entries.GetArrayElementAtIndex(0).FindPropertyRelative("component").objectReferenceValue = button;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var template = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab");
+            var entry = Object.Instantiate(template, mail.transform, false);
+            entry.name = template.name;
+            var button = entry.GetComponent<BindingMap>().Require<GameButton>("button");
             mail.SetActive(false);
             using var mainPage = new BindingScope(default);
             using var chat = new ChannelChatSession(new NoCallsApi());

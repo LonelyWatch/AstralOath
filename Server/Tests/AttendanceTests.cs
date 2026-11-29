@@ -11,6 +11,80 @@ public sealed class AttendanceTests
     private const string Page = "/api/attendance/merurin";
 
     [MySqlFact]
+    public async Task LiveConfigurationControlsPreviewAndGrantAndPreservesEarlierReceipts()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (account, player) = await fixture.Guest();
+        using var client = account;
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        var initial = await SocialFixture.Get(client, Page);
+        var original = initial.GetProperty("rewards")[0];
+        Assert.Equal("leif", original.GetProperty("itemId").GetString());
+        try
+        {
+            await SetDay("bookmarks", 17);
+            var updated = await SocialFixture.Get(client, Page);
+            var configured = updated.GetProperty("rewards")[0];
+            Assert.Equal("bookmarks", configured.GetProperty("itemId").GetString());
+            Assert.Equal(17, configured.GetProperty("quantity").GetInt32());
+            await SocialFixture.Post(client, Page + "/claim", new { serviceDay = Day(updated) });
+            await SetDay("leif", 4);
+            var retry = await SocialFixture.Post(client, Page + "/claim", new { serviceDay = Day(updated) });
+            var receipt = retry.GetProperty("rewards")[0];
+            Assert.Equal("bookmarks", receipt.GetProperty("itemId").GetString());
+            Assert.Equal(17, receipt.GetProperty("quantity").GetInt32());
+            var (other, _) = await fixture.Guest();
+            using var otherClient = other;
+            var next = await SocialFixture.Get(otherClient, Page);
+            Assert.Equal(4, next.GetProperty("rewards")[0].GetProperty("quantity").GetInt32());
+            Assert.Equal(17, await fixture.Count("SELECT SUM(amount) FROM summon_wallet_entry WHERE player_id=@p AND operation_id LIKE 'merurin-%' AND currency='bookmarks'", player));
+            Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM merurin_attendance_claim WHERE player_id=@p", player));
+        }
+        finally { await SetDay("leif", original.GetProperty("quantity").GetInt32()); }
+
+        async Task SetDay(string item, int amount)
+        {
+            using var cmd = new MySqlCommand("UPDATE merurin_attendance_reward_config SET item_id=@item, quantity=@amount WHERE day_index=1", db);
+            cmd.Parameters.AddWithValue("@item", item);
+            cmd.Parameters.AddWithValue("@amount", amount);
+            await cmd.ExecuteNonQueryAsync();
+        }
+    }
+
+    [MySqlFact]
+    public async Task IncompleteCalendarRefusesPreviewAndClaimWithoutWriting()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (account, player) = await fixture.Guest();
+        using var client = account;
+        var initial = await SocialFixture.Get(client, Page);
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var remove = new MySqlCommand("DELETE FROM merurin_attendance_reward_config WHERE day_index=28", db);
+        Assert.Equal(1, await remove.ExecuteNonQueryAsync());
+        try
+        {
+            using var preview = await client.GetAsync(Page);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, preview.StatusCode);
+            using var claim = await client.PostAsJsonAsync(Page + "/claim", new { serviceDay = Day(initial) });
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, claim.StatusCode);
+            Assert.Equal("attendance_config_invalid", (await claim.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM merurin_attendance_claim WHERE player_id=@p", player));
+            Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='leif'", player));
+            Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='attendance.merurin.claim'", player));
+        }
+        finally
+        {
+            var last = initial.GetProperty("rewards")[27];
+            using var restore = new MySqlCommand("INSERT INTO merurin_attendance_reward_config(day_index,item_id,quantity) VALUES(28,@item,@amount)", db);
+            restore.Parameters.AddWithValue("@item", last.GetProperty("itemId").GetString());
+            restore.Parameters.AddWithValue("@amount", last.GetProperty("quantity").GetInt32());
+            await restore.ExecuteNonQueryAsync();
+        }
+    }
+
+    [MySqlFact]
     public async Task ClaimsAreIsolatedAndIdempotentAcrossDailyResetGapsAndCalendarCycles()
     {
         await using var fixture = await SocialFixture.Create();

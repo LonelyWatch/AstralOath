@@ -109,7 +109,7 @@ namespace AstralOath.Client.FoundationDemo
                 var view = await views.CreateAsync<ProfileView>(assets, panel.Parent, scope);
                 var art = await pages.Heroes.Get();
                 scope.Token.ThrowIfCancellationRequested();
-                var binder = new PlayerProfileBinder(view, scope, profileSession, panel.Dispose,
+                var binder = new PlayerProfileBinder(view, scope, profileSession, panel.Close,
                     key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)), art, portraits,
                     realmName: SocialLabels.Realm);
                 await binder.OpenAsync(playerId, scope.Token);
@@ -126,7 +126,7 @@ namespace AstralOath.Client.FoundationDemo
                 var view = await views.CreateAsync<ChatView>(assets, panel.Parent, scope);
                 await Task.WhenAll(pages.Heroes.Get(),pages.Artifacts.Get());
                 scope.Token.ThrowIfCancellationRequested();
-                var binder = new ChannelChatBinder(view, scope, chatSession, panel.Dispose,
+                var binder = new ChannelChatBinder(view, scope, chatSession, panel.Close,
                     key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)),
                     id => ObserveSocial(OpenPlayerProfileAsync(id, scope.Token)),
                     () => loginPlayerId, Avatar);
@@ -170,7 +170,7 @@ namespace AstralOath.Client.FoundationDemo
                     if(hero==null) throw new InvalidOperationException("Unknown hero template.");
                     var view=await views.CreateAsync<HeroInformation>(assets,panel.Parent,scope);
                     scope.Token.ThrowIfCancellationRequested();
-                    new HeroInformationBinder(view,hero,locale,scope,panel.Dispose,heroLevel);
+                    new HeroInformationBinder(view,hero,locale,scope,panel.Close,heroLevel);
                 }
                 else
                 {
@@ -178,7 +178,7 @@ namespace AstralOath.Client.FoundationDemo
                     var item=art.Find(id)??throw new InvalidOperationException("Unknown summon artifact template.");
                     var view=await views.CreateAsync<ArtifactInformation>(assets,panel.Parent,scope);
                     scope.Token.ThrowIfCancellationRequested();
-                    new ArtifactInformationBinder(view,item,locale,scope,panel.Dispose);
+                    new ArtifactInformationBinder(view,item,locale,scope,panel.Close);
                 }
             });
         }
@@ -189,7 +189,7 @@ namespace AstralOath.Client.FoundationDemo
         private async Task ShowFeatureNoticeAsync(string title, string message, CancellationToken owner)
         {
             if (noticePanel?.IsOpen == true) return;
-            var panel = new SocialPanel(parent, 220, owner);
+            var panel = new SocialPanel(parent, 220, owner, fadePortal:false);
             noticePanel = panel;
             await panel.OpenAsync(async scope =>
             {

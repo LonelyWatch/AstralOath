@@ -1,0 +1,27 @@
+
+ui_hero_config_poseff_front.sct
+size: 407,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+pillar_front1
+  rotate: false
+  xy: 173, 2
+  size: 115, 147
+  orig: 115, 147
+  offset: 0, 0
+  index: -1
+pillar_front2
+  rotate: false
+  xy: 290, 2
+  size: 115, 147
+  orig: 115, 147
+  offset: 0, 0
+  index: -1

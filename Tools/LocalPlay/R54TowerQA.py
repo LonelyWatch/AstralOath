@@ -10,7 +10,9 @@ import uuid
 
 repo = Path(__file__).resolve().parents[2]
 mode = sys.argv[1]
-name = {"win":"TowerQAWin54", "loss":"TowerQALoss54", "opening-loss":"TowerQAOpeningLoss54"}[mode]
+version = next((int(arg) for arg in sys.argv[2:] if arg in ("54","55")), 54)
+name = {"win":"TowerQAWin", "loss":"TowerQALoss", "opening-loss":"TowerQAOpeningLoss"}[mode] + str(version)
+origin = "http://127.0.0.1:7855" if version == 55 else "http://127.0.0.1:7853"
 check_opening = "--opening" in sys.argv
 player = os.environ["ASTRAL_TOWER_QA_PLAYER_ID"]
 assert re.fullmatch("[0-9a-f]{32}", player)
@@ -27,7 +29,7 @@ def sql(statement):
 def request(path, data=None, method=None):
     headers={"Authorization":"Bearer "+os.environ["ASTRAL_TOWER_QA_TOKEN"],"Content-Type":"application/json"}
     form=None if data is None else json.dumps(data).encode()
-    with api.open(urllib.request.Request("http://127.0.0.1:7853"+path,data=form,headers=headers,method=method),timeout=15) as response:
+    with api.open(urllib.request.Request(origin+path,data=form,headers=headers,method=method),timeout=15) as response:
         return json.load(response)
 
 def reset_flags():
@@ -100,6 +102,6 @@ if mode!="win":
             assert test["commands"]==0 and test["initialOutcome"]==2
 reset_flags()
 report={"account":name,"selectedSlots":[1,3,4],"target":stage,"currentStage":request(tower)["currentStage"],"probes":tests}
-dest=repo/".artifacts/arena-r54"/("qa-"+mode+".json")
+dest=repo/f".artifacts/arena-r{version}"/("qa-"+mode+".json")
 dest.write_text(json.dumps(report,indent=2),encoding="utf-8")
 print(name, "stage", stage, "commands",[v["commands"] for v in tests])

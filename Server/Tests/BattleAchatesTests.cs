@@ -18,6 +18,11 @@ public sealed class BattleAchatesTests
         var heal = Assert.Single(result.Events, item => item.Kind == BattleFlowEventKind.Healing && item.TargetId == "achates");
         Assert.True(heal.Sequence < protection.Sequence);
         Assert.Equal((before.Stats.MaxHealth * 1500 + 5000) / 10000, heal.Amount);
+        var contribution = result.Snapshot.GetUnit("achates").Contribution;
+        Assert.Equal(heal.Amount, contribution.Healing);
+        Assert.Equal(1, contribution.Buffs);
+        Assert.Equal(1, contribution.FirstTurn);
+        Assert.Equal(0, before.Contribution.Healing);
         var cooldown = result.Events.Where(item => item.Kind == BattleFlowEventKind.CooldownChanged &&
             item.TargetId == "achates" && item.SkillId == "c1017.s2").Select(item => item.Amount);
         Assert.Equal(new[] { 3, 2, 1 }, cooldown);
@@ -82,6 +87,9 @@ public sealed class BattleAchatesTests
         Assert.Equal(before.CurrentHealth, after.CurrentHealth);
         Assert.Equal(before.Barrier, after.Barrier);
         Assert.NotNull(after.GetStatus(BattleStatusKind.AttackDown));
+        Assert.Equal(0, result.Snapshot.GetUnit("enemy").Contribution.Damage);
+        Assert.Equal(1, result.Snapshot.GetUnit("enemy").Contribution.Debuffs);
+        Assert.Equal(0, after.Contribution.DamageTaken);
     }
 
     [Fact]

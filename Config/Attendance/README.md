@@ -1,7 +1,18 @@
 # 梅露铃的签到奖励
 
-[merurin.json](merurin.json) 是 28 天奖励的编辑源。按 `days` 数组顺序排列四周，调整物品或数量后重新发布 Host。客户端从签到接口读取本次奖励列表。
+在游戏服务使用的 MySQL 库维护签到配置。日历和领取接口每次请求都读取同一组表，提交配置后即可生效。
 
-`items` 指定账本类别、物品 ID、中文名、说明、图标键及边框稀有度（1–5）。金币、材料和召唤券入背包，书签、神秘奖牌和天空石入已有召唤钱包。魔罗戈拉和上级装备强化石沿用竞技场商店的材料 ID。神器券与英雄券以物品券入账。
+- `merurin_attendance_reward_config` 的主键 `day_index` 对应第 1–28 天，`item_id` 关联物品，`quantity` 指定数量。每一天必须恰好一行。
+- `merurin_attendance_item_config` 的主键为 `item_id`。设置 `kind`（`material` 或 `currency`）、`rarity`（1–5）、`display_name`、`icon` 与 `description`。`icon` 使用客户端已发布的签到图标键。`currency` 使用现有召唤钱包键，其余材料及物品券写入背包。
+
+例如，将第 11 天的神秘奖牌调整为 60 个：
+
+```sql
+UPDATE merurin_attendance_reward_config
+SET item_id='mysticMedals', quantity=60
+WHERE day_index=11;
+```
+
+调整多天或新增物品时在同一事务内提交，避免玩家读到一半的修改。已领取的格子保留当次实际发放的物品 ID 与数量。升级旧测试库或初始化新库时由[迁移 030](../../Server/Host/Foundation/Migrations/030_merurin_reward_config.sql)写入默认 28 天与 11 种物品，后续调表直接修改数据库。
 
 依据为用户提交的 2026-11-29 实机录像 `Screenrecorder-2026-11-29-11-20-15-386.mp4` 的 00:05–00:20。00:14 的静止帧能看清 4×7 个格子，放大后以原始物品图对照。第 3 天用装备强化石图 `icon_eq_stone_equip_2`，第 7 天为花 ×4，第 14、21、28 天分别为神器券、英雄券和银河书签 ×5。已领的绿色勾选落在第 1、2 格。名称及描述为项目中文文案。跨日时刻、漏签规则和完整周期的结转为项目设定。[服务端规则](../../Server/Host/Attendance/README.md)

@@ -1,8 +1,14 @@
 # Home
 
-梅露铃签到按 11 月 29 日录像 00:05–00:20 制作。页面复用原 `calendar.csb` 所指的纸张 `z_merurin_bg`、送货员 `npc1004` 的待机骨骼与通用蓝色按钮。28 个格子是同一 `MerurinAttendanceDay` 的实例，按服务端返回的日期展示盖章、奖励数量及品质底色。点击任意一天的奖励可查看通用物品说明。原录像的账号进度为 2/28，项目展示各自账号进度。[签到日历、确认与复看参考帧](../../../../.artifacts/arena-entry-fix/reference/attendance-ui.jpg)
+梅露铃签到按 11 月 29 日录像 00:05–00:20 制作。页面复用原 `calendar.csb` 所指的纸张 `z_merurin_bg`、送货员 `npc1004` 的待机骨骼与通用蓝色按钮。28 个格子是同一 `MerurinAttendanceDay` 的实例，按服务端返回的日期展示盖章、奖励数量及品质底色。按住奖励图标约 0.45 秒显示通用物品说明，松手或移出收起。轻触不打开说明。原录像的账号进度为 2/28，项目展示各自账号进度。[签到日历、确认与复看参考帧](../../../../.artifacts/arena-entry-fix/reference/attendance-ui.jpg)
 
-奖励来源是 `Config/Attendance/merurin.json`。修改图标配置后运行 `ArenaUiBuilder.GenerateMerurinAttendance`，从项目已有 Sprite 名称解析并将引用编入签到素材。当前 11 种奖励均有对应原图。新图标尚未随包下发时，以通用补给箱占位，名称、数量、描述仍取服务端回执。同一服务日再次登录时，玩家可从「活动」复看已盖章的日历。
+签到日历和领取事务都从服务端 MySQL 的 `merurin_attendance_reward_config` 和 `merurin_attendance_item_config` 读取。客户端的 MerurinAttendanceArt 只登记已发包的图片，用回执里的图标键选择，缺图时显示补给箱占位。奖励次数和数量仍以服务器回执为准。[配置说明](../../../../Config/Attendance/README.md)
+
+首次领取成功时，在当日奖励格播放原片 00:06.6–00:08 的金色光框和星粒，盖章在原动效第 11 帧显现。同一服务日从活动页复看只显示已有的勾。通用物品说明保留原底图和圆角，在浅色日历上的实例增加遮底。数量改用 TMP 字形距离场的深色描边。签到页打开与关闭由窗口宿主管理。[原版连续帧](../../../../.artifacts/attendance-visual/burst.jpg) · [长按提示原帧](../../../../.artifacts/attendance-visual/holds.jpg) · [动效来源与重导](../../../../Tools/Attendance/README.md)
+
+背包的英雄职业、装备部位各有七个筛选按钮。两排、缺少装备服务时显示的七格，以及神器的八格均嵌套 `BagFilterTab.prefab`。每格在 720 设计高度下为 75 × 58，图标框 33 × 33。英雄和装备从同一位置开始排列，实际切换至骑士职业和头盔部位后，两排七个按钮的边界在 0.05 设计单位内重合。神器页保留原有窄屏整体避让排序按钮的逻辑。[原版两排筛选](../../../../.artifacts/attendance-visual/bag-tabs-ref.jpg) · [玩家点击路径的两种宽度](../../../../.artifacts/r55-verification/bag/toolbar-comparison.png) · [嵌套预制检查](../../../../.artifacts/r55-verification/edit-final.xml)
+
+11 月 29 日使用当日登录日历的 28 天展示夹具，核验领取、长按、松手及同日复看。签到原录像的第 2 格在 00:07.03 产生白心金光，同一画面坐标的原片色值为 RGB(255,255,251)，本轮为 RGB(255,255,255)。在 2464×1200 的同一帧关闭与开启实际 CanvasRenderer，领取格中心区域 140×140 的 19,600 个像素全部增加了 25 级以上的颜色亮度。当天复看不重播。录屏中查看的是强化石，项目截图选用誓约书签。[原片、修改前与修改后](../../../../.artifacts/r55-verification/attendance-comparison.jpg) · [最终取证与用例回执](../../../../.artifacts/r55-verification/play-final-render.xml)
 
 11 月 29 日的受控 PlayMode 通过实际主页按钮、日历预制与送货员待机骨骼核验第 2 天状态、28 格奖励、关闭、同日复看与书签详情。原录像 00:14 的画面按可见的 2464×1200 区域对齐。纸张、送货员上半身取景、日期条、奖励格与确认位置可并列核对。原片有触碰光圈，项目用当前账号的主页作为底层场景。[签到效果和物品详情](../../../../.artifacts/arena-entry-fix/attendance-comparison.jpg) · [PlayMode 回执](../../../../.artifacts/arena-entry-fix/play-final.xml)
 

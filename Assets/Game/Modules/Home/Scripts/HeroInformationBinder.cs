@@ -77,13 +77,14 @@ namespace AstralOath.Client.Home
                 icon.enabled=icon.sprite;
                 map.Require<Image>("skillSoul"+i).enabled=!string.IsNullOrEmpty(skill.burnCost);
                 var anchor = map.Require<RectTransform>("skillAnchor"+i);
-                Hook(button,()=>
+                GameLongPress hold = null;
+                hold = HoldTooltipBinding.Bind(button.gameObject,scope,()=>
                 {
                     var effects=Array.ConvertAll(skill.effects, effect=>InfoPanelBinder.Card.Related(effect.icon,
                         effect.name,effect.description,effect.isStatus,effect.debuff));
                     inspect.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,skill.name,skill.description,
                         soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
-                        burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true);
+                        burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true,hold:hold);
                 });
             }
             view.Show();

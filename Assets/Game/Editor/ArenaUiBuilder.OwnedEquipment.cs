@@ -16,6 +16,7 @@ namespace AstralOath.Editor
         [MenuItem("Tools/游戏主页/更新英雄背包装备界面")]
         public static void GenerateEquipmentInventory()
         {
+            BuildBagFilterTabPrefab();
             font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
             labels = JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(row => row.key, row => row.text);
             BuildCommonInventoryButtons();
@@ -161,23 +162,17 @@ namespace AstralOath.Editor
         {
             var bag = Area(frame, "Ordinary equipment bag", 0, 0, 1, 1);
             var controls = new List<(string Key, Object Target)>();
-            var filters = Area(bag,"Equipment slot filters",0,83f/720,.473f,58f/720);
-            filters.offsetMin = new Vector2(145f * BagDesignScale,0);
+            var filters = Area(bag,"Equipment slot filters",0,0,1,1);
             var rule = Area(bag,"Filter rule",0,136f/720,.683f,10f/720);
             rule.offsetMin = new Vector2(133f * BagDesignScale,0);
             BagImage(rule,BagArt("_bar_2"),new Color32(255,255,255,7),true);
             for (int i = 0; i <= slots.Length; ++i)
             {
                 string key = i == 0 ? "all" : slots[i - 1];
-                float column = 1f/(slots.Length+1);
-                var hit = Area(filters,"Slot filter " + key,i*column,0,column,1);
-                controls.Add(("filter_" + key, Button(hit, null, Color.clear)));
                 var icon = i == 0 ? BagArt("cm_icon_all") : RosterArt("cm_icon_par" + authored[i - 1]);
-                Picture(hit,"Slot type",icon,.27f,.32f,.46f,.56f,true).color = BagInactiveIcon;
-                var active = Picture(hit,"Selected slot",BagArt("_tap_select_blue2"),.02f,.07f,.96f,.93f);
-                Picture(active.rectTransform,"Selected type",icon,.26f,.27f,.48f,.60f,true);
-                active.gameObject.SetActive(i == 0);
-                controls.Add(("active_" + key,active));
+                var tab = PlaceBagFilterTab(filters,"Slot filter "+key,i,icon);
+                controls.Add(("filter_"+key,tab.Require<GameButton>("button")));
+                controls.Add(("active_"+key,tab.Require<Image>("selected")));
             }
             var count = Area(bag,"Inventory capacity",.801f,87f/720,.093f,41f/720);
             BagImage(count, BagArt("_btn_small_black"), BagPlateTint, true);

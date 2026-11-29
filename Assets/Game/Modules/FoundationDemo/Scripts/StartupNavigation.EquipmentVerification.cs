@@ -38,8 +38,12 @@ namespace AstralOath.Client.FoundationDemo
             firstReads.ApplyEquipment(fresh);
             await OpenInventory(false, cancellation);
             BindingMap page = parent.GetComponentsInChildren<BindingMap>().First(map => map.name.StartsWith("HeroInventory", StringComparison.Ordinal));
+            await VerifyUntil(() => page.Require<GameButton>("filter_all").gameObject.activeInHierarchy, cancellation);
+            await CaptureEquipmentVerification("bag-hero-tabs", cancellation);
             VerifyClick(page, "tabEquipment");
             var pane = page.Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane");
+            await VerifyUntil(() => pane.Require<GameButton>("filter_all").gameObject.activeInHierarchy, cancellation);
+            await CaptureEquipmentVerification("bag-equipment-tabs", cancellation);
             VerifyClick(pane, "filter_boots");
             BindingMap chosen = null;
             await VerifyUntil(() =>

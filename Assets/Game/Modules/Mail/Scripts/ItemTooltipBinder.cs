@@ -6,7 +6,7 @@ namespace AstralOath.Client.Mail
     public static class ItemTooltipBinder
     {
         public static void Show(BindingMap map, RectTransform origin, string kind, string name, string description,
-            float height, string footer)
+            float height, string footer, bool preferRight = false)
         {
             var card = map.Require<RectTransform>("tooltipPanel");
             card.sizeDelta = new Vector2(480, height);
@@ -26,7 +26,9 @@ namespace AstralOath.Client.Mail
             var size = card.sizeDelta * card.localScale.x;
             card.anchorMin = card.anchorMax = area.pivot;
             card.pivot = Vector2.one;
-            card.anchoredPosition = new Vector2(Mathf.Clamp(bounds.min.x - 24, available.xMin + size.x + margin, available.xMax - margin),
+            float rightEdge = preferRight && bounds.max.x + 24 + size.x <= available.xMax - margin
+                ? bounds.max.x + 24 + size.x : bounds.min.x - 24;
+            card.anchoredPosition = new Vector2(Mathf.Clamp(rightEdge, available.xMin + size.x + margin, available.xMax - margin),
                 Mathf.Clamp(bounds.max.y + 24, available.yMin + size.y + margin, available.yMax - margin));
         }
     }

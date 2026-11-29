@@ -48,7 +48,7 @@ function Test-R53Progress($Before,$After) {
     if (($Before | ConvertTo-Json -Depth 6 -Compress) -cne ($After | ConvertTo-Json -Depth 6 -Compress)) { throw 'Player progress differs across migration.' }
 }
 
-function Backup-R53Existing([string]$Label,[ValidateSet(27,29)][int]$MigrationNumber=27) {
+function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30)][int]$MigrationNumber=27) {
     $name = "$Label-" + $MigrationNumber.ToString('D3') + '-' + [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '.sql'
     $temporary = Join-Path $upgradePrivate $name
     try {
@@ -68,7 +68,7 @@ function Backup-R53Existing([string]$Label,[ValidateSet(27,29)][int]$MigrationNu
 }
 
 function Restore-R53Rehearsal($Receipt) {
-    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029)-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
+    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030)-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
     $tag = [guid]::NewGuid().ToString('N').Substring(0,12)
     $db = "astraloath_r53_rehearsal_$tag"
     $user = "r53_restore_$tag"

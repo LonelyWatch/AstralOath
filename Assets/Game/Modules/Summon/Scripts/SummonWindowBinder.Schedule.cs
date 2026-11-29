@@ -50,7 +50,7 @@ namespace AstralOath.Client.Summon
                 if (quote != null && state.banners.All(item => item.id != quote.bannerId))
                 {
                     quote = null;
-                    ReturnFromConfirmation();
+                    _=ReturnFromConfirmation();
                 }
                 if (lastReceipt != null && state.banners.All(item => item.id != lastReceipt.bannerId))
                     view.Button("resultAgain").interactable = false;

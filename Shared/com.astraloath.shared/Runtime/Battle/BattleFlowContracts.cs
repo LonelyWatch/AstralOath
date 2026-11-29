@@ -131,6 +131,24 @@ namespace AstralOath.Shared.Battle
         public int Amount { get; }
     }
 
+    public struct BattleContribution
+    {
+        public long Damage { get; internal set; }
+        public long DamageTaken { get; internal set; }
+        public long Healing { get; internal set; }
+        public int Kills { get; internal set; }
+        public int Debuffs { get; internal set; }
+        public int Buffs { get; internal set; }
+        public int Revives { get; internal set; }
+        public int FirstTurn { get; internal set; }
+
+        public BattleContribution(long damage, long damageTaken, long healing, int kills, int debuffs, int buffs, int revives, int firstTurn)
+        {
+            Damage = damage; DamageTaken = damageTaken; Healing = healing; Kills = kills;
+            Debuffs = debuffs; Buffs = buffs; Revives = revives; FirstTurn = firstTurn;
+        }
+    }
+
     public sealed class BattleUnitSnapshot
     {
         internal BattleUnitSnapshot(BattleUnit unit, int health, int readinessBp,
@@ -177,6 +195,7 @@ namespace AstralOath.Shared.Battle
             Resource = ResourceRules == null ? null : new BattleResourceSnapshot(ResourceRules, resourceAmount);
         }
         public string InstanceId { get; }
+        public BattleContribution Contribution { get; internal set; }
         public string DefinitionId { get; }
         public string NameKey { get; }
         public int Level { get; }
@@ -435,11 +454,12 @@ namespace AstralOath.Shared.Battle
         public static BattleUnitSnapshot Unit(string instanceId, BattleCatalogData.HeroRow hero, int level,
             BattleElement element, BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readiness,
             Dictionary<string, int> cooldowns, BattleStatusSnapshot[] statuses,
-            int resourceAmount, int injury, int openingAttackBonus, bool isExtinct, bool lethalProtectionConsumed) =>
+            int resourceAmount, int injury, int openingAttackBonus, bool isExtinct, bool lethalProtectionConsumed,
+            BattleContribution contribution = default) =>
             new BattleUnitSnapshot(instanceId, hero.id, hero.nameKey, level, element, slot, form, stats, health,
                 readiness, new ReadOnlyDictionary<string, int>(cooldowns), Array.AsReadOnly(statuses),
                 hero.GetResourceDefinition(), resourceAmount, injury, openingAttackBonus, hero.awakenings, true,
-                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed);
+                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed) { Contribution = contribution };
 
         public static BattleSnapshot Snapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units) =>

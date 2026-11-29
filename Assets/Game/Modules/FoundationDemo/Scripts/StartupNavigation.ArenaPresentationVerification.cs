@@ -97,8 +97,15 @@ namespace AstralOath.Client.FoundationDemo
                         .Single(x => x.name.StartsWith(prefix,StringComparison.Ordinal));
                     if (kind == "hero5")
                     {
-                        info.Require<GameButton>("skill2").onClick.Invoke();
-                        await Capture("09-hero-skill");
+                        var skill = info.Require<GameButton>("skill2").GetComponent<GameLongPress>();
+                        var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+                        skill.OnPointerDown(pointer);
+                        try
+                        {
+                            await Until(() => info.transform.Find("Battle Inspection").gameObject.activeSelf);
+                            await Capture("09-hero-skill");
+                        }
+                        finally { skill.OnPointerUp(pointer); }
                     }
                     else
                     {

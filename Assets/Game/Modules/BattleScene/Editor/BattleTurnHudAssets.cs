@@ -17,7 +17,8 @@ namespace AstralOath.Client.BattleScene.Editor
                 string path = file.Replace('\\', '/');
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 bool gradient = Path.GetFileName(path) == "_grow_s_white.png";
-                var gradientBorder = new Vector4(19, 91, 0, 20);
+                // inbattle_order_detail.csb stretches (6,32,8,7), measured from the PNG's top-left.
+                var gradientBorder = new Vector4(6, 74, 6, 32);
                 if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single &&
                     importer.npotScale == TextureImporterNPOTScale.None && !importer.mipmapEnabled &&
                     (!gradient || importer.spriteBorder == gradientBorder))

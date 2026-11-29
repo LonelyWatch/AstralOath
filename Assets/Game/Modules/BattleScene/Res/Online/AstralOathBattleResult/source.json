@@ -7,7 +7,23 @@
     "img/hero_love_icon_1.png",
     "img/_dim.png",
     "img/_gradient.png",
-    "img/_bar_6.png"
+    "img/_bar_6.png",
+    "img/_progress_bar2.png",
+    "img/cm_icon_etctime3.png",
+    "img/_battle_pvp_1kill.png",
+    "img/_battle_pvp_2kill.png",
+    "img/_battle_pvp_3kill.png",
+    "img/_battle_pvp_4kill.png",
+    "img/_battle_pvp_5kill.png",
+    "img/_battle_pvp_6kill.png",
+    "img/battle_pvp_icon_win_plus.png",
+    "img/battle_pvp_icon_def_plus.png",
+    "img/battle_pvp_icon_damage.png",
+    "img/battle_pvp_icon_taken.png",
+    "img/battle_pvp_icon_recovery.png",
+    "img/battle_pvp_icon_weak.png",
+    "img/battle_pvp_icon_strengthen.png",
+    "img/battle_pvp_icon_rebirth.png"
   ],
   "files": [
     {
@@ -92,6 +108,48 @@
       "assetSha256": "2fc389ee41f3aed0b5145d9de33381d80ae01187aeb5a2cef63955dc128d1ee5"
     },
     {
+      "source": "原始资源/img/_battle_pvp_1kill.png",
+      "sourceSha256": "b6d4b162f28e75dc346d40a1eb7acc73160d64936298e9a804dd7d588cfefa21",
+      "asset": "_battle_pvp_1kill.png",
+      "dependencies": [],
+      "assetSha256": "b6d4b162f28e75dc346d40a1eb7acc73160d64936298e9a804dd7d588cfefa21"
+    },
+    {
+      "source": "原始资源/img/_battle_pvp_2kill.png",
+      "sourceSha256": "d52237bb960c3890ad8402b21dd478a19e38948eb4ced15609e26cc72a097ce7",
+      "asset": "_battle_pvp_2kill.png",
+      "dependencies": [],
+      "assetSha256": "d52237bb960c3890ad8402b21dd478a19e38948eb4ced15609e26cc72a097ce7"
+    },
+    {
+      "source": "原始资源/img/_battle_pvp_3kill.png",
+      "sourceSha256": "3650926e4d1c52b088623e6426cb7757a7b9095f82e23e7bde1f3c67991121b9",
+      "asset": "_battle_pvp_3kill.png",
+      "dependencies": [],
+      "assetSha256": "3650926e4d1c52b088623e6426cb7757a7b9095f82e23e7bde1f3c67991121b9"
+    },
+    {
+      "source": "原始资源/img/_battle_pvp_4kill.png",
+      "sourceSha256": "4efd6712f31d9355efecb2248e9d87f7828cfdcd25800ec46122ada9cb26cd5a",
+      "asset": "_battle_pvp_4kill.png",
+      "dependencies": [],
+      "assetSha256": "4efd6712f31d9355efecb2248e9d87f7828cfdcd25800ec46122ada9cb26cd5a"
+    },
+    {
+      "source": "原始资源/img/_battle_pvp_5kill.png",
+      "sourceSha256": "f0697e3d874205a82a858fd6c58715c3933168d3099bc77b71d00e1096dcf914",
+      "asset": "_battle_pvp_5kill.png",
+      "dependencies": [],
+      "assetSha256": "f0697e3d874205a82a858fd6c58715c3933168d3099bc77b71d00e1096dcf914"
+    },
+    {
+      "source": "原始资源/img/_battle_pvp_6kill.png",
+      "sourceSha256": "1d1882799f374620c0163d82336b3b0aad3b4873322e899f96dd5bd002b7ceb7",
+      "asset": "_battle_pvp_6kill.png",
+      "dependencies": [],
+      "assetSha256": "1d1882799f374620c0163d82336b3b0aad3b4873322e899f96dd5bd002b7ceb7"
+    },
+    {
       "source": "原始资源/img/_dim.png",
       "sourceSha256": "d0120d3ec050aebffa9882fe147ff45bf7ff6d1a13cc3c7bbcfee3ec712d28cf",
       "asset": "_dim.png",
@@ -104,6 +162,76 @@
       "asset": "_gradient.png",
       "dependencies": [],
       "assetSha256": "ad6239607a225a4271eda8810d539dd4b5e3be047bee2fa853eadaa46c0b43ec"
+    },
+    {
+      "source": "原始资源/img/_progress_bar2.png",
+      "sourceSha256": "2dd15234cd6f62a1e1288b28cc587661fd189cb62c1d389468f1ebe1b97259d1",
+      "asset": "_progress_bar2.png",
+      "dependencies": [],
+      "assetSha256": "2dd15234cd6f62a1e1288b28cc587661fd189cb62c1d389468f1ebe1b97259d1"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_damage.png",
+      "sourceSha256": "5af6bcec2606e0d458e5143af7bb9d54e978dee14c9687e1e11d184074edaaf6",
+      "asset": "battle_pvp_icon_damage.png",
+      "dependencies": [],
+      "assetSha256": "5af6bcec2606e0d458e5143af7bb9d54e978dee14c9687e1e11d184074edaaf6"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_def_plus.png",
+      "sourceSha256": "5fd2ac8b7f40c76a28121a1cdc6bb1eb2ebb1ede356b523838d3346650364013",
+      "asset": "battle_pvp_icon_def_plus.png",
+      "dependencies": [],
+      "assetSha256": "5fd2ac8b7f40c76a28121a1cdc6bb1eb2ebb1ede356b523838d3346650364013"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_rebirth.png",
+      "sourceSha256": "196da0060d4e94bbfc3d2b8be22d339e1ed61c50145ade099f29987153af7b0c",
+      "asset": "battle_pvp_icon_rebirth.png",
+      "dependencies": [],
+      "assetSha256": "196da0060d4e94bbfc3d2b8be22d339e1ed61c50145ade099f29987153af7b0c"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_recovery.png",
+      "sourceSha256": "3ef0187299a0d5e69ad1c8ebd327be4e26b24c02831e6d01f05f7d5ded43f398",
+      "asset": "battle_pvp_icon_recovery.png",
+      "dependencies": [],
+      "assetSha256": "3ef0187299a0d5e69ad1c8ebd327be4e26b24c02831e6d01f05f7d5ded43f398"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_strengthen.png",
+      "sourceSha256": "1ff0adbd160d88d9ab126e4a11381834087f15daffd15128afd64ea35060fd28",
+      "asset": "battle_pvp_icon_strengthen.png",
+      "dependencies": [],
+      "assetSha256": "1ff0adbd160d88d9ab126e4a11381834087f15daffd15128afd64ea35060fd28"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_taken.png",
+      "sourceSha256": "19d089e73e8f95c61a9ab1986b7674efa687c42946840f816ed4c0d5c856b227",
+      "asset": "battle_pvp_icon_taken.png",
+      "dependencies": [],
+      "assetSha256": "19d089e73e8f95c61a9ab1986b7674efa687c42946840f816ed4c0d5c856b227"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_weak.png",
+      "sourceSha256": "0ced84cdcf836eeeed29333906eedf9ead4cd01d68d887c9d5fff2b21ab3a483",
+      "asset": "battle_pvp_icon_weak.png",
+      "dependencies": [],
+      "assetSha256": "0ced84cdcf836eeeed29333906eedf9ead4cd01d68d887c9d5fff2b21ab3a483"
+    },
+    {
+      "source": "原始资源/img/battle_pvp_icon_win_plus.png",
+      "sourceSha256": "c3087dfcf399922068c8a49b0eba59e6bb87d6d5029677ec81c39e8e90c91d39",
+      "asset": "battle_pvp_icon_win_plus.png",
+      "dependencies": [],
+      "assetSha256": "c3087dfcf399922068c8a49b0eba59e6bb87d6d5029677ec81c39e8e90c91d39"
+    },
+    {
+      "source": "原始资源/img/cm_icon_etctime3.png",
+      "sourceSha256": "3985b2a94c62a94594b7edbbe7839af408f399dd4898d95287129697e012ebcd",
+      "asset": "cm_icon_etctime3.png",
+      "dependencies": [],
+      "assetSha256": "3985b2a94c62a94594b7edbbe7839af408f399dd4898d95287129697e012ebcd"
     },
     {
       "source": "原始资源/img/hero_love_icon_1.png",

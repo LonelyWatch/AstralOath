@@ -152,10 +152,17 @@ namespace AstralOath.Client.Tests
                 Assert.That(info.Require<GameText>("name").fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
                 Assert.That(info.Require<Image>("limit5").color.r,Is.LessThan(.85f));
                 Frame("02-hero");
-                info.Require<GameButton>("skill2").onClick.Invoke();
+                var skillButton=info.Require<GameButton>("skill2");
+                skillButton.onClick.Invoke();
+                var panelRoot=opened.Root.transform.Find("Battle Inspection");
+                Assert.That(panelRoot.gameObject.activeSelf,Is.False,"Tapping a skill must leave its details closed.");
+                var hold = skillButton.GetComponent<GameLongPress>();
+                Assert.That(hold, Is.Not.Null);
+                var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=7};
+                hold.OnPointerDown(pointer);
+                yield return new WaitForSecondsRealtime(.55f);
                 Assert.That(opened.Root.GetComponentsInChildren<GameText>(false).Any(t=>t.text==hero.skills[2].name),Is.True);
                 Assert.That(hero.skills[2].upgrades,Does.Contain("强化技能"));
-                var panelRoot=opened.Root.transform.Find("Battle Inspection");
                 var effects=panelRoot.GetComponentsInChildren<BindingMap>(false)
                     .Where(m=>m.name.StartsWith("SkillEffectPanel")).ToArray();
                 Assert.That(effects.Select(m=>m.Require<GameText>("title").text),
@@ -165,6 +172,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(upgradeRows.Length,Is.EqualTo(6));
                 Assert.That(upgradeRows.All(t=>t.color.r>.95f && t.color.g>.5f),Is.True);
                 Frame("03-hero-skill");
+                hold.OnPointerUp(pointer);
+                Assert.That(panelRoot.gameObject.activeSelf,Is.False);
                 Close();
                 rows[1].Require<GameButton>("rewardButton").onClick.Invoke();
                 yield return null;

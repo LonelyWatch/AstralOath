@@ -14,6 +14,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -35,15 +36,16 @@ namespace AstralOath.Client.Tests
         public IEnumerator LoginStampsTodayAndHomeEventsReopensTheSameCalendar()
         {
             const string captureVariable="ASTRAL_ATTENDANCE_CAPTURE_DIR";
-            var config=JObject.Parse(File.ReadAllText("Config/Attendance/merurin.json"));
-            var itemRows=config["items"].ToDictionary(item=>(string)item["id"]);
+            // A client test consumes the endpoint shape and can also display a captured GET response.
+            // It must have no dependency on the database bootstrap or its day assignments.
+            var fixture = Environment.GetEnvironmentVariable("ASTRAL_ATTENDANCE_CALENDAR_RESPONSE");
             var state=new AttendanceCalendar { serviceDay="2026-11-29",canClaim=true,claimedDays=1,consecutiveDays=1,cycle=1,
-                rewards=config["days"].Select((day,index)=>
-                {
-                    var item=itemRows[(string)day["itemId"]];
-                    return new AttendanceReward {day=index+1,itemId=(string)day["itemId"],quantity=(int)day["quantity"],
-                        icon=(string)item["icon"],name=(string)item["name"],description=(string)item["description"],rarity=(int)item["rarity"]};
-                }).ToArray()};
+                rewards=string.IsNullOrEmpty(fixture)
+                    ? Enumerable.Range(1,28).Select(day=>new AttendanceReward {
+                        day=day, quantity=day==2?100000:day==11?50:10, rarity=3,
+                        icon=day==2?"token_gold":day==11?"token_ticket_special":"token_ticket_rare",
+                        name=day==2?"金币":"誓约书签", description="测试服务端说明", itemId=day==2?"gold":"bookmarks"}).ToArray()
+                    : JsonUtility.FromJson<AttendanceCalendar>(File.ReadAllText(fixture)).rewards };
             var labels=JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/arena-zh-hans.json"))["rows"]
                 .ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
             var locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>> { ["zh"]=labels },"zh","ja","ja");
@@ -68,6 +70,13 @@ namespace AstralOath.Client.Tests
                 homeBinder.OpenAsync(scope).GetAwaiter().GetResult();
                 Open(true).GetAwaiter().GetResult();
                 yield return null;
+                var effect = map.Require<MerurinClaimEffect>("claimEffect");
+                Assert.That(effect.isActiveAndEnabled);
+                var today=map.Require<BindingMap>("day2");
+                yield return ClaimFlash(root.GetComponent<Canvas>(),effect,today,captureVariable);
+                var deadline=Time.realtimeSinceStartup+20f;
+                while(effect.enabled && Time.realtimeSinceStartup<deadline) yield return null;
+                Assert.That(effect.enabled,Is.False);
                 Assert.That(grants,Is.EqualTo(1));
                 Assert.That(refreshes,Is.EqualTo(1));
                 Assert.That(map.Require<RawImage>("portrait").texture,Is.Not.Null);
@@ -86,13 +95,22 @@ namespace AstralOath.Client.Tests
                 home.Feature("events").onClick.Invoke();
                 yield return null;
                 Assert.That(panel,Is.Not.Null);
-                map.Require<BindingMap>("day4").Require<GameButton>("inspect").onClick.Invoke();
+                Assert.That(map.Require<MerurinClaimEffect>("claimEffect").enabled,Is.False,"Revisiting cannot replay a grant.");
+                var day4 = map.Require<BindingMap>("day4").Require<GameButton>("inspect");
+                var press = day4.GetComponent<GameLongPress>();
+                var pointer = new PointerEventData(EventSystem.current) {button=PointerEventData.InputButton.Left};
+                press.OnPointerDown(pointer);
+                press.OnPointerUp(pointer);
+                day4.onClick.Invoke();
                 var tooltip=map.Require<BindingMap>("itemTooltip");
+                Assert.That(tooltip.gameObject.activeSelf,Is.False,"A tap must not inspect a reward.");
+                press.OnPointerDown(pointer);
+                yield return new WaitForSecondsRealtime(.55f);
                 Assert.That(tooltip.gameObject.activeInHierarchy);
                 Assert.That(tooltip.Require<GameText>("tooltipName").text,Is.EqualTo(state.rewards[3].name));
                 Assert.That(tooltip.Require<GameText>("tooltipBody").text,Is.EqualTo(state.rewards[3].description));
                 yield return MailPresentationTests.Frame(root,"inspect-bookmarks",2464,1200,captureVariable);
-                tooltip.Require<GameButton>("tooltipClose").onClick.Invoke();
+                press.OnPointerUp(pointer);
                 Assert.That(tooltip.gameObject.activeSelf,Is.False);
                 map.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(panel,Is.Null);
@@ -102,19 +120,86 @@ namespace AstralOath.Client.Tests
 
             async Task Open(bool automatic)
             {
+                bool received = false;
                 var shown=await MerurinAttendanceSession.OpenAsync(automatic,scope.Token,()=>Task.FromResult(state),day=>
                 {
                     Assert.That(day,Is.EqualTo(state.serviceDay));
                     ++grants; ++state.claimedDays; ++state.consecutiveDays;state.canClaim=false;
                     return Task.FromResult(state);
-                },()=>++refreshes);
+                },()=>{ ++refreshes; received=true; });
                 if(shown==null)return;
                 panel=new BindingScope(scope.Token);
                 var view=await registry.CreateAsync<MerurinAttendance>(assets,root.transform,panel);
                 map=view.Root.GetComponent<BindingMap>();
                 new MerurinAttendanceBinder().Open(view,shown,art,locale,panel,()=>
                 { panel.Dispose();panel=null; },(tip,origin,reward)=>ItemTooltipBinder.Show(tip,origin,locale.Resolve("attendance.reward"),
-                    reward.name,reward.description,375,string.Format(locale.Resolve("attendance.quantity"),reward.quantity)));
+                    reward.name,reward.description,375,string.Format(locale.Resolve("attendance.quantity"),reward.quantity),preferRight:true),received);
+            }
+        }
+
+        private static IEnumerator ClaimFlash(Canvas canvas,MerurinClaimEffect effect,BindingMap day,string captureVariable)
+        {
+            var camera=new GameObject("Calendar reward capture",typeof(Camera)).GetComponent<Camera>();
+            var target=RenderTexture.GetTemporary(2464,1200,24);
+            var previous=RenderTexture.active;
+            var buffer=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+            var directory=Environment.GetEnvironmentVariable(captureVariable);
+            try
+            {
+                camera.targetTexture=target;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=Color.black;
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera=camera;
+                canvas.planeDistance=1;
+                var stamp=day.Require<GameObject>("stamp");
+                var icon=day.Require<Image>("rewardIcon").rectTransform;
+                var deadline=Time.realtimeSinceStartup+10f;
+                while(!stamp.activeSelf && Time.realtimeSinceStartup<deadline) yield return null;
+                Assert.That(effect.enabled && stamp.activeSelf,"The stamp must be revealed during the flash.");
+                Canvas.ForceUpdateCanvases();
+                Vector2 center=RectTransformUtility.WorldToScreenPoint(camera,icon.TransformPoint(icon.rect.center));
+                int x=Mathf.Clamp(Mathf.RoundToInt(center.x)-70,0,target.width-140);
+                int y=Mathf.Clamp(Mathf.RoundToInt(center.y)-70,0,target.height-140);
+                var bright=Capture("claim-flash");
+                var geometry=effect.canvasRenderer.GetMesh();
+                Assert.That(geometry,Is.Not.Null,"Calendar flash requires a submitted Canvas mesh.");
+                Assert.That(geometry.vertexCount,Is.GreaterThanOrEqualTo(4),"Calendar flash mesh has no geometry.");
+                string meshDescription=$"{geometry.vertexCount} vertices, mesh bounds {geometry.bounds}, graphic {effect.rectTransform.rect}, root {canvas.pixelRect}, " +
+                    $"canvasCull={effect.canvasRenderer.cull}, graphicDepth={effect.depth}, atlas={effect.mainTexture}, shader={effect.material.shader.name}, center={center}, " +
+                    $"first vert={geometry.vertices[0]}, color={geometry.colors32[0]}, uv={geometry.uv[0]}";
+                effect.enabled=false;
+                var clean=Capture("claim-without-flash");
+                effect.enabled=true;
+                int changed=0;
+                for(int i=0;i<bright.Length;i++)
+                    if(Mathf.Max(bright[i].r-clean[i].r,bright[i].g-clean[i].g)*255f>25f)changed++;
+                Assert.That(changed,Is.GreaterThan(500),"The visible flash must brighten the actual rewarded-cell pixels. " + meshDescription);
+
+                Color[] Capture(string name)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    RenderTexture.active=target;
+                    buffer.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+                    buffer.Apply();
+                    if(!string.IsNullOrEmpty(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                        File.WriteAllBytes(Path.Combine(directory,name+".png"),buffer.EncodeToPNG());
+                    }
+                    return buffer.GetPixels(x,y,140,140);
+                }
+            }
+            finally
+            {
+                canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera=null;
+                camera.targetTexture=null;
+                RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(buffer);
+                Object.Destroy(camera.gameObject);
             }
         }
     }

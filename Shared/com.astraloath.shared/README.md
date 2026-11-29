@@ -20,6 +20,10 @@
 
 配置入口及测试见 [Config](../../Config/README.md)、[战斗执行](../../docs/development/battle-execution.md) 与[第 61–70 位角色机制](../../docs/delivery/2026-11-20-roster61-70-skills.md)。
 
+## 战斗贡献统计
+
+竞技场和模拟战在 `BattleMatch` 生成权威事件时累计每名角色的 `BattleContribution`。输出与承伤均取实际扣除的生命，治疗取实际回复的生命，击杀归属于造成敌人死亡的事件来源。增益和减益分别计入成功施加的状态，复活按成功的复活事件计数。首次行动记录首个 TurnStarted 的回合号。初始 AI 操作、持续伤害和回合末效果沿用同一计数路径，快照按值复制累计量；重连到最新游标也能直接显示整局数据。[实战统计定义及画面](../../Assets/Game/Modules/BattleScene/README.md)
+
 ## 单件装备分数
 
 角色战斗力CP的历史P1/P2、万分比换算、神器/技能系数、原包校核和三个数值复算见[专题](../../docs/development/combat-power.md)。Shared现有文首明示版本的项目计算器，未来账号技能/专属装备/转职输入仍待接入；不要以单件装备分数替代整只英雄CP，也不要以历史样本复算通过宣称当前原作精度一致。

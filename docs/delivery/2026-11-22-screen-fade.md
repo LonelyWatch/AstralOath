@@ -15,3 +15,5 @@
 ## 检查结果
 
 Unity 2022.3.62f3 Windows D3D11 PlayMode 的 `HomeStartupPreparationTests` 通过 12/12。旧版先因没有可渐变的 CanvasGroup 在取消登录用例失败。改后实测游戏时间暂停时进出黑幕各有中间帧，账号响应延迟时保持全黑，失败或取消后黑幕被清理，从大厅进入英雄页复用同一遮罩。报告保存在本机 `.artifacts/black-transition/red.xml` 和 `green.xml`。
+
+最终通过同一测试组 13/13，新增的第 13 项验证大厅立绘清晰度。从大厅点「更多 → 英雄」时，快捷菜单先关闭，在旧大厅变暗和新英雄页变亮之间测得一整张 RGB(0,0,0) 的实渲帧。D3D11 以 960×540 复拍五个阶段，测试账号无持有英雄。采样拼图为 `.artifacts/black-transition/after/stages.jpg`，报告为 `complete.xml`。

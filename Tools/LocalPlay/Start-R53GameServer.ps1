@@ -1,19 +1,23 @@
 #requires -Version 7.4
 [CmdletBinding()]
-param([string]$Repository = 'D:\UnityProjects\AstralOath', [string]$BackendDirectory, [switch]$VerifyOnly)
+param([string]$Repository = 'D:\UnityProjects\AstralOath', [string]$BackendDirectory, [ValidateSet(7853,7855)][int]$Port=7853, [switch]$VerifyOnly)
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath $Repository).Path
 . (Join-Path $repo 'Tools/ProjectEnvironment.ps1')
 Initialize-AstralProjectEnvironment -RepositoryRoot $repo | Out-Null
-if (!$BackendDirectory) { $BackendDirectory = Join-Path $repo '.artifacts/windows-r53/backend' }
+if (!$BackendDirectory) {
+    $defaultVersion = if ($Port -eq 7855) {55} else {53}
+    $BackendDirectory = Join-Path $repo ".artifacts/windows-r$defaultVersion/backend"
+}
 $dll = (Resolve-Path -LiteralPath (Join-Path $BackendDirectory 'AstralOath.Server.dll')).Path
 $dotnet = (Resolve-Path -LiteralPath (Join-Path $repo '.tools/dotnet/dotnet.exe')).Path
 $runtime = Join-Path $repo '.artifacts/arena-entry-fix/runtime'
+if ($Port -eq 7855) { $runtime = Join-Path $repo '.artifacts/arena-r55/runtime' }
 $private = Join-Path $repo '.artifacts/arena-entry-fix/private'
 $state = Join-Path $runtime 'host.json'
 $stamp = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
-$serverUrl = 'http://127.0.0.1:7853'
+$serverUrl = "http://127.0.0.1:$Port"
 $dbName = 'astraloath_r53_manual_20261129'
 $mysql = Join-Path $repo '.tools/mysql/mysql-8.4.13-winx64/bin/mysql.exe'
 $admin = Join-Path $repo '.artifacts/mysql/admin.cnf'
@@ -68,24 +72,24 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES ON 
     return @{play=$play;migrate=$migrate}
 }
 
-$guard = [Threading.Mutex]::new($false,'Local\AstralOath-R53-GameServer-7853')
+$guard = [Threading.Mutex]::new($false,"Local\AstralOath-R53-GameServer-$Port")
 $held = $false
 try {
     try { $held = $guard.WaitOne(60000) } catch [Threading.AbandonedMutexException] { $held = $true }
     if (!$held) { throw '另一个 R53 游戏服务启动器仍在运行。' }
     [IO.Directory]::CreateDirectory($runtime) | Out-Null
-    $owner = Get-LocalListener 7853
+    $owner = Get-LocalListener $Port
     if ($owner) {
         $record = Get-Content -Raw -LiteralPath $state | ConvertFrom-Json
         $proc = Get-Process -Id $owner
         if ($proc.Path -ne $dotnet -or $record.pid -ne $owner -or $record.sha256 -ne $stamp -or
             $record.startUtcTicks -cne [string]$proc.StartTime.ToUniversalTime().Ticks -or !(Test-Ready)) {
-            throw '7853 已有另一份服务或服务未就绪。'
+            throw "$Port 已有另一份服务或服务未就绪。"
         }
         Write-Output $serverUrl
         return
     }
-    if ($VerifyOnly) { Write-Output '7853 尚未监听。'; return }
+    if ($VerifyOnly) { Write-Output "$Port 尚未监听。"; return }
     $run = [Guid]::NewGuid().ToString('N')
     if (!(Get-LocalListener 3307)) {
         $shared = Join-Path $repo '.artifacts/windows-r38/server'
@@ -98,7 +102,7 @@ try {
     [IO.Directory]::CreateDirectory($private) | Out-Null
     $keys = Get-TrialDatabase
     $settings = @{
-        Server__Port='7853'; Server__BindAddress='127.0.0.1'; Entry__MinimumAppVersion='0.1.28'
+        Server__Port=[string]$Port; Server__BindAddress='127.0.0.1'; Entry__MinimumAppVersion='0.1.28'
         ASPNETCORE_ENVIRONMENT='Development'; DOTNET_ENVIRONMENT='Development'; Logging__LogLevel__Default='Warning'
         DOTNET_ROOT=(Split-Path $dotnet)
     }
@@ -112,7 +116,7 @@ try {
     $until = [DateTime]::UtcNow.AddSeconds(30)
     do {
         if ($proc.HasExited) { throw "R53 服务已退出，详见 $runtime。" }
-        if ((Get-LocalListener 7853) -eq $proc.Id) {
+        if ((Get-LocalListener $Port) -eq $proc.Id) {
             try { if (Test-Ready) { Write-Output $serverUrl; return } } catch { if ([DateTime]::UtcNow -ge $until) { throw } }
         }
         Start-Sleep -Milliseconds 250

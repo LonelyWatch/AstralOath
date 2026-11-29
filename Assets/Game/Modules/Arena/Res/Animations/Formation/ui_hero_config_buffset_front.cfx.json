@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ui_hero_config_poseff_front",
+      "ani": "set",
+      "z": "2",
+      "format": "spine"
+    },
+    {
+      "source": "ui_hero_config_pos_pati1",
+      "z": "3",
+      "format": "particle"
+    }
+  ]
+}
