@@ -116,7 +116,59 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator TowerPlaysAuthoritativeOpeningActionAfterArrival()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json");
+            var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(asset.text);
+            var match = BattlePreviewFactory.Create("tower-opening", 7723, catalog, BattleScenePreviewTests.SlowEnemyIds(),
+                Enumerable.Repeat("c1001", 4).ToArray(), duel: true);
+            var before = match.Snapshot;
+            var actor = before.GetUnit(before.CurrentActorId);
+            Assert.That(actor.Slot.Side, Is.EqualTo(BattleSide.Enemy));
+            string skill = actor.Form.SkillIds[0];
+            var target = new BattleAiPolicy(catalog).ChooseTarget(before, skill).TargetId;
+            var command = new BattleSkillCommand(before.BattleId, before.RulesVersion, 1, "tower-npc-1", actor.InstanceId, skill, target);
+            var result = match.Submit(command);
+            Assert.That(result.Status, Is.EqualTo(BattleCommandStatus.Accepted));
+            var wire = Wire(result.Snapshot, match.OpeningEvents.Concat(result.Events), null);
+            wire.Remove("clock");
+            wire["openingSnapshot"] = Wire(before, match.OpeningEvents, null)["snapshot"];
+            var sessionType = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession", true);
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var digest = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(asset.text.TrimStart('\ufeff').Replace("\r\n", "\n")))).Replace("-", "");
+            using var session = (IDisposable)Activator.CreateInstance(sessionType, Members, null, new object[] {
+                new Uri("http://localhost"), "tower-opening", before.BattleId, "fixture-hash", "fixture", true,
+                Enum.Parse(sessionType.GetProperty("Mode", Members).PropertyType, "Tower"), digest }, null);
+            Call(session, "Open", asset, catalog, (wire, 0d, 0d));
+            Assert.That(((BattleSnapshot)Property(session, "Snapshot")).LastEventSequence, Is.EqualTo(before.LastEventSequence),
+                "Arrival must start before the enemy acts.");
+            sessionType.GetField("nextPoll", Members).SetValue(session, float.MaxValue);
+            var scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            try
+            {
+                yield return null;
+                var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+                var assets = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
+                Call(host, "PrepareOnline", session, assets, catalog);
+                var simulation = Field(host, "simulation");
+                Assert.That(Field(simulation, "presentedSkillId"), Is.Null);
+                Call(host, "FinishOnlineEntry");
+                yield return WaitUntil(() => (string)Field(simulation, "presentedSkillId") == skill);
+                Assert.That(host.SimulationSnapshot.LastEventSequence, Is.EqualTo(result.Snapshot.LastEventSequence));
+                Assert.That(Call(session, "Tick", false, false), Is.Null, "Opening actions are delivered once.");
+            }
+            finally { SceneManager.UnloadSceneAsync(scene); }
+        }
+
+        [UnityTest]
         public IEnumerator TowerKeepsSparseSlotsAndShowsArenaResultsForVictoryAndDefeat()
+            => CheckTowerResults(false);
+
+        [UnityTest]
+        public IEnumerator TowerOpeningDefeatKeepsFrozenRosterAndOpensResultStatisticsWithoutACommand()
+            => CheckTowerResults(true);
+
+        private static IEnumerator CheckTowerResults(bool openingDefeat)
         {
             var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(AssetDatabase.LoadAssetAtPath<TextAsset>(
                 "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json").text);
@@ -125,7 +177,8 @@ namespace AstralOath.Client.Tests
             var match = BattlePreviewFactory.Create("tower-fixture", 7723, catalog,
                 new[] { "c1001", "c1002", "c1008", "c1005" }, BattleScenePreviewTests.SlowEnemyIds(), duel: true);
             var sessionType = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession", true);
-            foreach (var outcome in new[] { BattleOutcome.AllyVictory, BattleOutcome.EnemyVictory })
+            var outcomes = openingDefeat ? new[] { BattleOutcome.EnemyVictory } : new[] { BattleOutcome.AllyVictory, BattleOutcome.EnemyVictory };
+            foreach (var outcome in outcomes)
             {
                 using var session = (IDisposable)Activator.CreateInstance(sessionType, Members, null,
                     new object[] { new Uri("http://localhost"), "tower-fixture", match.Snapshot.BattleId,
@@ -139,6 +192,13 @@ namespace AstralOath.Client.Tests
                     (int)unit["slot"]["position"] != 4).ToArray()) unit.Remove();
                 wire.Remove("clock");
                 state["currentActorId"] = (string)state["units"].First()["instanceId"];
+                if (openingDefeat)
+                {
+                    state["outcome"] = (int)BattleOutcome.EnemyVictory;
+                    state["currentActorId"] = null;
+                    foreach (var ally in state["units"].Where(unit => (int)unit["slot"]["side"] == (int)BattleSide.Ally))
+                        ally["currentHealth"] = 0;
+                }
                 var snapshot = sessionType.GetProperty("Snapshot", Members);
                 snapshot.SetValue(session, Field(Call(session, "Read", wire, true, 0UL), "Snapshot"));
                 var scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
@@ -168,13 +228,21 @@ namespace AstralOath.Client.Tests
                             var expected = ((BattleSnapshot)snapshot.GetValue(session)).Units.SingleOrDefault(unit =>
                                 unit.Slot.Side == side && unit.Slot.Position == i + 1);
                             var slot = team.GetChild(i);
-                            Assert.That(slot.gameObject.activeSelf, Is.EqualTo(expected != null));
+                            Assert.That(slot.gameObject.activeSelf, Is.EqualTo(expected?.IsAlive == true));
                             if (expected != null)
-                                Assert.That(Property(slot.GetComponentInChildren<BattlePreviewActor>(), "HeroId"), Is.EqualTo(expected.DefinitionId));
+                                Assert.That(Property(slot.GetComponentInChildren<BattlePreviewActor>(true), "HeroId"), Is.EqualTo(expected.DefinitionId));
                         }
                     }
-                    state["outcome"] = (int)outcome;
-                    snapshot.SetValue(session, Field(Call(session, "Read", wire, true, 0UL), "Snapshot"));
+                    if (openingDefeat)
+                    {
+                        Assert.That(host.SimulationSnapshot.LastCommandSequence, Is.Zero);
+                        Assert.That(host.SimulationSnapshot.CurrentActorId, Is.Null);
+                    }
+                    else
+                    {
+                        state["outcome"] = (int)outcome;
+                        snapshot.SetValue(session, Field(Call(session, "Read", wire, true, 0UL), "Snapshot"));
+                    }
                     var simulation = Field(host, "simulation");
                     using var recorder = ResultAudioCapture.StartIfRequested(outcome);
                     Call(simulation, "Tick", 0f);
@@ -186,12 +254,16 @@ namespace AstralOath.Client.Tests
                         yield return recorder.Capture(result.GetComponent<AudioSource>().clip.length);
                     var panel = Field(simulation, "resultPanel");
                     Call(panel, "Tick", 2f);
-                    yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Tower" + outcome,
+                    var captureName = openingDefeat ? "TowerOpeningDefeat" : "Tower" + outcome;
+                    yield return BattleActionFeedbackVisualTests.CaptureScene(scene, captureName,
                         Environment.GetEnvironmentVariable("ASTRAL_RESULT_CAPTURE_DIR"));
                     Assert.That(result.Require<GameObject>("hero2").activeSelf);
                     Assert.That(result.Require<GameObject>("hero3").activeSelf, Is.False);
                     result.Require<GameButton>("details").onClick.Invoke();
                     Assert.That(result.Require<GameObject>("statistics").activeSelf);
+                    if (openingDefeat)
+                        yield return BattleActionFeedbackVisualTests.CaptureScene(scene, captureName + "Statistics",
+                            Environment.GetEnvironmentVariable("ASTRAL_RESULT_CAPTURE_DIR"));
                     // Leaving after a natural cue ending must also work in regular runs
                     // that do not capture the complete soundtrack.
                     foreach (var playing in UiAudioLifetimeTests.Playing(result.GetComponent<AudioSource>().clip))

@@ -16,8 +16,9 @@ function Invoke-R53Sql([string]$Db,[string]$Sql) {
     $rows
 }
 
-function Get-R53Progress([string]$Db) {
-    $columns = @(Invoke-R53Sql $Db "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name NOT IN('foundation_migrations','merurin_attendance_claim') AND NOT(table_name='arena_tower_battle' AND column_name='quick') ORDER BY table_name,ordinal_position")
+function Get-R53Progress([string]$Db,[switch]$IncludeAttendance) {
+    $excluded = if ($IncludeAttendance) {"table_name<>'foundation_migrations'"} else {"table_name NOT IN('foundation_migrations','merurin_attendance_claim')"}
+    $columns = @(Invoke-R53Sql $Db "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND $excluded AND NOT(table_name='arena_tower_battle' AND column_name='quick') ORDER BY table_name,ordinal_position")
     $fields = [ordered]@{}
     foreach ($line in $columns) {
         $table,$column = $line.Split([char]9)
@@ -47,8 +48,8 @@ function Test-R53Progress($Before,$After) {
     if (($Before | ConvertTo-Json -Depth 6 -Compress) -cne ($After | ConvertTo-Json -Depth 6 -Compress)) { throw 'Player progress differs across migration.' }
 }
 
-function Backup-R53Existing([string]$Label) {
-    $name = "$Label-027-" + [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '.sql'
+function Backup-R53Existing([string]$Label,[ValidateSet(27,29)][int]$MigrationNumber=27) {
+    $name = "$Label-" + $MigrationNumber.ToString('D3') + '-' + [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '.sql'
     $temporary = Join-Path $upgradePrivate $name
     try {
         & $upgradeOps -Action Backup -MySqlBin $upgradeBin -DefaultsFile $upgradeAdmin -Database $upgradeDb -DumpFile $temporary
@@ -67,7 +68,7 @@ function Backup-R53Existing([string]$Label) {
 }
 
 function Restore-R53Rehearsal($Receipt) {
-    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^(online|fenced)-027-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
+    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029)-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
     $tag = [guid]::NewGuid().ToString('N').Substring(0,12)
     $db = "astraloath_r53_rehearsal_$tag"
     $user = "r53_restore_$tag"

@@ -305,6 +305,9 @@ namespace AstralOath.Client.BattleScene
         public int StartedSkillVoices => voice.StartedVoiceCount;
         public int StartedSkillSounds => voice.StartedEffectCount;
         public int StartedHitSounds => voice.StartedHitCount;
+        public bool IsPlayingSkill => presentedSkillId != null && actionElapsed > 0f && actionElapsed < actionDuration;
+        public bool IsPlayingAllyDeath => Snapshot.Units.Any(unit => unit.Slot.Side == BattleSide.Ally &&
+            views.TryGetValue(unit.InstanceId, out var view) && view.IsDying);
         public bool IsCinematicVisible => cinematicVisible;
         public bool IsPaused { get; private set; }
 

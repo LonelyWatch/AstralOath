@@ -85,7 +85,11 @@ namespace AstralOath.Client.FoundationDemo
             directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, OpenRoom, ShowHome, playerName);
             room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft);
             BattleOnlineLaunch.Returning += ReturnFromBattleAsync;
-            lifetime.Add(() => BattleOnlineLaunch.Returning -= ReturnFromBattleAsync);
+            lifetime.Add(() =>
+            {
+                BattleOnlineLaunch.Returning -= ReturnFromBattleAsync;
+                BattleOnlineLaunch.HideSceneForShutdown();
+            });
         }
 
         private void OnFocusChanged(bool focused)

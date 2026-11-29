@@ -11,6 +11,45 @@ public sealed class ArenaTowerTests
 {
     private const string Tower = "/api/arena/tower";
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(44)]
+    public void OpeningEnemyActionsIncludeTheirStartingFormationUntilTheFirstPlayerCommand(int level)
+    {
+        var tower = new TowerCatalog();
+        int[] slots = [1, 3, 4];
+        var attackers = new[] { "c1001", "c1005", "c1062" }.Select((hero, i) =>
+            new TowerHero("starter-" + i, hero, slots[i], level, level == 44 ? 5 : i == 0 ? 3 : 4, 0, null, 0, [])).ToArray();
+        var room = tower.CreateRoom("opening-actions", 791, attackers, tower.Stage(32));
+        var update = room.Read(0);
+        var wire = JsonSerializer.SerializeToElement(update, TowerCatalog.Json);
+        Assert.True(wire.TryGetProperty("openingSnapshot", out var opening), "The player must see the NPCs' first actions from their starting positions.");
+        Assert.Equal((int)BattleOutcome.InProgress, opening.GetProperty("outcome").GetInt32());
+        var allies = opening.GetProperty("units").EnumerateArray().Where(u => u.GetProperty("slot").GetProperty("side").GetInt32() == 0).ToArray();
+        Assert.Equal(slots, allies.Select(u => u.GetProperty("slot").GetProperty("position").GetInt32()).Order());
+        Assert.All(allies, u => Assert.True(u.GetProperty("isAlive").GetBoolean()));
+        var cursor = opening.GetProperty("lastEventSequence").GetUInt64();
+        var events = update.Events.Where(e => e.Sequence > cursor).ToArray();
+        Assert.Equal(Enumerable.Range(1, events.Length).Select(i => cursor + (ulong)i), events.Select(e => e.Sequence));
+        Assert.Contains(events, e => e.Kind == BattleFlowEventKind.Action);
+        Assert.Equal(update.Snapshot.LastEventSequence, events[^1].Sequence);
+        Assert.False(JsonSerializer.SerializeToElement(room.Read(events[0].Sequence), TowerCatalog.Json).TryGetProperty("openingSnapshot", out _));
+        if (level == 1)
+        {
+            Assert.Equal(BattleOutcome.EnemyVictory, update.Snapshot.Outcome);
+            Assert.Contains(events, e => e.Kind == BattleFlowEventKind.UnitDefeated);
+            return;
+        }
+        var policy = new BattleAiPolicy(ArenaBattleCatalog.ReadEmbeddedCatalog().Item1);
+        var choice = policy.ChooseAction(update.Snapshot);
+        Assert.NotNull(choice);
+        var reply = room.Submit(BattleSide.Ally, new BattlePreviewCommand(update.Snapshot.RulesVersion,
+            update.Snapshot.LastCommandSequence + 1, "first", update.Snapshot.CurrentActorId,
+            choice.SkillId, choice.TargetId, choice.UseSoulBurn, tower.RulesHash));
+        Assert.Equal(BattleCommandStatus.Accepted, reply?.Status);
+        Assert.False(JsonSerializer.SerializeToElement(room.Read(0), TowerCatalog.Json).TryGetProperty("openingSnapshot", out _));
+    }
+
     [Fact]
     public void StartingRosterClearsFirstFiveStagesWithNoGearAtLevelOne()
     {

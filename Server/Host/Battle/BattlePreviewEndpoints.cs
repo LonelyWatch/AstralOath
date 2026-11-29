@@ -129,6 +129,7 @@ internal sealed class BattlePreviewRoom
     private readonly List<BattleFlowEvent> history;
     private readonly BattleAiPolicy ai;
     private readonly bool automaticEnemy;
+    private BattleSnapshot? openingSnapshot;
     private readonly Dictionary<BattleSnapshot, BattlePreviewCommandReply> commandReplies = new();
 
     public BattlePreviewRoom(BattleMatch match, string ally, string enemy, DateTimeOffset expiresAt, string contentHash, BattleAiPolicy ai)
@@ -146,7 +147,12 @@ internal sealed class BattlePreviewRoom
         ExpiresAt = expiresAt;
         history = match.OpeningEvents.ToList();
         if (automaticEnemy)
+        {
+            var before = match.Snapshot;
             ResolveAutomaticTurns(history);
+            if (match.Snapshot.LastCommandSequence > before.LastCommandSequence)
+                openingSnapshot = before;
+        }
     }
     public DateTimeOffset ExpiresAt { get; }
 
@@ -166,7 +172,8 @@ internal sealed class BattlePreviewRoom
             var snapshot = match.Snapshot;
             bool reset = after > snapshot.LastEventSequence || (history.Count > 0 && after < history[0].Sequence - 1);
             return new BattlePreviewUpdate(ContentHash, snapshot, reset, reset
-                ? Array.Empty<BattleFlowEvent>() : history.Where(item => item.Sequence > after).ToArray());
+                ? Array.Empty<BattleFlowEvent>() : history.Where(item => item.Sequence > after).ToArray())
+            { OpeningSnapshot = after == 0 && !reset ? openingSnapshot : null };
         }
     }
 
@@ -191,6 +198,8 @@ internal sealed class BattlePreviewRoom
                 return reply with { Status = BattleCommandStatus.Duplicate };
             if (result.Status != BattleCommandStatus.Accepted) return BattlePreviewCommandReply.From(result);
 
+            // A reconnect after player input resumes at the latest state.
+            openingSnapshot = null;
             var events = new List<BattleFlowEvent>(result.Events);
             ResolveAutomaticTurns(events);
             history.AddRange(events);
@@ -234,6 +243,8 @@ internal sealed record BattlePreviewCommandReply(BattleCommandStatus Status, Bat
 internal sealed record BattlePreviewUpdate(string ContentHash, BattleSnapshot Snapshot, bool SnapshotReset,
     IReadOnlyList<BattleFlowEvent> Events)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BattleSnapshot? OpeningSnapshot { get; init; }
     public BattleTurnClockView? Clock { get; init; }
 }
 internal sealed record BattlePreviewInvitation(string RoomId, string AllyToken, string EnemyToken,

@@ -43,6 +43,7 @@ namespace AstralOath.Client.BattleScene
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private Dictionary<string, BattleCatalogData.HeroRow> heroes;
         private Task<Update> request;
+        private Update openingActions;
         private float nextPoll;
         private bool disposed;
         private ulong? readySequence, readyEventSequence;
@@ -58,7 +59,7 @@ namespace AstralOath.Client.BattleScene
         internal BattleTurnClockView Clock { get; private set; }
         internal double ClockElapsed => Math.Max(0d, Time.realtimeSinceStartupAsDouble - clockSampleTime);
         internal OnlineBattleMode Mode { get; }
-        internal bool CanSubmit => Healthy && !Terminated && !Submitting && Snapshot?.Outcome == BattleOutcome.InProgress &&
+        internal bool CanSubmit => Healthy && !Terminated && !Submitting && openingActions == null && Snapshot?.Outcome == BattleOutcome.InProgress &&
             Snapshot.GetUnit(Snapshot.CurrentActorId)?.Slot.Side == BattleSide.Ally;
 
         internal BattleOnlineSession(Uri endpoint, string roomId, string battleId, string contentHash,
@@ -101,6 +102,22 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("Client and server battle data differ.");
             heroes = catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
             var update = Decode(response, null, 0, false);
+            if (Mode == OnlineBattleMode.Tower && !update.Reset && response.Payload["openingSnapshot"] is JObject initial)
+            {
+                var opening = ReadSnapshot(initial);
+                if (opening.Outcome != BattleOutcome.InProgress || opening.LastCommandSequence != 0 ||
+                    opening.LastEventSequence >= update.Snapshot.LastEventSequence ||
+                    opening.Units.Count != update.Snapshot.Units.Count || opening.Units.Any(unit =>
+                        update.Snapshot.GetUnit(unit.InstanceId) is not BattleUnitSnapshot final ||
+                        final.DefinitionId != unit.DefinitionId || !final.Slot.Equals(unit.Slot)))
+                    throw new InvalidDataException("Opening battle state does not match the action history.");
+                OpeningArtifactEvents = update.Events.Where(item => item.Sequence <= opening.LastEventSequence &&
+                    item.Kind == BattleFlowEventKind.ArtifactTriggered).ToArray();
+                update.Events = update.Events.Where(item => item.Sequence > opening.LastEventSequence).ToArray();
+                openingActions = update;
+                Snapshot = opening;
+                return;
+            }
             OpeningArtifactEvents = update.Events.Where(item => item.Kind == BattleFlowEventKind.ArtifactTriggered).ToArray();
             Snapshot = update.Snapshot;
             ApplyClock(update);
@@ -129,6 +146,15 @@ namespace AstralOath.Client.BattleScene
         internal Update Tick(bool canPoll, bool canReady = true)
         {
             if (disposed || Terminated) return null;
+            if (openingActions != null)
+            {
+                if (!canPoll) return null;
+                var update = openingActions;
+                openingActions = null;
+                Snapshot = update.Snapshot;
+                ApplyClock(update);
+                return update;
+            }
             if (request != null)
             {
                 if (!request.IsCompleted) return null;
@@ -273,11 +299,9 @@ namespace AstralOath.Client.BattleScene
             { throw new InvalidDataException("Battle service returned invalid data.", error); }
         }
 
-        private Update Read(JObject root, bool hasContentHash, ulong cursor)
+        private BattleSnapshot ReadSnapshot(JObject state)
         {
-            if (hasContentHash && !string.Equals((string)root["contentHash"], contentHash, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("Battle catalog changed while the match was active.");
-            if (root["snapshot"] is not JObject state || (string)state["battleId"] != battleId ||
+            if (state == null || (string)state["battleId"] != battleId ||
                 (uint?)state["rulesVersion"] != BattlePreviewFactory.RulesVersion)
                 throw new InvalidDataException("Battle identity or rules version changed.");
             if (state["units"] is not JArray rows || rows.Count < 2 || rows.Count > 8 ||
@@ -293,7 +317,20 @@ namespace AstralOath.Client.BattleScene
                 var positions = units.Where(unit => unit.Slot.Side == side).Select(unit => unit.Slot.Position).ToArray();
                 return positions.Length > 0 && positions.Distinct().Count() == positions.Length;
             }
-            ulong last = (ulong)state["lastEventSequence"];
+            var outcome = Outcome(ReadEnum<BattleOutcome>(state["outcome"]));
+            var actor = (string)state["currentActorId"];
+            if (outcome == BattleOutcome.InProgress && !units.Any(unit => unit.InstanceId == actor && unit.IsAlive))
+                throw new InvalidDataException("The current battle actor is unavailable.");
+            return BattlePresentationWire.Snapshot(battleId, BattlePreviewFactory.RulesVersion,
+                (ulong)state["lastCommandSequence"], (ulong)state["lastEventSequence"], (int)state["turnNumber"], actor, outcome,
+                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units);
+        }
+
+        private Update Read(JObject root, bool hasContentHash, ulong cursor)
+        {
+            if (hasContentHash && !string.Equals((string)root["contentHash"], contentHash, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Battle catalog changed while the match was active.");
+            var snapshot = ReadSnapshot(root["snapshot"] as JObject);
             var events = ((JArray)root["events"]).OfType<JObject>().Select(ReadEvent)
                 .Where(item => item.Sequence > cursor).ToArray();
             bool gap = false;
@@ -302,16 +339,10 @@ namespace AstralOath.Client.BattleScene
             {
                 if (item.Sequence != ++next) { gap = true; break; }
             }
-            var outcome = Outcome(ReadEnum<BattleOutcome>(state["outcome"]));
-            var actor = (string)state["currentActorId"];
-            if (outcome == BattleOutcome.InProgress && !units.Any(unit => unit.InstanceId == actor && unit.IsAlive))
-                throw new InvalidDataException("The current battle actor is unavailable.");
             var update = new Update
             {
-                Snapshot = BattlePresentationWire.Snapshot(battleId, BattlePreviewFactory.RulesVersion,
-                    (ulong)state["lastCommandSequence"], last, (int)state["turnNumber"], actor, outcome,
-                    (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units),
-                Reset = (bool?)root["snapshotReset"] == true || gap || next != last,
+                Snapshot = snapshot,
+                Reset = (bool?)root["snapshotReset"] == true || gap || next != snapshot.LastEventSequence,
                 Status = ReadOptional<BattleCommandStatus>(root["status"])
             };
             update.Events = update.Reset ? Array.Empty<BattleFlowEvent>() : events;
@@ -323,7 +354,7 @@ namespace AstralOath.Client.BattleScene
                     update.Clock.DecisionSeconds < 5 || update.Clock.DecisionSeconds > 120 ||
                     update.Clock.ServerNowUnixMilliseconds <= 0 || string.IsNullOrWhiteSpace(update.Clock.ActorId);
             }
-            else update.ClockUnavailable = Mode == OnlineBattleMode.MockArena && outcome == BattleOutcome.InProgress;
+            else update.ClockUnavailable = Mode == OnlineBattleMode.MockArena && snapshot.Outcome == BattleOutcome.InProgress;
             return update;
         }
 

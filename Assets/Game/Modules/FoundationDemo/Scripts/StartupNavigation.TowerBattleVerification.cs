@@ -49,7 +49,8 @@ namespace AstralOath.Client.FoundationDemo
                     throw new InvalidOperationException("An absolute capture directory is required.");
                 Directory.CreateDirectory(output);
                 string expected = Environment.GetEnvironmentVariable("ASTRAL_TOWER_BATTLE_OUTCOME") ?? "win";
-                if (expected != "win" && expected != "loss") throw new ArgumentException("Expected win or loss.");
+                bool openingLoss = expected == "opening-loss";
+                if (!openingLoss && expected != "win" && expected != "loss") throw new ArgumentException("Expected win, loss or opening-loss.");
                 var outcome = expected == "win" ? BattleOutcome.AllyVictory : BattleOutcome.EnemyVictory;
                 Application.runInBackground = true;
 
@@ -123,28 +124,49 @@ namespace AstralOath.Client.FoundationDemo
                 var roots = scene.GetRootGameObjects();
                 var hud = roots.SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>()).Single();
                 var allies = roots.Single(root => root.name == "Units").transform.Find("Allies");
-                var active = Enumerable.Range(0, allies.childCount).Where(i => allies.GetChild(i).gameObject.activeInHierarchy)
-                    .Select(i => i + 1).ToArray();
-                var positions = hud.SimulationSnapshot.Units.Where(u => u.Slot.Side == BattleSide.Ally)
-                    .Select(u => u.Slot.Position).OrderBy(i => i).ToArray();
-                if (!active.SequenceEqual(new[] {1,3,4}) || !positions.SequenceEqual(active))
-                    throw new InvalidOperationException("The displayed formation differs from slots 1,3,4.");
-                await Until(() => allies.GetComponentsInChildren<BattlePreviewActor>().All(actor =>
-                    actor.GetComponentsInChildren<MeshFilter>().Any(mesh => mesh.sharedMesh && mesh.sharedMesh.vertexCount > 0)));
-                await Capture("02-battle");
-                Debug.Log("ASTRAL_TOWER_BATTLE_ENTRY_OK slots=1,3,4");
+                var battleAllies = hud.SimulationSnapshot.Units.Where(u => u.Slot.Side == BattleSide.Ally)
+                    .OrderBy(u => u.Slot.Position).ToArray();
+                var positions = battleAllies.Select(u => u.Slot.Position).ToArray();
+                var living = battleAllies.Where(u => u.IsAlive).Select(u => u.Slot.Position).ToArray();
+                var active = Enumerable.Range(1, allies.childCount).Where(pos => allies.GetChild(pos - 1).gameObject.activeInHierarchy).ToArray();
+                if (!positions.SequenceEqual(new[] {1,3,4}) || active.Except(positions).Any() || living.Except(active).Any())
+                    throw new InvalidOperationException($"Tower slots configured=[{string.Join(",",positions)}], alive=[{string.Join(",",living)}], visible=[{string.Join(",",active)}].");
+                // The opening NPC turns may defeat a hero before the scene finishes loading.
+                // Its frozen roster slot remains valid while its actor fades away.
+                await Until(() => living.All(pos => allies.GetChild(pos - 1).GetComponentsInChildren<MeshFilter>()
+                    .Any(mesh => mesh.sharedMesh && mesh.sharedMesh.vertexCount > 0)));
+                await Capture("02-battle", openingLoss ? 0 : 400);
+                Debug.Log("ASTRAL_TOWER_BATTLE_ENTRY_OK slots=1,3,4 alive=" + string.Join(",",living));
+
+                BindingMap ResultPanel() => roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>())
+                    .FirstOrDefault(map => map.gameObject.name == "BattleResult");
+                if (openingLoss)
+                {
+                    await Until(() => hud.IsPlayingSkill || ResultPanel());
+                    if (!hud.IsPlayingSkill || ResultPanel()) throw new InvalidOperationException("Defeat appeared before the NPC opening skill played.");
+                    await Capture("02a-opening-action", 0);
+                    await Until(() => hud.IsPlayingAllyDeath || ResultPanel());
+                    if (!hud.IsPlayingAllyDeath || ResultPanel()) throw new InvalidOperationException("Defeat appeared before an ally's death animation played.");
+                    await Capture("02b-opening-death", 0);
+                    await Until(() => hud.SimulationSnapshot.Outcome != BattleOutcome.InProgress);
+                    // The shared simulation sequence includes the NPC's automatic commands.
+                    if (hud.SimulationSnapshot.LastCommandSequence == 0 || hud.SimulationSnapshot.Units.Any(u => u.Slot.Side == BattleSide.Ally && u.IsAlive))
+                        throw new InvalidOperationException("The NPC opening did not defeat the configured ally roster.");
+                    Debug.Log($"ASTRAL_TOWER_OPENING_PRESENTED skill=true death=true playerCommands=0 automaticCommands={hud.SimulationSnapshot.LastCommandSequence}");
+                }
 
                 // Use the HUD's normal world-target selection, which runs local input checks and sends a real command.
-                while (hud.SimulationSnapshot.Outcome == BattleOutcome.InProgress)
+                int playerCommands = 0;
+                while (!openingLoss && hud.SimulationSnapshot.Outcome == BattleOutcome.InProgress)
                 {
                     foreach (var unit in hud.SimulationSnapshot.Units.Where(u => u.Slot.Side == BattleSide.Enemy && u.IsAlive))
-                        if (hud.TrySelectBattleTarget(unit.InstanceId)) break;
+                        if (hud.TrySelectBattleTarget(unit.InstanceId)) { playerCommands++; break; }
                     await Task.Delay(80, ct);
                 }
+                if (!openingLoss && playerCommands == 0) throw new InvalidOperationException("The manual battle finished without accepting target input.");
                 if (hud.SimulationSnapshot.Outcome != outcome) throw new InvalidOperationException("Unexpected battle outcome.");
                 BindingMap result = null;
-                await Until(() => result = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>())
-                    .FirstOrDefault(map => map.gameObject.name == "BattleResult"));
+                await Until(() => result = ResultPanel());
                 await Capture("03-" + expected);
                 result.Require<GameButton>("details").onClick.Invoke();
                 await Until(() => result.Require<GameObject>("statistics").activeInHierarchy);
@@ -158,7 +180,7 @@ namespace AstralOath.Client.FoundationDemo
                 if (after.highestCleared != cleared || after.flags != before.flags - 1)
                     throw new InvalidOperationException("The stage progress or ticket balance did not match the outcome.");
                 await Capture("05-return");
-                Debug.Log("ASTRAL_TOWER_BATTLE_OK " + expected + " cleared=" + after.highestCleared);
+                Debug.Log("ASTRAL_TOWER_BATTLE_OK " + expected + " cleared=" + after.highestCleared + " manualInputs=" + playerCommands);
                 Application.Quit(0);
 
                 BindingMap AttendanceMap() => attendancePanel.Parent.GetComponentsInChildren<BindingMap>()
@@ -177,11 +199,11 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     while (!ready()) await Task.Delay(60, ct);
                 }
-                async Task Capture(string label)
+                async Task Capture(string label, int settleMilliseconds = 400)
                 {
                     string path = Path.Combine(output, label + ".png");
                     if (File.Exists(path)) throw new IOException("Capture already exists: " + label);
-                    await Task.Delay(400, ct);
+                    if (settleMilliseconds > 0) await Task.Delay(settleMilliseconds, ct);
                     Canvas.ForceUpdateCanvases();
                     ScreenCapture.CaptureScreenshot(path);
                     await Until(() => File.Exists(path) && new FileInfo(path).Length > 1024);

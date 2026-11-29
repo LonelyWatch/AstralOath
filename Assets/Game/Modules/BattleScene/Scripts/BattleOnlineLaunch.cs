@@ -38,6 +38,15 @@ namespace AstralOath.Client.BattleScene
 
         public static bool IsActive => loading || onlineScene.IsValid() && onlineScene.isLoaded;
 
+        // The additive scene owns UI outside the startup canvas. TMP must disable its
+        // submeshes while the application's asset scope still owns their materials.
+        public static void HideSceneForShutdown()
+        {
+            if (!onlineScene.IsValid() || !onlineScene.isLoaded) return;
+            foreach (var root in onlineScene.GetRootGameObjects())
+                if (root.activeSelf) root.SetActive(false);
+        }
+
         internal static bool IsStaging(Scene scene) => stagingScene && scene.path == ScenePath;
 
         public static Preparation BeginPreload(IAssetService assets, ISceneAssetService scenes, CancellationToken token)

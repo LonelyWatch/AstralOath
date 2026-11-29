@@ -126,6 +126,8 @@ namespace AstralOath.Client.BattleScene
         public int StartedSkillVoices => simulation?.StartedSkillVoices ?? 0;
         public int StartedSkillSounds => simulation?.StartedSkillSounds ?? 0;
         public int StartedHitSounds => simulation?.StartedHitSounds ?? 0;
+        public bool IsPlayingSkill => simulation?.IsPlayingSkill == true;
+        public bool IsPlayingAllyDeath => simulation?.IsPlayingAllyDeath == true;
         public bool IsCinematicVisible => simulation?.IsCinematicVisible ?? false;
 
         public void StartBattle()

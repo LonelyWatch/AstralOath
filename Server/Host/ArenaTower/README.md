@@ -9,6 +9,7 @@
 - `GET /api/arena/tower` 返回 `highestCleared/currentStage/rankId` 和顺序排列的 `stages`。全部通关后定位最后一关，历史关均可重打。
 - `POST /api/arena/tower/stages/{stage}/challenge` 接收无连字符的 UUID `requestId` 与一至四个按固定站位排列的 `heroInstanceIds`（空字符串占位，例如第 2 位留空时保留第 3、4 位）。仅可打已过关卡及下一关；跨关 409。相同请求重试返回同场，改变参数 409。返回试战形状的邀请，`roomId` 与 `opening.snapshot.battleId` 相同，`allyToken/enemyToken` 为空，玩家沿用自己会话进入手动战斗。未使用开发预览入口。
 - `GET /api/arena/tower/battles/{id}?after=…` 和 `POST /api/arena/tower/battles/{id}/commands` 共用在线战斗的快照、游标和技能指令。服务端只接收己方合法行动，敌方使用既有技能 AI。终局根据引擎判定，接口不接收客户端胜负或领币申报。
+- R54 中，若机器人先出手，首次以 `after=0` 读取可同时取得 `openingSnapshot`、连续 `events` 和最后的 `snapshot`。前者保留第一名机器人出手前的生命、阵位和事件游标，客户端从该游标往后播放技能与阵亡。已有玩家指令、继续读取游标或事件已截断时使用当前快照。战斗种子、扣旗和奖励规则沿用既有实现。本次修订无需数据库迁移。
 - `GET /api/arena/tower/stages/{stage}/clear-team` 返回第一次通关时已经冻结的 `heroes[{slot,instanceId,heroId,level,stars}]` 与敌方 `defenderHeroIds`。未通关返回 404。
 - `GET /api/arena/tower/squads` 返回选中编号和所有队伍。`PUT /squads/{number}` 保存整支队的名称与四个槽位，`PUT /squads/selected/{number}` 保存选中编号，`POST /squads` 以预期的下一编号添加空队。后三个路径均以 `/api/arena/tower` 为前缀。
 

@@ -9,10 +9,12 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repo = (Resolve-Path -LiteralPath $Repository).Path
-if (!$TrialRoot) { $TrialRoot = Join-Path $repo '.artifacts/windows-r53' }
+$releaseNumber = if ($MyInvocation.MyCommand.Name -ceq 'Start-R54IsolatedTrial.ps1') {54} else {53}
+$label = "R$releaseNumber"
+if (!$TrialRoot) { $TrialRoot = Join-Path $repo ".artifacts/windows-r$releaseNumber" }
 $trial = (Resolve-Path -LiteralPath $TrialRoot).Path
 $local = Join-Path $trial 'local'
-$runtime = Join-Path $repo '.artifacts/windows-r53/local/runtime'
+$runtime = Join-Path $repo ".artifacts/windows-r$releaseNumber/local/runtime"
 $feed = Join-Path $trial 'release'
 $client = Join-Path $trial 'client'
 $dll = Join-Path $trial 'backend/AstralOath.Server.dll'
@@ -23,7 +25,7 @@ $feedUrl = 'http://127.0.0.1:5392'
 $hostState = Join-Path $runtime 'isolated-host.json'
 
 function Assert-TrialFile([string]$Path, [string]$Hash) {
-    if ((Get-FileHash -LiteralPath $Path).Hash -ne $Hash) { throw "R53 文件校验失败：$Path" }
+    if ((Get-FileHash -LiteralPath $Path).Hash -ne $Hash) { throw "${label} 文件校验失败：$Path" }
 }
 
 function Get-TrialListener([int]$Port) {
@@ -79,7 +81,7 @@ function Start-TrialHost {
         . (Join-Path $shared 'Runtime.Common.ps1')
         $context = Get-R38RuntimeContext
         $context.Output = $runtime
-        $null = Ensure-R38RuntimeMySql $context -BootId "r53-$run"
+        $null = Ensure-R38RuntimeMySql $context -BootId "r$releaseNumber-$run"
     }
     $settings = @{
         ConnectionStrings__MySql=$connection.get_ConnectionString()
@@ -92,7 +94,7 @@ function Start-TrialHost {
         WindowStyle='Hidden'; PassThru=$true
     }
     $migration = Start-Process @hostArguments -ArgumentList @(('"' + $dll + '"'),'migrate') -Wait -RedirectStandardOutput (Join-Path $runtime "$run-migrate.out") -RedirectStandardError (Join-Path $runtime "$run-migrate.err")
-    if ($migration.ExitCode -ne 0) { throw "R53 玩家数据库迁移失败。请查看 $runtime 下本次 migrate 日志。" }
+    if ($migration.ExitCode -ne 0) { throw "${label} 玩家数据库迁移失败。请查看 $runtime 下本次 migrate 日志。" }
     $proc = Start-Process @hostArguments -ArgumentList ('"' + $dll + '"') -RedirectStandardOutput (Join-Path $runtime "$run-host.out") -RedirectStandardError (Join-Path $runtime "$run-host.err")
     $record = @{pid=$proc.Id; startUtcTicks=[string]$proc.StartTime.ToUniversalTime().Ticks; sha256=$pin.backendSha256}
     $temp = "$hostState.new"
@@ -104,7 +106,7 @@ function Start-TrialHost {
 . (Join-Path $repo 'Tools/ProjectEnvironment.ps1')
 Initialize-AstralProjectEnvironment -RepositoryRoot $repo | Out-Null
 $pin = Get-Content -LiteralPath (Join-Path $local 'trial-identity.json') -Raw | ConvertFrom-Json
-if ($pin.version -ne 53 -or $pin.appVersion -cne '0.1.28') { throw 'R53 试玩标识不匹配。' }
+if ($pin.version -ne $releaseNumber -or $pin.appVersion -cne '0.1.28') { throw "${label} 试玩标识不匹配。" }
 Assert-TrialFile $dll $pin.backendSha256
 Assert-TrialFile (Join-Path $feed 'manifest.json') $pin.manifestSha256
 Assert-TrialFile (Join-Path $feed 'manifest.sig') $pin.signatureSha256
@@ -114,11 +116,11 @@ $guard = [Threading.Mutex]::new($false,'Local\AstralOath-IsolatedTrial-7852-5392
 $held = $false
 try {
     try { $held = $guard.WaitOne(60000) } catch [Threading.AbandonedMutexException] { $held = $true }
-    if (!$held) { throw '另一个 R53 启动器仍在工作。' }
+    if (!$held) { throw "另一个 ${label} 启动器仍在工作。" }
     $apiOwner = Get-TrialListener 7852
     $feedOwner = Get-TrialListener 5392
     if ($apiOwner) {
-        if (!(Test-Path -LiteralPath $hostState)) { throw '7852 已有监听，缺少 R53 启动回执。' }
+        if (!(Test-Path -LiteralPath $hostState)) { throw "7852 已有监听，缺少 ${label} 启动回执。" }
         $record = Get-Content -LiteralPath $hostState -Raw | ConvertFrom-Json
         $proc = Get-Process -Id $apiOwner
         if ($proc.Path -ne $dotnet -or $apiOwner -ne $record.pid -or [string]$proc.StartTime.ToUniversalTime().Ticks -cne $record.startUtcTicks -or $record.sha256 -ne $pin.backendSha256) {
@@ -128,7 +130,7 @@ try {
     }
     if ($feedOwner) { Test-TrialFeed }
     if ($VerifyOnly) {
-        Write-Output "R53 文件校验通过。当前游戏监听 PID=$apiOwner，资源监听 PID=$feedOwner。"
+        Write-Output "${label} 文件校验通过。当前游戏监听 PID=$apiOwner，资源监听 PID=$feedOwner。"
         return
     }
     [IO.Directory]::CreateDirectory($runtime) | Out-Null
@@ -138,7 +140,7 @@ try {
         $proc = Start-Process $python -ArgumentList @('-I','-m','http.server','5392','--bind','127.0.0.1','--directory',('"' + $feed + '"')) -WindowStyle Hidden -PassThru -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err"
         Wait-TrialService $proc 5392 { Test-TrialFeed }
     }
-    Write-Output "R53 游戏服务 $gameUrl 与签名资源 $feedUrl 已就绪。"
+    Write-Output "${label} 游戏服务 $gameUrl 与签名资源 $feedUrl 已就绪。"
     if ($ServicesOnly) { return }
     $proc = Start-Process (Join-Path $client 'AstralOath.exe') -WorkingDirectory $client -Environment @{ASTRAL_FOUNDATION_URL=$gameUrl; NO_PROXY='127.0.0.1,localhost'} -PassThru
     @{pid=$proc.Id; startUtcTicks=[string]$proc.StartTime.ToUniversalTime().Ticks; path=$proc.Path} |

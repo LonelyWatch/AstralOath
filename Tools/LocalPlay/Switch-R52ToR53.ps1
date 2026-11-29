@@ -10,46 +10,7 @@ $entry = Join-Path $oldRoot 'local/Start-R52IsolatedTrial.ps1'
 $next = Join-Path $newRoot 'local/Start-R53IsolatedTrial.ps1'
 $shim = Join-Path $PSScriptRoot 'R53-UpgradeExistingEntry.ps1'
 
-function Get-UpgradeListener([int]$Port) {
-    $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
-    if ($listeners.Count -eq 0) { return 0 }
-    if ($listeners.Count -ne 1 -or $listeners[0].LocalAddress -cne '127.0.0.1') { throw "Unexpected listener at $Port." }
-    return $listeners[0].OwningProcess
-}
-
-function Get-UpgradeProcess([int]$Port,[string]$Root) {
-    $listener = Get-UpgradeListener $Port
-    if (!$listener) { return $null }
-    $proc = Get-Process -Id $listener
-    $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$listener").CommandLine
-    if ($Port -eq 7852) {
-        $exe = Join-Path $repo '.tools/dotnet/dotnet.exe'
-        $dll = Join-Path $Root 'backend/AstralOath.Server.dll'
-        $record = Get-Content -Raw -LiteralPath (Join-Path $Root 'local/runtime/isolated-host.json') | ConvertFrom-Json
-        if ($record.pid -ne $proc.Id -or $record.startUtcTicks -ne [string]$proc.StartTime.ToUniversalTime().Ticks -or
-            (Get-FileHash -LiteralPath $dll).Hash -cne $record.sha256 -or $cmd -notmatch ([regex]::Escape($dll) + '"?\s*$')) { throw "Unrecognized game service process at $Port." }
-    } else {
-        $exe = Join-Path $repo '.tools/python/cpython-3.12.12-windows-x86_64-none/python.exe'
-        $directory = Join-Path $Root 'release'
-        if ($cmd -notmatch ('-I\s+-m\s+http\.server\s+5392\s+--bind\s+127\.0\.0\.1\s+--directory\s+"?' + [regex]::Escape($directory) + '"?\s*$')) { throw "Unrecognized feed service process at $Port." }
-    }
-    if ($proc.Path -ine $exe) { throw "Unexpected service executable at $Port." }
-    return $proc
-}
-
-function Stop-UpgradeProcess([int]$Port,[string]$Root) {
-    $proc = Get-UpgradeProcess $Port $Root
-    if ($null -ne $proc) {
-        $proc.Kill()
-        if (!$proc.WaitForExit(12000)) { throw "Service at $Port did not stop." }
-    }
-}
-
-function Set-UpgradeEntry([string]$Source) {
-    $temp = "$entry.$([guid]::NewGuid().ToString('N')).new"
-    [IO.File]::Copy($Source,$temp)
-    [IO.File]::Move($temp,$entry,$true)
-}
+. (Join-Path $PSScriptRoot 'LocalUpgrade.Process.ps1')
 
 $rehearsal = Get-Content -LiteralPath (Join-Path $upgradeEvidence 'r52-upgrade-rehearsal.json') -Raw | ConvertFrom-Json
 if (!$rehearsal.contentsPreserved -or !$rehearsal.rollbackAndRetryVerified -or $rehearsal.tables -lt 60) { throw 'Backup migration/rollback rehearsal incomplete.' }

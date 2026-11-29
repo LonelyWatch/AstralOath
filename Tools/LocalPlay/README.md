@@ -1,5 +1,15 @@
 # Windows 本机试玩入口
 
+## R54 竞技场开场与本机升级
+
+R54 沿用 R52 Windows 母包 0.1.28、现有桌面缓存、7852 游戏服务、5392 签名源及原玩家数据库。R52 与 R53 本机试玩入口同时转向 R54。普通玩家打开原入口，按提示安装并退出，再次启动即载入内容 54。新后端提供战斗回执的可选 `openingSnapshot`，使客户端能从敌人行动前的站位开始演出。
+
+用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 54 -Action Prepare -BuildRoot <本次热更输出>` 核对母包内嵌公钥、签名清单、构建原文件及发布文件。 `-Action Archive` 再从生成的 ZIP 逐条解压计算 SHA-256。本机交付目录为 `.artifacts/windows-r54`。本次归档包含 165 项、110 个签名资源，共 2,481,376,149 字节。ZIP 的 SHA-256 为 `775066e8b50600f12ef34a154d098f98507e154cc129d2d499347f78b1834250`。
+
+`Switch-R53ToR54.ps1 -Mode Preflight` 检查原程序进程及入口，`-Mode Activate` 停止旧版游戏服务写入，取 DPAPI 加密备份，恢复到独立校验库，用同版后端检查迁移再切换。R54 保留原库的 29 个迁移版本，63 张业务表、2,900 行记录（含 309 名玩家）在还原和切换前后摘要一致。实际回执见 `.artifacts/arena-r54/r54-inplace-upgrade.json`。维护时可在玩家正常退出后执行 `-Mode Rollback`，恢复原入口和服务，并校验原缓存内的 R53 签名内容后恢复启动指针。玩家库保留当前进度。独立恢复演练可执行 `Test-R54RollbackCache.ps1`，结果写入 `.artifacts/arena-r54/rollback-cache-rehearsal.json`。
+
+7853 供单机原生验收单独使用。运行 `Start-R54TestServer.ps1` 即可启动，再用 `Prepare-R54TowerQA.ps1 -Outcome win|loss|opening-loss` 准备专用账号。两种败战使用第 32 关，可加 `-CheckOpening` 检查初始快照与真实指令数。胜利使用首次可挑战的第 1 关。配置均使用第 1、3、4 号位，并通过真实逐关挑战建立进度。暖启动验收从普通 Windows 桌面依次执行 `Test-R54NativeBattle.ps1 -Outcome <场景>`，三种场景分别保留开场、结算、统计和返回截图、日志及回执。凭据由当前 Windows 用户的 DPAPI 保存在验收目录的 `private` 下。
+
 ## R52 原地升级至签名内容 53
 
 Windows 客户端继续使用 0.1.28 母包。游戏服使用 7852，签名资源使用 5392，登录状态与原玩家库沿用原路径。发布构建后，运行 `Pack-R53IsolatedTrial.ps1 -Action Prepare -BuildRoot <热更构建目录>`，按原母包的基线、公钥和资源 SHA-256 校验，再通过 `-Action Archive` 生成可解压试玩的 ZIP。
