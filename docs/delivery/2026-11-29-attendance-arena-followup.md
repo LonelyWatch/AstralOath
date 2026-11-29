@@ -27,3 +27,9 @@ Unity 图形运行验证 29/29，编辑器契约检查 19/19，最后对签到�
 ## Windows 本机包
 
 R55 签名热更沿用 R52 的 Windows 0.1.28 母包。与 R54 的清单比较，110 个资源文件中 19 个有变化，合计 313,325,918 字节。开发机试玩 ZIP 共 165 项、2,482,543,681 字节，SHA-256 为 `b240eef1d7e02572fa4059817d24d838aabe1424be9d6e947912a4c1c86cdcde`。原入口已经切换至 R55 的本地签名源和游戏服，切换前已验证数据备份可恢复。[本机入口](../../.artifacts/windows-r52/独立试玩.cmd) · [R55 压缩包](../../.artifacts/windows-r55/AstralOath-R55-Windows.zip) · [签名与归档回执](../../.artifacts/windows-r55/archive.json) · [原入口升级回执](../../.artifacts/arena-r55/r55-inplace-upgrade.json)
+
+使用原 R52 的 Windows 可执行文件在当前登录用户的缓存上冷启动，签名资源从 R54 升至 R55，随后进程以 R55 代码及内容启动。再次读取实际安装目录，110 个文件的长度与 SHA-256 全部符合签名清单，清单和签名字节也与归档相同。本次自动安装经过开发启动探针，手动点击更新确认弹窗的操作未取证。[原母包冷启动](../../.artifacts/r55-verification/native-cold/receipt.json) · [实际安装文件核对](../../.artifacts/r55-verification/native-cold/installed-files.json)
+
+在原母包的 1920×1080 可见窗口切换背包，实拍两排的第一个高亮底板、七项中心和底线。对照图用相同像素坐标裁取，未缩放。旧装备演练第一次在普通新号等不到七件训练装备，随后在本机临时隔离服务为新的测试账号启用训练装备。隐藏窗口得到的黑帧已排除。可见窗口复跑后核对了实际像素，并验证了装备、卸装和强化到 +15。[实机页签对照](../../.artifacts/r55-verification/bag/native-comparison.png) · [英雄页原图](../../.artifacts/r55-verification/bag/native-hero-1920.png) · [装备页原图](../../.artifacts/r55-verification/bag/native-equipment-1920.png) · [装备验收回执](../../.artifacts/equipment-player/f55a41b5167f480687b1b9f27a9199cd/verified.json)
+
+实机竞技场在第 1 关胜利（2 次手动输入）、第 32 关失败（6 次手动输入），均从备战进入战场，打开战斗统计后返回列表。胜利解锁下一关，失败保留第 31 关通关进度。两场各扣一张入场券。首轮脚本在当天签到动画开始时就检查最终勾选状态，早于定位到的第 11 帧。保留首轮失败回执，当天复用相同账号，重新打开活动验证 28 格，再验证完整战斗。战斗统计原图已目视核对。[首轮回执](../../.artifacts/r55-verification/native-runs.json) · [复验回执](../../.artifacts/r55-verification/native-repeat.json) · [胜利统计](../../.artifacts/r55-verification/native-repeat-win/04-statistics.png) · [失败统计](../../.artifacts/r55-verification/native-repeat-loss/04-statistics.png)
