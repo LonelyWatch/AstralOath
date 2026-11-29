@@ -63,7 +63,7 @@ namespace AstralOath.Editor
             keys.Add(("name", name));
             var stars = Area(card, "Stars", .20f, .107f, .14f, .055f);
             keys.Add(("stars", stars));
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
                 Picture(stars, "Star " + i, DraftSprite("TeamBadges/cm_icon_star"), i * .17f, 0, .255f, 1, true);
             var rule = Picture(card, "Rule", CommonArt("_bar_2"), .020f, .183f, .298f, .016f);
             rule.type = Image.Type.Sliced;
@@ -97,7 +97,18 @@ namespace AstralOath.Editor
         {
             Sprite Digit(int n) => DraftSprite("TeamBadges/hero_lv_" + n);
             Picture(host, "Level prefix", hero ? DraftSprite("TeamBadges/hero_lv") : InventoryArt("Catalog/hero_lv_artiskill"), 0, 0, .30f, 1, true);
-            Picture(host, "Current level", Digit(1), .31f, 0, .16f, 1, true);
+            var current = Picture(host, "Current level", Digit(1), .31f, 0, .16f, 1, true);
+            if (hero)
+            {
+                keys.Add(("currentFirst", current));
+                keys.Add(("currentSecond", Picture(host, "Second level digit", Digit(1), .452f, 0, .16f, 1, true)));
+                var digits = Area(host, "Level digit sprites", 0, 0, 0, 0);
+                for (int i = 0; i <= 9; i++)
+                    keys.Add(("digit" + i, Picture(digits, "Digit " + i, Digit(i), 0, 0, 1, 1, true)));
+                digits.gameObject.SetActive(false);
+                host = Area(host, "Level limit", 0, 0, 1, 1);
+                keys.Add(("cap",host));
+            }
             var separator=Picture(host, "Level separator", InventoryArt("Catalog/hero_lv_s"), .43f, 0, .16f, 1, true);
             if (!hero) { Picture(host, "Skill level limit", Digit(6), .58f, 0, .16f, 1, true); return; }
             var capColor=new Color32(197,197,197,255);

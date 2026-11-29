@@ -20,6 +20,7 @@ namespace AstralOath.Client.Home
         private Func<CancellationToken,Task> openProfile,openSummon;
         private Func<string,CancellationToken,Task> unavailable;
         public Func<CancellationToken,Task> OpenShop { private get; set; }
+        public Func<CancellationToken,Task> OpenAttendance { private get; set; }
 
         public HomeWindowBinder(HomeWindow view, ILocaleService locale, Func<CancellationToken, Task> openArena,
             Func<CancellationToken, Task> openMore, Func<CancellationToken, Task> openBag, DesktopDisplayMode display)
@@ -74,7 +75,11 @@ namespace AstralOath.Client.Home
             foreach(var id in HomeFeatureLabels.Main)
             {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;view.Feature(feature).Bind(screen,token=>Unavailable(feature,token));}
             foreach(var id in HomeFeatureLabels.Rail)
-            {string feature=id;view.Feature(feature).Bind(screen,token=>Unavailable(feature,token));}
+            {
+                string feature=id;
+                if(feature=="events" && OpenAttendance!=null) view.Feature(feature).Bind(screen, OpenAttendance);
+                else view.Feature(feature).Bind(screen,ct=>Unavailable(feature,ct));
+            }
             foreach(var id in new[]{"notifications","boost"})
             {string feature=id;view.Feature(feature).Bind(screen,token=>Unavailable(feature,token));}
             view.More.FeedbackSound = GameUiFeedback.Sound.Silent;

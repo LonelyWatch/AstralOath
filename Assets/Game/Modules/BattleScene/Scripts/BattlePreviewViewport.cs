@@ -230,19 +230,14 @@ namespace AstralOath.Client.BattleScene
         {
             float halfHeight = designSize * OnlineBattleCameraScale;
             float width = halfHeight * 2f * DesignAspect;
-            for (int index = 0; index < OnlineAllyFeet.Length; index++)
-            {
-                var feet = OnlineAllyFeet[index];
-                float x = (feet.x - .5f) * width;
-                float y = (feet.y - .5f) * halfHeight * 2f;
-                if (index < allies.Count) SetSlot(allies[index], x, y);
-                if (index < enemies.Count) SetSlot(enemies[index], -x, y);
-            }
+            foreach (var actor in allies) SetSlot(actor, 1f);
+            foreach (var actor in enemies) SetSlot(actor, -1f);
 
-            void SetSlot(BattlePreviewActor actor, float x, float y)
+            void SetSlot(BattlePreviewActor actor, float direction)
             {
                 var slot = actor.transform.parent;
-                slot.position = new Vector3(x, y, slot.position.z);
+                var feet = OnlineAllyFeet[slot.GetSiblingIndex()];
+                slot.position = new Vector3(direction * (feet.x - .5f) * width, (feet.y - .5f) * halfHeight * 2f, slot.position.z);
             }
         }
 

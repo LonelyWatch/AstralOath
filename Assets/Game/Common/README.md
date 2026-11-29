@@ -1,5 +1,7 @@
 # Common UI
 
+竞技场队伍战斗力使用 `Res/Fonts/DinmedNumbers.asset`，从已有 Dinmed 数字字库烘焙数字与千分位分隔符。签到日历和邮件附件都嵌套 `Res/Prefab/ItemTooltip.prefab`，沿用热更程序集中的普通 View/Binder。详情标题、图标、稀有度、数量和描述从调用者传入。
+
 2026-11-28 R45候选新增`Res/Prefab/SingleItemReward.prefab`（地址`common/single-item-reward`），供业务嵌套使用同一单项奖励蓝条。64帧原底、PMA星图、源CFX/粒子审计位于`Res/SingleItemReward`，加色材质在`Res/Materials/SourceAdditive`；既有图集/材质移动保留GUID。预制只挂通用控件/BindingMap，普通`SingleItemReward`/`SingleItemRewardBinder`留在已登记Mail热更程序集，Common不引用业务类型。调用者在权威成功后传入图标和纯文本，以累计unscaled时间推进；267ms源burst为50+30粒子，关闭/重播清理，不结算或发奖。验证、原片与包状态见[本轮计划](../../../docs/plans/2026-11-28-home-social-visual-fix.md)，以最终交付证据为准。
 
 字体既有边界：`EpicSeven.asset`的回退依赖仍包含旧FoundationDemo目录的`FoundationFont.asset`，两文件均有本任务前用户改动。本轮未修改/移动它们；共享奖励沿用Common字体，回归核对没有新增Mail或其他业务素材依赖，并单列继承的字体依赖。不能据此声称历史资源目录债务已清理。

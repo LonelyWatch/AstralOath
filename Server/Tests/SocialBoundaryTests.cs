@@ -37,15 +37,19 @@ public sealed class SocialBoundaryTests
     {
         await using var f=await SocialFixture.Create();var(c,id)=await f.Guest();using var client=c;
         string connection=Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        long cursorBeforeMessages;
         await using(var db=new MySqlConnection(connection))
         {
             await db.OpenAsync();await using var tx=await db.BeginTransactionAsync();
             using var add=new MySqlCommand("INSERT INTO channel_chat_message(realm_id,channel_no,player_id,kind,body,created_at) VALUES(@r,9141,@p,'text',@text,UTC_TIMESTAMP(6))",db,tx);
             add.Parameters.AddWithValue("@p",id);var realm=add.Parameters.AddWithValue("@r","undying-memory");var text=add.Parameters.AddWithValue("@text","");
+            text.Value="cursor";
+            await add.ExecuteNonQueryAsync();
+            cursorBeforeMessages=add.LastInsertedId;
             for(int i=0;i<225;i++){text.Value="seed"+i;await add.ExecuteNonQueryAsync();}
             realm.Value="another-realm";text.Value="must_not_leak";await add.ExecuteNonQueryAsync();await tx.CommitAsync();
         }
-        var first=await SocialFixture.Get(client,"/api/chat/channels/9141/messages?after=1");
+        var first=await SocialFixture.Get(client,"/api/chat/channels/9141/messages?after="+cursorBeforeMessages);
         Assert.Equal(100,first.GetProperty("messages").GetArrayLength());Assert.True(first.GetProperty("hasMore").GetBoolean());
         var all=new List<JsonElement>(first.GetProperty("messages").EnumerateArray());string cursor=first.GetProperty("nextAfter").GetString()!;
         while(true){var page=await SocialFixture.Get(client,"/api/chat/channels/9141/messages?after="+cursor);all.AddRange(page.GetProperty("messages").EnumerateArray());cursor=page.GetProperty("nextAfter").GetString()!;if(!page.GetProperty("hasMore").GetBoolean())break;}

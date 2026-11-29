@@ -45,7 +45,8 @@ namespace AstralOath.Client.Tests
 
             var sessionType = typeof(BattleOnlineLaunch).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession", true);
             using var session = (IDisposable)Activator.CreateInstance(sessionType, Members, null,
-                new object[] { new Uri("http://localhost"), "room", "draft-match", "test-hash", "token", host, null }, null);
+                new object[] { new Uri("http://localhost"), "room", "draft-match", "test-hash", "token", host,
+                    Enum.Parse(sessionType.GetProperty("Mode", Members).PropertyType, "MockArena"), null }, null);
             sessionType.GetField("heroes", Members).SetValue(session, catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal));
             var wire = Newtonsoft.Json.Linq.JObject.Parse(JsonConvert.SerializeObject(
                 new { ContentHash = "test-hash", Snapshot = result.Snapshot, SnapshotReset = false, Events = result.Events },

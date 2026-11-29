@@ -91,7 +91,8 @@ namespace AstralOath.Client.Tests
                 new[] { "c1001", "c1002", "c1008", "c1005" }, new[] { "c1003", "c1004", "c1062", "c1007" }, duel: true);
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleOnlineSession, AstralOath.Client.BattleScene", true);
             using var session = (IDisposable)Activator.CreateInstance(type, Members, null,
-                new object[] { new Uri("http://localhost"), "room", "clock-match", "test-hash", "token", host, null }, null);
+                new object[] { new Uri("http://localhost"), "room", "clock-match", "test-hash", "token", host,
+                    Enum.Parse(type.GetProperty("Mode", Members).PropertyType, "MockArena"), null }, null);
             type.GetField("heroes", Members).SetValue(session, catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal));
             var clock = new BattleTurnClockView { CommandSequence = match.Snapshot.LastCommandSequence,
                 EventSequence = match.Snapshot.LastEventSequence, ActorId = match.Snapshot.CurrentActorId,

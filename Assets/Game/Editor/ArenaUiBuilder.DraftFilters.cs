@@ -5,6 +5,7 @@ using System.Linq;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Common;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -17,10 +18,38 @@ namespace AstralOath.Editor
         private const string FilterCatalogPath = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
         private static readonly Color FilterMuted = new Color32(126, 149, 166, 255);
         private static Sprite FilterSprite(string name) => DraftSprite("Filters/" + name);
+        private const string RosterFilterPath = Arena + "Res/Prefab/HeroRosterFilter.prefab";
+
+        private static BindingMap NestedRosterFilter(RectTransform parent, bool formation)
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(RosterFilterPath)) Save(BuildRosterFilterPrefab(), RosterFilterPath);
+            var instance=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(RosterFilterPath),parent);
+            var map=instance.GetComponent<BindingMap>();
+            if (formation)
+            {
+                var panel=map.Require<RectTransform>("panel");
+                Place(panel,.175f,.176f,.77f,.59f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(panel);
+            }
+            foreach (var key in new[] {"attack","defense","health","speed","ability","sets","acquired"})
+            {
+                var item=map.Require<GameObject>("draft."+key);
+                item.SetActive(!formation);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(item);
+            }
+            foreach (var key in new[] {"sort_power","sort_acquired","chooseSet"})
+            {
+                var item=map.Require<GameButton>(key).gameObject;
+                item.SetActive(formation);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(item);
+            }
+            instance.SetActive(false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
+            return map;
+        }
 
         private static void BuildDraftFilters(RectTransform root, RectTransform pool, List<(string, Object)> refs)
         {
-            var catalog = ReadDraftFilterCatalog();
             var toggle = FilterButton(Area(pool, "Open roster filters", .042f, .071f, .465f, .062f));
             Picture((RectTransform)toggle.transform, "Filter icon", Art("_sorting2"), .052f, .18f, .18f, .64f, true);
             refs.Add(("openRosterFilters", toggle));
@@ -30,18 +59,30 @@ namespace AstralOath.Editor
             empty.gameObject.SetActive(false);
             refs.Add(("rosterEmpty", empty.gameObject));
 
-            var overlay = Area(root, "Roster filter overlay", 0, 0, 1, 1);
+            refs.Add(("rosterFilters",NestedRosterFilter(root,false).gameObject));
+        }
+
+        private static GameObject BuildRosterFilterPrefab()
+        {
+            var catalog=ReadDraftFilterCatalog();
+            var overlay=Root("HeroRosterFilter");
             var outside = Button(Area(overlay, "Dismiss roster filters", 0, 0, 1, 1), null, Color.clear);
             outside.transition = Selectable.Transition.None;
             var panel = Area(overlay, "Native roster filter panel", .015f, .136f, .94f, .566f);
             PaintFilterPanel(panel);
-            var controls = new List<(string, Object)> { ("close", outside) };
+            var controls = new List<(string, Object)> { ("close", outside), ("panel",panel) };
 
             FilterHeading(panel, "set", .021f, .034f, .276f);
-            var equipment = FilterText(panel, "Equipment availability", "unavailable", 23, .032f, .124f, .24f, .093f, FilterMuted);
-            var equipmentPlate = Picture(panel, "Equipment filter disabled", FilterSprite("_btn_small_black"), .020f, .122f, .28f, .098f);
+            var unavailable=Area(panel,"Draft equipment unavailable",0,0,1,1);
+            controls.Add(("draft.sets",unavailable.gameObject));
+            var equipment = FilterText(unavailable, "Equipment availability", "unavailable", 23, .032f, .124f, .24f, .093f, FilterMuted);
+            var equipmentPlate = Picture(unavailable, "Equipment filter disabled", FilterSprite("_btn_small_black"), .020f, .122f, .28f, .098f);
             equipmentPlate.type = Image.Type.Sliced;
             equipment.transform.SetAsLastSibling();
+            var chooseSet=FilterButton(Area(panel,"Equipment sets",.020f,.122f,.28f,.098f));
+            controls.Add(("chooseSet",chooseSet));
+            var setCaption=FilterText((RectTransform)chooseSet.transform,"Set selection","chooseSet",25,.08f,0,.87f,1);
+            controls.Add(("setCaption",setCaption));
             FilterHeading(panel, "effect", .021f, .266f, .276f);
             var reset = FilterButton(Area(panel, "Reset skill filters", .255f, .257f, .044f, .078f));
             Picture((RectTransform)reset.transform, "Reset graphic", FilterSprite("icon_menu_reset"), .21f, .19f, .58f, .62f, true);
@@ -86,13 +127,21 @@ namespace AstralOath.Editor
                 var key = sort[index];
                 float y = .033f + index * .080f;
                 if (index < 3) BuildSort(key, .765f, y, .217f, .075f, 26);
-                else FilterText(panel, "Unavailable sort " + key, key, 24, .773f, y, .21f, .075f, FilterMuted);
+                else
+                {
+                    var label=FilterText(panel, "Unavailable sort " + key, key, 24, .773f, y, .21f, .075f, FilterMuted);
+                    if(key=="acquired") controls.Add(("draft.acquired",label.gameObject));
+                }
             }
-            FilterHeading(panel, "ability", .77f, .537f, .20f);
+            var abilities=Area(panel,"Attribute sorts",0,0,1,1);
+            FilterHeading(abilities, "ability", .77f, .537f, .20f);
+            controls.Add(("draft.ability",abilities.gameObject));
             BuildSort("attack", .766f, .635f, .101f, .095f, 22);
             BuildSort("defense", .876f, .635f, .101f, .095f, 22);
             BuildSort("health", .766f, .744f, .101f, .095f, 22);
             BuildSort("speed", .876f, .744f, .101f, .095f, 22);
+            BuildSort("power", .76f,.65f,.236f,.106f,26);
+            BuildSort("acquired",.765f,.433f,.217f,.075f,26);
             var compact = Button(Area(panel, "Compact roster toggle", .768f, .892f, .206f, .062f), null, Color.clear);
             controls.Add(("compact", compact));
             controls.Add(("compactCheck", FilterCheckbox((RectTransform)compact.transform, "compact", Color.white)));
@@ -131,9 +180,21 @@ namespace AstralOath.Editor
                 effectGroup.gameObject.SetActive(false);
             }
             effects.gameObject.SetActive(false);
+            var sets=Area(panel,"Select equipment sets",.02f,.229f,.28f,.29f);
+            PaintFilterPanel(sets);
+            string[] setKeys={"all","speed","critical"};
+            for(int i=0;i<setKeys.Length;i++)
+            {
+                string key=setKeys[i];
+                var option=FilterButton(Area(sets,"Set "+key,.04f,.05f+i*.303f,.92f,.28f));
+                Text((RectTransform)option.transform,"Label",key=="all"?"arena.filter.all":"home.gear."+key+"Set",
+                    24,.04f,0,.92f,1,alignment:TextAlignmentOptions.Center);
+                controls.Add(("set."+key,option));
+            }
+            controls.Add(("sets",sets.gameObject));
+            sets.gameObject.SetActive(false);
             Bind(overlay, controls.ToArray());
-            refs.Add(("rosterFilters", overlay.gameObject));
-            overlay.gameObject.SetActive(false);
+            return overlay.gameObject;
 
             void BuildAttributeOptions(string key, float y, string[] options, string[] icons)
             {
@@ -155,11 +216,15 @@ namespace AstralOath.Editor
                 var row = Area(panel, "Sort " + key, x, y, w, h);
                 string prefix = "sort_" + key;
                 var button = Button(row, null, Color.clear);
+                if(key is "attack" or "defense" or "health" or "speed")
+                    controls.Add(("draft."+key,row.gameObject));
                 var selected = Picture(row, "Selected", Art("_btn_small_white"), 0, 0, 1, 1);
                 selected.type = Image.Type.Sliced;
                 controls.Add((prefix, button));
                 controls.Add((prefix + "_on", selected));
                 controls.Add((prefix + "_label", FilterText(row, "Sort name", key, fontSize, .05f, 0, .67f, 1)));
+                if(key=="power")
+                    controls.Add(("powerIcon",Picture(row,"Combat power",TowerArt("cm_icon_etcbp"),.32f,.16f,.11f,.68f,true)));
                 controls.Add((prefix + "_up", Picture(row, "Ascending", Art("cm_btn_sorting_up"), .69f, .14f, .25f, .72f, true)));
                 controls.Add((prefix + "_down", Picture(row, "Descending", Art("cm_btn_sorting_down"), .69f, .14f, .25f, .72f, true)));
             }

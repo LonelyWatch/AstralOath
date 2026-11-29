@@ -138,10 +138,11 @@ namespace AstralOath.Editor
                 float y = 161 + 78 * i;
                 var icon = HomeRightRect(root, key + " icon", 57, y, width, height, center);
                 icon.anchorMin = icon.anchorMax = Vector2.up;
-                Paint(icon, Art(sprite, Home), new Color32(180,180,180,100));
+                Color tint=key=="events"?color:(Color)new Color32(180,180,180,100);
+                Paint(icon, Art(sprite, Home), tint);
                 var caption = HomeRightRect(root, key + " caption", 57, y + 33, 112, 28, center);
                 caption.anchorMin = caption.anchorMax = Vector2.up;
-                var text=Text(caption, "Text", null, 25, 0, 0, 1, 1, new Color32(180,180,180,100), TextAlignmentOptions.Center);text.text=HomeFeatureLabels.Text(key);text.richText=false;
+                var text=Text(caption, "Text", null, 25, 0, 0, 1, 1, tint, TextAlignmentOptions.Center);text.text=HomeFeatureLabels.Text(key);text.richText=false;
                 var hit=HomeRightRect(root,key+" unavailable",57,y+16,112,106,center);hit.anchorMin=hit.anchorMax=Vector2.up;
                 keys.Add(("feature."+key,Button(hit,null,Color.clear)));
             }

@@ -8,8 +8,8 @@ using MySqlConnector;
 namespace AstralOath.Server.Inventory;
 internal sealed partial class InventoryStore
 {
-    // Caller holds owner then mailbox; no connection, transaction, starter materials, or commit is opened here.
-    internal static async Task GrantMailRewards(MySqlConnection connection, MySqlTransaction tx, string player, MailReward[] rewards, string deliveryId, SummonStore summon, CancellationToken ct)
+    // Mail and attendance supply their own origin and hold the inventory owner lock until commit.
+    internal static async Task GrantRewards(MySqlConnection connection, MySqlTransaction tx, string player, MailReward[] rewards, string source, SummonStore summon, CancellationToken ct)
     {
         await EnsureStarters(connection, tx, player, ct);
         var items = MailCatalog.Merge(rewards);
@@ -32,7 +32,7 @@ internal sealed partial class InventoryStore
             capacity = reader.GetInt32(1);
         }
 
-        string operation = Guid.NewGuid().ToString("N"), source = "mail-" + deliveryId;
+        string operation = Guid.NewGuid().ToString("N");
         await BeginOperation(connection, tx, player, operation, SHA256.HashData(Encoding.UTF8.GetBytes(source)), ct);
         foreach (var item in items.Where(x => x.Kind is "material" or "energy"))
             await PostMaterial(connection, tx, player, operation, item.Key, item.Quantity, ct);

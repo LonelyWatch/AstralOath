@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1703369eeef65fbfabf1a271860bca99, type: 3}
+  m_Name: MerurinAttendanceArt
+  m_EditorClassIdentifier: 
+  courier:
+    id: npc1004
+    name: 
+    heroClass: 
+    elementId: 
+    zodiac: 
+    growth:
+      id: 
+      nativeStars: 0
+      attackCoefficientMilli: 0
+      healthCoefficientMilli: 0
+      defenseCoefficientMilli: 0
+      speedMilli: 0
+    skills: []
+    imprint:
+      id: 
+      direction: 
+      stat: 
+      release: 
+      selfStat: 
+      focus: 
+    imprintFormation: {fileID: 0}
+    portrait: {fileID: 0}
+    cardPortrait: {fileID: 0}
+    illustration: {fileID: 0}
+    element: {fileID: 0}
+    cardElement: {fileID: 0}
+    role: {fileID: 0}
+    zodiacIcon: {fileID: 0}
+    skeleton: {fileID: 4900000, guid: 90fb0345a3a14c1da400dbb13bbdce48, type: 3}
+    atlas: {fileID: 4900000, guid: ec199b24ee744688be29f4830737c401, type: 3}
+    page: {fileID: 2800000, guid: c83e1ca4c02c480086f6135af348ffa0, type: 3}
+    modelSkeleton: {fileID: 0}
+    modelAtlas: {fileID: 0}
+    modelPage: {fileID: 0}
+  icons:
+  - {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
+  - {fileID: 21300000, guid: 7e8272c00dc858bdb80eefaf442bfd83, type: 3}
+  - {fileID: 21300000, guid: e3fefabae2a85e4c8bdae2eee217717a, type: 3}
+  - {fileID: 21300000, guid: d54179f0ad7b5e359e1d7805a917e433, type: 3}
+  - {fileID: 21300000, guid: 3fb4d73d18f24855b0286cfe06ec72e2, type: 3}
+  - {fileID: 21300000, guid: 82cf75065f76530c9d08990dce707da7, type: 3}
+  - {fileID: 21300000, guid: 62f1bf15f4bb452b8f1253ee1833c58f, type: 3}
+  - {fileID: 21300000, guid: f57f5d773e3b5694ac427a032c83ad15, type: 3}
+  - {fileID: 21300000, guid: 528160a11bda4017839c56e15e5e12a1, type: 3}
+  - {fileID: 21300000, guid: 8a1722a6cf014e13a291ba0973ee8b8c, type: 3}
+  - {fileID: 21300000, guid: dd3fb7ad91795005837d2eaf2cf0f530, type: 3}
+  fallbackIcon: {fileID: 21300000, guid: d8450d8e60395a41af827be9ec18a528, type: 3}
+  itemBackgrounds:
+  - {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
+  - {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}
+  - {fileID: 21300000, guid: 6dc2885c2fd75a7c8046127299c288e0, type: 3}
+  - {fileID: 21300000, guid: d083fcc92bad5948866ac4172d7e1686, type: 3}
+  - {fileID: 21300000, guid: 5574a56f0a03582c8708cd01280ac73a, type: 3}

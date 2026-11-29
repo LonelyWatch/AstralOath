@@ -17,6 +17,8 @@ using UnityEngine;
 
 namespace AstralOath.Client.BattleScene
 {
+    internal enum OnlineBattleMode { MockArena, Tower, ArtifactTrial }
+
     internal sealed class BattleOnlineSession : IDisposable
     {
         internal sealed class Update
@@ -55,23 +57,27 @@ namespace AstralOath.Client.BattleScene
         internal bool ClockUnavailable { get; private set; }
         internal BattleTurnClockView Clock { get; private set; }
         internal double ClockElapsed => Math.Max(0d, Time.realtimeSinceStartupAsDouble - clockSampleTime);
-        internal bool IsOwnedTrial { get; }
+        internal OnlineBattleMode Mode { get; }
         internal bool CanSubmit => Healthy && !Terminated && !Submitting && Snapshot?.Outcome == BattleOutcome.InProgress &&
             Snapshot.GetUnit(Snapshot.CurrentActorId)?.Slot.Side == BattleSide.Ally;
 
         internal BattleOnlineSession(Uri endpoint, string roomId, string battleId, string contentHash,
-            string bearer, bool localIsHost, string trialBattleContentHash = null)
+            string bearer, bool localIsHost, OnlineBattleMode mode, string battleContentHash)
         {
             if (endpoint == null || !endpoint.IsAbsoluteUri) throw new ArgumentException("Invalid battle endpoint.");
             if (string.IsNullOrWhiteSpace(roomId) || string.IsNullOrWhiteSpace(battleId) ||
                 string.IsNullOrWhiteSpace(contentHash) || string.IsNullOrWhiteSpace(bearer))
                 throw new ArgumentException("Battle invitation is incomplete.");
-            IsOwnedTrial = trialBattleContentHash != null;
-            battleContentHash = trialBattleContentHash ?? contentHash;
+            Mode = mode;
+            this.battleContentHash = battleContentHash ?? contentHash;
             string room = Uri.EscapeDataString(roomId);
-            string route = IsOwnedTrial ? "/api/battle-preview/rooms/" + room : "/api/arena/rooms/" + room + "/battle";
-            if (IsOwnedTrial && roomId.StartsWith("tower-", StringComparison.Ordinal))
-                route = "/api/arena/tower/battles/" + room;
+            string route = mode switch
+            {
+                OnlineBattleMode.MockArena => "/api/arena/rooms/" + room + "/battle",
+                OnlineBattleMode.Tower => "/api/arena/tower/battles/" + room,
+                OnlineBattleMode.ArtifactTrial => "/api/battle-preview/rooms/" + room,
+                _ => throw new ArgumentOutOfRangeException(nameof(mode))
+            };
             url = new Uri(endpoint, route);
             this.battleId = battleId;
             this.contentHash = contentHash;
@@ -159,7 +165,7 @@ namespace AstralOath.Client.BattleScene
             if (request == null && canPoll && Time.unscaledTime >= nextPoll &&
                 Snapshot.Outcome == BattleOutcome.InProgress)
             {
-                bool needsReady = !IsOwnedTrial && canReady && (readySequence != Snapshot.LastCommandSequence || readyEventSequence != Snapshot.LastEventSequence);
+                bool needsReady = Mode == OnlineBattleMode.MockArena && canReady && (readySequence != Snapshot.LastCommandSequence || readyEventSequence != Snapshot.LastEventSequence);
                 var ready = needsReady ? new JObject
                 {
                     ["battleId"] = battleId, ["commandSequence"] = Snapshot.LastCommandSequence,
@@ -274,7 +280,8 @@ namespace AstralOath.Client.BattleScene
             if (root["snapshot"] is not JObject state || (string)state["battleId"] != battleId ||
                 (uint?)state["rulesVersion"] != BattlePreviewFactory.RulesVersion)
                 throw new InvalidDataException("Battle identity or rules version changed.");
-            if (state["units"] is not JArray rows || (IsOwnedTrial ? rows.Count < 2 || rows.Count > 8 : rows.Count != 8))
+            if (state["units"] is not JArray rows || rows.Count < 2 || rows.Count > 8 ||
+                (Mode == OnlineBattleMode.MockArena && rows.Count != 8))
                 throw new InvalidDataException("Invalid battle formation size.");
             var units = rows.OfType<JObject>().Select(ReadUnit).ToArray();
             if (units.Length != rows.Count || units.Select(unit => unit.InstanceId).Distinct(StringComparer.Ordinal).Count() != units.Length ||
@@ -283,10 +290,8 @@ namespace AstralOath.Client.BattleScene
 
             bool ValidTeam(BattleSide side)
             {
-                var positions = units.Where(unit => unit.Slot.Side == side).Select(unit => (int)unit.Slot.Position)
-                    .OrderBy(position => position).ToArray();
-                return positions.Length >= 1 && positions.Length <= 4 &&
-                    positions.SequenceEqual(Enumerable.Range(1, positions.Length));
+                var positions = units.Where(unit => unit.Slot.Side == side).Select(unit => unit.Slot.Position).ToArray();
+                return positions.Length > 0 && positions.Distinct().Count() == positions.Length;
             }
             ulong last = (ulong)state["lastEventSequence"];
             var events = ((JArray)root["events"]).OfType<JObject>().Select(ReadEvent)
@@ -318,7 +323,7 @@ namespace AstralOath.Client.BattleScene
                     update.Clock.DecisionSeconds < 5 || update.Clock.DecisionSeconds > 120 ||
                     update.Clock.ServerNowUnixMilliseconds <= 0 || string.IsNullOrWhiteSpace(update.Clock.ActorId);
             }
-            else update.ClockUnavailable = !IsOwnedTrial && outcome == BattleOutcome.InProgress;
+            else update.ClockUnavailable = Mode == OnlineBattleMode.MockArena && outcome == BattleOutcome.InProgress;
             return update;
         }
 

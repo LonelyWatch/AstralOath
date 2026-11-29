@@ -1,0 +1,164 @@
+#requires -Version 7.4
+param(
+    [Parameter(Mandatory)][ValidateSet('Launcher','Prepare','Archive')][string]$Action,
+    [string]$BuildRoot,
+    [string]$TrialRoot
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+$repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+if (!$BuildRoot) { $BuildRoot = Join-Path $repo '.artifacts/arena-entry-fix/build' }
+$trial = if ($TrialRoot) { [IO.Path]::GetFullPath($TrialRoot) } else { Join-Path $repo '.artifacts/windows-r53' }
+$local = Join-Path $trial 'local'
+$client = Join-Path $trial 'client'
+$backend = Join-Path $trial 'backend'
+$release = Join-Path $trial 'release'
+$identity = Join-Path $local 'trial-identity.json'
+$cmd = Join-Path $trial '独立试玩.cmd'
+[IO.Directory]::CreateDirectory($local) | Out-Null
+Copy-Item -LiteralPath (Join-Path $repo 'Tools/LocalPlay/R53-IsolatedTrial.cmd') -Destination $cmd -Force
+Copy-Item -LiteralPath (Join-Path $repo 'Tools/LocalPlay/Start-R53IsolatedTrial.ps1') -Destination $local -Force
+Copy-Item -LiteralPath (Join-Path $repo 'Tools/LocalPlay/R53-IsolatedTrial.md') -Destination (Join-Path $local '试玩说明.md') -Force
+if ($Action -eq 'Launcher') { return }
+
+$build = (Resolve-Path -LiteralPath $BuildRoot).Path
+$mother = Join-Path $repo '.artifacts/windows-r52/client'
+$old = Get-Content -Raw -LiteralPath (Join-Path $repo '.artifacts/windows-r52/local/trial-identity.json') | ConvertFrom-Json
+$baseline = Get-Content -Raw -LiteralPath (Join-Path $mother 'player-baseline.json') | ConvertFrom-Json
+$receipt = Get-Content -Raw -LiteralPath (Join-Path $build 'package.complete.json') | ConvertFrom-Json
+if ($old.version -ne 52 -or $old.baselineId -cne '4bc3fc1a8d35492697d357f385c98e6d' -or
+    (Get-FileHash -LiteralPath (Join-Path $mother 'player-baseline.json')).Hash -cne $old.baselineSha256 -or
+    (Get-FileHash -LiteralPath (Join-Path $mother 'AstralOath.exe')).Hash -cne $old.clientSha256 -or
+    $baseline.appVersion -cne '0.1.28' -or $baseline.architecture -cne 'x64' -or
+    $baseline.platform -cne 'StandaloneWindows64' -or $receipt.contentVersion -ne 53 -or
+    $receipt.packageDirectory -cne 'bundles/StandaloneWindows64/Foundation/foundation-53' -or
+    $baseline.baselineId -cne $old.baselineId -or $baseline.baselineId -cne $receipt.baselineId -or !$baseline.requiresDownloadedContent) {
+    throw '母包、平台、内容版本或基线标识不匹配。'
+}
+$runtimeNames = @('AstralOath.exe','GameAssembly.dll','UnityCrashHandler64.exe','UnityPlayer.dll',
+    'baselib.dll','player-baseline.json','AstralOath_Data')
+if (Test-Path -LiteralPath (Join-Path $mother 'WinPixEventRuntime.dll')) { $runtimeNames += 'WinPixEventRuntime.dll' }
+if (!(Test-Path -LiteralPath $client)) {
+    $stage = Join-Path $trial ('client-preparing-' + [guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($stage) | Out-Null
+    foreach ($name in $runtimeNames) { Copy-Item -LiteralPath (Join-Path $mother $name) -Destination $stage -Recurse }
+    [IO.Directory]::Move($stage,$client)
+} elseif ((Get-FileHash -LiteralPath (Join-Path $client 'player-baseline.json')).Hash -ne
+    (Get-FileHash -LiteralPath (Join-Path $mother 'player-baseline.json')).Hash) {
+    throw '现有交付目录属于另一个母包。'
+}
+$manifestPath = Join-Path $release 'manifest.json'
+if (!(Test-Path -LiteralPath $manifestPath)) {
+    $signingKey = if ($env:ASTRAL_SIGNING_KEY) { $env:ASTRAL_SIGNING_KEY } else { Join-Path $repo '.artifacts/keys/foundation-dev/private.key' }
+    & (Join-Path $repo 'Tools/Content/Package-Unity.ps1') -BuildOutput $build -Key $signingKey -Release $release -SchemaVersion 3
+    if ($LASTEXITCODE) { throw 'R53 签名内容构建失败。' }
+}
+$manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+if ($manifest.version -ne 53 -or $manifest.schemaVersion -ne 3) { throw '需要 R53 Schema 3 签名清单。' }
+# Unity serializes the minimal player's signed-source TextAsset in resources.assets.
+# Verify against that player's trust root, including its two embedded URLs.
+$assets = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes((Join-Path $client 'AstralOath_Data/resources.assets')))
+$source = [regex]::Match($assets,'\{[^{}\x00]{0,2048}"manifestUrl"[^{}\x00]{1,2048}\}').Value
+if (!$source) { throw '母包内未找到签名源配置。' }
+$trust = $source | ConvertFrom-Json
+if ($trust.manifestUrl -cne 'http://127.0.0.1:5392/manifest.json' -or $trust.signatureUrl -cne 'http://127.0.0.1:5392/manifest.sig') {
+    throw '母包签名源与 5392 试玩服务不一致。'
+}
+$rsa = [Security.Cryptography.RSA]::Create()
+try {
+    $key = [Security.Cryptography.RSAParameters]::new()
+    $key.Modulus = [Convert]::FromBase64String($trust.modulus)
+    $key.Exponent = [Convert]::FromBase64String($trust.exponent)
+    $rsa.ImportParameters($key)
+    if (!$rsa.VerifyData([IO.File]::ReadAllBytes($manifestPath),[IO.File]::ReadAllBytes((Join-Path $release 'manifest.sig')),
+        [Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)) {
+        throw 'R53 签名不能由母包内置公钥验证。'
+    }
+} finally { $rsa.Dispose() }
+$sourcePackage = Join-Path $build $receipt.packageDirectory
+$payload = [Collections.Generic.List[IO.FileInfo]]::new()
+foreach ($entry in $manifest.files) {
+    if ($entry.path -cnotmatch '^yooasset/Foundation/([a-zA-Z0-9_.-]+)$') { throw '清单中存在非预期资源路径。' }
+    $original = Get-Item -LiteralPath (Join-Path $sourcePackage $Matches[1])
+    $file = Get-Item -LiteralPath (Join-Path $release $entry.path)
+    if ($original.Length -ne $entry.size -or $file.Length -ne $entry.size -or
+        (Get-FileHash -LiteralPath $file.FullName).Hash -ine $entry.sha256 -or
+        (Get-FileHash -LiteralPath $original.FullName).Hash -ine $entry.sha256) {
+        throw "原构建、签名清单和交付资源不匹配：$($entry.path)"
+    }
+    $payload.Add($file)
+}
+$pin = [ordered]@{
+    version=53; appVersion=$baseline.appVersion; baselineId=$baseline.baselineId
+    backendSha256=(Get-FileHash -LiteralPath (Join-Path $backend 'AstralOath.Server.dll')).Hash
+    manifestSha256=(Get-FileHash -LiteralPath $manifestPath).Hash
+    signatureSha256=(Get-FileHash -LiteralPath (Join-Path $release 'manifest.sig')).Hash
+    clientSha256=(Get-FileHash -LiteralPath (Join-Path $client 'AstralOath.exe')).Hash
+    baselineSha256=(Get-FileHash -LiteralPath (Join-Path $client 'player-baseline.json')).Hash
+}
+if (Test-Path -LiteralPath $identity) {
+    $prior = Get-Content -Raw -LiteralPath $identity | ConvertFrom-Json -AsHashtable
+    foreach ($key in $pin.Keys) { if ($prior[$key] -cne $pin[$key]) { throw "已锁定的 R53 文件发生变化：$key" } }
+} else {
+    $pin | ConvertTo-Json | Set-Content -LiteralPath $identity -Encoding utf8
+}
+if ($Action -eq 'Prepare') { Write-Output "R53 已准备：$cmd"; return }
+$zip = Join-Path $trial 'AstralOath-R53-Windows.zip'
+if (Test-Path -LiteralPath $zip) { throw '已有归档，拒绝覆盖。' }
+$files = [Collections.Generic.List[IO.FileInfo]]::new()
+foreach ($name in @('独立试玩.cmd','local/Start-R53IsolatedTrial.ps1','local/试玩说明.md','local/trial-identity.json','release/manifest.json','release/manifest.sig')) {
+    $files.Add((Get-Item -LiteralPath (Join-Path $trial $name)))
+}
+$files.AddRange($payload)
+foreach ($name in $runtimeNames) {
+    $sourceItem = Get-Item -LiteralPath (Join-Path $mother $name)
+    $sourceFiles = if ($sourceItem.PSIsContainer) { Get-ChildItem -LiteralPath $sourceItem.FullName -Recurse -File } else { $sourceItem }
+    foreach ($sourceFile in $sourceFiles) {
+        $rel = [IO.Path]::GetRelativePath($mother,$sourceFile.FullName)
+        $file = Get-Item -LiteralPath (Join-Path $client $rel)
+        if ($file.Length -ne $sourceFile.Length -or (Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $sourceFile.FullName).Hash) {
+            throw "交付客户端与最终母包不一致：$rel"
+        }
+        $files.Add($file)
+    }
+}
+foreach ($file in (Get-ChildItem -LiteralPath $backend -Recurse -File)) {
+    $rel = [IO.Path]::GetRelativePath($backend,$file.FullName).Replace('\','/')
+    if ($rel -match '^[^/]+\.pdb$') { continue }
+    if ($rel -cnotmatch '^([^/]+\.dll|AstralOath\.Server\.(exe|deps\.json|runtimeconfig\.json|staticwebassets\.endpoints\.json)|web\.config|Inventory/training-equipment\.json|Summon/summon-banners\.json|runtimes/[^/]+/lib/net[0-9.]+/[^/]+\.dll)$') {
+        throw "后端发布包含未分类文件：$rel"
+    }
+    $files.Add($file)
+}
+$temporary = Join-Path $trial ('R53-' + [guid]::NewGuid().ToString('N') + '.partial')
+$writer = [IO.Compression.ZipFile]::Open($temporary,[IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in $files) {
+        $rel = [IO.Path]::GetRelativePath($trial,$file.FullName).Replace('\','/')
+        if ($rel -imatch '(?:^|/)(?:\.git|private|runtime/logs|qa-credentials)(?:/|$)|\.(?:key|pem|pfx|cnf|clixml|log)$') {
+            throw "归档包含敏感或本机运行文件：$rel"
+        }
+        $level = if ($file.Extension -eq '.bundle') { [IO.Compression.CompressionLevel]::NoCompression } else { [IO.Compression.CompressionLevel]::Fastest }
+        $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($writer,$file.FullName,$rel,$level)
+    }
+} finally { $writer.Dispose() }
+$reader = [IO.Compression.ZipFile]::OpenRead($temporary)
+try {
+    if ($reader.Entries.Count -ne $files.Count) { throw '归档文件数不一致。' }
+    foreach ($file in $files) {
+        $rel = [IO.Path]::GetRelativePath($trial,$file.FullName).Replace('\','/')
+        $entry = $reader.GetEntry($rel)
+        if (!$entry -or $entry.Length -ne $file.Length) { throw "归档条目无效：$rel" }
+        $stream = $entry.Open()
+        try { $zippedHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) }
+        finally { $stream.Dispose() }
+        if ($zippedHash -cne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "归档解压数据与源文件不一致：$rel" }
+    }
+} finally { $reader.Dispose() }
+$sha = (Get-FileHash -LiteralPath $temporary).Hash.ToLowerInvariant()
+[IO.File]::Move($temporary,$zip)
+"$sha  AstralOath-R53-Windows.zip" | Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
+@{version=53;appVersion=$baseline.appVersion;baselineId=$baseline.baselineId;entries=$files.Count;
+    resourceFiles=$manifest.files.Count;bytes=(Get-Item -LiteralPath $zip).Length;sha256=$sha} |
+    ConvertTo-Json | Set-Content -LiteralPath (Join-Path $trial 'archive.json') -Encoding utf8
+Write-Output "R53 ZIP 归档完成：$zip"

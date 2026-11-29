@@ -118,9 +118,9 @@ namespace AstralOath.Client.Tests
             try{for(int i=0;i<70;i++){times.Append(i).Append(',').Append((Time.unscaledTime-started).ToString("R",System.Globalization.CultureInfo.InvariantCulture)).Append('\n');yield return Frame(root,name+"-"+i.ToString("D3"),960,540);}}
             finally{Time.captureFramerate=oldRate;File.WriteAllText(Path.Combine(folder,name+"-times.csv"),times.ToString());}
         }
-        private static IEnumerator Frame(GameObject root,string name,int width,int height)
+        internal static IEnumerator Frame(GameObject root,string name,int width,int height,string captureDirectoryVariable="ASTRAL_MAIL_CAPTURE_DIR")
         {
-            string folder=Environment.GetEnvironmentVariable("ASTRAL_MAIL_CAPTURE_DIR");if(string.IsNullOrEmpty(folder))yield break;Directory.CreateDirectory(folder);
+            string folder=Environment.GetEnvironmentVariable(captureDirectoryVariable);if(string.IsNullOrEmpty(folder))yield break;Directory.CreateDirectory(folder);
             var canvas=root.GetComponent<Canvas>();var camera=new GameObject("Mail capture camera",typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
             try{camera.targetTexture=target;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;Canvas.ForceUpdateCanvases();yield return null;camera.Render();RenderTexture.active=target;frame.ReadPixels(new Rect(0,0,width,height),0,0);frame.Apply();File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());}
             finally{canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.worldCamera=null;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Object.Destroy(frame);Object.Destroy(camera.gameObject);}

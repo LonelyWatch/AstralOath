@@ -21,6 +21,33 @@ public sealed class ArenaSquadTests
     }
 
     [MySqlFact]
+    public async Task RenameAcceptsSixteenAsciiOrFourteenMixedCharactersAndKeepsLastValidName()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (account, _) = await fixture.Guest();
+        using var client = account;
+        foreach (var (name, tooLong) in new[]
+        {
+            (new string('A', 16), new string('A', 17)),
+            (new string('队', 14), new string('队', 15)),
+            ("队" + new string('A', 13), "队" + new string('A', 14)),
+            (new string('队', 13) + "🌟", new string('队', 14) + "🌟"),
+            (new string('队', 12) + "x\u0308", new string('队', 13) + "x\u0308")
+        })
+        {
+            using var accepted = await Rename(name);
+            Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+            using var refused = await Rename(tooLong);
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+            var roster = await SocialFixture.Get(client, Path);
+            Assert.Equal(name, roster.GetProperty("squads")[0].GetProperty("name").GetString());
+        }
+
+        Task<HttpResponseMessage> Rename(string name) => client.PutAsJsonAsync(Path + "/1",
+            new { number = 1, name, heroInstanceIds = new[] { "", "", "", "" } });
+    }
+
+    [MySqlFact]
     public async Task OwnedSquadsPreserveEmptySlotsNamesAndSelectionAcrossRestart()
     {
         await using var fixture = await SocialFixture.Create();

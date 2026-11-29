@@ -153,7 +153,12 @@ namespace AstralOath.Editor
             Link("singleReward",single);Link("singleEffect",singleMap.Require<Image>("effect"));Link("singleIcon",singleMap.Require<Image>("icon"));
             Link("singleQuantity",singleMap.Require<GameText>("quantity"));Link("singleKind",singleMap.Require<GameText>("kind"));Link("singleText",singleMap.Require<GameText>("text"));
             var tooltip=(RectTransform)Layer("tooltip").transform;
-            foreach(var binding in BuildMailTooltip(tooltip))Link(binding.Key,binding.Target);
+            var tooltipDim = tooltip.GetComponent<Image>();
+            if (tooltipDim) { tooltipDim.color = Color.clear; tooltipDim.raycastTarget = false; }
+            var sharedTooltip = NestItemTooltip(tooltip);
+            foreach (var key in new[] {"tooltipClose","tooltipPanel","tooltipItemBackground","tooltipIcon","tooltipKind",
+                "tooltipName","tooltipBody","tooltipOwnedFrame","tooltipOwned"})
+                Link(key,sharedTooltip.Require<Object>(key));
             var artRoot=Area(root,"Artwork",0,0,0,0);
             foreach(string file in Directory.GetFiles(MailRes+"Textures","*.png"))
             {string id=Path.GetFileNameWithoutExtension(file);if(id=="RewardTitleFrames"||id=="SingleRewardFrames")continue;Link("art_"+id,Picture(artRoot,id,Load<Sprite>(file),0,0,1,1));}

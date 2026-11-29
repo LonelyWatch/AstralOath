@@ -10,7 +10,7 @@ namespace AstralOath.Client.Home
 {
     public sealed class HeroInformationBinder
     {
-        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, ILocaleService locale, BindingScope scope, Action close)
+        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, ILocaleService locale, BindingScope scope, Action close, int level=1)
         {
             var map=view.Map;
             var dismiss=map.Require<GameButton>("close");
@@ -34,7 +34,18 @@ namespace AstralOath.Client.Home
             stars.anchorMax=new Vector2(.036f,stars.anchorMax.y);
             stars.offsetMin=new Vector2(Mathf.Min(520,name.preferredWidth)+10,0);
             stars.offsetMax=new Vector2(stars.offsetMin.x+170,0);
-            int grade = hero.growth?.nativeStars ?? 5;
+            level = Mathf.Clamp(level, 1, 60);
+            int grade = Mathf.Max(hero.growth?.nativeStars ?? 5, (level+9)/10);
+            var second = map.Require<Image>("currentSecond");
+            second.enabled = level >= 10;
+            map.Require<Image>("currentFirst").sprite = map.Require<Image>("digit" + (level >= 10 ? level/10 : level)).sprite;
+            if (second.enabled)
+            {
+                second.sprite = map.Require<Image>("digit" + level%10).sprite;
+                var cap = map.Require<RectTransform>("cap");
+                cap.anchorMin += new Vector2(.142f,0);
+                cap.anchorMax += new Vector2(.142f,0);
+            }
             for(int i=0;i<stars.childCount;i++) stars.GetChild(i).gameObject.SetActive(i<grade);
             for(int i=1;i<=6;i++) map.Require<Image>("limit"+i).enabled = i==grade;
             string introKey="summon.reveal."+hero.id+".intro";

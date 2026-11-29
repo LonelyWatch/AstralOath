@@ -57,7 +57,7 @@ namespace AstralOath.Client.BattleScene
                     var audio = instance.GetComponent<AudioSource>();
                     audio.clip = won ? assets.resultVictory : assets.resultDefeat;
                     var resultSound = UiAudioPlayback.Play(audio, audio.clip);
-                    if (resultSound) scope.Add(resultSound.FadeOut);
+                    if (resultSound) scope.Add(() => UiAudioPlayback.End(ref resultSound));
                 }
                 BindTeam(BattleSide.Ally, 0);
                 BindTeam(BattleSide.Enemy, 4);

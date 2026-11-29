@@ -59,7 +59,6 @@ internal sealed class TowerCatalog
         throw new EntryProblem(404, "tower_stage_not_found");
     internal string Rank(int highest) => ranks.Last(r => r.RequiredClears <= highest).RankId;
 
-    internal BattleAiChoice? ChooseAction(BattleSnapshot snapshot) => ai.ChooseAction(snapshot);
 
     internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage)
     {

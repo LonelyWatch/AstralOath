@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -43,7 +44,8 @@ namespace AstralOath.Client.Tests
             var transport = new Replies();
             var sessionType = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession", true);
             using var session = (IDisposable)Activator.CreateInstance(sessionType, Members, null,
-                new object[] { new Uri("http://localhost"), "fixture-room", opening.BattleId, "fixture-hash", "fixture", hostSeat, null }, null);
+                new object[] { new Uri("http://localhost"), "fixture-room", opening.BattleId, "fixture-hash", "fixture", hostSeat,
+                    Enum.Parse(sessionType.GetProperty("Mode", Members).PropertyType, "MockArena"), null }, null);
             var http = sessionType.GetField("http", Members);
             ((IDisposable)http.GetValue(session)).Dispose();
             http.SetValue(session, new HttpClient(transport));
@@ -111,6 +113,167 @@ namespace AstralOath.Client.Tests
                 Assert.That(Property(session, "CanSubmit"), Is.EqualTo(false));
             }
             finally { SceneManager.UnloadSceneAsync(scene); }
+        }
+
+        [UnityTest]
+        public IEnumerator TowerKeepsSparseSlotsAndShowsArenaResultsForVictoryAndDefeat()
+        {
+            var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json").text);
+            var assets = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>(
+                "Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
+            var match = BattlePreviewFactory.Create("tower-fixture", 7723, catalog,
+                new[] { "c1001", "c1002", "c1008", "c1005" }, BattleScenePreviewTests.SlowEnemyIds(), duel: true);
+            var sessionType = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession", true);
+            foreach (var outcome in new[] { BattleOutcome.AllyVictory, BattleOutcome.EnemyVictory })
+            {
+                using var session = (IDisposable)Activator.CreateInstance(sessionType, Members, null,
+                    new object[] { new Uri("http://localhost"), "tower-fixture", match.Snapshot.BattleId,
+                        "fixture-hash", "fixture", true, Enum.Parse(sessionType.GetProperty("Mode", Members).PropertyType, "Tower"), "fixture-hash" }, null);
+                sessionType.GetField("heroes", Members).SetValue(session, catalog.heroes.ToDictionary(row => row.id));
+                sessionType.GetField("nextPoll", Members).SetValue(session, float.MaxValue);
+                var wire = Wire(match.Snapshot, match.OpeningEvents, null);
+                var state = wire["snapshot"];
+                foreach (var unit in state["units"].Where(unit =>
+                    (int)unit["slot"]["side"] == (int)BattleSide.Ally ? (int)unit["slot"]["position"] == 2 :
+                    (int)unit["slot"]["position"] != 4).ToArray()) unit.Remove();
+                wire.Remove("clock");
+                state["currentActorId"] = (string)state["units"].First()["instanceId"];
+                var snapshot = sessionType.GetProperty("Snapshot", Members);
+                snapshot.SetValue(session, Field(Call(session, "Read", wire, true, 0UL), "Snapshot"));
+                var scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+                AsyncOperation unload;
+                try
+                {
+                    yield return null;
+                    var roots = scene.GetRootGameObjects();
+                    var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+                    var defenders = ((BattleSnapshot)snapshot.GetValue(session)).Units.Where(u => u.Slot.Side == BattleSide.Enemy);
+                    sessionType.GetProperty("Players", Members).SetValue(session, new BattleOnlinePlayers(
+                        "竞技场测试", "第 1 关", "c1001", defenders.First().DefinitionId));
+                    var roster = (Task)Call(host, "ConfigureOnlineRosterAsync", snapshot.GetValue(session), CancellationToken.None);
+                    while (!roster.IsCompleted) yield return null;
+                    roster.GetAwaiter().GetResult();
+                    Call(host, "PrepareOnline", session, assets, catalog);
+                    Call(host, "FinishOnlineEntry");
+                    Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name=="Local Player Name").text,Is.EqualTo("竞技场测试"));
+                    Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name=="Opponent Player Name").text,Is.EqualTo("第 1 关"));
+                    Assert.That(host.GetComponentsInChildren<UnityEngine.UI.Image>().Count(i=>i.name.EndsWith(" Player Avatar",StringComparison.Ordinal)), Is.EqualTo(2));
+                    var units = roots.Single(root => root.name == "Units").transform;
+                    foreach (var side in new[] { BattleSide.Ally, BattleSide.Enemy })
+                    {
+                        var team = units.Find(side == BattleSide.Ally ? "Allies" : "Enemies");
+                        for (int i = 0; i < 4; ++i)
+                        {
+                            var expected = ((BattleSnapshot)snapshot.GetValue(session)).Units.SingleOrDefault(unit =>
+                                unit.Slot.Side == side && unit.Slot.Position == i + 1);
+                            var slot = team.GetChild(i);
+                            Assert.That(slot.gameObject.activeSelf, Is.EqualTo(expected != null));
+                            if (expected != null)
+                                Assert.That(Property(slot.GetComponentInChildren<BattlePreviewActor>(), "HeroId"), Is.EqualTo(expected.DefinitionId));
+                        }
+                    }
+                    state["outcome"] = (int)outcome;
+                    snapshot.SetValue(session, Field(Call(session, "Read", wire, true, 0UL), "Snapshot"));
+                    var simulation = Field(host, "simulation");
+                    using var recorder = ResultAudioCapture.StartIfRequested(outcome);
+                    Call(simulation, "Tick", 0f);
+                    Call(simulation, "Tick", 0f);
+                    var result = host.GetComponentsInChildren<BindingMap>().Single(map => map.name == "BattleResult");
+                    Assert.That(result.GetComponent<AudioSource>().clip.name,
+                        Is.EqualTo(outcome == BattleOutcome.AllyVictory ? "ResultVictory" : "ResultDefeat"));
+                    if (recorder != null)
+                        yield return recorder.Capture(result.GetComponent<AudioSource>().clip.length);
+                    var panel = Field(simulation, "resultPanel");
+                    Call(panel, "Tick", 2f);
+                    yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Tower" + outcome,
+                        Environment.GetEnvironmentVariable("ASTRAL_RESULT_CAPTURE_DIR"));
+                    Assert.That(result.Require<GameObject>("hero2").activeSelf);
+                    Assert.That(result.Require<GameObject>("hero3").activeSelf, Is.False);
+                    result.Require<GameButton>("details").onClick.Invoke();
+                    Assert.That(result.Require<GameObject>("statistics").activeSelf);
+                    // Leaving after a natural cue ending must also work in regular runs
+                    // that do not capture the complete soundtrack.
+                    foreach (var playing in UiAudioLifetimeTests.Playing(result.GetComponent<AudioSource>().clip))
+                        playing.Stop();
+                    yield return null;
+                    yield return null;
+                }
+                finally { unload = SceneManager.UnloadSceneAsync(scene); }
+                yield return unload;
+            }
+        }
+
+        // Optional QA artifact from Unity's main mixer, including the AudioSource's
+        // gain and listener. Importing or copying the assigned clip cannot test that path.
+        private sealed class ResultAudioCapture : IDisposable
+        {
+            private readonly string path;
+            private readonly int previousFrameRate;
+            private readonly int sampleRate;
+
+            private ResultAudioCapture(string folder, BattleOutcome outcome)
+            {
+                Directory.CreateDirectory(folder);
+                path = Path.Combine(folder, "Tower" + outcome + ".wav");
+                sampleRate = AudioSettings.outputSampleRate;
+                Assert.That(AudioSettings.speakerMode, Is.EqualTo(AudioSpeakerMode.Stereo));
+                previousFrameRate = Time.captureFramerate;
+                Assert.That(AudioRenderer.Start(), Is.True, "Unity main mixer capture must be available.");
+                Time.captureFramerate = 30;
+            }
+
+            internal static ResultAudioCapture StartIfRequested(BattleOutcome outcome)
+            {
+                string folder = Environment.GetEnvironmentVariable("ASTRAL_RESULT_AUDIO_CAPTURE_DIR");
+                return string.IsNullOrWhiteSpace(folder) ? null : new ResultAudioCapture(folder, outcome);
+            }
+
+            internal IEnumerator Capture(float seconds)
+            {
+                const short channels = 2;
+                int frames = Mathf.CeilToInt((seconds + .3f) * sampleRate);
+                using var stream = File.Create(path);
+                using var wav = new BinaryWriter(stream);
+                wav.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+                wav.Write(36 + frames * channels * sizeof(short));
+                wav.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+                wav.Write(16);
+                wav.Write((short)1);
+                wav.Write(channels);
+                wav.Write(sampleRate);
+                wav.Write(sampleRate * channels * sizeof(short));
+                wav.Write((short)(channels * sizeof(short)));
+                wav.Write((short)16);
+                wav.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+                wav.Write(frames * channels * sizeof(short));
+                float peak = 0f;
+                int written = 0;
+                for (int step = 0; written < frames && step < (seconds + 2f) * 30; ++step)
+                {
+                    yield return null;
+                    int count = AudioRenderer.GetSampleCountForCaptureFrame();
+                    if (count == 0) continue;
+                    using var buffer = new Unity.Collections.NativeArray<float>(count * channels, Unity.Collections.Allocator.Temp);
+                    Assert.That(AudioRenderer.Render(buffer), Is.True);
+                    int take = Math.Min(count, frames - written);
+                    for (int i = 0; i < take * channels; i++)
+                    {
+                        float sample = buffer[i];
+                        peak = Mathf.Max(peak, Mathf.Abs(sample));
+                        wav.Write((short)Mathf.RoundToInt(Mathf.Clamp(sample, -1f, 1f) * short.MaxValue));
+                    }
+                    written += take;
+                }
+                Assert.That(written, Is.EqualTo(frames), "A complete recorded WAV is required.");
+                Assert.That(peak, Is.GreaterThan(.001f), "The scene's main mixer must be audible.");
+            }
+
+            public void Dispose()
+            {
+                AudioRenderer.Stop();
+                Time.captureFramerate = previousFrameRate;
+            }
         }
 
         private static JObject Wire(BattleSnapshot state, System.Collections.Generic.IEnumerable<BattleFlowEvent> events, BattleCommandStatus? status)

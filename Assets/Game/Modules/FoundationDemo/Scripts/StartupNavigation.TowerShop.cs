@@ -67,7 +67,7 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<TowerPageDto>("/api/arena/tower",null,ct),
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
                     ReadTowerRoster,
-                    StartTowerBattle, id=>byId.TryGetValue(id,out var hero)?hero.Face:null,
+                    (stage,heroes,ct)=>StartTowerBattle(stage,heroes,Face,ct), Face,
                     ShowHome, ReturnToDirectory, () => OpenArenaShop(scope.Token,()=>OpenTower(token)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
@@ -77,9 +77,11 @@ namespace AstralOath.Client.FoundationDemo
                         "more"=>OpenMore(scope.Token), "bag"=>OpenInventory(false,scope.Token),
                         "help"=>ShowFeatureNoticeAsync(locale.Resolve("tower.title"),locale.Resolve("tower.formation_help"),scope.Token),
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
-                    }),QuickTowerBattle);
+                    }));
+                binder.ShowHero = (id, level, ct) => OpenCatalogInformationAsync(true, id, ct, level);
                 return binder.OpenAsync(scope);
             });
+            Sprite Face(string id)=>id!=null && byId.TryGetValue(id,out var hero)?hero.Face:null;
         }
 
         [Serializable,Preserve] private sealed class SquadNumber { public int number; }
@@ -87,7 +89,7 @@ namespace AstralOath.Client.FoundationDemo
         [Serializable,Preserve] private sealed class ShopInput { public string requestId,offerId; }
         [Serializable,Preserve] private sealed class FailureCode { public string code; }
 
-        private async Task StartTowerBattle(int stage,string[] heroes,CancellationToken ct)
+        private async Task StartTowerBattle(TowerStageDto stage,string[] heroes,Func<string,Sprite> face,CancellationToken ct)
         {
             if (startingTower || BattleOnlineLaunch.IsActive) return;
             startingTower = true;
@@ -95,12 +97,12 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var bearer = await socialBearer(ct);
                 ct.ThrowIfCancellationRequested();
-                var pending = TowerChallengeRequest.Resume(endpoint, api.Player?.id ?? loginPlayerId, stage, heroes);
+                var pending = TowerChallengeRequest.Resume(endpoint, api.Player?.id ?? loginPlayerId, stage.stage, heroes);
                 var body = JsonUtility.ToJson(new ChallengeInput {requestId = pending.Id, heroInstanceIds = heroes});
                 ArtifactTrialInvitation invitation;
                 try
                 {
-                    invitation = await ReadFeature<ArtifactTrialInvitation>("/api/arena/tower/stages/"+stage+"/challenge",body,ct);
+                    invitation = await ReadFeature<ArtifactTrialInvitation>("/api/arena/tower/stages/"+stage.stage+"/challenge",body,ct);
                 }
                 catch (IOException error) when (TowerChallengeRequest.IsRejected(error.Message))
                 {
@@ -109,9 +111,15 @@ namespace AstralOath.Client.FoundationDemo
                 }
                 var art = await pages.Artifacts.Get();
                 ct.ThrowIfCancellationRequested();
-                await BattleOnlineLaunch.LoadOwnedTrialAsync(assets,scenes,endpoint,invitation.roomId,
+                var self=profileSession.Self;
+                var avatarId=self?.avatarId ?? api.Player?.avatarId;
+                var opponentAvatar=stage.heroIds.FirstOrDefault();
+                var players=new BattleOnlinePlayers(self?.displayName ?? api.Player?.displayName,
+                    string.Format(locale.Resolve("tower.stage"),stage.stage),avatarId,opponentAvatar,
+                    face(avatarId),face(opponentAvatar));
+                await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
-                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); });
+                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players);
                 returnToTower = true;
                 pending.Complete();
             }

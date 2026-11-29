@@ -243,7 +243,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             await tx.SaveAsync("mail_reward", ct);
             try
             {
-                await InventoryStore.GrantMailRewards(db, tx, player, item.Rewards, id, summon, ct);
+                await InventoryStore.GrantRewards(db, tx, player, item.Rewards, "mail-" + id, summon, ct);
             }
             catch (EntryProblem problem)when (bulk && problem.Code is "hero_inventory_full" or "artifact_inventory_full" or "equipment_inventory_full" or "resource_overflow")
             {

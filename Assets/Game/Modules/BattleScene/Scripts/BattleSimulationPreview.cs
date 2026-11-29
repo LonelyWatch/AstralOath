@@ -405,6 +405,8 @@ namespace AstralOath.Client.BattleScene
             // Soul burn belongs to the whole presented action chain, including
             // queued counters/passives and feedback tails, without extending Busy.
             onlineHud?.FinishSoulBurn();
+            if (online != null && online.Mode != OnlineBattleMode.ArtifactTrial && Snapshot.Outcome != BattleOutcome.InProgress)
+                resultPanel ??= new BattleResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, sprites, Label, binder.PauseBattle);
             if (wasBusy)
             {
                 Refresh();
@@ -1164,11 +1166,6 @@ namespace AstralOath.Client.BattleScene
             turnHud.Refresh(Snapshot);
             var actor = Actor;
             displayedActor = actor;
-            if (!entering && online != null && !Busy && Snapshot.Outcome != BattleOutcome.InProgress)
-            {
-                if (online.IsOwnedTrial) binder.ShowOnlineReturn();
-                else resultPanel ??= new BattleResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, sprites, Label, binder.PauseBattle);
-            }
             if (!entering && actor?.IsAlive == true && Snapshot.Outcome == BattleOutcome.InProgress)
             {
                 var ready = (Snapshot.TurnNumber, actor.InstanceId);

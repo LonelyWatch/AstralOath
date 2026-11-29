@@ -46,8 +46,6 @@ internal static class TowerEndpoints
             Results.Ok(await store.ClearTeam(Owner(http), stage, ct)));
         group.MapPost("/stages/{stage:int}/challenge", async (int stage, TowerChallenge input, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.Challenge(Owner(http), stage, input, ct)));
-        group.MapPost("/stages/{stage:int}/quick", async (int stage, TowerChallenge input, HttpContext http, TowerStore store, CancellationToken ct) =>
-            Results.Ok(await store.QuickBattle(Owner(http), stage, input, ct)));
         group.MapGet("/battles/{id}", async (string id, ulong? after, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.Read(Owner(http), id, after ?? 0, ct)));
         group.MapPost("/battles/{id}/commands", async (string id, BattlePreviewCommand command, HttpContext http, TowerStore store, CancellationToken ct) =>

@@ -13,8 +13,8 @@ internal sealed record TowerChallenge(string RequestId, string[] HeroInstanceIds
 
 internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory, ArenaBattleCatalog cache)
 {
-    private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision, bool Quick);
-    private const string Fields = "id,seed,rules_hash,allies,defense,revision,quick";
+    private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision);
+    private const string Fields = "id,seed,rules_hash,allies,defense,revision";
     private const string Owner = "player_id=@player AND realm_id=@realm";
 
     private async Task<MySqlConnection> Open(string owner, CancellationToken ct)
@@ -100,16 +100,6 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
     {
         await using var db = await Open(owner, ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
-        var (attempt, room) = await LoadChallenge(db, tx, owner, stage, input, false, ct);
-        await tx.CommitAsync(ct);
-        cache.RememberBattle(attempt.Id, attempt.Revision, room);
-        return new BattlePreviewInvitation(attempt.Id, "", "", DateTimeOffset.MaxValue, tower.RulesHash, room.Read(0))
-            { BattleContentHash = tower.BattleHash };
-    }
-
-    private async Task<(Attempt, BattlePreviewRoom)> LoadChallenge(MySqlConnection db, MySqlTransaction tx,
-        string owner, int stage, TowerChallenge input, bool quick, CancellationToken ct)
-    {
         var defense = tower.Stage(stage);
         if (!Guid.TryParseExact(input.RequestId, "N", out var key) || key == Guid.Empty ||
             input.HeroInstanceIds is not { Length: >= 1 and <= 4 } || input.HeroInstanceIds.All(string.IsNullOrEmpty) ||
@@ -123,7 +113,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         BattlePreviewRoom room;
         if (attempt != null)
         {
-            if (attempt.Quick != quick || attempt.Stage.Stage != stage || !attempt.Heroes.Select(h => h.InstanceId).SequenceEqual(ids) ||
+            if (attempt.Stage.Stage != stage || !attempt.Heroes.Select(h => h.InstanceId).SequenceEqual(ids) ||
                 !attempt.Heroes.Select(h=>h.Slot).SequenceEqual(slots.Select(s=>s.slot))) throw new EntryProblem(409, "request_conflict");
             room = await Restore(db, tx, owner, attempt, ct);
         }
@@ -134,18 +124,21 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             await EnsureTowerPlayer(db,tx,owner,ct);
             await SpendFlag(db,tx,owner,ct);
             var team = owned.Select((h, i) => TowerHero.Freeze(ids[i], slots[i].slot, h)).ToArray();
-            attempt = new Attempt("tower-" + Guid.NewGuid().ToString("N"), ArenaBattleCatalog.NewSeed(), tower.RulesHash, team, defense, 0, quick);
+            attempt = new Attempt("tower-" + Guid.NewGuid().ToString("N"), ArenaBattleCatalog.NewSeed(), tower.RulesHash, team, defense, 0);
             room = tower.CreateRoom(attempt.Id, attempt.Seed, team, defense);
             using var insert = Sql(db, tx, owner, """
-                INSERT INTO arena_tower_battle(id,player_id,realm_id,request_id,stage,seed,rules_hash,allies,defense,quick,created_at)
-                VALUES(@id,@player,@realm,@req,@stage,@seed,@hash,@team,@defense,@quick,UTC_TIMESTAMP(6))
+                INSERT INTO arena_tower_battle(id,player_id,realm_id,request_id,stage,seed,rules_hash,allies,defense,created_at)
+                VALUES(@id,@player,@realm,@req,@stage,@seed,@hash,@team,@defense,UTC_TIMESTAMP(6))
                 """, ("@id", attempt.Id), ("@req", key.ToString("N")), ("@stage", stage), ("@seed", attempt.Seed), ("@hash", attempt.Hash),
-                ("@team", Encode(team)), ("@defense", Encode(defense)), ("@quick", quick));
+                ("@team", Encode(team)), ("@defense", Encode(defense)));
             await insert.ExecuteNonQueryAsync(ct);
             await OperationAudit.Record(db, tx, "arena.tower.challenge", "arena_player", owner, "tower_battle", attempt.Id, null, ct);
-            if (!quick) await Finish(db, tx, owner, attempt, room.Read(0).Snapshot.Outcome, ct);
+            await Finish(db, tx, owner, attempt, room.Read(0).Snapshot.Outcome, ct);
         }
-        return (attempt, room);
+        await tx.CommitAsync(ct);
+        cache.RememberBattle(attempt.Id, attempt.Revision, room);
+        return new BattlePreviewInvitation(attempt.Id, "", "", DateTimeOffset.MaxValue, tower.RulesHash, room.Read(0))
+            { BattleContentHash = tower.BattleHash };
     }
 
     internal async Task<BattlePreviewUpdate> Read(string owner, string id, ulong after, CancellationToken ct)
@@ -233,7 +226,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         string hash = r.GetString(2);
         if (hash != tower.RulesHash) throw new EntryProblem(409, "battle_content_mismatch");
         return new Attempt(r.GetString(0), r.GetUInt64(1), hash, Decode<TowerHero[]>(r.GetString(3)),
-            Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5), r.GetBoolean(6));
+            Decode<TowerStage>(r.GetString(4)), r.GetUInt64(5));
     }
 
     private async Task<BattlePreviewRoom> Restore(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, CancellationToken ct)

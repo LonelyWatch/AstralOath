@@ -1,5 +1,4 @@
 using System.Data;
-using System.Globalization;
 using System.Text;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
@@ -95,8 +94,9 @@ internal sealed partial class TowerStore
     internal async Task<object> UpdateSquad(string owner, int number, TowerSquad? edit, CancellationToken ct)
     {
         string name = edit?.Name?.Trim() ?? "";
-        if (edit != null && (edit.Number != number || name.Length == 0 || new StringInfo(name).LengthInTextElements > 24 ||
-            name.EnumerateRunes().Count() > 24 || name.Any(c => char.IsControl(c) || c is '<' or '>') ||
+        int nameLimit = name.All(c => c <= 127) ? 16 : 14;
+        if (edit != null && (edit.Number != number || name.Length == 0 || name.EnumerateRunes().Count() > nameLimit ||
+            name.Any(c => char.IsControl(c) || c is '<' or '>') ||
             edit.HeroInstanceIds is not { Length: 4 } || edit.HeroInstanceIds.Any(id => id == null)))
             throw new EntryProblem(400,"invalid_squad");
         await using var db = await Open(owner,ct);

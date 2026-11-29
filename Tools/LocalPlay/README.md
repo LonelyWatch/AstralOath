@@ -1,5 +1,17 @@
 # Windows 本机试玩入口
 
+## R52 原地升级至签名内容 53
+
+Windows 客户端继续使用 0.1.28 母包。游戏服使用 7852，签名资源使用 5392，登录状态与原玩家库沿用原路径。发布构建后，运行 `Pack-R53IsolatedTrial.ps1 -Action Prepare -BuildRoot <热更构建目录>`，按原母包的基线、公钥和资源 SHA-256 校验，再通过 `-Action Archive` 生成可解压试玩的 ZIP。
+
+`Test-R53UpgradeRehearsal.ps1` 读取本机加密备份回执，在专用库实际执行 028、029，逐表核对业务数据，恢复旧战斗模式列，再次迁移并复核。手动执行 `Switch-R52ToR53.ps1` 可预检运行中的旧启动器、两个端口与进程归属。内容 53 验签后加 `-Activate` 执行实际切换。旧服务停止接收写入后会再取一次 DPAPI 加密备份，验证恢复副本与原库逐表内容一致，再迁移原库。启动新服务后的原入口改为转发到 R53。发生迁移或启动错误时，脚本会从升级前的备份恢复旧模式标记、还原原启动器并重新启动 R52。应急副本、备份和完整性回执保存在 `.artifacts/arena-entry-fix`，ZIP 仅收录运行文件和已签名的游戏内容。
+
+## R53 原生验收游戏服务
+
+`Start-R53GameServer.ps1` 在本机 7853 启动 R53 后端，用独立的 `astraloath_r53_manual_20261129` 游戏库执行迁移并检查就绪状态。脚本默认从 `.artifacts/windows-r53/backend` 读取 DLL，展开其他位置的试玩包时可传 `-BackendDirectory`。
+
+首次启动为该库建立单独的运行与迁移账号，运行账号仅能读写本库。连接凭据保存在发布目录外，使用当前 Windows 用户的 DPAPI 加密。重启后通过已有本机工具打开原有 3307 MySQL 实例，再校验 7853 监听进程和 DLL 哈希。
+
 ## R47 UID后端准备与切换
 
 `Prepare-R47Backend.ps1` 将当前.NET Release后端独立发布到 `.artifacts/windows-r47/backend`；清单 `.artifacts/windows-r47/backend-release-manifest.json` 记录MSBuild实际Compile/EmbeddedResource/Content、工程及锁文件的哈希、全部输出、21个迁移和复用助手。默认只准备归档，`sourceCommit=null/readyForActivation=false`，不读取连接串、不连接SQL、不启停服务。Root提交最终源码后用 `-PinSourceCommit <40位提交>` 复核源/助手/产物哈希并钉源；此参数由Root提供，不由脚本操作Git。已有输出拒绝覆盖，失败保留日志，不擅自清理后重发。

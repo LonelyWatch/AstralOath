@@ -128,7 +128,7 @@ namespace AstralOath.Client.Tests
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight=1;
-            int queried = 0, launched = 0, quickLaunch = 0, rooms = 0, shops = 0;
+            int queried = 0, launched = 0, rooms = 0, shops = 0;
             string notice = null;
             string[] formation = null;
             var saved=new TowerSquadsDto {selectedSquad=1,squads=Enumerable.Range(1,10)
@@ -147,7 +147,7 @@ namespace AstralOath.Client.Tests
                     (stage, _) => { queried=stage; return Task.FromResult(new TowerTeamDto {
                         stage=stage, heroes=heroes, defenderHeroIds=new[] {"c1001","c1005","c1062","c1002"} }); },
                     _ => Task.FromResult(heroes),
-                    (stage, ids, _) => {launched=stage; formation=ids; return Task.CompletedTask;},
+                    (stage, ids, _) => {launched=stage.stage; formation=ids; return Task.CompletedTask;},
                     id => art.Heroes.First(h => h.Id == id).Face,
                     () => Task.CompletedTask,
                     () => {rooms++; return Task.CompletedTask;},
@@ -156,9 +156,10 @@ namespace AstralOath.Client.Tests
                     saveSquad:(s,_)=>{saved.squads[s.number-1]=s;savedRows++;return Task.CompletedTask;},
                     selectSquad:(n,_)=>{saved.selectedSquad=n;return Task.CompletedTask;},
                     addSquad:_=>{var n=saved.squads.Length+1;saved.squads=saved.squads.Concat(new[]{new TowerSquadDto {
-                        number=n,name="",heroInstanceIds=new[]{"","","",""}}}).ToArray();saved.selectedSquad=n;return Task.FromResult(saved);},
-                    quickBattle:(stage,ids,_)=>{quickLaunch=stage;formation=ids;return Task.CompletedTask;});
+                        number=n,name="",heroInstanceIds=new[]{"","","",""}}}).ToArray();saved.selectedSquad=n;return Task.FromResult(saved);});
                 await windows.ShowPageAsync(binder.OpenAsync);
+                string previewed = null;
+                binder.ShowHero = (id, _, __) => { previewed = id; return Task.CompletedTask; };
                 var page=view.Root.GetComponent<BindingMap>();
                 var list=page.Require<ScrollRect>("list");
                 var rows=list.content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
@@ -166,6 +167,12 @@ namespace AstralOath.Client.Tests
                 Assert.That(rows.Length,Is.InRange(5,7),"Reuse the same small set of populated opponent plates.");
                 BindingMap StageRow(int stage) => rows.Single(r => r.Require<GameText>("label").text == string.Format(locale.Resolve("tower.stage"),stage));
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
+                StageRow(54).Require<GameButton>("defender0").onClick.Invoke();
+                Assert.That(previewed, Is.Null, "The first press selects another available stage.");
+                Assert.That(StageRow(54).Require<GameObject>("selected").activeSelf, Is.True);
+                StageRow(54).Require<GameButton>("defender0").onClick.Invoke();
+                Assert.That(previewed, Is.EqualTo(table.stages[53].heroIds[0]));
+                StageRow(55).Require<GameButton>("choose").onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 var rt=(RectTransform)StageRow(55).transform;
                 var center=list.viewport.InverseTransformPoint(rt.TransformPoint(rt.rect.center));
@@ -228,9 +235,25 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.Require<GameButton>("confirm").interactable,Is.False,"New squads must remain empty.");
                 Assert.That(overlay.Require<ScrollRect>("squads").content.childCount,Is.EqualTo(10));
                 var query=overlay.Require<TMP_InputField>("query");
+                var order=overlay.Require<GameText>("order");
+                order.ForceMeshUpdate();
+                Assert.That(order.isTextTruncated,Is.False);
+                Assert.That(overlay.Require<Image>("orderPowerIcon").isActiveAndEnabled,Is.True);
+                overlay.Require<GameButton>("sort").onClick.Invoke();
+                var filters=overlay.Require<BindingMap>("filters");
+                Assert.That(filters.gameObject.activeInHierarchy,Is.True);
+                filters.Require<GameButton>("sort_level").onClick.Invoke();
+                Assert.That(overlay.Require<Image>("orderPowerIcon").enabled,Is.False);
+                filters.Require<GameButton>("sort_power").onClick.Invoke();
+                filters.Require<GameButton>("close").onClick.Invoke();
+                overlay.Require<GameButton>("search").onClick.Invoke();
+                Assert.That(query.isActiveAndEnabled,Is.True);
                 query.text="unavailable hero id";
                 Assert.That(choices.Count(t=>t.gameObject.activeSelf),Is.Zero);
-                query.text="";
+                var search=overlay.Require<BindingMap>("searchPanel");
+                search.Require<GameButton>("clear").onClick.Invoke();
+                search.Require<GameButton>("submit").onClick.Invoke();
+                Assert.That(search.gameObject.activeSelf,Is.False);
                 Assert.That(choices.Count(t=>t.gameObject.activeSelf),Is.EqualTo(3));
                 var roster=overlay.Require<ScrollRect>("list").GetComponent<FocusedRosterScroll>();
                 roster.Focus(1);
@@ -248,6 +271,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","owned-2","",""}));
                 overlay.Require<GameButton>("swap").onClick.Invoke();
                 overlay.Require<GameButton>("position1").onClick.Invoke();
+                await Capture("06-position-swap");
                 overlay.Require<GameButton>("position2").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","","owned-2",""}));
                 var tablist=overlay.Require<ScrollRect>("squads").content;
@@ -256,7 +280,16 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.Require<GameButton>("confirm").interactable,Is.False);
                 overlay.Require<GameButton>("rename").onClick.Invoke();
                 var rename=overlay.Require<TMP_InputField>("renameInput");
-                rename.SetTextWithoutNotify("备用队");rename.onEndEdit.Invoke("备用队");
+                Assert.That(overlay.Require<GameObject>("renameDialog").activeSelf,Is.True);
+                await Capture("07-rename-dialog");
+                rename.SetTextWithoutNotify("取消更改");
+                overlay.Require<GameButton>("renameCancel").onClick.Invoke();
+                Assert.That(saved.squads[1].name,Is.Not.EqualTo("取消更改"));
+                overlay.Require<GameButton>("rename").onClick.Invoke();
+                rename.SetTextWithoutNotify("备用队");
+                rename.onEndEdit.Invoke("备用队");
+                Assert.That(saved.squads[1].name,Is.Not.EqualTo("备用队"));
+                overlay.Require<GameButton>("renameConfirm").onClick.Invoke();
                 Assert.That(saved.squads[1].name,Is.EqualTo("备用队"));
                 await Capture("04-squad-renamed");
                 overlay.Require<GameButton>("addSquad").onClick.Invoke();
@@ -265,16 +298,18 @@ namespace AstralOath.Client.Tests
                 await Capture("05-squad-added");
                 tablist.GetChild(0).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
                 await Capture("03-tower-formation");
+                var power=overlay.Require<GameText>("teamSize");
+                power.ForceMeshUpdate();
+                Assert.That(power.textInfo.characterInfo.Take(power.textInfo.characterCount).Count(c=>c.isVisible),
+                    Is.EqualTo(power.text.Length),"Render every digit and the thousands separator.");
                 overlay.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(launched, Is.EqualTo(55));
                 Assert.That(formation,Is.EqualTo(new[]{"owned-0","","owned-2",""}));
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
-                overlay.Require<GameButton>("quick").onClick.Invoke();
-                Assert.That(quickLaunch,Is.Zero);
-                Assert.That(overlay.Require<GameText>("startLabel").text,Is.EqualTo(locale.Resolve("tower.quick_start")));
+                Assert.That(overlay.transform.Find("Challenge formation/Quick battle mode"),Is.Null);
                 overlay.Require<GameButton>("confirm").onClick.Invoke();
-                Assert.That(quickLaunch,Is.EqualTo(54));
+                Assert.That(launched,Is.EqualTo(54));
                 Assert.That(formation,Is.EqualTo(saved.squads[0].heroInstanceIds));
                 page.Require<GameButton>("simulation").onClick.Invoke();
                 page.Require<GameButton>("shop").onClick.Invoke();

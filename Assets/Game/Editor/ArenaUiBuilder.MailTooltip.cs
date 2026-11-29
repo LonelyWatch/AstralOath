@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
+using System.IO;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -9,6 +11,21 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        private const string ItemTooltipPrefabPath = Common + "Prefab/ItemTooltip.prefab";
+
+        private static BindingMap NestItemTooltip(RectTransform parent)
+        {
+            if (!File.Exists(ItemTooltipPrefabPath))
+            {
+                var root = Root("ItemTooltip");
+                Bind(root, BuildMailTooltip(root));
+                Save(root.gameObject, ItemTooltipPrefabPath);
+            }
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(ItemTooltipPrefabPath),parent);
+            Place((RectTransform)instance.transform,0,0,1,1);
+            return instance.GetComponent<BindingMap>();
+        }
+
         // Source: item_tooltip_simple.csb/Layer/frame and the 11/22 mail recording, 25/96/99s.
         // Coordinates are fixed Canvas units (original 720-design units x 1.5), not viewport fractions.
         private static (string Key, Object Target)[] BuildMailTooltip(RectTransform parent)

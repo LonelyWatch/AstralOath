@@ -185,30 +185,12 @@ namespace AstralOath.Client.Mail
             coordinator.ShowOverlay("tooltip",layer=>
             {
                 ShowLayer(layer,"tooltip");SetArt(Get<Image>("tooltipIcon"),attachment.icon);
-                Get<RectTransform>("tooltipPanel").sizeDelta=new Vector2(480,MailItemDescriptions.DesignHeight(attachment));
-                Get<GameText>("tooltipKind").text=MailItemDescriptions.GetKind(attachment);
-                Get<GameText>("tooltipName").text=attachment.name;
-                Get<GameText>("tooltipBody").text=MailItemDescriptions.GetDescription(attachment);
                 bool energy=attachment.kind=="energy"&&session.Summary?.energy!=null;
-                Get<GameObject>("tooltipOwnedFrame").SetActive(energy);
-                Get<GameText>("tooltipOwned").text=energy?MailItemDescriptions.Owned(session.Summary.energy.balance):"";
-                PositionTooltip(origin);
+                ItemTooltipBinder.Show(view.Map,origin,MailItemDescriptions.GetKind(attachment),attachment.name,
+                    MailItemDescriptions.GetDescription(attachment),MailItemDescriptions.DesignHeight(attachment),
+                    energy?MailItemDescriptions.Owned(session.Summary.energy.balance):null);
                 Hook(layer,"tooltipClose",()=>coordinator.CloseOverlay("tooltip"));
             });
-        }
-        private void PositionTooltip(RectTransform origin)
-        {
-            var card=Get<RectTransform>("tooltipPanel");var area=(RectTransform)card.parent;
-            Canvas.ForceUpdateCanvases();
-            var bounds=RectTransformUtility.CalculateRelativeRectTransformBounds(area,origin);
-            var available=area.rect;const float margin=18;
-            float scale=Mathf.Min(1,(available.width-2*margin)/card.sizeDelta.x,(available.height-2*margin)/card.sizeDelta.y);
-            card.localScale=Vector3.one*Mathf.Max(.01f,scale);
-            var size=card.sizeDelta*card.localScale.x;
-            card.anchorMin=card.anchorMax=area.pivot;card.pivot=Vector2.one;
-            card.anchoredPosition=new Vector2(
-                Mathf.Clamp(bounds.min.x-24,available.xMin+size.x+margin,available.xMax-margin),
-                Mathf.Clamp(bounds.max.y+24,available.yMin+size.y+margin,available.yMax-margin));
         }
         private void OpenConfirmation()
         {

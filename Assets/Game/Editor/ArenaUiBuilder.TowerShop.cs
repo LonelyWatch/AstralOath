@@ -47,6 +47,22 @@ namespace AstralOath.Editor
             Save(BuildArenaTower(), ArenaTowerPath);
         }
 
+        public static void GenerateTowerOpponentViews()
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            labels=JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(x=>x.key,x=>x.text);
+            Save(BuildRosterFilterPrefab(),RosterFilterPath);
+            Save(BuildHeroSearch(),HeroSearchPath);
+            UIViewRegistry.ValidatePrefab<HeroRosterFilter>(Load<GameObject>(RosterFilterPath));
+            UIViewRegistry.ValidatePrefab<AstralOath.Client.Home.HeroSearchPanel>(Load<GameObject>(HeroSearchPath));
+            Save(BuildDraft(),DraftPrefabPath);
+            Save(BuildHeroInventory(),HeroInventoryPrefabPath);
+            Save(BuildArenaTower(), ArenaTowerPath);
+            BuildInformationPrefab(true);
+            AssetDatabase.SaveAssets();
+        }
+
         public static void GenerateTowerAndChannel()
         {
             GenerateChannelChat();
@@ -124,29 +140,54 @@ namespace AstralOath.Editor
             DirectoryRule(body,"Opponent header separator",.121f,160);
 
             // pvp_bar.csb authors a 690 x 108 plate in a 128-high slot. Three full plates fill this viewport.
-            var list=Scroll(body,"Stage list",0,0,1,1);
+            var column=Area(body,"Opponent plates",.11f,0,.78f,1);
+            var layout=column.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment=TextAnchor.UpperCenter;
+            layout.childControlWidth=true;
+            layout.childForceExpandWidth=false;
+            layout.childControlHeight=false;
+            layout.childForceExpandHeight=false;
+            var list=Scroll(column,"Stage list",0,0,1,1);
             var listRect=(RectTransform)list.transform;
             listRect.anchorMin=listRect.anchorMax=new Vector2(.5f,1);
             listRect.pivot=new Vector2(.5f,1);
             listRect.sizeDelta=new Vector2(1035f,546f);
-            listRect.anchoredPosition=new Vector2(0,-150f);
+            layout.padding.top=150;
+            var plateWidth=listRect.gameObject.AddComponent<LayoutElement>();
+            plateWidth.minWidth=0;
+            plateWidth.preferredWidth=1035;
             list.content.GetComponent<VerticalLayoutGroup>().spacing=30f;
             keys.Add(("list",list));
             var row=Area(body,"Stage row",0,0,1,.17f);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight=162;
-            var select=Button(row,TowerArt("_box_r_w2"),new Color32(255,255,255,5));
+            var select=Button(row,TowerArt("_box_r_w2"),new Color32(188,185,177,8));
             select.transition=Selectable.Transition.None;
             select.KeepBrightnessOnPress=true;
-            var selected=Picture(row,"Selected glow",TowerArt("pvp_slot_select"),0,.222f,1,.778f);
+            var selected=Picture(row,"Selected glow",TowerArt("pvp_slot_select"),0,.395f,1,.605f);
             selected.type=Image.Type.Sliced;
-            selected.color=new Color(1,1,1,.9f);
+            selected.color=new Color32(253,249,241,196);
             var stageTitle=Text(row,"Stage",null,26,.148f,.20f,.248f,.33f);
             var stageState=Text(row,"State",null,23,.148f,.565f,.247f,.34f,gold);
             stageTitle.fontSharedMaterial=stageState.fontSharedMaterial=Resources.Load<Material>("AstralOathPlayerNameShadow");
             var rk=new List<(string,Object)>{("choose",select),("selected",selected.gameObject),("label",stageTitle),("state",stageState)};
             rk.Add(("leader",TowerBadge(row,"Defense captain",.076f,.51f,108f,false,false)));
+            Picture(TowerPoint(row,"NPC marker",.041f,.234f,46.5f,46.5f),"NPC",TowerArt("cm_icon_etcnpc_b"),0,0,1,1,true);
             for(int i=0;i<4;i++)
-                rk.Add(("portrait"+i,TowerBadge(row,"Defender "+i,.458f+.115f*i,.51f,126f,true,true)));
+            {
+                var cell=Area(row,"Defender "+i,.403f+.123f*i,.113f,.122f,.778f);
+                var square=Area(cell,"Portrait",0,0,1,1);
+                var fit=square.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+                fit.aspectRatio=1;
+                var face=TowerBadge(square,"Hero",.5f,.5f,126f,true,true);
+                Place((RectTransform)face.transform.parent.parent,0,0,1,1);
+                var badge=face.transform.parent.GetComponent<BindingMap>();
+                var starRail=badge.Require<GameObject>("stars");
+                starRail.SetActive(false);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(starRail);
+                rk.Add(("portrait"+i,face));
+                rk.Add(("defender"+i,Button(square,null,Color.clear)));
+            }
             var glass=Button(Area(row,"Clear team",.899f,.30f,.076f,.40f),Art("_box_r_op80"),Color.white);
             rk.Add(("inspectIcon",Picture((RectTransform)glass.transform,"Magnifier",Art("cm_icon_etczoomer"),.19f,.19f,.62f,.62f,true)));
             rk.Add(("inspect",glass));

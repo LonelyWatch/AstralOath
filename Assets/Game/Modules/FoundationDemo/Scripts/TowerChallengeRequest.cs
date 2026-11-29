@@ -18,11 +18,10 @@ namespace AstralOath.Client.FoundationDemo
             Id = id;
         }
 
-        internal static TowerChallengeRequest Resume(Uri server, string player, int stage, string[] heroes, bool quick = false)
+        internal static TowerChallengeRequest Resume(Uri server, string player, int stage, string[] heroes)
         {
             if (string.IsNullOrEmpty(player)) throw new InvalidOperationException("Missing authenticated player identity.");
             string identity = string.Join("\n", server.AbsoluteUri, player, stage.ToString(CultureInfo.InvariantCulture), string.Join(",", heroes));
-            if (quick) identity += "\nquick";
             using var sha = SHA256.Create();
             string preference = "arena.tower.request." + Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(identity)));
             string id = PlayerPrefs.GetString(preference, "");

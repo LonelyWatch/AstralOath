@@ -267,6 +267,22 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/MerurinAttendance.prefab
+        CollectorGUID: 7494de283c75aa740a5e5601f29d087b
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Attendance/MerurinAttendanceArt.asset
+        CollectorGUID: 4754ad5d68172264181da1ddf75f127a
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
       - CollectPath: Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab
         CollectorGUID: 27762c722f0cc8546a19a9b0d64b5d4d
         CollectorType: 0

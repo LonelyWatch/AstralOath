@@ -60,7 +60,9 @@ public sealed class ArenaTowerTests
         Assert.Equal(1, list.GetProperty("currentStage").GetInt32());
         Assert.Equal(100, list.GetProperty("stages").GetArrayLength());
         var ids = InventoryTests.AssertStarters(await InventoryTests.Read(player, default));
-        var body = new { requestId = SocialFixture.Id(), heroInstanceIds = ids };
+        var body = new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { ids[0], "", ids[1], ids[2] } };
+        Assert.Equal(HttpStatusCode.NotFound, (await player.PostAsJsonAsync(Tower + "/stages/1/quick", body)).StatusCode);
+        Assert.Equal(list.GetProperty("flags").GetInt32(), (await SocialFixture.Get(player, Tower)).GetProperty("flags").GetInt32());
         Assert.Equal(HttpStatusCode.Conflict, (await player.PostAsJsonAsync(Tower + "/stages/2/challenge", body)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.PostAsJsonAsync(Tower + "/stages/1/challenge", body)).StatusCode);
         var opening = await SocialFixture.Post(player, Tower + "/stages/1/challenge", body);
@@ -73,6 +75,10 @@ public sealed class ArenaTowerTests
         client.DefaultRequestHeaders.Authorization = player.DefaultRequestHeaders.Authorization;
         var snapshot = (await SocialFixture.Get(client, path)).GetProperty("snapshot");
         Assert.Equal(room, snapshot.GetProperty("battleId").GetString());
+        var allies = snapshot.GetProperty("units").EnumerateArray().Select(u => u.GetProperty("slot"))
+            .Where(s => s.GetProperty("side").GetInt32() == (int)BattleSide.Ally);
+        Assert.Equal(new[] { 1, 3, 4 }, allies.Select(s => s.GetProperty("position").GetInt32()).Order());
+        Assert.Equal(list.GetProperty("flags").GetInt32() - 1, (await SocialFixture.Get(client, Tower)).GetProperty("flags").GetInt32());
         Assert.Equal(1, snapshot.GetProperty("units").EnumerateArray().Count(u => u.GetProperty("slot").GetProperty("side").GetInt32() == (int)BattleSide.Enemy));
     }
 

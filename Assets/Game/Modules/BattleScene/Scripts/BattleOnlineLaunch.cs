@@ -171,17 +171,23 @@ namespace AstralOath.Client.BattleScene
             string roomId, string battleId, string contentHash, string arenaBearer, bool localIsHost,
             CancellationToken cancellationToken, BattleOnlinePlayers players = null, Preparation prepared = null) =>
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, arenaBearer, localIsHost,
-                cancellationToken, players, prepared, battleContentHash: null, artifactCueLookup: null);
+                cancellationToken, players, prepared, OnlineBattleMode.MockArena, battleContentHash: null, artifactCueLookup: null);
 
         public static Task LoadOwnedTrialAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup) =>
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
-                cancellationToken, null, null, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup);
+                cancellationToken, null, null, OnlineBattleMode.ArtifactTrial, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup);
+
+        public static Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
+            string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
+            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players) =>
+            LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
+                cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup);
 
         private static async Task LoadCoreAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string bearer, bool localIsHost,
-            CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, string battleContentHash,
+            CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, OnlineBattleMode mode, string battleContentHash,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -200,7 +206,7 @@ namespace AstralOath.Client.BattleScene
             double started = Time.realtimeSinceStartupAsDouble;
             try
             {
-                session = new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, battleContentHash)
+                session = new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash)
                 {
                     Players = players
                 };

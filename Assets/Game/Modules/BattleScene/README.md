@@ -1,6 +1,12 @@
 # BattleScene
 
-竞技场固定关卡沿用在线手动战斗与试战的非对称编队显示。以 `tower-` 开头的试战房间使用账号会话访问 `/api/arena/tower/battles/{id}`；普通练习与双人房继续使用各自入口。客户端只控制己方技能、目标并消费服务端事件。
+普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效，可查看本场双方的剩余生命，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../docs/delivery/2026-11-21-result-r24.md)。
+
+入口显式指定模式。固定关卡使用账号会话访问 `/api/arena/tower/battles/{id}`，双人房使用房间接口及行动时钟，神器试战保留练习返回按钮。每个队伍位置在 1 到 4 之间且唯一。固定关卡或试战允许空位置，例如 1、3、4 号位，解码、模型装载、相机站位和头顶状态使用相同的服务端位置。模拟战双方各有四人。客户端只控制己方技能、目标并消费服务端事件。
+
+双方资料由统一的 `BattleOnlinePlayers` 输入。普通竞技场显示当前玩家的昵称和代表头像，对手使用关卡名与守方首位头像。11 月 29 日的受控 PlayMode 经过真实场景与终局 Binder，核验了三人稀疏编队的胜、负、双方头像和昵称、战斗详情，以及音效播完后退出。两种模式使用同一金色胜利、紫色失败徽章。原模拟战录屏 P2 08:47 有胜利画面，失败使用已导入的同组原版资源。[原片与两种模式的受控画面](../../../../.artifacts/arena-entry-fix/battle-result-comparison.jpg)
+
+设置环境变量 `ASTRAL_RESULT_AUDIO_CAPTURE_DIR` 后，`TowerKeepsSparseSlotsAndShowsArenaResultsForVictoryAndDefeat` 在开启结算前接入 Unity 主混音输出，导出完整 48 kHz 双声道 WAV。普通竞技场胜负声音与同一套模拟战资源实测对齐，录得非静音结果；原胜利片段带原片现场混音，原片这一场没有失败。听感由试听者判断。[胜利原片接项目输出](../../../../.artifacts/arena-entry-fix/result-audio/victory-reference-then-tower.mp3) · [失败原事件接项目输出](../../../../.artifacts/arena-entry-fix/result-audio/defeat-source-then-tower.mp3) · [主混音量化结果](../../../../.artifacts/arena-entry-fix/result-audio/mix-verification.json)
 
 技能横幅两行分别显示角色名及实际技能名，按 TMP 可见字形核对第二行。轮到无法行动的角色时，表现层切到该角色头像，显示「无法行动」，停留约 1 秒后再推进后续事件。该等待只影响客户端表现时钟。胜败中心提示及闲置平局标签从结算绑定与生成器移除。[公开眩晕录像、项目取舍和回归](../../../../docs/delivery/2026-11-23-equipment-battle-review.md)
 

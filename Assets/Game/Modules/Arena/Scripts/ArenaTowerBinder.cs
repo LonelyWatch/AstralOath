@@ -22,8 +22,7 @@ namespace AstralOath.Client.Arena
         private readonly Func<CancellationToken, Task<TowerPageDto>> listing;
         private readonly Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam;
         private readonly Func<CancellationToken, Task<TowerHeroDto[]>> inventory;
-        private readonly Func<int, string[], CancellationToken, Task> startBattle;
-        private readonly Func<int, string[], CancellationToken, Task> quickBattle;
+        private readonly Func<TowerStageDto, string[], CancellationToken, Task> startBattle;
         private readonly Func<string, Sprite> portrait;
         private readonly Func<string, string> heroName;
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
@@ -38,17 +37,17 @@ namespace AstralOath.Client.Arena
         private GameObject highlight;
         private TowerStageDto selected;
         private bool starting;
+        public Func<string,int,CancellationToken,Task> ShowHero { get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
-            Func<CancellationToken, Task<TowerHeroDto[]>> inventory, Func<int, string[], CancellationToken, Task> startBattle,
+            Func<CancellationToken, Task<TowerHeroDto[]>> inventory, Func<TowerStageDto, string[], CancellationToken, Task> startBattle,
             Func<string, Sprite> portrait, Func<Task> home, Func<Task> simulation, Func<Task> shop, Action<string> notice,
             Func<string, string> heroName = null, ArenaDraftArt draftArt = null,
             Func<CancellationToken,Task<TowerSquadsDto>> loadSquads=null,
             Func<TowerSquadDto,CancellationToken,Task> saveSquad=null,
             Func<int,CancellationToken,Task> selectSquad=null,
-            Func<CancellationToken,Task<TowerSquadsDto>> addSquad=null,Action<string> headerAction=null,
-            Func<int,string[],CancellationToken,Task> quickBattle=null)
+            Func<CancellationToken,Task<TowerSquadsDto>> addSquad=null,Action<string> headerAction=null)
         {
             this.view = view; this.locale = locale; this.windows = windows; listing = list;
             this.clearTeam = clearTeam; this.inventory = inventory; this.startBattle = startBattle;
@@ -56,7 +55,6 @@ namespace AstralOath.Client.Arena
             this.notice = notice; this.heroName = heroName;
             this.loadSquads=loadSquads; this.saveSquad=saveSquad; this.selectSquad=selectSquad;
             this.addSquad=addSquad; this.headerAction=headerAction;
-            this.quickBattle=quickBattle;
             art = draftArt ? draftArt.Heroes.ToDictionary(h => h.Id, StringComparer.Ordinal) : new Dictionary<string, ArenaDraftArt.Hero>();
         }
 
@@ -133,6 +131,19 @@ namespace AstralOath.Client.Arena
                     if (bound[slot]?.unlocked == true) Select(bound[slot],row.Require<GameObject>("selected"));
                     return Task.CompletedTask;
                 });
+                for (int index = 0; index < 4; index++)
+                {
+                    int defenderIndex = index;
+                    var defender = row.Require<GameButton>("defender" + index);
+                    defender.KeepBrightnessOnPress = true;
+                    defender.Bind(scope, async ct =>
+                    {
+                        var stage = bound[slot];
+                        if (stage?.unlocked != true || starting || defenderIndex >= stage.heroIds.Length) return;
+                        if (stage != selected) Select(stage, row.Require<GameObject>("selected"));
+                        else if (ShowHero != null) await ShowHero(stage.heroIds[defenderIndex], stage.level, ct);
+                    });
+                }
                 row.Require<GameButton>("inspect").Bind(scope, _ =>
                 {
                     if (!starting && bound[slot]?.cleared == true) OpenTeam(bound[slot],false);
@@ -168,7 +179,13 @@ namespace AstralOath.Client.Arena
                     row.Require<GameText>("state").text = Format("tower.row",stage.level,locale.Resolve("tower."+stateKey));
                     SetBadge(row.Require<Image>("leader"),stage.heroIds.FirstOrDefault(),stage.level);
                     for (int i=0;i<4;i++)
-                        SetBadge(row.Require<Image>("portrait"+i),i<stage.heroIds.Length ? stage.heroIds[i] : null,stage.level);
+                    {
+                        bool present = i < stage.heroIds.Length;
+                        var defender = row.Require<GameButton>("defender"+i);
+                        defender.gameObject.SetActive(present);
+                        defender.interactable = stage.unlocked;
+                        SetBadge(row.Require<Image>("portrait"+i),present ? stage.heroIds[i] : null,stage.level);
+                    }
                     var marker = row.Require<GameObject>("selected");
                     marker.SetActive(stage == selected);
                     if (stage == selected) highlight = marker;
@@ -240,7 +257,7 @@ namespace AstralOath.Client.Arena
                 scope.Add(() => { foreach (var model in surfaces) model?.Dispose(); });
                 for (int i = 0; i < 8; i++)
                     surfaces[i] = new ArenaDraftPortrait(overlay.Require<RawImage>((i < 4 ? "ally" : "enemy") + "Model" + (i % 4)), miniature: true);
-                BindFormation(scope,overlay,stage,heroes,squads,slots=>
+                await BindFormation(scope,overlay,stage,heroes,squads,slots=>
                 {
                     chosen=slots;
                     RefreshModels();
@@ -286,7 +303,7 @@ namespace AstralOath.Client.Arena
             catch (Exception) when (!scope.Token.IsCancellationRequested) { title.text = locale.Resolve("arena.error.request_failed"); }
         }
 
-        private async Task Begin(int stage, string[] chosen,bool quick)
+        private async Task Begin(TowerStageDto stage, string[] chosen)
         {
             if (starting || !chosen.Any(id=>!string.IsNullOrEmpty(id)) || page == null) return;
             var scope = page;
@@ -294,7 +311,7 @@ namespace AstralOath.Client.Arena
             var ids = chosen.ToArray();
             windows.CloseOverlay(TeamWindow);
             view.Button("challenge").interactable = false;
-            try { await (quick?quickBattle:startBattle)(stage,ids,scope.Token); }
+            try { await startBattle(stage,ids,scope.Token); }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
             finally
@@ -332,10 +349,13 @@ namespace AstralOath.Client.Arena
             var role = map.Require<Image>("role");
             role.sprite = hero?.ClassIcon;
             role.enabled = role.sprite;
-            if (!map.Require<GameObject>("stars").activeSelf) return;
             var levelBadge=map.Require<BindingMap>("level");
-            SetElement(levelBadge.Require<Image>("element"),hero?.Element);
-            HeroLevelBadgeBinder.Show(levelBadge,level,view.Digit);
+            if (levelBadge.gameObject.activeSelf)
+            {
+                SetElement(levelBadge.Require<Image>("element"),hero?.Element);
+                HeroLevelBadgeBinder.Show(levelBadge,level,view.Digit);
+            }
+            if (!map.Require<GameObject>("stars").activeSelf) return;
             int stars = Mathf.Clamp(Mathf.Max(hero?.BaseStars ?? 0, (level+9)/10), 1, 6);
             var rail=(RectTransform)map.Require<GameObject>("stars").transform;
             float margin=(1f-(stars-1)*.137f-.205f)*.5f;

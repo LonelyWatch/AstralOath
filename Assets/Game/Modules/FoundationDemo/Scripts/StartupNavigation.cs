@@ -135,6 +135,8 @@ namespace AstralOath.Client.FoundationDemo
             var create = await views.CreateAsync<ArenaCreateRoom>(assets, context.ViewRoot, owner);
             var room = await views.CreateAsync<ArenaRoom>(assets, context.ViewRoot, owner);
             context.Services.TryGet<GameAccountSession>(out var account);
+            if (account == null && TowerBattleVerificationRequested && context.Services.Get<GameServerEndpoint>().Address.IsLoopback)
+                account = ReadTowerVerificationAccount();
             var api = new ArenaApi(context.Services.Get<GameServerEndpoint>().Address, owner.Token, account);
             owner.Add(api.Dispose);
             string name = account?.DisplayName ?? Environment.GetEnvironmentVariable("ASTRAL_ARENA_PLAYER_NAME");

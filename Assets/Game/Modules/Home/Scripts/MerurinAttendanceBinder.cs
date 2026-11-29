@@ -1,0 +1,61 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.Home
+{
+    public sealed class MerurinAttendanceBinder
+    {
+        public void Open(MerurinAttendance view, AttendanceCalendar data, MerurinAttendanceArt art,
+            ILocaleService locale, BindingScope scope, Action close, Action<BindingMap,RectTransform,AttendanceReward> showItem)
+        {
+            if (data?.rewards?.Length != 28 || data.rewards.Any(r=>r==null) ||
+                !data.rewards.Select(r=>r.day).OrderBy(i=>i).SequenceEqual(Enumerable.Range(1,28)))
+                throw new InvalidDataException("Incomplete attendance calendar.");
+            var map=view.Map;
+            var icons=art.icons.ToDictionary(icon=>icon.name,StringComparer.Ordinal);
+            var tooltip=map.Require<BindingMap>("itemTooltip");
+            var portrait=new HeroRosterPortrait(map.Require<RawImage>("portrait"),1024,true,positionOffset:800,framing:.98f);
+            scope.Add(portrait.Dispose);
+            if(!portrait.Show(art.courier)) throw new InvalidDataException("Missing attendance courier.");
+            Canvas.willRenderCanvases+=portrait.Tick;
+            scope.Add(()=>Canvas.willRenderCanvases-=portrait.Tick);
+            map.Require<GameText>("streak").text=string.Format(locale.Resolve("attendance.streak"),data.consecutiveDays);
+            map.Require<GameText>("collected").text=string.Format(locale.Resolve("attendance.collected"),data.claimedDays,data.rewards.Length);
+            foreach(var reward in data.rewards)
+            {
+                var cell=map.Require<BindingMap>("day"+reward.day);
+                var image=reward.icon!=null && icons.TryGetValue(reward.icon,out var found)?found:art.fallbackIcon;
+                var bg=art.itemBackgrounds[Mathf.Clamp(reward.rarity,1,art.itemBackgrounds.Length)-1];
+                cell.Require<Image>("background").sprite=bg;
+                cell.Require<Image>("rewardIcon").sprite=image;
+                cell.Require<GameText>("day").text=string.Format(locale.Resolve("attendance.day"),reward.day);
+                cell.Require<GameText>("quantity").text=reward.quantity==1?"":reward.quantity.ToString("N0",CultureInfo.InvariantCulture);
+                cell.Require<GameObject>("stamp").SetActive(reward.day<=data.claimedDays);
+                var inspect=cell.Require<GameButton>("inspect");
+                Listen(inspect,()=>
+                {
+                    tooltip.gameObject.SetActive(true);
+                    tooltip.Require<Image>("tooltipIcon").sprite=image;
+                    tooltip.Require<Image>("tooltipItemBackground").sprite=bg;
+                    showItem(tooltip,(RectTransform)inspect.transform,reward);
+                });
+            }
+            Listen(tooltip.Require<GameButton>("tooltipClose"),()=>tooltip.gameObject.SetActive(false));
+            Listen(map.Require<GameButton>("confirm"),()=>close());
+            view.Show();
+
+            void Listen(GameButton button,UnityAction action)
+            {
+                button.onClick.AddListener(action);
+                scope.Add(()=>button.onClick.RemoveListener(action));
+            }
+        }
+    }
+}

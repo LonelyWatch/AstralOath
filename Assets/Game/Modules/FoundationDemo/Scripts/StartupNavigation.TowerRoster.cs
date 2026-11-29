@@ -41,10 +41,12 @@ namespace AstralOath.Client.FoundationDemo
                     attack = template.AttackAt(worn.level);
                     health = template.HealthAt(worn.level);
                 }
-                var panel = OwnedHeroStats.Equipped(basis,pieces[hero.instanceId].ToArray(),attack,health);
+                var wornPieces=pieces[hero.instanceId].ToArray();
+                var panel = OwnedHeroStats.Equipped(basis,wornPieces,attack,health);
                 roster.Add(new TowerHeroDto
                 {
                     instanceId=hero.instanceId,heroId=hero.templateId,displayName=definition.name,
+                    activeSets=AstralOath.Shared.Battle.EquipmentStatCalculator.ActiveSets(wornPieces).Keys.ToArray(),
                     level=hero.level,stars=hero.stars,combatPower=OwnedHeroStats.CombatPower(panel,artifactStars,artifactLevel)
                 });
             }

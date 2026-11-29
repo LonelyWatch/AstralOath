@@ -1,5 +1,11 @@
 # Home
 
+梅露铃签到按 11 月 29 日录像 00:05–00:20 制作。页面复用原 `calendar.csb` 所指的纸张 `z_merurin_bg`、送货员 `npc1004` 的待机骨骼与通用蓝色按钮。28 个格子是同一 `MerurinAttendanceDay` 的实例，按服务端返回的日期展示盖章、奖励数量及品质底色。点击任意一天的奖励可查看通用物品说明。原录像的账号进度为 2/28，项目展示各自账号进度。[签到日历、确认与复看参考帧](../../../../.artifacts/arena-entry-fix/reference/attendance-ui.jpg)
+
+奖励来源是 `Config/Attendance/merurin.json`。修改图标配置后运行 `ArenaUiBuilder.GenerateMerurinAttendance`，从项目已有 Sprite 名称解析并将引用编入签到素材。当前 11 种奖励均有对应原图。新图标尚未随包下发时，以通用补给箱占位，名称、数量、描述仍取服务端回执。同一服务日再次登录时，玩家可从「活动」复看已盖章的日历。
+
+11 月 29 日的受控 PlayMode 通过实际主页按钮、日历预制与送货员待机骨骼核验第 2 天状态、28 格奖励、关闭、同日复看与书签详情。原录像 00:14 的画面按可见的 2464×1200 区域对齐。纸张、送货员上半身取景、日期条、奖励格与确认位置可并列核对。原片有触碰光圈，项目用当前账号的主页作为底层场景。[签到效果和物品详情](../../../../.artifacts/arena-entry-fix/attendance-comparison.jpg) · [PlayMode 回执](../../../../.artifacts/arena-entry-fix/play-final.xml)
+
 11/28主页原素材导航、玩家摘要、未完成灰入口已通过联合Editor中的`HomeNavigationPrefabTests`2项；该组53/53，Play14/14中涵盖独立弹窗父子生命周期。Foundation回调打开资料、召唤、现有模拟竞技场和背包；资料昵称回执即时更新左上卡，无权威Rank/经验不写参考账号数值。更多顶部背包与主入口保持可用，所有未来格子/音乐灰态可点并开公共提示。F11快捷键保留，原版没有的可见大型F11调试板默认隐藏。Native与签名交付另验，自动断言不等于原版视觉通过。[本轮记录](../../../../docs/development/home-profile-chat-reference.md)
 
 11/28主页资料/公共频道接入进行中：`HomeWindowBinder`保留原构造，新增`ConfigureNavigation(profile,summon,unavailable)`，前两者为`Func<CancellationToken,Task>`，未完提示为`Func<string,CancellationToken,Task>`。`ApplyPlayerHeader(displayName,avatar,frame=null,rank=null,experience=null)`仅接受组合层已加载权威值：昵称/头像立即刷新，空框回原基本金环，未知Rank显示「—」，无经验数据隐藏填充与百分比，不造参考账号Rank4/29.3%。Home不引用PlayerProfile程序集。区分左上账号详情与英雄详情，左上账号块是独立可点区域。
@@ -136,3 +142,7 @@ Home/Res/Prefab/HeroInformation.prefab 和 ArtifactInformation.prefab 是只读�
 英雄详情右侧目录和普通竞技场编队、模拟战选人使用同一嵌套资源 `Common/Res/Prefab/HeroRosterCard.prefab`。英雄页仍显示持有英雄的等级、元素和星数，延续原有焦点预览与左右展开操作。公用层的生成入口与依赖见 [Common 模块](../../Common/README.md)。
 
 R52 final-edit.xml 的 RosterPowerIncludesOwnedLevelGearSetAndArtifactExactlyOnce 实测通过，覆盖同角色升等、四件速度套、神器攻血与战力系数。
+
+竞技场守方头像和编队角色详情沿用 `home/hero-information`，调用方可以传入该角色实际等级。频道播报查看未获得英雄时仍读取模板初始等级。等级上限继续按星级显示。
+
+英雄目录搜索弹窗抽为嵌套预制 `Home/Res/Prefab/HeroSearchPanel.prefab`（GUID `8c55ed311f216ca4e9a93b2285e571fa`）。英雄目录与竞技场编队共用输入栏、清除、确认和遮挡点击区域，编队按录屏覆盖弹板位置与尺寸。

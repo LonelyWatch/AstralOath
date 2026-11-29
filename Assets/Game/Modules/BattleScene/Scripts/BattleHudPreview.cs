@@ -187,53 +187,52 @@ namespace AstralOath.Client.BattleScene
         internal async Task ConfigureOnlineRosterAsync(BattleSnapshot snapshot, CancellationToken token)
         {
             var models = ReadHeroModels();
-            string[] allies = OnlineTeam(snapshot, BattleSide.Ally);
-            string[] enemies = OnlineTeam(snapshot, BattleSide.Enemy);
-            var requested = QueueOnlineModels(allies.Concat(enemies), models, token);
+            var requested = QueueOnlineModels(snapshot.Units.Select(unit => unit.DefinitionId), models, token);
             await Task.WhenAll(requested.Values);
             token.ThrowIfCancellationRequested();
             var loaded = requested.ToDictionary(entry => entry.Key, entry => entry.Value.Result, StringComparer.Ordinal);
             preparedModels.Clear();
 
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            ApplyTeam(ResolveTeam(UseOnlineSlots(units.Find("Allies"), allies.Length), allies, models), loaded);
-            ApplyTeam(ResolveTeam(UseOnlineSlots(units.Find("Enemies"), enemies.Length), enemies, models), loaded);
+            var allies = OnlineTeam(units.Find("Allies"), snapshot, BattleSide.Ally);
+            var enemies = OnlineTeam(units.Find("Enemies"), snapshot, BattleSide.Enemy);
+            ApplyTeam(ResolveTeam(allies.Actors, allies.Heroes, models), loaded);
+            ApplyTeam(ResolveTeam(enemies.Actors, enemies.Heroes, models), loaded);
         }
 
-        private static string[] OnlineTeam(BattleSnapshot snapshot, BattleSide side) =>
-            snapshot.Units.Where(unit => unit.Slot.Side == side)
-                .OrderBy(unit => unit.Slot.Position).Select(unit => unit.DefinitionId).ToArray();
-
-        private static BattlePreviewActor[] UseOnlineSlots(Transform team, int count)
+        private static (BattlePreviewActor[] Actors, string[] Heroes) OnlineTeam(Transform team, BattleSnapshot snapshot, BattleSide side)
         {
-            var slots = GetTeamActors(team, 4);
-            for (int index = count; index < slots.Length; index++)
-                team.GetChild(index).gameObject.SetActive(false);
-            return slots.Take(count).ToArray();
+            var slots = GetTeamActors(team, BattleSlot.PositionsPerSide);
+            var roster = snapshot.Units.Where(unit => unit.Slot.Side == side).OrderBy(unit => unit.Slot.Position).ToArray();
+            for (int i = 0; i < slots.Length; i++)
+                team.GetChild(i).gameObject.SetActive(roster.Any(unit => unit.Slot.Position == i + 1));
+            return (roster.Select(unit => slots[unit.Slot.Position - 1]).ToArray(),
+                roster.Select(unit => unit.DefinitionId).ToArray());
         }
 
         internal void PrepareOnline(BattleOnlineSession session, BattleOnlineTransitionAssets assets, BattleCatalogData catalog)
         {
             double started = Time.realtimeSinceStartupAsDouble;
             autoStartBattle = false;
+            // Disposing a prior presentation restores its original slot visibility.
+            // Apply the authoritative formation only after that restoration.
+            if (simulation != null) ClearBinding();
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            string[] allies = OnlineTeam(session.Snapshot, BattleSide.Ally);
-            string[] enemies = OnlineTeam(session.Snapshot, BattleSide.Enemy);
-            var allyActors = UseOnlineSlots(units.Find("Allies"), allies.Length);
-            var enemyActors = UseOnlineSlots(units.Find("Enemies"), enemies.Length);
+            var allies = OnlineTeam(units.Find("Allies"), session.Snapshot, BattleSide.Ally);
+            var enemies = OnlineTeam(units.Find("Enemies"), session.Snapshot, BattleSide.Enemy);
             online = session;
             onlineCopy = BattleOnlineTransitionAssets.Copy.Load(assets.zhHans);
             var viewport = GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>();
             viewport.UseOnlineBackdrop(InstallOnlineBackdrop(assets.arenaBackdrop));
-            viewport.PositionOnlineFormation(allyActors, enemyActors);
+            viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
             entryHud = hud.gameObject.AddComponent<CanvasGroup>();
             entryHud.alpha = 0f;
             entryHud.blocksRaycasts = false;
             double layoutReady = Time.realtimeSinceStartupAsDouble;
-            var timings = InstallBattle(catalog, allyActors, enemyActors, allies, enemies, null, assets);
-            if (session.IsOwnedTrial) binder.ShowOnlineReturn();
+            var timings = InstallBattle(catalog, allies.Actors, enemies.Actors, allies.Heroes, enemies.Heroes, null, assets);
+            if (session.Mode == OnlineBattleMode.ArtifactTrial) binder.ShowOnlineReturn();
             double battleReady = Time.realtimeSinceStartupAsDouble;
-            arrival = new BattleOnlineArrival(units, viewport, allyActors, enemyActors, assets);
+            arrival = new BattleOnlineArrival(units, viewport, allies.Actors, enemies.Actors, assets);
             arrival.Prepare();
             if (Debug.isDebugBuild)
             {
@@ -251,7 +250,7 @@ namespace AstralOath.Client.BattleScene
             entryUnitStatus = hud.transform.Find("Unit Status").gameObject.AddComponent<CanvasGroup>();
             entryUnitStatus.ignoreParentGroups = true;
             entryUnitStatus.blocksRaycasts = false;
-            if (online.IsOwnedTrial) return;
+            if (online.Mode == OnlineBattleMode.ArtifactTrial) return;
             var title = new GameObject("PvP Arena Title", typeof(RectTransform), typeof(GameText));
             title.transform.SetParent(transform, false);
             var rect = (RectTransform)title.transform;
@@ -265,7 +264,8 @@ namespace AstralOath.Client.BattleScene
             stageTitle.fontSize = 43f;
             stageTitle.fontStyle = FontStyles.Bold;
             stageTitle.alignment = TextAlignmentOptions.Center;
-            stageTitle.text = "<size=32><color=#D8AD66>" + onlineCopy.arenaMode + "</color></size>\n" + onlineCopy.arenaTitle;
+            stageTitle.text = online.Mode == OnlineBattleMode.Tower ? onlineCopy.arenaMode :
+                "<size=32><color=#D8AD66>" + onlineCopy.arenaMode + "</color></size>\n" + onlineCopy.arenaTitle;
             stageTitle.raycastTarget = false;
         }
 

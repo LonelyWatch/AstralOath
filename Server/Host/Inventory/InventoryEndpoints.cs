@@ -4,7 +4,7 @@ using AstralOath.Server.Entry;
 using AstralOath.Server.Summon;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
-using MySqlConnector;
+using static AstralOath.Server.Entry.AuthenticatedPlayerRequest;
 
 namespace AstralOath.Server.Inventory;
 
@@ -80,26 +80,4 @@ internal static class InventoryEndpoints
             known == EntityTagHeaderValue.Any || tag.Compare(known, useStrongComparison: false)) == true;
         return Results.StatusCode(unchanged ? StatusCodes.Status304NotModified : StatusCodes.Status200OK);
     }
-
-    private static async Task<IResult> Handle<T>(WebApplication app, HttpContext http, ArenaStore sessions,
-        Func<string, Task<T>> work, CancellationToken cancellation, Func<T, IResult>? respond = null)
-    {
-        http.Response.Headers.CacheControl = "no-store";
-        try
-        {
-            var player = await sessions.Authenticate(http.Request.Headers.Authorization.ToString(), cancellation);
-            if (player is null) return Problem(StatusCodes.Status401Unauthorized, "unauthorized");
-            var result = await work(player.Id);
-            return respond == null ? Results.Ok(result) : respond(result);
-        }
-        catch (EntryProblem problem) { return Problem(problem.Status, problem.Code); }
-        catch (ArenaProblem problem) { return Problem(problem.Status, problem.Code); }
-        catch (MySqlException error)
-        {
-            app.Logger.LogWarning("Inventory database operation failed with MySQL error {ErrorNumber}.", error.Number);
-            return Problem(StatusCodes.Status503ServiceUnavailable, "database_unavailable");
-        }
-    }
-
-    private static IResult Problem(int status, string code) => Results.Json(new { code }, statusCode: status);
 }

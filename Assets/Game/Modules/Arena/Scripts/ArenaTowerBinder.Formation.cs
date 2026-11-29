@@ -32,7 +32,7 @@ namespace AstralOath.Client.Arena
             Set("feedback","");
         }
 
-        private void BindFormation(BindingScope scope,BindingMap ui,TowerStageDto stage,TowerHeroDto[] heroes,
+        private async Task BindFormation(BindingScope scope,BindingMap ui,TowerStageDto stage,TowerHeroDto[] heroes,
             TowerSquadsDto saved,Action<string[]> showTeam)
         {
             var writes=new SquadWrites(page.Token,saveSquad,selectSquad);
@@ -52,15 +52,68 @@ namespace AstralOath.Client.Arena
             var pen=ui.Require<GameButton>("rename");
             var penGroup=pen.GetComponent<CanvasGroup>();
             var query=ui.Require<TMP_InputField>("query");
-            var order=ui.Require<GameText>("order");
+            var tools=new WindowCoordinator(scope.Token);
+            scope.Add(tools.Dispose);
+            await tools.ShowPageAsync(_=>Task.CompletedTask);
+            ArenaDraftRosterFilter filters=null;
             var swapImage=ui.Require<Image>("swapIcon");
             var actionRect=(RectTransform)toggle.transform;
             var playerLabels=new[]{"playerRank","playerName","playerTier"}.Select(key=>ui.Require<GameText>(key).rectTransform).ToArray();
             var labelPositions=playerLabels.Select(label=>label.anchoredPosition).ToArray();
             scope.Add(()=>{for(int i=0;i<playerLabels.Length;i++)if(playerLabels[i])playerLabels[i].anchoredPosition=labelPositions[i];});
             int focused=0,firstSlot=-1;
-            bool moving=false,adding=false,descending=true,quick=false;
+            bool moving=false,adding=false;
+            var renameDialog=ui.Require<GameObject>("renameDialog");
+            var glow=new Image[4];
+            var glowFill=new Image[4];
+            var glowLine=new Image[4];
+            var seats=new RectTransform[4];
+            var origin=new Vector2[4];
+            var displacement=new Vector2[4];
+            var flashed=new float[4];
+            for(int i=0;i<4;i++)
+            {
+                glow[i]=ui.Require<Image>("glow"+i);
+                glowFill[i]=ui.Require<Image>("glowFill"+i);
+                glowLine[i]=ui.Require<Image>("glowLine"+i);
+                seats[i]=ui.Require<RectTransform>("seat"+i);
+                origin[i]=seats[i].anchoredPosition;
+                flashed[i]=float.NegativeInfinity;
+            }
+            void AnimateSeats()
+            {
+                for(int i=0;i<4;i++)
+                {
+                    float elapsed=Time.unscaledTime-flashed[i];
+                    float t=Mathf.Clamp01(elapsed/.36f);
+                    seats[i].anchoredPosition=origin[i]+displacement[i]*(1-Mathf.SmoothStep(0,1,t));
+                    float entry=1-Mathf.InverseLerp(.167f,.5f,elapsed);
+                    float ring=entry,edge=entry,edgeScale=1;
+                    if(i==firstSlot && elapsed>=.5f)
+                    {
+                        float phase=Mathf.Repeat(elapsed-.5f,2);
+                        ring=Mathf.Lerp(1,.20f,Mathf.PingPong(phase,1));
+                        if(phase>=1){edge=Mathf.Sin((phase-1)*Mathf.PI);edgeScale=Mathf.Lerp(.84f,1,phase-1);}
+                    }
+                    glow[i].color=new Color(1,.70f,.28f,ring);
+                    glowFill[i].color=new Color(1,.74f,.38f,entry*.86f);
+                    glowLine[i].color=new Color(1,.86f,.46f,edge);
+                    glowLine[i].rectTransform.localScale=Vector3.one*edgeScale;
+                }
+            }
+            Canvas.willRenderCanvases+=AnimateSeats;
+            scope.Add(()=>{
+                Canvas.willRenderCanvases-=AnimateSeats;
+                for(int i=0;i<4;i++)if(seats[i])
+                {
+                    seats[i].anchoredPosition=origin[i];
+                    glow[i].color=glowFill[i].color=glowLine[i].color=Color.clear;
+                }
+                if(renameDialog)renameDialog.SetActive(false);
+            });
             FocusedRosterScroll focus=null;
+            filters=new ArenaDraftRosterFilter(ui.Require<BindingMap>("filters"),ui.Require<GameButton>("sort"),
+                ui.Require<GameText>("order"),locale,tools,()=>Filter(query.text),formation:true,toolbarPower:ui.Require<Image>("orderPowerIcon"));
             focus=FocusedRosterScroll.Bind(roster,scope,null,index=>{focused=index;UpdateCards();});
             string Name(TowerHeroDto h)=>h.displayName??heroName?.Invoke(h.heroId)??(art.TryGetValue(h.heroId,out var a)?a.Name:h.heroId);
             string Title(TowerSquadDto squad)=>string.IsNullOrWhiteSpace(squad.name)?Format("tower.default_squad",squad.number):squad.name;
@@ -97,12 +150,16 @@ namespace AstralOath.Client.Arena
                 moving=value; firstSlot=-1;
                 swapImage.color=value?new Color32(127,212,255,255):Color.white;
                 feedback.text=value?locale.Resolve("tower.move_hint"):"";
-                for(int i=0;i<4;i++)ui.Require<Image>("floor"+i).color=new Color32(54,159,235,255);
+                for(int i=0;i<4;i++)
+                {
+                    ui.Require<Image>("floor"+i).color=new Color32(54,159,235,255);
+                    ui.Require<GameObject>("commands"+i).SetActive(false);
+                }
             }
             void PickSquad(int number)
             {
                 if(adding || selected.number==number)return;
-                rename.DeactivateInputField();rename.gameObject.SetActive(false);
+                renameDialog.SetActive(false);
                 selected=squads[number];
                 MoveMode(false); writes.Select(number); Apply(); BringSquadIntoView(); _=Save();
             }
@@ -139,8 +196,6 @@ namespace AstralOath.Client.Arena
                 bool besideLabels=onScreen && penTop>=tier.localPosition.y+tier.rect.yMin && penBottom<=rank.localPosition.y+rank.rect.yMax;
                 float inset=besideLabels?Mathf.Max(0,penRight+10-labelLeft):0;
                 for(int i=0;i<playerLabels.Length;i++)playerLabels[i].anchoredPosition=labelPositions[i]+Vector2.right*inset;
-                if(rename.gameObject.activeSelf)
-                    rename.transform.position=center;
             }
             void BringSquadIntoView()
             {
@@ -161,14 +216,19 @@ namespace AstralOath.Client.Arena
                 if(adding || focused<0 || focused>=visible.Length)return;
                 var id=visible[focused].instanceId;var slots=selected.heroInstanceIds;
                 int at=Array.IndexOf(slots,id);
-                if(at>=0)slots[at]="";
+                if(at>=0){slots[at]="";Flash(at);}
                 else
                 {
                     int empty=Array.FindIndex(slots,string.IsNullOrEmpty);
                     if(empty<0){feedback.text=locale.Resolve("tower.squad_full");return;}
-                    slots[empty]=id;
+                    slots[empty]=id;Flash(empty);
                 }
                 MoveMode(false);StageChanges();
+            }
+            void Flash(int at)
+            {
+                displacement[at]=Vector2.zero;
+                flashed[at]=Time.unscaledTime;
             }
             void PickPosition(int i)
             {
@@ -181,43 +241,74 @@ namespace AstralOath.Client.Arena
                         if(focused<0 || focused>=visible.Length)return;
                         string id=visible[focused].instanceId;
                         int prev=Array.IndexOf(slots,id);if(prev>=0)slots[prev]="";
-                        slots[i]=id;StageChanges();return;
+                        slots[i]=id;Flash(i);StageChanges();return;
                     }
                     MoveMode(true);
                 }
                 if(firstSlot<0)
                 {
-                    firstSlot=i;ui.Require<Image>("floor"+i).color=Color.yellow;return;
+                    if(string.IsNullOrEmpty(slots[i]))return;
+                    firstSlot=i;Flash(i);ui.Require<Image>("floor"+i).color=new Color32(255,223,120,255);
+                    for(int j=0;j<4;j++)
+                    {
+                        ui.Require<GameObject>("commands"+j).SetActive(true);
+                        ui.Require<GameButton>("change"+j).gameObject.SetActive(j!=i);
+                        ui.Require<GameButton>("remove"+j).gameObject.SetActive(j==i);
+                        ui.Require<GameButton>("inspectAlly"+j).gameObject.SetActive(j==i && ShowHero!=null);
+                        BindPositionActions(j);
+                    }
+                    return;
                 }
-                if(firstSlot!=i)(slots[i],slots[firstSlot])=(slots[firstSlot],slots[i]);
+                if(firstSlot==i){MoveMode(false);return;}
+                int from=firstSlot;
+                (slots[i],slots[from])=(slots[from],slots[i]);
+                Flash(i);Flash(from);
+                var delta=(Vector2)seats[i].parent.InverseTransformVector(seats[from].parent.position-seats[i].parent.position);
+                displacement[i]=delta;displacement[from]=-delta;
+                AnimateSeats();
                 MoveMode(false);StageChanges();
+            }
+            void BindPositionActions(int index)
+            {
+                ui.Require<GameButton>("change"+index).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
+                ui.Require<GameButton>("remove"+index).Bind(scope,_=>{
+                    if(!adding && firstSlot==index){selected.heroInstanceIds[index]="";Flash(index);MoveMode(false);StageChanges();}
+                    return Task.CompletedTask;
+                });
+                ui.Require<GameButton>("inspectAlly"+index).Bind(scope,async _=>{
+                    var hero=heroes.FirstOrDefault(h=>h.instanceId==selected.heroInstanceIds[index]);
+                    if(hero!=null && ShowHero!=null)await ShowHero(hero.heroId,hero.level,scope.Token);
+                });
             }
             for(int i=0;i<4;i++)
             {
-                int index=i;ui.Require<GameButton>("position"+i).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
+                int index=i;
+                ui.Require<GameButton>("position"+i).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
             }
             ui.Require<GameButton>("swap").Bind(scope,_=>{MoveMode(!moving);return Task.CompletedTask;});
             toggle.Bind(scope,_=>{ToggleHero();return Task.CompletedTask;});
             pen.Bind(scope,_=>
             {
                 if(adding)return Task.CompletedTask;
-                rename.gameObject.SetActive(true);PositionPen();
-                rename.SetTextWithoutNotify(Title(selected));rename.Select();rename.ActivateInputField();
+                renameDialog.SetActive(true);
+                rename.SetTextWithoutNotify("");
+                ui.Require<GameText>("renameRules").text=locale.Resolve("tower.rename_rules");
+                ui.Require<GameButton>("renameCancel").Bind(scope,token=>{renameDialog.SetActive(false);return Task.CompletedTask;});
+                ui.Require<GameButton>("renameConfirm").Bind(scope,ConfirmRename);
                 return Task.CompletedTask;
             });
-            UnityAction<string> endEdit=value=>
+            Task ConfirmRename(CancellationToken token)
             {
-                if(!rename.gameObject.activeSelf)return;
-                rename.gameObject.SetActive(false);
-                if(rename.wasCanceled || value.Trim()==Title(selected))return;
-                string entered=value.Trim();
-                if(string.IsNullOrEmpty(entered))return;
-                if(entered.Any(c=>char.IsControl(c) || c=='<' || c=='>'))
-                {feedback.text=locale.Resolve("tower.invalid_squad_name");return;}
-                selected.name=entered;StageChanges();
-            };
-            rename.onEndEdit.AddListener(endEdit);
-            scope.Add(()=>{if(rename){rename.onEndEdit.RemoveListener(endEdit);rename.gameObject.SetActive(false);}});
+                string entered=rename.text.Trim();
+                int limit=entered.All(c=>c<=127)?16:14;
+                int length=entered.Length-entered.Count(char.IsLowSurrogate);
+                if(entered.Length==0 || length>limit ||
+                    entered.Any(c=>char.IsControl(c) || c=='<' || c=='>'))
+                {ui.Require<GameText>("renameRules").text=locale.Resolve("tower.invalid_squad_name");return Task.CompletedTask;}
+                renameDialog.SetActive(false);
+                if(entered!=Title(selected)){selected.name=entered;StageChanges();}
+                return Task.CompletedTask;
+            }
             ui.Require<GameButton>("addSquad").Bind(scope,async _=>
             {
                 if(adding)return;adding=true;Apply();
@@ -241,20 +332,10 @@ namespace AstralOath.Client.Arena
                 var slots=(string[])selected.heroInstanceIds.Clone();
                 try
                 {
-                    if(await Save())await Begin(stage.stage,slots,quick);
+                    if(await Save())await Begin(stage,slots);
                 }
                 finally {adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
             });
-            var quickButton=ui.Require<GameButton>("quick");
-            quickButton.interactable=quickBattle!=null;
-            void DrawMode()
-            {
-                ui.Require<Image>("quickSelected").enabled=quick;
-                ui.Require<Image>("quickIcon").color=quick?new Color32(29,40,53,255):new Color32(161,172,186,255);
-                ui.Require<GameText>("startLabel").text=locale.Resolve(quick?"tower.quick_start":"tower.start");
-            }
-            DrawMode();
-            quickButton.Bind(scope,_=>{if(!adding){quick=!quick;DrawMode();}return Task.CompletedTask;});
             ui.Require<GameButton>("back").BindBack(scope,async ()=>
             {if(!adding && await Save())windows.CloseOverlay(TeamWindow);});
             foreach(string action in new[]{"bag","more","notifications","help"})
@@ -263,7 +344,7 @@ namespace AstralOath.Client.Arena
             void UpdateCards()
             {
                 var height=((RectTransform)ui.transform).rect.height;
-                float step=focus.LayoutCards(visible.Length,height);
+                float step=focus.LayoutCards(visible.Length,height,filters.Compact);
                 if(step<=0)return;
                 int nearest=focus.Nearest;
                 var count=Mathf.Min(visible.Length,Mathf.CeilToInt(roster.viewport.rect.height/step)+6);
@@ -305,23 +386,42 @@ namespace AstralOath.Client.Arena
                 toggleArt.enabled=count>0;
                 if(count==0)return;
                 var active=cards[nearest-start].Rect;
-                Vector3 edge=active.TransformPoint(new Vector3(active.rect.xMin+12f,active.rect.center.y));
+                Vector3 edge=active.TransformPoint(new Vector3(active.rect.xMin+active.rect.width*.095f,active.rect.center.y));
                 var local=actionRect.parent.InverseTransformPoint(edge);
-                actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.34f,local.y,0);
+                actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);
                 bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[nearest].instanceId)>=0;
                 toggleArt.sprite=ui.Require<Image>(inTeam?"removeIcon":"addIcon").sprite;
             }
             void Filter(string term)
             {
                 var q=term.Trim();
-                var ordered=(descending?heroes.OrderByDescending(h=>h.combatPower):heroes.OrderBy(h=>h.combatPower)).ThenBy(h=>h.instanceId,StringComparer.Ordinal);
-                visible=ordered.Where(h=>Name(h).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0).ToArray();
-                focus.LayoutCards(visible.Length,((RectTransform)ui.transform).rect.height);
+                visible=filters.OrderOwned(heroes.Where(h=>Name(h).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0
+                    && filters.Matches(art.TryGetValue(h.heroId,out var definition)?definition:null,h.level,h.stars))).ToArray();
+                ui.Require<GameText>("searchCaption").text=q.Length==0?locale.Resolve("arena.search"):q;
+                focus.LayoutCards(visible.Length,((RectTransform)ui.transform).rect.height,filters.Compact);
                 focus.Focus(0);focused=visible.Length>0?0:-1;UpdateCards();
             }
-            ui.Require<GameButton>("sort").Bind(scope,_=>
-            {descending=!descending;order.text=locale.Resolve(descending?"tower.power_order":"tower.power_ascending");Filter(query.text);return Task.CompletedTask;});
-            query.SetTextWithoutNotify("");order.text=locale.Resolve("tower.power_order");
+            filters.Bind(scope);
+            query.SetTextWithoutNotify("");
+            ui.Require<GameButton>("search").Bind(scope,_=>
+            {
+                tools.ShowOverlay("tower/formation/search",owner=>
+                {
+                    var search=ui.Require<BindingMap>("searchPanel");
+                    search.transform.SetAsLastSibling();
+                    search.gameObject.SetActive(true);
+                    owner.Add(()=>{query.DeactivateInputField();search.gameObject.SetActive(false);});
+                    search.Require<GameButton>("dismiss").BindBack(owner,Close);
+                    search.Require<GameButton>("submit").Bind(owner,_=>Close());
+                    search.Require<GameButton>("clear").Bind(owner,_=>{query.text="";query.ActivateInputField();return Task.CompletedTask;});
+                    UnityAction<string> submit=_=>tools.CloseOverlay("tower/formation/search");
+                    query.onSubmit.AddListener(submit);
+                    owner.Add(()=>query.onSubmit.RemoveListener(submit));
+                    query.Select();query.ActivateInputField();
+                    Task Close(){tools.CloseOverlay("tower/formation/search");return Task.CompletedTask;}
+                });
+                return Task.CompletedTask;
+            });
             query.onValueChanged.AddListener(Filter);scope.Add(()=>query.onValueChanged.RemoveListener(Filter));
             UnityAction<Vector2> layout=_=>UpdateCards();roster.onValueChanged.AddListener(layout);
             scope.Add(()=>roster.onValueChanged.RemoveListener(layout));

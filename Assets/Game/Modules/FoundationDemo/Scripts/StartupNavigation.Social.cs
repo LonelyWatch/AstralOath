@@ -29,7 +29,9 @@ namespace AstralOath.Client.FoundationDemo
             await home.OpenAsync(scope);
             if (openedHome || profileSession.Self == null)
                 _ = OptionalSocial(() => profileSession.ReadAsync(null,scope.Token));
+            bool firstHome = !openedHome;
             openedHome = true;
+            if (firstHome) ObserveSocial(OpenAttendanceAsync(scope.Token, automatic: true));
         }
 
         private void InstallSocial(Func<CancellationToken, Task<string>> bearer, GameAccountSession account)
@@ -39,6 +41,7 @@ namespace AstralOath.Client.FoundationDemo
             views.Register<HeroInformation>();
             views.Register<ArtifactInformation>();
             views.Register<FeatureNotice>();
+            views.Register<MerurinAttendance>();
             loginPlayerId = account?.PlayerId;
             socialBearer = bearer;
             profileSession = new PlayerProfileSession(new PlayerProfileApi(endpoint, bearer));
@@ -56,6 +59,7 @@ namespace AstralOath.Client.FoundationDemo
                 chatPanel?.Dispose();
             });
             home.ConfigureNavigation(ct => OpenPlayerProfileAsync(null, ct), OpenSummon, OpenUnavailableAsync);
+            home.OpenAttendance = ct => OpenAttendanceAsync(ct, automatic: false);
             home.ApplyPlayerHeader(account?.DisplayName, Avatar(account?.AvatarId));
         }
 
@@ -149,24 +153,24 @@ namespace AstralOath.Client.FoundationDemo
             HomeHeroArt.Hero Hero(string id)=>pages.Heroes.Loaded?.heroes.FirstOrDefault(h=>h.id==id);
             binder.RewardIcon=(kind,id)=>kind=="hero5"?Hero(id)?.portrait:pages.Artifacts.Loaded?.Find(id)?.combatIcon;
             binder.RewardName=(kind,id)=>kind=="hero5"?Hero(id)?.name:pages.Artifacts.Loaded?.Find(id)?.template.Name;
-            binder.RewardSelected=(kind,id)=>ObserveSocial(OpenRewardInformationAsync(kind,id,scope.Token));
+            binder.RewardSelected=(kind,id)=>ObserveSocial(OpenCatalogInformationAsync(kind=="hero5",id,scope.Token));
         }
 
-        private async Task OpenRewardInformationAsync(string kind,string id,CancellationToken owner)
+        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1)
         {
             if(informationPanel?.IsOpen==true) return;
             var panel=new SocialPanel(parent,185,owner);
             informationPanel=panel;
             await panel.OpenAsync(async scope=>
             {
-                if(kind=="hero5")
+                if(showHero)
                 {
                     var art=await pages.Heroes.Get();
                     var hero=art.heroes.FirstOrDefault(item=>item.id==id);
-                    if(hero==null) throw new InvalidOperationException("Unknown summon hero template.");
+                    if(hero==null) throw new InvalidOperationException("Unknown hero template.");
                     var view=await views.CreateAsync<HeroInformation>(assets,panel.Parent,scope);
                     scope.Token.ThrowIfCancellationRequested();
-                    new HeroInformationBinder(view,hero,locale,scope,panel.Dispose);
+                    new HeroInformationBinder(view,hero,locale,scope,panel.Dispose,heroLevel);
                 }
                 else
                 {

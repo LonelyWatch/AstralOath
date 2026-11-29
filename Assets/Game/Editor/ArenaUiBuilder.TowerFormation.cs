@@ -1,15 +1,77 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.TextCore.LowLevel;
 using Object = UnityEngine.Object;
 
 namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        private static TMP_FontAsset FormationPowerFont()
+        {
+            const string path="Assets/Game/Common/Res/Fonts/DinmedNumbers.asset";
+            var asset=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            if(asset)return asset;
+            asset=TMP_FontAsset.CreateFontAsset(Load<Font>(MailRes+"Fonts/MailCount.ttf"),72,6,
+                GlyphRenderMode.SDFAA,512,512,AtlasPopulationMode.Dynamic,false);
+            if(!asset.TryAddCharacters("0123456789,_ "))throw new InvalidDataException("Missing Dinmed number glyphs.");
+            asset.name="DinmedNumbers";
+            asset.atlasPopulationMode=AtlasPopulationMode.Static;
+            asset.atlasTexture.name="DinmedNumbers Atlas";
+            asset.material.name="DinmedNumbers Material";
+            AssetDatabase.CreateAsset(asset,path);
+            AssetDatabase.AddObjectToAsset(asset.atlasTexture,asset);
+            AssetDatabase.AddObjectToAsset(asset.material,asset);
+            return asset;
+        }
+
+        private static void FormationRosterRule(RectTransform directory)
+        {
+            // pvp_ready.csb places two mirrored scale-nine bars at the same inner endpoint.
+            foreach(bool upper in new[]{true,false})
+            {
+                var half=Area(directory,upper?"Upper roster edge":"Lower roster edge",0,upper?0:.5f,0,.5f);
+                var square=Area(half,"Rule length",0,0,0,1);
+                var fitter=square.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;
+                fitter.aspectRatio=1;
+                var line=Area(square,"Gold edge",0,.5f,1,0);
+                line.sizeDelta=new Vector2(0,25.5f);
+                line.localRotation=Quaternion.Euler(0,0,upper?90:-90);
+                Paint(line,Art("_bar_4"),new Color32(146,109,62,255),sliced:true).pixelsPerUnitMultiplier=1f/1.5f;
+            }
+        }
+
+        private static void BuildFormationRename(RectTransform scene,List<(string,Object)> keys)
+        {
+            var layer=Area(scene,"Rename squad dialog",0,0,1,1);
+            Paint(layer,null,Color.clear,true);
+            var panel=TowerPoint(layer,"Team name",.5f,.49f,744,523);
+            Paint(panel,TowerArt("_box_r_w2"),new Color32(4,8,14,255),true,true);
+            Picture(panel,"Blue gradient",Art("renew_popup_bg_alpha"),0,0,1,1).type=Image.Type.Sliced;
+            Text(panel,"Title","tower.rename_title",39,.07f,.068f,.86f,.13f,Color.white,TextAlignmentOptions.Center);
+            NativeRule(panel,"Title divider",.063f,.192f,.874f,.022f,new Color32(210,210,210,144));
+            var input=Input(panel,"Team name input",null,16,.124f,.25f,.75f,.143f);
+            // TMP limits UTF-16 code units. Preserve surrogate pairs for the account's 14-character names.
+            input.characterLimit=28;
+            var plate=(Image)input.targetGraphic;
+            plate.sprite=Art("_box_w4");
+            plate.color=Color.white;
+            input.textComponent.color=new Color32(31,30,26,255);
+            var hint=Text(panel,"Name rules","tower.rename_rules",24,.09f,.442f,.82f,.21f,Mist,TextAlignmentOptions.Center,true);
+            keys.Add(("renameRules",hint));
+            keys.Add(("renameCancel",InventoryAction(panel,"Cancel","arena.cancel",29,.12f,.742f,.37f,.16f,out _,"Gold")));
+            keys.Add(("renameConfirm",InventoryAction(panel,"Confirm","arena.confirm",29,.505f,.742f,.37f,.16f,out _,"Green")));
+            keys.Add(("renameDialog",layer.gameObject));
+            keys.Add(("renameInput",input));
+            layer.gameObject.SetActive(false);
+        }
         // Cocos hit areas and square badges use the same height-based design units as the source.
         private static RectTransform TowerPoint(RectTransform parent, string name, float x, float y, float w, float h)
         {
@@ -73,14 +135,18 @@ namespace AstralOath.Editor
             Text(header,"Arena","tower.title",37,.049f,.09f,.35f,.82f);
             DirectoryRule(header,"Header edge",.995f,100);
             var squad=Area(scene,"Squad navigation",0,.092f,.096f,.908f);
-            Paint(squad,null,new Color32(10,24,42,234));
+            var squadBacking=Picture(squad,"Squad list backdrop",Art("_box_blue2"),0,0,1,1);
+            squadBacking.type=Image.Type.Sliced;
+            squadBacking.pixelsPerUnitMultiplier=1f/1.5f;
+            squadBacking.rectTransform.localScale=new Vector3(-1,1,1);
+            squadBacking.color=new Color32(255,255,255,127);
             var squads=Scroll(squad,"Squads",0,0,1,.827f);
             squads.content.GetComponent<VerticalLayoutGroup>().spacing=0;
             keys.Add(("squads",squads));
             var squadRow=Area(squad,"Squad template",0,0,1,.092f);
             squadRow.gameObject.AddComponent<LayoutElement>().preferredHeight=90;
             var squadButton=Button(squadRow,null,Color.clear);
-            var selected=Picture(squadRow,"Selected squad",TowerArt("_tap_select_blue3"),0,0,1,1);
+            var selected=Picture(squadRow,"Selected squad",InventoryArt("_tap_select_blue"),0,0,1,1);
             var squadLabel=Text(squadRow,"Squad name",null,27,.035f,0,.93f,1,Mist,TextAlignmentOptions.Center);
             Bind(squadRow,("choose",squadButton),("selection",selected),("name",squadLabel));
             squadRow.gameObject.SetActive(false);keys.Add(("squadRow",squadRow.gameObject));
@@ -93,10 +159,6 @@ namespace AstralOath.Editor
             pen.gameObject.AddComponent<CanvasGroup>();
             keys.Add(("rename",Button(pen,CommonArt("_btn_small_black"),Color.white)));
             Picture(pen,"Quill",TowerArt("icon_menu_name_set"),.10f,.10f,.80f,.80f,true);
-            var rename=Input(scene,"Edit squad name","tower.squad_name",25,.006f,.103f,.089f,.070f);
-            rename.characterLimit=24;
-            rename.gameObject.SetActive(false);
-            keys.Add(("renameInput",rename));
             var x=new[]{.329f,.253f,.244f,.174f};
             var foot=new[]{.528f,.618f,.442f,.534f};
             foreach(bool enemy in new[]{false,true})
@@ -129,23 +191,56 @@ namespace AstralOath.Editor
                     var levelBadge=PlaceLevelBadge(tag,.352f,.13f,.276f,.74f);
                     SetTowerBadgeFrame(levelBadge);
                     keys.Add((team+"Level"+i,levelBadge));
+                    if(!enemy)
+                    {
+                        foreach (var (node,key,sprite,layerIndex) in new[]{
+                            ("Glow fill","glowFill","ui_hero_position_fill",1),
+                            ("Glow ring","glow","ui_hero_position_ring",2),
+                            ("Glow edge","glowLine","ui_hero_position_line",3)})
+                        {
+                            var flare=Picture(pad,node,TowerArt(sprite),-.075f,-.195f,1.15f,1.39f,true);
+                            flare.rectTransform.SetSiblingIndex(layerIndex);
+                            flare.color=Color.clear;
+                            keys.Add((key+i,flare));
+                        }
+                        keys.Add(("seat"+i,modelSeat));
+                    }
                 }
+            }
+            // Sibling controls draw above the overlapping characters.
+            for(int i=0;i<4;i++)
+            {
+                var commands=TowerPoint(scene,"Position actions "+i,x[i],foot[i],268,110);
+                var change=Button(Area(commands,"Swap",.258f,-1.25f,.481f,1.17f),DraftSprite("hero_config_btn_change"),Color.white);
+                var remove=Button(Area(commands,"Remove",-.005f,-1.11f,.481f,1.17f),TowerArt("hero_config_btn_remove"),Color.white);
+                var inspect=Button(Area(commands,"Inspect",.532f,-1.11f,.481f,1.17f),TowerArt("hero_config_btn_detail"),Color.white);
+                keys.Add(("change"+i,change));keys.Add(("remove"+i,remove));keys.Add(("inspectAlly"+i,inspect));
+                keys.Add(("commands"+i,commands.gameObject));
+                commands.gameObject.SetActive(false);
             }
             // pvp_team_formation.csb sizes the VS image itself (including its transparent border) at 207 square.
             Paint(TowerPoint(scene,"Versus",.466f,.56f,310.5f,310.5f),Art("_battle_pvp_icon_vs"),Color.white).preserveAspect=true;
             var directory=Area(scene,"Owned heroes",.817f,.092f,.183f,.908f);
             Paint(directory,null,Black(.55f));
-            VerticalRule(directory,"Roster edge",0,.017f,.027f,.95f,new Color32(129,101,64,190));
-            var order=Area(directory,"Sort owned heroes",.053f,.012f,.417f,.061f);
-            keys.Add(("sort",Button(order,Art("_box_r_op80"),Color.white)));
-            keys.Add(("order",Text(order,"Sort label","tower.power_order",23,.035f,0,.93f,1,Mist,TextAlignmentOptions.Center)));
-            var search=Input(directory,"Search heroes","arena.search",24,.52f,.01f,.46f,.072f);
-            ((Image)search.targetGraphic).sprite=Art("_box_r_op80");
-            search.textComponent.color=Color.white;
-            search.placeholder.color=Mist;
-            Place(search.textViewport,.29f,.04f,.69f,.92f);
-            Picture((RectTransform)search.transform,"Magnifier",Art("cm_icon_etczoomer"),.037f,.13f,.21f,.74f,true);
-            keys.Add(("query",search));
+            FormationRosterRule(directory);
+            var order=Area(directory,"Sort owned heroes",.030f,.012f,.473f,.061f);
+            keys.Add(("sort",Button(order,null,Color.clear)));
+            Picture(order,"Filter icon",Art("_sorting2"),.01f,.16f,.17f,.68f,true);
+            var orderLabel=Text(order,"Sort label","arena.draft.filter.power",23,.20f,0,.61f,1,Mist,TextAlignmentOptions.MidlineLeft);
+            orderLabel.enableAutoSizing=true;
+            orderLabel.fontSizeMin=14;orderLabel.fontSizeMax=23;
+            keys.Add(("order",orderLabel));
+            keys.Add(("orderPowerIcon",Picture(order,"Combat power",TowerArt("cm_icon_etcbp"),.78f,.18f,.18f,.64f,true)));
+            var searchButton=Button(Area(directory,"Search heroes",.52f,.01f,.46f,.072f),CommonArt("_btn_small_black"),Color.white);
+            PressSmallBlack(searchButton);
+            var searchBar=(RectTransform)searchButton.transform;
+            Picture(searchBar,"Magnifier",Art("cm_icon_etczoomer"),.037f,.13f,.21f,.74f,true);
+            keys.Add(("search",searchButton));
+            keys.Add(("searchCaption",Text(searchBar,"Search caption","arena.search",24,.27f,0,.67f,1,Mist,TextAlignmentOptions.Center)));
+            var search=NestedHeroSearch(scene,true);
+            keys.Add(("searchPanel",search));
+            keys.Add(("query",search.Require<TMP_InputField>("input")));
+            keys.Add(("filters",NestedRosterFilter(scene,true)));
             var list=InventoryScroll(directory,"Owned hero list",0,.074f,1,.926f);
             list.gameObject.AddComponent<FocusedRosterScroll>().enabled=false;
             keys.Add(("list",list));keys.Add(("row",NestedHeroRosterCard(directory)));
@@ -165,9 +260,16 @@ namespace AstralOath.Editor
             var swap=Area(footer,"Change positions",.239f,.125f,.072f,.316f);
             keys.Add(("swap",Button(swap,CommonArt("_btn_small_black"),Color.white)));
             keys.Add(("swapIcon",Picture(swap,"Formation",TowerArt("hero_dedi_p_1"),.13f,.13f,.74f,.74f,true)));
-            Text(footer,"Combat power","tower.team_power",26,.345f,.10f,.31f,.16f,new Color32(100,171,222,255));
-            Picture(footer,"Team symbol",TowerArt("cm_icon_etcbp"),.319f,.098f,.025f,.13f,true);
-            keys.Add(("teamSize",Text(footer,"Team combat power",null,49,.318f,.245f,.40f,.21f,Color.white)));
+            var powerBlue=new Color32(51,152,238,255);
+            Text(footer,"Combat power","tower.team_power",26,.35f,.10f,.31f,.16f,powerBlue);
+            Picture(footer,"Team symbol",TowerArt("cm_icon_etcbp"),.326f,.098f,.025f,.13f,true).color=powerBlue;
+            var power=Text(footer,"Team combat power",null,70,.326f,.218f,.40f,.26f,Color.white);
+            power.font=FormationPowerFont();
+            power.fontSharedMaterial=power.font.material;
+            power.fontStyle=FontStyles.Bold;
+            power.overflowMode=TextOverflowModes.Overflow;
+            power.enableAutoSizing=false;
+            keys.Add(("teamSize",power));
             keys.Add(("opponentRank",Text(footer,"Opponent rank",null,36,.73f,.024f,.26f,.17f,orange,TextAlignmentOptions.MidlineRight)));
             keys.Add(("title",Text(footer,"Opponent stage",null,29,.72f,.186f,.27f,.14f,Color.white,TextAlignmentOptions.MidlineRight)));
             keys.Add(("enemyInfo",Text(footer,"Opponent tier",null,26,.71f,.33f,.28f,.14f,Gold,TextAlignmentOptions.MidlineRight)));
@@ -176,21 +278,20 @@ namespace AstralOath.Editor
             Picture(footer,"Win streak plus",RosterArt("_plus"),.013f,.632f,.035f,.18f,true);
             keys.Add(("reward",Text(footer,"First clear reward",null,23,.061f,.724f,.30f,.16f,Color.white)));
             keys.Add(("feedback",Text(footer,"Formation feedback",null,22,.335f,.565f,.34f,.27f,Mist,TextAlignmentOptions.Center)));
-            var start=InventoryAction(scene,"Battle start","tower.start",31,.589f,.873f,.164f,.091f,out var startText,"GreenCost");
-            Place(startText.rectTransform,.515f,0,.467f,1);
+            var startHost=TowerPoint(scene,"Battle command",.677f,.92f,378,108);
+            var start=InventoryAction(startHost,"Battle start","tower.start",31,0,0,1,1,out var startText,"GreenCost");
+            Place(startText.rectTransform,.455f,0,.516f,1);
             startText.enableWordWrapping=false;
             startText.enableAutoSizing=true; startText.fontSizeMax=31; startText.fontSizeMin=22;
             var cost=start.GetComponent<BindingMap>();
+            Place(cost.Require<Image>("costPlate").rectTransform,.119f,.21f,.338f,.605f);
+            Place(cost.Require<Image>("costIcon").rectTransform,.015f,.11f,.206f,.747f);
+            Place(cost.Require<GameText>("cost").rectTransform,.185f,.155f,.245f,.70f);
             cost.Require<Image>("costIcon").sprite=TowerArt("token_pvpkey");
             RecordInventoryButton(start.gameObject);
             keys.Add(("confirm",start));keys.Add(("startLabel",cost.Require<GameText>("label")));
             keys.Add(("flagCost",cost.Require<GameText>("cost")));
-            var quick=Area(scene,"Quick battle mode",.760f,.876f,.042f,.087f);
-            keys.Add(("quick",Button(quick,CommonArt("_btn_small_black"),Color.white)));
-            var quickSelected=Picture(quick,"Quick mode selected",CommonArt("_btn_small_white"),0,0,1,1);
-            quickSelected.type=Image.Type.Sliced;
-            quickSelected.enabled=false;keys.Add(("quickSelected",quickSelected));
-            keys.Add(("quickIcon",Picture(quick,"Quick battle",TowerArt("icon_menu_quick"),.11f,.11f,.78f,.78f,true)));
+            BuildFormationRename(scene,keys);
 
             var history=Area(overlay,"First clear",0,0,1,1);
             keys.Add(("history",history.gameObject));

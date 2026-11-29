@@ -36,10 +36,13 @@ namespace AstralOath.Client.FoundationDemo
                 bool verifyMail = StartupNavigation.MailVerificationRequested;
                 bool verifySocial = SocialPlayerSmoke.Requested;
                 bool verifyArenaPresentation = StartupNavigation.ArenaPresentationVerificationRequested;
-                if (context.ShowHome || verifySummon || verifyRoom || verifyEquipment || verifyMail || verifySocial || verifyArenaPresentation)
+                bool verifyTowerBattle = StartupNavigation.TowerBattleVerificationRequested;
+                if (context.ShowHome || verifySummon || verifyRoom || verifyEquipment || verifyMail || verifySocial || verifyArenaPresentation || verifyTowerBattle)
                 {
                     var navigation = await StartupNavigation.StartAsync(context, scope);
-                    if (verifyArenaPresentation)
+                    if (verifyTowerBattle)
+                        navigation.StartTowerBattleVerification(scope.Token);
+                    else if (verifyArenaPresentation)
                         navigation.StartArenaPresentationVerification(scope.Token);
                     else if (verifySocial)
                         navigation.StartSocialVerification(scope.Token);

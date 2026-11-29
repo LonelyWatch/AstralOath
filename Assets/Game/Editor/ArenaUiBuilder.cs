@@ -54,6 +54,8 @@ namespace AstralOath.Editor
             ("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab", AstralOath.Client.PlayerProfile.PlayerProfile.Address),
             (HeroInformationPath, HeroInformation.Address),
             (ArtifactInformationPath, ArtifactInformation.Address),
+            (AttendancePath, MerurinAttendance.Address),
+            (AttendanceArtPath, MerurinAttendanceArt.Address),
             ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab", AstralOath.Client.ChannelChat.ChannelChat.Address),
             ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab", AstralOath.Client.ChannelChat.ChatEntry.Address),
             (ArenaTowerPath, ArenaTower.Address),
@@ -91,6 +93,7 @@ namespace AstralOath.Editor
             BuildInventoryAssets();
             GenerateChannelChat();
             BuildTowerShopAssets();
+            BuildAttendanceAssets();
             ConfigureCollectors();
             BuildStartupScene();
             Validate();

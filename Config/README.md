@@ -1,5 +1,7 @@
 # 配置源表与生成
 
+梅露铃签到的 28 天日程、图标、奖励数量及中文说明由 Host 随包读取。[签到配置](Attendance/README.md)
+
 普通竞技场的 [关卡与段位](ArenaTower/catalog.json) 是 Host 嵌入的配置源。100 份历史防守观察、角色替用规则和新手难度曲线见 [竞技场关卡说明](ArenaTower/README.md)。重新采集观察表和编辑运行时参数是两项独立操作。
 
 游戏内邮件目录以 [Mail/catalog.json](Mail/catalog.json) 为唯一编辑源，包含类型、发件人、受支持资源、确定性礼包和用途模板。Host直接嵌入并在加载时验证，客户端读取 `/api/mail/catalog` 的安全目录，不复制第二套发奖规则；字段、冻结与项目行动力边界见 [Mail说明](Mail/README.md)。这份JSON不经过Luban，修改后必须重新发布Host并运行Mail目录/事务回归。已投递邮件继续按冻结规格发奖。
