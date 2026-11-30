@@ -49,3 +49,13 @@ MySQL 服务端全量测试 715 项通过，零失败、零跳过。将四星上
 - 养成、消耗及发放的事务入口在 [InventoryStore.Growth.cs](../../Server/Host/Inventory/InventoryStore.Growth.cs) 和 [InventoryStore.GrowthActions.cs](../../Server/Host/Inventory/InventoryStore.GrowthActions.cs)。初始价格与升级经验写入 [032 服务端配置迁移](../../Server/Host/Foundation/Migrations/032_hero_growth_seed.sql)，上限在 [034 服务端配置迁移](../../Server/Host/Foundation/Migrations/034_hero_growth_limits.sql)。
 - 背包与养成分别从 [GrowthBag Binder](../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.GrowthBag.cs) 与 [Growth Binder](../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.Growth.cs) 进入。公用顶栏见 [AccountHeader.prefab](../../Assets/Game/Modules/Home/Res/Prefab/AccountHeader.prefab) 和 [AccountHeader.cs](../../Assets/Game/Modules/Home/Scripts/AccountHeader.cs)。
 - 战斗统计使用 [BattleResultBinder.cs](../../Assets/Game/Modules/BattleScene/Scripts/BattleResultBinder.cs) 和 [WindowFade.cs](../../Assets/Game/Common/HotUI/WindowFade.cs)。关卡的成员、职责、出手安排和装备档位从 [formations.csv](../../Config/ArenaTower/formations.csv) 编辑。
+
+## Windows 本机包
+
+R56 复用 R52 Windows x64 母包 0.1.28。构建前已核对源与 Unity 镜像，最终构建 ID 为 `154071b15ded4be8957e92ec4d154962`，源码提交 `88e5bf2f2334`。开发机试玩 ZIP 共 165 项、2,488,658,160 字节，含 110 个签名清单文件，SHA-256 为 `922fa5fe7937a6ead5d7577001d3e787f3a7b9b2ca4ece21aa6ffe65747036f3`。[本机试玩入口](../../.artifacts/windows-r52/独立试玩.cmd) · [R56 完整 ZIP](../../.artifacts/windows-r56/AstralOath-R56-Windows.zip) · [归档回执](../../.artifacts/windows-r56/archive.json)
+
+本机原有入口使用原端口 7852、5392，R52–R55 启动器均已指向 R56。对比 R55 与 R56 的签名清单，20 个文件的路径或哈希变化，合计 340,576,061 字节。切换期间先停止写入、备份，恢复演练和实库迁移至 034 时核对了全部 65 张原有表的内容摘要。[实库升级记录](../../.artifacts/arena-r56/r56-inplace-upgrade.json) · [切换停写与备份记录](../../.artifacts/arena-r56/r56-fenced-backup.json)
+
+原母包的自动下载入口实际从 R55 安装了 R56。桌面指针为 `56/55`，110 个已安装文件的长度及 SHA-256 均与签名清单一致。播放器冷启动记录为 `ASTRAL_CODE_BOOT_OK release=56 recovered=False`。[母包运行日志](../../.artifacts/r56-verification/native-original/install-auto.log) · [逐文件安装核验回执](../../.artifacts/r56-verification/native-installed-content.json)
+
+同一 Windows 播放器以 1920×1080 连接隔离服，截取英雄背包、装备背包和六帧强化界面。穿戴后生命由 263 变为 343，卸下后恢复至 263，强化到 +15 后正常退出。两张背包实拍均能看到金币、天空石和置灰的通知与邮件按钮。主页的系统窗口采集两次未返回画面，昵称描边采用前文的 Unity 实际运行截图验收。[英雄背包实拍](../../.artifacts/equipment-player/1307517772034b1b8a7cb951ae03661f/captures/bag-hero-tabs.png) · [装备背包实拍](../../.artifacts/equipment-player/1307517772034b1b8a7cb951ae03661f/captures/bag-equipment-tabs.png) · [Windows 播放器实测回执](../../.artifacts/equipment-player/1307517772034b1b8a7cb951ae03661f/verified.json)

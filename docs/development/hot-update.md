@@ -2,7 +2,7 @@
 
 英雄养成版本将共享窗口渐变置于独立的 `AstralOath.Client.UI` 业务程序集。[程序集清单](../../Config/HotUpdate/assemblies.json)在战斗和页面程序集之前装载它，原稳定启动层通过原有业务入口启动。育成物品、经验、星级上限和消费价目由游戏服务的 SQL 配置读取。更新客户端资源时同步发布与这批接口及战斗规则匹配的 Host。[本轮验收](../delivery/2026-11-30-hero-growth-and-arena.md)
 
-本机原试玩入口现接入签名内容 R55，继续使用 Windows 0.1.28 母包和同一玩家库。R55 包含签到配置表和战斗统计服务端更新；归档工具以母包内置公钥验证资源并逐项核验 ZIP。升级或回滚本机入口的命令见[本机工具](../../Tools/LocalPlay/README.md)，[版本回执及包](../delivery/2026-11-29-attendance-arena-followup.md#windows-本机包)记录当前交付。
+本机原试玩入口现接入签名内容 R56，继续使用 R52 的 Windows 0.1.28 母包。原游戏服务与内容服务已切到 R56，迁移至 034，保存原库 65 张表的数据。升级或回滚入口的命令见[本机工具](../../Tools/LocalPlay/README.md)，[版本回执及包](../delivery/2026-11-30-hero-growth-and-arena.md#windows-本机包)记录当前交付。
 
 R54 增加竞技场初始行动表现所需的可选快照，沿用 R53 的 029 数据库结构。升级前已备份并恢复核验包含签到记录的 63 张业务表，再切换原游戏与更新端口。[R54 交付及实机验证](../delivery/2026-11-29-arena-entry-and-attendance.md#r54-开场行动)
 
