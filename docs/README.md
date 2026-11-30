@@ -1,5 +1,7 @@
 # 新会话接手入口
 
+[R56 英雄养成、背包和竞技场截图对比报告](delivery/2026-11-30-hero-growth-and-arena.html)
+
 [竞技场重做的原版、R49 修前及新版实拍对照](delivery/2026-11-29-arena-visual-rework.md)
 
 [竞技场百关、商店和五星频道播报的配置、对照与实测](delivery/2026-11-28-arena-tower-shop.md)

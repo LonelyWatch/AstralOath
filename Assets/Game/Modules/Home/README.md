@@ -2,6 +2,8 @@
 
 ## 顶栏与背包材料
 
+[R56 逐项截图复核](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html)可分别查看背包、灵药选人、英雄养成与逐页顶栏。材料按 00:23 选中成长材料的原帧核对，长按技能按 00:50 的展开状态核对。
+
 主页、背包、英雄和养成页，以及竞技场目录、编队和模拟战目录都嵌套 `AccountHeader.prefab`。页面决定资源种类与按钮状态，资源数来自服务端钱包。神器页增加知识粉末，技能页增加魔罗戈拉。主页名牌使用启用 `OUTLINE_ON` 的 TMP 移动端材质，在亮色角色背景上也显示黑色字缘。依据为 11 月 30 日录像的 00:00、00:06、00:18、01:38、01:57、02:54、03:09、03:48 与 03:54。[逐页对照](../../../../.artifacts/hero-growth-review/after/header-compare.jpg)
 
 背包的材料和消耗品读取服务端库存。材料分栏沿用 `BagFilterTab.prefab`，物品格沿用装备格预制，右侧展示选中物品的说明、持有数和可用操作。两种灵药分别筛选未满六星与已六星但未满六觉的英雄。选人后显示该实例的立绘、职业、星级和技能，确认后由服务端写入并刷新库存。00:24、00:39、00:46 和 01:10 的原片与受控运行截图在同一验收目录。[材料](../../../../.artifacts/hero-growth-review/after/bag-materials-compare.jpg) · [消耗品](../../../../.artifacts/hero-growth-review/after/bag-tools-compare.jpg) · [飞翔灵药](../../../../.artifacts/hero-growth-review/after/bag-potion-ascend-compare.jpg) · [觉醒灵药](../../../../.artifacts/hero-growth-review/after/bag-potion-awaken-compare.jpg)
