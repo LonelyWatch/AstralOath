@@ -84,10 +84,15 @@ def main():
     stars = list(particles(emitters, int(emitter["delay"]) / 1000))
     art, _ = decode_sct(effect.with_suffix(".sct").read_bytes())
     star, _ = decode_sct((args.source / emitters[0]["textureFileName"]).read_bytes())
+    canvas, frames = encode_quads(art, star, samples, stars)
+    canvas.save(OUT / "ui_calendar_eff.png")
+    (OUT/"ui_calendar_eff.bytes").write_bytes(frames)
+
+
+def encode_quads(art, star, samples, stars):
     canvas = Image.new("RGBA", (max(art.width, star.width), art.height + star.height + 4))
     canvas.paste(art, (0,0))
     canvas.paste(star, (0,art.height+4))
-    canvas.save(OUT / "ui_calendar_eff.png")
     regions = []
     def quad(uv, rgba, transform):
         if uv not in regions:
@@ -118,8 +123,7 @@ def main():
         frames.append(struct.pack("<H",len(quads)) + b"".join(quads))
     result = struct.pack("<3i",FPS,len(frames),len(regions))
     result += b"".join(struct.pack("<8f",*region) for region in regions)
-    (OUT/"ui_calendar_eff.bytes").write_bytes(result + b"".join(frames))
-    print(f"Calendar CFX: {len(frames)} frames, {len(regions)} UV regions, {len(stars)} source particles")
+    return canvas, result + b"".join(frames)
 
 if __name__ == "__main__":
     main()

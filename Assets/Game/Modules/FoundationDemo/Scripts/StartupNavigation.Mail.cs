@@ -127,6 +127,7 @@ namespace AstralOath.Client.FoundationDemo
                 scope.Token.ThrowIfCancellationRequested();
                 BindMailEntries(parent.gameObject, scope, bound);
                 BindChatEntries(parent.gameObject, scope, chatBound);
+                BindAccountHeaders(scope);
             });
         }
 

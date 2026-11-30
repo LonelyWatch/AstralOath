@@ -23,6 +23,7 @@ namespace AstralOath.Client.Home
         internal RectTransform ArenaNavigation => Bindings.Require<RectTransform>("arenaNavigation");
         public GameText ArenaLabel => Bindings.Require<GameText>("arenaLabel");
         public GameText Profile => Bindings.Require<GameText>("profile");
+        public Image ProfileAccountMark => Bindings.Require<Image>("profileAccountMark");
         public GameButton DisplayMode => Bindings.Require<GameButton>("displayMode");
         public GameText DisplayModeLabel => Bindings.Require<GameText>("displayModeLabel");
         public override void Validate() { _ = Arena; _ = ArenaLabel; _ = ArenaNavigation; _ = Profile; _ = DisplayMode; _ = DisplayModeLabel; _ = More; _ = Bag; _ = LobbyPortrait;_ = Summon;_ = ProfileOpen;_ = ProfileAvatar;_ = ProfileFrame;_ = ProfileRank;_ = ProfileExperiencePercent;_ = ProfileExperienceFill;foreach(var id in HomeFeatureLabels.Main)_=Feature(id); }

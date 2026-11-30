@@ -1,5 +1,29 @@
 # Home
 
+## 顶栏与背包材料
+
+主页、背包、英雄和养成页，以及竞技场目录、编队和模拟战目录都嵌套 `AccountHeader.prefab`。页面决定资源种类与按钮状态，资源数来自服务端钱包。神器页增加知识粉末，技能页增加魔罗戈拉。主页名牌使用启用 `OUTLINE_ON` 的 TMP 移动端材质，在亮色角色背景上也显示黑色字缘。依据为 11 月 30 日录像的 00:00、00:06、00:18、01:38、01:57、02:54、03:09、03:48 与 03:54。[逐页对照](../../../../.artifacts/hero-growth-review/after/header-compare.jpg)
+
+背包的材料和消耗品读取服务端库存。材料分栏沿用 `BagFilterTab.prefab`，物品格沿用装备格预制，右侧展示选中物品的说明、持有数和可用操作。两种灵药分别筛选未满六星与已六星但未满六觉的英雄。选人后显示该实例的立绘、职业、星级和技能，确认后由服务端写入并刷新库存。00:24、00:39、00:46 和 01:10 的原片与受控运行截图在同一验收目录。[材料](../../../../.artifacts/hero-growth-review/after/bag-materials-compare.jpg) · [消耗品](../../../../.artifacts/hero-growth-review/after/bag-tools-compare.jpg) · [飞翔灵药](../../../../.artifacts/hero-growth-review/after/bag-potion-ascend-compare.jpg) · [觉醒灵药](../../../../.artifacts/hero-growth-review/after/bag-potion-awaken-compare.jpg)
+
+两种灵药的选人窗口和竞技场共用 `HeroRosterFilter.prefab` 与 `RosterFilterControls`。录像 00:51 的飞翔灵药按实例当前的 5、4、3、2 星、属性、职业和技能效果筛选。01:11.5 的觉醒灵药只列出已经六星的英雄，采用较窄的属性与职业筛选面板，可按属性、获得顺序、职业、名称和战斗力排序。长按当前英雄的技能图标会打开通用技能说明，放开即收回。[飞翔灵药筛选](../../../../.artifacts/hero-growth-review/after/bag-filter-ascend-compare.jpg) · [觉醒灵药筛选](../../../../.artifacts/hero-growth-review/after/bag-filter-awaken-compare.jpg) · [觉醒灵药技能](../../../../.artifacts/hero-growth-review/after/bag-skill-awaken-compare.jpg)
+
+服务端确认消耗后，两种灵药按用户指定复用花升星的光效、声音和结果页。飞翔灵药显示实际星数变化，觉醒灵药显示觉醒阶数变化。关闭结果后返回消耗品，当前药品还有库存时保留选中。原录屏分别在 01:02 和 01:12.5 退出选人，两种药的成功演出以 02:42–02:45.5 的花升星为参考。[飞翔灵药结果](../../../../.artifacts/hero-growth-review/after/bag-ascend-result-compare.jpg) · [觉醒灵药结果](../../../../.artifacts/hero-growth-review/after/bag-awaken-result-compare.jpg)
+
+## 持有英雄的养成
+
+从英雄列表左栏第一个页签查看当前英雄的等级、经验、三项技能与养成入口。装备页和英雄页共用中部刻印查看按钮。开放型与自身两列读取当前英雄的 `HomeHeroArt.Imprint`，显示各品级对应数值；长按技能图标使用通用技能说明预制。11 月 30 日参考录像中，01:43 展示刻印说明，01:54 展示英雄页。画面角色为莉莉贝，项目验收账号以拉斯为例。[刻印原帧](../../../../.artifacts/hero-growth-review/reference/103.jpg) · [英雄页原帧](../../../../.artifacts/hero-growth-review/reference/114.jpg)
+
+三种企鹅支持逐个放入、移除、清空和按持有量补满。经验条与跨级预览使用服务器的逐级经验表。当前星级达到等级上限后进入升星页，显示该星级所需的花、数量、库存和金币，也可选择飞翔的灵药。属性比较同时计入实际装备、神器、已觉醒节点和等级。操作成功后，升等和升星结果展示立绘、前后等级或星级，以及战斗力、攻击、防御、生命四项数值和差额。录像 02:04–02:08 展示企鹅槽依次亮起，02:13.8–02:14.2 可见结果条淡入，02:42.8 为升星确认。[选材连续帧](../../../../.artifacts/hero-growth-review/reference/penguin-selection-frames.jpg) · [升等弹板过渡](../../../../.artifacts/hero-growth-review/reference/level-success-frames.jpg) · [升等结果原帧](../../../../.artifacts/hero-growth-review/reference/136.jpg)
+
+育成与技能页复用 `hero_enchant_circle.cfx` 的 Spine 入场、循环与叠加粒子。法阵加色层只累计 RGB，以免离屏立绘出现方形底。打开育成页使用原音 `ui/unit_upgrade/enter`，普通企鹅升级和花升星使用 `ui/hero_grow_02_levelup`。与原录音轨对齐的三个提交点为 02:14.437、02:24.634、02:42.767。
+
+花升星的金色五角花托来自 `uieff_char_promotion_star.cfx`。两条镜像金线、中心亮星、光束、波纹与火花随同一个花位显示。服务端确认扣花与金币后，花托金光与英雄身后的原版法阵同步播放。法阵 loop 的 5.83–7.83 秒原生扫描在约 6.57 秒交叠，确保快速确认也能看到完整亮环，然后展示新的最高等级及属性差。星级上限的预览和结果使用服务端配置。原片 02:42–02:47 可核对按钮按下、花位起光与结果条出现的先后。[花升星原片连续帧](../../../../.artifacts/hero-growth-review/reference/bloom-success-sequence.jpg) · [法阵原片、调整前后对照](../../../../.artifacts/hero-growth-review/after/bloom-ring/promotion-ring-comparison.jpg)
+
+觉醒页从原资源 `zodiac2/wnd_*.csb` 读取十二星座各自的六个大节点、六颗路径星与连线坐标。节点图标取当前英雄的元素与技能，改变量取服务器下发的逐阶数据。觉醒灵药一次完成合资格六星英雄的六阶觉醒。用户已确认两种灵药的成功演出沿用花升星，背包和养成页共用花托金光、原声和结果板，分别显示该英雄实际增加的星数或觉醒阶数。技能强化的分阶明细列出每一阶的效果、魔罗戈拉和金币。收到加点成功回包后，所选图标播放源文件 `ui_skill_enchant_eff.cfx` 的青蓝闪光和两组粒子（延时 0、170 毫秒）。技能加点经服务端确认后播放一次项目通用确认音（ui/ok，UiAccept）；按下、拒绝及等待重试期间保持静音。两种灵药演出复用育成星空底，肖像相机按窗口宽高比满屏。网络超时后的原地重试沿用同一操作号，服务端明确拒绝时重读英雄与库存。[觉醒节点原帧](../../../../.artifacts/hero-growth-review/reference/175.jpg) · [技能分阶费用原帧](../../../../.artifacts/hero-growth-review/reference/196.5.jpg) · [与项目界面逐页比对](../../../../.artifacts/hero-growth-review/after/hero-growth-comparison.jpg)
+
+原素材登记在 `Res/Textures/Inventory/Growth/source-manifest.json`，运行 `.tools/character-assets/Scripts/python.exe Tools/Arena/ImportHeroGrowthArt.py --check` 可核对 PNG；用 Unity 生成器 `ArenaUiBuilder.GenerateGrowthEntryPages` 生成嵌套界面和英雄原画配置。真实本地服务操作用例为 `HeroInventoryOnlineTests.GrowthPagesOpenForTheSameOwnedHeroAndPersistPenguinAndSkillCosts`，截图在隔离账号上采集。原录像来源为用户提供的 2026-11-30 文件，发布日期与播放器倍速未提供。
+
 梅露铃签到按 11 月 29 日录像 00:05–00:20 制作。页面复用原 `calendar.csb` 所指的纸张 `z_merurin_bg`、送货员 `npc1004` 的待机骨骼与通用蓝色按钮。28 个格子是同一 `MerurinAttendanceDay` 的实例，按服务端返回的日期展示盖章、奖励数量及品质底色。按住奖励图标约 0.45 秒显示通用物品说明，松手或移出收起。轻触不打开说明。原录像的账号进度为 2/28，项目展示各自账号进度。[签到日历、确认与复看参考帧](../../../../.artifacts/arena-entry-fix/reference/attendance-ui.jpg)
 
 签到日历和领取事务都从服务端 MySQL 的 `merurin_attendance_reward_config` 和 `merurin_attendance_item_config` 读取。客户端的 MerurinAttendanceArt 只登记已发包的图片，用回执里的图标键选择，缺图时显示补给箱占位。奖励次数和数量仍以服务器回执为准。[配置说明](../../../../Config/Attendance/README.md)

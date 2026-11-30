@@ -1,0 +1,54 @@
+using System.Linq;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
+
+namespace AstralOath.Client.FoundationDemo
+{
+    internal sealed partial class StartupNavigation
+    {
+        private void BindAccountHeaders(BindingScope scope)
+        {
+            var headers = parent.GetComponentsInChildren<BindingMap>(true)
+                .Where(map => AccountHeader.TryGetPage(map, out _)).ToArray();
+            foreach (var header in headers)
+            {
+                AccountHeader.TryGetPage(header, out var page);
+                // HomeWindowBinder already owns these three buttons on its home instance.
+                if (page != AccountHeaderPage.Home && page != AccountHeaderPage.TowerFormation)
+                {
+                    var bag=header.Require<GameButton>("bag");
+                    var more=header.Require<GameButton>("more");
+                    var bell=header.Require<GameButton>("notifications");
+                    bag.FeedbackSound=GameUiFeedback.Sound.InventoryOpen;
+                    bag.BindBack(scope,()=>OpenInventory(false,scope.Token));
+                    more.FeedbackSound=GameUiFeedback.Sound.Silent;
+                    more.BindBack(scope,()=>OpenMore(scope.Token));
+                    bell.BindBack(scope,()=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token));
+                    var guide=page==AccountHeaderPage.WorldArena?"world":page==AccountHeaderPage.Tower?"tower":
+                        page==AccountHeaderPage.Bag?"bag":"hero";
+                    header.Require<GameButton>("help").BindBack(scope,()=>
+                        ShowFeatureNoticeAsync(locale.Resolve("account.header.help"),locale.Resolve("account.header.help."+guide),scope.Token));
+                }
+            }
+            if (mailSession == null || headers.Length==0) return;
+            void PaintWallet(MailSummary summary)
+            {
+                foreach (var header in headers)
+                {
+                    if (!header) continue;
+                    var wallet=summary?.balances;
+                    AccountHeader.Amount(header,"flags",wallet?.flags,wallet?.flagCap);
+                    AccountHeader.Amount(header,"conquest",wallet?.conquestPoints);
+                    AccountHeader.Amount(header,"energy",summary?.energy?.balance,summary?.energy?.naturalCap);
+                    AccountHeader.Amount(header,"gold",wallet?.gold);
+                    AccountHeader.Amount(header,"crystals",wallet?.crystals);
+                }
+            }
+            PaintWallet(mailSession.Summary);
+            mailSession.Changed+=PaintWallet;
+            scope.Add(()=>mailSession.Changed-=PaintWallet);
+        }
+    }
+}

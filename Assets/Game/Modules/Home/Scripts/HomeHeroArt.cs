@@ -28,7 +28,9 @@ namespace AstralOath.Client.Home
         public sealed class Hero
         {
             public string id, name, heroClass, elementId, zodiac;
+            public string[] filterEffects;
             public BattleCatalogData.GrowthRow growth;
+            public BattleCatalogData.AwakeningRow[] awakeningSteps;
             public Skill[] skills;
             public Imprint imprint;
             public Sprite imprintFormation;
@@ -47,5 +49,30 @@ namespace AstralOath.Client.Home
 
         public Hero[] heroes = Array.Empty<Hero>();
         public Sprite star;
+        [Serializable] public sealed class GrowthCircle
+        {
+            public TextAsset skeleton, atlas, particles;
+            public Texture2D page, particleTexture;
+        }
+        public GrowthCircle growthCircle;
+        [Serializable] public sealed class PromotionLayer
+        {
+            public string source;
+            public float xScale;
+            public TextAsset skeleton,atlas;
+            public Texture2D page;
+        }
+        [Serializable] public sealed class PromotionStar
+        {
+            public PromotionLayer[] layers;
+            public TextAsset particles;
+            public Texture2D fire;
+        }
+        public PromotionStar promotionStar;
+        [Serializable] public sealed class Constellations { public Constellation[] signs; }
+        [Serializable] public sealed class Constellation { public string sign; public Stone[] points; public Link[] edges; }
+        [Serializable] public sealed class Stone { public float x,y; public bool major; }
+        [Serializable] public sealed class Link { public float x,y,dx,dy,width; }
+        public Constellations constellations;
     }
 }

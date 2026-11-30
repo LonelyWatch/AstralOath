@@ -28,12 +28,14 @@ namespace AstralOath.Client.Mail
             bool energyFresh = value.energy != null && (Summary?.energy == null || value.energy.revision > Summary.energy.revision);
             bool clockFresh = Summary != null && value.version >= Summary.version && DateTimeOffset.TryParse(value.serverUtc, out var newClock) &&
                 (!DateTimeOffset.TryParse(Summary.serverUtc, out var oldClock) || newClock > oldClock);
-            bool balancesFresh = value.balances != null && (Summary?.balances == null || value.balances.revision > Summary.balances.revision);
+            bool balancesFresh = value.balances != null && (Summary?.balances == null || value.balances.revision > Summary.balances.revision ||
+                clockFresh && value.balances.revision == Summary.balances.revision);
             if (!mailboxFresh && !energyFresh && !balancesFresh && !clockFresh) return false;
             if (mailboxFresh)
             {
                 if (Summary?.energy != null && (value.energy == null || value.energy.revision < Summary.energy.revision)) value.energy = Summary.energy;
-                if (Summary?.balances != null && (value.balances == null || value.balances.revision < Summary.balances.revision)) value.balances = Summary.balances;
+                if (Summary?.balances != null && !balancesFresh) value.balances = Summary.balances;
+                if (Summary != null && !clockFresh) value.serverUtc = Summary.serverUtc;
                 Summary = value; minimumVersion = value.version;
             }
             else

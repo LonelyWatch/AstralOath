@@ -59,8 +59,7 @@ namespace AstralOath.Editor
             bagBindings.Add(("capacity", capacity));
             var roster = Area(root, "Hero roster", 0, 0, 1, 1);
             var rosterBindings = BuildHeroRosterLayout(roster, out var heroComposition);
-            DrawNativeTopBarIcons(Area(bag, "Bag top bar icons", 0, 0, 1, 1), dimmed: true);
-            Picture(bag, "Bag help glyph", Art("cm_hud_top_btn_help"), .112f, .013f, .043f, .067f, true);
+            PlaceAccountHeader(bag, AccountHeaderPage.Bag);
             var heading = Area(root, "Inventory header", 0, 0, 1, 1);
             var top = Area(heading, "Title bar", 0, 0, 1, .092f);
             Paint(Area(top, "Header rule", 0, .985f, 1, .015f), null, new Color32(255, 255, 255, 34));
@@ -84,6 +83,7 @@ namespace AstralOath.Editor
             bindings.AddRange(rosterBindings);
             BuildNativeArtifactManagement(root, bag, heroComposition, bindings);
             BuildOwnedEquipment(root, heroComposition, bindings);
+            BuildGrowthBag(root, bag, bindings);
             BuildEquipmentEnhancement();
             var enhancement = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(EquipmentEnhancementPath), root);
             Place((RectTransform)enhancement.transform, 0, 0, 1, 1);
@@ -92,6 +92,7 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(enhancement);
             bindings.Add(("gearEnhancement", enhancement.GetComponent<BindingMap>()));
             ApplyHeroRosterPresentation(bindings);
+            BuildHeroGrowth(root, bindings);
             Bind(root, bindings.ToArray());
             roster.gameObject.SetActive(false);
             return root.gameObject;
@@ -125,6 +126,9 @@ namespace AstralOath.Editor
             var source = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(battleCatalog));
             var baseModels=ReadRosterBaseModels();
             var growth = source.growthPresets.ToDictionary(preset => preset.id, StringComparer.Ordinal);
+            var filterData=ReadDraftFilterCatalog();
+            var effectsBySkill=filterData.effects.ToLookup(effect=>effect.skillId,StringComparer.Ordinal);
+            var filterEffects=filterData.skills.ToLookup(skill=>skill.heroId,StringComparer.Ordinal);
             var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
             var inspection = new BattleInspectionContent(source);
             var imprints = JsonUtility.FromJson<ImprintTable>(File.ReadAllText(Home + "Configs/hero-catalog-imprints.json")).heroes.ToDictionary(row => row.id);
@@ -137,6 +141,24 @@ namespace AstralOath.Editor
                 AssetDatabase.CreateAsset(catalog, HomeHeroArtPath);
             }
             catalog.star = DraftSprite("TeamBadges/cm_icon_star");
+            catalog.constellations=JsonUtility.FromJson<HomeHeroArt.Constellations>(File.ReadAllText(InventoryTextures+"Growth/constellations.json"));
+            string circlePath=InventoryTextures+"Growth/hero_enchant_circle";
+            catalog.growthCircle=new HomeHeroArt.GrowthCircle{
+                skeleton=Load<TextAsset>(circlePath+".json"),atlas=Load<TextAsset>(circlePath+".atlas.txt"),
+                particles=Load<TextAsset>(circlePath+"_pati.json"),page=Load<Texture2D>(circlePath+".png"),
+                particleTexture=Load<Texture2D>("Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/particle/pati_01.png")
+            };
+            string starPath=InventoryTextures+"Growth/uieff_char_promotion_star_";
+            catalog.promotionStar=new HomeHeroArt.PromotionStar{
+                layers=new[]{"sideline","sideline","centerimpect","centereff_1","centereff_2"}.Select((part,i)=>
+                    new HomeHeroArt.PromotionLayer{
+                        source="uieff_char_promotion_star_"+part,
+                        xScale=i==1?-2.24f:2.24f,
+                        skeleton=Load<TextAsset>(starPath+part+".json"),atlas=Load<TextAsset>(starPath+part+".atlas.txt"),
+                        page=Load<Texture2D>(starPath+part+".png")
+                    }).ToArray(),
+                particles=Load<TextAsset>(starPath+"pat.json"),fire=Load<Texture2D>(InventoryTextures+"Growth/fire.png")
+            };
             catalog.heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
             {
                 string role = hero.heroClass == "soul_weaver" ? "manauser" : hero.heroClass == "thief" ? "assassin" : hero.heroClass;
@@ -147,10 +169,13 @@ namespace AstralOath.Editor
                     id = hero.id,
                     name = names[hero.nameKey],
                     heroClass = hero.heroClass,
+                    filterEffects = filterEffects[hero.id].SelectMany(skill=>effectsBySkill[skill.id]).Select(EffectFilterKey)
+                        .Where(key=>key!=null).Distinct(StringComparer.Ordinal).ToArray(),
                     elementId = hero.element,
                     zodiac = hero.zodiac,
                     zodiacIcon = HeroZodiacArt(hero.zodiac),
                     growth = growth[hero.growthPresetId],
+                    awakeningSteps = source.awakeningSteps.Where(step => step.heroId == hero.id).OrderBy(step => step.rank).ToArray(),
                     imprint = imprints[hero.id],
                     imprintFormation = InventoryArt("Catalog/hero_dedi_p_" + imprints[hero.id].direction),
                     skills = source.skills.Where(skill => skill.heroId == hero.id).OrderBy(skill => skill.slot)

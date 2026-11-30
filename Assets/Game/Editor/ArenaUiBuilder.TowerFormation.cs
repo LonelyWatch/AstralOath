@@ -143,25 +143,11 @@ namespace AstralOath.Editor
             var header=Area(scene,"Formation header",0,0,1,.092f);
             Paint(header,null,Black(.62f));
             keys.Add(("back",SharedHeaderBack(header)));
-            var (more,bag,bell)=BuildNativeTopBarIcons(header);
-            keys.Add(("more",more)); keys.Add(("bag",bag)); keys.Add(("notifications",bell));
-            var help=Button(TowerPoint(header,"Arena help",.148f,.50f,54,54),Art("cm_hud_top_btn_help"),Color.white);
-            keys.Add(("help",help));
-            var currencies=HomeRightRect(header,"Wallet",-312,33,0,55,new Vector2(1,.5f));
-            var tokens=currencies.gameObject.AddComponent<HorizontalLayoutGroup>();
-            tokens.childAlignment=TextAnchor.MiddleRight; tokens.childForceExpandWidth=false; tokens.childForceExpandHeight=false;
-            tokens.childControlWidth=true; tokens.childControlHeight=true; tokens.spacing=4f*HomeDesignScale;
-            currencies.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;
-            foreach(var token in new[]{("flags",TowerArt("token_pvpkey")),("conquestPoints",ShopArt("token_pvpgold")),
-                ("gold",InventoryButtonArt("token_gold")),("crystals",SummonArt("token_crystal"))})
-            {
-                var go=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(HeaderTokenPrefab),currencies);
-                var map=go.GetComponent<BindingMap>();
-                map.Require<Image>("icon").sprite=token.Item2;
-                map.Require<GameObject>("plus").SetActive(false);
-                keys.Add((token.Item1,map.Require<GameText>("value")));
-                RecordInventoryButton(go);
-            }
+            var account=PlaceAccountHeader(header,AstralOath.Client.Home.AccountHeaderPage.TowerFormation);
+            foreach(string key in new[]{"more","bag","notifications","help"})
+                keys.Add((key,account.Require<GameButton>(key)));
+            foreach(string key in new[]{"flags","conquest","gold","crystals"})
+                keys.Add((key=="conquest"?"conquestPoints":key,account.Require<GameText>(key+"Value")));
             Text(header,"Arena","tower.title",37,.049f,.09f,.35f,.82f);
             DirectoryRule(header,"Header edge",.995f,100);
             var squad=Area(scene,"Squad navigation",0,.092f,.096f,.908f);

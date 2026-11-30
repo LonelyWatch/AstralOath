@@ -4,40 +4,42 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace AstralOath.Client.FoundationDemo
+namespace AstralOath.Client.Common
 {
     // One instance per opening. Reversing an entrance starts from the alpha already on screen.
-    internal sealed class WindowFade
+    public sealed class WindowFade
     {
         private readonly CanvasGroup surface;
         private readonly CancellationToken lifetime;
+        private readonly Action<float> opacityChanged;
         private int revision;
         private bool exiting;
 
-        internal WindowFade(CanvasGroup surface, CancellationToken lifetime)
+        public WindowFade(CanvasGroup surface, CancellationToken lifetime, Action<float> opacityChanged = null)
         {
             this.surface = surface;
             this.lifetime = lifetime;
+            this.opacityChanged = opacityChanged;
             surface.alpha = 0f;
             surface.interactable = true;
         }
 
-        internal Task<bool> EnterAsync()
+        public Task<bool> EnterAsync(float seconds = .18f)
         {
             exiting=false;
             surface.interactable = true;
-            return AnimateAsync(1f, .18f, ++revision);
+            return AnimateAsync(1f, seconds, ++revision);
         }
 
-        internal Task<bool> ExitAsync()
+        public Task<bool> ExitAsync(float seconds = .16f)
         {
             exiting=true;
             surface.interactable = false;
-            return AnimateAsync(0f, .16f, ++revision);
+            return AnimateAsync(0f, seconds, ++revision);
         }
 
         // A page owns this delegate. Subpanels reverse their fades independently.
-        internal static Func<GameObject, bool, Task<bool>> ForPanels(CancellationToken page)
+        public static Func<GameObject, bool, Task<bool>> ForPanels(CancellationToken page)
         {
             var fades = new Dictionary<GameObject, WindowFade>();
             return (root, open) =>
@@ -62,6 +64,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 float t = Mathf.Clamp01((float)((Time.unscaledTimeAsDouble - start) / seconds));
                 surface.alpha = Mathf.Lerp(from,target,Mathf.SmoothStep(0f,1f,t));
+                opacityChanged?.Invoke(surface.alpha);
                 if (t >= 1f) return true;
                 await Task.Yield();
             }

@@ -40,6 +40,8 @@ namespace AstralOath.Client.Home
         public void ApplyPlayerHeader(string displayName,Sprite avatar,Sprite frame=null,int? rank=null,float? experience=null)
         {
             view.Profile.text=displayName??"";view.Profile.richText=false;view.ProfileAvatar.sprite=avatar;view.ProfileAvatar.enabled=avatar;
+            var mark=view.ProfileAccountMark.rectTransform;
+            mark.anchoredPosition=new Vector2(Mathf.Min(view.Profile.preferredWidth,view.Profile.rectTransform.rect.width)+9f,0);
             view.ProfileFrame.sprite=frame?frame:defaultFrame;
             view.ProfileRank.text=rank.HasValue?rank.Value.ToString(System.Globalization.CultureInfo.InvariantCulture):"—";
             view.ProfileExperienceFill.enabled=experience.HasValue;

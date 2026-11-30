@@ -34,6 +34,13 @@ internal static class InventoryEndpoints
         inventory.MapGet("/heroes", (HttpContext http, ArenaStore sessions, InventoryStore store,
             CancellationToken cancellation) => Handle(app, http, sessions,
                 id => store.ReadHeroes(id, cancellation), cancellation));
+        inventory.MapGet("/growth", (HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.ReadGrowthBag(id, ct), ct));
+        inventory.MapGet("/heroes/{instanceId}/growth", (HttpContext http, string instanceId, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.HeroGrowth(id, instanceId, null, ct), ct));
+        inventory.MapPost("/heroes/{instanceId}/growth", (HttpContext http, string instanceId, GrowthCommand input, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.HeroGrowth(id, instanceId, input, ct), ct))
+            .WithMetadata(new RequestSizeLimitAttribute(4096));
         inventory.MapGet("/artifacts", (HttpContext http, ArenaStore sessions, InventoryStore store,
             CancellationToken cancellation) => Handle(app, http, sessions,
                 id => store.ReadArtifacts(id, cancellation), cancellation));

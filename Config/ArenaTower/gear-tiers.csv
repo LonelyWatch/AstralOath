@@ -1,0 +1,14 @@
+tier,pieceCount,itemLevel,grade,enhance,rollQuantile
+0,0,0,,0,0
+1,1,70,rare,0,0.0
+2,2,70,rare,0,0.10
+3,3,70,rare,1,0.16
+4,3,70,rare,4,0.22
+5,4,70,heroic,4,0.28
+6,4,70,heroic,7,0.34
+7,5,70,heroic,8,0.40
+8,6,70,heroic,9,0.48
+9,6,85,heroic,10,0.56
+10,6,85,heroic,12,0.62
+11,6,85,epic,13,0.70
+12,6,85,epic,15,0.78

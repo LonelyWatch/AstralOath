@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using AstralOath.Client.BattleScene;
@@ -9,6 +11,7 @@ using AstralOath.Shared.Battle;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -95,8 +98,23 @@ namespace AstralOath.Client.Tests
                         shade.SetActive(true);
                         vignette.SetActive(true);
                     }
-                    view.Require<GameButton>("details").onClick.Invoke();
-                    Assert.That(view.Require<GameObject>("statistics").activeSelf);
+                    var statistics = view.Require<GameObject>("statistics");
+                    var finish = view.Require<GameButton>("confirm");
+                    var details = view.Require<GameButton>("details");
+                    var close = view.Require<GameButton>("close");
+                    var input = EventSystem.current;
+                    Assert.That(input,Is.Not.Null);
+                    var camera = host.GetComponent<Canvas>().worldCamera;
+                    var confirmPoint = Point(finish);
+                    Assert.That(Click(Point(details)),Is.SameAs(details.gameObject));
+                    Assert.That(statistics.activeSelf);
+                    var group = statistics.GetComponent<CanvasGroup>();
+                    float firstOpacity = group ? group.alpha : 1f;
+                    if (!group && outcome == BattleOutcome.AllyVictory)
+                        yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Open-00", capture);
+                    Assert.That(firstOpacity,Is.LessThan(.99f),"Statistics must start fading from the visible result.");
+                    yield return Transition(true);
+                    Assert.That(group.alpha,Is.EqualTo(1f).Within(.001f));
                     Assert.That(badge.GetComponentsInChildren<MeshRenderer>(), Is.Empty, "The victory or defeat mesh must not render above the foreground statistics.");
                     var soundTracks = cue == null ? null : UiAudioLifetimeTests.Playing(sound.clip);
                     var column = view.Require<BindingMap>("unit0");
@@ -110,7 +128,9 @@ namespace AstralOath.Client.Tests
                     string[][] expected = { new[] { "1,203", "515" }, new[] { "1,200", "300", "210" }, new[] { "3", "4", "1" } };
                     for (int tab = 0; tab < expected.Length; tab++)
                     {
-                        view.Require<GameButton>("tab" + tab).onClick.Invoke();
+                        var selector = view.Require<GameButton>("tab" + tab);
+                        Assert.That(Click(Point(selector)),Is.SameAs(selector.gameObject));
+                        Assert.That(group.alpha,Is.EqualTo(1f).Within(.001f),"Switching statistics tabs must keep the panel visible.");
                         for (int i = 0; i < 3; ++i)
                         {
                             Assert.That(view.Require<GameObject>("selected" + i).activeSelf, Is.EqualTo(i == tab));
@@ -120,16 +140,99 @@ namespace AstralOath.Client.Tests
                         if (outcome == BattleOutcome.AllyVictory)
                             yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Statistics-" + tab, capture);
                     }
-                    view.Require<GameButton>("close").onClick.Invoke();
-                    Assert.That(view.Require<GameObject>("statistics").activeSelf, Is.False);
+                    Assert.That(Click(confirmPoint),Is.SameAs(close.gameObject),"The overlay must catch a click over the underlying exit button.");
+                    Assert.That(statistics.activeSelf,"Statistics must remain on screen through their fade-out.");
+                    Assert.That(group.blocksRaycasts,"A fading modal must continue intercepting pointer input.");
+                    Click(confirmPoint);
+                    Assert.That(exits,Is.Zero,"Repeated clicks during closing must not exit the result.");
+                    yield return Transition(false);
+                    Assert.That(statistics.activeSelf, Is.False);
                     Assert.That(badge.GetComponentsInChildren<MeshRenderer>().Any(), Is.EqualTo(outcome != BattleOutcome.Draw));
                     if (soundTracks != null)
                         Assert.That(UiAudioLifetimeTests.Playing(sound.clip).Except(soundTracks), Is.Empty, "Closing statistics must resume the original pose without starting another cue.");
-                    view.Require<GameButton>("confirm").onClick.Invoke();
+                    Assert.That(Click(confirmPoint),Is.SameAs(finish.gameObject));
                     Assert.That(exits, Is.EqualTo(1));
+
+                    Vector2 Point(GameButton button) => RectTransformUtility.WorldToScreenPoint(camera,button.transform.position);
+
+                    GameObject Click(Vector2 point)
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        var pointer = new PointerEventData(input){position=point,button=PointerEventData.InputButton.Left};
+                        var hits = new List<RaycastResult>();
+                        input.RaycastAll(pointer,hits);
+                        Assert.That(hits,Is.Not.Empty,"Expected a UI hit at "+point);
+                        return ExecuteEvents.ExecuteHierarchy(hits[0].gameObject,pointer,ExecuteEvents.pointerClickHandler);
+                    }
+
+                    IEnumerator Transition(bool opening)
+                    {
+                        bool intermediate=false;
+                        float previous=group.alpha;
+                        var samples=new List<(float Alpha,Texture2D Frame)>();
+                        string sequence=opening?"opening":"closing";
+                        bool record=outcome==BattleOutcome.AllyVictory && !string.IsNullOrEmpty(capture);
+                        try
+                        {
+                            double timeout=Time.realtimeSinceStartupAsDouble+3d;
+                            for(int frame=0;Time.realtimeSinceStartupAsDouble<timeout;frame++)
+                            {
+                                float alpha=group.alpha;
+                                if(opening) Assert.That(alpha,Is.GreaterThanOrEqualTo(previous-.001f));
+                                else Assert.That(alpha,Is.LessThanOrEqualTo(previous+.001f));
+                                if(record && (frame==0 || Mathf.Abs(samples[samples.Count-1].Alpha-alpha)>.04f ||
+                                    alpha == 1f && samples[samples.Count-1].Alpha != 1f || !statistics.activeSelf))
+                                    samples.Add((alpha,CaptureCurrentFrame(scene,camera)));
+                                previous=alpha;
+                                intermediate|=alpha>.015f && alpha<.985f;
+                                if(opening ? alpha==1f : !statistics.activeSelf)break;
+                                yield return null;
+                            }
+                            // The coroutine and the async callback that hides the finished emblem
+                            // can run on different passes of the same player-loop frame.
+                            yield return null;
+                            Assert.That(intermediate,"The rendered "+sequence+" must have intermediate opacity.");
+                        }
+                        finally
+                        {
+                            for(int index=0;index<samples.Count;index++)
+                            {
+                                var entry=samples[index];
+                                string file=sequence+"-"+index.ToString("00")+"-"+Mathf.RoundToInt(entry.Alpha*100).ToString("000")+".png";
+                                File.WriteAllBytes(Path.Combine(capture,file),entry.Frame.EncodeToPNG());
+                                UnityEngine.Object.Destroy(entry.Frame);
+                            }
+                        }
+                    }
                 }
             }
             finally { SceneManager.UnloadSceneAsync(scene); }
+        }
+
+        private static Texture2D CaptureCurrentFrame(Scene scene,Camera hudCamera)
+        {
+            const int height=360;
+            int width=Mathf.RoundToInt(height * hudCamera.aspect);
+            var cameras=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Camera>())
+                .Where(item=>item.enabled && !item.targetTexture).OrderBy(item=>item.depth).ToArray();
+            var target=RenderTexture.GetTemporary(width,height,24);
+            var previous=RenderTexture.active;
+            try
+            {
+                Canvas.ForceUpdateCanvases();
+                foreach(var item in cameras)
+                {
+                    item.targetTexture=target;
+                    try{item.Render();}
+                    finally{item.targetTexture=null;}
+                }
+                RenderTexture.active=target;
+                var image=new Texture2D(width,height,TextureFormat.RGB24,false);
+                image.ReadPixels(new Rect(0,0,width,height),0,0);
+                image.Apply(false,false);
+                return image;
+            }
+            finally { RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target); }
         }
     }
 }

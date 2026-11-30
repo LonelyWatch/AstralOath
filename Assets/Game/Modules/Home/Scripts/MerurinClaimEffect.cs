@@ -15,6 +15,7 @@ namespace AstralOath.Client.Home
         private BinaryReader reader;
         private int fps, frame;
         private float elapsed;
+        private float sourceWidth;
         private RectTransform origin;
         private GameObject pendingStamp;
         public override Texture mainTexture => atlas;
@@ -27,6 +28,9 @@ namespace AstralOath.Client.Home
         }
 
         public void Play(RectTransform rewardedItem, GameObject stamp)
+            => Play(rewardedItem,120f*2.24f,stamp);
+
+        public void Play(RectTransform target,float authoredWidth,GameObject stamp=null)
         {
             Stop();
             reader = new BinaryReader(new MemoryStream(animationFrames.bytes, false));
@@ -42,9 +46,10 @@ namespace AstralOath.Client.Home
                 int quads = reader.ReadUInt16();
                 reader.BaseStream.Seek(29L * quads, SeekOrigin.Current);
             }
-            origin = rewardedItem;
+            origin = target;
+            sourceWidth=authoredWidth;
             pendingStamp = stamp;
-            pendingStamp.SetActive(false);
+            if(pendingStamp)pendingStamp.SetActive(false);
             frame = 0;
             elapsed = 0f;
             enabled = true;
@@ -75,7 +80,7 @@ namespace AstralOath.Client.Home
             Vector2 center = rectTransform.InverseTransformPoint(origin.TransformPoint(origin.rect.center));
             Vector2 right = rectTransform.InverseTransformVector(origin.TransformVector(Vector3.right));
             // The original icon_g3 frame is 120 pixels wide with its authored 2.24x attachment scale.
-            float scale = right.magnitude * origin.rect.width / (120f * 2.24f);
+            float scale = right.magnitude * origin.rect.width / sourceWidth;
             reader.BaseStream.Position = frameOffsets[frame];
             int quads = reader.ReadUInt16();
             for (int i = 0; i < quads; i++)

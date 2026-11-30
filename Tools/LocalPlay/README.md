@@ -1,5 +1,17 @@
 # Windows 本机试玩入口
 
+## R56 英雄养成与竞技场
+
+R56 复用 R52 Windows x64 母包 0.1.28。先将 `Server/Host/AstralOath.Server.csproj` 以 Release 发布到 `.artifacts/windows-r56/backend`，再用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 56 -Action Archive -BuildRoot <本次已完成的热更输出目录>` 组装和校验归档。启动包校验客户端、清单、签名、服务端及共享战斗程序集的 SHA-256。
+
+`Switch-R53ToR54.ps1 -ContentVersion 56 -Mode Preflight` 检查原入口。执行 `-Mode Activate` 时会停止本机 7852 写入、加密备份，再在全新库中演练 031–034；65 张 R55 表的行数和内容摘要均须一致，新增的八张表及迁移校验和须与实机升级结果逐项相同。R52–R55 入口一并指向 R56。用户按安装提示退出后再次启动同一入口即加载新内容。`-Mode Rollback` 恢复 R55 启动器、游戏服务与客户端版本指针，保留最近玩家进度和已添加的养成表。
+
+`Test-R56GrowthUpgrade.ps1` 在单独的恢复库中重放 R55 备份并重复验证 R56 迁移。使用 `Test-R54RollbackCache.ps1 -ContentVersion 56` 在隔离目录审核回退到 R55 的 110 份签名资源、并发安装锁及回退幂等性。真实更新后运行 `Test-InstalledTrialContent.ps1 -ContentVersion 56` 核对桌面指针、归档签名和每个已安装文件的长度及 SHA-256。[真库迁移回执](../../.artifacts/arena-r56/growth-upgrade-rehearsal.json) · [缓存回退演练](../../.artifacts/arena-r56/rollback-cache-rehearsal.json)
+
+原生战斗验收使用独立的 7866 游戏服务。运行 `Start-R53GameServer.ps1 -Port 7866`，再运行 `Prepare-R54TowerQA.ps1 -ContentVersion 56 -Outcome win`。普通战败取第 33 关，开场战败取第 32 关，分别用 `-Outcome loss -CheckOpening` 和 `-Outcome opening-loss -CheckOpening` 准备独立账号。使用 `Test-R55BattleStatistics.py --version 56` 比对逐人贡献和服务端回合事件。服务端演练与原生渲染分别验收。[五人战斗统计](../../.artifacts/arena-r56/isolated-http.json) · [普通战败演练](../../.artifacts/arena-r56/qa-loss.json) · [开场战败演练](../../.artifacts/arena-r56/qa-opening-loss.json)
+
+准备大型构建前，`OptimizeArchivedBundles.py --max-version 54 --receipt .artifacts/r56-verification/storage-preview.json` 只估算可合并空间。指定新的回执、`--apply --target-free-gib 16` 后，工具逐一核验旧清单的 RSA 签名及两个落盘文件的 SHA-256，仅将已封卷的相同 Bundle 硬链到同一份内容。分发包可作为只读来源；热缓存、R55、原生日志和玩家资料不在替换目录内。467 个文件路径保留，实测增加约 12.57 GiB 可用空间。[本机储存回执](../../.artifacts/r56-verification/storage-applied.json)
+
 ## R55 签到配置与战斗统计
 
 R55 继续使用 R52 母包 0.1.28。将 Host 以 Release 发布至 `.artifacts/windows-r55/backend`，用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 55 -Action Prepare -BuildRoot <本次热更输出>` 验证签名、母包及原始资源，再以 `-Action Archive` 归档。R55 启动器额外核验 `AstralOath.Battle.dll`，与 Host 一起固定权威统计实现。已升级的旧启动入口可在独立目录重新制作归档。

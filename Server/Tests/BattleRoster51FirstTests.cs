@@ -198,9 +198,9 @@ public sealed class BattleRoster51FirstTests
     }
 
     [Theory]
-    [InlineData(2,5)]
+    [InlineData(2,10)]
     [InlineData(3,10)]
-    public void OnlyTheAwakenedLinkedLunaUltimateAwardsBonusOnKill(int awakening,int souls)
+    public void LunaUltimateAwardsBonusSoulOnKillBeforeAndAfterAwakening(int awakening,int souls)
     {
         var match=Match(Catalog(),"c1066",enemyHealth:1,awakening:awakening);
         var state=match.Snapshot;

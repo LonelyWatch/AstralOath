@@ -92,7 +92,7 @@ namespace AstralOath.Editor
             Text(top,"Title","tower.title",37,.049f,.09f,.35f,.82f);
             Paint(Area(top,"Bottom border",0,.98f,1,.015f),null,new Color32(126,119,111,115));
             keys.Add(("back",SharedHeaderBack(top)));
-            TowerSocialEntries(top);
+            PlaceAccountHeader(top, AstralOath.Client.Home.AccountHeaderPage.Tower);
 
             var left = Area(root,"Season profile",0,.092f,.193f,.908f);
             Paint(Area(left,"Season shadow",0,0,.93f,1),null,Black(.72f));

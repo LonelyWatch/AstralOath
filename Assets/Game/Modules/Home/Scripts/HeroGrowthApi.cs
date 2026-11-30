@@ -1,0 +1,114 @@
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Scripting;
+
+namespace AstralOath.Client.Home
+{
+    [Serializable, Preserve] public sealed class HeroGrowthItem
+    {
+        public string itemId, category, subcategory, action, name, description, icon;
+        public int rarity, value, gold;
+        public long quantity;
+    }
+
+    [Serializable, Preserve] public sealed class HeroGrowthBagState
+    {
+        public HeroGrowthItem[] items;
+        public long gold;
+    }
+
+    [Serializable, Preserve] public sealed class HeroGrowthMaterial
+    {
+        public string itemId;
+        public int quantity;
+    }
+
+    [Serializable, Preserve] public sealed class HeroGrowthCommand
+    {
+        public string requestId, action, itemId, skillId;
+        public int quantity;
+        public HeroGrowthMaterial[] materials;
+    }
+
+    [Serializable, Preserve] public sealed class HeroGrowthLevel { public int level, xp; }
+    [Serializable, Preserve] public sealed class HeroGrowthPromotion { public string itemId; public int quantity, gold; }
+    [Serializable, Preserve] public sealed class HeroGrowthSkill { public string skillId, materialId; public int rank, maxRank, gold, mola; public HeroGrowthSkillCost[] steps; }
+    [Serializable, Preserve] public sealed class HeroGrowthSkillCost { public int rank, gold, mola; }
+    [Serializable, Preserve] public sealed class HeroGrowthAwakening
+    {
+        public int rank, attackFlat, healthFlat, attackPercentBp, healthPercentBp, defensePercentBp, speedFlat,
+            critChanceBp, critDamageBp, effectivenessBp, effectResistanceBp;
+        public string skillId, description;
+    }
+    internal sealed class HeroGrowthRejectedException : IOException
+    {
+        public HeroGrowthRejectedException(int status) : base("Hero growth request rejected (" + status + ").") {}
+    }
+    [Serializable, Preserve] public sealed class HeroGrowthState
+    {
+        public string instanceId, heroId;
+        public int level, stars, awakenings, xp, levelCap;
+        public int[] starLevelCaps;
+        public long gold;
+        public HeroGrowthLevel[] levels;
+        public HeroGrowthPromotion promotion;
+        public HeroGrowthSkill[] skills;
+        public HeroGrowthItem[] items;
+        public HeroGrowthAwakening[] awakeningSteps;
+    }
+
+    public sealed partial class HeroInventoryApi
+    {
+        public event Action GrowthChanged;
+        public Task<HeroGrowthBagState> FetchGrowthBagAsync(CancellationToken token) =>
+            ReadGrowth<HeroGrowthBagState>(new Uri(endpoint, "/api/inventory/growth"), null, token);
+
+        public Task<HeroGrowthState> FetchGrowthAsync(string instanceId, CancellationToken token) =>
+            ReadGrowth<HeroGrowthState>(GrowthUri(instanceId), null, token);
+
+        public async Task<HeroGrowthState> ApplyGrowthAsync(string instanceId, HeroGrowthCommand command, CancellationToken token)
+        {
+            if (command == null || !Guid.TryParseExact(command.requestId, "N", out _))
+                throw new ArgumentException("Growth requests require an operation ID.", nameof(command));
+            var result = await ReadGrowth<HeroGrowthState>(GrowthUri(instanceId), command, token);
+            GrowthChanged?.Invoke();
+            return result;
+        }
+
+        private Uri GrowthUri(string id) => new Uri(endpoint, "/api/inventory/heroes/" + Uri.EscapeDataString(id) + "/growth");
+
+        private async Task<T> ReadGrowth<T>(Uri address, HeroGrowthCommand command, CancellationToken token) where T : class
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
+            timeout.CancelAfter(TimeSpan.FromSeconds(12));
+            try
+            {
+                using var request = new HttpRequestMessage(command == null ? HttpMethod.Get : HttpMethod.Post, address);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await getBearer(timeout.Token));
+                if (command != null)
+                    request.Content = new StringContent(JsonUtility.ToJson(command), Encoding.UTF8, "application/json");
+                using var response = await http.SendAsync(request, timeout.Token);
+                if (!response.IsSuccessStatusCode)
+                {
+                    int status = (int)response.StatusCode;
+                    if (status >= 400 && status < 500 && status != 408)
+                        throw new HeroGrowthRejectedException(status);
+                    throw new IOException("Hero growth service unavailable (" + status + ").");
+                }
+                var result = JsonUtility.FromJson<T>(await response.Content.ReadAsStringAsync());
+                timeout.Token.ThrowIfCancellationRequested();
+                return result ?? throw new InvalidDataException("Missing hero growth response.");
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested && !lifetime.IsCancellationRequested)
+            {
+                throw new IOException("Hero growth request timed out.");
+            }
+        }
+    }
+}

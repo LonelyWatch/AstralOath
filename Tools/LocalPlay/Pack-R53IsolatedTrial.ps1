@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Launcher','Prepare','Archive')][string]$Action,
     [string]$BuildRoot,
     [string]$TrialRoot,
-    [ValidateSet(53,54,55)][int]$ContentVersion = 53
+    [ValidateSet(53,54,55,56)][int]$ContentVersion = 53
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest

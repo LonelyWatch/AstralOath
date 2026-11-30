@@ -1,0 +1,256 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed partial class HeroInventoryOnlineTests
+    {
+        [Serializable] private sealed class PotionFixture { public string url, token; }
+
+        [UnityTest, Timeout(110000)]
+        public IEnumerator AccountHeaderFollowsHomeBagAndBothArenaDirectories()
+        {
+            var endpoint=Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_TEST_URL");
+            if(!Uri.TryCreate(endpoint,UriKind.Absolute,out var url)||!url.IsLoopback)Assert.Ignore("Requires an isolated loopback server.");
+            priorEndpoint=Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL");
+            priorSkipEntry=Environment.GetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY");
+            settingsChanged=true;
+            Environment.SetEnvironmentVariable("ASTRAL_FOUNDATION_URL",endpoint);
+            Environment.SetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY","1");
+            priorScene=SceneManager.GetActiveScene();
+            home=EditorSceneManager.LoadSceneInPlayMode(HomePath,new LoadSceneParameters(LoadSceneMode.Additive));
+            BindingMap Header(AccountHeaderPage page) => FindWindow(AccountHeader.InstancePrefix+page);
+            yield return Wait(()=>home.isLoaded && Header(AccountHeaderPage.Home) && Header(AccountHeaderPage.Home).Require<GameText>("flagsValue").text.Contains("/"),"Home did not receive the flag wallet.",25f);
+            SceneManager.SetActiveScene(home);
+            var flagLabel=Header(AccountHeaderPage.Home).Require<GameText>("flagsValue");
+            flagLabel.ForceMeshUpdate();
+            Assert.That(flagLabel.GetParsedText(),Does.Not.Contain("<color"),"Resource cap markup was visible as text.");
+            yield return new WaitForSecondsRealtime(.75f);
+            var attendance=FindWindow("MerurinAttendance");
+            if(attendance){Click(attendance,"confirm");yield return Wait(()=>!FindWindow("MerurinAttendance"),"The calendar did not close.");}
+            yield return Capture("header-home",2464,1200);
+            Click(FindWindow("HomeWindow"),"bag");
+            yield return Wait(()=>Header(AccountHeaderPage.Bag) && !Header(AccountHeaderPage.Bag).Require<GameText>("goldValue").text.Contains("—"),"Bag balance not ready.");
+            var account=Header(AccountHeaderPage.Bag);
+            Assert.That(account.Require<CanvasGroup>("mailGroup").interactable,Is.False);
+            Assert.That(account.Require<CanvasGroup>("chatGroup").interactable,Is.True);
+            yield return Capture("header-bag",2464,1200);
+            var bag=FindWindow("HeroInventory");
+            Click(bag,"tabArtifacts");
+            yield return Wait(()=>account.Require<GameObject>("powderToken").activeSelf && account.Require<GameText>("powderValue").text!="—","Artifact powder did not load.");
+            yield return Capture("header-artifacts",2464,1200);
+            Click(bag,"back");
+            yield return Wait(()=>FindWindow("HomeWindow") && !FindWindow("HeroInventory"),"Did not return to Home.");
+            Click(FindWindow("HomeWindow"),"more");
+            yield return Wait(()=>FindWindow("HomeMoreMenu"),"Home menu did not open.");
+            Click(FindWindow("HomeMoreMenu"),"heroes");
+            yield return Wait(()=>Header(AccountHeaderPage.Hero) && Header(AccountHeaderPage.Hero).Require<GameText>("energyValue").text.Contains("/") && VisibleRows(FindWindow("HeroInventory"),"rosterScroll").Length>0,"Hero header did not receive the wallet.");
+            var roster=FindWindow("HeroInventory");
+            yield return Capture("header-hero",2464,1200);
+            Click(roster,"growthHeroTab");
+            var growth=roster.Require<BindingMap>("growth");
+            foreach(string section in new[]{"level","awakening","skill"})
+            {
+                Click(roster,"growthOpen"+section);
+                yield return Wait(()=>growth.Require<GameObject>("page").activeInHierarchy && Header(AccountHeaderPage.Growth) && Header(AccountHeaderPage.Growth).Require<GameText>("crystalsValue").text!="—","Growth did not receive the wallet.");
+                yield return new WaitForSecondsRealtime(.28f);
+                Assert.That(Header(AccountHeaderPage.Growth).Require<GameObject>("molaToken").activeSelf,Is.EqualTo(section=="skill"));
+                yield return Capture("header-"+section,2464,1200);
+                Click(growth,"back");
+                yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Growth page stayed open.");
+            }
+            Click(roster,"back");
+            yield return Wait(()=>FindWindow("HomeWindow") && !FindWindow("HeroInventory"),"Roster did not return to Home.");
+            Click(FindWindow("HomeWindow"),"arena");
+            yield return Wait(()=>Header(AccountHeaderPage.Tower) && Header(AccountHeaderPage.Tower).Require<GameText>("flagsValue").text.Contains("/"),"Tower did not receive the flag wallet.");
+            var towerFlags=Header(AccountHeaderPage.Tower).Require<GameText>("flagsValue");
+            towerFlags.ForceMeshUpdate();
+            Assert.That(towerFlags.GetParsedText(),Does.Not.Contain("<color"));
+            yield return Capture("header-tower",2464,1200);
+            Click(FindWindow("ArenaTower"),"simulation");
+            yield return Wait(()=>Header(AccountHeaderPage.WorldArena) && !Header(AccountHeaderPage.WorldArena).Require<GameText>("goldValue").text.Contains("—"),"World Arena header did not load.");
+            yield return Capture("header-world-arena",2464,1200);
+        }
+
+        [Test]
+        public void AllEightFilmedHeaderStatesSharePrefabsAndUseTheRightWalletAndButtons()
+        {
+            var shared=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/AccountHeader.prefab");
+            foreach(var file in new[]{("Home","HomeWindow"),("Home","HeroInventory"),("Arena","ArenaDirectory"),("Arena","ArenaTower")})
+            {
+                var root=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/"+file.Item1+"/Res/Prefab/"+file.Item2+".prefab");
+                var headers=root.GetComponentsInChildren<BindingMap>(true).Where(m=>AccountHeader.TryGetPage(m,out _)).ToArray();
+                Assert.That(headers.Length,Is.EqualTo(file.Item2=="HeroInventory"?3:file.Item2=="ArenaTower"?2:1));
+                foreach(var node in headers)
+                    Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(node.gameObject),Is.SameAs(shared));
+            }
+            var screen=UnityEngine.Object.Instantiate(shared).GetComponent<BindingMap>();
+            try
+            {
+                foreach(AccountHeaderPage page in Enum.GetValues(typeof(AccountHeaderPage)))
+                {
+                    AccountHeader.ShowPage(screen,page);
+                    var wanted=page switch {
+                        AccountHeaderPage.Home=>"flags,energy,crystals",
+                        AccountHeaderPage.ArtifactBag=>"powder,gold,crystals",
+                        AccountHeaderPage.Skill=>"mola,gold,crystals",
+                        AccountHeaderPage.Hero or AccountHeaderPage.Growth=>"energy,gold,crystals",
+                        AccountHeaderPage.Tower or AccountHeaderPage.TowerFormation=>"flags,conquest,gold,crystals",
+                        _=>"gold,crystals"
+                    };
+                    Assert.That(AccountHeader.WalletKeys.Where(k=>screen.Require<GameObject>(k+"Token").activeSelf),Is.EqualTo(wanted.Split(',')),page.ToString());
+                    Assert.That(screen.Require<CanvasGroup>("chatGroup").interactable);
+                    bool restricted=page==AccountHeaderPage.Growth||page==AccountHeaderPage.Skill||page==AccountHeaderPage.Bag||page==AccountHeaderPage.ArtifactBag;
+                    Assert.That(screen.Require<CanvasGroup>("mailGroup").blocksRaycasts,Is.EqualTo(!restricted),page.ToString());
+                }
+            }
+            finally {UnityEngine.Object.DestroyImmediate(screen.gameObject);}
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator BagTabsReadMaterialsAndApplyBothPotionsToEligibleOwnedHeroes()
+        {
+            var path=Environment.GetEnvironmentVariable("ASTRAL_BAG_FIXTURE");
+            if(!File.Exists(path))Assert.Ignore("Requires an isolated bag test account.");
+            var fixture=JsonUtility.FromJson<PotionFixture>(File.ReadAllText(path));
+            Assert.That(Uri.TryCreate(fixture.url,UriKind.Absolute,out var endpoint) && endpoint.IsLoopback);
+            using var scope=new BindingScope(CancellationToken.None);
+            Task<string> Bearer(CancellationToken _) => Task.FromResult(fixture.token);
+            using var heroes=new HeroInventoryApi(endpoint,Bearer,scope.Token);
+            using var mail=new MailApi(endpoint,Bearer);
+            var open=OpenArtifactWindow(false,scope,heroes,null,null);
+            yield return Wait(()=>open.IsCompleted,"Bag did not open.");
+            var page=open.GetAwaiter().GetResult();
+            var bag=page.Require<BindingMap>("bagGrowth");
+            var picker=page.Require<BindingMap>("bagPotionPicker");
+            BindingMap[] Rows(BindingMap owner) => owner.Require<GridLayoutGroup>("grid").transform
+                .GetComponentsInChildren<BindingMap>().Where(row => row.transform.parent==owner.Require<GridLayoutGroup>("grid").transform).ToArray();
+            var wallet=mail.SummaryAsync(scope.Token);
+            yield return Wait(()=>wallet.IsCompleted,"Wallet did not load.");
+            var header=page.GetComponentsInChildren<BindingMap>(true).Single(h=>h.name==AccountHeader.InstancePrefix+AccountHeaderPage.Bag);
+            var balance=wallet.GetAwaiter().GetResult().balances;
+            AccountHeader.Amount(header,"gold",balance.gold);
+            AccountHeader.Amount(header,"crystals",balance.crystals);
+            ClickVisibleCenter(page,"tabMaterials");
+            yield return Wait(()=>Rows(bag).Length>0,"Owned materials did not appear.");
+            ClickVisibleCenter(bag,"tab.growth");
+            Assert.That(Rows(bag).All(row=>row.Require<Image>("icon").sprite),Is.True);
+            yield return Capture("bag-materials",2464,1200);
+            ClickVisibleCenter(bag,"tab.craft");
+            Assert.That(bag.Require<Image>("lit.craft").gameObject.activeInHierarchy,Is.True);
+            ClickVisibleCenter(page,"tabTools");
+            yield return Wait(()=>Rows(bag).Length>0,"Owned tools did not appear.");
+            var read=heroes.FetchGrowthBagAsync(scope.Token);
+            yield return Wait(()=>read.IsCompleted,"Could not read tools.");
+            var items=read.GetAwaiter().GetResult().items;
+            foreach(string action in new[]{"ascend","awaken"})
+            {
+                var potion=items.Single(item=>item.action==action);
+                Assert.That(potion.quantity,Is.GreaterThan(0),action);
+                ClickVisibleCenter(Rows(bag).Single(r=>r.name==potion.itemId),"select");
+                Assert.That(bag.Require<GameText>("name").text,Is.EqualTo(potion.name));
+                if(action=="ascend") yield return Capture("bag-tools",2464,1200);
+                ClickVisibleCenter(bag,"use");
+                yield return Wait(()=>picker.gameObject.activeSelf && Rows(picker).Length>0,"The potion picker had no eligible heroes.");
+                yield return new WaitForSecondsRealtime(.25f);
+                var rows=Rows(picker);
+                string filterKey=action=="ascend"?"filter":"awakeningFilter";
+                var filter=picker.Require<BindingMap>(filterKey);
+                var sharedFilter=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab");
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
+                var nested=prefab.GetComponent<BindingMap>().Require<BindingMap>("bagPotionPicker").Require<BindingMap>(filterKey);
+                Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(nested.gameObject),Is.SameAs(sharedFilter));
+                ClickVisibleCenter(picker,"sort");
+                yield return Wait(()=>filter.gameObject.activeInHierarchy,"Potion filter did not open.");
+                var elements=filter.Require<BindingMap>("element").Require<RectTransform>("options");
+                ClickVisibleCenter(elements.Find("dark").GetComponent<BindingMap>(),"button");
+                Assert.That(Rows(picker).Length,Is.EqualTo(0),"No eligible fixture hero has the dark element.");
+                ClickVisibleCenter(elements.Find("all").GetComponent<BindingMap>(),"button");
+                var rarity=filter.Require<BindingMap>("rarity");
+                Assert.That(rarity.gameObject.activeInHierarchy,Is.EqualTo(action=="ascend"));
+                if(action=="ascend")
+                {
+                    var options=rarity.Require<RectTransform>("options");
+                    CollectionAssert.AreEqual(new[]{"all","5","4","3","2"},options.Cast<Transform>()
+                        .Where(t=>t.gameObject.activeInHierarchy).Select(t=>t.name));
+                    Assert.That(rarity.transform.Find("Filter group heading").GetComponent<GameText>().text,Is.EqualTo("级别"));
+                    ClickVisibleCenter(options.Find("2").GetComponent<BindingMap>(),"button");
+                    Assert.That(Rows(picker),Is.Empty);
+                    ClickVisibleCenter(options.Find("all").GetComponent<BindingMap>(),"button");
+                    ClickVisibleCenter(options.Find("3").GetComponent<BindingMap>(),"button");
+                    Assert.That(Rows(picker),Has.Length.EqualTo(1));
+                    ClickVisibleCenter(options.Find("all").GetComponent<BindingMap>(),"button");
+                }
+                else
+                {
+                    Assert.That(filter.Require<GameButton>("show_enhance").gameObject.activeInHierarchy,Is.False);
+                    Assert.That(picker.Require<GameText>("order").text,Is.EqualTo("属性"));
+                }
+                yield return Capture("bag-filter-"+action,2464,1200);
+                ClickVisibleCenter(filter,action=="ascend"?"sort_level":"sort_class");
+                Click(filter,"close");
+                yield return Wait(()=>!filter.gameObject.activeSelf,"Potion filter stayed open.");
+                rows=Rows(picker);
+                ClickVisibleCenter(rows[rows.Length-1],"choose");
+                string heroId=rows[rows.Length-1].name;
+                var skill=picker.Require<Image>("skill0");
+                var gesture=skill.GetComponent<GameLongPress>();
+                var tooltip=page.transform.Find("Battle Inspection").gameObject;
+                var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=8};
+                gesture.OnPointerDown(pointer);gesture.OnPointerUp(pointer);
+                Assert.That(tooltip.activeSelf,Is.False);
+                gesture.OnPointerDown(pointer);
+                yield return Wait(()=>tooltip.activeInHierarchy,"Holding the chosen hero skill did not open its panel.");
+                yield return Capture("bag-skill-"+action,2464,1200);
+                gesture.OnPointerUp(pointer);
+                yield return Wait(()=>!tooltip.activeSelf,"The held skill stayed open.");
+                var state=heroes.FetchGrowthAsync(heroId,scope.Token);
+                yield return Wait(()=>state.IsCompleted,"Selected hero could not load.");
+                var before=state.GetAwaiter().GetResult();
+                Assert.That(action=="ascend"?before.stars<6:before.stars==6 && before.awakenings<6,Is.True);
+                yield return Capture("bag-potion-"+action,2464,1200);
+                ClickVisibleCenter(picker,"confirm");
+                var growth=page.Require<BindingMap>("growth");
+                yield return Wait(()=>growth.Require<GameObject>("potionPrelude").activeInHierarchy,"The server-confirmed potion did not enter the promotion animation.");
+                yield return new WaitForSecondsRealtime(.24f);
+                yield return Capture("bag-potion-"+action+"-light",2464,1200);
+                yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy,"The shared promotion result did not open.");
+                yield return new WaitForSecondsRealtime(.28f);
+                Assert.That(picker.gameObject.activeSelf,Is.False);
+                var rank=growth.Require<GameText>("resultRank").text;
+                Assert.That(rank,Does.Contain((action=="ascend"?before.stars:before.awakenings).ToString()));
+                Assert.That(rank,Does.Contain("6"));
+                var caption=growth.Require<GameText>("resultRankCaption").text;
+                Assert.That(caption,Does.Contain(action=="ascend"?"星":"觉醒"));
+                yield return Capture("bag-potion-"+action+"-result",2464,1200);
+                ClickVisibleCenter(growth,"closeResult");
+                yield return Wait(()=>!growth.Require<GameObject>("result").activeSelf && !growth.Require<GameObject>("potionPrelude").activeSelf && bag.gameObject.activeInHierarchy,
+                    "Closing the result did not restore supplies.");
+                var check=heroes.FetchGrowthAsync(heroId,scope.Token);
+                yield return Wait(()=>check.IsCompleted,"Could not verify the server receipt.");
+                var after=check.GetAwaiter().GetResult();
+                Assert.That(action=="ascend"?after.stars:after.awakenings,Is.EqualTo(6));
+                Assert.That(after.items.Single(i=>i.itemId==potion.itemId).quantity,Is.EqualTo(potion.quantity-1));
+                if(potion.quantity>1)Assert.That(bag.Require<GameText>("name").text,Is.EqualTo(potion.name));
+                yield return Capture("bag-potion-"+action+"-inventory",2464,1200);
+            }
+        }
+    }
+}
+#endif

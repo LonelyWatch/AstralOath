@@ -1,0 +1,76 @@
+
+hero_enchant_circle.sct
+size: 1396,999
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_scan
+  rotate: false
+  xy: 1090, 2
+  size: 304, 304
+  orig: 304, 304
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 613, 479
+  size: 76, 76
+  orig: 76, 76
+  offset: 0, 0
+  index: -1
+magic_circle1
+  rotate: false
+  xy: 613, 2
+  size: 475, 475
+  orig: 475, 475
+  offset: 0, 0
+  index: -1
+magic_circle2
+  rotate: false
+  xy: 2, 613
+  size: 383, 383
+  orig: 383, 383
+  offset: 0, 0
+  index: -1
+magic_circle2_in
+  rotate: false
+  xy: 387, 613
+  size: 383, 383
+  orig: 383, 383
+  offset: 0, 0
+  index: -1
+magic_circle2_out
+  rotate: false
+  xy: 772, 614
+  size: 383, 383
+  orig: 383, 383
+  offset: 0, 0
+  index: -1
+magic_circle3
+  rotate: false
+  xy: 1157, 768
+  size: 149, 149
+  orig: 149, 149
+  offset: 0, 0
+  index: -1
+rot_star
+  rotate: false
+  xy: 2, 2
+  size: 609, 609
+  orig: 609, 609
+  offset: 0, 0
+  index: -1
+scan_glow
+  rotate: false
+  xy: 1090, 308
+  size: 304, 304
+  orig: 304, 304
+  offset: 0, 0
+  index: -1
+scan_glow2
+  rotate: false
+  xy: 1157, 614
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1

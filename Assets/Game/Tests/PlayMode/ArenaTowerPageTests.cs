@@ -20,6 +20,9 @@ namespace AstralOath.Client.Tests
 {
     public sealed class ArenaTowerPageTests
     {
+        [Serializable] private sealed class TowerCatalog { public CatalogStage[] stages; }
+        [Serializable] private sealed class CatalogStage { public int stage,level,reward; public Defender[] defenders; }
+        [Serializable] private sealed class Defender { public int slot,stars; public string heroId; }
         [TestCase(1, 0, 1)]
         [TestCase(10, 1, 0)]
         [TestCase(60, 6, 0)]
@@ -106,7 +109,13 @@ namespace AstralOath.Client.Tests
             const string module = "Assets/Game/Modules/Arena/";
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(module + "Configs/ArenaDraftArt.asset");
             Assert.That(art, Is.Not.Null);
-            var table = JsonUtility.FromJson<TowerPageDto>(File.ReadAllText(FindTowerTable()));
+            var catalog=JsonUtility.FromJson<TowerCatalog>(File.ReadAllText(FindTowerTable()));
+            var table = new TowerPageDto { stages=catalog.stages.Select(stage=>
+            {
+                var team=stage.defenders.OrderBy(hero=>hero.slot).ToArray();
+                return new TowerStageDto { stage=stage.stage,level=stage.level,reward=stage.reward,
+                    heroIds=team.Select(hero=>hero.heroId).ToArray(), heroStars=team.Select(hero=>hero.stars).ToArray() };
+            }).ToArray() };
             table.highestCleared = 54; table.currentStage = 55; table.rankId = "master";
             table.playerRank=7;table.opponentRank=70;table.flags=5; table.playerName="test";
             foreach (var stage in table.stages) { stage.cleared = stage.stage < 55; stage.unlocked = stage.stage <= 55; }

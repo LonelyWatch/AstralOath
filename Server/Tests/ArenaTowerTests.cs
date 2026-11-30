@@ -20,7 +20,11 @@ public sealed class ArenaTowerTests
         int[] slots = [1, 3, 4];
         var attackers = new[] { "c1001", "c1005", "c1062" }.Select((hero, i) =>
             new TowerHero("starter-" + i, hero, slots[i], level, level == 44 ? 5 : i == 0 ? 3 : 4, 0, null, 0, [])).ToArray();
-        var room = tower.CreateRoom("opening-actions", 791, attackers, tower.Stage(32));
+        var gear = new[] { new EquipmentPiece("speed", new EquipmentStat("attack", 40),
+            [new EquipmentStat("health", 166), new EquipmentStat("defense", 24), new EquipmentStat("speed", 3)]) };
+        var defenders = new[] { ("c1002", 5), ("c1047", 5), ("c1022", 5), ("c1039", 5) }
+            .Select(h => new TowerDefender(h.Item1, h.Item2, 0, gear)).ToArray();
+        var room = tower.CreateRoom("opening-actions", 791, attackers, new TowerStage(1, 17, 0, defenders));
         var update = room.Read(0);
         var wire = JsonSerializer.SerializeToElement(update, TowerCatalog.Json);
         Assert.True(wire.TryGetProperty("openingSnapshot", out var opening), "The player must see the NPCs' first actions from their starting positions.");
@@ -70,8 +74,8 @@ public sealed class ArenaTowerTests
             new TowerHero("starter-" + i, hero, i + 1, 1, i == 0 ? 3 : 4, 0, null, 0, [])).ToArray();
         foreach (var stage in tower.Stages.Take(5))
         {
-            Assert.Single(stage.HeroIds);
-            Assert.Equal(0, stage.AttackFlat + stage.HealthFlat + stage.DefenseFlat + stage.SpeedFlat);
+            Assert.InRange(stage.HeroIds.Length, 2, 4);
+            Assert.All(stage.Defenders, d => Assert.Empty(d.Equipment));
             for (ulong seed = 1; seed <= 3; seed++)
             {
                 var room = tower.CreateRoom($"newcomer-{stage.Stage}-{seed}", seed, attackers, stage);
@@ -86,7 +90,7 @@ public sealed class ArenaTowerTests
                     Assert.Equal(BattleCommandStatus.Accepted, reply?.Status);
                     snapshot = reply!.Snapshot;
                 }
-                Assert.Equal(BattleOutcome.AllyVictory, snapshot.Outcome);
+                Assert.True(snapshot.Outcome == BattleOutcome.AllyVictory, $"Stage {stage.Stage} seed {seed}: {snapshot.Outcome}");
             }
         }
         foreach (var stage in tower.Stages)
@@ -128,7 +132,7 @@ public sealed class ArenaTowerTests
             .Where(s => s.GetProperty("side").GetInt32() == (int)BattleSide.Ally);
         Assert.Equal(new[] { 1, 3, 4 }, allies.Select(s => s.GetProperty("position").GetInt32()).Order());
         Assert.Equal(list.GetProperty("flags").GetInt32() - 1, (await SocialFixture.Get(client, Tower)).GetProperty("flags").GetInt32());
-        Assert.Equal(1, snapshot.GetProperty("units").EnumerateArray().Count(u => u.GetProperty("slot").GetProperty("side").GetInt32() == (int)BattleSide.Enemy));
+        Assert.Equal(list.GetProperty("stages")[0].GetProperty("heroIds").GetArrayLength(), snapshot.GetProperty("units").EnumerateArray().Count(u => u.GetProperty("slot").GetProperty("side").GetInt32() == (int)BattleSide.Enemy));
     }
 
     [MySqlFact]
@@ -163,7 +167,7 @@ public sealed class ArenaTowerTests
         Assert.Equal(1, state.GetProperty("highestCleared").GetInt32());
         Assert.Equal(2, state.GetProperty("currentStage").GetInt32());
         var record = await SocialFixture.Get(player, Tower + "/stages/1/clear-team");
-        Assert.Equal(new[] { "c1001" }, record.GetProperty("defenderHeroIds").EnumerateArray().Select(id => id.GetString()));
+        Assert.Equal(initial.GetProperty("stages")[0].GetProperty("heroIds").EnumerateArray().Select(v => v.GetString()), record.GetProperty("defenderHeroIds").EnumerateArray().Select(id => id.GetString()));
         string[] frozen = record.GetProperty("heroes").EnumerateArray().Select(h => h.GetProperty("instanceId").GetString()!).ToArray();
         Assert.Contains(formations, team => team.SequenceEqual(frozen));
         Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM arena_tower_clear WHERE player_id=@p", playerId));

@@ -31,6 +31,7 @@ namespace AstralOath.Client.FoundationDemo
         private readonly HeroPortraitSources portraits = new HeroPortraitSources();
         private const string MoreOverlay = "home-more";
         private readonly ArenaApi api;
+        private readonly HeroInventoryApi heroInventory;
         private readonly ArtifactInventoryApi artifacts;
         private readonly EquipmentInventoryApi equipment;
         private readonly SummonApi summon;
@@ -48,6 +49,7 @@ namespace AstralOath.Client.FoundationDemo
             EquipmentInventoryApi equipment, SummonApi summon, Uri endpoint, string playerName, DesktopDisplayMode display)
         {
             this.api = api;
+            heroInventory = inventory;
             this.artifacts = artifacts;
             this.equipment = equipment;
             this.summon = summon;
@@ -65,6 +67,7 @@ namespace AstralOath.Client.FoundationDemo
             summon.InventoryGranted += firstReads.ApplyGrants;
             summon.InventoryUncertain += firstReads.ReconcileInventories;
             artifacts.InventoryMayChange += firstReads.InvalidateArtifacts;
+            inventory.GrowthChanged += OnHeroGrowthChanged;
             equipment.InventoryChanged += firstReads.ApplyEquipment;
             equipment.InventoryUncertain += firstReads.ReconcileEquipment;
             lifetime.Add(() =>
@@ -72,6 +75,7 @@ namespace AstralOath.Client.FoundationDemo
                 summon.InventoryGranted -= firstReads.ApplyGrants;
                 summon.InventoryUncertain -= firstReads.ReconcileInventories;
                 artifacts.InventoryMayChange -= firstReads.InvalidateArtifacts;
+                inventory.GrowthChanged -= OnHeroGrowthChanged;
                 equipment.InventoryChanged -= firstReads.ApplyEquipment;
                 equipment.InventoryUncertain -= firstReads.ReconcileEquipment;
             });
@@ -310,6 +314,19 @@ namespace AstralOath.Client.FoundationDemo
             return view;
         }
 
+        private void OnHeroGrowthChanged()
+        {
+            firstReads.ReconcileInventories();
+            if (mailSession != null && !token.IsCancellationRequested) _ = RefreshGrowthBalance();
+
+            async Task RefreshGrowthBalance()
+            {
+                try { await mailSession.RefreshAsync(token); }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+                catch (Exception e) { Debug.LogWarning("Hero growth balance refresh: " + e.GetType().Name); }
+            }
+        }
+
         private async Task OpenInventory(bool roster, CancellationToken cancellation)
         {
             var view = await pages.Inventory.Get();
@@ -318,29 +335,13 @@ namespace AstralOath.Client.FoundationDemo
             cancellation.ThrowIfCancellationRequested();
             await ShowPageWithMail(scope =>
             {
-                Func<string, CancellationToken, Task> startTrial = null;
-                if (Debug.isDebugBuild && endpoint.IsLoopback)
-                    startTrial = (hero, ct) => StartArtifactTrialAsync(hero, artifactArt, ct);
                 var binder = new HeroInventoryBinder(view, art, locale, firstReads.ReadHeroesAsync, ShowHome,
-                    artifactArt, artifacts, startTrial, firstReads.ReadArtifactsAsync, portraits, equipment, firstReads.ReadEquipmentAsync);
+                    artifactArt, artifacts, firstReads.ReadArtifactsAsync, portraits, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory);
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                 scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
                 return binder.OpenAsync(roster, scope, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
             });
-        }
-
-        private async Task StartArtifactTrialAsync(string heroInstanceId, ArtifactArtCatalog art, CancellationToken cancellation)
-        {
-            if (BattleOnlineLaunch.IsActive) return;
-            var invitation = await artifacts.StartTrialAsync(heroInstanceId, cancellation);
-            await BattleOnlineLaunch.LoadOwnedTrialAsync(assets, scenes, endpoint, invitation.roomId,
-                invitation.opening.snapshot.battleId, invitation.contentHash, invitation.battleContentHash,
-                invitation.allyToken, cancellation, id =>
-                {
-                    var item = art.Find(id);
-                    return (item?.template.Name, item?.combatIcon);
-                });
         }
 
         private Task OpenDirectory(CancellationToken token)

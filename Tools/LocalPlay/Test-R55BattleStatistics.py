@@ -1,4 +1,5 @@
-"""Play stage 1 against the R55-only QA listener and reconcile its result against all events."""
+"""Reconcile the dedicated QA listener's stage-one result against every battle event."""
+import argparse
 import json
 import urllib.request
 import uuid
@@ -7,7 +8,11 @@ from pathlib import Path
 
 
 def main():
-    api = "http://127.0.0.1:7855"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", type=int, choices=(55, 56), default=55)
+    version = parser.parse_args().version
+    port = {55: 7855, 56: 7866}[version]
+    api = f"http://127.0.0.1:{port}"
     http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     headers = {"Content-Type": "application/json"}
 
@@ -54,10 +59,12 @@ def main():
         assert stats["kills"] == sum(e["kind"] == 11 for e in source)
         assert stats["firstTurn"] == next((e["turnNumber"] for e in source if e["kind"] == 1), 0)
         records.append({"hero": unit["definitionId"], "side": unit["slot"]["side"], **stats})
-    assert sum(u["kills"] for u in records) == 1
-    output = Path(__file__).resolve().parents[2] / ".artifacts/battle-result-stat/isolated-http.json"
+    assert sum(u["kills"] for u in records if u["side"] == 0) == sum(
+        u["slot"]["side"] == 1 and not u["isAlive"] for u in snap["units"])
+    folder = "battle-result-stat" if version == 55 else f"arena-r{version}"
+    output = Path(__file__).resolve().parents[2] / ".artifacts" / folder / "isolated-http.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"utc": datetime.now(timezone.utc).isoformat(), "port": 7855,
+    output.write_text(json.dumps({"utc": datetime.now(timezone.utc).isoformat(), "port": port,
         "outcome": "victory", "commands": commands, "events": len(events), "reconnect": True, "heroes": records},
         indent=2) + "\n", encoding="utf-8")
     print(output)

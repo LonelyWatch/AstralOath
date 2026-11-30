@@ -67,17 +67,6 @@ namespace AstralOath.Editor
             bindings.Add(("artifactEquipmentSlot", equipmentSlot));
             bindings.Add(("artifactSlotImage", equipmentSlot.Require<Image>("item")));
 
-            var heroDetail = (RectTransform)roster.Find("Selected hero detail");
-            var trial = Action(heroDetail, "Artifact Trial", InventoryPrefix + "artifact_trial", 23,
-                .072f, .843f, .135f, .061f, out var trialLabel, CommonArt("_btn_green"));
-            var trialStatus = Text(heroDetail, "Artifact trial failure", InventoryPrefix + "artifact_trial_failed",
-                19, .072f, .902f, .236f, .032f, new Color32(242, 177, 101, 255));
-            trialStatus.enabled = false;
-            trial.gameObject.SetActive(false);
-            bindings.Add(("artifactTrial", trial));
-            bindings.Add(("artifactTrialLabel", trialLabel));
-            bindings.Add(("artifactTrialStatus", trialStatus));
-
             var pickerShade = Button(Area(root, "Equip artifact backdrop", 0, 0, 1, 1), null, Black(.72f));
             pickerShade.FeedbackSound = GameUiFeedback.Sound.Back;
             pickerShade.gameObject.SetActive(false);

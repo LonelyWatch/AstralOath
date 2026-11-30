@@ -15,7 +15,7 @@ namespace AstralOath.Client.Home
     public sealed partial class HeroInventoryBinder
     {
         private const string TextPrefix = "home.hero_inventory.";
-        private enum Tab { Heroes, Equipment, Artifacts }
+        private enum Tab { Heroes, Equipment, Artifacts, Materials, Tools }
 
         private readonly HeroInventory view;
         private readonly ILocaleService locale;
@@ -23,9 +23,12 @@ namespace AstralOath.Client.Home
         private readonly Func<Task> goHome;
         private readonly Dictionary<string, HomeHeroArt.Hero> artwork;
         private readonly Sprite star;
+        private readonly HomeHeroArt.GrowthCircle growthCircle;
+        private readonly HomeHeroArt.PromotionStar promotionStar;
+        private readonly HomeHeroArt.Constellations constellations;
         private readonly ArtifactInventoryBinder artifacts;
         private readonly EquipmentInventoryBinder equipment;
-        private readonly Func<string, CancellationToken, Task> startTrial;
+        private readonly HeroInventoryApi growthApi;
         private readonly List<Card> bagCards = new List<Card>(), rosterCards = new List<Card>();
         private List<Card> cards => roster ? rosterCards : bagCards;
 
@@ -41,26 +44,27 @@ namespace AstralOath.Client.Home
         private bool roster, expanded, loading, failed;
         private Tab tab;
         private string classFilter;
-        private bool trialPending;
-        private string failedTrialHero;
         private HeroRosterPortrait portrait;
         private readonly HeroPortraitSources portraitSources;
 
         public HeroInventoryBinder(HeroInventory view, HomeHeroArt art, ILocaleService locale,
             Func<CancellationToken, Task<HeroInventorySnapshot>> fetch, Func<Task> goHome,
             ArtifactArtCatalog artifactArt = null, ArtifactInventoryApi artifactApi = null,
-            Func<string, CancellationToken, Task> startTrial = null,
             Func<CancellationToken, Task<ArtifactInventorySnapshot>> fetchArtifacts = null, HeroPortraitSources portraitSources = null,
-            EquipmentInventoryApi equipmentApi = null, Func<CancellationToken,Task<EquipmentInventorySnapshot>> readEquipment = null)
+            EquipmentInventoryApi equipmentApi = null, Func<CancellationToken,Task<EquipmentInventorySnapshot>> readEquipment = null,
+            HeroInventoryApi growthApi = null)
         {
             this.view = view;
             this.locale = locale;
             this.fetch = fetch;
             this.goHome = goHome;
-            this.startTrial = startTrial;
+            this.growthApi = growthApi;
             this.portraitSources = portraitSources;
             artwork = art.heroes.ToDictionary(item => item.id, StringComparer.Ordinal);
             star = art.star;
+            growthCircle=art.growthCircle;
+            promotionStar=art.promotionStar;
+            constellations=art.constellations;
             if (artifactArt != null && artifactApi != null)
                 artifacts = new ArtifactInventoryBinder(view.Artifacts, artifactApi, artifactArt, locale,
                     () => selected, ClassForTemplate, HeroNameForInstance, OnArtifactsChanged, fetchArtifacts, EquipmentWearerPortrait,
@@ -132,16 +136,7 @@ namespace AstralOath.Client.Home
 
             view.Bag.SetActive(!roster);
             view.Roster.SetActive(roster);
-            var trialButton = view.ArtifactTrial;
-            trialButton.gameObject.SetActive(startTrial != null);
-            if (startTrial != null)
-            {
-                view.ArtifactTrialLabel.text = locale.Resolve(TextPrefix + "artifact_trial");
-                view.ArtifactTrialStatus.text = locale.Resolve(TextPrefix + "artifact_trial_failed");
-                PaintTrial();
-                trialButton.onClick.AddListener(StartTrial);
-                scope.Add(() => { if (trialButton) trialButton.onClick.RemoveListener(StartTrial); });
-            }
+            BindHeroGrowth(scope);
             view.Back.FeedbackSound = GameUiFeedback.Sound.PageBack;
             view.Back.BindBack(scope, NavigateBack);
             view.Expand.BindBack(scope, ToggleExpanded);
@@ -149,6 +144,7 @@ namespace AstralOath.Client.Home
             view.TabHeroes.BindBack(scope, () => SelectTab(Tab.Heroes, scope.Token));
             view.TabEquipment.BindBack(scope, () => SelectTab(Tab.Equipment, scope.Token));
             view.TabArtifacts.BindBack(scope, () => SelectTab(Tab.Artifacts, scope.Token));
+            BindGrowthBag(scope);
             foreach (string name in HeroInventory.ClassNames)
                 view.ClassFilter(name).BindBack(scope, () => SelectClass(name));
             SetExpanded(false);
@@ -164,6 +160,8 @@ namespace AstralOath.Client.Home
 
         private Task NavigateBack()
         {
+            if (potionPicker && potionPicker.gameObject.activeSelf) return ClosePotionPicker();
+            if (GrowthOverlayVisible) return CloseGrowth();
             if (equipment?.Back() == true || artifacts?.Back() == true || CloseRosterTools() || CloseWornFilters()) return Task.CompletedTask;
             if (expanded) return ToggleExpanded();
             return ReturnToWornBag() ? Task.CompletedTask : goHome();
@@ -213,6 +211,8 @@ namespace AstralOath.Client.Home
             Refresh(resetScroll: true);
             if (next == Tab.Artifacts && artifacts != null) await artifacts.ShowTabAsync(token);
             if (next == Tab.Equipment) equipment?.Show(false,null);
+            if (next == Tab.Materials || next == Tab.Tools) await LoadGrowthBag(token);
+            RefreshBagTopBar();
         }
 
         private string ClassForTemplate(string templateId) =>
@@ -241,6 +241,7 @@ namespace AstralOath.Client.Home
 
         private void OnArtifactsChanged()
         {
+            RefreshBagTopBar();
             if (!roster && tab == Tab.Heroes && snapshot != null)
             {
                 Refresh(resetScroll: false);
@@ -336,6 +337,7 @@ namespace AstralOath.Client.Home
             view.TabSelection("heroes").gameObject.SetActive(tab == Tab.Heroes);
             view.TabSelection("equipment").gameObject.SetActive(tab == Tab.Equipment);
             view.TabSelection("artifacts").gameObject.SetActive(tab == Tab.Artifacts);
+            PaintGrowthTabVisibility();
             view.BagFilter.SetActive(!roster && heroes);
             foreach (string name in HeroInventory.ClassNames)
                 view.ClassSelection(name).gameObject.SetActive(name == classFilter);
@@ -441,38 +443,8 @@ namespace AstralOath.Client.Home
                 SetSprite(view.DetailStar(index), selected != null && index < selected.stars ? star : null);
             artifacts?.PaintSlot(selected);
             equipment?.PaintSlots(selected?.instanceId);
-            PaintTrial();
             SetDetailStats();
-        }
-
-        private void PaintTrial()
-        {
-            if (!roster || startTrial == null) return;
-            string id = selected?.instanceId;
-            view.ArtifactTrial.interactable = id != null && !trialPending;
-            view.ArtifactTrialStatus.enabled = id != null && failedTrialHero == id;
-        }
-
-        private async void StartTrial()
-        {
-            if (screen == null || selected == null || trialPending || !view.ArtifactTrial.IsInteractable()) return;
-            var scope = screen;
-            string hero = selected.instanceId;
-            trialPending = true;
-            failedTrialHero = null;
-            PaintTrial();
-            try { await startTrial(hero, scope.Token); }
-            catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
-            catch (Exception error)
-            {
-                failedTrialHero = hero;
-                Debug.LogWarning("Artifact trial could not start: " + error.GetType().Name);
-            }
-            finally
-            {
-                trialPending = false;
-                if (screen == scope) PaintTrial();
-            }
+            RefreshGrowthOverview(art);
         }
 
         private string DetailLabel(string category, string value) => string.IsNullOrEmpty(value)
@@ -481,7 +453,7 @@ namespace AstralOath.Client.Home
         private BattleStats BaseStats(HeroInventoryItem hero)
         {
             return hero != null && artwork.TryGetValue(hero.templateId,out var art)
-                ? OwnedHeroStats.BaseStats(hero,art.growth) : null;
+                ? OwnedHeroStats.BaseStats(hero,art.growth,art.awakeningSteps) : null;
         }
 
         private void SetDetailStats()

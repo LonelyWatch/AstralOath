@@ -25,9 +25,10 @@ namespace AstralOath.Client.Home
         public string templateId;
         public int level;
         public int stars;
+        public int awakenings;
     }
 
-    public sealed class HeroInventoryApi : IDisposable
+    public sealed partial class HeroInventoryApi : IDisposable
     {
         private readonly HttpClient http;
         private readonly Uri endpoint;

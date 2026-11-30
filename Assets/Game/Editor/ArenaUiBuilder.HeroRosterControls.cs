@@ -74,9 +74,6 @@ namespace AstralOath.Editor
             var inspect = detail.Find("Inspect equipment").GetComponent<Image>();
             inspect.type = Image.Type.Sliced;
             inspect.preserveAspect = false;
-            // Keep the training action and its failure text clear of all three set lines.
-            Place((RectTransform)Find<GameButton>("artifactTrial").transform, .072f, .398f, .135f, .061f);
-            Place(Find<GameText>("artifactTrialStatus").rectTransform, .072f, .464f, .236f, .038f);
 
             var sets = Area(detail, "Active equipment sets", .072f, .855f, .215f, .113f);
             for (int i = 0; i < 3; ++i)

@@ -41,6 +41,7 @@ internal sealed class ArenaBattleCatalog : IDisposable
         return (catalog, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))));
     }
 
+    internal BattleCatalogData GrowthCatalog => catalog;
     public string[] EligibleHeroIds { get; }
     public bool Contains(string? id) => id != null && heroes.Contains(id);
     internal string? HeroClassFor(string id) => Array.Find(catalog.heroes, row => row.id == id)?.heroClass;

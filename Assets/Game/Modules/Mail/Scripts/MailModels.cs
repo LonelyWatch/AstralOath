@@ -5,7 +5,7 @@ using UnityEngine.Scripting;
 namespace AstralOath.Client.Mail
 {
     [Serializable, Preserve] public sealed class MailEnergy { public long balance, naturalCap, absoluteCap, revision; }
-    [Serializable, Preserve] public sealed class MailBalances { public long revision, gold, crystals; }
+    [Serializable, Preserve] public sealed class MailBalances { public long revision, gold, crystals, flags, flagCap, conquestPoints; }
     [Serializable, Preserve] public sealed class MailSummary { public string realmId, playerId, serverUtc, nextExpiryAt; public long version; public int effectiveCount, capacity; public MailEnergy energy; public MailBalances balances; }
     [Serializable, Preserve] public sealed class MailReward { public string kind, key, name, icon, presentation, cover; public int quantity; public MailReward[] children = Array.Empty<MailReward>(); }
     [Serializable, Preserve] public sealed class MailLetter

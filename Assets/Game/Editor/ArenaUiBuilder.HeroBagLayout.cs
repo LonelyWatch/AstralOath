@@ -34,8 +34,8 @@ namespace AstralOath.Editor
             AddNativeBagTab(bag, bindings, "Equipment", "equipment", "icon_menu_equipment", 191, 49, false);
             AddNativeBagTab(bag, bindings, "Artifacts", "artifacts", "icon_menu_pararti", 272, 50, false);
             BagImage(BagArea(bag, "Exclusive equipment icon", 28, 326, 50, 50), BagArt("icon_menu_private"), BagInactiveIcon);
-            BagImage(BagArea(bag, "Materials icon", 29, 409, 48, 48), BagArt("icon_menu_stuff"), BagInactiveIcon);
-            BagImage(BagArea(bag, "Reward chest icon", 26.5f, 488.5f, 53, 53), BagArt("icon_menu_reward_box"), BagInactiveIcon);
+            AddNativeBagTab(bag, bindings, "Materials", "materials", "Bag/icon_menu_stuff", 433, 48, false);
+            AddNativeBagTab(bag, bindings, "Tools", "tools", "Bag/icon_menu_reward_box", 515, 53, false);
             BagWindowPlate(bag, "Equipment storage", 9.5f, 640, 93, 66);
             BagImage(BagArea(bag, "Equipment storage icon", 31, 647, 46, 46), BagArt("icon_menu_equipstorage"),
                 new Color32(136, 136, 136, 255));

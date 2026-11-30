@@ -16,7 +16,7 @@ internal sealed record MailReward(string Kind, string Key, int Quantity, string 
 internal sealed record MailFrozen(int RulesVersion, string TemplateId, string LetterType, string SenderId, string SenderName, string SenderIcon, string Title, string Body, int ExpiresInDays, bool BulkEligible, MailReward[] Attachments, MailReward[] Rewards, string Presentation, string Cover);
 internal sealed record MailItem(string DeliveryId, string LetterType, string TemplateId, string Title, string Body, string SenderId, string SenderName, string SenderIcon, DateTime DeliveredAt, DateTime ExpiresAt, DateTime? ReadAt, DateTime? HistoryAt, string Outcome, bool BulkEligible, MailReward[] Attachments, MailReward[] Rewards, string Presentation, string Cover);
 internal sealed record MailEnergy(int Balance, int NaturalCap, int AbsoluteCap, long Revision = 0);
-internal sealed record MailBalances(long Revision, long Gold, long Crystals);
+internal sealed record MailBalances(long Revision, long Gold, long Crystals, int Flags, int FlagCap, long ConquestPoints);
 internal sealed record MailSummary(string RealmId, string PlayerId, long Version, int EffectiveCount, int Capacity, DateTime ServerUtc, DateTime? NextExpiryAt, MailEnergy Energy, MailBalances? Balances = null);
 internal sealed record MailPage(MailItem[] Items, string? NextCursor, MailSummary Summary);
 internal sealed record MailSkip(string DeliveryId, string Reason);

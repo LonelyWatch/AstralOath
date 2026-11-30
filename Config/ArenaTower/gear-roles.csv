@@ -1,0 +1,12 @@
+role,necklace,ring,boots,firstSlots,priority,pace,secondarySet
+guard,healthPct,defensePct,speed,helmet armor ring boots necklace weapon,healthPct defensePct resistanceBp speed effectivenessBp,175,speed
+medic,healthPct,resistanceBp,speed,helmet boots armor ring necklace weapon,healthPct speed resistanceBp defensePct,200,speed
+battery,healthPct,healthPct,speed,boots helmet ring armor necklace weapon,speed healthPct defensePct resistanceBp,230,speed
+opener,healthPct,effectivenessBp,speed,boots ring helmet armor necklace weapon,speed effectivenessBp healthPct defensePct,270,speed
+control,healthPct,effectivenessBp,speed,boots helmet ring armor necklace weapon,speed effectivenessBp healthPct defensePct,218,speed
+breaker,critChanceBp,effectivenessBp,speed,boots ring weapon helmet armor necklace,speed effectivenessBp critChanceBp attackPct healthPct defensePct,225,critical
+debuffer,attackPct,effectivenessBp,speed,boots weapon ring helmet necklace armor,speed effectivenessBp attackPct healthPct critChanceBp,208,critical
+bruiser,critDamageBp,healthPct,speed,helmet weapon armor boots necklace ring,healthPct critChanceBp critDamageBp attackPct defensePct speed,168,critical
+duelist,critDamageBp,attackPct,speed,weapon boots necklace helmet ring armor,critChanceBp speed attackPct critDamageBp healthPct,180,critical
+cleave,critDamageBp,attackPct,attackPct,weapon necklace boots ring helmet armor,critChanceBp attackPct critDamageBp speed healthPct,152,critical
+execution,critDamageBp,attackPct,attackPct,weapon necklace ring boots helmet armor,critChanceBp attackPct critDamageBp speed healthPct,159,critical

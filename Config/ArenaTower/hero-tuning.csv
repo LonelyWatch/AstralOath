@@ -1,0 +1,37 @@
+heroId,role,necklace,ring,boots,pace,priority
+c1002,guard,healthPct,effectivenessBp,speed,195,healthPct effectivenessBp speed defensePct resistanceBp
+c1003,battery,healthPct,defensePct,speed,235,speed healthPct defensePct resistanceBp
+c1004,opener,critDamageBp,attackPct,speed,245,speed critChanceBp attackPct critDamageBp effectivenessBp
+c1007,cleave,critDamageBp,attackPct,speed,198,critChanceBp attackPct critDamageBp speed healthPct
+c1008,guard,healthPct,defensePct,speed,174,defensePct healthPct resistanceBp speed effectivenessBp
+c1011,duelist,critDamageBp,attackPct,speed,199,critChanceBp attackPct critDamageBp speed effectivenessBp
+c1012,bruiser,defensePct,healthPct,speed,177,defensePct healthPct speed resistanceBp effectivenessBp
+c1013,bruiser,healthPct,healthPct,speed,173,healthPct defensePct speed effectivenessBp resistanceBp
+c1014,duelist,critDamageBp,attackPct,speed,238,speed critChanceBp critDamageBp attackPct effectivenessBp
+c1015,breaker,attackPct,effectivenessBp,speed,221,speed effectivenessBp attackPct critChanceBp healthPct
+c1019,bruiser,critDamageBp,healthPct,speed,174,healthPct critChanceBp critDamageBp speed defensePct
+c1023,execution,critDamageBp,attackPct,attackPct,149,critChanceBp critDamageBp attackPct speed resistanceBp
+c1024,breaker,healthPct,effectivenessBp,speed,231,speed effectivenessBp healthPct defensePct resistanceBp
+c1027,bruiser,critDamageBp,attackPct,speed,179,critChanceBp healthPct attackPct critDamageBp defensePct speed
+c1031,battery,healthPct,healthPct,speed,215,speed healthPct resistanceBp defensePct
+c1034,execution,critDamageBp,attackPct,attackPct,178,attackPct critChanceBp critDamageBp speed healthPct
+c1039,debuffer,critDamageBp,attackPct,speed,221,speed critChanceBp attackPct effectivenessBp critDamageBp
+c1042,breaker,healthPct,effectivenessBp,speed,225,speed effectivenessBp healthPct defensePct resistanceBp
+c1047,bruiser,critDamageBp,healthPct,speed,165,healthPct critChanceBp critDamageBp effectivenessBp speed
+c1048,debuffer,attackPct,effectivenessBp,speed,212,speed effectivenessBp attackPct healthPct defensePct
+c1050,debuffer,critDamageBp,effectivenessBp,speed,216,speed effectivenessBp attackPct critChanceBp critDamageBp
+c1053,opener,healthPct,effectivenessBp,speed,271,speed effectivenessBp healthPct defensePct resistanceBp
+c1055,duelist,critDamageBp,attackPct,speed,197,critChanceBp critDamageBp attackPct speed healthPct
+c1062,medic,healthPct,healthPct,speed,167,healthPct defensePct resistanceBp speed
+c1065,execution,attackPct,attackPct,speed,180,attackPct effectivenessBp speed critChanceBp critDamageBp
+c1066,bruiser,critDamageBp,attackPct,speed,190,attackPct critDamageBp speed healthPct critChanceBp
+c1067,medic,healthPct,healthPct,speed,208,speed healthPct effectivenessBp resistanceBp defensePct
+c1069,execution,critDamageBp,attackPct,attackPct,171,critChanceBp attackPct critDamageBp speed effectivenessBp
+c1070,guard,healthPct,healthPct,speed,176,healthPct defensePct resistanceBp speed
+c1071,breaker,critDamageBp,effectivenessBp,speed,223,speed effectivenessBp critChanceBp attackPct critDamageBp
+c1074,duelist,critDamageBp,attackPct,attackPct,160,critChanceBp attackPct healthPct critDamageBp defensePct
+c1076,medic,healthPct,resistanceBp,speed,219,speed healthPct resistanceBp defensePct
+c1080,execution,critDamageBp,attackPct,speed,216,speed critChanceBp attackPct critDamageBp healthPct
+c1081,opener,healthPct,effectivenessBp,speed,275,speed effectivenessBp healthPct defensePct resistanceBp
+c1087,breaker,healthPct,effectivenessBp,speed,219,speed effectivenessBp healthPct critChanceBp defensePct
+c1088,battery,critDamageBp,attackPct,speed,229,speed critChanceBp attackPct critDamageBp healthPct

@@ -80,11 +80,7 @@ namespace AstralOath.Client.Home
                 GameLongPress hold = null;
                 hold = HoldTooltipBinding.Bind(button.gameObject,scope,()=>
                 {
-                    var effects=Array.ConvertAll(skill.effects, effect=>InfoPanelBinder.Card.Related(effect.icon,
-                        effect.name,effect.description,effect.isStatus,effect.debuff));
-                    inspect.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,skill.name,skill.description,
-                        soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
-                        burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true,hold:hold);
+                    ShowSkill(inspect,anchor,skill,hold);
                 });
             }
             view.Show();
@@ -114,6 +110,15 @@ namespace AstralOath.Client.Home
                 button.onClick.AddListener(action);
                 scope.Add(()=>{if(button)button.onClick.RemoveListener(action);});
             }
+        }
+
+        internal static void ShowSkill(InfoPanelBinder panel,RectTransform anchor,HomeHeroArt.Skill skill,GameLongPress hold)
+        {
+            var effects=Array.ConvertAll(skill.effects??Array.Empty<HomeHeroArt.RelatedEffect>(),
+                effect=>InfoPanelBinder.Card.Related(effect.icon,effect.name,effect.description,effect.isStatus,effect.debuff));
+            panel.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,skill.name,skill.description,
+                soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
+                burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true,hold:hold);
         }
     }
 }

@@ -1,0 +1,6 @@
+{
+  "name": "AstralOath.Client.UI",
+  "rootNamespace": "AstralOath.Client.Common",
+  "references": ["AstralOath.Client.Core", "AstralOath.Client.Common", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "autoReferenced": false
+}

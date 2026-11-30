@@ -1,5 +1,7 @@
 # BattleScene
 
+竞技场和模拟战的战后统计窗统一使用 [WindowFade](../../Common/HotUI/WindowFade.cs)。开关各 0.20 秒，三种结果徽章与画面按相反方向渐变。关闭时锁住面板交互，退出完成后隐藏。连续点关闭或重新从结算页打开可在[实拍逐帧对照](../../../../.artifacts/battle-result-fade/qa/statistics-fade-frames.jpg)查看。
+
 普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效。点击「战斗结果」可查看双方的贡献统计，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../docs/delivery/2026-11-21-result-r24.md)。
 
 2026-11-28 20:01 录屏在 05:04.5、05:05.6、05:07.4 展示「全体」「伤害量和恢复量」「战斗支援」。统计页使用原包 `result_stat.csb`、`result_stat_item.csb` 的布局和美术，八个位置嵌套同一个 `BattleResultColumn.prefab`。己方白框、对方红框，头像上方显示当前页签的队内占比、首次行动回合和个人击杀数，胜方最高贡献者显示 MVP。点击面板外可回到结算。该片段的客户端构建号及录制倍速未确认。[全体原帧](../../../../.artifacts/battle-result-stat/reference-304.5.jpg) · [伤害与恢复原帧](../../../../.artifacts/battle-result-stat/reference-305.6.jpg) · [支援原帧](../../../../.artifacts/battle-result-stat/reference-307.4.jpg)

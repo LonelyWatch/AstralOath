@@ -91,7 +91,7 @@ public sealed class BattleSkillResolverTests
     [Fact]
     public void AngelicaBurnExtendsGrantedEffectsAndHealingUsesLowestHealthPercent()
     {
-        var heal = Match("c1062");
+        var heal = Match("c1062", awakening: 3);
         var before = heal.Snapshot;
         Assert.True(before.GetUnit("strong").CurrentHealth < before.GetUnit("friend").CurrentHealth);
         var result = Cast(heal, "actor", "c1062.s2", "strong");
@@ -264,7 +264,8 @@ public sealed class BattleSkillResolverTests
     {
         var catalog = ReadCatalog();
         var ras = Unit("ras", "c1001", BattleSide.Ally, 1, 1000, 6000, 1000);
-        var vildred = Unit("vildred", "c1007", BattleSide.Ally, 2, 1000, 6000, 2);
+        var vildred = ResourceHero(catalog, "c1007", new[] { "c1007.s1", "c1007.s2", "c1007.s3" },
+            awakening: 3, id: "vildred", position: 2);
         var enemy = Unit("enemy", "c1001", BattleSide.Enemy, 1, 100, 30000, 1);
         enemy.ApplyDamage(16000);
         var match = new BattleMatch("vildred-followup", 3, 23, new BattleFormation(new[] { ras, vildred, enemy }),
@@ -287,7 +288,8 @@ public sealed class BattleSkillResolverTests
     public void ArminProtectsAlliesFromSingleTargetDamageAndCountersWithAnAreaAttack()
     {
         var catalog = ReadCatalog();
-        catalog.effects.Single(effect => effect.skillId == "c1008.s2" && effect.operation == "counterattack").chanceBp = 10000;
+        catalog.effects.Single(effect => effect.skillId == "c1008.s2" && effect.operation == "counterattack" &&
+            effect.condition == "caster_skill_not_awakened").chanceBp = 10000;
 
         int guarded = DamageToFriend("c1008", "c1001.s1");
         int unguarded = DamageToFriend("c1001", "c1001.s1");
@@ -327,6 +329,7 @@ public sealed class BattleSkillResolverTests
         var enemy = Unit("enemy", "c1001", BattleSide.Enemy, 1, 100, 30000, silk.Stats.Speed - 1);
         var effect = catalog.effects.Single(item => item.id == "c1001.s1.2");
         effect.operation = "apply_status";
+        effect.condition = "none";
         effect.status = "SpeedDown";
         effect.chanceBp = 10000;
         effect.turns = 2;
@@ -350,27 +353,31 @@ public sealed class BattleSkillResolverTests
         Assert.Null(hit.Snapshot.GetUnit("actor").GetStatus(BattleStatusKind.SpeedDown));
     }
 
-    private static BattleUnit ResourceHero(BattleCatalogData catalog, string hero, string[] skills)
+    private static BattleUnit ResourceHero(BattleCatalogData catalog, string hero, string[] skills,
+        int awakening = 0, string id = "actor", int position = 1)
     {
         var row = catalog.heroes.Single(item => item.id == hero);
         var form = new BattleUnitForm("standard", hero, skills);
         var growth = new HeroGrowthPreset("test", 5, 60000, 300000, 60000, 100000);
         var definition = new HeroDefinition(hero, hero, BattleElement.Fire, "knight", "libra", form, growth,
-            Array.Empty<HeroAwakeningStep>(), row.GetResourceDefinition());
-        return BattleUnit.CreateHero("actor", definition, new BattleSlot(BattleSide.Ally, 1), 60, 6, 0);
+            Enumerable.Range(1, awakening).Select(rank => new HeroAwakeningStep(rank, 0, 0)), row.GetResourceDefinition());
+        return BattleUnit.CreateHero(id, definition, new BattleSlot(BattleSide.Ally, position), 60, 6, awakening);
     }
 
-    [Fact]
-    public void RoseBurnExtendsOnlyGrantedBuffsAndDefenseBarrierUsesCasterStat()
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(3, 3)]
+    public void RoseBurnExtendsOnlyGrantedBuffsAndDefenseBarrierUsesCasterStat(int awakening, int expectedTurns)
     {
-        var match = Match("c1003");
+        var match = Match("c1003", awakening: awakening);
+        int defense = match.Snapshot.GetUnit("actor").Stats.Defense;
         var buff = Cast(match, "actor", "c1003.s3", "friend", burn: true);
         Assert.Equal(BattleCommandStatus.Accepted, buff.Status);
         Assert.Contains(buff.Events, item => item.Kind == BattleFlowEventKind.ReadinessChanged && item.TargetId == "friend");
-        Assert.Equal(3, buff.Snapshot.GetUnit("friend").GetStatus(BattleStatusKind.AttackUp).RemainingTurns);
+        Assert.Equal(expectedTurns, buff.Snapshot.GetUnit("friend").GetStatus(BattleStatusKind.AttackUp).RemainingTurns);
         var shield = Cast(match, "actor", "c1003.s2", "friend");
         Assert.Equal(BattleCommandStatus.Accepted, shield.Status);
-        Assert.Equal(480, shield.Snapshot.GetUnit("friend").Barrier);
+        Assert.Equal(awakening >= 3 ? (int)Math.Round(defense * 1.6m) : defense, shield.Snapshot.GetUnit("friend").Barrier);
         Assert.Equal(2, shield.Snapshot.GetUnit("friend").GetStatus(BattleStatusKind.Barrier).RemainingTurns);
     }
 
@@ -458,10 +465,11 @@ public sealed class BattleSkillResolverTests
         Assert.Same(before, match.Snapshot);
     }
 
-    private static BattleMatch Match(string hero, int soul = 20)
+    private static BattleMatch Match(string hero, int soul = 20, int awakening = 0)
     {
         var catalog = ReadCatalog();
-        var actor = Unit("actor", hero, BattleSide.Ally, 1, 1000, 4000, 10000);
+        var actor = awakening == 0 ? Unit("actor", hero, BattleSide.Ally, 1, 1000, 4000, 10000) :
+            ResourceHero(catalog, hero, new[] { hero + ".s1", hero + ".s2", hero + ".s3" }, awakening);
         var friend = Unit("friend", "c1001", BattleSide.Ally, 2, 150, 30000, 10);
         friend.ApplyDamage(28000);
         var strong = Unit("strong", "c1001", BattleSide.Ally, 3, 1000, 2000, 10);

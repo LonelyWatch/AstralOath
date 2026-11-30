@@ -469,62 +469,142 @@ namespace AstralOath.Client.Tests
             AssertOwnedHeroes(bag, "bagScroll");
         }
 
-        [UnityTest, Timeout(90000)]
-        public IEnumerator ArtifactTrialEntersAuthoritativeBattleAndReturnsToSelectedHero()
+        [UnityTest, Timeout(100000)]
+        public IEnumerator MaxLevelOwnedHeroPromotesWithSpiritBloomsAndGold()
         {
-            string endpoint = Environment.GetEnvironmentVariable("ASTRAL_TRIAL_TEST_URL");
-            if (string.IsNullOrWhiteSpace(endpoint))
-                Assert.Ignore("Set ASTRAL_TRIAL_TEST_URL to the isolated Development host with BattlePreview enabled.");
-            Assert.That(new Uri(endpoint).IsLoopback, Is.True);
+            string bearer=Environment.GetEnvironmentVariable("ASTRAL_FLOWER_FIXTURE");
+            string url=Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_TEST_URL");
+            if(string.IsNullOrWhiteSpace(bearer) || !Uri.TryCreate(url,UriKind.Absolute,out var endpoint) || !endpoint.IsLoopback)
+                Assert.Ignore("Requires a disposable loopback account with a capped three-star Ras and Spirit Blooms.");
+            using var scope=new BindingScope(CancellationToken.None);
+            Task<string> Token(CancellationToken _) => Task.FromResult(bearer);
+            using var heroes=new HeroInventoryApi(new Uri(url),Token,scope.Token);
+            var owned=heroes.FetchAsync(scope.Token);
+            yield return Wait(()=>owned.IsCompleted,"Failed to read fixture heroes.");
+            string id=owned.GetAwaiter().GetResult().heroes.Single(h=>h.level==30 && h.stars==3).instanceId;
+            var read=heroes.FetchGrowthAsync(id,scope.Token);
+            yield return Wait(()=>read.IsCompleted,"Failed to read starting costs.");
+            var before=read.GetAwaiter().GetResult();
+            var cost=before.promotion;
+            Assert.That(before.level,Is.EqualTo(before.levelCap));
+            var open=OpenArtifactWindow(true,scope,heroes,null,null);
+            yield return Wait(()=>open.IsCompleted,"Hero window did not open.");
+            var roster=open.GetAwaiter().GetResult();
+            ClickVisibleCenter(roster,"growthHeroTab");
+            yield return Wait(()=>roster.Require<GameText>("heroGrowthXp").text=="MAX","The capped hero overview did not finish loading.");
+            yield return null;
+            ClickVisibleCenter(roster,"growthOpenlevel");
+            var growth=roster.Require<BindingMap>("growth");
+            yield return Wait(()=>growth.Require<GameObject>("promote").activeInHierarchy &&
+                growth.Require<GameButton>("submit").IsInteractable(),"Flower promotion page did not load.");
+            Assert.That(growth.Require<GameText>("cap").text,Does.EndWith(before.starLevelCaps[before.stars].ToString()));
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("08-bloom-preview",2464,1200);
+            ClickVisibleCenter(growth,"submit");
+            yield return Wait(()=>GameObject.Find("UI audio: HeroLevelUp"),"Flower settlement did not start its native presentation.");
+            yield return new WaitForSecondsRealtime(.36f);
+            yield return Capture("08a-bloom-flash",2464,1200);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Capture("08b-bloom-rays",2464,1200);
+            yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy &&
+                growth.Require<GameObject>("result").GetComponent<CanvasGroup>()?.alpha>=.999f,"Bloom result did not open.");
+            yield return Capture("09-bloom-success",2464,1200);
+            read=heroes.FetchGrowthAsync(id,scope.Token);
+            yield return Wait(()=>read.IsCompleted,"Failed to read committed promotion.");
+            var after=read.GetAwaiter().GetResult();
+            Assert.That(after.stars,Is.EqualTo(before.stars+1));
+            Assert.That(after.levelCap,Is.EqualTo(before.starLevelCaps[before.stars]));
+            Assert.That(after.level,Is.EqualTo(before.level));
+            Assert.That(after.gold,Is.EqualTo(before.gold-cost.gold));
+            long Stock(HeroGrowthState s)=>s.items.Single(i=>i.itemId==cost.itemId).quantity;
+            Assert.That(Stock(after),Is.EqualTo(Stock(before)-cost.quantity));
+            Click(growth,"closeResult");
+            yield return Wait(()=>!growth.Require<GameObject>("result").activeSelf,"Result did not dismiss.");
+        }
 
-            priorEndpoint = Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL");
-            priorSkipEntry = Environment.GetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY");
-            settingsChanged = true;
-            Environment.SetEnvironmentVariable("ASTRAL_FOUNDATION_URL", endpoint);
-            Environment.SetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY", "1");
-            priorScene = SceneManager.GetActiveScene();
-            home = EditorSceneManager.LoadSceneInPlayMode(HomePath, new LoadSceneParameters(LoadSceneMode.Additive));
-            yield return Wait(() => FindWindow("HomeWindow"), "Home did not load.");
-            Assert.That(SceneManager.SetActiveScene(home), Is.True);
-            Click(FindWindow("HomeWindow"), "more");
-            yield return Wait(() => FindWindow("HomeMoreMenu"), "The More menu did not open.");
-            yield return new WaitForSecondsRealtime(.20f);
-            Click(FindWindow("HomeMoreMenu"), "heroes");
-            yield return Wait(() =>
+        [UnityTest, Timeout(100000)]
+        public IEnumerator GrowthPagesOpenForTheSameOwnedHeroAndPersistPenguinAndSkillCosts()
+        {
+            string bearer=Environment.GetEnvironmentVariable("ASTRAL_GROWTH_FIXTURE");
+            string url=Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_TEST_URL");
+            if(string.IsNullOrWhiteSpace(bearer) || !Uri.TryCreate(url,UriKind.Absolute,out var endpoint) || !endpoint.IsLoopback)
+                Assert.Ignore("Requires a disposable loopback growth account with penguins, MolaGora and gold.");
+            using var scope=new BindingScope(CancellationToken.None);
+            bool rejectNext=false;
+            Task<string> Token(CancellationToken _)
             {
-                var page = FindWindow("HeroInventory");
-                return page && page.Require<GameButton>("artifactTrial").IsInteractable();
-            }, "The selected hero trial did not become available.");
-            var roster = FindWindow("HeroInventory");
-            string selected = roster.Require<GameText>("detailName").text;
-            Click(roster, "artifactTrial");
-
-            BattleHudPreview battle = null;
-            Scene battleScene = default;
-            yield return Wait(() =>
-            {
-                battleScene = SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath);
-                if (!battleScene.isLoaded) return false;
-                battle = battleScene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>())
-                    .FirstOrDefault();
-                return battle && battle.SimulationSnapshot != null;
-            }, "The real trial did not load the battle scene.", 30);
-            var opening = battle.SimulationSnapshot;
-            var enemy = opening.Units.Single(unit => unit.Slot.Side == BattleSide.Enemy);
-            Assert.That(opening.Units.Count, Is.EqualTo(2), "The selected hero must be launched alone against the training opponent.");
-            ulong sequence = opening.LastCommandSequence;
-            bool submitted = false;
-            yield return Wait(() => submitted || (submitted = battle.TrySelectBattleTarget(enemy.InstanceId)),
-                "The owned hero could not target and submit their first skill.");
-            yield return Wait(() => battle.SimulationSnapshot.LastCommandSequence > sequence,
-                "The trial server did not advance the authoritative command sequence.");
-
-            var battleHud = battleScene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>())
-                .Single(map => map.name == "BattleHud");
-            Click(battleHud, "pause");
-            yield return Wait(() => !BattleOnlineLaunch.IsActive, "The trial did not exit.");
-            Assert.That(FindWindow("HeroInventory"), Is.SameAs(roster));
-            Assert.That(roster.Require<GameText>("detailName").text, Is.EqualTo(selected));
+                if(!rejectNext)return Task.FromResult(bearer);
+                rejectNext=false;
+                return Task.FromResult("test-expired-session");
+            }
+            using var heroes=new HeroInventoryApi(new Uri(url),Token,scope.Token);
+            var open=OpenArtifactWindow(true,scope,heroes,null,null);
+            yield return Wait(()=>open.IsCompleted,"Owned hero window did not open.");
+            var roster=open.GetAwaiter().GetResult();
+            ClickVisibleCenter(roster,"growthHeroTab");
+            yield return Wait(()=>roster.Require<GameText>("heroGrowthXp").text.Length>0,"Hero progress did not load.");
+            string heroName=roster.Require<GameText>("detailName").text;
+            var growth=roster.Require<BindingMap>("growth");
+            IEnumerator Settled(string key) => Wait(() => growth.Require<GameObject>(key).GetComponent<CanvasGroup>()?.alpha >= .999f, "Growth surface did not finish fading in.");
+            yield return Capture("01-owned-growth",2464,1200);
+            ClickVisibleCenter(roster,"growthInspectImprint");
+            yield return Settled("imprintModal");
+            Assert.That(growth.Require<GameObject>("imprintModal").activeInHierarchy,Is.True);
+            yield return Capture("02-imprint",2464,1200);
+            Click(growth,"closeImprint");
+            yield return Wait(()=>!growth.Require<GameObject>("imprintModal").activeSelf,"Imprint panel stayed open.");
+            ClickVisibleCenter(roster,"growthOpenlevel");
+            yield return Wait(()=>growth.Require<GameButton>("row0").gameObject.activeInHierarchy && growth.Require<GameButton>("row0").IsInteractable(),"An owned penguin must be available.");
+            Assert.That(growth.Require<GameText>("title").text,Is.EqualTo(heroName));
+            ClickVisibleCenter(growth,"row0");
+            Assert.That(growth.Require<GameText>("chosenCount0").text,Is.EqualTo("1"));
+            yield return Settled("page");
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("03-level-preview",2464,1200);
+            ClickVisibleCenter(growth,"submit");
+            yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy,"Level completion did not open.");
+            yield return Settled("result");
+            yield return Capture("04-level-success",2464,1200);
+            ClickVisibleCenter(growth,"closeResult");
+            yield return Wait(()=>!growth.Require<GameObject>("result").activeSelf,"Result stayed open.");
+            Click(growth,"back");
+            yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Training page stayed open.");
+            ClickVisibleCenter(roster,"growthOpenawakening");
+            yield return Wait(()=>growth.Require<GameObject>("awakeningPage").activeInHierarchy,"Awakening nodes did not load.");
+            ClickVisibleCenter(growth,"node2");
+            yield return Settled("page");
+            yield return Capture("05-awakening",2464,1200);
+            Click(growth,"back");
+            yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Awakening page stayed open.");
+            ClickVisibleCenter(roster,"growthOpenskill");
+            yield return Wait(()=>growth.Require<GameButton>("skillSubmit").gameObject.activeInHierarchy && growth.Require<GameButton>("skillSubmit").IsInteractable(),"Expected sufficient MolaGora and gold.");
+            yield return Settled("page");
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Capture("06-skill-upgrade",2464,1200);
+            Click(growth,"skillDetails");
+            yield return Capture("07-skill-costs",2464,1200);
+            string nameBefore=growth.Require<GameText>("skillName").text;
+            int plus=nameBefore.LastIndexOf(" +",System.StringComparison.Ordinal);
+            int before=plus<0?0:int.Parse(nameBefore.Substring(plus+2));
+            string expectedName=(plus<0?nameBefore:nameBefore.Substring(0,plus))+" +"+(before+1);
+            int SkillSounds()=>UnityEngine.Object.FindObjectsOfType<UiAudioPlayback>().Count(x=>x.name=="UI audio: UiAccept");
+            Assert.That(growth.Require<GameButton>("skillSubmit").FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Silent));
+            Assert.That(growth.Require<AudioSource>("skillSuccessSound").clip.name,Is.EqualTo("UiAccept"));
+            rejectNext=true;
+            ClickVisibleCenter(growth,"skillSubmit");
+            yield return Wait(()=>growth.Require<GameText>("status").text.Length>0 && growth.Require<GameButton>("skillSubmit").IsInteractable(),"Rejected skill was not refreshed.");
+            Assert.That(SkillSounds(),Is.Zero);
+            Assert.That(growth.Require<GameText>("skillName").text,Is.EqualTo(nameBefore));
+            ClickVisibleCenter(growth,"skillSubmit");
+            yield return Wait(()=>growth.Require<GameText>("skillName").text==expectedName && growth.Require<GameButton>("back").IsInteractable(),"Skill rank did not increment from its opening balance.");
+            var skillFx=growth.Require<MerurinClaimEffect>("skillLight");
+            Assert.That(skillFx.isActiveAndEnabled,Is.True,"Successful skill upgrade starts the native light on that skill.");
+            Assert.That(SkillSounds(),Is.EqualTo(1),"Play one shared confirmation only on the accepted skill change.");
+            yield return new WaitForSecondsRealtime(.22f);
+            yield return Capture("07a-skill-confirm",2464,1200);
+            Click(growth,"back");
+            yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Skill page stayed open.");
+            Assert.That(roster.Require<GameText>("detailName").text,Is.EqualTo(heroName));
         }
 
         [UnityTest, Timeout(100000)]
@@ -939,7 +1019,7 @@ namespace AstralOath.Client.Tests
             var locale = await AstralOath.Client.Arena.ArenaLabels.LoadAsync(assets, scope, "zh-Hans", "ja");
             var heroArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
             var binder = new HeroInventoryBinder(view, heroArt, locale, heroes.FetchAsync, () => Task.CompletedTask, art, api,
-                equipmentApi: equipment,readEquipment: readEquipment);
+                equipmentApi: equipment,readEquipment: readEquipment,growthApi: heroes);
             await binder.OpenAsync(roster, scope, initialHeroes, initialArtifacts);
             return view.Root.GetComponent<BindingMap>();
         }

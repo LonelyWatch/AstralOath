@@ -361,6 +361,8 @@ namespace AstralOath.Shared.Battle
                     "caster_health_at_least_half" => 2L * caster.Health >= caster.MaximumHealth,
                     "caster_health_at_most_half" => 2L * caster.Health <= caster.MaximumHealth,
                     "caster_health_above_half" => 2L * caster.Health > caster.MaximumHealth,
+                    "unawakened_above_half_health" => caster.Source.Awakenings < 3 && 2L * caster.Health > caster.MaximumHealth,
+                    "awakened_or_at_most_half_health" => caster.Source.Awakenings >= 3 || 2L * caster.Health <= caster.MaximumHealth,
                     "caster_has_resource" => caster.ResourceAmount >= Math.Max(1, effect.turns),
                     "caster_buffed" => HasBuff(caster),
                     "caster_buffed_non_dual" => nonDualBuffed,

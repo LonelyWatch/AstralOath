@@ -392,6 +392,7 @@ namespace AstralOath.Shared.Battle
                         case "cooldown_immune":
                         case "full_resource_damage_bonus":
                         case "normal_hit_only":
+                        case "guaranteed_critical":
                         case "ignore_damage_share":
                         case "random_dual_attack_if_third_cooling":
                         case "missing_health_base_per_100000":
@@ -737,7 +738,9 @@ namespace AstralOath.Shared.Battle
                                 (target.ArtifactEffect == "evasion_attack_buff" ? target.ArtifactValue : 0),
                             target.Strength(BattleStatusKind.CriticalResistanceUp) + target.PassiveCriticalResistance - sleepPenalty,
                             hitChance: (actor.ArtifactEffect == "hit_chance" ? actor.ArtifactValue : 0) -
-                                actor.Strength(BattleStatusKind.HitChanceDown), alwaysCritical: skill.alwaysCritical);
+                                actor.Strength(BattleStatusKind.HitChanceDown),
+                            alwaysCritical: skill.alwaysCritical || SkillModifier(program, "guaranteed_critical",
+                                actor, target, multiTargetAttack) > 0);
                         if ((result == BattleHitKind.Critical || result == BattleHitKind.Crushing) &&
                             SkillModifier(program, "normal_hit_only", actor, target, multiTargetAttack) > 0)
                             result = BattleHitKind.Normal;

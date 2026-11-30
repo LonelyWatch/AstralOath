@@ -1,5 +1,7 @@
 # AstralOath.Shared
 
+持有英雄的战斗输入包含实例的觉醒步数和各技能已强化等级。创建对局时按参战单位及技能查找强化，双方持有相同英雄时可有不同的加点。三阶技能变化按各英雄的原始效果表分支，露娜的大招击杀在觉醒前后均额外获得 5 点灵魂，三觉单独改变属性判定。[战斗配表](../../Config/Tables/battle_skill_effects.csv)
+
 竞技场建局可向 `BattleCatalogData.CreateOwnedDuel` 传入已保存的己方位置。只布置实际参战角色，并保留阵型中间的空位。省略该参数的既有调用按原顺序入场。战斗指令与回放使用冻结后的阵位。
 
 `BattlePreviewFactory.CreateOwnedDuel` 接受两侧独立的一至四名成长英雄，并将各自冻结的等级、装备和神器带入同一战斗规则。固定防守竞技场早期可一人守关，玩家可部署更多角色。
@@ -39,3 +41,6 @@
 系数核于 Epic7Tools 计算器公开数据的 `weights` 节点，2026-11-21 本机存证 SHA-256 为 `cf5a5f44d9f271f904c2403d015f9fecca44e9d0814c8e519f51aef1b6be52cb`。本机固定包 `pack-15-r4262` 确有 `db/equipment_score.db`，SHA-256 为 `19a10618099f047e1e6d973a0ad5e3441ca9b3798fcf8e7cabdee393bc369382`，此次仅核对原始文件身份，未解读其中逐行数据。[计算器作者的数据](https://epic7tools.dev/tools/gear-evaluator/data.json) · [作者的系数说明](https://epic7tools.dev/guides/keep-or-sell-gear/)
 
 两段国服录像中的六件装备纳入服务端纯 C# 回归。11 月 21 日 01:34 左栏为 13 × 0.4 + 8 + 8 + 4 × 2 + 8 = 37.2，界面显示 37。中栏为 60 × 0.4 + 8 + 6 + 68 × 0.135 + 21 × 1.6 = 80.78，显示 80。11 月 21 日 00:56 的戒指为 100，03:48 的武器为 29，04:36 的铠甲为 27。11 月 17 日 00:45.850 的鞋子为 95。上述两段录屏的客户端版本与播放倍速未确认。训练头盔 80 生命、零副词条得到 0 分，页面应显示这个数值。[对应原帧](../../docs/development/equipment-ui-reference.md) · [回归样本](../../Server/Tests/EquipmentScoreCalculatorTests.cs)
+## 初始十名英雄的第三阶觉醒
+
+第三阶按英雄自身觉醒阶段决定技能的目标、持续时间、驱散概率、附加状态或伤害。拉斯 S1 的 75% 驱散、安洁莉卡 S2 的额外治疗目标分别从第三阶起生效。按原始资源 `pack-15-r4262` 的觉醒前后技能说明逐项检查；数据源和共享解析器在双方游戏模式使用同一路径。[战斗效果表](../../Config/Tables/battle_skill_effects.csv) · [十位英雄分支回归](../../Server/Tests/BattleEarlyAwakeningTests.cs)

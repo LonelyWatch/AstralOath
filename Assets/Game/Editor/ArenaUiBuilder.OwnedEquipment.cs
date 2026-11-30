@@ -52,12 +52,6 @@ namespace AstralOath.Editor
             BuildEquipmentStatRow();
             BuildEquipmentItemCard();
             var bag = (GameObject)outer.First(pair => pair.Key == "bag").Target;
-            var help = (RectTransform)bag.transform.Find("Bag help glyph");
-            // The bag caption starts at a fixed offset from Back on every aspect ratio.
-            help.anchorMin = new Vector2(0,help.anchorMin.y);
-            help.anchorMax = new Vector2(0,help.anchorMax.y);
-            help.offsetMin = new Vector2(165f * BagDesignScale,0);
-            help.offsetMax = new Vector2(228f * BagDesignScale,0);
             string[] slots = { "weapon", "helmet", "armor", "necklace", "ring", "boots" };
             string[] authored = { "weapon", "helm", "armor", "neck", "ring", "boots" };
             string[] icons = { "weapon", "helmet", "armor", "neck", "ring", "boot" };

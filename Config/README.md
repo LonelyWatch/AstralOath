@@ -1,6 +1,8 @@
 # 配置源表与生成
 
-梅露铃签到的 28 天日程、图标、奖励数量及中文说明由 Host 随包读取。[签到配置](Attendance/README.md)
+梅露铃签到的 28 天日程、图标、奖励数量及中文说明取自服务端 MySQL 配置表。页面展示与领奖使用同一份配置。[签到配置](Attendance/README.md)
+
+英雄养成费用、经验曲线、星级等级上限、觉醒说明由服务器读取 MySQL。第三阶觉醒在共享技能效果表中区分觉醒前后的目标、概率、状态及持续时间，供竞技场和模拟战共用。[养成表和工具](../Tools/HeroGrowth/README.md) · [战斗技能效果](Tables/battle_skill_effects.csv)
 
 普通竞技场的 [关卡与段位](ArenaTower/catalog.json) 是 Host 嵌入的配置源。100 份历史防守观察、角色替用规则和新手难度曲线见 [竞技场关卡说明](ArenaTower/README.md)。重新采集观察表和编辑运行时参数是两项独立操作。
 

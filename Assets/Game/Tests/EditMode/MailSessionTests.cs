@@ -10,6 +10,23 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MailSessionTests
     {
+        [Test]
+        public void FlagRegenerationRefreshesAtSameWalletRevisionAndIgnoresLateSnapshots()
+        {
+            using var session=new MailSession(new Replies());
+            MailSummary At(int minute,int flags,int version) => new MailSummary
+            {
+                version=version, serverUtc=$"2026-11-29T12:{minute:D2}:00Z",
+                balances=new MailBalances{ revision=6, flags=flags, flagCap=5, gold=140 }
+            };
+            session.ApplySummary(At(0,3,4));
+            session.ApplySummary(At(30,4,4));
+            session.ApplySummary(At(10,3,5));
+            session.ApplySummary(At(20,3,5));
+            Assert.That(session.Summary.balances.flags,Is.EqualTo(4));
+            Assert.That(session.Summary.balances.flagCap,Is.EqualTo(5));
+            Assert.That(session.Summary.version,Is.EqualTo(5));
+        }
         private static IEnumerator Complete(Task task) { while(!task.IsCompleted) yield return null; task.GetAwaiter().GetResult(); }
         private sealed class Replies : IMailApi
         {

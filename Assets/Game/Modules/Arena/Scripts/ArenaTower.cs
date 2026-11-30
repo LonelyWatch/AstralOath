@@ -19,6 +19,7 @@ namespace AstralOath.Client.Arena
     {
         public int stage, level, reward;
         public string[] heroIds;
+        public int[] heroStars;
         public bool cleared, unlocked;
     }
     [Serializable, Preserve] public sealed class TowerTeamDto

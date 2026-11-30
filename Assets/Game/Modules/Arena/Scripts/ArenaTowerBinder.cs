@@ -190,7 +190,8 @@ namespace AstralOath.Client.Arena
                         var defender = row.Require<GameButton>("defender"+i);
                         defender.gameObject.SetActive(present);
                         defender.interactable = stage.unlocked;
-                        SetBadge(row.Require<Image>("portrait"+i),present ? stage.heroIds[i] : null,stage.level);
+                        SetBadge(row.Require<Image>("portrait"+i),present ? stage.heroIds[i] : null,stage.level,
+                            stage.heroStars != null && i < stage.heroStars.Length ? stage.heroStars[i] : 0);
                     }
                     var marker = row.Require<GameObject>("selected");
                     marker.SetActive(stage == selected);
@@ -363,7 +364,7 @@ namespace AstralOath.Client.Arena
             image.preserveAspect = true;
         }
 
-        private void SetBadge(Image face, string id, int level)
+        private void SetBadge(Image face, string id, int level, int configuredStars = 0)
         {
             SetPortrait(face, id);
             var map = face.transform.parent.GetComponent<BindingMap>();
@@ -380,7 +381,7 @@ namespace AstralOath.Client.Arena
                 HeroLevelBadgeBinder.Show(levelBadge,level,view.Digit);
             }
             if (!map.Require<GameObject>("stars").activeSelf) return;
-            int stars = Mathf.Clamp(Mathf.Max(hero?.BaseStars ?? 0, (level+9)/10), 1, 6);
+            int stars = configuredStars > 0 ? configuredStars : Mathf.Clamp(Mathf.Max(hero?.BaseStars ?? 0, (level+9)/10), 1, 6);
             var rail=(RectTransform)map.Require<GameObject>("stars").transform;
             float margin=(1f-(stars-1)*.137f-.205f)*.5f;
             rail.anchorMin=new Vector2(margin,rail.anchorMin.y);

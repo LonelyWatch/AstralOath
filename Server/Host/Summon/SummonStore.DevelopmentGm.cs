@@ -37,7 +37,7 @@ internal sealed partial class SummonStore
             if (input.Action != "forgeEquipment" && input.Forge != null) throw new EntryProblem(400, "invalid_gm_forge");
             bool allowed = input.Action switch
             {
-                "set" => input.Key != null && (GmWalletColumns.ContainsKey(input.Key) || GmMaterials.Contains(input.Key))
+                "set" => input.Key is { Length: > 0 and <= 24 }
                     && input.Value is >= 0 and <= 1_000_000_000,
                 "hero" => input.Key != null && catalog.HeroGrades.ContainsKey(input.Key) && input.Value is >= 1 and <= 10,
                 "artifact" => input.Key != null && catalog.ArtifactGrades.ContainsKey(input.Key) && input.Value is >= 1 and <= 10,
@@ -69,7 +69,16 @@ internal sealed partial class SummonStore
             ["goldTransmitStones"] = wallet.GoldTransmitStones, ["galaxyBookmarks"] = wallet.GalaxyBookmarks,
             ["mysticMedals"] = wallet.MysticMedals, ["skystones"] = wallet.Skystones
         };
+        using (var query = new MySqlCommand("SELECT item_id FROM hero_growth_item_config",connection,tx))
+        await using (var reader = await query.ExecuteReaderAsync(ct))
+            while (await reader.ReadAsync(ct))
+            {
+                string key = reader.GetString(0);
+                if (!GmWalletColumns.ContainsKey(key)) resources[key] = materials.GetValueOrDefault(key);
+            }
         foreach (string key in GmMaterials) resources[key] = materials.GetValueOrDefault(key);
+        if (input?.Action == "set" && !resources.ContainsKey(input.Key!))
+            throw new EntryProblem(400, "invalid_gm_action");
         if (input != null)
         {
             // Keep pre-forge request digests valid across a server upgrade.

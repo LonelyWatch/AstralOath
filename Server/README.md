@@ -1,5 +1,11 @@
 # AstralOath.Server
 
+## 英雄养成
+
+`GET /api/inventory/growth` 读取账号的物品分类、数量和金币。对 `/api/inventory/heroes/{instanceId}/growth` 发起 GET 可查询所选英雄的经验门槛、升星、六阶觉醒和各级技能价格。POST 接受 `level`、`promote`、`ascend`、`awaken` 或 `skill`，带唯一的 `requestId`。服务端检查归属、库存和条件，在同一事务中记录扣款、英雄状态和审计。背包、签到、邮件和开发 GM 使用同一份材料库存。
+
+迁移 031–034 新增配置与英雄实例状态，已有未训练英雄从零经验、零觉醒和零加点开始。数据库中修改经验、物品值、星级上限、用量或金币后，下次读写立即使用新值。逐阶战斗属性与机制来自双方同版的共享战斗表。[配置与原始资料](../Tools/HeroGrowth/README.md)
+
 竞技场机器人比玩家先出手时，首次读取战斗也能取得出手前的权威快照。第 32 关的开场团灭和玩家行动后落败均有回归用例。[开局事件与重连](Host/ArenaTower/README.md#http)
 
 梅露铃签到使用迁移 029 的领取记录和迁移 030 的 MySQL 日程、物品配置表。调表在下一次请求生效，已领格子保留实际发放的物品及数量。余额、签到和操作审计在同一个事务写入。[签到行为和接口](Host/Attendance/README.md)

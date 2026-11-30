@@ -71,7 +71,7 @@ namespace AstralOath.Editor
         private static GameButton DrawQuietHomeBell(RectTransform root, bool dimmed = false)
         {
             var rect = HomeRightRect(root, "Notifications", -272, 33, 48, 48, new Vector2(.5f, .5f));
-            return Button(rect, HomeMoreArt("cm_icon_account_alram"), new Color32(180, 180, 180, 100));
+            return Button(rect, HomeMoreArt("cm_icon_account_alram"), dimmed ? new Color32(180, 180, 180, 100) : Color.white);
         }
 
         private static GameButton DrawNativeTopBarIcons(RectTransform root, bool dimmed = false, bool drawerOpen = false)

@@ -29,14 +29,14 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
         int capacity = await EnsureStarters(connection, transaction, playerId, cancellation);
         var heroes = new List<OwnedHero>();
         using (var read = Command(connection, transaction, """
-            SELECT instance_id, template_id, level, stars
-            FROM inventory_hero WHERE player_id = @player AND realm_id = @realm
+            SELECT h.instance_id, h.template_id, h.level, h.stars, COALESCE(g.awakenings,0)
+            FROM inventory_hero h LEFT JOIN inventory_hero_growth g ON g.instance_id=h.instance_id WHERE player_id = @player AND realm_id = @realm
             ORDER BY acquisition_order LIMIT 1001;
             """, playerId))
         {
             await using var result = await read.ExecuteReaderAsync(cancellation);
             while (await result.ReadAsync(cancellation))
-                heroes.Add(new OwnedHero(result.GetString(0), result.GetString(1), result.GetInt32(2), result.GetInt32(3)));
+                heroes.Add(new OwnedHero(result.GetString(0), result.GetString(1), result.GetInt32(2), result.GetInt32(3), result.GetInt32(4)));
         }
         if (heroes.Count > capacity)
             throw new EntryProblem(503, "inventory_unavailable");
@@ -114,4 +114,4 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
 }
 
 internal sealed record HeroInventory(int Capacity, int Used, IReadOnlyList<OwnedHero> Heroes);
-internal sealed record OwnedHero(string InstanceId, string TemplateId, int Level, int Stars);
+internal sealed record OwnedHero(string InstanceId, string TemplateId, int Level, int Stars, int Awakenings = 0);

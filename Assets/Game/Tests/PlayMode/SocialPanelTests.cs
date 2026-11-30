@@ -39,9 +39,7 @@ namespace AstralOath.Client.Tests
 
         internal static Func<GameObject,bool,Task<bool>> PageFades(CancellationToken owner)
         {
-            var fade=typeof(FoundationEntry).Assembly.GetType("AstralOath.Client.FoundationDemo.WindowFade",true);
-            return (Func<GameObject,bool,Task<bool>>)fade.GetMethod("ForPanels",BindingFlags.Static|BindingFlags.NonPublic)
-                .Invoke(null,new object[]{owner});
+            return AstralOath.Client.Common.WindowFade.ForPanels(owner);
         }
 
         [UnityTest]

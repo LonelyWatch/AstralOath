@@ -112,8 +112,11 @@ namespace AstralOath.Shared.Battle
             : this(heroId, level, stars, awakenings, artifact, artifactLevel, null) { }
 
         public BattleOwnedHero(string heroId, int level, int stars, int awakenings,
-            ArtifactTemplate artifact, int artifactLevel, IReadOnlyList<EquipmentPiece> equipment)
+            ArtifactTemplate artifact, int artifactLevel, IReadOnlyList<EquipmentPiece> equipment,
+            IReadOnlyDictionary<string, int> skillRanks = null)
         {
+            SkillRanks = skillRanks == null ? null : new System.Collections.ObjectModel.ReadOnlyDictionary<string,int>(
+                skillRanks.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
             HeroId = heroId;
             Level = level;
             Stars = stars;
@@ -130,6 +133,7 @@ namespace AstralOath.Shared.Battle
         public ArtifactTemplate Artifact { get; }
         public int ArtifactLevel { get; }
         public IReadOnlyList<EquipmentPiece> Equipment { get; }
+        public IReadOnlyDictionary<string,int> SkillRanks { get; }
     }
 
     public static class BattlePreviewFactory
@@ -179,7 +183,10 @@ namespace AstralOath.Shared.Battle
             ValidateRoster(allies, nameof(allyHeroIds));
             if (enemies != null) ValidateRoster(enemies, nameof(enemyHeroIds));
 
-            var programs = new BattleSkillResolver(data, includePreviewSlime: enemies == null);
+            var skillRanks = new Dictionary<string,IReadOnlyDictionary<string,int>>(StringComparer.Ordinal);
+            var programs = new BattleSkillResolver(data, includePreviewSlime: enemies == null,
+                enhancementRank: (actor, skill) => skillRanks.TryGetValue(actor, out var ranks) &&
+                    ranks.TryGetValue(skill, out int rank) ? rank : 0);
             var growth = data.growthPresets.ToDictionary(row => row.id, StringComparer.Ordinal);
             var roster = new List<BattleUnit>();
             var definitions = new Dictionary<string, HeroDefinition>(StringComparer.Ordinal);
@@ -226,6 +233,7 @@ namespace AstralOath.Shared.Battle
                         row.heroClass, row.zodiac, form, preset, steps, row.GetResourceDefinition());
                     definitions.Add(id, hero);
                 }
+                if (ownedHero?.SkillRanks != null) skillRanks.Add(prefix + slot, ownedHero.SkillRanks);
                 return BattleUnit.CreateHero(prefix + slot, hero, new BattleSlot(side, slot), ownedHero?.Level ?? row.level,
                     ownedHero?.Stars ?? row.stars, ownedHero?.Awakenings ?? row.awakenings, ownedHero?.Artifact,
                     ownedHero?.ArtifactLevel ?? 0, ownedHero?.Equipment);

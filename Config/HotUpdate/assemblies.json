@@ -1,5 +1,6 @@
 {
   "assemblies": [
+    "AstralOath.Client.UI",
     "AstralOath.Battle",
     "AstralOath.Client.BattleScene",
     "AstralOath.Client.Home",

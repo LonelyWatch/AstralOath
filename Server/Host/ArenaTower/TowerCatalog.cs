@@ -8,19 +8,26 @@ using AstralOath.Shared.Battle;
 namespace AstralOath.Server.ArenaTower;
 
 internal sealed record TowerRank(string RankId, int RequiredClears);
-internal sealed record TowerStage(int Stage, int Level, string[] HeroIds, int Reward, int AttackFlat,
-    int HealthFlat, int DefenseFlat, int SpeedFlat);
+internal sealed record TowerDefender(string HeroId, int Stars, int Awakenings, EquipmentPiece[] Equipment);
+internal sealed record TowerStage(int Stage, int Level, int Reward, TowerDefender[] Defenders)
+{
+    public string[] HeroIds => Defenders.Select(d => d.HeroId).ToArray();
+}
 
 internal sealed record TowerHero(string InstanceId, string HeroId, int Slot, int Level, int Stars,
-    int Awakenings, string? ArtifactId, int ArtifactLevel, IReadOnlyList<EquipmentPiece> Equipment)
+    int Awakenings, string? ArtifactId, int ArtifactLevel, IReadOnlyList<EquipmentPiece> Equipment, IReadOnlyDictionary<string,int>? SkillRanks = null)
 {
     internal static TowerHero Freeze(string id, int slot, BattleOwnedHero hero) =>
-        new(id, hero.HeroId, slot, hero.Level, hero.Stars, hero.Awakenings, hero.Artifact?.Id, hero.ArtifactLevel, hero.Equipment);
+        new(id, hero.HeroId, slot, hero.Level, hero.Stars, hero.Awakenings, hero.Artifact?.Id, hero.ArtifactLevel, hero.Equipment, hero.SkillRanks);
 }
 
 internal sealed class TowerCatalog
 {
-    private sealed record Table(TowerRank[] Ranks, TowerStage[] Stages);
+    private sealed record Table(TowerRank[] Ranks, StageRow[] Stages, BuildRow[] Builds);
+    private sealed record StageRow(int Stage, int Level, int Reward, DefenderRow[] Defenders);
+    private sealed record DefenderRow(int Slot, string HeroId, int Stars, int Awakenings, string BuildId);
+    private sealed record BuildRow(string Id, PieceRow[] Equipment);
+    private sealed record PieceRow(string Slot, string SetId, EquipmentStat MainStat, EquipmentStat[] Substats);
     private readonly BattleCatalogData battle;
     private readonly BattleAiPolicy ai;
     private readonly ArtifactCatalog artifacts;
@@ -40,19 +47,43 @@ internal sealed class TowerCatalog
         using var stream = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArenaTower")
             ?? throw new InvalidDataException("Missing tower configuration.");
         var table = JsonSerializer.Deserialize<Table>(stream, Json) ?? throw new InvalidDataException("Empty tower configuration.");
-        Stages = table.Stages;
+        var builds = table.Builds.ToDictionary(row => row.Id, ReadBuild, StringComparer.Ordinal);
+        Stages = table.Stages.Select(row => ReadStage(row, builds)).ToArray();
         ranks = table.Ranks;
-        if (Stages is not { Length: 100 } || !Stages.Select(s => s.Stage).SequenceEqual(Enumerable.Range(1, 100)) ||
-            Stages.Any(s => s.HeroIds is not { Length: >= 1 and <= 4 } || s.HeroIds.Any(h => !nativeStars.ContainsKey(h)) ||
-                s.Level is < 1 or > 60 || s.Reward is < 0 or > 1000000 || s.AttackFlat is < 0 or > 100000 ||
-                s.HealthFlat is < 0 or > 1000000 || s.DefenseFlat is < 0 or > 100000 || s.SpeedFlat is < 0 or > 1000) ||
+        if (Stages.Length != 100 || !Stages.Select(s => s.Stage).SequenceEqual(Enumerable.Range(1, 100)) ||
             ranks is not { Length: > 0 } || ranks[0].RequiredClears != 0 || ranks.Any(r => string.IsNullOrWhiteSpace(r.RankId) ||
                 r.RequiredClears is < 0 or > 100) || !ranks.Select(r => r.RequiredClears).SequenceEqual(ranks.Select(r => r.RequiredClears).Distinct().Order()))
             throw new InvalidDataException("Invalid tower stages or rank thresholds.");
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
-        string replayRules = string.Join("|", "tower.v1", BattleHash, BattlePreviewFactory.RulesVersion,
+        string replayRules = string.Join("|", "tower.v2", BattleHash, BattlePreviewFactory.RulesVersion,
             EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifact)));
         RulesHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(replayRules)));
+    }
+
+    private static EquipmentPiece[] ReadBuild(BuildRow row)
+    {
+        if (row.Equipment is not { Length: <= 6 } || row.Equipment.Any(p =>
+                p.Slot is not ("weapon" or "helmet" or "armor" or "necklace" or "ring" or "boots")) ||
+            row.Equipment.Select(p => p.Slot).Distinct().Count() != row.Equipment.Length)
+            throw new InvalidDataException($"Invalid equipment slots in tower build {row.Id}.");
+        return row.Equipment.Select(p => new EquipmentPiece(p.SetId, p.MainStat, p.Substats)).ToArray();
+    }
+
+    private TowerStage ReadStage(StageRow row, Dictionary<string, EquipmentPiece[]> builds)
+    {
+        if (row.Defenders is not { Length: >= 2 and <= 4 } || row.Level is < 1 or > 60 ||
+            row.Reward is < 0 or > 1000000 || row.Defenders.Select(d => d.HeroId).Distinct().Count() != row.Defenders.Length ||
+            !row.Defenders.Select(d => d.Slot).SequenceEqual(Enumerable.Range(1, row.Defenders.Length)))
+            throw new InvalidDataException($"Invalid formation at stage {row.Stage}.");
+        var defenders = row.Defenders.Select(d =>
+        {
+            if (!nativeStars.TryGetValue(d.HeroId, out int native) || d.Stars < native || d.Stars > 6 ||
+                row.Level > d.Stars * 10 || d.Awakenings < 0 || d.Awakenings > d.Stars ||
+                !builds.TryGetValue(d.BuildId, out var gear))
+                throw new InvalidDataException($"Invalid defender at stage {row.Stage}, slot {d.Slot}.");
+            return new TowerDefender(d.HeroId, d.Stars, d.Awakenings, gear);
+        }).ToArray();
+        return new TowerStage(row.Stage, row.Level, row.Reward, defenders);
     }
 
     internal TowerStage Stage(int stage) => stage >= 1 && stage <= Stages.Length ? Stages[stage - 1] :
@@ -62,18 +93,14 @@ internal sealed class TowerCatalog
 
     internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage)
     {
-        var equipment = stage.AttackFlat + stage.DefenseFlat + stage.HealthFlat + stage.SpeedFlat == 0 ?
-            Array.Empty<EquipmentPiece>() : new[] { new EquipmentPiece("speed", new EquipmentStat("attack", stage.AttackFlat),
-                new[] { new EquipmentStat("health", stage.HealthFlat), new EquipmentStat("defense", stage.DefenseFlat),
-                    new EquipmentStat("speed", stage.SpeedFlat) }) };
-        var defenders = stage.HeroIds.Select(h => new BattleOwnedHero(h, stage.Level, Math.Max(nativeStars[h], (stage.Level + 9) / 10),
-            0, null, 0, equipment)).ToArray();
+        var defenders = stage.Defenders.Select(d => new BattleOwnedHero(d.HeroId, stage.Level, d.Stars,
+            d.Awakenings, null, 0, d.Equipment)).ToArray();
         var attackers = allies.Select(h =>
         {
             ArtifactTemplate? artifact = null;
             if (h.ArtifactId != null && !artifacts.TryGet(h.ArtifactId, out artifact))
                 throw new InvalidDataException("Missing frozen artifact.");
-            return new BattleOwnedHero(h.HeroId, h.Level, h.Stars, h.Awakenings, artifact, h.ArtifactLevel, h.Equipment);
+            return new BattleOwnedHero(h.HeroId, h.Level, h.Stars, h.Awakenings, artifact, h.ArtifactLevel, h.Equipment, h.SkillRanks);
         }).ToArray();
         var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray());
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, RulesHash, ai, automaticEnemy: true);

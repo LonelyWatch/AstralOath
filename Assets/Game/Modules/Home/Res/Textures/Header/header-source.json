@@ -11,6 +11,13 @@
       "sourceSha256": "fee9753665b3b1e64ed0c02c033bae2fccefa0864d78c339ccfed05ea7c2b0c8",
       "output": "Assets/Game/Modules/Home/Res/Textures/Header/BoosterIcon.png",
       "outputSha256": "fee9753665b3b1e64ed0c02c033bae2fccefa0864d78c339ccfed05ea7c2b0c8"
+    },
+    {
+      "sourceLayout": "wnd/lobby_ui_account_item.csb",
+      "sourceSha256": "bb183f4b10f946ea43ed2ec715b6830968482595781c72418b57b36da4e63878",
+      "outputSha256": "bb183f4b10f946ea43ed2ec715b6830968482595781c72418b57b36da4e63878",
+      "source": "img/account_tier_btn.png",
+      "output": "Assets/Game/Modules/Home/Res/Textures/Header/account_tier_btn.png"
     }
   ],
   "sourceLayout": "wnd/lobby_ui_renew.csb",

@@ -1,0 +1,20 @@
+
+uieff_char_promotion_star_sideline.sct
+size: 173,189
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash_reflect_02
+  rotate: true
+  xy: 2, 173
+  size: 14, 19
+  orig: 14, 19
+  offset: 0, 0
+  index: -1

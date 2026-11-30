@@ -41,6 +41,7 @@ namespace AstralOath.Client.Home
         private readonly List<ArtifactInventoryCardBinder> cards = new List<ArtifactInventoryCardBinder>();
 
         private ArtifactInventorySnapshot snapshot;
+        internal long? PowderBalance => snapshot?.materials?.powder;
         private ArtifactInventorySnapshot unconfirmedProgressSnapshot;
         private ArtifactInventoryItem[] visible = Array.Empty<ArtifactInventoryItem>();
         private ArtifactInventoryItem selected;

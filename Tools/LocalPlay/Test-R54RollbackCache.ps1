@@ -1,5 +1,5 @@
 #requires -Version 7.4
-param([ValidateSet(54,55)][int]$ContentVersion=54)
+param([ValidateSet(54,55,56)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))

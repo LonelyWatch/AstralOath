@@ -10,9 +10,9 @@ import uuid
 
 repo = Path(__file__).resolve().parents[2]
 mode = sys.argv[1]
-version = next((int(arg) for arg in sys.argv[2:] if arg in ("54","55")), 54)
+version = next((int(arg) for arg in sys.argv[2:] if arg in ("54","55","56")), 54)
 name = {"win":"TowerQAWin", "loss":"TowerQALoss", "opening-loss":"TowerQAOpeningLoss"}[mode] + str(version)
-origin = "http://127.0.0.1:7855" if version == 55 else "http://127.0.0.1:7853"
+origin = "http://127.0.0.1:" + str({54: 7853, 55: 7855, 56: 7866}[version])
 check_opening = "--opening" in sys.argv
 player = os.environ["ASTRAL_TOWER_QA_PLAYER_ID"]
 assert re.fullmatch("[0-9a-f]{32}", player)
@@ -77,6 +77,8 @@ request(tower+"/squads/1",{"number":1,"name":"TowerQA","heroInstanceIds":slots},
 request(tower+"/squads/selected/1",{},"PUT")
 current=request(tower)["currentStage"]
 stage=1 if mode=="win" else 32
+if version == 56 and mode == "loss":
+    stage = 33
 if current>stage:
     raise RuntimeError("This fixture already cleared its target. Keep its history and use a new guest for a fresh run.")
 if current<stage:
@@ -87,7 +89,7 @@ if current<stage:
     finally:
         growth(1,"IF(template_id='c1001',3,4)")
 if mode=="loss":
-    growth(50,"5")
+    growth(38 if version == 56 else 50,"5")
 else:
     growth(1,"IF(template_id='c1001',3,4)")
 tests=[]
@@ -95,9 +97,11 @@ if mode!="win":
     for _ in range(4 if mode=="loss" else 2):
         test=fight(stage,True)
         tests.append(test)
-        assert test["outcome"]==2
+        assert test["outcome"]==2, test
         if mode=="loss":
-            assert all(v["alive"] for v in test["initial"]) and test["commands"]>0
+            # Fixed defenses may kill a frontliner during their opening; the normal-loss case requires a playable turn.
+            survivors = [v["alive"] for v in test["initial"]]
+            assert (any(survivors) if version == 56 else all(survivors)) and test["commands"]>0, test
         else:
             assert test["commands"]==0 and test["initialOutcome"]==2
 reset_flags()

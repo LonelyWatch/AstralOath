@@ -1,0 +1,288 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.Home
+{
+    public sealed partial class HeroInventoryBinder
+    {
+        const string GrowthPrefix="home.growth.";
+        BindingMap growth, inventoryMap;
+        HeroGrowthState growthState;
+        string selectedGrowthId, section;
+        int growthRead, chosenSkill, chosenNode;
+        bool overview, sending, allSkillCosts;
+        string promotionItemId;
+        HeroGrowthCommand pendingCommand;
+        HeroRosterPortrait trainingPortrait,resultPortrait,potionPortrait;
+        readonly UiAudioPlayback.OneShots growthSounds=new UiAudioPlayback.OneShots();
+        InfoPanelBinder growthTooltip;
+        Func<GameObject,bool,Task<bool>> fadeGrowth;
+        CanvasGroup[] gearOnly;
+        readonly Dictionary<string,int> ingredients=new Dictionary<string,int>();
+
+        bool GrowthOverlayVisible => growth && (Node("page").activeSelf || Node("imprintModal").activeSelf ||
+            Node("potionPrelude").activeSelf || Node("result").activeSelf);
+        T G<T>(string key) where T:UnityEngine.Object => growth.Require<T>(key);
+        T Inv<T>(string key) where T:UnityEngine.Object => inventoryMap.Require<T>(key);
+        GameObject Node(string key)=>G<GameObject>(key);
+        string L(string key)=>locale.Resolve(GrowthPrefix+key);
+        void Caption(string key,string value)=>G<GameText>(key).text=value;
+        void Icon(string key,Sprite sprite)=>SetSprite(G<Image>(key),sprite);
+
+        void BindHeroGrowth(BindingScope scope)
+        {
+            inventoryMap=view.Root.GetComponent<BindingMap>();
+            growth=Inv<BindingMap>("growth");
+            G<GameText>("statsValues").richText=true;
+            G<GameText>("awakeningTitle").richText=true;
+            var page=Node("page");
+            var constellation=Node("awakeningPage").GetComponent<RectTransform>();
+            Vector2 previousSize=Vector2.zero;
+            string previousSign=null;
+            var overviewSurface=Inv<GameObject>("growthOverview");
+            var gear=view.RosterDetail;
+            gearOnly=gear.Cast<Transform>().Select(x=>x.GetComponent<CanvasGroup>()).Where(x=>x).ToArray();
+            fadeGrowth=WindowFade.ForPanels(scope.Token);
+            trainingPortrait=new HeroRosterPortrait(G<RawImage>("live"),1024,true,32000,.83f,.20f,growthCircle);
+            resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.97f,.20f);
+            potionPortrait=new HeroRosterPortrait(G<RawImage>("potionLive"),1024,true,36500,.97f,.25f,growthCircle,matchSurfaceAspect:true);
+            var result=Node("result");
+            var prelude=Node("potionPrelude");
+            G<GameButton>("skillSubmit").FeedbackSound=GameUiFeedback.Sound.Silent;
+            growthTooltip=new InfoPanelBinder(Inv<GameObject>("growthTooltip"),(RectTransform)view.Root.transform);
+            void Tick()
+            {
+                if(!page || !result || !prelude)
+                {
+                    Canvas.willRenderCanvases-=Tick;
+                    trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();growthSounds.FadeOut();
+                    return;
+                }
+                growthTooltip.Tick();
+                if(result.activeInHierarchy)resultPortrait.Tick();
+                if(prelude.activeInHierarchy)potionPortrait.Tick();
+                if (!page.activeInHierarchy) return;
+                trainingPortrait.Tick();
+                if (section=="awakening" && selected!=null && artwork.TryGetValue(selected.templateId,out var hero) &&
+                    (previousSize!=constellation.rect.size || previousSign!=hero.zodiac))
+                {
+                    previousSize=constellation.rect.size;
+                    previousSign=hero.zodiac;
+                    PlaceConstellation(previousSign,previousSize);
+                }
+            }
+            Canvas.willRenderCanvases+=Tick;
+            scope.Add(()=>
+            {
+                Canvas.willRenderCanvases-=Tick;trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();growthTooltip.Dispose();growthSounds.FadeOut();
+                ++growthRead;overview=sending=false;section=selectedGrowthId=null;growthState=null;pendingCommand=null;
+                if (page) {G<MerurinClaimEffect>("skillLight").Stop();page.SetActive(false);}
+                if (prelude) prelude.SetActive(false);
+                if (overviewSurface) overviewSurface.SetActive(false);
+                if (growth) {Node("imprintModal").SetActive(false);Node("result").SetActive(false);}
+                foreach(var item in gearOnly) if(item){item.alpha=1;item.blocksRaycasts=item.interactable=true;}
+                growth=null;
+            });
+            Inv<GameButton>("growthHeroTab").BindBack(scope,()=>SwitchOverview(true));
+            Inv<GameButton>("growthEquipmentTab").BindBack(scope,()=>SwitchOverview(false));
+            foreach(var id in new[]{"level","skill","imprint","awakening"})
+                Inv<GameButton>("growthOpen"+id).BindBack(scope,()=>OpenGrowth(id));
+            Inv<GameButton>("growthInspectImprint").BindBack(scope,()=>OpenGrowth("imprint"));
+            for(int i=0;i<3;i++)
+            {
+                int index=i;
+                var btn=Inv<GameButton>("heroGrowthSkill"+i);
+                GameLongPress hold=null;
+                hold=HoldTooltipBinding.Bind(btn.gameObject,scope,()=>
+                {
+                    if(selected==null || !artwork.TryGetValue(selected.templateId,out var hero) || index>=hero.skills.Length) return;
+                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero.skills[index],hold);
+                });
+                G<GameButton>("skill"+i).BindBack(scope,()=>{if(pendingCommand==null){chosenSkill=index;PaintGrowth();}return Task.CompletedTask;});
+                G<GameButton>("remove"+i).BindBack(scope,()=>{ChangeFood(index,-1);return Task.CompletedTask;});
+            }
+            for(int i=0;i<4;i++)
+            {
+                int index=i;
+                G<GameButton>("row"+i).BindBack(scope,()=>
+                {
+                    if (pendingCommand!=null)return Task.CompletedTask;
+                    if(section=="level") ChangeFood(index,1);
+                    else if (index<TrainingMaterials().Length) {promotionItemId=TrainingMaterials()[index].itemId;PaintGrowth();}
+                    return Task.CompletedTask;
+                });
+            }
+            for(int i=0;i<6;i++)
+            {
+                int index=i;
+                G<GameButton>("node"+i).BindBack(scope,()=>{chosenNode=index;PaintGrowth();return Task.CompletedTask;});
+            }
+            G<GameButton>("back").BindBack(scope,CloseGrowth);
+            G<GameButton>("closeImprint").BindBack(scope,CloseGrowth);
+            G<GameButton>("closeResult").BindBack(scope,CloseGrowth);
+            G<GameButton>("clear").BindBack(scope,()=>{if(pendingCommand==null){ingredients.Clear();PaintGrowth();}return Task.CompletedTask;});
+            G<GameButton>("autofill").BindBack(scope,()=>
+            {
+                if(pendingCommand!=null)return Task.CompletedTask;
+                ingredients.Clear();
+                foreach(var item in HeroGrowthSelection.AutoFill(growthState,TrainingMaterials())) ingredients[item.itemId]=item.quantity;
+                PaintGrowth();return Task.CompletedTask;
+            });
+            G<GameButton>("skillDetails").BindBack(scope,()=>{allSkillCosts=!allSkillCosts;PaintGrowth();return Task.CompletedTask;});
+            foreach(var key in new[]{"submit","skillSubmit","awakenSubmit"})
+            {
+                // The same control can disappear and return after an authoritative promotion.
+                // Its interactable state belongs to PaintGrowth and its listener to the hero window.
+                var button=G<GameButton>(key);
+                async void Submit()
+                {
+                    if(scope.Token.IsCancellationRequested || !button.IsInteractable() || !button.isActiveAndEnabled)return;
+                    try{await SubmitGrowth(scope.Token);}
+                    catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){}
+                    catch(Exception error){Debug.LogException(error,button);}
+                }
+                button.onClick.AddListener(Submit);
+                scope.Add(()=>{if(button)button.onClick.RemoveListener(Submit);});
+            }
+            section=null;overview=false;overviewSurface.SetActive(false);
+        }
+
+        Task SwitchOverview(bool value)
+        {
+            overview=value;
+            foreach(var group in gearOnly) {group.alpha=value?0:1;group.blocksRaycasts=group.interactable=!value;}
+            Inv<GameObject>("growthEquipmentHighlight").SetActive(!value);
+            Inv<GameObject>("growthOverview").SetActive(value);
+            if (!value) growthTooltip.Hide();
+            SetDetail();
+            return Task.CompletedTask;
+        }
+
+        void RefreshGrowthOverview(HomeHeroArt.Hero art)
+        {
+            if(!growth || art==null) return;
+            SetSprite(Inv<Image>("growthImprintIcon"),art.imprintFormation);
+            Inv<GameText>("growthImprintTitle").text=(art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
+            if(!overview)return;
+            for(int i=0;i<3;i++)
+            {
+                SetSprite(Inv<Image>("heroGrowthSkillArt"+i),art.skills?.ElementAtOrDefault(i)?.icon);
+                Inv<GameButton>("heroGrowthSkill"+i).gameObject.SetActive(i<(art.skills?.Length ?? 0));
+            }
+            var same=growthState?.instanceId==selected.instanceId;
+            view.DetailLevel.text="Lv."+selected.level+"/"+(same?growthState.levelCap:selected.stars==1?15:selected.stars*10);
+            int threshold=same?LevelThreshold(growthState):0;
+            Inv<GameText>("heroGrowthXp").text=same?(threshold>0?growthState.xp.ToString("N0")+"/"+threshold.ToString("N0"):"MAX"):"";
+            Inv<Image>("heroGrowthXpFill").fillAmount=same?(threshold>0?growthState.xp/(float)threshold:1):0;
+            if (!same && selectedGrowthId!=selected.instanceId && growthApi!=null) _=LoadOverview(selected.instanceId);
+        }
+
+        static int LevelThreshold(HeroGrowthState state)=>state.level>=state.levelCap?0:state.levels.FirstOrDefault(x=>x.level==state.level)?.xp ?? 0;
+
+        async Task LoadOverview(string id)
+        {
+            var opening=screen;
+            int version=++growthRead;
+            selectedGrowthId=id;
+            try
+            {
+                var state=await growthApi.FetchGrowthAsync(id,opening.Token);
+                if (version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
+                growthState=state;
+                RefreshGrowthOverview(artwork[selected.templateId]);
+            }
+            catch(OperationCanceledException) when(opening.Token.IsCancellationRequested) {}
+            catch(Exception error)
+            {
+                if (version==growthRead) selectedGrowthId=null;
+                Debug.LogWarning("Hero growth overview: "+error.GetType().Name);
+            }
+        }
+
+        async Task OpenGrowth(string destination)
+        {
+            if (selected==null || (destination!="imprint" && growthApi==null) || sending) return;
+            var opening=screen;
+            string id=selected.instanceId;
+            section=destination;chosenSkill=0;chosenNode=0;allSkillCosts=false;
+            ingredients.Clear();promotionItemId=null;pendingCommand=null;growthTooltip.Hide();
+            string panel=destination=="imprint"?"imprintModal":"page";
+            Node(panel).SetActive(true);
+            if(destination=="imprint")
+            {
+                PaintImprint(artwork[selected.templateId]);
+                await fadeGrowth(Node(panel),true);
+                return;
+            }
+            int version=++growthRead;
+            G<GameButton>("submit").interactable=G<GameButton>("awakenSubmit").interactable=G<GameButton>("skillSubmit").interactable=false;
+            Node("training").SetActive(false);Node("skillPage").SetActive(false);Node("awakeningPage").SetActive(false);
+            G<RectTransform>("artLayer").gameObject.SetActive(false);
+            Caption("status",L("loading"));
+            Caption("title",Name(selected));
+            _=fadeGrowth(Node(panel),true);
+            PlayGrowthSound("growthEnterSound");
+            try
+            {
+                var state=await growthApi.FetchGrowthAsync(id,opening.Token);
+                if(version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
+                selectedGrowthId=id;growthState=state;
+                if(section=="level" && state.level>=state.levelCap && state.stars<6) section="promotion";
+                chosenNode=Math.Min(state.awakenings,5);
+                Caption("status","");SetGrowthTopBar(section,state);PaintGrowth();
+            }
+            catch(OperationCanceledException) when(opening.Token.IsCancellationRequested){}
+            catch(Exception error)
+            {
+                if (version!=growthRead || opening!=screen) return;
+                Caption("status",L("loadError"));Debug.LogWarning("Hero growth load: "+error.GetType().Name);
+            }
+        }
+
+        async Task CloseGrowth()
+        {
+            if(!growth) return;
+            string panel=Node("result").activeSelf?"result":Node("imprintModal").activeSelf?"imprintModal":"page";
+            if (sending && panel!="result") return;
+            if (!Node(panel).activeSelf) return;
+            if (panel=="page") {++growthRead;G<MerurinClaimEffect>("skillLight").Stop();}
+            var surface=Node(panel);
+            if(!await fadeGrowth(surface,false) || !surface) return;
+            surface.SetActive(false);
+            if(panel=="result") {resultPortrait.SetVisible(false);PaintGrowth();return;}
+            section=null;pendingCommand=null;ingredients.Clear();trainingPortrait.SetVisible(false);
+            SetGrowthTopBar("hero",growthState);SetDetail();
+        }
+
+        HeroGrowthItem[] TrainingMaterials()
+        {
+            if(growthState==null) return Array.Empty<HeroGrowthItem>();
+            return growthState.items.Where(i=>section=="promotion"?i.action=="promote"||i.action=="ascend":i.action=="level")
+                .OrderBy(i=>i.action=="ascend"?1:0).ThenBy(i=>i.value).ThenBy(i=>i.rarity).ToArray();
+        }
+
+        void ChangeFood(int index,int delta)
+        {
+            if(pendingCommand!=null || section!="level") return;
+            var food=TrainingMaterials().ElementAtOrDefault(index);
+            if(food==null)return;
+            int owned=ingredients.TryGetValue(food.itemId,out int count)?count:0;
+            var projection=HeroGrowthSelection.Preview(growthState,FoodXp());
+            if(delta>0 && (owned>=food.quantity || projection.level>=growthState.levelCap)) return;
+            int next=Math.Max(0,owned+delta);
+            if(next==0) ingredients.Remove(food.itemId);else ingredients[food.itemId]=next;
+            PaintGrowth();
+        }
+
+        long FoodXp()=>growthState.items.Sum(i=>ingredients.TryGetValue(i.itemId,out int qty)?(long)i.value*qty:0);
+        long FoodGold()=>growthState.items.Sum(i=>ingredients.TryGetValue(i.itemId,out int qty)?(long)i.gold*qty:0);
+        void PlayGrowthSound(string key)=>growthSounds.Play(G<AudioSource>("growthAudio"),G<AudioSource>(key).clip);
+    }
+}

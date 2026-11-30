@@ -2,6 +2,7 @@
   "name": "AstralOath.Client.BattleScene",
   "rootNamespace": "AstralOath.Client.BattleScene",
   "references": [
+    "AstralOath.Client.UI",
     "AstralOath.Battle",
     "AstralOath.Client.Bootstrap",
     "AstralOath.Client.Common",

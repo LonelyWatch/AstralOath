@@ -239,7 +239,7 @@ function Export-BattleCatalog {
             'steal_buff','shorten_buffs','detonate','readiness_against_fire','target_missing_health_damage_bonus','extinction','kill_splash','team_lifesteal',
             'readiness_per_critical','readiness_per_target','readiness_per_status_applied','reduce_resource','random_status_after_transfer',
             'random_status_option','random_statuses','trigger_skill_own_turn','attack_splash',
-            'missing_health_base_per_100000','normal_hit_only','share_when_ready','spend_full_trigger',
+            'missing_health_base_per_100000','normal_hit_only','guaranteed_critical','share_when_ready','spend_full_trigger',
             'no_extra_resource_gain','extra_attack_effect_chance','trigger_on_target_half','penetration_per_debuff',
             'repeat_random_spend','max_cooldowns','resource_nullifier','off_turn_readiness','off_turn_resource',
             'grant_soul','full_resource_damage_bonus','ready_evasion_counter','fixed_damage','caster_health_barrier',
@@ -256,7 +256,10 @@ function Export-BattleCatalog {
             $usesStatus = $operation -cin @('apply_status','repeat_if_status','random_buff_option','detonate','readiness_per_status_applied','random_status_option','damage_bonus_per_status','readiness_per_target_status','aoe_if_status')
             $isModifier = $operation -cin @('damage_bonus','damage_bonus_per_debuff','critical_damage_bonus','defense_penetration','attack_rate_bonus','defense_rate_bonus','health_rate_bonus','burn_health_rate_bonus','burn_healing_rate_bonus','elemental_advantage')
             $usesResourceThreshold = $isModifier -and $effect.condition -ceq 'caster_has_resource'
-            if (($operation -cin @('readiness_per_critical','readiness_per_target','readiness_per_status_applied') -and
+            if (($operation -ceq 'guaranteed_critical' -and ($skill.alwaysCritical -or $effect.phase -cne 'impact' -or
+                    $effect.recipient -cne 'self' -or $effect.value -ne 1 -or $effect.chanceBp -ne 10000 -or
+                    $effect.condition -cne 'caster_skill_awakened')) -or
+                ($operation -cin @('readiness_per_critical','readiness_per_target','readiness_per_status_applied') -and
                     ($effect.phase -cne 'after_attack' -or $effect.recipient -cne 'self' -or
                     $effect.chanceBp -ne 10000 -or $effect.value -lt 1 -or $effect.value -gt 10000)) -or
                 ($operation -ceq 'reduce_resource' -and ($effect.phase -cne 'before_attack' -or
@@ -292,7 +295,7 @@ function Export-BattleCatalog {
                 ($usesStatus -ne ($effect.status -cne 'none')) -or
                 $effect.status -cnotin $validStatuses -or
                 $effect.condition -cnotin @('none','recipient_lower_attack','recipient_above_thirty_percent','recipient_low_thirty_awakened','recipient_low_thirty_unawakened','recipient_fire','caster_health_below_half','caster_health_at_least_half',
-                    'caster_health_above_half','caster_health_at_most_half','caster_has_resource','caster_buffed','recipient_buffed','recipient_debuffed_after_skill_awakening','recipient_health_at_most_half','single_target_attack',
+                    'caster_health_above_half','caster_health_at_most_half','unawakened_above_half_health','awakened_or_at_most_half_health','caster_has_resource','caster_buffed','recipient_buffed','recipient_debuffed_after_skill_awakening','recipient_health_at_most_half','single_target_attack',
                     'target_hit_critical','attack_critical','attack_critical_after_skill_awakening','caster_indomitable',
                     'ally_suffered_critical','back_row_immobilized','other_ally_attacked_below_thirty_percent',
                     'caster_not_indomitable','caster_skill_awakened','caster_skill_not_awakened','target_readiness_drained','caster_health_below_three_quarters',
@@ -359,7 +362,7 @@ function Export-BattleCatalog {
                     $effect.value -le 0 -or $effect.condition -cnotin @('none','enemy_debuffed'))) -or
                 ($effect.condition -ceq 'enemy_debuffed' -and $effect.phase -cne 'after_ally_skill') -or
                 ($effect.condition -ceq 'defeated_target' -and
-                    ($operation -cnotin @('grant_extra_turn','reset_cooldown','extend_buffs','kill_splash') -or -not $hasDamage)) -or
+                    ($operation -cnotin @('grant_extra_turn','reset_cooldown','extend_buffs','kill_splash','grant_soul') -or -not $hasDamage)) -or
                 ($effect.status -ceq 'Poison' -and $effect.value -ne 500) -or
                 ($effect.condition -ceq 'caster_speed_buffed' -and
                     ($effect.phase -cne 'after_hit' -or -not $skill.speedUpPresentationId)) -or

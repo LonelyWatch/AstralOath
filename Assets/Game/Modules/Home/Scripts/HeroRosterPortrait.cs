@@ -16,9 +16,14 @@ namespace AstralOath.Client.Home
         private readonly int renderSize;
         private readonly int positionOffset;
         private readonly bool animated;
+        private readonly bool matchSurfaceAspect;
         private readonly bool equipment;
         private readonly HeroPortraitSources sources;
         private readonly float framing, headFocus;
+        private readonly HomeHeroArt.GrowthCircle growthCircle;
+        private HeroGrowthCirclePlayback circlePlayer;
+        private HeroPromotionStarPlayback promotionPlayer;
+        private RectTransform promotionAnchor;
         private GameObject stage;
         private Camera camera;
         private RenderTexture target;
@@ -32,7 +37,8 @@ namespace AstralOath.Client.Home
             : this(equipmentPortrait, 768) { equipment = true; this.sources = sources; }
 
         public HeroRosterPortrait(RawImage output, int renderSize, bool animated = true,
-            int positionOffset = 0, float framing = 1.07f, float headFocus = 0f)
+            int positionOffset = 0, float framing = 1.07f, float headFocus = 0f, HomeHeroArt.GrowthCircle growthCircle=null,
+            bool matchSurfaceAspect=false)
         {
             this.output = output;
             authoredMaterial = output && output.material != output.defaultMaterial ? output.material : null;
@@ -41,6 +47,8 @@ namespace AstralOath.Client.Home
             this.positionOffset = positionOffset;
             this.framing = framing;
             this.headFocus = headFocus;
+            this.growthCircle=growthCircle;
+            this.matchSurfaceAspect=matchSurfaceAspect;
         }
 
         public bool Show(HomeHeroArt.Hero next)
@@ -98,6 +106,8 @@ namespace AstralOath.Client.Home
                     camera.transform.localPosition = new Vector3(center.x, center.y, -10f);
                 }
                 camera.enabled = animated;
+                if(growthCircle?.skeleton)
+                    circlePlayer=new HeroGrowthCirclePlayback(growthCircle,camera,stage.transform);
                 EnsureTarget();
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
                 output.material = authoredMaterial ? authoredMaterial : material;
@@ -128,6 +138,43 @@ namespace AstralOath.Client.Home
             lastFrame = Time.frameCount;
             if (animated) EnsureTarget();
             player?.Tick(Time.unscaledDeltaTime);
+            circlePlayer?.Tick(Time.unscaledDeltaTime);
+            if(promotionPlayer!=null && promotionAnchor)PlacePromotionStar();
+            promotionPlayer?.Tick(Time.unscaledDeltaTime);
+        }
+
+        public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RectTransform flower)
+        {
+            if(!stage || !flower || art==null)
+            {
+                promotionPlayer?.Dispose();
+                promotionPlayer=null;
+                promotionAnchor=null;
+                return;
+            }
+            promotionAnchor=flower;
+            promotionPlayer??=new HeroPromotionStarPlayback(art,stage.transform);
+            PlacePromotionStar();
+        }
+
+        void PlacePromotionStar()
+        {
+            var surface=output.rectTransform;
+            if(surface.rect.width<=0 || surface.rect.height<=0)return;
+            var flower=promotionAnchor;
+            var center=surface.InverseTransformPoint(flower.TransformPoint(flower.rect.center));
+            var right=surface.InverseTransformPoint(flower.TransformPoint(flower.rect.center+Vector2.right*flower.rect.width*.5f));
+            float diameter=2*camera.orthographicSize;
+            var uv=Rect.PointToNormalized(surface.rect,center);
+            float width=diameter*camera.aspect;
+            var point=camera.transform.localPosition+new Vector3((uv.x-.5f)*width,(uv.y-.5f)*diameter,9.85f);
+            promotionPlayer.Place(point,(right.x-center.x)*2/surface.rect.width*width*1.17f);
+        }
+
+        public void ReplayPromotionStar()
+        {
+            circlePlayer?.PlayPromotionSweep();
+            promotionPlayer?.Replay();
         }
 
         private void EnsureTarget()
@@ -139,15 +186,27 @@ namespace AstralOath.Client.Home
                 size = Mathf.Max(size, Mathf.Max(display.x, display.y));
             }
             size = Mathf.Clamp(size, 1, UiRenderSurface.MaxDimension);
-            if (target && target.width == size) return;
+            int width=size,height=size;
+            if(matchSurfaceAspect)
+            {
+                var bounds=output.rectTransform.rect;
+                if(bounds.width>0 && bounds.height>0)
+                {
+                    float aspect=bounds.width/bounds.height;
+                    if(aspect>=1f)height=Mathf.Max(1,Mathf.RoundToInt(size/aspect));
+                    else width=Mathf.Max(1,Mathf.RoundToInt(size*aspect));
+                }
+            }
+            if (target && target.width == width && target.height == height) return;
             var previous = target;
-            var replacement = new RenderTexture(size, size, 16, RenderTextureFormat.ARGB32) { name = "Owned hero portrait" };
+            var replacement = new RenderTexture(width, height, 16, RenderTextureFormat.ARGB32) { name = "Owned hero portrait" };
             if (!replacement.Create())
             {
                 Object.Destroy(replacement);
                 throw new InvalidOperationException("Cannot allocate a hero portrait surface.");
             }
             camera.targetTexture = replacement;
+            camera.aspect=width/(float)height;
             // A canvas resize can arrive after the scene camera has rendered. Draw the
             // source at the new density before publishing, rather than upscaling old pixels.
             try { camera.Render(); }
@@ -167,6 +226,9 @@ namespace AstralOath.Client.Home
         private void Clear()
         {
             SetVisible(false);
+            circlePlayer?.Dispose();
+            circlePlayer=null;
+            promotionPlayer?.Dispose();promotionPlayer=null;promotionAnchor=null;
             player?.Dispose();
             player = null;
             source = null;

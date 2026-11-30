@@ -1,0 +1,121 @@
+"""Import the individual UI sprites referenced by the retail hero growth layouts."""
+import json
+import io
+import plistlib
+import subprocess
+import sys
+from pathlib import Path
+from ImportArenaArt import REPO, SOURCE_FOLDER, UNCOMPRESSED_UI, digest, metadata, read_source, texture_importer, write
+from ReadGrowthConstellations import SIGNS,chart
+
+ROOT = Path("D:/sevenepic") / SOURCE_FOLDER
+DEST = REPO / "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth"
+SPRITES = ("icon_menu_heroup", "icon_menu_mura", "icon_menu_awake", "hero_dedi_type2",
+           "hero_zodiac_keystone", "hero_zodiac_now", "cm_zodiac_slot", "cm_material_slot",
+           "cm_select_lineon", "cm_select_lineoff", "_progress_bg", "_progress_bar", "memory_imprint_bg3",
+           "dlg_promote_line","dlg_promote_deco1","dlg_promote_deco3","renew_glow_quick_deco_2",
+           "hero_jodiac_stone_green","hero_jodiac_stone_blue","hero_jodiac_stone_red","hero_jodiac_stone_yellow",
+           "hero_jodiac_stone_purple","hero_jodiac_stone_none","hero_jodiac_stone_skill","hero_jodiac_label_orange",
+           "_skillup_bg","_skillup_bg_un","change_icon")
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    check = parser.parse_args().check
+    UNCOMPRESSED_UI.update(SPRITES)
+    sources = []
+    for stem in SPRITES:
+        path = DEST / (stem + ".png")
+        source = "img/" + path.name
+        data = read_source(ROOT, source)
+        write(path, data, check)
+        metadata(path, check, texture_importer(path, sprite=True))
+        sources.append({"source": source, "sha256": digest(data)})
+    sys.path.insert(0,str(REPO/"Tools/CharacterAssets"))
+    from convert import decode_scsp,decode_sct
+    def read(relative):
+        data=read_source(ROOT,relative)
+        sources.append({"source":relative,"sha256":digest(data)})
+        return data
+    name="hero_enchant_circle"
+    native=plistlib.loads(read("effect/"+name+".cfx"))["primitive"]
+    assert native[0]["ani"]=="intro,loop" and native[0]["scale"]=="1.48" and native[1]["source"]==name+"_pati"
+    document,_=decode_scsp(read("effect/"+name+".scsp"))
+    emitters=plistlib.loads(read("effect/"+name+"_pati.particle"))
+    assert {e["textureFileName"] for e in emitters["emitters"]}=={"particle/pati_01.sct"}
+    image,_=decode_sct(read("effect/"+name+".sct"))
+    buf=io.BytesIO();image.save(buf,"PNG")
+    UNCOMPRESSED_UI.add(name)
+    for filename,data in [(name+".json",json.dumps(document,separators=(",",":")).encode()),
+                          (name+".atlas.txt",read("effect/"+name+".atlas")),
+                          (name+"_pati.json",json.dumps(emitters,separators=(",",":")).encode()),
+                          (name+".png",buf.getvalue())]:
+        path=DEST/filename
+        write(path,data,check)
+        metadata(path,check,texture_importer(path,sprite=False) if path.suffix==".png" else "TextScriptImporter:\n  externalObjects: {}\n")
+    star="uieff_char_promotion_star"
+    parts=plistlib.loads(read("effect/"+star+".cfx"))["primitive"]
+    def export(filename, data):
+        path=DEST/filename
+        write(path,data,check)
+        metadata(path,check,texture_importer(path,sprite=False) if path.suffix==".png" else "TextScriptImporter:\n  externalObjects: {}\n")
+    def export_texture(stem,relative):
+        img,_=decode_sct(read(relative))
+        png=io.BytesIO()
+        img.save(png,"PNG")
+        UNCOMPRESSED_UI.add(stem)
+        export(stem+".png",png.getvalue())
+    spine_parts=[p for p in parts if p["format"]=="spine"]
+    assert len(spine_parts)==5 and all(p.get("loop")==1 for p in spine_parts)
+    assert [p["scale"] for p in spine_parts]==["2.24","-2.24,2.24","2.24","2.24","2.24"]
+    for stem in dict.fromkeys(p["source"] for p in spine_parts):
+        rig,_=decode_scsp(read("effect/"+stem+".scsp"))
+        export(stem+".json",json.dumps(rig,separators=(",",":")).encode())
+        export(stem+".atlas.txt",read("effect/"+stem+".atlas"))
+        export_texture(stem,"effect/"+stem+".sct")
+    particle=parts[-1]["source"]
+    emitters=plistlib.loads(read("effect/"+particle+".particle"))
+    assert {e["textureFileName"] for e in emitters["emitters"]}=={"particle/fire.sct"}
+    export(particle+".json",json.dumps(emitters,separators=(",",":")).encode())
+    export_texture("fire","particle/fire.sct")
+    # The verified skill CFX consists of one additive region skeleton followed by
+    # two additive particle emitters. Use the same Canvas quad format as attendance.
+    sys.path.insert(0,str(REPO/"Tools/Attendance"))
+    from ImportClaimEffect import encode_quads, particles
+    skill="ui_skill_enchant_eff"
+    skill_parts=plistlib.loads(read("effect/"+skill+".cfx"))["primitive"]
+    assert [p["format"] for p in skill_parts]==["spine","particle","particle"]
+    assert [int(p["delay"]) for p in skill_parts[1:]]==[0,170]
+    rig,_=decode_scsp(read("effect/"+skill+".scsp"))
+    assert all(s.get("additive") for s in rig["slots"])
+    scratch=REPO/".artifacts/hero-growth-review/skill-sampler"
+    scratch.mkdir(exist_ok=True,parents=True)
+    dll=scratch/"EquipmentResultEffect.dll"
+    dotnet=REPO/".tools/dotnet/dotnet.exe"
+    if not dll.exists():
+        subprocess.run([dotnet,"build",REPO/"Tools/Arena/EquipmentResultEffect/EquipmentResultEffect.csproj","-o",scratch],check=True)
+    (scratch/"rig.json").write_text(json.dumps(rig),encoding="utf8")
+    (scratch/"rig.atlas").write_bytes(read("effect/"+skill+".atlas"))
+    subprocess.run([dotnet,dll,scratch/"rig.json",scratch/"rig.atlas",scratch/"frames.json"],check=True)
+    samples=json.loads((scratch/"frames.json").read_text())
+    sparkles=[]
+    for part in skill_parts[1:]:
+        emitters=plistlib.loads(read("effect/"+part["source"]+".particle"))["emitters"]
+        assert all(e["textureFileName"]=="particle/pati_03.sct" and e["burningType"]==1 and e["emitterType"]==0 for e in emitters)
+        sparkles.extend(particles(emitters,int(part["delay"])/1000))
+    atlas,_=decode_sct(read("effect/"+skill+".sct"))
+    spark,_=decode_sct(read("particle/pati_03.sct"))
+    canvas,frames=encode_quads(atlas,spark,samples,sparkles)
+    png=io.BytesIO()
+    canvas.save(png,"PNG")
+    UNCOMPRESSED_UI.add(skill)
+    export(skill+".png",png.getvalue())
+    export(skill+".bytes",frames)
+    manifest = {"layouts": ["unit_detail", "unit_level_up", "unit_max_level_upgrad", "unit_skill_renewal",
+                            "unit_zodiac2_renewal", "unit_upgrade","dlg_promote_levelup"], "images": sources}
+    layouts={"signs":[chart(sign,read("zodiac2/wnd_"+stem+".csb")) for sign,stem in SIGNS.items()]}
+    layouts_file=DEST/"constellations.json"
+    write(layouts_file,(json.dumps(layouts,ensure_ascii=False,indent=2)+"\n").encode(),check)
+    metadata(layouts_file,check,"TextScriptImporter:\n  externalObjects: {}\n")
+    write(DEST / "source-manifest.json", (json.dumps(manifest, indent=2) + "\n").encode(), check)

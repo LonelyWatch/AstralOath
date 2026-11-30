@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
@@ -79,19 +80,40 @@ namespace AstralOath.Client.BattleScene
                     map.Require<GameText>("tabLabel" + tab).text = tabLabels[tab];
                     Bind(map.Require<GameButton>("tab" + tab), () => SelectTab(tab));
                 }
-                Toggle(false);
-                Bind(map.Require<GameButton>("details"), () => Toggle(true));
-                Bind(map.Require<GameButton>("close"), () => Toggle(false));
-                Bind(map.Require<GameButton>("confirm"), () => confirm());
+                if (!statistics.TryGetComponent<CanvasGroup>(out var group))
+                    group = statistics.AddComponent<CanvasGroup>();
+                var emblemRenderer = emblem?.Root.GetComponentInChildren<MeshRenderer>(true);
+                var properties = emblemRenderer ? new MaterialPropertyBlock() : null;
+                int opacity = Shader.PropertyToID("_PresentationOpacity");
+                var fade = new WindowFade(group, scope.Token, alpha =>
+                {
+                    if (!emblemRenderer) return;
+                    emblemRenderer.GetPropertyBlock(properties);
+                    properties.SetFloat(opacity, 1f - alpha);
+                    emblemRenderer.SetPropertyBlock(properties);
+                });
+                statistics.SetActive(false);
+                bool showing = false;
+                Bind(map.Require<GameButton>("details"), () => _ = Toggle(true));
+                Bind(map.Require<GameButton>("close"), () => _ = Toggle(false));
+                Bind(map.Require<GameButton>("confirm"), () => { if (!statistics.activeSelf) confirm(); });
                 view.Show();
 
-                void Toggle(bool open)
+                async Task Toggle(bool open)
                 {
-                    // The emblem uses a MeshRenderer and can draw over nested camera canvases.
-                    // Freeze its existing pose while the statistics window owns the foreground.
-                    if (emblem != null) emblem.Root.SetActive(!open);
-                    statistics.SetActive(open);
-                    if (open) SelectTab(0);
+                    if (open == showing) return;
+                    showing = open;
+                    if (open)
+                    {
+                        SelectTab(0);
+                        statistics.SetActive(true);
+                        if (await fade.EnterAsync(.20f) && emblem != null) emblem.Root.SetActive(false);
+                    }
+                    else
+                    {
+                        if (emblem != null) emblem.Root.SetActive(true);
+                        if (await fade.ExitAsync(.20f)) statistics.SetActive(false);
+                    }
                 }
                 void SelectTab(int tab)
                 {

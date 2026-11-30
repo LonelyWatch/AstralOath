@@ -48,7 +48,35 @@ function Test-R53Progress($Before,$After) {
     if (($Before | ConvertTo-Json -Depth 6 -Compress) -cne ($After | ConvertTo-Json -Depth 6 -Compress)) { throw 'Player progress differs across migration.' }
 }
 
-function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30)][int]$MigrationNumber=27) {
+function Assert-LocalUpgradeSchema([int]$Version,[string[]]$OriginalJournal,[string[]]$LandedJournal,$Before,$After) {
+    if ($Version -lt 56) {
+        if (($OriginalJournal -join ',') -cne ($LandedJournal -join ',')) {throw 'Unexpected schema change.'}
+        Test-R53Progress $Before $After
+        return
+    }
+    $expected=@('031_hero_growth.sql','032_hero_growth_seed.sql','033_hero_growth_bag.sql','034_hero_growth_limits.sql')
+    if ($OriginalJournal.Count -notin @(30,34) -or $LandedJournal.Count -ne 34) {throw 'Unexpected growth migration count.'}
+    for ($i=0; $i -lt $OriginalJournal.Count; $i++) {
+        if ($OriginalJournal[$i] -cne $LandedJournal[$i]) {throw 'An existing migration checksum changed.'}
+    }
+    for ($i=0; $i -lt $expected.Count; $i++) {
+        $name,$hash=$LandedJournal[30+$i].Split([char]9)
+        if ($name -cne $expected[$i] -or $hash -cnotmatch '^[A-F0-9]{64}$') {throw 'Unexpected growth migration journal.'}
+    }
+    if ($OriginalJournal.Count -eq 34) {Test-R53Progress $Before $After;return}
+    $added=@('hero_growth_awakening_config','hero_growth_item_config','hero_growth_level_config','hero_growth_promotion_config',
+        'hero_growth_skill_cost_config','hero_growth_star_limit_config','inventory_hero_growth','inventory_hero_skill')
+    if ($After.Count -ne $Before.Count+$added.Count) {throw 'Unexpected new table count.'}
+    foreach ($table in $added) {
+        if ($Before.Contains($table) -or !$After.Contains($table)) {throw "Missing new growth table: $table"}
+    }
+    foreach ($table in $Before.Keys) {
+        if (!$After.Contains($table)) {throw "Existing table disappeared: $table"}
+        Test-R53Progress $Before[$table] $After[$table]
+    }
+}
+
+function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30,34)][int]$MigrationNumber=27) {
     $name = "$Label-" + $MigrationNumber.ToString('D3') + '-' + [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '.sql'
     $temporary = Join-Path $upgradePrivate $name
     try {
@@ -68,7 +96,7 @@ function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30)][int]$Migratio
 }
 
 function Restore-R53Rehearsal($Receipt) {
-    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030)-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
+    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030|r56-fenced-0(30|34))-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
     $tag = [guid]::NewGuid().ToString('N').Substring(0,12)
     $db = "astraloath_r53_rehearsal_$tag"
     $user = "r53_restore_$tag"

@@ -54,8 +54,7 @@ namespace AstralOath.Editor
             composition = Area(roster, "Hero composition", 0, 0, 1, 1);
             var header = Area(roster, "Hero header composition", 0, 0, 1, 1);
             Paint(Area(header, "Hero header shade", 0, 0, 1, .092f), null, Black(.18f));
-            Picture(header, "Hero help glyph", Art("cm_hud_top_btn_help"), .209f, .013f, .043f, .067f, true);
-            DrawNativeTopBarIcons(Area(header, "Roster top bar icons", 0, 0, 1, 1));
+            PlaceAccountHeader(header, AstralOath.Client.Home.AccountHeaderPage.Hero);
 
             var detail = Area(composition, "Selected hero detail", 0, 0, 1, 1);
             var detailIllustration = Paint(Area(detail, "Selected hero illustration", .24f, .14f, .54f, .80f),

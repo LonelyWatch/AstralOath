@@ -1,19 +1,19 @@
 #requires -Version 7.4
 [CmdletBinding()]
-param([string]$Repository = 'D:\UnityProjects\AstralOath', [string]$BackendDirectory, [ValidateSet(7853,7855)][int]$Port=7853, [switch]$VerifyOnly)
+param([string]$Repository = 'D:\UnityProjects\AstralOath', [string]$BackendDirectory, [ValidateSet(7853,7855,7866)][int]$Port=7853, [switch]$VerifyOnly)
 
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath $Repository).Path
 . (Join-Path $repo 'Tools/ProjectEnvironment.ps1')
 Initialize-AstralProjectEnvironment -RepositoryRoot $repo | Out-Null
 if (!$BackendDirectory) {
-    $defaultVersion = if ($Port -eq 7855) {55} else {53}
+    $defaultVersion = @{7853=53;7855=55;7866=56}[$Port]
     $BackendDirectory = Join-Path $repo ".artifacts/windows-r$defaultVersion/backend"
 }
 $dll = (Resolve-Path -LiteralPath (Join-Path $BackendDirectory 'AstralOath.Server.dll')).Path
 $dotnet = (Resolve-Path -LiteralPath (Join-Path $repo '.tools/dotnet/dotnet.exe')).Path
 $runtime = Join-Path $repo '.artifacts/arena-entry-fix/runtime'
-if ($Port -eq 7855) { $runtime = Join-Path $repo '.artifacts/arena-r55/runtime' }
+if ($Port -ge 7855) { $runtime = Join-Path $repo (".artifacts/arena-r" + @{7855=55;7866=56}[$Port] + "/runtime") }
 $private = Join-Path $repo '.artifacts/arena-entry-fix/private'
 $state = Join-Path $runtime 'host.json'
 $stamp = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash

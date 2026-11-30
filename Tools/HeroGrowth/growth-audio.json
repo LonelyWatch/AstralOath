@@ -1,0 +1,16 @@
+[
+  {
+    "asset": "HeroLevelUp.wav",
+    "event": "ui/hero_grow_02_levelup",
+    "eventId": "f5bd755b-d708-4ff9-8c51-637e8d5f2f9e",
+    "frames": 174302,
+    "sha256": "c9e67a5cabb1b936e1d83c07931a510409803b7022d8fdf4dfd7ac72bb17f607"
+  },
+  {
+    "asset": "UpgradeEnter.wav",
+    "event": "ui/unit_upgrade/enter",
+    "eventId": "d723843b-71d6-4b13-b98e-74fe36c411c8",
+    "frames": 118937,
+    "sha256": "48d28f6cb44818f1b835b1a7cab03ab40fba3e220658fbc3c7fa119494f66155"
+  }
+]

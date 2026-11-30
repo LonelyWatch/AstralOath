@@ -1,0 +1,69 @@
+
+uieff_char_promotion_star_centereff_1.sct
+size: 122,119
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+belian/belian_bieff_beamlight_t1_1
+  rotate: false
+  xy: 2, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t1_2
+  rotate: true
+  xy: 2, 104
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t1_3
+  rotate: false
+  xy: 17, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t1_4
+  rotate: false
+  xy: 32, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t2_1
+  rotate: false
+  xy: 47, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t2_2
+  rotate: false
+  xy: 62, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t2_3
+  rotate: false
+  xy: 77, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t2_4
+  rotate: false
+  xy: 92, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1
+belian/belian_bieff_beamlight_t2_5
+  rotate: false
+  xy: 107, 2
+  size: 13, 100
+  orig: 13, 100
+  offset: 0, 0
+  index: -1

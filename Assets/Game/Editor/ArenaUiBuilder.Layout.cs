@@ -51,7 +51,13 @@ namespace AstralOath.Editor
             var face=avatar.Require<Image>("portrait");face.sprite=null;face.enabled=false;
             var avatarFrame=avatar.Require<Image>("frame");avatarFrame.sprite=Load<Sprite>(Home+"Res/Textures/Header/ProfileBorderBase.png");Place(avatarFrame.rectTransform,-.1475f,-.1475f,1.295f,1.295f);
             RectTransform HeaderRect(string name,float x,float y,float w,float h){var r=HomeRightRect(profile,name,x,y,w,h,new Vector2(0,1));r.anchorMin=r.anchorMax=Vector2.up;return r;}
-            var nameRect=HeaderRect("Player name",107,22.44f,200,24);var profileName=Text(nameRect,"Name",null,32.34f,0,0,1,1);profileName.richText=false;
+            var nameRect=HeaderRect("Player name",107,22.44f,200,24);var profileName=Text(nameRect,"Name",null,30,0,0,1,1);profileName.richText=false;
+            profileName.fontSharedMaterial=ProfileNameMaterial();
+            var accountMark=Picture(nameRect,"Account tier",Load<Sprite>(Home+"Res/Textures/Header/account_tier_btn.png"),0,0,1,1,true);
+            accountMark.rectTransform.anchorMin=accountMark.rectTransform.anchorMax=new Vector2(0,.5f);
+            accountMark.rectTransform.pivot=new Vector2(0,.5f);
+            accountMark.rectTransform.sizeDelta=new Vector2(60,56)*HomeDesignScale;
+            keys.Add(("profileAccountMark",accountMark));
             Paint(HeaderRect("Original Rank prefix",107,48,50.4f,18),Art("hero_rank",Home),Color.white);
             var rankRect=HeaderRect("Account rank",158,47,90,20);var rank=Text(rankRect,"Rank",null,27,0,0,1,1,new Color32(255,137,0,255));rank.text="—";rank.richText=false;
             var gauge=HeaderRect("Profile gauge backing",105,74,160,9);Paint(gauge,Art("renew_gauge_profile_bg",Home),Color.white);
@@ -62,6 +68,7 @@ namespace AstralOath.Editor
             Picture((RectTransform)boost.transform,"Original boost symbol",Load<Sprite>(Home+"Res/Textures/Header/BoosterIcon.png"),0,.17f,.14f,.65f,true).color=new Color32(180,180,180,100);
             var boostText=Text((RectTransform)boost.transform,"Booster caption",null,21,.25f,0,.75f,1,new Color32(180,180,180,100));boostText.text=HomeFeatureLabels.Text("boost");boostText.richText=false;
             DrawHomeNavigationBackground(root);
+            profile.SetAsLastSibling();
             var navigation=Area(root,"Native right navigation",0,0,1,1);DrawHomeMainLinks(navigation,false,keys);
 
             DrawHomeTopRule(root);
@@ -69,7 +76,10 @@ namespace AstralOath.Editor
             var displayMode = Action(displayRect, "Display mode", "home.window.fullscreen", 24, 0, 0, 1, 1,
                 out var windowLabel, Art("_box_r_op80"), Color.white);
             displayMode.gameObject.SetActive(false);
-            var (more, bag,bell) = BuildNativeTopBarIcons(root);
+            var header = PlaceAccountHeader(root, AccountHeaderPage.Home);
+            var more = header.Require<GameButton>("more");
+            var bag = header.Require<GameButton>("bag");
+            var bell = header.Require<GameButton>("notifications");
             keys.AddRange(new (string Key,UnityEngine.Object Target)[]{("arenaNavigation",navigation),("profile",profileName),("profileOpen",profileOpen),("profileAvatar",face),("profileFrame",avatarFrame),("profileRank",rank),("profileExperienceFill",fill),("profileExperiencePercent",percent),
                 ("displayMode",displayMode),("displayModeLabel",windowLabel),("more",more),("bag",bag),("feature.notifications",bell),("lobbyPortrait",raw)});
             QuietUnavailableHomeButtons(keys);Bind(root,keys.ToArray());
@@ -86,6 +96,7 @@ namespace AstralOath.Editor
             Paint(top, null, Black(.65f));
             var back = SharedHeaderBack(top);
             Text(top, "Title", "arena.title", 37, .049f, .09f, .35f, .82f);
+            PlaceAccountHeader(top, AccountHeaderPage.WorldArena);
             Paint(Area(top, "Bottom border", 0, .98f, 1, .015f), null, new Color32(126, 119, 111, 115));
 
             var left = Area(root, "Season profile", 0, .092f, .193f, .908f);
