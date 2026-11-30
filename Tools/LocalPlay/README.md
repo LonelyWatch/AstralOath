@@ -1,5 +1,15 @@
 # Windows 本机试玩入口
 
+## R59 兼容热更与服务端同步
+
+从本轮同一份源码执行 `dotnet publish Server/Host/AstralOath.Server.csproj -c Release --no-restore -o .artifacts/r59-verification/server-publish`。在干净的发布目录生成 Windows Framework-dependent Host 后，`Copy-R59TrialBackend.ps1` 按 15 个分发文件逐一校验 SHA-256，并准备 `.artifacts/windows-r59/backend`。已准备好的目录可执行 `-VerifyOnly` 重查。PDB 属于本地调试文件。工具拒绝额外的配置、日志、凭据和与 R58 相同的服务端 DLL。
+
+运行 `Test-R59ReleaseUpgrade.ps1` 核对 037 迁移全表和未变化的玩家表摘要契约。用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 59 -Action Prepare -BuildRoot <本轮热更输出>` 准备母包、R59 后端和签名资源，再用相同参数执行 `-Action Archive`。归档身份同时记录 Server、Battle 和 Shared 三个程序集的哈希。
+
+关闭游戏后先执行 `Switch-R53ToR54.ps1 -ContentVersion 59 -Mode Preflight`，再以 `-Mode Activate` 从 R58 切换。切换前会备份、恢复演练并核对 37 条原始迁移的 SHA-256 和玩家数据摘要。原试玩入口与端口 7852/5392 继续使用；回退使用同一命令的 `-Mode Rollback`。用户完成更新并重开后执行 `Test-InstalledTrialContent.ps1 -ContentVersion 59` 校验 59/58 安装关系和签名文件。缓存可在隔离目录使用 `Test-R54RollbackCache.ps1 -ContentVersion 59` 演练。
+
+真实战斗和养成另用 `Start-R53GameServer.ps1 -Port 7868` 启动本轮新 Host 的隔离测试服。使用 `Prepare-R54TowerQA.ps1 -ContentVersion 59` 准备专用账号，再以 `Test-R54NativeBattle.ps1 -ContentVersion 59` 分别执行胜利、失败、开场战败和 `-Growth`，按实际回执记录结果。[用户试玩说明](R59-IsolatedTrial.md)
+
 ## R58 英雄养成界面热更
 
 R58 使用 0.1.28 Windows 母包。运行 `Pack-R53IsolatedTrial.ps1 -ContentVersion 58 -Action Prepare -BuildRoot <本轮热更输出>` 时，工具从 R57 已归档 ZIP 取出游戏服务的 15 个文件，逐项核对 SHA-256。已有 R58 后端目录也会完整校验。随后用同样的构建目录和 `-Action Archive` 生成带校验文件的 ZIP。

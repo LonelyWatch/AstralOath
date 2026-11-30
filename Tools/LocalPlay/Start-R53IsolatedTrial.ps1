@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repo = (Resolve-Path -LiteralPath $Repository).Path
-if ($MyInvocation.MyCommand.Name -cnotmatch '^Start-R(53|54|55|56|57|58)IsolatedTrial\.ps1$') { throw '启动器文件名没有可识别的内容版本。' }
+if ($MyInvocation.MyCommand.Name -cnotmatch '^Start-R(53|54|55|56|57|58|59)IsolatedTrial\.ps1$') { throw '启动器文件名没有可识别的内容版本。' }
 $releaseNumber = [int]$Matches[1]
 $label = "R$releaseNumber"
 if (!$TrialRoot) { $TrialRoot = Join-Path $repo ".artifacts/windows-r$releaseNumber" }
@@ -109,6 +109,7 @@ Initialize-AstralProjectEnvironment -RepositoryRoot $repo | Out-Null
 $pin = Get-Content -LiteralPath (Join-Path $local 'trial-identity.json') -Raw | ConvertFrom-Json
 if ($pin.version -ne $releaseNumber -or $pin.appVersion -cne '0.1.28') { throw "${label} 试玩标识不匹配。" }
 Assert-TrialFile $dll $pin.backendSha256
+if ($releaseNumber -eq 59) { Assert-TrialFile (Join-Path $trial 'backend/AstralOath.Shared.dll') $pin.sharedSha256 }
 if ($releaseNumber -ge 55) { Assert-TrialFile (Join-Path $trial 'backend/AstralOath.Battle.dll') $pin.battleSha256 }
 Assert-TrialFile (Join-Path $feed 'manifest.json') $pin.manifestSha256
 Assert-TrialFile (Join-Path $feed 'manifest.sig') $pin.signatureSha256

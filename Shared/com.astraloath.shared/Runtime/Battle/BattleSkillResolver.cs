@@ -8,12 +8,13 @@ namespace AstralOath.Shared.Battle
     // A program runs synchronously against a private projection. Only BattleMatch commits its typed changes.
     public sealed partial class BattleSkillResolver : IBattleActionResolver, IBattleLifecycleResolver
     {
+        public const int DefaultRandomDualChanceBp = 300;
         private readonly Dictionary<string, Program> skills;
         private readonly Func<string, string, int> enhancementRank;
         private readonly int randomDualChanceBp;
 
         public BattleSkillResolver(BattleCatalogData catalog, bool includePreviewSlime = false,
-            Func<string, string, int> enhancementRank = null, int randomDualChanceBp = 300)
+            Func<string, string, int> enhancementRank = null, int randomDualChanceBp = DefaultRandomDualChanceBp)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
             if (catalog.schemaVersion != 2 || catalog.skills == null || catalog.effects == null || catalog.enhancements == null)

@@ -16,6 +16,7 @@ namespace AstralOath.Client.FoundationDemo
     internal sealed partial class StartupNavigation
     {
         private readonly WindowCoordinator windows;
+        private readonly UIPanelBase.Panels menus;
         private readonly ScreenFadeTransition fade;
         private readonly HomeWindowBinder home;
         private readonly ArenaDirectoryBinder directory;
@@ -59,6 +60,7 @@ namespace AstralOath.Client.FoundationDemo
             this.scenes = scenes;
             this.parent = parent;
             this.lifetime = lifetime;
+            menus = new UIPanelBase.Panels(lifetime.Token);
             this.fade = fade;
             this.locale = locale;
             pages = new HomePagePreparation(views, assets, parent, lifetime);
@@ -247,7 +249,7 @@ namespace AstralOath.Client.FoundationDemo
                     () => windows.CloseOverlay(MoreOverlay));
                 binder.ConfigureNavigation(OpenTower, OpenUnavailableAsync, ct => OpenInventory(false, ct));
                 binder.OpenShop = ct => OpenArenaShop(ct,ShowHome);
-                binder.Open(scope);
+                binder.Open(scope, menus);
             });
         }
 

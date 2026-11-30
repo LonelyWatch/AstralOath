@@ -52,6 +52,13 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
+        internal async Task<T> CreateViewAsync<T>(UIViewRegistry registry, IAssetService assets, BindingScope scope) where T : UIPanelBase, new()
+        {
+            var view = await registry.CreateAsync<T>(assets, Parent, scope);
+            if (fade != null) view.UseContainerTransition();
+            return view;
+        }
+
         internal async Task OpenAsync(Func<BindingScope, Task> open)
         {
             if (fade != null) Canvas.preWillRenderCanvases += Present;

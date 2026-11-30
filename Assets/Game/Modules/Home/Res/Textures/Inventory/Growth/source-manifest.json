@@ -12,6 +12,44 @@
   ],
   "images": [
     {
+      "source": "img/base_mystic.png",
+      "sha256": "f3b8d3301e4811675cc1dec8299c4386a9a1ecadb8327eff5ad3a86243802410"
+    },
+    {
+      "source": "img/_grow_s_white.png",
+      "sha256": "0b59b48e0f453c38b1c35529d58f19459ac3465ec5e156ea6b576a73b5491e04",
+      "quarterTurnCCW": {
+        "asset": "_grow_s_white_ccw.png",
+        "sha256": "bea41c046143c9667a63368ff428dc6d5da1240d90b487452d93200b2ee3354d"
+      }
+    },
+    {
+      "source": "img/vignetting.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/vignetting.png",
+      "sha256": "bc40069ac43f31ac59f9e1ca5d8a0288af27f3d39265afd7251eaf2accf72b87",
+      "sourceCapInsetsXYWH": [
+        16,
+        29,
+        94,
+        32
+      ]
+    },
+    {
+      "source": "img/_grow_small.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/Management/_grow_small.png",
+      "sha256": "0f085c1cd6920b71484d1a30b80f6f6ef776b269078982aeefbdd7902f0d3dd9"
+    },
+    {
+      "source": "img/_grow_white.png",
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/_grow_white.png",
+      "sha256": "b63dd6ce5325599d3a9bc68201a8718cd0eb24d470f428f9764d8909e257f770"
+    },
+    {
+      "source": "img/_grow.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/_grow.png",
+      "sha256": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c"
+    },
+    {
       "source": "img/icon_menu_heroup.png",
       "sha256": "f03868dd97918bd4b260c5114fdcf4e45c7dc019e45012ff276f83912083e007"
     },

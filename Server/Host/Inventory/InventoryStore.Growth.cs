@@ -23,7 +23,7 @@ internal sealed record GrowthAwakening(int Rank, int AttackFlat, int HealthFlat,
     string? SkillId, string Description);
 internal sealed record GrowthState(string InstanceId, string HeroId, int Level, int Stars, int Awakenings, int Xp,
     int LevelCap, int[] StarLevelCaps, int Gold, GrowthLevel[] Levels, GrowthPromotion? Promotion, GrowthSkill[] Skills, GrowthItem[] Items,
-    GrowthAwakening[] AwakeningSteps);
+    GrowthAwakening[] AwakeningSteps, int BaseDualAttackChanceBp);
 
 internal sealed partial class InventoryStore
 {
@@ -182,6 +182,6 @@ internal sealed partial class InventoryStore
         if (caps.Count != 6 || stars < 1 || stars > caps.Count)
             throw new EntryProblem(503, "growth_config_incomplete");
         return new(instance,heroId,level,stars,awakenings,xp,caps[stars - 1],caps.ToArray(),bag.Gold,levels.ToArray(),
-            promotion,skills,bag.Items,steps.ToArray());
+            promotion,skills,bag.Items,steps.ToArray(),BattleSkillResolver.DefaultRandomDualChanceBp);
     }
 }

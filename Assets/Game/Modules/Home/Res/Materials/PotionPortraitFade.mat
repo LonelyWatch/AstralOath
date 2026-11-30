@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _ShadeRamp:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _BlendCardLight: 0
@@ -39,8 +43,12 @@ Material:
     - _StencilOp: 0
     - _StencilReadMask: 255
     - _StencilWriteMask: 255
+    - _StraightInput: 0
     - _UseUIAlphaClip: 0
     - _WhiteFlash: 0
     m_Colors:
+    - _FirstRampInk: {r: 0, g: 0, b: 0, a: 0}
+    - _RampGeometry: {r: 0, g: 0, b: 1, a: 0}
     - _RightFade: {r: 0.76, g: 0.995, b: 0, a: 0}
+    - _SecondRampInk: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

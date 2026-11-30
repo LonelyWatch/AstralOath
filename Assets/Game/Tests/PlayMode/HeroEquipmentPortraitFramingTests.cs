@@ -18,6 +18,55 @@ namespace AstralOath.Client.Tests
     public class HeroEquipmentPortraitFramingTests
     {
         [UnityTest]
+        public IEnumerator PotionPortraitKeepsAuthoredOriginAcrossHeroesAndResize()
+        {
+            var frame=typeof(HeroRosterPortrait).GetMethod("FrameToStage");
+            Assert.That(frame,Is.Not.Null,"Potion portraits must use the source 680×470 stage, not per-hero mesh bounds.");
+            var canvas=new GameObject("Source potion stage",typeof(RectTransform),typeof(Canvas));
+            var root=(RectTransform)canvas.transform;
+            var output=new GameObject("Portrait viewport",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            output.transform.SetParent(root,false);
+            output.rectTransform.anchorMin=new Vector2(.239f,0);
+            output.rectTransform.anchorMax=Vector2.one;
+            output.rectTransform.offsetMin=output.rectTransform.offsetMax=Vector2.zero;
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            using var portrait=new HeroRosterPortrait(output,512,true,42000,matchSurfaceAspect:true);
+            try
+            {
+                foreach(var size in new[]{new Vector2(680,470),new Vector2(1020,705)})
+                {
+                    root.sizeDelta=size;
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    frame.Invoke(portrait,new object[]{root,470f,Vector2.zero,new Vector2(469,-200)});
+                    foreach(var id in new[]{"c1001","c1002","c1024","c1062"})
+                    {
+                        Assert.That(portrait.Show(art.heroes.Single(h=>h.id==id)),Is.True,id);
+                        portrait.Tick();
+                        var camera=Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==output.texture);
+                        var model=camera.transform.parent.GetComponentInChildren<MeshFilter>().transform;
+                        Vector2 Project(Vector3 point)
+                        {
+                            Vector2 uv=camera.WorldToViewportPoint(model.TransformPoint(point));
+                            var rect=output.rectTransform.rect;
+                            // The authored origin is below the clipping viewport. Rect.NormalizedToPoint
+                            // clamps via Mathf.Lerp, so use the unbounded projection for this assertion.
+                            return root.InverseTransformPoint(output.rectTransform.TransformPoint(rect.min+Vector2.Scale(rect.size,uv)));
+                        }
+                        var origin=Project(Vector3.zero);
+                        float ratio=470f/root.rect.height;
+                        // Stages live far from the game camera; float world transforms can round
+                        // below half a source pixel. This does not permit a full-pixel layout shift.
+                        Assert.That((origin.x-root.rect.xMin)*ratio,Is.EqualTo(469).Within(.5f),id);
+                        Assert.That((origin.y-root.rect.yMin)*ratio,Is.EqualTo(-200).Within(.5f),id);
+                        Assert.That((Project(Vector3.up)-origin).y*ratio,Is.EqualTo(80).Within(.5f),id);
+                    }
+                }
+            }
+            finally {Object.Destroy(canvas);}
+        }
+
+        [UnityTest]
         public IEnumerator PreparedPortraitIsSharedAcrossWindowsAndClearedWithItsSession()
         {
             const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;

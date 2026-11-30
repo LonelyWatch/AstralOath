@@ -161,9 +161,12 @@ namespace AstralOath.Client.BattleScene.Editor
                         ordinal.color = Color.black;
                         columnMap["turnLabel"] = ordinal;
                         var mvp = ImageAt(body, "MVP", Common + "_btn_small_white.png", center, 0, -46, 41.16f, 24.01f);
-                        mvp.color = new Color32(203, 162, 98, 255);
+                        // result_stat_item.csb authors an 84 x 49 scale-9 image at 0.49 scale.
+                        mvp.type = Image.Type.Sliced;
+                        mvp.pixelsPerUnitMultiplier = 1f / (.49f * 1.5f);
+                        mvp.color = new Color32(208, 160, 99, 255);
                         columnMap["mvp"] = mvp.gameObject;
-                        var mvpLabel = Text(mvp.rectTransform, "MVP Label", center, 0, 0, 40, 23, 16);
+                        var mvpLabel = Text(mvp.rectTransform, "MVP Label", center, -1, 1, 40, 23, 16.08f);
                         mvpLabel.color = Color.black;
                         columnMap["mvpLabel"] = mvpLabel;
                         columnMap["kill"] = ImageAt(body, "Kills", null, center, 0, 52, 95, 28);

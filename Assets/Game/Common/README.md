@@ -4,6 +4,8 @@
 
 `EnterAsync(seconds, AnimationCurve)` 允许调用者按原片配置入场透明度曲线，未传曲线时仍使用既有 SmoothStep。英雄升星结果的幕下遮挡与正文各持有独立 WindowFade：遮挡按固定顶栏图形的实测可见度换算线性混合，正文保留较慢的淡入；退出和取消沿用通用逻辑，不在动画回调中结算。
 
+带成功音等固定时间标记的演出可调用 `EnterAtAsync(startRealtime, seconds, opacityCurve)`。起点使用 `Time.realtimeSinceStartupAsDouble` 对应的绝对秒数；首个渲染帧按照已过去的时间取曲线进度。普通窗口继续使用 `EnterAsync`。弹板在松手时立即释放交互，淡退到零后才隐藏视觉根节点。
+
 竞技场队伍战斗力使用 `Res/Fonts/DinmedNumbers.asset`，从已有 Dinmed 数字字库烘焙数字与千分位分隔符。签到日历、邮件附件和背包物品都嵌套 `Res/Prefab/ItemTooltip.prefab`（GUID `79e2dfcb8d249b64986d726e1ecc7dce`）。`HotUI/ItemTooltipBinder.cs` 由热更程序集 `AstralOath.Client.UI` 编译；业务提供标题、图标、稀有度、数量、说明与长按锚点。锚点贴近屏幕边缘时共用浮窗会自动避让，放开或关闭页面时由绑定作用域收起。物品详情可单独显示，背包的右侧常驻详情保留所选物品。[背包长按实拍](../../../.artifacts/r57-visual/after/bag-box-tooltip.png)
 
 2026-11-28 R45候选新增`Res/Prefab/SingleItemReward.prefab`（地址`common/single-item-reward`），供业务嵌套使用同一单项奖励蓝条。64帧原底、PMA星图、源CFX/粒子审计位于`Res/SingleItemReward`，加色材质在`Res/Materials/SourceAdditive`；既有图集/材质移动保留GUID。预制只挂通用控件/BindingMap，普通`SingleItemReward`/`SingleItemRewardBinder`留在已登记Mail热更程序集，Common不引用业务类型。调用者在权威成功后传入图标和纯文本，以累计unscaled时间推进；267ms源burst为50+30粒子，关闭/重播清理，不结算或发奖。验证、原片与包状态见[本轮计划](../../../docs/plans/2026-11-28-home-social-visual-fix.md)，以最终交付证据为准。
@@ -98,3 +100,13 @@ FeatureNotice预制新增既有CanvasGroup，普通FoundationDemo Binder负责0.
 执行 `AstralOath.Editor.ArenaUiBuilder.GenerateSquadRosters` 可同时更新公共卡与引用它的三个预制。EditMode 的 `ThreeRostersUseOneNestedHeroRosterCard` 检查三个页面实际挂载的是同一个嵌套资源。
 
 竞技场关卡列表和通关阵容的方形头像共用 `Res/Prefab/HeroAvatar.prefab`。头像包含脸、边框、可选职业和星级，以及嵌套的 `HeroLevelBadge.prefab`。布阵双方的头顶等级也使用同一个等级预制。等级按两位独立原图显示，1 级为 `01`。`hp_bar.csb` 中两张数字的中心相隔 8 个源单位，每张图的原始 26×34 尺寸缩放到 53%。执行 `ArenaUiBuilder.GenerateTowerShop()` 会依次生成等级、头像与竞技场预制。图片使用 Common 下的 `Textures/EnhancementDigits/itxt_num*_b.png`，元素和竞技场专用底片由所属页面提供。
+
+飞翔灵药、觉醒灵药的候选列表与竞技场的关卡、通关阵容嵌套同一份 `HeroAvatar.prefab`（GUID `4555729892a9d08438d32554f911def3`）。`HeroAvatarBinder.ShowStars` 按本次实际星数取首尾星的边界，将它们的中点对齐头像中心。换人和换星级会重新计算位置。英雄名单和模拟战右栏使用宽型 `HeroRosterCard`；这类星级跟随元素与战力数字排列。
+
+### 弹板与长按提示
+
+热更程序集 `AstralOath.Client.UI` 中的 `UIPanelBase` 统一管理独立 View 与预制内部弹层的 CanvasGroup。按住整板时保留原色，普通按钮保留局部反馈。开窗期间复用父页的 `Panels`，同一节点的连续开关从当前 alpha 反向。`InspectionPanel` 继续使用原 `InfoPanel`、`SkillEffectPanel` 和 AOT 卡片排版，在热更层管理靠近图标的长按、松手退出与窗口取消。接入和作用域示例见[UI 通用规范](../../../docs/development/ui-binder.md#弹板的生命周期与按压)。
+
+三枚技能共用 `HeroSkillButton`。它的强化角标嵌套 `NotificationBadge.prefab`（GUID `fc3dae0edbad437d8f6855644e86ec78`），沿用橙色底和位图数字。调用方用 `SetRank` 传入该角色当前技能阶数，默认与零阶时隐藏。
+
+三处宽英雄列表共用 `FocusedRosterPresentation` 和卡面遮罩 `hero_bg_mask`。按选中位置的连续距离，上一张轻微遮暗、再上一张进一步遮暗，已滑到下方或回收至展开列表的卡片会恢复。可见的英雄星级共用原始金星 `cm_icon_star` 和觉醒星 `cm_icon_star_j`，连续星图前部按实例觉醒阶数着色。宽列表保留卡面原锚点，圆头像按实际星数居中。英雄概览四个成长入口嵌套 `RoundActionButton.prefab`，图标与文字可覆盖，三枚技能嵌套 `HeroSkillButton.prefab`。[原片 01:54](../../../.artifacts/r59-avatar/orig-overview-whole.png)

@@ -21,6 +21,7 @@ namespace AstralOath.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
             labels=JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(row=>row.key,row=>row.text);
+            BuildDraftArt();
             Save(BuildHeroRosterCard(),HeroRosterCardPath);
             Save(BuildDraft(),DraftPrefabPath);
             Save(BuildHeroInventory(),HeroInventoryPrefabPath);
@@ -84,6 +85,7 @@ namespace AstralOath.Editor
             keys.Add(("rosterLevelFirst",units)); keys.Add(("rosterLevelSecond",tens)); keys.Add(("rosterLevelMax",max));
             var library=Area(root,"Artwork references",0,0,0,0); library.gameObject.SetActive(false);
             keys.Add(("baseStar",RosterPicture(library,"Base star",HeroBarArt("cm_icon_star"),0,0,0,0)));
+            keys.Add(("awakenedStar",RosterPicture(library,"Awakened star",HeroBarArt("cm_icon_star_j"),0,0,0,0)));
             for(int i=0;i<10;i++)
                 keys.Add(("rosterLevelDigit"+i,RosterPicture(library,"Digit "+i,HeroBarArt("hero_lv_"+i),0,0,0,0)));
             for(int i=0;i<7;i++)
@@ -112,6 +114,11 @@ namespace AstralOath.Editor
             keys.Add(("guard", RosterPicture(root, "Unused guard", null, 0, 0, 0, 0)));
             keys.Add(("mark", RosterPicture(root, "Unused banned stamp", null, 0, 0, 0, 0)));
             keys.Add(("stars", Text(root, "Unused grade caption", null, 1, 0, 0, 0, 0, Color.clear)));
+            var focusShade = RosterPicture(root, "Scroll depth", HeroBarArt("hero_bg_mask"), 0, 0, 361, 112);
+            focusShade.color = Color.black;
+            focusShade.enabled = false;
+            focusShade.raycastTarget = false;
+            keys.Add(("focusShade", focusShade));
             Bind(root, keys.ToArray());
             return root.gameObject;
         }

@@ -121,6 +121,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var bound = new HashSet<BindingMap>();
                 var chatBound = new HashSet<BindingMap>();
+                _ = RefreshAccountWalletAsync(scope.Token);
                 BindMailEntries(parent.gameObject, scope, bound);
                 BindChatEntries(parent.gameObject, scope, chatBound);
                 await open(scope);
@@ -193,6 +194,7 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Add(() => mailSession.Changed -= Update);
                     Update(mailSession.Summary);
                 }
+                loaded.UseContainerTransition();
                 var binder = new MailWindowBinder(loaded, scope, locale, mailSession,
                     () => { if (mailClosing == null || mailClosing.IsCompleted) mailClosing = CloseMailAsync(scope); },
                     (receipt, ct) => Task.CompletedTask);

@@ -28,6 +28,7 @@ namespace AstralOath.Client.FoundationDemo
         private readonly Func<Task> refreshPage;
         private readonly List<(GameButton button, string key)> rows = new List<(GameButton, string)>();
         private BindingScope opening;
+        private UIPanelBase.Panels panels;
         private GmSnapshot snapshot;
         // Login-owned intent survives closing and reopening the panel after an ambiguous POST.
         private GmAction pending;
@@ -52,6 +53,7 @@ namespace AstralOath.Client.FoundationDemo
 
         internal void Install(BindingScope owner)
         {
+            panels = new UIPanelBase.Panels(owner.Token);
             OwnMail(owner);
             view.Show();
             var canvas = view.Root.AddComponent<Canvas>();
@@ -105,7 +107,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             opening = scope;
             fps = 0;
-            view.Panel.SetActive(true);
+            panels.OpenScoped(view.Panel, scope);
             var events = EventSystem.current;
             var previousSelection = events ? events.currentSelectedGameObject : null;
             if (events) events.SetSelectedGameObject(view.Button("close").gameObject);
@@ -116,7 +118,6 @@ namespace AstralOath.Client.FoundationDemo
             {
                 opening = null;
                 ClearRows();
-                view.Panel.SetActive(false);
                 if (events && previousSelection && previousSelection.activeInHierarchy)
                     events.SetSelectedGameObject(previousSelection);
             });

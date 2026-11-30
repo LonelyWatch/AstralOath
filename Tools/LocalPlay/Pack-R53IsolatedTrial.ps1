@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Launcher','Prepare','Archive')][string]$Action,
     [string]$BuildRoot,
     [string]$TrialRoot,
-    [ValidateSet(53,54,55,56,57,58)][int]$ContentVersion = 53
+    [ValidateSet(53,54,55,56,57,58,59)][int]$ContentVersion = 53
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -29,6 +29,7 @@ Copy-Item -LiteralPath (Join-Path $repo 'Tools/LocalPlay/Start-R53IsolatedTrial.
 Copy-Item -LiteralPath (Join-Path $repo "Tools/LocalPlay/R${ContentVersion}-IsolatedTrial.md") -Destination (Join-Path $local '试玩说明.md') -Force
 if ($Action -eq 'Launcher') { return }
 if ($ContentVersion -eq 58) { & (Join-Path $PSScriptRoot 'Copy-R58TrialBackend.ps1') -TrialRoot $trial }
+if ($ContentVersion -eq 59) { & (Join-Path $PSScriptRoot 'Copy-R59TrialBackend.ps1') -TrialRoot $trial }
 
 $build = (Resolve-Path -LiteralPath $BuildRoot).Path
 $mother = Join-Path $repo '.artifacts/windows-r52/client'
@@ -119,6 +120,7 @@ $pin = [ordered]@{
     clientSha256=(Get-FileHash -LiteralPath (Join-Path $client 'AstralOath.exe')).Hash
     baselineSha256=(Get-FileHash -LiteralPath (Join-Path $client 'player-baseline.json')).Hash
 }
+if ($ContentVersion -eq 59) { $pin.sharedSha256=(Get-FileHash -LiteralPath (Join-Path $backend 'AstralOath.Shared.dll')).Hash }
 if ($ContentVersion -ge 55) { $pin.battleSha256=(Get-FileHash -LiteralPath (Join-Path $backend 'AstralOath.Battle.dll')).Hash }
 if (Test-Path -LiteralPath $identity) {
     $prior = Get-Content -Raw -LiteralPath $identity | ConvertFrom-Json -AsHashtable

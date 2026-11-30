@@ -1,6 +1,6 @@
 {
   "name": "AstralOath.Client.ChannelChat",
   "rootNamespace": "AstralOath.Client.ChannelChat",
-  "references": ["AstralOath.Client.Core", "AstralOath.Client.Common", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "references": ["AstralOath.Client.Core", "AstralOath.Client.Common", "AstralOath.Client.UI", "UnityEngine.UI", "Unity.TextMeshPro"],
   "autoReferenced": false
 }

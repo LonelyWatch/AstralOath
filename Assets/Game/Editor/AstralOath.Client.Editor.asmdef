@@ -7,6 +7,7 @@
     "AstralOath.Client.Bootstrap",
     "AstralOath.Client.Core",
     "AstralOath.Client.Common",
+    "AstralOath.Client.UI",
     "AstralOath.Client.FoundationDemo",
     "AstralOath.Client.BattleScene",
     "AstralOath.Client.Home",

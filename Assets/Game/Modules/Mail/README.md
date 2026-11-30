@@ -100,3 +100,5 @@ MailApi与开发GM Mail API现统一沿用现有SummonApi已经Native验证的`J
 HTTP普通响应以`StreamReader`解码后的JSON字符数限为8×1024×1024，仍在追加下一块前拒绝超限；事件流独立保持4096字符行界。收件/历史最多100封，当前接口返回完整正文，单封正文可达8000个UTF-16代码单元。ASP.NET默认编码虽保留普通中文，仍会把合法的U+3000全角空格和U+2028分隔符写为六字符转义；原2Mi字符界会拒绝合法长正文页。当前18种资源/2礼包的保守完整页上界实测6,695,066字符，8Mi界覆盖它；未来扩充嵌套礼包或目录需重验，不能无界增加响应。
 
 `MailResponseBoundsTests`在真实Unity JsonUtility和同源MailApi上实际1失败+1通过→2/2通过、0跳过：100封各3000全角空格+5000中文能完整读回；超过8Mi的响应仍提前拒绝。回执`.artifacts/mail-system-review/tests/response-bounds-{red,green}.xml`，调查与纯.NET真实Host DTO/Freeze/Results.Ok测量见`.artifacts/mail-system-review/response-bounds.md`。该工具未启动监听或访问数据库，不替代Native/数据库联调。
+
+邮箱详情、附件提示、批量确认和多件奖励弹板使用统一 `UIPanelBase.Panels`。从主界面打开邮箱时外层窗口容器控制透明度，详情额外保留原本的局部位移。单件领取继续使用专用的奖励演出。

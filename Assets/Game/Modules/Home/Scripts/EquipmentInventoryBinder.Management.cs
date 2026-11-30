@@ -92,7 +92,8 @@ namespace AstralOath.Client.Home
             Get<GameObject>("manageCurrentGroup").SetActive(!choosing);
             Get<GameText>("managePrompt").gameObject.SetActive(!choosing);
             Get<GameText>("manageHeroName").text = hero == null ? "" : heroName(hero.instanceId);
-            for (int i = 0; i < 6; i++) Get<Image>("manageHeroStar" + i).enabled = hero != null && i < hero.stars;
+            for (int i = 0; i < 6; i++)
+                HeroGradeStars.Paint(Get<Image>("manageHeroStar" + i), i, hero?.stars ?? 0, hero?.awakenings ?? 0, gradeGold, gradeAwakened);
             var portrait = Get<Image>("manageHeroIcon");
             portrait.sprite = hero == null ? null : heroPortrait(hero.instanceId);
             portrait.enabled = portrait.sprite;

@@ -19,17 +19,16 @@ namespace AstralOath.Client.Arena
             this.toast = toast;
         }
 
-        internal void Open(BindingScope scope, Func<string, CancellationToken, Task> submit, Action close)
+        internal void Open(BindingScope scope, UIPanelBase.Panels panels, Func<string, CancellationToken, Task> submit, Action close)
         {
             var input = view.Input;
             var confirm = view.Confirm;
             var dismiss = view.Dismiss;
             input.SetTextWithoutNotify("");
-            view.Show();
+            view.OpenScoped(panels,scope);
             scope.Add(() =>
             {
                 if (input) input.DeactivateInputField();
-                if (view.Root) view.Hide();
             });
 
             dismiss.Bind(scope, _ =>

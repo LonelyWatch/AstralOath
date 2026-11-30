@@ -18,6 +18,7 @@ namespace AstralOath.Client.Mail
     {
         private readonly MailWindow view;
         private readonly BindingScope scope;
+        private readonly UIPanelBase.Panels panels;
         private readonly MailSession session;
         private readonly Action close;
         private readonly Func<MailClaimReceipt,CancellationToken,Task> reconcile;
@@ -34,7 +35,7 @@ namespace AstralOath.Client.Mail
         private bool history, loading, submitting, showingCover;
         private int loadGeneration, detailGeneration;
         private CancellationTokenSource detailRead;
-        private float pageOpened, layerOpened=-1, singleUntil=-1, singleStarted, summaryAt;
+        private float layerOpened=-1, singleUntil=-1, singleStarted, summaryAt;
         private CanvasGroup animatedLayer;
         private RectTransform animatedPanel;
         private Vector2 panelOrigin;
@@ -44,6 +45,7 @@ namespace AstralOath.Client.Mail
         public MailWindowBinder(MailWindow view, BindingScope scope, ILocaleService locale, MailSession session,
             Action close, Func<MailClaimReceipt,CancellationToken,Task> reconcile)
         {
+            panels=new UIPanelBase.Panels(scope.Token);
             this.view=view;this.scope=scope;this.session=session;this.close=close;this.reconcile=reconcile;
             effects=new MailRewardEffects(view.Map);
             singleReward=new SingleItemRewardBinder(SingleItemReward.ForInstance(Get<GameObject>("singleReward")),scope);
@@ -61,12 +63,13 @@ namespace AstralOath.Client.Mail
             session.Changed+=OnSummary;session.Invalidated+=OnInvalidated;
             scope.Add(()=>{session.Changed-=OnSummary;session.Invalidated-=OnInvalidated;CancelDetailRead();rowScope?.Dispose();foreach(var row in rows)if(row)Object.Destroy(row);rows.Clear();Get<GameObject>("singleReward").SetActive(false);effects.Stop();sounds.FadeOut();Canvas.willRenderCanvases-=Animate;});
             Canvas.willRenderCanvases+=Animate;
-            pageOpened=Time.unscaledTime;
             OnSummary(session.Summary);
         }
         public async Task InitializeAsync(CancellationToken token)
         {
-            token.ThrowIfCancellationRequested();view.Show();Play("MailOpen");
+            token.ThrowIfCancellationRequested();
+            view.Show();
+            Play("MailOpen");
             bool retryFailed=false;
             try { await session.RetryPendingAsync(scope.Token); }
             catch (OperationCanceledException) when (Closed) { return; }
@@ -281,9 +284,10 @@ namespace AstralOath.Client.Mail
         }
         private void ShowLayer(BindingScope layer,string key,string panel=null)
         {
-            var root=Get<GameObject>(key);root.SetActive(true);root.transform.SetAsLastSibling();
-            layer.Add(()=>{if(root)root.SetActive(false);if(animatedLayer&&animatedLayer.gameObject==root){if(animatedPanel)animatedPanel.anchoredPosition=panelOrigin;animatedLayer=null;animatedPanel=null;}});
-            animatedLayer=root.GetComponent<CanvasGroup>();animatedLayer.alpha=0;layerOpened=Time.unscaledTime;
+            var root=Get<GameObject>(key);root.transform.SetAsLastSibling();panels.OpenScoped(root,layer);
+            layer.Add(()=>{if(animatedLayer&&animatedLayer.gameObject==root){if(animatedPanel)animatedPanel.anchoredPosition=panelOrigin;animatedLayer=null;animatedPanel=null;}});
+            if(animatedPanel)animatedPanel.anchoredPosition=panelOrigin;
+            animatedLayer=root.GetComponent<CanvasGroup>();layerOpened=Time.unscaledTime;
             animatedPanel=panel==null?null:Get<RectTransform>(panel);if(animatedPanel){panelOrigin=animatedPanel.anchoredPosition;animatedPanel.anchoredPosition=panelOrigin+new Vector2(0,-18);}
         }
         private void Animate()
@@ -291,10 +295,9 @@ namespace AstralOath.Client.Mail
             if(Closed||!view.Root)return;
             var panel=Get<RectTransform>("detailPanel");var bounds=((RectTransform)view.Root.transform).rect.size;float fit=Mathf.Min(1f,Mathf.Min(bounds.x*.90f/1440f,bounds.y*.84f/765f));panel.localScale=Vector3.one*fit;Get<RectTransform>("balancesFrame").localScale=Vector3.one*Mathf.Min(1f,Mathf.Max(.5f,(bounds.x-700f)/802.5f));
             effects.Update();
-            float page=Mathf.Clamp01((Time.unscaledTime-pageOpened)/.20f);view.Root.GetComponent<CanvasGroup>().alpha=Mathf.SmoothStep(0,1,page);
             if(animatedLayer)
             {
-                float progress=Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-layerOpened)/.16f));animatedLayer.alpha=progress;
+                float progress=Mathf.SmoothStep(0,1,Mathf.Clamp01((Time.unscaledTime-layerOpened)/.16f));
                 if(animatedPanel)animatedPanel.anchoredPosition=panelOrigin+new Vector2(0,-18*(1-progress));
             }
             if(singleUntil>=0)

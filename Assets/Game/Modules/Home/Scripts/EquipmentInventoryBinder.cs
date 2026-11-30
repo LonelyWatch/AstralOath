@@ -46,6 +46,7 @@ namespace AstralOath.Client.Home
         private string filter, targetId, action, requestId;
         private long quotedVersion;
         private bool picker, busy, loadFailed;
+        private UIPanelBase.Panels panels;
         private bool orderByLevelAscending;
         private EquipmentInventoryItem[] Items => snapshot?.items ?? Array.Empty<EquipmentInventoryItem>();
         private string L(string key) => locale.Resolve(Prefix + key);
@@ -53,10 +54,12 @@ namespace AstralOath.Client.Home
         private T Get<T>(string key) where T : Object => ui.Require<T>(key);
         private BindingMap Pane => picker ? ui : bagPane;
 
+        private readonly Sprite gradeGold, gradeAwakened;
+
         internal EquipmentInventoryBinder(BindingMap page, ILocaleService locale, EquipmentInventoryApi api,
             Func<CancellationToken,Task<EquipmentInventorySnapshot>> fetch, Func<HeroInventoryItem[]> heroes,
             Func<HeroInventoryItem> currentHero, Func<string,string> heroName, Func<HeroInventoryItem,BattleStats> baseStats,
-            Func<string,(int attack,int health)> artifactStats, Func<string,Sprite> heroPortrait, Action changed)
+            Func<string,(int attack,int health)> artifactStats, Func<string,Sprite> heroPortrait, Action changed, Sprite gradeGold, Sprite gradeAwakened)
         {
             this.page = page;
             this.locale = locale;
@@ -70,6 +73,8 @@ namespace AstralOath.Client.Home
             this.artifactStats = artifactStats;
             this.heroPortrait = heroPortrait;
             this.changed = changed;
+            this.gradeGold = gradeGold;
+            this.gradeAwakened = gradeAwakened;
             ui = page.Require<BindingMap>("gearBrowser");
             bagPane = Get<BindingMap>("bagPane");
             bagThumbnail = new EquipmentItemCardBinder(bagPane.Require<BindingMap>("thumbnail"));
@@ -85,6 +90,7 @@ namespace AstralOath.Client.Home
 
         internal void Bind(BindingScope scope)
         {
+            panels = new UIPanelBase.Panels(scope.Token);
             void Listen(GameButton button, UnityAction handler)
             {
                 button.onClick.AddListener(handler);
@@ -139,7 +145,7 @@ namespace AstralOath.Client.Home
             loadFailed = false;
             changed();
             if (busy || !ui.gameObject.activeInHierarchy) return;
-            bool staleQuote = Get<GameObject>("dialog").activeSelf;
+            bool staleQuote = panels.IsOpen(Get<GameObject>("dialog"));
             if (staleQuote) CloseDialog();
             if (Managing) selected = null;
             Refresh();
@@ -259,7 +265,7 @@ namespace AstralOath.Client.Home
         {
             if (CloseEquipmentEnhancement()) return true;
             if (!ui.gameObject.activeInHierarchy) return false;
-            if (Get<GameObject>("dialog").activeSelf) { if (!busy) CloseDialog(); return true; }
+            if (panels.IsOpen(Get<GameObject>("dialog"))) { if (!busy) CloseDialog(); return true; }
             if (CloseManagementFilter()) return true;
             if (BackSingleSlot()) return true;
             if (!picker) return false;
@@ -413,7 +419,7 @@ namespace AstralOath.Client.Home
             targetId = operation == "unequip" ? selected.equippedHeroId : picker ? currentHero()?.instanceId : null;
             Get<GameObject>("managementQuote").SetActive(Managing);
             Get<GameObject>("ordinaryQuote").SetActive(!Managing);
-            Get<GameObject>("dialog").SetActive(true);
+            _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), true);
             Clear(targets);
             if (targetId != null) { Quote(); return; }
             Get<GameText>("summary").text = L("selectHero");
@@ -477,7 +483,7 @@ namespace AstralOath.Client.Home
         private void CloseDialog()
         {
             if (busy) return;
-            Get<GameObject>("dialog").SetActive(false);
+            _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), false);
             Clear(targets);
             targetId = action = requestId = null;
         }

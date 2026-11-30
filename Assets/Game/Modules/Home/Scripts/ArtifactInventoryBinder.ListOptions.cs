@@ -36,10 +36,10 @@ namespace AstralOath.Client.Home
                 return Task.CompletedTask;
             });
             foreach (var button in new[] { ui.Get<GameButton>("CapacityClick"), HeroControl<GameButton>("capacityClick") })
-                Listen(button, () => capacityNotice.SetActive(true));
+                Listen(button, () => panels.SetVisibleAsync(capacityNotice,true));
             foreach (string key in new[] { "CapacityOk", "CapacityDismiss" })
-                Listen(ui.Get<GameButton>(key), () => capacityNotice.SetActive(false));
-            Listen(listOptionsView.Require<GameButton>("dismiss"), () => listOptionsView.gameObject.SetActive(false));
+                Listen(ui.Get<GameButton>(key), () => panels.SetVisibleAsync(capacityNotice,false));
+            Listen(listOptionsView.Require<GameButton>("dismiss"), () => panels.SetVisibleAsync(listOptionsView.gameObject,false));
             Listen(ui.Get<GameButton>("Sort"), OpenListOptions);
             Listen(HeroControl<GameButton>("sort"), OpenListOptions);
             for (int i = 0; i < 6; i++)
@@ -76,15 +76,15 @@ namespace AstralOath.Client.Home
 
         private bool CloseListOptions()
         {
-            if (capacityNotice && capacityNotice.activeSelf) capacityNotice.SetActive(false);
-            else if (listOptionsView && listOptionsView.gameObject.activeSelf) listOptionsView.gameObject.SetActive(false);
+            if (panels.IsOpen(capacityNotice)) _ = panels.SetVisibleAsync(capacityNotice,false);
+            else if (listOptionsView && panels.IsOpen(listOptionsView.gameObject)) _ = panels.SetVisibleAsync(listOptionsView.gameObject,false);
             else return false;
             return true;
         }
 
         private void OpenListOptions()
         {
-            listOptionsView.gameObject.SetActive(true);
+            _ = panels.SetVisibleAsync(listOptionsView.gameObject, true);
             PaintListOptions();
         }
 

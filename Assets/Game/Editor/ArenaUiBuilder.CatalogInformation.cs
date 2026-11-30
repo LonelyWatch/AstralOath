@@ -40,6 +40,7 @@ namespace AstralOath.Editor
         private static void BuildCatalogHero(RectTransform card, RectTransform root, List<(string Key, Object Target)> keys)
         {
             CommonUiPrefabs.GenerateSkillPanels();
+            BuildHeroSkillButton();
             // The CSB uses an 816x610 clipped content plane inside a larger, shadow-padded 890x683 frame.
             var surround = Area(card, "Original frame shadow", -.044f, -.055f, 1.09f, 1.12f);
             Paint(surround, CommonArt("_box_black_white"), Color.white, true, true).pixelsPerUnitMultiplier = 1f / 1.5f;
@@ -63,6 +64,10 @@ namespace AstralOath.Editor
             keys.Add(("name", name));
             var stars = Area(card, "Stars", .20f, .107f, .14f, .055f);
             keys.Add(("stars", stars));
+            var gradeArt=Area(card,"Grade artwork",0,0,0,0);
+            gradeArt.gameObject.SetActive(false);
+            keys.Add(("gradeGold",Picture(gradeArt,"Gold",HeroBarArt("cm_icon_star"),0,0,0,0)));
+            keys.Add(("gradeAwakened",Picture(gradeArt,"Awakened",HeroBarArt("cm_icon_star_j"),0,0,0,0)));
             for (int i = 0; i < 6; i++)
                 Picture(stars, "Star " + i, DraftSprite("TeamBadges/cm_icon_star"), i * .17f, 0, .255f, 1, true);
             var rule = Picture(card, "Rule", CommonArt("_bar_2"), .020f, .183f, .298f, .016f);
@@ -82,10 +87,11 @@ namespace AstralOath.Editor
             keys.Add(("imprintButton", inspect));
             for (int i = 0; i < 3; i++)
             {
-                var button = Button(Area(card, "Skill " + i, .035f + i * .0933f, .596f, .09f, .122f), null, Color.clear);
-                keys.Add(("skill" + i, button));
-                keys.Add(("skillIcon" + i, Picture((RectTransform)button.transform, "Skill icon", null, -.06f, -.018f, 1.12f, 1.12f, true)));
-                keys.Add(("skillSoul" + i, Picture((RectTransform)button.transform, "Soul burn", CommonArt("cm_icon_star_s"), .84f, .77f, .18f, .29f, true)));
+                var skill = Prefab(card, "HeroSkillButton", .035f + i * .0933f, .596f, .09f, .122f).GetComponent<BindingMap>();
+                skill.name = "Skill " + i;
+                keys.Add(("skill" + i, skill.Require<GameButton>("button")));
+                keys.Add(("skillIcon" + i, skill.Require<Image>("icon")));
+                keys.Add(("skillSoul" + i, skill.Require<Image>("soul")));
                 keys.Add(("skillAnchor" + i, Area(card, "Skill tooltip anchor " + i, .035f + i * .0933f, .96f, .09f, .042f)));
             }
             var skillTemplate = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(CommonUiPrefabs.PanelPath), root);

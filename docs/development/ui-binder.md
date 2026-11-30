@@ -102,3 +102,11 @@ View 继续绑定 GameText / GameButton，普通 C# Binder 继续调用 Bind。G
 ### 全屏子页、透明浮层和返回
 同一窗口里互相替换的全屏子页交给窗口持有的 `UIPageLayers`，每页用一个铺满容器的根。只有当前页参与绘制和点击。确认、说明等浮层显式挂到当前页的浮层栈，取消后恢复该页。独立渲染的场景背景在窗口缩放时先保留上一帧，再将新纹理交给 Canvas。应在连续改变宽度的过程中验证层级和纹理首帧。
 左上角返回使用 `Common/Res/Prefab/HeaderBackButton.prefab`，其 66×66 的热区与标题分开。通过 `GameButton.BindBack` 将返回动作绑定到窗口作用域；先处理最上层浮层或局部详情，再执行页面返回。各业务窗口传入自己的导航回调。顶部各币种复用 `TopBarToken.prefab` 的图标、附加标记和数值槽。
+
+## 弹板的生命周期与按压
+
+热更弹窗以具体 View 类型或 `UIPanelBase` 类型调用 `Show()`、`Hide()` 即会渐变；需要等待过渡时调用 `await view.SetVisibleAsync(visible)`。独立创建的弹板默认自行管理过渡。外层容器已统一控制透明度时，通过 `UseContainerTransition()` 交给该容器，例如社交弹窗的 `SocialPanel.CreateViewAsync` 和邮件窗口。AOT 的 `UIBaseView.Show/Hide` 为非虚方法，将热更弹窗上转为 `UIBaseView` 再调用会直接切换激活状态。
+
+独立弹窗 View 可继承热更层 `UIPanelBase : UIBaseView`。页面 Binder 为父页面创建一次 `new UIPanelBase.Panels(pageScope.Token)`，每次开窗用自己的 `BindingScope` 调用 `view.OpenScoped(panels, opening)`。已有预制内的弹层用同一个控制器的 `panels.OpenScoped(panelRoot, opening)`；受状态驱动的提示用 `SetVisibleAsync(panelRoot, visible)`，判断是否正在显示用 `IsOpen`。控件输入在开始退出时禁用，遮挡层保留到淡出完成。旧开窗作用域释放时只关闭自己打开的那一代，快速重开可从当前透明度反向过渡。
+
+默认入场 0.18 秒、退出 0.16 秒，使用不受游戏暂停影响的时钟。整板点击关闭及覆盖整板的拦截按钮运行时启用 `GameButton.KeepBrightnessOnPress`，内部确认等操作按钮仍有局部反馈。普通 C# 属性不会写入 Unity 预制，生成器设置该属性不能代替运行时绑定。由外层窗口容器统一调透明度时，内容不再叠一重相同的整板渐变。长按技能或道具在松手时启动退出，期间不接收操作。业务生命周期结束会马上释放弹层和订阅。

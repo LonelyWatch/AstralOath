@@ -4,10 +4,10 @@ param([Parameter(Mandatory,ParameterSetName='Battle')][ValidateSet('win','loss',
       [Parameter(Mandatory,ParameterSetName='Install')][switch]$InstallOnly,
       [Parameter(Mandatory,ParameterSetName='Growth')][switch]$Growth,
       [string]$Executable='.artifacts/windows-r52/client/AstralOath.exe',
-      [string]$CaptureDirectory, [int]$Width, [int]$Height, [ValidateSet(54,55,56,57,58)][int]$ContentVersion=54)
+      [string]$CaptureDirectory, [int]$Width, [int]$Height, [ValidateSet(54,55,56,57,58,59)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 $expectedVersion=$ContentVersion
-if ($Growth -and $expectedVersion -ne 58) {throw 'The growth foreground probe requires the R58 signed content.'}
+if ($Growth -and $expectedVersion -lt 58) {throw 'The growth foreground probe requires signed content 58 or later.'}
 if (!$Width -and !$Height) {
     if ($Outcome -eq 'loss' -or $InstallOnly) { $Width=1920; $Height=1080 }
     else { $Width=2464; $Height=1200 }
@@ -20,7 +20,7 @@ if ($baseline.appVersion -ne '0.1.28' -or $baseline.baselineId -ne '4bc3fc1a8d35
 $cacheRoot="D:/AstralOathData/windows-native/LocalLow/AstralOath/AstralOath/FoundationContent/$($baseline.baselineId)"
 $cachePointer=Join-Path $cacheRoot 'active-release'
 $before=(Get-Content -LiteralPath $cachePointer -TotalCount 1).Trim()
-$api='http://127.0.0.1:' + @{54=7853;55=7855;56=7866;57=7867;58=7867}[$ContentVersion]
+$api='http://127.0.0.1:' + @{54=7853;55=7855;56=7866;57=7867;58=7867;59=7868}[$ContentVersion]
 $feed=Invoke-RestMethod -Uri 'http://127.0.0.1:5392/manifest.json' -TimeoutSec 5 -NoProxy
 $policy=Invoke-RestMethod -Uri "$api/api/entry/version" -TimeoutSec 5 -NoProxy
 if ($feed.version -ne $expectedVersion -or $policy.realmId -ne 'undying-memory' -or $policy.minimumAppVersion -ne $baseline.appVersion) { throw 'Feed or isolated game state does not match the requested content version.' }

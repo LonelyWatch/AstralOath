@@ -195,10 +195,11 @@ namespace AstralOath.Client.Tests
                 var cursor=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=10};
                 inspect.OnPointerDown(cursor);
                 var detail=bag.Require<BindingMap>("itemTooltip");
-                yield return Wait(()=>detail.gameObject.activeInHierarchy,"Box detail did not open.");
+                yield return Wait(()=>detail.gameObject.activeInHierarchy && detail.GetComponent<CanvasGroup>().alpha>=.999f,"Box detail did not finish opening.");
                 Assert.That(detail.Require<GameText>("tooltipName").text,Is.EqualTo(items.Single(i=>i.itemId==box.name).name));
                 yield return Capture("bag-box-tooltip",2464,1200);
                 inspect.OnPointerUp(cursor);
+                yield return Wait(()=>!detail.gameObject.activeInHierarchy,"The previous box tooltip remained after releasing it.");
             }
             foreach(string action in new[]{"ascend","awaken"})
             {
@@ -213,7 +214,9 @@ namespace AstralOath.Client.Tests
                     var itemHold=itemRow.Require<GameButton>("select").GetComponent<GameLongPress>();
                     var itemPointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=9};
                     itemHold.OnPointerDown(itemPointer);
-                    yield return Wait(()=>bag.Require<BindingMap>("itemTooltip").gameObject.activeInHierarchy,"Held item detail did not open.");
+                    var itemDetail=bag.Require<BindingMap>("itemTooltip");
+                    yield return Wait(()=>itemDetail.gameObject.activeInHierarchy && itemDetail.GetComponent<CanvasGroup>().alpha>=.999f &&
+                        itemDetail.Require<GameText>("tooltipName").text==potion.name,"The selected potion tooltip did not finish opening.");
                     yield return Capture("bag-item-tooltip",2464,1200);
                     itemHold.OnPointerUp(itemPointer);
                 }
@@ -242,7 +245,8 @@ namespace AstralOath.Client.Tests
                 var nested=prefab.GetComponent<BindingMap>().Require<BindingMap>("bagPotionPicker").Require<BindingMap>(filterKey);
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(nested.gameObject),Is.SameAs(sharedFilter));
                 ClickVisibleCenter(picker,"sort");
-                yield return Wait(()=>filter.gameObject.activeInHierarchy,"Potion filter did not open.");
+                yield return Wait(()=>filter.gameObject.activeInHierarchy && filter.GetComponent<CanvasGroup>()?.alpha>=.999f,
+                    "Potion filter did not finish opening.");
                 var elements=filter.Require<BindingMap>("element").Require<RectTransform>("options");
                 ClickVisibleCenter(elements.Find("dark").GetComponent<BindingMap>(),"button");
                 Assert.That(Rows(picker).Length,Is.EqualTo(0),"No eligible fixture hero has the dark element.");
@@ -283,7 +287,7 @@ namespace AstralOath.Client.Tests
                 gesture.OnPointerDown(pointer);gesture.OnPointerUp(pointer);
                 Assert.That(tooltip.activeSelf,Is.False);
                 gesture.OnPointerDown(pointer);
-                yield return Wait(()=>tooltip.activeInHierarchy,"Holding the chosen hero skill did not open its panel.");
+                yield return Wait(()=>tooltip.activeInHierarchy && tooltip.GetComponent<CanvasGroup>().alpha>=.999f,"Held skill detail did not finish opening.");
                 yield return Capture("bag-skill-"+action,2464,1200);
                 gesture.OnPointerUp(pointer);
                 yield return Wait(()=>!tooltip.activeSelf,"The held skill stayed open.");
@@ -297,8 +301,9 @@ namespace AstralOath.Client.Tests
                 yield return Wait(()=>growth.Require<GameObject>("potionPrelude").activeInHierarchy,"The server-confirmed potion did not enter the promotion animation.");
                 yield return new WaitForSecondsRealtime(.24f);
                 yield return Capture("bag-potion-"+action+"-light",2464,1200);
-                yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy,"The shared promotion result did not open.");
-                yield return new WaitForSecondsRealtime(.28f);
+                var resultPanel=growth.Require<GameObject>("result");
+                yield return Wait(()=>resultPanel.activeInHierarchy && resultPanel.GetComponent<CanvasGroup>()?.alpha>=.999f,
+                    "The shared promotion result did not finish opening.");
                 Assert.That(picker.gameObject.activeSelf,Is.False);
                 var rank=growth.Require<GameText>("resultRank").text;
                 Assert.That(rank,Does.Contain((action=="ascend"?before.stars:before.awakenings).ToString()));

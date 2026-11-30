@@ -38,6 +38,7 @@ main_hud_btn_arena main_hud_btn_arena_p cm_hud_top_btn_mail cm_hud_top_btn_bag c
 cm_hud_top_btn_chatting cm_hud_top_btn_quick cm_hud_top_titlebg_renew hero_rank
 """.split()
 BORDERS = {
+    "vignetting": (16, 29, 50, 29),  # unit_max_level_upgrad/bg_Panel, 160 × 90 source.
     "filter_main_bg": (55, 50, 55, 50), "filter_img_deco": (10, 5, 19, 5),
     "_box_black_gold": (32, 32, 32, 32), "_box_blue2": (10, 10, 10, 10),
     "_box_w4": (13, 13, 13, 13), "_box_r_w4": (16, 16, 16, 16),

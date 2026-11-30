@@ -73,14 +73,29 @@ namespace AstralOath.Editor
             BuildHeroDetailRail(detail);
             var bindings = BuildHeroEquipmentSlots(detail);
 
-            var detailElement = Paint(Area(detail, "Element", .069f, .112f, .020f, .042f), null, Color.white);
-            var detailRole = Paint(Area(detail, "Class", .148f, .116f, .020f, .036f), null, Color.white);
-            detailElement.preserveAspect = detailRole.preserveAspect = true;
-            var zodiacIcon = Paint(Area(detail, "Zodiac", .215f, .115f, .020f, .036f), null, Color.white);
-            zodiacIcon.preserveAspect = true;
-            var elementName = Text(detail, "Element name", null, 23, .092f, .113f, .054f, .042f, RosterMuted);
-            var roleName = Text(detail, "Class name", null, 23, .170f, .113f, .043f, .042f, RosterMuted);
-            var zodiacName = Text(detail, "Zodiac name", null, 23, .238f, .113f, .063f, .042f, RosterMuted);
+            var traits=Area(detail,"Hero attributes",.0705f,.110f,.33f,.054f);
+            var traitLayout=traits.gameObject.AddComponent<HorizontalLayoutGroup>();
+            traitLayout.childControlWidth=true;
+            traitLayout.childControlHeight=true;
+            traitLayout.childForceExpandWidth=false;
+            traitLayout.childForceExpandHeight=false;
+            traitLayout.childAlignment=TextAnchor.MiddleLeft;
+            traitLayout.spacing=4f;
+            Image TraitIcon(string name)
+            {
+                var image=Picture(traits,name,null,0,0,0,0,true);
+                var layout=image.gameObject.AddComponent<LayoutElement>();
+                layout.preferredWidth=36;
+                layout.preferredHeight=39;
+                return image;
+            }
+            GameText TraitName(string name)=>Text(traits,name,null,27,0,0,1,1,new Color32(170,170,170,255));
+            var detailElement=TraitIcon("Element");
+            var elementName=TraitName("Element name");
+            var detailRole=TraitIcon("Class");
+            var roleName=TraitName("Class name");
+            var zodiacIcon=TraitIcon("Zodiac");
+            var zodiacName=TraitName("Zodiac name");
 
             var nameLine = Area(detail, "Name and rarity", .072f, .155f, .338f, .062f);
             var nameLayout = nameLine.gameObject.AddComponent<HorizontalLayoutGroup>();

@@ -48,7 +48,7 @@ namespace AstralOath.Client.Home
         }
 
         public Hero[] heroes = Array.Empty<Hero>();
-        public Sprite star;
+        public Sprite star, awakenedStar;
         [Serializable] public sealed class GrowthCircle
         {
             public TextAsset skeleton, atlas, particles;

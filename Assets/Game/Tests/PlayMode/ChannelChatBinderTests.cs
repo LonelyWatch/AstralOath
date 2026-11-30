@@ -63,7 +63,11 @@ namespace AstralOath.Client.Tests
             f.view.Map.Require<TMP_InputField>("input").text="<b>plain</b>";f.Click("send");Assert.That(api.sends,Is.EqualTo(1));Assert.That(api.lastSend.text,Is.EqualTo("<b>plain</b>"));Assert.That(f.view.Map.Require<TMP_InputField>("input").text,Is.Empty);
             var own=f.view.Root.GetComponentsInChildren<BindingMap>().Single(m=>m.name=="Message 2");Assert.That(own.Require<GameText>("sender").text,Is.EqualTo("<b>self</b>[me]"));Assert.That(own.Require<GameText>("sender").color,Is.EqualTo((Color)new Color32(125,204,18,255)));
             f.Click("emoji");Assert.That(f.view.Map.Require<GameObject>("stickerLayer").activeSelf,Is.True);
-            var cell=f.view.Map.Require<ScrollRect>("stickerScroll").content.GetComponentsInChildren<BindingMap>().First(m=>m.gameObject.activeSelf);cell.Require<GameButton>("button").onClick.Invoke();Assert.That(api.lastSend.kind,Is.EqualTo("sticker"));Assert.That(api.lastSend.stickerId,Is.Not.Empty);Assert.That(f.view.Map.Require<GameObject>("stickerLayer").activeSelf,Is.False);
+            var cell=f.view.Map.Require<ScrollRect>("stickerScroll").content.GetComponentsInChildren<BindingMap>().First(m=>m.gameObject.activeSelf);cell.Require<GameButton>("button").onClick.Invoke();Assert.That(api.lastSend.kind,Is.EqualTo("sticker"));Assert.That(api.lastSend.stickerId,Is.Not.Empty);var stickerLayer=f.view.Map.Require<GameObject>("stickerLayer");
+            Assert.That(stickerLayer.GetComponent<CanvasGroup>().interactable,Is.False);
+            var until=Time.realtimeSinceStartup+1f;
+            while(stickerLayer.activeSelf&&Time.realtimeSinceStartup<until) await Task.Yield();
+            Assert.That(stickerLayer.activeSelf,Is.False);
             f.Click("channelSwitch");f.view.Map.Require<TMP_InputField>("channelInput").text="2";f.Click("channelSave");Assert.That(f.session.Channel,Is.EqualTo(2));Assert.That(f.view.Map.Require<GameText>("channelName").text,Is.EqualTo("频道#2"));Assert.That(f.view.Map.Require<GameObject>("enteredStrip").activeSelf,Is.True);Assert.That(f.session.Messages,Is.Empty);
             f.Click("guildTab");Assert.That(f.unavailable,Is.EqualTo("chat.guild"));
         }

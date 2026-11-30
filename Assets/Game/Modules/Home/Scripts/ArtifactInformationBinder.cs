@@ -13,6 +13,7 @@ namespace AstralOath.Client.Home
         public ArtifactInformationBinder(ArtifactInformation view, ArtifactArtCatalog.Entry entry, ILocaleService locale, BindingScope scope, Action close)
         {
             var map=view.Map;
+            var panels=new UIPanelBase.Panels(scope.Token);
             var template=entry.template;
             var dismiss=map.Require<GameButton>("close");
             dismiss.KeepBrightnessOnPress=true;
@@ -32,9 +33,9 @@ namespace AstralOath.Client.Home
             Hook(map.Require<GameButton>("zoom"),()=>
             {
                 rotated=false; lastSize=Vector2.zero;
-                painting.SetActive(true); Orient(); gestures.Reset();
+                _ = panels.SetVisibleAsync(painting,true); Orient(); gestures.Reset();
             });
-            Hook(map.Require<GameButton>("paintBack"),()=>painting.SetActive(false));
+            Hook(map.Require<GameButton>("paintBack"),()=>panels.SetVisibleAsync(painting,false));
             Hook(map.Require<GameButton>("rotate"),()=>{rotated=!rotated;lastSize=Vector2.zero;Orient();gestures.Reset();});
             Canvas.willRenderCanvases+=RenderPainting;
             scope.Add(()=>Canvas.willRenderCanvases-=RenderPainting);

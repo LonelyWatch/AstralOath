@@ -110,8 +110,8 @@ namespace AstralOath.Client.Arena
             {
                 var blue = view.Card("blue", index);
                 var red = view.Card("red", index);
-                left[index] = new Choice(blue, artwork.LevelDigits, teamSlot: true, protectedSlot: index == 2);
-                right[index] = new Choice(red, artwork.LevelDigits, teamSlot: true, protectedSlot: index == 2);
+                left[index] = new Choice(blue, artwork, teamSlot: true, protectedSlot: index == 2);
+                right[index] = new Choice(red, artwork, teamSlot: true, protectedSlot: index == 2);
                 // The rendered gutter lets the original additive glows and sparks fade beyond the card.
                 float width = NativeSlotWidths[index] + 208;
                 var effectSize = new Vector2(width, 293) * 2.24f;
@@ -126,7 +126,7 @@ namespace AstralOath.Client.Arena
             for (int index = 0; index < 4; index++)
             {
                 var card = view.Card("formation", index);
-                positions[index] = new Choice(card, miniature: true);
+                positions[index] = new Choice(card, artwork, miniature: true);
                 positions[index].Model = card.Require<RawImage>("model");
                 modelSurfaces[index] = new ArenaDraftPortrait(positions[index].Model, miniature: true);
             }
@@ -828,7 +828,7 @@ namespace AstralOath.Client.Arena
             lastRosterStep = step;
             int nearest = rosterScrollController.Nearest;
             for (int i = 0; i < visibleRoster.Length; i++)
-                rosterScrollController.PlaceCard((RectTransform)visibleRoster[i].Button.transform, i);
+                FocusedRosterPresentation.Place(rosterScrollController, (RectTransform)visibleRoster[i].Button.transform, i, step);
             if (visibleRoster.Length == 0 || nearest == lastRosterFocus) return;
             lastRosterFocus = nearest;
             FocusedRosterScroll.RaiseNearest(visibleRoster.Length, nearest, RaiseRosterCard);
@@ -881,7 +881,7 @@ namespace AstralOath.Client.Arena
             var row = UnityEngine.Object.Instantiate(view.Node(template), parent, false);
             row.name = id;
             bool rosterCard = template == "row";
-            var card = new Choice(row.GetComponent<BindingMap>(), artwork.LevelDigits, rosterCard: rosterCard,
+            var card = new Choice(row.GetComponent<BindingMap>(), artwork, rosterCard: rosterCard,
                 prebanArt: template == "gridCell" ? artwork : null);
             card.Set(id, GetArt(id), asCard: rosterCard, tags: template != "chip");
             UnityAction select = () => Select(card.Id, card);
@@ -974,6 +974,7 @@ namespace AstralOath.Client.Arena
             internal readonly GameText GuardCaption;
             private readonly CanvasGroup levelVisibility, starVisibility;
             private readonly Image tens, units;
+            private readonly ArenaDraftArt gradeArt;
             private readonly Sprite[] levelDigits;
             private readonly Image[] grade, speed;
             private readonly Image pickedIcon, bannedIcon;
@@ -987,9 +988,10 @@ namespace AstralOath.Client.Arena
             private float stampElapsed = StampImpactSeconds;
             private ArenaDraftArt.Hero displayedHero;
             private bool provisional;
-            internal Choice(BindingMap map, Sprite[] digits = null, bool teamSlot = false, bool protectedSlot = false,
+            internal Choice(BindingMap map, ArenaDraftArt artwork, bool teamSlot = false, bool protectedSlot = false,
                 bool miniature = false, bool rosterCard = false, ArenaDraftArt prebanArt = null)
             {
+                gradeArt = artwork;
                 Button = map.Require<GameButton>("button");
                 Portrait = map.Require<Image>("portrait");
                 Selection = map.Require<Image>("selection");
@@ -1004,7 +1006,7 @@ namespace AstralOath.Client.Arena
                 dim = map.Require<Image>("dim");
                 if (teamSlot)
                 {
-                    levelDigits = digits;
+                    levelDigits = artwork.LevelDigits;
                     levelVisibility = map.Require<GameObject>("levelRoot").GetComponent<CanvasGroup>();
                     starVisibility = map.Require<GameObject>("starRoot").GetComponent<CanvasGroup>();
                     tens = map.Require<Image>("levelTens");
@@ -1021,7 +1023,7 @@ namespace AstralOath.Client.Arena
                 if (miniature) Change = map.Require<Image>("change");
                 if (rosterCard)
                 {
-                    levelDigits = digits;
+                    levelDigits = artwork.LevelDigits;
                     speed = Enumerable.Range(0, 3).Select(index => map.Require<Image>("speed" + index)).ToArray();
                     grade = Enumerable.Range(0, 6).Select(index => map.Require<Image>("star" + index)).ToArray();
                     pickedIcon = map.Require<Image>("pickedIcon");
@@ -1056,7 +1058,7 @@ namespace AstralOath.Client.Arena
                         }
                         tens.sprite = levelDigits[Mathf.Clamp(hero.Level / 10, 0, 9)];
                         units.sprite = levelDigits[Mathf.Clamp(hero.Level % 10, 0, 9)];
-                        for (int index = 0; index < grade.Length; index++) grade[index].enabled = index < hero.Stars;
+                        PaintGrade(hero.Stars, hero.Awakenings);
                     }
                 }
                 Portrait.sprite = asCard ? hero?.Card : hero?.Face;
@@ -1066,9 +1068,15 @@ namespace AstralOath.Client.Arena
                 role.sprite = hero?.ClassIcon;
                 element.enabled = tags && element.sprite;
                 role.enabled = tags && role.sprite;
-                stars.text = grade == null && tags && hero != null ? new string('★', hero.Stars) : "";
+                stars.text = "";
                 if (speed != null && hero != null) SetRosterDetails(hero);
                 if (prebanSurface && hero != null) SetPrebanGrade(hero);
+            }
+
+            private void PaintGrade(int stars, int awakenings)
+            {
+                for (int index = 0; index < grade.Length; index++)
+                    HeroGradeStars.Paint(grade[index], index, stars, awakenings, gradeArt.GradeGold, gradeArt.GradeAwakened);
             }
 
             private void SetPrebanGrade(ArenaDraftArt.Hero hero)
@@ -1080,7 +1088,7 @@ namespace AstralOath.Client.Arena
                 for (int index = 0; index < grade.Length; index++)
                 {
                     var star = grade[index];
-                    star.enabled = index < count;
+                    HeroGradeStars.Paint(star, index, count, 0, gradeArt.GradeGold, gradeArt.GradeAwakened);
                     var rect = star.rectTransform;
                     float x = first + index * stride;
                     rect.anchorMin = new Vector2(x, rect.anchorMin.y);
@@ -1177,7 +1185,7 @@ namespace AstralOath.Client.Arena
                 speed[0].enabled = value >= 100;
                 speed[1].enabled = value >= 10;
                 speed[2].enabled = true;
-                for (int index = 0; index < grade.Length; index++) grade[index].enabled = index < hero.Stars;
+                PaintGrade(hero.Stars, hero.Awakenings);
             }
 
             internal void SetFormationLevel(ArenaDraftArt.Hero hero)

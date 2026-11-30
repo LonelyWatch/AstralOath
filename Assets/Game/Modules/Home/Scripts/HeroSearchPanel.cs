@@ -3,7 +3,7 @@ using TMPro;
 
 namespace AstralOath.Client.Home
 {
-    public sealed class HeroSearchPanel : UIBaseView
+    public sealed class HeroSearchPanel : UIPanelBase
     {
         public override string PrefabPath => "home/hero-search-panel";
         public override void Validate()

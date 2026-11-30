@@ -37,6 +37,7 @@ namespace AstralOath.Client.Arena
 
         private readonly List<RoomRow> rows = new List<RoomRow>();
         private BindingScope screen;
+        private UIPanelBase.Panels panels;
         private readonly Sprite searchIdle, searchIdlePressed;
         private string visibility = "all", sort = "players", query = "";
         private bool ascending, busy, hasList;
@@ -82,6 +83,7 @@ namespace AstralOath.Client.Arena
         private async Task OpenAsync(BindingScope owner, TaskCompletionSource<bool> directoryConfirmed)
         {
             screen = owner;
+            panels = new UIPanelBase.Panels(owner.Token);
             view.Show();
             var tabs=view.Root.GetComponent<BindingMap>();
             if(OpenTower!=null) tabs.Require<GameButton>("tower").Bind(owner, OpenTower);
@@ -95,7 +97,7 @@ namespace AstralOath.Client.Arena
             {
                 if (!busy)
                 {
-                    windows.ShowOverlay(CreateWindow, create.Open);
+                    windows.ShowOverlay(CreateWindow, opening => create.Open(opening,panels));
                     _ = api.RecordOperationAsync("create_dialog_open");
                 }
                 return Task.CompletedTask;
@@ -115,8 +117,7 @@ namespace AstralOath.Client.Arena
             {
                 var choice = view.Choice.GetComponent<BindingMap>();
                 var body = choice.Require<RectTransform>("body").GetComponent<BindingMap>();
-                view.Choice.SetActive(true);
-                scope.Add(() => { if (view.Root) view.Choice.SetActive(false); });
+                panels.OpenScoped(view.Choice,scope);
                 choice.Require<GameButton>("dismiss").Bind(scope, _ =>
                 {
                     windows.CloseOverlay(FilterWindow);
@@ -193,11 +194,10 @@ namespace AstralOath.Client.Arena
             }
             windows.ShowOverlay(SearchWindow, scope =>
             {
-                view.SearchPanel.SetActive(true);
+                panels.OpenScoped(view.SearchPanel,scope);
                 scope.Add(() =>
                 {
                     if (!view.Root) return;
-                    view.SearchPanel.SetActive(false);
                     UpdateSearchLabel();
                 });
                 view.Query.SetTextWithoutNotify(query);
@@ -344,7 +344,7 @@ namespace AstralOath.Client.Arena
 
         private Task AskPassword(ArenaRoomInfo room)
         {
-            windows.ShowOverlay(PasswordWindow, scope => passwordEntry.Open(scope,
+            windows.ShowOverlay(PasswordWindow, scope => passwordEntry.Open(scope, panels,
                 (pin, token) => JoinAsync(room.id, pin, token, passwordConfirm),
                 () => windows.CloseOverlay(PasswordWindow)));
             return Task.CompletedTask;

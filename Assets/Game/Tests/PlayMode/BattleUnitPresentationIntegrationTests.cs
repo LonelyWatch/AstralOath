@@ -707,6 +707,7 @@ namespace AstralOath.Client.Tests
             skillHold.OnPointerDown(pointer);
             yield return new WaitForSecondsRealtime(.55f);
             var inspection = map.transform.Find("Battle Inspection");
+            var binder = (InspectionPanel)simulation.GetType().GetField("inspection", Private).GetValue(simulation);
             Assert.That(inspection.gameObject.activeSelf, Is.True);
             var labels = inspection.GetComponentsInChildren<GameText>();
             Assert.That(labels.Any(label => label.text.Contains("获得灵魂") && label.font.faceInfo.familyName == "EpicSeven"), Is.True);
@@ -737,11 +738,13 @@ namespace AstralOath.Client.Tests
             Assert.That(labels.Any(label => label.text.Contains("灵魂燃烧效果")), Is.True);
             Assert.That(labels.Any(label => label.text == "夹攻"), Is.True);
             Assert.That(labels.Any(label => label.text.Contains("强化技能")), Is.True);
+            yield return new WaitForSecondsRealtime(.20f);
             Capture("long-press-skill", new Vector2Int(2608, 1200));
             skillHold.OnPointerUp(pointer);
             s2.OnPointerClick(pointer);
             Assert.That(host.SimulationSnapshot.LastCommandSequence, Is.Zero);
-            Assert.That(inspection.gameObject.activeSelf, Is.False, "Releasing the held skill closes its details immediately.");
+            var release=VerifyReleased();
+            while(release.MoveNext())yield return release.Current;
 
             var view = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["ally-1"];
             var status = (BattleStatusSnapshot)Activator.CreateInstance(typeof(BattleStatusSnapshot),
@@ -762,7 +765,6 @@ namespace AstralOath.Client.Tests
             var iconBounds = BoundsIn((RectTransform)icon, (RectTransform)inspection);
             Assert.That(effectBounds.xMin - iconBounds.xMax, Is.InRange(60f, 85f));
             Assert.That(effectBounds.yMin - iconBounds.center.y, Is.InRange(0f, 34f));
-            var binder = (InfoPanelBinder)simulation.GetType().GetField("inspection", Private).GetValue(simulation);
             var iconRect = (RectTransform)icon;
             Vector2 originalIconPosition = iconRect.anchoredPosition;
             iconRect.anchoredPosition += new Vector2(25f, 14f);
@@ -773,10 +775,26 @@ namespace AstralOath.Client.Tests
             Assert.That(movedEffect.yMin - effectBounds.yMin, Is.EqualTo(movedIcon.yMin - iconBounds.yMin).Within(.1f));
             iconRect.anchoredPosition = originalIconPosition;
             binder.Tick();
+            yield return new WaitForSecondsRealtime(.20f);
             Capture("long-press-status", new Vector2Int(2608, 1200));
             buffHold.OnPointerExit(pointer);
-            Assert.That(inspection.gameObject.activeSelf, Is.False, "Canceling a held buff closes its details immediately.");
+            release=VerifyReleased();
+            while(release.MoveNext())yield return release.Current;
             buffHold.OnPointerUp(pointer);
+
+            IEnumerator VerifyReleased()
+            {
+                var opacity=inspection.GetComponent<CanvasGroup>();
+                Assert.That(binder.IsOpen,Is.False,"Releasing the hold must immediately stop blocking battle input.");
+                Assert.That(opacity.interactable,Is.False);
+                Assert.That(inspection.gameObject.activeSelf,Is.True,"Keep the visual surface alive for its exit.");
+                Assert.That(opacity.alpha,Is.GreaterThan(0f));
+                yield return new WaitForSecondsRealtime(.16f);
+                // Unity coroutines and the Task continuations of the fade run in different player-loop phases.
+                for(int frame=0;frame<3 && inspection.gameObject.activeSelf;frame++)yield return null;
+                Assert.That(opacity.alpha,Is.EqualTo(0f));
+                Assert.That(inspection.gameObject.activeSelf,Is.False);
+            }
         }
 
         private static Rect BoundsIn(RectTransform rect, RectTransform space)

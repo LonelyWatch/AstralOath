@@ -24,6 +24,7 @@ namespace AstralOath.Client.Home
         private float lastHeroListWidth;
         private ArtifactPaintingGestures gestures;
         private bool rotated;
+        private int heroPageRevision;
 
         private T HeroControl<T>(string key) where T : UnityEngine.Object => heroPage.Require<T>(key);
         private string Local(string key) => locale.Resolve(Prefix + key);
@@ -58,6 +59,10 @@ namespace AstralOath.Client.Home
         private void BindHeroEquipment(BindingScope scope)
         {
             heroPage = ui.Get<BindingMap>("HeroEquipment");
+            // The prefab stages its child panels under an inactive host.
+            HeroControl<GameObject>("painting").SetActive(false);
+            HeroControl<GameObject>("popup").SetActive(false);
+            HeroControl<GameObject>("picker").SetActive(false);
             heroList = HeroControl<ScrollRect>("list");
             descriptionScroll = HeroControl<GameText>("popupBody").GetComponentInParent<ScrollRect>(true);
             void Click(string key, Action action) => BindAction(scope, HeroControl<GameButton>(key), _ =>
@@ -88,6 +93,8 @@ namespace AstralOath.Client.Home
             Canvas.willRenderCanvases += UpdateHeroPresentation;
             scope.Add(() =>
             {
+                ++heroPageRevision;
+                if (heroPage) heroPage.gameObject.SetActive(false);
                 Canvas.willRenderCanvases -= UpdateHeroPresentation;
                 if (heroList) heroList.onValueChanged.RemoveListener(HeroScroll);
                 foreach (var row in heroRows) if (row.Root) UnityEngine.Object.Destroy(row.Root.gameObject);
@@ -120,15 +127,18 @@ namespace AstralOath.Client.Home
         {
             if (!heroPage) return false;
             bool showing = active && !EnhancementOpen && (pickerHero != null || paintingOpen) && !pickingMaterial;
-            heroPage.gameObject.SetActive(showing);
+            int revision = ++heroPageRevision;
+            if (showing) heroPage.gameObject.SetActive(true);
+            var popupTransition = panels.SetVisibleAsync(HeroControl<GameObject>("popup"), showing && !paintingOpen && inspectingWorn);
+            HeroControl<GameObject>("picker").SetActive(showing && !paintingOpen && !inspectingWorn);
+            var paintingTransition = panels.SetVisibleAsync(HeroControl<GameObject>("painting"), showing && paintingOpen);
+            if (!showing && heroPage.gameObject.activeSelf)
+                _ = HideHeroPageAfterExitAsync(revision,popupTransition,paintingTransition);
             if (!showing && !EnhancementOpen) return false;
-            browser.gameObject.SetActive(false);
+            browser.gameObject.SetActive(showing && paintingOpen && pickerHero == null && bag);
             ui.Get<GameButton>("PickerShade").gameObject.SetActive(false);
-            ui.Get<GameObject>("Confirmation").SetActive(showing && pending != null);
+            _ = panels.SetVisibleAsync(ui.Get<GameObject>("Confirmation"), showing && pending != null);
             if (EnhancementOpen) return true;
-            HeroControl<GameObject>("popup").SetActive(!paintingOpen && inspectingWorn);
-            HeroControl<GameObject>("picker").SetActive(!paintingOpen && !inspectingWorn);
-            HeroControl<GameObject>("painting").SetActive(paintingOpen);
             if (paintingOpen && selected != null)
             {
                 var entry = art.Find(selected.templateId);
@@ -156,6 +166,12 @@ namespace AstralOath.Client.Home
             DrawHeroRows();
             if (pending != null) DrawConfirmation();
             return true;
+        }
+
+        private async Task HideHeroPageAfterExitAsync(int revision, Task<bool> popup, Task<bool> painting)
+        {
+            await Task.WhenAll(popup,painting);
+            if (heroPage && revision == heroPageRevision) heroPage.gameObject.SetActive(false);
         }
 
         private void ResetWornDescription()

@@ -180,7 +180,6 @@ namespace AstralOath.Client.Tests
                 Canvas.ForceUpdateCanvases();
                 var map = view.Root.GetComponent<BindingMap>();
                 var scroll = map.Require<ScrollRect>("rosterScroll");
-                var stars = map.Require<GameText>("detailStars");
                 var row = (RectTransform)scroll.content.Find("copy-0");
                 var pointer = new PointerEventData(events) {
                     position = RectTransformUtility.WorldToScreenPoint(null,row.TransformPoint(row.rect.center)),
@@ -193,16 +192,16 @@ namespace AstralOath.Client.Tests
                 ExecuteEvents.ExecuteHierarchy(target,pointer,ExecuteEvents.scrollHandler);
                 yield return null;
                 Assert.That(scroll.content.anchoredPosition.y, Is.GreaterThan(0f), "Even three owned heroes must be scrollable.");
-                yield return Wait(() => stars.text == "★★★★","Wheel input did not focus the second instance.");
+                yield return Wait(() => VisibleStarCount(map) == 4,"Wheel input did not focus the second instance.");
                 var drag = ExecuteEvents.GetEventHandler<IDragHandler>(target);
                 ExecuteEvents.Execute(drag,pointer,ExecuteEvents.initializePotentialDrag);
                 ExecuteEvents.Execute(drag,pointer,ExecuteEvents.beginDragHandler);
                 pointer.position += Vector2.up * 300f;
                 ExecuteEvents.Execute(drag,pointer,ExecuteEvents.dragHandler);
                 yield return new WaitForSecondsRealtime(.3f);
-                Assert.That(stars.text,Is.EqualTo("★★★★"),"A held drag cannot commit the next instance.");
+                Assert.That(VisibleStarCount(map),Is.EqualTo(4),"A held drag cannot commit the next instance.");
                 ExecuteEvents.Execute(drag,pointer,ExecuteEvents.endDragHandler);
-                yield return Wait(() => stars.text == "★★★★★","Release did not select the last owned instance.");
+                yield return Wait(() => VisibleStarCount(map) == 5,"Release did not select the last owned instance.");
                 Assert.That(scroll.content.anchoredPosition.y,Is.EqualTo(scroll.content.rect.height - scroll.viewport.rect.height).Within(1f));
                 AssertThreeCardStack(scroll);
                 var list = scroll.GetComponent<FocusedRosterScroll>();
@@ -213,7 +212,7 @@ namespace AstralOath.Client.Tests
                 list.OnEndDrag(pointer);
                 var panel = (RectTransform)view.Root.transform;
                 panel.offsetMin += Vector2.up * 32f;
-                yield return Wait(() => stars.text == "★★★★", "Resizing while the roster settles must finish the pending selection.");
+                yield return Wait(() => VisibleStarCount(map) == 4, "Resizing while the roster settles must finish the pending selection.");
             }
             finally
             {
@@ -223,12 +222,12 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator HeroCardKeepsLongNamesAndLevelArtInsideItsPlate()
+        public IEnumerator RosterCardsShowOwnedCombatPowerAndKeepLongNamesInsideTheirPlate()
         {
             var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
             var snapshot = new HeroInventorySnapshot { capacity = 1000, used = 3, heroes = new[] {
                 new HeroInventoryItem { instanceId = "first-level", templateId = "c1001", level = 1, stars = 3 },
-                new HeroInventoryItem { instanceId = "two-digits", templateId = "c1005", level = 59, stars = 6 },
+                new HeroInventoryItem { instanceId = "same-level", templateId = "c1005", level = 1, stars = 4, awakenings = 1 },
                 new HeroInventoryItem { instanceId = "max-level", templateId = "c1062", level = 60, stars = 6 }
             }};
             var canvas = new GameObject("Roster card samples", typeof(RectTransform), typeof(Canvas));
@@ -248,8 +247,6 @@ namespace AstralOath.Client.Tests
                 Canvas.ForceUpdateCanvases();
                 var rows = view.Root.GetComponent<BindingMap>().Require<ScrollRect>("rosterScroll").content;
                 var first = rows.Find("first-level").GetComponent<BindingMap>();
-                var twoDigits = rows.Find("two-digits").GetComponent<BindingMap>();
-                var max = rows.Find("max-level").GetComponent<BindingMap>();
                 var name = first.Require<GameText>("name");
                 name.text = "永劫漂流者鲁特比";
                 name.ForceMeshUpdate();
@@ -260,30 +257,23 @@ namespace AstralOath.Client.Tests
                 var portrait = first.Require<Image>("portrait").rectTransform;
                 Assert.That(portrait.anchorMax.y, Is.EqualTo(1f - 10f / 112f).Within(.001f));
                 Assert.That(portrait.anchorMin.y, Is.EqualTo(1f - 99f / 112f).Within(.001f));
-                var digit = first.Require<Image>("rosterLevelFirst");
-                Assert.That(digit.enabled, Is.True);
-                Assert.That(digit.sprite.name, Is.EqualTo("hero_lv_1"));
-                Assert.That(first.Require<Image>("rosterLevelSecond").enabled, Is.False);
-                Assert.That(first.Require<Image>("rosterLevelMax").enabled, Is.False);
-                var units = twoDigits.Require<Image>("rosterLevelFirst");
-                var tens = twoDigits.Require<Image>("rosterLevelSecond");
-                Assert.That(units.enabled && tens.enabled, Is.True);
-                Assert.That(units.sprite.name, Is.EqualTo("hero_lv_9"));
-                Assert.That(tens.sprite.name, Is.EqualTo("hero_lv_5"));
-                Assert.That(twoDigits.Require<Image>("rosterLevelMax").enabled, Is.False);
-                float digitPitch = (units.rectTransform.anchorMin.x - tens.rectTransform.anchorMin.x) * 361f;
-                Assert.That(digitPitch, Is.EqualTo(13.73f).Within(.1f), "Native level digits run left-to-right within the number field.");
-                var maximum = max.Require<Image>("rosterLevelMax");
-                Assert.That(maximum.enabled, Is.True);
-                Assert.That(maximum.sprite.name, Is.EqualTo("hero_lv_max"));
-                Assert.That(max.Require<Image>("rosterLevelFirst").enabled, Is.False);
-                foreach (var graphic in new[] { digit, tens, units, maximum })
+                var observed = new List<string>();
+                foreach (var hero in snapshot.heroes)
                 {
-                    var rect = graphic.rectTransform;
-                    Assert.That(rect.anchorMin.y, Is.GreaterThanOrEqualTo(1f - 99f / 112f),
-                        "Level art must fit within the solid bottom edge.");
-                    Assert.That(rect.anchorMax.x, Is.LessThanOrEqualTo(first.Require<Image>("element").rectTransform.anchorMin.x + .02f));
+                    var row = rows.Find(hero.instanceId).GetComponent<BindingMap>();
+                    var template = art.heroes.Single(source => source.id == hero.templateId);
+                    var basis = OwnedHeroStats.BaseStats(hero, template.growth, template.awakeningSteps);
+                    var expected = OwnedHeroStats.CombatPower(basis, 0, 0).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    var glyphs = Enumerable.Range(0, 7).Select(i => row.Require<Image>("power" + i)).Where(glyph => glyph.enabled).ToArray();
+                    string actual = string.Concat(glyphs.Select(glyph => glyph.sprite.name.Substring("hero_lv_".Length)));
+                    Assert.That(actual, Is.EqualTo(expected), hero.instanceId);
+                    observed.Add(actual);
+                    Assert.That(row.Require<Image>("rosterLevelFirst").enabled || row.Require<Image>("rosterLevelSecond").enabled ||
+                        row.Require<Image>("rosterLevelMax").enabled, Is.False, "Level and MAX must not cover combat power.");
+                    Assert.That(glyphs.Last().rectTransform.anchorMax.x, Is.LessThanOrEqualTo(row.Require<Image>("element").rectTransform.anchorMin.x+.01f));
+                    Assert.That(row.Require<Image>("star0").sprite, Is.SameAs(hero.awakenings > 0 ? art.awakenedStar : art.star));
                 }
+                Assert.That(observed[0], Is.Not.EqualTo(observed[1]), "Same-level heroes have distinct combat power.");
             }
             finally { UnityEngine.Object.Destroy(canvas); }
         }
@@ -474,7 +464,7 @@ namespace AstralOath.Client.Tests
         {
             string bearer=Environment.GetEnvironmentVariable("ASTRAL_FLOWER_FIXTURE");
             string url=Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_TEST_URL");
-            if(string.IsNullOrWhiteSpace(bearer) || !Uri.TryCreate(url,UriKind.Absolute,out var endpoint) || !endpoint.IsLoopback)
+            if(!Uri.TryCreate(url,UriKind.Absolute,out var endpoint) || !endpoint.IsLoopback || string.IsNullOrWhiteSpace(bearer))
                 Assert.Ignore("Requires a disposable loopback account with a capped three-star Ras and Spirit Blooms.");
             using var scope=new BindingScope(CancellationToken.None);
             Task<string> Token(CancellationToken _) => Task.FromResult(bearer);
@@ -492,19 +482,23 @@ namespace AstralOath.Client.Tests
             var roster=open.GetAwaiter().GetResult();
             ClickVisibleCenter(roster,"growthHeroTab");
             yield return Wait(()=>roster.Require<GameText>("heroGrowthXp").text=="MAX","The capped hero overview did not finish loading.");
+            yield return PopulateCaptureWallet(roster,new Uri(url),Token,scope);
             yield return null;
             ClickVisibleCenter(roster,"growthOpenlevel");
             var growth=roster.Require<BindingMap>("growth");
             yield return Wait(()=>growth.Require<GameObject>("promote").activeInHierarchy &&
                 growth.Require<GameButton>("submit").IsInteractable(),"Flower promotion page did not load.");
-            Assert.That(growth.Require<GameText>("cap").text,Does.EndWith(before.starLevelCaps[before.stars].ToString()));
+            Assert.That(growth.Require<GameText>("cap").text,Is.EqualTo(before.levelCap.ToString()));
+            Assert.That(growth.Require<GameText>("capAfter").text,Is.EqualTo(before.starLevelCaps[before.stars].ToString()));
+            Assert.That(growth.Require<GameText>("statBefore9").text,
+                Is.EqualTo((before.baseDualAttackChanceBp/100m).ToString("0.0#",System.Globalization.CultureInfo.InvariantCulture)+"%"));
             Assert.That(growth.Require<GameText>("promotionCost").text,Does.EndWith(cost.quantity+"/"+cost.quantity));
             var selectedBloom=before.items.Single(i=>i.itemId==cost.itemId);
             int flowerRow=Enumerable.Range(0,4).First(i=>growth.Require<GameText>("materialName"+i).text.Contains(selectedBloom.name));
             var stockLabel=growth.Require<GameText>("stock"+flowerRow);
             stockLabel.ForceMeshUpdate();
             Assert.That(stockLabel.GetParsedText(),
-                Does.Contain((selectedBloom.quantity-cost.quantity).ToString("N0")+" (-"+cost.quantity+")"));
+                Does.Contain((selectedBloom.quantity-cost.quantity).ToString("N0")+"(-"+cost.quantity+")"));
             yield return new WaitForSecondsRealtime(1f);
             var effectSurface=growth.Require<RawImage>("promotionLight");
             Assert.That(effectSurface.enabled,Is.True);
@@ -531,38 +525,36 @@ namespace AstralOath.Client.Tests
                     var capture=Capture(name,2464,1200,frames);
                     while(capture.MoveNext())yield return capture.Current;
                 }
-                Assert.That(circle.localScale.x,Is.GreaterThan(previewRadius),
-                    "The source promotion seal must hold its framing until the result opens.");
-                var resultOpacity=new List<string>{"requested_ms,actual_ms,visible_alpha"};
+                float heldRadius=circle.localScale.x;
+                var resultOpacity=new List<string>{"requested_ms,actual_ms,visible_alpha,backdrop_alpha"};
+                var samples=new Dictionary<int,(float content,float backdrop)>();
+                bool playingTitleLight=false,independentTitleLight=false;
                 var resultPanel=growth.Require<GameObject>("result");
+                var backdropPanel=growth.Require<GameObject>("resultBackdrop");
                 foreach(int ms in new[]{1229,1270,1311,1352,1393,1434,1475,1516,1557,1598,1639,1680,1723,1764})
                 {
                     while(Time.realtimeSinceStartupAsDouble<started+ms/1000.0)yield return null;
                     int actual=Mathf.RoundToInt((float)((Time.realtimeSinceStartupAsDouble-started)*1000));
                     float opacity=resultPanel.activeInHierarchy?resultPanel.GetComponent<CanvasGroup>().alpha:0;
-                    resultOpacity.Add(ms+","+actual+","+opacity.ToString("F3",System.Globalization.CultureInfo.InvariantCulture));
+                    float backdrop=backdropPanel.activeInHierarchy?backdropPanel.GetComponent<CanvasGroup>().alpha:0;
+                    samples.Add(ms,(opacity,backdrop));
+                    resultOpacity.Add(FormattableString.Invariant($"{ms},{actual},{opacity:F4},{backdrop:F4}"));
                     if(ms==1434)
                     {
                         var sparkle=growth.Require<MerurinClaimEffect>("resultLight");
-                        Assert.That(sparkle.isActiveAndEnabled,Is.True,"Success must start the original blue title light.");
-                        Assert.That(sparkle.transform.IsChildOf(resultPanel.transform),Is.False,
-                            "Its 67ms highlight must remain visible while the result content fades in.");
+                        playingTitleLight=sparkle.isActiveAndEnabled;
+                        independentTitleLight=!sparkle.transform.IsChildOf(resultPanel.transform);
                     }
-                    if(ms==1352)Assert.That(opacity,Is.GreaterThan(.01f),"The recorded result has already started appearing by 1.35 seconds.");
-                    if(ms==1352)Assert.That(growth.Require<GameObject>("resultBackdrop").GetComponent<CanvasGroup>().alpha,Is.GreaterThan(.55f),
-                        "The previous page must darken independently of the slowly appearing result content.");
-                    if(ms==1434)Assert.That(opacity,Is.LessThan(.8f),"Promotion must retain its gradual result entrance, rather than finish a generic short fade.");
-                    if(ms==1723)Assert.That(opacity,Is.GreaterThan(.95f),"The promotion result must be fully visible by the recorded 1.72-second phase.");
                     if(ms!=1311 && ms!=1352 && ms!=1434 && ms!=1723)continue;
                     var capture=Capture("09-result-"+ms,2464,1200,frames);
                     while(capture.MoveNext())yield return capture.Current;
                 }
-                foreach(var frame in frames) File.WriteAllBytes(frame.Key,frame.Value.EncodeToPNG());
                 if(frames.Count!=0)
                 {
                     string folder=Path.GetDirectoryName(frames.Keys.First());
                     File.WriteAllLines(Path.Combine(folder,"08-phase-times.csv"),timings);
                     File.WriteAllLines(Path.Combine(folder,"09-result-times.csv"),resultOpacity);
+                    foreach(var frame in frames) File.WriteAllBytes(frame.Key,frame.Value.EncodeToPNG());
                     // Original 164.119s: the horizontal cyan strip crosses the
                     // right side at y=193 in a 600px picture; compare to the
                     // neighboring rows on the same rendered background.
@@ -587,6 +579,13 @@ namespace AstralOath.Client.Tests
                     }
                     Assert.That(strength,Is.GreaterThan(.012f),"The recorded cyan title beam must be visible in the capture.");
                 }
+                Assert.That(heldRadius,Is.GreaterThan(previewRadius),"The source promotion seal must hold its framing until the result opens.");
+                Assert.That(playingTitleLight,Is.True,"Success must start the original blue title light.");
+                Assert.That(independentTitleLight,Is.True,"Its 67ms highlight must remain visible while the result content fades in.");
+                Assert.That(samples[1352].content,Is.GreaterThan(.01f),"The recorded result has already started appearing by 1.35 seconds.");
+                Assert.That(samples[1352].backdrop,Is.GreaterThan(.55f),"The previous page must darken independently of the slowly appearing result content.");
+                Assert.That(samples[1434].content,Is.LessThan(.8f),"Promotion must retain its gradual result entrance, rather than finish a generic short fade.");
+                Assert.That(samples[1723].content,Is.GreaterThan(.95f),"The promotion result must be fully visible by the recorded 1.72-second phase.");
             }
             finally
             {
@@ -632,6 +631,7 @@ namespace AstralOath.Client.Tests
             var open=OpenArtifactWindow(true,scope,heroes,null,null);
             yield return Wait(()=>open.IsCompleted,"Owned hero window did not open.");
             var roster=open.GetAwaiter().GetResult();
+            yield return PopulateCaptureWallet(roster,new Uri(url),Token,scope);
             ClickVisibleCenter(roster,"growthHeroTab");
             yield return Wait(()=>roster.Require<GameText>("heroGrowthXp").text.Length>0,"Hero progress did not load.");
             string heroName=roster.Require<GameText>("detailName").text;
@@ -652,6 +652,7 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(roster,"growthOpenlevel");
             yield return Wait(()=>growth.Require<GameButton>("row0").gameObject.activeInHierarchy && growth.Require<GameButton>("row0").IsInteractable(),"An owned penguin must be available.");
             Assert.That(growth.Require<GameText>("title").text,Is.EqualTo(heroName));
+            yield return CaptureTrainingEntry(growth);
             ClickVisibleCenter(growth,"nextTrainingHero");
             yield return Wait(()=>growth.Require<GameText>("title").text!=heroName,"Next did not load the adjacent owned hero.");
             ClickVisibleCenter(growth,"previousTrainingHero");
@@ -659,7 +660,7 @@ namespace AstralOath.Client.Tests
             Assert.That(growth.Require<GameText>("trainingHint").text,Does.Contain("经验"));
             ClickVisibleCenter(growth,"row0");
             Assert.That(growth.Require<GameText>("chosenCount0").text,Is.EqualTo("1"));
-            Assert.That(growth.Require<GameText>("gainedExperience").text,Does.StartWith("+"));
+            Assert.That(growth.Require<GameText>("gainedExperience").text,Does.StartWith("EXP +"));
             Assert.That(growth.Require<UnityEngine.UI.Image>("progressRail").type,Is.EqualTo(UnityEngine.UI.Image.Type.Filled));
             yield return Settled("page");
             yield return new WaitForSecondsRealtime(1f);
@@ -686,6 +687,11 @@ namespace AstralOath.Client.Tests
             yield return Settled("page");
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("06-skill-upgrade",2464,1200);
+            ClickVisibleCenter(growth,"skill2");
+            yield return Wait(()=>growth.Require<Image>("skillSelection2").enabled,"Third skill did not become selected.");
+            yield return Capture("06b-skill-third",2464,1200);
+            ClickVisibleCenter(growth,"skill0");
+            yield return Wait(()=>growth.Require<Image>("skillSelection0").enabled,"First skill did not become selected again.");
             Click(growth,"skillDetails");
             var boundary=growth.Require<RectTransform>("skillFooterRule");
             foreach(int i in Enumerable.Range(0,7).Where(i=>growth.Require<GameObject>("costRow"+i).activeSelf))
@@ -713,6 +719,17 @@ namespace AstralOath.Client.Tests
             Click(growth,"back");
             yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Skill page stayed open.");
             Assert.That(roster.Require<GameText>("detailName").text,Is.EqualTo(heroName));
+            var displayed = VisibleRows(roster,"rosterScroll")
+                .OrderByDescending(card => ((RectTransform)card.transform).anchoredPosition.y).ToArray();
+            Assert.That(displayed.Length, Is.GreaterThanOrEqualTo(3));
+            string thirdHero = displayed[2].Require<GameText>("name").text;
+            ClickVisibleCenter(displayed[2], "button");
+            yield return Wait(() => roster.Require<GameText>("detailName").text == thirdHero,
+                "The third card did not become the active hero.");
+            Assert.That(displayed[0].Require<Image>("focusShade").color.a, Is.EqualTo(.78f).Within(.01f));
+            Assert.That(displayed[1].Require<Image>("focusShade").color.a, Is.EqualTo(.10f).Within(.01f));
+            Assert.That(displayed[2].Require<Image>("focusShade").enabled, Is.False);
+            yield return Capture("01b-owned-growth-third-card",2464,1200);
         }
 
         [UnityTest, Timeout(100000)]
@@ -1155,6 +1172,9 @@ namespace AstralOath.Client.Tests
             string capacity = string.Concat(screen.Require<GameText>(scroll == "rosterScroll" ? "rosterCapacity" : "capacity").text.Where(c => !char.IsWhiteSpace(c)));
             Assert.That(capacity, Is.EqualTo("3/1000"));
         }
+
+        private static int VisibleStarCount(BindingMap page) =>
+            Enumerable.Range(0,6).Count(i => page.Require<Image>("detailStar"+i).isActiveAndEnabled);
 
         private static BindingMap[] VisibleRows(BindingMap screen, string scroll)
         {

@@ -59,7 +59,7 @@ namespace AstralOath.Client.BattleScene
         private readonly GameText banner;
         private readonly BattleSkillBanner skillBanner;
         private readonly BattleInspectionContent inspectionContent;
-        private readonly InfoPanelBinder inspection;
+        private readonly InspectionPanel inspection;
         private readonly GameLongPress[] skillHolds = new GameLongPress[3];
         private BattleUnitSnapshot displayedActor;
         private (int Turn, string ActorId) lastReadyVoice;
@@ -97,7 +97,7 @@ namespace AstralOath.Client.BattleScene
             this.binder = binder;
             this.artifactCue = artifactCue;
             inspectionContent = new BattleInspectionContent(catalog);
-            if (inspectionPrefab) inspection = new InfoPanelBinder(inspectionPrefab, (RectTransform)hud.transform);
+            if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);

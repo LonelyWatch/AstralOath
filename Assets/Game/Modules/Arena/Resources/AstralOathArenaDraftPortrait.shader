@@ -7,6 +7,11 @@ Shader "AstralOath/UI/ArenaDraftPortrait"
         _Desaturation ("Desaturation", Range(0, 1)) = 0
         _SoftEffectEdges ("Soft Effect Edges", Range(0, 1)) = 0
         _RightFade ("Right Fade", Vector) = (1, 2, 0, 0)
+        _ShadeRamp ("Foreground opacity ramp", 2D) = "white" {}
+        _RampGeometry ("Lower edges and height, in stage units", Vector) = (0,0,1,0)
+        _FirstRampInk ("First overlay source RGBA", Vector) = (0,0,0,0)
+        _SecondRampInk ("Second overlay source RGBA", Vector) = (0,0,0,0)
+        _StraightInput ("Input uses straight alpha", Float) = 0
         _BlendCardLight ("Blend Card Light", Range(0, 1)) = 0
         _PreserveBanLight ("Preserve Ban Light", Range(0, 1)) = 0
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -38,6 +43,7 @@ Shader "AstralOath/UI/ArenaDraftPortrait"
             #pragma fragment Frag
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
+            #pragma multi_compile_local_fragment _ SOURCE_GAMMA_RAMPS
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
 
@@ -61,6 +67,30 @@ Shader "AstralOath/UI/ArenaDraftPortrait"
             float4 _ClipRect;
             half _WhiteFlash, _Desaturation, _SoftEffectEdges, _BlendCardLight, _PreserveBanLight;
             float4 _RightFade;
+            #ifdef SOURCE_GAMMA_RAMPS
+            sampler2D _ShadeRamp;
+            float4 _RampGeometry, _FirstRampInk, _SecondRampInk;
+            float _StraightInput;
+
+            float RampOpacity(float y, float lower, float opacity)
+            {
+                float v = (y - lower) / _RampGeometry.z;
+                return tex2D(_ShadeRamp, float2(.5, 1.0 - saturate(v))).a * opacity * step(0.0,v) * step(v,1.0);
+            }
+
+            float3 BeforeLinearOverlays(float3 source, float y)
+            {
+                float a = RampOpacity(y, _RampGeometry.x, _FirstRampInk.a);
+                float b = RampOpacity(y, _RampGeometry.y, _SecondRampInk.a);
+                float3 target = lerp(LinearToGammaSpace(source), _FirstRampInk.rgb, a);
+                target = GammaToLinearSpace(lerp(target, _SecondRampInk.rgb, b));
+                // The two original images still draw above this portrait. Remove their
+                // known linear-light contribution so the final blend matches the source.
+                float3 emitted = lerp(GammaToLinearSpace(_FirstRampInk.rgb) * a, GammaToLinearSpace(_SecondRampInk.rgb), b);
+                float transmission = (1.0 - a) * (1.0 - b);
+                return max(0.0, target - emitted) / max(transmission, .0001);
+            }
+            #endif
 
             Varyings Vert(Input input)
             {
@@ -78,6 +108,19 @@ Shader "AstralOath/UI/ArenaDraftPortrait"
             {
                 // The skeleton camera already premultiplied the captured color into its render target.
                 half4 color = tex2D(_MainTex, input.uv);
+                #ifdef SOURCE_GAMMA_RAMPS
+                color.rgb *= lerp(1.0, color.a, _StraightInput);
+                if (color.a <= .0001) color.rgb = 0;
+                #ifndef UNITY_COLORSPACE_GAMMA
+                float y = input.uv.y;
+                #ifdef UNITY_UI_CLIP_RECT
+                y = saturate((input.localPosition.y - _ClipRect.y) / max(.001, _ClipRect.w - _ClipRect.y));
+                #endif
+                // Convert straight ink and restore coverage at the silhouette.
+                if (color.a > .0001 && y < _RampGeometry.y + _RampGeometry.z)
+                    color.rgb = BeforeLinearOverlays(color.rgb / color.a, y) * color.a;
+                #endif
+                #endif
                 half peak = max(max(color.r, color.g), color.b);
                 // Confirmed picks preserve separate coverage for normal and additive layers.
                 // Keep the authored RGB over 1 so the slot can briefly peak white, then reveal

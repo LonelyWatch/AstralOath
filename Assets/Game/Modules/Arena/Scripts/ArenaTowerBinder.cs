@@ -41,7 +41,7 @@ namespace AstralOath.Client.Arena
         private Func<Task> closeTeam;
         private Func<Task> closeRename;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
-        public Func<string,int,CancellationToken,Task> ShowHero { get; set; }
+        public Func<string,int,int,int,CancellationToken,Task> ShowHero { get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
@@ -147,7 +147,9 @@ namespace AstralOath.Client.Arena
                         var stage = bound[slot];
                         if (stage?.unlocked != true || starting || defenderIndex >= stage.heroIds.Length) return;
                         if (stage != selected) Select(stage, row.Require<GameObject>("selected"));
-                        else if (ShowHero != null) await ShowHero(stage.heroIds[defenderIndex], stage.level, ct);
+                        else if (ShowHero != null) await ShowHero(stage.heroIds[defenderIndex], stage.level,
+                            stage.heroStars?.ElementAtOrDefault(defenderIndex) ?? 0,
+                            stage.heroAwakenings?.ElementAtOrDefault(defenderIndex) ?? 0, ct);
                     });
                 }
                 row.Require<GameButton>("inspect").Bind(scope, _ =>
@@ -191,7 +193,8 @@ namespace AstralOath.Client.Arena
                         defender.gameObject.SetActive(present);
                         defender.interactable = stage.unlocked;
                         SetBadge(row.Require<Image>("portrait"+i),present ? stage.heroIds[i] : null,stage.level,
-                            stage.heroStars != null && i < stage.heroStars.Length ? stage.heroStars[i] : 0);
+                            stage.heroStars != null && i < stage.heroStars.Length ? stage.heroStars[i] : 0,
+                            stage.heroAwakenings != null && i < stage.heroAwakenings.Length ? stage.heroAwakenings[i] : 0);
                     }
                     var marker = row.Require<GameObject>("selected");
                     marker.SetActive(stage == selected);
@@ -252,8 +255,11 @@ namespace AstralOath.Client.Arena
                     title.text = Format("tower.first_team", stage.stage);
                     for (int i = 0; i < 4; i++)
                     {
-                        SetBadge(overlay.Require<Image>("historyAlly" + i), i < record.heroes.Length ? record.heroes[i].heroId : null, 0);
-                        SetBadge(overlay.Require<Image>("historyEnemy" + i), i < record.defenderHeroIds.Length ? record.defenderHeroIds[i] : null, 0);
+                        var ally = i < record.heroes.Length ? record.heroes[i] : null;
+                        SetBadge(overlay.Require<Image>("historyAlly" + i), ally?.heroId, ally?.level ?? 0, ally?.stars ?? 0, ally?.awakenings ?? 0);
+                        SetBadge(overlay.Require<Image>("historyEnemy" + i), i < record.defenderHeroIds.Length ? record.defenderHeroIds[i] : null,
+                            stage.level, stage.heroStars != null && i < stage.heroStars.Length ? stage.heroStars[i] : 0,
+                            stage.heroAwakenings != null && i < stage.heroAwakenings.Length ? stage.heroAwakenings[i] : 0);
                     }
                     return;
                 }
@@ -364,7 +370,7 @@ namespace AstralOath.Client.Arena
             image.preserveAspect = true;
         }
 
-        private void SetBadge(Image face, string id, int level, int configuredStars = 0)
+        private void SetBadge(Image face, string id, int level, int configuredStars = 0, int awakenings = 0)
         {
             SetPortrait(face, id);
             var map = face.transform.parent.GetComponent<BindingMap>();
@@ -382,11 +388,9 @@ namespace AstralOath.Client.Arena
             }
             if (!map.Require<GameObject>("stars").activeSelf) return;
             int stars = configuredStars > 0 ? configuredStars : Mathf.Clamp(Mathf.Max(hero?.BaseStars ?? 0, (level+9)/10), 1, 6);
-            var rail=(RectTransform)map.Require<GameObject>("stars").transform;
-            float margin=(1f-(stars-1)*.137f-.205f)*.5f;
-            rail.anchorMin=new Vector2(margin,rail.anchorMin.y);
-            rail.anchorMax=new Vector2(1f+margin,rail.anchorMax.y);
-            for (int i=0;i<6;i++) map.Require<Image>("star"+i).enabled=i<stars;
+            // In mob_icon2.csb the star row/frame scales are .51/.50, versus .64/.70 for mob_icon.csb.
+            const float arenaStarScale = (.51f / .50f) / (.64f / .70f);
+            HeroAvatarBinder.ShowStars(map, stars, awakenings, arenaStarScale);
         }
 
         private void SetElement(Image plate,string element)

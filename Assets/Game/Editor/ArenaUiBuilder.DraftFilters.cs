@@ -205,8 +205,8 @@ namespace AstralOath.Editor
                 const float cell = .135f, gap = .009f;
                 BuildFilterChoice(row, "all", labels["arena.filter.all"], null, 0, 0, cell, 1);
                 for (int i = 0; i < options.Length; i++)
-                    BuildFilterChoice(row, options[i], icons == null ? "★" + options[i] : null,
-                        icons == null ? null : FilterSprite(icons[i]), (i + 1) * (cell + gap), 0, cell, 1);
+                    BuildFilterChoice(row, options[i], icons == null ? options[i] : null,
+                        icons == null ? HeroBarArt("cm_icon_star") : FilterSprite(icons[i]), (i + 1) * (cell + gap), 0, cell, 1);
                 Bind(area, ("options", row));
                 controls.Add((key, area.GetComponent<BindingMap>()));
             }
@@ -281,8 +281,10 @@ namespace AstralOath.Editor
             var button = FilterButton(choice);
             var selection = Picture(choice, "Selected filter state", Art("_btn_small_white"), 0, 0, 1, 1);
             selection.type = Image.Type.Sliced;
-            if (icon) Picture(choice, "Filter choice icon", icon, .17f, .13f, .66f, .74f, true);
-            var label = Text(choice, "Filter option", null, 23, .035f, 0, .93f, 1, alignment: TextAlignmentOptions.Center);
+            bool numericGrade = icon && name != null;
+            if (icon) Picture(choice, "Filter choice icon", icon, numericGrade ? .10f : .17f, .13f, numericGrade ? .44f : .66f, .74f, true);
+            var label = Text(choice, "Filter option", null, 23, numericGrade ? .50f : .035f, 0, numericGrade ? .38f : .93f, 1,
+                alignment: TextAlignmentOptions.Center);
             label.text = name ?? "";
             Bind(choice, ("button", button), ("on", selection), ("label", label));
         }

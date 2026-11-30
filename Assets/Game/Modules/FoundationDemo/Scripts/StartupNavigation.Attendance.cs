@@ -30,7 +30,7 @@ namespace AstralOath.Client.FoundationDemo
                 attendancePanel = panel;
                 await panel.OpenAsync(async scope =>
                 {
-                    var view = await views.CreateAsync<MerurinAttendance>(assets,panel.Parent,scope);
+                    var view = await panel.CreateViewAsync<MerurinAttendance>(views,assets,scope);
                     var art = await assets.LoadAsync<MerurinAttendanceArt>(MerurinAttendanceArt.Address,scope);
                     scope.Token.ThrowIfCancellationRequested();
                     new MerurinAttendanceBinder().Open(view,state,art,locale,scope,panel.Close,(map,origin,reward)=>

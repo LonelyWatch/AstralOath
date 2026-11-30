@@ -14,6 +14,8 @@ namespace AstralOath.Client.Arena
 {
     public sealed partial class ArenaTowerBinder
     {
+        public Action<CancellationToken> RefreshAccountWallet { private get; set; }
+
         private void PaintFormationFooter(BindingMap ui,TowerStageDto stage)
         {
             void Set(string key,string value)=>ui.Require<GameText>(key).text=value;
@@ -25,16 +27,14 @@ namespace AstralOath.Client.Arena
             Set("enemyInfo",Format("tower.stage",stage.stage));
             Set("streak",Format("tower.streak",pageData.winStreak));
             Set("reward",stage.cleared?locale.Resolve("tower.cleared"):Format("tower.points",stage.reward));
-            Set("flags",Format("tower.flags",pageData.flags));
             Set("flagCost",Format("tower.flag_cost",pageData.flags));
-            Set("conquestPoints",pageData.conquestPoints.ToString("N0"));
-            Set("gold",pageData.gold.ToString("N0")); Set("crystals",pageData.crystals.ToString("N0"));
             Set("feedback","");
         }
 
         private async Task BindFormation(BindingScope scope,BindingMap ui,TowerStageDto stage,TowerHeroDto[] heroes,
             TowerSquadsDto saved,Action<string[]> showTeam)
         {
+            RefreshAccountWallet?.Invoke(scope.Token);
             var writes=new SquadWrites(page.Token,saveSquad,selectSquad);
             var squads=saved.squads.ToDictionary(s=>s.number);
             var selected=squads[saved.selectedSquad];
@@ -291,7 +291,7 @@ namespace AstralOath.Client.Arena
                 });
                 ui.Require<GameButton>("inspectAlly"+index).Bind(scope,async _=>{
                     var hero=heroes.FirstOrDefault(h=>h.instanceId==selected.heroInstanceIds[index]);
-                    if(hero!=null && ShowHero!=null)await ShowHero(hero.heroId,hero.level,scope.Token);
+                    if(hero!=null && ShowHero!=null)await ShowHero(hero.heroId,hero.level,hero.stars,hero.awakenings,scope.Token);
                 });
             }
             for(int i=0;i<4;i++)
@@ -403,8 +403,9 @@ namespace AstralOath.Client.Arena
                         assigned[i]=hero;
                         art.TryGetValue(hero.heroId,out var a);
                         card.DisplayPower(Name(hero),a!=null && a.Card?a.Card:portrait(hero.heroId),a?.ClassIcon,a?.ElementIcon,hero.stars,hero.combatPower);
+                        HeroGradeStars.ShowRoster(card.Root.GetComponent<BindingMap>(),hero.stars,hero.awakenings);
                     }
-                    focus.PlaceCard(card.Rect,index);
+                    FocusedRosterPresentation.Place(focus,card.Rect,index,step);
                     card.Mark(index==nearest,Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0);
                 }
                 FocusedRosterScroll.RaiseNearest(count,nearest-start,i=>cards[i].Rect.SetAsLastSibling());
@@ -429,6 +430,7 @@ namespace AstralOath.Client.Arena
                 focus.Focus(0);focused=visible.Length>0?0:-1;UpdateCards();
             }
             filters.Bind(scope);
+            var formationPanels = new UIPanelBase.Panels(scope.Token);
             query.SetTextWithoutNotify("");
             ui.Require<GameButton>("search").Bind(scope,_=>
             {
@@ -436,8 +438,8 @@ namespace AstralOath.Client.Arena
                 {
                     var search=ui.Require<BindingMap>("searchPanel");
                     search.transform.SetAsLastSibling();
-                    search.gameObject.SetActive(true);
-                    owner.Add(()=>{query.DeactivateInputField();search.gameObject.SetActive(false);});
+                    formationPanels.OpenScoped(search.gameObject,owner);
+                    owner.Add(() => query.DeactivateInputField());
                     search.Require<GameButton>("dismiss").BindBack(owner,Close);
                     search.Require<GameButton>("submit").Bind(owner,_=>Close());
                     search.Require<GameButton>("clear").Bind(owner,_=>{query.text="";query.ActivateInputField();return Task.CompletedTask;});

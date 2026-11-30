@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Home
 {
-    public sealed class EquipmentEnhancement : UIBaseView
+    public sealed class EquipmentEnhancement : UIPanelBase
     {
         public override string PrefabPath => "home/equipment-enhancement";
         internal BindingMap Map => Bindings;

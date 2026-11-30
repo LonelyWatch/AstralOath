@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace AstralOath.Client.Arena
 {
-    public sealed class ArenaPasswordEntry : UIBaseView
+    public sealed class ArenaPasswordEntry : UIPanelBase
     {
         public override string PrefabPath => "arena/password-entry";
         public TMP_InputField Input => Bindings.Require<TMP_InputField>("input");

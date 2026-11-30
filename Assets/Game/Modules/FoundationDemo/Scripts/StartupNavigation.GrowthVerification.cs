@@ -15,7 +15,7 @@ namespace AstralOath.Client.FoundationDemo
         internal async Task VerifyGrowthAsync(CancellationToken cancellation)
         {
             string name = Environment.GetEnvironmentVariable("ASTRAL_ARENA_PLAYER_NAME");
-            if (!EquipmentPlayerSmoke.GrowthRequested || !endpoint.IsLoopback || endpoint.Port != 7867 ||
+            if (!EquipmentPlayerSmoke.GrowthRequested || !endpoint.IsLoopback || (endpoint.Port != 7867 && endpoint.Port != 7868) ||
                 equipmentSmokeBearer == null || name?.StartsWith("GrowthQA", StringComparison.Ordinal) != true ||
                 name != api.Player?.displayName)
                 throw new InvalidOperationException("Growth verification requires a dedicated local QA guest.");

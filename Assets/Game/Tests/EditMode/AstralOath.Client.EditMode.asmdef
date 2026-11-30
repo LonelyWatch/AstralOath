@@ -6,6 +6,7 @@
     "AstralOath.Client.Mail",
     "AstralOath.Client.Core",
     "AstralOath.Client.Common",
+    "AstralOath.Client.UI",
     "AstralOath.Client.Home",
     "AstralOath.Client.FoundationDemo",
     "AstralOath.Client.Bootstrap",

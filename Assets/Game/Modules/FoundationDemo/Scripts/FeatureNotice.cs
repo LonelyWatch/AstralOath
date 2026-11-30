@@ -5,7 +5,7 @@ namespace AstralOath.Client.FoundationDemo
 {
     // Shared artwork lives in Common. This ordinary view stays in the existing hot
     // assembly so adding the banner does not change the stable Common/AOT boundary.
-    public sealed class FeatureNotice : UIBaseView
+    public sealed class FeatureNotice : UIPanelBase
     {
         public const string Address="common/feature-notice";
         public override string PrefabPath=>Address;

@@ -1,4 +1,4 @@
-function Save-R53ClientState([ValidateSet(53,54,55,56,57)][int]$Version = 53) {
+function Save-R53ClientState([ValidateSet(53,54,55,56,57,58)][int]$Version = 53) {
     foreach ($file in @('active-release','code-boot.state')) {
         $path=Join-Path $nativeStore $file
         $prior=Join-Path $upgradePrivate "$file.r$Version"
@@ -25,7 +25,7 @@ function Test-SignedNativeCache([string]$Release,$Pin) {
 
 function Restore-R53ClientState($Pin) {
     $version=[int]$Pin.version
-    if ($version -notin @(53,54,55,56,57)) {throw "Unsupported rollback version."}
+    if ($version -notin @(53,54,55,56,57,58)) {throw "Unsupported rollback version."}
     $leases=[Collections.Generic.List[IO.FileStream]]::new()
     try {
         foreach ($file in @('code-boot.state.startup.lock','install.lock','code-boot.state.lock')) {

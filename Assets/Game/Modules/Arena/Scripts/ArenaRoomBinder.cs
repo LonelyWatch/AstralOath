@@ -46,6 +46,7 @@ namespace AstralOath.Client.Arena
             }
         }
         private BindingScope screen, roster;
+        private UIPanelBase.Panels panels;
         private ArenaRoomState state;
         private long cursor;
         private string memberSignature, roomError, actionError;
@@ -77,6 +78,7 @@ namespace AstralOath.Client.Arena
         public Task OpenAsync(ArenaRoomState initial, BindingScope owner)
         {
             screen = owner;
+            panels = new UIPanelBase.Panels(owner.Token);
             view.Show();
             owner.Add(Close);
             ShowStatus();
@@ -308,8 +310,7 @@ namespace AstralOath.Client.Arena
         {
             windows.ShowOverlay(window, overlay =>
             {
-                picker.SetActive(true);
-                overlay.Add(() => { if (picker) picker.SetActive(false); });
+                panels.OpenScoped(picker,overlay);
                 var bindings = picker.GetComponent<BindingMap>();
                 bindings.Require<GameButton>("dismiss").Bind(overlay, _ =>
                 {
@@ -465,8 +466,7 @@ namespace AstralOath.Client.Arena
             windows.ShowOverlay(StickerWindow, scope =>
             {
                 var picker = view.EmojiPicker;
-                picker.SetActive(true);
-                scope.Add(() => { if (picker) picker.SetActive(false); });
+                panels.OpenScoped(picker,scope);
                 var map = picker.GetComponent<BindingMap>();
                 map.Require<GameButton>("dismiss").Bind(scope, ignored =>
                 {

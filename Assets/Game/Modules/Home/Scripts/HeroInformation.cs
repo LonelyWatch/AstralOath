@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Home
 {
-    public sealed class HeroInformation : UIBaseView
+    public sealed class HeroInformation : UIPanelBase
     {
         public const string Address = "home/hero-information";
         public override string PrefabPath => Address;

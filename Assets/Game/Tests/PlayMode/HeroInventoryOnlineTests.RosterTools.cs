@@ -142,8 +142,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 var page = view.Root.GetComponent<BindingMap>();
                 var tools = page.Require<BindingMap>("rosterTools");
-                var stars = page.Require<GameText>("detailStars");
-                Assert.That(stars.text.Length, Is.EqualTo(4));
+                Assert.That(VisibleStarCount(page), Is.EqualTo(4));
                 Assert.That(page.Require<GameText>("heroSetLabel0").text, Is.EqualTo(locale.Resolve("home.gear.criticalSet")));
                 Assert.That(page.Require<GameText>("heroSetLabel1").text, Is.EqualTo(locale.Resolve("home.gear.criticalSet")));
                 Assert.That(page.Require<GameText>("heroSetLabel2").text, Is.EqualTo(locale.Resolve("home.hero_inventory.roster_no_set")));
@@ -153,7 +152,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 ClickRosterControl(tools, "sort_acquired");
                 yield return Capture("hero-roster-filter",1478,720);
-                Assert.That(stars.text.Length, Is.EqualTo(4), "Reordering must preserve the selected copy.");
+                Assert.That(VisibleStarCount(page), Is.EqualTo(4), "Reordering must preserve the selected copy.");
                 var rows = VisibleRows(page,"rosterScroll");
                 Assert.That(rows.OrderBy(t => -((RectTransform)t.transform).anchoredPosition.y).First().name, Is.EqualTo("new"));
                 ClickRosterControl(tools,"element_ice");
@@ -162,9 +161,10 @@ namespace AstralOath.Client.Tests
                 ClickRosterControl(tools,"role_knight");
                 Assert.That(VisibleRows(page,"rosterScroll"), Is.Empty);
                 ClickRosterControl(tools,"reset");
-                Assert.That(stars.text.Length, Is.EqualTo(4), "Restoring the query restores the originally selected copy.");
+                Assert.That(VisibleStarCount(page), Is.EqualTo(4), "Restoring the query restores the originally selected copy.");
                 page.Require<GameButton>("back").onClick.Invoke();
-                Assert.That(tools.Require<GameObject>("filters").activeSelf, Is.False);
+                yield return Wait(() => !tools.Require<GameObject>("filters").activeSelf,
+                    "Returning from roster filters must complete their closing transition.");
                 ClickRosterControl(page, "rosterSearchButton");
                 Assert.That(tools.Require<GameObject>("searchPanel").activeSelf, Is.True);
                 var input = page.Require<TMP_InputField>("search");
@@ -173,9 +173,10 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 ClickRosterControl(tools, "clear");
                 yield return Capture("hero-roster-search",1478,720);
-                Assert.That(stars.text.Length, Is.EqualTo(4));
+                Assert.That(VisibleStarCount(page), Is.EqualTo(4));
                 page.Require<GameButton>("back").onClick.Invoke();
-                Assert.That(tools.Require<GameObject>("searchPanel").activeSelf, Is.False);
+                yield return Wait(() => !tools.Require<GameObject>("searchPanel").activeSelf,
+                    "Returning from roster search must complete its closing transition.");
                 Assert.That(exits, Is.Zero);
                 var inspect = page.Require<RectTransform>("rosterDetail").Find("Inspect equipment").GetComponent<Image>();
                 Assert.That(inspect.type, Is.EqualTo(Image.Type.Sliced));

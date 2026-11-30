@@ -157,6 +157,9 @@ namespace AstralOath.Client.Tests
                     var column = view.Require<BindingMap>("unit0");
                     Assert.That(column.Require<Image>("face").sprite.name, Is.EqualTo(allies[0].DefinitionId + "_s"));
                     Assert.That(column.Require<Image>("kill").sprite.name, Is.EqualTo("_battle_pvp_2kill"));
+                    var badgePlate = column.Require<GameObject>("mvp").GetComponent<Image>();
+                    Assert.That(badgePlate.type, Is.EqualTo(Image.Type.Sliced));
+                    Assert.That(badgePlate.pixelsPerUnitMultiplier, Is.EqualTo(1f / (.49f * 1.5f)).Within(.001f));
                     Assert.That(column.Require<GameObject>("mvp").activeSelf, Is.EqualTo(outcome == BattleOutcome.AllyVictory));
                     Assert.That(column.Require<GameText>("turnLabel").text, Is.EqualTo("2"));
                     var percentage = column.Require<GameText>("percent");

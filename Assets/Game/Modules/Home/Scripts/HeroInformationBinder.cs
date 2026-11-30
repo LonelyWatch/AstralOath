@@ -10,7 +10,7 @@ namespace AstralOath.Client.Home
 {
     public sealed class HeroInformationBinder
     {
-        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, ILocaleService locale, BindingScope scope, Action close, int level=1)
+        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0)
         {
             var map=view.Map;
             var dismiss=map.Require<GameButton>("close");
@@ -24,7 +24,7 @@ namespace AstralOath.Client.Home
             fallback.enabled=!animated&&fallback.sprite;
             Canvas.willRenderCanvases+=portrait.Tick;
             scope.Add(()=>{ Canvas.willRenderCanvases-=portrait.Tick;portrait.Dispose(); });
-            var inspect=new InfoPanelBinder(map.Require<GameObject>("skillTemplate"),(RectTransform)view.Root.transform);
+            var inspect=new InspectionPanel(map.Require<GameObject>("skillTemplate"),(RectTransform)view.Root.transform,scope.Token);
             Canvas.willRenderCanvases+=inspect.Tick;
             scope.Add(()=>{Canvas.willRenderCanvases-=inspect.Tick;inspect.Dispose();});
             var name=map.Require<GameText>("name");
@@ -35,7 +35,7 @@ namespace AstralOath.Client.Home
             stars.offsetMin=new Vector2(Mathf.Min(520,name.preferredWidth)+10,0);
             stars.offsetMax=new Vector2(stars.offsetMin.x+170,0);
             level = Mathf.Clamp(level, 1, 60);
-            int grade = Mathf.Max(hero.growth?.nativeStars ?? 5, (level+9)/10);
+            int grade = instanceStars > 0 ? Mathf.Clamp(instanceStars, 1, 6) : Mathf.Max(hero.growth?.nativeStars ?? 5, (level+9)/10);
             var second = map.Require<Image>("currentSecond");
             second.enabled = level >= 10;
             map.Require<Image>("currentFirst").sprite = map.Require<Image>("digit" + (level >= 10 ? level/10 : level)).sprite;
@@ -46,7 +46,8 @@ namespace AstralOath.Client.Home
                 cap.anchorMin += new Vector2(.142f,0);
                 cap.anchorMax += new Vector2(.142f,0);
             }
-            for(int i=0;i<stars.childCount;i++) stars.GetChild(i).gameObject.SetActive(i<grade);
+            HeroGradeStars.Show(stars, grade, awakenings, map.Require<Image>("gradeGold").sprite,
+                map.Require<Image>("gradeAwakened").sprite);
             for(int i=1;i<=6;i++) map.Require<Image>("limit"+i).enabled = i==grade;
             string introKey="summon.reveal."+hero.id+".intro";
             var intro=map.Require<GameText>("intro");
@@ -112,7 +113,7 @@ namespace AstralOath.Client.Home
             }
         }
 
-        internal static void ShowSkill(InfoPanelBinder panel,RectTransform anchor,HomeHeroArt.Skill skill,GameLongPress hold)
+        internal static void ShowSkill(InspectionPanel panel,RectTransform anchor,HomeHeroArt.Skill skill,GameLongPress hold)
         {
             var effects=Array.ConvertAll(skill.effects??Array.Empty<HomeHeroArt.RelatedEffect>(),
                 effect=>InfoPanelBinder.Card.Related(effect.icon,effect.name,effect.description,effect.isStatus,effect.debuff));

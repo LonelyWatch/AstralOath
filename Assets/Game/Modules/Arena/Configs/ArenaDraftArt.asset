@@ -97,6 +97,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 3
     Attack: 758
     Defense: 672
@@ -122,6 +123,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 821
     Defense: 648
@@ -151,6 +153,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 821
     Defense: 703
@@ -180,6 +183,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1188
     Defense: 518
@@ -208,6 +212,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1187
     Defense: 627
@@ -234,6 +239,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1283
     Defense: 522
@@ -261,6 +267,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1283
     Defense: 522
@@ -286,6 +293,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 721
     Defense: 785
@@ -313,6 +321,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1134
     Defense: 662
@@ -339,6 +348,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1159
     Defense: 627
@@ -365,6 +375,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1188
     Defense: 508
@@ -391,6 +402,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 903
     Defense: 630
@@ -420,6 +432,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 903
     Defense: 630
@@ -448,6 +461,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1029
     Defense: 473
@@ -479,6 +493,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1197
     Defense: 683
@@ -507,6 +522,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 553
@@ -536,6 +552,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 603
     Defense: 662
@@ -565,6 +582,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 3
     Attack: 712
     Defense: 672
@@ -593,6 +611,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 966
     Defense: 657
@@ -621,6 +640,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1068
     Defense: 536
@@ -646,6 +666,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 957
     Defense: 592
@@ -676,6 +697,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 621
     Defense: 802
@@ -706,6 +728,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1119
     Defense: 483
@@ -735,6 +758,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1158
     Defense: 553
@@ -764,6 +788,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 957
     Defense: 634
@@ -793,6 +818,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1252
     Defense: 564
@@ -821,6 +847,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 930
     Defense: 564
@@ -847,6 +874,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1158
     Defense: 553
@@ -874,6 +902,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 603
     Defense: 662
@@ -901,6 +930,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 821
     Defense: 648
@@ -929,6 +959,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1138
     Defense: 462
@@ -956,6 +987,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 553
@@ -982,6 +1014,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1119
     Defense: 594
@@ -1009,6 +1042,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 739
     Defense: 733
@@ -1037,6 +1071,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 957
     Defense: 645
@@ -1065,6 +1100,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 473
@@ -1090,6 +1126,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1089
     Defense: 511
@@ -1118,6 +1155,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1218
     Defense: 683
@@ -1147,6 +1185,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 821
     Defense: 648
@@ -1175,6 +1214,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1109
     Defense: 655
@@ -1203,6 +1243,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1039
     Defense: 617
@@ -1233,6 +1274,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1283
     Defense: 536
@@ -1263,6 +1305,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 966
     Defense: 657
@@ -1292,6 +1335,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1197
     Defense: 683
@@ -1322,6 +1366,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1177
     Defense: 553
@@ -1349,6 +1394,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1359
     Defense: 652
@@ -1380,6 +1426,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1316
     Defense: 715
@@ -1412,6 +1459,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 594
     Defense: 691
@@ -1446,6 +1494,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 473
@@ -1476,6 +1525,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 694
     Defense: 655
@@ -1506,6 +1556,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 576
     Defense: 743
@@ -1533,6 +1584,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1010
     Defense: 497
@@ -1559,6 +1611,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1119
     Defense: 627
@@ -1584,6 +1637,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 957
     Defense: 652
@@ -1615,6 +1669,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1412
     Defense: 645
@@ -1641,6 +1696,7 @@ MonoBehaviour:
     Class: knight
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 839
     Defense: 710
@@ -1668,6 +1724,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1003
     Defense: 585
@@ -1693,6 +1750,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 553
@@ -1718,6 +1776,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1306
     Defense: 652
@@ -1747,6 +1806,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 473
@@ -1777,6 +1837,7 @@ MonoBehaviour:
     Class: soul_weaver
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 694
     Defense: 655
@@ -1807,6 +1868,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1359
     Defense: 585
@@ -1834,6 +1896,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1283
     Defense: 536
@@ -1859,6 +1922,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 970
     Defense: 603
@@ -1888,6 +1952,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1316
     Defense: 715
@@ -1915,6 +1980,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1039
     Defense: 673
@@ -1944,6 +2010,7 @@ MonoBehaviour:
     Class: warrior
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1119
     Defense: 594
@@ -1972,6 +2039,7 @@ MonoBehaviour:
     Class: thief
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 957
     Defense: 515
@@ -2001,6 +2069,7 @@ MonoBehaviour:
     Class: ranger
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 4
     Attack: 1068
     Defense: 536
@@ -2028,6 +2097,7 @@ MonoBehaviour:
     Class: mage
     Level: 60
     Stars: 6
+    Awakenings: 6
     BaseStars: 5
     Attack: 1228
     Defense: 662
@@ -2071,6 +2141,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 515fd01de83f5388b038382ba914ec02, type: 3}
   - {fileID: 21300000, guid: 54cec7e8438a59069467208af2387453, type: 3}
   - {fileID: 21300000, guid: 8e60a029eaa45b9e99acf86694ca2101, type: 3}
+  GradeGold: {fileID: 21300000, guid: e93df5533bda5ca3ac9df9b4358c85cc, type: 3}
+  GradeAwakened: {fileID: 21300000, guid: 7aa972b014fc5116940165e3336fde4a, type: 3}
   ActionGreen: {fileID: 21300000, guid: 326462678abf50649f449a0058fbd0e3, type: 3}
   ActionGreenPressed: {fileID: 21300000, guid: def4370707155c9c8736e2465976fef1, type: 3}
   ActionRed: {fileID: 21300000, guid: ac0af4b9d60c5035a0f52219a5b86be5, type: 3}

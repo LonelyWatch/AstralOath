@@ -12,6 +12,7 @@ namespace AstralOath.Client.Common
     public class RosterFilterControls
     {
         private readonly string overlay;
+        private UIPanelBase.Panels panels;
         private const string LabelPrefix = "arena.draft.filter.";
         private readonly string[] sortKeys;
         private readonly GameButton toggle;
@@ -46,6 +47,7 @@ namespace AstralOath.Client.Common
 
         public void Bind(BindingScope scope)
         {
+            panels = new UIPanelBase.Panels(scope.Token);
             toggle.BindBack(scope, () =>
             {
                 if (windows.IsOverlayOpen(overlay)) Close();
@@ -62,8 +64,8 @@ namespace AstralOath.Client.Common
         private void Open(BindingScope scope)
         {
             panel.transform.SetAsLastSibling();
-            panel.gameObject.SetActive(true);
-            scope.Add(() => { if (panel) panel.gameObject.SetActive(false); });
+            panels.OpenScoped(panel.gameObject, scope);
+            var options = new UIPanelBase.Panels(scope.Token);
             Listen(scope, panel.Require<GameButton>("close"), Close);
             Listen(scope, panel.Require<GameButton>("resetEffects"), () =>
             {
@@ -99,13 +101,13 @@ namespace AstralOath.Client.Common
             setList.SetActive(false);
             if(panel.Require<GameButton>("chooseSet").gameObject.activeSelf)
             {
-                Listen(scope,panel.Require<GameButton>("chooseSet"),()=>{effectList.SetActive(false);setList.SetActive(!setList.activeSelf);});
+                Listen(scope,panel.Require<GameButton>("chooseSet"),()=>{_ = options.SetVisibleAsync(effectList,false); _ = options.SetVisibleAsync(setList,!options.IsOpen(setList));});
                 foreach(string key in new[]{"all","speed","critical"})
                     Listen(scope,panel.Require<GameButton>("set."+key),()=>
                     {
                         equippedSet=key=="all"?null:key;
                         panel.Require<GameText>("setCaption").text=locale.Resolve(equippedSet==null?LabelPrefix+"chooseSet":"home.gear."+key+"Set");
-                        setList.SetActive(false);
+                        _ = options.SetVisibleAsync(setList,false);
                         Refresh();
                     });
             }
@@ -113,11 +115,11 @@ namespace AstralOath.Client.Common
             {
                 Listen(scope, panel.Require<GameButton>("show_" + group), () =>
                 {
-                    setList.SetActive(false);
-                    bool alreadyOpen = effectList.activeSelf && panel.Require<BindingMap>(group).gameObject.activeSelf;
+                    _ = options.SetVisibleAsync(setList,false);
+                    bool alreadyOpen = options.IsOpen(effectList) && panel.Require<BindingMap>(group).gameObject.activeSelf;
                     foreach (var item in new[] { "enhance", "weaken", "general" })
                         panel.Require<BindingMap>(item).gameObject.SetActive(item == group);
-                    effectList.SetActive(!alreadyOpen);
+                    _ = options.SetVisibleAsync(effectList,!alreadyOpen);
                 });
             }
             effectList.SetActive(false);

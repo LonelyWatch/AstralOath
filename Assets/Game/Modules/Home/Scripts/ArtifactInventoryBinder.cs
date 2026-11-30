@@ -48,6 +48,7 @@ namespace AstralOath.Client.Home
         private HeroInventoryItem pickerHero;
         private Pending pending;
         private bool bag, active, loading, failed, busy, pickingMaterial;
+        private UIPanelBase.Panels panels;
         private int filter;
         private string failure;
 
@@ -80,6 +81,7 @@ namespace AstralOath.Client.Home
 
         internal void Bind(BindingScope scope)
         {
+            panels = new UIPanelBase.Panels(scope.Token);
             if (api != null)
             {
                 api.InventoryMayChange += InvalidateEquippedProgress;
@@ -169,6 +171,7 @@ namespace AstralOath.Client.Home
             if (!bag) return;
             CloseListOptions();
             bag = active = false;
+            paintingOpen = false;
             pending = null;
             pickingMaterial = false;
             Refresh(reset: false);
@@ -315,7 +318,7 @@ namespace AstralOath.Client.Home
             bool picker = pickerHero != null || pickingMaterial;
             var frame = browser;
             frame.gameObject.SetActive(active);
-            ui.Get<GameObject>("Confirmation").SetActive(active && pending != null && !pickingMaterial);
+            _ = panels.SetVisibleAsync(ui.Get<GameObject>("Confirmation"), active && pending != null && !pickingMaterial);
             ui.Get<GameButton>("PickerShade").gameObject.SetActive(active && picker);
             if (!active) return;
 

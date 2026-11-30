@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace AstralOath.Client.ChannelChat
 {
-    public sealed class ChannelChat:UIBaseView
+    public sealed class ChannelChat:UIPanelBase
     {
         public const string Address="chat/window";
         public override string PrefabPath=>Address;

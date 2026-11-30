@@ -70,6 +70,19 @@ function Test-R53Progress($Before,$After) {
 }
 
 function Assert-LocalUpgradeSchema([int]$Version,[string[]]$OriginalJournal,[string[]]$LandedJournal,$Before,$After,$ExpectedR57=$null) {
+    if ($Version -eq 59) {
+        $files = @(Get-ChildItem -LiteralPath (Join-Path $repo 'Server/Host/Foundation/Migrations') -Filter '*.sql' -File | Sort-Object Name)
+        if ($OriginalJournal.Count -ne 37 -or $LandedJournal.Count -ne 37 -or $files.Count -ne 37) {throw 'R59 requires exactly 37 existing migrations.'}
+        for ($i=0; $i -lt $files.Count; $i++) {
+            $file = $files[$i]
+            $sql = [IO.File]::ReadAllText($file.FullName).Replace("`r`n","`n")
+            $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sql)))
+            $row = "$($file.Name)`t$hash"
+            if ($OriginalJournal[$i] -cne $row -or $LandedJournal[$i] -cne $row) {throw "R59 migration identity differs for $($file.Name)."}
+        }
+        Test-R53Progress $Before $After
+        return
+    }
     if ($Version -eq 58 -and $OriginalJournal.Count -ne 37) {throw 'R58 requires the complete 037 source schema.'}
     if ($Version -in 57,58) {
         if ($OriginalJournal.Count -notin 34..37 -or $LandedJournal.Count -ne 37) {throw 'Unexpected R57 migration count.'}
@@ -138,7 +151,7 @@ function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30,34,35,36,37)][i
 }
 
 function Restore-R53Rehearsal($Receipt) {
-    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030|r56-fenced-0(30|34)|r57-fenced-03[4-7]|r58-fenced-037)-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
+    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030|r56-fenced-0(30|34)|r57-fenced-03[4-7]|r5[89]-fenced-037)-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
     $tag = [guid]::NewGuid().ToString('N').Substring(0,12)
     $db = "astraloath_r53_rehearsal_$tag"
     $user = "r53_restore_$tag"

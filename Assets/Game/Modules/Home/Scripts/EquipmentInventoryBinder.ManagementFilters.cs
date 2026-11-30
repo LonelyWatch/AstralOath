@@ -37,7 +37,7 @@ namespace AstralOath.Client.Home
                     if (busy) return;
                     if (openStatFilter == index) { CloseManagementFilter(); return; }
                     openStatFilter = index;
-                    Get<GameObject>("manageStatMenu").SetActive(true);
+                    _ = panels.SetVisibleAsync(Get<GameObject>("manageStatMenu"), true);
                     PaintManagementFilters();
                 });
             }
@@ -69,7 +69,7 @@ namespace AstralOath.Client.Home
         {
             if (openStatFilter < 0) return false;
             openStatFilter = -1;
-            Get<GameObject>("manageStatMenu").SetActive(false);
+            _ = panels.SetVisibleAsync(Get<GameObject>("manageStatMenu"), false);
             PaintManagementFilters();
             return true;
         }

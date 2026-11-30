@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -9,6 +10,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
 using AstralOath.Shared.Battle;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -41,7 +43,8 @@ namespace AstralOath.Client.FoundationDemo
             try
             {
                 string player = Environment.GetEnvironmentVariable("ASTRAL_ARENA_PLAYER_NAME");
-                if (!endpoint.IsLoopback || string.IsNullOrEmpty(player) || !player.StartsWith("TowerQA", StringComparison.Ordinal)
+                if (!endpoint.IsLoopback || Array.IndexOf(new[] {7853,7855,7866,7867,7868}, endpoint.Port) < 0
+                    || string.IsNullOrEmpty(player) || !player.StartsWith("TowerQA", StringComparison.Ordinal)
                     || api.Player?.displayName != player)
                     throw new InvalidOperationException("Use an isolated TowerQA guest on a loopback test server.");
                 string output = Environment.GetEnvironmentVariable("ASTRAL_TOWER_BATTLE_CHECK_DIR");
@@ -93,6 +96,7 @@ namespace AstralOath.Client.FoundationDemo
                 var tower = (await towerView.Get()).Root.GetComponent<BindingMap>();
                 var before = await ReadFeature<TowerPageDto>("/api/arena/tower", null, ct);
                 Debug.Log("ASTRAL_TOWER_CASE stage=" + before.currentStage + " expected=" + expected);
+                await CheckWallet(AccountHeaderPage.Tower, before);
                 await Capture("00a-opponents");
                 var currentRow=tower.Require<ScrollRect>("list").content.Cast<Transform>()
                     .Select(row=>row.GetComponent<BindingMap>()).Single(row=>row.Require<GameObject>("selected").activeSelf);
@@ -107,6 +111,7 @@ namespace AstralOath.Client.FoundationDemo
                 var formation = tower.Require<GameObject>("overlay").GetComponent<BindingMap>();
                 var launch = formation.Require<GameButton>("confirm");
                 await Until(() => launch.isActiveAndEnabled && launch.interactable);
+                await CheckWallet(AccountHeaderPage.TowerFormation, before);
                 formation.Require<GameButton>("sort").onClick.Invoke();
                 var filters=formation.Require<BindingMap>("filters");
                 await Until(()=>filters.gameObject.activeInHierarchy);
@@ -200,12 +205,43 @@ namespace AstralOath.Client.FoundationDemo
                 int cleared = expected == "win" ? Math.Max(before.highestCleared, before.currentStage) : before.highestCleared;
                 if (after.highestCleared != cleared || after.flags != before.flags - 1)
                     throw new InvalidOperationException("The stage progress or ticket balance did not match the outcome.");
+                await CheckWallet(AccountHeaderPage.Tower, after);
                 await Capture("05-return");
+                tower.Require<GameButton>("shop").onClick.Invoke();
+                var shop = (await shopView.Get()).Root.GetComponent<BindingMap>();
+                await Until(() => shop.gameObject.activeInHierarchy && shop.Require<ScrollRect>("list").content.childCount > 0 &&
+                    shop.Require<GameText>("balance").text == after.conquestPoints.ToString("N0") &&
+                    shop.Require<GameText>("gold").text == after.gold.ToString("N0") &&
+                    shop.Require<GameText>("crystals").text == after.crystals.ToString("N0"));
+                await Capture("06-shop-wallet");
+                Debug.Log("ASTRAL_TOWER_WALLET_OK page=Shop conquest=" + after.conquestPoints + " gold=" + after.gold + " crystals=" + after.crystals);
                 Debug.Log("ASTRAL_TOWER_BATTLE_OK " + expected + " cleared=" + after.highestCleared + " manualInputs=" + playerCommands);
                 Application.Quit(0);
 
                 BindingMap AttendanceMap() => attendancePanel.Parent.GetComponentsInChildren<BindingMap>()
                     .Single(map => map.name.Split('(')[0] == "MerurinAttendance");
+
+                async Task CheckWallet(AccountHeaderPage page, TowerPageDto towerData)
+                {
+                    var summary = await ReadFeature<MailSummary>("/api/mail/summary", null, ct);
+                    var wallet = summary.balances;
+                    if (wallet == null || wallet.flags != towerData.flags || wallet.conquestPoints != towerData.conquestPoints ||
+                        wallet.gold != towerData.gold || wallet.crystals != towerData.crystals)
+                        throw new InvalidOperationException("Tower and account wallet disagreed on " + page);
+                    var header = tower.GetComponentsInChildren<BindingMap>().Single(map => AccountHeader.TryGetPage(map, out var active) && active == page);
+                    string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
+                    bool VisibleValue(string key, string expectedValue)
+                    {
+                        var label = header.Require<GameText>(key + "Value");
+                        if (!label.isActiveAndEnabled) return false;
+                        label.ForceMeshUpdate();
+                        return label.GetParsedText() == expectedValue;
+                    }
+                    await Until(() => VisibleValue("flags", Number(wallet.flags) + "/" + Number(wallet.flagCap)) &&
+                        VisibleValue("conquest", Number(wallet.conquestPoints)) && VisibleValue("gold", Number(wallet.gold)) &&
+                        VisibleValue("crystals", Number(wallet.crystals)));
+                    Debug.Log($"ASTRAL_TOWER_WALLET_OK page={page} flags={wallet.flags}/{wallet.flagCap} conquest={wallet.conquestPoints} gold={wallet.gold} crystals={wallet.crystals}");
+                }
 
                 static void CheckStamps(BindingMap calendar, int claimedDays)
                 {

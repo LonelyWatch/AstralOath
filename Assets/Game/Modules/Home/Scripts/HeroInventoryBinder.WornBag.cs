@@ -116,7 +116,7 @@ namespace AstralOath.Client.Home
                 button.onClick.AddListener(action);
                 owner.Add(() => { if (button) button.onClick.RemoveListener(action); });
             }
-            Listen(view.WornSort, () => wornFilters.gameObject.SetActive(true));
+            Listen(view.WornSort, () => panels.SetVisibleAsync(wornFilters.gameObject,true));
             Listen(wornFilters.Require<GameButton>("close"), () => CloseWornFilters());
             foreach (var group in new[] { ("element", WornElements, wornElements), ("stars", new[] { "6","5","4","3","2" }, wornStars) })
             {
@@ -150,8 +150,8 @@ namespace AstralOath.Client.Home
 
         private bool CloseWornFilters()
         {
-            if (!wornFilters || !wornFilters.gameObject.activeInHierarchy) return false;
-            wornFilters.gameObject.SetActive(false);
+            if (!wornFilters || !wornFilters.gameObject.activeInHierarchy || !panels.IsOpen(wornFilters.gameObject)) return false;
+            _ = panels.SetVisibleAsync(wornFilters.gameObject,false);
             return true;
         }
 

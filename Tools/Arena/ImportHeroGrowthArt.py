@@ -5,6 +5,7 @@ import plistlib
 import subprocess
 import sys
 from pathlib import Path
+from PIL import Image
 from ImportArenaArt import REPO, SOURCE_FOLDER, UNCOMPRESSED_UI, digest, metadata, read_source, texture_importer, write
 from ReadGrowthConstellations import SIGNS,chart
 from ImportPromotionTitle import import_title
@@ -21,6 +22,42 @@ SPRITES = ("icon_menu_heroup", "icon_menu_mura", "icon_menu_awake", "hero_dedi_t
            "_upgrade_num_orange2","upgrade_star","upgrade_halo","upgrade_jewel","upgrade_bar_deco","_cm_arrow_big","cm_icon_stat_coop",
            "hero_dedi_a_d","hero_dedi_a_c","hero_dedi_a_b","hero_dedi_a_a",
            "hero_dedi_a_s","hero_dedi_a_ss","hero_dedi_a_sss")
+
+def potion_background_sources(check):
+    """The two elixirs share the sky, vignette and tinted layers of unit_max_level_upgrad."""
+    entries = []
+    for stem in ("base_mystic", "_grow_s_white"):
+        name = stem + ".png"
+        source = "img/" + name
+        data = read_source(ROOT, source)
+        UNCOMPRESSED_UI.add(stem)
+        write(DEST / name, data, check)
+        metadata(DEST / name, check, texture_importer(DEST / name, sprite=True))
+        entry = {"source": source, "sha256": digest(data)}
+        if stem == "_grow_s_white":
+            # Three of the original ramps turn 90 degrees. Rotating their texture axes
+            # preserves the anchored source rectangles at every picker aspect ratio.
+            variant = DEST / "_grow_s_white_ccw.png"
+            UNCOMPRESSED_UI.add(variant.stem)
+            png = io.BytesIO()
+            with Image.open(io.BytesIO(data)) as img:
+                img.transpose(Image.Transpose.ROTATE_90).save(png, "PNG")
+            write(variant, png.getvalue(), check)
+            metadata(variant, check, texture_importer(variant, sprite=True))
+            entry["quarterTurnCCW"] = {"asset": variant.name, "sha256": digest(png.getvalue())}
+        entries.append(entry)
+    for stem, owner in (("vignetting", "Arena/Res/Textures"),
+                        ("_grow_small", "Home/Res/Textures/Inventory/Equipment/Management"),
+                        ("_grow_white", "Summon/Res/Textures"), ("_grow", "Arena/Res/Textures")):
+        source = "img/" + stem + ".png"
+        data = read_source(ROOT, source)
+        path = REPO / "Assets/Game/Modules" / owner / (stem + ".png")
+        write(path, data, check=True)  # The owning module already imports this texture.
+        entry = {"source": source, "asset": path.relative_to(REPO).as_posix(), "sha256": digest(data)}
+        if stem == "vignetting":
+            entry["sourceCapInsetsXYWH"] = [16, 29, 94, 32]
+        entries.append(entry)
+    return entries
 
 if __name__ == "__main__":
     import argparse
@@ -52,7 +89,7 @@ if __name__ == "__main__":
         write(manifest_file,(json.dumps(manifest,indent=2)+"\n").encode(),check)
         sys.exit(0)
     UNCOMPRESSED_UI.update(SPRITES)
-    sources = []
+    sources = potion_background_sources(check)
     for stem in SPRITES:
         path = DEST / (stem + ".png")
         source = "img/" + path.name

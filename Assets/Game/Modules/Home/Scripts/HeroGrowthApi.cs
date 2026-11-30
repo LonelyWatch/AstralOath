@@ -53,7 +53,7 @@ namespace AstralOath.Client.Home
     [Serializable, Preserve] public sealed class HeroGrowthState
     {
         public string instanceId, heroId;
-        public int level, stars, awakenings, xp, levelCap;
+        public int level, stars, awakenings, xp, levelCap, baseDualAttackChanceBp;
         public int[] starLevelCaps;
         public long gold;
         public HeroGrowthLevel[] levels;

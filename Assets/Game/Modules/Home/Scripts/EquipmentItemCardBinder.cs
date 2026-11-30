@@ -25,11 +25,32 @@ namespace AstralOath.Client.Home
             SetImage(view.SetIcon, setIcon);
             SetImage(view.WearerIcon, wearerIcon);
             view.Wearer.gameObject.SetActive(wearerIcon != null);
-            SetImage(view.StatIcon, statIcon);
-            view.StatIcon.gameObject.SetActive(statIcon);
+            var layout = view.Stat.transform.parent.GetComponent<HorizontalLayoutGroup>();
+            if (!layout.enabled) layout.enabled = true;
+            SetFooter(view.StatIcon, view.Stat, statIcon, stat);
             view.Level.text = level > 0 ? level.ToString(CultureInfo.InvariantCulture) : string.Empty;
-            view.Stat.text = stat ?? string.Empty;
             badge.Set(false, enhancement);
+        }
+
+        public static void SetQuantity(BindingMap card, long quantity)
+        {
+            var label = card.Require<GameText>("stat");
+            var rect = label.rectTransform;
+            rect.parent.GetComponent<HorizontalLayoutGroup>().enabled = false;
+            // A stack has one centered caption. Its art and footer follow the grid cell as it resizes.
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            label.alignment = TMPro.TextAlignmentOptions.Center;
+            SetFooter(card.Require<Image>("statIcon"), label, null, quantity.ToString("N0", CultureInfo.InvariantCulture));
+        }
+
+        private static void SetFooter(Image icon, GameText label, Sprite sprite, string value)
+        {
+            SetImage(icon, sprite);
+            icon.gameObject.SetActive(sprite != null);
+            label.text = value ?? string.Empty;
         }
 
         public void SetSelected(bool selected)

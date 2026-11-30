@@ -36,6 +36,47 @@ namespace AstralOath.Client.Home
         private HomeHeroArt.Hero source;
         private bool visible;
         private int lastFrame = -1;
+        private RectTransform authoredStage;
+        private float sourceHeight, zoomFrom=1f, zoomSeconds, zoomElapsed;
+        private Vector2 stageAnchor, sourceOrigin;
+        private readonly Vector3[] stageCorners=new Vector3[4];
+
+        /// <summary>Keep the original layout's source-pixel origin, independently of each hero's mesh bounds.</summary>
+        public void FrameToStage(RectTransform layout,float height,Vector2 originAnchor,Vector2 originOffset)
+        {
+            if(!layout || height<=0)throw new ArgumentException("A source stage with positive height is required.");
+            authoredStage=layout;sourceHeight=height;stageAnchor=originAnchor;sourceOrigin=originOffset;
+            ApplyStageFrame();
+        }
+
+        public void BeginZoom(float initialScale,float seconds)
+        {
+            zoomFrom=Mathf.Max(.01f,initialScale);
+            zoomSeconds=Mathf.Max(0,seconds);zoomElapsed=0;
+            ApplyStageFrame();
+        }
+
+        private void ApplyStageFrame()
+        {
+            if(!camera || !authoredStage || authoredStage.rect.height<=0 || !output)return;
+            output.rectTransform.GetWorldCorners(stageCorners);
+            Vector3 lower=authoredStage.InverseTransformPoint(stageCorners[0]);
+            Vector3 upper=authoredStage.InverseTransformPoint(stageCorners[2]);
+            var bounds=authoredStage.rect;
+            float units=sourceHeight/bounds.height;
+            Vector2 origin=bounds.min+Vector2.Scale(bounds.size,stageAnchor)+sourceOrigin/units;
+            Vector2 centre=((Vector2)lower+(Vector2)upper)*.5f;
+            // The original portrait widget composes 0.8-scale artwork in these Cocos stages.
+            const float sourceWorldUnits=.01f/.8f;
+            float halfHeight=(upper.y-lower.y)*units*sourceWorldUnits*.5f;
+            float t=zoomSeconds<=0?1:Mathf.Clamp01(zoomElapsed/zoomSeconds);
+            float scale=Mathf.Lerp(zoomFrom,1f,1f-Mathf.Pow(1f-t,3));
+            camera.orthographicSize=halfHeight*scale;
+            var position=(centre-origin)*units*sourceWorldUnits;
+            // Zoom around the upper torso instead of pulling the feet up from the source origin.
+            position.y+=halfHeight*.24f*(1f-scale);
+            camera.transform.localPosition=new Vector3(position.x,position.y,-10);
+        }
 
         public HeroRosterPortrait(RawImage equipmentPortrait, HeroPortraitSources sources = null)
             : this(equipmentPortrait, 768) { equipment = true; this.sources = sources; }
@@ -114,6 +155,7 @@ namespace AstralOath.Client.Home
                     }
                     camera.transform.localPosition = new Vector3(center.x, center.y, -10f);
                 }
+                ApplyStageFrame();
                 camera.enabled = animated;
                 if(growthCircle?.skeleton)
                 {
@@ -138,7 +180,7 @@ namespace AstralOath.Client.Home
         public bool SetVisible(bool active)
         {
             visible = active && player != null;
-            if(!visible)circlePlayer?.EndPromotionSweep();
+            if(!visible){circlePlayer?.EndPromotionSweep();zoomElapsed=zoomSeconds;}
             if (stage) stage.SetActive(visible && output && output.gameObject.activeInHierarchy);
             if (output) output.enabled = visible;
             return visible;
@@ -150,6 +192,8 @@ namespace AstralOath.Client.Home
             if (stage && stage.activeSelf != active) stage.SetActive(active);
             if (!active || lastFrame == Time.frameCount) return;
             lastFrame = Time.frameCount;
+            zoomElapsed=Mathf.Min(zoomSeconds,zoomElapsed+Time.unscaledDeltaTime);
+            ApplyStageFrame();
             if (animated) EnsureTarget();
             player?.Tick(Time.unscaledDeltaTime);
             if(player!=null && !player.IsPaused && player.CurrentAnimation!=null && Time.unscaledDeltaTime>0)ShadeGrowthActor();
@@ -220,7 +264,10 @@ namespace AstralOath.Client.Home
                 throw new InvalidOperationException("Cannot allocate a hero portrait surface.");
             }
             camera.targetTexture = replacement;
-            camera.aspect=width/(float)height;
+            // Integer render-target dimensions can round the source aspect by a fraction of a pixel.
+            // Project to the actual UI rectangle; its UVs will sample the nearest target density.
+            var surfaceRect=output.rectTransform.rect;
+            camera.aspect=matchSurfaceAspect && surfaceRect.height>0 ? surfaceRect.width/surfaceRect.height : width/(float)height;
             // A canvas resize can arrive after the scene camera has rendered. Draw the
             // source at the new density before publishing, rather than upscaling old pixels.
             try { camera.Render(); }

@@ -132,17 +132,55 @@ namespace AstralOath.Editor
             NativeRule(page,"Title rule",.03f,.111f,.935f,.017f,new Color32(166,178,186,77),"_bar_1");
             var hero=Area(page,"Hero",.006f,.121f,.623f,.721f);
             var feather=PotionPortraitMaterial();
-            // The source portrait fades into the picker before the first avatar column.
-            var backdrop=Picture(hero,"Hero backdrop",RosterArt("base_unit_blue"),0,0,1,1);
+            // unit_max_level_upgrad authors both sky layers from the lower-left of a 680 × 470 clip.
+            var sky=Area(hero,"Sky viewport",0,0,1,1);
+            sky.gameObject.AddComponent<RectMask2D>();
+            var backdrop=Picture(sky,"Hero backdrop",InventoryArt("Growth/base_mystic"),0,-8f/470f,681f/680f,478f/470f);
             backdrop.material=feather;
-            backdrop.color=new Color32(190,175,205,168);
-            var illustration=Picture(hero,"Illustration",null,.292f,.018f,.70f,.977f,true);
-            illustration.material=feather;keys.Add(("illustration",illustration));
+            var vignette=Picture(sky,"Hero backdrop vignette",Art("vignetting"),0,-2f/470f,1f,472f/470f);
+            vignette.type=Image.Type.Sliced;
+            vignette.pixelsPerUnitMultiplier=1f/1.5f;
+            vignette.material=feather;
+            vignette.color=Color.black;
+            var sideRamp=InventoryArt("Growth/_grow_s_white_ccw");
+            var verticalRamp=InventoryArt("Growth/_grow_s_white");
+            var smallGlow=InventoryArt("Equipment/Management/_grow_small");
+            var wideGlow=SummonArt("_grow_white");
+            // Layout coordinates are the transformed source rectangles, measured from the lower left.
+            void Shade(RectTransform layer,string name,Sprite art,float x,float y,float width,float height,
+                Color32 tint,bool flipX=false,bool flipY=false)
+            {
+                var image=Picture(layer,name,art,x/680f,1f-(y+height)/470f,width/680f,height/470f);
+                image.color=tint;
+                image.rectTransform.localScale=new Vector3(flipX?-1:1,flipY?-1:1,1);
+            }
+            Shade(sky,"Backdrop right",sideRamp,407,0,282.5f,471.4f,new Color32(8,15,21,255),flipX:true);
+            Shade(sky,"Backdrop lower left",smallGlow,-196,-145,392,300,new Color32(18,47,84,101));
+            Shade(sky,"Backdrop left",sideRamp,0,0,282.5f,471.4f,new Color32(9,19,26,255));
+            var still=Area(hero,"Illustration viewport",0,0,1,1);
+            still.gameObject.AddComponent<RectMask2D>();
+            var illustration=Picture(still,"Illustration",null,.292f,.018f,.70f,.977f,true);
+            keys.Add(("illustration",illustration));
             var mask=Area(hero,"Portrait viewport",.239f,0,.761f,1);
             mask.gameObject.AddComponent<RectMask2D>();
             var live=Area(mask,"Live portrait",0,0,1f,1f).gameObject.AddComponent<RawImage>();
-            live.material=feather;live.raycastTarget=false;live.enabled=false;
+            live.raycastTarget=false;live.enabled=false;
             keys.Add(("live",live));
+            var foreground=Area(hero,"Portrait shading",0,0,1,1);
+            foreground.gameObject.AddComponent<RectMask2D>();
+            Shade(foreground,"Outer right",sideRamp,599.6f,-1.4f,90.4f,471.4f,new Color32(11,22,35,245),flipX:true);
+            const float lowerY=-156f, bottomY=-77f, rampHeight=282.5f;
+            var lowerInk=new Color32(17,46,81,178);
+            var bottomInk=new Color32(20,53,94,127);
+            Shade(foreground,"Lower blue",verticalRamp,0,lowerY,680.6f,rampHeight,lowerInk,flipY:true);
+            Shade(foreground,"Right centre",wideGlow,637,-23,226,596,new Color32(13,26,43,155));
+            Shade(foreground,"Lower right",smallGlow,517,-277,392,600,new Color32(20,45,75,229));
+            Shade(foreground,"Bottom blue",verticalRamp,0,bottomY,760,rampHeight,bottomInk,flipY:true);
+            Shade(foreground,"Top right",wideGlow,514.25f,304,313.5f,298,new Color32(8,15,21,229));
+            Shade(foreground,"Behind hero name",Art("_grow"),-52.32f,216.4f,452.64f,267.2f,new Color32(255,255,255,102));
+            var ramps=new Vector4(lowerY/470f,bottomY/470f,rampHeight/470f,0);
+            illustration.material=TintedPotionPortrait(true,feather,verticalRamp,ramps,lowerInk,bottomInk);
+            live.material=TintedPotionPortrait(false,feather,verticalRamp,ramps,lowerInk,bottomInk);
             var traits=Area(hero,"Traits",.054f,.055f,.87f,.068f);
             var layout=traits.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment=TextAnchor.MiddleLeft;layout.childControlWidth=true;layout.childForceExpandWidth=false;
@@ -163,16 +201,43 @@ namespace AstralOath.Editor
             for(int n=0;n<6;n++)Picture(stars,"Star "+n,null,n*.142f,0,.203f,1,true);
             NativeRule(hero,"Detail line",.05f,.239f,.37f,.012f,new Color32(193,192,189,97),"_bar_1");
             keys.Add(("intro",Text(hero,"Introduction",null,30,.054f,.278f,.40f,.18f,Mist,TextAlignmentOptions.TopLeft)));
+            BuildHeroSkillButton();
+            // unit_max_level_upgrad: n_skillline's three attachment points are 77 source units apart.
             for(int n=0;n<3;n++)
             {
-                var skill=Picture(hero,"Skill "+n,null,.05f+n*.115f,.55f,.105f,.183f,true);
-                skill.raycastTarget=true;
-                keys.Add(("skill"+n,skill));
+                var slot=Prefab(hero,"HeroSkillButton",0,0,0,0);
+                slot.name="Skill "+n;
+                slot.anchorMin=slot.anchorMax=new Vector2(.1088f+n*.1135f,1f-.631f);
+                slot.pivot=new Vector2(.5f,.5f);
+                slot.sizeDelta=new Vector2(112,112);
+                slot.anchoredPosition=Vector2.zero;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(slot);
+                var skill=slot.GetComponent<BindingMap>();
+                keys.Add(("skillButton"+n,skill));
+                var soul=skill.Require<Image>("soul");
+                Place(soul.rectTransform,.785f,.685f,.228f,.35f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(soul.rectTransform);
+                keys.Add(("skill"+n,skill.Require<GameButton>("button").targetGraphic));
+                keys.Add(("skillIcon"+n,skill.Require<Image>("icon")));
+                keys.Add(("skillSoul"+n,soul));
                 keys.Add(("skillAnchor"+n,Area(hero,"Skill tooltip anchor "+n,.05f+n*.115f,.962f,.105f,.029f)));
             }
-            NativeRule(hero,"Power divider",.046f,.853f,.35f,.011f,new Color32(193,192,189,100),"_bar_1");
-            Picture(hero,"Combat power icon",RosterArt("cm_icon_etcbp"),.217f,.91f,.052f,.052f,true);
-            keys.Add(("power",Text(hero,"Combat power",null,39,.26f,.883f,.14f,.095f,Color.white,TextAlignmentOptions.MidlineLeft)));
+            NativeRule(hero,"Power divider",.043f,.872f,.35f,.011f,new Color32(193,192,189,100),"_bar_1");
+            var powerRow=Area(hero,"Combat power",.04f,.9035f,.344f,.083f);
+            var powerLayout=powerRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            powerLayout.childAlignment=TextAnchor.MiddleRight;
+            powerLayout.childControlWidth=powerLayout.childControlHeight=true;
+            powerLayout.childForceExpandWidth=powerLayout.childForceExpandHeight=false;
+            powerLayout.spacing=12f;
+            var powerIcon=Picture(powerRow,"Combat power icon",RosterArt("cm_icon_etcbp"),0,0,1,1,true);
+            var iconSize=powerIcon.gameObject.AddComponent<LayoutElement>();
+            iconSize.preferredWidth=36;iconSize.preferredHeight=35;
+            // txt_stat uses Dinmed Regular 50 at .56 scale, with a grey outline.
+            var power=Text(powerRow,"Value",null,50f*.56f*BagDesignScale,0,0,1,1,Color.white,TextAlignmentOptions.MidlineRight);
+            power.font=FormationPowerFont();
+            power.fontSharedMaterial=CombatPowerInk(power.font);
+            power.overflowMode=TextOverflowModes.Overflow;
+            keys.Add(("power",power));
             var sort=Action(page,"Sort","bag.growth.sortStars",25,.834f,.13f,.13f,.059f,out var sortText,CommonArt("_btn_small_black"),Color.white);
             var sortRow=(RectTransform)sort.transform;
             PressSmallBlack(sort);
@@ -208,6 +273,29 @@ namespace AstralOath.Editor
                 AssetDatabase.CreateAsset(material,path);
             }
             material.SetVector("_RightFade",new Vector4(.76f,.995f,0,0));
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            return material;
+        }
+
+        private static Material TintedPotionPortrait(bool straightAlpha,Material feather,Sprite ramp,
+            Vector4 geometry,Color firstInk,Color secondInk)
+        {
+            string name=straightAlpha ? "PotionIllustrationShade" : "PotionPortraitShade";
+            string path="Assets/Game/Modules/Home/Res/Materials/"+name+".mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!material)
+            {
+                material=new Material(feather);
+                AssetDatabase.CreateAsset(material,path);
+            }
+            material.EnableKeyword("SOURCE_GAMMA_RAMPS");
+            material.SetVector("_RightFade",feather.GetVector("_RightFade"));
+            material.SetFloat("_StraightInput",straightAlpha ? 1f : 0f);
+            material.SetTexture("_ShadeRamp",ramp.texture);
+            material.SetVector("_RampGeometry",geometry);
+            material.SetVector("_FirstRampInk",firstInk);
+            material.SetVector("_SecondRampInk",secondInk);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssetIfDirty(material);
             return material;

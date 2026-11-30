@@ -137,7 +137,8 @@ namespace AstralOath.Editor
                 catalog = ScriptableObject.CreateInstance<HomeHeroArt>();
                 AssetDatabase.CreateAsset(catalog, HomeHeroArtPath);
             }
-            catalog.star = DraftSprite("TeamBadges/cm_icon_star");
+            catalog.star = CommonArt("HeroRoster/cm_icon_star");
+            catalog.awakenedStar = CommonArt("HeroRoster/cm_icon_star_j");
             catalog.constellations=JsonUtility.FromJson<HomeHeroArt.Constellations>(File.ReadAllText(InventoryTextures+"Growth/constellations.json"));
             string circlePath=InventoryTextures+"Growth/hero_enchant_circle";
             catalog.growthCircle=new HomeHeroArt.GrowthCircle{

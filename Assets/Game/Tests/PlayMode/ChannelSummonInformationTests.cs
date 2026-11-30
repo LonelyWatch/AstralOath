@@ -151,6 +151,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(info.Require<GameText>("imprintLabel").text,Does.Contain("攻击力"));
                 Assert.That(info.Require<GameText>("name").fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
                 Assert.That(info.Require<Image>("limit5").color.r,Is.LessThan(.85f));
+                yield return new WaitForSecondsRealtime(.20f);
                 Frame("02-hero");
                 var skillButton=info.Require<GameButton>("skill2");
                 skillButton.onClick.Invoke();
@@ -171,8 +172,11 @@ namespace AstralOath.Client.Tests
                     .Where(t=>t.name.StartsWith("Upgrade rank ")).ToArray();
                 Assert.That(upgradeRows.Length,Is.EqualTo(6));
                 Assert.That(upgradeRows.All(t=>t.color.r>.95f && t.color.g>.5f),Is.True);
+                yield return new WaitForSecondsRealtime(.20f);
                 Frame("03-hero-skill");
                 hold.OnPointerUp(pointer);
+                Assert.That(panelRoot.GetComponent<CanvasGroup>().interactable,Is.False);
+                yield return new WaitForSecondsRealtime(.22f);
                 Assert.That(panelRoot.gameObject.activeSelf,Is.False);
                 Close();
                 rows[1].Require<GameButton>("rewardButton").onClick.Invoke();
@@ -181,6 +185,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(info.Require<GameText>("name").text,Is.EqualTo(artifact.template.Name));
                 Assert.That(info.Require<GameText>("description").richText,Is.True);
                 Assert.That(info.Require<GameText>("description").text,Does.Contain("<color=#FFAA27>50%</color>"));
+                yield return new WaitForSecondsRealtime(.20f);
                 Frame("04-artifact");
                 info.Require<GameButton>("story").onClick.Invoke();
                 Assert.That(info.Require<GameText>("description").text,Is.EqualTo(locale.Resolve("home.artifacts.story.efr02")));
@@ -195,11 +200,13 @@ namespace AstralOath.Client.Tests
                 var gestureText=info.Require<GameText>("gestureHelp");
                 Assert.That(gestureText.color.r,Is.EqualTo(gestureText.color.b).Within(.015f));
                 Assert.That(gestureText.text,Does.Contain("滚动画面"));
+                yield return new WaitForSecondsRealtime(.20f);
                 Frame("05-artifact-painting");
                 info.Require<GameButton>("rotate").onClick.Invoke();
                 Assert.That(info.Require<RectTransform>("paintingPage").localEulerAngles.z,Is.EqualTo(90f).Within(.1f));
                 Frame("06-artifact-rotated");
                 info.Require<GameButton>("paintBack").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.22f);
                 Assert.That(info.Require<GameObject>("painting").activeSelf,Is.False);
             }
             finally

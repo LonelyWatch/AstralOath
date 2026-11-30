@@ -41,13 +41,12 @@ namespace AstralOath.Client.Home
             {
                 var view = new EquipmentEnhancement(page.Require<BindingMap>("gearEnhancement"));
                 view.Root.transform.SetAsLastSibling();
-                view.Show();
+                view.OpenScoped(panels,scope);
                 var binder = new EquipmentEnhancementBinder(view, scope, locale, api,
                     () => { CloseEquipmentEnhancement(); }, OnEquipmentEnhanced, BindSlotArt, ItemName,
                     StatArt, StatValue, row => L(row.grade) + L(row.slot), row => SetProgress(row));
                 activeEnhancement = binder;
                 scope.Add(() => { if (activeEnhancement == binder) activeEnhancement = null; });
-                scope.Add(view.Hide);
                 enhancementLoading = LoadEnhancementAsync(binder, item, scope.Token);
             });
         }

@@ -408,7 +408,7 @@ namespace AstralOath.Editor
         }
 
         [Serializable] private sealed class DraftCatalog { public DraftHero[] heroes; public DraftMessage[] messages; }
-        [Serializable] private sealed class DraftHero { public string id, nameKey, element, heroClass; public int level, stars; }
+        [Serializable] private sealed class DraftHero { public string id, nameKey, element, heroClass; public int level, stars, awakenings; }
         [Serializable] private sealed class DraftMessage { public string key, zhCn; }
 
         private static Dictionary<string,string> ReadRosterBaseModels()
@@ -433,6 +433,8 @@ namespace AstralOath.Editor
                 AssetDatabase.CreateAsset(catalog, DraftArtPath);
             }
             catalog.LevelDigits = Enumerable.Range(0, 10).Select(digit => DraftSprite("TeamBadges/hero_lv_" + digit)).ToArray();
+            catalog.GradeGold = HeroBarArt("cm_icon_star");
+            catalog.GradeAwakened = HeroBarArt("cm_icon_star_j");
             catalog.ActionGreen = CommonArt("_btn_green");
             catalog.ActionGreenPressed = CommonArt("_btn_green_p");
             catalog.ActionRed = DraftSprite("_btn_red");
@@ -466,7 +468,7 @@ namespace AstralOath.Editor
                 return new ArenaDraftArt.Hero
                 {
                     Id = hero.id, Name = names[hero.nameKey], Element = hero.element, Class = hero.heroClass,
-                    Level = hero.level, Stars = hero.stars,
+                    Level = hero.level, Stars = hero.stars, Awakenings = hero.awakenings,
                     Face = HudSprite("Faces/" + hero.id + "_s"),
                     Card = DraftSprite("Heroes/" + hero.id + "_l"),
                     Illustration = AssetDatabase.LoadAssetAtPath<Sprite>(Arena + "Res/Textures/Draft/Heroes/" + hero.id + "_fu.png"),

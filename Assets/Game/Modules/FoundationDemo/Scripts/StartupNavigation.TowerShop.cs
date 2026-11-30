@@ -78,8 +78,9 @@ namespace AstralOath.Client.FoundationDemo
                         "help"=>ShowFeatureNoticeAsync(locale.Resolve("tower.title"),locale.Resolve("tower.formation_help"),scope.Token),
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
+                binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
-                binder.ShowHero = (id, level, ct) => OpenCatalogInformationAsync(true, id, ct, level);
+                binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
                 return binder.OpenAsync(scope);
             });
             Sprite Face(string id)=>id!=null && byId.TryGetValue(id,out var hero)?hero.Face:null;
@@ -140,6 +141,7 @@ namespace AstralOath.Client.FoundationDemo
                         var result=await ReadFeature<ShopPageDto>("/api/shop/arena/exchanges",
                             JsonUtility.ToJson(new ShopInput{offerId=offer,requestId=id}),ct);
                         firstReads.ReconcileEquipment();
+                        _ = RefreshAccountWalletAsync(token);
                         return result;
                     },back);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);

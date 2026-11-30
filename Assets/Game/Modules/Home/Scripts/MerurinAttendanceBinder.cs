@@ -20,6 +20,7 @@ namespace AstralOath.Client.Home
                 !data.rewards.Select(r=>r.day).OrderBy(i=>i).SequenceEqual(Enumerable.Range(1,28)))
                 throw new InvalidDataException("Incomplete attendance calendar.");
             var map=view.Map;
+            var panels=new UIPanelBase.Panels(scope.Token);
             var icons=art.icons.ToDictionary(icon=>icon.name,StringComparer.Ordinal);
             var tooltip=map.Require<BindingMap>("itemTooltip");
             var effect=map.Require<MerurinClaimEffect>("claimEffect");
@@ -46,11 +47,11 @@ namespace AstralOath.Client.Home
                 if (reward.day == data.claimedDays) claimedItem = (RectTransform)inspect.transform;
                 HoldTooltipBinding.Bind(inspect.gameObject,scope,()=>
                 {
-                    tooltip.gameObject.SetActive(true);
+                    _ = panels.SetVisibleAsync(tooltip.gameObject, true);
                     tooltip.Require<Image>("tooltipIcon").sprite=image;
                     tooltip.Require<Image>("tooltipItemBackground").sprite=bg;
                     showItem(tooltip,(RectTransform)inspect.transform,reward);
-                },()=>tooltip.gameObject.SetActive(false));
+                },()=>panels.SetVisibleAsync(tooltip.gameObject,false));
             }
             Listen(map.Require<GameButton>("confirm"),()=>close());
             view.Show();

@@ -53,6 +53,7 @@ namespace AstralOath.Client.Home
         private string L(string key) => locale.Resolve(Prefix + key);
         private string F(string key, params object[] values) => GameText.Format(locale, Prefix + key, values);
         private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
+        private readonly UIPanelBase.Panels panels;
         private bool Closed => scope.Token.IsCancellationRequested;
         private bool Editable => !Closed && !submitting && !animating && retryMaterials == null && Supported && target.enhanceLevel < 15;
         private bool Supported => target != null && target.enhancementSupported && profile != null && profile.supported;
@@ -64,6 +65,7 @@ namespace AstralOath.Client.Home
             Func<EquipmentInventoryItem, string> gradeName, Func<EquipmentInventoryItem, string> setLabel)
         {
             this.view = view; this.scope = scope; this.locale = locale; this.api = api;
+            panels = new UIPanelBase.Panels(scope.Token);
             this.back = back; this.changed = changed; this.bindCard = bindCard; this.itemName = itemName;
             this.statArt = statArt; this.statValue = statValue; this.gradeName = gradeName; this.setLabel = setLabel;
             card = new EquipmentItemCardBinder(Get<BindingMap>("card"));
@@ -77,13 +79,13 @@ namespace AstralOath.Client.Home
             Get<GameButton>("back").FeedbackSound = GameUiFeedback.Sound.PageBack;
             Hook("back", () =>
             {
-                if (Get<GameObject>("quantityPopup").activeSelf) Get<GameObject>("quantityPopup").SetActive(false);
-                else if (Get<GameObject>("autoPopup").activeSelf) Get<GameObject>("autoPopup").SetActive(false);
+                if (panels.IsOpen(Get<GameObject>("quantityPopup"))) _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
+                else if (panels.IsOpen(Get<GameObject>("autoPopup"))) _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false);
                 else back();
             });
             Hook("submit", () => { if (!submitting && !animating) _ = SubmitAsync(); });
             Hook("clear", () => { if (Editable) { selected.Clear(); lastResult = null; Play("slotOutSound"); Refresh(); } });
-            Hook("auto", () => { if (Editable) { RefreshAutoLabels(); Get<GameObject>("autoPopup").SetActive(!Get<GameObject>("autoPopup").activeSelf); } });
+            Hook("auto", () => { if (Editable) { RefreshAutoLabels(); _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), !panels.IsOpen(Get<GameObject>("autoPopup"))); } });
             Hook("powderOnly", () => { powderOnly = !powderOnly; RefreshAutoLabels(); });
             for (int i = 0; i < 5; i++)
             {
@@ -105,7 +107,7 @@ namespace AstralOath.Client.Home
                 UnityAction handler = () => { if (Editable && row < materials.Length) OpenQuantity(materials[row]); };
                 button.onClick.AddListener(handler); scope.Add(() => { if (button) button.onClick.RemoveListener(handler); });
             }
-            Hook("quantityCancel", () => Get<GameObject>("quantityPopup").SetActive(false));
+            Hook("quantityCancel", () => panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false));
             Hook("quantityMin", () => Get<Slider>("quantitySlider").value = 1);
             Hook("quantityMax", () => Get<Slider>("quantitySlider").value = quantityLimit);
             Hook("quantityMinus", () => Get<Slider>("quantitySlider").value--);
@@ -114,7 +116,7 @@ namespace AstralOath.Client.Home
             {
                 if (!Editable || quantityKind == null) return;
                 selected[quantityKind] = (int)Get<Slider>("quantitySlider").value;
-                lastResult = null; Get<GameObject>("quantityPopup").SetActive(false); Play("slotInSound"); Refresh();
+                lastResult = null; _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false); Play("slotInSound"); Refresh();
             });
             UnityAction<float> slide = _ => Get<GameText>("quantityCount").text = F("quantityCount", (int)Get<Slider>("quantitySlider").value, Number(quantityLimit));
             Get<Slider>("quantitySlider").onValueChanged.AddListener(slide);
@@ -123,7 +125,7 @@ namespace AstralOath.Client.Home
             scope.Add(() =>
             {
                 Canvas.willRenderCanvases -= Animate; sounds.FadeOut();
-                Get<GameObject>("quantityPopup").SetActive(false); Get<GameObject>("autoPopup").SetActive(false);
+                _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false); _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false);
                 resultSweepStart = -1; UpdateResultSweeps();
                 selected.Clear(); target = null; inventory = null;
             });
@@ -180,7 +182,7 @@ namespace AstralOath.Client.Home
                 if (rules != null)
                     profile = rules.profiles.FirstOrDefault(row => row.itemLevel == target.itemLevel && row.grade == target.grade &&
                         row.slot == target.slot && row.mainKind == target.mainStat.kind);
-                Get<GameObject>("quantityPopup").SetActive(false);
+                _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
                 message = L("conflict");
             }
             else
@@ -191,11 +193,11 @@ namespace AstralOath.Client.Home
                     if (available == 0) selected.Remove(kind);
                     else selected[kind] = Math.Min(selected[kind], available);
                 }
-                if (Get<GameObject>("quantityPopup").activeSelf)
+                if (panels.IsOpen(Get<GameObject>("quantityPopup")))
                 {
                     int quantity = (int)Get<Slider>("quantitySlider").value;
                     var material = materials.FirstOrDefault(row => row.id == quantityKind);
-                    Get<GameObject>("quantityPopup").SetActive(false);
+                    _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
                     if (material != null)
                     {
                         OpenQuantity(material);
@@ -239,7 +241,7 @@ namespace AstralOath.Client.Home
             var slider = Get<Slider>("quantitySlider"); slider.minValue = 1; slider.maxValue = quantityLimit;
             slider.SetValueWithoutNotify(Mathf.Clamp(Quantity(material.id), 1, quantityLimit));
             Get<GameText>("quantityCount").text = F("quantityCount", (int)slider.value, Number(quantityLimit));
-            Get<GameObject>("autoPopup").SetActive(false); Get<GameObject>("quantityPopup").SetActive(true);
+            _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false); _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), true);
         }
 
         private void AutoRegister(int stage)
@@ -263,7 +265,7 @@ namespace AstralOath.Client.Home
                 if (extra != null) { selected[extra.id] = Quantity(extra.id) + 1; needed = 0; }
             }
             lastResult = null; message = needed > 0 ? L("noMaterials") : null;
-            Get<GameObject>("autoPopup").SetActive(false); Play("slotInSound"); Refresh();
+            _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false); Play("slotInSound"); Refresh();
         }
 
         private int Quantity(string kind) => selected.TryGetValue(kind, out var count) ? count : 0;
@@ -377,7 +379,7 @@ namespace AstralOath.Client.Home
                 changed(receipt.inventory);
                 retryMaterials = null; requestId = null; message = null;
                 animating = true; animationStart = Time.unscaledTime; startPlayed = finishPlayed = false;
-                Get<GameObject>("autoPopup").SetActive(false); Get<GameObject>("quantityPopup").SetActive(false);
+                _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false); _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
                 Refresh();
             }
             catch (OperationCanceledException) when (Closed) { }

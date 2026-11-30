@@ -109,12 +109,15 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             expiry = r.IsDBNull(2) ? null : DateTime.SpecifyKind(r.GetDateTime(2), DateTimeKind.Utc);
         }
 
-        // Every balance mutation appends to one of these persistent ledgers under this same owner lock.
-        // The count is a monotonic resource revision; retaining the ledgers is part of the contract.
+        // Count committed, owner-scoped receipts in the same snapshot as their balances. A retried
+        // purchase, flag spend or first clear reuses its receipt. Passive flag recovery uses server time.
         using var resources = OwnerSql(db, tx, player, """
             SELECT
               (SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE realm_id=@realm AND player_id=@player)
-                + (SELECT COUNT(*) FROM summon_wallet_entry WHERE realm_id=@realm AND player_id=@player),
+                + (SELECT COUNT(*) FROM summon_wallet_entry WHERE realm_id=@realm AND player_id=@player)
+                + (SELECT COUNT(*) FROM arena_tower_battle WHERE realm_id=@realm AND player_id=@player)
+                + (SELECT COUNT(*) FROM arena_tower_clear WHERE realm_id=@realm AND player_id=@player)
+                + (SELECT COUNT(*) FROM shop_exchange WHERE realm_id=@realm AND player_id=@player),
               COALESCE((SELECT balance FROM inventory_artifact_material WHERE realm_id=@realm AND player_id=@player AND material_id='energy'),0),
               COALESCE((SELECT balance FROM inventory_artifact_material WHERE realm_id=@realm AND player_id=@player AND material_id='gold'),0),
               COALESCE((SELECT skystones FROM summon_wallet_materials WHERE realm_id=@realm AND player_id=@player),0),

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -13,13 +12,13 @@ namespace AstralOath.Client.Common
         private readonly CancellationToken lifetime;
         private readonly Action<float> opacityChanged;
         private int revision;
-        private bool exiting;
 
         public WindowFade(CanvasGroup surface, CancellationToken lifetime, Action<float> opacityChanged = null)
         {
             this.surface = surface;
             this.lifetime = lifetime;
             this.opacityChanged = opacityChanged;
+            UIPanelBase.ProtectPanelPress(surface.gameObject);
             surface.alpha = 0f;
             surface.interactable = true;
         }
@@ -29,43 +28,36 @@ namespace AstralOath.Client.Common
 
         public Task<bool> EnterAsync(float seconds, AnimationCurve opacityCurve)
         {
-            exiting=false;
             surface.interactable = true;
             return AnimateAsync(1f, seconds, ++revision,opacityCurve);
         }
 
+        // A time-coded sequence may reach this view a frame after its authored cue.
+        public Task<bool> EnterAtAsync(double startRealtime, float seconds, AnimationCurve opacityCurve = null)
+        {
+            surface.interactable = true;
+            return AnimateAsync(1f, seconds, ++revision, opacityCurve, startRealtime);
+        }
+
         public Task<bool> ExitAsync(float seconds = .16f)
         {
-            exiting=true;
             surface.interactable = false;
             return AnimateAsync(0f, seconds, ++revision);
         }
 
         // A page owns this delegate. Subpanels reverse their fades independently.
         public static Func<GameObject, bool, Task<bool>> ForPanels(CancellationToken page)
-        {
-            var fades = new Dictionary<GameObject, WindowFade>();
-            return (root, open) =>
-            {
-                if (!root || page.IsCancellationRequested) return Task.FromResult(false);
-                if (!fades.TryGetValue(root, out var fade))
-                {
-                    var group = root.GetComponent<CanvasGroup>();
-                    if (!group) group=root.AddComponent<CanvasGroup>();
-                    fades.Add(root, fade = new WindowFade(group, page));
-                }
-                if (open && !fade.exiting && fade.surface.alpha >= 1f) fade.surface.alpha = 0f;
-                return open ? fade.EnterAsync() : fade.ExitAsync();
-            };
-        }
+            => new UIPanelBase.Panels(page).SetVisibleAsync;
 
-        private async Task<bool> AnimateAsync(float target, float seconds, int mine, AnimationCurve opacityCurve=null)
+        private async Task<bool> AnimateAsync(float target, float seconds, int mine, AnimationCurve opacityCurve=null,
+            double? startRealtime = null)
         {
             float from = surface.alpha;
-            double start = Time.unscaledTimeAsDouble;
+            double start = startRealtime ?? Time.unscaledTimeAsDouble;
             while (surface && mine == revision && !lifetime.IsCancellationRequested)
             {
-                float t = Mathf.Clamp01((float)((Time.unscaledTimeAsDouble - start) / seconds));
+                double now = startRealtime.HasValue ? Time.realtimeSinceStartupAsDouble : Time.unscaledTimeAsDouble;
+                float t = Mathf.Clamp01((float)((now - start) / seconds));
                 float progress=opacityCurve==null?Mathf.SmoothStep(0f,1f,t):opacityCurve.Evaluate(t);
                 surface.alpha = Mathf.Lerp(from,target,progress);
                 opacityChanged?.Invoke(surface.alpha);

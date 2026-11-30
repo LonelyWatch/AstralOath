@@ -20,7 +20,7 @@ namespace AstralOath.Client.Home
         public AttendanceReward[] rewards;
     }
 
-    public sealed class MerurinAttendance : UIBaseView
+    public sealed class MerurinAttendance : UIPanelBase
     {
         public const string Address = "home/merurin-attendance";
         public override string PrefabPath => Address;

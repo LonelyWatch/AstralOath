@@ -176,7 +176,7 @@ namespace AstralOath.Client.Tests
                         number=n,name="",heroInstanceIds=new[]{"","","",""}}}).ToArray();saved.selectedSquad=n;return Task.FromResult(saved);});
                 await windows.ShowPageAsync(binder.OpenAsync);
                 string previewed = null;
-                binder.ShowHero = (id, _, __) => { previewed = id; return Task.CompletedTask; };
+                binder.ShowHero = (id, level, stars, awakenings, token) => { previewed = id; return Task.CompletedTask; };
                 var page=view.Root.GetComponent<BindingMap>();
                 var list=page.Require<ScrollRect>("list");
                 var rows=list.content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();

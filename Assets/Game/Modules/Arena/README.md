@@ -1,5 +1,7 @@
 # Arena
 
+立绘合成着色器支持用两层有色渐变的原始透明度，还原 sRGB 前景。背包的两种灵药在人物材质上启用 `SOURCE_GAMMA_RAMPS`；竞技场选禁沿用现有材质。渐变贴图、颜色、位置均由使用它的窗口传入。[两药对照与像素测量](../Home/README.md#背包图鉴与签到的弹板交互)
+
 R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `AccountHeader.prefab`，标题及帮助使用同一生成辅助方法。顶栏图标、货币字基线和内距在 2464×1200 的原片有效画幅下复核。备战的标题变化随 `ArenaTower.prefab` 重生成，既有预制 GUID 保留。[逐页顶栏与状态对照](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html#header-tower)
 
 [R56 竞技场与战后统计截图](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html#battle)收录了原片和工程中的开窗、关窗与三个统计页签。可对照内容出现的时序、板框和图表占比。
@@ -132,3 +134,7 @@ BP 角色目录已覆盖 50 人。随机状态候选分别进入实际增益或�
 编队、首通阵容与内层队名编辑弹窗经 Foundation 组合层接入通用淡变。返回优先关闭队名编辑，再退出阵容；进战时保持编队作为加载过渡。
 
 2026-11-29 验收对照保存在 `.artifacts/r55-verification/formation-reference.jpg`。选中与落位分别复核：原片 02:10.75 的角色前方出现短时金色光柱，02:12.05 的选中地块透出地面，仅边沿与亮点持续运动。对应 Unity 实拍为 `formation/06a-position-set.png` 与 `formation/06b-position-selected-loop.png`。同轮 `03-tower-formation.png` 的蓝色亮线位于队伍栏可见右缘。`play-final-render.xml` 记录最终编队、战斗及签到取证用例结果。
+
+模拟战房间列表的条件选择、搜索、创建窗口、密码窗口，以及房间内的规则选择和贴图，使用页面拥有的 `UIPanelBase.Panels`。竞技场与模拟战的英雄筛选复用同一 `RosterFilterControls`，编队搜索复用 `HeroSearchPanel`。
+
+普通竞技场关卡头像和战斗准备页的自有英雄详情传递实例等级、星级与觉醒数。关卡数据来自 `heroStars`、`heroAwakenings`，首通阵容和出阵候选取各自记录。模拟战角色使用模拟战目录配置的星级和觉醒，禁用候选展示英雄基础稀有度。三处英雄宽卡（英雄、模拟战、爬塔编队）的滚动遮暗由公共卡绑定统一处理。[原版宽卡](../../../../.artifacts/r59-avatar/roster-detail.jpg)

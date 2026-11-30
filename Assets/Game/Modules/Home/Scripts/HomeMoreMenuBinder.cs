@@ -29,15 +29,14 @@ namespace AstralOath.Client.Home
         public void ConfigureNavigation(Func<CancellationToken,Task> arena,Func<string,CancellationToken,Task> unavailable,Func<CancellationToken,Task> bag=null)
         {openArena=arena;this.unavailable=unavailable;openBag=bag;}
 
-        public void Open(BindingScope scope)
+        public void Open(BindingScope scope, UIPanelBase.Panels panels)
         {
-            view.Show();
+            view.OpenScoped(panels, scope);
             GameUiFeedback.Play(view.Close, GameUiFeedback.Sound.QuickMenuOpen);
             scope.Add(() =>
             {
                 if (!view.Root) return;
                 GameUiFeedback.Play(view.Close, GameUiFeedback.Sound.QuickMenuClose);
-                view.Hide();
             });
             view.Close.FeedbackSound = view.Outside.FeedbackSound = GameUiFeedback.Sound.Silent;
             view.Heroes.Bind(scope, openHeroes);

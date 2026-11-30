@@ -22,6 +22,7 @@ namespace AstralOath.Client.ChannelChat
             internal GameObject root;internal BindingMap map;internal BindingScope bindings;
             public void Dispose(){bindings?.Dispose();if(root)Object.Destroy(root);}
         }
+        private readonly UIPanelBase.Panels panels;
         private readonly ChannelChat view;private readonly BindingScope scope;private readonly ChannelChatSession session;
         private readonly Action close;private readonly Action<string> unavailable,playerSelected;private readonly Func<string> ownPlayerId;private readonly Func<string,Sprite> avatarArt;
         private readonly WindowCoordinator windows;private readonly GameToastBinder toast;private readonly Dictionary<string,Row> rows=new Dictionary<string,Row>(StringComparer.Ordinal);
@@ -39,6 +40,7 @@ namespace AstralOath.Client.ChannelChat
             Func<string> ownPlayerId=null,Func<string,Sprite> avatarArt=null,bool embedded=false)
         {
             this.view=view??throw new ArgumentNullException(nameof(view));scope=pageScope??throw new ArgumentNullException(nameof(pageScope));session=loginSession??throw new ArgumentNullException(nameof(loginSession));
+            panels=new UIPanelBase.Panels(scope.Token);
             this.close=close;this.unavailable=unavailable;this.playerSelected=playerSelected;this.ownPlayerId=ownPlayerId;this.avatarArt=avatarArt;this.embedded=embedded;
             windows=new WindowCoordinator(scope.Token);windows.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();toast=new GameToastBinder(GameToast.ForInstance(Get<GameObject>("messageChrome")));
             scope.Add(()=>{opened=false;++generation;CancelOpening();windows.Dispose();session.Changed-=Changed;session.PreferencesChanged-=PreferencesChanged;session.Faulted-=Faulted;session.Uncertain-=Uncertain;Canvas.willRenderCanvases-=Layout;foreach(var row in rows.Values)row.Dispose();rows.Clear();foreach(var cell in stickerCells)if(cell)Object.Destroy(cell);stickerCells.Clear();toast.Hide();view.Hide();});
@@ -186,7 +188,7 @@ namespace AstralOath.Client.ChannelChat
         {
             if(Closed||loading)return;windows.ShowOverlay(kind,owner=>
             {
-                var layer=Get<GameObject>(kind+"Layer");layer.SetActive(true);owner.Add(()=>{if(layer)layer.SetActive(false);});
+                var layer=Get<GameObject>(kind+"Layer");panels.OpenScoped(layer,owner);
                 Get<TMP_InputField>(kind+"Input").SetTextWithoutNotify("");RenderPreferences();
                 Hook(owner,kind+"Close",()=>CloseOverlay(kind));Hook(owner,kind+"CloseCaption",()=>CloseOverlay(kind));Hook(owner,kind+"Save",()=>_=SaveChannel(kind,owner));
             });
@@ -205,7 +207,7 @@ namespace AstralOath.Client.ChannelChat
         {
             if(Closed||loading)return;windows.ShowOverlay("settings",owner=>
             {
-                var layer=Get<GameObject>("settingsLayer");layer.SetActive(true);owner.Add(()=>{if(layer)layer.SetActive(false);});Hook(owner,"settingsClose",()=>CloseOverlay("settings"));
+                var layer=Get<GameObject>("settingsLayer");panels.OpenScoped(layer,owner);Hook(owner,"settingsClose",()=>CloseOverlay("settings"));
                 Hook(owner,"notificationTab",()=>SettingsTab(false));Hook(owner,"keywordTab",()=>SettingsTab(true));Hook(owner,"guildNotificationTab",()=>unavailable?.Invoke("chat.guildNotifications"));
                 Hook(owner,"allNotifications",()=>_=ToggleNotifications(-1,owner));for(int i=0;i<4;i++){int index=i;Hook(owner,"notification"+i,()=>_=ToggleNotifications(index,owner));}
                 for(int i=0;i<5;i++)
@@ -260,7 +262,7 @@ namespace AstralOath.Client.ChannelChat
         }
         private void Picker()
         {
-            if(Closed||loading||sending)return;windows.ShowOverlay("stickers",owner=>{var layer=Get<GameObject>("stickerLayer");layer.SetActive(true);owner.Add(()=>{if(layer)layer.SetActive(false);});Hook(owner,"stickerClose",()=>CloseOverlay("stickers"));Layout();});
+            if(Closed||loading||sending)return;windows.ShowOverlay("stickers",owner=>{var layer=Get<GameObject>("stickerLayer");panels.OpenScoped(layer,owner);Hook(owner,"stickerClose",()=>CloseOverlay("stickers"));Layout();});
         }
         private void Layout()
         {

@@ -283,3 +283,7 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 公共频道的只读英雄资料复用了 BattleInspectionContent 的技能说明、灵魂燃烧、强化条目及关联效果查询。Editor 使用战斗配表与同一查询生成 HomeHeroArt，不在运行时依赖 BattleScene。
 
 BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部关联状态与夹攻，按效果 ID 去重。战斗长按与公开资料页均交给 Common 的 InfoPanelBinder.ShowSkill，右侧每项单独一张 SkillEffectPanel。技能强化说明按项目全强化展示，每档均点亮；战力计算仍遵项目 CombatPowerCalculator 的已实现系数。
+
+战斗内按住技能和状态图标复用热更 `InspectionPanel`，继续使用通用技能说明与关联效果预制。抬手或移出时开始淡出并禁用提示交互；长按释放不会触发施放。
+
+12 月 1 日复查 MVP 徽记。原版 `result_stat_item.csb` 的 `n_mvp/_small_white` 是 84×49、缩放 0.49 的九切图片，纹理为 `_btn_small_white.png`，与项目 PNG 的 SHA-256 完全相同。R58 的整图拉伸使角部接近椭圆，现使用原有 `BattleResultColumn.prefab` 的 Sliced Image。标签位置取原坐标（−1，+1），九切模式及倍率由 `BattleResultTests` 检查。[05:04.5 原版与 R58 原尺寸局部](../../../../.artifacts/r59-avatar/mvp/from-original-and-r58.png)

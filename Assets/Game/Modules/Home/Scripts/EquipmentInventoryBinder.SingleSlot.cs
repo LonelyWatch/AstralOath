@@ -129,7 +129,7 @@ namespace AstralOath.Client.Home
             if (candidate == null) candidateId = null;
             if (worn == null) showingWornPopup = false;
             singleView.Comparison.SetActive(!showingWornPopup);
-            singleView.Popup.SetActive(showingWornPopup);
+            _ = panels.SetVisibleAsync(singleView.Popup, showingWornPopup);
             singleView.Map.Require<GameButton>("retry").gameObject.SetActive(loadFailed);
             singleView.Map.Require<GameText>("feedback").text = loadFailed ? L("loadFailed") : slotFeedback;
             if (showingWornPopup)

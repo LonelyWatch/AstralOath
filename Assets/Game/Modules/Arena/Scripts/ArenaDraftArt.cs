@@ -12,7 +12,7 @@ namespace AstralOath.Client.Arena
         public sealed class Hero
         {
             public string Id, Name, Element, Class;
-            public int Level, Stars, BaseStars, Attack, Defense, Health, Speed;
+            public int Level, Stars, Awakenings, BaseStars, Attack, Defense, Health, Speed;
             public string[] FilterEffects = Array.Empty<string>();
             public Sprite Face, Card, Illustration, ElementIcon, ClassIcon;
             public TextAsset PortraitSkeleton, PortraitAtlas, ModelSkeleton, ModelAtlas;
@@ -43,6 +43,7 @@ namespace AstralOath.Client.Arena
         public Hero[] Heroes = Array.Empty<Hero>();
         public Sprite[] ScoreDigits = Array.Empty<Sprite>();
         public Sprite[] LevelDigits = Array.Empty<Sprite>();
+        public Sprite GradeGold, GradeAwakened;
         public Sprite ActionGreen, ActionGreenPressed, ActionRed, ActionRedPressed;
     }
 }

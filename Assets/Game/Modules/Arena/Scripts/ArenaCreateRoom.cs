@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Arena
 {
-    public sealed class ArenaCreateRoom : UIBaseView
+    public sealed class ArenaCreateRoom : UIPanelBase
     {
         public const string Address = "arena/create-room";
         public override string PrefabPath => Address;

@@ -1,5 +1,5 @@
 #requires -Version 7.4
-[CmdletBinding()]param([Parameter(Mandatory)][ValidateSet(55,56,57,58)][int]$ContentVersion)
+[CmdletBinding()]param([Parameter(Mandatory)][ValidateSet(55,56,57,58,59)][int]$ContentVersion)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path

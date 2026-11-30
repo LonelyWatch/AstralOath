@@ -66,6 +66,43 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator BagArtifactPaintingFadesOutAndReopensWithoutLosingTheNewOpening()
+        {
+            var art=AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var account=new HeroInventorySnapshot { heroes=new[] {
+                new HeroInventoryItem { instanceId="hero",templateId="c1001",level=1,stars=3 } },used=1,capacity=100 };
+            var inventory=new ArtifactInventorySnapshot { capacity=100,used=1,materials=new ArtifactInventoryMaterials(),
+                artifacts=new[]{new ArtifactInventoryItem {instanceId="owned-artifact",templateId=art.Catalog.Templates.First().Id,level=1}} };
+            using var scope=new BindingScope(CancellationToken.None);
+            Task<string> NoRequest(CancellationToken _) => throw new System.InvalidOperationException("Expected local fixture.");
+            using var api=new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"),NoRequest,scope.Token);
+            var opening=OpenArtifactMaterialReview(false,scope,api,art,account,inventory);
+            yield return new WaitUntil(()=>opening.IsCompleted);
+            var bag=opening.GetAwaiter().GetResult();
+            Click(bag,"tabArtifacts");
+            var hero=bag.Require<BindingMap>("artifactHeroEquipment");
+            var painting=hero.Require<GameObject>("painting");
+            Click(bag,"artifactDetailZoom");
+            var opacity=painting.GetComponent<CanvasGroup>();
+            Assert.That(bag.Require<RectTransform>("artifactBrowser").gameObject.activeInHierarchy,
+                "Opening the painting must retain the bag behind its entrance.");
+            yield return Wait(()=>opacity.alpha==1f,"Painting never reached full opacity.");
+            Click(hero,"paintBack");
+            Assert.That(painting.activeInHierarchy && !opacity.interactable && opacity.blocksRaycasts,
+                "The bag must render behind the still-visible, non-interactive closing painting.");
+            yield return Wait(()=>!hero.gameObject.activeSelf,"The gallery host must hide after the painting exits.");
+            Assert.That(painting.activeSelf,Is.False);
+            Click(bag,"artifactDetailZoom");
+            Assert.That(opacity.alpha,Is.Zero,"Reopening a closed gallery must start at zero opacity.");
+            yield return Wait(()=>opacity.alpha==1f,"Reopened painting did not finish fading in.");
+            Click(hero,"paintBack");
+            Click(bag,"artifactDetailZoom");
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(painting.activeInHierarchy && opacity.interactable && opacity.alpha==1f,
+                "A completed close from the previous opening must not hide the new gallery.");
+        }
+
+        [UnityTest]
         public IEnumerator ArtifactMaterialReviewCapturesTheSharedCardsInTheBag()
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");

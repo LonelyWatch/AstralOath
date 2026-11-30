@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace AstralOath.Client.Mail
 {
-    public sealed class MailWindow : UIBaseView
+    public sealed class MailWindow : UIPanelBase
     {
         public const string Address = "mail/window";
         public override string PrefabPath => Address;

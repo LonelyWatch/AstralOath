@@ -57,7 +57,8 @@ namespace AstralOath.Editor
                     string value = values[i];
                     var group = Area(panel, key + " " + value, .030f + i * .0784f, y + .112f, .076f, .158f);
                     var icon = key == "element" && i > 0 ? FilterSprite("cm_icon_pro" + value) : null;
-                    string label = i == 0 ? labels["arena.filter.all"] : icon ? null : "★" + value;
+                    string label = i == 0 ? labels["arena.filter.all"] : icon ? null : value;
+                    if (i > 0 && key == "stars") icon = HeroBarArt("cm_icon_star");
                     BuildFilterChoice(group, value, label, icon, 0, 0, 1, 1);
                     refs.Add((key + "_" + value, group.GetChild(0).GetComponent<BindingMap>()));
                 }

@@ -16,6 +16,7 @@ namespace AstralOath.Client.PlayerProfile
 {
     public sealed class PlayerProfileBinder
     {
+        private readonly UIPanelBase.Panels panels;
         private readonly PlayerProfile view;private readonly BindingScope scope;private readonly PlayerProfileSession session;
         private readonly WindowCoordinator windows;private readonly Action close;private readonly Action<string> unavailable;private readonly Action<string> copy;
         private readonly HomeHeroArt art;private readonly HeroPortraitSources sources;private readonly HeroRosterPortrait portrait;private readonly GameToastBinder toast;private readonly Func<string,string> realmName;
@@ -27,6 +28,7 @@ namespace AstralOath.Client.PlayerProfile
         public PlayerProfileBinder(PlayerProfile view,BindingScope scope,PlayerProfileSession session,Action close,Action<string> unavailable,
             HomeHeroArt heroArt=null,HeroPortraitSources portraitSources=null,Action<string> copyId=null,Func<string,string> realmName=null)
         {
+            panels=new UIPanelBase.Panels(scope.Token);
             this.view=view;this.scope=scope;this.session=session;this.close=close;this.unavailable=unavailable;art=heroArt;sources=portraitSources;this.realmName=realmName;
             copy=copyId??(value=>GUIUtility.systemCopyBuffer=value);
             portrait=new HeroRosterPortrait(Get<RawImage>("portrait"),1024,true,positionOffset:720,framing:1.07f);
@@ -103,7 +105,7 @@ namespace AstralOath.Client.PlayerProfile
             if(!CanEdit)return;
             windows.ShowOverlay(kind,owner=>
             {
-                var layer=Get<GameObject>(kind+"Layer");layer.SetActive(true);owner.Add(()=>{layer.SetActive(false);Cancel(ref check);++checkGeneration;});
+                var layer=Get<GameObject>(kind+"Layer");panels.OpenScoped(layer,owner);owner.Add(()=>{Cancel(ref check);++checkGeneration;});
                 Hook(owner,kind+"Cancel",()=>windows.CloseOverlay(kind));
                 if(kind=="nickname")
                 {

@@ -27,12 +27,11 @@ namespace AstralOath.Client.Arena
             this.toast = toast;
         }
 
-        internal void Open(BindingScope screen)
+        internal void Open(BindingScope screen, UIPanelBase.Panels panels)
         {
             this.screen = screen;
-            view.Show();
+            view.OpenScoped(panels,screen);
             view.Confirm.FeedbackSound = GameUiFeedback.Sound.Silent;
-            screen.Add(() => { if (view.Root) view.Hide(); });
             view.RoomName.SetTextWithoutNotify("");
             view.Locked.SetIsOnWithoutNotify(false);
             PasswordChanged(false);

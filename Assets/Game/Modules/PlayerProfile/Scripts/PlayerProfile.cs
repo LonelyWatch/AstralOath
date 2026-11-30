@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace AstralOath.Client.PlayerProfile
 {
-    public sealed class PlayerProfile:UIBaseView
+    public sealed class PlayerProfile:UIPanelBase
     {
         public const string Address="profile/window";
         public override string PrefabPath=>Address;

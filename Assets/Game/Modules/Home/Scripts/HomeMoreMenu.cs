@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace AstralOath.Client.Home
 {
-    public sealed class HomeMoreMenu : UIBaseView
+    public sealed class HomeMoreMenu : UIPanelBase
     {
         public const string Address = "home/more-menu";
         public override string PrefabPath => Address;
@@ -33,17 +33,16 @@ namespace AstralOath.Client.Home
         {
             const float duration = .16f;
             var drawer = Drawer;
-            var shade = Shade;
+            Shade.alpha = 1f;
             // The native drawer's travel is its 377-unit width in the 720-high layout.
             var hidden = new Vector2(drawer.rect.height * (377f / 720f), 0);
             double started = Time.realtimeSinceStartupAsDouble;
             float elapsed = 0;
-            while (!token.IsCancellationRequested && drawer && shade)
+            while (!token.IsCancellationRequested && drawer)
             {
                 float progress = Mathf.Clamp01(elapsed / duration);
                 float remaining = 1 - progress;
                 drawer.anchoredPosition = hidden * (remaining * remaining * remaining);
-                shade.alpha = progress;
                 if (progress >= 1) return;
                 await Task.Yield();
                 elapsed = (float)(Time.realtimeSinceStartupAsDouble - started);

@@ -74,7 +74,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         var result = new { playerName=row.GetString(0),playerRank=PlayerRank.Rules.Level(row.GetInt64(1)),opponentRank=70,
             winStreak=row.GetInt32(2),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
             highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, highest + 1), rankId = tower.Rank(highest),
-            stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= highest + 1 }) };
+            stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), heroAwakenings = s.Defenders.Select(d => d.Awakenings), s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= highest + 1 }) };
         await row.DisposeAsync();
         await tx.CommitAsync(ct);
         return result;
@@ -93,7 +93,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         var heroes = Decode<TowerHero[]>(rows.GetString(0));
         using var defense = JsonDocument.Parse(rows.GetString(1));
         return new { stage, defenderHeroIds = defense.RootElement.GetProperty("heroIds").Deserialize<string[]>(),
-            heroes = heroes.Select(h => new { h.InstanceId, h.HeroId, h.Level, h.Stars, h.Slot }) };
+            heroes = heroes.Select(h => new { h.InstanceId, h.HeroId, h.Level, h.Stars, h.Awakenings, h.Slot }) };
     }
 
     internal async Task<BattlePreviewInvitation> Challenge(string owner, int stage, TowerChallenge input, CancellationToken ct)

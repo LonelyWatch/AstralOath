@@ -92,45 +92,53 @@ namespace AstralOath.Editor
                     || n.StartsWith("roster_") || n.StartsWith("Stat ") || n.StartsWith("Total bonus"))
                     if (!item.GetComponent<CanvasGroup>()) item.gameObject.AddComponent<CanvasGroup>();
             }
+            BuildRoundActionButton();
+            BuildHeroSkillButton();
+            outer.Add(("overviewLevel",BuildOverviewLevel(overview)));
             Picture(overview,"Selected hero category",InventoryArt("_tap_select_blue"),0,.094f,.078f,.087f);
             Picture(overview,"Hero",RosterArt("icon_menu_hero"),.010f,.102f,.038f,.066f,true);
             var xp = Picture(overview,"XP rail",GrowthArt("_progress_bg"),.071f,.323f,.17f,.014f);
             var fill = Picture(xp.rectTransform,"Fill",GrowthArt("_progress_bar"),0,0,1,1);
+            fill.color=new Color32(146,109,62,255);
             fill.type=Image.Type.Filled;
             fill.fillMethod=Image.FillMethod.Horizontal;
             outer.Add(("heroGrowthXpFill",fill));
-            outer.Add(("heroGrowthXp",Text(overview,"Experience",null,20,.07f,.303f,.171f,.048f,Color.white,TextAlignmentOptions.Center)));
-            outer.Add(("growthImprintIcon",Picture(detail,"Imprint formation",null,.072f,.366f,.045f,.078f,true)));
-            outer.Add(("growthImprintTitle",Text(detail,"Imprint status",null,23,.119f,.36f,.094f,.094f,RosterMuted,wrap:true)));
+            outer.Add(("heroGrowthXp",Text(overview,"Experience",null,22,.07f,.307f,.171f,.048f,Color.white,TextAlignmentOptions.Center)));
+            var imprint=Picture(detail,"Imprint formation",null,.071f,.371f,.043f,.070f,true);
+            imprint.color=new Color32(87,87,87,255);
+            outer.Add(("growthImprintIcon",imprint));
+            Picture(detail,"Imprint locked",Art("cm_icon_etclock"),.099f,.408f,.013f,.036f,true);
+            Text(detail,"Imprint state","home.catalog.imprint.locked",25,.125f,.350f,.105f,.044f,new Color32(173,173,173,255));
+            outer.Add(("growthImprintTitle",Text(detail,"Imprint effects",null,23,.125f,.387f,.086f,.065f,
+                new Color32(136,136,136,255),TextAlignmentOptions.TopLeft,true)));
             var inspect=Button(Area(detail,"Inspect imprint",.214f,.367f,.034f,.066f),CommonArt("_btn_small_black"),Color.white);
-            Picture((RectTransform)inspect.transform,"Inspect",Art("cm_icon_etczoomer"),.16f,.16f,.68f,.68f,true);
+            Picture((RectTransform)inspect.transform,"Inspect",Art("cm_icon_etczoomer"),.16f,.16f,.68f,.68f,true).color=new Color32(144,144,144,255);
             outer.Add(("growthInspectImprint",inspect));
             for(int i=0;i<3;i++)
             {
-                var skill = Button(Area(overview,"Hero skill "+i,.073f+i*.057f,.486f,.051f,.105f),null,Color.clear);
-                outer.Add(("heroGrowthSkill"+i,skill));
-                outer.Add(("heroGrowthSkillArt"+i,Picture((RectTransform)skill.transform,"Skill",null,0,0,1,1,true)));
+                var skill=Prefab(overview,"HeroSkillButton",.0765f+i*.0564f,.488f,.0475f,.095f).GetComponent<BindingMap>();
+                skill.name="Hero skill "+i;
+                outer.Add(("heroGrowthSkill"+i,skill.Require<GameButton>("button")));
+                outer.Add(("heroGrowthSkillArt"+i,skill.Require<Image>("icon")));
+                outer.Add(("heroGrowthSkillSoul"+i,skill.Require<Image>("soul")));
             }
             var shelter=Area(overview,"Growth sanctuary",.071f,.612f,.172f,.074f);
-            Picture(shelter,"Sanctuary",GrowthArt("icon_quick_blessing"),.01f,.12f,.15f,.75f,true);
-            Text(shelter,"Caption",GrowthText+"goToShelter",24,.20f,.05f,.61f,.90f,RosterMuted,TextAlignmentOptions.Center);
-            Picture(shelter,"Right arrow",Art("cm_icon_etcarrow2"),.90f,.23f,.085f,.53f,true);
-            var profile=Picture(overview,"Hero profile",RosterArt("icon_menu_profile"),.073f,.825f,.029f,.056f,true);
-            profile.color=RosterMuted;
+            var shelterInk=new Color32(166,204,210,255);
+            Picture(shelter,"Sanctuary",GrowthArt("icon_quick_blessing"),-.092f,-.135f,.32f,1.48f,true).color=shelterInk;
+            Text(shelter,"Caption",GrowthText+"goToShelter",24,.20f,.05f,.61f,.90f,shelterInk,TextAlignmentOptions.Center);
+            Picture(shelter,"Right arrow",Art("cm_icon_etcarrow2"),.90f,.30f,.073f,.39f,true).color=shelterInk;
+            var disabledInk=new Color32(128,128,128,255);
+            Picture(overview,"Hero background collection",Art("icon_menu_bgpack"),.070f,.824f,.030f,.057f,true).color=disabledInk;
             var utilityIcons=new[]{CommonArt("cm_icon_etcleader"),GrowthArt("icon_menu_favorite"),InventoryArt("Bag/cm_icon_etclockun"),GrowthArt("icon_menu_share_chat")};
             for(int i=0;i<utilityIcons.Length;i++)
-                Picture(overview,"Hero action "+i,utilityIcons[i],.071f+i*.040f,.924f,.025f,.052f,true).color=RosterMuted;
-            string[] keys={"skill","level","imprint","awakening"};
-            string[] icons={"icon_menu_mura","icon_menu_heroup","hero_dedi_type2","icon_menu_awake"};
-            for(int i=0;i<keys.Length;i++)
             {
-                var button=Button(Area(overview,"Open "+keys[i],.387f+i*.073f,.810f,.065f,.134f),RosterArt("_btn_blue_r"),Color.white);
-                var buttonRect=(RectTransform)button.transform;
-                ((Image)button.targetGraphic).preserveAspect=true;
-                Picture(buttonRect,"Icon",GrowthArt(icons[i]),.22f,.16f,.56f,.59f,true);
-                Text(buttonRect,"Caption",GrowthText+keys[i],23,-.21f,.91f,1.42f,.35f,alignment:TextAlignmentOptions.Center);
-                outer.Add(("growthOpen"+keys[i],button));
+                Picture(overview,"Hero action "+i,utilityIcons[i],.071f+i*.050f,.916f,.025f,.052f,true).color=disabledInk;
+                if(i>0) Paint(Area(overview,"Action divider "+i,.056f+i*.050f,.923f,.00065f,.036f),null,new Color32(120,120,120,25));
             }
+            string[] keys={"skill","level","imprint","awakening"};
+            var icons=new[]{GrowthArt("icon_menu_mura"),GrowthArt("icon_menu_heroup"),InventoryArt("Catalog/hero_dedi_p_1234"),GrowthArt("icon_menu_awake")};
+            for(int i=0;i<keys.Length;i++)
+                outer.Add(("growthOpen"+keys[i],PlaceRoundAction(overview,.387f+i*.073f,icons[i],keys[i])));
             overview.gameObject.SetActive(false);
             var tooltip=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(CommonUiPrefabs.PanelPath),root);
             tooltip.SetActive(false);
@@ -167,8 +175,6 @@ namespace AstralOath.Editor
                 rows.Add((key,image));
                 return image;
             }
-            void Hit(RectTransform parent,string key,float x,float y,float w,float h)
-                =>rows.Add((key,Button(Area(parent,key,x,y,w,h),null,Color.clear)));
             void ActionButton(RectTransform parent,string key,string prefab,float x,float y,float w,float h,string caption)
             {
                 var action=CommonButton(parent,prefab,GrowthText+caption,x,y,w,h);
@@ -190,65 +196,162 @@ namespace AstralOath.Editor
             var level=Area(page,"Level and promotion",0,.09f,1,.91f);
             Obj("training",level);
             rows.Add(("trainingControls",level.gameObject.AddComponent<CanvasGroup>()));
-            Paint(Area(level,"Item list backing",.754f,0,.246f,1),null,Black(.68f));
-            Paint(Area(level,"Stats divider",.252f,.027f,.001f,.94f),null,new Color32(166,129,74,114));
-            Label(level,"identity",.021f,.014f,.219f,.065f,25);
-            Label(level,"name",.021f,.084f,.219f,.085f,49);
-            Rule(level,.019f,.169f,.219f);
-            Label(level,"stars",.021f,.180f,.215f,.06f,37,ink:new Color32(254,184,48,255));
-            Label(level,"level",.021f,.243f,.21f,.08f,43,ink:RosterLevelColor);
-            Rule(level,.019f,.318f,.219f);
-            Picture(level,"Combat power",RosterArt("cm_icon_etcbp"),.022f,.342f,.020f,.046f,true);
-            Label(level,"powerLabel",.047f,.331f,.076f,.070f,37);
-            Label(level,"powerValues",.117f,.331f,.132f,.070f,37,TextAlignmentOptions.MidlineRight).richText=true;
-            Label(level,"statsNames",.023f,.411f,.087f,.334f,30,TextAlignmentOptions.TopLeft,RosterMuted).lineSpacing=9;
-            Label(level,"statsValues",.102f,.411f,.144f,.334f,30,TextAlignmentOptions.TopRight,Color.white).lineSpacing=9;
-            Rule(level,.019f,.752f,.22f);
-            Label(level,"cap",.021f,.765f,.219f,.078f,32,ink:RosterLevelColor);
-            Icon(level,"trainingImprint",.022f,.861f,.049f,.078f);
-            Label(level,"trainingImprintStat",.073f,.853f,.142f,.087f,26,TextAlignmentOptions.MidlineLeft,RosterMuted,true);
+            // At half-resolution the footage is 1232 x 600. Keep both stat columns anchored
+            // to the left edge at every aspect ratio, sharing the CSB's 720-unit height.
+            var statPanel=BagArea(level,"Growth comparison",0,0,380,655);
+            // The shared hero-detail stage keeps this source vignette beneath the unit_up
+            // controls (hero_detail_base/_grow_s: center X=136, 20x37.25 by 113x3.53).
+            var sideVignette=Picture(statPanel,"Training left vignette",RosterArt("SourceShadows/_grow_s"),0,0,0,0);
+            var shadeRect=sideVignette.rectTransform;
+            shadeRect.anchorMin=shadeRect.anchorMax=new Vector2(0,.50f);
+            shadeRect.pivot=new Vector2(.5f,.5f);
+            shadeRect.sizeDelta=new Vector2(745f,399f)*BagDesignScale;
+            shadeRect.anchoredPosition=new Vector2(136f*BagDesignScale,0);
+            shadeRect.localRotation=Quaternion.Euler(0,0,90);
+            sideVignette.color=new Color(1f,1f,1f,.54f);
+            var increaseArt=InventoryArt("Equipment/Management/cm_icon_etcarrow");
+            var orange=new Color32(255,141,15,255);
+            var statInk=new Color32(181,183,186,255);
+            var trainingRuleColor=new Color32(168,119,66,175);
+            const float panelW=316.6667f,panelH=545.8333f;
+            GameText StatLabel(string key,float x,float y,float w,float h,float size,TextAlignmentOptions align,Color tint)
+                =>Label(statPanel,key,x/panelW,(y-54f)/panelH,w/panelW,h/panelH,size,align,tint);
+            Image StatArrow(string key,float x,float y,float w,float h)
+            {
+                var icon=Icon(statPanel,key,(x+(w-h)*.5f)/panelW,(y+(h-w)*.5f-54f)/panelH,h/panelW,w/panelH,increaseArt);
+                icon.rectTransform.localRotation=Quaternion.Euler(0,0,90);
+                icon.color=new Color32(255,120,0,255);
+                return icon;
+            }
+            void StatLine(string name,float y)
+            {
+                var line=Picture(statPanel,name,CommonArt("_bar_1"),21/panelW,(y-54f-4)/panelH,277/panelW,8/panelH);
+                line.type=Image.Type.Sliced;
+                line.color=trainingRuleColor;
+            }
+            var sideRule=Picture(statPanel,"Stats divider",Art("_bar_4"),.99f,.028f,.011f,.94f);
+            var sideRect=sideRule.rectTransform;
+            sideRect.anchorMin=sideRect.anchorMax=new Vector2(1,.505f);
+            sideRect.sizeDelta=new Vector2(924,16);
+            sideRect.localRotation=Quaternion.Euler(0,0,90);
+            sideRule.type=Image.Type.Sliced;
+            sideRule.color=trainingRuleColor;
+            Icon(statPanel,"trainingElement",.089f,.032f,.071f,.046f);
+            StatLabel("identity",54,68,69,30,27,TextAlignmentOptions.MidlineLeft,statInk);
+            Icon(statPanel,"trainingRole",.380f,.033f,.069f,.044f);
+            StatLabel("trainingRoleName",146,68,95,30,27,TextAlignmentOptions.MidlineLeft,statInk);
+            StatLabel("name",27,96,257,44,56,TextAlignmentOptions.MidlineLeft,Color.white).fontStyle=FontStyles.Bold;
+            StatLine("Name divider",146);
+            rows.Add(("currentGrade", GradeRow(level,"Current grade",.021f,.180f,.085f,.06f)));
+            Icon(level,"gradeArrow",.123f,.185f,.012f,.05f,Art("cm_icon_etcarrow2")).color=RosterLevelColor;
+            rows.Add(("nextGrade", GradeRow(level,"Promoted grade",.154f,.180f,.085f,.06f)));
+            StatLabel("level",26,182,117,36,44,TextAlignmentOptions.MidlineLeft,orange).fontStyle=FontStyles.Bold;
+            StatArrow("levelArrow",150,193,15,17);
+            StatLabel("levelAfter",223,182,88,36,44,TextAlignmentOptions.MidlineLeft,orange).fontStyle=FontStyles.Bold;
+            StatLine("Level divider",229);
+            Picture(statPanel,"Combat power",RosterArt("cm_icon_etcbp"),28/panelW,185/panelH,24/panelW,24/panelH,true);
+            StatLabel("powerLabel",54,236,88,33,32,TextAlignmentOptions.MidlineLeft,Color.white);
+            var trainingNumberFont=FormationPowerFont();
+            var trainingNumberInk=CombatPowerInk(trainingNumberFont);
+            foreach(bool projected in new[]{false,true})
+            {
+                var power=StatLabel(projected?"powerAfter":"powerValues",projected?241:118,234,projected?99:97,39,
+                    40,projected?TextAlignmentOptions.MidlineLeft:TextAlignmentOptions.MidlineRight,projected?orange:Color.white);
+                power.font=trainingNumberFont;
+                power.fontSharedMaterial=trainingNumberInk;
+                power.overflowMode=TextOverflowModes.Overflow;
+            }
+            StatArrow("powerArrow",223,247,11,13);
+            for(int stat=1;stat<=9;stat++)
+            {
+                float y=271+(stat-1)*19.5f;
+                StatLabel("statName"+stat,27,y,107,23,25,TextAlignmentOptions.MidlineLeft,statInk);
+                StatLabel("statBefore"+stat,127,y,88,23,26,TextAlignmentOptions.MidlineRight,statInk);
+                StatArrow("statArrow"+stat,224,y+6,9,11);
+                StatLabel("statAfter"+stat,241,y,70,23,26,TextAlignmentOptions.MidlineLeft,orange);
+            }
+            StatLine("Stat divider",462);
+            StatLabel("capLabel",27,470,83,35,29,TextAlignmentOptions.MidlineLeft,orange).fontStyle=FontStyles.Bold;
+            StatLabel("cap",111,469,37,35,39,TextAlignmentOptions.MidlineLeft,orange).fontStyle=FontStyles.Bold;
+            StatArrow("capArrow",150,480,15,16);
+            StatLabel("capAfterLabel",177,470,83,35,29,TextAlignmentOptions.MidlineLeft,orange).fontStyle=FontStyles.Bold;
+            StatLabel("capAfter",267,469,45,35,39,TextAlignmentOptions.MidlineLeft,orange).fontStyle=FontStyles.Bold;
+            Icon(statPanel,"trainingImprint",.187f,.825f,.148f,.085f).color=new Color32(100,100,100,255);
+            Picture(statPanel,"Memory imprint lock",Art("cm_icon_etclock"),.294f,.855f,.056f,.044f,true);
+            StatLabel("trainingImprintStat",21,546,124,38,25,TextAlignmentOptions.Center,statInk);
+            var materialsPanel=BagRightArea(level,"Growth materials",0,0,364,655);
+            Paint(Area(materialsPanel,"Item list backing",0,0,1,1),null,Black(.76f));
             foreach(bool previous in new[]{true,false})
             {
                 string name=previous?"previousTrainingHero":"nextTrainingHero";
-                var rect=Area(level,name,previous?.250f:.680f,.252f,.079f,.225f);
+                // On the recorded canvas the arrows sit 40/42 px inside the space between
+                // the sidebars. Anchoring to each inner edge keeps the hit areas clear at 4:3.
+                float sidebarWidth=previous?panelW:364f/1.2f;
+                float center=previous?sidebarWidth+40f:-42f;
+                var rect=Area(previous?statPanel:materialsPanel,name,(center-48f)/sidebarWidth,.252f,96f/sidebarWidth,.225f);
                 rows.Add((name,Button(rect,null,Color.clear)));
                 var arrow=Picture(rect,"Arrow",GrowthArt("_cm_arrow_big"),0,0,1,1,true);
                 if(previous)arrow.rectTransform.localScale=new Vector3(-1,1,1);
             }
             Picture(level,"Information",Art("cm_icon_etcinfor"),.490f,.734f,.022f,.041f,true).color=new Color32(164,169,174,185);
             Label(level,"trainingHint",.290f,.764f,.43f,.057f,24,TextAlignmentOptions.Center,new Color32(180,183,185,208));
-            Label(level,"itemHeading",.771f,.012f,.209f,.06f,28,ink:RosterLevelColor);
-            Rule(level,.768f,.076f,.218f);
+            Label(materialsPanel,"itemHeading",.055f,.009f,.90f,.060f,27,ink:new Color32(179,147,98,255));
+            var materialRule=Picture(materialsPanel,"Material list divider",CommonArt("_bar_1"),.05f,.066f,.90f,.019f);
+            materialRule.type=Image.Type.Sliced;
+            materialRule.color=trainingRuleColor;
             for (int i=0;i<4;i++)
             {
-                float y=.101f+i*.181f;
-                var row=Area(level,"Material "+i,.766f,y,.221f,.164f);
+                float y=.104f+i*.183f;
+                var row=Area(materialsPanel,"Material "+i,.049f,y,.908f,.171f);
                 var choose=Button(row,CommonArt("_btn_small_black"),Color.white);
+                choose.transition=Selectable.Transition.None;
                 rows.Add(("row"+i,choose));
-                Icon(row,"materialIcon"+i,.036f,.106f,.238f,.77f);
-                Label(row,"materialName"+i,.292f,.085f,.403f,.79f,31,wrap:true);
-                Label(row,"stock"+i,.688f,.09f,.30f,.80f,24,TextAlignmentOptions.Center,wrap:true).richText=true;
+                rows.Add(("stockGroup"+i,row.gameObject.AddComponent<CanvasGroup>()));
+                var itemArea=Area(row,"Item",.055f,.148f,.224f,.682f);
+                Icon(itemArea,"materialFrame"+i,0,0,1,1);
+                Icon(itemArea,"materialIcon"+i,.055f,.055f,.89f,.89f);
+                var penguin=Prefab(itemArea,"PlayerAvatar",0,0,1,1).GetComponent<BindingMap>();
+                rows.Add(("materialFace"+i,penguin));
+                Label(row,"materialName"+i,.314f,.125f,.337f,.432f,26,wrap:true);
+                Label(row,"materialExp"+i,.314f,.442f,.382f,.347f,32);
+                if(i<3)
+                {
+                    var flowerRule=Picture(row,"Bloom row divider",CommonArt("_bar_2"),0,.97f,.98f,.072f);
+                    flowerRule.type=Image.Type.Sliced;
+                    flowerRule.color=new Color32(146,109,62,76);
+                    rows.Add(("bloomRowRule"+i,flowerRule));
+                }
+                var sep=Picture(row,"Stock divider",CommonArt("_bar_2"),.720f,.49f,0,0);
+                sep.type=Image.Type.Sliced;
+                sep.rectTransform.sizeDelta=new Vector2(120,9);
+                sep.rectTransform.localRotation=Quaternion.Euler(0,0,90);
+                sep.color=new Color32(146,109,62,127);
+                Label(row,"stockCaption"+i,.766f,.175f,.222f,.37f,24,ink:statInk);
+                Label(row,"stock"+i,.766f,.441f,.225f,.36f,29).overflowMode=TextOverflowModes.Overflow;
             }
-            var penguins=Area(level,"Selected penguins",.346f,.403f,.31f,.36f);
+            var penguins=BagArea(level,"Selected penguins",-222,196,480,290,.5f);
             Obj("penguins",penguins);
-            Label(penguins,"gainedExperience",0,-.27f,1,.24f,39,TextAlignmentOptions.Center,RosterLevelColor);
-            Picture(penguins,"Experience rail",GrowthArt("_progress_bg"),0,.13f,1,.066f);
-            var projectedExperience=Picture(penguins,"Projected experience",GrowthArt("_progress_bar"),.006f,.145f,.988f,.034f);
+            Label(penguins,"gainedExperience",0,.025f,.93f,.161f,37,TextAlignmentOptions.Center,orange).fontStyle=FontStyles.Bold;
+            Picture(penguins,"Experience rail",GrowthArt("_progress_bg"),.013f,.374f,.928f,.041f);
+            var projectedExperience=Picture(penguins,"Projected experience",GrowthArt("_progress_bar"),.016f,.378f,.925f,.033f);
             projectedExperience.type=Image.Type.Filled;
             projectedExperience.fillMethod=Image.FillMethod.Horizontal;
             rows.Add(("progressRail",projectedExperience));
-            Label(penguins,"progress",.07f,-.013f,.81f,.14f,24,TextAlignmentOptions.Center);
-            var badge=Picture(penguins,"Level gain badge",GrowthArt("_upgrade_num_orange2"),.905f,.061f,.143f,.17f);
+            Label(penguins,"progress",.098f,.328f,.71f,.135f,24,TextAlignmentOptions.Center);
+            var badge=Picture(penguins,"Level gain badge",GrowthArt("_upgrade_num_orange2"),.868f,.325f,.130f,.128f);
             rows.Add(("gainBadge",badge.gameObject));
-            var bonus=Label(penguins,"levelGain",.905f,.060f,.143f,.17f,26,TextAlignmentOptions.Center,Color.white);
+            var bonus=Label(penguins,"levelGain",.868f,.325f,.130f,.128f,26,TextAlignmentOptions.Center,Color.white);
             bonus.fontStyle=FontStyles.Bold;
             for(int i=0;i<3;i++)
             {
-                var slot=Area(penguins,"Remove ingredient "+i,.17f+i*.218f,.23f,.209f,.70f);
+                var slot=Area(penguins,"Remove ingredient "+i,.151f+i*.230f,.505f,.202f,.422f);
                 var remove=Button(slot,GrowthArt("cm_material_slot"),Color.white);
+                remove.transition=Selectable.Transition.None;
                 rows.Add(("remove"+i,remove));
-                Icon(slot,"chosenIcon"+i,.06f,0,.88f,.71f);
-                Label(slot,"chosenCount"+i,0,.70f,1,.30f,27,TextAlignmentOptions.Center);
+                var face=Prefab(slot,"PlayerAvatar",.06f,.027f,.88f,.673f).GetComponent<BindingMap>();
+                rows.Add(("chosenFace"+i,face));
+                rows.Add(("chosenIcon"+i,face.Require<Image>("portrait")));
+                Label(slot,"chosenCount"+i,0,.711f,1,.268f,25,TextAlignmentOptions.Center);
             }
             var promotion=Area(level,"Selected bloom",.365f,.365f,.27f,.409f);
             Obj("promote",promotion);
@@ -266,29 +369,74 @@ namespace AstralOath.Editor
 
             var skills=Area(page,"Enhance skills",0,.09f,1,.91f);
             Obj("skillPage",skills);
-            Paint(Area(skills,"Skill description backing",.723f,0,.277f,1),null,Black(.75f));
+            // unit_skill_renewal.csb anchors this group to the right and scales it with viewport height.
+            var skillColumn=Area(skills,"Right skill column",0,0,1,1);
+            skillColumn.anchorMin=skillColumn.anchorMax=new Vector2(1,.5f);
+            skillColumn.pivot=new Vector2(1,.5f);
+            skillColumn.sizeDelta=new Vector2(864,1092);
+            skillColumn.anchoredPosition=Vector2.zero;
+            var fit=skillColumn.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio=864f/1092f;
+            fit.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;
+            skillColumn.anchorMin=new Vector2(1,0);
+            skillColumn.anchorMax=Vector2.one;
+            skillColumn.sizeDelta=new Vector2(skillColumn.sizeDelta.x,0);
+            Paint(Area(skillColumn,"Skill description backing",.224f,0,.776f,1),null,Black(.75f));
+
+            BuildHeroSkillButton();
+            const string hudArt="Assets/Game/Modules/BattleScene/Res/Textures/Hud/";
+            var copperRim=Load<Sprite>(hudArt+"_cm_skill_frm.png");
+            var selectionArt=Load<Sprite>(hudArt+"cm_select_skill.png");
             for(int i=0;i<3;i++)
             {
-                var button=Button(Area(skills,"Choose skill "+i,.659f,.026f+i*.159f,.062f,.142f),null,Color.clear);
-                rows.Add(("skill"+i,button));
-                Icon((RectTransform)button.transform,"skillIcon"+i,0,0,1,1);
+                var slot=Prefab(skillColumn,"HeroSkillButton",.044f,.044f+i*.153f,.155f,.124f);
+                slot.name="Choose skill "+i;
+                var shared=slot.GetComponent<BindingMap>();
+                rows.Add(("skill"+i,shared.Require<GameButton>("button")));
+                var icon=shared.Require<Image>("icon");
+                Place(icon.rectTransform,.015f,.015f,.97f,.97f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(icon.rectTransform);
+                rows.Add(("skillIcon"+i,icon));
+                Icon(slot,"skillRim"+i,-.03f,-.035f,1.06f,1.07f,copperRim);
+                var selection=Icon(slot,"skillSelection"+i,-.082f,-.094f,1.164f,1.188f,selectionArt);
+                selection.enabled=i==0;
+                var soul=shared.Require<Image>("soul");
+                rows.Add(("skillBurn"+i,soul));
             }
-            Icon(skills,"currentIcon",.733f,.035f,.058f,.125f);
-            Label(skills,"skillName",.792f,.019f,.16f,.090f,36);
-            Label(skills,"skillSoul",.792f,.112f,.199f,.067f,23);
-            Rule(skills,.732f,.18f,.255f);
-            Label(skills,"skillText",.738f,.193f,.24f,.41f,25,TextAlignmentOptions.TopLeft,RosterMuted,true);
-            rows.Add(("skillFooterRule",Rule(skills,.732f,.718f,.255f).rectTransform));
-            Label(skills,"skillRanks",.738f,.639f,.243f,.16f,23,TextAlignmentOptions.TopLeft,Color.white,true);
-            Hit(skills,"skillDetails",.952f,.026f,.041f,.092f);
-            Picture(skills,"Switch skill backing",RosterArt("_btn_blue_r"),.957f,.032f,.030f,.065f,true).color=new Color32(62,65,66,245);
-            Picture(skills,"Switch skill information",GrowthArt("change_icon"),.962f,.044f,.020f,.040f,true).color=new Color32(202,199,191,255);
+            Icon(skillColumn,"currentIcon",.249f,.033f,.150f,.108f);
+            Label(skillColumn,"skillName",.404f,.025f,.455f,.073f,32);
+            Label(skillColumn,"skillSoul",.404f,.110f,.288f,.055f,24,ink:new Color32(82,164,228,255));
+            Label(skillColumn,"skillCooldown",.654f,.110f,.282f,.055f,24,TextAlignmentOptions.MidlineRight);
+            Icon(skillColumn,"skillClock",.932f,.110f,.041f,.054f,CommonArt("cm_icon_etctime_b"));
+            Image SkillRule(string name,float y)
+            {
+                var line=Picture(skillColumn,name,CommonArt("_bar_2"),.248f,y,.739f,.014f);
+                line.type=Image.Type.Sliced;
+                line.color=new Color32(203,199,193,135);
+                return line;
+            }
+            rows.Add(("skillHeadDivider",SkillRule("Skill header divider",.176f)));
+            rows.Add(("skillFooterRule",SkillRule("Skill footer divider",.626f).rectTransform));
+            var description=Label(skillColumn,"skillText",.261f,.198f,.708f,.423f,26,
+                TextAlignmentOptions.TopLeft,new Color32(164,164,164,255),true);
+            description.richText=true;
+            var next=Area(skillColumn,"Next enhancement",.243f,.653f,.72f,.077f);
+            Obj("nextRank",next);
+            Icon(next,"nextRankBadge",0,.07f,.107f,.82f,GrowthArt("_skillup_bg_un"));
+            Label(next,"nextRankNumber",0,.05f,.107f,.82f,24,TextAlignmentOptions.Center,new Color32(180,179,178,255));
+            Label(next,"skillRanks",.135f,0,.86f,.94f,24,TextAlignmentOptions.MidlineLeft,new Color32(169,168,168,255),true);
+            var details=Button(Area(skillColumn,"Switch skill information",.880f,.023f,.092f,.074f),
+                CommonArt("_btn_small_black"),Color.white);
+            PressSprites(details,CommonArt("_btn_small_black"),CommonArt("_btn_small_black_p"));
+            rows.Add(("skillDetails",details));
+            Picture((RectTransform)details.transform,"Switch",GrowthArt("change_icon"),.17f,.21f,.66f,.56f,true)
+                .color=new Color32(184,183,184,255);
             var skillGold=AssetDatabase.FindAssets("token_gold t:Sprite").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Sprite>).FirstOrDefault();
             for(int i=0;i<7;i++)
             {
-                var cost=Area(skills,"Enhancement cost "+(i+1),.732f,.19f+i*.08f,.256f,.076f);
+                var cost=Area(skillColumn,"Enhancement cost "+(i+1),.248f,.19f+i*.08f,.74f,.076f);
                 Obj("costRow"+i,cost);
-                Icon(cost,"costBadge"+i,.00f,.05f,.100f,.69f,GrowthArt("_skillup_bg_un"));
+                Icon(cost,"costBadge"+i,0,.05f,.100f,.69f,GrowthArt("_skillup_bg_un"));
                 Label(cost,"costRank"+i,0,.06f,.100f,.66f,22,TextAlignmentOptions.Center);
                 Label(cost,"costEffect"+i,.12f,0,.42f,.89f,22,ink:RosterMuted,wrap:true);
                 Icon(cost,"costMolaIcon"+i,.58f,.015f,.091f,.60f);
@@ -296,11 +444,11 @@ namespace AstralOath.Editor
                 Icon(cost,"costGoldIcon"+i,.77f,.02f,.09f,.59f,skillGold);
                 Label(cost,"costGold"+i,.706f,.52f,.222f,.42f,21,TextAlignmentOptions.Center);
             }
-            Icon(skills,"molaIcon",.793f,.733f,.034f,.088f);
-            Icon(skills,"goldIcon",.849f,.733f,.034f,.088f,skillGold);
-            Label(skills,"molaCost",.775f,.795f,.073f,.054f,24,TextAlignmentOptions.Center);
-            Label(skills,"skillGold",.829f,.795f,.073f,.054f,24,TextAlignmentOptions.Center);
-            ActionButton(skills,"skillSubmit","ConfirmButton",.762f,.86f,.204f,.10f,"skill");
+            Icon(skillColumn,"molaIcon",.482f,.718f,.122f,.097f);
+            Icon(skillColumn,"goldIcon",.646f,.720f,.117f,.092f,skillGold);
+            Label(skillColumn,"molaCost",.443f,.787f,.20f,.064f,28,TextAlignmentOptions.Center);
+            Label(skillColumn,"skillGold",.605f,.787f,.20f,.064f,28,TextAlignmentOptions.Center);
+            ActionButton(skillColumn,"skillSubmit","ConfirmButton",.322f,.855f,.594f,.108f,"skill");
             var skillFx=Area(skills,"Skill enhancement light",0,0,1,1).gameObject.AddComponent<MerurinClaimEffect>();
             string skillFxPath=InventoryTextures+"Growth/ui_skill_enchant_eff";
             skillFx.Configure(Load<Texture2D>(skillFxPath+".png"),Load<TextAsset>(skillFxPath+".bytes"));
@@ -316,7 +464,9 @@ namespace AstralOath.Editor
             rows.Add(("zodiacSky",sky));
             Icon(awaken,"awakeningFace",.014f,.030f,.064f,.151f);
             Label(awaken,"awakeningIdentity",.085f,.043f,.19f,.058f,24,ink:RosterMuted);
-            Label(awaken,"awakeningTitle",.084f,.094f,.223f,.083f,41);
+            var awakeningName=Label(awaken,"awakeningTitle",.084f,.094f,.223f,.083f,41);
+            var awakeningStars=GradeRow(awakeningName.rectTransform,"Awakening grade",0,0,.36f,1);
+            rows.Add(("awakeningGrade",awakeningStars));
             Rule(awaken,.014f,.195f,.215f);
             Icon(awaken,"awakeningSign",.014f,.221f,.035f,.072f);
             Label(awaken,"awakeningSignName",.056f,.222f,.12f,.064f,33);
@@ -378,8 +528,24 @@ namespace AstralOath.Editor
             Obj("result",result);
             var dismiss=Button(result,null,Color.clear); dismiss.KeepBrightnessOnPress=true;
             rows.Add(("closeResult",dismiss));
-            Paint(Area(result,"Midnight underlay",0,.16f,1,.677f),null,new Color32(9,18,31,244));
-            Paint(Area(result,"Result strip",0,.16f,1,.677f),Art("Draft/renew_popup_bg_2_alpha"),Color.white);
+            const float stripHeight=491f/720f;
+            const float stripTop=(1f-stripHeight)*.5f;
+            Paint(Area(result,"Midnight underlay",0,stripTop,1,stripHeight),null,new Color32(9,18,31,244));
+            var strip=Paint(Area(result,"Result strip",0,stripTop,1,stripHeight),
+                Art("Draft/renew_popup_bg_2_alpha"),Color.white,false,true);
+            strip.pixelsPerUnitMultiplier=1f/1.5f;
+            // Only the outer eight texels contain the translucent white rules.
+            // In a Linear canvas they composite much brighter than the source. Keep the blue body at full strength.
+            foreach (bool topEdge in new[]{true,false})
+            {
+                var edge=Area(strip.rectTransform,topEdge?"Upper rim tone":"Lower rim tone",0,0,1,0);
+                edge.anchorMin=new Vector2(0,topEdge?1:0);
+                edge.anchorMax=new Vector2(1,topEdge?1:0);
+                edge.pivot=new Vector2(.5f,topEdge?1:0);
+                edge.sizeDelta=new Vector2(0,9f*1.5f);
+                edge.anchoredPosition=Vector2.zero;
+                Paint(edge,null,new Color(0,0,0,PlayerSettings.colorSpace==ColorSpace.Linear?.816f:0));
+            }
             var deco=Picture(result,"Portrait stars",GrowthArt("dlg_promote_deco1"),.0f,.18f,.32f,.65f);
             deco.color=new Color32(255,255,255,125);
             var corner=Picture(result,"Bottom stars",GrowthArt("renew_glow_quick_deco_2"),.58f,.51f,.405f,.30f);
@@ -393,28 +559,34 @@ namespace AstralOath.Editor
             resultLive.material=portraitFeather;
             resultLive.raycastTarget=false;
             rows.Add(("resultLive",resultLive));
-            Label(result,"resultTitle",.350f,.185f,.51f,.102f,48);
+            var title=Label(result,"resultTitle",.350f,.185f,.51f,.102f,46);
+            var titleStroke=FontOutlinePreset(Home+"Res/Materials/GrowthResultEmphasis.mat",font,Color.white,.18f);
+            var bodyStroke=FontOutlinePreset(Home+"Res/Materials/GrowthResultBody.mat",font,new Color32(26,26,26,255),.17f);
+            title.fontSharedMaterial=titleStroke;
             Rule(result,.345f,.275f,.42f);
-            Label(result,"resultDescription",.35f,.299f,.49f,.066f,25,ink:RosterMuted);
+            Label(result,"resultDescription",.35f,.299f,.49f,.066f,25,ink:RosterMuted).fontSharedMaterial=bodyStroke;
             Paint(Area(result,"Level highlight",.283f,.385f,.558f,.085f),
                 InventoryArt("Equipment/Management/_gradient_side"),new Color32(49,85,120,150));
-            Label(result,"resultRankCaption",.349f,.391f,.145f,.072f,34);
-            Label(result,"resultRank",.486f,.390f,.135f,.077f,44,TextAlignmentOptions.MidlineRight,RosterLevelColor).richText=true;
+            Label(result,"resultRankCaption",.349f,.391f,.145f,.072f,34).fontSharedMaterial=titleStroke;
+            var resultRank=Label(result,"resultRank",.462f,.390f,.135f,.077f,44,TextAlignmentOptions.MidlineRight,RosterLevelColor);
+            resultRank.richText=true;
+            resultRank.fontStyle=FontStyles.Bold;
+            resultRank.characterSpacing=-4;
             var gainColor=new Color32(197,143,66,255);
             var gainSprite=RosterArt("cm_icon_etccompu");
             Icon(result,"resultRankArrow",.630f,.412f,.009f,.025f,gainSprite);
-            Label(result,"resultRankGain",.646f,.390f,.093f,.077f,40,ink:gainColor);
+            Label(result,"resultRankGain",.646f,.390f,.093f,.077f,40,ink:gainColor).fontStyle=FontStyles.Bold;
             var statIcons=new[]{RosterArt("cm_icon_etcbp"),InventoryArt("Equipment/cm_icon_stat_att"),
                 InventoryArt("Equipment/cm_icon_stat_def"),InventoryArt("Equipment/cm_icon_stat_max_hp")};
             for(int i=0;i<4;i++)
             {
                 float top=.50f+i*.044f;
                 Picture(result,"Stat icon "+i,statIcons[i],.349f,top,.016f,.036f,true).color=RosterMuted;
-                Label(result,"resultName"+i,.368f,top,.099f,.04f,28,ink:RosterMuted);
-                Label(result,"resultBefore"+i,.469f,top,.078f,.04f,29,TextAlignmentOptions.MidlineRight,RosterMuted);
+                Label(result,"resultName"+i,.368f,top,.099f,.04f,28,ink:RosterMuted).fontSharedMaterial=bodyStroke;
+                Label(result,"resultBefore"+i,.469f,top,.078f,.04f,29,TextAlignmentOptions.MidlineRight,RosterMuted).fontSharedMaterial=bodyStroke;
                 Label(result,"resultAfter"+i,.555f,top,.073f,.04f,29,ink:RosterLevelColor);
                 Icon(result,"resultDeltaArrow"+i,.630f,top+.010f,.008f,.018f,gainSprite);
-                Label(result,"resultBonus"+i,.646f,top,.083f,.04f,28,ink:gainColor);
+                Label(result,"resultBonus"+i,.646f,top,.083f,.04f,28,ink:gainColor).fontSharedMaterial=bodyStroke;
             }
             Text(result,"Close",GrowthText+"close",23,.3f,.936f,.4f,.055f,RosterMuted,TextAlignmentOptions.Center);
             // dlg_promote_levelup / CENTER / content / n_eff is at (640,374)

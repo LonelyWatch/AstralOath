@@ -22,7 +22,7 @@ namespace AstralOath.Client.Home
         private readonly Func<CancellationToken, Task<HeroInventorySnapshot>> fetch;
         private readonly Func<Task> goHome;
         private readonly Dictionary<string, HomeHeroArt.Hero> artwork;
-        private readonly Sprite star;
+        private readonly Sprite star, awakenedStar;
         private readonly HomeHeroArt.GrowthCircle growthCircle;
         private readonly HomeHeroArt.PromotionStar promotionStar;
         private readonly HomeHeroArt.Constellations constellations;
@@ -33,6 +33,7 @@ namespace AstralOath.Client.Home
         private List<Card> cards => roster ? rosterCards : bagCards;
 
         private BindingScope screen;
+        private UIPanelBase.Panels panels;
         private HeroInventorySnapshot snapshot;
         private HeroInventoryItem[] visible = Array.Empty<HeroInventoryItem>();
         private HeroInventoryItem selected;
@@ -62,6 +63,7 @@ namespace AstralOath.Client.Home
             this.portraitSources = portraitSources;
             artwork = art.heroes.ToDictionary(item => item.id, StringComparer.Ordinal);
             star = art.star;
+            awakenedStar = art.awakenedStar;
             growthCircle=art.growthCircle;
             promotionStar=art.promotionStar;
             constellations=art.constellations;
@@ -73,7 +75,7 @@ namespace AstralOath.Client.Home
             {
                 equipment = new EquipmentInventoryBinder(view.Root.GetComponent<BindingMap>(),locale,equipmentApi,readEquipment,
                     () => snapshot?.heroes ?? Array.Empty<HeroInventoryItem>(), () => selected, EquipmentHeroName,
-                    BaseStats, id => artifacts?.EquippedStats(id) ?? (0,0), EquipmentWearerPortrait, OnArtifactsChanged);
+                    BaseStats, id => artifacts?.EquippedStats(id) ?? (0,0), EquipmentWearerPortrait, OnArtifactsChanged, star, awakenedStar);
                 if (artifacts != null)
                     equipment.ConfigureCombatPower(id => artifacts.EquippedProgress(id));
             }
@@ -85,6 +87,7 @@ namespace AstralOath.Client.Home
             ArtifactInventorySnapshot initialArtifacts, EquipmentInventorySnapshot initialEquipment = null)
         {
             screen = scope;
+            panels = new UIPanelBase.Panels(scope.Token);
             this.roster = roster;
             expanded = false;
             tab = Tab.Heroes;
@@ -399,9 +402,10 @@ namespace AstralOath.Client.Home
                 int column = itemIndex % columns;
                 bool active = compact && itemIndex == selectedIndex;
                 if (compact)
-                    focusedRoster.PlaceCard(card.Root, itemIndex);
+                    FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height);
                 else
                 {
+                    if (roster) FocusedRosterPresentation.SetDepth(card.Root, 0f);
                     card.Root.anchorMin = new Vector2((float)column / columns, 1);
                     card.Root.anchorMax = new Vector2((float)(column + 1) / columns, 1);
                     card.Root.pivot = new Vector2(.5f, 1f);
@@ -409,7 +413,7 @@ namespace AstralOath.Client.Home
                     card.Root.anchoredPosition = new Vector2(0f, -(itemIndex / columns) * height);
                     card.Root.localScale = Vector3.one;
                 }
-                card.Display(item, Name(item), Level(item), art, star, active);
+                card.Display(item, Name(item), Level(item), art, star, awakenedStar, active, roster ? OwnedHeroPower(item) : 0);
                 if (!roster)
                 {
                     card.DisplayArtifact(artifacts?.EquippedCard(item.instanceId) ?? default);
@@ -429,7 +433,6 @@ namespace AstralOath.Client.Home
             view.Title.text = selected == null ? locale.Resolve(TextPrefix + "heroes") : Name(selected);
             view.DetailName.text = selected == null ? "" : Name(selected);
             view.DetailLevel.text = selected == null ? "" : Level(selected);
-            view.DetailStars.text = selected == null ? "" : new string('★', Mathf.Clamp(selected.stars, 0, 6));
             SetSprite(view.DetailIllustration, art?.illustration ? art.illustration : art?.portrait);
             bool native = expanded ? portrait.SetVisible(false) : portrait.Show(art);
             if (native) view.DetailIllustration.enabled = false;
@@ -440,7 +443,7 @@ namespace AstralOath.Client.Home
             view.DetailRoleName.text = DetailLabel("role", art?.heroClass);
             view.DetailZodiacName.text = DetailLabel("zodiac", art?.zodiac);
             for (int index = 0; index < 6; ++index)
-                SetSprite(view.DetailStar(index), selected != null && index < selected.stars ? star : null);
+                HeroGradeStars.Paint(view.DetailStar(index), index, selected?.stars ?? 0, selected?.awakenings ?? 0, star, awakenedStar);
             artifacts?.PaintSlot(selected);
             equipment?.PaintSlots(selected?.instanceId);
             SetDetailStats();
@@ -454,6 +457,18 @@ namespace AstralOath.Client.Home
         {
             return hero != null && artwork.TryGetValue(hero.templateId,out var art)
                 ? OwnedHeroStats.BaseStats(hero,art.growth,art.awakeningSteps) : null;
+        }
+
+        private int OwnedHeroPower(HeroInventoryItem hero)
+        {
+            var basis = BaseStats(hero);
+            if (basis == null) return 0;
+            var (artifactStars, artifactLevel) = artifacts?.EquippedProgress(hero.instanceId) ?? (0, 0);
+            if (artifactStars < 0) return 0;
+            var (artifactAttack, artifactHealth) = artifacts?.EquippedStats(hero.instanceId) ?? (0, 0);
+            var pieces = equipment?.Pieces(hero.instanceId) ?? Array.Empty<EquipmentPiece>();
+            return OwnedHeroStats.CombatPower(OwnedHeroStats.Equipped(basis, pieces, artifactAttack, artifactHealth),
+                artifactStars, artifactLevel);
         }
 
         private void SetDetailStats()
@@ -514,6 +529,8 @@ namespace AstralOath.Client.Home
             private readonly Image artifactLock;
             private readonly EquipmentInventoryBinder.WornSlot[] gearSlots;
             private readonly bool roster;
+            private readonly HeroRosterCard rosterCard;
+            private readonly Image firstPowerDigit;
 
             internal readonly RectTransform Root;
             internal readonly GameButton Button;
@@ -536,7 +553,13 @@ namespace AstralOath.Client.Home
                 secondLevelDigit = map.Require<Image>(prefix + "Second");
                 maximumLevel = map.Require<Image>(prefix + "Max");
                 levelDigits = Enumerable.Range(0, 10).Select(index => map.Require<Image>(prefix + "Digit" + index).sprite).ToArray();
-                if (!roster)
+                if (roster)
+                {
+                    rosterCard = new HeroRosterCard(map);
+                    firstPowerDigit = map.Require<Image>("power0");
+                    firstLevelDigit.enabled = secondLevelDigit.enabled = maximumLevel.enabled = false;
+                }
+                else
                 {
                     level = map.Require<GameText>("level");
                     artifactSlot = new EquipmentSlotBinder(map.Require<BindingMap>("bagArtifactSlot"));
@@ -561,33 +584,33 @@ namespace AstralOath.Client.Home
                 gear.PaintWornSlots(gearSlots, heroId);
             }
 
-            internal void Display(HeroInventoryItem item, string title, string levelText, HomeHeroArt.Hero art, Sprite star,
-                bool selected)
+            internal void Display(HeroInventoryItem item, string title, string levelText, HomeHeroArt.Hero art, Sprite star, Sprite awakenedStar,
+                bool selected, int combatPower)
             {
                 Item = item;
                 Root.name = item.instanceId;
-                name.text = title;
-                if (level) level.text = levelText;
-                SetSprite(portrait, roster && art?.cardPortrait ? art.cardPortrait : art?.portrait);
-                if (roster && portrait.sprite)
+                if (roster)
                 {
-                    var rect = portrait.rectTransform;
-                    rect.anchorMin = new Vector2(rect.anchorMax.x - portrait.sprite.rect.width / FocusedRosterScroll.CardSize.x,
-                        rect.anchorMin.y);
+                    rosterCard.DisplayPower(title, art?.cardPortrait ? art.cardPortrait : art?.portrait, art?.role,
+                        art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower);
+                    if (combatPower == 0) firstPowerDigit.enabled = false;
                 }
-                bool max = item.level == (item.stars == 1 ? 15 : item.stars * 10);
-                maximumLevel.enabled = max;
-                // The bag reads from the left. The roster's rank anchor reads units from the right.
-                bool tensFirst = !roster && item.level >= 10;
-                int first = tensFirst ? item.level / 10 : item.level % 10;
-                int second = tensFirst ? item.level % 10 : item.level / 10;
-                SetSprite(firstLevelDigit, max ? null : levelDigits[first]);
-                SetSprite(secondLevelDigit, !max && item.level >= 10 ? levelDigits[second] : null);
-                SetSprite(element, roster && art?.cardElement ? art.cardElement : art?.element);
-                SetSprite(role, art?.role);
+                else
+                {
+                    name.text = title;
+                    level.text = levelText;
+                    SetSprite(portrait, art?.portrait);
+                    SetSprite(element, art?.element);
+                    SetSprite(role, art?.role);
+                    bool max = item.level == (item.stars == 1 ? 15 : item.stars * 10);
+                    maximumLevel.enabled = max;
+                    int first = item.level >= 10 ? item.level / 10 : item.level;
+                    SetSprite(firstLevelDigit, max ? null : levelDigits[first]);
+                    SetSprite(secondLevelDigit, !max && item.level >= 10 ? levelDigits[item.level % 10] : null);
+                }
                 selection.enabled = selected;
                 for (int index = 0; index < stars.Length; ++index)
-                    SetSprite(stars[index], index < item.stars ? star : null);
+                    HeroGradeStars.Paint(stars[index], index, item.stars, item.awakenings, star, awakenedStar);
                 bagPortraitStars?.Show(star ? item.stars : 0);
                 Root.gameObject.SetActive(true);
             }

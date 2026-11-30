@@ -32,16 +32,16 @@ namespace AstralOath.Client.Home
             filters.SetActive(false);
             Listen(view.RosterSearchButton, () =>
             {
-                filters.SetActive(false);
-                search.SetActive(true);
+                _ = panels.SetVisibleAsync(filters,false);
+                _ = panels.SetVisibleAsync(search,true);
                 view.Search.Select();
                 view.Search.ActivateInputField();
             });
             Listen(view.RosterFilterButton, () =>
             {
                 view.Search.DeactivateInputField();
-                search.SetActive(false);
-                filters.SetActive(true);
+                _ = panels.SetVisibleAsync(search,false);
+                _ = panels.SetVisibleAsync(filters,true);
             });
             Listen(rosterTools.Require<GameButton>("filtersDismiss"), () => CloseRosterTools());
             Listen(rosterTools.Require<GameButton>("searchPanelDismiss"), () => CloseRosterTools());
@@ -115,10 +115,10 @@ namespace AstralOath.Client.Home
             if (!roster || !rosterTools) return false;
             var filter = rosterTools.Require<UnityEngine.GameObject>("filters");
             var search = rosterTools.Require<UnityEngine.GameObject>("searchPanel");
-            if (!filter.activeSelf && !search.activeSelf) return false;
-            if (search.activeSelf) view.Search.DeactivateInputField();
-            filter.SetActive(false);
-            search.SetActive(false);
+            if (!panels.IsOpen(filter) && !panels.IsOpen(search)) return false;
+            if (panels.IsOpen(search)) view.Search.DeactivateInputField();
+            _ = panels.SetVisibleAsync(filter,false);
+            _ = panels.SetVisibleAsync(search,false);
             return true;
         }
 

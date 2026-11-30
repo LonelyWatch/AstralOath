@@ -1,13 +1,27 @@
+using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
 using AstralOath.Client.Mail;
+using UnityEngine;
 
 namespace AstralOath.Client.FoundationDemo
 {
     internal sealed partial class StartupNavigation
     {
+        private async Task RefreshAccountWalletAsync(CancellationToken page)
+        {
+            if (mailSession == null || page.IsCancellationRequested || token.IsCancellationRequested) return;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, page);
+            deadline.CancelAfter(TimeSpan.FromSeconds(5));
+            try { await mailSession.RefreshAsync(deadline.Token); }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
+            catch (Exception error) { Debug.LogWarning("Account wallet refresh: " + error.GetType().Name); }
+        }
+
         private void BindAccountHeaders(BindingScope scope)
         {
             var headers = parent.GetComponentsInChildren<BindingMap>(true)

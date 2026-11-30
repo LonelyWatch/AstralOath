@@ -26,7 +26,12 @@ namespace AstralOath.Editor
             Bind(badge,("frame",frame),("element",element),("tens",tens),("ones",ones));
             Save(badge.gameObject,HeroLevelBadgePath);
             UIViewRegistry.ValidatePrefab<HeroLevelBadge>(Load<GameObject>(HeroLevelBadgePath));
+            GenerateHeroAvatar();
+        }
 
+        [MenuItem("Tools/游戏主页/生成通用英雄头像")]
+        public static void GenerateHeroAvatar()
+        {
             var avatar=Root("HeroAvatar");
             avatar.sizeDelta=new Vector2(126,126);
             Picture(avatar,"Native face ground",CommonArt("_hero_s_bg_ally"),.055f,.055f,.89f,.89f,true);
@@ -36,11 +41,25 @@ namespace AstralOath.Editor
             var level=PlaceLevelBadge(avatar,.674f,.039f,.357f,.302f);
             var rail=Area(avatar,"Grade stars",0,.76f,1,.245f);
             var keys=new List<(string,Object)> {("face",face),("role",role),("level",level),("stars",rail.gameObject)};
+            keys.Add(("gold", Picture(avatar,"Gold star art",CommonArt("HeroRoster/cm_icon_star"),0,0,0,0)));
+            keys.Add(("awakened", Picture(avatar,"Awakened star art",CommonArt("HeroRoster/cm_icon_star_j"),0,0,0,0)));
+            // mob_icon.csb defines the 16-unit pitch and 30px star against a 126px round frame.
+            const float frameWidth = 126f * .70f;
+            const float pitch = 16f * .64f / frameWidth;
+            const float width = 30f * .90f * .64f / frameWidth;
             for(int i=0;i<6;i++)
-                keys.Add(("star"+i,Picture(rail,"Star "+i,CommonArt("HeroRoster/cm_icon_star"),i*.137f,0,.205f,1,true)));
+                keys.Add(("star"+i,Picture(rail,"Star "+i,CommonArt("HeroRoster/cm_icon_star"),i*pitch,0,width,1,true)));
             Bind(avatar,keys.ToArray());
             Save(avatar.gameObject,HeroAvatarPath);
             UIViewRegistry.ValidatePrefab<HeroAvatar>(Load<GameObject>(HeroAvatarPath));
+        }
+
+        private static RectTransform GradeRow(RectTransform parent, string name, float x, float y, float width, float height)
+        {
+            var row = Area(parent, name, x, y, width, height);
+            for (int i = 0; i < 6; i++)
+                Picture(row, "Star " + i, CommonArt("HeroRoster/cm_icon_star"), i * 20f / 130f, 0f, 30f / 130f, 1f, true);
+            return row;
         }
 
         private static BindingMap PlaceLevelBadge(RectTransform parent,float x,float y,float w,float h)

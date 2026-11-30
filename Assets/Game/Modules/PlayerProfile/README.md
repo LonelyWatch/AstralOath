@@ -61,3 +61,5 @@ Me响应合同也由根实际RED确认，`client-tests/profile-me-contract-red.x
 账号 Rank 从服务端 rank.available/value 读取，经验字段 experience、currentThreshold、nextThreshold 均使用 64 位整数。主页按本段累计经验比例填充，满级上下阈值相同时显示 100%。资料编辑版本与经验独立；重复或迟到的读取不会把已增加的经验回退。他人资料从对应玩家的快照取等级。
 
 R52 的 final-edit.xml 中两条大于 Int32 上限的经验反序列化用例，以及资料版本不变的经验更新／延到回执用例均已通过。已发布服务端的本人和他人 UID 查询见 .artifacts/arena-r52/published-tower-http.json。
+
+玩家自己的昵称与签名编辑弹层通过 `UIPanelBase.Panels.OpenScoped` 显示。取消编辑先取消校验请求，视觉退出复用页面公用淡出。

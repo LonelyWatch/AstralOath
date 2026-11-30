@@ -109,8 +109,17 @@ namespace AstralOath.Client.Tests
                 Assert.That(tooltip.gameObject.activeInHierarchy);
                 Assert.That(tooltip.Require<GameText>("tooltipName").text,Is.EqualTo(state.rewards[3].name));
                 Assert.That(tooltip.Require<GameText>("tooltipBody").text,Is.EqualTo(state.rewards[3].description));
+                yield return new WaitForSecondsRealtime(.20f);
                 yield return MailPresentationTests.Frame(root,"inspect-bookmarks",2464,1200,captureVariable);
                 press.OnPointerUp(pointer);
+                var opacity=tooltip.GetComponent<CanvasGroup>();
+                Assert.That(opacity.interactable,Is.False);
+                Assert.That(tooltip.gameObject.activeSelf,Is.True,"Releasing the reward keeps the visible card for its fade.");
+                Assert.That(opacity.alpha,Is.GreaterThan(0f));
+                yield return new WaitForSecondsRealtime(.16f);
+                // The player loop resumes the CanvasGroup fade and deactivates the root after the coroutine phase.
+                for(int frame=0;frame<3 && tooltip.gameObject.activeSelf;frame++)yield return null;
+                Assert.That(opacity.alpha,Is.Zero);
                 Assert.That(tooltip.gameObject.activeSelf,Is.False);
                 map.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(panel,Is.Null);
