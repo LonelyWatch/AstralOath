@@ -53,6 +53,9 @@ namespace AstralOath.Client.Home
         {
             public TextAsset skeleton, atlas, particles;
             public Texture2D page, particleTexture;
+            public Shader promotionRingShader;
+            public TextAsset zodiacEmitters;
+            public Texture2D zodiacStar;
         }
         public GrowthCircle growthCircle;
         [Serializable] public sealed class PromotionLayer

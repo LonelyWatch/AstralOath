@@ -109,13 +109,50 @@ namespace AstralOath.Client.Tests
                     Assert.That(Click(Point(details)),Is.SameAs(details.gameObject));
                     Assert.That(statistics.activeSelf);
                     var group = statistics.GetComponent<CanvasGroup>();
+                    var visibleColumns = Enumerable.Range(0,8).Select(i => view.Require<BindingMap>("unit"+i))
+                        .Where(item => item.gameObject.activeSelf).ToArray();
+                    var columnGroups = visibleColumns.Select(item => item.GetComponent<CanvasGroup>()).ToArray();
+                    Assert.That(columnGroups.All(item => item && item.alpha == 0f),
+                        "The 05:03.625 panel has its title and grid, but no hero columns yet.");
                     float firstOpacity = group ? group.alpha : 1f;
                     if (!group && outcome == BattleOutcome.AllyVictory)
                         yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Open-00", capture);
                     Assert.That(firstOpacity,Is.LessThan(.99f),"Statistics must start fading from the visible result.");
                     yield return Transition(true);
                     Assert.That(group.alpha,Is.EqualTo(1f).Within(.001f));
-                    Assert.That(badge.GetComponentsInChildren<MeshRenderer>(), Is.Empty, "The victory or defeat mesh must not render above the foreground statistics.");
+                    Assert.That(badge.GetComponentsInChildren<MeshRenderer>().Any(),Is.EqualTo(outcome != BattleOutcome.Draw),
+                        "The original emblem remains visible underneath the completed translucent statistics panel.");
+                    var opacityBlock=new MaterialPropertyBlock();
+                    foreach(var mesh in badge.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        mesh.GetPropertyBlock(opacityBlock);
+                        Assert.That(opacityBlock.GetFloat("_PresentationOpacity"),Is.InRange(.002f,.012f),
+                            "At 05:04.50 the underlying VICTORY is a dark silhouette behind the statistics.");
+                    }
+                    bool staggered = false;
+                    double revealDeadline = Time.realtimeSinceStartupAsDouble + 3;
+                    var last = visibleColumns.Last();
+                    int lastIndex = Enumerable.Range(0,8).Single(i=>view.Require<BindingMap>("unit"+i)==last);
+                    float settledX = (-384f + 110f*lastIndex)*1.5f;
+                    while (Mathf.Abs(((RectTransform)last.transform).anchoredPosition.x-settledX) > .01f &&
+                           Time.realtimeSinceStartupAsDouble < revealDeadline)
+                    {
+                        if (columnGroups.First().alpha > 0 && columnGroups.Last().alpha == 0)
+                        {
+                            if (!staggered && outcome == BattleOutcome.AllyVictory && !string.IsNullOrEmpty(capture))
+                            {
+                                var stage = CaptureCurrentFrame(scene,camera);
+                                File.WriteAllBytes(Path.Combine(capture,"statistics-columns-entering.png"),stage.EncodeToPNG());
+                                UnityEngine.Object.Destroy(stage);
+                            }
+                            staggered = true;
+                        }
+                        yield return null;
+                    }
+                    Assert.That(staggered,"Hero columns must arrive in display order.");
+                    Assert.That(columnGroups.All(item => item.alpha == 1f));
+                    Assert.That(((RectTransform)last.transform).anchoredPosition.x,Is.EqualTo(settledX).Within(.02f));
+                    Assert.That(visibleColumns[0].GetComponentInParent<RectMask2D>(),Is.Not.Null);
                     var soundTracks = cue == null ? null : UiAudioLifetimeTests.Playing(sound.clip);
                     var column = view.Require<BindingMap>("unit0");
                     Assert.That(column.Require<Image>("face").sprite.name, Is.EqualTo(allies[0].DefinitionId + "_s"));
@@ -138,7 +175,7 @@ namespace AstralOath.Client.Tests
                             if (i < expected[tab].Length) Assert.That(column.Require<GameText>("amount" + i).text, Is.EqualTo(expected[tab][i]));
                         }
                         if (outcome == BattleOutcome.AllyVictory)
-                            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Statistics-" + tab, capture);
+                            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "Statistics-" + tab, capture,2464,1200);
                     }
                     Assert.That(Click(confirmPoint),Is.SameAs(close.gameObject),"The overlay must catch a click over the underlying exit button.");
                     Assert.That(statistics.activeSelf,"Statistics must remain on screen through their fade-out.");
@@ -148,6 +185,11 @@ namespace AstralOath.Client.Tests
                     yield return Transition(false);
                     Assert.That(statistics.activeSelf, Is.False);
                     Assert.That(badge.GetComponentsInChildren<MeshRenderer>().Any(), Is.EqualTo(outcome != BattleOutcome.Draw));
+                    foreach(var mesh in badge.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        mesh.GetPropertyBlock(opacityBlock);
+                        Assert.That(opacityBlock.GetFloat("_PresentationOpacity"),Is.EqualTo(1f).Within(.001f));
+                    }
                     if (soundTracks != null)
                         Assert.That(UiAudioLifetimeTests.Playing(sound.clip).Except(soundTracks), Is.Empty, "Closing statistics must resume the original pose without starting another cue.");
                     Assert.That(Click(confirmPoint),Is.SameAs(finish.gameObject));
@@ -180,6 +222,8 @@ namespace AstralOath.Client.Tests
                                 float alpha=group.alpha;
                                 if(opening) Assert.That(alpha,Is.GreaterThanOrEqualTo(previous-.001f));
                                 else Assert.That(alpha,Is.LessThanOrEqualTo(previous+.001f));
+                                if(opening && alpha < .99f)
+                                    Assert.That(columnGroups.All(item=>item.alpha==0f),"Figures appeared through the opening animation.");
                                 if(record && (frame==0 || Mathf.Abs(samples[samples.Count-1].Alpha-alpha)>.04f ||
                                     alpha == 1f && samples[samples.Count-1].Alpha != 1f || !statistics.activeSelf))
                                     samples.Add((alpha,CaptureCurrentFrame(scene,camera)));
@@ -211,28 +255,54 @@ namespace AstralOath.Client.Tests
 
         private static Texture2D CaptureCurrentFrame(Scene scene,Camera hudCamera)
         {
-            const int height=360;
-            int width=Mathf.RoundToInt(height * hudCamera.aspect);
+            // Preserve the recording's active 2464:1200 area for the overlay comparison.
+            const int width=770,height=375;
             var cameras=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Camera>())
                 .Where(item=>item.enabled && !item.targetTexture).OrderBy(item=>item.depth).ToArray();
+            var prior=cameras.Select(item=>(item.rect,item.aspect)).ToArray();
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(item=>item);
+            var canvas=host.GetComponent<Canvas>();
+            var scaler=host.GetComponent<CanvasScaler>();
+            float priorScale=canvas.scaleFactor;
+            bool priorEnabled=scaler.enabled;
+            var viewport=hudCamera.GetComponent<BattlePreviewViewport>();
+            var apply=typeof(BattlePreviewViewport).GetMethod("ApplyScreen",Members);
             var target=RenderTexture.GetTemporary(width,height,24);
             var previous=RenderTexture.active;
             try
             {
-                Canvas.ForceUpdateCanvases();
                 foreach(var item in cameras)
                 {
                     item.targetTexture=target;
-                    try{item.Render();}
-                    finally{item.targetTexture=null;}
+                    item.rect=new Rect(0,0,1,1);
+                    item.aspect=width/(float)height;
                 }
+                scaler.enabled=false;
+                canvas.scaleFactor=height/1080f;
+                apply.Invoke(viewport,new object[]{new Vector2Int(width,height),new Rect(0,0,width,height)});
+                Canvas.ForceUpdateCanvases();
+                foreach(var item in cameras)item.Render();
                 RenderTexture.active=target;
                 var image=new Texture2D(width,height,TextureFormat.RGB24,false);
                 image.ReadPixels(new Rect(0,0,width,height),0,0);
                 image.Apply(false,false);
                 return image;
             }
-            finally { RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target); }
+            finally
+            {
+                for(int i=0;i<cameras.Length;i++)
+                {
+                    cameras[i].targetTexture=null;
+                    cameras[i].rect=prior[i].rect;
+                    cameras[i].aspect=prior[i].aspect;
+                }
+                canvas.scaleFactor=priorScale;
+                scaler.enabled=priorEnabled;
+                apply.Invoke(viewport,new object[]{new Vector2Int(Screen.width,Screen.height),Screen.safeArea});
+                Canvas.ForceUpdateCanvases();
+                RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(target);
+            }
         }
     }
 }

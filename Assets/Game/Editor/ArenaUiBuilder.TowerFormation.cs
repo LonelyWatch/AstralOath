@@ -148,7 +148,7 @@ namespace AstralOath.Editor
                 keys.Add((key,account.Require<GameButton>(key)));
             foreach(string key in new[]{"flags","conquest","gold","crystals"})
                 keys.Add((key=="conquest"?"conquestPoints":key,account.Require<GameText>(key+"Value")));
-            Text(header,"Arena","tower.title",37,.049f,.09f,.35f,.82f);
+            AccountPageTitle(header,"Arena","tower.title");
             DirectoryRule(header,"Header edge",.995f,100);
             var squad=Area(scene,"Squad navigation",0,.092f,.096f,.908f);
             var squadBacking=Picture(squad,"Squad list backdrop",Art("_box_blue2"),0,0,1,1);

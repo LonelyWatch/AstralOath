@@ -320,13 +320,12 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        internal static IEnumerator CaptureScene(Scene scene, string name, string directory)
+        internal static IEnumerator CaptureScene(Scene scene, string name, string directory,int width=1920,int height=1080)
         {
             if (string.IsNullOrWhiteSpace(directory)) yield break;
             Assert.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null),
                 "Native feedback screenshots require a graphics device, not an interactive Game view.");
             Directory.CreateDirectory(directory);
-            const int width = 1920, height = 1080;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
             var canvas = host.GetComponent<Canvas>();
@@ -355,7 +354,7 @@ namespace AstralOath.Client.Tests
                 // A batch Editor does not pump WaitForEndOfFrame. Drive the exact
                 // capture projection and render explicitly without a visible Game view.
                 scaler.enabled = false;
-                canvas.scaleFactor = 1f;
+                canvas.scaleFactor = Mathf.Min(width/1920f,height/1080f);
                 apply.Invoke(viewport, new object[] { new Vector2Int(width, height), new Rect(0, 0, width, height) });
                 Canvas.ForceUpdateCanvases();
                 // One ordinary player-loop tick updates projected status anchors after

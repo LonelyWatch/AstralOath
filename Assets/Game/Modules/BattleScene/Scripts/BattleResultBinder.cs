@@ -82,18 +82,27 @@ namespace AstralOath.Client.BattleScene
                 }
                 if (!statistics.TryGetComponent<CanvasGroup>(out var group))
                     group = statistics.AddComponent<CanvasGroup>();
-                var emblemRenderer = emblem?.Root.GetComponentInChildren<MeshRenderer>(true);
-                var properties = emblemRenderer ? new MaterialPropertyBlock() : null;
+                var emblemMeshes = emblem?.Root.GetComponentsInChildren<MeshRenderer>(true);
+                var meshProperties = new MaterialPropertyBlock();
                 int opacity = Shader.PropertyToID("_PresentationOpacity");
                 var fade = new WindowFade(group, scope.Token, alpha =>
                 {
-                    if (!emblemRenderer) return;
-                    emblemRenderer.GetPropertyBlock(properties);
-                    properties.SetFloat(opacity, 1f - alpha);
-                    emblemRenderer.SetPropertyBlock(properties);
+                    if (emblemMeshes == null) return;
+                    // The Spine renderer draws outside the UGUI group. Match the dim emblem
+                    // in the capture, including its residual light after the paper settles.
+                    float transmission = Mathf.GammaToLinearSpace(Mathf.Lerp(1f,.068f,alpha));
+                    foreach (var mesh in emblemMeshes)
+                    {
+                        if (!mesh) continue;
+                        mesh.GetPropertyBlock(meshProperties);
+                        meshProperties.SetFloat(opacity,transmission);
+                        mesh.SetPropertyBlock(meshProperties);
+                    }
                 });
+                var visibleColumns = columns.Where(column => column != null).ToArray();
                 statistics.SetActive(false);
                 bool showing = false;
+                int transition = 0;
                 Bind(map.Require<GameButton>("details"), () => _ = Toggle(true));
                 Bind(map.Require<GameButton>("close"), () => _ = Toggle(false));
                 Bind(map.Require<GameButton>("confirm"), () => { if (!statistics.activeSelf) confirm(); });
@@ -103,15 +112,26 @@ namespace AstralOath.Client.BattleScene
                 {
                     if (open == showing) return;
                     showing = open;
+                    int revision = ++transition;
                     if (open)
                     {
+                        for (int i = 0; i < visibleColumns.Length; i++) visibleColumns[i].Reveal(0f,i);
                         SelectTab(0);
                         statistics.SetActive(true);
-                        if (await fade.EnterAsync(.20f) && emblem != null) emblem.Root.SetActive(false);
+                        if (!await fade.EnterAsync(.20f)) return;
+                        double start = Time.unscaledTimeAsDouble;
+                        const float step = .045f, duration = .22f;
+                        while (!scope.Token.IsCancellationRequested && transition == revision)
+                        {
+                            float elapsed = (float)(Time.unscaledTimeAsDouble-start);
+                            for (int i = 0; i < visibleColumns.Length; i++)
+                                visibleColumns[i].Reveal((elapsed-i*step)/duration,i);
+                            if (elapsed >= duration + (visibleColumns.Length-1)*step) break;
+                            await Task.Yield();
+                        }
                     }
                     else
                     {
-                        if (emblem != null) emblem.Root.SetActive(true);
                         if (await fade.ExitAsync(.20f)) statistics.SetActive(false);
                     }
                 }

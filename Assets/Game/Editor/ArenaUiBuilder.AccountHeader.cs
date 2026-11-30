@@ -13,15 +13,31 @@ namespace AstralOath.Editor
     {
         private const string AccountHeaderPrefab = Home + "Res/Prefab/AccountHeader.prefab";
 
+        private static GameText AccountPageTitle(RectTransform parent,string node,string key=null)
+        {
+            var label=Text(parent,node,key,37f,0,0,0,0);
+            var rect=label.rectTransform;
+            rect.anchorMin=rect.anchorMax=Vector2.up;
+            rect.pivot=new Vector2(0,.5f);
+            rect.anchoredPosition=new Vector2(68f,-33.1f)*HomeDesignScale;
+            rect.sizeDelta=new Vector2(336,64)*HomeDesignScale;
+            // Keep the left edge fixed. At 1200 px high the five-character world arena title spans 199 px.
+            rect.localScale=new Vector3(.952f,1f,1f);
+            label.fontStyle=TMPro.FontStyles.Bold;
+            label.characterSpacing=-2f;
+            return label;
+        }
+
         private static Material ProfileNameMaterial()
         {
             const string path=Home+"Res/Materials/ProfileNameOutline.mat";
             var preset=AssetDatabase.LoadAssetAtPath<Material>(path);
             var material=preset?preset:new Material(font.material){name="ProfileNameOutline"};
             material.EnableKeyword("OUTLINE_ON");
-            material.SetColor(TMPro.ShaderUtilities.ID_OutlineColor,Color.black);
-            material.SetFloat(TMPro.ShaderUtilities.ID_OutlineWidth,.27f);
-            material.SetFloat(TMPro.ShaderUtilities.ID_FaceDilate,.27f);
+            Color outline = new Color32(26,26,26,255);
+            material.SetColor(TMPro.ShaderUtilities.ID_OutlineColor,outline.linear);
+            material.SetFloat(TMPro.ShaderUtilities.ID_OutlineWidth,.35f);
+            material.SetFloat(TMPro.ShaderUtilities.ID_FaceDilate,.49f);
             if(preset)EditorUtility.SetDirty(material);
             else AssetDatabase.CreateAsset(material,path);
             return material;
@@ -35,14 +51,14 @@ namespace AstralOath.Editor
             entries.Add(("more", more));
             entries.Add(("bag", bag));
             entries.Add(("notifications", bell));
-            var helpRect = HomeRightRect(root,"Help",0,33,48,48,new Vector2(.5f,.5f));
+            var helpRect = HomeRightRect(root,"Help",0,33,60,60,new Vector2(.5f,.5f));
             helpRect.anchorMin=helpRect.anchorMax=Vector2.up;
             var help = Button(helpRect, Art("cm_hud_top_btn_help"), Color.white);
             ((Image)help.targetGraphic).preserveAspect = true;
             entries.Add(("help",help));
             foreach (var pair in new[] { ("more","More"), ("bag","Bag"), ("notifications","Notifications"), ("mail","Mail"), ("chat","Chat") })
                 entries.Add((pair.Item1 + "Group", root.Find(pair.Item2).gameObject.AddComponent<CanvasGroup>()));
-            var row = HomeRightRect(root,"Wallet",-311,33,0,52,new Vector2(1,.5f));
+            var row = HomeRightRect(root,"Wallet",-328,33,0,52,new Vector2(1,.5f));
             var layout=row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment=TextAnchor.MiddleRight;
             layout.childControlWidth=layout.childControlHeight=true;
@@ -60,7 +76,10 @@ namespace AstralOath.Editor
                 var map=token.GetComponent<BindingMap>();
                 map.Require<Image>("icon").sprite=icons[i];
                 map.Require<GameObject>("plus").SetActive(key=="gold"||key=="energy"||key=="crystals"||key=="flags");
-                map.Require<GameText>("value").text="—";
+                var value=map.Require<GameText>("value");
+                value.text="—";
+                value.fontSize=30f;
+                value.margin=new Vector4(0,6.5f,0,0);
                 entries.Add((key+"Token",token));
                 entries.Add((key+"Value",map.Require<GameText>("value")));
                 RecordInventoryButton(token);

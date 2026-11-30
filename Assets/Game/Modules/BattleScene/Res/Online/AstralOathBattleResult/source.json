@@ -239,6 +239,14 @@
       "asset": "hero_love_icon_1.png",
       "dependencies": [],
       "assetSha256": "f90d0c8daab44558d577f4ba27102c17950af79c814eb205a59a7f9ccc6cade6"
+    },
+    {
+      "source": "原始资源/img/renew_popup_bg_alpha.png",
+      "sourceSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",
+      "asset": "result_stat_panel_linear.png",
+      "assetSha256": "2000a46a426f8c159619c83cd664d51e3d7f836826248da563f6d62e9a9f26a4",
+      "dependencies": [],
+      "conversion": "Linear coverage for the translucent silver frame on the recorded dark backdrop."
     }
   ]
 }

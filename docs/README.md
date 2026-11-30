@@ -1,6 +1,8 @@
 # 新会话接手入口
 
-[R56 英雄养成、背包和竞技场截图对比报告](delivery/2026-11-30-hero-growth-and-arena.html)
+[英雄养成、背包和竞技场的原片、R56 与 R57 对比报告](delivery/2026-11-30-hero-growth-and-arena.html)
+
+[R57 素材、共享预制和逐状态复核](delivery/2026-11-30-r57-visual.md)
 
 [竞技场重做的原版、R49 修前及新版实拍对照](delivery/2026-11-29-arena-visual-rework.md)
 

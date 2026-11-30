@@ -139,6 +139,12 @@ namespace AstralOath.Client.Tests
             var page=open.GetAwaiter().GetResult();
             var bag=page.Require<BindingMap>("bagGrowth");
             var picker=page.Require<BindingMap>("bagPotionPicker");
+            Assert.That(picker.Require<Image>("filterGlyph").sprite.name,Is.EqualTo("_sorting2"));
+            var live=picker.Require<RawImage>("live");
+            Assert.That(live.material.GetVector("_RightFade").y,Is.LessThanOrEqualTo(1f),
+                "The portrait must fade before its visible right edge.");
+            Assert.That(picker.Require<RectTransform>("skillAnchor0").anchorMax.y,
+                Is.LessThan(picker.Require<Image>("skill0").rectTransform.anchorMin.y));
             BindingMap[] Rows(BindingMap owner) => owner.Require<GridLayoutGroup>("grid").transform
                 .GetComponentsInChildren<BindingMap>().Where(row => row.transform.parent==owner.Require<GridLayoutGroup>("grid").transform).ToArray();
             var wallet=mail.SummaryAsync(scope.Token);
@@ -149,25 +155,84 @@ namespace AstralOath.Client.Tests
             AccountHeader.Amount(header,"crystals",balance.crystals);
             ClickVisibleCenter(page,"tabMaterials");
             yield return Wait(()=>Rows(bag).Length>0,"Owned materials did not appear.");
+            yield return Capture("bag-materials-all",2464,1200);
             ClickVisibleCenter(bag,"tab.growth");
-            Assert.That(Rows(bag).All(row=>row.Require<Image>("icon").sprite),Is.True);
+            foreach(var row in Rows(bag))
+            {
+                var face=row.Require<RectTransform>("art").Find("Penguin face").GetComponent<BindingMap>();
+                var visibleIcon=face.gameObject.activeInHierarchy ? face.Require<Image>("portrait") : row.Require<Image>("icon");
+                Assert.That(visibleIcon.isActiveAndEnabled&&visibleIcon.sprite,Is.True,row.name);
+            }
+            Assert.That(Rows(bag).First().name,Is.EqualTo("ma_m8031"));
+            var number=Rows(bag)[0].Require<GameText>("stat");
+            Assert.That(number.fontStyle.HasFlag(TMPro.FontStyles.Bold),Is.False);
             yield return Capture("bag-materials",2464,1200);
-            ClickVisibleCenter(bag,"tab.craft");
-            Assert.That(bag.Require<Image>("lit.craft").gameObject.activeInHierarchy,Is.True);
+            foreach(string category in new[]{"enhance","craft","currency"})
+            {
+                ClickVisibleCenter(bag,"tab."+category);
+                Assert.That(bag.Require<Image>("lit."+category).gameObject.activeInHierarchy,Is.True);
+                if(category=="craft")
+                {
+                    var shell=Rows(bag).Single(row=>row.name=="ma_que006");
+                    Assert.That(shell.Require<Image>("icon").sprite.name,Is.EqualTo("ma_que006"));
+                    Assert.That(bag.Require<GameText>("name").text,Is.EqualTo("亚图斯阿纳克外壳"));
+                    Assert.That(bag.Require<GameText>("category").text,Is.EqualTo("外壳"));
+                    Assert.That(bag.Require<GameText>("owned").text,Does.Contain("863"));
+                }
+                yield return Capture("bag-materials-"+category,2464,1200);
+            }
             ClickVisibleCenter(page,"tabTools");
             yield return Wait(()=>Rows(bag).Length>0,"Owned tools did not appear.");
             var read=heroes.FetchGrowthBagAsync(scope.Token);
             yield return Wait(()=>read.IsCompleted,"Could not read tools.");
             var items=read.GetAwaiter().GetResult().items;
+            var box=Rows(bag).FirstOrDefault(row=>row.name=="sp_herobox_3");
+            if(box)
+            {
+                ClickVisibleCenter(box,"select");
+                yield return Capture("bag-box-detail",2464,1200);
+                var inspect=box.Require<GameButton>("select").GetComponent<GameLongPress>();
+                var cursor=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=10};
+                inspect.OnPointerDown(cursor);
+                var detail=bag.Require<BindingMap>("itemTooltip");
+                yield return Wait(()=>detail.gameObject.activeInHierarchy,"Box detail did not open.");
+                Assert.That(detail.Require<GameText>("tooltipName").text,Is.EqualTo(items.Single(i=>i.itemId==box.name).name));
+                yield return Capture("bag-box-tooltip",2464,1200);
+                inspect.OnPointerUp(cursor);
+            }
             foreach(string action in new[]{"ascend","awaken"})
             {
                 var potion=items.Single(item=>item.action==action);
                 Assert.That(potion.quantity,Is.GreaterThan(0),action);
                 ClickVisibleCenter(Rows(bag).Single(r=>r.name==potion.itemId),"select");
                 Assert.That(bag.Require<GameText>("name").text,Is.EqualTo(potion.name));
-                if(action=="ascend") yield return Capture("bag-tools",2464,1200);
+                if(action=="ascend")
+                {
+                    yield return Capture("bag-tools",2464,1200);
+                    var itemRow=Rows(bag).Single(r=>r.name==potion.itemId);
+                    var itemHold=itemRow.Require<GameButton>("select").GetComponent<GameLongPress>();
+                    var itemPointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=9};
+                    itemHold.OnPointerDown(itemPointer);
+                    yield return Wait(()=>bag.Require<BindingMap>("itemTooltip").gameObject.activeInHierarchy,"Held item detail did not open.");
+                    yield return Capture("bag-item-tooltip",2464,1200);
+                    itemHold.OnPointerUp(itemPointer);
+                }
                 ClickVisibleCenter(bag,"use");
                 yield return Wait(()=>picker.gameObject.activeSelf && Rows(picker).Length>0,"The potion picker had no eligible heroes.");
+                yield return new WaitForSecondsRealtime(.25f);
+                string originalHero=Rows(picker)[0].name;
+                var beforeCancel=heroes.FetchGrowthAsync(originalHero,scope.Token);
+                yield return Wait(()=>beforeCancel.IsCompleted,"Cancel fixture could not load.");
+                ClickVisibleCenter(picker,"cancel");
+                yield return Wait(()=>!picker.gameObject.activeSelf,"Cancel did not dismiss the potion picker.");
+                var canceled=heroes.FetchGrowthAsync(originalHero,scope.Token);
+                yield return Wait(()=>canceled.IsCompleted,"Cancel receipt could not load.");
+                Assert.That(canceled.Result.items.Single(i=>i.itemId==potion.itemId).quantity,Is.EqualTo(potion.quantity));
+                Assert.That(canceled.Result.stars,Is.EqualTo(beforeCancel.Result.stars));
+                Assert.That(canceled.Result.awakenings,Is.EqualTo(beforeCancel.Result.awakenings));
+                yield return Capture("bag-potion-"+action+"-cancel",2464,1200);
+                ClickVisibleCenter(bag,"use");
+                yield return Wait(()=>picker.gameObject.activeSelf && Rows(picker).Length>0,"The potion picker did not reopen.");
                 yield return new WaitForSecondsRealtime(.25f);
                 var rows=Rows(picker);
                 string filterKey=action=="ascend"?"filter":"awakeningFilter";
@@ -204,6 +269,8 @@ namespace AstralOath.Client.Tests
                 }
                 yield return Capture("bag-filter-"+action,2464,1200);
                 ClickVisibleCenter(filter,action=="ascend"?"sort_level":"sort_class");
+                Assert.That(picker.Require<GameText>("order").text,Is.EqualTo(action=="ascend"?"等级":"职业"));
+                ClickVisibleCenter(filter,action=="ascend"?"sort_stars":"sort_element");
                 Click(filter,"close");
                 yield return Wait(()=>!filter.gameObject.activeSelf,"Potion filter stayed open.");
                 rows=Rows(picker);

@@ -2,6 +2,7 @@
   "references": [
     "AstralOath.Client.Core",
     "AstralOath.Client.Common",
+    "AstralOath.Client.UI",
     "Unity.TextMeshPro",
     "UnityEngine.UI"
   ],

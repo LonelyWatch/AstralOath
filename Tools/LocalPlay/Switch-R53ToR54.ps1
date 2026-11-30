@@ -1,5 +1,5 @@
 #requires -Version 7.4
-[CmdletBinding()]param([ValidateSet('Preflight','Activate','Rollback')][string]$Mode='Preflight', [ValidateSet(54,55,56)][int]$ContentVersion=54)
+[CmdletBinding()]param([ValidateSet('Preflight','Activate','Rollback')][string]$Mode='Preflight', [ValidateSet(54,55,56,57)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -15,8 +15,8 @@ $upgradePrivate=Join-Path $upgradeEvidence 'private/upgrade'
 $entry52=Join-Path $repo '.artifacts/windows-r52/local/Start-R52IsolatedTrial.ps1'
 $previousEntry=Join-Path $oldRoot "local/Start-R${previous}IsolatedTrial.ps1"
 $redirects=@($entry52)
-foreach ($version in @(53,54)) {
-    if ($version -lt $previous) {$redirects+=Join-Path $repo ".artifacts/windows-r$version/local/Start-R${version}IsolatedTrial.ps1"}
+for ($version=53;$version -lt $previous;$version++) {
+    $redirects+=Join-Path $repo ".artifacts/windows-r$version/local/Start-R${version}IsolatedTrial.ps1"
 }
 $next=Join-Path $newRoot "local/Start-R${ContentVersion}IsolatedTrial.ps1"
 $shim=Join-Path $PSScriptRoot "R${ContentVersion}-UpgradeExistingEntry.ps1"
@@ -101,17 +101,21 @@ try {
     Stop-UpgradeProcess 7852 $oldRoot
     $fenced=$true
     $journal=@(Invoke-R53Sql $upgradeDb 'SELECT version FROM foundation_migrations ORDER BY version')
-    $allowedCounts=@{54=@(29);55=@(30);56=@(30,34)}[$ContentVersion]
+    $allowedCounts=@{54=@(29);55=@(30);56=@(30,34);57=(34..37)}[$ContentVersion]
     if ($journal.Count -notin $allowedCounts -or ($journal.Count -ge 30 -and $journal[29] -cne '030_merurin_reward_config.sql')) {throw 'Unexpected migration baseline.'}
     $backup=Backup-R53Existing "r$ContentVersion-fenced" $journal.Count
     $before=Get-R53Progress $upgradeDb -IncludeAttendance
     $migrations=@(Invoke-R53Sql $upgradeDb $migrationQuery)
     $restored=Restore-R53Rehearsal $backup
     Test-R53Progress $before (Get-R53Progress $restored -IncludeAttendance)
+    $expectedR57=$null
+    if ($ContentVersion -eq 57 -and $journal.Count -lt 37) {
+        $expectedR57=Get-R53Progress $restored -IncludeAttendance -ProjectR57Defaults -FromMigrationCount $journal.Count
+    }
     Invoke-R53Migration $restored
     $landed=@(Invoke-R53Sql $restored $migrationQuery)
     $rehearsed=Get-R53Progress $restored -IncludeAttendance
-    Assert-LocalUpgradeSchema $ContentVersion $migrations $landed $before $rehearsed
+    Assert-LocalUpgradeSchema $ContentVersion $migrations $landed $before $rehearsed $expectedR57
     Invoke-R53Migration $upgradeDb
     Test-R53Progress $rehearsed (Get-R53Progress $upgradeDb -IncludeAttendance)
     if (($landed -join ',') -cne (@(Invoke-R53Sql $upgradeDb $migrationQuery) -join ',')) {throw 'Installed migration journal differs from the restored rehearsal.'}

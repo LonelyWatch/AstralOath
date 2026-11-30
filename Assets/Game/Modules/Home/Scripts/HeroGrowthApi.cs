@@ -12,7 +12,7 @@ namespace AstralOath.Client.Home
 {
     [Serializable, Preserve] public sealed class HeroGrowthItem
     {
-        public string itemId, category, subcategory, action, name, description, icon;
+        public string itemId, category, subcategory, typeLabel, action, name, description, icon;
         public int rarity, value, gold;
         public long quantity;
     }

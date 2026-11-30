@@ -16,7 +16,8 @@ SPRITES = ("icon_menu_heroup", "icon_menu_mura", "icon_menu_awake", "hero_dedi_t
            "dlg_promote_line","dlg_promote_deco1","dlg_promote_deco3","renew_glow_quick_deco_2",
            "hero_jodiac_stone_green","hero_jodiac_stone_blue","hero_jodiac_stone_red","hero_jodiac_stone_yellow",
            "hero_jodiac_stone_purple","hero_jodiac_stone_none","hero_jodiac_stone_skill","hero_jodiac_label_orange",
-           "_skillup_bg","_skillup_bg_un","change_icon")
+           "_skillup_bg","_skillup_bg_un","change_icon","icon_quick_blessing","icon_menu_favorite","icon_menu_share_chat",
+           "_upgrade_num_orange2","upgrade_star","_cm_arrow_big")
 
 if __name__ == "__main__":
     import argparse
@@ -32,6 +33,14 @@ if __name__ == "__main__":
         write(path, data, check)
         metadata(path, check, texture_importer(path, sprite=True))
         sources.append({"source": source, "sha256": digest(data)})
+    shell_name = "ma_que006"
+    source = f"item/{shell_name}.png"
+    path = DEST / f"{shell_name}.png"
+    shell = read_source(ROOT, source)
+    UNCOMPRESSED_UI.add(shell_name)
+    write(path, shell, check)
+    metadata(path, check, texture_importer(path, sprite=True))
+    sources.append({"source": source, "sha256": digest(shell)})
     sys.path.insert(0,str(REPO/"Tools/CharacterAssets"))
     from convert import decode_scsp,decode_sct
     def read(relative):
@@ -79,6 +88,17 @@ if __name__ == "__main__":
     assert {e["textureFileName"] for e in emitters["emitters"]}=={"particle/fire.sct"}
     export(particle+".json",json.dumps(emitters,separators=(",",":")).encode())
     export_texture("fire","particle/fire.sct")
+    sky_layers=[]
+    for effect in ("zodiac_stars_back", "zodiac_stars_front"):
+        for part in plistlib.loads(read("effect/"+effect+".cfx"))["primitive"]:
+            assert part["format"]=="particle"
+            emitters=plistlib.loads(read("effect/"+part["source"]+".particle"))["emitters"]
+            for emitter in emitters:
+                if not emitter.get("disable"):
+                    emitter["startDelay"]+=int(part.get("delay",0))/1000
+                    sky_layers.append(emitter)
+    assert {e["textureFileName"] for e in sky_layers}=={"particle/zodiac_star1.sct","particle/pati_01.sct"}
+    export("zodiac_sky.json",json.dumps({"emitters":sky_layers},separators=(",",":")).encode())
     # The verified skill CFX consists of one additive region skeleton followed by
     # two additive particle emitters. Use the same Canvas quad format as attendance.
     sys.path.insert(0,str(REPO/"Tools/Attendance"))

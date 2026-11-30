@@ -6,6 +6,32 @@ using Xunit;
 public sealed class HeroGrowthTests
 {
     [MySqlFact]
+    public async Task CraftShellHasItsOwnConfiguredTypeAndNoStartingBalance()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (client, _) = await fixture.Guest();
+        using var player = client;
+        var items = (await SocialFixture.Get(player, "/api/inventory/growth")).GetProperty("items");
+        var shell = Assert.Single(items.EnumerateArray(), item => item.GetProperty("itemId").GetString() == "ma_que006");
+        Assert.Equal("craft", shell.GetProperty("subcategory").GetString());
+        Assert.Equal("外壳", shell.GetProperty("typeLabel").GetString());
+        Assert.Equal("ma_que006", shell.GetProperty("icon").GetString());
+        Assert.Equal(0, shell.GetProperty("quantity").GetInt32());
+    }
+
+    [MySqlFact]
+    public async Task GrowthBagListsPenguinsAndBloomsFromHighestGradeFirst()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (client, _) = await fixture.Guest();
+        using var player = client;
+        var bag = await SocialFixture.Get(player, "/api/inventory/growth");
+        var values = bag.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("itemId").GetString()).ToList();
+        string[] expected = ["ma_m8031", "ma_m8021", "ma_m8011", "ma_elemental_3", "ma_elemental_2", "ma_elemental_1"];
+        Assert.Equal(expected, values.Where(id => expected.Contains(id)));
+    }
+
+    [MySqlFact]
     public async Task GrowthIsOwnedPricedByTheServerAndDebitedOnce()
     {
         await using var f = await SocialFixture.Create();

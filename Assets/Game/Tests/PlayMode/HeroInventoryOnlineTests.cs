@@ -498,6 +498,13 @@ namespace AstralOath.Client.Tests
             yield return Wait(()=>growth.Require<GameObject>("promote").activeInHierarchy &&
                 growth.Require<GameButton>("submit").IsInteractable(),"Flower promotion page did not load.");
             Assert.That(growth.Require<GameText>("cap").text,Does.EndWith(before.starLevelCaps[before.stars].ToString()));
+            Assert.That(growth.Require<GameText>("promotionCost").text,Does.EndWith(cost.quantity+"/"+cost.quantity));
+            var selectedBloom=before.items.Single(i=>i.itemId==cost.itemId);
+            int flowerRow=Enumerable.Range(0,4).First(i=>growth.Require<GameText>("materialName"+i).text.Contains(selectedBloom.name));
+            var stockLabel=growth.Require<GameText>("stock"+flowerRow);
+            stockLabel.ForceMeshUpdate();
+            Assert.That(stockLabel.GetParsedText(),
+                Does.Contain((selectedBloom.quantity-cost.quantity).ToString("N0")+" (-"+cost.quantity+")"));
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("08-bloom-preview",2464,1200);
             ClickVisibleCenter(growth,"submit");
@@ -508,6 +515,9 @@ namespace AstralOath.Client.Tests
             yield return Capture("08b-bloom-rays",2464,1200);
             yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy &&
                 growth.Require<GameObject>("result").GetComponent<CanvasGroup>()?.alpha>=.999f,"Bloom result did not open.");
+            Assert.That(growth.Require<GameText>("resultRankGain").text,Is.EqualTo("10"));
+            Assert.That(growth.Require<Image>("resultRankArrow").enabled,Is.True);
+            Assert.That(growth.Require<Image>("resultDeltaArrow0").sprite.name,Is.EqualTo("cm_icon_etccompu"));
             yield return Capture("09-bloom-success",2464,1200);
             read=heroes.FetchGrowthAsync(id,scope.Token);
             yield return Wait(()=>read.IsCompleted,"Failed to read committed promotion.");
@@ -556,8 +566,15 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(roster,"growthOpenlevel");
             yield return Wait(()=>growth.Require<GameButton>("row0").gameObject.activeInHierarchy && growth.Require<GameButton>("row0").IsInteractable(),"An owned penguin must be available.");
             Assert.That(growth.Require<GameText>("title").text,Is.EqualTo(heroName));
+            ClickVisibleCenter(growth,"nextTrainingHero");
+            yield return Wait(()=>growth.Require<GameText>("title").text!=heroName,"Next did not load the adjacent owned hero.");
+            ClickVisibleCenter(growth,"previousTrainingHero");
+            yield return Wait(()=>growth.Require<GameText>("title").text==heroName,"Previous did not restore the original hero.");
+            Assert.That(growth.Require<GameText>("trainingHint").text,Does.Contain("经验"));
             ClickVisibleCenter(growth,"row0");
             Assert.That(growth.Require<GameText>("chosenCount0").text,Is.EqualTo("1"));
+            Assert.That(growth.Require<GameText>("gainedExperience").text,Does.StartWith("+"));
+            Assert.That(growth.Require<UnityEngine.UI.Image>("progressRail").type,Is.EqualTo(UnityEngine.UI.Image.Type.Filled));
             yield return Settled("page");
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("03-level-preview",2464,1200);
@@ -582,6 +599,9 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(1f);
             yield return Capture("06-skill-upgrade",2464,1200);
             Click(growth,"skillDetails");
+            var boundary=growth.Require<RectTransform>("skillFooterRule");
+            foreach(int i in Enumerable.Range(0,7).Where(i=>growth.Require<GameObject>("costRow"+i).activeSelf))
+                Assert.That(((RectTransform)growth.Require<GameObject>("costRow"+i).transform).anchorMin.y,Is.GreaterThan(boundary.anchorMax.y));
             yield return Capture("07-skill-costs",2464,1200);
             string nameBefore=growth.Require<GameText>("skillName").text;
             int plus=nameBefore.LastIndexOf(" +",System.StringComparison.Ordinal);

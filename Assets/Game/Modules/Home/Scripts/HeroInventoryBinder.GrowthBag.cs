@@ -35,6 +35,7 @@ namespace AstralOath.Client.Home
         private WindowCoordinator potionWindows;
 
         private int bagReadVersion, pickerReadVersion;
+        private BindingScope bagItemsScope;
 
         private void BindGrowthBag(BindingScope owner)
         {
@@ -44,7 +45,7 @@ namespace AstralOath.Client.Home
             bagGrid=growthBag.Require<GridLayoutGroup>("grid");
             pickerGrid=potionPicker.Require<GridLayoutGroup>("grid");
             fadePotion=WindowFade.ForPanels(owner.Token);
-            pickerPortrait=new HeroRosterPortrait(potionPicker.Require<RawImage>("live"),1024,true,38000,.93f,.18f);
+            pickerPortrait=new HeroRosterPortrait(potionPicker.Require<RawImage>("live"),1024,true,38000,1.12f,.14f,matchSurfaceAspect:true);
             bagHeader=view.Bag.transform.Find(AccountHeader.InstancePrefix+AccountHeaderPage.Bag)?.GetComponent<BindingMap>();
             growthHeader=view.Root.GetComponentsInChildren<BindingMap>(true)
                 .FirstOrDefault(header=>header.name==AccountHeader.InstancePrefix+AccountHeaderPage.Growth);
@@ -72,7 +73,7 @@ namespace AstralOath.Client.Home
                     hold=HoldTooltipBinding.Bind(icon.gameObject,owner,()=>
                     {
                         if(potionTarget==null||!artwork.TryGetValue(potionTarget.templateId,out var art)||slot>=art.skills.Length)return;
-                        HeroInformationBinder.ShowSkill(growthTooltip,icon.rectTransform,art.skills[slot],hold);
+                        HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art.skills[slot],hold);
                     });
                 }
             }
@@ -80,7 +81,7 @@ namespace AstralOath.Client.Home
             owner.Add(()=>
             {
                 Canvas.willRenderCanvases-=FitGrowthGrids;
-                ClearTiles(itemTiles);ClearTiles(potionTiles);
+                bagItemsScope?.Dispose();ClearTiles(itemTiles);ClearTiles(potionTiles);
                 pickerPortrait.Dispose();
                 if(potionPicker) potionPicker.gameObject.SetActive(false);
                 if(growthBag) growthBag.gameObject.SetActive(false);
@@ -170,6 +171,11 @@ namespace AstralOath.Client.Home
         private void PaintGrowthBag()
         {
             bool tools=tab==Tab.Tools;
+            bagItemsScope?.Dispose();
+            bagItemsScope=new BindingScope(screen.Token);
+            var held=growthBag.Require<BindingMap>("itemTooltip");
+            held.gameObject.SetActive(false);
+            growthBag.Require<GameButton>("organize").gameObject.SetActive(!tools);
             foreach(string filter in MaterialFilters)
             {
                 growthBag.Require<GameButton>("tab."+filter).gameObject.SetActive(!tools||filter=="all");
@@ -185,8 +191,17 @@ namespace AstralOath.Client.Home
                 var tile=UnityEngine.Object.Instantiate(template,bagGrid.transform,false);
                 tile.name=item.itemId;
                 tile.gameObject.SetActive(true);itemTiles.Add(tile.gameObject);
-                SetSprite(tile.Require<Image>("icon"),GrowthItemIcon(item));
-                SetSprite(tile.Require<Image>("gradeFrame"),Quality(item));
+                var face=tile.Require<RectTransform>("art").Find("Penguin face").GetComponent<BindingMap>();
+                PaintBagItemIcon(item,tile.Require<Image>("icon"),tile.Require<Image>("gradeFrame"),face);
+                var select=tile.Require<GameButton>("select");
+                HoldTooltipBinding.Bind(select.gameObject,bagItemsScope,()=>
+                {
+                    held.gameObject.SetActive(true);
+                    SetSprite(held.Require<Image>("tooltipIcon"),GrowthItemIcon(item));
+                    SetSprite(held.Require<Image>("tooltipItemBackground"),Quality(item));
+                    ItemTooltipBinder.Show(held,(RectTransform)select.transform,BagItemKind(item),item.name,item.description,
+                        375f,GameText.Format(locale,"bag.growth.owned",item.quantity),preferRight:true);
+                },()=>held.gameObject.SetActive(false));
                 tile.Require<Image>("setIcon").enabled=false;
                 tile.Require<GameText>("level").gameObject.SetActive(false);
                 tile.Require<Image>("statIcon").gameObject.SetActive(false);
@@ -201,16 +216,36 @@ namespace AstralOath.Client.Home
 
         private Sprite Quality(HeroGrowthItem item) => growthBag.Require<Image>("quality"+Mathf.Clamp(item.rarity,1,5)).sprite;
 
+        private void PaintBagItemIcon(HeroGrowthItem item,Image icon,Image quality,BindingMap face)
+        {
+            bool penguin=item.action=="level";
+            var sprite=GrowthItemIcon(item);
+            SetSprite(icon,penguin?null:sprite);
+            SetSprite(quality,penguin?null:Quality(item));
+            face.gameObject.SetActive(penguin);
+            if(penguin)SetSprite(face.Require<Image>("portrait"),sprite);
+        }
+
+        private string BagItemKind(HeroGrowthItem item)
+        {
+            if(!string.IsNullOrWhiteSpace(item.typeLabel))return item.typeLabel;
+            if(item.action=="awaken")return locale.Resolve("bag.growth.awakeningMaterial");
+            if(item.action=="ascend"||item.action=="level")return locale.Resolve("bag.growth.type");
+            if(item.category=="tool")return locale.Resolve(TextPrefix+"tools");
+            return locale.Resolve(MaterialFilters.Contains(item.subcategory)&&item.subcategory!="all"
+                ?"bag.growth."+item.subcategory:TextPrefix+"materials");
+        }
+
         private void SelectBagItem(HeroGrowthItem item)
         {
             bagItem=item;
             growthBag.Require<GameObject>("detail").SetActive(item!=null);
             if(item==null)return;
             for(int i=0;i<itemTiles.Count;i++)itemTiles[i].GetComponent<BindingMap>().Require<Image>("highlight").enabled=shownItems[i]==item;
-            SetSprite(growthBag.Require<Image>("icon"),GrowthItemIcon(item));SetSprite(growthBag.Require<Image>("quality"),Quality(item));
+            PaintBagItemIcon(item,growthBag.Require<Image>("icon"),growthBag.Require<Image>("quality"),growthBag.Require<BindingMap>("penguin"));
             growthBag.Require<GameText>("name").text=item.name;
-            string category=item.category=="tool"?"bag.growth.type":MaterialFilters.Contains(item.subcategory) && item.subcategory!="all"?"bag.growth."+item.subcategory:TextPrefix+"materials";
-            growthBag.Require<GameText>("category").text=locale.Resolve(category);
+            growthBag.Require<GameText>("category").text=BagItemKind(item);
+            growthBag.Require<GameButton>("sell").gameObject.SetActive(tab==Tab.Materials&&item.action=="level");
             growthBag.Require<GameText>("description").text=item.description;
             growthBag.Require<GameText>("owned").text=GameText.Format(locale,"bag.growth.owned",item.quantity);
             growthBag.Require<GameButton>("use").gameObject.SetActive(item.action=="ascend"||item.action=="awaken");

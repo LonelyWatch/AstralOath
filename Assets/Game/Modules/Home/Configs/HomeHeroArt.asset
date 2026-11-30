@@ -11654,6 +11654,9 @@ MonoBehaviour:
     particles: {fileID: 4900000, guid: a364271f833e5b30bbedf8d90db7f2b7, type: 3}
     page: {fileID: 2800000, guid: 422b118df6875debaab0d71244bdd800, type: 3}
     particleTexture: {fileID: 2800000, guid: 0c49e339a4938394aad8434f754c275f, type: 3}
+    promotionRingShader: {fileID: 4800000, guid: 01df20d5e25b4f0daed960d599a64962, type: 3}
+    zodiacEmitters: {fileID: 4900000, guid: 1cda25d92f475876b163ec0098634bbc, type: 3}
+    zodiacStar: {fileID: 2800000, guid: e19bda6dbd055a5ba85a8a9bbca1df9b, type: 3}
   promotionStar:
     layers:
     - source: uieff_char_promotion_star_sideline

@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Home;
 using AstralOath.Client.Mail;
+using AstralOath.Client.Common;
 using UnityEngine;
 
 namespace AstralOath.Client.FoundationDemo

@@ -2,6 +2,14 @@
 
 ## 顶栏与背包材料
 
+最后复拍的药品选人标题在原片/项目的同宽画面中分别为 211×41 与 210×39 像素，起点约差 1 像素。背包详情说明采用原片灰色 RGB185,191,193，数量采用绿色 RGB119,177,63；颜色覆盖仅放在该详情实例。共享费用预制检查 5 项、完整图形流程 8 项通过，标题与颜色末修分别重跑受影响入口。[最终背包回执](../../../../.artifacts/r57-visual/bag-color-final-r57.xml)
+
+R57 的背包材料格与右侧详情共用八列装备格和物品质量底图。三档企鹅按服务端配置排序，图标嵌套圆形 `PlayerAvatar`（GUID `71327706d39b11d429430a2fbaec4aba`），数量使用卡底的常规字重。物品页嵌套 `ItemTooltip`（GUID `79e2dfcb8d249b64986d726e1ecc7dce`），长按格子可查看该物品，释放后回到已选物品。复核用的两个实际库存箱子共用此入口。整理和出售按录像呈现入口，本轮录像没有打开它们的后续操作。[成长材料](../../../../.artifacts/r57-visual/after/bag-materials.png) · [箱子长按](../../../../.artifacts/r57-visual/after/bag-box-tooltip.png)
+
+飞翔与觉醒药选人复用英雄立绘和 `HeroRosterFilter`（GUID `35a816b11720e7641839f3379fefda41`）。立绘按容器实际比例取景，右缘使用单侧渐隐。飞翔药默认按星级分组，觉醒药默认按属性分组；长按某个技能时，浮窗跟随该技能的位置。取消后返回原药详情，实例养成状态与物品数量保持一致；确认后以服务端结果刷新。原片 00:46、00:50、00:51、01:02.7、01:08、01:10、01:11.5 和 01:13 对应两种药的选人、技能、筛选和取消。[飞翔选人](../../../../.artifacts/r57-visual/after/bag-potion-ascend.png) · [觉醒筛选](../../../../.artifacts/r57-visual/after/bag-filter-awaken.png) · [取消觉醒药](../../../../.artifacts/r57-visual/after/bag-potion-awaken-cancel.png)
+
+制作材料使用服务端 `subcategory=craft` 分栏；详情优先读取物品配置的 `typeLabel`。录像 00:26 展示的「亚图斯阿纳克外壳」直接使用原图 `item/ma_que006.png`，SHA-256 收录在 `Res/Textures/Inventory/Growth/source-manifest.json`。该道具的数量、名称和两段用途说明来自服务端库存。[原片物品名称与说明](../../../../.artifacts/r57-visual/bag-compare/craft-name.jpg)
+
 [R56 逐项截图复核](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html)可分别查看背包、灵药选人、英雄养成与逐页顶栏。材料按 00:23 选中成长材料的原帧核对，长按技能按 00:50 的展开状态核对。
 
 主页、背包、英雄和养成页，以及竞技场目录、编队和模拟战目录都嵌套 `AccountHeader.prefab`。页面决定资源种类与按钮状态，资源数来自服务端钱包。神器页增加知识粉末，技能页增加魔罗戈拉。主页名牌使用启用 `OUTLINE_ON` 的 TMP 移动端材质，在亮色角色背景上也显示黑色字缘。依据为 11 月 30 日录像的 00:00、00:06、00:18、01:38、01:57、02:54、03:09、03:48 与 03:54。[逐页对照](../../../../.artifacts/hero-growth-review/after/header-compare.jpg)
@@ -19,6 +27,8 @@
 三种企鹅支持逐个放入、移除、清空和按持有量补满。经验条与跨级预览使用服务器的逐级经验表。当前星级达到等级上限后进入升星页，显示该星级所需的花、数量、库存和金币，也可选择飞翔的灵药。属性比较同时计入实际装备、神器、已觉醒节点和等级。操作成功后，升等和升星结果展示立绘、前后等级或星级，以及战斗力、攻击、防御、生命四项数值和差额。录像 02:04–02:08 展示企鹅槽依次亮起，02:13.8–02:14.2 可见结果条淡入，02:42.8 为升星确认。[选材连续帧](../../../../.artifacts/hero-growth-review/reference/penguin-selection-frames.jpg) · [升等弹板过渡](../../../../.artifacts/hero-growth-review/reference/level-success-frames.jpg) · [升等结果原帧](../../../../.artifacts/hero-growth-review/reference/136.jpg)
 
 育成与技能页复用 `hero_enchant_circle.cfx` 的 Spine 入场、循环与叠加粒子。法阵加色层只累计 RGB，以免离屏立绘出现方形底。打开育成页使用原音 `ui/unit_upgrade/enter`，普通企鹅升级和花升星使用 `ui/hero_grow_02_levelup`。与原录音轨对齐的三个提交点为 02:14.437、02:24.634、02:42.767。
+
+R57 按原片 01:43 的装备页压暗刻印底板，按 02:07.5 的选材画面在立绘前显示经验条和橙色预计升级徽章。左栏分行显示英雄战斗力、属性及刻印。背包材料格按迁移 035 的排序由高至低，升等与升星页右栏沿用原片由低至高的选择顺序。升等页的金色箭头按英雄列表当前顺序切换持有实例，切换成功后清空待投企鹅。信息栏按本项目经验上限与花费规则显示说明。升星中央显示投入量与所需量，材料栏显示投入后的库存和扣量。例如三星满级英雄消耗 12 朵下级花时，中央为 `12/12`，原有 120 朵的材料栏为 `108 (-12)`。02:43.25 的白环使用 Home 包内独立加色材质，在法阵世界中心上方扫白、下方收暗；unit_up.csb 引用的 170×161 金托从选择材料起常驻。02:55 的觉醒星空沿用七组星点发射器，右栏「使用」可在持有觉醒灵药且英雄已六星时一次完成六觉；下层逐阶觉醒按钮保持禁用。成长庇护入口也保持禁用。技能逐阶费用的末条横线位于最后一行下方。[企鹅选材对照](../../../../.artifacts/r57-visual/growth-proof/growth-penguins.jpg) · [花升星对照](../../../../.artifacts/r57-visual/growth-proof/growth-bloom-flash.jpg) · [觉醒对照](../../../../.artifacts/r57-visual/growth-proof/growth-awakening.jpg) · [03:16.5 技能费用对照](../../../../.artifacts/r57-visual/growth-proof/growth-skill-costs.jpg)
 
 花升星的金色五角花托来自 `uieff_char_promotion_star.cfx`。两条镜像金线、中心亮星、光束、波纹与火花随同一个花位显示。服务端确认扣花与金币后，花托金光与英雄身后的原版法阵同步播放。法阵 loop 的 5.83–7.83 秒原生扫描在约 6.57 秒交叠，确保快速确认也能看到完整亮环，然后展示新的最高等级及属性差。星级上限的预览和结果使用服务端配置。原片 02:42–02:47 可核对按钮按下、花位起光与结果条出现的先后。[花升星原片连续帧](../../../../.artifacts/hero-growth-review/reference/bloom-success-sequence.jpg) · [法阵原片、调整前后对照](../../../../.artifacts/hero-growth-review/after/bloom-ring/promotion-ring-comparison.jpg)
 

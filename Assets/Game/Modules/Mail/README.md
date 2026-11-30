@@ -6,7 +6,7 @@
 
 签到与附件共用物品详情窗口。签到优先在按住格子的右侧展开，靠近屏幕边缘时避让；附件沿用原锚点。邮件窗口随所属页面的生命周期淡入淡出，关闭期间拦截输入。[本轮改动与验证](../../../../docs/delivery/2026-11-29-attendance-arena-followup.md)
 
-附件与梅露铃签到的物品详情共同嵌套 `Common/Res/Prefab/ItemTooltip.prefab`。邮件保留原绑定键，物品名、类别、描述、附加数量栏和浮窗避让位置由热更程序集内的 `ItemTooltipBinder` 统一设置。签到通过组合层传入同一面板的显示回调。
+邮件附件、梅露铃签到与背包使用同一物品详情预制 `Common/Res/Prefab/ItemTooltip.prefab`（GUID `79e2dfcb8d249b64986d726e1ecc7dce`）。邮件热更程序集引用 `AstralOath.Client.UI`，通过 `Common.ItemTooltipBinder` 填入物品名、类别、描述、可选数量栏并计算浮窗位置。签到由组合层传入显示回调，背包给出长按物品的图标和实时持有数。[共用组件说明](../../Common/README.md)
 
 11 月 29 日受控 PlayMode 从主页「活动」进入签到，点击第 4 天的誓约书签并关闭说明，验证了同一物品弹板的名称、正文、数量和生命周期。[共享说明实拍](../../../../.artifacts/arena-entry-fix/attendance-captures/inspect-bookmarks.png)
 

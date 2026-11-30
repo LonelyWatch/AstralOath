@@ -13,11 +13,18 @@
       "outputSha256": "fee9753665b3b1e64ed0c02c033bae2fccefa0864d78c339ccfed05ea7c2b0c8"
     },
     {
-      "sourceLayout": "wnd/lobby_ui_account_item.csb",
-      "sourceSha256": "bb183f4b10f946ea43ed2ec715b6830968482595781c72418b57b36da4e63878",
-      "outputSha256": "bb183f4b10f946ea43ed2ec715b6830968482595781c72418b57b36da4e63878",
       "source": "img/account_tier_btn.png",
-      "output": "Assets/Game/Modules/Home/Res/Textures/Header/account_tier_btn.png"
+      "sourceSha256": "bb183f4b10f946ea43ed2ec715b6830968482595781c72418b57b36da4e63878",
+      "output": "Assets/Game/Modules/Home/Res/Textures/Header/account_tier_btn.png",
+      "outputSha256": "bb183f4b10f946ea43ed2ec715b6830968482595781c72418b57b36da4e63878",
+      "sourceLayout": "wnd/lobby_ui_account_item.csb"
+    },
+    {
+      "source": "img/account_tier3_icon.png",
+      "sourceSha256": "8fe99df6948c2236d1293360238286fa5dafe8f0b631dde25e07c661c94814ee",
+      "output": "Assets/Game/Modules/Home/Res/Textures/Header/account_tier3_icon.png",
+      "outputSha256": "8fe99df6948c2236d1293360238286fa5dafe8f0b631dde25e07c661c94814ee",
+      "sourceLayout": "wnd/lobby_ui_account_item.csb"
     }
   ],
   "sourceLayout": "wnd/lobby_ui_renew.csb",

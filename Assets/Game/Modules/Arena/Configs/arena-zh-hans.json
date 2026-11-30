@@ -1,6 +1,10 @@
 {
   "rows": [
     { "key": "home.growth.level", "text": "升等" },
+    { "key": "home.growth.levelHint", "text": "英雄达到当前星级的等级上限后，经验不再累积。" },
+    { "key": "home.growth.bloomHint", "text": "达到等级上限后，可消耗精灵之花与金币升星。" },
+    { "key": "home.growth.goToShelter", "text": "前往成长庇护" },
+    { "key": "home.growth.usePotion", "text": "使用" },
     { "key": "home.growth.promotion", "text": "升星" },
     { "key": "home.growth.awakening", "text": "觉醒" },
     { "key": "home.growth.skill", "text": "强化技能" },
@@ -53,6 +57,7 @@
     { "key": "bag.growth.ascend", "text": "可将持有的英雄之一升级至6★。" },
     { "key": "bag.growth.awaken", "text": "可一次性将持有的英雄之一觉醒至第6阶段。" },
     { "key": "bag.growth.type", "text": "英雄升级材料" },
+    { "key": "bag.growth.awakeningMaterial", "text": "觉醒材料" },
     { "key": "bag.growth.sortStars", "text": "级别（★）" },
     { "key": "bag.growth.failed", "text": "请求未完成，请重试。" },
     { "key": "tower.rank_heading", "text": "竞技场段位" },

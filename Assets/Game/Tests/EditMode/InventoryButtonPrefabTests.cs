@@ -33,10 +33,11 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
-        public void BothEnhancementPricesSliceTheBackingInsideTheCommonGreenButton()
+        public void EnhancementAndHeroGrowthPricesUseTheCommonGreenCostButton()
         {
             CheckCost(Map("EquipmentEnhancement").Require<GameButton>("submit"));
             CheckCost(Map("HeroInventory").Require<BindingMap>("artifactEnhancement").Require<GameButton>("submit"));
+            CheckCost(Map("HeroInventory").Require<BindingMap>("growth").Require<GameButton>("submit"));
         }
 
         [Test]

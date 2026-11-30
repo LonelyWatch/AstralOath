@@ -41,9 +41,9 @@ namespace AstralOath.Client.Home
         {
             view.Profile.text=displayName??"";view.Profile.richText=false;view.ProfileAvatar.sprite=avatar;view.ProfileAvatar.enabled=avatar;
             var mark=view.ProfileAccountMark.rectTransform;
-            mark.anchoredPosition=new Vector2(Mathf.Min(view.Profile.preferredWidth,view.Profile.rectTransform.rect.width)+9f,0);
+            mark.anchoredPosition=new Vector2(Mathf.Min(view.Profile.preferredWidth,view.Profile.rectTransform.rect.width)+24f,0);
             view.ProfileFrame.sprite=frame?frame:defaultFrame;
-            view.ProfileRank.text=rank.HasValue?rank.Value.ToString(System.Globalization.CultureInfo.InvariantCulture):"—";
+            view.ShowRank(rank);
             view.ProfileExperienceFill.enabled=experience.HasValue;
             view.ProfileExperienceFill.fillAmount=experience.HasValue?Mathf.Clamp01(experience.Value):0;
             view.ProfileExperiencePercent.text=experience.HasValue?(Mathf.Clamp01(experience.Value)*100).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+"%":"";

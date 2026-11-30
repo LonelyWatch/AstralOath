@@ -15,18 +15,24 @@ namespace AstralOath.Client.Home
         readonly ISkeletonPlayer skeleton;
         readonly SummonParticles particles;
         readonly float intro;
+        readonly List<Material> emissiveRings=new List<Material>();
+        readonly Shader ringShader;
+        readonly float inversePortraitRadius;
+        float sweepTime=-1;
         float elapsed;
         bool looping;
 
-        public HeroGrowthCirclePlayback(HomeHeroArt.GrowthCircle art,Camera camera,Transform parent)
+        public HeroGrowthCirclePlayback(HomeHeroArt.GrowthCircle art,Camera camera,Transform parent,Shader promotionRingShader)
         {
+            ringShader=promotionRingShader;
+            inversePortraitRadius=1f/camera.orthographicSize;
             root=new GameObject("hero_enchant_circle"){layer=parent.gameObject.layer};
             root.transform.SetParent(parent,false);
             Vector3 center=camera.transform.localPosition;
-            root.transform.localPosition=new Vector3(center.x,center.y+camera.orthographicSize*.18f,1);
+            root.transform.localPosition=new Vector3(center.x,center.y+camera.orthographicSize*.035f,1);
             // The outer contour covers about four fifths of the portrait surface at 02:04.
             // The native attachment is wider than its packed atlas region.
-            root.transform.localScale=Vector3.one*(camera.orthographicSize/8.8f);
+            root.transform.localScale=Vector3.one*(camera.orthographicSize/9.75f);
             var native=new SkeletonPlayerSource(art.skeleton.text,art.atlas.text,new Dictionary<string,Texture2D>{
                 ["hero_enchant_circle.sct"]=art.page},true,.01f);
             var spine=new GameObject("Original magic circle"){layer=root.layer};
@@ -75,6 +81,20 @@ namespace AstralOath.Client.Home
             looping=true;
             skeleton.Play("loop",true);
             skeleton.Seek(5.91f);
+            if(ringShader && emissiveRings.Count==0)
+            {
+                foreach(var layer in skeleton.Root.GetComponent<MeshRenderer>().sharedMaterials.Distinct())
+                {
+                    if(layer.GetInt("_DstBlend")!=(int)BlendMode.One)continue;
+                    var atlas=layer.mainTexture;
+                    layer.shader=ringShader;
+                    layer.mainTexture=atlas;
+                    layer.SetFloat("_SweepCenterY",root.transform.position.y);
+                    layer.SetFloat("_SweepInvRadius",inversePortraitRadius);
+                    emissiveRings.Add(layer);
+                }
+            }
+            sweepTime=0;
         }
 
         public void Tick(float delta)
@@ -88,6 +108,18 @@ namespace AstralOath.Client.Home
             }
             else skeleton.Tick(delta);
             particles.Tick(delta);
+            if(sweepTime>=0)
+            {
+                sweepTime+=delta;
+                float peak=Mathf.SmoothStep(0,1,Mathf.Clamp01((sweepTime-.12f)/.30f))*
+                    (1-Mathf.SmoothStep(0,1,Mathf.Clamp01((sweepTime-.68f)/.38f)));
+                foreach(var ring in emissiveRings)
+                {
+                    ring.SetFloat("_Exposure",1+3.1f*peak);
+                    ring.SetFloat("_WhitePeak",.70f*peak);
+                }
+                if(sweepTime>=1.06f)sweepTime=-1;
+            }
         }
 
         public void Dispose()

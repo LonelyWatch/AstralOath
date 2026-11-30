@@ -64,10 +64,7 @@ namespace AstralOath.Editor
             var top = Area(heading, "Title bar", 0, 0, 1, .092f);
             Paint(Area(top, "Header rule", 0, .985f, 1, .015f), null, new Color32(255, 255, 255, 34));
             var back = SharedHeaderBack(top);
-            var title = Text(top, "Title", InventoryPrefix + "bag", 36, .048f, .035f, .28f, .84f);
-            title.rectTransform.anchorMin = new Vector2(0, title.rectTransform.anchorMin.y);
-            title.rectTransform.offsetMin = new Vector2(61f * HomeDesignScale, 0f);
-            title.fontStyle = FontStyles.Bold;
+            var title = AccountPageTitle(top,"Title",InventoryPrefix+"bag");
             var status = Text(root, "Inventory status", InventoryPrefix + "loading", 31, .30f, .398f, .41f, .074f,
                 Mist, TextAlignmentOptions.Center);
             var retry = Action(root, "Retry", InventoryPrefix + "retry", 26, .432f, .486f, .145f, .060f,
@@ -146,7 +143,10 @@ namespace AstralOath.Editor
             catalog.growthCircle=new HomeHeroArt.GrowthCircle{
                 skeleton=Load<TextAsset>(circlePath+".json"),atlas=Load<TextAsset>(circlePath+".atlas.txt"),
                 particles=Load<TextAsset>(circlePath+"_pati.json"),page=Load<Texture2D>(circlePath+".png"),
-                particleTexture=Load<Texture2D>("Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/particle/pati_01.png")
+                particleTexture=Load<Texture2D>("Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/particle/pati_01.png"),
+                promotionRingShader=Load<Shader>(InventoryTextures+"Growth/PromotionRing.shader"),
+                zodiacEmitters=Load<TextAsset>(InventoryTextures+"Growth/zodiac_sky.json"),
+                zodiacStar=Load<Texture2D>("Assets/Game/Modules/Arena/Res/Animations/Formation/Particles/zodiac_star1.png")
             };
             string starPath=InventoryTextures+"Growth/uieff_char_promotion_star_";
             catalog.promotionStar=new HomeHeroArt.PromotionStar{

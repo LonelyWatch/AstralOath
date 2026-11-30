@@ -1,5 +1,7 @@
 # Arena
 
+R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `AccountHeader.prefab`，标题及帮助使用同一生成辅助方法。顶栏图标、货币字基线和内距在 2464×1200 的原片有效画幅下复核。备战的标题变化随 `ArenaTower.prefab` 重生成，既有预制 GUID 保留。[逐页顶栏与状态对照](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html#header-tower)
+
 [R56 竞技场与战后统计截图](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html#battle)收录了原片和工程中的开窗、关窗与三个统计页签。可对照内容出现的时序、板框和图表占比。
 
 关卡列表按服务端返回的每个防守英雄显示实际星级和等级，角色详情复用通用英雄面板。攻方备战战力读取该实例的实际觉醒，开场以服务端冻结的阵容为准。[百关配置](../../../../Config/ArenaTower/README.md)

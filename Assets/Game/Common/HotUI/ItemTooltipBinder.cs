@@ -1,7 +1,6 @@
 using UnityEngine;
-using AstralOath.Client.Common;
 
-namespace AstralOath.Client.Mail
+namespace AstralOath.Client.Common
 {
     public static class ItemTooltipBinder
     {

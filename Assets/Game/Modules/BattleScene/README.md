@@ -1,6 +1,6 @@
 # BattleScene
 
-竞技场和模拟战的战后统计窗统一使用 [WindowFade](../../Common/HotUI/WindowFade.cs)。开关各 0.20 秒，三种结果徽章与画面按相反方向渐变。关闭时锁住面板交互，退出完成后隐藏。连续点关闭或重新从结算页打开可在[实拍逐帧对照](../../../../.artifacts/battle-result-fade/qa/statistics-fade-frames.jpg)查看。
+竞技场和模拟战的战后统计窗统一使用 [WindowFade](../../Common/HotUI/WindowFade.cs)。11 月 28 日原片 05:03.418 开始显出空框，05:03.665 出现首列，05:04.199 时八列就位。R57 先用 0.20 秒显示面板，再从左向右每隔 0.045 秒引入一名参战英雄。每列的头像、计数和贡献条在自己的裁剪范围内用 0.22 秒展开。切换统计页签直接更新已展开的列。关窗在 0.20 秒内淡出，收回或离场会取消未完成的入列动画。[原片逐帧时间](../../../../.artifacts/r57-header-battle/open.jpg) · [R57 图形模式逐列入场](../../../../.artifacts/r57-header-battle/after/battle/statistics-columns-entering.png)
 
 普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效。点击「战斗结果」可查看双方的贡献统计，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../docs/delivery/2026-11-21-result-r24.md)。
 
@@ -8,7 +8,7 @@
 
 伤害、承伤、治疗、减益、增益、复活和击杀均取服务端逐人快照。本项目「全体」的进攻项合计伤害和施加减益的次数，防守项合计承伤、治疗、施加增益和复活次数。页签按双方各自总量计算队内占比，以同页双方最大单项作柱高标尺。原录屏能确认「全体」的布局和两色贡献值，该片段未给出评分权重。切换账号视角时，头像和各项数值随角色换边。[实战事件对照](../../../../.artifacts/battle-result-stat/isolated-http.json)
 
-打开统计会冻结并隐藏胜败徽章的 Spine 网格，关窗后继续同一待机动作。Unity PlayMode 已分别检查胜、负、平局以及关闭统计时的音轨。模拟战的两端和服务重启后的快照对照由 `ArenaDraftTests.TwoSeatsDraftPrivatelyAndBattleRetainsCommandsAcrossRestart` 覆盖，竞技场还有零操作开场即败与实际 HTTP 挑战的样本。[实测全体](../../../../.artifacts/r55-verification/result/Statistics-0.png) · [实测伤害和恢复](../../../../.artifacts/r55-verification/result/Statistics-1.png) · [实测战斗支援](../../../../.artifacts/r55-verification/result/Statistics-2.png)
+打开统计时，胜败徽章继续播放，Spine 网格的显示强度随统计层逐帧降低，使框内保留微弱的徽章光形。关窗时恢复同一徽章的亮度。原片有效画面为 2464×1200，左侧另有 144 像素黑边。图形回归使用相同的有效宽高，分别检查空框、入列中途、三个最终页签及关窗后徽章的恢复。原片采用殿堂场景，测试采用草地场景，参战英雄与贡献值也随对局变化。该段原片仅提供胜局；负局和平局使用各自的项目实拍。模拟战的两端和服务重启后的快照对照由 `ArenaDraftTests.TwoSeatsDraftPrivatelyAndBattleRetainsCommandsAcrossRestart` 覆盖。[全体](../../../../.artifacts/r57-header-battle/after/battle/Statistics-0.png) · [伤害和恢复](../../../../.artifacts/r57-header-battle/after/battle/Statistics-1.png) · [战斗支援](../../../../.artifacts/r57-header-battle/after/battle/Statistics-2.png)
 
 普通竞技场若由守方先手，初次读取零游标时可同时收到自动行动前的权威 `openingSnapshot`、当前快照和连续事件。入场时按前一快照放置存活角色并显示开场神器，入场动画结束后，超出其事件游标的技能、受击与死亡交给现有行动队列顺序播放。即使守方在玩家首回合前全灭玩家队伍，也须等动作完成才出现失败徽章。重复轮询使用已消费的最新游标；重连或事件截断直接恢复服务端当前状态。
 

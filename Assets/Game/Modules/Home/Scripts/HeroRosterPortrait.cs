@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Skeletons;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace AstralOath.Client.Home
         private readonly HeroPortraitSources sources;
         private readonly float framing, headFocus;
         private readonly HomeHeroArt.GrowthCircle growthCircle;
+        private readonly Shader promotionRingShader;
         private HeroGrowthCirclePlayback circlePlayer;
         private HeroPromotionStarPlayback promotionPlayer;
         private RectTransform promotionAnchor;
@@ -28,6 +30,9 @@ namespace AstralOath.Client.Home
         private Camera camera;
         private RenderTexture target;
         private Material material;
+        private Mesh litActor;
+        private readonly List<Vector3> actorVertices=new List<Vector3>();
+        private readonly List<Color> actorColors=new List<Color>();
         private ISkeletonPlayer player;
         private HomeHeroArt.Hero source;
         private bool visible;
@@ -39,6 +44,10 @@ namespace AstralOath.Client.Home
         public HeroRosterPortrait(RawImage output, int renderSize, bool animated = true,
             int positionOffset = 0, float framing = 1.07f, float headFocus = 0f, HomeHeroArt.GrowthCircle growthCircle=null,
             bool matchSurfaceAspect=false)
+            : this(output,renderSize,animated,positionOffset,framing,headFocus,growthCircle,matchSurfaceAspect,null) { }
+
+        internal HeroRosterPortrait(RawImage output,int renderSize,bool animated,int positionOffset,
+            float framing,float headFocus,HomeHeroArt.GrowthCircle growthCircle,bool matchSurfaceAspect,Shader promotionRingShader)
         {
             this.output = output;
             authoredMaterial = output && output.material != output.defaultMaterial ? output.material : null;
@@ -49,6 +58,7 @@ namespace AstralOath.Client.Home
             this.headFocus = headFocus;
             this.growthCircle=growthCircle;
             this.matchSurfaceAspect=matchSurfaceAspect;
+            this.promotionRingShader=promotionRingShader;
         }
 
         public bool Show(HomeHeroArt.Hero next)
@@ -107,7 +117,11 @@ namespace AstralOath.Client.Home
                 }
                 camera.enabled = animated;
                 if(growthCircle?.skeleton)
-                    circlePlayer=new HeroGrowthCirclePlayback(growthCircle,camera,stage.transform);
+                {
+                    litActor=mesh;
+                    circlePlayer=new HeroGrowthCirclePlayback(growthCircle,camera,stage.transform,promotionRingShader);
+                    ShadeGrowthActor();
+                }
                 EnsureTarget();
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
                 output.material = authoredMaterial ? authoredMaterial : material;
@@ -138,9 +152,27 @@ namespace AstralOath.Client.Home
             lastFrame = Time.frameCount;
             if (animated) EnsureTarget();
             player?.Tick(Time.unscaledDeltaTime);
+            if(player!=null && !player.IsPaused && player.CurrentAnimation!=null && Time.unscaledDeltaTime>0)ShadeGrowthActor();
             circlePlayer?.Tick(Time.unscaledDeltaTime);
             if(promotionPlayer!=null && promotionAnchor)PlacePromotionStar();
             promotionPlayer?.Tick(Time.unscaledDeltaTime);
+        }
+
+        void ShadeGrowthActor()
+        {
+            if(!litActor || !camera)return;
+            // The flower, experience rail and gold frame are composited over a
+            // shadowed waist. Apply the vertical falloff only to the hero mesh.
+            litActor.GetVertices(actorVertices);
+            litActor.GetColors(actorColors);
+            for(int i=0;i<actorColors.Count;i++)
+            {
+                float y=.5f+(actorVertices[i].y-camera.transform.localPosition.y)/(2*camera.orthographicSize);
+                float brightness=Mathf.Lerp(.11f,1f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.48f,.77f,y)));
+                var color=actorColors[i];
+                actorColors[i]=new Color(color.r*brightness,color.g*brightness,color.b*brightness,color.a);
+            }
+            litActor.SetColors(actorColors);
         }
 
         public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RectTransform flower)
@@ -153,7 +185,7 @@ namespace AstralOath.Client.Home
                 return;
             }
             promotionAnchor=flower;
-            promotionPlayer??=new HeroPromotionStarPlayback(art,stage.transform);
+            promotionPlayer??=new HeroPromotionStarPlayback(art,stage.transform,promotionRingShader);
             PlacePromotionStar();
         }
 
@@ -168,7 +200,7 @@ namespace AstralOath.Client.Home
             var uv=Rect.PointToNormalized(surface.rect,center);
             float width=diameter*camera.aspect;
             var point=camera.transform.localPosition+new Vector3((uv.x-.5f)*width,(uv.y-.5f)*diameter,9.85f);
-            promotionPlayer.Place(point,(right.x-center.x)*2/surface.rect.width*width*1.17f);
+            promotionPlayer.Place(point,(right.x-center.x)*2/surface.rect.width*width*1.44f);
         }
 
         public void ReplayPromotionStar()
@@ -228,6 +260,7 @@ namespace AstralOath.Client.Home
             SetVisible(false);
             circlePlayer?.Dispose();
             circlePlayer=null;
+            litActor=null;
             promotionPlayer?.Dispose();promotionPlayer=null;promotionAnchor=null;
             player?.Dispose();
             player = null;

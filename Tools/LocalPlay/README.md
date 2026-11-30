@@ -1,5 +1,16 @@
 # Windows 本机试玩入口
 
+## R57 英雄养成画面与物品配置
+
+1. 从同一次构建发布 Release 后端至 `.artifacts/windows-r57/backend`，运行 `Pack-R53IsolatedTrial.ps1 -ContentVersion 57 -Action Prepare -BuildRoot <本轮热更输出>`。用相同参数和 `-Action Archive` 校验每个归档条目并生成 ZIP 与 SHA-256。Windows x64 母包仍为 R52 的 0.1.28。
+2. 运行 `Test-R57ConfigUpgrade.ps1`，在独立恢复库演练 R56 的 034 至 R57 的 037。演练检查前 34 条迁移的校验和、035 至 037 的源文件校验和、配置表逐行投影和所有玩家表的摘要，并再次迁移验证幂等。新外壳配置写入 `craft` 子类和「外壳」类别标签，已自定义的同编码物品保留运营配置。
+3. 保持游戏和内容服务在线，关闭游戏客户端，运行 `Switch-R53ToR54.ps1 -ContentVersion 57 -Mode Preflight`，再以 `-Mode Activate` 切换。脚本停写、制作并解密校验 DPAPI 备份、恢复演练并核对库摘要，随后将 R52 至 R56 各试玩入口一起指向 R57。正常游戏和更新端口沿用 7852 与 5392。
+4. 按游戏内提示退出并重开后，用 `Test-InstalledTrialContent.ps1 -ContentVersion 57` 核验 57/56 缓存谱系及全部签名文件。需要回退时，`-Mode Rollback` 会校验旧签名并恢复 R56 的服务、入口与缓存指针。已应用的默认配置和物品标签字段继续留在数据库。缓存回滚可先用 `Test-R54RollbackCache.ps1 -ContentVersion 57` 在独立目录演练。
+
+R57 专用的竞技场原生验收服务端口为 7867，原试玩入口使用原有游戏进度。用户端启动说明见[归档内说明](R57-IsolatedTrial.md)。
+
+数据库演练从 R56 备份恢复出隔离库，逐项核对 73 张业务及配置表，记录实际迁移数、修改项保护和重复启动结果。独立缓存演练覆盖 110 个 R56 签名文件及 57 → 56 的缓存指针切换。[数据库演练回执](../../.artifacts/arena-r57/config-upgrade-rehearsal.json) · [缓存回滚回执](../../.artifacts/arena-r57/rollback-cache-rehearsal.json)
+
 ## R56 英雄养成与竞技场
 
 R56 复用 R52 Windows x64 母包 0.1.28。先将 `Server/Host/AstralOath.Server.csproj` 以 Release 发布到 `.artifacts/windows-r56/backend`，再用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 56 -Action Archive -BuildRoot <本次已完成的热更输出目录>` 组装和校验归档。启动包校验客户端、清单、签名、服务端及共享战斗程序集的 SHA-256。

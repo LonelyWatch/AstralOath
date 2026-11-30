@@ -122,6 +122,34 @@
       "sha256": "cc166aa67991f0cf113ae68d66b6668d140c3f6332ee659419adeedf03ca9b5b"
     },
     {
+      "source": "img/icon_quick_blessing.png",
+      "sha256": "53723b26c4579c845caf5fe3d2270091a17fac45fca3d5887de615f6bdc764cd"
+    },
+    {
+      "source": "img/icon_menu_favorite.png",
+      "sha256": "166c834c598985fc8dce4a46c71392eab43a8b8b4d47aeb6bc201a8fe4cbe647"
+    },
+    {
+      "source": "img/icon_menu_share_chat.png",
+      "sha256": "537d917b3d947e7d53b9f88f59266e60784b9d4def990cf56f313dfac4d27a6c"
+    },
+    {
+      "source": "img/_upgrade_num_orange2.png",
+      "sha256": "d34fb6b25665aca96eebfb71ce8ac37e9ad5837be9e47db7a4787921b956bdf4"
+    },
+    {
+      "source": "img/upgrade_star.png",
+      "sha256": "db407f6cc7be93cbfbd81974fc32ea6d0d0093964fb38dd86e260ddab3acd0c4"
+    },
+    {
+      "source": "img/_cm_arrow_big.png",
+      "sha256": "ddb04c4b06b33d14f04f79e369d00bd37aa9948628e309ccb811013a94767be1"
+    },
+    {
+      "source": "item/ma_que006.png",
+      "sha256": "9f1b2e71d44b9a2187b6abc9acf42139c2f7d738d46cf72e7e3cf8e9d55aa83c"
+    },
+    {
       "source": "effect/hero_enchant_circle.cfx",
       "sha256": "b12741576444a3ce6139a4321bc8c1466cb087060293167cd508e1c0b6abe402"
     },
@@ -200,6 +228,30 @@
     {
       "source": "particle/fire.sct",
       "sha256": "41152f44afcaea4981777e7140a6f5b38593e51ae16a3255bf0dedf55b8af553"
+    },
+    {
+      "source": "effect/zodiac_stars_back.cfx",
+      "sha256": "969436987ffd4c97d88655d953824fbd0b36c859f3f0abc8ce6ceab59bde1a47"
+    },
+    {
+      "source": "effect/zodiac_stars_pati3.particle",
+      "sha256": "3aada21664e9fe4f428ca4571805bfa9a23674e6108396c287f8c17226216b9d"
+    },
+    {
+      "source": "effect/zodiac_stars_front.cfx",
+      "sha256": "5d4e1d7b7b3bbf1e95372cf3f1ebab181c91353bc104a3bc7b652d5abddf8314"
+    },
+    {
+      "source": "effect/zodiac_stars_pati1.particle",
+      "sha256": "b0114b9edcd8f7dcae5ab58beefd09946394da8deeb92fc87178a7a93e999d70"
+    },
+    {
+      "source": "effect/zodiac_stars_pati2.particle",
+      "sha256": "5e0030dc7995fc386610538fa1837d58df65b41b3e6549f423c57a6299dcb8c7"
+    },
+    {
+      "source": "effect/zodiac_stars_pati6.particle",
+      "sha256": "21f0c25eaa47bf06206fbdc0868e0eef4f035e05fc730e9323378ee77f256ea6"
     },
     {
       "source": "effect/ui_skill_enchant_eff.cfx",

@@ -1,9 +1,9 @@
 #requires -Version 7.4
-param([Parameter(Mandatory)][ValidateSet('win','loss','opening-loss')][string]$Outcome,[switch]$CheckOpening,[ValidateSet(54,55,56)][int]$ContentVersion=54)
+param([Parameter(Mandatory)][ValidateSet('win','loss','opening-loss')][string]$Outcome,[switch]$CheckOpening,[ValidateSet(54,55,56,57)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $name=@{win='TowerQAWin';loss='TowerQALoss';'opening-loss'='TowerQAOpeningLoss'}[$Outcome]+$ContentVersion
-$port=@{54=7853;55=7855;56=7866}[$ContentVersion]
+$port=@{54=7853;55=7855;56=7866;57=7867}[$ContentVersion]
 $private=Join-Path $repo ".artifacts/arena-r$ContentVersion/private"
 [IO.Directory]::CreateDirectory($private)|Out-Null
 $file=Join-Path $private "$name.clixml"

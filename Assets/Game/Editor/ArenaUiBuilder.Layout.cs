@@ -51,15 +51,31 @@ namespace AstralOath.Editor
             var face=avatar.Require<Image>("portrait");face.sprite=null;face.enabled=false;
             var avatarFrame=avatar.Require<Image>("frame");avatarFrame.sprite=Load<Sprite>(Home+"Res/Textures/Header/ProfileBorderBase.png");Place(avatarFrame.rectTransform,-.1475f,-.1475f,1.295f,1.295f);
             RectTransform HeaderRect(string name,float x,float y,float w,float h){var r=HomeRightRect(profile,name,x,y,w,h,new Vector2(0,1));r.anchorMin=r.anchorMax=Vector2.up;return r;}
-            var nameRect=HeaderRect("Player name",107,22.44f,200,24);var profileName=Text(nameRect,"Name",null,30,0,0,1,1);profileName.richText=false;
+            // lobby_ui_renew/txt_top_title uses a 24 pt daum face at 77% scale.
+            const float nicknameScale = .77f;
+            var nameRect=HeaderRect("Player name",107,22.44f,200,28*nicknameScale);
+            var profileName=Text(nameRect,"Name",null,24*nicknameScale*HomeDesignScale,0,0,1,1);
+            profileName.richText=false;
             profileName.fontSharedMaterial=ProfileNameMaterial();
-            var accountMark=Picture(nameRect,"Account tier",Load<Sprite>(Home+"Res/Textures/Header/account_tier_btn.png"),0,0,1,1,true);
+            profileName.characterSpacing=-3.5f;
+            var accountMark=Picture(nameRect,"Account tier",Load<Sprite>(Home+"Res/Textures/Header/account_tier3_icon.png"),0,0,1,1,true);
             accountMark.rectTransform.anchorMin=accountMark.rectTransform.anchorMax=new Vector2(0,.5f);
             accountMark.rectTransform.pivot=new Vector2(0,.5f);
-            accountMark.rectTransform.sizeDelta=new Vector2(60,56)*HomeDesignScale;
+            accountMark.rectTransform.sizeDelta=new Vector2(85,73)*(.8f*nicknameScale*HomeDesignScale);
             keys.Add(("profileAccountMark",accountMark));
             Paint(HeaderRect("Original Rank prefix",107,48,50.4f,18),Art("hero_rank",Home),Color.white);
             var rankRect=HeaderRect("Account rank",158,47,90,20);var rank=Text(rankRect,"Rank",null,27,0,0,1,1,new Color32(255,137,0,255));rank.text="—";rank.richText=false;
+            // lobby_ui_renew / n_acc_lv uses the same outlined 21x30 numeral sprites as the roster.
+            for(int i=0;i<3;i++)
+            {
+                var slot=Paint(HeaderRect("Rank digit "+i,158+i*11.4f,48,12.6f,18),null,Color.white);
+                slot.enabled=false;
+                keys.Add(("profileRankSlot"+i,slot));
+            }
+            var digitLibrary=Area(profile,"Rank numeral sources",0,0,0,0);
+            for(int i=0;i<10;i++)
+                keys.Add(("profileRankDigit"+i,Picture(digitLibrary,"Digit "+i,HeroBarArt("hero_lv_"+i),0,0,1,1)));
+            digitLibrary.gameObject.SetActive(false);
             var gauge=HeaderRect("Profile gauge backing",105,74,160,9);Paint(gauge,Art("renew_gauge_profile_bg",Home),Color.white);
             var fill=Picture(gauge,"Profile gauge fill",Art("renew_gauge_profile_bar",Home),0,0,1,1);fill.type=Image.Type.Filled;fill.fillMethod=Image.FillMethod.Horizontal;fill.fillAmount=0;fill.enabled=false;
             var percent=Text(HeaderRect("Account experience percent",166.25f,70.5f,45,15),"Percent",null,19.5f,0,0,1,1,Color.white,TextAlignmentOptions.Center);percent.text="";percent.richText=false;
@@ -95,7 +111,7 @@ namespace AstralOath.Editor
             var top = Area(root, "Header", 0, 0, 1, .092f);
             Paint(top, null, Black(.65f));
             var back = SharedHeaderBack(top);
-            Text(top, "Title", "arena.title", 37, .049f, .09f, .35f, .82f);
+            AccountPageTitle(top,"Title","arena.title");
             PlaceAccountHeader(top, AccountHeaderPage.WorldArena);
             Paint(Area(top, "Bottom border", 0, .98f, 1, .015f), null, new Color32(126, 119, 111, 115));
 

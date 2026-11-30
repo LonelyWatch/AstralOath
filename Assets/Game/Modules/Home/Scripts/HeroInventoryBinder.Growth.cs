@@ -50,11 +50,13 @@ namespace AstralOath.Client.Home
             var gear=view.RosterDetail;
             gearOnly=gear.Cast<Transform>().Select(x=>x.GetComponent<CanvasGroup>()).Where(x=>x).ToArray();
             fadeGrowth=WindowFade.ForPanels(scope.Token);
-            trainingPortrait=new HeroRosterPortrait(G<RawImage>("live"),1024,true,32000,.83f,.20f,growthCircle);
-            resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.97f,.20f);
-            potionPortrait=new HeroRosterPortrait(G<RawImage>("potionLive"),1024,true,36500,.97f,.25f,growthCircle,matchSurfaceAspect:true);
+            var ringShader=growthCircle?.promotionRingShader;
+            trainingPortrait=new HeroRosterPortrait(G<RawImage>("live"),1024,true,32000,.92f,.22f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
+            resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.87f,.24f,matchSurfaceAspect:true);
+            potionPortrait=new HeroRosterPortrait(G<RawImage>("potionLive"),1024,true,36500,.97f,.25f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
             var result=Node("result");
             var prelude=Node("potionPrelude");
+            HeroAwakeningSky sky=null;
             G<GameButton>("skillSubmit").FeedbackSound=GameUiFeedback.Sound.Silent;
             growthTooltip=new InfoPanelBinder(Inv<GameObject>("growthTooltip"),(RectTransform)view.Root.transform);
             void Tick()
@@ -62,12 +64,16 @@ namespace AstralOath.Client.Home
                 if(!page || !result || !prelude)
                 {
                     Canvas.willRenderCanvases-=Tick;
-                    trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();growthSounds.FadeOut();
+                    trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthSounds.FadeOut();
                     return;
                 }
                 growthTooltip.Tick();
                 if(result.activeInHierarchy)resultPortrait.Tick();
                 if(prelude.activeInHierarchy)potionPortrait.Tick();
+                bool showSky=page.activeInHierarchy && section=="awakening" && constellation.gameObject.activeInHierarchy;
+                if(showSky && sky==null && growthCircle?.zodiacEmitters)
+                    sky=new HeroAwakeningSky(G<RawImage>("zodiacSky"),growthCircle.zodiacEmitters,growthCircle.zodiacStar,growthCircle.particleTexture);
+                sky?.Tick(showSky);
                 if (!page.activeInHierarchy) return;
                 trainingPortrait.Tick();
                 if (section=="awakening" && selected!=null && artwork.TryGetValue(selected.templateId,out var hero) &&
@@ -81,7 +87,7 @@ namespace AstralOath.Client.Home
             Canvas.willRenderCanvases+=Tick;
             scope.Add(()=>
             {
-                Canvas.willRenderCanvases-=Tick;trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();growthTooltip.Dispose();growthSounds.FadeOut();
+                Canvas.willRenderCanvases-=Tick;trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthTooltip.Dispose();growthSounds.FadeOut();
                 ++growthRead;overview=sending=false;section=selectedGrowthId=null;growthState=null;pendingCommand=null;
                 if (page) {G<MerurinClaimEffect>("skillLight").Stop();page.SetActive(false);}
                 if (prelude) prelude.SetActive(false);
@@ -127,6 +133,8 @@ namespace AstralOath.Client.Home
             G<GameButton>("back").BindBack(scope,CloseGrowth);
             G<GameButton>("closeImprint").BindBack(scope,CloseGrowth);
             G<GameButton>("closeResult").BindBack(scope,CloseGrowth);
+            G<GameButton>("previousTrainingHero").BindBack(scope,()=>ChangeTrainingHero(-1));
+            G<GameButton>("nextTrainingHero").BindBack(scope,()=>ChangeTrainingHero(1));
             G<GameButton>("clear").BindBack(scope,()=>{if(pendingCommand==null){ingredients.Clear();PaintGrowth();}return Task.CompletedTask;});
             G<GameButton>("autofill").BindBack(scope,()=>
             {
@@ -186,6 +194,38 @@ namespace AstralOath.Client.Home
 
         static int LevelThreshold(HeroGrowthState state)=>state.level>=state.levelCap?0:state.levels.FirstOrDefault(x=>x.level==state.level)?.xp ?? 0;
 
+        async Task ChangeTrainingHero(int direction)
+        {
+            var controls=G<CanvasGroup>("trainingControls");
+            if(section!="level" || sending || pendingCommand!=null || !controls.interactable || visible.Length<2)return;
+            int index=Array.IndexOf(visible,selected);
+            if(index<0)return;
+            var next=visible[(index+visible.Length+direction)%visible.Length];
+            var lifetime=screen;
+            int read=++growthRead;
+            controls.interactable=false;
+            Caption("status",L("loading"));
+            try
+            {
+                var state=await growthApi.FetchGrowthAsync(next.instanceId,lifetime.Token);
+                if(read!=growthRead || screen!=lifetime)return;
+                growthState=state;selectedGrowthId=next.instanceId;
+                ingredients.Clear();promotionItemId=null;
+                Select(next);
+                section=state.level>=state.levelCap && state.stars<6?"promotion":"level";
+                Caption("title",Name(next));Caption("status","");
+                SetGrowthTopBar(section,state);PaintGrowth();
+            }
+            catch(OperationCanceledException) when(lifetime.Token.IsCancellationRequested){}
+            catch(Exception error)
+            {
+                if(read!=growthRead || screen!=lifetime)return;
+                Caption("status",L("loadError"));
+                Debug.LogWarning("Hero training selection: "+error.GetType().Name);
+            }
+            finally{if(read==growthRead && controls)controls.interactable=true;}
+        }
+
         async Task LoadOverview(string id)
         {
             var opening=screen;
@@ -222,6 +262,7 @@ namespace AstralOath.Client.Home
                 return;
             }
             int version=++growthRead;
+            G<CanvasGroup>("trainingControls").interactable=true;
             G<GameButton>("submit").interactable=G<GameButton>("awakenSubmit").interactable=G<GameButton>("skillSubmit").interactable=false;
             Node("training").SetActive(false);Node("skillPage").SetActive(false);Node("awakeningPage").SetActive(false);
             G<RectTransform>("artLayer").gameObject.SetActive(false);

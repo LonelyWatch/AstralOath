@@ -21,7 +21,14 @@ namespace AstralOath.Client.Tests
             Assert.That(bindings.Require<GameButton>("submit"),Is.Not.Null);
             Assert.That(bindings.Require<GameObject>("page").activeSelf, Is.False);
             Assert.That(bindings.Require<GameObject>("imprintModal").activeSelf, Is.False);
+            Assert.That(bindings.Require<GameButton>("awakenSubmit"),Is.Not.Null);
+            foreach(var key in new[]{"promote","potionPrelude"})
+                Assert.That(bindings.Require<GameObject>(key).GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                    .Any(image=>image.sprite && image.sprite.name=="upgrade_star"),Is.True,key);
             var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            Assert.That(AssetDatabase.GetAssetPath(art.growthCircle.promotionRingShader),Does.StartWith("Assets/Game/Modules/Home/Res/"));
+            Assert.That(art.growthCircle.zodiacEmitters.text,Does.Contain("particle/zodiac_star1.sct"));
+            Assert.That(art.growthCircle.zodiacStar,Is.Not.Null);
             Assert.That(art.growthCircle.skeleton.text,Does.Contain("\"loop\""));
             Assert.That(art.growthCircle.page,Is.Not.Null);
             Assert.That(art.growthCircle.particleTexture,Is.Not.Null);

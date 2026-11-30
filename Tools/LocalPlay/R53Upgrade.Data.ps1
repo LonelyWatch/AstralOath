@@ -16,7 +16,7 @@ function Invoke-R53Sql([string]$Db,[string]$Sql) {
     $rows
 }
 
-function Get-R53Progress([string]$Db,[switch]$IncludeAttendance) {
+function Get-R53Progress([string]$Db,[switch]$IncludeAttendance,[switch]$ProjectR57Defaults,[ValidateRange(34,36)][int]$FromMigrationCount=34) {
     $excluded = if ($IncludeAttendance) {"table_name<>'foundation_migrations'"} else {"table_name NOT IN('foundation_migrations','merurin_attendance_claim')"}
     $columns = @(Invoke-R53Sql $Db "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND $excluded AND NOT(table_name='arena_tower_battle' AND column_name='quick') ORDER BY table_name,ordinal_position")
     $fields = [ordered]@{}
@@ -27,9 +27,30 @@ function Get-R53Progress([string]$Db,[switch]$IncludeAttendance) {
         $fields[$table].Add(('hex(cast(`{0}` as binary))' -f $column))
     }
     $sql = [Collections.Generic.List[string]]::new()
+    if ($ProjectR57Defaults) {
+        if ($Db -cnotmatch '^astraloath_r53_rehearsal_[a-f0-9]{12}$') {throw 'R57 reference projection requires a restored rehearsal schema.'}
+        $sql.Add('CREATE TEMPORARY TABLE r57_expected_growth LIKE hero_growth_item_config;')
+        $growthColumns=@(foreach ($line in $columns) { $t,$c=$line.Split([char]9); if ($t -ceq 'hero_growth_item_config') { '`'+$c+'`' } })
+        if ('`type_label`' -cnotin $growthColumns) {
+            $sql.Add("ALTER TABLE r57_expected_growth ADD COLUMN type_label VARCHAR(64) NOT NULL DEFAULT '';")
+            $fields['hero_growth_item_config'].Add('hex(cast(`type_label` as binary))')
+        }
+    }
     $sql.Add("SET SESSION group_concat_max_len=67108864; SET SESSION time_zone='+00:00'; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT;")
+    if ($ProjectR57Defaults) {
+        $sql.Add(('INSERT INTO r57_expected_growth ({0}) SELECT {0} FROM hero_growth_item_config;' -f ($growthColumns -join ',')))
+        foreach ($script in @('035_growth_bag_grade_order.sql','036_growth_potion_descriptions.sql') | Select-Object -Skip ($FromMigrationCount-34)) {
+            $updates=[IO.File]::ReadAllText((Join-Path $repo "Server/Host/Foundation/Migrations/$script"))
+            $sql.Add($updates.Replace('UPDATE hero_growth_item_config','UPDATE r57_expected_growth'))
+        }
+        $shell=[IO.File]::ReadAllText((Join-Path $repo 'Server/Host/Foundation/Migrations/037_growth_bag_craft_shell.sql'))
+        $insert=$shell.IndexOf('INSERT INTO hero_growth_item_config',[StringComparison]::Ordinal)
+        if ($insert -lt 0) {throw 'Missing R57 shell default.'}
+        $sql.Add($shell.Substring($insert).Replace('hero_growth_item_config','r57_expected_growth'))
+    }
     foreach ($table in $fields.Keys) {
-        $query = ("SELECT '{0}', COUNT(*), SHA2(COALESCE(GROUP_CONCAT(h ORDER BY BINARY h SEPARATOR ''),''),256) FROM (SELECT SHA2(CAST(JSON_ARRAY({1}) AS CHAR),256) h FROM " + '`{0}`' + ') t;') -f $table,($fields[$table] -join ',')
+        $sourceTable = if ($ProjectR57Defaults -and $table -ceq 'hero_growth_item_config') {'r57_expected_growth'} else {$table}
+        $query = ("SELECT '{0}', COUNT(*), SHA2(COALESCE(GROUP_CONCAT(h ORDER BY BINARY h SEPARATOR ''),''),256) FROM (SELECT SHA2(CAST(JSON_ARRAY({1}) AS CHAR),256) h FROM " + '`{2}`' + ') t;') -f $table,($fields[$table] -join ','),$sourceTable
         $sql.Add($query)
     }
     $sql.Add('COMMIT;')
@@ -48,7 +69,27 @@ function Test-R53Progress($Before,$After) {
     if (($Before | ConvertTo-Json -Depth 6 -Compress) -cne ($After | ConvertTo-Json -Depth 6 -Compress)) { throw 'Player progress differs across migration.' }
 }
 
-function Assert-LocalUpgradeSchema([int]$Version,[string[]]$OriginalJournal,[string[]]$LandedJournal,$Before,$After) {
+function Assert-LocalUpgradeSchema([int]$Version,[string[]]$OriginalJournal,[string[]]$LandedJournal,$Before,$After,$ExpectedR57=$null) {
+    if ($Version -eq 57) {
+        if ($OriginalJournal.Count -notin 34..37 -or $LandedJournal.Count -ne 37) {throw 'Unexpected R57 migration count.'}
+        for ($i=0;$i -lt $OriginalJournal.Count;$i++) {
+            if ($OriginalJournal[$i] -cne $LandedJournal[$i]) {throw 'An existing migration checksum changed.'}
+        }
+        $scripts=@('035_growth_bag_grade_order.sql','036_growth_potion_descriptions.sql','037_growth_bag_craft_shell.sql')
+        for ($i=0;$i -lt $scripts.Count;$i++) {
+            $name=$scripts[$i]
+            $sql=[IO.File]::ReadAllText((Join-Path $repo "Server/Host/Foundation/Migrations/$name")).Replace("`r`n","`n")
+            $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sql)))
+            if ($LandedJournal[34+$i] -cne "$name`t$digest") {throw 'R57 configuration migration differs from its source.'}
+        }
+        if ($OriginalJournal.Count -eq 37) {Test-R53Progress $Before $After;return}
+        if (!$ExpectedR57 -or $ExpectedR57.Count -ne $Before.Count) {throw 'Missing R57 expected data projection.'}
+        foreach ($key in $Before.Keys) {
+            if ($key -cne 'hero_growth_item_config') {Test-R53Progress $Before[$key] $ExpectedR57[$key]}
+        }
+        Test-R53Progress $ExpectedR57 $After
+        return
+    }
     if ($Version -lt 56) {
         if (($OriginalJournal -join ',') -cne ($LandedJournal -join ',')) {throw 'Unexpected schema change.'}
         Test-R53Progress $Before $After
@@ -76,7 +117,7 @@ function Assert-LocalUpgradeSchema([int]$Version,[string[]]$OriginalJournal,[str
     }
 }
 
-function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30,34)][int]$MigrationNumber=27) {
+function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30,34,35,36,37)][int]$MigrationNumber=27) {
     $name = "$Label-" + $MigrationNumber.ToString('D3') + '-' + [datetime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '.sql'
     $temporary = Join-Path $upgradePrivate $name
     try {
@@ -96,7 +137,7 @@ function Backup-R53Existing([string]$Label,[ValidateSet(27,29,30,34)][int]$Migra
 }
 
 function Restore-R53Rehearsal($Receipt) {
-    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030|r56-fenced-0(30|34))-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
+    if ($Receipt.database -cne $upgradeDb -or $Receipt.onlineBackup -cnotmatch '^((online|fenced)-027|r54-fenced-029|r55-fenced-030|r56-fenced-0(30|34)|r57-fenced-03[4-7])-[0-9-]+\.sql\.dpapi$') { throw 'Unexpected backup receipt.' }
     $tag = [guid]::NewGuid().ToString('N').Substring(0,12)
     $db = "astraloath_r53_rehearsal_$tag"
     $user = "r53_restore_$tag"

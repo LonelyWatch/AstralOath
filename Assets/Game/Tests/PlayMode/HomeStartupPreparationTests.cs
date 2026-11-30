@@ -321,6 +321,73 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator LobbyNameplateMatchesRecordedAccountAndTracksNicknameWidth()
+        {
+            using var owner = new BindingScope(default);
+            var assets = new Art();
+            assets.Gate.SetResult(true);
+            var camera = new GameObject("Nameplate capture camera",typeof(Camera)).GetComponent<Camera>();
+            var canvas = new GameObject("Nameplate capture canvas",typeof(Canvas)).GetComponent<Canvas>();
+            var target = RenderTexture.GetTemporary(2464,1200,24);
+            try
+            {
+                camera.targetTexture = target;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1f;
+                canvas.scaleFactor = 1200f / 1080f;
+                var views = new UIViewRegistry();
+                views.Register<HomeWindow>();
+                var view = views.CreateAsync<HomeWindow>(assets,canvas.transform,owner).GetAwaiter().GetResult();
+                var locale = ArenaLabels.LoadAsync(assets,owner,"zh-Hans","ja").GetAwaiter().GetResult();
+                var binder = new HomeWindowBinder(view,locale,null,null,null,null);
+                binder.OpenAsync(owner).GetAwaiter().GetResult();
+                var avatar=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c1065_s.png");
+                Assert.That(avatar,Is.Not.Null);
+                float prior = 0f;
+                foreach (string nickname in new[] { "一只小守望", "一只小守望试用" })
+                {
+                    binder.ApplyPlayerHeader(nickname,avatar,null,70,1f);
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var mark = view.ProfileAccountMark;
+                    Assert.That(mark.sprite.name,Is.EqualTo("account_tier3_icon"));
+                    Assert.That(view.Profile.fontSize,Is.EqualTo(24f*.77f*1.5f).Within(.01f));
+                    Assert.That(view.Profile.characterSpacing,Is.LessThan(-2f));
+                    var map=view.Root.GetComponent<BindingMap>();
+                    Assert.That(map.Require<UnityEngine.UI.Image>("profileRankSlot0").sprite.name,Is.EqualTo("hero_lv_7"));
+                    Assert.That(map.Require<UnityEngine.UI.Image>("profileRankSlot1").sprite.name,Is.EqualTo("hero_lv_0"));
+                    Assert.That(map.Require<UnityEngine.UI.Image>("profileRankSlot2").enabled,Is.False);
+                    Assert.That(mark.rectTransform.anchoredPosition.x - view.Profile.preferredWidth,Is.EqualTo(24f).Within(.1f));
+                    Assert.That(mark.rectTransform.anchoredPosition.x,Is.GreaterThan(prior));
+                    prior = mark.rectTransform.anchoredPosition.x;
+                    string folder = Environment.GetEnvironmentVariable("ASTRAL_LOBBY_CAPTURE");
+                    if (string.IsNullOrWhiteSpace(folder) || nickname != "一只小守望") continue;
+                    Directory.CreateDirectory(folder);
+                    camera.Render();
+                    var previous = RenderTexture.active;
+                    var shot = new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+                    try
+                    {
+                        RenderTexture.active = target;
+                        shot.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+                        shot.Apply();
+                        File.WriteAllBytes(Path.Combine(folder,"home-recorded-nickname.png"),shot.EncodeToPNG());
+                    }
+                    finally { RenderTexture.active = previous; Object.Destroy(shot); }
+                }
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                owner.Dispose();
+                Object.Destroy(canvas.gameObject);
+                Object.Destroy(camera.gameObject);
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator LobbyPortraitMatches1080pAnd4kWithoutChangingFraming()
         {
             using var owner = new BindingScope(default);

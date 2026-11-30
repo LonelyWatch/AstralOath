@@ -13,7 +13,7 @@ namespace AstralOath.Client.Home
         readonly List<ISkeletonPlayer> layers=new List<ISkeletonPlayer>();
         readonly SummonParticles particles;
 
-        public HeroPromotionStarPlayback(HomeHeroArt.PromotionStar art,Transform parent)
+        public HeroPromotionStarPlayback(HomeHeroArt.PromotionStar art,Transform parent,Shader emission)
         {
             root=new GameObject("uieff_char_promotion_star"){layer=parent.gameObject.layer};
             root.transform.SetParent(parent,false);
@@ -35,6 +35,15 @@ namespace AstralOath.Client.Home
                         renderer.gameObject.layer=root.layer;
                         renderer.sortingOrder=5+layers.Count;
                         HeroGrowthCirclePlayback.ConfigureLayers(renderer,true);
+                        if(!emission)continue;
+                        foreach(var material in renderer.sharedMaterials)
+                        {
+                            if(material.shader==emission || material.GetInt("_DstBlend")!=(int)UnityEngine.Rendering.BlendMode.One)continue;
+                            var atlas=material.mainTexture;
+                            material.shader=emission;
+                            material.mainTexture=atlas;
+                            material.SetFloat("_Exposure",2.25f);
+                        }
                     }
                 }
                 particles=new SummonParticles(art.particles,new Dictionary<string,Texture2D>{["particle/fire.sct"]=art.fire},

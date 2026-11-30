@@ -89,7 +89,7 @@ namespace AstralOath.Editor
             var keys = new List<(string,Object)>();
             var top = Area(root,"Header",0,0,1,.092f);
             Paint(top,null,Black(.65f));
-            Text(top,"Title","tower.title",37,.049f,.09f,.35f,.82f);
+            AccountPageTitle(top,"Title","tower.title");
             Paint(Area(top,"Bottom border",0,.98f,1,.015f),null,new Color32(126,119,111,115));
             keys.Add(("back",SharedHeaderBack(top)));
             PlaceAccountHeader(top, AstralOath.Client.Home.AccountHeaderPage.Tower);

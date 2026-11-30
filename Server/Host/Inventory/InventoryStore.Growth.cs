@@ -12,7 +12,7 @@ internal sealed record GrowthMaterial(string ItemId, int Quantity);
 internal sealed record GrowthCommand(string RequestId, string Action, string? ItemId, int Quantity, string? SkillId,
     GrowthMaterial[]? Materials);
 internal sealed record GrowthItem(string ItemId, string Category, string Action, string Name, string Description,
-    string Icon, int Rarity, int Quantity, int Value, int Gold, string Subcategory);
+    string Icon, int Rarity, int Quantity, int Value, int Gold, string Subcategory, string TypeLabel);
 internal sealed record GrowthBag(GrowthItem[] Items, int Gold);
 internal sealed record GrowthLevel(int Level, int Xp);
 internal sealed record GrowthPromotion(string ItemId, int Quantity, int Gold);
@@ -61,7 +61,7 @@ internal sealed partial class InventoryStore
             }
         var items = new List<GrowthItem>();
         using var query = Command(db, tx, """
-            SELECT item_id,category,action_id,display_name,description,icon,rarity,effect_value,gold_cost,subcategory
+            SELECT item_id,category,action_id,display_name,description,icon,rarity,effect_value,gold_cost,subcategory,type_label
             FROM hero_growth_item_config ORDER BY sort_order,item_id;
             """, player);
         await using var reader = await query.ExecuteReaderAsync(ct);
@@ -69,7 +69,8 @@ internal sealed partial class InventoryStore
         {
             string id = reader.GetString(0);
             items.Add(new(id, reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4),
-                reader.GetString(5), reader.GetInt32(6), balances.GetValueOrDefault(id), reader.GetInt32(7), reader.GetInt32(8), reader.GetString(9)));
+                reader.GetString(5), reader.GetInt32(6), balances.GetValueOrDefault(id), reader.GetInt32(7), reader.GetInt32(8),
+                reader.GetString(9), reader.GetString(10)));
         }
         return new(items.ToArray(), balances.GetValueOrDefault("gold"));
     }
