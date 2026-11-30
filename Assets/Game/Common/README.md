@@ -2,6 +2,8 @@
 
 共享弹窗渐变位于 [HotUI/WindowFade.cs](HotUI/WindowFade.cs)，随 `AstralOath.Client.UI` 更新。页面与战斗可使用相同的打开、反向关闭和生命周期取消逻辑。非 UGUI 的 Spine 网格通过透明度回调同步过渡，面板完成退出后再隐藏根节点。[统计弹窗连续帧](../../../.artifacts/battle-result-fade/qa/statistics-fade-frames.jpg)
 
+`EnterAsync(seconds, AnimationCurve)` 允许调用者按原片配置入场透明度曲线，未传曲线时仍使用既有 SmoothStep。英雄升星结果的幕下遮挡与正文各持有独立 WindowFade：遮挡按固定顶栏图形的实测可见度换算线性混合，正文保留较慢的淡入；退出和取消沿用通用逻辑，不在动画回调中结算。
+
 竞技场队伍战斗力使用 `Res/Fonts/DinmedNumbers.asset`，从已有 Dinmed 数字字库烘焙数字与千分位分隔符。签到日历、邮件附件和背包物品都嵌套 `Res/Prefab/ItemTooltip.prefab`（GUID `79e2dfcb8d249b64986d726e1ecc7dce`）。`HotUI/ItemTooltipBinder.cs` 由热更程序集 `AstralOath.Client.UI` 编译；业务提供标题、图标、稀有度、数量、说明与长按锚点。锚点贴近屏幕边缘时共用浮窗会自动避让，放开或关闭页面时由绑定作用域收起。物品详情可单独显示，背包的右侧常驻详情保留所选物品。[背包长按实拍](../../../.artifacts/r57-visual/after/bag-box-tooltip.png)
 
 2026-11-28 R45候选新增`Res/Prefab/SingleItemReward.prefab`（地址`common/single-item-reward`），供业务嵌套使用同一单项奖励蓝条。64帧原底、PMA星图、源CFX/粒子审计位于`Res/SingleItemReward`，加色材质在`Res/Materials/SourceAdditive`；既有图集/材质移动保留GUID。预制只挂通用控件/BindingMap，普通`SingleItemReward`/`SingleItemRewardBinder`留在已登记Mail热更程序集，Common不引用业务类型。调用者在权威成功后传入图标和纯文本，以累计unscaled时间推进；267ms源burst为50+30粒子，关闭/重播清理，不结算或发奖。验证、原片与包状态见[本轮计划](../../../docs/plans/2026-11-28-home-social-visual-fix.md)，以最终交付证据为准。

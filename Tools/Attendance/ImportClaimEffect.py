@@ -89,19 +89,27 @@ def main():
     (OUT/"ui_calendar_eff.bytes").write_bytes(frames)
 
 
-def encode_quads(art, star, samples, stars):
-    canvas = Image.new("RGBA", (max(art.width, star.width), art.height + star.height + 4))
+def encode_quads(art, star, samples, stars, *, sprite_images=(), particles_first=False, sample_particle=star_quad):
+    textures = [star, *sprite_images]
+    height = art.height + sum(img.height + 4 for img in textures)
+    canvas = Image.new("RGBA", (max(art.width, *(img.width for img in textures)), height))
     canvas.paste(art, (0,0))
-    canvas.paste(star, (0,art.height+4))
+    top = art.height
+    particle_regions = []
+    for texture in textures:
+        top += 4
+        canvas.paste(texture, (0, top))
+        right = texture.width / canvas.width
+        high = 1 - top / canvas.height
+        top += texture.height
+        low = 1 - top / canvas.height
+        particle_regions.append((0,low,0,high,right,high,right,low))
     regions = []
     def quad(uv, rgba, transform):
         if uv not in regions:
             regions.append(uv)
         color = [max(0, min(255, round(v*255))) for v in rgba]
         return struct.pack("<5B6f", regions.index(uv), *color, *transform)
-    u = star.width/canvas.width
-    v = star.height/canvas.height
-    star_uv = (0,0,0,v,u,v,u,0)
     frames = []
     end = max(samples["duration"], max(s["born"] + s["life"] for s in stars))
     for index in range(math.ceil(end * FPS) + 1):
@@ -116,10 +124,12 @@ def encode_quads(art, star, samples, stars):
                 uv = tuple(value * art.width / canvas.width if i%2 == 0 else 1-value*art.height/canvas.height
                            for i,value in enumerate(layer["UVs"]))
                 quads.append(quad(uv, layer["Color"], (xy[0],xy[1],xy[2]-xy[0],xy[3]-xy[1],xy[6]-xy[0],xy[7]-xy[1])))
+        particles_layer = []
         for s in stars:
             if 0 <= time-s["born"] < s["life"]:
-                color, transform = star_quad(s,time-s["born"])
-                quads.append(quad(star_uv, color, transform))
+                color, transform = sample_particle(s,time-s["born"])
+                particles_layer.append(quad(particle_regions[s.get("textureIndex",0)], color, transform))
+        quads = particles_layer + quads if particles_first else quads + particles_layer
         frames.append(struct.pack("<H",len(quads)) + b"".join(quads))
     result = struct.pack("<3i",FPS,len(frames),len(regions))
     result += b"".join(struct.pack("<8f",*region) for region in regions)

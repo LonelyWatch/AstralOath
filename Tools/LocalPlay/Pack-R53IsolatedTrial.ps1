@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Launcher','Prepare','Archive')][string]$Action,
     [string]$BuildRoot,
     [string]$TrialRoot,
-    [ValidateSet(53,54,55,56,57)][int]$ContentVersion = 53
+    [ValidateSet(53,54,55,56,57,58)][int]$ContentVersion = 53
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -28,6 +28,7 @@ Copy-Item -LiteralPath (Join-Path $repo "Tools/LocalPlay/R${ContentVersion}-Isol
 Copy-Item -LiteralPath (Join-Path $repo 'Tools/LocalPlay/Start-R53IsolatedTrial.ps1') -Destination $launcher -Force
 Copy-Item -LiteralPath (Join-Path $repo "Tools/LocalPlay/R${ContentVersion}-IsolatedTrial.md") -Destination (Join-Path $local '试玩说明.md') -Force
 if ($Action -eq 'Launcher') { return }
+if ($ContentVersion -eq 58) { & (Join-Path $PSScriptRoot 'Copy-R58TrialBackend.ps1') -TrialRoot $trial }
 
 $build = (Resolve-Path -LiteralPath $BuildRoot).Path
 $mother = Join-Path $repo '.artifacts/windows-r52/client'

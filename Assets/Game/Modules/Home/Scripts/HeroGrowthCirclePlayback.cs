@@ -15,10 +15,11 @@ namespace AstralOath.Client.Home
         readonly ISkeletonPlayer skeleton;
         readonly SummonParticles particles;
         readonly float intro;
-        readonly List<Material> emissiveRings=new List<Material>();
+        readonly Dictionary<Material,Shader> promotionMaterials=new Dictionary<Material,Shader>();
         readonly Shader ringShader;
         readonly float inversePortraitRadius;
-        float sweepTime=-1;
+        readonly Vector3 previewCenter, previewScale;
+        double sweepStarted=-1;
         float elapsed;
         bool looping;
 
@@ -33,6 +34,8 @@ namespace AstralOath.Client.Home
             // The outer contour covers about four fifths of the portrait surface at 02:04.
             // The native attachment is wider than its packed atlas region.
             root.transform.localScale=Vector3.one*(camera.orthographicSize/9.75f);
+            previewCenter=root.transform.localPosition;
+            previewScale=root.transform.localScale;
             var native=new SkeletonPlayerSource(art.skeleton.text,art.atlas.text,new Dictionary<string,Texture2D>{
                 ["hero_enchant_circle.sct"]=art.page},true,.01f);
             var spine=new GameObject("Original magic circle"){layer=root.layer};
@@ -76,29 +79,45 @@ namespace AstralOath.Client.Home
 
         public void PlayPromotionSweep()
         {
-            // The original loop scans the whole seal at 5.83s. Its four bright
-            // ring slots meet at 6.37–6.57s (recording 02:43.25).
-            looping=true;
-            skeleton.Play("loop",true);
-            skeleton.Seek(5.91f);
-            if(ringShader && emissiveRings.Count==0)
+            // In the recording the engraved seal expands while the dotted
+            // orbit contracts. Only intro animates these two source bones in
+            // opposite directions (circle1 at .433s, circle2 at .500s).
+            skeleton.Play("intro",false);
+            if(ringShader)
             {
                 foreach(var layer in skeleton.Root.GetComponent<MeshRenderer>().sharedMaterials.Distinct())
                 {
-                    if(layer.GetInt("_DstBlend")!=(int)BlendMode.One)continue;
+                    if(promotionMaterials.ContainsKey(layer))continue;
+                    bool additive=layer.GetInt("_DstBlend")==(int)BlendMode.One;
                     var atlas=layer.mainTexture;
+                    promotionMaterials.Add(layer,layer.shader);
                     layer.shader=ringShader;
                     layer.mainTexture=atlas;
-                    layer.SetFloat("_SweepCenterY",root.transform.position.y);
-                    layer.SetFloat("_SweepInvRadius",inversePortraitRadius);
-                    emissiveRings.Add(layer);
+                    layer.SetFloat("_CircleAtlas",1);
+                    layer.SetFloat("_NormalLayer",additive?0:1);
+                    layer.SetInt("_DstBlend",(int)(additive?BlendMode.One:BlendMode.OneMinusSrcAlpha));
+                    layer.SetInt("_SrcAlphaBlend",(int)(additive?BlendMode.Zero:BlendMode.One));
+                    layer.SetInt("_DstAlphaBlend",(int)(additive?BlendMode.One:BlendMode.OneMinusSrcAlpha));
                 }
             }
-            sweepTime=0;
+            sweepStarted=Time.realtimeSinceStartupAsDouble;
+            ApplyPromotionFraming(0);
         }
 
         public void Tick(float delta)
         {
+            particles.Tick(delta);
+            if(sweepStarted>=0)
+            {
+                float age=(float)(Time.realtimeSinceStartupAsDouble-sweepStarted);
+                // Keep both engraved contours at their intersection while
+                // the independently animated offering and particles continue.
+                float pose=Mathf.Min(age,.47f);
+                skeleton.Tick(Mathf.Max(0,pose-skeleton.Time));
+                ApplyPromotionFraming(age);
+                if(age>=1.75f)EndPromotionSweep();
+                return;
+            }
             elapsed+=delta;
             if(!looping && elapsed>=intro)
             {
@@ -107,19 +126,40 @@ namespace AstralOath.Client.Home
                 skeleton.Tick(elapsed-intro);
             }
             else skeleton.Tick(delta);
-            particles.Tick(delta);
-            if(sweepTime>=0)
+        }
+
+        void ApplyPromotionFraming(float age)
+        {
+            // At full size the source plate is 646 px wide at scale 1.2.
+            // The 02:43.25 drawing measures 474 px on the 1232 x 600 frame.
+            const float scale=1.164f;
+            root.transform.localScale=previewScale*scale;
+            root.transform.localPosition=previewCenter+new Vector3(.026f,-.020f,0)/inversePortraitRadius;
+            float peak=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.36f,age));
+            // Convert the original moving circle1 bone and its 646px
+            // attachment to the portrait camera's normalized radius.
+            float plateRadius=skeleton.TryGetBonePose("circle1",out var bone)
+                ? Math.Abs(bone.LocalScale.x)*(323f*.01f*1.03f*1.48f/9.75f) : .65f;
+            foreach(var ring in promotionMaterials.Keys)
             {
-                sweepTime+=delta;
-                float peak=Mathf.SmoothStep(0,1,Mathf.Clamp01((sweepTime-.12f)/.30f))*
-                    (1-Mathf.SmoothStep(0,1,Mathf.Clamp01((sweepTime-.68f)/.38f)));
-                foreach(var ring in emissiveRings)
-                {
-                    ring.SetFloat("_Exposure",1+3.1f*peak);
-                    ring.SetFloat("_WhitePeak",.70f*peak);
-                }
-                if(sweepTime>=1.06f)sweepTime=-1;
+                ring.SetFloat("_SweepCenterX",root.transform.position.x);
+                ring.SetFloat("_SweepCenterY",root.transform.position.y);
+                ring.SetFloat("_SweepInvRadius",inversePortraitRadius/scale);
+                ring.SetFloat("_PlateRadius",plateRadius);
+                ring.SetFloat("_WhitePeak",peak);
             }
+        }
+
+        public void EndPromotionSweep()
+        {
+            if(sweepStarted<0)return;
+            sweepStarted=-1;
+            root.transform.localScale=previewScale;
+            root.transform.localPosition=previewCenter;
+            foreach(var entry in promotionMaterials)entry.Key.shader=entry.Value;
+            promotionMaterials.Clear();
+            looping=true;
+            skeleton.Play("loop",true);
         }
 
         public void Dispose()

@@ -1,5 +1,7 @@
 # FoundationDemo
 
+Windows 开发版的竞技场战斗验收入口在胜负揭示后打开通用统计面板，等待头像和柱形进场，依次触发综合、伤害与治疗、辅助三页的页签按钮。每一页核对唯一选中项、首项指标图标和柱数后分别截图。统计面板淡出结束后再确认返回关卡。入口限于显式 `-astral-tower-battle-check` 的本机隔离验收，窗口操作与玩家使用同一套按钮。
+
 签到页面由 `StartupNavigation.Attendance.cs` 将服务端奖励交给 `Common.ItemTooltipBinder` 显示。它与邮件附件、背包嵌套同一物品详情预制（GUID `79e2dfcb8d249b64986d726e1ecc7dce`）；共用逻辑位于 `AstralOath.Client.UI` 热更程序集。签到的手势和领取事务仍由签到页面与服务端负责。[共用面板与实际页面](../../Common/README.md)
 
 英雄养成的读写由启动导航注入当前账号与网络生命周期。养成写入成功后刷新英雄列表和顶栏余额，竞技场备战随实例的觉醒步数更新面板。背包和养成页共用已登录账号的库存接口。[服务端入口](../../../../Server/README.md#英雄养成)
@@ -175,6 +177,8 @@ Windows Development 客户端在回环测试服上可使用 `-astral-startup-smo
 FeatureNotice进入0.18秒、退出0.16秒，用CanvasGroup与unscaled时钟平滑渐变；关闭动画结束再通知窗口释放。每次Open独立BindingScope，重开/父销毁取消旧动画且不让旧回调关新窗。大背景启用已有KeepBrightnessOnPress，不改变Common/AOT。时长是本项目参数，原片61.5秒仅支持稳态外观，不假称逐帧测得。用户明确免回归后未运行新的界面/连续视听验收；本轮仅生成预制与构建打包。
 
 ## 竞技场实机验收入口
+
+R58 的 Windows 开发包可以用 `Tools/LocalPlay/Test-R54NativeBattle.ps1 -ContentVersion 58 -Growth` 在 7867 隔离服跑英雄养成。该命令创建独立游客，通过开发服本人 GM 接口配置金币、企鹅、花与两种灵药，然后操作实际英雄和背包按钮。企鹅满级后用花升星，再用飞翔、觉醒灵药。每段在声音起始后的 240、366、489、777 毫秒附近拍摄正常玩家画面，记录实际取帧时间，检查前景 RenderTexture 已创建、结果可关闭、原页面恢复，以及服务器星数、觉醒和实扣。画面判断需要打开截图，旧装备验收不构成养成前置条件。
 
 `StartupNavigation.ArenaPresentationVerification.cs` 在显式开发参数和回环测试服下，从正常的竞技场按钮、商店商品卡、频道奖励图标依次采集画面。实机结论还需检查截图内容、尺寸及当前签名版本。路由、原片与样例在[竞技场重做记录](../../../../docs/delivery/2026-11-29-arena-visual-rework.md)。
 

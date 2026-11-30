@@ -6,7 +6,9 @@
     "unit_skill_renewal",
     "unit_zodiac2_renewal",
     "unit_upgrade",
-    "dlg_promote_levelup"
+    "dlg_promote_levelup",
+    "unit_up",
+    "dlg_promote_reward_stat"
   ],
   "images": [
     {
@@ -142,8 +144,52 @@
       "sha256": "db407f6cc7be93cbfbd81974fc32ea6d0d0093964fb38dd86e260ddab3acd0c4"
     },
     {
+      "source": "img/upgrade_halo.png",
+      "sha256": "397bb41fdfbb2a35fc7c77c40bcea840f4010860def7684c4d1d3d886627bb90"
+    },
+    {
+      "source": "img/upgrade_jewel.png",
+      "sha256": "adfcb80f4be97f8579333429e0b395722b205fac6a06788626dc695951869536"
+    },
+    {
+      "source": "img/upgrade_bar_deco.png",
+      "sha256": "87a5b18c39ed878d9ee22d3d8e34683d2f54aa2269fa644b234494d6e66bb84e"
+    },
+    {
       "source": "img/_cm_arrow_big.png",
       "sha256": "ddb04c4b06b33d14f04f79e369d00bd37aa9948628e309ccb811013a94767be1"
+    },
+    {
+      "source": "img/cm_icon_stat_coop.png",
+      "sha256": "f9d611db579a27f4bc674646c439a1ffa2695ab42204730d4843b3f7f44ca069"
+    },
+    {
+      "source": "img/hero_dedi_a_d.png",
+      "sha256": "3ba9279aa14b70c89370f8df3d6bbe29b34dcbf148c82d8db6d507ff4588e9d5"
+    },
+    {
+      "source": "img/hero_dedi_a_c.png",
+      "sha256": "2a8b5f1be7dd956b06dd2a271a5da0c30a6dbb6b2ea9ae32fd04f7e91473edd4"
+    },
+    {
+      "source": "img/hero_dedi_a_b.png",
+      "sha256": "bec5d6ae64f7db314dd3b90d095877baedb6fdbaad0c52459636520b15cd0ce6"
+    },
+    {
+      "source": "img/hero_dedi_a_a.png",
+      "sha256": "8fea3ac3366734c56ce76d18f20695ecdb7e7aa224d6d2b8e7290d5d0ad8d304"
+    },
+    {
+      "source": "img/hero_dedi_a_s.png",
+      "sha256": "2970f7704858785a4dab38a42132acaee4a2cfe5b93bafbceea1baa70711167b"
+    },
+    {
+      "source": "img/hero_dedi_a_ss.png",
+      "sha256": "6b3362c57ff1a7d21bb80583f10477918c335ec95482c093ad1d7a454d7a2425"
+    },
+    {
+      "source": "img/hero_dedi_a_sss.png",
+      "sha256": "3be3cb4ef59d9d5dab33fff65dce65d5454068b05116b184855949140c749a05"
     },
     {
       "source": "item/ma_que006.png",
@@ -328,6 +374,38 @@
     {
       "source": "zodiac2/wnd_fish.csb",
       "sha256": "bfed2b43e9deff71d4fd5d464e537e74a1a46a807f29fdc94f565833aaf21d4d"
+    },
+    {
+      "source": "wnd/unit_up.csb",
+      "sha256": "74b8361125fdf063f67c8ab5cc907df0da8de8003196d4ea1312f82f66753d21"
+    },
+    {
+      "source": "wnd/dlg_promote_reward_stat.csb",
+      "sha256": "fef4b9f14d9117c347091231ac7bfd99ab0f6a2fd6d0e0c5e15eaa0ffc93aba6"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.cfx",
+      "sha256": "5f81ef64c64a7b71bd28fc0c3bab37dbf14cf85f8cc87a3151a3cf3615a1f0cf"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.scsp",
+      "sha256": "a5146ebb4e0cc93eb75ef34d55c01094ebd520516c2cd37aa4ed36c24ef662b9"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.atlas",
+      "sha256": "7d2b6320c8179bc57fa40ad66036eac4a41c9a8b4b84c3ad48b4ce2a6ef464a3"
+    },
+    {
+      "source": "effect/ui_reward_popup_pati_blue_copy.particle",
+      "sha256": "0102cdfdc3ee9aa5335b6d7813b69818b3752d9e061b6d1311ef8a7a9296a4ed"
+    },
+    {
+      "source": "particle/zodiac_star1.sct",
+      "sha256": "9f80904f690d2233af3390fc2aa9b406798758362d86e37d80d999fed5a84cee"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.sct",
+      "sha256": "8510caed8e9c102378f9bbf755d45d2bc450298fb2b72c8a1b1f268c0cc03d1c"
     }
   ]
 }

@@ -1,5 +1,5 @@
 #requires -Version 7.4
-[CmdletBinding()]param([ValidateSet('Preflight','Activate','Rollback')][string]$Mode='Preflight', [ValidateSet(54,55,56,57)][int]$ContentVersion=54)
+[CmdletBinding()]param([ValidateSet('Preflight','Activate','Rollback')][string]$Mode='Preflight', [ValidateSet(54,55,56,57,58)][int]$ContentVersion=54)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -93,6 +93,7 @@ try {
     Assert-R53Online
     if ($Mode -ne 'Activate') {Write-Output "R$previous is active."; return}
     $newPin=Assert-R54Pin $newRoot $ContentVersion
+    if ($ContentVersion -eq 58 -and ($oldPin.backendSha256 -cne $newPin.backendSha256 -or $oldPin.battleSha256 -cne $newPin.battleSha256)) {throw 'R58 must reuse the verified R57 backend and battle binaries.'}
     if ((Get-FileHash -LiteralPath $next).Hash -cne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'Start-R53IsolatedTrial.ps1')).Hash) {throw 'Target launcher differs from release source.'}
     if ((Get-Process -Name AstralOath -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $repo '.artifacts/windows-r'),[StringComparison]::OrdinalIgnoreCase) })) {throw 'Close the game normally before activation.'}
     Save-R53ClientState $previous
@@ -101,7 +102,7 @@ try {
     Stop-UpgradeProcess 7852 $oldRoot
     $fenced=$true
     $journal=@(Invoke-R53Sql $upgradeDb 'SELECT version FROM foundation_migrations ORDER BY version')
-    $allowedCounts=@{54=@(29);55=@(30);56=@(30,34);57=(34..37)}[$ContentVersion]
+    $allowedCounts=@{54=@(29);55=@(30);56=@(30,34);57=(34..37);58=@(37)}[$ContentVersion]
     if ($journal.Count -notin $allowedCounts -or ($journal.Count -ge 30 -and $journal[29] -cne '030_merurin_reward_config.sql')) {throw 'Unexpected migration baseline.'}
     $backup=Backup-R53Existing "r$ContentVersion-fenced" $journal.Count
     $before=Get-R53Progress $upgradeDb -IncludeAttendance

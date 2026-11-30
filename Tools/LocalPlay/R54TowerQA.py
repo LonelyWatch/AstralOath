@@ -10,9 +10,9 @@ import uuid
 
 repo = Path(__file__).resolve().parents[2]
 mode = sys.argv[1]
-version = next((int(arg) for arg in sys.argv[2:] if arg in ("54","55","56","57")), 54)
+version = next((int(arg) for arg in sys.argv[2:] if arg in ("54","55","56","57","58")), 54)
 name = {"win":"TowerQAWin", "loss":"TowerQALoss", "opening-loss":"TowerQAOpeningLoss"}[mode] + str(version)
-origin = "http://127.0.0.1:" + str({54: 7853, 55: 7855, 56: 7866, 57: 7867}[version])
+origin = "http://127.0.0.1:" + str({54: 7853, 55: 7855, 56: 7866, 57: 7867, 58: 7867}[version])
 check_opening = "--opening" in sys.argv
 player = os.environ["ASTRAL_TOWER_QA_PLAYER_ID"]
 assert re.fullmatch("[0-9a-f]{32}", player)

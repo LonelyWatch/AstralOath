@@ -387,7 +387,10 @@ namespace AstralOath.Client.Home
 
         private async Task UsePotion(CancellationToken token)
         {
-            if(potionBusy||potionTarget==null)return;
+            var lifetime=screen;
+            var picker=potionPicker;
+            if(potionBusy||potionTarget==null||lifetime==null||!picker)return;
+            bool IsCurrentWindow()=>screen==lifetime && picker && !token.IsCancellationRequested && !lifetime.Token.IsCancellationRequested;
             potionBusy=true;
             try
             {
@@ -396,26 +399,27 @@ namespace AstralOath.Client.Home
                 if(!potionAttempts.TryGetValue(intentKey,out var intent))
                 {
                     var before=await growthApi.FetchGrowthAsync(hero.instanceId,token);
+                    if(!IsCurrentWindow())return;
                     var request=new HeroGrowthCommand{action=bagItem.action,itemId=bagItem.itemId,quantity=1,requestId=Guid.NewGuid().ToString("N")};
                     potionAttempts[intentKey]=intent=(request,before);
                 }
                 pendingPotion=intent.request;
                 var result=await growthApi.ApplyGrowthAsync(hero.instanceId,pendingPotion,token);
-                token.ThrowIfCancellationRequested();
+                if(!IsCurrentWindow())return;
                 hero.stars=result.stars;hero.level=result.level;hero.awakenings=result.awakenings;
                 growthBagState=new HeroGrowthBagState{items=result.items,gold=result.gold};
                 potionAttempts.Remove(intentKey);pendingPotion=null;
-                if(!await fadePotion(potionPicker.gameObject,false))return;
-                potionPicker.gameObject.SetActive(false);pickerPortrait.SetVisible(false);
+                if(!await fadePotion(picker.gameObject,false)||!IsCurrentWindow())return;
+                picker.gameObject.SetActive(false);pickerPortrait.SetVisible(false);
                 ClearTiles(potionTiles);PaintGrowthBag();
-                await PlayPotionGrowthResult(intent.before,result,intent.request.action,screen);
+                await PlayPotionGrowthResult(intent.before,result,intent.request.action,lifetime);
             }
-            catch(OperationCanceledException) when(token.IsCancellationRequested){}
-            catch(Exception) when(!token.IsCancellationRequested)
+            catch(OperationCanceledException) when(!IsCurrentWindow()){}
+            catch(Exception)
             {
-                potionPicker.Require<GameText>("message").text=locale.Resolve("bag.growth.failed");
+                if(IsCurrentWindow())picker.Require<GameText>("message").text=locale.Resolve("bag.growth.failed");
             }
-            finally{potionBusy=false;}
+            finally{if(screen==lifetime)potionBusy=false;}
         }
 
         private static void ClearTiles(List<GameObject> tiles)

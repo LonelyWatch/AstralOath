@@ -13,10 +13,70 @@ namespace AstralOath.Editor
     public static partial class ArenaUiBuilder
     {
         const string GrowthText = "home.growth.";
+        const string PromotionOfferingPath=Home+"Res/Prefab/PromotionOffering.prefab";
         static Sprite GrowthArt(string key) => InventoryArt("Growth/" + key);
+
+        // unit_up.csb/CENTER/n_item_slot. One original unit maps to the same length
+        // on both axes, regardless of the aspect ratio of the surrounding page.
+        static GameObject BuildPromotionOffering()
+        {
+            var root=Root("PromotionOffering");
+            root.anchorMin=root.anchorMax=new Vector2(.5f,.5f);
+            root.sizeDelta=new Vector2(520,275);
+            // AspectRatioFitter.Reset reads the current rect in the editor. Give
+            // it the real authored dimensions before adding or serializing it.
+            var fitter=root.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectRatio=520f/275f;
+            fitter.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;
+            Image ArtAt(string name,Sprite art,float x,float y,float width,float height)
+            {
+                float left=(269+x-width*.5f)/520f;
+                float top=(440.5f-y-height*.5f)/275f;
+                return Picture(root,name,art,left,top,width/520f,height/275f,true);
+            }
+            ArtAt("Halo",GrowthArt("upgrade_halo"),0,303,273,275);
+            // The runtime flower in 02:38 measures 173 px at 1200 px viewport
+            // height. The 97.5-unit placeholder in the CSB is replaced on load.
+            var item=ArtAt("Item",null,0,306,104,104);
+            ArtAt("Star frame",GrowthArt("upgrade_star"),0,311,170,161);
+            ArtAt("Left ornament",GrowthArt("upgrade_bar_deco"),-163.5f,303,175,30);
+            ArtAt("Right ornament",GrowthArt("upgrade_bar_deco"),163.5f,303,175,30).rectTransform.localScale=new Vector3(-1,1,1);
+            var jewels=new[]{(13,395,0),(72,360,45),(89,293,90),(54,233,135),
+                (-14,220,180),(-53,378,-45),(-89,320,-90),(-72,253,-135)};
+            foreach(var (x,y,rotation) in jewels)
+                ArtAt("Jewel "+(rotation+180),GrowthArt("upgrade_jewel"),x,y,16,23)
+                    .rectTransform.localRotation=Quaternion.Euler(0,0,-rotation);
+            var shadow=ArtAt("Caption shadow",Art("_grow"),0,213,164*2.24f,167*.55f);
+            shadow.preserveAspect=false;
+            float shadowOpacity=127f/255f;
+            if(PlayerSettings.colorSpace==ColorSpace.Linear)
+                shadowOpacity=1-Mathf.GammaToLinearSpace(1-shadowOpacity);
+            shadow.color=new Color(1,1,1,shadowOpacity);
+            // n_eff_star is drawn after n_item_slot. Keep its native CFX above
+            // the item, star frame, jewels and caption shadow in the Canvas.
+            var lightRect=Area(root,"Source foreground light",(269f-300)/520f,(440.5f-306-300)/275f,600f/520f,600f/275f);
+            var light=lightRect.gameObject.AddComponent<RawImage>();
+            light.raycastTarget=false;
+            light.enabled=false;
+            Bind(root,("item",item),("light",light));
+            UIViewRegistry.ValidatePrefab<PromotionOffering>(root.gameObject);
+            Save(root.gameObject,PromotionOfferingPath);
+            return Load<GameObject>(PromotionOfferingPath);
+        }
+
+        static BindingMap PlacePromotionOffering(GameObject prefab,RectTransform parent,float parentTop,float parentHeight)
+        {
+            var go=(GameObject)PrefabUtility.InstantiatePrefab(prefab,parent);
+            var rect=(RectTransform)go.transform;
+            float top=(1-440.5f/720f-parentTop)/parentHeight;
+            Place(rect,0,top,1,275f/720f/parentHeight);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+            return go.GetComponent<BindingMap>();
+        }
 
         static void BuildHeroGrowth(RectTransform root, List<(string Key,Object Target)> outer)
         {
+            var offering=BuildPromotionOffering();
             var detail = (RectTransform)outer.First(x=>x.Key=="rosterDetail").Target;
             var heroTab = Button(Area(detail,"Open hero growth overview",0,.091f,.058f,.101f),null,Color.clear);
             var equipmentTab = Button(Area(detail,"Open equipment overview",0,.194f,.058f,.101f),null,Color.clear);
@@ -101,8 +161,12 @@ namespace AstralOath.Editor
                 rows.Add((key,label));
                 return label;
             }
-            void Icon(RectTransform parent,string key,float x,float y,float w,float h,Sprite sprite=null)
-                =>rows.Add((key,Picture(parent,key,sprite,x,y,w,h,true)));
+            Image Icon(RectTransform parent,string key,float x,float y,float w,float h,Sprite sprite=null)
+            {
+                var image=Picture(parent,key,sprite,x,y,w,h,true);
+                rows.Add((key,image));
+                return image;
+            }
             void Hit(RectTransform parent,string key,float x,float y,float w,float h)
                 =>rows.Add((key,Button(Area(parent,key,x,y,w,h),null,Color.clear)));
             void ActionButton(RectTransform parent,string key,string prefab,float x,float y,float w,float h,string caption)
@@ -188,8 +252,9 @@ namespace AstralOath.Editor
             }
             var promotion=Area(level,"Selected bloom",.365f,.365f,.27f,.409f);
             Obj("promote",promotion);
-            Picture(promotion,"Bloom setting",GrowthArt("upgrade_star"),.22f,-.15f,.56f,1.0f,true);
-            Icon(promotion,"promotionIcon",.32f,.03f,.36f,.64f);
+            var bloomSocket=PlacePromotionOffering(offering,promotion,.09f+.91f*.365f,.91f*.409f);
+            rows.Add(("promotionIcon",bloomSocket.Require<Image>("item")));
+            rows.Add(("promotionLight",bloomSocket.Require<RawImage>("light")));
             Label(promotion,"promotionCost",0,.59f,1,.40f,26,TextAlignmentOptions.Center,wrap:true);
             ActionButton(level,"clear","CancelButton",.337f,.86f,.13f,.10f,"clear");
             ActionButton(level,"autofill","Styles/Blue/ConfirmButton",.773f,.86f,.205f,.10f,"auto");
@@ -300,14 +365,19 @@ namespace AstralOath.Editor
             var potionActor=Area(prelude,"Promotion portrait",0,0,1,1).gameObject.AddComponent<RawImage>();
             potionActor.raycastTarget=false;
             rows.Add(("potionLive",potionActor));
-            Picture(prelude,"Potion setting",GrowthArt("upgrade_star"),.424f,.419f,.152f,.295f,true);
-            Icon(prelude,"potionItem",.451f,.472f,.098f,.189f);
+            var potionSocket=PlacePromotionOffering(offering,prelude,0,1);
+            rows.Add(("potionItem",potionSocket.Require<Image>("item")));
+            rows.Add(("potionLight",potionSocket.Require<RawImage>("light")));
             prelude.gameObject.SetActive(false);
+            var resultBackdrop=Area(host,"Darkened previous page",0,0,1,1);
+            Paint(resultBackdrop,null,new Color32(12,13,16,255));
+            resultBackdrop.gameObject.AddComponent<CanvasGroup>();
+            Obj("resultBackdrop",resultBackdrop);
+            resultBackdrop.gameObject.SetActive(false);
             var result=Area(host,"Growth result",0,0,1,1);
             Obj("result",result);
             var dismiss=Button(result,null,Color.clear); dismiss.KeepBrightnessOnPress=true;
             rows.Add(("closeResult",dismiss));
-            Paint(Area(result,"Darkened previous page",0,0,1,1),null,new Color32(12,13,16,254));
             Paint(Area(result,"Midnight underlay",0,.16f,1,.677f),null,new Color32(9,18,31,244));
             Paint(Area(result,"Result strip",0,.16f,1,.677f),Art("Draft/renew_popup_bg_2_alpha"),Color.white);
             var deco=Picture(result,"Portrait stars",GrowthArt("dlg_promote_deco1"),.0f,.18f,.32f,.65f);
@@ -347,6 +417,17 @@ namespace AstralOath.Editor
                 Label(result,"resultBonus"+i,.646f,top,.083f,.04f,28,ink:gainColor);
             }
             Text(result,"Close",GrowthText+"close",23,.3f,.936f,.4f,.055f,RosterMuted,TextAlignmentOptions.Center);
+            // dlg_promote_levelup / CENTER / content / n_eff is at (640,374)
+            // in the 1280x491 content panel centred on design pixel y=360.
+            var lightOrigin=Area(result,"Title effect anchor",0,(720f-360f+245.5f-374f)/720f,1,0);
+            rows.Add(("resultLightOrigin",lightOrigin));
+            var resultFx=Area(host,"Growth result title light",0,0,1,1).gameObject.AddComponent<MerurinClaimEffect>();
+            string resultFxPath=InventoryTextures+"Growth/uieff_msgbox_title";
+            resultFx.Configure(Load<Texture2D>(resultFxPath+".png"),Load<TextAsset>(resultFxPath+".bytes"));
+            resultFx.material=Load<Material>("Assets/Game/Common/Res/Materials/SourceAdditive.mat");
+            resultFx.color=new Color32(169,224,255,142);
+            resultFx.enabled=false;
+            rows.Add(("resultLight",resultFx));
             var modal=Area(host,"Memory imprint",0,0,1,1);
             Obj("imprintModal",modal);
             var close=Button(modal,null,Black(.88f));close.KeepBrightnessOnPress=true;rows.Add(("closeImprint",close));
@@ -361,16 +442,32 @@ namespace AstralOath.Editor
             Label(card,"imprintSummary",.06f,.265f,.88f,.078f,25,ink:RosterMuted,wrap:true);
             var grades=InventoryScroll(card,"Imprint grades",.035f,.557f,.93f,.43f);
             rows.Add(("imprintScroll",grades));
+            var samples=Area(card,"Imprint artwork",0,0,1,1);
+            foreach(string rank in new[]{"D","C","B","A","S","SS","SSS"})
+                Icon(samples,"rankArt"+rank,0,0,1,1,GrowthArt("hero_dedi_a_"+rank.ToLowerInvariant()));
+            Icon(samples,"dualAttackArt",0,0,1,1,GrowthArt("cm_icon_stat_coop"));
+            samples.gameObject.SetActive(false);
             for(int column=0;column<2;column++)
             {
                 bool release=column==0;
                 string key=release?"release":"focus";
                 float x=release?.042f:.519f;
-                Icon(card,key+"Mark",x,.371f,.071f,.077f,release?null:GrowthArt("hero_dedi_type2"));
-                Icon(card,key+"Lock",x+.046f,.411f,.033f,.042f,Art("cm_icon_etclock"));
-                Text(card,key+" title",GrowthText+key,29,x+.080f,.371f,.34f,.075f,RosterMuted);
-                Text(card,key+" description",GrowthText+key+"Description",25,x,.458f,.442f,.085f,RosterMuted,TextAlignmentOptions.TopLeft,true);
-                Label(grades.content,key,release?.014f:.525f,0,.465f,1,28,TextAlignmentOptions.TopLeft,wrap:true);
+                var iconTint=new Color32(101,113,122,255);
+                Icon(card,key+"Mark",x,.371f,.071f,.077f,release?null:GrowthArt("hero_dedi_type2")).color=iconTint;
+                Icon(card,key+"Lock",x+.046f,.411f,.033f,.042f,Art("cm_icon_etclock")).color=iconTint;
+                Text(card,key+" title",GrowthText+key,29,x+.080f,.371f,.34f,.075f,new Color32(110,119,128,255));
+                Text(card,key+" description",GrowthText+key+"Description",25,x,.458f,.442f,.085f,new Color32(96,113,127,255),TextAlignmentOptions.TopLeft,true);
+                for(int i=0;i<7;i++)
+                {
+                    var row=Area(grades.content,key+" grade "+i,release?0:.50f,0,.50f,0);
+                    row.pivot=new Vector2(.5f,1);
+                    row.sizeDelta=new Vector2(0,90);
+                    row.anchoredPosition=new Vector2(0,-90*i);
+                    Obj(key+"Row"+i,row);
+                    Icon(row,key+"Rank"+i,.001f,.17f,.125f,.64f);
+                    Icon(row,key+"Stat"+i,.139f,.22f,.062f,.54f);
+                    Label(row,key+"Value"+i,.218f,.04f,.774f,.93f,28);
+                }
             }
             Text(modal,"Close",GrowthText+"close",24,.3f,.936f,.4f,.055f,RosterMuted,TextAlignmentOptions.Center);
             Bind(host,rows.ToArray());

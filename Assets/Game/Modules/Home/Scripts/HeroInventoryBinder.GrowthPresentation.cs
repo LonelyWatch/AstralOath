@@ -41,7 +41,7 @@ namespace AstralOath.Client.Home
             if(training) PaintTraining(art);
             else if(skills) PaintSkills(art);
             else PaintAwakening(art);
-            trainingPortrait.ShowPromotionStar(section=="promotion"?promotionStar:null,G<Image>("promotionIcon").rectTransform);
+            trainingPortrait.ShowPromotionStar(section=="promotion"?promotionStar:null,G<RawImage>("promotionLight"));
         }
 
         void PaintImprint(HomeHeroArt.Hero art)
@@ -49,27 +49,47 @@ namespace AstralOath.Client.Home
             var imprint=art.imprint;
             Caption("imprintSummary",L("imprintSummary"));
             Icon("releaseMark",art.imprintFormation);
-            foreach(var key in new[]{"release","focus"})
-            {
-                var label=G<GameText>(key);
-                label.richText=true;
-                label.text=key=="release"?ImprintColumn(imprint?.stat,imprint?.release):ImprintColumn(imprint?.selfStat,imprint?.focus);
-            }
-            int count=Regex.Matches(imprint?.release??"", @"(?:SSS|SS|S|A|B|C|D)\s+\+").Count;
+            int releaseCount=PaintImprintColumn("release",imprint?.stat,imprint?.release);
+            int focusCount=PaintImprintColumn("focus",imprint?.selfStat,imprint?.focus);
             var list=G<ScrollRect>("imprintScroll");
-            list.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Math.Max(1,count)*90);
+            list.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,Math.Max(1,Math.Max(releaseCount,focusCount))*90);
             list.verticalNormalizedPosition=1;
         }
 
-        static string ImprintColumn(string stat,string text)
+        int PaintImprintColumn(string key,string stat,string text)
         {
             var rows=Regex.Matches(text??"", @"(SSS|SS|S|A|B|C|D)\s+(\+[^\s]+)");
-            return "<line-height=90px>"+string.Join("\n",rows.Cast<Match>().Select(row=>
+            // The catalog stores the original stat captions (flat and percentage
+            // variants use the same glyph). The icons already belong to the gear grid.
+            string statKey=stat?.Replace(" %","") switch
             {
-                string grade=row.Groups[1].Value;
-                string tint=grade=="B"?"#5488BD":grade=="A"?"#AD73D0":grade.StartsWith("S")?"#CC6F6A":"#9BA9B4";
-                return "<color="+tint+"><b>"+grade+"</b>     "+stat+" "+row.Groups[2].Value+"</color>";
-            }))+"</line-height>";
+                "攻击力"=>"attack", "防御力"=>"defense", "生命值"=>"health", "速度"=>"speed",
+                "暴击率"=>"critChanceBp", "效果抗性"=>"resistanceBp", "效果命中"=>"effectivenessBp", _=>null
+            };
+            Sprite statArt=stat=="夹攻率"?G<Image>("dualAttackArt").sprite:
+                statKey==null?null:Inv<BindingMap>("gearBrowser").Require<Image>("stat_"+statKey).sprite;
+            for(int i=0;i<7;i++)
+            {
+                Node(key+"Row"+i).SetActive(i<rows.Count);
+                if(i>=rows.Count) continue;
+                string grade=rows[i].Groups[1].Value;
+                var tint=grade switch
+                {
+                    "D"=>new Color32(105,113,122,255), "C"=>new Color32(90,113,85,255),
+                    "B"=>new Color32(56,83,118,255), "A"=>new Color32(84,65,113,255),
+                    _=>new Color32(108,55,71,255)
+                };
+                var rank=G<Image>(key+"Rank"+i);
+                SetSprite(rank,G<Image>("rankArt"+grade).sprite);
+                rank.color=new Color32(133,137,143,255);
+                var glyph=G<Image>(key+"Stat"+i);
+                SetSprite(glyph,statArt);
+                glyph.color=tint;
+                var value=G<GameText>(key+"Value"+i);
+                value.color=tint;
+                value.text=stat?.Replace(" %","")+" "+rows[i].Groups[2].Value;
+            }
+            return rows.Count;
         }
 
         void PaintTraining(HomeHeroArt.Hero art)
@@ -309,7 +329,35 @@ namespace AstralOath.Client.Home
         {
             PlayGrowthSound("levelSuccessSound");
             portrait.ReplayPromotionStar();
-            await Task.Delay(1350,token);
+            await Task.Delay(1230,token);
+            _=enterResultBackdrop(.494f);
+            await Task.Delay(40,token);
+        }
+
+        static AnimationCurve ResultBackdropCurve()
+        {
+            // The recording's fixed white top-bar glyphs, relative to 1.229s.
+            // Visibility is measured in display RGB; Canvas opacity blends in
+            // linear space over the existing near-black backdrop.
+            float[] times={0,.041f,.082f,.123f,.205f,.494f};
+            float[] visible={1,.89f,.725f,.63f,.415f,.135f};
+            var keys=new Keyframe[times.Length];
+            bool linear=QualitySettings.activeColorSpace==ColorSpace.Linear;
+            float black=linear?Mathf.GammaToLinearSpace(13f/255f):13f/255f;
+            for(int i=0;i<keys.Length;i++)
+            {
+                float light=linear?Mathf.GammaToLinearSpace(visible[i]):visible[i];
+                float alpha=(1f-light)/(1f-black);
+                keys[i]=new Keyframe(times[i]/.494f,Mathf.Clamp01(alpha));
+            }
+            for(int i=0;i<keys.Length;i++)
+            {
+                var key=keys[i];
+                key.inTangent=i==0?0:(key.value-keys[i-1].value)/(key.time-keys[i-1].time);
+                key.outTangent=i==keys.Length-1?0:(keys[i+1].value-key.value)/(keys[i+1].time-key.time);
+                keys[i]=key;
+            }
+            return new AnimationCurve(keys);
         }
 
         async Task PlayPotionGrowthResult(HeroGrowthState before,HeroGrowthState after,string action,BindingScope lifetime)
@@ -325,19 +373,21 @@ namespace AstralOath.Client.Home
                 prelude.SetActive(true);
                 Icon("potionItem",GrowthItemIcon(potion));
                 potionPortrait.Show(art);
-                potionPortrait.ShowPromotionStar(promotionStar,G<Image>("potionItem").rectTransform);
+                potionPortrait.ShowPromotionStar(promotionStar,G<RawImage>("potionLight"));
                 _=fadeGrowth(prelude,true);
                 await PlayPromotionLight(potionPortrait,lifetime.Token);
-                await fadeGrowth(prelude,false);
+                var hidePrelude=fadeGrowth(prelude,false);
+                lifetime.Token.ThrowIfCancellationRequested();
+                await DisplayGrowthResult(before,after,action);
+                await hidePrelude;
                 lifetime.Token.ThrowIfCancellationRequested();
                 prelude.SetActive(false);
                 potionPortrait.SetVisible(false);
-                await DisplayGrowthResult(before,after,action);
             }
             finally
             {
                 if(prelude)prelude.SetActive(false);
-                sending=alreadySending;
+                if(screen==lifetime)sending=alreadySending;
             }
         }
 
@@ -357,7 +407,9 @@ namespace AstralOath.Client.Home
             Caption("resultTitle",L(title)); Caption("resultDescription",L(description)); Caption("resultRankCaption",L(caption));
             var gainColor=new Color32(197,143,66,255);
             string prefix=action=="level"?"Lv.":"";
-            Caption("resultRank","<color=#FFFFFF>"+prefix+from+"</color>  ›  "+prefix+to);
+            string previousRank=prefix+from;
+            if(action!="level") previousRank="<color=#FFFFFF>"+previousRank+"</color>";
+            Caption("resultRank",previousRank+"  ›  "+prefix+to);
             bool showRankGain=action!="level" && to>from;
             var rankArrow=G<Image>("resultRankArrow");
             rankArrow.color=gainColor;
@@ -375,8 +427,13 @@ namespace AstralOath.Client.Home
                 Caption("resultBonus"+i,increased?Num(newStats[i]-oldStats[i]):"");
             }
             var result=Node("result");
+            resultEnterSeconds=action=="level"?.18f:.43f;
             result.SetActive(true);
             Icon("resultFace",resultPortrait.Show(art)?null:art.illustration?art.illustration:art.portrait);
+            var lightOrigin=G<RectTransform>("resultLightOrigin");
+            var bounds=((RectTransform)result.transform).rect;
+            if(bounds.width>0 && bounds.height>0)
+                G<MerurinClaimEffect>("resultLight").Play(lightOrigin,720f*bounds.width/bounds.height/.44f);
             await fadeGrowth(result,true);
         }
 

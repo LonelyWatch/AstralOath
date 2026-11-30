@@ -83,10 +83,12 @@ namespace AstralOath.Client.Home
             float scale = right.magnitude * origin.rect.width / sourceWidth;
             reader.BaseStream.Position = frameOffsets[frame];
             int quads = reader.ReadUInt16();
+            Color instanceTint=color;
             for (int i = 0; i < quads; i++)
             {
                 var uv = regions[reader.ReadByte()];
-                var tint = new Color32(reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), reader.ReadByte());
+                var sourceTint=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),reader.ReadByte());
+                Color32 tint=(Color)sourceTint*instanceTint;
                 var a = center + ReadVector() * scale;
                 var ab = ReadVector() * scale;
                 var ad = ReadVector() * scale;

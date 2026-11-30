@@ -178,7 +178,7 @@ namespace AstralOath.Client.FoundationDemo
             navigation.InstallSocial(Bearer, account);
             navigation.InstallTowerShop();
             if (MailVerificationRequested) navigation.ConfigureMailVerification(Bearer);
-            if (EquipmentPlayerSmoke.EnhancementRequested)
+            if (EquipmentPlayerSmoke.EnhancementRequested || EquipmentPlayerSmoke.GrowthRequested)
                 navigation.equipmentSmokeBearer = Bearer;
             await Task.WhenAll(navigation.pages.PrepareAsync(owner.Token),
                 navigation.firstReads.PrepareAsync(Bearer, summon, owner.Token), navigation.PrepareMailAsync(), navigation.PrepareSocialAsync());

@@ -170,8 +170,29 @@ namespace AstralOath.Client.FoundationDemo
                 await Capture("03-" + expected);
                 result.Require<GameButton>("details").onClick.Invoke();
                 await Until(() => result.Require<GameObject>("statistics").activeInHierarchy);
-                await Capture("04-statistics");
+                // Wait for the result frame and the staggered hero columns to finish entering.
+                await Task.Delay(850, ct);
+                var pages = new[] { "04-statistics", "04a-statistics-amounts", "04b-statistics-support" };
+                var firstColumn = result.Require<BindingMap>("unit0");
+                Sprite previousMetric = null;
+                for (int tab = 0; tab < pages.Length; tab++)
+                {
+                    var button = result.Require<GameButton>("tab" + tab);
+                    if (!button.IsActive() || !button.IsInteractable()) throw new InvalidOperationException("Statistics tab is unavailable: " + tab);
+                    button.onClick.Invoke();
+                    for (int i = 0; i < pages.Length; i++)
+                    {
+                        if (result.Require<GameObject>("selected" + i).activeInHierarchy != (i == tab))
+                            throw new InvalidOperationException("Unexpected selected statistics tab: " + tab);
+                    }
+                    var metric = firstColumn.Require<Image>("icon0").sprite;
+                    if (!metric || metric == previousMetric || firstColumn.Require<RectTransform>("track2").gameObject.activeSelf != (tab != 0))
+                        throw new InvalidOperationException("Statistics columns did not change to page " + tab);
+                    previousMetric = metric;
+                    await Capture(pages[tab]);
+                }
                 result.Require<GameButton>("close").onClick.Invoke();
+                await Until(() => !result.Require<GameObject>("statistics").activeInHierarchy);
                 result.Require<GameButton>("confirm").onClick.Invoke();
                 await Until(() => !BattleOnlineLaunch.IsActive && tower.gameObject.activeInHierarchy &&
                     tower.Require<ScrollRect>("list").content.childCount > 0);

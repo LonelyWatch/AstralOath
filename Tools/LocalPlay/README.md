@@ -1,5 +1,17 @@
 # Windows 本机试玩入口
 
+## R58 英雄养成界面热更
+
+R58 使用 0.1.28 Windows 母包。运行 `Pack-R53IsolatedTrial.ps1 -ContentVersion 58 -Action Prepare -BuildRoot <本轮热更输出>` 时，工具从 R57 已归档 ZIP 取出游戏服务的 15 个文件，逐项核对 SHA-256。已有 R58 后端目录也会完整校验。随后用同样的构建目录和 `-Action Archive` 生成带校验文件的 ZIP。
+
+切换前执行 `Test-R58ClientOnlyUpgrade.ps1`。它覆盖迁移 037 的完整校验和、玩家数据摘要、缺少旧迁移、意外新迁移和数据变化。退出游戏后，使用 `Switch-R53ToR54.ps1 -ContentVersion 58 -Mode Preflight` 检查当前 R57 入口，再用 `-Mode Activate` 更新本机 5392/7852。切换时会验证服务端和战斗程序集与 R57 相同、备份的恢复副本与原库一致，再将旧入口指向 R58。
+
+游戏内完成更新、退出、重新打开后，`Test-InstalledTrialContent.ps1 -ContentVersion 58` 逐文件核验已安装的签名内容与 58/57 缓存谱系。原生战斗试验按 `-ContentVersion 58` 创建独立账号，并连接仍使用 R57 后端的 7867 隔离服。[试玩说明](R58-IsolatedTrial.md)
+
+### R58 养成前景原生验收
+
+安装并冷启动 R58 后运行 `Test-R54NativeBattle.ps1 -ContentVersion 58 -Growth`，用初始拉斯实测企鹅升至 30 级、花升星以及两种灵药。每次建立新的 7867 隔离游客。输出目录内包含提交前、金光中、结果、返回页和带实际取帧时刻的 `player.log`。使用 `-CaptureDirectory` 可指定新的证据目录。
+
 ## R57 英雄养成画面与物品配置
 
 1. 从同一次构建发布 Release 后端至 `.artifacts/windows-r57/backend`，运行 `Pack-R53IsolatedTrial.ps1 -ContentVersion 57 -Action Prepare -BuildRoot <本轮热更输出>`。用相同参数和 `-Action Archive` 校验每个归档条目并生成 ZIP 与 SHA-256。Windows x64 母包仍为 R52 的 0.1.28。

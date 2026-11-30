@@ -506,16 +506,96 @@ namespace AstralOath.Client.Tests
             Assert.That(stockLabel.GetParsedText(),
                 Does.Contain((selectedBloom.quantity-cost.quantity).ToString("N0")+" (-"+cost.quantity+")"));
             yield return new WaitForSecondsRealtime(1f);
+            var effectSurface=growth.Require<RawImage>("promotionLight");
+            Assert.That(effectSurface.enabled,Is.True);
+            Assert.That(effectSurface.texture,Is.InstanceOf<RenderTexture>());
             yield return Capture("08-bloom-preview",2464,1200);
+            var circle=GameObject.Find("hero_enchant_circle").transform;
+            float previewRadius=circle.localScale.x;
             ClickVisibleCenter(growth,"submit");
             yield return Wait(()=>GameObject.Find("UI audio: HeroLevelUp"),"Flower settlement did not start its native presentation.");
-            yield return new WaitForSecondsRealtime(.36f);
-            yield return Capture("08a-bloom-flash",2464,1200);
-            yield return new WaitForSecondsRealtime(.28f);
-            yield return Capture("08b-bloom-rays",2464,1200);
+            double started=Time.realtimeSinceStartupAsDouble-GameObject.Find("UI audio: HeroLevelUp").GetComponent<AudioSource>().time;
+            var frames=new Dictionary<string,Texture2D>();
+            try
+            {
+                // Keep GPU readbacks in memory through the expanding inner
+                // seal, contracting dotted orbit, and held result transition.
+                var timings=new List<string>{"requested_ms,actual_ms"};
+                foreach(int ms in new[]{160,201,242,284,325,366,407,448,489,571,654,777,930,1100})
+                {
+                    while(Time.realtimeSinceStartupAsDouble<started+ms/1000.0)yield return null;
+                    int actual=Mathf.RoundToInt((float)((Time.realtimeSinceStartupAsDouble-started)*1000));
+                    if(actual>=1250) break;
+                    timings.Add(ms+","+actual);
+                    string name=ms==366?"08a-bloom-flash":ms==489?"08b-bloom-rays":"08-frame-"+ms;
+                    var capture=Capture(name,2464,1200,frames);
+                    while(capture.MoveNext())yield return capture.Current;
+                }
+                Assert.That(circle.localScale.x,Is.GreaterThan(previewRadius),
+                    "The source promotion seal must hold its framing until the result opens.");
+                var resultOpacity=new List<string>{"requested_ms,actual_ms,visible_alpha"};
+                var resultPanel=growth.Require<GameObject>("result");
+                foreach(int ms in new[]{1229,1270,1311,1352,1393,1434,1475,1516,1557,1598,1639,1680,1723,1764})
+                {
+                    while(Time.realtimeSinceStartupAsDouble<started+ms/1000.0)yield return null;
+                    int actual=Mathf.RoundToInt((float)((Time.realtimeSinceStartupAsDouble-started)*1000));
+                    float opacity=resultPanel.activeInHierarchy?resultPanel.GetComponent<CanvasGroup>().alpha:0;
+                    resultOpacity.Add(ms+","+actual+","+opacity.ToString("F3",System.Globalization.CultureInfo.InvariantCulture));
+                    if(ms==1434)
+                    {
+                        var sparkle=growth.Require<MerurinClaimEffect>("resultLight");
+                        Assert.That(sparkle.isActiveAndEnabled,Is.True,"Success must start the original blue title light.");
+                        Assert.That(sparkle.transform.IsChildOf(resultPanel.transform),Is.False,
+                            "Its 67ms highlight must remain visible while the result content fades in.");
+                    }
+                    if(ms==1352)Assert.That(opacity,Is.GreaterThan(.01f),"The recorded result has already started appearing by 1.35 seconds.");
+                    if(ms==1352)Assert.That(growth.Require<GameObject>("resultBackdrop").GetComponent<CanvasGroup>().alpha,Is.GreaterThan(.55f),
+                        "The previous page must darken independently of the slowly appearing result content.");
+                    if(ms==1434)Assert.That(opacity,Is.LessThan(.8f),"Promotion must retain its gradual result entrance, rather than finish a generic short fade.");
+                    if(ms==1723)Assert.That(opacity,Is.GreaterThan(.95f),"The promotion result must be fully visible by the recorded 1.72-second phase.");
+                    if(ms!=1311 && ms!=1352 && ms!=1434 && ms!=1723)continue;
+                    var capture=Capture("09-result-"+ms,2464,1200,frames);
+                    while(capture.MoveNext())yield return capture.Current;
+                }
+                foreach(var frame in frames) File.WriteAllBytes(frame.Key,frame.Value.EncodeToPNG());
+                if(frames.Count!=0)
+                {
+                    string folder=Path.GetDirectoryName(frames.Keys.First());
+                    File.WriteAllLines(Path.Combine(folder,"08-phase-times.csv"),timings);
+                    File.WriteAllLines(Path.Combine(folder,"09-result-times.csv"),resultOpacity);
+                    // Original 164.119s: the horizontal cyan strip crosses the
+                    // right side at y=193 in a 600px picture; compare to the
+                    // neighboring rows on the same rendered background.
+                    float strength=0;
+                    foreach(int ms in new[]{1311,1352,1434})
+                    {
+                        var image=frames[Path.Combine(folder,"09-result-"+ms+".png")];
+                        int y=Mathf.RoundToInt(image.height*(1-193f/600));
+                        float Row(int at)
+                        {
+                            float sum=0;
+                            for(int i=0;i<80;i++)
+                            {
+                                int x=Mathf.RoundToInt(image.width*(.65f+.25f*i/79));
+                                var c=image.GetPixel(x,at);
+                                sum+=.5f*(c.g+c.b)-c.r;
+                            }
+                            return sum/80;
+                        }
+                        float nearby=.5f*(Row(y-16)+Row(y+16));
+                        for(int dy=-3;dy<=3;dy++)strength=Mathf.Max(strength,Row(y+dy)-nearby);
+                    }
+                    Assert.That(strength,Is.GreaterThan(.012f),"The recorded cyan title beam must be visible in the capture.");
+                }
+            }
+            finally
+            {
+                foreach(var frame in frames.Values) UnityEngine.Object.Destroy(frame);
+            }
             yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy &&
                 growth.Require<GameObject>("result").GetComponent<CanvasGroup>()?.alpha>=.999f,"Bloom result did not open.");
             Assert.That(growth.Require<GameText>("resultRankGain").text,Is.EqualTo("10"));
+            Assert.That(growth.Require<GameText>("resultRank").text,Does.Contain("<color=#FFFFFF>"),"Promotion keeps the previous cap white.");
             Assert.That(growth.Require<Image>("resultRankArrow").enabled,Is.True);
             Assert.That(growth.Require<Image>("resultDeltaArrow0").sprite.name,Is.EqualTo("cm_icon_etccompu"));
             yield return Capture("09-bloom-success",2464,1200);
@@ -530,6 +610,7 @@ namespace AstralOath.Client.Tests
             Assert.That(Stock(after),Is.EqualTo(Stock(before)-cost.quantity));
             Click(growth,"closeResult");
             yield return Wait(()=>!growth.Require<GameObject>("result").activeSelf,"Result did not dismiss.");
+            Assert.That(growth.Require<MerurinClaimEffect>("resultLight").enabled,Is.False);
         }
 
         [UnityTest, Timeout(100000)]
@@ -560,9 +641,14 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(roster,"growthInspectImprint");
             yield return Settled("imprintModal");
             Assert.That(growth.Require<GameObject>("imprintModal").activeInHierarchy,Is.True);
+            Assert.That(roster.Require<GameObject>("growthOverview").activeSelf,Is.False);
+            Assert.That(roster.Require<GameObject>("growthEquipmentHighlight").activeSelf,Is.True);
+            Assert.That(growth.Require<Image>("releaseMark").color.maxColorComponent,Is.LessThan(.65f));
+            Assert.That(growth.Require<Image>("releaseStat0").sprite.name,Does.StartWith("cm_icon_stat_"));
             yield return Capture("02-imprint",2464,1200);
             Click(growth,"closeImprint");
             yield return Wait(()=>!growth.Require<GameObject>("imprintModal").activeSelf,"Imprint panel stayed open.");
+            Assert.That(roster.Require<GameObject>("growthOverview").activeSelf,Is.True);
             ClickVisibleCenter(roster,"growthOpenlevel");
             yield return Wait(()=>growth.Require<GameButton>("row0").gameObject.activeInHierarchy && growth.Require<GameButton>("row0").IsInteractable(),"An owned penguin must be available.");
             Assert.That(growth.Require<GameText>("title").text,Is.EqualTo(heroName));
@@ -581,9 +667,11 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(growth,"submit");
             yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy,"Level completion did not open.");
             yield return Settled("result");
+            Assert.That(growth.Require<GameText>("resultRank").text,Does.Not.Contain("<color=#FFFFFF>"),"Level-up colors both old and new levels orange.");
             yield return Capture("04-level-success",2464,1200);
             ClickVisibleCenter(growth,"closeResult");
             yield return Wait(()=>!growth.Require<GameObject>("result").activeSelf,"Result stayed open.");
+            Assert.That(growth.Require<MerurinClaimEffect>("resultLight").enabled,Is.False);
             Click(growth,"back");
             yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Training page stayed open.");
             ClickVisibleCenter(roster,"growthOpenawakening");
@@ -1114,7 +1202,7 @@ namespace AstralOath.Client.Tests
             Assert.That(condition(), Is.True, message);
         }
 
-        private IEnumerator Capture(string name, int width, int height)
+        private IEnumerator Capture(string name, int width, int height, Dictionary<string,Texture2D> deferEncoding=null)
         {
             string path = Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR");
             if (string.IsNullOrWhiteSpace(path)) yield break;
@@ -1138,7 +1226,7 @@ namespace AstralOath.Client.Tests
                 canvas.worldCamera = camera;
                 canvas.planeDistance = 1f;
                 Canvas.ForceUpdateCanvases();
-                yield return null;
+                if(deferEncoding==null)yield return null;
                 camera.Render();
                 if (name.StartsWith("inventory-hero-last-", StringComparison.Ordinal))
                 {
@@ -1155,7 +1243,9 @@ namespace AstralOath.Client.Tests
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 image.Apply();
-                File.WriteAllBytes(Path.Combine(path, name + ".png"), image.EncodeToPNG());
+                string filename=Path.Combine(path,name+".png");
+                if(deferEncoding==null) File.WriteAllBytes(filename,image.EncodeToPNG());
+                else {deferEncoding.Add(filename,image);image=null;}
             }
             finally
             {
@@ -1166,7 +1256,7 @@ namespace AstralOath.Client.Tests
                 canvas.planeDistance = priorDistance;
                 RenderTexture.active = priorActive;
                 RenderTexture.ReleaseTemporary(target);
-                UnityEngine.Object.Destroy(image);
+                if(image)UnityEngine.Object.Destroy(image);
             }
         }
 

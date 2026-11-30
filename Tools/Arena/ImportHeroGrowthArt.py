@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from ImportArenaArt import REPO, SOURCE_FOLDER, UNCOMPRESSED_UI, digest, metadata, read_source, texture_importer, write
 from ReadGrowthConstellations import SIGNS,chart
+from ImportPromotionTitle import import_title
 
 ROOT = Path("D:/sevenepic") / SOURCE_FOLDER
 DEST = REPO / "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth"
@@ -17,13 +18,39 @@ SPRITES = ("icon_menu_heroup", "icon_menu_mura", "icon_menu_awake", "hero_dedi_t
            "hero_jodiac_stone_green","hero_jodiac_stone_blue","hero_jodiac_stone_red","hero_jodiac_stone_yellow",
            "hero_jodiac_stone_purple","hero_jodiac_stone_none","hero_jodiac_stone_skill","hero_jodiac_label_orange",
            "_skillup_bg","_skillup_bg_un","change_icon","icon_quick_blessing","icon_menu_favorite","icon_menu_share_chat",
-           "_upgrade_num_orange2","upgrade_star","_cm_arrow_big")
+           "_upgrade_num_orange2","upgrade_star","upgrade_halo","upgrade_jewel","upgrade_bar_deco","_cm_arrow_big","cm_icon_stat_coop",
+           "hero_dedi_a_d","hero_dedi_a_c","hero_dedi_a_b","hero_dedi_a_a",
+           "hero_dedi_a_s","hero_dedi_a_ss","hero_dedi_a_sss")
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    check = parser.parse_args().check
+    parser.add_argument("--result-title-only", action="store_true",
+                        help="Refresh just the promotion result effect and its source manifest.")
+    args = parser.parse_args()
+    check = args.check
+    def record_title(manifest):
+        def tracked(relative):
+            data = read_source(ROOT, relative)
+            row = {"source": relative, "sha256": digest(data)}
+            existing = next((v for v in manifest["images"] if v["source"] == relative), None)
+            if existing:
+                existing.update(row)
+            else:
+                manifest["images"].append(row)
+            return data
+        for layout in ("unit_up","dlg_promote_reward_stat"):
+            if layout not in manifest["layouts"]:
+                manifest["layouts"].append(layout)
+            tracked("wnd/"+layout+".csb")
+        import_title(tracked, DEST, check)
+    manifest_file = DEST / "source-manifest.json"
+    if args.result_title_only:
+        manifest=json.loads(manifest_file.read_bytes())
+        record_title(manifest)
+        write(manifest_file,(json.dumps(manifest,indent=2)+"\n").encode(),check)
+        sys.exit(0)
     UNCOMPRESSED_UI.update(SPRITES)
     sources = []
     for stem in SPRITES:
@@ -138,4 +165,5 @@ if __name__ == "__main__":
     layouts_file=DEST/"constellations.json"
     write(layouts_file,(json.dumps(layouts,ensure_ascii=False,indent=2)+"\n").encode(),check)
     metadata(layouts_file,check,"TextScriptImporter:\n  externalObjects: {}\n")
-    write(DEST / "source-manifest.json", (json.dumps(manifest, indent=2) + "\n").encode(), check)
+    record_title(manifest)
+    write(manifest_file, (json.dumps(manifest, indent=2) + "\n").encode(), check)

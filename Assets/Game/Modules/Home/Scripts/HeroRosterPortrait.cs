@@ -25,7 +25,6 @@ namespace AstralOath.Client.Home
         private readonly Shader promotionRingShader;
         private HeroGrowthCirclePlayback circlePlayer;
         private HeroPromotionStarPlayback promotionPlayer;
-        private RectTransform promotionAnchor;
         private GameObject stage;
         private Camera camera;
         private RenderTexture target;
@@ -139,6 +138,7 @@ namespace AstralOath.Client.Home
         public bool SetVisible(bool active)
         {
             visible = active && player != null;
+            if(!visible)circlePlayer?.EndPromotionSweep();
             if (stage) stage.SetActive(visible && output && output.gameObject.activeInHierarchy);
             if (output) output.enabled = visible;
             return visible;
@@ -154,7 +154,6 @@ namespace AstralOath.Client.Home
             player?.Tick(Time.unscaledDeltaTime);
             if(player!=null && !player.IsPaused && player.CurrentAnimation!=null && Time.unscaledDeltaTime>0)ShadeGrowthActor();
             circlePlayer?.Tick(Time.unscaledDeltaTime);
-            if(promotionPlayer!=null && promotionAnchor)PlacePromotionStar();
             promotionPlayer?.Tick(Time.unscaledDeltaTime);
         }
 
@@ -175,32 +174,15 @@ namespace AstralOath.Client.Home
             litActor.SetColors(actorColors);
         }
 
-        public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RectTransform flower)
+        public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RawImage light)
         {
-            if(!stage || !flower || art==null)
+            if(!stage || !light || art==null)
             {
                 promotionPlayer?.Dispose();
                 promotionPlayer=null;
-                promotionAnchor=null;
                 return;
             }
-            promotionAnchor=flower;
-            promotionPlayer??=new HeroPromotionStarPlayback(art,stage.transform,promotionRingShader);
-            PlacePromotionStar();
-        }
-
-        void PlacePromotionStar()
-        {
-            var surface=output.rectTransform;
-            if(surface.rect.width<=0 || surface.rect.height<=0)return;
-            var flower=promotionAnchor;
-            var center=surface.InverseTransformPoint(flower.TransformPoint(flower.rect.center));
-            var right=surface.InverseTransformPoint(flower.TransformPoint(flower.rect.center+Vector2.right*flower.rect.width*.5f));
-            float diameter=2*camera.orthographicSize;
-            var uv=Rect.PointToNormalized(surface.rect,center);
-            float width=diameter*camera.aspect;
-            var point=camera.transform.localPosition+new Vector3((uv.x-.5f)*width,(uv.y-.5f)*diameter,9.85f);
-            promotionPlayer.Place(point,(right.x-center.x)*2/surface.rect.width*width*1.44f);
+            promotionPlayer??=new HeroPromotionStarPlayback(art,stage.transform,promotionRingShader,light,output.material);
         }
 
         public void ReplayPromotionStar()
@@ -261,7 +243,7 @@ namespace AstralOath.Client.Home
             circlePlayer?.Dispose();
             circlePlayer=null;
             litActor=null;
-            promotionPlayer?.Dispose();promotionPlayer=null;promotionAnchor=null;
+            promotionPlayer?.Dispose();promotionPlayer=null;
             player?.Dispose();
             player = null;
             source = null;

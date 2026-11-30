@@ -25,10 +25,13 @@ namespace AstralOath.Client.Common
         }
 
         public Task<bool> EnterAsync(float seconds = .18f)
+            => EnterAsync(seconds,null);
+
+        public Task<bool> EnterAsync(float seconds, AnimationCurve opacityCurve)
         {
             exiting=false;
             surface.interactable = true;
-            return AnimateAsync(1f, seconds, ++revision);
+            return AnimateAsync(1f, seconds, ++revision,opacityCurve);
         }
 
         public Task<bool> ExitAsync(float seconds = .16f)
@@ -56,14 +59,15 @@ namespace AstralOath.Client.Common
             };
         }
 
-        private async Task<bool> AnimateAsync(float target, float seconds, int mine)
+        private async Task<bool> AnimateAsync(float target, float seconds, int mine, AnimationCurve opacityCurve=null)
         {
             float from = surface.alpha;
             double start = Time.unscaledTimeAsDouble;
             while (surface && mine == revision && !lifetime.IsCancellationRequested)
             {
                 float t = Mathf.Clamp01((float)((Time.unscaledTimeAsDouble - start) / seconds));
-                surface.alpha = Mathf.Lerp(from,target,Mathf.SmoothStep(0f,1f,t));
+                float progress=opacityCurve==null?Mathf.SmoothStep(0f,1f,t):opacityCurve.Evaluate(t);
+                surface.alpha = Mathf.Lerp(from,target,progress);
                 opacityChanged?.Invoke(surface.alpha);
                 if (t >= 1f) return true;
                 await Task.Yield();

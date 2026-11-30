@@ -24,6 +24,8 @@ namespace AstralOath.Client.Home
         readonly UiAudioPlayback.OneShots growthSounds=new UiAudioPlayback.OneShots();
         InfoPanelBinder growthTooltip;
         Func<GameObject,bool,Task<bool>> fadeGrowth;
+        Func<float,Task<bool>> enterResultBackdrop;
+        float resultEnterSeconds;
         CanvasGroup[] gearOnly;
         readonly Dictionary<string,int> ingredients=new Dictionary<string,int>();
 
@@ -49,12 +51,48 @@ namespace AstralOath.Client.Home
             var overviewSurface=Inv<GameObject>("growthOverview");
             var gear=view.RosterDetail;
             gearOnly=gear.Cast<Transform>().Select(x=>x.GetComponent<CanvasGroup>()).Where(x=>x).ToArray();
-            fadeGrowth=WindowFade.ForPanels(scope.Token);
+            var fadePanels=WindowFade.ForPanels(scope.Token);
             var ringShader=growthCircle?.promotionRingShader;
             trainingPortrait=new HeroRosterPortrait(G<RawImage>("live"),1024,true,32000,.92f,.22f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
             resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.87f,.24f,matchSurfaceAspect:true);
             potionPortrait=new HeroRosterPortrait(G<RawImage>("potionLive"),1024,true,36500,.97f,.25f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
             var result=Node("result");
+            var resultGroup=result.GetComponent<CanvasGroup>();
+            if(!resultGroup)resultGroup=result.AddComponent<CanvasGroup>();
+            var resultFade=new WindowFade(resultGroup,scope.Token);
+            var backdrop=Node("resultBackdrop");
+            var backdropGroup=backdrop.GetComponent<CanvasGroup>();
+            var backdropFade=new WindowFade(backdropGroup,scope.Token);
+            var dimCurve=ResultBackdropCurve();
+            enterResultBackdrop=seconds=>
+            {
+                if(!backdrop || scope.Token.IsCancellationRequested)return Task.FromResult(false);
+                if(backdrop.activeSelf)return Task.FromResult(true);
+                backdropGroup.alpha=0f;
+                backdrop.SetActive(true);
+                return backdropFade.EnterAsync(seconds,dimCurve);
+            };
+            resultEnterSeconds=.18f;
+            fadeGrowth=(root,open)=>
+            {
+                if(root!=result)return fadePanels(root,open);
+                if(!root || scope.Token.IsCancellationRequested)return Task.FromResult(false);
+                if(open)
+                {
+                    resultGroup.alpha=0f;
+                    _=enterResultBackdrop(resultEnterSeconds);
+                    return resultFade.EnterAsync(resultEnterSeconds);
+                }
+                return HideResult();
+            };
+            async Task<bool> HideResult()
+            {
+                var dimExit=backdropFade.ExitAsync();
+                bool closed=await resultFade.ExitAsync();
+                await dimExit;
+                if(closed && backdrop)backdrop.SetActive(false);
+                return closed;
+            }
             var prelude=Node("potionPrelude");
             HeroAwakeningSky sky=null;
             G<GameButton>("skillSubmit").FeedbackSound=GameUiFeedback.Sound.Silent;
@@ -89,6 +127,8 @@ namespace AstralOath.Client.Home
             {
                 Canvas.willRenderCanvases-=Tick;trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthTooltip.Dispose();growthSounds.FadeOut();
                 ++growthRead;overview=sending=false;section=selectedGrowthId=null;growthState=null;pendingCommand=null;
+                if(growth)G<MerurinClaimEffect>("resultLight").Stop();
+                if(backdrop)backdrop.SetActive(false);
                 if (page) {G<MerurinClaimEffect>("skillLight").Stop();page.SetActive(false);}
                 if (prelude) prelude.SetActive(false);
                 if (overviewSurface) overviewSurface.SetActive(false);
@@ -165,12 +205,17 @@ namespace AstralOath.Client.Home
         Task SwitchOverview(bool value)
         {
             overview=value;
-            foreach(var group in gearOnly) {group.alpha=value?0:1;group.blocksRaycasts=group.interactable=!value;}
-            Inv<GameObject>("growthEquipmentHighlight").SetActive(!value);
-            Inv<GameObject>("growthOverview").SetActive(value);
+            ShowRosterTab(value);
             if (!value) growthTooltip.Hide();
             SetDetail();
             return Task.CompletedTask;
+        }
+
+        void ShowRosterTab(bool value)
+        {
+            foreach(var group in gearOnly) {group.alpha=value?0:1;group.blocksRaycasts=group.interactable=!value;}
+            Inv<GameObject>("growthEquipmentHighlight").SetActive(!value);
+            Inv<GameObject>("growthOverview").SetActive(value);
         }
 
         void RefreshGrowthOverview(HomeHeroArt.Hero art)
@@ -257,6 +302,7 @@ namespace AstralOath.Client.Home
             Node(panel).SetActive(true);
             if(destination=="imprint")
             {
+                ShowRosterTab(false);
                 PaintImprint(artwork[selected.templateId]);
                 await fadeGrowth(Node(panel),true);
                 return;
@@ -293,10 +339,12 @@ namespace AstralOath.Client.Home
             string panel=Node("result").activeSelf?"result":Node("imprintModal").activeSelf?"imprintModal":"page";
             if (sending && panel!="result") return;
             if (!Node(panel).activeSelf) return;
+            if(panel=="result")G<MerurinClaimEffect>("resultLight").Stop();
             if (panel=="page") {++growthRead;G<MerurinClaimEffect>("skillLight").Stop();}
             var surface=Node(panel);
             if(!await fadeGrowth(surface,false) || !surface) return;
             surface.SetActive(false);
+            if(panel=="imprintModal") ShowRosterTab(overview);
             if(panel=="result") {resultPortrait.SetVisible(false);PaintGrowth();return;}
             section=null;pendingCommand=null;ingredients.Clear();trainingPortrait.SetVisible(false);
             SetGrowthTopBar("hero",growthState);SetDetail();

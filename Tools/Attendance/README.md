@@ -17,3 +17,5 @@ Initialize-AstralProjectEnvironment -RepositoryRoot (Get-Location).Path
 ```
 
 然后执行 Unity 编辑器生成入口 `AstralOath.Editor.ArenaUiBuilder.GenerateMerurinAttendancePresentation`。领取、跨日、库存和审计由服务端处理。[配置表](../../Config/Attendance/README.md)
+
+英雄养成结果光的离线导入器 `Tools/Arena/ImportPromotionTitle.py` 复用这里的 `encode_quads` 二进制格式，可显式提供多种粒子纹理、前后层次和轨迹采样函数。原签到调用的默认参数保持原顺序与轨迹；R58 在内存重新编码，现有 PNG 与动画数据均逐字节一致。结果光按原 Spine 3.8 运行库取样，Unity 端仍由同一 Canvas 播放器处理；日历使用默认白色，结果光使用独立实例色，不改共享材质。

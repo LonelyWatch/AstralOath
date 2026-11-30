@@ -9,9 +9,9 @@ from pathlib import Path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", type=int, choices=(55, 56, 57), default=55)
+    parser.add_argument("--version", type=int, choices=(55, 56, 57, 58), default=55)
     version = parser.parse_args().version
-    port = {55: 7855, 56: 7866, 57: 7867}[version]
+    port = {55: 7855, 56: 7866, 57: 7867, 58: 7867}[version]
     api = f"http://127.0.0.1:{port}"
     http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     headers = {"Content-Type": "application/json"}

@@ -20,6 +20,9 @@ namespace AstralOath.Client.FoundationDemo
         internal static bool EnhancementRequested => IsRequested() &&
             Array.IndexOf(Environment.GetCommandLineArgs(), "-astral-equipment-enhancement-smoke") >= 0;
 
+        internal static bool GrowthRequested => IsRequested() &&
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-astral-growth-smoke") >= 0;
+
         internal static void Start(GameLaunchContext context, CancellationToken token, StartupNavigation navigation)
         {
             Application.runInBackground = true;
@@ -34,8 +37,12 @@ namespace AstralOath.Client.FoundationDemo
                 var endpoint = context.Services.Get<GameServerEndpoint>().Address;
                 if (!endpoint.IsLoopback)
                     throw new InvalidOperationException("Equipment UI smoke requires an isolated training server.");
-                await RunAsync(context, token);
-                if (EnhancementRequested) await navigation.VerifyEquipmentEnhancementAsync(token);
+                if (GrowthRequested) await navigation.VerifyGrowthAsync(token);
+                else
+                {
+                    await RunAsync(context, token);
+                    if (EnhancementRequested) await navigation.VerifyEquipmentEnhancementAsync(token);
+                }
                 Application.Quit(0);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
