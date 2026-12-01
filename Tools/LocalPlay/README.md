@@ -2,6 +2,8 @@
 
 ## R59 兼容热更与服务端同步
 
+R59 已签名归档并激活原 R52 入口，37 条迁移与 73 张表恢复比对通过。实际安装退出、重启养成、胜败及开场战败和普通暖启均已执行，110 个原生签名文件通过校验，暖启业务请求 0。[包身份、启动环境问题和回执](../../docs/delivery/2026-12-01-r59-ui-review.md)。
+
 从本轮同一份源码执行 `dotnet publish Server/Host/AstralOath.Server.csproj -c Release --no-restore -o .artifacts/r59-verification/server-publish`。在干净的发布目录生成 Windows Framework-dependent Host 后，`Copy-R59TrialBackend.ps1` 按 15 个分发文件逐一校验 SHA-256，并准备 `.artifacts/windows-r59/backend`。已准备好的目录可执行 `-VerifyOnly` 重查。PDB 属于本地调试文件。工具拒绝额外的配置、日志、凭据和与 R58 相同的服务端 DLL。
 
 运行 `Test-R59ReleaseUpgrade.ps1` 核对 037 迁移全表和未变化的玩家表摘要契约。用 `Pack-R53IsolatedTrial.ps1 -ContentVersion 59 -Action Prepare -BuildRoot <本轮热更输出>` 准备母包、R59 后端和签名资源，再用相同参数执行 `-Action Archive`。归档身份同时记录 Server、Battle 和 Shared 三个程序集的哈希。

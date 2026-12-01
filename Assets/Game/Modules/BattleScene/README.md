@@ -1,6 +1,6 @@
 # BattleScene
 
-R59 最终候选重新生成 `BattleResult` 和列预制以同步共用资源引用，保留原 GUID。完整图形回归再次核三页贡献、MVP 和长按退场；更新来源审计及 Windows 胜败回执见本轮 R59 报告。
+R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用，保留原 GUID。完整图形回归再次核三页贡献、MVP 和长按退场；Windows 同一签名包的胜利、失败、NPC 开场战败及各三页统计均实际通过；[本轮报告](../../../../docs/delivery/2026-12-01-r59-ui-review.md) 保留首次签到探针失败和其复跑，未称平局已在本轮实机验证。
 
 竞技场和模拟战的战后统计窗统一使用 [WindowFade](../../Common/HotUI/WindowFade.cs)。11 月 28 日原片 05:03.418 开始显出空框，05:03.665 出现首列，05:04.199 时八列就位。R57 先用 0.20 秒显示面板，再从左向右每隔 0.045 秒引入一名参战英雄。每列的头像、计数和贡献条在自己的裁剪范围内用 0.22 秒展开。切换统计页签直接更新已展开的列。关窗在 0.20 秒内淡出，收回或离场会取消未完成的入列动画。[原片逐帧时间](../../../../.artifacts/r57-header-battle/open.jpg) · [R57 图形模式逐列入场](../../../../.artifacts/r57-header-battle/after/battle/statistics-columns-entering.png)
 
