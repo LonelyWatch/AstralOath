@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][string]$PackageDirectory,
     [Parameter(Mandatory, ParameterSetName = 'BuildOutput')][string]$BuildOutput,
     [string]$Key = $env:ASTRAL_SIGNING_KEY,
+    [string]$SourceRoot,
     [Parameter(Mandatory)][string]$Release,
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][long]$Version,
     [int]$ProtocolVersion = 1,
@@ -14,6 +15,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'SourcePath.ps1')
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$projectSource = if ($SourceRoot) { (Resolve-Path -LiteralPath $SourceRoot).Path } else { $repo }
+if (-not (Get-Item -LiteralPath $projectSource).PSIsContainer) { throw 'SourceRoot must be an editor project directory.' }
 $snapshot = $null
 if (-not $Key) { throw 'Provide a signing key via -Key or ASTRAL_SIGNING_KEY.' }
 if ($PSCmdlet.ParameterSetName -eq 'BuildOutput') {
@@ -55,7 +58,7 @@ function New-Provenance([string]$Name, [string]$Source, [string[]]$Dependencies)
         throw "Expected a project asset source: $Source"
     }
     # Generated code assets are archived with this build. Use the versioned assembly list as the project input.
-    $sourceFile = Resolve-ContentSourceFile $repo $Source
+    $sourceFile = Resolve-ContentSourceFile $projectSource $Source
     return @{
         path = $prefix + $Name
         origin = 'project'
@@ -148,7 +151,7 @@ $entries = @(
             if ($registeredSources.ContainsKey($_)) {
                 $registeredSources[$_]
             } else {
-                $sourceRoot = if ($snapshot -and $_.StartsWith('Assets/Game/HotUpdate/Generated/', [StringComparison]::Ordinal)) { $snapshot } else { $repo }
+                $sourceRoot = if ($snapshot -and $_.StartsWith('Assets/Game/HotUpdate/Generated/', [StringComparison]::Ordinal)) { $snapshot } else { $projectSource }
                 $sourceFile = Resolve-ContentSourceFile $sourceRoot $_
                 @{ path = $_; sha256 = (Get-FileHash -LiteralPath $sourceFile).Hash.ToLowerInvariant() }
             }
@@ -206,5 +209,5 @@ if ($actualHash -cne $expectedHash) { throw 'YooAsset manifest hash does not mat
 
 $provenance = Join-Path $work 'provenance.json'
 @{ files = $entries } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $provenance -Encoding utf8
-& (Join-Path $PSScriptRoot 'Release.ps1') -Action Build -Key $Key -PayloadRoot $payload -Provenance $provenance -Release $Release -Version $Version -ProtocolVersion $ProtocolVersion -SchemaVersion $SchemaVersion
+& (Join-Path $PSScriptRoot 'Release.ps1') -Action Build -Key $Key -SourceRoot $projectSource -PayloadRoot $payload -Provenance $provenance -Release $Release -Version $Version -ProtocolVersion $ProtocolVersion -SchemaVersion $SchemaVersion
 Write-Host "Unity build provenance: $provenance"

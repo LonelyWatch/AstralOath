@@ -182,6 +182,39 @@ Set-Content -LiteralPath "$snapshotPath.meta" -Value @('fileFormatVersion: 2',"g
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$build/sources/package-sources.json"
 & ./Tools/Content/Package-Unity.ps1 -BuildOutput $build -Key "$staging/dev/private.key" -Release "$staging/registry-unity-release"
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/registry-unity-release" -SchemaVersion 3
+
+# A separate editor project can contain different bytes at the checkout's identical asset paths.
+$builder = 'Assets/Game/Editor/FoundationBuilder.cs'
+$mirror = Join-Path $staging 'editor-project'
+$other = Join-Path $staging 'other-project'
+foreach ($project in $mirror,$other) {
+    foreach ($asset in $builder,$tmpShader) {
+        $file = Join-Path $project $asset
+        $null = New-Item -ItemType Directory -Force -Path (Split-Path $file)
+        Set-Content -LiteralPath $file -Value "fixture $project/$asset" -NoNewline
+    }
+}
+$log = & ./Tools/Content/Package-Unity.ps1 -BuildOutput $build -SourceRoot $mirror -Key "$staging/dev/private.key" -Release "$staging/mirror-release" 6>&1
+& ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/mirror-release" -SchemaVersion 3
+$auditLine = @($log | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('Unity build provenance: ') })
+if ($auditLine.Count -ne 1) { throw 'Expected one Unity build provenance record.' }
+$auditPath = $auditLine[0].Substring('Unity build provenance: '.Length)
+$bundleAudit = (Get-Content -Raw -LiteralPath $auditPath | ConvertFrom-Json).files | Where-Object { $_.path -ceq 'yooasset/Foundation/demo.bundle' }
+$expectedBuilder = (Get-FileHash -LiteralPath (Join-Path $mirror $builder)).Hash.ToLowerInvariant()
+$expectedShader = (Get-FileHash -LiteralPath (Join-Path $mirror $tmpShader)).Hash.ToLowerInvariant()
+$expectedPackage = (Get-FileHash -LiteralPath $snapshotPath).Hash.ToLowerInvariant()
+if ($bundleAudit.sourceSha256 -cne $expectedBuilder -or
+    ($bundleAudit.sourceAssets | Where-Object path -CEQ $tmpShader).sha256 -cne $expectedShader -or
+    ($bundleAudit.sourceAssets | Where-Object path -CEQ $packageAsset).sha256 -cne $expectedPackage) {
+    throw 'Unity source audit did not identify the actual editor project and registry snapshot.'
+}
+$rejected = $false
+try {
+    & ./Tools/Content/Release.ps1 -Action Build -SourceRoot $other -Key "$staging/dev/private.key" -PayloadRoot "$staging/mirror-release" -Provenance $auditPath -Release "$staging/wrong-project-release" -Version 1 -SchemaVersion 3
+} catch { $rejected = $_.Exception.Message -like '*Source hash mismatch*' }
+if (-not $rejected -or (Test-Path -LiteralPath "$staging/wrong-project-release")) { throw 'An audit made in a different editor project was signed.' }
+Write-Host 'Isolated editor assets, frozen registry inputs, signature and wrong-project rejection passed.'
+
 Add-Content -LiteralPath $snapshotPath -Value 'tampered'
 $rejected = $false
 try {

@@ -75,6 +75,9 @@ Shader "AstralOath/Home/PromotionRing"
                 half white=lerp(.27h,.73h,side)*upper*_WhitePeak;
                 half peak=max(light.r,max(light.g,light.b));
                 light=lerp(light,peak.xxx,white)*gain;
+                // The source outer contour reaches white after its fade-in. Calibrate
+                // that additive contour separately from the already-white inner plate.
+                if(orbit) light*=lerp(1.0h,1.15h,smoothstep(.85h,1.0h,_WhitePeak));
                 if(_NormalLayer>.5h && engraving)
                 {
                     // The plate's upper-right gold-white reflection also

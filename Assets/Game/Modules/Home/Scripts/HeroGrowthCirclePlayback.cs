@@ -112,7 +112,9 @@ namespace AstralOath.Client.Home
                 float age=(float)(Time.realtimeSinceStartupAsDouble-sweepStarted);
                 // Keep both engraved contours at their intersection while
                 // the independently animated offering and particles continue.
-                float pose=Mathf.Min(age,.47f);
+                // Align both contours to the measured sound-relative video phase
+                // by one 30 Hz authored step; leave their source tracks unchanged.
+                float pose=Mathf.Min(Mathf.Max(0,age-1f/30f),.47f);
                 skeleton.Tick(Mathf.Max(0,pose-skeleton.Time));
                 ApplyPromotionFraming(age);
                 if(age>=1.75f)EndPromotionSweep();

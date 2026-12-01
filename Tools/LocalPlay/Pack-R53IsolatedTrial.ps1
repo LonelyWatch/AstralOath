@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('Launcher','Prepare','Archive')][string]$Action,
     [string]$BuildRoot,
     [string]$TrialRoot,
+    [string]$SourceRoot,
     [ValidateSet(53,54,55,56,57,58,59)][int]$ContentVersion = 53
 )
 $ErrorActionPreference = 'Stop'
@@ -74,7 +75,9 @@ if ($ContentVersion -ge 54 -and !(Test-Path -LiteralPath $release) -and (Test-Pa
 }
 if (!(Test-Path -LiteralPath $manifestPath)) {
     $signingKey = if ($env:ASTRAL_SIGNING_KEY) { $env:ASTRAL_SIGNING_KEY } else { Join-Path $repo '.artifacts/keys/foundation-dev/private.key' }
-    & (Join-Path $repo 'Tools/Content/Package-Unity.ps1') -BuildOutput $build -Key $signingKey -Release $release -SchemaVersion 3
+    $sourceArguments = @{}
+    if ($SourceRoot) { $sourceArguments.SourceRoot = $SourceRoot }
+    & (Join-Path $repo 'Tools/Content/Package-Unity.ps1') -BuildOutput $build -Key $signingKey -Release $release -SchemaVersion 3 @sourceArguments
     if ($LASTEXITCODE) { throw "R${ContentVersion} 签名内容构建失败。" }
 }
 $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json

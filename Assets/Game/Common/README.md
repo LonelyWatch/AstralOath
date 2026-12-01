@@ -1,5 +1,7 @@
 # Common UI
 
+`SourceBackdrop.mat` 是可复用的深灰幕样式，保持 Image 顶点为白色，把精确色值放入材质 uniform，避免 Linear Canvas 的 8 位顶点色使暗部在 12/21 间跳档。刻印实例采用该样式；仍由 `UIPanelBase` 控制淡变和整板按压保护。原片白墨/黑底亮度约 60/14，末次实拍为 60/16，未宣称其它底图的每个像素完全一致。
+
 共享弹窗渐变位于 [HotUI/WindowFade.cs](HotUI/WindowFade.cs)，随 `AstralOath.Client.UI` 更新。页面与战斗可使用相同的打开、反向关闭和生命周期取消逻辑。非 UGUI 的 Spine 网格通过透明度回调同步过渡，面板完成退出后再隐藏根节点。[统计弹窗连续帧](../../../.artifacts/battle-result-fade/qa/statistics-fade-frames.jpg)
 
 `EnterAsync(seconds, AnimationCurve)` 允许调用者按原片配置入场透明度曲线，未传曲线时仍使用既有 SmoothStep。英雄升星结果的幕下遮挡与正文各持有独立 WindowFade：遮挡按固定顶栏图形的实测可见度换算线性混合，正文保留较慢的淡入；退出和取消沿用通用逻辑，不在动画回调中结算。

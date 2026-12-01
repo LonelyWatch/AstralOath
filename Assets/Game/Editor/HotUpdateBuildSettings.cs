@@ -73,7 +73,8 @@ namespace AstralOath.Editor
                 throw new BuildFailedException("请在构建设置中选择 RSA 私钥文件。");
             string release = Path.Combine(ToolRoot, ".artifacts", "releases", Path.GetFileName(output));
             RunScript("Content/Package-Unity.ps1", Path.GetFullPath(options.signingKey), 300,
-                ("-BuildOutput", Path.GetFullPath(output)), ("-Release", release));
+                ("-BuildOutput", Path.GetFullPath(output)), ("-Release", release),
+                ("-SourceRoot", Directory.GetParent(Application.dataPath).FullName));
             Debug.Log("ASTRAL_SIGNED_RELEASE " + release);
             return release;
         }

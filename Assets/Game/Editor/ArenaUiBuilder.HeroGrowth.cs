@@ -602,7 +602,11 @@ namespace AstralOath.Editor
             rows.Add(("resultLight",resultFx));
             var modal=Area(host,"Memory imprint",0,0,1,1);
             Obj("imprintModal",modal);
-            var close=Button(modal,null,Black(.88f));close.KeepBrightnessOnPress=true;rows.Add(("closeImprint",close));
+            // Match the source gray veil in the Linear canvas: white ink ~60/255,
+            // dark floor ~14/255. A black .88 veil leaves white ink at ~98/255.
+            var close=Button(modal,null,Color.white);
+            close.image.material=SourceBackdropMaterial();
+            close.KeepBrightnessOnPress=true;rows.Add(("closeImprint",close));
             var card=Area(modal,"Imprint effects",.247f,.079f,.506f,.838f);
             Paint(card,Art("renew_popup_bg_alpha"),Color.black,true,true);
             card=Area(card,"Imprint face",0,0,1,1);
@@ -645,6 +649,22 @@ namespace AstralOath.Editor
             Bind(host,rows.ToArray());
             outer.Add(("growth",host.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);result.gameObject.SetActive(false);modal.gameObject.SetActive(false);
+        }
+        private static Material SourceBackdropMaterial()
+        {
+            const string path="Assets/Game/Common/Res/Materials/SourceBackdrop.mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!material)
+            {
+                material=new Material(Shader.Find("UI/Default"));
+                AssetDatabase.CreateAsset(material,path);
+            }
+            // A material uniform retains dark linear-light precision. Canvas vertex
+            // Color32 quantization otherwise jumps between dark floors 12 and 21.
+            material.SetVector("_Color",new Vector4(.064f,.064f,.064f,.9604f));
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            return material;
         }
     }
 }

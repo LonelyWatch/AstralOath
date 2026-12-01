@@ -477,7 +477,8 @@ namespace AstralOath.Client.Tests
             var before=read.GetAwaiter().GetResult();
             var cost=before.promotion;
             Assert.That(before.level,Is.EqualTo(before.levelCap));
-            var open=OpenArtifactWindow(true,scope,heroes,null,null);
+            HeroInventoryBinder binder=null;
+            var open=OpenArtifactWindow(true,scope,heroes,null,null,onCreated:value=>binder=value);
             yield return Wait(()=>open.IsCompleted,"Hero window did not open.");
             var roster=open.GetAwaiter().GetResult();
             ClickVisibleCenter(roster,"growthHeroTab");
@@ -514,13 +515,18 @@ namespace AstralOath.Client.Tests
             {
                 // Keep GPU readbacks in memory through the expanding inner
                 // seal, contracting dotted orbit, and held result transition.
-                var timings=new List<string>{"requested_ms,actual_ms"};
+                var timings=new List<string>{"requested_ms,actual_ms,circle1,circle2"};
+                var portraitForPhase=typeof(HeroInventoryBinder).GetField("trainingPortrait",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(binder);
+                var circleForPhase=portraitForPhase.GetType().GetField("circlePlayer",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(portraitForPhase);
+                var sourceForPhase=(AstralOath.Client.Skeletons.ISkeletonPlayer)circleForPhase.GetType().GetField("skeleton",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(circleForPhase);
                 foreach(int ms in new[]{160,201,242,284,325,366,407,448,489,571,654,777,930,1100})
                 {
                     while(Time.realtimeSinceStartupAsDouble<started+ms/1000.0)yield return null;
                     int actual=Mathf.RoundToInt((float)((Time.realtimeSinceStartupAsDouble-started)*1000));
                     if(actual>=1250) break;
-                    timings.Add(ms+","+actual);
+                    sourceForPhase.TryGetBonePose("circle1",out var phase1);
+                    sourceForPhase.TryGetBonePose("circle2",out var phase2);
+                    timings.Add(ms+","+actual+","+phase1.LocalScale.x.ToString("F5",System.Globalization.CultureInfo.InvariantCulture)+","+phase2.LocalScale.x.ToString("F5",System.Globalization.CultureInfo.InvariantCulture));
                     string name=ms==366?"08a-bloom-flash":ms==489?"08b-bloom-rays":"08-frame-"+ms;
                     var capture=Capture(name,2464,1200,frames);
                     while(capture.MoveNext())yield return capture.Current;
@@ -555,6 +561,23 @@ namespace AstralOath.Client.Tests
                     File.WriteAllLines(Path.Combine(folder,"08-phase-times.csv"),timings);
                     File.WriteAllLines(Path.Combine(folder,"09-result-times.csv"),resultOpacity);
                     foreach(var frame in frames) File.WriteAllBytes(frame.Key,frame.Value.EncodeToPNG());
+                var outerFrame=frames.Single(f=>f.Key.EndsWith("08a-bloom-flash.png",StringComparison.Ordinal)).Value;
+                var outerPeaks=new List<float>();
+                foreach(int side in new[]{-1,1})for(int degrees=40;degrees<=70;degrees++)
+                {
+                    float angle=side*degrees*Mathf.Deg2Rad,peak=0;
+                    for(float radius=257;radius<=269;radius+=.5f)
+                    {
+                        int x=Mathf.RoundToInt((623.5f+Mathf.Sin(angle)*radius)*outerFrame.width/1232f);
+                        int y=outerFrame.height-1-Mathf.RoundToInt((297f-Mathf.Cos(angle)*radius)*outerFrame.height/600f);
+                        var ink=outerFrame.GetPixel(x,y);
+                        peak=Mathf.Max(peak,ink.r*.2126f+ink.g*.7152f+ink.b*.0722f);
+                    }
+                    outerPeaks.Add(peak);
+                }
+                outerPeaks.Sort();
+                Assert.That(outerPeaks[outerPeaks.Count/2],Is.GreaterThan(.8f),
+                    "At the recorded +366ms phase the contracting outer circle must be bright near radius263, independently of the expanding inner seal.");
                     // Original 164.119s: the horizontal cyan strip crosses the
                     // right side at y=193 in a 600px picture; compare to the
                     // neighboring rows on the same rendered background.
@@ -1124,7 +1147,8 @@ namespace AstralOath.Client.Tests
         private async Task<BindingMap> OpenArtifactWindow(bool roster, BindingScope scope, HeroInventoryApi heroes,
             ArtifactInventoryApi api, ArtifactArtCatalog art, EquipmentInventoryApi equipment = null,
             Func<CancellationToken,Task<EquipmentInventorySnapshot>> readEquipment = null,
-            HeroInventorySnapshot initialHeroes = null, ArtifactInventorySnapshot initialArtifacts = null)
+            HeroInventorySnapshot initialHeroes = null, ArtifactInventorySnapshot initialArtifacts = null,
+            Action<HeroInventoryBinder> onCreated = null)
         {
             priorScene = SceneManager.GetActiveScene();
             home = SceneManager.CreateScene("Artifact inventory test");
@@ -1145,6 +1169,7 @@ namespace AstralOath.Client.Tests
             var heroArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
             var binder = new HeroInventoryBinder(view, heroArt, locale, heroes.FetchAsync, () => Task.CompletedTask, art, api,
                 equipmentApi: equipment,readEquipment: readEquipment,growthApi: heroes);
+            onCreated?.Invoke(binder);
             await binder.OpenAsync(roster, scope, initialHeroes, initialArtifacts);
             return view.Root.GetComponent<BindingMap>();
         }

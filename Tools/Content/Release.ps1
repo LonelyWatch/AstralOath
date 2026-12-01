@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Key,
     [string]$PayloadRoot,
     [string]$Provenance,
+    [string]$SourceRoot,
     [string]$Release,
     [long]$Version,
     [int]$ProtocolVersion = 1,
@@ -15,6 +16,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'SourcePath.ps1')
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$projectSource = if ($SourceRoot) { (Resolve-Path -LiteralPath $SourceRoot).Path } else { $repo }
+if (-not (Get-Item -LiteralPath $projectSource).PSIsContainer) { throw 'SourceRoot must be an editor project directory.' }
 $original = 'D:/sevenepic'
 $artifacts = Join-Path $repo '.artifacts'
 
@@ -101,7 +104,7 @@ function Read-Provenance([string]$InputFile) {
     foreach ($entry in $document.files) {
         if ($entry.sourcePath -isnot [string]) { throw 'Source path must be a string.' }
         if ($entry.origin -ceq 'project') {
-            $sourceRoot = $repo
+            $sourceRoot = $projectSource
             if ($entry.sourcePath -cnotmatch '\A(?:Assets|Config)/') { throw 'Project sources must be under Assets or Config.' }
         } elseif ($entry.origin -ceq 'sevenepic') {
             $sourceRoot = $original
