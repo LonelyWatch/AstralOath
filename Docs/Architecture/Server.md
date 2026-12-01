@@ -1,6 +1,6 @@
 # 服务端架构
 
-`Server/Host` 是 .NET 10 ASP.NET Core 模块单体，`Foundation` 持有 Echo 请求处理、存储、迁移及数据库探针。客户端与服务端共同使用 `Shared/com.astraloath.shared/Runtime` 源文件。该目录由 Unity 本地包与 netstandard2.1 项目各自编译。战斗契约与 SplitMix64 随机数流只依赖纯 C#。重放需要保留战斗规则版本、种子和随机数调用顺序。
+`Server/Host` 是 .NET 10 ASP.NET Core 模块单体，`Foundation` 持有 Echo 请求处理、存储、迁移及数据库探针。客户端与服务端共同使用 `Shared/ComAstraloathShared/Runtime` 源文件。该目录由 Unity 本地包与 netstandard2.1 项目各自编译。战斗契约与 SplitMix64 随机数流只依赖纯 C#。重放需要保留战斗规则版本、种子和随机数调用顺序。
 
 ## ADR 0001 · Foundation 数据访问
 

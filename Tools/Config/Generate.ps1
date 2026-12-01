@@ -211,7 +211,7 @@ try {
             [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path $client -Write))
             foreach ($name in $clientFiles.Keys) {
                 $target = Join-Path $client $clientFiles[$name]
-                [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path [IO.Path]::GetDirectoryName($target) -Write))
+                [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path ([IO.Path]::GetDirectoryName($target)) -Write))
                 # Unity and the server compiler can still have the previous snapshot memory-mapped.
                 $incoming = Join-Path $work $name
                 [IO.File]::Copy((Resolve-NamePath -Path (Join-Path $output "json/$name")), (Resolve-NamePath -Path $incoming -Write))

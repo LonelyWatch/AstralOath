@@ -2,11 +2,11 @@
 
 ## 本机试玩与多开
 
-当前使用 Windows 0.1.23 / R22。完整试玩目录为 `.artifacts/ui-nov21/delivery`，首次启动或电脑重启后双击 `启动试玩.cmd`；服务就绪时重复打开 `AstralOath-Play.exe` 可多开。游戏服在 7728，R22 内容在 5295，MySQL 在 5327。本机最低客户端版本已设为 0.1.23，旧 0.1.21 和 0.1.22 的选服请求均返回 426。升级保留同一用户的试玩库。[包路径与实测](../delivery/2026-11-21-windows-r22.md)
+当前使用 Windows 0.1.23 / R22。完整试玩目录为 `.artifacts/ui-nov21/delivery`，首次启动或电脑重启后双击 `启动试玩.cmd`；服务就绪时重复打开 `AstralOath-Play.exe` 可多开。游戏服在 7728，R22 内容在 5295，MySQL 在 5327。本机最低客户端版本已设为 0.1.23，旧 0.1.21 和 0.1.22 的选服请求均返回 426。升级保留同一用户的试玩库。[包路径与实测](../Delivery/WindowsR22.md)
 
 ### 历史试玩目录
 
-0.1.22 / R21 的历史客户端在 `.artifacts/ui-nov20/delivery`，其内容服务使用 5294。[上一版界面交付](../delivery/2026-11-20-home-and-arena-ui.md)
+0.1.22 / R21 的历史客户端在 `.artifacts/ui-nov20/delivery`，其内容服务使用 5294。[上一版界面交付](../Delivery/HomeAndArenaUi.md)
 
 Windows 0.1.21 / R18 的试玩目录为 `.artifacts/win-roster70/delivery`。服务运行时，双击目录根部的 `AstralOath-Play.exe` 每次打开一个游戏窗口。启动器把 `http://localhost:7728` 传给本次启动的游戏，旧母包也能使用当前端口。在本机 Windows 代理配置下，UnityWebRequest 用数字回环地址发送开发 Echo 得到 502，改用 `localhost` 后实际收到了游戏服的回包。
 
@@ -23,7 +23,7 @@ dotnet run --project Server/Host --no-restore -- migrate
 dotnet run --project Server/Host --no-restore
 ```
 
-迁移独立执行。服务启动后访问 `/health/live` 和 `/health/ready`，后者需要成功读取 Echo 表。修改 `Tools/Protocol/foundation.proto` 后，在 Windows x64 运行 `Tools/Protocol/Generate.ps1` 更新共享 C#。Unity 与服务端使用 Google.Protobuf 3.33.5。
+迁移独立执行。服务启动后访问 `/health/live` 和 `/health/ready`，后者需要成功读取 Echo 表。修改 `Tools/Protocol/Foundation.proto` 后，在 Windows x64 运行 `Tools/Protocol/Generate.ps1` 更新共享 C#。Unity 与服务端使用 Google.Protobuf 3.33.5。
 
 - HTTP `POST /api/foundation/echo` 使用 `application/x-protobuf`，接受版本 1 与最多 8192 字节。成功返回相同媒体类型。请求无效返回 400、媒体类型不匹配返回 415、超限返回 413、ID 与已提交消息冲突返回 409、数据库不可用返回 503。请求处理期限为 10 秒。
 - `/ws/foundation` 仅开发环境开放。发送分片或完整的二进制 Protobuf，每条消息最多 8192 字节。回送版本 1，流水号为 0。错误类型、超限和无效请求按 WebSocket 状态码关闭。连接寿命最多两分钟。
@@ -37,7 +37,7 @@ dotnet run --project Server/Host --no-restore
 
 以 Windows x64 .NET 10 SDK 运行 `Server/Ops/Publish.ps1 -Output <新的绝对路径>`，在 Windows Server 2022 目标机安装同系列 ASP.NET Core Runtime。将运行设置保存在发布目录受 ACL 保护的 `appsettings.Production.json` 或由部署系统向该服务注入配置。包含连接串和证书密码的部署文件只放目标机。运行账户需要读取发布目录及证书，以及作为服务登录权限。先使用迁移账户运行发布目录中的 `AstralOath.Server.exe migrate`，再切换为运行账户配置。
 
-使用管理员 PowerShell 执行 `Server/Ops/Install-Service.ps1 -PublishDirectory <绝对路径> -ServiceCredential (Get-Credential)`。注册后的服务为手动启动。配置完成后执行 `Start-Service AstralOath` 并检查 HTTPS 健康探针，维护使用 `Stop-Service AstralOath`。
+使用管理员 PowerShell 执行 `Server/Ops/InstallService.ps1 -PublishDirectory <绝对路径> -ServiceCredential (Get-Credential)`。注册后的服务为手动启动。配置完成后执行 `Start-Service AstralOath` 并检查 HTTPS 健康探针，维护使用 `Stop-Service AstralOath`。
 
 ## 备份与恢复
 
@@ -50,7 +50,7 @@ Server/Ops/Database.ps1 -Action Restore -MySqlBin <MySQL的bin目录> -DefaultsF
 
 恢复目标必须是预先创建的空库，操作期间保持该库独占。为恢复创建专用账户，只直接授予目标库的 SELECT、INSERT、CREATE，不授予角色和额外权限。服务器须无强制角色。若 `partial_revokes=OFF`，授权范围中的下划线需转义以匹配字面库名，例如 ``GRANT SELECT, INSERT, CREATE ON `astraloath\_restore`.* TO 'restore_account'@'127.0.0.1';``。若 `partial_revokes=ON`，使用字面库名。仅恢复受信任的备份。恢复后重新运行迁移检查摘要，再切换服务连接串并用原请求 ID 回读流水号。
 
-恢复回归脚本在 Windows 上运行，需要 PowerShell 7.0 或更新版本。使用专用的本机 3307 测试实例时，运行 `pwsh -File Server/Tests/Test-DatabaseRestore.ps1 -MySqlBin <MySQL的bin目录> -TestAdminDefaultsFile <测试管理员选项文件> -ScratchDirectory <测试临时目录>`。脚本使用临时测试库和账户，验证跨库拒绝与正常恢复，并清理创建的测试对象。
+恢复回归脚本在 Windows 上运行，需要 PowerShell 7.0 或更新版本。使用专用的本机 3307 测试实例时，运行 `pwsh -File Server/Tests/TestDatabaseRestore.ps1 -MySqlBin <MySQL的bin目录> -TestAdminDefaultsFile <测试管理员选项文件> -ScratchDirectory <测试临时目录>`。脚本使用临时测试库和账户，验证跨库拒绝与正常恢复，并清理创建的测试对象。
 
 ## 复用开发 WebSocket 客户端
 

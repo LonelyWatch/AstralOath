@@ -60,3 +60,7 @@
 NonAssets 已实际应用：460文件、49 meta、17目录，journal Stageb34b44bfc9f04acbb070cb7fb94f4b0c。当前 PathMoves 同批合并自新快照，且实际计划与已审 FullNameMap 的目标逐项相同；7865 原资源身份、3579 节点映射未用空的新扫描覆盖。首次生成合并候选时 Python 默认 GBK 读 UTF-8 失败，随后执行器仍完成自有 SHA/GUID 预检的移动；Root 随即以显式 UTF-8 重建并核对全批目标，再同步表，未把前置合并失败记为通过。Package/Host 五份保留提案按 before/after SHA 检查后应用。现行 README/手册、CI 与三处 MSBuild 直接引用补齐，历史已发生命令不倒改；当前静态未解析项目源链接为 0。
 
 提示父取消修复已实际跑出 8 通过、0 失败，另 1 可选录帧因无 env 跳过，Invoker 对总体 Skipped 严格报错，不写作整套 9/9。旧 8 帧原收据保留；后续另目录重采再确认整套。圆按钮原版 CSB 读取确认近黑描边 RGB26、1px、无 shadow；当前用了白描边材质，新增真红 CaptionRed.xml 对实际255失败，计划仅改独立 RoundCaption 材质和共用 RoundActionButton，不改消息框确认按钮原有白描边。
+
+新母包首轮构建真实失败于YooAsset已有序列化CollectPath（demo-config.json等），此前Editor薄边界和JSON引用审计不能覆盖第三方Setting内部字符串。新增真实7416收集器原生路径/GUID对照：14项13过1失败，聚合14607路径/双向GUID差异；12个真实资产地址及Setting存在性通过。随后仅映射7378条CollectPath字段，不改GUID、规则、分组、标签及其它字节。修后运行和重构建继续记录，不以Editor UI通过掩盖包构建失败。
+
+签名链实际第二次排错：自动路径适配的五处裸静态参数未加括号，PowerShell传入了literal方法名。五处仅补表达式括号，实产片段/mini payload签名与验签共8/8；全Tools AST 893个Resolve调用，裸静态残留0。旧母包5e81b0c7随后确实签出content60，但普通Editor停Play新发现RT解绑顺序错误，两项Unity真红后修复，故5e81候选从未分发且不能当最终版本。正式工具R60已安装至Tools/LocalPlay，26/26无外部副作用回归在真实源码位置重跑通过，真正DB/进程切换尚未开始。

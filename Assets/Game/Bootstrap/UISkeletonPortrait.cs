@@ -64,7 +64,14 @@ namespace AstralOath.Client.Bootstrap
             player?.Dispose();
             player = null;
             if (output) output.texture = null;
-            if (stage) { stage.SetActive(false); Destroy(stage); stage = null; }
+            if (stage)
+            {
+                foreach (var camera in stage.GetComponentsInChildren<Camera>(true))
+                    if (camera.targetTexture == target) camera.targetTexture = null;
+                stage.SetActive(false);
+                Destroy(stage);
+                stage = null;
+            }
             if (target) { target.Release(); Destroy(target); target = null; }
         }
     }

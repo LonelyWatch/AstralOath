@@ -195,7 +195,7 @@ try {
             $total += $length
             if ($length -gt 8GB -or $total -gt 64GB) { throw 'Payload exceeds release size limits.' }
             $target = Join-Path $staging $entry.path
-            [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path [IO.Path]::GetDirectoryName($target) -Write))
+            [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path ([IO.Path]::GetDirectoryName($target)) -Write))
             [IO.File]::Copy((Resolve-NamePath -Path $payload), (Resolve-NamePath -Path $target -Write))
             if ((Get-Item -LiteralPath (Resolve-NamePath -Path $target)).Length -ne $length) { throw "Payload changed during build: $payload" }
             [ordered]@{ path = $entry.path; size = $length; sha256 = Get-Hash $target }

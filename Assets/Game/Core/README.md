@@ -5,3 +5,5 @@ Core 提供绑定生命周期、资源接口、窗口协调和项目节点名称
 `NodeLabel.Format/Path/Original` 使用 `Resources/NodeLabels.json` 的持久映射；SubsystemRegistration 清空缓存。相同原名在各生成器和运行时入口产生同一规范名，BindingMap key 不改。动态身份只能格式化后成对比较，不能依赖 Original 反解未知 GUID。原节点、规范节点及 C# View 精确保留表随命名迁移同步，见 [ADR018](../../../Docs/Architecture/Adr/ResourceNaming.md)。
 
 本轮 NodeLabel 26项、来源桥接集中59项已通过；真实运行时两张表和项目路径表另有完整数据校验，物理迁移及最终 Player 状态见 [实施记录](../../../Docs/Plans/UiNameRepair.md)。
+
+2026-12-02稳定启动层UISkeletonPortrait在释放自有RT前先清除自有stage内匹配的Camera.targetTexture（包括inactive），随后禁用/销毁stage并释放RT。此修复来自普通Editor登录到主页后停止Play的实际错误，PortraitTargetTests覆盖正常OnDisable、直接Release及重复调用。属于AOT，旧母包签名成功不能承载该修复，须重编新母包再验。

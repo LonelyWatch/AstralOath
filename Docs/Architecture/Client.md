@@ -4,15 +4,15 @@ Bootstrap 是场景内的组合入口，通过实例级 ServiceRegistry 按逆�
 
 窗口每次打开都新建 BindingScope。关闭先取消操作，再按逆序解除监听、释放资源句柄和复位动画。GameButton 的单次点击在等待期间锁定交互，禁用时取消监听和请求。GameText 按文案 key 订阅文字语言变动，统一使用 TMP 字体及其回退，新建文本默认换行和省略；绑定时保留 Inspector 中的排版选择。缺字显示问号并记录码点，语音语言单独选择。演示文字默认为 zh-Hans，语音默认为 ja，演示无需语音素材。
 
-FoundationWindow 继承普通 C# UIBaseView，不作为 MonoBehaviour 挂在预制体上。UIViewRegistry 记录 View 类型与重写的 PrefabPath，并通过 IAssetService 加载预制体。预制体仅用通用 BindingMap 保存引用；Inspector 每项单行展示，Hierarchy 支持 + / − 增删和撤销。使用方式见 [UIBaseView 与 Binder](../development/ui-binder.md)。普通 C# `FoundationWindowBinder` 负责界面状态、事件、异步回显和清理。`FoundationEntry` 实现 Common 的 `IHotUpdateEntry`，通过 `GameLaunchContext` 接收稳定服务和场景引用，并注册业务窗口。Bootstrap 按清单入口加载业务程序集，Editor 使用已编译程序集。
+FoundationWindow 继承普通 C# UIBaseView，不作为 MonoBehaviour 挂在预制体上。UIViewRegistry 记录 View 类型与重写的 PrefabPath，并通过 IAssetService 加载预制体。预制体仅用通用 BindingMap 保存引用；Inspector 每项单行展示，Hierarchy 支持 + / − 增删和撤销。使用方式见 [UIBaseView 与 Binder](../Development/UiBinder.md)。普通 C# `FoundationWindowBinder` 负责界面状态、事件、异步回显和清理。`FoundationEntry` 实现 Common 的 `IHotUpdateEntry`，通过 `GameLaunchContext` 接收稳定服务和场景引用，并注册业务窗口。Bootstrap 按清单入口加载业务程序集，Editor 使用已编译程序集。
 
 ## 演示及构建
 
-1. TMP 必需资源已入库。需要恢复时先用 Unity 解析 UPM 包，再执行 `Tools/Import-Tmp.ps1`，它从锁定 TMP 3.0.7 的官方 unitypackage 提取资产并保留 GUID。不要在带 `-quit` 的批处理中依赖异步导入完成。
+1. TMP 必需资源已入库。需要恢复时先用 Unity 解析 UPM 包，再执行 `Tools/ImportTmp.ps1`，它从锁定 TMP 3.0.7 的官方 unitypackage 提取资产并保留 GUID。不要在带 `-quit` 的批处理中依赖异步导入完成。
 2. 运行 `Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient` 生成并同步 UI 和本地化 JSON。编辑器入口 `AstralOath.Editor.FoundationBuilder.ImportGeneratedDemoConfig` 也可从本地 `.artifacts/config/json` 同步两份快照。隔离编辑器可附加 `-astral-generated-config <JSON 输出目录的绝对路径>`。
 3. 打开 `Assets/Game/Modules/FoundationDemo/Scenes/FoundationDemo.unity`。`AstralOath.Editor.FoundationBuilder.CreateDemo` 可重建场景和窗口预制体，`ValidateDemo` 检查其绑定。
 4. 播放场景后验证中文、安全区、资源加载、关闭重开及按钮状态。启动服务端后点击发送回显，窗口显示实际返回的序号。可通过启动环境变量 `ASTRAL_FOUNDATION_URL` 或场景 Bootstrap 的 `baseUrl` 改变服务器地址，默认开发地址为 `http://localhost:7728`。传输仅接受 HTTPS 或开发用 loopback HTTP，且禁止重定向。
-5. Windows x64 与 Android ARM64 的完整安装包及独立热更包由[热更与强更构建](../development/hot-update.md)提供菜单和批处理入口。
+5. Windows x64 与 Android ARM64 的完整安装包及独立热更包由[热更与强更构建](../Development/HotUpdate.md)提供菜单和批处理入口。
 6. 进行 loopback HTTP 联调时向 `Invoke-Unity.ps1` 强更构建附加 `-Development -DevelopmentHttp` 生成开发版本。运行 Windows Player 时附加 `-astral-demo-echo -logFile <绝对路径>`，程序在资源及 C# Binder 就绪后发起实际请求，输出 `ASTRAL_ECHO_OK sequence=...` 或 `ASTRAL_ECHO_FAILED ...` 并退出。正式连接需要部署端提供可验证的 HTTPS 证书。
 
 未配置远端更新时，YooAsset 编辑器模式使用资产数据库生成的模拟清单，Player 使用 StreamingAssets 中的内置内容。业务程序集、窗口预制体、配置、本地化和示例资源均来自当前包。启动等待和初始化失败提示有独立的内置简体中文文案。

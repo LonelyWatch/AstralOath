@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.astraloath.shared": {
-      "version": "file:../Shared/com.astraloath.shared",
+      "version": "file:../Shared/ComAstraloathShared",
       "depth": 0,
       "source": "local",
       "dependencies": {}

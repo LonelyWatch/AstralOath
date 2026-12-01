@@ -7,7 +7,7 @@
 <br/>
 <br/>
 
-[README 中文](./README.md) | [README English](./README_EN.md)
+[README 中文](README.md) | [README English](README_EN.md)
 
 [Github](https://github.com/focus-creative-games/hybridclr) | [Gitee](https://gitee.com/focus-creative-games/hybridclr)
 

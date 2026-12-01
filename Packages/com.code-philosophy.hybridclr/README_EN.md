@@ -1,6 +1,6 @@
 
-- [README Chinese](./README.md)
-- [README English](./README_EN.md)
+- [README Chinese](README.md)
+- [README English](README_EN.md)
 
 # HybridCLR
 

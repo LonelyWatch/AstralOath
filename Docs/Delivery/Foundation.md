@@ -37,7 +37,7 @@ Windows Server 2022 服务注册、云主机备份恢复、百人容量及 Andro
 
 本地完整检查已实际执行。GitHub Actions 工作流随本次代码推送，其远端结果以仓库 Actions 页面为准；普通源码 CI 不配置真实 MySQL 或 Unity 授权。尚未在一台全新机器执行完整安装。
 
-后续由用户监督[战斗场景验收](battle-acceptance.md)。源资源已有明确疑点和缺失引用，见[资源证据](../architecture/resource-evidence.md)，不能把资源数量或格式识别视为还原完成。
+后续由用户监督[战斗场景验收](BattleAcceptance.md)。源资源已有明确疑点和缺失引用，见[资源证据](../Architecture/ResourceEvidence.md)，不能把资源数量或格式识别视为还原完成。
 
 ## 本次执行决策
 

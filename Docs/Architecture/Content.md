@@ -30,9 +30,9 @@ pwsh -File Tools/Content/Release.ps1 -Action Verify -Key .artifacts/keys/dev/pub
 
 `path` 指向构建产物目录下的单个文件。依赖使用清单中的产物路径，须存在且无循环。工具逐项核对源文件哈希，只打包明确列出的产物。来源为 `project` 时，路径相对仓库且位于 Assets 或 Config。来源为 `sevenepic` 时，路径相对只读 `D:/sevenepic`。原始资源仅供核对来源，不批量导入。国际服版本追踪由用户手动触发。
 
-发布目录中，`manifest.json` 的原始 UTF-8 字节使用 RSA-PKCS#1 v1.5 / SHA-256 签名，`manifest.sig` 保存原始二进制签名。清单见 [release-manifest.schema.json](../../Tools/Content/release-manifest.schema.json)。文件相对于清单 URL 所在目录发布。服务端可支持 HTTP Range，客户端也接受服务器忽略 Range 后返回的完整响应。生产端点使用 HTTPS。
+发布目录中，`manifest.json` 的原始 UTF-8 字节使用 RSA-PKCS#1 v1.5 / SHA-256 签名，`manifest.sig` 保存原始二进制签名。清单见 [release-manifest.schema.json](../../Tools/Content/ReleasManifeScheD20A.json)。文件相对于清单 URL 所在目录发布。服务端可支持 HTTP Range，客户端也接受服务器忽略 Range 后返回的完整响应。生产端点使用 HTTPS。
 
-Unity 发布从完成的构建目录读取 `package.complete.json`，核对构建报告、YooAsset 清单、bundle 哈希及来源。可运行文件发布到 `yooasset/Foundation/`。命令见[热更与强更构建](../development/hot-update.md)。
+Unity 发布从完成的构建目录读取 `package.complete.json`，核对构建报告、YooAsset 清单、bundle 哈希及来源。可运行文件发布到 `yooasset/Foundation/`。命令见[热更与强更构建](../Development/HotUpdate.md)。
 
 协议版本为 1，外层签名清单使用 schema 3，验签时显式传入 `-SchemaVersion 3`。包内 `code/manifest` 格式版本为 1，记录母包 ID、平台、架构、入口、依赖和文件哈希。旧 schema 客户端需保留兼容发布地址。每次发布使用高于已发布值的新整数版本和新目录。
 

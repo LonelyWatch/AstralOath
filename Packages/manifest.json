@@ -44,7 +44,7 @@
     "com.tuyoogame.yooasset": "file:com.tuyoogame.yooasset",
     "com.code-philosophy.hybridclr": "file:com.code-philosophy.hybridclr",
     "com.coplaydev.unity-mcp": "file:com.coplaydev.unity-mcp",
-    "com.astraloath.shared": "file:../Shared/com.astraloath.shared",
+    "com.astraloath.shared": "file:../Shared/ComAstraloathShared",
     "com.unity.nuget.newtonsoft-json": "3.0.2",
     "com.astraloath.spine21": "file:com.astraloath.spine21",
     "com.astraloath.spine38": "file:com.astraloath.spine38"

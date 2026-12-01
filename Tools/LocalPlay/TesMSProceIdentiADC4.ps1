@@ -187,6 +187,6 @@ if($RuntimeFlowPath) {
 $failed=@($cases | Where-Object { !$_.passed }).Count
 $report=[ordered]@{mode=$(if($RuntimeFlowPath){'actual_runtime_flow_fake_os_sql'}elseif($LegacyRuntimePath){'actual_legacy_guard_red'}else{'strict_monitor_child_identity'});passed=($cases.Count-$failed);failed=$failed;total=$cases.Count;processesStarted=0;processesStopped=0;databaseAccessed=$false;cases=@($cases.ToArray());runtimeFixtures=@($runtimeFixtures.ToArray())}
 $json=$report|ConvertTo-Json -Depth 7
-if($ReportPath){$parent=Split-Path -Parent ([IO.Path]::GetFullPath($ReportPath)); New-Item -ItemType Directory -Force -Path (Resolve-NamePath -Path $parent -Write)|Out-Null; [IO.File]::WriteAllText((Resolve-NamePath -Path [IO.Path]::GetFullPath($ReportPath) -Write),$json,[Text.UTF8Encoding]::new($false))}
+if($ReportPath){$parent=Split-Path -Parent ([IO.Path]::GetFullPath($ReportPath)); New-Item -ItemType Directory -Force -Path (Resolve-NamePath -Path $parent -Write)|Out-Null; [IO.File]::WriteAllText((Resolve-NamePath -Path ([IO.Path]::GetFullPath($ReportPath)) -Write),$json,[Text.UTF8Encoding]::new($false))}
 $json
 if($failed){exit 1}

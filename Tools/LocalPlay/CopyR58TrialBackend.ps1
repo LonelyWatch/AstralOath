@@ -40,7 +40,7 @@ try {
         if ($relative -cnotmatch '^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$') { throw 'Unexpected backend archive path.' }
         $file = Join-Path $path $relative
         if ($stage) {
-            [IO.Directory]::CreateDirectory((Resolve-NamePath -Path [IO.Path]::GetDirectoryName($file) -Write)) | Out-Null
+            [IO.Directory]::CreateDirectory((Resolve-NamePath -Path ([IO.Path]::GetDirectoryName($file)) -Write)) | Out-Null
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$file)
         }
         $stream = $entry.Open()

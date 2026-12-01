@@ -30,7 +30,8 @@ function Get-NamePathData {
             $forward.Add($row.From,$row.To); $reverse.Add($row.To,$row.From)
         }
         $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        if ($null -ne $data.SourceNames) { foreach ($row in @($data.SourceNames)) { if ([string]::IsNullOrEmpty($row.Name) -or [string]::IsNullOrEmpty($row.Source) -or -not $names.Add($row.Name)) { throw 'Invalid or ambiguous source name.' }; $sourceLookup.Add($row.Name,$row.Source) } }
+        $sourceNames = $data.PSObject.Properties['SourceNames']
+        if ($null -ne $sourceNames -and $null -ne $sourceNames.Value) { foreach ($row in @($sourceNames.Value)) { if ([string]::IsNullOrEmpty($row.Name) -or [string]::IsNullOrEmpty($row.Source) -or -not $names.Add($row.Name)) { throw 'Invalid or ambiguous source name.' }; $sourceLookup.Add($row.Name,$row.Source) } }
         $script:NamePathData = $data
         $script:NamePathForward=$forward; $script:NamePathReverse=$reverse; $script:NameSourceLookup=$sourceLookup
         $script:NamePathStamp = $stamp
@@ -98,7 +99,10 @@ function Resolve-NamePath {
         $base = [IO.Path]::GetFileNameWithoutExtension($leaf)
         $fixed = @('AGENTS.md','README.md','LICENSE','Dockerfile','NuGet.config','__init__.py','global.json','launchSettings.json','manifest.json','package.json','package-lock.json','packages-lock.json','packages.lock.json','link.xml','csc.rsp','mcs.rsp','boot.config','Directory.Build.props','Directory.Build.targets','Directory.Packages.props')
         $special = @('Assets','Editor','Resources','StreamingAssets','Gizmos','Plugins','Editor Default Resources','EditorDefaultResources','Android','iOS','WSA','WebGLTemplates','.github','workflows')
-        $contract = $leaf -cin $fixed -or $mapped -cin @($data.PreservedPaths) -or $leaf -match '(?i)\.(cs|csproj|sln|asmdef|asmref|dll|pdb)(\.bytes)?$' -or $mapped -match '/Migrations/.*\.sql$|^Config/Schema/|^Config/luban.conf$' -or ($mapped.EndsWith('.prefab') -and $base -cin @($data.NodePreserved))
+        # Optional registry arrays must also be safe in strict signing callers.
+        $preservedPaths = $data.PSObject.Properties['PreservedPaths']
+        $nodePreserved = $data.PSObject.Properties['NodePreserved']
+        $contract = $leaf -cin $fixed -or ($null -ne $preservedPaths -and $mapped -cin @($preservedPaths.Value)) -or $leaf -match '(?i)\.(cs|csproj|sln|asmdef|asmref|dll|pdb)(\.bytes)?$' -or $mapped -match '/Migrations/.*\.sql$|^Config/Schema/|^Config/luban.conf$' -or ($mapped.EndsWith('.prefab') -and $null -ne $nodePreserved -and $base -cin @($nodePreserved.Value))
         $cache = $mapped -match '(^|/)(\.artifacts|\.tools|Library|Temp|Logs|obj|bin|__pycache__)(/|$)'
         $badDirectory = @($mapped -split '/' | Select-Object -SkipLast 1 | Where-Object { $_ -cnotmatch '^[A-Z][A-Za-z0-9]{0,19}$' -and $_ -cnotin $special }).Count -gt 0
         if (-not $contract -and -not $cache -and ($base -cnotmatch '^[A-Z][A-Za-z0-9]{0,19}$' -or $badDirectory)) { throw "Unmapped noncanonical project output; extend persistent NameMap first: $mapped" }

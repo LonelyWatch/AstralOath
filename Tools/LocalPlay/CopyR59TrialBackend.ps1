@@ -71,7 +71,7 @@ if (Test-Path -LiteralPath (Resolve-NamePath -Path $dest)) {
     try {
         foreach ($path in $deliverable) {
             $file = Join-Path $stage $path
-            [IO.Directory]::CreateDirectory((Resolve-NamePath -Path [IO.Path]::GetDirectoryName($file) -Write)) | Out-Null
+            [IO.Directory]::CreateDirectory((Resolve-NamePath -Path ([IO.Path]::GetDirectoryName($file)) -Write)) | Out-Null
             [IO.File]::Copy((Resolve-NamePath -Path (Join-Path $source $path)),(Resolve-NamePath -Path $file -Write))
         }
         Confirm-Backend $stage
