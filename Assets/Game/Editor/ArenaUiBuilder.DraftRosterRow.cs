@@ -1,3 +1,6 @@
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -132,7 +135,7 @@ namespace AstralOath.Editor
             // unit_bar.csb places its regular 24 pt name at 0.85 scale, centred at (78, 37).
             var label = Text(parent, "Hero name", null, 24f * .85f,
                 78f / 361f, 22f / 112f, 218f / 361f, 30f / 112f);
-            label.fontSharedMaterial = Resources.Load<Material>("AstralOathPlayerNameShadow");
+            label.fontSharedMaterial = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             label.richText = false;
             return label;
         }

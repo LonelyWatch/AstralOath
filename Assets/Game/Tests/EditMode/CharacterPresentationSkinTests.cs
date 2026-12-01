@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,7 +18,7 @@ namespace AstralOath.Client.Tests
         private Dictionary<string,string> paths;
         [SetUp] public void SetUp()
         {
-            parent=new GameObject("portrait-skin-test");
+            parent=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("portrait-skin-test"));
             var manifest=JObject.Parse(File.ReadAllText("Assets/Game/Modules/CharacterPresentation/Configs/import-manifest.json"));
             paths=((JArray)manifest["entries"]).ToDictionary(e=>(string)e["address"],e=>(string)e["path"]);
         }

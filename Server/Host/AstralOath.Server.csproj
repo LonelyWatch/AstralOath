@@ -8,19 +8,19 @@
   <ItemGroup>
     <PackageReference Include="MySqlConnector" Version="[2.6.2]" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="[10.0.9]" />
-    <ProjectReference Include="../../Shared/com.astraloath.shared/AstralOath.Shared.csproj" />
-    <ProjectReference Include="../../Shared/com.astraloath.shared/Runtime/Battle/AstralOath.Battle.csproj" />
+    <ProjectReference Include="../../Shared/ComAstraloathShared/AstralOath.Shared.csproj" />
+    <ProjectReference Include="../../Shared/ComAstraloathShared/Runtime/Battle/AstralOath.Battle.csproj" />
     <EmbeddedResource Include="Foundation/Migrations/*.sql" />
-    <EmbeddedResource Include="../../Config/ArenaTower/catalog.json" LogicalName="AstralOath.ArenaTower" />
-    <EmbeddedResource Include="../../Config/PlayerRank/arena.json" LogicalName="AstralOath.PlayerRank" />
-    <EmbeddedResource Include="../../Config/Mail/catalog.json" LogicalName="AstralOath.MailCatalog" />
-    <EmbeddedResource Include="../../Config/Shop/arena.json" LogicalName="AstralOath.ArenaShop" />
-    <EmbeddedResource Include="Inventory/training-equipment.json" LogicalName="AstralOath.TrainingEquipment" />
-    <EmbeddedResource Include="Arena/arena-chat-stickers.txt" LogicalName="AstralOath.ArenaChatStickers" />
-    <EmbeddedResource Include="Summon/summon-banners.json" LogicalName="AstralOath.SummonBanners" Condition="Exists('Summon/summon-banners.json')" />
-    <EmbeddedResource Include="../../Assets/Game/Modules/Home/Configs/artifact-catalog.json"
-                      LogicalName="AstralOath.ArtifactCatalog" Condition="Exists('../../Assets/Game/Modules/Home/Configs/artifact-catalog.json')" />
-    <EmbeddedResource Include="../../Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"
+    <EmbeddedResource Include="../../Config/ArenaTower/Catalog.json" LogicalName="AstralOath.ArenaTower" />
+    <EmbeddedResource Include="../../Config/PlayerRank/Arena.json" LogicalName="AstralOath.PlayerRank" />
+    <EmbeddedResource Include="../../Config/Mail/Catalog.json" LogicalName="AstralOath.MailCatalog" />
+    <EmbeddedResource Include="../../Config/Shop/Arena.json" LogicalName="AstralOath.ArenaShop" />
+    <EmbeddedResource Include="Inventory/TrainingEquipment.json" LogicalName="AstralOath.TrainingEquipment" />
+    <EmbeddedResource Include="Arena/ArenaChatStickers.txt" LogicalName="AstralOath.ArenaChatStickers" />
+    <EmbeddedResource Include="Summon/SummonBanners.json" LogicalName="AstralOath.SummonBanners" Condition="Exists('Summon/SummonBanners.json')" />
+    <EmbeddedResource Include="../../Assets/Game/Modules/Home/Configs/ArtifactCatalog.json"
+                      LogicalName="AstralOath.ArtifactCatalog" Condition="Exists('../../Assets/Game/Modules/Home/Configs/ArtifactCatalog.json')" />
+    <EmbeddedResource Include="../../Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json"
                       LogicalName="AstralOath.BattleCatalog" />
   </ItemGroup>
 </Project>

@@ -1,16 +1,31 @@
 using System;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
+using UnityEngine;
 
 namespace AstralOath.Client.Common
 {
     public sealed class GameToastBinder
     {
-        private static readonly TimeSpan Duration = TimeSpan.FromSeconds(2);
+        // Measured from the original 2026-11-28 recording, 20.817-22.546s.
+        // The rise curve is a visual fit; the original runtime script is unavailable.
+        private const double EntrySeconds = .25, HoldSeconds = 1, ExitSeconds = .5;
         private readonly GameToast view;
+        private readonly RectTransform content;
+        private readonly CanvasGroup opacity;
+        private readonly AudioSource settings;
+        private readonly Vector2 rest;
         private BindingScope active;
+        private UiAudioPlayback sound;
 
-        public GameToastBinder(GameToast view) => this.view = view ?? throw new ArgumentNullException(nameof(view));
+        public GameToastBinder(GameToast view)
+        {
+            this.view = view ?? throw new ArgumentNullException(nameof(view));
+            content = view.Content;
+            opacity = view.Opacity;
+            settings = view.Sound;
+            rest = content.anchoredPosition;
+        }
 
         public void Show(string message, BindingScope owner)
         {
@@ -25,25 +40,59 @@ namespace AstralOath.Client.Common
             }));
             view.Message.text = message;
             view.Show();
-            _ = DismissAfterAsync(display);
+            // The original background is 140 source units tall; rise distance
+            // is a 30-unit fit to its first visible frames, not a screen-pixel constant.
+            float rise = content.rect.height * (30f / 140f);
+            content.anchoredPosition = rest + Vector2.down * rise;
+            opacity.alpha = 1;
+            sound = UiAudioPlayback.Play(settings, settings.clip);
+            _ = AnimateAsync(display, rise);
         }
 
         public void Hide()
         {
             var previous = active;
             active = null;
-            if (view.Root) view.Hide();
+            UiAudioPlayback.End(ref sound);
+            if (view.Root)
+            {
+                content.anchoredPosition = rest;
+                opacity.alpha = 1;
+                view.Hide();
+            }
             previous?.Dispose();
         }
 
-        private async Task DismissAfterAsync(BindingScope display)
+        private async Task AnimateAsync(BindingScope display, float rise)
         {
+            var token = display.Token;
+            double started = Time.realtimeSinceStartupAsDouble;
             try
             {
-                await Task.Delay(Duration, display.Token);
+                while (active == display)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (!view.Root || !view.Root.activeInHierarchy)
+                    {
+                        Hide();
+                        return;
+                    }
+                    double elapsed = Time.realtimeSinceStartupAsDouble - started;
+                    if (elapsed >= EntrySeconds + HoldSeconds + ExitSeconds)
+                    {
+                        Hide();
+                        return;
+                    }
+                    float remaining = 1f - Mathf.Clamp01((float)(elapsed / EntrySeconds));
+                    content.anchoredPosition = rest + Vector2.down * (rise * remaining * remaining * remaining);
+                    opacity.alpha = 1f - Mathf.Clamp01((float)((elapsed - EntrySeconds - HoldSeconds) / ExitSeconds));
+                    await Task.Yield();
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
                 if (active == display) Hide();
             }
-            catch (OperationCanceledException) when (display.Token.IsCancellationRequested) { }
         }
     }
 }

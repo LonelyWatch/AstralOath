@@ -47,7 +47,7 @@ namespace AstralOath.Client.BattleScene
             this.worldAnchor = worldAnchor ?? throw new ArgumentNullException(nameof(worldAnchor));
             if (!camera) throw new ArgumentNullException(nameof(camera));
             if (sectionCount < 1) throw new ArgumentOutOfRangeException(nameof(sectionCount));
-            frame = marker.Find("Frame") as RectTransform;
+            frame = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")) as RectTransform;
             if (!frame) throw new ArgumentException("The unit marker must contain a Frame.", nameof(marker));
             frameImage = frame.GetComponent<Image>();
             if (frameImage) normalFrame = frameImage.sprite;
@@ -55,7 +55,7 @@ namespace AstralOath.Client.BattleScene
             if (!canvas) throw new ArgumentException("The unit marker must belong to a Canvas.", nameof(marker));
             originalPosition = marker.localPosition; originalScale = marker.localScale; originalFill = health.fillAmount;
             referenceProjection = ProjectionInCanvasUnits(camera);
-            var trailObject = new GameObject("Damage Trail", typeof(RectTransform), typeof(BattleHealthTrail));
+            var trailObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"), typeof(RectTransform), typeof(BattleHealthTrail));
             trailObject.transform.SetParent(health.transform, false);
             trail = trailObject.GetComponent<Image>();
             trail.color = TrailColor;
@@ -63,11 +63,11 @@ namespace AstralOath.Client.BattleScene
             trail.enabled = false;
             trail.rectTransform.sizeDelta = Vector2.zero;
             SetHorizontalRange(trail.rectTransform, 0f, 0f, false);
-            shield = health.transform.Find("Shield Fill")?.GetComponent<Image>();
+            shield = health.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shield Fill"))?.GetComponent<Image>();
             ownsShield = !shield;
             if (ownsShield)
             {
-                shield = new GameObject("Shield Fill", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                shield = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shield Fill"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 shield.transform.SetParent(health.transform, false);
             }
             shield.raycastTarget = false;
@@ -77,14 +77,14 @@ namespace AstralOath.Client.BattleScene
             SetHorizontalRange(shield.rectTransform, 0f, 0f, false);
             shield.gameObject.SetActive(false);
 
-            injury = new GameObject("Injury", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            injury = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Injury"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             injury.transform.SetParent(health.transform, false);
             injury.rectTransform.sizeDelta = Vector2.zero;
             injury.color = new Color32(120, 72, 148, 255);
             injury.raycastTarget = false;
             injury.enabled = false;
 
-            var segmentObject = new GameObject("Health Segments", typeof(RectTransform), typeof(BattleHealthSegments));
+            var segmentObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Health Segments"), typeof(RectTransform), typeof(BattleHealthSegments));
             segmentObject.transform.SetParent(health.transform, false);
             segments = segmentObject.GetComponent<BattleHealthSegments>();
             segments.rectTransform.sizeDelta = Vector2.zero;
@@ -101,7 +101,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (disposed || resourceFill || !frameImage || !frameSprite || !fill) return;
             frameImage.sprite = frameSprite;
-            resourceFill = new GameObject("Personal Resource", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            resourceFill = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Personal Resource"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             resourceFill.transform.SetParent(health.transform, false);
             resourceFill.rectTransform.anchorMin = new Vector2(0, .5f);
             resourceFill.rectTransform.anchorMax = new Vector2(1, .5f);
@@ -116,7 +116,7 @@ namespace AstralOath.Client.BattleScene
             resourceFill.fillAmount = 0;
             resourceFill.raycastTarget = false;
             if (!divider || sections < 2) return;
-            var marks = new GameObject("Resource Dividers", typeof(RectTransform), typeof(BattleHealthSegments))
+            var marks = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Resource Dividers"), typeof(RectTransform), typeof(BattleHealthSegments))
                 .GetComponent<BattleHealthSegments>();
             marks.transform.SetParent(resourceFill.transform, false);
             marks.rectTransform.anchorMin = Vector2.zero;

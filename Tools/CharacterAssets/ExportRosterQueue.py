@@ -1,4 +1,16 @@
 """Write the fixed, locally sourced battle character order."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / 'NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import csv
@@ -96,13 +108,13 @@ def main() -> None:
     if output == source:
         parser.error("The queue output cannot overwrite the source JSON.")
     try:
-        raw = source.read_bytes()
+        raw = __name_paths.read_path(source).read_bytes()
         digest = verify_source(raw, args.expected_sha256)
-        configured = read_configured_ids((REPO / args.heroes).read_text(encoding="utf-8-sig"))
+        configured = read_configured_ids((__name_paths.read_path(REPO / args.heroes)).read_text(encoding="utf-8-sig"))
         rows = build_queue(json.loads(raw), configured, count=args.count)
-        output.parent.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(output.parent).mkdir(parents=True, exist_ok=True)
         document = {"schemaVersion": 1, "sourceSha256": digest, "characters": rows}
-        output.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        __name_paths.write_path(output).write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

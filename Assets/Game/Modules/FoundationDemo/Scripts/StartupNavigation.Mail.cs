@@ -137,7 +137,7 @@ namespace AstralOath.Client.FoundationDemo
             if (mailSession == null) return;
             foreach (var map in root.GetComponentsInChildren<BindingMap>(true))
             {
-                if (map.name != "MailEntry" || (mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
+                if (map.name != global::AstralOath.Client.Core.NodeLabel.Format("MailEntry") || (mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
                 MailEntryBinder.Bind(map, scope, mailSession, OpenMailAsync);
             }
         }
@@ -146,7 +146,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             if (!mailPortal)
             {
-                mailPortal = new GameObject("Mail overlay", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup));
+                mailPortal = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Mail overlay"), typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup));
                 var rect = (RectTransform)mailPortal.transform;
                 rect.SetParent(parent, false);
                 rect.anchorMin = Vector2.zero;
@@ -181,7 +181,7 @@ namespace AstralOath.Client.FoundationDemo
                     loaded.Hide();
                     if (mailPortal) mailPortal.SetActive(false);
                 });
-                foreach (var map in loaded.Root.GetComponentsInChildren<BindingMap>(true).Where(item => item.name == "MailEntry"))
+                foreach (var map in loaded.Root.GetComponentsInChildren<BindingMap>(true).Where(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("MailEntry")))
                 {
                     void Update(MailSummary summary)
                     {

@@ -76,7 +76,7 @@ namespace AstralOath.Client.Common
         {
             UIViewRegistry.ValidatePrefab<InfoPanel>(prefab);
             canvas = parent.GetComponentInParent<Canvas>();
-            container = (RectTransform)new GameObject("Battle Inspection", typeof(RectTransform), typeof(Canvas),
+            container = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle Inspection"), typeof(RectTransform), typeof(Canvas),
                 typeof(GraphicRaycaster)).transform;
             container.SetParent(parent, false);
             Stretch(container);
@@ -86,7 +86,7 @@ namespace AstralOath.Client.Common
             overlay.sortingLayerID = canvas.sortingLayerID;
             overlay.sortingOrder = canvas.sortingOrder + 20;
             container.gameObject.SetActive(false);
-            var surface = new GameObject("Dismiss Inspection", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var surface = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Dismiss Inspection"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             var surfaceRect = (RectTransform)surface.transform;
             surfaceRect.SetParent(container, false);
             Stretch(surfaceRect);
@@ -313,8 +313,8 @@ namespace AstralOath.Client.Common
                     {
                         var rank=Object.Instantiate(view.RankPrototype,view.Scroll.content);
                         var value=Object.Instantiate(view.ValuePrototype,view.Scroll.content);
-                        rank.name="Upgrade rank "+i;
-                        value.name="Upgrade effect "+i;
+                        rank.name=global::AstralOath.Client.Core.NodeLabel.Format("Upgrade rank "+i);
+                        value.name=global::AstralOath.Client.Core.NodeLabel.Format("Upgrade effect "+i);
                         upgradeRows.Add((rank,value));
                     }
                     var row=upgradeRows[i-1];

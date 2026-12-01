@@ -18,7 +18,7 @@ namespace AstralOath.Client.FoundationDemo
         internal ScreenFadeTransition(BindingScope owner)
         {
             lifetime = owner.Token;
-            var root = new GameObject("Home loading curtain", typeof(RectTransform), typeof(Canvas),
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Home loading curtain"), typeof(RectTransform), typeof(Canvas),
                 typeof(GraphicRaycaster), typeof(CanvasGroup), typeof(Image));
             var canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;

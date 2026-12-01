@@ -1,3 +1,6 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
 using System.Collections;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -36,7 +39,7 @@ namespace AstralOath.Client.Tests
             var transition = load.GetAwaiter().GetResult();
             var clip = (AudioClip)new SerializedObject(transition).FindProperty("resultVictory").objectReferenceValue;
 
-            var page = new GameObject("Results window", typeof(AudioSource));
+            var page = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Results window"), typeof(AudioSource));
             try
             {
                 var cue = UiAudioPlayback.Play(page.GetComponent<AudioSource>(), clip);
@@ -78,7 +81,7 @@ namespace AstralOath.Client.Tests
         {
             var clip = AudioClip.Create("Overlapping UI clicks", 96000, 1, 48000, false);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ConfirmButton.prefab");
-            GameObject Owner() => canvas ? new GameObject("Click window", typeof(Canvas)) : new GameObject("No canvas");
+            GameObject Owner() => canvas ? new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Click window"), typeof(Canvas)) : new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("No canvas"));
             GameButton Button(GameObject owner, float volume)
             {
                 var button = Object.Instantiate(prefab, owner.transform).GetComponentInChildren<GameButton>();

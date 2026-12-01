@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEditor;
@@ -20,7 +21,7 @@ namespace AstralOath.Client.BattleScene.Editor
         private static Sprite SpriteAt(string name)
         {
             string path = Folder + name + ".png";
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(path);
             if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single ||
                 importer.npotScale != TextureImporterNPOTScale.None || importer.mipmapEnabled || !importer.alphaIsTransparency)
             {

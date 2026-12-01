@@ -209,7 +209,7 @@ GameObject:
   - component: {fileID: 355149536}
   - component: {fileID: 355149535}
   m_Layer: 0
-  m_Name: Foundation Bootstrap
+  m_Name: FoundationBootstrap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -496,7 +496,7 @@ GameObject:
   - component: {fileID: 712308503}
   - component: {fileID: 712308504}
   m_Layer: 0
-  m_Name: Safe Area
+  m_Name: SafeArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -547,7 +547,7 @@ GameObject:
   - component: {fileID: 727951053}
   - component: {fileID: 727951052}
   m_Layer: 0
-  m_Name: Event System
+  m_Name: EventSystem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -742,7 +742,7 @@ GameObject:
   - component: {fileID: 1384843500}
   - component: {fileID: 1384843499}
   m_Layer: 0
-  m_Name: Foundation Canvas
+  m_Name: FoundationCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -906,7 +906,7 @@ GameObject:
   - component: {fileID: 1527701562}
   - component: {fileID: 1527701560}
   m_Layer: 0
-  m_Name: Startup Status
+  m_Name: StartupStatus
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1040,7 +1040,7 @@ GameObject:
   - component: {fileID: 1768089646}
   - component: {fileID: 1768089645}
   m_Layer: 0
-  m_Name: Main Camera
+  m_Name: MainCamera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

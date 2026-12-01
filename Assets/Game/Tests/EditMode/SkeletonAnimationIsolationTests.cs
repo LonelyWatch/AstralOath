@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -18,7 +19,7 @@ namespace AstralOath.Client.Tests
 
         [SetUp] public void SetUp()
         {
-            parent = new GameObject("animation-isolation");
+            parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("animation-isolation"));
             page = new Texture2D(2, 2);
             var manifest = JObject.Parse(File.ReadAllText("Assets/Game/Modules/CharacterPresentation/Configs/import-manifest.json"));
             resources = ((JArray)manifest["entries"]).Cast<JObject>().ToDictionary(row => (string)row["address"], StringComparer.Ordinal);

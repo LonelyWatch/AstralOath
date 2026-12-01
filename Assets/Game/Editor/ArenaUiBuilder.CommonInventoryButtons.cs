@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using AstralOath.Client.Common;
@@ -96,7 +99,7 @@ namespace AstralOath.Editor
             float x, float y, float width, float height, out GameText label, string style = "Blue")
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(InventoryButtonPath(style)), parent);
-            instance.name = name;
+            instance.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             Place((RectTransform)instance.transform, x, y, width, height);
             var map = instance.GetComponent<BindingMap>();
             label = map.Require<GameText>("label");

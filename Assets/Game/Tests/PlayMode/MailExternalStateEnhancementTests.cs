@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -76,7 +82,7 @@ namespace AstralOath.Client.Tests
 
             internal Page()
             {
-                canvas = new GameObject("Mail enhancement calibration", typeof(RectTransform), typeof(Canvas));
+                canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Mail enhancement calibration"), typeof(RectTransform), typeof(Canvas));
                 var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
                     "Assets/Game/Modules/Home/Res/Prefab/EquipmentEnhancement.prefab"), canvas.transform, false);
                 Map = root.GetComponent<BindingMap>();
@@ -138,7 +144,7 @@ namespace AstralOath.Client.Tests
         {
             [Serializable] private sealed class Row { public string key, text; }
             [Serializable] private sealed class Data { public Row[] rows; }
-            private readonly Dictionary<string, string> values = JsonUtility.FromJson<Data>(System.IO.File.ReadAllText(
+            private readonly Dictionary<string, string> values = JsonUtility.FromJson<Data>(File.ReadAllText(
                 "Assets/Game/Modules/Arena/Configs/arena-zh-hans.json")).rows.ToDictionary(row => row.key, row => row.text);
             public string TextLocale => "zh-Hans";
             public string VoiceLocale => "ja";

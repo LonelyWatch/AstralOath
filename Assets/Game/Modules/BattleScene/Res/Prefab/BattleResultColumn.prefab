@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 396995795553433301}
   m_Layer: 0
-  m_Name: Metric 1
+  m_Name: Metric1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -978,7 +978,7 @@ GameObject:
   - component: {fileID: 621304609125649017}
   - component: {fileID: 1995175994075393091}
   m_Layer: 0
-  m_Name: MVP Label
+  m_Name: MVPLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1187,7 +1187,7 @@ GameObject:
   - component: {fileID: 6514064627003524448}
   - component: {fileID: 6214475096493481276}
   m_Layer: 0
-  m_Name: Kills Overflow
+  m_Name: KillsOverflow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1394,7 +1394,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3078529452730755429}
   m_Layer: 0
-  m_Name: Metric 2
+  m_Name: Metric2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1432,7 +1432,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5669109000184984781}
   m_Layer: 0
-  m_Name: Metric 0
+  m_Name: Metric0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

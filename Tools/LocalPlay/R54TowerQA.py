@@ -1,4 +1,16 @@
 """Set up local, account-scoped arena acceptance fixtures through the actual battle API."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import json
 import os
 from pathlib import Path
@@ -107,5 +119,5 @@ if mode!="win":
 reset_flags()
 report={"account":name,"selectedSlots":[1,3,4],"target":stage,"currentStage":request(tower)["currentStage"],"probes":tests}
 dest=repo/f".artifacts/arena-r{version}"/("qa-"+mode+".json")
-dest.write_text(json.dumps(report,indent=2),encoding="utf-8")
+__name_paths.write_path(dest).write_text(json.dumps(report,indent=2),encoding="utf-8")
 print(name, "stage", stage, "commands",[v["commands"] for v in tests])

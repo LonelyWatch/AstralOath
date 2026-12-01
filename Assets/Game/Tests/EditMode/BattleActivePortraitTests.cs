@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using NUnit.Framework;
@@ -17,15 +18,15 @@ namespace AstralOath.Client.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleHud.prefab");
             var copy = Object.Instantiate(prefab);
-            try { CheckHealthPresentation(copy.transform.Find("Active Unit")); }
+            try { CheckHealthPresentation(copy.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Unit"))); }
             finally { Object.DestroyImmediate(copy); }
         }
 
         private static void CheckHealthPresentation(Transform group)
         {
-            var bar = group.Find("Active HP Fill").GetComponent<Image>();
+            var bar = group.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active HP Fill")).GetComponent<Image>();
             Assert.That(bar.GetType().Name, Is.EqualTo("BattleActiveHealthBar"));
-            var health = group.Find("Active HP").GetComponent<TMPro.TextMeshProUGUI>();
+            var health = group.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active HP")).GetComponent<TMPro.TextMeshProUGUI>();
             Assert.That(health.font.name, Is.EqualTo("BattleHpDigits"));
             Assert.That(health.fontSharedMaterial.shader.name, Is.EqualTo("TextMeshPro/Sprite"),
                 "Use the source bitmap's RGB so the dark glyph outlines remain dark.");
@@ -85,14 +86,14 @@ namespace AstralOath.Client.Tests
         [Test]
         public void ActivePortraitHandoffDefersDetailsAndRepeatedRefreshDoesNotRestart()
         {
-            var root = new GameObject("Active Unit", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Active Unit"), typeof(RectTransform));
             try
             {
-                var image = new GameObject("Portrait", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var image = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 image.transform.SetParent(root.transform, false);
                 image.rectTransform.sizeDelta = new Vector2(654f, 309f);
                 image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Faces + "c1001_su.png");
-                var details = new GameObject("Element", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var details = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Element"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 details.transform.SetParent(root.transform, false);
                 var silk = AssetDatabase.LoadAssetAtPath<Sprite>(Faces + "c1004_su.png");
                 var vildred = AssetDatabase.LoadAssetAtPath<Sprite>(Faces + "c1007_su.png");
@@ -112,8 +113,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(name, Is.EqualTo("Ras"));
                 Show(silk, "silk", "Silk");
                 Advance(.05f);
-                var outgoing = root.GetComponentsInChildren<Image>().Single(item => item.name == "Outgoing Portrait");
-                var outgoingDetails = root.GetComponentsInChildren<Image>().Single(item => item.name == "Outgoing Element");
+                var outgoing = root.GetComponentsInChildren<Image>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Outgoing Portrait"));
+                var outgoingDetails = root.GetComponentsInChildren<Image>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Outgoing Element"));
                 Assert.That(outgoing.sprite, Is.SameAs(original));
                 Assert.That(outgoing.canvasRenderer.GetAlpha(), Is.GreaterThan(0f).And.LessThan(1f));
                 Assert.That(outgoingDetails.rectTransform.anchoredPosition.x, Is.GreaterThan(0f));
@@ -123,7 +124,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(name, Is.EqualTo("Silk"));
                 Show(silk, "silk", "Updated Silk");
                 Assert.That(name, Is.EqualTo("Updated Silk"));
-                Assert.That(root.GetComponentsInChildren<Image>().Single(item => item.name == "Outgoing Portrait"), Is.SameAs(outgoing));
+                Assert.That(root.GetComponentsInChildren<Image>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Outgoing Portrait")), Is.SameAs(outgoing));
                 Advance(.05f);
                 Assert.That(outgoing == null, Is.True, "Dispose the outgoing portrait as its fade finishes.");
 
@@ -140,7 +141,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void SwitchingToSilkKeepsNativeAspectAndAuthoredBottomLeft()
         {
-            var root = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait"), typeof(RectTransform), typeof(Image));
             try
             {
                 var image = root.GetComponent<Image>();
@@ -179,7 +180,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(image.enabled, Is.False);
                 restore.Invoke(presenter, null);
                 Assert.That(image.enabled, Is.True);
-                Assert.That(image.sprite.name, Is.EqualTo("c1001_su"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite), Is.EqualTo("c1001_su"));
                 Assert.That(rect.sizeDelta, Is.EqualTo(authoredSize));
                 Assert.That(rect.anchoredPosition, Is.EqualTo(authoredPosition));
             }

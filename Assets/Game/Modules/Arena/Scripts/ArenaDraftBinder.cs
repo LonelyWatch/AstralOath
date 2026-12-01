@@ -104,7 +104,7 @@ namespace AstralOath.Client.Arena
             banSurface.color = Color.white;
             banFeedback = new ArenaDraftPortrait(banSurface,
                 nativeEffectSize: new Vector2(1040, 620) * 2.60f, centralBanLight: true);
-            particleTextures = artwork.ParticleTextures.ToDictionary(texture => texture.name, StringComparer.Ordinal);
+            particleTextures = artwork.ParticleTextures.ToDictionary(texture => SourceAssetKey.Of(texture), StringComparer.Ordinal);
             prebanReveal = new ArenaPrebanReveal(view.Node("reveal"), view.Node("revealHeroes"));
             for (int index = 0; index < 5; index++)
             {
@@ -879,7 +879,7 @@ namespace AstralOath.Client.Arena
         private void AddHero(List<Choice> list, string template, Transform parent, string id)
         {
             var row = UnityEngine.Object.Instantiate(view.Node(template), parent, false);
-            row.name = id;
+            row.name = global::AstralOath.Client.Core.NodeLabel.Format(id);
             bool rosterCard = template == "row";
             var card = new Choice(row.GetComponent<BindingMap>(), artwork, rosterCard: rosterCard,
                 prebanArt: template == "gridCell" ? artwork : null);

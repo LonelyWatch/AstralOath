@@ -33,7 +33,7 @@ namespace AstralOath.Tests
             }
             internal void Seek(float t) => type.GetMethod("Seek", Members).Invoke(session, new object[] { t });
             internal Vector3 View(Vector3 p) => Camera.WorldToViewportPoint(p);
-            internal MeshRenderer Effect(string name) => World.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == name);
+            internal MeshRenderer Effect(string name) => World.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(name));
             internal Vector3[] AtlasCorners(Transform model, Vector2 atlas, Rect region)
             {
                 var mesh = model.GetComponent<MeshFilter>().sharedMesh;
@@ -103,7 +103,7 @@ namespace AstralOath.Tests
                 if (time == 4f)
                 {
                     // Blue discs are centered at y=.18 and y=.82 in the 26:29.50 reference frame.
-                    var moons = shot.World.GetComponentsInChildren<MeshRenderer>().Where(r => r.name == "tenebria_skill_03_up_moon").ToArray();
+                    var moons = shot.World.GetComponentsInChildren<MeshRenderer>().Where(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format("tenebria_skill_03_up_moon")).ToArray();
                     Assert.That(moons.Length, Is.EqualTo(2));
                     foreach (var moon in moons)
                     {

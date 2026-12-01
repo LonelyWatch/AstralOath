@@ -1,4 +1,16 @@
 """Import the original calendar CFX as Canvas quads sampled at the authored 30 fps."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import json
 import math
@@ -12,8 +24,8 @@ import sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "Tools/CharacterAssets"))
-from convert import decode_scsp, decode_sct
+sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/CharacterAssets"))))
+from Convert import decode_scsp, decode_sct
 
 FPS = 30
 OUT = ROOT / "Assets/Game/Modules/Home/Res/Attendance"
@@ -65,28 +77,28 @@ def main():
     args = parser.parse_args()
     effect = args.source / "effect/ui_calendar_eff"
     scratch = ROOT / ".artifacts/attendance-visual"
-    scratch.mkdir(exist_ok=True, parents=True)
-    spine, emitter = plistlib.loads(effect.with_suffix(".cfx").read_bytes())["primitive"]
+    __name_paths.write_path(scratch).mkdir(exist_ok=True, parents=True)
+    spine, emitter = plistlib.loads(__name_paths.read_path(effect.with_suffix(".cfx")).read_bytes())["primitive"]
     assert spine["source"] == effect.name and spine["format"] == "spine" and emitter["format"] == "particle"
-    skeleton, _ = decode_scsp(effect.with_suffix(".scsp").read_bytes())
+    skeleton, _ = decode_scsp(__name_paths.read_path(effect.with_suffix(".scsp")).read_bytes())
     skeleton_path, geometry = scratch / "calendar.json", scratch / "geom.json"
-    skeleton_path.write_text(json.dumps(skeleton), encoding="utf8")
+    __name_paths.write_path(skeleton_path).write_text(json.dumps(skeleton), encoding="utf8")
     dotnet = ROOT / ".tools/dotnet/dotnet.exe"
     sampler = args.sampler or scratch / "bin/EquipmentResultEffect.dll"
     if not args.sampler:
-        subprocess.run([dotnet, "build", ROOT / "Tools/Arena/EquipmentResultEffect/EquipmentResultEffect.csproj",
-                        "-o", sampler.parent], check=True)
-    subprocess.run([dotnet, sampler, skeleton_path, effect.with_suffix(".atlas"), geometry], check=True)
-    samples = json.loads(geometry.read_bytes())
+        subprocess.run(__name_paths.process_args([dotnet, "build", ROOT / "Tools/Arena/EquipmentResultEffect/EquipmentResultEffect.csproj",
+                        "-o", sampler.parent], reads=(2,), writes=()), check=True)
+    subprocess.run(__name_paths.process_args([dotnet, sampler, skeleton_path, effect.with_suffix(".atlas"), geometry], reads=(1,), writes=()), check=True)
+    samples = json.loads(__name_paths.read_path(geometry).read_bytes())
     assert samples["fps"] == FPS
-    emitters = plistlib.loads((effect.parent / (emitter["source"] + ".particle")).read_bytes())["emitters"]
+    emitters = plistlib.loads((__name_paths.read_path(effect.parent / (emitter["source"] + ".particle"))).read_bytes())["emitters"]
     assert all(e["textureFileName"] == "particle/zodiac_star1.sct" and not e["disable"] for e in emitters)
     stars = list(particles(emitters, int(emitter["delay"]) / 1000))
-    art, _ = decode_sct(effect.with_suffix(".sct").read_bytes())
-    star, _ = decode_sct((args.source / emitters[0]["textureFileName"]).read_bytes())
+    art, _ = decode_sct(__name_paths.read_path(effect.with_suffix(".sct")).read_bytes())
+    star, _ = decode_sct((__name_paths.read_path(args.source / emitters[0]["textureFileName"])).read_bytes())
     canvas, frames = encode_quads(art, star, samples, stars)
-    canvas.save(OUT / "ui_calendar_eff.png")
-    (OUT/"ui_calendar_eff.bytes").write_bytes(frames)
+    canvas.save(__name_paths.write_path(OUT / "ui_calendar_eff.png"))
+    (__name_paths.write_path(OUT/"ui_calendar_eff.bytes")).write_bytes(frames)
 
 
 def encode_quads(art, star, samples, stars, *, sprite_images=(), particles_first=False, sample_particle=star_quad):

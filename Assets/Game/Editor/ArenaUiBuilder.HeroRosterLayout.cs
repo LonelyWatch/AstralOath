@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
@@ -212,8 +213,8 @@ namespace AstralOath.Editor
             rect.pivot = new Vector2(.5f, .5f);
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = new Vector2(width, height) * HomeDesignScale;
-            if (UnityEditor.PrefabUtility.IsPartOfPrefabInstance(rect))
-                UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+            if (global::AstralOath.Editor.NamePrefabs.IsPartOfPrefabInstance(rect))
+                global::AstralOath.Editor.NamePrefabs.RecordPrefabInstancePropertyModifications(rect);
         }
 
         private static void AnchorEquipmentToRoster(RectTransform control, float nativeX)
@@ -222,7 +223,7 @@ namespace AstralOath.Editor
             // it and the equipment column when the landscape composition narrows.
             control.anchorMin = control.anchorMax = new Vector2(1f, control.anchorMin.y);
             control.anchoredPosition = new Vector2((nativeX - 1280f) * HomeDesignScale, 0f);
-            UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(control);
+            global::AstralOath.Editor.NamePrefabs.RecordPrefabInstancePropertyModifications(control);
         }
 
         private static void BuildHeroDetailStats(RectTransform detail, List<(string Key, Object Target)> bindings)
@@ -244,7 +245,7 @@ namespace AstralOath.Editor
                 arrow.gameObject.SetActive(false);
                 var bonus = Text(detail, "Total bonus " + key, null, 23, .231f, y, .072f, .036f,
                     bonusColor, TextAlignmentOptions.MidlineLeft);
-                bonus.fontSharedMaterial = Resources.Load<Material>("AstralOathPlayerNameShadow");
+                bonus.fontSharedMaterial = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
                 bonus.gameObject.SetActive(false);
                 bindings.Add(("detailBonus_" + key, bonus));
                 bindings.Add(("detailBonusArrow_" + key, arrow));

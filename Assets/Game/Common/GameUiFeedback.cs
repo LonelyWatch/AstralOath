@@ -150,7 +150,7 @@ namespace AstralOath.Client.Common
         {
             var system = EventSystem.current;
             if (!system) return null;
-            if (system != eventSystem)
+            if (system != eventSystem || pointer == null)
             {
                 eventSystem = system;
                 pointer = new PointerEventData(system);
@@ -249,7 +249,7 @@ namespace AstralOath.Client.Common
 
         private static RectTransform Child(RectTransform owner, string name)
         {
-            var child = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var child = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             child.SetParent(owner, false);
             return child;
         }

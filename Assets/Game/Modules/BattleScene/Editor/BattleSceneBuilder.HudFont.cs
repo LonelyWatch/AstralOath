@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Globalization;
 using System.IO;
@@ -17,7 +20,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static void ImportOrderDetailsBorder()
         {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(HudTextures + "_btn_small_black.png");
+            var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(HudTextures + "_btn_small_black.png");
             // Convert Cocos's top-left cap inset (14,12,8,6) on a 36x34 sprite.
             var border = new Vector4(14, 16, 14, 12);
             if (importer.spriteBorder != border)

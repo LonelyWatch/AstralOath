@@ -1,5 +1,7 @@
 # 稳定骨骼播放桥接
 
+本轮骨骼自建GameObject显示名使用Core NodeLabel边界，原骨骼/bone/page/animation ID不变；节点查找与原资源纹理身份分别处理。规则与迁移进度见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。
+
 本目录独立 AOT 程序集 `AstralOath.Client.Skeletons`，静态引用隔离后的官方 Spine 2.1.25 / 3.8 core；无业务程序集引用，不装旧版 spine-unity。新增或修改本桥接能力需重新构建母包。
 
 `SkeletonPlayerFactory.Create(source, parent)` 只根据 JSON 的 `skeleton.spine` 派发。source 包含标准 JSON、atlas 文本和以 atlas 页名为键的纹理映射。同一 SkeletonPlayerSource 缓存不可变解析数据；Prepare 可在进入交互前预解析。每实例仍有独立骨架、AnimationState、皮肤选择、变形和事件队列；不共享可变播放状态。源对象及借入纹理由调用场景持有，退出时释放，不使用全局静态缓存。坐标单位由 source.Scale 控制，默认每像素 0.01 Unity 单位。
@@ -26,17 +28,17 @@ TryGetBonePose 返回官方内核计算后的只读局部位置（已按 source.
 
 2.1 的缺失命名附件在源对象解析结果中使用不可变、不可渲染标记，与动画显式设置的 null 区分；补全 skin 查询时复用原附件对象，不修改导出的 JSON、图集、第三方源码或用户可选皮肤列表。新网格变形在临时 Skeleton 求值，不把同一混合权重再次应用到当前骨骼。
 
-针对性回归见 `SkeletonAnimationIsolationTests`，覆盖实际三角色的全部 1,017 组动画切换、定位、皮肤、翻转、混合和事件边界。54 帧 GPU 前后对照工具为 `CharacterAnimationVisualTests`；详细结果与局限见 `docs/delivery/2026-11-12-animation-correctness.md`。
+针对性回归见 `SkeletonAnimationIsolationTests`，覆盖实际三角色的全部 1,017 组动画切换、定位、皮肤、翻转、混合和事件边界。54 帧 GPU 前后对照工具为 `CharacterAnimationVisualTests`；详细结果与局限见 `Docs/Delivery/AnimationCorrectness.md`。
 2026-11-13同源解析复用见 SkeletonSourceReuseTests；来源相同的实例需要验证不同播放时间、翻转、换肤和一方释放不影响另一方。该变更与源预热接口需重新构建AOT母包。
 
 
-2026-11-13：非循环片段自然完成后保留可混合的尾轨，公开动画时长保持原值，Complete 只发一次；Seek 清除混合且不伪造事件，Play/Stop 可替换尾轨。缺键元数据按实例/片段缓存，每次播放的轻量包装绑定自己的 TrackEntry，使用实例 DefaultMix 避免唯一包装的 pair 字典持续积累。Dispose 清理缓存，不能向共享 ParsedData 写入播放状态。真实三角色尾姿态、双版本合成源、迟首 key 循环、FFD 和重复播放事件回归见[战斗表现修复](../../../../docs/delivery/2026-11-13-battle-presentation-fixes.md)。此适配属于 AOT，发布需新母包。
+2026-11-13：非循环片段自然完成后保留可混合的尾轨，公开动画时长保持原值，Complete 只发一次；Seek 清除混合且不伪造事件，Play/Stop 可替换尾轨。缺键元数据按实例/片段缓存，每次播放的轻量包装绑定自己的 TrackEntry，使用实例 DefaultMix 避免唯一包装的 pair 字典持续积累。Dispose 清理缓存，不能向共享 ParsedData 写入播放状态。真实三角色尾姿态、双版本合成源、迟首 key 循环、FFD 和重复播放事件回归见[战斗表现修复](../../../../Docs/Delivery/BattPresentatiFiB2B9.md)。此适配属于 AOT，发布需新母包。
 
 
 正混合期间，2.1 前轨末帧可反复施加旧附件。桥接按目标当前有效 key 保持附件/翻转，只在附件身份不同时赋值，避免同对象重复赋值清空 FFD；原 key 跨越和事件仍使用真实 lastTime。必须以多帧推进检查收敛，不允许用一次大 Tick 或最终 Seek 作为唯一验收。
 
-2026-11-13：shader增加默认1的 `_PresentationBrightness/_PresentationOpacity`，只由实例PropertyBlock控制，不改共享材质。normal/additive/multiply/screen需要实际GPU像素回归，GPU夹具必须提供真实骨骼所需UV1暗色顶点流。死亡精确绑定当前Renderer，复活不扫描延迟销毁对象。原挂点局部pose继续供镜头解释；骨架空间挂点应包含父骨平移/旋转/缩放并再由Root变换到Unity世界，不能用局部X/Y替代。此类契约与shader改变需要新母包，详见[血条与死亡交付](../../../../docs/delivery/2026-11-13-health-death-presentation.md)。
+2026-11-13：shader增加默认1的 `_PresentationBrightness/_PresentationOpacity`，只由实例PropertyBlock控制，不改共享材质。normal/additive/multiply/screen需要实际GPU像素回归，GPU夹具必须提供真实骨骼所需UV1暗色顶点流。死亡精确绑定当前Renderer，复活不扫描延迟销毁对象。原挂点局部pose继续供镜头解释；骨架空间挂点应包含父骨平移/旋转/缩放并再由Root变换到Unity世界，不能用局部X/Y替代。此类契约与shader改变需要新母包，详见[血条与死亡交付](../../../../Docs/Delivery/HealDeaPresentatA93E.md)。
 
-Spine 2.1 的重复插槽颜色轨及骨骼缩放轨分别用 astralOathSlotColorTracks、astralOathScaleTracks 保留源顺序。标准轨先应用，额外轨按相同权重逐条生效。母包中 AstralOath.Client.Skeletons 须具备相应读取能力。[第 41–50 名角色验收](../../../../docs/delivery/2026-11-20-roster41-50-assets.md)
+Spine 2.1 的重复插槽颜色轨及骨骼缩放轨分别用 astralOathSlotColorTracks、astralOathScaleTracks 保留源顺序。标准轨先应用，额外轨按相同权重逐条生效。母包中 AstralOath.Client.Skeletons 须具备相应读取能力。[第 41–50 名角色验收](../../../../Docs/Delivery/Roster4150Assets.md)
 
-战斗技能的角色淡入淡出使用实例属性 `_SkillBodyOpacity`，默认 1，与 `_PresentationOpacity` 相乘，同时作用于预乘 RGB 与 alpha。这样原有隐身、死亡渐变能与技能源图的角色可见性同时生效。缪伊所用的 200 毫秒目标淡出见[源图与实战验收](../../../../docs/delivery/2026-11-20-roster41-50-presentation.md)。
+战斗技能的角色淡入淡出使用实例属性 `_SkillBodyOpacity`，默认 1，与 `_PresentationOpacity` 相乘，同时作用于预乘 RGB 与 alpha。这样原有隐身、死亡渐变能与技能源图的角色可见性同时生效。缪伊所用的 200 毫秒目标淡出见[源图与实战验收](../../../../Docs/Delivery/Ros4150Presentat602F.md)。

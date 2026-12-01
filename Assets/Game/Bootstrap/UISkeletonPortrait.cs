@@ -23,9 +23,9 @@ namespace AstralOath.Client.Bootstrap
         private void OnEnable()
         {
             if (!output || !skeleton || !atlas || !page) return;
-            stage = new GameObject("UI portrait stage") { hideFlags = HideFlags.DontSave };
+            stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("UI portrait stage")) { hideFlags = HideFlags.DontSave };
             stage.transform.SetPositionAndRotation(new Vector3(0, 10000, 0), Quaternion.identity);
-            var camera = new GameObject("UI portrait camera").AddComponent<Camera>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("UI portrait camera")).AddComponent<Camera>();
             camera.transform.SetParent(stage.transform, false);
             camera.transform.localPosition = new Vector3(center.x, center.y, -10);
             camera.clearFlags = CameraClearFlags.SolidColor;

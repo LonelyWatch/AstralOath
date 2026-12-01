@@ -11,13 +11,32 @@ param(
     [int]$ProtocolVersion = 1,
     [int]$SchemaVersion = 1
 )
+# AstralOath naming bootstrap
+. (& {
+    $__nameDirect = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../Naming/NonCsRewrite.ps1'))
+    if ([IO.File]::Exists($__nameDirect)) { return $__nameDirect }
+    $__nameAnchor = [IO.Path]::GetFullPath($PSScriptRoot)
+    while ($__nameAnchor) {
+        $__nameCandidate = Join-Path $__nameAnchor 'Tools/Naming/NonCsRewrite.ps1'
+        if ([IO.File]::Exists($__nameCandidate)) { return $__nameCandidate }
+        $__nameParent = [IO.Directory]::GetParent($__nameAnchor)
+        $__nameAnchor = if ($__nameParent) { $__nameParent.FullName } else { '' }
+    }
+    $__nameRepository = Get-Variable -Name Repository -ValueOnly -ErrorAction SilentlyContinue
+    if ($__nameRepository -is [string] -and $__nameRepository) {
+        $__nameCandidate = Join-Path $__nameRepository 'Tools/Naming/NonCsRewrite.ps1'
+        if ([IO.File]::Exists($__nameCandidate)) { return $__nameCandidate }
+    }
+    throw 'The owning project naming helper is unavailable.'
+})
+
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-. (Join-Path $PSScriptRoot 'SourcePath.ps1')
-$repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$projectSource = if ($SourceRoot) { (Resolve-Path -LiteralPath $SourceRoot).Path } else { $repo }
-if (-not (Get-Item -LiteralPath $projectSource).PSIsContainer) { throw 'SourceRoot must be an editor project directory.' }
+. (Resolve-NamePath -Path (Join-Path $PSScriptRoot 'SourcePath.ps1') -Executable)
+$repo = (Resolve-Path (Resolve-NamePath -Path (Join-Path $PSScriptRoot '../..'))).Path
+$projectSource = if ($SourceRoot) { (Resolve-Path -LiteralPath (Resolve-NamePath -Path $SourceRoot)).Path } else { $repo }
+if (-not (Get-Item -LiteralPath (Resolve-NamePath -Path $projectSource)).PSIsContainer) { throw 'SourceRoot must be an editor project directory.' }
 $original = 'D:/sevenepic'
 $artifacts = Join-Path $repo '.artifacts'
 
@@ -34,7 +53,7 @@ function Assert-RelativePath([string]$Path) {
 function Assert-NoLinks([string]$Path) {
     $current = $Path
     while ($current) {
-        $item = Get-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue
+        $item = Get-Item -LiteralPath (Resolve-NamePath -Path $current) -Force -ErrorAction SilentlyContinue
         if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "A symbolic link or reparse point is not allowed at '$current'."
         }
@@ -46,12 +65,12 @@ function Resolve-File([string]$Root, [string]$Path) {
     Assert-RelativePath $Path
     $file = Join-Path $Root $Path
     Assert-NoLinks $file
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing input file '$file'." }
+    if (-not (Test-Path -LiteralPath (Resolve-NamePath -Path $file) -PathType Leaf)) { throw "Missing input file '$file'." }
     return $file
 }
 
 function Get-Hash([string]$Path) {
-    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    return (Get-FileHash -LiteralPath (Resolve-NamePath -Path $Path) -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
 function Assert-NewArtifact([string]$Path) {
@@ -62,14 +81,14 @@ function Assert-NewArtifact([string]$Path) {
         throw 'Output must be a child of the repository .artifacts directory.'
     }
     Assert-NoLinks $full
-    if (Test-Path -LiteralPath $full) { throw "Output already exists at '$full'." }
+    if (Test-Path -LiteralPath (Resolve-NamePath -Path $full)) { throw "Output already exists at '$full'." }
     return $full
 }
 
 function Get-BoundedBytes([string]$Path, [int]$Limit) {
-    $file = Get-Item -LiteralPath $Path
+    $file = Get-Item -LiteralPath (Resolve-NamePath -Path $Path)
     if ($file.Length -gt $Limit) { throw "Metadata exceeded its size limit at '$Path'." }
-    return ,([IO.File]::ReadAllBytes($file.FullName))
+    return ,([IO.File]::ReadAllBytes((Resolve-NamePath -Path $file.FullName)))
 }
 
 function Assert-PathSet($Paths) {
@@ -140,23 +159,23 @@ $rsa = [Security.Cryptography.RSA]::Create()
 try {
     if ($Action -eq 'NewDevKey') {
         $directory = Assert-NewArtifact $Key
-        [void][IO.Directory]::CreateDirectory($directory)
+        [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path $directory -Write))
         $rsa.KeySize = 3072
-        [IO.File]::WriteAllText((Join-Path $directory 'private.key'), $rsa.ExportPkcs8PrivateKeyPem())
-        [IO.File]::WriteAllText((Join-Path $directory 'public.pem'), $rsa.ExportSubjectPublicKeyInfoPem())
+        [IO.File]::WriteAllText((Resolve-NamePath -Path (Join-Path $directory 'private.key') -Write), $rsa.ExportPkcs8PrivateKeyPem())
+        [IO.File]::WriteAllText((Resolve-NamePath -Path (Join-Path $directory 'public.pem') -Write), $rsa.ExportSubjectPublicKeyInfoPem())
         $parameters = $rsa.ExportParameters($false)
         $publicKey = @{
             modulus = [Convert]::ToBase64String($parameters.Modulus)
             exponent = [Convert]::ToBase64String($parameters.Exponent)
         }
-        [IO.File]::WriteAllText((Join-Path $directory 'public.json'), ($publicKey | ConvertTo-Json -Compress))
+        [IO.File]::WriteAllText((Resolve-NamePath -Path (Join-Path $directory 'public.json') -Write), ($publicKey | ConvertTo-Json -Compress))
         return
     }
 
     if (-not $Release -or $ProtocolVersion -lt 1 -or $SchemaVersion -lt 1) {
         throw 'Release and positive protocol/schema versions are required.'
     }
-    $rsa.ImportFromPem([IO.File]::ReadAllText((Resolve-Path -LiteralPath $Key).Path))
+    $rsa.ImportFromPem([IO.File]::ReadAllText((Resolve-NamePath -Path (Resolve-Path -LiteralPath (Resolve-NamePath -Path $Key)).Path)))
     if ($rsa.KeySize -lt 2048) { throw 'RSA key must be at least 2048 bits.' }
     $algorithm = [Security.Cryptography.HashAlgorithmName]::SHA256
     $padding = [Security.Cryptography.RSASignaturePadding]::Pkcs1
@@ -166,19 +185,19 @@ try {
         }
         $destination = Assert-NewArtifact $Release
         $inputs = Read-Provenance $Provenance
-        $root = (Resolve-Path -LiteralPath $PayloadRoot).Path
+        $root = (Resolve-Path -LiteralPath (Resolve-NamePath -Path $PayloadRoot)).Path
         $staging = $destination + '.pending-' + [Guid]::NewGuid().ToString('N')
-        [void][IO.Directory]::CreateDirectory($staging)
+        [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path $staging -Write))
         $total = 0L
         $entries = foreach ($entry in $inputs | Sort-Object -Property path) {
             $payload = Resolve-File $root $entry.path
-            $length = (Get-Item -LiteralPath $payload).Length
+            $length = (Get-Item -LiteralPath (Resolve-NamePath -Path $payload)).Length
             $total += $length
             if ($length -gt 8GB -or $total -gt 64GB) { throw 'Payload exceeds release size limits.' }
             $target = Join-Path $staging $entry.path
-            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
-            [IO.File]::Copy($payload, $target)
-            if ((Get-Item -LiteralPath $target).Length -ne $length) { throw "Payload changed during build: $payload" }
+            [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path [IO.Path]::GetDirectoryName($target) -Write))
+            [IO.File]::Copy((Resolve-NamePath -Path $payload), (Resolve-NamePath -Path $target -Write))
+            if ((Get-Item -LiteralPath (Resolve-NamePath -Path $target)).Length -ne $length) { throw "Payload changed during build: $payload" }
             [ordered]@{ path = $entry.path; size = $length; sha256 = Get-Hash $target }
         }
         $manifest = [ordered]@{
@@ -189,14 +208,14 @@ try {
         }
         $bytes = [Text.Encoding]::UTF8.GetBytes(($manifest | ConvertTo-Json -Depth 8 -Compress))
         if ($bytes.Length -gt 1MB) { throw 'Manifest exceeds its size limit.' }
-        [IO.File]::WriteAllBytes((Join-Path $staging 'manifest.json'), $bytes)
-        [IO.File]::WriteAllBytes((Join-Path $staging 'manifest.sig'), $rsa.SignData($bytes, $algorithm, $padding))
-        [IO.Directory]::Move($staging, $destination)
+        [IO.File]::WriteAllBytes((Resolve-NamePath -Path (Join-Path $staging 'manifest.json') -Write), $bytes)
+        [IO.File]::WriteAllBytes((Resolve-NamePath -Path (Join-Path $staging 'manifest.sig') -Write), $rsa.SignData($bytes, $algorithm, $padding))
+        [IO.Directory]::Move((Resolve-NamePath -Path $staging -Write -Entry), (Resolve-NamePath -Path $destination -Write -Entry))
         Write-Host "Signed release $Version at $destination"
         return
     }
 
-    $root = (Resolve-Path -LiteralPath $Release).Path
+    $root = (Resolve-Path -LiteralPath (Resolve-NamePath -Path $Release)).Path
     $bytes = Get-BoundedBytes (Resolve-File $root 'manifest.json') 1MB
     $signature = Get-BoundedBytes (Resolve-File $root 'manifest.sig') ($rsa.KeySize / 8)
     if ($signature.Length -ne ($rsa.KeySize / 8) -or -not $rsa.VerifyData($bytes, $signature, $algorithm, $padding)) {
@@ -212,7 +231,7 @@ try {
     $total = 0L
     foreach ($entry in $manifest.files) {
         $payload = Resolve-File $root $entry.path
-        $length = (Get-Item -LiteralPath $payload).Length
+        $length = (Get-Item -LiteralPath (Resolve-NamePath -Path $payload)).Length
         $total += $length
         if ($entry.size -isnot [long] -or $entry.size -ne $length -or $length -gt 8GB -or $total -gt 64GB -or
             $entry.sha256 -cnotmatch '\A[a-f0-9]{64}\z' -or (Get-Hash $payload) -cne $entry.sha256) {

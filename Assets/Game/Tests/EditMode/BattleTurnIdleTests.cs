@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.IO;
 using System.Reflection;
@@ -93,7 +94,7 @@ namespace AstralOath.Client.Tests
 
         private static void WithActor(string skeleton, string atlas, string pageName, Action<Component, ISkeletonPlayer> check)
         {
-            var gameObject = new GameObject("Turn idle regression");
+            var gameObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Turn idle regression"));
             gameObject.SetActive(false);
             var actor = gameObject.AddComponent(ActorType);
             var document = new TextAsset(skeleton);

@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
@@ -17,7 +18,7 @@ namespace AstralOath.Editor
         private static void BuildNativeArtifactManagement(RectTransform root, RectTransform bag, RectTransform roster,
             List<(string Key, Object Target)> bindings)
         {
-            var chrome = (RectTransform)bag.Find("Empty Artifact native screen");
+            var chrome = (RectTransform)bag.Find(global::AstralOath.Client.Core.NodeLabel.Path("Empty Artifact native screen"));
             const float stripLeft = 145.5f, stripTop = 83f;
             var strip = BagArea(chrome,"Artifact class controls",stripLeft,stripTop,600,58);
             strip.pivot = new Vector2(0,.5f);
@@ -25,7 +26,7 @@ namespace AstralOath.Editor
             bindings.Add(("artifactClassStrip",strip));
             for (int index = 0; index < 8; ++index)
             {
-                var tab = chrome.Find("Category " + index).GetComponent<BindingMap>();
+                var tab = chrome.Find(global::AstralOath.Client.Core.NodeLabel.Path("Category " + index)).GetComponent<BindingMap>();
                 var rect = (RectTransform)tab.transform;
                 rect.SetParent(strip,false);
                 rect.anchoredPosition -= new Vector2(stripLeft,-stripTop)*BagDesignScale;
@@ -47,21 +48,21 @@ namespace AstralOath.Editor
             sort.transition = Selectable.Transition.None;
             bindings.Add(("artifactSort", sort));
             bindings.Add(("artifactSortLabel", sortLabel));
-            bindings.Add(("artifactEmptyIcon", chrome.Find("Empty category detail/Empty information icon").gameObject));
-            bindings.Add(("artifactEmptyMessage", chrome.Find("Empty category detail/Empty inventory information").gameObject));
-            bindings.Add(("artifactEmptyPlate", chrome.Find("Empty category detail").GetComponent<Image>()));
-            var capacity = Text((RectTransform)chrome.Find("Empty capacity"), "Owned artifact count", null, 22,
+            bindings.Add(("artifactEmptyIcon", chrome.Find(global::AstralOath.Client.Core.NodeLabel.Path("Empty category detail/Empty information icon")).gameObject));
+            bindings.Add(("artifactEmptyMessage", chrome.Find(global::AstralOath.Client.Core.NodeLabel.Path("Empty category detail/Empty inventory information")).gameObject));
+            bindings.Add(("artifactEmptyPlate", chrome.Find(global::AstralOath.Client.Core.NodeLabel.Path("Empty category detail")).GetComponent<Image>()));
+            var capacity = Text((RectTransform)chrome.Find(global::AstralOath.Client.Core.NodeLabel.Path("Empty capacity")), "Owned artifact count", null, 22,
                 .30f, 0, .67f, 1, Mist, TextAlignmentOptions.Center);
             bindings.Add(("artifactCapacity", capacity));
             bindings.Add(("artifactCapacityClick", Button(Area((RectTransform)capacity.transform.parent,
                 "Inspect capacity", 0, 0, 1, 1), null, Color.clear)));
 
-            var nativeSlot = (RectTransform)roster.Find("Selected hero detail/Hero equipment slots/Empty artifact slot");
+            var nativeSlot = (RectTransform)roster.Find(global::AstralOath.Client.Core.NodeLabel.Path("Selected hero detail/Hero equipment slots/Empty artifact slot"));
             var equipmentSlot = nativeSlot.GetComponent<BindingMap>();
             var slot = nativeSlot.gameObject.AddComponent<GameButton>();
             slot.targetGraphic = equipmentSlot.Require<Image>("frame");
             slot.targetGraphic.raycastTarget = true;
-            UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(slot.targetGraphic);
+            global::AstralOath.Editor.NamePrefabs.RecordPrefabInstancePropertyModifications(slot.targetGraphic);
             slot.transition = Selectable.Transition.None;
             bindings.Add(("artifactSlot", slot));
             bindings.Add(("artifactEquipmentSlot", equipmentSlot));
@@ -197,7 +198,7 @@ namespace AstralOath.Editor
         private static void AddArtifactButton(List<(string Key, Object Target)> bindings, RectTransform parent,
             string key, float x, float y, float width, Sprite sprite)
         {
-            float height = parent.name == "Enhancement choices" ? .45f : parent.name == "Artifact detail" ? .09f : .15f;
+            float height = parent.name == global::AstralOath.Client.Core.NodeLabel.Format("Enhancement choices") ? .45f : parent.name == global::AstralOath.Client.Core.NodeLabel.Format("Artifact detail") ? .09f : .15f;
             var button = Action(parent, key, ArtifactInventoryPrefix + key, 22, x, y, width, height,
                 out var label, sprite ? sprite : BagArt("_btn_small_black"));
             bindings.Add(("artifactAction_" + key, button));

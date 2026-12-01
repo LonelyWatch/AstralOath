@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using System.Reflection;
@@ -45,7 +46,7 @@ namespace AstralOath.Client.Tests
             {
                 var root = (RectTransform)instance.transform;
                 var map = instance.GetComponent<BindingMap>();
-                var detail = (RectTransform)map.Require<GameObject>("popup").transform.Find("Detail safe area/Equipment details");
+                var detail = (RectTransform)map.Require<GameObject>("popup").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Detail safe area/Equipment details"));
                 map.Require<GameObject>("popup").SetActive(true);
                 root.sizeDelta = new Vector2(1920, 1080);
                 Canvas.ForceUpdateCanvases();

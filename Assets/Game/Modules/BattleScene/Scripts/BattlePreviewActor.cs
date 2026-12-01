@@ -186,7 +186,7 @@ namespace AstralOath.Client.BattleScene
             bool wasEnabled = enabled;
             enabled = false;
             AssignModel(model, skinName);
-            name = label;
+            name = global::AstralOath.Client.Core.NodeLabel.Format(label);
             enabled = wasEnabled;
         }
 
@@ -360,8 +360,8 @@ namespace AstralOath.Client.BattleScene
             {
                 var slot = transform.parent;
                 var team = slot ? slot.parent : null;
-                if (team && team.parent && team.parent.name == "Units")
-                    return team.name == "Enemies";
+                if (team && team.parent && team.parent.name == global::AstralOath.Client.Core.NodeLabel.Format("Units"))
+                    return team.name == global::AstralOath.Client.Core.NodeLabel.Format("Enemies");
                 return faceLeft;
             }
         }

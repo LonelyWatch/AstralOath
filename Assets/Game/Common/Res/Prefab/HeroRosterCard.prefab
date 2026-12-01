@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4917749100412521889}
   - component: {fileID: 6378240139079659205}
   m_Layer: 0
-  m_Name: State shade
+  m_Name: StateShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 4560120781746629954}
   - component: {fileID: 8462021185051971157}
   m_Layer: 0
-  m_Name: Speed value
+  m_Name: SpeedValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -221,7 +221,7 @@ GameObject:
   - component: {fileID: 1706336913483289235}
   - component: {fileID: 6176695589378547722}
   m_Layer: 0
-  m_Name: Awakened star 0
+  m_Name: AwakenedStar0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -297,7 +297,7 @@ GameObject:
   - component: {fileID: 4274663062635398753}
   - component: {fileID: 3998710967651461249}
   m_Layer: 0
-  m_Name: Native hero clip
+  m_Name: NativeHeroClip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -386,7 +386,7 @@ GameObject:
   - component: {fileID: 7353909619980620109}
   - component: {fileID: 7955295169427953968}
   m_Layer: 0
-  m_Name: Unused filled plate
+  m_Name: UnusedFilledPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -461,7 +461,7 @@ GameObject:
   - component: {fileID: 3574826813073095621}
   - component: {fileID: 5221907078081763058}
   m_Layer: 0
-  m_Name: Max level
+  m_Name: MaxLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -536,7 +536,7 @@ GameObject:
   - component: {fileID: 2561315491974414423}
   - component: {fileID: 4876327021258252819}
   m_Layer: 0
-  m_Name: Awakened star
+  m_Name: AwakenedStar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -611,7 +611,7 @@ GameObject:
   - component: {fileID: 5741957833864702220}
   - component: {fileID: 3050484224552790695}
   m_Layer: 0
-  m_Name: Hero name
+  m_Name: HeroName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -745,7 +745,7 @@ GameObject:
   - component: {fileID: 2481457294191915330}
   - component: {fileID: 2127058002363139732}
   m_Layer: 0
-  m_Name: Unused grade caption
+  m_Name: UnusedGradeCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1099,7 +1099,7 @@ GameObject:
   - component: {fileID: 5448875628170828803}
   - component: {fileID: 213148464722570319}
   m_Layer: 0
-  m_Name: Awakened star 5
+  m_Name: AwakenedStar5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1174,7 +1174,7 @@ GameObject:
   - component: {fileID: 3412156926151294911}
   - component: {fileID: 2276136857553137248}
   m_Layer: 0
-  m_Name: Level value
+  m_Name: LevelValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1306,7 +1306,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9079450966868359032}
   m_Layer: 0
-  m_Name: Artwork references
+  m_Name: ArtworkReferences
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1420,7 +1420,7 @@ GameObject:
   - component: {fileID: 3087810903315994761}
   - component: {fileID: 7446307342132475940}
   m_Layer: 0
-  m_Name: Unused banned stamp
+  m_Name: UnusedBannedStamp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1495,7 +1495,7 @@ GameObject:
   - component: {fileID: 9090390527929617295}
   - component: {fileID: 459856842201274477}
   m_Layer: 0
-  m_Name: Picked icon
+  m_Name: PickedIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1645,7 +1645,7 @@ GameObject:
   - component: {fileID: 1490211032126649328}
   - component: {fileID: 1828903517060776279}
   m_Layer: 0
-  m_Name: Prebanned icon
+  m_Name: PrebannedIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1795,7 +1795,7 @@ GameObject:
   - component: {fileID: 7844620195753988885}
   - component: {fileID: 7921217267800641032}
   m_Layer: 0
-  m_Name: Base star
+  m_Name: BaseStar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1870,7 +1870,7 @@ GameObject:
   - component: {fileID: 2703761631132340689}
   - component: {fileID: 3738696879187652790}
   m_Layer: 0
-  m_Name: Unused guard
+  m_Name: UnusedGuard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1946,7 +1946,7 @@ GameObject:
   - component: {fileID: 3449229803311997452}
   - component: {fileID: 1801387364975392493}
   m_Layer: 0
-  m_Name: Normal plate
+  m_Name: NormalPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2036,7 +2036,7 @@ GameObject:
   - component: {fileID: 3341954206117959801}
   - component: {fileID: 2725313675768283014}
   m_Layer: 0
-  m_Name: Awakened star 2
+  m_Name: AwakenedStar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2111,7 +2111,7 @@ GameObject:
   - component: {fileID: 6804526184368645484}
   - component: {fileID: 6722558821638282927}
   m_Layer: 0
-  m_Name: Awakened star 1
+  m_Name: AwakenedStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2186,7 +2186,7 @@ GameObject:
   - component: {fileID: 8963386038977793642}
   - component: {fileID: 2176291017487072034}
   m_Layer: 0
-  m_Name: Awakened star 4
+  m_Name: AwakenedStar4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2261,7 +2261,7 @@ GameObject:
   - component: {fileID: 7050753467687819945}
   - component: {fileID: 6107639047956088007}
   m_Layer: 0
-  m_Name: Hero status
+  m_Name: HeroStatus
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2395,7 +2395,7 @@ GameObject:
   - component: {fileID: 7684025188435043883}
   - component: {fileID: 1059527840085642836}
   m_Layer: 0
-  m_Name: Combat power
+  m_Name: CombatPower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2529,7 +2529,7 @@ GameObject:
   - component: {fileID: 4006045702354796018}
   - component: {fileID: 4233443088457641620}
   m_Layer: 0
-  m_Name: Awakened star 3
+  m_Name: AwakenedStar3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2604,7 +2604,7 @@ GameObject:
   - component: {fileID: 2417001295028480908}
   - component: {fileID: 1915827175455653205}
   m_Layer: 0
-  m_Name: Selected plate
+  m_Name: SelectedPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2679,7 +2679,7 @@ GameObject:
   - component: {fileID: 1458990076413257894}
   - component: {fileID: 2565740040381838049}
   m_Layer: 0
-  m_Name: Scroll depth
+  m_Name: ScrollDepth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

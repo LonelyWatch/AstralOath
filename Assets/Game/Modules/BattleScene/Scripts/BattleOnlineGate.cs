@@ -57,19 +57,19 @@ namespace AstralOath.Client.BattleScene
         internal BattleOnlineGate(BattleOnlineTransitionAssets assets)
         {
             this.assets = assets;
-            textures = assets.textures.ToDictionary(asset => asset.name, StringComparer.Ordinal);
-            particles = assets.particles.ToDictionary(asset => asset.name, StringComparer.Ordinal);
-            stage = new GameObject("Online Battle Transition Render Stage");
+            textures = assets.textures.ToDictionary(asset => SourceAssetKey.Of(asset), StringComparer.Ordinal);
+            particles = assets.particles.ToDictionary(asset => SourceAssetKey.Of(asset), StringComparer.Ordinal);
+            stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Online Battle Transition Render Stage"));
             // Only this camera can see these meshes. Render them on top of the old or new scene using their own canvas.
             stage.transform.position = new Vector3(4000f, 0f, 0f);
-            overlay = new GameObject("Online Battle Gate", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            overlay = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Online Battle Gate"), typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             try
             {
                 audio = overlay.AddComponent<AudioSource>();
                 audio.playOnAwake = false;
                 audio.spatialBlend = 0f;
 
-                camera = new GameObject("Transition Camera", typeof(Camera)).GetComponent<Camera>();
+                camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Transition Camera"), typeof(Camera)).GetComponent<Camera>();
                 camera.transform.SetParent(stage.transform, false);
                 camera.transform.localPosition = new Vector3(0f, 0f, -10f);
                 camera.depth = -100f;
@@ -84,7 +84,7 @@ namespace AstralOath.Client.BattleScene
                 canvas = overlay.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 32700;
-                picture = new GameObject("Native Gate Frame", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                picture = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native Gate Frame"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
                 var rect = picture.rectTransform;
                 rect.SetParent(overlay.transform, false);
                 rect.anchorMin = Vector2.zero;
@@ -96,9 +96,9 @@ namespace AstralOath.Client.BattleScene
                 foreach (var effect in assets.skeletons)
                 {
                     var player = factory.Create(effect.CreateSource(InverseScale), stage.transform);
-                    player.Root.name = effect.page.name;
+                    player.Root.name = SourceAssetKey.Of(effect.page);
                     player.Root.SetActive(false);
-                    players.Add(effect.page.name, player);
+                    players.Add(SourceAssetKey.Of(effect.page), player);
                 }
                 Object.DontDestroyOnLoad(stage);
                 Object.DontDestroyOnLoad(overlay);
@@ -182,7 +182,7 @@ namespace AstralOath.Client.BattleScene
 
         private void AddParticle(JObject row, TextAsset source)
         {
-            var anchor = new GameObject("Native transition particle anchor").transform;
+            var anchor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native transition particle anchor")).transform;
             anchor.SetParent(stage.transform, false);
             string[] scale = ((string)row["scale"] ?? "1,1").Split(',');
             anchor.localScale = new Vector3(Parse(scale[0], 1f), scale.Length > 1 ? Parse(scale[1], 1f) : 1f, 1f);

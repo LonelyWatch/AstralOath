@@ -1,4 +1,16 @@
 """Extract only the 100 anonymous defense observations from the July 2020 Global ladder."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 from collections import Counter
 from hashlib import sha256
@@ -64,15 +76,15 @@ def main():
     parser.add_argument("--output", type=Path, default=DEST)
     args = parser.parse_args()
     if args.html:
-        page = args.html.read_bytes()
+        page = __name_paths.read_path(args.html).read_bytes()
     else:
         with urlopen(URL, timeout=30) as response:
             page = response.read()
     data = extract(page)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
+    __name_paths.write_path(args.output.parent).mkdir(parents=True, exist_ok=True)
     lines = [json.dumps(row, ensure_ascii=False) for row in data.pop("observations")]
     header = json.dumps(data, ensure_ascii=False, indent=2)[:-2]
-    args.output.write_text(header + ',\n  "observations": [\n    ' + ",\n    ".join(lines) + "\n  ]\n}\n", encoding="utf-8")
+    __name_paths.write_path(args.output).write_text(header + ',\n  "observations": [\n    ' + ",\n    ".join(lines) + "\n  ]\n}\n", encoding="utf-8")
     print(f"100 defenses / 400 slots / {data['rowsSha256']}")
 
 

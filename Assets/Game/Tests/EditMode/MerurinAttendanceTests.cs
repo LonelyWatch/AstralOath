@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Linq;
 using System.IO;
 using System.Threading;
@@ -20,9 +22,9 @@ namespace AstralOath.Client.Tests
             Assert.That(board, Is.Not.Null);
             var binding = board.GetComponent<BindingMap>();
             foreach (var day in Enumerable.Range(1, 28))
-                Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(binding.Require<BindingMap>("day"+day).gameObject),
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(binding.Require<BindingMap>("day"+day).gameObject)),
                     Is.EqualTo(folder + "MerurinAttendanceDay.prefab"));
-            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(binding.Require<BindingMap>("itemTooltip").gameObject),
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(binding.Require<BindingMap>("itemTooltip").gameObject)),
                 Is.EqualTo("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab"));
             var art = AssetDatabase.LoadAssetAtPath<MerurinAttendanceArt>("Assets/Game/Modules/Home/Res/Attendance/MerurinAttendanceArt.asset");
             Assert.That(art.icons.Length, Is.EqualTo(11));

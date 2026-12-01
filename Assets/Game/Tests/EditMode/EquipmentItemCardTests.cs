@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
 using System;
 using System.IO;
 using AstralOath.Client.Common;
@@ -59,7 +62,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(set.rect.width / quality.rect.width, Is.EqualTo(44f / 96f).Within(.005f));
                 Assert.That(((RectTransform)avatar.transform).rect.width / quality.rect.width,
                     Is.EqualTo(.50f).Within(.005f));
-                Assert.That(avatar.Require<Image>("frame").sprite.name, Is.EqualTo("_hero_s_frame_ally"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(avatar.Require<Image>("frame").sprite), Is.EqualTo("_hero_s_frame_ally"));
                 Assert.That(avatar.Require<Image>("portrait").GetComponentInParent<Mask>(true), Is.Not.Null);
                 var binder = new EquipmentItemCardBinder(map);
                 var icon = LoadGear("icon_eq_weapon_arena026");
@@ -99,8 +102,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(map.Require<Image>("setIcon").sprite, Is.SameAs(set));
                 Assert.That(map.Require<Image>("statIcon").sprite, Is.SameAs(stat));
                 Assert.That(map.Require<Image>("wearerIcon").enabled, Is.True);
-                Assert.That(map.Require<Image>("highlight").sprite.name, Is.EqualTo("_select"));
-                Assert.That(map.Require<Image>("selectedPlate").sprite.name, Is.EqualTo("cm_item_slot_select"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("highlight").sprite), Is.EqualTo("_select"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("selectedPlate").sprite), Is.EqualTo("cm_item_slot_select"));
                 var artwork = map.Require<Image>("icon").rectTransform.rect;
                 Assert.That(artwork.width / artwork.height, Is.EqualTo(1).Within(.02));
 
@@ -123,8 +126,8 @@ namespace AstralOath.Client.Tests
             const int width = 360, height = 240;
             var target = RenderTexture.GetTemporary(width, height, 24);
             var previousTarget = RenderTexture.active;
-            var cameraObject = new GameObject("Equipment card camera", typeof(Camera));
-            var canvasObject = new GameObject("Equipment card canvas", typeof(RectTransform), typeof(Canvas));
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Equipment card camera"), typeof(Camera));
+            var canvasObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Equipment card canvas"), typeof(RectTransform), typeof(Canvas));
             var image = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {

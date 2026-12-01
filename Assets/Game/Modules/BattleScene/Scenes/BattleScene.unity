@@ -132,7 +132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4931079}
   m_Layer: 0
-  m_Name: 01 Front
+  m_Name: N01Front
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164,7 +164,7 @@ GameObject:
   m_Component:
   - component: {fileID: 51089405}
   m_Layer: 0
-  m_Name: 02 Lower
+  m_Name: N02Lower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -196,7 +196,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: "\u8D5B\u897F\u8389\u4E9A [c1002]"
+      value: C1002
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -296,7 +296,7 @@ GameObject:
   - component: {fileID: 214042781}
   - component: {fileID: 214042780}
   m_Layer: 0
-  m_Name: Event System
+  m_Name: EventSystem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -362,7 +362,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: "\u5E2D\u53EF [c1004]"
+      value: C1004
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -468,7 +468,7 @@ GameObject:
   m_Component:
   - component: {fileID: 324367648}
   m_Layer: 0
-  m_Name: 04 Rear
+  m_Name: N04Rear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -500,7 +500,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: "\u7EEE\u4E16 [c1006]"
+      value: C1006
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -606,7 +606,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: "\u7EF4\u5FB7\u745E [c1007]"
+      value: C1007
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -712,7 +712,7 @@ GameObject:
   m_Component:
   - component: {fileID: 527340105}
   m_Layer: 0
-  m_Name: 01 Front
+  m_Name: N01Front
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -744,7 +744,7 @@ GameObject:
   m_Component:
   - component: {fileID: 528858433}
   m_Layer: 0
-  m_Name: 03 Upper
+  m_Name: N03Upper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -776,7 +776,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: Mercedes [c1005]
+      value: MercedesC1005
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -874,7 +874,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: Ras [c1001]
+      value: RasC1001
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -972,7 +972,7 @@ GameObject:
   m_Component:
   - component: {fileID: 820170776}
   m_Layer: 0
-  m_Name: 04 Rear
+  m_Name: N04Rear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1004,7 +1004,7 @@ GameObject:
   m_Component:
   - component: {fileID: 997841219}
   m_Layer: 0
-  m_Name: 03 Upper
+  m_Name: N03Upper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1072,7 +1072,7 @@ GameObject:
   - component: {fileID: 1135008494}
   - component: {fileID: 1554767825}
   m_Layer: 0
-  m_Name: Battle Camera
+  m_Name: BattleCamera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1228,7 +1228,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: Angelica [c1062]
+      value: AngelicaC1062
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -1327,7 +1327,7 @@ GameObject:
   - component: {fileID: 1399594667}
   - component: {fileID: 1399594666}
   m_Layer: 0
-  m_Name: Frame Camera
+  m_Name: FrameCamera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1409,7 +1409,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1213000639887007246, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_Name
-      value: "\u841D\u5B63 [c1003]"
+      value: C1003
       objectReference: {fileID: 0}
     - target: {fileID: 1851795358032210222, guid: 6dfb263dfd8ce1b47881660b13bb0fef, type: 3}
       propertyPath: m_LocalScale.x
@@ -1523,7 +1523,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1583744382}
   m_Layer: 0
-  m_Name: 02 Lower
+  m_Name: N02Lower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1719,7 +1719,7 @@ GameObject:
   - component: {fileID: 1820183974}
   - component: {fileID: 1820183973}
   m_Layer: 0
-  m_Name: Battle Canvas
+  m_Name: BattleCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

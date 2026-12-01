@@ -21,19 +21,19 @@ namespace AstralOath.Tests
 
         [SetUp] public void Create()
         {
-            root = new GameObject("Cut-in curtain");
-            camera = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>();
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cut-in curtain"));
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera"), typeof(Camera)).GetComponent<Camera>();
             camera.transform.SetParent(root.transform);
             camera.orthographic = true;
             camera.orthographicSize = 5f;
             camera.aspect = 16f / 9f;
             camera.transform.position = new Vector3(0, 0, -10);
-            actor = new GameObject("Actor", typeof(MeshRenderer)).GetComponent<MeshRenderer>();
+            actor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor"), typeof(MeshRenderer)).GetComponent<MeshRenderer>();
             actor.transform.SetParent(root.transform);
-            hud = new GameObject("HUD", typeof(Canvas)).GetComponent<Canvas>();
+            hud = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("HUD"), typeof(Canvas)).GetComponent<Canvas>();
             hud.transform.SetParent(root.transform);
             hud.sortingOrder = 100;
-            pause = new GameObject("Pause", typeof(Canvas)).GetComponent<Canvas>();
+            pause = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Pause"), typeof(Canvas)).GetComponent<Canvas>();
             pause.transform.SetParent(root.transform);
             pause.sortingOrder = 31000;
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, AstralOath.Client.BattleScene", true);
@@ -61,16 +61,16 @@ namespace AstralOath.Tests
         [TestCase("Enemies", 1f, 0f)]
         public void CutinFrameFacesFromTheLocalCastersSide(string side, float left, float right)
         {
-            var units = new GameObject("Units").transform;
+            var units = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             units.SetParent(root.transform);
-            var team = new GameObject(side).transform;
+            var team = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(side)).transform;
             team.SetParent(units);
-            var slot = new GameObject("Slot").transform;
+            var slot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Slot")).transform;
             slot.SetParent(team);
             actor.transform.SetParent(slot);
             actor.gameObject.AddComponent(Type.GetType("AstralOath.Client.BattleScene.BattlePreviewActor, AstralOath.Client.BattleScene", true));
             Call("PlayCutin", asset);
-            var mesh = camera.GetComponentsInChildren<MeshRenderer>().Single(item => item.name.StartsWith("CUTIN "))
+            var mesh = camera.GetComponentsInChildren<MeshRenderer>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "))
                 .GetComponent<MeshFilter>().sharedMesh;
             CollectionAssert.AreEqual(new[] { new Vector2(left, 0f), new Vector2(right, 0f),
                 new Vector2(right, 1f), new Vector2(left, 1f) }, mesh.uv);
@@ -118,7 +118,7 @@ namespace AstralOath.Tests
         public void OnlyOpaqueBlackUsesTheSourceCutinBlend(string color, float opacity, bool black)
         {
             Call("PlayCutinWithNode", asset, new JObject { ["curtain_color"] = color, ["curtain_opacity"] = opacity });
-            var frame = camera.GetComponentsInChildren<MeshRenderer>().Single(item => item.name.StartsWith("CUTIN "));
+            var frame = camera.GetComponentsInChildren<MeshRenderer>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "));
             Assert.That(frame.sharedMaterial.shader.name,
                 Is.EqualTo(black ? "AstralOath/CharacterCutinBlack" : "AstralOath/CharacterLabUnlit"));
         }

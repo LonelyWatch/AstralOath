@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -33,14 +39,14 @@ namespace AstralOath.Client.Tests
             snapshot = BattlePreviewFactory.Create("readiness-test", 271828UL, catalog).Snapshot;
             var sprites = AssetDatabase.FindAssets("t:Sprite", new[] { Module + "Res/Textures/Hud" })
                 .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Sprite>)
-                .Where(sprite => sprite).GroupBy(sprite => sprite.name).ToDictionary(group => group.Key, group => group.First());
+                .Where(sprite => sprite).GroupBy(sprite => global::AstralOath.Client.Common.SourceAssetKey.Of(sprite)).ToDictionary(group => group.Key, group => group.First());
             hudType = typeof(BattleHud).Assembly.GetType("AstralOath.Client.BattleScene.BattleTurnHud", true);
             turnHud = Activator.CreateInstance(hudType, PrivateInstance, null,
                 new object[] { root.GetComponent<BindingMap>(), (Func<BattleUnitSnapshot, string>)(unit => unit.NameKey), sprites, null }, null);
             Invoke("Refresh", snapshot);
             Invoke("Tick", 2f);
-            portraits = root.transform.Find("Combat Readiness/Live Readiness/Readiness Portraits");
-            details = root.transform.Find("Combat Readiness/Live Readiness/Readiness Details");
+            portraits = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Portraits"));
+            details = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details"));
         }
 
         [Test]
@@ -56,10 +62,10 @@ namespace AstralOath.Client.Tests
         {
             var ally = snapshot.Units.First(unit => unit.Slot.Side == BattleSide.Ally);
             var enemy = snapshot.Units.First(unit => unit.Slot.Side == BattleSide.Enemy);
-            var allyRing = portraits.Find(ally.InstanceId + "/Frame").GetComponent<Image>();
-            var enemyRing = portraits.Find(enemy.InstanceId + "/Frame").GetComponent<Image>();
-            var enemyFace = portraits.Find(enemy.InstanceId + "/Face").GetComponent<Image>();
-            var acting = portraits.Find(snapshot.CurrentActorId + "/Current Turn").GetComponent<Image>();
+            var allyRing = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(ally.InstanceId + "/Frame")).GetComponent<Image>();
+            var enemyRing = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(enemy.InstanceId + "/Frame")).GetComponent<Image>();
+            var enemyFace = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(enemy.InstanceId + "/Face")).GetComponent<Image>();
+            var acting = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(snapshot.CurrentActorId + "/Current Turn")).GetComponent<Image>();
             Assert.That(allyRing.color, Is.EqualTo(Color.white));
             Assert.That(enemyRing.color.r, Is.GreaterThan(enemyRing.color.g * 4f));
             Assert.That(enemyRing.sprite, Is.EqualTo(allyRing.sprite));
@@ -67,11 +73,11 @@ namespace AstralOath.Client.Tests
             var ringColor = enemyRing.color;
 
             Invoke("PlayReadinessHit", enemy.InstanceId);
-            var hit = portraits.Find(enemy.InstanceId + "/Hit Flash")?.GetComponent<Image>();
+            var hit = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(enemy.InstanceId + "/Hit Flash"))?.GetComponent<Image>();
             Assert.That(hit, Is.Not.Null, "The native impact covers the face in a solid red disc.");
             Assert.That(hit.color, Is.EqualTo(Color.red));
             Assert.That(hit.enabled, Is.True);
-            Assert.That(portraits.Find(ally.InstanceId + "/Hit Flash").GetComponent<Image>().enabled, Is.False);
+            Assert.That(portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(ally.InstanceId + "/Hit Flash")).GetComponent<Image>().enabled, Is.False);
             Assert.That(enemyRing.color, Is.EqualTo(ringColor));
             var shaken = enemyRing.transform.parent.localPosition;
             Invoke("Tick", 0f);
@@ -88,7 +94,7 @@ namespace AstralOath.Client.Tests
         public void ReadinessGainLiftsOnlyTheAffectedPortraitAndReturnsToItsTrack()
         {
             string id = snapshot.Units.First(unit => unit.InstanceId != snapshot.CurrentActorId).InstanceId;
-            var portrait = (RectTransform)portraits.Find(id);
+            var portrait = (RectTransform)portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(id));
             Invoke("SetReadiness", id, 1000);
             Invoke("Tick", 2f);
             Assert.That(portrait.localScale, Is.EqualTo(Vector3.one));
@@ -115,10 +121,10 @@ namespace AstralOath.Client.Tests
         [Test]
         public void OpeningReadinessDetailsMovesPortraitsBeforeFadingInTheLeftBackground()
         {
-            var toggle = root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button").GetComponent<GameButton>();
+            var toggle = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button")).GetComponent<GameButton>();
             toggle.onClick.Invoke();
-            var background = details.Find("Details Background").GetComponent<Image>();
-            var rows = details.Find("Rows").GetComponent<CanvasGroup>();
+            var background = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Details Background")).GetComponent<Image>();
+            var rows = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows")).GetComponent<CanvasGroup>();
             Assert.That(rows, Is.Not.Null);
             Assert.That(rows.alpha, Is.Zero);
             Assert.That(background.color.a, Is.Zero);
@@ -127,7 +133,7 @@ namespace AstralOath.Client.Tests
             Assert.That(rows.alpha, Is.EqualTo(1));
             Assert.That(background.color.a, Is.GreaterThan(.95f));
             Assert.That(portraits.gameObject.activeInHierarchy, Is.False);
-            Assert.That(details.Find("Close Surface").GetComponent<Image>().color.a, Is.Zero);
+            Assert.That(details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Close Surface")).GetComponent<Image>().color.a, Is.Zero);
             toggle.onClick.Invoke();
             Assert.That(details.gameObject.activeSelf, Is.False);
             Assert.That(portraits.gameObject.activeInHierarchy, Is.True);
@@ -163,8 +169,8 @@ namespace AstralOath.Client.Tests
             var badgeArt = AssetDatabase.LoadAssetAtPath<Sprite>(Module + "Res/Textures/Hud/game_hud_target2.png");
             var digit = AssetDatabase.LoadAssetAtPath<Sprite>($"{Module}Res/Textures/Hud/itxt_num{initialRank}_b.png");
             Invoke("ShowTargetNumber", targets[0].InstanceId, badgeArt, digit);
-            Assert.That(portraits.Find(targets[0].InstanceId + "/Target Number/Number").GetComponent<Image>().sprite, Is.SameAs(digit));
-            Assert.That(portraits.Find(targets[1].InstanceId + "/Target Number").gameObject.activeSelf, Is.False);
+            Assert.That(portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(targets[0].InstanceId + "/Target Number/Number")).GetComponent<Image>().sprite, Is.SameAs(digit));
+            Assert.That(portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(targets[1].InstanceId + "/Target Number")).gameObject.activeSelf, Is.False);
 
             Invoke("SetReadiness", targets[0].InstanceId, 9900);
             Assert.That(Invoke("GetTargetRank", targets[0].InstanceId), Is.EqualTo(1));
@@ -176,11 +182,11 @@ namespace AstralOath.Client.Tests
         public void HiddenDetailsWaitUntilOpenedBeforeRebuildingRows()
         {
             string id = snapshot.Units.First(unit => unit.InstanceId != snapshot.CurrentActorId).InstanceId;
-            var toggle = root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button").GetComponent<GameButton>();
+            var toggle = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button")).GetComponent<GameButton>();
             toggle.onClick.Invoke();
-            var label = details.Find("Rows/" + id + "/Readiness").GetComponent<GameText>();
+            var label = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/" + id + "/Readiness")).GetComponent<GameText>();
             string before = label.text;
-            details.Find("Close Surface").GetComponent<GameButton>().onClick.Invoke();
+            details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Close Surface")).GetComponent<GameButton>().onClick.Invoke();
             Invoke("SetReadiness", id, before.Contains("53") ? 6100 : 5300);
             Assert.That(label.text, Is.EqualTo(before), "Closed details should not rebuild text or icons during turn handoffs.");
             toggle.onClick.Invoke();
@@ -190,11 +196,11 @@ namespace AstralOath.Client.Tests
         [Test]
         public void ExpandedBackdropUsesTheOriginalTranslucentGradientBand()
         {
-            root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button")
+            root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button"))
                 .GetComponent<GameButton>().onClick.Invoke();
             Invoke("Tick", 2f);
-            var image = details.Find("Details Background").GetComponent<Image>();
-            Assert.That(image.sprite.name, Is.EqualTo("_grow_s_white"));
+            var image = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Details Background")).GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite), Is.EqualTo("_grow_s_white"));
             Assert.That(image.type, Is.EqualTo(Image.Type.Sliced));
             Assert.That(image.sprite.border, Is.EqualTo(new Vector4(6, 74, 6, 32)));
             Assert.That(image.rectTransform.localEulerAngles.z, Is.EqualTo(90f).Within(.01f));
@@ -206,16 +212,16 @@ namespace AstralOath.Client.Tests
         [Test]
         public void DetailsUsesOriginalRowStructureAndOutsideClickClosesIt()
         {
-            var button = root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button").GetComponent<GameButton>();
+            var button = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button")).GetComponent<GameButton>();
             button.onClick.Invoke();
             Assert.That(details.gameObject.activeSelf, Is.True);
-            var row = details.Find("Rows/" + snapshot.CurrentActorId);
+            var row = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/" + snapshot.CurrentActorId));
             Assert.That(row, Is.Not.Null, "Original details expand the left portrait queue into rows.");
-            Assert.That(row.Find("Readiness").GetComponent<GameText>().text, Does.Contain("100"));
-            Assert.That(row.Find("Skill 1").GetComponent<Image>().sprite, Is.Not.Null);
-            Assert.That(row.Find("Skill 2").GetComponent<Image>().sprite, Is.Not.Null);
-            Assert.That(row.Find("Skill 3").GetComponent<Image>().sprite, Is.Not.Null);
-            details.Find("Close Surface").GetComponent<GameButton>().onClick.Invoke();
+            Assert.That(row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Readiness")).GetComponent<GameText>().text, Does.Contain("100"));
+            Assert.That(row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill 1")).GetComponent<Image>().sprite, Is.Not.Null);
+            Assert.That(row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill 2")).GetComponent<Image>().sprite, Is.Not.Null);
+            Assert.That(row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill 3")).GetComponent<Image>().sprite, Is.Not.Null);
+            details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Close Surface")).GetComponent<GameButton>().onClick.Invoke();
             Assert.That(details.gameObject.activeSelf, Is.False);
         }
 
@@ -225,7 +231,7 @@ namespace AstralOath.Client.Tests
             (turnHud as IDisposable)?.Dispose();
             var sprites = AssetDatabase.FindAssets("t:Sprite", new[] { Module + "Res/Textures/Hud" })
                 .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Sprite>)
-                .Where(sprite => sprite).GroupBy(sprite => sprite.name).ToDictionary(group => group.Key, group => group.First());
+                .Where(sprite => sprite).GroupBy(sprite => global::AstralOath.Client.Common.SourceAssetKey.Of(sprite)).ToDictionary(group => group.Key, group => group.First());
             var profile = AssetDatabase.LoadAssetAtPath<BattleUnitPresentationProfile>(Module + "Res/Configs/UnitPresentation.asset");
             object art = typeof(BattleUnitPresentationProfile).GetMethod("CreateStatusArt", PrivateInstance).Invoke(profile, null);
             BattleUnitSnapshot inspectedUnit = null;
@@ -251,10 +257,10 @@ namespace AstralOath.Client.Tests
             Invoke("Refresh", snapshot);
 
             var current = snapshot.GetUnit(snapshot.CurrentActorId);
-            details = root.transform.Find("Combat Readiness/Live Readiness/Readiness Details");
-            root.transform.Find("Combat Readiness/Live Readiness/Readiness Details Button").GetComponent<GameButton>().onClick.Invoke();
-            var row = details.Find("Rows/" + current.InstanceId);
-            var skillIcon = row.Find("Skill 2").GetComponent<Image>();
+            details = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details"));
+            root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button")).GetComponent<GameButton>().onClick.Invoke();
+            var row = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/" + current.InstanceId));
+            var skillIcon = row.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill 2")).GetComponent<Image>();
             Assert.That(skillIcon.raycastTarget, Is.True);
             skillIcon.GetComponent<GameLongPress>().Held.Invoke();
             Assert.That(inspectedUnit, Is.SameAs(current));
@@ -280,8 +286,8 @@ namespace AstralOath.Client.Tests
             var updated = WithStatus(BattleStatusKind.DefenseDown, 2, 7000);
             var update = rowView.GetType().GetMethod("Update", PrivateInstance);
             update.Invoke(rowView, new object[] { updated, current.ReadinessBp, true });
-            var statusIcon = row.Find("States/Status 1").GetComponent<Image>();
-            Assert.That(statusIcon.sprite.name, Is.EqualTo("stic_def_dn"));
+            var statusIcon = row.Find(global::AstralOath.Client.Core.NodeLabel.Path("States/Status 1")).GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(statusIcon.sprite), Is.EqualTo("stic_def_dn"));
             statusIcon.GetComponent<GameLongPress>().Held.Invoke();
             Assert.That(inspectedStatus, Is.SameAs(updated.GetStatus(BattleStatusKind.DefenseDown)));
             Assert.That(inspectedStatus.Strength, Is.EqualTo(7000));
@@ -295,7 +301,7 @@ namespace AstralOath.Client.Tests
             skillIcon.GetComponent<GameLongPress>().Held.Invoke();
             Assert.That(inspectedUnit, Is.SameAs(rebound));
 
-            details.Find("Close Surface").GetComponent<GameButton>().onClick.Invoke();
+            details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Close Surface")).GetComponent<GameButton>().onClick.Invoke();
             Assert.That(closed, Is.EqualTo(1));
         }
 
@@ -309,13 +315,13 @@ namespace AstralOath.Client.Tests
             };
             foreach (var unit in snapshot.Units.Where(unit => unit.DefinitionId == "preview.slime"))
             {
-                var face = portraits.Find(unit.InstanceId + "/Face").GetComponent<Image>();
-                Assert.That(face.sprite.name, Is.EqualTo(names[unit.Element]),
+                var face = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(unit.InstanceId + "/Face")).GetComponent<Image>();
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(face.sprite), Is.EqualTo(names[unit.Element]),
                     "The preview monster uses the original face matching its model skin, not a pet portrait.");
             }
         }
 
-        private float Position(string id) => ((RectTransform)portraits.Find(id)).anchoredPosition.y;
+        private float Position(string id) => ((RectTransform)portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(id))).anchoredPosition.y;
         private object Invoke(string method, params object[] args) => hudType.GetMethod(method, PrivateInstance).Invoke(turnHud, args);
 
         [TearDown]

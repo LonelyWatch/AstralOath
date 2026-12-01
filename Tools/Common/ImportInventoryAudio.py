@@ -1,4 +1,16 @@
 """Render the inventory UI events from the local, read-only FMOD banks."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import array
@@ -12,7 +24,7 @@ import tempfile
 import wave
 
 PROJECT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT / "Tools/BattleScene"))
+sys.path.insert(0, str(__name_paths.read_path(str(PROJECT / "Tools/BattleScene"))))
 from ImportPvpGateAudio import rendered
 from ImportArenaArt import guid, write
 
@@ -35,14 +47,14 @@ EVENTS = {
 
 
 def trimmed(data):
-    with wave.open(io.BytesIO(data)) as source:
+    with wave.open(__name_paths.read_path(io.BytesIO(data))) as source:
         samples = array.array("h", source.readframes(source.getnframes()))
     active = [i // 2 for i, value in enumerate(samples) if abs(value) > 12]
     if not active:
         raise ValueError("Empty UI event")
     first, last = max(0, active[0] - 8), active[-1] + 64
     output = io.BytesIO()
-    with wave.open(output, "wb") as writer:
+    with wave.open(__name_paths.write_path(output), "wb") as writer:
         writer.setparams((2, 2, 48000, 0, "NONE", ""))
         writer.writeframes(samples[first * 2:last * 2].tobytes())
     return output.getvalue(), last - first
@@ -54,11 +66,11 @@ def main():
     parser.add_argument("--probe", type=Path, default=PROJECT / ".artifacts/inventory-audio-tools/AudioProbe.dll")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    index = (args.raw / "sound/events.yml").read_text(encoding="utf-8-sig")
+    index = (__name_paths.read_path(args.raw / "sound/events.yml")).read_text(encoding="utf-8-sig")
     manifest = SOUNDS.parent / "Textures/ui-feedback-source.json"
-    original = manifest.read_text(encoding="utf-8-sig")
+    original = __name_paths.read_path(manifest).read_text(encoding="utf-8-sig")
     existing = json.loads(original)["audio"]
-    importer = (SOUNDS / "UiRosterScroll.wav.meta").read_text().split("AudioImporter:", 1)[1]
+    importer = (__name_paths.read_path(SOUNDS / "UiRosterScroll.wav.meta")).read_text().split("AudioImporter:", 1)[1]
     importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
     importer = "AudioImporter:" + importer.replace("compressionFormat: 1", "compressionFormat: 0")
     renderer = (PROJECT / ".tools/dotnet/dotnet.exe", args.probe.resolve())
@@ -77,8 +89,8 @@ def main():
             write(SOUNDS / name, pcm, args.check)
             meta = SOUNDS / (name + ".meta")
             identifier = guid(SOUNDS / name)
-            if meta.exists():
-                identifier = re.search(r"(?m)^guid: ([a-f0-9]{32})$", meta.read_text()).group(1)
+            if __name_paths.read_path(meta).exists():
+                identifier = re.search(r"(?m)^guid: ([a-f0-9]{32})$", __name_paths.read_path(meta).read_text()).group(1)
             write(meta, f"fileFormatVersion: 2\nguid: {identifier}\n{importer}".encode(), args.check)
             entries.append({"path": name, "event": "event:/" + event, "eventId": event_id, "bank": "sound/ui1.bank",
                             "sourceSamples": samples, "pcmFrames": frames, "sha256": hashlib.sha256(pcm).hexdigest()})
@@ -91,7 +103,7 @@ def main():
         audio = json.dumps(records, indent=2, ensure_ascii=False).replace("\n", "\n  ")
         original = re.sub(r'(?s)("audio": )\[.*?\n  \](,\n  "pulseFrameAtlas")',
                           lambda m: m[1] + audio + m[2], original, count=1)
-        manifest.write_text(original, encoding="utf-8", newline="\n")
+        __name_paths.write_path(manifest).write_text(original, encoding="utf-8", newline="\n")
     print(f"Verified {len(entries)} native UI event clips.")
 
 

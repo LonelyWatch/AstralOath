@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -326,8 +334,8 @@ namespace AstralOath.Client.Tests
             using var owner = new BindingScope(default);
             var assets = new Art();
             assets.Gate.SetResult(true);
-            var camera = new GameObject("Nameplate capture camera",typeof(Camera)).GetComponent<Camera>();
-            var canvas = new GameObject("Nameplate capture canvas",typeof(Canvas)).GetComponent<Canvas>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Nameplate capture camera"),typeof(Camera)).GetComponent<Camera>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Nameplate capture canvas"),typeof(Canvas)).GetComponent<Canvas>();
             var target = RenderTexture.GetTemporary(2464,1200,24);
             try
             {
@@ -351,7 +359,7 @@ namespace AstralOath.Client.Tests
                     yield return null;
                     Canvas.ForceUpdateCanvases();
                     var mark = view.ProfileAccountMark;
-                    Assert.That(mark.sprite.name,Is.EqualTo("account_tier3_icon"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite),Is.EqualTo("account_tier3_icon"));
                     Assert.That(view.Profile.fontSize,Is.EqualTo(24f*.77f*1.5f).Within(.01f));
                     Assert.That(view.Profile.characterSpacing,Is.LessThan(-2f));
                     var map=view.Root.GetComponent<BindingMap>();
@@ -393,8 +401,8 @@ namespace AstralOath.Client.Tests
             using var owner = new BindingScope(default);
             var assets = new Art();
             assets.Gate.SetResult(true);
-            var camera = new GameObject("Lobby resolution test", typeof(Camera)).GetComponent<Camera>();
-            var canvas = new GameObject("Lobby resolution canvas", typeof(Canvas)).GetComponent<Canvas>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Lobby resolution test"), typeof(Camera)).GetComponent<Camera>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Lobby resolution canvas"), typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = camera;
             canvas.planeDistance = 1f;
@@ -408,7 +416,7 @@ namespace AstralOath.Client.Tests
                 var binder = new HomeWindowBinder(view, locale, null, null, null, null);
                 using var page = new BindingScope(owner.Token);
                 binder.OpenAsync(page).GetAwaiter().GetResult();
-                var actor = view.Root.GetComponentsInChildren<RawImage>().Single(image => image.name == "Charlotte portrait");
+                var actor = view.Root.GetComponentsInChildren<RawImage>().Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format("Charlotte portrait"));
                 var target = (RenderTexture)actor.texture;
                 var portraitCamera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == target);
                 foreach (var height in new[] {1080, 2160, 1080})
@@ -489,7 +497,7 @@ namespace AstralOath.Client.Tests
             {
                 using var owner = new BindingScope(default);
                 using var services = new ServiceRegistry(owner.Token);
-                var canvas = new GameObject("Account pages", typeof(Canvas));
+                var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Account pages"), typeof(Canvas));
                 try
                 {
                     var assets = new Art();
@@ -499,8 +507,8 @@ namespace AstralOath.Client.Tests
                     services.Add(new GameServerEndpoint(server.Address.AbsoluteUri));
                     services.Add(new GameAccountSession("test-token-" + login, "p" + login, "Player", "c1001"));
                     server.InventoryVersion = login * 10;
-                    var open = new GameObject("Open", typeof(RectTransform), typeof(GameButton)).GetComponent<GameButton>();
-                    var status = new GameObject("Status", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
+                    var open = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Open"), typeof(RectTransform), typeof(GameButton)).GetComponent<GameButton>();
+                    var status = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Status"), typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
                     open.transform.SetParent(canvas.transform, false);
                     status.transform.SetParent(canvas.transform, false);
                     var context = new GameLaunchContext(services, owner, canvas.transform, open, status, status, "zh-Hans", "ja", false, true);
@@ -668,7 +676,7 @@ namespace AstralOath.Client.Tests
             using var page = new BindingScope(lifetime.Token);
             using var windows = new WindowCoordinator(lifetime.Token);
             using var api = new ArenaApi(server.Address, lifetime.Token, new GameAccountSession("sample-test-session", "test", "test", "c1001"));
-            var canvas = new GameObject("Directory cancellation", typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Directory cancellation"), typeof(Canvas));
             try
             {
                 var assets = new Art();
@@ -727,7 +735,7 @@ namespace AstralOath.Client.Tests
             using var owner = new BindingScope(default);
             using var services = new ServiceRegistry(owner.Token);
             using var entry = new FoundationEntry();
-            var canvas = new GameObject("Prepared home test", typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Prepared home test"), typeof(Canvas));
             if (gm)
             {
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -741,17 +749,17 @@ namespace AstralOath.Client.Tests
             services.Add<ISceneAssetService>(assets);
             services.Add(new GameServerEndpoint(server.Address.AbsoluteUri));
             services.Add(new GameAccountSession("sample-test-session", "test", "test", "c1001"));
-            var status = new GameObject("Status", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
-            var open = new GameObject("Open", typeof(RectTransform), typeof(GameButton)).GetComponent<GameButton>();
+            var status = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Status"), typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
+            var open = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Open"), typeof(RectTransform), typeof(GameButton)).GetComponent<GameButton>();
             open.transform.SetParent(canvas.transform, false);
             status.transform.SetParent(canvas.transform, false);
             BindingMap Page(string name) => canvas.GetComponentsInChildren<BindingMap>(true)
-                .SingleOrDefault(v => v.name == name || v.name == name + "(Clone)");
+                .SingleOrDefault(v => v.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || v.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
             try
             {
                 var start = entry.StartAsync(new GameLaunchContext(services, owner, canvas.transform, open, status, status, "zh-Hans", "ja", false, true));
                 yield return null;
-                var cover = GameObject.Find("Home loading curtain");
+                var cover = GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("Home loading curtain"));
                 Assert.That(cover, Is.Not.Null, "The admitted player must see black while the first load is pending.");
                 Assert.That(cover.GetComponent<Image>().color, Is.EqualTo(Color.black));
                 Assert.That(cover.GetComponent<Image>().raycastTarget, Is.True);
@@ -786,7 +794,7 @@ namespace AstralOath.Client.Tests
                     }
                 }
                 yield return new WaitUntil(() => start.IsCompleted);
-                Assert.That(GameObject.Find("Home loading curtain"), Is.Null);
+                Assert.That(GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("Home loading curtain")), Is.Null);
                 if (cancel || fail) { Assert.That(start.IsCanceled || start.IsFaulted, Is.True); yield break; }
                 start.GetAwaiter().GetResult();
                 Assert.That(Page("HomeWindow").gameObject.activeInHierarchy, Is.True);

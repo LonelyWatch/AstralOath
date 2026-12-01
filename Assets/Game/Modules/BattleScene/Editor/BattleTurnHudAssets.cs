@@ -1,3 +1,5 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -15,8 +17,8 @@ namespace AstralOath.Client.BattleScene.Editor
             foreach (string file in Directory.GetFiles(Folder, "*.png"))
             {
                 string path = file.Replace('\\', '/');
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                bool gradient = Path.GetFileName(path) == "_grow_s_white.png";
+                var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(path);
+                bool gradient = Path.GetFileName(global::AstralOath.Editor.AssetNamePaths.OriginalNative(path)) == "_grow_s_white.png";
                 // inbattle_order_detail.csb stretches (6,32,8,7), measured from the PNG's top-left.
                 var gradientBorder = new Vector4(6, 74, 6, 32);
                 if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single &&

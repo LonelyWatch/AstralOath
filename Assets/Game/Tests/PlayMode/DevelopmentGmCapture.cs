@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -115,7 +123,7 @@ namespace AstralOath.Client.Tests
             var canvas = root.GetComponent<Canvas>();
             var oldMode = canvas.renderMode;
             var oldCamera = canvas.worldCamera;
-            var camera = oldCamera ? oldCamera : new GameObject("GM capture", typeof(Camera)).GetComponent<Camera>();
+            var camera = oldCamera ? oldCamera : new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GM capture"), typeof(Camera)).GetComponent<Camera>();
             var oldTarget = camera.targetTexture;
             var oldDistance = canvas.planeDistance;
             var target = RenderTexture.GetTemporary(1440, 810, 24);

@@ -1,4 +1,16 @@
 """Import the World Arena gate and entry effects from their original dependency closure."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import json
@@ -7,7 +19,7 @@ import sys
 
 from ImportHudEffects import MODULE, RAW_DIRECTORY, TOOLS, collect, json_bytes
 
-sys.path.insert(0, str(TOOLS / "Arena"))
+sys.path.insert(0, str(__name_paths.read_path(str(TOOLS / "Arena"))))
 from ImportArenaArt import metadata, texture_importer, write
 
 OUTPUT = MODULE / "Res/Effects/PvpGate"
@@ -24,24 +36,25 @@ FOLDER_IMPORTER = "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n"
 
 
 def import_gate(source, check):
-    payloads = collect(source, roots=ROOTS)
+    payloads = collect(source, roots=ROOTS, output=OUTPUT)
     manifest = json.loads(payloads["source.json"])
     for entry in manifest["files"]:
-        relative = entry["asset"]
+        relative = __name_paths.logical_asset_path(OUTPUT, entry["asset"])
         if relative not in SHARED_PARTICLES:
             continue
         shared = OUTPUT.parent / "Hud" / relative
         write(shared, payloads.pop(relative), check=True)
-        entry["asset"] = "../Hud/" + relative
+        entry["asset"] = __name_paths.asset_path(OUTPUT, "../Hud/" + relative)
     for entry in manifest["files"]:
         entry["dependencies"] = [
-            "../Hud/" + relative if relative in SHARED_PARTICLES else relative
+            __name_paths.asset_path(OUTPUT, "../Hud/" + __name_paths.logical_asset_path(OUTPUT, relative))
+            if __name_paths.logical_asset_path(OUTPUT, relative) in SHARED_PARTICLES else relative
             for relative in entry["dependencies"]
         ]
     payloads["source.json"] = json_bytes(manifest)
     for folder in (OUTPUT, OUTPUT / "Particles"):
         if not check:
-            folder.mkdir(parents=True, exist_ok=True)
+            __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
         metadata(folder, check, FOLDER_IMPORTER)
     for relative, payload in payloads.items():
         path = OUTPUT / relative

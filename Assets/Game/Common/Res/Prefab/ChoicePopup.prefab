@@ -564,7 +564,7 @@ GameObject:
   - component: {fileID: 5939751310054814764}
   - component: {fileID: 3420302361598965032}
   m_Layer: 0
-  m_Name: Check Frame
+  m_Name: CheckFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

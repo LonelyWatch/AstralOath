@@ -1,4 +1,9 @@
 #if UNITY_EDITOR
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -87,11 +92,11 @@ namespace AstralOath.Client.Tests
             {
                 var potion=inventory.GetAwaiter().GetResult().items.Single(i=>i.action==sample.Item1);
                 var hero=snapshot.GetAwaiter().GetResult().heroes.Single(h=>h.templateId==sample.Item2);
-                ClickVisibleCenter(Rows(bag).Single(r=>r.name==potion.itemId),"select");
+                ClickVisibleCenter(Rows(bag).Single(r=>r.name==global::AstralOath.Client.Core.NodeLabel.Format(potion.itemId)),"select");
                 ClickVisibleCenter(bag,"use");
-                yield return Wait(()=>picker.gameObject.activeInHierarchy && Rows(picker).Any(r=>r.name==hero.instanceId),"Reference candidate is missing.");
+                yield return Wait(()=>picker.gameObject.activeInHierarchy && Rows(picker).Any(r=>r.name==global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId)),"Reference candidate is missing.");
                 yield return new WaitForSecondsRealtime(.23f);
-                ClickVisibleCenter(Rows(picker).Single(r=>r.name==hero.instanceId),"choose");
+                ClickVisibleCenter(Rows(picker).Single(r=>r.name==global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId)),"choose");
                 yield return Wait(()=>picker.Require<RawImage>("live").texture,"Reference live portrait is missing.");
                 var ranks=api.FetchGrowthAsync(hero.instanceId,scope.Token);
                 yield return Wait(()=>ranks.IsCompleted,"Reference hero skill ranks did not load.");
@@ -103,14 +108,15 @@ namespace AstralOath.Client.Tests
                 yield return Wait(()=>Shows(expected),"Shared skill corners do not show this hero's own ranks.");
                 if(sample.Item1=="awaken")
                 {
-                    var second=Rows(picker).First(row=>row.name!=hero.instanceId);
-                    var secondState=api.FetchGrowthAsync(second.name,scope.Token);
+                    var second=Rows(picker).First(row=>row.name!=global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId));
+                    string secondId=InstanceIdForRow(second.name,snapshot.GetAwaiter().GetResult().heroes.Select(item=>item.instanceId));
+                    var secondState=api.FetchGrowthAsync(secondId,scope.Token);
                     yield return Wait(()=>secondState.IsCompleted,"Could not read the second candidate.");
                     var zero=secondState.GetAwaiter().GetResult().skills.Select(skill=>skill.rank).ToArray();
                     Assert.That(zero,Is.EqualTo(new[]{0,0,0}));
                     ClickVisibleCenter(second,"choose");
                     Assert.That(Shows(zero),"The previous hero's nonzero corners must clear immediately.");
-                    ClickVisibleCenter(Rows(picker).Single(row=>row.name==hero.instanceId),"choose");
+                    ClickVisibleCenter(Rows(picker).Single(row=>row.name==global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId)),"choose");
                     yield return Wait(()=>Shows(expected),"A superseded selection changed the current skill ranks.");
                 }
                 yield return new WaitForSecondsRealtime(.32f);

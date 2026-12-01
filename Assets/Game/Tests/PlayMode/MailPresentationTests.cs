@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -60,14 +68,14 @@ namespace AstralOath.Client.Tests
             public readonly GameObject root;public readonly BindingScope scope=new BindingScope(CancellationToken.None);public readonly MailWindow view;public readonly MailWindowBinder binder;
             public Page(MailSession session)
             {
-                root=new GameObject("Controlled Mail presentation",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=1000;
+                root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Controlled Mail presentation"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=1000;
                 var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
                 var registry=new UIViewRegistry();registry.Register<MailWindow>();view=registry.CreateAsync<MailWindow>(new Assets(),root.transform,scope).GetAwaiter().GetResult();
                 binder=new MailWindowBinder(view,scope,null,session,()=>{},(_,__)=>Task.CompletedTask);binder.InitializeAsync(scope.Token).GetAwaiter().GetResult();
             }
             public T Get<T>(string key)where T:Object=>view.Map.Require<T>(key);
             public void Click(string key){var b=Get<GameButton>(key);Assert.That(b.interactable&&b.gameObject.activeInHierarchy,Is.True,key);b.onClick.Invoke();}
-            public void Row(string id){var child=Get<ScrollRect>("scroll").content.Cast<Transform>().First(t=>t.name=="Mail "+id);child.GetComponent<BindingMap>().Require<GameButton>("action").onClick.Invoke();}
+            public void Row(string id){var child=Get<ScrollRect>("scroll").content.Cast<Transform>().First(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Mail "+id));child.GetComponent<BindingMap>().Require<GameButton>("action").onClick.Invoke();}
             public void Dispose(){scope.Dispose();Object.Destroy(root);}
         }
         [UnityTest,Timeout(60000)]
@@ -121,7 +129,7 @@ namespace AstralOath.Client.Tests
         internal static IEnumerator Frame(GameObject root,string name,int width,int height,string captureDirectoryVariable="ASTRAL_MAIL_CAPTURE_DIR")
         {
             string folder=Environment.GetEnvironmentVariable(captureDirectoryVariable);if(string.IsNullOrEmpty(folder))yield break;Directory.CreateDirectory(folder);
-            var canvas=root.GetComponent<Canvas>();var camera=new GameObject("Mail capture camera",typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
+            var canvas=root.GetComponent<Canvas>();var camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Mail capture camera"),typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
             try{camera.targetTexture=target;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;Canvas.ForceUpdateCanvases();yield return null;camera.Render();RenderTexture.active=target;frame.ReadPixels(new Rect(0,0,width,height),0,0);frame.Apply();File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());}
             finally{canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.worldCamera=null;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);Object.Destroy(frame);Object.Destroy(camera.gameObject);}
         }

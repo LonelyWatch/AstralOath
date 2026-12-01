@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using UnityEditor;
@@ -19,7 +20,7 @@ namespace AstralOath.Client.Tests
             int count = 0;
             foreach (var map in prefab.GetComponentsInChildren<BindingMap>(true))
             {
-                if (map.name != "MailEntry") continue;
+                if (map.name != global::AstralOath.Client.Core.NodeLabel.Format("MailEntry")) continue;
                 Assert.That(map.Require<GameButton>("button"), Is.Not.Null);
                 Assert.That(map.Require<GameText>("count"), Is.Not.Null);
                 Assert.That(map.Require<GameObject>("counter"), Is.Not.Null);

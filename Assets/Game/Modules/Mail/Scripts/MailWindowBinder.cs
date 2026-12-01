@@ -117,7 +117,7 @@ namespace AstralOath.Client.Mail
             var template=Get<GameObject>("row");
             foreach(var letter in letters)
             {
-                var row=Object.Instantiate(template,template.transform.parent,false);row.name="Mail "+letter.deliveryId;row.SetActive(true);rows.Add(row);
+                var row=Object.Instantiate(template,template.transform.parent,false);row.name=global::AstralOath.Client.Core.NodeLabel.Format("Mail "+letter.deliveryId);row.SetActive(true);rows.Add(row);
                 var map=row.GetComponent<BindingMap>();
                 map.Require<GameText>("sender").text=letter.senderName ?? "";
                 map.Require<GameText>("title").text=letter.title ?? "";
@@ -234,7 +234,7 @@ namespace AstralOath.Client.Mail
                 if(!Closed&&await LoadAsync()&&!Closed)Message(error.Code=="no_eligible_mail"?"noEligible":error.Code);
             }
             catch(Exception error) when(IsRequestError(error)) {if(!Closed)Message("retry");}
-            finally {submitting=false;if(!Closed){OnSummary(session.Summary);foreach(var row in rows)if(row){var b=row.GetComponent<BindingMap>().Require<GameButton>("action");b.interactable=!history||letters.FirstOrDefault(m=>row.name=="Mail "+m.deliveryId)?.letterType=="gm";}}}
+            finally {submitting=false;if(!Closed){OnSummary(session.Summary);foreach(var row in rows)if(row){var b=row.GetComponent<BindingMap>().Require<GameButton>("action");b.interactable=!history||letters.FirstOrDefault(m=>row.name==global::AstralOath.Client.Core.NodeLabel.Format("Mail "+m.deliveryId))?.letterType=="gm";}}}
         }
         private void ShowReceipt(MailClaimReceipt receipt,bool bulk)
         {

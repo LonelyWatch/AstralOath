@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -75,7 +78,7 @@ namespace AstralOath.Client.Tests
             using var windows = new WindowCoordinator(lifetime.Token);
             using var api = new ArenaApi(new Uri("http://localhost/"), lifetime.Token,
                 new GameAccountSession("directory-test", "local", "Local", "c1001"), transport);
-            var canvas = new GameObject("Directory refresh", typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Directory refresh"), typeof(Canvas));
             try
             {
                 var assets = new Assets();

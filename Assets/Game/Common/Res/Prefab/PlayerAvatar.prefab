@@ -450,7 +450,7 @@ GameObject:
   - component: {fileID: 1715334343543820650}
   - component: {fileID: 5082061213846377113}
   m_Layer: 0
-  m_Name: Portrait Clip
+  m_Name: PortraitClip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

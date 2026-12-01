@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -16,18 +17,18 @@ namespace AstralOath.Client.Tests
         SpriteRenderer targetShadow; object stage;
         [SetUp] public void Create()
         {
-            root = new GameObject("Layout target visibility test");
-            camera = new GameObject("Camera").AddComponent<Camera>(); camera.transform.SetParent(root.transform);
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Layout target visibility test"));
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera")).AddComponent<Camera>(); camera.transform.SetParent(root.transform);
             camera.transform.position = new Vector3(0, 0, -10); camera.orthographic = true; camera.orthographicSize = 5;
             slots = new Transform[6]; actors = new Transform[6]; bodies = new MeshRenderer[6];
             for (int i = 0; i < slots.Length; i++)
             {
-                slots[i] = new GameObject("Slot " + i).transform; slots[i].SetParent(root.transform);
+                slots[i] = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Slot " + i)).transform; slots[i].SetParent(root.transform);
                 slots[i].position = new Vector3(i * 2 - 6, i % 2, 0);
-                actors[i] = new GameObject("Actor " + i, typeof(MeshRenderer)).transform;
+                actors[i] = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor " + i), typeof(MeshRenderer)).transform;
                 actors[i].SetParent(slots[i], false); bodies[i] = actors[i].GetComponent<MeshRenderer>();
             }
-            targetShadow = new GameObject("Target shadow", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            targetShadow = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Target shadow"), typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
             targetShadow.transform.SetParent(slots[1], false);
             stage = Activator.CreateInstance(Type.GetType(Assembly + ".BattleCinematicStage, " + Assembly, true),
                 new object[] { camera, null, null });

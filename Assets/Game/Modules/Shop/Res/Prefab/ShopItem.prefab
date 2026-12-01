@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6272808538481156296}
   m_Layer: 0
-  m_Name: Card artwork
+  m_Name: CardArtwork
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -189,7 +189,7 @@ GameObject:
   - component: {fileID: 2576477211807334597}
   - component: {fileID: 2392941464862556597}
   m_Layer: 0
-  m_Name: Product name
+  m_Name: ProductName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -457,7 +457,7 @@ GameObject:
   - component: {fileID: 4087308735219181585}
   - component: {fileID: 1952505054806044237}
   m_Layer: 0
-  m_Name: Conquest points
+  m_Name: ConquestPoints
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -532,7 +532,7 @@ GameObject:
   - component: {fileID: 7922301869528834200}
   - component: {fileID: 8918272608027387920}
   m_Layer: 0
-  m_Name: Product art
+  m_Name: ProductArt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -607,7 +607,7 @@ GameObject:
   - component: {fileID: 4345976714705797191}
   - component: {fileID: 1780770735877859386}
   m_Layer: 0
-  m_Name: Reference discount badge
+  m_Name: ReferenDiscouBad6573
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -748,7 +748,7 @@ GameObject:
   - component: {fileID: 4217125002165426457}
   - component: {fileID: 282013272555140118}
   m_Layer: 0
-  m_Name: Original product frame
+  m_Name: OriginalProductFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -823,7 +823,7 @@ GameObject:
   - component: {fileID: 4838886090459089933}
   - component: {fileID: 715438077892162589}
   m_Layer: 0
-  m_Name: Remaining purchases
+  m_Name: RemainingPurchases
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

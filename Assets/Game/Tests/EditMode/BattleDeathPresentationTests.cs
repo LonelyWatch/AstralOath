@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -61,7 +62,7 @@ namespace AstralOath.Client.Tests
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleDeathPresentation, AstralOath.Client.BattleScene",true);
             var method=type.GetMethod("ConfigureTimings");
             Assert.That(method,Is.Not.Null,"Timing must be configurable from the shared presentation profile.");
-            var root=new GameObject("Death timing regression");
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Death timing regression"));
             var presentation=(IDisposable)Activator.CreateInstance(type,root.transform,null,new Dictionary<string,Texture2D>());
             try
             {
@@ -145,9 +146,9 @@ namespace AstralOath.Client.Tests
         public void ExplicitBodyDoesNotTintRetiredOrAuxiliaryRenderers()
         {
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleDeathPresentation, AstralOath.Client.BattleScene",true);
-            var root=new GameObject("Explicit death owner");
-            var retired=new GameObject("Retired body",typeof(MeshRenderer)).GetComponent<MeshRenderer>();retired.transform.SetParent(root.transform);
-            var body=new GameObject("Current body",typeof(MeshRenderer)).GetComponent<MeshRenderer>();body.transform.SetParent(root.transform);
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Explicit death owner"));
+            var retired=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Retired body"),typeof(MeshRenderer)).GetComponent<MeshRenderer>();retired.transform.SetParent(root.transform);
+            var body=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Current body"),typeof(MeshRenderer)).GetComponent<MeshRenderer>();body.transform.SetParent(root.transform);
             var block=new MaterialPropertyBlock();block.SetFloat("_PresentationBrightness",.8f);block.SetFloat("_PresentationOpacity",.6f);body.SetPropertyBlock(block);
             block.Clear();block.SetFloat("_PresentationBrightness",.3f);retired.SetPropertyBlock(block);
             var presentation=(IDisposable)Activator.CreateInstance(type,root.transform,null,new Dictionary<string,Texture2D>(),null,body);
@@ -168,7 +169,7 @@ namespace AstralOath.Client.Tests
         [TestCase("Assets/Game/Modules/BattleScene/Res/Effects/Hud/Particles/soul_burn_loop_pati.particle.json", .5019608f, .9843137f, 1f, 0f)]
         public void OriginalParticleColorRampStoresAlphaBeforeRgb(string path,float r,float g,float b,float a)
         {
-            var source=UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(path);Assert.That(source,Is.Not.Null);
+            var source=AssetDatabase.LoadAssetAtPath<TextAsset>(path);Assert.That(source,Is.Not.Null);
             var groups=JObject.Parse(source.text)["emitters"][0]["colorBlends"].ToObject<string[]>();
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleHudParticles, AstralOath.Client.BattleScene",true);
             var keys=(ValueTuple<float,Color>[])type.GetMethod("ReadRamp",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{groups});
@@ -184,12 +185,12 @@ namespace AstralOath.Client.Tests
         public void OriginalDeathSmokeUsesTheNativeTint(string name,float red,float green,float blue)
         {
             const string directory="Assets/Game/Modules/BattleScene/Res/Effects/Death/Particles/";
-            var source=UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(directory+name+".particle.json");
+            var source=AssetDatabase.LoadAssetAtPath<TextAsset>(directory+name+".particle.json");
             var document=JObject.Parse(source.text);
             document["emitters"]=new JArray(document["emitters"][0].DeepClone());
             var definition=new TextAsset(document.ToString());
-            var root=new GameObject("Native death smoke color regression");
-            var texture=UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(directory+"soft_smoke.png");
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native death smoke color regression"));
+            var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(directory+"soft_smoke.png");
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleHudParticles, AstralOath.Client.BattleScene",true);
             var particles=(IDisposable)Activator.CreateInstance(type,definition,new Dictionary<string,Texture2D>{{"soft_smoke",texture}},root.transform,Vector2.zero,.012f,0,true,true);
             try
@@ -212,13 +213,13 @@ namespace AstralOath.Client.Tests
         {
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleDeathPresentation, AstralOath.Client.BattleScene",true);
             const string directory="Assets/Game/Modules/BattleScene/Res/Effects/Death/Particles/";
-            var definition=UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(directory+"death_pati_02.particle.json");
+            var definition=AssetDatabase.LoadAssetAtPath<TextAsset>(directory+"death_pati_02.particle.json");
             Assert.That(definition,Is.Not.Null);
             var textures=new Dictionary<string,Texture2D>();
             foreach(string name in new[]{"soft_smoke","ticle_01","tri_pati_01","ticle_02","flash"})
-                textures.Add(name,UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(directory+name+".png"));
-            var root=new GameObject("Source death regression",typeof(MeshRenderer));
-            var shadow=new GameObject("Shadow",typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+                textures.Add(name,AssetDatabase.LoadAssetAtPath<Texture2D>(directory+name+".png"));
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source death regression"),typeof(MeshRenderer));
+            var shadow=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shadow"),typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
             shadow.color=new Color(.2f,.3f,.4f,.65f);var original=shadow.color;
             var presentation=(IDisposable)Activator.CreateInstance(type,root.transform,definition,textures,shadow);
             void Call(string name,params object[] args)=>type.GetMethod(name).Invoke(presentation,args);
@@ -253,7 +254,7 @@ namespace AstralOath.Client.Tests
         {
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleDeathPresentation, AstralOath.Client.BattleScene");
             Assert.That(type,Is.Not.Null,"A death presentation must own gradual visibility instead of immediately hiding the slot.");
-            var root=new GameObject("Death regression",typeof(MeshRenderer));
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Death regression"),typeof(MeshRenderer));
             var renderer=root.GetComponent<MeshRenderer>();
             var material=new Material(Resources.Load<Shader>("AstralOathSkeleton"));renderer.sharedMaterial=material;
             var block=new MaterialPropertyBlock();block.SetFloat("_ExternalFlag",37f);renderer.SetPropertyBlock(block);

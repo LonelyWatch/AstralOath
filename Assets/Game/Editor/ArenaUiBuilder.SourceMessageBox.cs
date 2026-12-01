@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using AstralOath.Client.Common;
 using TMPro;
@@ -93,7 +96,7 @@ namespace AstralOath.Editor
             GameButton AddButton(bool cancel, float x, out GameText label)
             {
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(SourceMessageButtonPath(cancel)), panel);
-                instance.name = cancel ? "Cancel" : "Confirm";
+                instance.name = global::AstralOath.Client.Core.NodeLabel.Format(cancel ? "Cancel" : "Confirm");
                 var rect = (RectTransform)instance.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
                 rect.pivot = Vector2.one * .5f;
@@ -118,7 +121,7 @@ namespace AstralOath.Editor
             float x, float y, float width, float height)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(SourceConfirmationPath), parent);
-            instance.name = name;
+            instance.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             Place((RectTransform)instance.transform, x, y, width, height);
             RecordInventoryButton(instance);
             return instance.GetComponent<BindingMap>();

@@ -1,4 +1,16 @@
 """Compare actual camera-space UI bounds with the 34 s, 206 s and 269 s source frames."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import json
 from pathlib import Path
@@ -6,7 +18,7 @@ from pathlib import Path
 
 class Frame:
     def __init__(self, directory, stem):
-        source = json.loads((directory / (stem + ".bounds.json")).read_text(encoding="utf-8-sig"))
+        source = json.loads((__name_paths.read_path(directory / (stem + ".bounds.json"))).read_text(encoding="utf-8-sig"))
         scale = 600 / source["height"]
         self.width = source["width"] * scale
         self.elements = [(v["path"], tuple(v[k] * scale for k in ("x", "y", "width", "height")))
@@ -96,7 +108,7 @@ if __name__ == "__main__":
     summary = {"basis": "600 high active game pixels", "passed": passed, "total": len(metrics), "metrics": metrics}
     result = json.dumps(summary,ensure_ascii=False,indent=2)
     if args.output:
-        args.output.write_text(result+"\n", encoding="utf-8")
+        __name_paths.write_path(args.output).write_text(result+"\n", encoding="utf-8")
     else:
         print(result)
     print(f"{passed}/{len(metrics)} tower geometry measurements within tolerance")

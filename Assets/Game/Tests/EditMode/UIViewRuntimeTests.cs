@@ -21,9 +21,9 @@ namespace AstralOath.Client.Tests
         [SetUp]
         public void SetUp()
         {
-            prefab = new GameObject("Test Window");
-            parent = new GameObject("View Root");
-            label = new GameObject("Label");
+            prefab = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Test Window"));
+            parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("View Root"));
+            label = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Label"));
             label.transform.SetParent(prefab.transform, false);
             bindings = prefab.AddComponent<BindingMap>();
             SetEntries(("label", label), ("transform", label.transform));

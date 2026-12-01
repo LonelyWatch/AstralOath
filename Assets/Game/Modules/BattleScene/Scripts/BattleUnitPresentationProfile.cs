@@ -1,3 +1,4 @@
+using AstralOath.Client.Common;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -45,7 +46,7 @@ namespace AstralOath.Client.BattleScene
         internal IReadOnlyDictionary<string, Texture2D> CreateDeathTextures()
         {
             var result = new Dictionary<string, Texture2D>(System.StringComparer.Ordinal);
-            if (DeathTextures != null) foreach (var texture in DeathTextures) if (texture) result.Add(texture.name, texture);
+            if (DeathTextures != null) foreach (var texture in DeathTextures) if (texture) result.Add(SourceAssetKey.Of(texture), texture);
             return result;
         }
     }

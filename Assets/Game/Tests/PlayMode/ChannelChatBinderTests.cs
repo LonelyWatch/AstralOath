@@ -1,3 +1,6 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -39,12 +42,12 @@ namespace AstralOath.Client.Tests
         private sealed class Fixture:IDisposable
         {
             public readonly GameObject canvas;public readonly BindingScope scope=new BindingScope(default);public readonly Api api;public readonly ChannelChatSession session;private readonly bool ownsSession;public ChatView view;public ChannelChatBinder binder;public int closes;public string selected,unavailable;
-            public Fixture(Api api,ChannelChatSession sharedSession=null){this.api=api;ownsSession=sharedSession==null;session=sharedSession??new ChannelChatSession(api);canvas=new GameObject("Channel chat test canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;}
+            public Fixture(Api api,ChannelChatSession sharedSession=null){this.api=api;ownsSession=sharedSession==null;session=sharedSession??new ChannelChatSession(api);canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Channel chat test canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;}
             public async Task Open()
             {
                 GameObject prefab=null;
 #if UNITY_EDITOR
-                prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab");
+                prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab");
 #endif
                 Assert.That(prefab,Is.Not.Null);var registry=new UIViewRegistry();registry.Register<ChatView>();view=await registry.CreateAsync<ChatView>(new Assets{prefab=prefab},canvas.transform,scope);
                 binder=new ChannelChatBinder(view,scope,session,()=>closes++,value=>unavailable=value,value=>selected=value,()=>"self");await binder.OpenAsync(default);
@@ -58,10 +61,10 @@ namespace AstralOath.Client.Tests
         private async Task Messages()
         {
             var api=new Api();api.messages.Add(Message("1","other","<size=90>原样正文</size>"));using var f=new Fixture(api);await f.Open();
-            var first=f.view.Root.GetComponentsInChildren<BindingMap>().Single(m=>m.name=="Message 1");Assert.That(first.Require<GameText>("body").text,Is.EqualTo("<size=90>原样正文</size>"));Assert.That(first.Require<GameText>("body").richText,Is.False);
+            var first=f.view.Root.GetComponentsInChildren<BindingMap>().Single(m=>m.name==global::AstralOath.Client.Core.NodeLabel.Format("Message 1"));Assert.That(first.Require<GameText>("body").text,Is.EqualTo("<size=90>原样正文</size>"));Assert.That(first.Require<GameText>("body").richText,Is.False);
             first.Require<GameButton>("avatar").onClick.Invoke();Assert.That(f.selected,Is.EqualTo("other"));
             f.view.Map.Require<TMP_InputField>("input").text="<b>plain</b>";f.Click("send");Assert.That(api.sends,Is.EqualTo(1));Assert.That(api.lastSend.text,Is.EqualTo("<b>plain</b>"));Assert.That(f.view.Map.Require<TMP_InputField>("input").text,Is.Empty);
-            var own=f.view.Root.GetComponentsInChildren<BindingMap>().Single(m=>m.name=="Message 2");Assert.That(own.Require<GameText>("sender").text,Is.EqualTo("<b>self</b>[me]"));Assert.That(own.Require<GameText>("sender").color,Is.EqualTo((Color)new Color32(125,204,18,255)));
+            var own=f.view.Root.GetComponentsInChildren<BindingMap>().Single(m=>m.name==global::AstralOath.Client.Core.NodeLabel.Format("Message 2"));Assert.That(own.Require<GameText>("sender").text,Is.EqualTo("<b>self</b>[me]"));Assert.That(own.Require<GameText>("sender").color,Is.EqualTo((Color)new Color32(125,204,18,255)));
             f.Click("emoji");Assert.That(f.view.Map.Require<GameObject>("stickerLayer").activeSelf,Is.True);
             var cell=f.view.Map.Require<ScrollRect>("stickerScroll").content.GetComponentsInChildren<BindingMap>().First(m=>m.gameObject.activeSelf);cell.Require<GameButton>("button").onClick.Invoke();Assert.That(api.lastSend.kind,Is.EqualTo("sticker"));Assert.That(api.lastSend.stickerId,Is.Not.Empty);var stickerLayer=f.view.Map.Require<GameObject>("stickerLayer");
             Assert.That(stickerLayer.GetComponent<CanvasGroup>().interactable,Is.False);

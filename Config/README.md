@@ -4,11 +4,11 @@
 
 英雄养成费用、经验曲线、星级等级上限、觉醒说明由服务器读取 MySQL。第三阶觉醒在共享技能效果表中区分觉醒前后的目标、概率、状态及持续时间，供竞技场和模拟战共用。[养成表和工具](../Tools/HeroGrowth/README.md) · [战斗技能效果](Tables/battle_skill_effects.csv)
 
-普通竞技场的 [关卡与段位](ArenaTower/catalog.json) 是 Host 嵌入的配置源。100 份历史防守观察、角色替用规则和新手难度曲线见 [竞技场关卡说明](ArenaTower/README.md)。重新采集观察表和编辑运行时参数是两项独立操作。
+普通竞技场的 [关卡与段位](ArenaTower/Catalog.json) 是 Host 嵌入的配置源。100 份历史防守观察、角色替用规则和新手难度曲线见 [竞技场关卡说明](ArenaTower/README.md)。重新采集观察表和编辑运行时参数是两项独立操作。
 
-游戏内邮件目录以 [Mail/catalog.json](Mail/catalog.json) 为唯一编辑源，包含类型、发件人、受支持资源、确定性礼包和用途模板。Host直接嵌入并在加载时验证，客户端读取 `/api/mail/catalog` 的安全目录，不复制第二套发奖规则；字段、冻结与项目行动力边界见 [Mail说明](Mail/README.md)。这份JSON不经过Luban，修改后必须重新发布Host并运行Mail目录/事务回归。已投递邮件继续按冻结规格发奖。
+游戏内邮件目录以 [Mail/catalog.json](Mail/Catalog.json) 为唯一编辑源，包含类型、发件人、受支持资源、确定性礼包和用途模板。Host直接嵌入并在加载时验证，客户端读取 `/api/mail/catalog` 的安全目录，不复制第二套发奖规则；字段、冻结与项目行动力边界见 [Mail说明](Mail/README.md)。这份JSON不经过Luban，修改后必须重新发布Host并运行Mail目录/事务回归。已投递邮件继续按冻结规格发奖。
 
-普通装备强化的编辑入口为 `Tables/equipment_enhancement_profiles.csv`、`equipment_enhancement_rolls.csv`、`equipment_enhancement_materials.csv` 和来源JSON。它们通过 `.tools/character-assets/Scripts/python.exe Tools/Config/Generate-EquipmentEnhancement.py` 生成服务端 `EquipmentEnhancementSource.g.cs`，不手改生成C#；不是新增Luban表。`--import-export` 仅从选择性解析的D盘原表重建源CSV，精度/经济策略和官方概率边界见[强化专题](../docs/development/equipment-enhancement.md)。
+普通装备强化的编辑入口为 `Tables/EquiEnhancProfil5ED7.csv`、`EquipEnhanceRollC21C.csv`、`EquiEnhanMateriaCEA4.csv` 和来源JSON。它们通过 `.tools/character-assets/Scripts/python.exe Tools/Config/GeneratEquiEnhan3CEA.py` 生成服务端 `EquipmentEnhancementSource.g.cs`，不手改生成C#；不是新增Luban表。`--import-export` 仅从选择性解析的D盘原表重建源CSV，精度/经济策略和官方概率边界见[强化专题](../Docs/Development/EquipmentEnhancement.md)。
 
 配置入口为 `Config/luban.conf`；`Config/Schema/` 定义字段和引用，`Config/Tables/*.csv` 是当前十二张表的唯一数据编辑源。新增表同时维护 schema、源表、生成校验及消费模块说明。不要手改生成 C#、二进制、客户端 JSON 快照或角色导入目录；未来改用 Excel 时，每张表仍只能保留一个权威编辑源。
 
@@ -27,9 +27,9 @@ CharacterLab 的两张表由 `Schema/characterlab.xml` 定义：
 
 两组文案 key 都使用点分的小写名称，各段允许数字和下划线，例如 `foundation.title`、`lab.static_pose`、`character.ras.name`；生成器要求至少两个点分段。保留带参文案的格式占位符，业务代码引用稳定 key。
 
-`Config/CharacterAssets/catalog.generated.json` 是角色导入器生成的资源目录与声音事件，不是手工配表源。导表把角色行和文案合入该目录，生成运行时 catalog；角色数量、ID、名称引用或必要皮肤字段不一致会失败。增加角色先按[角色资源通用规则](../docs/development/character-asset-import.md)扩展白名单、导入已批准依赖，再补齐角色源表。导表本身不读取 `D:/sevenepic`，也不触发外服追踪。
+`Config/CharacterAssets/CatalogGenerated.json` 是角色导入器生成的资源目录与声音事件，不是手工配表源。导表把角色行和文案合入该目录，生成运行时 catalog；角色数量、ID、名称引用或必要皮肤字段不一致会失败。增加角色先按[角色资源通用规则](../Docs/Development/CharacterAssetImport.md)扩展白名单、导入已批准依赖，再补齐角色源表。导表本身不读取 `D:/sevenepic`，也不触发外服追踪。
 
-Battle 的七张表由 `Schema/battle.xml` 定义。英雄通过 `battle_heroes.csv` 的 `growthPresetId` 引用 `battle_growth_presets.csv`，并按英雄 ID 在 `battle_awakening_steps.csv` 配置觉醒。现有面板列是导表的验收锚点。其余四张为 `battle_skills.csv`、`battle_skill_effects.csv`、`battle_skill_enhancements.csv`、`battle_messages.csv`。有序效果表定义技能的阶段、操作、目标和参数。导表检查模板、觉醒序列、槽位、角色、演出、图标、文案、魂燃和强化序列。见[等级与站位](../docs/development/battle-growth.md)和[技能配表](../docs/development/battle-character-data.md)。
+Battle 的七张表由 `Schema/battle.xml` 定义。英雄通过 `battle_heroes.csv` 的 `growthPresetId` 引用 `battle_growth_presets.csv`，并按英雄 ID 在 `battle_awakening_steps.csv` 配置觉醒。现有面板列是导表的验收锚点。其余四张为 `battle_skills.csv`、`battle_skill_effects.csv`、`battle_skill_enhancements.csv`、`battle_messages.csv`。有序效果表定义技能的阶段、操作、目标和参数。导表检查模板、觉醒序列、槽位、角色、演出、图标、文案、魂燃和强化序列。见[等级与站位](../Docs/Development/BattleGrowth.md)和[技能配表](../Docs/Development/BattleCharacterData.md)。
 
 主动程序按 `impact`、`after_hit`、`after_attack` 顺序执行。被动槽使用 `target=passive`，由规则内核按开战、自身回合结束、受击后、友军攻击后或伤害计算阶段触发。开战和回合结束只接受自身必定获得的增益；受击阶段可配置自身净化、提高行动值或反击；伤害修正通过 `impact` 的 `damage_bonus`、`defense_penetration` 或 `damage_guard` 的 `damage_reduction` 配置。触发攻击使用其被动槽的倍率、演出和冷却。条件、目标、操作和强化类型随导表和共享执行器同步扩充，文案由稳定键关联。
 
@@ -39,12 +39,12 @@ Battle 的七张表由 `Schema/battle.xml` 定义。英雄通过 `battle_heroes.
 
 ## 战斗官方简中文案
 
-当前原文取自本地官方 PC 客户端的 `pack-15-r4262`，版本清单与只读解包记录一致。来源是 `text/zhs/text.db`，觉醒与燃魂关系来自 `db/skill_player.db`，被动数值引用来自 `db/cs_player.db`。`Config/BattleText/original-zhs.json` 只保留项目实际使用的原文字段、来源 ID、数值引用和校验值。当前覆盖 60 名角色的 180 个技能、47 种状态及相关觉醒、燃魂和其他显示变体，共 582 条文本记录。
+当前原文取自本地官方 PC 客户端的 `pack-15-r4262`，版本清单与只读解包记录一致。来源是 `text/zhs/text.db`，觉醒与燃魂关系来自 `db/skill_player.db`，被动数值引用来自 `db/cs_player.db`。`Config/BattleText/OriginalZhs.json` 只保留项目实际使用的原文字段、来源 ID、数值引用和校验值。当前覆盖 60 名角色的 180 个技能、47 种状态及相关觉醒、燃魂和其他显示变体，共 582 条文本记录。
 
 同一原文键有多种形态时，用已验证的 `base_skill` 和 `parent_skill` 关系定位觉醒记录，默认详情取六觉对应文本。原作百分比占位符取该觉醒形态的原始技能等级数值，技能强化继续单列。转换仅应用 TMP 颜色标签、换行和原作占位符的显示格式。追加项目说明时用独立的 `battle.skill.<id>.note`、`battle.skill.<id>.burn.note` 或 `battle.status.<kind>.note`，保持原文条目可校验。
 
-- 用项目 Python 执行 `python Tools/Config/Import-BattleDescriptions.py --check` 校验来源、表和覆盖范围。使用 `--sync` 从已记录的原文刷新 CSV，再走正常 Luban 导表。普通导表也会验证原文校验值和覆盖范围，生产构建无需原始包或 Python。
-- 只有用户明确要求跟进版本或导入角色时，才从本地只读资料准备新来源。导入入口接受临时目录内的 `text.zhs.raw`、`text.zhs.json`、`skill_player.source.json`、`cs_player.source.json`，以及后两张表各自的 `*.columns.json`。文案 JSON 以原始键指向文字，数据库 JSON 以记录 ID 指向列值数组，列索引 JSON 以字段名指向从零开始的列号。确认版本和哈希后，执行 `python Tools/Config/Import-BattleDescriptions.py --import-export <目录> --release <版本> --manifest-sha256 <哈希>`。保留临时源数据在 D 盘忽略目录。
+- 用项目 Python 执行 `python Tools/Config/ImpoBatDescriptiC64F.py --check` 校验来源、表和覆盖范围。使用 `--sync` 从已记录的原文刷新 CSV，再走正常 Luban 导表。普通导表也会验证原文校验值和覆盖范围，生产构建无需原始包或 Python。
+- 只有用户明确要求跟进版本或导入角色时，才从本地只读资料准备新来源。导入入口接受临时目录内的 `text.zhs.raw`、`text.zhs.json`、`skill_player.source.json`、`cs_player.source.json`，以及后两张表各自的 `*.columns.json`。文案 JSON 以原始键指向文字，数据库 JSON 以记录 ID 指向列值数组，列索引 JSON 以字段名指向从零开始的列号。确认版本和哈希后，执行 `python Tools/Config/ImpoBatDescriptiC64F.py --import-export <目录> --release <版本> --manifest-sha256 <哈希>`。保留临时源数据在 D 盘忽略目录。
 
 ## 生成和检查
 
@@ -65,33 +65,33 @@ Luban 严格校验范围、引用和主键；脚本继续检查文案 key、非�
 
 `-SyncClient` 同步以下五份生成物。FoundationDemo 与 CharacterLab 使用各自 YooAsset 包；BattleScene 和 .NET 战斗入口共享生成快照，服务端构建时嵌入同一文件。
 
-- `demo_ui.json` → `Assets/Game/Modules/FoundationDemo/Configs/demo-config.json`。
-- `demo_localizationkeys.json` → `Assets/Game/Modules/FoundationDemo/Configs/demo-localization.json`。
-- `characterlab-catalog-runtime.json` → `Assets/Game/Modules/CharacterLab/Configs/catalog.json`。
-- `characterlab-localization-runtime.json` → `Assets/Game/Modules/CharacterLab/Configs/localization.json`。
+- `demo_ui.json` → `Assets/Game/Modules/FoundationDemo/Configs/DemoConfig.json`。
+- `demo_localizationkeys.json` → `Assets/Game/Modules/FoundationDemo/Configs/DemoLocalization.json`。
+- `characterlab-catalog-runtime.json` → `Assets/Game/Modules/CharacterLab/Configs/Catalog.json`。
+- `characterlab-localization-runtime.json` → `Assets/Game/Modules/CharacterLab/Configs/Localization.json`。
 
-- `battle-catalog.json` → `Assets/Game/Modules/BattleScene/Configs/battle-catalog.json`。
+- `battle-catalog.json` → `Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json`。
 
-源表、schema、生成器及受影响的客户端快照应在同次修改中保持一致；Unity 已有 `.meta` 保留 GUID。新增配置消费方式时同步更新本说明与模块 README。配表回归入口 `pwsh -File Tests/Content/ConfigSmoke.ps1` 在独立副本检查引用、配表变更、非法时长及错误成长面板拒绝；角色皮肤、实际资源加载和显示另按[角色实验室手册](../docs/development/character-lab.md)验收。
+源表、schema、生成器及受影响的客户端快照应在同次修改中保持一致；Unity 已有 `.meta` 保留 GUID。新增配置消费方式时同步更新本说明与模块 README。配表回归入口 `pwsh -File Tests/Content/ConfigSmoke.ps1` 在独立副本检查引用、配表变更、非法时长及错误成长面板拒绝；角色皮肤、实际资源加载和显示另按[角色实验室手册](../Docs/Development/CharacterLab.md)验收。
 
 ## 代码清单
 
-`Config/HotUpdate/assemblies.json` 与 `Config/HotUpdate/characterlab-assemblies.json` 是两套构建配置的代码清单，不参与 Luban 生成。前者用于 Foundation 签名更新，后者用于独立 CharacterLab 离线 Windows 测试包；不能互换入口、包名或母包归档。登记和发布边界见[热更与强更构建](../docs/development/hot-update.md)。
+`Config/HotUpdate/Assemblies.json` 与 `Config/HotUpdate/CharacterAssemblF8A2.json` 是两套构建配置的代码清单，不参与 Luban 生成。前者用于 Foundation 签名更新，后者用于独立 CharacterLab 离线 Windows 测试包；不能互换入口、包名或母包归档。登记和发布边界见[热更与强更构建](../Docs/Development/HotUpdate.md)。
 
-11/28 Foundation清单新增独立热更业务程序集`AstralOath.Client.PlayerProfile`、`AstralOath.Client.ChannelChat`，由既有FoundationDemo组合并在冷启动载入；Common/Core不引用新业务。新增资源地址`profile/window`、`chat/window`、`chat/header-entry`、`common/feature-notice`由ArenaUiBuilder收集。是否可复用R37母包以实际兼容检查及Player结果为准，新增模块本身不自动要求强更。[参考和当前验证](../docs/development/home-profile-chat-reference.md)
+11/28 Foundation清单新增独立热更业务程序集`AstralOath.Client.PlayerProfile`、`AstralOath.Client.ChannelChat`，由既有FoundationDemo组合并在冷启动载入；Common/Core不引用新业务。新增资源地址`profile/window`、`chat/window`、`chat/header-entry`、`common/feature-notice`由ArenaUiBuilder收集。是否可复用R37母包以实际兼容检查及Player结果为准，新增模块本身不自动要求强更。[参考和当前验证](../Docs/Development/HoProfiChReferen9C52.md)
 
-主动技能可用 `burnPresentationId` 引用独立的原始演出图。共享效果行可指定满专注分支、额外技能、复活目标、持续伤害与恢复、生命保护和冷却免疫。角色实验室的音频 ID 与界面文案 key 独立校验。 [角色批次](../docs/delivery/2026-11-14-roster21-30.md)
+主动技能可用 `burnPresentationId` 引用独立的原始演出图。共享效果行可指定满专注分支、额外技能、复活目标、持续伤害与恢复、生命保护和冷却免疫。角色实验室的音频 ID 与界面文案 key 独立校验。 [角色批次](../Docs/Delivery/Roster2130.md)
 
-法济斯的反击动作使用 battle_skills.csv 的可选字段 `counterPresentationId`。留空时沿用原有反击演出选择。修改技能行为后同步生成战斗目录，并用两端共用的权威配表执行实际技能命令。[第 31–40 名角色与实测记录](../docs/delivery/2026-11-20-roster31-40.md)
+法济斯的反击动作使用 battle_skills.csv 的可选字段 `counterPresentationId`。留空时沿用原有反击演出选择。修改技能行为后同步生成战斗目录，并用两端共用的权威配表执行实际技能命令。[第 31–40 名角色与实测记录](../Docs/Delivery/Roster3140.md)
 
-状态表现分支由 `alternatePresentationStatus` 和 `alternatePresentationId` 成对声明。Luban 校验模型拥有对应演出，有图主槽按实验室登记顺序逐项匹配。济纽亚使用源动作编号对应的图标。配置同步原子替换各快照，支持编译器仍映射旧文件时重新生成。[第 41–50 名角色与实测](../docs/delivery/2026-11-20-roster41-50.md)
+状态表现分支由 `alternatePresentationStatus` 和 `alternatePresentationId` 成对声明。Luban 校验模型拥有对应演出，有图主槽按实验室登记顺序逐项匹配。济纽亚使用源动作编号对应的图标。配置同步原子替换各快照，支持编译器仍映射旧文件时重新生成。[第 41–50 名角色与实测](../Docs/Delivery/Roster4150.md)
 
 ## 第 51–60 名角色配表
 
-60 人共 180 个权威槽。角色的形态依赖可声明额外技能名称、描述、图标、模型与图地址。条件分支引用随正式目录一起验证。露娜的数值被动可省略演出图。 [配表与验收](../docs/delivery/2026-11-20-roster51-60.md)
+60 人共 180 个权威槽。角色的形态依赖可声明额外技能名称、描述、图标、模型与图地址。条件分支引用随正式目录一起验证。露娜的数值被动可省略演出图。 [配表与验收](../Docs/Delivery/Roster5160.md)
 
 ## 第 61–70 名英雄配表
 
-隐藏追加技能复用其他槽的演出图时，原文导入从父技能的 `SKILLUSE` 找到隐藏行，并核对 `skillact`。以父技能和演出图共同标识该追加名。卡瓦朱的「火焰之息」沿用 S1 图标和 S2 的图，在战斗目录中仍只有三个可装备槽。 [效果复核](../docs/delivery/2026-11-20-roster61-70-effect-audit.md)
+隐藏追加技能复用其他槽的演出图时，原文导入从父技能的 `SKILLUSE` 找到隐藏行，并核对 `skillact`。以父技能和演出图共同标识该追加名。卡瓦朱的「火焰之息」沿用 S1 图标和 S2 的图，在战斗目录中仍只有三个可装备槽。 [效果复核](../Docs/Delivery/Roste6170EffeAudE8E0.md)
 
-战斗快照包含 70 人、210 槽、420 阶觉醒。追击按触发次序登记实际倍率与演出。Luban 导出时检查追击顺序、被动引用的动作图与屏障参数。 [配表来源](../docs/delivery/2026-11-20-roster61-70.md)
+战斗快照包含 70 人、210 槽、420 阶觉醒。追击按触发次序登记实际倍率与演出。Luban 导出时检查追击顺序、被动引用的动作图与屏障参数。 [配表来源](../Docs/Delivery/Roster6170.md)

@@ -1,8 +1,8 @@
 # 角色资源白名单导入
 
-本工具接受显式白名单内的 50 名英雄，以各自的模型、立绘、基础技能及已确认的独立分支 STG 为根。递归收集实际引用的 atlas、纹理、CFX、particle、camera、cutin 及原有 timeline，FMOD bank 共用。外部目录 `D:/sevenepic/原始资源` 保持只读。角色顺序与纳入标准见[逐人接入规范](../../docs/development/battle-roster-expansion.md)。
+本工具接受显式白名单内的 50 名英雄，以各自的模型、立绘、基础技能及已确认的独立分支 STG 为根。递归收集实际引用的 atlas、纹理、CFX、particle、camera、cutin 及原有 timeline，FMOD bank 共用。外部目录 `D:/sevenepic/原始资源` 保持只读。角色顺序与纳入标准见[逐人接入规范](../../Docs/Development/BattlRostExpansi6365.md)。
 
-额外技能图按源行动配置本地化键。法济斯的 `c_fuzzies_skill_03_2` 来自被动反击；光之瑞儿与伊赛丽亚的额外图来自燃魂。日语原始取样名可能含连字符或语言后缀，例如 `voc_c1034_skill1_1(J)`。保留取样 ID 与 FMOD 路径的大小写和标点，仅对界面文案键转小写并规范分隔符；同一角色的两个取样若生成相同文案键，导入失败。[第 31–40 名资源核验](../../docs/delivery/2026-11-20-roster31-40-assets.md)
+额外技能图按源行动配置本地化键。法济斯的 `c_fuzzies_skill_03_2` 来自被动反击；光之瑞儿与伊赛丽亚的额外图来自燃魂。日语原始取样名可能含连字符或语言后缀，例如 `voc_c1034_skill1_1(J)`。保留取样 ID 与 FMOD 路径的大小写和标点，仅对界面文案键转小写并规范分隔符；同一角色的两个取样若生成相同文案键，导入失败。[第 31–40 名资源核验](../../Docs/Delivery/Roster3140Assets.md)
 
 ## 固定环境与命令
 
@@ -10,22 +10,22 @@
 
 ```powershell
 & ./.tools/character-assets/Scripts/python.exe -X utf8 -B -m unittest discover -s Tests/CharacterAssets -v
-& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/import_characters.py --closure-only
-& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/import_characters.py
-& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/import_characters.py --verify
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/ImportCharacters.py --closure-only
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/ImportCharacters.py
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/ImportCharacters.py --verify
 ```
 
 `--source` 可指定本地只读来源，`--project` 指定输出工程；默认就是本工程。输出前验证白名单、所有依赖路径和扩展名。拒绝绝对路径、父目录逃逸、符号链接越界、atlas别名循环。只导入选中根的依赖闭包，不扫描导入整个解包目录。重复运行使用稳定路径，保留已有 `.meta`。改变选择集不会自动删除旧资源，清理需要明确审核。
 
 ## API 和资源契约
 
-玩家录屏中的普通形态特写可用 `CompareCutinVideo.py` 定位。工具使用本地 FFmpeg 和现有专用 Python 环境，将视频的时间戳和非透明原画像素逐帧比对。安排列入导入白名单前，同时检查原骨骼事件、对应动作和录像画面；同名皮肤有独立素材。[本次 70 名英雄的原片核对](../../docs/delivery/2026-11-21-s3-video-review.md)
+玩家录屏中的普通形态特写可用 `CompareCutinVideo.py` 定位。工具使用本地 FFmpeg 和现有专用 Python 环境，将视频的时间戳和非透明原画像素逐帧比对。安排列入导入白名单前，同时检查原骨骼事件、对应动作和录像画面；同名皮肤有独立素材。[本次 70 名英雄的原片核对](../../Docs/Delivery/S3VideoReview.md)
 
-`convert.py` 提供 `convert_scsp(source: Path, destination: Path) -> dict`、`convert_sct(...) -> dict`；失败抛异常。`decode_scsp(bytes)` 返回 `(标准Spine对象, 诊断)`；`decode_sct(bytes)` 返回 `(Pillow RGBA图像, 诊断)`。未知格式、压缩/段长度不符、未消费尾部、未知时间线、重复动画名、非法索引必须失败，不能静态降级或跳过动画。
+`Convert.py` 提供 `convert_scsp(source: Path, destination: Path) -> dict`、`convert_sct(...) -> dict`；失败抛异常。`decode_scsp(bytes)` 返回 `(标准Spine对象, 诊断)`；`decode_sct(bytes)` 返回 `(Pillow RGBA图像, 诊断)`。未知格式、压缩/段长度不符、未消费尾部、未知时间线、重复动画名、非法索引必须失败，不能静态降级或跳过动画。
 
 SCSP 保留 `2.1.27` / `3.8.99` 原版本。2.1 的 type5/type6 分别为事件和完整 draw-order；type9/type10 分别为骨骼 FlipX/FlipY，依据固定官方 2.1 C 核心枚举和 spFlipTimeline 结构解析。参考查看器对这四个编号的命名错误，严格入口不调用它们的相关分支。翻转帧的骨骼索引、轴标记、时间、布尔值、重复轨道及原始到 JSON 的完整映射全部校验，禁止把这些轨道当作辅助排序或事件丢弃。2.1 曲线、FFD、源浮点精度均保留，不添加关键帧或修补旋转。3.8 缓存曲线的九个采样点经三次方程恢复控制点，并检查所有采样点残差（≤0.00002），输出官方3.8的 `curve/c2/c3/c4` 字段。保留缓存字段输出到 `.artifacts/character-import/conversion-reports.json`；旧报告将 type9 称为 engineDrawOrder 的判断已废止，兼容字段保持为空。当前 SCSP 转换器标记为 `astraloath-scsp/3`，清单记录版本与逐动画、逐骨骼翻转轨/帧数；报告另保留所有原始时间线类型计数。未识别的引擎字段仍不宣称已还原。
 
-纹理解码支持 SCT1 format4 RGB565+A8、format2 RGBA8888；SCT2支持明确编号的ASTC4x4/8x8、ETC2 RGBA8、原RGBA。未知编号不猜测。首批实际37张是SCT1；SCT2仅经过合成数据校验，没有本批真实样本。默认保留源 RGB/alpha。已审核的 SCT1 RGB565+A8 中性白色 PMA 遮罩登记到 `white-pma-regions.json`，由源 atlas 查找矩形（含旋转），检查原像素与 alpha 的量化关系，再设置 RGB=A。alpha 和未登记像素逐字节保留，写入 `whitePmaRegions` 清单字段。六张主纹理的半透明像素检测符合PMA，因此SkeletonDescriptor明确 `premultipliedAlpha:true`，需配合对应PMA渲染。Unity纹理应 `sRGBTexture=true`、`alphaIsTransparency=false`，避免改写透明边缘RGB。粒子format2首批七张均为等值RGBA灰度数据，不能据此宣称所有未知彩色变种已验证。
+纹理解码支持 SCT1 format4 RGB565+A8、format2 RGBA8888；SCT2支持明确编号的ASTC4x4/8x8、ETC2 RGBA8、原RGBA。未知编号不猜测。首批实际37张是SCT1；SCT2仅经过合成数据校验，没有本批真实样本。默认保留源 RGB/alpha。已审核的 SCT1 RGB565+A8 中性白色 PMA 遮罩登记到 `WhitePmaRegions.json`，由源 atlas 查找矩形（含旋转），检查原像素与 alpha 的量化关系，再设置 RGB=A。alpha 和未登记像素逐字节保留，写入 `whitePmaRegions` 清单字段。六张主纹理的半透明像素检测符合PMA，因此SkeletonDescriptor明确 `premultipliedAlpha:true`，需配合对应PMA渲染。Unity纹理应 `sRGBTexture=true`、`alphaIsTransparency=false`，避免改写透明边缘RGB。粒子format2首批七张均为等值RGBA灰度数据，不能据此宣称所有未知彩色变种已验证。
 
 `.scsp` 的地址 `characterlab/source/<原相对路径>` 指向 SkeletonDescriptor，内部 JSON 地址追加 `/json`。atlas 保存 `.atlas.txt`，保持页名原 `.sct`；别名 atlas 展开到真实 atlas 文本，pages映射原页名到PNG资源地址。camera 可以没有图集，但必须没有渲染附件。STG graph保存原始实体、连接、entrypoint、eventlisteners，不把未知when/location摊平为确定时间；CFX/particle保留plist结构；timeline保留原JSON。
 
@@ -33,7 +33,7 @@ SCSP 保留 `2.1.27` / `3.8.99` 原版本。2.1 的 type5/type6 分别为事件�
 
 ## 清单与验证范围
 
-`Assets/Game/Modules/CharacterPresentation/Configs/import-manifest.json` 包含 `entries`，每项记录 `source/sourceSha256/path/address/type/dependencies/outputSha256/conversion`。首次导入且共享引用计数大于1的资源位于 `Res/Shared`，银行始终公共。已有依赖保持原位置和地址，扩大引用范围时保持其 meta。目录生成源为 `Config/CharacterAssets/catalog.generated.json`，临时副本为 `.artifacts/character-import/catalog.json`；Luban结合中文文案与角色展示表生成正式catalog。
+`Assets/Game/Modules/CharacterPresentation/Configs/ImportManifest.json` 包含 `entries`，每项记录 `source/sourceSha256/path/address/type/dependencies/outputSha256/conversion`。首次导入且共享引用计数大于1的资源位于 `Res/Shared`，银行始终公共。已有依赖保持原位置和地址，扩大引用范围时保持其 meta。目录生成源为 `Config/CharacterAssets/CatalogGenerated.json`，临时副本为 `.artifacts/character-import/catalog.json`；Luban结合中文文案与角色展示表生成正式catalog。
 
 十角色导入实测 945 产物，包含 172 个骨骼、30 技能图、144 atlas、74 CFX、45 particle、9 timeline、8 CUTIN、6 bank。原首批 254 项的路径及字节哈希保持一致。导入/哈希校验不能替代Unity视觉、音频、真实事件时机或玩法验收。
 
@@ -45,18 +45,18 @@ MIT参考解析结构隔离在 `ThirdParty/scsp_viewer`，固定来源、许可�
 
 SCSP 2.1 的 `0xFFFF` 是线性、`0xFFFE` 是阶梯，显式 Bezier 首个 float 是目标帧索引。按源记录保留三种插值，禁止全局强制平滑或强制阶梯。逐轨逐段写出校验与 `curveTimelines` 报告保证曲线未丢失；旧错误转换产物会被 Python 验证和 Unity 构建门禁拒绝。
 
-SCSP 2.1 的多条同骨骼 type2 位移轨按源记录顺序保留。标准 `bones/<bone>/translate` 保存第一条，动画内 `astralOathTranslateTracks` 保存额外轨道，AOT 播放层分别交给原版 `TranslateTimeline` 求值。只有含该字段的文件标记 `astraloath-scsp/4`，每条轨道的首帧、末帧、曲线和混合权重各自生效。重复的其他曲线轨仍拒绝导入。含该扩展的资源随支持它的新母包上线。源记录和验收见[贝尔与塞尚重复 Spine 位移轨](../../docs/delivery/2026-11-14-baal-duplicate-spine.md)。
+SCSP 2.1 的多条同骨骼 type2 位移轨按源记录顺序保留。标准 `bones/<bone>/translate` 保存第一条，动画内 `astralOathTranslateTracks` 保存额外轨道，AOT 播放层分别交给原版 `TranslateTimeline` 求值。只有含该字段的文件标记 `astraloath-scsp/4`，每条轨道的首帧、末帧、曲线和混合权重各自生效。重复的其他曲线轨仍拒绝导入。含该扩展的资源随支持它的新母包上线。源记录和验收见[贝尔与塞尚重复 Spine 位移轨](../../Docs/Delivery/BaalDuplicateSpine.md)。
 
-新增角色必须遵循 [角色资源进入 Unity 的通用规则](../../docs/development/character-asset-import.md)。格式证据、复现与验收见 [梅赛德丝 S3 修复报告](../../docs/delivery/2026-11-12-mercedes-curve-correctness.md)。本轮本机原游戏静态核验支持该语义，不根据“画面看起来顺眼”修改角色偏移。
+新增角色必须遵循 [角色资源进入 Unity 的通用规则](../../Docs/Development/CharacterAssetImport.md)。格式证据、复现与验收见 [梅赛德丝 S3 修复报告](../../Docs/Delivery/MercedCuCorrectnEC38.md)。本轮本机原游戏静态核验支持该语义，不根据“画面看起来顺眼”修改角色偏移。
 
-已证实的角色资源别名及未提供的旧 timeline 依赖、日语音频边界见[角色资源进入 Unity](../../docs/development/character-asset-import.md)。逐项通过 `--verify` 核对输入输出哈希，转换和资源校验以 Unity 实际加载验收补充。
+已证实的角色资源别名及未提供的旧 timeline 依赖、日语音频边界见[角色资源进入 Unity](../../Docs/Development/CharacterAssetImport.md)。逐项通过 `--verify` 核对输入输出哈希，转换和资源校验以 Unity 实际加载验收补充。
 
 技能语音事件和夹攻呼叫/应答字段只在源 `sound/voc.event.yml` 确有对应事件时导出。语音样本语言及缺失键通过音频表核对，使用技能时只启动一个原生语音事件，FMOD 保留抽样与关联对白时序。单独的样本试听留在角色实验室。
 
-第 41–50 位新增 31 张动作图。肯恩有基础和魄力 S1，济纽亚技能槽与动作编号交叉。2.1 原骨骼的重复插槽颜色、骨骼缩放轨按序保存，保留相同键在混合权重下再次生效的行为；日语银行按角色来源选择。[第 41–50 名角色验收](../../docs/delivery/2026-11-20-roster41-50-assets.md)
+第 41–50 位新增 31 张动作图。肯恩有基础和魄力 S1，济纽亚技能槽与动作编号交叉。2.1 原骨骼的重复插槽颜色、骨骼缩放轨按序保存，保留相同键在混合权重下再次生效的行为；日语银行按角色来源选择。[第 41–50 名角色验收](../../Docs/Delivery/Roster4150Assets.md)
 
-第 51–60 位新增 34 张技能图。各自的技能槽与动作图允许缺省或一对多；露娜被动保留在战斗技能面板，另外两个 S1 分支仍指向真实图。MODEL_BODY 将目标模型、atlas、纹理与其独立 timeline 引入导入闭包，形态技能图按开场模型绑定时间线。 [第 51–60 名角色资源与验收](../../docs/delivery/2026-11-20-roster51-60-assets.md)
+第 51–60 位新增 34 张技能图。各自的技能槽与动作图允许缺省或一对多；露娜被动保留在战斗技能面板，另外两个 S1 分支仍指向真实图。MODEL_BODY 将目标模型、atlas、纹理与其独立 timeline 引入导入闭包，形态技能图按开场模型绑定时间线。 [第 51–60 名角色资源与验收](../../Docs/Delivery/Roster5160Assets.md)
 
 ## 第 61–70 名普通角色
 
-白名单由 60 人扩至 70 人。第 61–70 位增加 29 张普通技能图、10 段 S3 过场和 314 个日语表键，累计 217 张图与 7,288 个资源地址。杰诺 S2 没有独立图，模型也没有可导入的 timeline。引入 11 条经同事件日语源路径与音频表共同验证的显式键映射，杰诺第四组缺失的日语前段保留诊断。 [本批来源与验收](../../docs/delivery/2026-11-20-roster61-70-assets.md)
+白名单由 60 人扩至 70 人。第 61–70 位增加 29 张普通技能图、10 段 S3 过场和 314 个日语表键，累计 217 张图与 7,288 个资源地址。杰诺 S2 没有独立图，模型也没有可导入的 timeline。引入 11 条经同事件日语源路径与音频表共同验证的显式键映射，杰诺第四组缺失的日语前段保留诊断。 [本批来源与验收](../../Docs/Delivery/Roster6170Assets.md)

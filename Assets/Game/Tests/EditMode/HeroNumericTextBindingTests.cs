@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -163,7 +164,7 @@ namespace AstralOath.Client.Tests
             Assert.That(constructor, Is.Not.Null, "HUD level rendering takes an explicit numeric font, not a Sprite digit bank.");
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset");
             Assert.That(font, Is.Not.Null);
-            var root = new GameObject("HUD level", typeof(RectTransform), typeof(Image));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("HUD level"), typeof(RectTransform), typeof(Image));
             IDisposable binder = null;
             try
             {
@@ -210,7 +211,7 @@ namespace AstralOath.Client.Tests
         {
             internal readonly GameObject Root;
             private readonly Dictionary<string, Object> entries = new Dictionary<string, Object>();
-            internal TextSurface(string name) => Root = new GameObject(name, typeof(RectTransform), typeof(BindingMap));
+            internal TextSurface(string name) => Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform), typeof(BindingMap));
             internal int NodeCount => Root.GetComponentsInChildren<Transform>(true).Length;
             internal Image Picture(string key) => Child<Image>(key);
             internal GameText Label(string key) => Child<GameText>(key);
@@ -218,7 +219,7 @@ namespace AstralOath.Client.Tests
             internal void Reference(string key, Object value) => entries.Add(key, value);
             private T Child<T>(string key) where T : Component
             {
-                var child = new GameObject(key, typeof(RectTransform));
+                var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(key), typeof(RectTransform));
                 child.transform.SetParent(Root.transform, false);
                 var component = child.AddComponent<T>();
                 entries.Add(key, component);

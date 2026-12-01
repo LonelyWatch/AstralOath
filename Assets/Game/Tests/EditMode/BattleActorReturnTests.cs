@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,7 +23,7 @@ namespace AstralOath.Client.Tests
 
         [SetUp] public void SetUp()
         {
-            root = new GameObject("Battle actor recovery regression"); root.SetActive(false);
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle actor recovery regression")); root.SetActive(false);
             page = new Texture2D(2, 2);
         }
         [TearDown] public void TearDown()
@@ -891,7 +892,7 @@ namespace AstralOath.Client.Tests
 
         private Component Create(string json, string atlasText, string pageName)
         {
-            var go = new GameObject("Actor"); go.transform.SetParent(root.transform, false);
+            var go = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor")); go.transform.SetParent(root.transform, false);
             var actor = go.AddComponent(ActorType);
             var skeleton = new TextAsset(json); var atlas = new TextAsset(atlasText);
             assets.Add(skeleton); assets.Add(atlas);

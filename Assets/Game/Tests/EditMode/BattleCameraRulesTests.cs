@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,15 +26,15 @@ namespace AstralOath.Tests
         }
         private Transform Create(bool map)
         {
-            root = new GameObject("Camera rules");
-            camera = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>();
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera rules"));
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera"), typeof(Camera)).GetComponent<Camera>();
             camera.transform.SetParent(root.transform); camera.transform.position = new Vector3(0,0,-10);
             camera.orthographic = true; camera.orthographicSize = 5; camera.aspect = 16f/9f;
-            var target = new GameObject("Target").transform; target.SetParent(root.transform); target.position = new Vector3(4,-3,0);
+            var target = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Target")).transform; target.SetParent(root.transform); target.position = new Vector3(4,-3,0);
             GameObject background = null;
             if (map)
             {
-                background = new GameObject("Map", typeof(SpriteRenderer)); background.transform.SetParent(root.transform);
+                background = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Map"), typeof(SpriteRenderer)); background.transform.SetParent(root.transform);
                 texture = new Texture2D(2,2); texture.SetPixels(new[]{Color.white,Color.white,Color.white,Color.white}); texture.Apply();
                 sprite = Sprite.Create(texture, new Rect(0,0,2,2), Vector2.one*.5f, 1f);
                 background.GetComponent<SpriteRenderer>().sprite = sprite; background.transform.localScale = new Vector3(15,10,1);
@@ -57,13 +58,13 @@ namespace AstralOath.Tests
         public void SingleRecipientCameraTwoFollowsTheTargetInBothDirections(string owner, string graph, int guid)
         {
             var target = Create(false);
-            var caster = new GameObject("Caster").transform;
+            var caster = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Caster")).transform;
             caster.SetParent(root.transform);
             var actorType = Type.GetType("AstralOath.Client.BattleScene.BattlePreviewActor, AstralOath.Client.BattleScene", true);
             var actor = caster.gameObject.AddComponent(actorType);
             var path = System.IO.Path.Combine(Application.dataPath, "Game/Modules/CharacterPresentation/Res/Characters",
                 owner, "Configs/stagept", graph + ".graph.json");
-            var nodes = (JArray)JObject.Parse(System.IO.File.ReadAllText(path))["source"]["entities"];
+            var nodes = (JArray)JObject.Parse(File.ReadAllText(path))["source"]["entities"];
             var node = (JObject)nodes.Single(item => (int)item["guid"] == guid);
             Assert.That((int)node["location"], Is.EqualTo(2));
             foreach (int facing in new[] { 1, -1 })
@@ -93,7 +94,7 @@ namespace AstralOath.Tests
         public void CameraTwoKeepsAnUnverifiedGroupDistinctFromASingleRecipient(bool removeSecond)
         {
             var first = Create(false);
-            var second = new GameObject("Second target").transform;
+            var second = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Second target")).transform;
             second.SetParent(root.transform);
             second.position = new Vector3(-2, 1, 0);
             Call("Reset");
@@ -145,7 +146,7 @@ namespace AstralOath.Tests
             Create(false);
             var path = System.IO.Path.Combine(Application.dataPath, "Game/Modules/CharacterPresentation/Res/Characters",
                 sourceOwner, "Animations/camera", clip + ".spine.json");
-            var source = new SkeletonPlayerSource(System.IO.File.ReadAllText(path), "", new Dictionary<string,Texture2D>());
+            var source = new SkeletonPlayerSource(File.ReadAllText(path), "", new Dictionary<string,Texture2D>());
             Call("PlayShake", new JObject { ["etty"] = "SHAKE", ["source"] = clip }, source);
             Call("Tick", .0333f);
             Assert.That(camera.transform.position.x, Is.EqualTo(expectedX).Within(.001f));
@@ -159,7 +160,7 @@ namespace AstralOath.Tests
             camera.aspect = 21f / 9f;
             string path = System.IO.Path.Combine(Application.dataPath, "Game/Modules/CharacterPresentation/Res/Characters/c1038",
                 "Configs/stagept/c_sez_gaien_skill_03.graph.json");
-            var nodes = (JArray)JObject.Parse(System.IO.File.ReadAllText(path))["source"]["entities"];
+            var nodes = (JArray)JObject.Parse(File.ReadAllText(path))["source"]["entities"];
             texture = new Texture2D(1024, 1024);
             Call("SetHatchTextures", (object)new[] { texture, texture, texture });
 

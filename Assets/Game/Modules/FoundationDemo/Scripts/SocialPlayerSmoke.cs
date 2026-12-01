@@ -172,7 +172,7 @@ namespace AstralOath.Client.FoundationDemo
                 Click(more, "close"); await Absent("HomeMoreMenu");
 
                 // Enter through the same nested ChatEntry used by ordinary pages.
-                var chatEntry = home.GetComponentsInChildren<BindingMap>().FirstOrDefault(m => m.name == "ChatEntry");
+                var chatEntry = home.GetComponentsInChildren<BindingMap>().FirstOrDefault(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format("ChatEntry"));
                 Require(chatEntry, "home ChatEntry installed"); Click(chatEntry, "button");
                 var chat = await Page("ChannelChat"); await Until(() => chat.Require<GameButton>("send").IsInteractable(), "chat open");
                 Require(h.ChatSession.Channel == 1 && chat.Require<GameText>("channelName").text == ChannelChatLabels.Text("channel").Replace("{0}", "1"), "default channel one");
@@ -184,8 +184,8 @@ namespace AstralOath.Client.FoundationDemo
                 await UntilAsync(async () => (await otherChat.ListAsync(1, "0", 0, token)).messages.Any(m => m.id == textId && m.player.id == primaryId && m.text == marker), "second client receives UI text");
                 Require(Row(chat, textId).Require<GameText>("body").text == marker, "actual text row rendered");
                 Click(chat, "emoji"); Require(chat.Require<GameObject>("stickerLayer").activeInHierarchy, "sticker picker opened");
-                var cell = chat.Require<ScrollRect>("stickerScroll").content.GetComponentsInChildren<BindingMap>().FirstOrDefault(m => m.gameObject.activeInHierarchy && m.name != "StickerCell");
-                Require(cell, "real sticker catalogue available"); string stickerKey = cell.name;
+                var cell = chat.Require<ScrollRect>("stickerScroll").content.GetComponentsInChildren<BindingMap>().FirstOrDefault(m => m.gameObject.activeInHierarchy && m.name != global::AstralOath.Client.Core.NodeLabel.Format("StickerCell"));
+                Require(cell, "real sticker catalogue available"); string stickerKey = AstralOath.Client.Core.NodeLabel.Original(cell.name);
                 await Capture("11-chat-sticker-picker");
                 // The real service enforces 500 ms between one player's sends.
                 await Task.Delay(550, token); Click(cell, "button");
@@ -233,10 +233,10 @@ namespace AstralOath.Client.FoundationDemo
                 notices.Add(key); if (capture != null) await Capture(capture);
                 Click(map, "dismiss"); await Absent("FeatureNotice");
             }
-            private BindingMap Find(string name) => h.Root.GetComponentsInChildren<BindingMap>(true).FirstOrDefault(m => m.gameObject.activeInHierarchy && (m.name == name || m.name == name + "(Clone)"));
+            private BindingMap Find(string name) => h.Root.GetComponentsInChildren<BindingMap>(true).FirstOrDefault(m => m.gameObject.activeInHierarchy && (m.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || m.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)")));
             private async Task<BindingMap> Page(string name) { await Until(() => Find(name), "open " + name); return Find(name); }
             private Task Absent(string name) => Until(() => !Find(name), "close " + name);
-            private static BindingMap Row(BindingMap chat, string id) => chat.Require<ScrollRect>("messages").content.GetComponentsInChildren<BindingMap>().FirstOrDefault(m => m.name == "Message " + id);
+            private static BindingMap Row(BindingMap chat, string id) => chat.Require<ScrollRect>("messages").content.GetComponentsInChildren<BindingMap>().FirstOrDefault(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format("Message " + id));
             private static string[] VisibleTexts(BindingMap map) => map.GetComponentsInChildren<GameText>().Select(t => t.text).ToArray();
             private static bool Dimmed(GameButton button) => button.GetComponentsInChildren<GameText>().Any(t => t.color.a < .6f) || button.GetComponentsInChildren<CanvasGroup>().Any(g => g.alpha < .6f) || button.GetComponentsInChildren<Image>().Any(i => i.color.a < .6f);
             private static void Click(BindingMap map, string key)

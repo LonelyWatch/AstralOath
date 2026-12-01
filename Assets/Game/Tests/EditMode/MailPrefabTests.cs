@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using NameImporter = global::AstralOath.Editor.NameImporter;
 using System;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -46,18 +49,18 @@ namespace AstralOath.Client.Tests
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab");
             var map=prefab.GetComponent<BindingMap>();
             var panel=map.Require<GameButton>("confirmOk").transform.parent.GetComponent<BindingMap>();
-            Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(panel)),
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(panel))),
                 Is.EqualTo("Assets/Game/Common/Res/Prefab/SourceConfirmation.prefab"));
             Assert.That(map.Require<GameText>("confirmTitle").text,Is.EqualTo(Mail.MailLabels.Text("confirmTitle")));
             Assert.That(map.Require<GameText>("confirmBody").text,Is.EqualTo(Mail.MailLabels.Text("confirmBody")));
             Assert.That(map.Require<GameText>("confirmCancelLabel").text,Is.EqualTo("取消"));
             Assert.That(map.Require<GameText>("confirmOkLabel").text,Is.EqualTo("确认"));
             var confirm=map.Require<GameButton>("confirmOk");
-            Assert.That(confirm.GetComponent<AudioSource>().clip.name,Is.EqualTo("UiAccept"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(confirm.GetComponent<AudioSource>().clip),Is.EqualTo("UiAccept"));
             Assert.That(confirm.FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Normal));
             Assert.That(((Image)confirm.targetGraphic).pixelsPerUnitMultiplier,Is.GreaterThan(1),"源缩放后的端帽不能占满按钮宽度");
             var toast=map.Require<GameObject>("messageChrome");
-            Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(toast)),
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(toast))),
                 Is.EqualTo("Assets/Game/Common/Res/Prefab/GameToast.prefab"));
         }
         [Test]
@@ -70,7 +73,7 @@ namespace AstralOath.Client.Tests
             var atlas=AssetDatabase.LoadAssetAtPath<Texture2D>(art+"RewardTitleFrames.png");
             var single=AssetDatabase.LoadAssetAtPath<Texture2D>(singlePath);Assert.That(single.width,Is.EqualTo(3072));Assert.That(single.height,Is.EqualTo(3072));Assert.That(single.format,Is.EqualTo(TextureFormat.RGBA32));
             Assert.That(atlas.width,Is.EqualTo(4096));Assert.That(atlas.height,Is.EqualTo(1152));Assert.That(atlas.format,Is.EqualTo(TextureFormat.RGBA32));
-            var importer=(TextureImporter)AssetImporter.GetAtPath(art+"RewardTitleFrames.png");Assert.That(importer.sRGBTexture,Is.False);Assert.That(importer.GetPlatformTextureSettings("Standalone").maxTextureSize,Is.EqualTo(4096));
+            var importer=(TextureImporter)NameImporter.GetAtPath(art+"RewardTitleFrames.png");Assert.That(importer.sRGBTexture,Is.False);Assert.That(importer.GetPlatformTextureSettings("Standalone").maxTextureSize,Is.EqualTo(4096));
             Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(art+"_btn_green_r.png").border,Is.EqualTo(new Vector4(30,14,30,12)));
             Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(art+"_box_popup.png").border,Is.EqualTo(new Vector4(44,48,48,44)));
             Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(art+"_bar_24.png").border,Is.EqualTo(new Vector4(22,4,38,4)));

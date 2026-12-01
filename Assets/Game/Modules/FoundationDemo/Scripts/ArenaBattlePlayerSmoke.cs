@@ -78,7 +78,7 @@ namespace AstralOath.Client.FoundationDemo
                     !actor.GetComponentsInChildren<MeshFilter>().Any(mesh => mesh.sharedMesh && mesh.sharedMesh.vertexCount > 0)))
                     throw new InvalidOperationException("The battle did not present all eight actors.");
                 var hud = roots.SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>()).Single();
-                var clock = hud.transform.Find("Online PvP HUD/Authoritative Turn Clock");
+                var clock = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Online PvP HUD/Authoritative Turn Clock"));
                 if (!clock) throw new InvalidOperationException("The online battle clock is unavailable.");
                 Debug.Log("ASTRAL_ARENA_BATTLE_ENTRY_OK actors=8");
 

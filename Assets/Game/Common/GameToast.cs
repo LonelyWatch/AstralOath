@@ -6,6 +6,9 @@ namespace AstralOath.Client.Common
     {
         public override string PrefabPath => "common/game-toast";
         public GameText Message => Bindings.Require<GameText>("message");
+        public RectTransform Content => Bindings.Require<RectTransform>("content");
+        public CanvasGroup Opacity => Bindings.Require<CanvasGroup>("opacity");
+        public AudioSource Sound => Bindings.Require<AudioSource>("sound");
 
         public static GameToast ForInstance(GameObject root)
         {
@@ -14,6 +17,12 @@ namespace AstralOath.Client.Common
             return view;
         }
 
-        public override void Validate() => _ = Message;
+        public override void Validate()
+        {
+            _ = Message;
+            _ = Content;
+            _ = Opacity;
+            _ = Sound;
+        }
     }
 }

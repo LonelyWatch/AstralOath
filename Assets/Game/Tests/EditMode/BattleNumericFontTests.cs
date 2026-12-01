@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -51,11 +53,11 @@ namespace AstralOath.Tests
             {
                 if (type == LogType.Warning && message.Contains(name)) warnings.Add(message);
             }
-            var root = new GameObject("Numeric Font Regression", typeof(Canvas));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Numeric Font Regression"), typeof(Canvas));
             Application.logMessageReceived += Capture;
             try
             {
-                var child = new GameObject("Digits", typeof(RectTransform));
+                var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Digits"), typeof(RectTransform));
                 child.transform.SetParent(root.transform, false);
                 var label = child.AddComponent<GameText>();
                 label.font = font;

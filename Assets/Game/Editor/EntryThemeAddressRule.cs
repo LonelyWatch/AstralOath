@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -15,14 +16,14 @@ namespace AstralOath.Editor
 
         public string GetAssetAddress(AddressRuleData data) => AddressFor(data.AssetPath);
 
-        internal static string AddressFor(string path) => path == ConfigPath
-            ? "entry/theme" : "entry/backgrounds/" + Path.GetFileNameWithoutExtension(path);
+        internal static string AddressFor(string path) => AssetNamePaths.Original(path) == ConfigPath
+            ? "entry/theme" : "entry/backgrounds/" + Path.GetFileNameWithoutExtension(AssetNamePaths.Original(path));
 
         internal static void Validate(IReadOnlyDictionary<string, string> addresses)
         {
             var config = AssetDatabase.LoadAssetAtPath<TextAsset>(ConfigPath);
             var theme = config ? JsonUtility.FromJson<Theme>(config.text) : null;
-            if (!addresses.TryGetValue("entry/theme", out var configPath) || configPath != ConfigPath ||
+            if (!addresses.TryGetValue("entry/theme", out var configPath) || AssetNamePaths.Original(configPath) != ConfigPath ||
                 string.IsNullOrEmpty(theme?.backgroundAddress) ||
                 !addresses.TryGetValue(theme.backgroundAddress, out var background) ||
                 !AssetDatabase.LoadAssetAtPath<Sprite>(background))
@@ -46,7 +47,7 @@ namespace AstralOath.Editor
 
         public bool IsCollectAsset(FilterRuleData data)
         {
-            var path = data.AssetPath;
+            var path = AssetNamePaths.Original(data.AssetPath);
             return path.StartsWith(EntryThemeAddressRule.BackgroundDirectory, StringComparison.Ordinal) &&
                 (path.EndsWith(".jpg", StringComparison.Ordinal) || path.EndsWith(".png", StringComparison.Ordinal));
         }

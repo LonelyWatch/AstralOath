@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -21,7 +22,7 @@ namespace AstralOath.Editor
                 "Assets/Game/Modules/Home/Res/Sounds/EquipmentEnhancement" })
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
-                    CollectPath = path,
+                    CollectPath = AssetNamePaths.Resolve(path),
                     CollectorGUID = AssetDatabase.AssetPathToGUID(path),
                     FilterRuleName = nameof(UiAudioClipFilter),
                     AddressRuleName = nameof(UiAudioClipAddress),
@@ -40,6 +41,6 @@ namespace AstralOath.Editor
 
     public sealed class UiAudioClipAddress : IAddressRule
     {
-        public string GetAssetAddress(AddressRuleData data) => UiAudioPlayback.ClipAddress(Path.GetFileNameWithoutExtension(data.AssetPath));
+        public string GetAssetAddress(AddressRuleData data) => UiAudioPlayback.ClipAddress(Path.GetFileNameWithoutExtension(AssetNamePaths.Original(data.AssetPath)));
     }
 }

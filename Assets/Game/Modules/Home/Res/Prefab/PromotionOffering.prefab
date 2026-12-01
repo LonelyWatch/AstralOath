@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3232031639878359684}
   - component: {fileID: 444981006026023011}
   m_Layer: 0
-  m_Name: Right ornament
+  m_Name: RightOrnament
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 1319159758464753865}
   - component: {fileID: 3947402836586995717}
   m_Layer: 0
-  m_Name: Star frame
+  m_Name: StarFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -312,7 +312,7 @@ GameObject:
   - component: {fileID: 5080466178674070221}
   - component: {fileID: 1762198493897283553}
   m_Layer: 0
-  m_Name: Jewel 90
+  m_Name: Jewel90
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -387,7 +387,7 @@ GameObject:
   - component: {fileID: 2593336455669373126}
   - component: {fileID: 3376544330049729014}
   m_Layer: 0
-  m_Name: Jewel 270
+  m_Name: Jewel270
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ GameObject:
   - component: {fileID: 2366867556000288934}
   - component: {fileID: 7008787244879829424}
   m_Layer: 0
-  m_Name: Caption shadow
+  m_Name: CaptionShadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -537,7 +537,7 @@ GameObject:
   - component: {fileID: 3413460147349286992}
   - component: {fileID: 6205486067611605857}
   m_Layer: 0
-  m_Name: Jewel 135
+  m_Name: Jewel135
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -612,7 +612,7 @@ GameObject:
   - component: {fileID: 8833007802316125751}
   - component: {fileID: 598388291019755394}
   m_Layer: 0
-  m_Name: Jewel 225
+  m_Name: Jewel225
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -687,7 +687,7 @@ GameObject:
   - component: {fileID: 3082767907570058057}
   - component: {fileID: 2932074042175647576}
   m_Layer: 0
-  m_Name: Left ornament
+  m_Name: LeftOrnament
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -762,7 +762,7 @@ GameObject:
   - component: {fileID: 1693348478751464255}
   - component: {fileID: 7224022404222333911}
   m_Layer: 0
-  m_Name: Source foreground light
+  m_Name: SourceFgLight4446
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -834,7 +834,7 @@ GameObject:
   - component: {fileID: 8509360203624375481}
   - component: {fileID: 352954235955128024}
   m_Layer: 0
-  m_Name: Jewel 45
+  m_Name: Jewel45
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -992,7 +992,7 @@ GameObject:
   - component: {fileID: 8948117408199072838}
   - component: {fileID: 8232079088466983106}
   m_Layer: 0
-  m_Name: Jewel 360
+  m_Name: Jewel360
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1067,7 +1067,7 @@ GameObject:
   - component: {fileID: 216868146313814056}
   - component: {fileID: 8933052360388906275}
   m_Layer: 0
-  m_Name: Jewel 180
+  m_Name: Jewel180
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1142,7 +1142,7 @@ GameObject:
   - component: {fileID: 4750740196839024180}
   - component: {fileID: 3125434626783587721}
   m_Layer: 0
-  m_Name: Jewel 315
+  m_Name: Jewel315
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

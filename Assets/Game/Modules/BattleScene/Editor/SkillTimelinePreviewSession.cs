@@ -1,3 +1,5 @@
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -117,8 +119,8 @@ namespace AstralOath.Client.BattleScene.Editor
                 EnsureScene();
                 using var scope = new PreviewAllocationScope(scene);
                 var serializedHost = new SerializedObject(host);
-                var castingSide = world.Find(casterOnRight ? "Enemies" : "Allies");
-                var opposingSide = world.Find(casterOnRight ? "Allies" : "Enemies");
+                var castingSide = world.Find(global::AstralOath.Client.Core.NodeLabel.Path(casterOnRight ? "Enemies" : "Allies"));
+                var opposingSide = world.Find(global::AstralOath.Client.Core.NodeLabel.Path(casterOnRight ? "Allies" : "Enemies"));
                 caster = ActorAt(castingSide, 0);
                 var targetTeam = targetAllies ? castingSide : opposingSide;
                 primaryTarget = targetSelf ? caster : ActorAt(targetTeam, targetAllies ? 1 : 0);
@@ -222,7 +224,7 @@ namespace AstralOath.Client.BattleScene.Editor
         {
             if (!dirty || !camera || !Texture) return;
             // The preview scene's cameras never join the normal URP camera loop.
-            var post = camera.transform.Find(PostEffectCamera);
+            var post = camera.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path(PostEffectCamera));
             if (post && post.TryGetComponent<Camera>(out var capture) && capture.targetTexture)
             {
                 capture.scene = scene;
@@ -270,7 +272,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 throw new InvalidOperationException("无法打开独立战斗预览场景。", error.InnerException);
             }
             var roots = scene.GetRootGameObjects();
-            world = roots.Single(root => root.name == "Units").transform;
+            world = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var canvas = host.GetComponent<Canvas>();
             camera = canvas.worldCamera;

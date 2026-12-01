@@ -1,4 +1,16 @@
 """Import the hero detail sprites used by the original equipment view."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import io
 import json
@@ -36,7 +48,7 @@ def main():
         relative = f"img/{stem}.png"
         data = read_source(root, relative)
         path = DEST / f"{stem}.png"
-        with Image.open(io.BytesIO(data)) as image:
+        with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
             if image.format != "PNG":
                 raise ValueError("Expected source PNG: " + relative)
             width, height = image.size
@@ -44,7 +56,7 @@ def main():
         metadata(path, options.check, texture_importer(path, sprite=True))
         checksum = digest(data)
         assets.append({"source": relative, "sourceSha256": checksum, "outputSha256": checksum,
-                       "asset": path.relative_to(REPO).as_posix(), "width": width, "height": height})
+                       "asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "width": width, "height": height})
     references = []
     for stem in LAYOUTS:
         relative = f"wnd/{stem}.csb"

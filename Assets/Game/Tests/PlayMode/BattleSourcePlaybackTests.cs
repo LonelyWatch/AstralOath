@@ -1,4 +1,11 @@
 #if UNITY_EDITOR
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -49,12 +56,12 @@ namespace AstralOath.Client.Tests
             var roots = default(GameObject[]);
             yield return LoadBattle(value => roots = value);
 
-            var allies = units.Find("Allies").GetComponentsInChildren<BattlePreviewActor>();
-            var enemies = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>();
+            var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
+            var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
             var target = enemies[0];
             var secondEnemy = enemies[1];
-            var ras = allies.Single(actor => actor.name == "Ras [c1001]");
-            var mercedes = allies.Single(actor => actor.name == "Mercedes [c1005]");
+            var ras = allies.Single(actor => actor.name == global::AstralOath.Client.Core.NodeLabel.Format("Ras [c1001]"));
+            var mercedes = allies.Single(actor => actor.name == global::AstralOath.Client.Core.NodeLabel.Format("Mercedes [c1005]"));
             var allEnemyTargets = new[] { target }.Concat(enemies.Where(actor => actor != target)).ToArray();
             var allAllyTargets = new[] { ras }.Concat(allies.Where(actor => actor != ras)).ToArray();
             var roster = new[]
@@ -84,7 +91,7 @@ namespace AstralOath.Client.Tests
 
                 foreach (var hero in roster)
                 {
-                    var actor = allies.Single(item => item.name == hero.Name);
+                    var actor = allies.Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format(hero.Name));
                     for (int skill = 1; skill <= 3; skill++)
                     {
                         string id = $"c_{hero.Graph}_skill_{skill:D2}";
@@ -179,23 +186,23 @@ namespace AstralOath.Client.Tests
                 {
                     var sprites = HostField<Sprite[]>(host, "battleSprites");
                     var image = (Image)map.Require<GameButton>("skill1").targetGraphic;
-                    Assert.That(sprites.Any(sprite => sprite && sprite.name == Path.GetFileNameWithoutExtension(basic.speedUpIconAsset)),
+                    Assert.That(sprites.Any(sprite => sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(sprite) == Path.GetFileNameWithoutExtension(basic.speedUpIconAsset)),
                         Is.True, "The alternate graphic must be available before the first action.");
-                    Assert.That(image.sprite.name, Is.EqualTo(Path.GetFileNameWithoutExtension(basic.iconAsset)),
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite), Is.EqualTo(Path.GetFileNameWithoutExtension(basic.iconAsset)),
                         "A fresh turn without a speed buff must still show the ordinary attack.");
                 }
                 if (captureTarget)
                 {
-                    Assert.That(map.Require<Image>("activePortrait").sprite.name, Is.EqualTo(id + "_su"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("activePortrait").sprite), Is.EqualTo(id + "_su"));
                     var battleSprites = HostField<Sprite[]>(host, "battleSprites");
                     foreach (var equipped in catalog.skills.Where(row => row.heroId == id))
                     {
                         var button = map.Require<GameButton>("skill" + equipped.slot);
                         var expected = Path.GetFileNameWithoutExtension(equipped.iconAsset);
                         var passive = $"pa_{id}_{equipped.slot}";
-                        if (equipped.target == "passive" && battleSprites.Any(sprite => sprite && sprite.name == passive))
+                        if (equipped.target == "passive" && battleSprites.Any(sprite => sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(sprite) == passive))
                             expected = passive;
-                        Assert.That(((Image)button.targetGraphic).sprite.name, Is.EqualTo(expected));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)button.targetGraphic).sprite), Is.EqualTo(expected));
                     }
                     File.WriteAllBytes(Path.Combine(captureDirectory, id + "-formation.png"), RenderFrame(null, null, null).Composite);
                 }
@@ -213,8 +220,8 @@ namespace AstralOath.Client.Tests
             host.enabled = false;
             yield return null;
 
-            var allies = units.Find("Allies").GetComponentsInChildren<BattlePreviewActor>();
-            var enemies = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>();
+            var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
+            var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
             var front = allies[0];
             foreach (string id in added)
             {
@@ -295,12 +302,12 @@ namespace AstralOath.Client.Tests
             var map = HostField<BindingMap>(host, "hud");
             var skill2 = map.Require<GameButton>("skill2");
             var skill3 = map.Require<GameButton>("skill3");
-            var thirdFrame = skill3.transform.parent.Find("Skill 3 Frame").GetComponent<Image>();
+            var thirdFrame = skill3.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill 3 Frame")).GetComponent<Image>();
             var raycaster = map.GetComponentInParent<GraphicRaycaster>();
             var events = roots.Select(root => root.GetComponent<EventSystem>()).Single(system => system);
-            var rail = map.transform.Find("Combat Readiness/Live Readiness");
-            var detailsToggle = rail.Find("Readiness Details Button").GetComponent<GameButton>();
-            string Icon(int slot) => ((Image)map.Require<GameButton>("skill" + slot).targetGraphic).sprite.name;
+            var rail = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness"));
+            var detailsToggle = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Readiness Details Button")).GetComponent<GameButton>();
+            string Icon(int slot) => global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)map.Require<GameButton>("skill" + slot).targetGraphic).sprite);
 
             void CheckThirdSlot(string unitId, bool visible)
             {
@@ -318,7 +325,7 @@ namespace AstralOath.Client.Tests
                         $"Pointer at {button.name}, {point}, depth {button.targetGraphic.depth}, camera {raycaster.eventCamera.pixelRect}");
                 }
                 detailsToggle.onClick.Invoke();
-                var detailSlot = rail.Find($"Readiness Details/Rows/{unitId}/Skill 3");
+                var detailSlot = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path($"Readiness Details/Rows/{unitId}/Skill 3"));
                 Assert.That(detailSlot.gameObject.activeInHierarchy, Is.EqualTo(visible), "Turn order detail for the same unit.");
                 detailsToggle.onClick.Invoke();
             }
@@ -346,12 +353,12 @@ namespace AstralOath.Client.Tests
                         var unit = views[current.InstanceId];
                         var actor = (BattlePreviewActor)unit.GetType().GetProperty("Actor").GetValue(unit);
                         var body = typeof(BattlePreviewActor).GetField("skeleton", PrivateInstance);
-                        Assert.That(((TextAsset)body.GetValue(actor)).name, Is.EqualTo("tamarinne_t.spine"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((TextAsset)body.GetValue(actor))), Is.EqualTo("tamarinne_t.spine"));
                         if (captureTarget)
                             File.WriteAllBytes(Path.Combine(captureDirectory, "c1067-idol-turn.png"), RenderFrame(null, null, null).Composite);
                         // Reconciliation also runs on a restored or resynchronized authoritative snapshot.
                         unit.GetType().GetMethod("RefreshStatuses").Invoke(unit, new object[] { opening.GetUnit(current.InstanceId) });
-                        Assert.That(((TextAsset)body.GetValue(actor)).name, Is.EqualTo("tamarinne.spine"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((TextAsset)body.GetValue(actor))), Is.EqualTo("tamarinne.spine"));
                         unit.GetType().GetMethod("RefreshStatuses").Invoke(unit, new object[] { current });
                         sawIdol = true;
                     }
@@ -505,11 +512,11 @@ namespace AstralOath.Client.Tests
                         {
                             if (graph == "c_kawazu_skill_02")
                             {
-                                var banner = map.transform.Find("Top Bar/Skill Use Banner");
+                                var banner = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Skill Use Banner"));
                                 bool followUp = origin == BattleActionOrigin.ExtraAttack;
-                                Assert.That(banner.Find("Skill Name").GetComponent<GameText>().text,
+                                Assert.That(banner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Name")).GetComponent<GameText>().text,
                                     Is.EqualTo(followUp ? "火焰之息" : "咬牙切齿"));
-                                Assert.That(banner.Find("Skill Icon").GetComponent<Image>().sprite.name,
+                                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(banner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Icon")).GetComponent<Image>().sprite),
                                     Is.EqualTo(followUp ? "sk_c1085_1" : "sk_c1085_2"));
                             }
                             if (captureTarget) File.WriteAllBytes(Path.Combine(captureDirectory, sample + ".png"), RenderFrame(null, null, null).Composite);
@@ -570,7 +577,7 @@ namespace AstralOath.Client.Tests
                         if (glyph != null)
                         {
                             Assert.That(roots.SelectMany(root => root.GetComponentsInChildren<Image>(true)).Any(view =>
-                                view.gameObject.activeInHierarchy && view.sprite && view.sprite.name == glyph), Is.True, glyph);
+                                view.gameObject.activeInHierarchy && view.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(view.sprite) == glyph), Is.True, glyph);
                             if (captureTarget)
                                 File.WriteAllBytes(Path.Combine(captureDirectory, $"{id}-status-{status}.png"), RenderFrame(null, null, null).Composite);
                         }
@@ -602,8 +609,8 @@ namespace AstralOath.Client.Tests
                 {
                     camera.targetTexture = target;
                     camera.aspect = (float)width / height;
-                    var caster = units.Find(fromRight ? "Enemies" : "Allies").GetComponentsInChildren<BattlePreviewActor>()[0];
-                    var recipients = units.Find(fromRight ? "Allies" : "Enemies").GetComponentsInChildren<BattlePreviewActor>();
+                    var caster = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(fromRight ? "Enemies" : "Allies")).GetComponentsInChildren<BattlePreviewActor>()[0];
+                    var recipients = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(fromRight ? "Allies" : "Enemies")).GetComponentsInChildren<BattlePreviewActor>();
                     typeof(BattleHudPreview).GetMethod("ConfigureActorModel", PrivateInstance).Invoke(host, new object[] { caster, "c1066" });
                     playback = (IDisposable)Activator.CreateInstance(PresentationType,
                         new object[] { units, graphs, assets, camera, setCinematicVisible, background });
@@ -638,14 +645,14 @@ namespace AstralOath.Client.Tests
         public IEnumerator KiseS3KeepsScreenEffectsOffTheTargetSlotsAndRestoresTheMap()
         {
             yield return LoadBattle(_ => { });
-            var caster = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>()
-                .Single(actor => actor.name.EndsWith("[c1006]", StringComparison.Ordinal));
-            var targets = units.Find("Allies").GetComponentsInChildren<BattlePreviewActor>();
+            var caster = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>()
+                .Single(actor => global::AstralOath.Client.Core.NodeLabel.Original(actor.name).EndsWith("[c1006]", StringComparison.Ordinal));
+            var targets = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
             var shadow = caster.transform.parent.GetComponentInChildren<SpriteRenderer>().transform;
             var baseline = new SceneBaseline(camera, background, units, caster.transform, shadow);
             playback = (IDisposable)Activator.CreateInstance(PresentationType,
                 new object[] { units, graphs, assets, camera, setCinematicVisible, background });
-            var effects = units.Find("Battle Skill Effects");
+            var effects = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects"));
             var stage = PresentationType.GetField("cinematic", PrivateInstance).GetValue(playback);
             var shakeOffset = stage.GetType().GetField("shakeOffset", PrivateInstance);
             var bodyProperty = typeof(BattlePreviewActor).GetProperty("PresentationRenderer", PrivateInstance);
@@ -666,22 +673,22 @@ namespace AstralOath.Client.Tests
                     elapsed = (float)PresentationType.GetProperty("StageTime").GetValue(playback);
                     mapHidden |= !background.activeSelf;
                     mapRestored |= mapHidden && background.activeSelf;
-                    var space = effects.Find("Skill CFX kise_m_skill_03_space.cfx");
+                    var space = effects.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill CFX kise_m_skill_03_space.cfx"));
                     if (space && elapsed < 2f)
                     {
                         AssertScreenAnchor(space, target.name);
                         spaceObserved = true;
                     }
-                    var secondScene = effects.Cast<Transform>().FirstOrDefault(group => group.Find("kise_m_skill_03_bg") &&
-                        group.name == "Skill CFX kise_m_skill_03_bg_scene2.cfx");
+                    var secondScene = effects.Cast<Transform>().FirstOrDefault(group => group.Find(global::AstralOath.Client.Core.NodeLabel.Path("kise_m_skill_03_bg")) &&
+                        group.name == global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX kise_m_skill_03_bg_scene2.cfx"));
                     if (secondScene && !background.activeSelf)
                     {
                         AssertScreenAnchor(secondScene, target.name);
                         if (!secondSceneObserved)
                         {
-                            int backgroundOrder = secondScene.Find("kise_m_skill_03_bg").GetComponent<Renderer>().sortingOrder;
+                            int backgroundOrder = secondScene.Find(global::AstralOath.Client.Core.NodeLabel.Path("kise_m_skill_03_bg")).GetComponent<Renderer>().sortingOrder;
                             int foregroundOrder = effects.Cast<Transform>()
-                                .Single(group => group.Find("kise_m_skill_03_scene2")).GetComponentInChildren<Renderer>().sortingOrder;
+                                .Single(group => group.Find(global::AstralOath.Client.Core.NodeLabel.Path("kise_m_skill_03_scene2"))).GetComponentInChildren<Renderer>().sortingOrder;
                             foreach (var participant in new[] { caster, target })
                             {
                                 int bodyOrder = ((Renderer)bodyProperty.GetValue(participant)).sortingOrder;
@@ -717,12 +724,12 @@ namespace AstralOath.Client.Tests
             yield return LoadBattle(_ => { });
             playback = (IDisposable)Activator.CreateInstance(PresentationType,
                 new object[] { units, graphs, assets, camera, setCinematicVisible, background });
-            var effects = units.Find("Battle Skill Effects");
+            var effects = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects"));
             var stage = PresentationType.GetField("cinematic", PrivateInstance).GetValue(playback);
-            var allies = units.Find("Allies").GetComponentsInChildren<BattlePreviewActor>();
-            var enemies = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>();
-            var kise = enemies.Single(actor => actor.name.EndsWith("[c1006]", StringComparison.Ordinal));
-            var cecilia = allies.Single(actor => actor.name.EndsWith("[c1002]", StringComparison.Ordinal));
+            var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
+            var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
+            var kise = enemies.Single(actor => global::AstralOath.Client.Core.NodeLabel.Original(actor.name).EndsWith("[c1006]", StringComparison.Ordinal));
+            var cecilia = allies.Single(actor => global::AstralOath.Client.Core.NodeLabel.Original(actor.name).EndsWith("[c1002]", StringComparison.Ordinal));
 
             var kiseTiming = ((float Impact, float Duration))Begin.Invoke(playback,
                 new object[] { "c_kise_skill_03", kise, allies[0], new[] { allies[0] } });
@@ -754,7 +761,7 @@ namespace AstralOath.Client.Tests
                     foreach (var frame in frames)
                     {
                         if (captures.Contains(frame.File)) continue;
-                        if (!effects.Cast<Transform>().Any(group => group.Find(frame.Primitive))) continue;
+                        if (!effects.Cast<Transform>().Any(group => group.Find(global::AstralOath.Client.Core.NodeLabel.Path(frame.Primitive)))) continue;
                         if (!starts.TryGetValue(frame.Primitive, out float start))
                             starts.Add(frame.Primitive, start = sourceTime);
                         if (sourceTime - start < frame.LocalTime) continue;
@@ -792,9 +799,9 @@ namespace AstralOath.Client.Tests
             assets = HostField<BattleSkillPresentationAsset[]>(host, "skillAssets");
             background = HostField<GameObject>(host, "stageBackground");
             camera = host.GetComponent<Canvas>().worldCamera;
-            units = roots.Single(root => root.name == "Units").transform;
+            units = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var map = HostField<BindingMap>(host, "hud");
-            var hudObjects = new[] { map.transform.Find("Skills").gameObject, map.Require<GameButton>("soulBurn").gameObject };
+            var hudObjects = new[] { map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject, map.Require<GameButton>("soulBurn").gameObject };
             var hudVisibility = hudObjects.Select(item => item.activeSelf).ToArray();
             setCinematicVisible = visible =>
             {
@@ -827,7 +834,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
-                var active = (RectTransform)map.transform.Find("Active Unit");
+                var active = (RectTransform)map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Unit"));
                 var corners = new Vector3[4];
                 active.GetWorldCorners(corners);
                 float hudWidth = camera.WorldToScreenPoint(corners[2]).x - camera.WorldToScreenPoint(corners[0]).x;
@@ -844,7 +851,7 @@ namespace AstralOath.Client.Tests
             if (expectedCutins?.Length > 0) capturePhases |= Phase.Cutin;
             playback ??= (IDisposable)Activator.CreateInstance(PresentationType,
                 new object[] { units, graphs, assets, camera, setCinematicVisible, background });
-            var effects = units.Find("Battle Skill Effects");
+            var effects = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects"));
             var stage = PresentationType.GetField("cinematic", PrivateInstance).GetValue(playback);
             var requestedSize = stage.GetType().GetField("requestedSize", PrivateInstance);
             var cutinRemaining = stage.GetType().GetProperty("CutinRemainingSeconds");
@@ -859,7 +866,7 @@ namespace AstralOath.Client.Tests
             if (id.StartsWith("c_tamarinne_", StringComparison.Ordinal))
             {
                 bool idol = id is "c_tamarinne_skill_01_1" or "c_tamarinne_skill_02_2";
-                Assert.That(((TextAsset)bodyDocument.GetValue(actor)).name, Is.EqualTo(idol ? "tamarinne_t.spine" : "tamarinne.spine"),
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((TextAsset)bodyDocument.GetValue(actor))), Is.EqualTo(idol ? "tamarinne_t.spine" : "tamarinne.spine"),
                     id + " must start with the model that owns its skill animation.");
             }
             float fullDuration = (float)PresentationType.GetProperty("FullDuration", PrivateInstance).GetValue(playback);
@@ -907,6 +914,12 @@ namespace AstralOath.Client.Tests
             float currentCutinLength = 0f;
             Transform currentCutin = null;
             var seenCutins = new List<string>();
+            // Keep source IDs in source data. A normalized runtime node label
+            // can be shortened/hashed and is not a reversible source path.
+            var cutinSources = assets.Where(asset => !string.IsNullOrEmpty(asset.source) &&
+                    asset.source.StartsWith("cut/", StringComparison.Ordinal))
+                .ToDictionary(asset => global::AstralOath.Client.Core.NodeLabel.Format("CUTIN " + asset.source),
+                    asset => asset.source, StringComparer.Ordinal);
             var capturedCutins = new HashSet<Transform>();
             Phase observed = Phase.None;
             do
@@ -918,7 +931,7 @@ namespace AstralOath.Client.Tests
 
                 if (cameraTrace != null)
                     cameraTrace.Add(FormattableString.Invariant($"{elapsed:F6},{camera.transform.position.x:F6},{camera.transform.position.y:F6},{camera.orthographicSize:F6},{actor.transform.position.x:F6},{actor.transform.position.y:F6}"));
-                var blur = camera.transform.Find("Battle post-effect camera");
+                var blur = camera.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle post-effect camera"));
                 var postCamera = blur && blur.gameObject.activeInHierarchy ? blur.GetComponent<Camera>() : null;
                 if (postCamera && postCamera.enabled && postCamera.targetTexture)
                 {
@@ -926,14 +939,14 @@ namespace AstralOath.Client.Tests
                     Observe(Phase.Blur);
                 }
                 var activeCutin = camera.transform.Cast<Transform>().FirstOrDefault(child => child.gameObject.activeInHierarchy &&
-                    child.name.StartsWith("CUTIN ", StringComparison.Ordinal));
+                    cutinSources.ContainsKey(child.name));
                 if (activeCutin)
                 {
                     if (activeCutin != currentCutin)
                     {
                         currentCutin = activeCutin;
                         currentCutinLength = (float)cutinRemaining.GetValue(stage);
-                        seenCutins.Add(activeCutin.name.Substring("CUTIN ".Length));
+                        seenCutins.Add(cutinSources[activeCutin.name]);
                     }
                     if (checkMercedesCutin)
                     {
@@ -942,7 +955,7 @@ namespace AstralOath.Client.Tests
                             mercedesCutinAt = elapsed;
                             Assert.That(elapsed, Is.EqualTo(mercedesSourceCutin).Within(.001f));
                             const string mercedesPortrait = "cut/fhd/sk_c1005_3.webp";
-                            Assert.That(activeCutin.name, Is.EqualTo("CUTIN " + mercedesPortrait));
+                            Assert.That(activeCutin.name, Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("CUTIN " + mercedesPortrait)));
                             var portrait = assets.Single(asset => asset.source == mercedesPortrait);
                             Assert.That(activeCutin.GetComponent<MeshRenderer>().sharedMaterial.mainTexture, Is.SameAs(portrait.pages[0]));
                             Assert.That((float)cutinRemaining.GetValue(stage), Is.EqualTo(1.35f).Within(.02f));
@@ -961,7 +974,7 @@ namespace AstralOath.Client.Tests
                         }
                     }
                 }
-                var hatch = camera.transform.Find("BGHATCH");
+                var hatch = camera.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("BGHATCH"));
                 if (hatch && hatch.gameObject.activeInHierarchy &&
                     hatch.GetComponent<MeshFilter>().sharedMesh.colors[0].a >= .9f)
                     Observe(Phase.Hatch);
@@ -1093,7 +1106,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             baseline.AssertRestored(sample);
             if (id == "c_tamarinne_skill_03")
-                Assert.That(((TextAsset)bodyDocument.GetValue(actor)).name, Is.EqualTo("tamarinne_t.spine"),
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((TextAsset)bodyDocument.GetValue(actor))), Is.EqualTo("tamarinne_t.spine"),
                     "The source MODEL_BODY must leave the transformed body visible after the portrait.");
             if (captureTarget && interruptAt == Phase.None && (sample.EndsWith("-s3", StringComparison.Ordinal) || expectedCutins?.Length > 0))
                 File.WriteAllBytes(Path.Combine(captureDirectory, sample + "-restored.png"), RenderFrame(stage, null, visualTargets).Composite);

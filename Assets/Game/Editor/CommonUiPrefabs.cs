@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using AstralOath.Client.Common;
 using TMPro;
@@ -32,7 +34,7 @@ namespace AstralOath.Editor
         internal static void GenerateSkillPanels()
         {
             var font = GetPanelFont(Load<TMP_FontAsset>(FontPath));
-            var effect = new GameObject("SkillEffectPanel",typeof(RectTransform),typeof(Image));
+            var effect = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("SkillEffectPanel"),typeof(RectTransform),typeof(Image));
             var rect=(RectTransform)effect.transform;
             rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
             rect.pivot=Vector2.zero;
@@ -61,7 +63,7 @@ namespace AstralOath.Editor
 
         private static GameObject BuildButton(TMP_FontAsset font, string name, string sprite, string clip)
         {
-            var root = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(GameButton), typeof(AudioSource));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform), typeof(Image), typeof(GameButton), typeof(AudioSource));
             var rect = (RectTransform)root.transform;
             rect.sizeDelta = new Vector2(288f, 91.5f);
             var image = root.GetComponent<Image>();
@@ -99,7 +101,7 @@ namespace AstralOath.Editor
 
         private static GameObject BuildChoicePopup(TMP_FontAsset font)
         {
-            var root = new GameObject("ChoicePopup", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("ChoicePopup"), typeof(RectTransform));
             var rect = (RectTransform)root.transform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -148,7 +150,7 @@ namespace AstralOath.Editor
 
         private static GameObject BuildAvatar()
         {
-            var root = new GameObject("PlayerAvatar", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("PlayerAvatar"), typeof(RectTransform));
             var rect = (RectTransform)root.transform;
             rect.sizeDelta = new Vector2(126f, 126f);
             var plate = PanelImage(rect, "Plate", "_hero_s_bg_ally.png");
@@ -213,7 +215,7 @@ namespace AstralOath.Editor
 
         private static GameObject BuildPanel(TMP_FontAsset font)
         {
-            var root = new GameObject("InfoPanel", typeof(RectTransform), typeof(Image));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("InfoPanel"), typeof(RectTransform), typeof(Image));
             var rect = (RectTransform)root.transform;
             rect.anchorMin = rect.anchorMax = Vector2.one * .5f;
             rect.pivot = Vector2.zero;
@@ -300,7 +302,7 @@ namespace AstralOath.Editor
         private static RectTransform Child(RectTransform parent, string name, Vector2 min, Vector2 max,
             Vector2 offsetMin, Vector2 offsetMax)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = min;
             rect.anchorMax = max;

@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,7 +22,7 @@ namespace AstralOath.Client.Tests
         {
             [Serializable] private sealed class Row { public string key, text; }
             [Serializable] private sealed class File { public Row[] rows; }
-            private readonly Dictionary<string, string> values = JsonUtility.FromJson<File>(System.IO.File.ReadAllText(
+            private readonly Dictionary<string, string> values = JsonUtility.FromJson<File>(global::AstralOath.Editor.NameFiles.ReadAllText(
                 "Assets/Game/Modules/Arena/Configs/arena-zh-hans.json")).rows.ToDictionary(row => row.key, row => row.text);
             public string TextLocale => "zh-Hans";
             public string VoiceLocale => "ja";

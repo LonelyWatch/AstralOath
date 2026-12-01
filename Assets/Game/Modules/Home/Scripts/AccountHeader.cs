@@ -9,7 +9,7 @@ namespace AstralOath.Client.Home
 
     public sealed class AccountHeader : UIBaseView
     {
-        public const string InstancePrefix = "AccountHeader ";
+        public const string InstancePrefix = "Header";
         public override string PrefabPath => "home/account-header";
         public static readonly string[] WalletKeys = { "flags", "conquest", "powder", "mola", "energy", "gold", "crystals" };
         public static readonly string[] ActionKeys = { "notifications", "bag", "mail", "chat", "more" };

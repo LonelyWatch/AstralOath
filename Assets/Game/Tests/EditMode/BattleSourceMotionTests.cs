@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -102,7 +103,7 @@ namespace AstralOath.Tests
         [Test]
         public void KayronThirdSkillKeepsCastingCameraInFrameWhileSourceParksTheActor()
         {
-            var cameraObject = new GameObject("Parking camera", typeof(Camera));
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Parking camera"), typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             camera.transform.position = Vector3.back * 10f;
             camera.orthographic = true;
@@ -187,7 +188,7 @@ namespace AstralOath.Tests
             float targetX = 3f, bool facesLeft = false, string hero = "c1001", string model = "ras",
             float? secondTargetX = null, Camera camera = null)
         {
-            root = new GameObject("Source motion");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source motion"));
             root.SetActive(false);
             var actor = Type.GetType(Module + ".BattlePreviewActor, " + Module, true);
             var runtime = Type.GetType(Module + ".BattleSkillPresentation, " + Module, true);
@@ -228,12 +229,12 @@ namespace AstralOath.Tests
 
             Component CreateActor(Vector3 position, out Transform groundShadow)
             {
-                var slot = new GameObject("Slot").transform;
+                var slot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Slot")).transform;
                 slot.SetParent(root.transform, false);
                 slot.localPosition = position;
-                groundShadow = new GameObject("Shadow", typeof(SpriteRenderer)).transform;
+                groundShadow = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shadow"), typeof(SpriteRenderer)).transform;
                 groundShadow.SetParent(slot, false);
-                var body = new GameObject("Actor");
+                var body = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor"));
                 body.transform.SetParent(slot, false);
                 return body.AddComponent(actor);
             }

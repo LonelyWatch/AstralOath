@@ -114,9 +114,9 @@ namespace AstralOath.Client.Summon
                 foreach (Phase phase in assets.phases) phases.Add(phase.id, phase);
                 foreach (Cue cue in assets.cues) cues.Add(cue.id, cue.clip);
 
-                scene = new GameObject("Native summon scene") { layer = RenderLayer, hideFlags = HideFlags.HideAndDontSave };
+                scene = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native summon scene")) { layer = RenderLayer, hideFlags = HideFlags.HideAndDontSave };
                 scene.transform.position = new Vector3(32000, 20000, 0);
-                camera = new GameObject("Summon scene camera").AddComponent<Camera>();
+                camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon scene camera")).AddComponent<Camera>();
                 camera.transform.SetParent(scene.transform, false);
                 camera.transform.localPosition = new Vector3(0, 0, -10f);
                 camera.nearClipPlane = .1f;
@@ -363,7 +363,7 @@ namespace AstralOath.Client.Summon
 
             private void AddLayer(string phase, Layer layer, int order, string animation)
             {
-                var stage = new GameObject(layer.particle ? layer.particle.name : layer.skeleton.name) { layer = RenderLayer };
+                var stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(layer.particle ? layer.particle.name : layer.skeleton.name)) { layer = RenderLayer };
                 stage.transform.SetParent(scene.transform, false);
                 var part = new Part { id = phase, order = order, stage = stage, speed = layer.speed, delay = layer.delay / 1000f,
                     clips = (animation ?? layer.animation ?? "").Split(','), hold = layer.loop };

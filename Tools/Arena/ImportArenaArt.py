@@ -1,4 +1,16 @@
 """Import the pinned, read-only Epic Seven UI art needed by Home and Arena."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import hashlib
@@ -15,8 +27,8 @@ from PIL import Image, ImageChops, ImageDraw
 REPO = Path(__file__).resolve().parents[2]
 MODULES = REPO / "Assets/Game/Modules"
 SOURCE_FOLDER = "原始资源"
-sys.path.insert(0, str(REPO / "Tools/CharacterAssets"))
-from convert import decode_scsp, decode_sct
+sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/CharacterAssets"))))
+from Convert import decode_scsp, decode_sct
 
 ARENA_IMAGES = """
 _bg_black_gold_c _bg_black_gold_s _box_black_gold _box_blue2 _box_w4 _box_r_w4 _box_r_op80
@@ -69,28 +81,28 @@ def read_source(root, relative):
     path = (root / relative).resolve(strict=True)
     if not path.is_relative_to(root):
         raise ValueError(f"Source escaped its root: {relative}")
-    return path.read_bytes()
+    return __name_paths.read_path(path).read_bytes()
 
 
 def png_bytes(image):
     stream = io.BytesIO()
-    image.save(stream, format="PNG")
+    image.save(__name_paths.write_path(stream), format="PNG")
     return stream.getvalue()
 
 
 def write(path, data, check):
     if check:
-        if not path.is_file() or path.read_bytes() != data:
+        if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != data:
             raise ValueError(f"Missing or different import: {path.relative_to(REPO)}")
         return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.is_file() or path.read_bytes() != data:
-        path.write_bytes(data)
+    __name_paths.write_path(path.parent).mkdir(parents=True, exist_ok=True)
+    if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != data:
+        __name_paths.write_path(path).write_bytes(data)
 
 
 def metadata(path, check, importer):
     meta = path.with_name(path.name + ".meta")
-    old = meta.read_text(encoding="utf-8-sig") if meta.is_file() else ""
+    old = __name_paths.read_path(meta).read_text(encoding="utf-8-sig") if __name_paths.read_path(meta).is_file() else ""
     match = re.search(r"(?m)^guid: ([0-9a-f]{32})$", old)
     if old and not match:
         raise ValueError(f"Unity GUID missing: {meta}")
@@ -115,7 +127,7 @@ def texture_importer(path, sprite):
         template = MODULES / "BattleScene/Res/Textures/Hud/Skills/sk_c1001_1.png.meta"
     else:
         template = MODULES / "CharacterPresentation/Res/Characters/c1031/Textures/portrait/c1031.png.meta"
-    text = template.read_text(encoding="utf-8-sig")
+    text = __name_paths.read_path(template).read_text(encoding="utf-8-sig")
     result = "\n".join(line.rstrip() for line in text.splitlines()[2:]) + "\n"
     if (path.stem in UNCOMPRESSED_UI or "Draft" in path.relative_to(MODULES).parts):
         result = re.sub(r"(?m)^(\s+textureCompression:) \d+$", r"\1 0", result)
@@ -135,13 +147,13 @@ def source_pngs(module, sources, root, check):
     for source in sources:
         data = read_source(root, source)
         path = MODULES / module / "Res/Textures" / Path(source).name
-        with Image.open(io.BytesIO(data)) as image:
+        with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
             if image.format != "PNG" or not image.convert("RGBA").getchannel("A").getbbox():
                 raise ValueError(f"Invalid source sprite: {source}")
             width, height = image.size
         write(path, data, check)
         metadata(path, check, texture_importer(path, sprite=True))
-        entries.append({"asset": path.relative_to(REPO).as_posix(), "source": source,
+        entries.append({"asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "source": source,
                         "sourceSha256": digest(data), "outputSha256": digest(data),
                         "width": width, "height": height})
     return entries
@@ -153,7 +165,7 @@ def write_converted(module, relative, data, sources, check, conversion):
     importer = texture_importer(path, sprite=not conversion.get("premultipliedAlpha")) if path.suffix == ".png" else (
         "TextScriptImporter:\n  externalObjects: {}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n")
     metadata(path, check, importer)
-    return {"asset": path.relative_to(REPO).as_posix(), "sources": sources,
+    return {"asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "sources": sources,
             "outputSha256": digest(data), "conversion": conversion}
 
 
@@ -246,7 +258,7 @@ def arena_room_art(root, check):
     portrait_source = "face/c1001_su.png"
     portrait_data = read_source(root, portrait_source)
     portrait_crop = (72, 17, 212, 157)
-    portrait = Image.open(io.BytesIO(portrait_data)).convert("RGBA").crop(portrait_crop)
+    portrait = Image.open(__name_paths.read_path(io.BytesIO(portrait_data))).convert("RGBA").crop(portrait_crop)
     portrait = portrait.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     edge = Image.new("L", (portrait.width * 4, portrait.height * 4))
     ImageDraw.Draw(edge).ellipse((0, 0, edge.width - 1, edge.height - 1), fill=255)
@@ -258,8 +270,8 @@ def arena_room_art(root, check):
     border_crop = (31, 31, 85, 85)
     protection_source = "img/_box_black_white.png"
     protection_data = read_source(root, protection_source)
-    protection = Image.open(io.BytesIO(protection_data)).convert("RGBA").crop(border_crop)
-    border = Image.open(io.BytesIO(border_data)).convert("RGBA").crop(border_crop)
+    protection = Image.open(__name_paths.read_path(io.BytesIO(protection_data))).convert("RGBA").crop(border_crop)
+    border = Image.open(__name_paths.read_path(io.BytesIO(border_data))).convert("RGBA").crop(border_crop)
 
     frame_source = "item/border/icon_border_pvp_season20_rank_3.png"
     frame_data = read_source(root, frame_source)
@@ -281,7 +293,7 @@ def arena_room_art(root, check):
 def arena_create_dialog_art(root, check):
     source = "img/renew_popup_bg_alpha.png"
     raw = read_source(root, source)
-    source_image = Image.open(io.BytesIO(raw)).convert("RGBA")
+    source_image = Image.open(__name_paths.read_path(io.BytesIO(raw))).convert("RGBA")
     alpha = np.array(source_image.getchannel("A"))
     extra_alpha = np.rint(np.interp(np.arange(source_image.height), [0, 231, 434], [15, 15, 0])).astype(np.uint8)
     # The glass fill is 230 in the source; keep the original frame and edge alpha.
@@ -328,18 +340,18 @@ def arena_draft_art(root, check):
                for state in ("", "_blue", "_red", "_select")]
     for folder in (MODULES / "Arena/Res/Textures/Draft", MODULES / "Arena/Res/Textures/Draft/Heroes"):
         if not check:
-            folder.mkdir(parents=True, exist_ok=True)
+            __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
         metadata(folder, check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     entries = [draft_png(root, check, f"img/{name}.png", f"{name}.png") for name in images]
     catalog = MODULES / "BattleScene/Configs/battle-catalog.json"
-    heroes = json.loads(catalog.read_text(encoding="utf-8-sig"))["heroes"]
+    heroes = json.loads(__name_paths.read_path(catalog).read_text(encoding="utf-8-sig"))["heroes"]
     for hero in heroes:
         hero_id = hero["id"]
         if not re.fullmatch(r"c\d{4}", hero_id):
             raise ValueError(f"Invalid draft roster hero ID: {hero_id}")
         entries.append(draft_png(root, check, f"face/{hero_id}_l.png", f"Heroes/{hero_id}_l.png"))
         illustration = f"face/{hero_id}_fu.png"
-        if (root / illustration).is_file():
+        if (__name_paths.read_path(root / illustration)).is_file():
             entries.append(draft_png(root, check, illustration, f"Heroes/{hero_id}_fu.png"))
     entries += draft_digits(root, check)
     entries += draft_slot_glows(root, check)
@@ -350,13 +362,13 @@ def arena_draft_art(root, check):
 def draft_digits(root, check):
     folder = MODULES / "Arena/Res/Textures/Draft/Digits"
     if not check:
-        folder.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
     metadata(folder, check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     descriptor, page = ("font/score.fnt", "font/score_0.png")
     data = read_source(root, descriptor)
     page_data = read_source(root, page)
     source = [{"source": entry, "sha256": digest(raw)} for entry, raw in ((descriptor, data), (page, page_data))]
-    original = Image.open(io.BytesIO(page_data)).convert("RGBA")
+    original = Image.open(__name_paths.read_path(io.BytesIO(page_data))).convert("RGBA")
     glyphs = re.findall(r"^char id=(\d+)\s+x=(\d+)\s+y=(\d+)\s+width=(\d+)\s+height=(\d+).*?xadvance=(\d+)", data.decode("utf-8-sig"), re.M)
     outputs = [write_converted("Arena", "Textures/Draft/score.fnt.txt", data.replace(b"\r\n", b"\n"),
                                source[:1], check, {"method": "original-bitmap-font-layout", "layout": "wnd/pvplive_ready_pre_ben.csb"})]
@@ -435,7 +447,7 @@ def draft_preban_effect(root, check):
 
 def draft_png(root, check, source, output):
     data = read_source(root, source)
-    with Image.open(io.BytesIO(data)) as image:
+    with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
         if image.format != "PNG" or not image.convert("RGBA").getchannel("A").getbbox():
             raise ValueError(f"Invalid source draft sprite: {source}")
         width, height = image.size
@@ -454,7 +466,7 @@ def manifest(module, entries, layouts, root, check):
 def draft_team_badges(root, check):
     folder = MODULES / "Arena/Res/Textures/Draft/TeamBadges"
     if not check:
-        folder.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
     metadata(folder, check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     names = ["hero_lv", "cm_icon_star", "cm_icon_star_j"]
     names += [f"hero_lv_{digit}" for digit in range(10)]
@@ -470,7 +482,7 @@ def draft_team_badges(root, check):
 def draft_roster_filters(root, check):
     folder = MODULES / "Arena/Res/Textures/Draft/Filters"
     if not check:
-        folder.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
     metadata(folder, check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     names = ("filter_main_bg", "filter_img_deco", "filter_img_line", "icon_menu_reset", "easy_setting_checkbg",
              "_btn_small_black", "_btn_small_black_p", "cm_icon_profire", "cm_icon_proice", "cm_icon_prowind",
@@ -479,9 +491,9 @@ def draft_roster_filters(root, check):
     if not check:
         for name in ("filter_main_bg", "filter_img_deco"):
             meta = folder / f"{name}.png.meta"
-            if not meta.is_file():
+            if not __name_paths.read_path(meta).is_file():
                 continue
-            current = meta.read_bytes()
+            current = __name_paths.read_path(meta).read_bytes()
             border = ", ".join(f"{axis}: {value}" for axis, value in zip("xyzw", BORDERS[name]))
             corrected, count = re.subn(rb"(?m)^  spriteBorder: [^\r\n]+", f"  spriteBorder: {{{border}}}".encode(), current)
             if count != 1:

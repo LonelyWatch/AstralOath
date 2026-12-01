@@ -39,3 +39,17 @@ Assets/Game/Modules/Arena/Res/Textures/Draft/*.fnt.txt text eol=lf
 Assets/Game/Modules/Arena/Res/Animations/DraftFeedback/*.atlas.txt -text !eol whitespace=cr-at-eol
 
 Assets/Game/Modules/Home/Res/Atlas/*.atlas.txt -text !eol
+
+# Canonical physical paths keep the original byte/LFS policies.
+*Bank.bytes filter=lfs diff=lfs merge=lfs -text
+Assets/Game/Modules/CharacterPresentation/Res/**/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Textures/Hud/Fonts/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Effects/Hud/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Effects/Shield/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Effects/Invincible/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Effects/Stun/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Effects/PvpGate/*.txt -text !eol
+Assets/Game/Modules/BattleScene/Res/Online/AstraOaBattArriv8916/*.txt -text !eol
+Assets/Game/Modules/Arena/Res/Textures/Draft/*.txt text eol=lf
+Assets/Game/Modules/Arena/Res/Animations/DraftFeedback/*.txt -text !eol whitespace=cr-at-eol
+Assets/Game/Modules/Home/Res/Atlas/*.txt -text !eol

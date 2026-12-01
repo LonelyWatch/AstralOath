@@ -1,3 +1,5 @@
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using TMPro;
@@ -9,6 +11,30 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        public static void GenerateNumberLabels()
+        {
+            EnhancementBitmapDigits();
+            HeroLevelBitmapDigits();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void NameNumberAssets(TMP_FontAsset asset, string path)
+        {
+            string label = Path.GetFileNameWithoutExtension(AssetNamePaths.ResolveAsset(path));
+            if (asset.name != label) { asset.name = label; EditorUtility.SetDirty(asset); }
+            if (asset.material && asset.material.name != label + "Mat")
+            {
+                asset.material.name = label + "Mat";
+                EditorUtility.SetDirty(asset.material);
+            }
+            foreach (var atlas in asset.atlasTextures)
+                if (atlas && atlas.name != label + "Atlas")
+                {
+                    atlas.name = label + "Atlas";
+                    EditorUtility.SetDirty(atlas);
+                }
+        }
+
         public static TMP_FontAsset HeroLevelBitmapDigits() =>
             BuildHeroLevelBitmapDigits(Common + "Fonts/HeroLevelDigits.asset");
 
@@ -19,6 +45,7 @@ namespace AstralOath.Editor
                 existing.material)
             {
                 UseSourceNumberShader(existing);
+                NameNumberAssets(existing, path);
                 return existing;
             }
 
@@ -103,6 +130,7 @@ namespace AstralOath.Editor
             if (!existing) AssetDatabase.CreateAsset(fontAsset, path);
             AssetDatabase.AddObjectToAsset(atlas, fontAsset);
             AssetDatabase.AddObjectToAsset(material, fontAsset);
+            NameNumberAssets(fontAsset, path);
             EditorUtility.SetDirty(fontAsset);
             AssetDatabase.SaveAssetIfDirty(fontAsset);
             return fontAsset;

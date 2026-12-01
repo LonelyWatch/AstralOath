@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Linq;
 using AstralOath.Client.Common;
 using NUnit.Framework;

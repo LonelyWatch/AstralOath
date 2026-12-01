@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -57,7 +59,7 @@ namespace AstralOath.Editor
             var faceArt=roundIcon.Require<Image>("portrait").rectTransform;
             Place(faceArt,.048f,.048f,.904f,.904f);
             PrefabUtility.RecordPrefabInstancePropertyModifications(faceArt);
-            roundIcon.name="Penguin face";
+            roundIcon.name=global::AstralOath.Client.Core.NodeLabel.Format("Penguin face");
             roundIcon.gameObject.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(roundIcon.gameObject);
             var info=Area(body,"Item information",.707f,.183f,.278f,.82f);
@@ -67,7 +69,7 @@ namespace AstralOath.Editor
             keys.Add(("quality",Paint(icon,null,Color.white)));
             keys.Add(("icon",Picture(icon,"Item",null,.055f,.055f,.89f,.89f,true)));
             var detailFace=Prefab(icon,"PlayerAvatar",.00f,.00f,1f,1f).GetComponent<BindingMap>();
-            detailFace.name="Penguin face";detailFace.gameObject.SetActive(false);
+            detailFace.name=global::AstralOath.Client.Core.NodeLabel.Format("Penguin face");detailFace.gameObject.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(detailFace.gameObject);
             keys.Add(("penguin",detailFace));
             keys.Add(("category",Text(info,"Category",null,26.5f,.327f,.059f,.64f,.052f,Mist)));
@@ -93,7 +95,7 @@ namespace AstralOath.Editor
             foreach(string stem in new[]{"icon_ma_m8011","icon_ma_m8021","icon_ma_m8031","ma_elemental_1","ma_elemental_3","icon_ma_gradejump_1","icon_ma_awakenjump_1","ma_que006"})
                 Picture(art,stem,InventoryArt("Growth/"+stem),0,0,1,1);
             foreach(var iconAsset in Load<AstralOath.Client.Home.MerurinAttendanceArt>(AttendanceArtPath).icons)
-                if(iconAsset && !art.Find(iconAsset.name)) Picture(art,iconAsset.name,iconAsset,0,0,1,1);
+                if(iconAsset && !art.Find(SourceAssetKey.Of(iconAsset))) Picture(art,SourceAssetKey.Of(iconAsset),iconAsset,0,0,1,1);
             for(int i=1;i<=5;i++) keys.Add(("quality"+i,Picture(art,"Grade"+i, InventoryArt("EquipmentEnhancement/_itembg_stuff_"+i),0,0,1,1)));
             foreach(string element in new[]{"fire","ice","wind","dark","light"})
                 keys.Add(("element."+element,Picture(art,element,TowerArt("game_hud_bar_"+element),0,0,1,1)));
@@ -205,7 +207,7 @@ namespace AstralOath.Editor
             for(int n=0;n<3;n++)
             {
                 var slot=Prefab(hero,"HeroSkillButton",0,0,0,0);
-                slot.name="Skill "+n;
+                slot.name=global::AstralOath.Client.Core.NodeLabel.Format("Skill "+n);
                 slot.anchorMin=slot.anchorMax=new Vector2(.1088f+n*.1135f,1f-.631f);
                 slot.pivot=new Vector2(.5f,.5f);
                 slot.sizeDelta=new Vector2(112,112);
@@ -306,7 +308,7 @@ namespace AstralOath.Editor
             var filterPanel=filter.Require<RectTransform>("panel");
             foreach(var label in filterPanel.GetComponentsInChildren<GameText>(true))
             {
-                switch(label.name)
+                switch(AstralOath.Client.Core.NodeLabel.Original(label.name))
                 {
                     case "Filter group heading": label.fontSize=24; break;
                     case "Filter option": label.fontSize=26; break;
@@ -316,13 +318,13 @@ namespace AstralOath.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(label);
             }
             foreach(var decoration in filterPanel.GetComponentsInChildren<Image>(true))
-                if(decoration.name=="Heading shade")
+                if(decoration.name==global::AstralOath.Client.Core.NodeLabel.Format("Heading shade"))
                 {
                     var tint=decoration.color;tint.a*=.38f;decoration.color=tint;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(decoration);
                 }
             foreach(var arrow in filterPanel.GetComponentsInChildren<Image>(true))
-                if(arrow.name=="Ascending"||arrow.name=="Descending")
+                if(arrow.name==global::AstralOath.Client.Core.NodeLabel.Format("Ascending")||arrow.name==global::AstralOath.Client.Core.NodeLabel.Format("Descending"))
                 {
                     Place(arrow.rectTransform,.64f,.08f,.32f,.84f);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(arrow.rectTransform);
@@ -335,8 +337,8 @@ namespace AstralOath.Editor
                 var unused=filter.Require<GameButton>(key).gameObject;
                 unused.SetActive(false);PrefabUtility.RecordPrefabInstancePropertyModifications(unused);
             }
-            var headings=filterPanel.Cast<RectTransform>().Where(t=>t.name=="Filter group heading").ToArray();
-            var shades=filterPanel.Cast<RectTransform>().Where(t=>t.name=="Heading shade").ToArray();
+            var headings=filterPanel.Cast<RectTransform>().Where(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Filter group heading")).ToArray();
+            var shades=filterPanel.Cast<RectTransform>().Where(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Heading shade")).ToArray();
             void Visible(Transform target,bool active)
             {
                 target.gameObject.SetActive(active);
@@ -355,9 +357,9 @@ namespace AstralOath.Editor
             int groupIndex=0;
             foreach(string key in new[]{"enhance","weaken","general"})
                 Fit(filter.Require<GameButton>("show_"+key).transform,.020f,.166f+groupIndex++*.145f,.28f,.119f);
-            Fit(filterPanel.Find("Lock filter unavailable"),.027f,.867f,.249f,.079f);
-            Visible(filterPanel.Find("Friendship filter unavailable"),false);
-            Visible(filterPanel.Find("Unavailable account filters"),false);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Lock filter unavailable")),.027f,.867f,.249f,.079f);
+            Visible(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Friendship filter unavailable")),false);
+            Visible(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unavailable account filters")),false);
             var categories=new[]{"element","class","rarity"};
             for(int i=0;i<categories.Length;i++)
                 Fit(filter.Require<BindingMap>(categories[i]).transform,.324f,.035f+i*.265f,.421f,.235f);
@@ -365,18 +367,18 @@ namespace AstralOath.Editor
             var sortRows=new[]{0,1,2,5,6};
             for(int i=0;i<sortKeys.Length;i++)
                 Fit(filter.Require<GameButton>("sort_"+sortKeys[i]).transform,.760f,.031f+sortRows[i]*.126f,.234f,.118f);
-            Fit(filterPanel.Find("Unavailable sort bond"),.766f,.413f,.216f,.113f);
-            Fit(filterPanel.Find("Unavailable sort imprint"),.766f,.539f,.216f,.113f);
-            Fit(filterPanel.Find("Options divider"),.018f,.83f,.72f,.014f);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unavailable sort bond")),.766f,.413f,.216f,.113f);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unavailable sort imprint")),.766f,.539f,.216f,.113f);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Options divider")),.018f,.83f,.72f,.014f);
             var rarity=filter.Require<BindingMap>("rarity");
-            var heading=rarity.transform.Find("Filter group heading").GetComponent<GameText>();
+            var heading=rarity.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Filter group heading")).GetComponent<GameText>();
             heading.text=labels["home.hero_inventory.bag_grade"];
             PrefabUtility.RecordPrefabInstancePropertyModifications(heading);
             if(!awakening)
             {
                 var options=rarity.Require<RectTransform>("options");
-                Visible(options.Find("6"),false);
-                for(int i=0;i<4;i++) Fit(options.Find((5-i).ToString()),(i+1)*.144f,0,.135f,1);
+                Visible(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("6")),false);
+                for(int i=0;i<4;i++) Fit(options.Find(global::AstralOath.Client.Core.NodeLabel.Path((5-i).ToString())),(i+1)*.144f,0,.135f,1);
                 return filter;
             }
 
@@ -387,10 +389,10 @@ namespace AstralOath.Editor
             foreach(string key in new[]{"resetEffects","show_enhance","show_weaken","show_general"})
                 Visible(filter.Require<GameButton>(key).transform,false);
             foreach(string node in new[]{"Lock filter unavailable","Unavailable sort bond","Unavailable sort imprint","Options divider"})
-                Visible(filterPanel.Find(node),false);
+                Visible(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path(node)),false);
             Fit(filter.Require<BindingMap>("element").transform,.029f,.046f,.612f,.337f);
             Fit(filter.Require<BindingMap>("class").transform,.029f,.434f,.612f,.337f);
-            Fit(filterPanel.Find("Sort column divider"),.648f,.05f,.001f,.90f);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Sort column divider")),.648f,.05f,.001f,.90f);
             string[] slots={"stars","acquired","level","name","power"};
             for(int i=0;i<slots.Length;i++)
                 Fit(filter.Require<GameButton>("sort_"+slots[i]).transform,.654f,.044f+i*.184f,.332f,.173f);

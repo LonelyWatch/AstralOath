@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5227350913879732177}
   - component: {fileID: 6890872990577057324}
   m_Layer: 0
-  m_Name: Date pill
+  m_Name: DatePill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -700,7 +700,7 @@ GameObject:
   - component: {fileID: 5529464116255246745}
   - component: {fileID: 1628402857718564532}
   m_Layer: 0
-  m_Name: Source face
+  m_Name: SourceFace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

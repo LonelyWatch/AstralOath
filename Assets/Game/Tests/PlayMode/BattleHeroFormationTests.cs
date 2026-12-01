@@ -32,7 +32,7 @@ namespace AstralOath.Client.Tests
 
             var allies = new[] { "c1001", "c1062", "c1005", "c1002" };
             var enemies = new[] { "c1003", "c1004", "c1006", "c1007" };
-            var units = roots.Single(root => root.name == "Units").transform;
+            var units = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             CheckTeam(BattleSide.Ally, allies, "Allies");
             CheckTeam(BattleSide.Enemy, enemies, "Enemies");
             Assert.That(snapshot.Units.Select(unit => unit.DefinitionId).Distinct().Count(), Is.EqualTo(8));
@@ -45,27 +45,27 @@ namespace AstralOath.Client.Tests
             {
                 skill = (string)skillField.GetValue(simulation);
                 if (skill != null && enemies.Any(id => skill.StartsWith(id + ".", System.StringComparison.Ordinal)) &&
-                    hud.Require<Image>("activePortrait").sprite.name == skill.Substring(0, 5) + "_su") break;
+                    global::AstralOath.Client.Common.SourceAssetKey.Of(hud.Require<Image>("activePortrait").sprite) == skill.Substring(0, 5) + "_su") break;
                 yield return null;
             }
             Assert.That(skill, Is.Not.Null, "An enemy must submit an actual hero skill without player input.");
             Assert.That(enemies.Any(id => skill.StartsWith(id + ".", System.StringComparison.Ordinal)), Is.True);
             Assert.That(skill, Does.EndWith(".s3"), "The opening enemy should choose an available ultimate.");
-            Assert.That(hud.transform.Find("Skills").gameObject.activeSelf, Is.False);
+            Assert.That(hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject.activeSelf, Is.False);
             Assert.That(host.SimulationSnapshot.LastCommandSequence, Is.GreaterThan(0));
 
             if (skill.StartsWith("c1004.", System.StringComparison.Ordinal))
             {
                 var portrait = hud.Require<Image>("activePortrait");
-                Assert.That(portrait.sprite.name, Is.EqualTo("c1004_su"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(portrait.sprite), Is.EqualTo("c1004_su"));
                 Assert.That(portrait.rectTransform.rect.size, Is.EqualTo(new Vector2(363, 309)));
-                var silkSlot = units.Find("Enemies").GetChild(1);
-                var silkResource = hud.transform.Find("Unit Status/Enemies/" + silkSlot.name + "/HP/Personal Resource")
+                var silkSlot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetChild(1);
+                var silkResource = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/" + silkSlot.name + "/HP/Personal Resource"))
                     .GetComponent<Image>();
                 Assert.That(silkResource.fillAmount, Is.EqualTo(.2f).Within(.001f));
             }
 
-            var swap = units.Find("Allies").GetChild(3).GetComponentInChildren<BattlePreviewActor>(true);
+            var swap = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetChild(3).GetComponentInChildren<BattlePreviewActor>(true);
             typeof(BattlePreviewActor).GetField("heroId", InstancePrivate).SetValue(swap, "c1008");
             host.RestartBattle();
             Assert.That(host.SimulationSnapshot.GetUnit("ally-4").DefinitionId, Is.EqualTo("c1008"));
@@ -74,17 +74,17 @@ namespace AstralOath.Client.Tests
 
             typeof(BattlePreviewActor).GetField("heroId", InstancePrivate).SetValue(swap, "c1009");
             host.RestartBattle();
-            var swappedMarker = hud.transform.Find("Unit Status/Allies/" + swap.transform.parent.name);
-            var spirit = swappedMarker.Find("HP/Personal Resource").GetComponent<Image>();
-            Assert.That(spirit.sprite.name, Is.EqualTo("game_hud_bar_bp"));
+            var swappedMarker = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/" + swap.transform.parent.name));
+            var spirit = swappedMarker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Personal Resource")).GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(spirit.sprite), Is.EqualTo("game_hud_bar_bp"));
             Assert.That(spirit.fillAmount, Is.EqualTo(0f));
-            Assert.That(spirit.transform.Find("Resource Dividers").GetComponent<BattleHealthSegments>().DividerCount, Is.EqualTo(4));
+            Assert.That(spirit.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Resource Dividers")).GetComponent<BattleHealthSegments>().DividerCount, Is.EqualTo(4));
 
             typeof(BattlePreviewActor).GetField("heroId", InstancePrivate).SetValue(swap, "c1008");
             host.RestartBattle();
-            swappedMarker = hud.transform.Find("Unit Status/Allies/" + swap.transform.parent.name);
-            Assert.That(swappedMarker.Find("HP/Personal Resource"), Is.Null);
-            Assert.That(swappedMarker.Find("Frame").GetComponent<Image>().sprite.name, Is.EqualTo("game_hud_bar_bg_n"));
+            swappedMarker = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/" + swap.transform.parent.name));
+            Assert.That(swappedMarker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Personal Resource")), Is.Null);
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(swappedMarker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")).GetComponent<Image>().sprite), Is.EqualTo("game_hud_bar_bg_n"));
 
             void CheckTeam(BattleSide side, string[] ids, string group)
             {
@@ -92,27 +92,27 @@ namespace AstralOath.Client.Tests
                 CollectionAssert.AreEqual(ids, ordered.Select(unit => unit.DefinitionId));
                 for (int slot = 0; slot < ids.Length; slot++)
                 {
-                    var slotObject = units.Find(group).GetChild(slot);
+                    var slotObject = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(group)).GetChild(slot);
                     var actor = slotObject.GetComponentInChildren<BattlePreviewActor>(true);
                     Assert.That(actor.name, Does.EndWith("[" + ids[slot] + "]"));
                     Assert.That(actor.GetComponentInChildren<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0));
                     Assert.That(typeof(BattlePreviewActor).GetField("heroId", InstancePrivate).GetValue(actor), Is.EqualTo(ids[slot]));
                     Assert.That((float)typeof(BattlePreviewActor).GetProperty("FacingDirection", InstancePrivate).GetValue(actor),
                         Is.EqualTo(side == BattleSide.Enemy ? -1f : 1f));
-                    var marker = hud.transform.Find("Unit Status/" + group + "/" + slotObject.name);
-                    Assert.That(marker.Find("Element").GetComponent<Image>().sprite.name,
+                    var marker = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/" + group + "/" + slotObject.name));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Element")).GetComponent<Image>().sprite),
                         Is.EqualTo("game_hud_bar_" + ordered[slot].Element.ToString().ToLowerInvariant()));
-                    var resource = marker.Find("HP/Personal Resource")?.GetComponent<Image>();
+                    var resource = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Personal Resource"))?.GetComponent<Image>();
                     if (ids[slot] == "c1004")
                     {
                         Assert.That(resource, Is.Not.Null, "Silk uses the source Focus strip.");
-                        Assert.That(resource.sprite.name, Is.EqualTo("game_hud_bar_cp"));
-                        Assert.That(marker.Find("Frame").GetComponent<Image>().sprite.name, Is.EqualTo("game_hud_bar_bg"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(resource.sprite), Is.EqualTo("game_hud_bar_cp"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")).GetComponent<Image>().sprite), Is.EqualTo("game_hud_bar_bg"));
                     }
                     else
                     {
                         Assert.That(resource, Is.Null, ids[slot]);
-                        Assert.That(marker.Find("Frame").GetComponent<Image>().sprite.name, Is.EqualTo("game_hud_bar_bg_n"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")).GetComponent<Image>().sprite), Is.EqualTo("game_hud_bar_bg_n"));
                     }
                 }
             }

@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.IO;
 using NUnit.Framework;

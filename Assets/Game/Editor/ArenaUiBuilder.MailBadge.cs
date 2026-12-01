@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using AstralOath.Client.Common;
 using TMPro;

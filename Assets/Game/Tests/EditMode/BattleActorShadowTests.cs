@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -20,7 +23,7 @@ namespace AstralOath.Tests
         public void FormationInheritsShadowWithoutIndependentSlotRenderers()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ActorPrefabPath);
-            var sourceShadow = prefab.transform.Find("Shadow");
+            var sourceShadow = prefab.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow"));
             Assert.That(sourceShadow, Is.Not.Null);
             string path = Module + "Scenes/BattleScene.unity";
             var scene = SceneManager.GetSceneByPath(path);
@@ -28,12 +31,12 @@ namespace AstralOath.Tests
             if (openedHere) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             try
             {
-                var units = scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
+                var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 foreach (Transform team in units)
                 foreach (Transform slot in team)
                 {
                     var shadow = slot.GetComponentsInChildren<SpriteRenderer>(true)
-                        .Single(item => item.sprite && item.sprite.name == "UnitShadow");
+                        .Single(item => item.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(item.sprite) == "UnitShadow");
                     Assert.That(shadow.transform.parent.parent, Is.EqualTo(slot));
                     Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(shadow.gameObject),
                         Is.EqualTo(sourceShadow.gameObject));
@@ -48,16 +51,16 @@ namespace AstralOath.Tests
         [Test]
         public void PrefabShadowKeepsItsWorldSizeAndStaysOnTheGroundDuringSourceJump()
         {
-            var world = new GameObject("Source shadow fixture");
+            var world = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source shadow fixture"));
             world.SetActive(false);
             try
             {
-                var slot = new GameObject("Slot").transform;
+                var slot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Slot")).transform;
                 slot.SetParent(world.transform, false);
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ActorPrefabPath);
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, slot);
                 var actor = instance.GetComponent("BattlePreviewActor");
-                var shadow = instance.transform.Find("Shadow");
+                var shadow = instance.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow"));
                 Assert.That(shadow, Is.Not.Null);
                 Assert.That(shadow.GetComponent<SpriteRenderer>().sortingOrder, Is.EqualTo(-50));
                 Vector3 authoredScale = shadow.localScale;

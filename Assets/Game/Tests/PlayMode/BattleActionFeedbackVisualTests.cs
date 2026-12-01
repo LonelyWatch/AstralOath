@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -35,7 +43,7 @@ namespace AstralOath.Client.Tests
             var host = roots.Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
             var cues = Field(Field(host, "simulation"), "actionFeedback");
             var actor = roots.SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).First();
-            var sound = host.GetComponentsInChildren<AudioSource>(true).SingleOrDefault(a => a.clip && a.clip.name == "ChainFlash");
+            var sound = host.GetComponentsInChildren<AudioSource>(true).SingleOrDefault(a => a.clip && global::AstralOath.Client.Common.SourceAssetKey.Of(a.clip) == "ChainFlash");
             Assert.That(sound, Is.Not.Null, "Battle setup must provide the original stse_chain event.");
             Call(cues, "Clear", 100UL);
             ulong sequence = 101;
@@ -79,11 +87,11 @@ namespace AstralOath.Client.Tests
             var copy = copyType.GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new[] { Field(onlineAssets, "zhHans") });
             var releaseClip = (AudioClip)Field(onlineAssets, "soulBurnRelease");
             Assert.That(releaseClip, Is.Not.Null, "Online Battle must reference the original release clip.");
-            Assert.That(releaseClip.name, Is.EqualTo("SoulBurnRelease"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(releaseClip), Is.EqualTo("SoulBurnRelease"));
             Assert.That(releaseClip.length, Is.EqualTo(1.6f).Within(.01f));
-            var sprites = ((Sprite[])Field(host, "battleSprites")).GroupBy(s => s.name).ToDictionary(g => g.Key, g => g.First());
+            var sprites = ((Sprite[])Field(host, "battleSprites")).GroupBy(s => global::AstralOath.Client.Common.SourceAssetKey.Of(s)).ToDictionary(g => g.Key, g => g.First());
             onlineHud = Create("BattleOnlineHud", map, new BattleOnlinePlayers("本方测试", "对方测试", "c1001", "c1005"), copy, sprites, onlineAssets, assets);
-            var actor = roots.SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).First(x => x.name.StartsWith("Ras ", StringComparison.Ordinal));
+            var actor = roots.SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).First(x => global::AstralOath.Client.Core.NodeLabel.Original(x.name).StartsWith("Ras ", StringComparison.Ordinal));
             ulong sequence = 1;
             foreach (BattleSide side in new[] { BattleSide.Ally, BattleSide.Enemy })
             {
@@ -91,7 +99,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(Call(feedback, "PresentAction", item, actor), Is.True);
                 Call(onlineHud, "PlaySoulBurn", side);
                 string sideName = side == BattleSide.Ally ? "Local" : "Opponent";
-                var anchor = map.transform.parent.Find("Online PvP HUD/" + sideName + " Soul Burn Anchor");
+                var anchor = map.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Online PvP HUD/" + sideName + " Soul Burn Anchor"));
                 Call(onlineHud, "Tick", 1f / 30f);
                 yield return Capture("fixture-soul-burn-" + sideName.ToLowerInvariant() + "-onset");
                 Call(onlineHud, "Tick", .25f - 1f / 30f);
@@ -109,7 +117,7 @@ namespace AstralOath.Client.Tests
                 yield return Capture("fixture-soul-burn-" + sideName.ToLowerInvariant() + "-loop");
                 Call(onlineHud, "FinishSoulBurn"); Call(onlineHud, "Tick", .2f);
                 Assert.That(anchor.GetComponentsInChildren<MeshFilter>().Any(m =>
-                    m.gameObject.name.StartsWith("HUD particle ", StringComparison.Ordinal) && m.sharedMesh.vertexCount > 0), Is.True,
+                    global::AstralOath.Client.Core.NodeLabel.Original(m.gameObject.name).StartsWith("HUD particle ", StringComparison.Ordinal) && m.sharedMesh.vertexCount > 0), Is.True,
                     "Native particles remain visible after the short Spine fade.");
                 yield return Capture("fixture-soul-burn-" + sideName.ToLowerInvariant() + "-drain");
                 Call(onlineHud, "Tick", 2f);
@@ -127,8 +135,8 @@ namespace AstralOath.Client.Tests
                 }
                 else Call(feedback, "Tick", .18f);
                 var actionRenderers = actor.GetComponentsInChildren<MeshRenderer>();
-                Assert.That(actionRenderers.Any(r => r.transform.parent.name == "stse_chain"), Is.True);
-                Assert.That(actionRenderers.Any(r => r.transform.parent.name == "stse_counter"), Is.False,
+                Assert.That(actionRenderers.Any(r => r.transform.parent.name == global::AstralOath.Client.Core.NodeLabel.Format("stse_chain")), Is.True);
+                Assert.That(actionRenderers.Any(r => r.transform.parent.name == global::AstralOath.Client.Core.NodeLabel.Format("stse_counter")), Is.False,
                     "Counter action onset uses lightning; the blue fists belong to status application.");
                 yield return Capture("fixture-action-" + kind.ToString().ToLowerInvariant());
                 Call(feedback, "Clear", 0UL);
@@ -137,7 +145,7 @@ namespace AstralOath.Client.Tests
             Call(feedback, "Tick", .22f);
             yield return Capture("fixture-extra-turn");
             Call(feedback, "Clear", sequence);
-            Assert.That(actor.GetComponentsInChildren<MeshRenderer>().Any(r => r.transform.parent.name.StartsWith("stse_", StringComparison.Ordinal)), Is.False);
+            Assert.That(actor.GetComponentsInChildren<MeshRenderer>().Any(r => global::AstralOath.Client.Core.NodeLabel.Original(r.transform.parent.name).StartsWith("stse_", StringComparison.Ordinal)), Is.False);
         }
 
         [UnityTest]
@@ -151,12 +159,12 @@ namespace AstralOath.Client.Tests
             Assert.That(assets.Any(a => a.source == "effect/heal_hp_01.cfx"), Is.True);
             feedback = Create("BattleActionFeedback", assets, null, null);
             var actors = roots.SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).ToArray();
-            var actor = actors.First(x => x.name.StartsWith("Ras ", StringComparison.Ordinal));
+            var actor = actors.First(x => global::AstralOath.Client.Core.NodeLabel.Original(x.name).StartsWith("Ras ", StringComparison.Ordinal));
             var other = actors.First(x => x != actor);
             BattleFlowEvent Heal(ulong sequence, int amount) =>
                 Event(sequence, BattleFlowEventKind.Healing, BattleActionOrigin.Primary, false, amount);
             Call(feedback, "PresentHealing", Heal(1, 0), actor);
-            Transform HealFx(BattlePreviewActor recipient) => recipient.transform.Find("Native Feedback heal_hp_01");
+            Transform HealFx(BattlePreviewActor recipient) => recipient.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback heal_hp_01"));
             Assert.That(HealFx(actor), Is.Null);
             Call(feedback, "PresentHealing", Heal(2, 123), actor);
             Call(feedback, "PresentHealing", Heal(3, 12), other);
@@ -170,7 +178,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(fx.GetComponentsInChildren<MeshFilter>().Sum(m => m.sharedMesh.vertexCount), Is.GreaterThan(0));
                 AssertAtBone(fx, recipient, "target");
             }
-            var sword = actor.transform.Find("Native Feedback stse_attackpower_up");
+            var sword = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_attackpower_up"));
             Assert.That(sword && sword.gameObject.activeInHierarchy, Is.True);
             AssertAtBone(sword, actor, "top");
             yield return Capture("healing-and-attack-up");
@@ -185,13 +193,13 @@ namespace AstralOath.Client.Tests
             Call(simulation, "ShowHealing", Heal(12, 3402));
             Call(Field(simulation, "actionFeedback"), "Tick", .18f);
             Call(Field(simulation, "turnHud"), "TickFeedback", .18f);
-            var numbers = host.GetComponentsInChildren<RectTransform>(true).Single(t => t.name == "Battle Feedback");
-            var glyphs = numbers.Find("ally-1").GetComponentsInChildren<RawImage>();
+            var numbers = host.GetComponentsInChildren<RectTransform>(true).Single(t => t.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Feedback"));
+            var glyphs = numbers.Find(global::AstralOath.Client.Core.NodeLabel.Path("ally-1")).GetComponentsInChildren<RawImage>();
             Assert.That(glyphs.Length, Is.EqualTo(5), "The ordinary healing event must show +3402.");
             Assert.That(glyphs.All(glyph => glyph.canvas.rootCanvas == health.canvas.rootCanvas), Is.True);
             var healedActor = (BattlePreviewActor)unit.GetType().GetProperty("Actor", Instance).GetValue(unit);
             var activeTreatment = healedActor.GetComponentsInChildren<Transform>()
-                .Single(t => t.name == "Native Feedback heal_hp_01");
+                .Single(t => t.name == global::AstralOath.Client.Core.NodeLabel.Format("Native Feedback heal_hp_01"));
             var treatment = activeTreatment.GetComponentsInChildren<MeshRenderer>();
             Assert.That(treatment.Length, Is.EqualTo(4));
             Assert.That(health.canvas.rootCanvas.sortingOrder, Is.GreaterThan(treatment.Max(renderer => renderer.sortingOrder)),
@@ -210,7 +218,7 @@ namespace AstralOath.Client.Tests
         {
             var mesh = anchor.GetComponentsInChildren<MeshFilter>().Single(filter =>
                 filter.GetComponent<MeshRenderer>().sharedMaterials.Any(material => material.mainTexture &&
-                    material.mainTexture.name == "ui_livepvp_soulburn_eff"));
+                    global::AstralOath.Client.Common.SourceAssetKey.Of(material.mainTexture) == "ui_livepvp_soulburn_eff"));
             var points = mesh.sharedMesh.vertices;
             var uvs = mesh.sharedMesh.uv;
             float cornerDistance = 0;
@@ -243,7 +251,7 @@ namespace AstralOath.Client.Tests
             var rearBody = Body(rear);
             var frontBody = Body(front);
             var originalPosition = frontBody.transform.position;
-            var sample = new GameObject("Healing overlap camera", typeof(Camera)).GetComponent<Camera>();
+            var sample = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Healing overlap camera"), typeof(Camera)).GetComponent<Camera>();
             var target = RenderTexture.GetTemporary(320, 320, 24);
             var originalTarget = RenderTexture.active;
             var image = new Texture2D(320, 320, TextureFormat.RGBA32, false);
@@ -254,12 +262,12 @@ namespace AstralOath.Client.Tests
                     Vector3.right * rearBody.bounds.extents.x * .35f;
                 Call(feedback, "PresentHealing", Event(9, BattleFlowEventKind.Healing, BattleActionOrigin.Primary, false, 3402), rear);
                 Call(feedback, "Tick", .24f);
-                var fx = rear.transform.Find("Native Feedback heal_hp_01");
+                var fx = rear.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback heal_hp_01"));
                 var emitters = fx.GetComponentsInChildren<MeshRenderer>();
                 Assert.That(emitters.Length, Is.EqualTo(4));
                 Assert.That(emitters.All(renderer => renderer.sortingLayerID == rearBody.sortingLayerID &&
                     renderer.sortingOrder == rearBody.sortingOrder), Is.True, "Each track belongs to its recipient's formation depth.");
-                var solid = emitters.Single(renderer => renderer.sharedMaterial.mainTexture.name == "heal_cross_01");
+                var solid = emitters.Single(renderer => global::AstralOath.Client.Common.SourceAssetKey.Of(renderer.sharedMaterial.mainTexture) == "heal_cross_01");
                 Assert.That(solid.sharedMaterial.GetInt("_DstBlend"), Is.EqualTo((int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
                 Assert.That(emitters.Where(renderer => renderer != solid).All(renderer =>
                     renderer.sharedMaterial.GetInt("_DstBlend") == (int)UnityEngine.Rendering.BlendMode.One &&

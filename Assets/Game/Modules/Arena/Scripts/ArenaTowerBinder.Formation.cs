@@ -65,8 +65,8 @@ namespace AstralOath.Client.Arena
             var renameDialog=ui.Require<GameObject>("renameDialog");
             var frontLight = new ArenaDraftPortrait[4];
             var backLight = new ArenaDraftPortrait[4];
-            var particleTextures = draftArt ? draftArt.ParticleTextures.ToDictionary(t=>t.name) : new Dictionary<string,Texture2D>();
-            if (draftArt && draftArt.FormationStar) particleTextures[draftArt.FormationStar.name] = draftArt.FormationStar;
+            var particleTextures = draftArt ? draftArt.ParticleTextures.ToDictionary(t=>SourceAssetKey.Of(t)) : new Dictionary<string,Texture2D>();
+            if (draftArt && draftArt.FormationStar) particleTextures[SourceAssetKey.Of(draftArt.FormationStar)] = draftArt.FormationStar;
             var seats=new RectTransform[4];
             var origin=new Vector2[4];
             var displacement=new Vector2[4];

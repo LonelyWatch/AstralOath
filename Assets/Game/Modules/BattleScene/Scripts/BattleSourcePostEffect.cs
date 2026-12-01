@@ -216,14 +216,14 @@ namespace AstralOath.Client.BattleScene
 
         private bool CreateDisplay()
         {
-            var shader = Resources.Load<Shader>("BattleSourcePostEffect");
+            var shader = Resources.Load<Shader>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("BattleSourcePostEffect"));
             if (!shader || !shader.isSupported) return false;
-            var captureObject = new GameObject("Battle post-effect camera");
+            var captureObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle post-effect camera"));
             captureObject.transform.SetParent(camera.transform, false);
             capture = captureObject.AddComponent<Camera>();
             capture.enabled = false;
 
-            composite = new GameObject("Battle post-effect composite", typeof(MeshFilter), typeof(MeshRenderer));
+            composite = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle post-effect composite"), typeof(MeshFilter), typeof(MeshRenderer));
             composite.layer = CompositeLayer;
             composite.transform.SetParent(camera.transform, false);
             mesh = new Mesh

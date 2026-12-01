@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System.Linq;
 using AstralOath.Client.BattleScene;
 using NUnit.Framework;
@@ -17,7 +20,7 @@ namespace AstralOath.Client.Tests
         public void IseriaSwordFlashesAcrossScreenAndHitsTheVisibleTarget()
         {
             var definition = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(AssetPath);
-            var output = new GameObject("Iseria impact", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var output = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Iseria impact"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             output.rectTransform.sizeDelta = new Vector2(640, 360);
             var copy = new Texture2D(640, 360, TextureFormat.RGB24, false);
             var previous = RenderTexture.active;
@@ -68,7 +71,7 @@ namespace AstralOath.Client.Tests
         {
             var definition = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(AssetPath);
             Assert.That(definition, Is.Not.Null, AssetPath);
-            var output = new GameObject("Summon skill surface", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var output = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon skill surface"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             output.rectTransform.sizeDelta = new Vector2(960, 540);
             var original = Texture2D.grayTexture;
             output.texture = original;
@@ -127,7 +130,7 @@ namespace AstralOath.Client.Tests
             var definition = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(AssetPath);
             RawImage Surface()
             {
-                var image = new GameObject("Independent summon", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                var image = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Independent summon"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
                 image.rectTransform.sizeDelta = new Vector2(640, 360);
                 return image;
             }

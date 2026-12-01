@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 601151824086686156}
   - component: {fileID: 6089412793676480035}
   m_Layer: 0
-  m_Name: Item level
+  m_Name: ItemLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -316,7 +316,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3159759137781608932}
   m_Layer: 0
-  m_Name: Square illustration
+  m_Name: SquareIllustration
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -434,7 +434,7 @@ GameObject:
   - component: {fileID: 8519041837995990082}
   - component: {fileID: 6124010968664436387}
   m_Layer: 0
-  m_Name: Stat value
+  m_Name: StatValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -568,7 +568,7 @@ GameObject:
   - component: {fileID: 1613580984713225899}
   - component: {fileID: 3611087965779759707}
   m_Layer: 0
-  m_Name: Selection outline
+  m_Name: SelectionOutline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -643,7 +643,7 @@ GameObject:
   - component: {fileID: 1751622472007161565}
   - component: {fileID: 1249258176959920503}
   m_Layer: 0
-  m_Name: Equipment set
+  m_Name: EquipmentSet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -718,7 +718,7 @@ GameObject:
   - component: {fileID: 4396193597384300137}
   - component: {fileID: 5875966562017462092}
   m_Layer: 0
-  m_Name: Selected shell
+  m_Name: SelectedShell
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -794,7 +794,7 @@ GameObject:
   - component: {fileID: 306922875973616041}
   - component: {fileID: 1593415427302592320}
   m_Layer: 0
-  m_Name: Stat icon
+  m_Name: StatIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -963,7 +963,7 @@ GameObject:
   - component: {fileID: 7963639363494409216}
   - component: {fileID: 7596962430215666875}
   m_Layer: 0
-  m_Name: Main stat
+  m_Name: MainStat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -1,6 +1,6 @@
 # 游戏内邮件目录
 
-`catalog.json` 是邮件配置的唯一编辑源。Host以 `AstralOath.MailCatalog` 嵌入源JSON，加载时检查schema/rulesVersion、普通/GM两种行为、唯一ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录需要重新发布Host；不存在另一份客户端奖励配置。
+`Catalog.json` 是邮件配置的唯一编辑源。Host以 `AstralOath.MailCatalog` 嵌入源JSON，加载时检查schema/rulesVersion、普通/GM两种行为、唯一ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录需要重新发布Host；不存在另一份客户端奖励配置。
 
 `letterTypes` 独立于 `templates.purpose`：`standard` 可批领，`gm` 必须逐封收信。维护、活动、开发测试和通知是用途，不从发件人名称推断行为。标题最多120字符，正文最多8000字符，最多20个附件，有效期1–90天，单项数量1–1000000，独立英雄/神器/装备单附件最多10件，展开总奖励不超过1000万、独立实例不超过100件。这些是项目安全规则，不冒称原作上限。
 

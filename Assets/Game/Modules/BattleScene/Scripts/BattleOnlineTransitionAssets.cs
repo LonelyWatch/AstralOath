@@ -1,3 +1,4 @@
+using AstralOath.Client.Common;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -53,7 +54,7 @@ namespace AstralOath.Client.BattleScene
             var asset = await assets.LoadAsync<BattleOnlineTransitionAssets>(Address, scope);
             if (!asset || asset.skeletons == null || asset.skeletons.Length == 0 ||
                 asset.skeletons.Any(IsIncomplete) ||
-                asset.skeletons.Select(item => item.page.name).Distinct(StringComparer.Ordinal).Count() != asset.skeletons.Length ||
+                asset.skeletons.Select(item => SourceAssetKey.Of(item.page)).Distinct(StringComparer.Ordinal).Count() != asset.skeletons.Length ||
                 !asset.closeCfx || !asset.openCfx || !asset.ignitionCfx || !asset.doorClose || !asset.doorOpen || !asset.soulBurnRelease ||
                 !asset.arenaBackdrop || !asset.zhHans ||
                 !asset.hudScoreLayout || asset.hudSprites == null || asset.hudSprites.Length == 0 || asset.hudSprites.Any(item => !item) ||

@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using TMPro;
@@ -26,7 +27,7 @@ namespace AstralOath.Editor
         {
             var source = Load<GameObject>(EquipmentStatRowPath);
             var row = (GameObject)PrefabUtility.InstantiatePrefab(source, parent);
-            row.name = name;
+            row.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             PrefabUtility.RecordPrefabInstancePropertyModifications(row);
             return row;
         }

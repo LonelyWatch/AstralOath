@@ -44,7 +44,7 @@ namespace AstralOath.Client.BattleScene
             var parts = new List<(Graphic, Vector2, float)>(5);
             foreach (string name in new[] { "Active Name", "Active HP", "Active HP Fill", "Element", "Class" })
             {
-                var graphic = rect.parent ? rect.parent.Find(name)?.GetComponent<Graphic>() : null;
+                var graphic = rect.parent ? rect.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path(name))?.GetComponent<Graphic>() : null;
                 if (graphic) parts.Add((graphic, graphic.rectTransform.anchoredPosition, graphic.canvasRenderer.GetAlpha()));
             }
             details = parts.ToArray();
@@ -129,7 +129,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (!graphic || !graphic.enabled || graphic.canvasRenderer.GetAlpha() <= 0f) return;
             var sourceRect = graphic.rectTransform;
-            var ghost = new GameObject("Outgoing " + graphic.name, typeof(RectTransform));
+            var ghost = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Outgoing " + graphic.name), typeof(RectTransform));
             var ghostRect = (RectTransform)ghost.transform;
             ghostRect.SetParent(sourceRect.parent, false);
             ghostRect.SetSiblingIndex(sourceRect.GetSiblingIndex());

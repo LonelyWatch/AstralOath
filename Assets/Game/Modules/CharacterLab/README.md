@@ -1,6 +1,8 @@
 # CharacterLab
 
-角色实验室窗口预制的 `cutinTemplate` 是实际播放时复制的网格渲染器。预制通过渲染器材质带入 shader，播放全黑不透明幕时使用原作 sRGB 混合。窗口从 YooAsset 载入时同时获得此依赖。素材与原视频时间点见[三技能核对](../../../../docs/delivery/2026-11-21-s3-video-review.md)。
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
+角色实验室窗口预制的 `cutinTemplate` 是实际播放时复制的网格渲染器。预制通过渲染器材质带入 shader，播放全黑不透明幕时使用原作 sRGB 混合。窗口从 YooAsset 载入时同时获得此依赖。素材与原视频时间点见[三技能核对](../../../../Docs/Delivery/S3VideoReview.md)。
 
 角色实验室业务程序集是 `AstralOath.Client.CharacterLab`，`autoReferenced: false`。稳定启动层经 Common 的 `ICharacterLabEntry` 创建入口并调用 `Tick`，不静态引用业务类型。
 
@@ -13,7 +15,7 @@
 - 独立日语语音条目由 AOT 音频服务播放；不可用时显示具体诊断。
 - 调速、seek 和逐帧进入静音检查；切回 1x 不恢复旧声音。“复位 / 有声重播”重新从零启动视觉与声音。纯骨骼支持 seek；STG 条件演出明确提示使用逐帧或复位。
 - 关闭窗口、切换角色/模式/技能时取消加载，解绑回调，释放播放器、音频实例、动态 UI、特效、网格和材质。资产加载的取消/超时由注入的 IAssetService 执行。
-- 单独预览动作会在网格移至边缘时调整取景。手动缩放后锁定用户选定的镜头，复位与换角色恢复自动取景。播放技能图时，STG 接管镜头。图形采样和复现见[新角色取景核验](../../../../docs/delivery/2026-11-20-roster31-40-assets.md#实验室取景复现)。
+- 单独预览动作会在网格移至边缘时调整取景。手动缩放后锁定用户选定的镜头，复位与换角色恢复自动取景。播放技能图时，STG 接管镜头。图形采样和复现见[新角色取景核验](../../../../Docs/Delivery/Roster3140Assets.md#实验室取景复现)。
 
 ## 数据接口
 
@@ -47,27 +49,27 @@ Unity 回归位于 `Assets/Game/Tests/EditMode/CharacterPresentationGraphTests.c
 
 PPEFFECT 材质由场景生成器创建或更新并保留现有 GUID：Assets/Game/Modules/CharacterPresentation/Res/Materials/CharacterSpriteBlur.mat，地址 characterlab/sprite-blur-material；Shader 为同目录 CharacterSpriteBlur.shader。相机 RenderTexture 与实例材质随窗口释放，UI 面板不参与模糊。
 
-实验表现模式按 STG 实际连线处理 `PPEFFECT.program=sprite_invert`。肯恩 S3 #26 在源时间 4.557–5.557 秒反转角色相机图像的显示 RGB 并保留 alpha。Linear 工程先转换为 sRGB，再执行原作的 `1-rgb` 并转回线性。反色和方向模糊各自按节点的 duration 和 STOP id 结束，停止整段演出会一并清除。严格模式仍保留对原作 sprite 作用范围的诊断。D3D11 像素、实际按钮的三处采样见[资源验收](../../../../docs/delivery/2026-11-20-roster41-50-assets.md)。
+实验表现模式按 STG 实际连线处理 `PPEFFECT.program=sprite_invert`。肯恩 S3 #26 在源时间 4.557–5.557 秒反转角色相机图像的显示 RGB 并保留 alpha。Linear 工程先转换为 sRGB，再执行原作的 `1-rgb` 并转回线性。反色和方向模糊各自按节点的 duration 和 STOP id 结束，停止整段演出会一并清除。严格模式仍保留对原作 sprite 作用范围的诊断。D3D11 像素、实际按钮的三处采样见[资源验收](../../../../Docs/Delivery/Roster4150Assets.md)。
 CFX 的 scale/rotate 等字段包含 "~" 范围时，当前不会推测抽样分布；在调度前诊断并跳过该原语，继续处理合法兄弟原语。真实 hit_new_blunt_normal.cfx.json 已用于回归，避免 FormatException 终止实验室。
 
 十角色接入时，命名 timeline 事件沿源动画及毫秒时刻进入 ONEVENT；亚敏 `skill2/eff_on` 为 1130ms。EFFECT 的 41/42 在实验模式只生成一次群体效果，位置取试验目标中心。DELAY 与空 source 的 SHOT 按节点 time 推进。绮世 `NODE_ANI` 骨骼及裁剪资源已收齐，其节点约束、原版精确全屏层级、条件位置与镜头在实验室仍属诊断范围。BattleScene 另有自身演出验收。
 
 日语音频使用资源目录明确列出的银行。源事件请求的无日语版本的片段列在 `missingJapaneseProgrammerKeys`，片段播放静音并按原事件继续。Windows 音频服务对每个缺失键记录一次诊断。
 
-共享技能目录还包含 `dualCallVoiceEventPath` 和 `dualAnswerVoiceEventPath`，由原 FMOD 目录生成，供 BattleScene 根据已接受的夹攻事件播放呼叫和应答。实验室直接预览技能时仍使用该技能的一条原生语音事件，FMOD 内部选择日语变体并维持多句对白的时序。见[战斗日语语音复核](../../../../docs/delivery/2026-11-14-battle-voice-variants.md)。
+共享技能目录还包含 `dualCallVoiceEventPath` 和 `dualAnswerVoiceEventPath`，由原 FMOD 目录生成，供 BattleScene 根据已接受的夹攻事件播放呼叫和应答。实验室直接预览技能时仍使用该技能的一条原生语音事件，FMOD 内部选择日语变体并维持多句对白的时序。见[战斗日语语音复核](../../../../Docs/Delivery/BattleVoiceVariants.md)。
 
-杰拉图 c1010 已纳入角色目录、日语音频和三个演出入口。扩充顺序及验证证据见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+杰拉图 c1010 已纳入角色目录、日语音频和三个演出入口。扩充顺序及验证证据见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-光之瑞儿、伊赛丽亚额外显示 S1 燃魂演出，法济斯额外显示 S2 被动反击图。技能列表通过每张图的显示键区分这些入口。FMOD 取样键保留原值，界面文案键单独规范化。 [第 21–30 名角色验收](../../../../docs/delivery/2026-11-14-roster21-30.md) · [第 31–40 名角色资源与验证](../../../../docs/delivery/2026-11-20-roster31-40-assets.md)
+光之瑞儿、伊赛丽亚额外显示 S1 燃魂演出，法济斯额外显示 S2 被动反击图。技能列表通过每张图的显示键区分这些入口。FMOD 取样键保留原值，界面文案键单独规范化。 [第 21–30 名角色验收](../../../../Docs/Delivery/Roster2130.md) · [第 31–40 名角色资源与验证](../../../../Docs/Delivery/Roster3140Assets.md)
 
-角色实验室已覆盖 50 名普通英雄、154 个动作图、4836 个资源地址。第 41–50 位含肯恩两张天极拳图及济纽亚的主动／被动交叉编号，实验室按实际动作和槽位加载。[第 41–50 名角色验收](../../../../docs/delivery/2026-11-20-roster41-50-assets.md)
+角色实验室已覆盖 50 名普通英雄、154 个动作图、4836 个资源地址。第 41–50 位含肯恩两张天极拳图及济纽亚的主动／被动交叉编号，实验室按实际动作和槽位加载。[第 41–50 名角色验收](../../../../Docs/Delivery/Roster4150Assets.md)
 
-目录扩展至 60 位普通英雄和 188 个技能演出。普通塔玛林尔在 S3 的两个源 CFX 先后结束时触发偶像变身；实验室暂停图时钟播放 CUTIN，随后切到已加载的偶像模型。单击偶像技能可直接预览其真实模型、技能片段和 timeline，停止时释放额外身体并恢复普通模型。 [第 51–60 名角色资源与验收](../../../../docs/delivery/2026-11-20-roster51-60-assets.md)
+目录扩展至 60 位普通英雄和 188 个技能演出。普通塔玛林尔在 S3 的两个源 CFX 先后结束时触发偶像变身；实验室暂停图时钟播放 CUTIN，随后切到已加载的偶像模型。单击偶像技能可直接预览其真实模型、技能片段和 timeline，停止时释放额外身体并恢复普通模型。 [第 51–60 名角色资源与验收](../../../../Docs/Delivery/Roster5160Assets.md)
 
 ## 第 61–70 名普通角色
 
-第 61–70 位沿固定索引从迪埃妮到薇薇安，正式实验室共 70 人、217 张演出图、7,288 个表现资源。杰诺的演出列表从 S1 直接排到保留原始编号的 S3。十名普通角色共 314 项日语录音。测试组 `roster61-70` 在每位英雄真实 S1 边界前一帧、当帧、后一帧检查网格可见范围，也会切换立绘和战斗模式。 [本批来源与验收](../../../../docs/delivery/2026-11-20-roster61-70-assets.md)
+第 61–70 位沿固定索引从迪埃妮到薇薇安，正式实验室共 70 人、217 张演出图、7,288 个表现资源。杰诺的演出列表从 S1 直接排到保留原始编号的 S3。十名普通角色共 314 项日语录音。测试组 `roster61-70` 在每位英雄真实 S1 边界前一帧、当帧、后一帧检查网格可见范围，也会切换立绘和战斗模式。 [本批来源与验收](../../../../Docs/Delivery/Roster6170Assets.md)

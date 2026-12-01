@@ -1,4 +1,16 @@
 """Import the pinned original gacha interface and artifact illustrations."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import csv
 import io
@@ -60,7 +72,7 @@ def linear_black_overlay(image):
     overlay = image.convert("RGBA")
     overlay.putalpha(overlay.getchannel("A").point([alpha(value) for value in range(256)]))
     output = io.BytesIO()
-    overlay.save(output, format="PNG")
+    overlay.save(__name_paths.write_path(output), format="PNG")
     return output.getvalue()
 
 def linear_confirmation_rules(image):
@@ -74,13 +86,13 @@ def linear_confirmation_rules(image):
             linear = coverage / 12.92 if coverage <= .04045 else ((coverage + .055) / 1.055) ** 2.4
             rgba.putpixel((x, y), (r, g, b, round(255 * linear)))
     output = io.BytesIO()
-    rgba.save(output, format="PNG")
+    rgba.save(__name_paths.write_path(output), format="PNG")
     return output.getvalue()
 
 def import_sprite(root, relative, dest, check, linear_price=False, linear_rules=False):
     data = read_source(root, relative)
     source_checksum = digest(data)
-    with Image.open(io.BytesIO(data)) as image:
+    with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
         width, height = image.size
         if linear_price:
             data = linear_black_overlay(image)
@@ -98,15 +110,15 @@ def import_sprite(root, relative, dest, check, linear_price=False, linear_rules=
         pattern = r"(?m)^  spriteBorder: [^\r\n]+"
         importer = re.sub(pattern, border, importer)
         meta = dest.with_name(dest.name + ".meta")
-        if not check and meta.is_file():
-            meta_data = meta.read_bytes()
+        if not check and __name_paths.read_path(meta).is_file():
+            meta_data = __name_paths.read_path(meta).read_bytes()
             updated, count = re.subn(pattern.encode(), border.encode(), meta_data)
             if count != 1:
                 raise ValueError(f"Missing sprite border in {meta}")
             if updated != meta_data:
-                meta.write_bytes(updated)
+                __name_paths.write_path(meta).write_bytes(updated)
     metadata(dest, check, importer)
-    record = {"asset": dest.relative_to(REPO).as_posix(), "source": relative, "sourceSha256": source_checksum,
+    record = {"asset": __name_paths.read_path(dest).relative_to(REPO).as_posix(), "source": relative, "sourceSha256": source_checksum,
               "outputSha256": digest(data), "width": width, "height": height}
     if linear_price:
         record["conversion"] = "sRGB black-overlay transmission to linear alpha"
@@ -127,11 +139,11 @@ def main():
     parser.add_argument("--check", action="store_true")
     opts = parser.parse_args()
     root = (opts.source / SOURCE_FOLDER).resolve(strict=True)
-    rows = csv.DictReader((REPO / "Config/Tables/artifact_templates.csv").open(encoding="utf-8"))
+    rows = csv.DictReader((__name_paths.read_path(REPO / "Config/Tables/artifact_templates.csv")).open(encoding="utf-8"))
     portraits = [import_sprite(root, f"item_arti/{row['icon']}_l.jpg",
                  HOME / "Res/Textures/Artifacts" / (row["id"] + ".jpg"), opts.check) for row in rows]
     rows_file = REPO / "Config/Tables/artifact_templates.csv"
-    with rows_file.open(encoding="utf-8") as stream:
+    with __name_paths.read_path(rows_file).open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     portraits += [import_sprite(root, f"item_arti/{row['icon']}_fu.png",
                   HOME / "Res/Textures/Artifacts/Full" / (row["id"] + ".png"), opts.check) for row in rows]

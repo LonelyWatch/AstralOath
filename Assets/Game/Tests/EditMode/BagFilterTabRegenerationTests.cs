@@ -1,3 +1,7 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -127,7 +131,7 @@ namespace AstralOath.Client.Tests
 
         private static void SaveConsumer(string path)
         {
-            var root = new GameObject("Bag filter consumer", typeof(RectTransform), typeof(BindingMap));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Bag filter consumer"), typeof(RectTransform), typeof(BindingMap));
             try
             {
                 var source = AssetDatabase.LoadAssetAtPath<GameObject>(TabPath);

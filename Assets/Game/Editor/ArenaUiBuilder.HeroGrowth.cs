@@ -1,3 +1,6 @@
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -82,12 +85,12 @@ namespace AstralOath.Editor
             var equipmentTab = Button(Area(detail,"Open equipment overview",0,.194f,.058f,.101f),null,Color.clear);
             outer.Add(("growthHeroTab",heroTab));
             outer.Add(("growthEquipmentTab",equipmentTab));
-            outer.Add(("growthEquipmentHighlight",detail.Find("Equipment tab highlight").gameObject));
+            outer.Add(("growthEquipmentHighlight",detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Equipment tab highlight")).gameObject));
             var overview = Area(detail,"Hero growth overview",0,0,1,1);
             outer.Add(("growthOverview",overview.gameObject));
             foreach(var item in detail.Cast<Transform>().ToArray())
             {
-                string n=item.name;
+                string n=AstralOath.Client.Core.NodeLabel.Original(item.name);
                 if(n=="Hero equipment slots" || n=="Active equipment sets" || n=="Inspect equipment"
                     || n.StartsWith("roster_") || n.StartsWith("Stat ") || n.StartsWith("Total bonus"))
                     if (!item.GetComponent<CanvasGroup>()) item.gameObject.AddComponent<CanvasGroup>();
@@ -140,7 +143,7 @@ namespace AstralOath.Editor
                 // the runtime attachment's Y is not fully stored in the CSB.
                 float top=646.7f/1200f-yScale-height*.5f;
                 var skill=Prefab(skillReference,"HeroSkillButton",centerX-width*.5f,top,width,height).GetComponent<BindingMap>();
-                skill.name="Hero skill "+i;
+                skill.name=global::AstralOath.Client.Core.NodeLabel.Format("Hero skill "+i);
                 PlaceSourceSkillArt(skill.Require<Image>("icon"),80,43,35,82,84);
                 // skill_icon.csb soul1: anchor(.33,.49), pos(69,13), scale .65.
                 PlaceSourceSkillArt(skill.Require<Image>("soul"),80,
@@ -220,6 +223,13 @@ namespace AstralOath.Editor
             var live=Area(artLayer,"Animated portrait",0,0,1,1).gameObject.AddComponent<RawImage>();
             live.raycastTarget=false;
             rows.Add(("live",live));
+            // hero_detail_base/_grow_s_bottom: 20x113 at (640,0),
+            // scale(90,-1.67), alpha204. This foreground is confined to the
+            // feet; adding the growth circle never recolors the actor mesh.
+            var footShade=Picture(page,"FootShade",Art("_grow_s"),
+                -260f/1280f,1f-188.71f/720f,1800f/1280f,188.71f/720f);
+            footShade.rectTransform.localScale=new Vector3(1,-1,1);
+            footShade.color=new Color(1,1,1,204f/255f);
             var level=Area(page,"Level and promotion",0,.09f,1,.91f);
             Obj("training",level);
             rows.Add(("trainingControls",level.gameObject.AddComponent<CanvasGroup>()));
@@ -417,7 +427,7 @@ namespace AstralOath.Editor
             for(int i=0;i<3;i++)
             {
                 var slot=Prefab(skillColumn,"HeroSkillButton",.044f,.044f+i*.153f,.155f,.124f);
-                slot.name="Choose skill "+i;
+                slot.name=global::AstralOath.Client.Core.NodeLabel.Format("Choose skill "+i);
                 var shared=slot.GetComponent<BindingMap>();
                 rows.Add(("skill"+i,shared.Require<GameButton>("button")));
                 var icon=shared.Require<Image>("icon");
@@ -500,7 +510,7 @@ namespace AstralOath.Editor
             Rule(awaken,.014f,.195f,.215f);
             Icon(awaken,"awakeningSign",.014f,.221f,.035f,.072f);
             Label(awaken,"awakeningSignName",.056f,.222f,.12f,.064f,33);
-            var charts=JsonUtility.FromJson<HomeHeroArt.Constellations>(System.IO.File.ReadAllText(InventoryTextures+"Growth/constellations.json"));
+            var charts=JsonUtility.FromJson<HomeHeroArt.Constellations>(global::AstralOath.Editor.NameFiles.ReadAllText(InventoryTextures+"Growth/constellations.json"));
             for(int i=0;i<charts.signs.Max(s=>s.edges.Length);i++)
             {
                 var line=Area(awaken,"Constellation path "+i,0,0,0,0);

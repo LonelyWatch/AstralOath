@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -103,7 +104,7 @@ namespace AstralOath.Client.Tests
         private static void WithBadge(Action<BindingMap, RectTransform> check)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            var canvas = new GameObject("Badge text geometry", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Badge text geometry"), typeof(RectTransform), typeof(Canvas));
             var instance = Object.Instantiate(prefab, canvas.transform, false);
             try
             {

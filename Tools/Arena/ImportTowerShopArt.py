@@ -1,4 +1,16 @@
 """Import the specific arena and shop sprites used by the 2026-11-28 reference."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 from pathlib import Path
 import argparse
 import json
@@ -34,7 +46,7 @@ def import_formation_feedback(root, check):
     payloads = collect(root, cues)
     particle = "Particles/pati_01.png"
     shared = "../DraftFeedback/" + particle
-    if (output / shared).read_bytes() != payloads.pop(particle):
+    if (__name_paths.read_path(output / shared)).read_bytes() != payloads.pop(particle):
         raise ValueError(f"Shared particle texture differs from the source: {shared}")
     manifest = json.loads(payloads["source.json"])
     for entry in manifest["files"]:

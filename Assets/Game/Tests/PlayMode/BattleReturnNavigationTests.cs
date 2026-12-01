@@ -35,11 +35,11 @@ namespace AstralOath.Client.Tests
             var previous = SceneManager.GetActiveScene();
             var home = SceneManager.CreateScene("Return home");
             var battle = SceneManager.CreateScene("Return battle");
-            var roomUi = new GameObject("Home canvas", typeof(Canvas)).GetComponent<Canvas>();
+            var roomUi = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Home canvas"), typeof(Canvas)).GetComponent<Canvas>();
             SceneManager.MoveGameObjectToScene(roomUi.gameObject, home);
-            var draft = new GameObject("Previously displayed draft");
+            var draft = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Previously displayed draft"));
             draft.transform.SetParent(roomUi.transform);
-            var destination = new GameObject(recoverRoom ? "Arena room" : "Arena directory");
+            var destination = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(recoverRoom ? "Arena room" : "Arena directory"));
             destination.transform.SetParent(roomUi.transform);
             destination.SetActive(false);
             SceneManager.SetActiveScene(battle);

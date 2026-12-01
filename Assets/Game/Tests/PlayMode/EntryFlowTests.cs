@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -37,7 +40,7 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => Find<Button>("Tap to start"), "Ready screen did not show.");
             Assert.That(server.Selections, Is.EqualTo(1));
             Assert.That(server.AuthorizedRealmSelection, Is.True);
-            Assert.That(Find<Image>("Title background").sprite.name, Is.EqualTo("26_halloween_bg"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(Find<Image>("Title background").sprite), Is.EqualTo("26_halloween_bg"));
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
             Assert.That(Find<GameText>("Client version").text, Does.Contain("App:" + Application.version));
             Find<Button>("Tap to start").onClick.Invoke();
@@ -139,7 +142,7 @@ namespace AstralOath.Client.Tests
 
         private T Find<T>(string name) where T : Component =>
             scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<T>())
-                .FirstOrDefault(item => item.gameObject.name == name || item.gameObject.name == name + "(Clone)");
+                .FirstOrDefault(item => item.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || item.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private static IEnumerator Wait(Func<bool> condition, string message)
         {

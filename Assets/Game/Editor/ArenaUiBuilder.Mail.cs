@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -161,7 +165,7 @@ namespace AstralOath.Editor
                 Link(key,sharedTooltip.Require<Object>(key));
             var artRoot=Area(root,"Artwork",0,0,0,0);
             foreach(string file in Directory.GetFiles(MailRes+"Textures","*.png"))
-            {string id=Path.GetFileNameWithoutExtension(file);if(id=="RewardTitleFrames"||id=="SingleRewardFrames")continue;Link("art_"+id,Picture(artRoot,id,Load<Sprite>(file),0,0,1,1));}
+            {string id=Path.GetFileNameWithoutExtension(AssetNamePaths.OriginalNative(file));if(id=="RewardTitleFrames"||id=="SingleRewardFrames")continue;Link("art_"+id,Picture(artRoot,id,Load<Sprite>(file),0,0,1,1));}
             artRoot.gameObject.SetActive(false);
             var audio=root.gameObject.AddComponent<AudioSource>();audio.playOnAwake=false;Link("audio",audio);
             foreach(string name in new[]{"MailOpen","SingleReward","BundleReward","RewardTitle"}) { var cue=Area(root,"Audio "+name,0,0,0,0).gameObject.AddComponent<AudioSource>();cue.playOnAwake=false;cue.clip=Load<AudioClip>(MailRes+"Sounds/"+name+".wav");Link("sound_"+name,cue); }

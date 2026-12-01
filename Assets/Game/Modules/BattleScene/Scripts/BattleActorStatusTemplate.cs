@@ -24,7 +24,7 @@ namespace AstralOath.Client.BattleScene
             if (string.IsNullOrWhiteSpace(slotName)) throw new ArgumentException("A slot name is required.", nameof(slotName));
 
             var marker = Instantiate(markerTemplate.gameObject, team, false);
-            marker.name = slotName;
+            marker.name = global::AstralOath.Client.Core.NodeLabel.Format(slotName);
             marker.SetActive(true);
             return marker;
         }
@@ -41,7 +41,7 @@ namespace AstralOath.Client.BattleScene
             Vector2? digitOffset = null)
         {
             this.click = click;
-            var root = new GameObject("Target Number", typeof(RectTransform), typeof(Image));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Target Number"), typeof(RectTransform), typeof(Image));
             root.SetActive(false);
             Root = (RectTransform)root.transform;
             Root.SetParent(parent, false);
@@ -50,7 +50,7 @@ namespace AstralOath.Client.BattleScene
             background = root.GetComponent<Image>();
             background.raycastTarget = click != null;
             background.preserveAspect = true;
-            var number = new GameObject("Number", typeof(RectTransform), typeof(Image));
+            var number = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Number"), typeof(RectTransform), typeof(Image));
             var numberRect = (RectTransform)number.transform;
             numberRect.SetParent(Root, false);
             numberRect.anchoredPosition = digitOffset ?? new Vector2(0, 1f);

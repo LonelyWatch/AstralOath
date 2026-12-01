@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Globalization;

@@ -21,14 +21,14 @@ namespace AstralOath.Client.Home
         public HeroPromotionStarPlayback(HomeHeroArt.PromotionStar art,Transform parent,Shader emission,RawImage surface,Material composite)
         {
             this.surface=surface;
-            root=new GameObject("uieff_char_promotion_star"){layer=parent.gameObject.layer};
+            root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("uieff_char_promotion_star")){layer=parent.gameObject.layer};
             root.transform.SetParent(parent,false);
             // The portrait camera and the source-light camera share the stage
             // lifetime and layer; separate their small orthographic view volumes.
             root.transform.localPosition=new Vector3(256,0,0);
             try
             {
-                camera=new GameObject("Offering light camera",typeof(Camera)).GetComponent<Camera>();
+                camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Offering light camera"),typeof(Camera)).GetComponent<Camera>();
                 camera.transform.SetParent(root.transform,false);
                 camera.transform.localPosition=new Vector3(0,0,-10);
                 camera.clearFlags=CameraClearFlags.SolidColor;
@@ -47,7 +47,7 @@ namespace AstralOath.Client.Home
                 var factory=new SkeletonPlayerFactory();
                 foreach(var layer in art.layers)
                 {
-                    var node=new GameObject(layer.source){layer=root.layer};
+                    var node=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(layer.source)){layer=root.layer};
                     node.transform.SetParent(root.transform,false);
                     node.transform.localScale=new Vector3(layer.xScale,Math.Abs(layer.xScale),1);
                     var source=new SkeletonPlayerSource(layer.skeleton.text,layer.atlas.text,

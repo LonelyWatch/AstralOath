@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3649088908805695449}
   - component: {fileID: 7057424500332523474}
   m_Layer: 0
-  m_Name: Gold price
+  m_Name: GoldPrice
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -221,7 +221,7 @@ GameObject:
   - component: {fileID: 1601750253571112843}
   - component: {fileID: 7622449779752782534}
   m_Layer: 0
-  m_Name: Price backing
+  m_Name: PriceBacking
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

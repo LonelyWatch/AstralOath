@@ -16,7 +16,7 @@ namespace AstralOath.Client.Tests.PlayMode
         [UnityTest]
         public IEnumerator VerifiedUpdateWaitsForRestartConfirmation()
         {
-            var canvas = new GameObject("Restart test canvas", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Restart test canvas"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 var type = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryScreen");
@@ -29,10 +29,10 @@ namespace AstralOath.Client.Tests.PlayMode
                 var prompt = (Task)showRestart.Invoke(screen, new object[] { CancellationToken.None });
                 Assert.That(prompt.IsCompleted, Is.False);
                 var message = Array.Find(canvas.GetComponentsInChildren<GameText>(),
-                    candidate => candidate.name == "Restart instructions");
+                    candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("Restart instructions"));
                 Assert.That(message?.text, Does.Contain("重新打开"));
                 var confirm = Array.Find(canvas.GetComponentsInChildren<GameButton>(),
-                    candidate => candidate.name == "Quit after hot update");
+                    candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("Quit after hot update"));
                 Assert.That(confirm, Is.Not.Null);
                 confirm.onClick.Invoke();
                 Assert.That(prompt.IsCompletedSuccessfully, Is.True);
@@ -45,7 +45,7 @@ namespace AstralOath.Client.Tests.PlayMode
         [UnityTest]
         public IEnumerator PatchCancellationDoesNotAcceptDownloadAndHiddenScreenCancelsPendingPrompt()
         {
-            var canvas = new GameObject("Test canvas", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Test canvas"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 var type = typeof(FoundationBootstrap).Assembly.GetType(
@@ -59,7 +59,7 @@ namespace AstralOath.Client.Tests.PlayMode
                 Assert.That(prompt.IsCompleted, Is.False);
 
                 GameButton cancel = Array.Find(canvas.GetComponentsInChildren<GameButton>(),
-                    candidate => candidate.name == "Cancel download");
+                    candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("Cancel download"));
                 Assert.That(cancel, Is.Not.Null);
                 cancel.onClick.Invoke();
                 cancel.onClick.Invoke();

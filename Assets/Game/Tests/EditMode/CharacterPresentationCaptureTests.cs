@@ -11,7 +11,7 @@ namespace AstralOath.Tests
         [TestCase(LogType.Log,"GameText missing glyph U+4E2D",0)]
         public void OnlyMissingGlyphWarningsFailNativeAcceptance(LogType type,string message,int expected)
         {
-            var root=new GameObject("probe-log-test");
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("probe-log-test"));
             try
             {
                 var probe=root.AddComponent<CharacterLabPlayerProbe>();

@@ -53,9 +53,9 @@ namespace AstralOath.Client.Home
             // unit_max_level_upgrad: 680×470 clipping stage; portrait origin (469,-200).
             pickerPortrait.FrameToStage((RectTransform)potionPicker.Require<RawImage>("live").transform.parent.parent,
                 470,Vector2.zero,new Vector2(469,-200));
-            bagHeader=view.Bag.transform.Find(AccountHeader.InstancePrefix+AccountHeaderPage.Bag)?.GetComponent<BindingMap>();
+            bagHeader=view.Bag.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path(AccountHeader.InstancePrefix+AccountHeaderPage.Bag))?.GetComponent<BindingMap>();
             growthHeader=view.Root.GetComponentsInChildren<BindingMap>(true)
-                .FirstOrDefault(header=>header.name==AccountHeader.InstancePrefix+AccountHeaderPage.Growth);
+                .FirstOrDefault(header=>header.name==global::AstralOath.Client.Core.NodeLabel.Format(AccountHeader.InstancePrefix+AccountHeaderPage.Growth));
             map.Require<GameButton>("tabMaterials").BindBack(owner,()=>SelectTab(Tab.Materials,owner.Token));
             map.Require<GameButton>("tabTools").BindBack(owner,()=>SelectTab(Tab.Tools,owner.Token));
             foreach(var filter in MaterialFilters)
@@ -133,7 +133,7 @@ namespace AstralOath.Client.Home
         private Sprite GrowthItemIcon(HeroGrowthItem item)
         {
             if(item==null || !growthBag || string.IsNullOrEmpty(item.icon))return null;
-            var target=growthBag.Require<RectTransform>("icons").Find(item.icon);
+            var target=growthBag.Require<RectTransform>("icons").Find(global::AstralOath.Client.Core.NodeLabel.Path(item.icon));
             return target ? target.GetComponent<Image>().sprite : null;
         }
 
@@ -198,9 +198,9 @@ namespace AstralOath.Client.Home
             foreach(var item in shownItems)
             {
                 var tile=UnityEngine.Object.Instantiate(template,bagGrid.transform,false);
-                tile.name=item.itemId;
+                tile.name=global::AstralOath.Client.Core.NodeLabel.Format(item.itemId);
                 tile.gameObject.SetActive(true);itemTiles.Add(tile.gameObject);
-                var face=tile.Require<RectTransform>("art").Find("Penguin face").GetComponent<BindingMap>();
+                var face=tile.Require<RectTransform>("art").Find(global::AstralOath.Client.Core.NodeLabel.Path("Penguin face")).GetComponent<BindingMap>();
                 PaintBagItemIcon(item,tile.Require<Image>("icon"),tile.Require<Image>("gradeFrame"),face);
                 var select=tile.Require<GameButton>("select");
                 HoldTooltipBinding.Bind(select.gameObject,bagItemsScope,()=>
@@ -341,7 +341,7 @@ namespace AstralOath.Client.Home
             var template=potionPicker.Require<BindingMap>("tile");
             foreach(var hero in rows)
             {
-                var tile=UnityEngine.Object.Instantiate(template,pickerGrid.transform,false);tile.name=hero.instanceId;tile.gameObject.SetActive(true);potionTiles.Add(tile.gameObject);
+                var tile=UnityEngine.Object.Instantiate(template,pickerGrid.transform,false);tile.name=global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId);tile.gameObject.SetActive(true);potionTiles.Add(tile.gameObject);
                 artwork.TryGetValue(hero.templateId,out var art);var avatar=tile.Require<BindingMap>("avatar");
                 SetSprite(avatar.Require<Image>("face"),art?.portrait);SetSprite(avatar.Require<Image>("role"),art?.role);
                 HeroAvatarBinder.ShowStars(avatar, hero.stars, hero.awakenings);

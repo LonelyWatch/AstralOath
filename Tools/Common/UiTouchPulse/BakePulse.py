@@ -3,6 +3,18 @@
 Run from the repository root with the project character-assets Python environment.
 The external pack is read-only; sampling scratch stays under .artifacts/ui-feedback.
 """
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import io
@@ -16,8 +28,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "Tools/CharacterAssets"))
-from convert import decode_scsp, decode_sct
+sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/CharacterAssets"))))
+from Convert import decode_scsp, decode_sct
 
 CELL = 224
 COLUMNS, ROWS = 8, 4
@@ -87,10 +99,10 @@ def thin_ring(composite, frame):
 
 
 def sample_sparks(source):
-    primitives = plistlib.loads((source / "effect/ui_touch_def.cfx").read_bytes())["primitive"]
+    primitives = plistlib.loads((__name_paths.read_path(source / "effect/ui_touch_def.cfx")).read_bytes())["primitive"]
     effect = next(item for item in primitives if item["format"] == "particle")
-    emitters = plistlib.loads((source / "effect/ui_touch_def_pati1.particle").read_bytes())["emitters"]
-    texture, _ = decode_sct((source / emitters[0]["textureFileName"]).read_bytes())
+    emitters = plistlib.loads((__name_paths.read_path(source / "effect/ui_touch_def_pati1.particle")).read_bytes())["emitters"]
+    texture, _ = decode_sct((__name_paths.read_path(source / emitters[0]["textureFileName"])).read_bytes())
     rng = np.random.default_rng(324)
     sparks = []
     for emitter in sorted(emitters, key=lambda emitter: emitter["particleLifespan"]):
@@ -132,16 +144,16 @@ def add_sparks(composite, frame, sparks, texture, opacity):
 def bake(scratch, source):
     model = source / "effect/ui_touch_def.scsp"
     atlas = source / "effect/ui_touch_def.atlas"
-    page, _ = decode_sct((source / "effect/ui_touch_def.sct").read_bytes())
-    decoded, _ = decode_scsp(model.read_bytes())
+    page, _ = decode_sct((__name_paths.read_path(source / "effect/ui_touch_def.sct")).read_bytes())
+    decoded, _ = decode_scsp(__name_paths.read_path(model).read_bytes())
     skeleton = scratch / "spine.json"
     samples = scratch / "mesh-samples.json"
-    skeleton.write_text(json.dumps(decoded), encoding="utf-8")
+    __name_paths.write_path(skeleton).write_text(json.dumps(decoded), encoding="utf-8")
     dotnet = ROOT / ".tools/dotnet/dotnet.exe"
     project = Path(__file__).with_name("UiTouchPulse.csproj")
-    command = [str(dotnet) if dotnet.is_file() else "dotnet", "run", "--project", str(project)]
-    subprocess.run([*command, "--", str(skeleton), str(atlas), str(samples)], check=True)
-    layers = json.loads(samples.read_text(encoding="utf-8"))
+    command = [str(dotnet) if __name_paths.read_path(dotnet).is_file() else "dotnet", "run", "--project", str(project)]
+    subprocess.run(__name_paths.process_args([*command, "--", str(skeleton), str(atlas), str(samples)], reads=(3,), writes=()), check=True)
+    layers = json.loads(__name_paths.read_path(samples).read_text(encoding="utf-8"))
     if len(layers) != RING_FRAMES:
         raise ValueError(f"Unexpected native frame count: {len(layers)}")
     texture = np.asarray(page, np.float32) / 255
@@ -166,7 +178,7 @@ def bake(scratch, source):
             raise ValueError(f"Frame {i} clips its transparent cells")
         sheet.paste(Image.fromarray(pixels), (i % COLUMNS * CELL, i // COLUMNS * CELL))
     buffer = io.BytesIO()
-    sheet.save(buffer, format="PNG")
+    sheet.save(__name_paths.write_path(buffer), format="PNG")
     return buffer.getvalue()
 
 
@@ -176,14 +188,14 @@ def main():
     argument.add_argument("--check", action="store_true")
     args = argument.parse_args()
     scratch = ROOT / ".artifacts/ui-feedback"
-    scratch.mkdir(parents=True, exist_ok=True)
+    __name_paths.write_path(scratch).mkdir(parents=True, exist_ok=True)
     result = bake(scratch, args.source)
     output = ROOT / "Assets/Game/Common/Res/Textures/UiTouchPulse.png"
     if args.check:
-        if result != output.read_bytes():
+        if result != __name_paths.read_path(output).read_bytes():
             raise SystemExit("The native pointer atlas differs from a clean bake.")
     else:
-        output.write_bytes(result)
+        __name_paths.write_path(output).write_bytes(result)
     print(f"Verified {FRAMES} ring and particle frames at {FPS} fps ({len(result)} bytes).")
 
 

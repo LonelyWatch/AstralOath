@@ -925,7 +925,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: mola
+      value: Mola
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text
@@ -1067,7 +1067,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: powder
+      value: Powder
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text
@@ -1205,7 +1205,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: gold
+      value: Gold26EC
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text
@@ -1343,7 +1343,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: crystals
+      value: Crystals
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text
@@ -1583,7 +1583,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: energy
+      value: Energy
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text
@@ -1725,7 +1725,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: conquest
+      value: Conquest
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text
@@ -1863,7 +1863,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: flags
+      value: Flags
       objectReference: {fileID: 0}
     - target: {fileID: 8779313825913993749, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_text

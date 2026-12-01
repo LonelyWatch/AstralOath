@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Reflection;
 using NUnit.Framework;
@@ -22,19 +23,19 @@ namespace AstralOath.Client.Tests
         private Vector3 originalPosition, originalScale;
         [SetUp] public void SetUp()
         {
-            root = new GameObject("Health presentation regression");
-            camera = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>();
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Health presentation regression"));
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera"), typeof(Camera)).GetComponent<Camera>();
             camera.transform.SetParent(root.transform); camera.transform.position = new Vector3(0, 0, -10);
             camera.orthographic = true; camera.orthographicSize = 5;
             renderTexture = new RenderTexture(512, 512, 0); camera.targetTexture = renderTexture;
-            canvas = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+            canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
             canvas.transform.SetParent(root.transform); canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = camera; canvas.planeDistance = 10;
-            actor = new GameObject("Actor").transform; actor.SetParent(root.transform);
-            bone = new GameObject("Animated top anchor").transform; bone.SetParent(actor); bone.localPosition = Vector3.up * 2;
+            actor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor")).transform; actor.SetParent(root.transform);
+            bone = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Animated top anchor")).transform; bone.SetParent(actor); bone.localPosition = Vector3.up * 2;
             marker = Rect("Status", canvas.transform, new Vector2(30, 20), new Vector2(200, 100));
             frame = Rect("Frame", marker, new Vector2(65, 40), new Vector2(86, 26));
-            hp = new GameObject("HP", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            hp = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("HP"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             hp.transform.SetParent(marker, false); hp.rectTransform.anchoredPosition = new Vector2(76, 47);
             hp.rectTransform.sizeDelta = new Vector2(56, 6); hp.type = Image.Type.Filled;
             hp.fillMethod = Image.FillMethod.Horizontal; hp.fillAmount = .8f;
@@ -156,7 +157,7 @@ namespace AstralOath.Client.Tests
             Assert.That(shield.rectTransform.rect.height, Is.EqualTo(hp.rectTransform.rect.height).Within(.001f));
             Assert.That(hp.fillAmount, Is.EqualTo(expectedHealth).Within(.0001f));
             Assert.That(TrailWidth(), Is.Zero);
-            Assert.That(hp.transform.Find("Health Segments").GetComponent<RectTransform>().anchorMax.x,
+            Assert.That(hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Health Segments")).GetComponent<RectTransform>().anchorMax.x,
                 Is.EqualTo(expectedHealthTrack).Within(.0001f), "HP marks stop before the overflow portion.");
         }
 
@@ -200,7 +201,7 @@ namespace AstralOath.Client.Tests
             Call("UpdateHealth", 0L, 100, true);
             Assert.That(shield.gameObject.activeSelf, Is.False);
             presenter.Dispose(); presenter = null;
-            Assert.That(hp.transform.Find("Shield Fill"), Is.Null);
+            Assert.That(hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shield Fill")), Is.Null);
             Assert.That(hp.fillAmount, Is.EqualTo(.8f));
         }
 
@@ -328,7 +329,7 @@ namespace AstralOath.Client.Tests
             var graphic = Array.Find(marker.GetComponentsInChildren<MaskableGraphic>(true), item => item.GetType().Name == "BattleHealthSegments");
             Assert.That(graphic.canvasRenderer, Is.Not.Null,
                 "Graphic alone requires only RectTransform: without CanvasRenderer it silently skips the PreRender rebuild.");
-            var source = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/game_hud_bar_split.png");
+            var source = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/game_hud_bar_split.png");
             Assert.That(source, Is.Not.Null);
             graphic.GetType().GetProperty("SourceSprite").SetValue(graphic, source);
             graphic.canvasRenderer.cull = false; graphic.SetAllDirty(); Canvas.ForceUpdateCanvases();
@@ -347,23 +348,23 @@ namespace AstralOath.Client.Tests
             Call("UpdateHealth", 10000L, 10000, true); actor.position = Vector3.right; Call("LateTick", camera);
             presenter.Dispose(); presenter.Dispose(); presenter = null;
             Assert.That(marker.localPosition, Is.EqualTo(originalPosition)); Assert.That(marker.localScale, Is.EqualTo(originalScale));
-            Assert.That(hp.fillAmount, Is.EqualTo(.8f)); Assert.That(hp.transform.Find("Damage Trail"), Is.Null);
-            Assert.That(hp.transform.Find("Health Segments"), Is.Null); Assert.That(marker.Find("Frame"), Is.SameAs(frame));
+            Assert.That(hp.fillAmount, Is.EqualTo(.8f)); Assert.That(hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Damage Trail")), Is.Null);
+            Assert.That(hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Health Segments")), Is.Null); Assert.That(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")), Is.SameAs(frame));
         }
         private float ScreenWidth()
         {
             Vector3[] corners = new Vector3[4]; frame.GetWorldCorners(corners);
             return Vector2.Distance(Screen(corners[3]), Screen(corners[0]));
         }
-        private Image Trail() => hp.transform.Find("Damage Trail").GetComponent<Image>();
+        private Image Trail() => hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Damage Trail")).GetComponent<Image>();
         private float TrailWidth() => Trail().enabled ? Trail().rectTransform.rect.width : 0f;
-        private Image Shield() => hp.transform.Find("Shield Fill").GetComponent<Image>();
+        private Image Shield() => hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shield Fill")).GetComponent<Image>();
         private void Call(string method, params object[] values) => type.GetMethod(method).Invoke(presenter, values);
         private Vector2 Screen(Vector3 world) => RectTransformUtility.WorldToScreenPoint(camera, world);
         private void AssertAnchor() => Assert.That(Vector2.Distance(Screen(frame.position), Screen(bone.position)), Is.LessThan(.1f));
         private static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
         {
-            var result = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            var result = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).GetComponent<RectTransform>();
             result.SetParent(parent, false); result.anchoredPosition = position; result.sizeDelta = size; return result;
         }
     }

@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,7 +29,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator BagFiltersKeepTheSameGeometryWhenSwitchingCategories()
         {
-            var canvas = new GameObject("Bag filter comparison", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Bag filter comparison"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

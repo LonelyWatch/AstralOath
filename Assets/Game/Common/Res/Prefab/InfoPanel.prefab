@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7605343501493828392}
   - component: {fileID: 1757184408375803491}
   m_Layer: 0
-  m_Name: Burn Cost
+  m_Name: BurnCost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 80907621946425945}
   - component: {fileID: 6055087043289583458}
   m_Layer: 0
-  m_Name: Upgrade effect prototype
+  m_Name: UpgraEffePrototy6A1C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -414,7 +414,7 @@ GameObject:
   - component: {fileID: 6519416076199981979}
   - component: {fileID: 8567459108600993905}
   m_Layer: 0
-  m_Name: Effect Background
+  m_Name: EffectBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -623,7 +623,7 @@ GameObject:
   - component: {fileID: 3704301096140904887}
   - component: {fileID: 3912091202922768101}
   m_Layer: 0
-  m_Name: Soul Icon
+  m_Name: SoulIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -698,7 +698,7 @@ GameObject:
   - component: {fileID: 5679051779667899052}
   - component: {fileID: 7402718453476421064}
   m_Layer: 0
-  m_Name: Burn Title
+  m_Name: BurnTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1104,7 +1104,7 @@ GameObject:
   - component: {fileID: 7110546192374109461}
   - component: {fileID: 5387811140151760647}
   m_Layer: 0
-  m_Name: Cooldown Icon
+  m_Name: CooldownIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1179,7 +1179,7 @@ GameObject:
   - component: {fileID: 5635578569245612900}
   - component: {fileID: 1430115896160636142}
   m_Layer: 0
-  m_Name: Upgrade Divider
+  m_Name: UpgradeDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1254,7 +1254,7 @@ GameObject:
   - component: {fileID: 5208189994010658419}
   - component: {fileID: 8021000346742847145}
   m_Layer: 0
-  m_Name: Upgrade rank prototype
+  m_Name: UpgradeRankPrototype
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1388,7 +1388,7 @@ GameObject:
   - component: {fileID: 1084281932778910487}
   - component: {fileID: 2249976748693588151}
   m_Layer: 0
-  m_Name: Burn Soul Icon
+  m_Name: BurnSoulIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1650,7 +1650,7 @@ GameObject:
   - component: {fileID: 6883983119029843821}
   - component: {fileID: 1616975408466214614}
   m_Layer: 0
-  m_Name: Burn Divider
+  m_Name: BurnDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1725,7 +1725,7 @@ GameObject:
   - component: {fileID: 8401453345917555933}
   - component: {fileID: 631845940627386269}
   m_Layer: 0
-  m_Name: Burn Description
+  m_Name: BurnDescription
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

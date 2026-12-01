@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,8 +28,8 @@ namespace AstralOath.Tests
 
         void Load(string id, string model, Action<JObject> mutate = null)
         {
-            root = new GameObject("Real S1 scoped camera"); root.SetActive(false);
-            var actorObject = new GameObject("Actor"); actorObject.transform.SetParent(root.transform, false);
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Real S1 scoped camera")); root.SetActive(false);
+            var actorObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor")); actorObject.transform.SetParent(root.transform, false);
             actor = actorObject.AddComponent(TypeOf("BattlePreviewActor"));
             string folder = "Assets/Game/Modules/CharacterPresentation/Res/Characters/" + id + "/";
             graph = JObject.Parse(File.ReadAllText(folder + "Configs/stagept/c_" + model + "_skill_01.graph.json"));
@@ -40,7 +41,7 @@ namespace AstralOath.Tests
             Set("skeleton", skeleton); Set("atlas", atlas); Set("page", page);
             Set("pageName", atlas.text.Split(new[]{'\r','\n'}, StringSplitOptions.RemoveEmptyEntries)[0]);
             actor.GetType().GetMethod("OnEnable", Private).Invoke(actor, null);
-            camera = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>(); camera.transform.SetParent(root.transform);
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera"), typeof(Camera)).GetComponent<Camera>(); camera.transform.SetParent(root.transform);
             camera.transform.position = new Vector3(0,0,-10); camera.orthographic = true; camera.orthographicSize = 5;
             playback = (IDisposable)Activator.CreateInstance(TypeOf("BattleSkillPresentation"), new object[]{root.transform,
                 Array.Empty<TextAsset>(), Array.CreateInstance(TypeOf("BattleSkillPresentationAsset"),0), camera, null, null});
@@ -98,7 +99,7 @@ namespace AstralOath.Tests
         {
             Load(id,model);
             var stage=playback.GetType().GetField("cinematic",Private).GetValue(playback);
-            var target=new GameObject("Target").transform; target.SetParent(root.transform); target.position=new Vector3(4,-3,0);
+            var target=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Target")).transform; target.SetParent(root.transform); target.position=new Vector3(4,-3,0);
             stage.GetType().GetMethod("Begin").Invoke(stage,new object[]{actor.transform,new[]{target},false});
             var forward=cues.Where(c=>c.At<1f&&((string)c.Node["etty"]=="CAM"||(string)c.Node["etty"]=="ZOOM")).OrderBy(c=>c.At).ToArray();
             float jump=Event("jump_forward","jump"),landing=Event("jump_forward","landing"),previous=0;

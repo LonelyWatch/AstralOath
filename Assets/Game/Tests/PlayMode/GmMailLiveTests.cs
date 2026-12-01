@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -52,7 +58,7 @@ namespace AstralOath.Client.Tests
             var direct = await mail.PreviewAsync(new GmMailDraft { templateId = template.id, letterType = template.letterType, senderId = template.senderId,
                 title = template.title, body = template.body, expiresInDays = template.expiresInDays, attachments = template.attachments }, deadline.Token);
             Debug.Log("GM_LIVE_DIRECT_PREVIEW fields=" + (direct.mail != null) + ";rewards=" + direct.totalRewards.Length + ";type=" + direct.mail?.letterType);
-            var canvas = new GameObject("Live GM preview", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Live GM preview"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 var registry = new UIViewRegistry(); registry.Register<DevelopmentGmWindow>();

@@ -1,4 +1,16 @@
 """Compile the one-time MySQL defaults from observed costs and the project's matching battle rules."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import csv
 import html
@@ -14,7 +26,7 @@ SEED = ROOT / "Server/Host/Foundation/Migrations/032_hero_growth_seed.sql"
 
 
 def csv_rows(name):
-    with (TABLES / (name + ".csv")).open(encoding="utf-8-sig", newline="") as f:
+    with (__name_paths.read_path(TABLES / (name + ".csv"))).open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -28,7 +40,7 @@ def skill_steps():
 
 
 def observed(public):
-    page = (public / "leveling.html").read_text(encoding="utf-8")
+    page = (__name_paths.read_path(public / "leveling.html")).read_text(encoding="utf-8")
 
     def attribute(name):
         return json.loads(html.unescape(re.search(f'data-{name}="([^"]+)"', page)[1]))
@@ -38,7 +50,7 @@ def observed(public):
     steps = skill_steps()
     for hero in csv_rows("battle_heroes"):
         hero_id = hero["id"]
-        page = (public / (hero_id + ".html")).read_text(encoding="utf-8")
+        page = (__name_paths.read_path(public / (hero_id + ".html"))).read_text(encoding="utf-8")
         ladders = re.findall(r'<ol\b[^>]*\bskw__ladder\b[^>]*>(.*?)</ol>', page, re.S)
         if len(ladders) != 3:
             raise ValueError(f"Expected three skill ladders on {hero_id}")
@@ -59,7 +71,7 @@ def observed(public):
             profile = hero["baseStars"] + "/" + str(steps[skill_id])
             if costs.setdefault(profile, sequence) != sequence:
                 raise ValueError(f"Hero-specific cost override required on {skill_id}")
-    promotion_page = (public / "leveling.html").read_text(encoding="utf-8")
+    promotion_page = (__name_paths.read_path(public / "leveling.html")).read_text(encoding="utf-8")
     promotions = json.loads(html.unescape(re.search('data-promo="([^"]+)"', promotion_page)[1]))["steps"]
     # All sixty level entries in the source are cumulative thresholds leading into levels 2–61.
     return dict(levelThresholds={str(i): col[:59] for i, col in enumerate(leveling["columns"], 1)},
@@ -121,7 +133,7 @@ def compile_seed(source):
             mola = (original_material + 499) // 500 if native == "3" else original_material
             prices.append((skill_id, step, gold, mola))
 
-    original = json.loads((ROOT / "Config/BattleText/original-zhs.json").read_text(encoding="utf-8"))["entries"]
+    original = json.loads((__name_paths.read_path(ROOT / "Config/BattleText/original-zhs.json")).read_text(encoding="utf-8"))["entries"]
     strings = {r["key"]: r["zhCn"] for r in csv_rows("battle_messages")}
     awakened = {}
     for skill in csv_rows("battle_skills"):
@@ -169,11 +181,11 @@ if __name__ == "__main__":
     if args.import_pages:
         if args.check:
             parser.error("--import-pages cannot be used together with --check")
-        SOURCE.write_text(json.dumps(observed(args.import_pages), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    seed = compile_seed(json.loads(SOURCE.read_text(encoding="utf-8")))
+        __name_paths.write_path(SOURCE).write_text(json.dumps(observed(args.import_pages), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    seed = compile_seed(json.loads(__name_paths.read_path(SOURCE).read_text(encoding="utf-8")))
     if args.check:
-        if SEED.read_text(encoding="utf-8") != seed:
+        if __name_paths.read_path(SEED).read_text(encoding="utf-8") != seed:
             raise SystemExit("032 SQL differs from its recorded growth data")
     else:
-        SEED.write_bytes(seed.encode("utf-8"))
+        __name_paths.write_path(SEED).write_bytes(seed.encode("utf-8"))
     print(f"{SEED.name}: {len(seed.encode('utf-8'))} bytes")

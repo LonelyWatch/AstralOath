@@ -49,7 +49,7 @@ namespace AstralOath.Client.FoundationDemo
             await VerifyUntil(() =>
             {
                 chosen = pane.Require<ScrollRect>("items").content.Cast<Transform>()
-                    .Where(child => child.gameObject.activeInHierarchy && child.name == item.instanceId)
+                    .Where(child => child.gameObject.activeInHierarchy && child.name == global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId))
                     .Select(child => child.GetComponent<BindingMap>()).FirstOrDefault();
                 return chosen;
             }, cancellation);
@@ -75,23 +75,18 @@ namespace AstralOath.Client.FoundationDemo
                 enhancement.Require<BindingMap>("card").Require<BindingMap>("badge").Require<GameText>("label").text != "", cancellation);
             var raised = (await equipment.FetchAsync(cancellation)).items.Single(row => row.instanceId == item.instanceId);
             if (raised.enhanceLevel < 3 || raised.enhanceLevel >= 15 ||
-                enhancement.Require<BindingMap>("card").Require<BindingMap>("badge").Require<Image>("mark").sprite.name != "_upgrade_num_orange")
+                SourceAssetKey.Of(enhancement.Require<BindingMap>("card").Require<BindingMap>("badge").Require<Image>("mark").sprite) != "_upgrade_num_orange")
                 throw new InvalidDataException("Nonmaximum enhancement did not use the original orange badge.");
             await CaptureEquipmentVerification("orange", cancellation);
             VerifyClick(enhancement, "auto"); VerifyClick(enhancement, "auto15"); VerifyClick(enhancement, "submit");
             await VerifyUntil(() => enhancement.Require<BindingMap>("card").Require<BindingMap>("badge").Require<GameText>("label").text == "+15", cancellation);
             var maximum = (await equipment.FetchAsync(cancellation)).items.Single(row => row.instanceId == item.instanceId);
             if (maximum.enhanceLevel != 15 || maximum.mainStat.value != 6000 ||
-                enhancement.Require<BindingMap>("card").Require<BindingMap>("badge").Require<Image>("mark").sprite.name != "_upgrade_num_red" ||
+                SourceAssetKey.Of(enhancement.Require<BindingMap>("card").Require<BindingMap>("badge").Require<Image>("mark").sprite) != "_upgrade_num_red" ||
                 enhancement.Require<GameButton>("submit").interactable)
                 throw new InvalidDataException("Maximum enhancement or cap display is incorrect.");
-            var digitImages = enhancement.Require<BindingMap>("card").Require<BindingMap>("badge")
-                .GetComponentsInChildren<Image>().Where(image => image.isActiveAndEnabled && image.sprite &&
-                    image.sprite.name.StartsWith("itxt_num", StringComparison.Ordinal)).ToArray();
-            if (digitImages.Length != 3 || digitImages.Any(image => image.sprite.texture.format != TextureFormat.RGBA32 ||
-                    image.sprite.texture.width != 26 || image.sprite.texture.height != 34))
-                throw new InvalidDataException("The native enhancement digits must retain their original uncompressed RGBA32 textures.");
-            Debug.Log("ASTRAL_ENHANCEMENT_DIGITS_PLAYER_OK glyphs=3 format=RGBA32 source=26x34");
+            VerifyDigitText(enhancement.Require<BindingMap>("card").Require<BindingMap>("badge"));
+            Debug.Log("ASTRAL_ENHANCEMENT_DIGITS_PLAYER_OK text=1 images=0 glyphs=3 format=RGBA32 source=26x34 shader=SourceBitmapNumber");
             await CaptureEquipmentVerification("red-plus15", cancellation);
             VerifyClick(enhancement, "back");
             if (enhancement.gameObject.activeSelf || !pane.gameObject.activeInHierarchy)
@@ -101,6 +96,38 @@ namespace AstralOath.Client.FoundationDemo
             Debug.Log("ASTRAL_ENHANCEMENT_COUNTS_PLAYER_OK total=5 known=True");
             Debug.Log("ASTRAL_EQUIPMENT_ENHANCEMENT_PLAYER_OK partialXp=" + partialItem.xp + " intermediate=" + raised.enhanceLevel +
                 " maximum=" + maximum.enhanceLevel + " main=" + maximum.mainStat.value + " screen=" + Screen.width + "x" + Screen.height);
+        }
+
+        private static void VerifyDigitText(BindingMap badge)
+        {
+            var label = badge.Require<GameText>("label");
+            if (!label.isActiveAndEnabled || label.text != "+15" ||
+                badge.GetComponentsInChildren<GameText>(true).Length != 1 ||
+                badge.GetComponentsInChildren<BitmapNumber>(true).Length != 0 ||
+                badge.GetComponentsInChildren<Image>(true).Any(image => image.sprite &&
+                    SourceAssetKey.Of(image.sprite).StartsWith("itxt_num", StringComparison.Ordinal)))
+                throw new InvalidDataException("Enhancement numerals must render as one live GameText without digit images or BitmapNumber.");
+            var font = label.font;
+            var atlas = font && font.atlasTextures != null && font.atlasTextures.Length == 1 ? font.atlasTextures[0] : null;
+            var material = label.fontSharedMaterial;
+            if (!font || SourceAssetKey.Of(font) != "EquipmentEnhancementDigits" ||
+                font.atlasPopulationMode != TMPro.AtlasPopulationMode.Static || !atlas ||
+                atlas.format != TextureFormat.RGBA32 || atlas.mipmapCount != 1 || !material ||
+                !material.shader || material.shader.name != "AstralOath/UI/SourceBitmapNumber" ||
+                material.mainTexture != atlas || material.FindPass("Default") < 0 ||
+                !material.HasProperty("_CullMode") || material.GetFloat("_CullMode") != 0 ||
+                !material.HasProperty("_Padding") || material.GetFloat("_Padding") != -1)
+                throw new InvalidDataException("Enhancement text must use the static source RGBA atlas and the UI/Default bitmap wrapper.");
+            foreach (char token in label.text)
+                if (!font.characterLookupTable.TryGetValue(token, out var character) ||
+                    character.glyph.glyphRect.width != 26 || character.glyph.glyphRect.height != 34 ||
+                    character.glyph.metrics.width != 26 || character.glyph.metrics.height != 34)
+                    throw new InvalidDataException("Enhancement glyphs must retain the original untrimmed 26x34 source metrics.");
+            label.ForceMeshUpdate();
+            if (label.textInfo.characterCount != 3 || label.textInfo.meshInfo.Length == 0 ||
+                label.textInfo.meshInfo[0].vertexCount != 12 ||
+                label.textInfo.characterInfo.Take(3).Any(character => !character.isVisible))
+                throw new InvalidDataException("The live enhancement GameText did not generate all three source glyphs.");
         }
 
         private static void VerifyClick(BindingMap map, string key)

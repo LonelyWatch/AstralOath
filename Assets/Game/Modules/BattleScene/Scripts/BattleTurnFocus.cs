@@ -14,7 +14,7 @@ namespace AstralOath.Client.BattleScene
         internal BattleTurnFocus(Transform units, Sprite sprite)
         {
             if (!sprite) return;
-            var root = new GameObject("Active Turn Focus", typeof(SpriteRenderer));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Active Turn Focus"), typeof(SpriteRenderer));
             root.transform.SetParent(units, false);
             root.transform.localScale = Vector3.one * (WorldWidth / sprite.bounds.size.x);
             ring = root.GetComponent<SpriteRenderer>();

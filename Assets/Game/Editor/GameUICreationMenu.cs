@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
@@ -74,7 +76,7 @@ namespace AstralOath.Editor
 
         private static GameObject CreateTextObject()
         {
-            var element = new GameObject("GameText", typeof(RectTransform), typeof(GameText));
+            var element = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GameText"), typeof(RectTransform), typeof(GameText));
             var text = element.GetComponent<GameText>();
             text.font = TMP_Settings.defaultFontAsset;
             text.fontSize = TMP_Settings.defaultFontSize;
@@ -87,7 +89,7 @@ namespace AstralOath.Editor
 
         private static GameObject CreateButtonObject()
         {
-            var element = new GameObject("GameButton", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var element = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GameButton"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             element.GetComponent<RectTransform>().sizeDelta = new Vector2(160, 40);
             var image = element.GetComponent<Image>();
             image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
@@ -119,7 +121,7 @@ namespace AstralOath.Editor
 
         private static GameObject CreateCanvas(GameObject parent, Scene scene, string undoName)
         {
-            var canvas = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             SceneManager.MoveGameObjectToScene(canvas, scene);
             GameObjectUtility.SetParentAndAlign(canvas, parent);
             canvas.layer = LayerMask.NameToLayer("UI");
@@ -134,7 +136,7 @@ namespace AstralOath.Editor
             if (StageUtility.GetCurrentStageHandle().FindComponentOfType<EventSystem>() != null)
                 return;
 
-            var eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            var eventSystem = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("EventSystem"), typeof(EventSystem), typeof(StandaloneInputModule));
             SceneManager.MoveGameObjectToScene(eventSystem, scene);
             GameObjectUtility.EnsureUniqueNameForSibling(eventSystem);
             Undo.RegisterCreatedObjectUndo(eventSystem, undoName);

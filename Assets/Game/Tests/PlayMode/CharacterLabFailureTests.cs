@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -36,9 +39,9 @@ namespace AstralOath.Client.Tests
             .GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, args);
         [SetUp] public void SetUp()
         {
-            root = new GameObject("failure-bootstrap"); root.SetActive(false);
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("failure-bootstrap")); root.SetActive(false);
             bootstrap = root.AddComponent<CharacterLabBootstrap>();
-            statusObject = new GameObject("failure-status", typeof(RectTransform), typeof(GameText));
+            statusObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("failure-status"), typeof(RectTransform), typeof(GameText));
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset");
             Assert.That(font, Is.Not.Null, "Use the project's actual localized font.");
             statusObject.GetComponent<TextMeshProUGUI>().font = font;

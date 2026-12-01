@@ -1,3 +1,21 @@
+# AstralOath naming bootstrap
+. (& {
+    $__nameDirect = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'Naming/NonCsRewrite.ps1'))
+    if ([IO.File]::Exists($__nameDirect)) { return $__nameDirect }
+    $__nameAnchor = [IO.Path]::GetFullPath($PSScriptRoot)
+    while ($__nameAnchor) {
+        $__nameCandidate = Join-Path $__nameAnchor 'Tools/Naming/NonCsRewrite.ps1'
+        if ([IO.File]::Exists($__nameCandidate)) { return $__nameCandidate }
+        $__nameParent = [IO.Directory]::GetParent($__nameAnchor)
+        $__nameAnchor = if ($__nameParent) { $__nameParent.FullName } else { '' }
+    }
+    $__nameRepository = Get-Variable -Name Repository -ValueOnly -ErrorAction SilentlyContinue
+    if ($__nameRepository -is [string] -and $__nameRepository) {
+        $__nameCandidate = Join-Path $__nameRepository 'Tools/Naming/NonCsRewrite.ps1'
+        if ([IO.File]::Exists($__nameCandidate)) { return $__nameCandidate }
+    }
+    throw 'The owning project naming helper is unavailable.'
+})
 function Initialize-AstralProjectEnvironment {
     [CmdletBinding()]
     param(
@@ -26,7 +44,7 @@ function Initialize-AstralProjectEnvironment {
         try {
             $fullPath = [IO.Path]::GetFullPath($Path)
             $driveRoot = [IO.Path]::GetPathRoot($fullPath)
-            if (-not [IO.Directory]::Exists($driveRoot) -or ($windows -and $fullPath.Substring($driveRoot.Length).Contains(':'))) {
+            if (-not [IO.Directory]::Exists((Resolve-NamePath -Path $driveRoot)) -or ($windows -and $fullPath.Substring($driveRoot.Length).Contains(':'))) {
                 return $null
             }
 
@@ -38,7 +56,7 @@ function Initialize-AstralProjectEnvironment {
             }
             while ($parts.Count -gt 0) {
                 $directory = [IO.DirectoryInfo]::new([IO.Path]::Combine($directory.FullName, $parts.Pop()))
-                if ([IO.File]::Exists($directory.FullName)) {
+                if ([IO.File]::Exists((Resolve-NamePath -Path $directory.FullName))) {
                     return $null
                 }
                 $attributes = $directory.Attributes
@@ -47,7 +65,7 @@ function Initialize-AstralProjectEnvironment {
                 }
 
                 # Target is provided by the filesystem provider in both PowerShell editions.
-                $link = Get-Item -LiteralPath $directory.FullName -Force -ErrorAction SilentlyContinue
+                $link = Get-Item -LiteralPath (Resolve-NamePath -Path $directory.FullName) -Force -ErrorAction SilentlyContinue
                 $target = @($link.Target)[0]
                 if (-not $target) {
                     return $null
@@ -69,7 +87,7 @@ function Initialize-AstralProjectEnvironment {
     }
 
     $repository = Resolve-CacheDirectory $RepositoryRoot
-    if (-not $repository -or -not [IO.Directory]::Exists($repository)) {
+    if (-not $repository -or -not [IO.Directory]::Exists((Resolve-NamePath -Path $repository))) {
         throw 'RepositoryRoot must name an existing absolute directory.'
     }
     $separators = [char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
@@ -98,7 +116,7 @@ function Initialize-AstralProjectEnvironment {
         $candidate = Resolve-CacheDirectory $value
         $onSystemDrive = $candidate -and $avoidSystemDrive -and [IO.Path]::GetPathRoot($candidate) -ieq $systemDrive
         if ($candidate -and -not $onSystemDrive) {
-            [IO.Directory]::CreateDirectory($candidate) | Out-Null
+            [IO.Directory]::CreateDirectory((Resolve-NamePath -Path $candidate -Write)) | Out-Null
             $locations[$name] = $value
             continue
         }
@@ -107,7 +125,7 @@ function Initialize-AstralProjectEnvironment {
         if (-not $destination -or -not $destination.StartsWith($repositoryPrefix, $comparison)) {
             throw "The repository cache destination for $name resolves outside the repository or is not a directory."
         }
-        [IO.Directory]::CreateDirectory($destination) | Out-Null
+        [IO.Directory]::CreateDirectory((Resolve-NamePath -Path $destination -Write)) | Out-Null
         $locations[$name] = $destination
         if ($onSystemDrive) {
             $warnings.Add("$name points to the Windows system drive. Using $destination.")

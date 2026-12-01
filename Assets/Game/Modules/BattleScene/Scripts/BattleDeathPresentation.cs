@@ -66,7 +66,7 @@ namespace AstralOath.Client.BattleScene
             if (definition)
             {
                 particleLifetime = Lifetime(definition);
-                effects = new GameObject("Battle death particles"); effects.transform.SetParent(visual, false);
+                effects = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle death particles")); effects.transform.SetParent(visual, false);
                 effects.layer = visual.gameObject.layer;
                 int order = 0;
                 foreach (var renderer in renderers) order = Mathf.Max(order, renderer.sortingOrder);

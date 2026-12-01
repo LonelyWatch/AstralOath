@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
@@ -47,7 +49,7 @@ namespace AstralOath.Editor
             input.textComponent.color = new Color32(30,27,24,255);
             hint.color = new Color32(84,81,77,255);
             hint.text = labels[InventoryPrefix+"roster_search_input_hint"];
-            input.transform.Find("Search icon").gameObject.SetActive(false);
+            input.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Search icon")).gameObject.SetActive(false);
             Place(input.textViewport,.045f,.03f,.80f,.94f);
             hint.alignment = TextAlignmentOptions.MidlineLeft;
             Place((RectTransform)input.transform, .035f, .04f, .66f, .145f);

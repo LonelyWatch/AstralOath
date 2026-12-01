@@ -17,9 +17,9 @@ namespace AstralOath.Tests
             var type = Type.GetType(module + ".BattleSkillPresentation, " + module, true);
             var assetType = Type.GetType(module + ".BattleSkillPresentationAsset, " + module, true);
             var actorType = Type.GetType(module + ".BattlePreviewActor, " + module, true);
-            var root = new GameObject("Preparation only");
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preparation only"));
             root.SetActive(false);
-            var actorObject = new GameObject("Unstarted actor");
+            var actorObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Unstarted actor"));
             actorObject.transform.SetParent(root.transform, false);
             var actor = actorObject.AddComponent(actorType);
             var skeleton = new TextAsset(AstralOath.Client.Tests.SkeletonPlayerTests.Json("2.1.25"));
@@ -50,7 +50,7 @@ namespace AstralOath.Tests
                 var source = sources["effect/hit.scsp"];
                 Assert.That(source.GetType().GetField("ParsedData", flags).GetValue(source), Is.Not.Null);
                 Assert.That(actorType.GetField("player", flags).GetValue(actor), Is.Null);
-                Assert.That(root.transform.Find("Battle Skill Effects").childCount, Is.Zero);
+                Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects")).childCount, Is.Zero);
                 successor = (IDisposable)type.GetMethod("CreateSuccessor").Invoke(playback, null);
                 Assert.That(type.GetField("cache", flags).GetValue(successor), Is.SameAs(cache));
                 playback.Dispose(); playback = null;
@@ -71,7 +71,7 @@ namespace AstralOath.Tests
         {
             const string module = "AstralOath.Client.BattleScene";
             var type = Type.GetType(module + ".BattlePreviewActor, " + module, true);
-            var root = new GameObject("Metadata-only actor");
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Metadata-only actor"));
             root.SetActive(false);
             var json = new StringBuilder("{\"skins\":[");
             for (int i = 0; i < 20000; i++)

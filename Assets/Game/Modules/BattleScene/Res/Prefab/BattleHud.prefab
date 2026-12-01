@@ -104,7 +104,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5793284046937292570}
   m_Layer: 0
-  m_Name: Top Bar
+  m_Name: TopBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -148,7 +148,7 @@ GameObject:
   - component: {fileID: 4722785945993485775}
   - component: {fileID: 1449043557809135157}
   m_Layer: 0
-  m_Name: Skill 1 Selected
+  m_Name: Skill1Selected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -357,7 +357,7 @@ GameObject:
   - component: {fileID: 3063419369646709528}
   - component: {fileID: 501251508617178188}
   m_Layer: 0
-  m_Name: Ras Frame
+  m_Name: RasFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -432,7 +432,7 @@ GameObject:
   - component: {fileID: 6890858648719851179}
   - component: {fileID: 8859279530514606114}
   m_Layer: 0
-  m_Name: Angelica Base
+  m_Name: AngelicaBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -505,7 +505,7 @@ GameObject:
   m_Component:
   - component: {fileID: 368511154626493406}
   m_Layer: 0
-  m_Name: Active Unit
+  m_Name: ActiveUnit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -549,7 +549,7 @@ GameObject:
   - component: {fileID: 5233226757393060225}
   - component: {fileID: 7393974499785013439}
   m_Layer: 0
-  m_Name: Angelica Frame
+  m_Name: AngelicaFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -624,7 +624,7 @@ GameObject:
   - component: {fileID: 7620853469459773618}
   - component: {fileID: 6513799958183770737}
   m_Layer: 0
-  m_Name: Ras Reserve Frame
+  m_Name: RasReserveFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -699,7 +699,7 @@ GameObject:
   - component: {fileID: 606681549804876638}
   - component: {fileID: 3818794138488419237}
   m_Layer: 0
-  m_Name: Ras Portrait
+  m_Name: RasPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -849,7 +849,7 @@ GameObject:
   - component: {fileID: 7333017625752758800}
   - component: {fileID: 7863121669127802658}
   m_Layer: 0
-  m_Name: Skill 2 Frame
+  m_Name: Skill2Frame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -922,7 +922,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5416793605526435339}
   m_Layer: 0
-  m_Name: Soul Gauge
+  m_Name: SoulGauge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -999,7 +999,7 @@ GameObject:
   - component: {fileID: 7885049679398131705}
   - component: {fileID: 3644415878304320070}
   m_Layer: 0
-  m_Name: Mercedes Base
+  m_Name: MercedesBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1075,7 +1075,7 @@ GameObject:
   - component: {fileID: 847455932416099626}
   - component: {fileID: 1234483923013938191}
   m_Layer: 0
-  m_Name: skill3
+  m_Name: Skill3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1194,7 +1194,7 @@ GameObject:
   - component: {fileID: 7380147328183916563}
   - component: {fileID: 611814451190610592}
   m_Layer: 0
-  m_Name: Active HP Fill
+  m_Name: ActiveHPFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1454,7 +1454,7 @@ GameObject:
   - component: {fileID: 1790891698179221679}
   - component: {fileID: 8240003649864223109}
   m_Layer: 0
-  m_Name: Skill 2 Selected
+  m_Name: Skill2Selected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1530,7 +1530,7 @@ GameObject:
   - component: {fileID: 8327951829170757682}
   - component: {fileID: 367637691942051875}
   m_Layer: 0
-  m_Name: skill2
+  m_Name: Skill2CC96
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1649,7 +1649,7 @@ GameObject:
   - component: {fileID: 7694652236169795544}
   - component: {fileID: 1146376101132901863}
   m_Layer: 0
-  m_Name: Ras Portrait
+  m_Name: RasPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1933,7 +1933,7 @@ GameObject:
   - component: {fileID: 1359249159550969855}
   - component: {fileID: 6011135903252161575}
   m_Layer: 0
-  m_Name: Angelica Portrait
+  m_Name: AngelicaPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2008,7 +2008,7 @@ GameObject:
   - component: {fileID: 8164691320095059146}
   - component: {fileID: 5414153782425930304}
   m_Layer: 0
-  m_Name: Mercedes Frame
+  m_Name: MercedesFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2083,7 +2083,7 @@ GameObject:
   - component: {fileID: 1585481300970917200}
   - component: {fileID: 607272878938464104}
   m_Layer: 0
-  m_Name: Details Background
+  m_Name: DetailsBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2202,7 +2202,7 @@ GameObject:
   - component: {fileID: 4891637085254349349}
   - component: {fileID: 4216688649725554797}
   m_Layer: 0
-  m_Name: Mercedes Portrait
+  m_Name: MercedesPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2277,7 +2277,7 @@ GameObject:
   - component: {fileID: 869596292428276604}
   - component: {fileID: 2307828816130406787}
   m_Layer: 0
-  m_Name: Soul Count
+  m_Name: SoulCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2411,7 +2411,7 @@ GameObject:
   - component: {fileID: 3445936933417808951}
   - component: {fileID: 9131619319401560981}
   m_Layer: 0
-  m_Name: Ras Base
+  m_Name: RasBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2487,7 +2487,7 @@ GameObject:
   - component: {fileID: 3735170985180876325}
   - component: {fileID: 8370697836665055765}
   m_Layer: 0
-  m_Name: soulBurn
+  m_Name: SoulBurn1D31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2606,7 +2606,7 @@ GameObject:
   - component: {fileID: 6842439880204065520}
   - component: {fileID: 6666107348204657971}
   m_Layer: 0
-  m_Name: Ras Reserve Base
+  m_Name: RasReserveBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2681,7 +2681,7 @@ GameObject:
   - component: {fileID: 7549881582939065288}
   - component: {fileID: 3310474981258583006}
   m_Layer: 0
-  m_Name: Information Strip
+  m_Name: InformationStrip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2756,7 +2756,7 @@ GameObject:
   - component: {fileID: 5484614049059126662}
   - component: {fileID: 2376851538345140191}
   m_Layer: 0
-  m_Name: Skill 1 Frame
+  m_Name: Skill1Frame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2906,7 +2906,7 @@ GameObject:
   - component: {fileID: 1341746635185896284}
   - component: {fileID: 4557431667222905927}
   m_Layer: 0
-  m_Name: Active HP
+  m_Name: ActiveHP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3040,7 +3040,7 @@ GameObject:
   - component: {fileID: 2734953314695591966}
   - component: {fileID: 4085148799857143581}
   m_Layer: 0
-  m_Name: Skill 3 Selected
+  m_Name: Skill3Selected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3116,7 +3116,7 @@ GameObject:
   - component: {fileID: 7090042365904683445}
   - component: {fileID: 6940252084933500730}
   m_Layer: 0
-  m_Name: skill1
+  m_Name: Skill19257
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3308,7 +3308,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5835125956379979131}
   m_Layer: 0
-  m_Name: Unit Status
+  m_Name: UnitStatus
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3348,7 +3348,7 @@ GameObject:
   - component: {fileID: 8542672999257998129}
   - component: {fileID: 3856621425371724116}
   m_Layer: 0
-  m_Name: speed
+  m_Name: Speed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3543,7 +3543,7 @@ GameObject:
   - component: {fileID: 5934284968041227715}
   - component: {fileID: 4853158256581527903}
   m_Layer: 0
-  m_Name: auto
+  m_Name: Auto
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3737,7 +3737,7 @@ GameObject:
   - component: {fileID: 2166602850660433937}
   - component: {fileID: 8980215000559683805}
   m_Layer: 0
-  m_Name: Wave Plate
+  m_Name: WavePlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3813,7 +3813,7 @@ GameObject:
   - component: {fileID: 1744887329106843207}
   - component: {fileID: 8220353702637415968}
   m_Layer: 0
-  m_Name: Start Preview
+  m_Name: StartPreview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4009,7 +4009,7 @@ GameObject:
   - component: {fileID: 2357918569471723581}
   - component: {fileID: 4018245699554968754}
   m_Layer: 0
-  m_Name: pause
+  m_Name: Pause
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4128,7 +4128,7 @@ GameObject:
   - component: {fileID: 3854390298013031547}
   - component: {fileID: 3849053679859253065}
   m_Layer: 0
-  m_Name: Active Name
+  m_Name: ActiveName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4262,7 +4262,7 @@ GameObject:
   - component: {fileID: 2809731690517868114}
   - component: {fileID: 8869373382076227888}
   m_Layer: 0
-  m_Name: Ras Reserve Portrait
+  m_Name: RasReservePortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4337,7 +4337,7 @@ GameObject:
   - component: {fileID: 3982937741013142565}
   - component: {fileID: 8933081944548866212}
   m_Layer: 0
-  m_Name: Skill 3 Frame
+  m_Name: Skill3Frame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4410,7 +4410,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2660658141130136768}
   m_Layer: 0
-  m_Name: Combat Readiness
+  m_Name: CombatReadiness
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

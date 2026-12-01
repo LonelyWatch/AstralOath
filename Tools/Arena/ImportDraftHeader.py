@@ -1,5 +1,17 @@
 """Import the small source connection quality indicator used by the draft header."""
 from __future__ import annotations
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import json
@@ -18,7 +30,7 @@ def main():
         raise ValueError("The project must stay outside the source archive.")
     folder = MODULES / "Arena/Res/Textures/Draft/Header"
     if not args.check:
-        folder.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
     metadata(folder, args.check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     files = ("cm_ping_bg", "cm_ping_1", "cm_ping_2", "cm_ping_3")
     entries = [draft_png(root, args.check, f"img/{name}.png", f"Header/{name}.png") for name in files]

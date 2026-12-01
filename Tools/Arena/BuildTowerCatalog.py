@@ -1,4 +1,16 @@
 """Compile the authored Arena defense tables. No network or random rolls at build time."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import csv
 import json
@@ -21,7 +33,7 @@ EMPTY = {"id": "bare", "equipment": []}
 
 
 def rows(path):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+    with __name_paths.read_path(path).open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -35,7 +47,7 @@ def indexed(path, key):
 
 def import_references(snapshot):
     """Select one complete public build per hero. Retain sample attribution without player identifiers."""
-    data = json.loads(snapshot.read_text(encoding="utf-8-sig"))
+    data = json.loads(__name_paths.read_path(snapshot).read_text(encoding="utf-8-sig"))
     observed = {h["id"]: h for h in data["heroes"] if h.get("samplesByGsPercentile")}
     formations = rows(CONFIG / "formations.csv")
     hero_roles = {}
@@ -49,7 +61,7 @@ def import_references(snapshot):
                  cleave="c1007", execution="c1038")
     fields = ["heroId", "referenceId", "referenceHeroId", "relationship", "sampleCount", "buildDate",
               "responseSha256", "sets", "artifactCode", "gs", *REFERENCE_STATS.values()]
-    with (CONFIG / "hero-build-references.csv").open("w", encoding="utf-8", newline="") as stream:
+    with (__name_paths.write_path(CONFIG / "hero-build-references.csv")).open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fields, lineterminator="\n")
         writer.writeheader()
         for hero, role in sorted(hero_roles.items()):
@@ -69,7 +81,7 @@ def import_references(snapshot):
 
 
 def authored_sources():
-    historical = json.loads((CONFIG / "defenses-global-2020-07-11.json").read_text(encoding="utf-8"))
+    historical = json.loads((__name_paths.read_path(CONFIG / "defenses-global-2020-07-11.json")).read_text(encoding="utf-8"))
     links = indexed(CONFIG / "defense-hero-links.csv", "historicalHero")
     return {row["row"]: row["heroes"] for row in historical["observations"]}, links
 
@@ -277,9 +289,9 @@ if __name__ == "__main__":
     actual = encode(data)
     path = CONFIG / "catalog.json"
     if args.check:
-        if path.read_text(encoding="utf-8") != actual:
+        if __name_paths.read_path(path).read_text(encoding="utf-8") != actual:
             raise SystemExit("catalog.json differs from the authored configuration; regenerate it")
     else:
-        path.write_bytes(actual.encode("utf-8"))
+        __name_paths.write_path(path).write_bytes(actual.encode("utf-8"))
     print(f'{len(data["stages"])} stages, {sum(len(s["defenders"]) for s in data["stages"])} defenders, '
           f'{len(data["builds"])} unique fixed builds')

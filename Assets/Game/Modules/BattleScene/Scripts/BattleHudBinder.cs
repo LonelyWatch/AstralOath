@@ -102,9 +102,9 @@ namespace AstralOath.Client.BattleScene
                 introEffect.Root.transform.localPosition = SkillFrameOffset;
                 useEffect = Create(soulUse, burn.transform, "Soul Burn Use", aboveHud + 1);
 
-                var source = particleDefinitions.ToDictionary(item => item.name, StringComparer.Ordinal);
-                var textures = particleTextures.ToDictionary(item => item.name + ".sct", StringComparer.Ordinal);
-                particleAnchor = new GameObject("Skill Selection Particles").transform;
+                var source = particleDefinitions.ToDictionary(item => SourceAssetKey.Of(item), StringComparer.Ordinal);
+                var textures = particleTextures.ToDictionary(item => SourceAssetKey.Of(item) + ".sct", StringComparer.Ordinal);
+                particleAnchor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skill Selection Particles")).transform;
                 particleAnchor.SetParent(burnSkill, false);
                 particleAnchor.localPosition = SkillFrameOffset;
                 scope.Add(() =>

@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 4914269819016637499}
   - component: {fileID: 3912537070356789609}
   m_Layer: 0
-  m_Name: Create title
+  m_Name: CreateTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -280,7 +280,7 @@ GameObject:
   - component: {fileID: 8904752652619258037}
   - component: {fileID: 1279410402497736020}
   m_Layer: 0
-  m_Name: Rule label
+  m_Name: RuleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -413,7 +413,7 @@ GameObject:
   - component: {fileID: 1831131059641021096}
   - component: {fileID: 7201860262218335615}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -464,7 +464,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8752571188471215134}
   m_Layer: 0
-  m_Name: Dismiss hint
+  m_Name: DismissHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -712,7 +712,7 @@ GameObject:
   - component: {fileID: 5215939575122755320}
   - component: {fileID: 8570105633345468506}
   m_Layer: 0
-  m_Name: Rules label
+  m_Name: RulesLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -846,7 +846,7 @@ GameObject:
   - component: {fileID: 1431102289035915411}
   - component: {fileID: 4761982203557327724}
   m_Layer: 0
-  m_Name: Rule label
+  m_Name: RuleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -980,7 +980,7 @@ GameObject:
   - component: {fileID: 6877722051127162894}
   - component: {fileID: 8921448807513586840}
   m_Layer: 0
-  m_Name: Rule label
+  m_Name: RuleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1195,7 +1195,7 @@ GameObject:
   - component: {fileID: 553671135426431564}
   - component: {fileID: 1867696160391489536}
   m_Layer: 0
-  m_Name: no_duplicate_class
+  m_Name: NoDuplicateClass
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1253,7 +1253,7 @@ GameObject:
   - component: {fileID: 3736236376334747135}
   - component: {fileID: 8839724351473492462}
   m_Layer: 0
-  m_Name: Create dialog
+  m_Name: CreateDialog
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1546,7 +1546,7 @@ GameObject:
   - component: {fileID: 3886011175775895555}
   - component: {fileID: 3339330945426827890}
   m_Layer: 0
-  m_Name: Modal dim base
+  m_Name: ModalDimBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1695,7 +1695,7 @@ GameObject:
   - component: {fileID: 4644770570078422143}
   - component: {fileID: 4724893567981277937}
   m_Layer: 0
-  m_Name: wild
+  m_Name: Wild
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1854,7 +1854,7 @@ GameObject:
   - component: {fileID: 8194709936490596043}
   - component: {fileID: 8180641684292380004}
   m_Layer: 0
-  m_Name: draft
+  m_Name: DraftC547
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2003,7 +2003,7 @@ GameObject:
   - component: {fileID: 2402037998529201720}
   - component: {fileID: 2874187446282856465}
   m_Layer: 0
-  m_Name: Rule label
+  m_Name: RuleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2136,7 +2136,7 @@ GameObject:
   - component: {fileID: 8342841822118557985}
   - component: {fileID: 3653208826688110660}
   m_Layer: 0
-  m_Name: Create dialog frame
+  m_Name: CreateDialogFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2440,7 +2440,7 @@ GameObject:
   - component: {fileID: 2415616793714997366}
   - component: {fileID: 5559327265307223391}
   m_Layer: 0
-  m_Name: Set password toggle
+  m_Name: SetPasswordToggle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2566,7 +2566,7 @@ GameObject:
   - component: {fileID: 7681662322465958082}
   - component: {fileID: 473561117766746454}
   m_Layer: 0
-  m_Name: Header divider
+  m_Name: HeaderDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2641,7 +2641,7 @@ GameObject:
   - component: {fileID: 6994416567785559257}
   - component: {fileID: 2304134376188023528}
   m_Layer: 0
-  m_Name: Public label
+  m_Name: PublicLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2777,7 +2777,7 @@ GameObject:
   - component: {fileID: 6023535575281978118}
   - component: {fileID: 8831991139188361639}
   m_Layer: 0
-  m_Name: Square card
+  m_Name: SquareCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2916,7 +2916,7 @@ GameObject:
   - component: {fileID: 2799004632779097969}
   - component: {fileID: 334447031621912916}
   m_Layer: 0
-  m_Name: Set password
+  m_Name: SetPassword
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3048,7 +3048,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8193343563232530417}
   m_Layer: 0
-  m_Name: Create dialog bounds
+  m_Name: CreateDialogBounds
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3086,7 +3086,7 @@ GameObject:
   - component: {fileID: 3427428773384791091}
   - component: {fileID: 2229106429785444764}
   m_Layer: 0
-  m_Name: Create status
+  m_Name: CreateStatus
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3354,7 +3354,7 @@ GameObject:
   - component: {fileID: 8714930961698723346}
   - component: {fileID: 8248944378205553217}
   m_Layer: 0
-  m_Name: Dismiss caption
+  m_Name: DismissCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3486,7 +3486,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2195089154269407175}
   m_Layer: 0
-  m_Name: Privacy separator
+  m_Name: PrivacySeparator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3598,7 +3598,7 @@ GameObject:
   - component: {fileID: 7314190988544044904}
   - component: {fileID: 7561226331465645890}
   m_Layer: 0
-  m_Name: basic
+  m_Name: Basic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3784,7 +3784,7 @@ GameObject:
   - component: {fileID: 7776028367056852669}
   - component: {fileID: 6950611077793972302}
   m_Layer: 0
-  m_Name: Room name hint
+  m_Name: RoomNameHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3992,7 +3992,7 @@ GameObject:
   - component: {fileID: 444459120242014870}
   - component: {fileID: 2223049943903607517}
   m_Layer: 0
-  m_Name: Password options
+  m_Name: PasswordOptions
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4044,7 +4044,7 @@ GameObject:
   - component: {fileID: 6107377525453225366}
   - component: {fileID: 8323281152799494264}
   m_Layer: 0
-  m_Name: Chat permission
+  m_Name: ChatPermission
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4178,7 +4178,7 @@ GameObject:
   - component: {fileID: 4961043740387179529}
   - component: {fileID: 8879718944457441139}
   m_Layer: 0
-  m_Name: Footer separator
+  m_Name: FooterSeparator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4463,7 +4463,7 @@ GameObject:
   - component: {fileID: 4263516827481880739}
   - component: {fileID: 1706549441285800814}
   m_Layer: 0
-  m_Name: Room name
+  m_Name: RoomName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4639,7 +4639,7 @@ GameObject:
   - component: {fileID: 8576887373380718369}
   - component: {fileID: 1439621446568616826}
   m_Layer: 0
-  m_Name: Square card
+  m_Name: SquareCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4778,7 +4778,7 @@ GameObject:
   - component: {fileID: 4370507581566224411}
   - component: {fileID: 8620701540575955523}
   m_Layer: 0
-  m_Name: Password hint
+  m_Name: PasswordHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4914,7 +4914,7 @@ GameObject:
   - component: {fileID: 3272282490304434994}
   - component: {fileID: 3550187373728654590}
   m_Layer: 0
-  m_Name: Square card
+  m_Name: SquareCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5053,7 +5053,7 @@ GameObject:
   - component: {fileID: 6576450016621370573}
   - component: {fileID: 2751018685014931133}
   m_Layer: 0
-  m_Name: Name label
+  m_Name: NameLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5396,7 +5396,7 @@ GameObject:
   - component: {fileID: 193748969398738224}
   - component: {fileID: 8196567915481544068}
   m_Layer: 0
-  m_Name: Vertical rule sprite
+  m_Name: VerticalRuleSprite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5471,7 +5471,7 @@ GameObject:
   - component: {fileID: 750921529467873333}
   - component: {fileID: 6247624430312191786}
   m_Layer: 0
-  m_Name: Rule label
+  m_Name: RuleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5680,7 +5680,7 @@ GameObject:
   - component: {fileID: 2229806117651899135}
   - component: {fileID: 6975845603188792359}
   m_Layer: 0
-  m_Name: Dismiss icon
+  m_Name: DismissIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5754,7 +5754,7 @@ GameObject:
   - component: {fileID: 1900372411404360927}
   - component: {fileID: 4676977231633767525}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5809,7 +5809,7 @@ GameObject:
   - component: {fileID: 1565900638947115751}
   - component: {fileID: 495291426770588834}
   m_Layer: 0
-  m_Name: Square card
+  m_Name: SquareCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5950,7 +5950,7 @@ GameObject:
   - component: {fileID: 5223891919145068045}
   - component: {fileID: 3888336737487213445}
   m_Layer: 0
-  m_Name: Square card
+  m_Name: SquareCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6466,7 +6466,7 @@ GameObject:
   - component: {fileID: 269494270564807006}
   - component: {fileID: 7616085853283151501}
   m_Layer: 0
-  m_Name: round
+  m_Name: Round
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

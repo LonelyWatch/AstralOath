@@ -17,7 +17,7 @@ namespace AstralOath.Client.Common
 
         // The content provider supplies a separate handle only for clips owned by its current package.
         public static Func<AudioClip, Action> AcquireClipLease { private get; set; }
-        public static string ClipAddress(string clipName) => "ui/audio/" + clipName.ToLowerInvariant();
+        public static string ClipAddress(string clipName) => "ui/audio/" + SourceAssetKey.Resolve(clipName).ToLowerInvariant();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetContentProvider() => AcquireClipLease = null;
@@ -31,7 +31,7 @@ namespace AstralOath.Client.Common
         private static UiAudioPlayback Play(AudioSource settings, AudioClip clip, bool loop, int startSample, float gain)
         {
             if (!settings || !settings.isActiveAndEnabled || !clip) return null;
-            var host = new GameObject("UI audio: " + clip.name);
+            var host = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("UI audio: " + clip.name));
             DontDestroyOnLoad(host);
             var source = host.AddComponent<AudioSource>();
             source.playOnAwake = false;

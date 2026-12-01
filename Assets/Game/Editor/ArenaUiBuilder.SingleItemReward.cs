@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using System.Linq;
 using AstralOath.Client.Common;

@@ -1,3 +1,8 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -143,11 +148,11 @@ namespace AstralOath.Editor
                 .CollectAssets.ToDictionary(asset => asset.Address, asset => asset.AssetInfo.AssetPath);
             EntryThemeAddressRule.Validate(addresses);
             foreach (var (path, address) in Assets)
-                if (!addresses.TryGetValue(address, out string registered) || registered != path)
+                if (!addresses.TryGetValue(address, out string registered) || AssetNamePaths.Original(registered) != path)
                     throw new BuildFailedException("缺少 Foundation 资源地址 " + address);
         }
 
-        internal static string AddressFor(string path) => Assets.Single(item => item.Path == path).Address;
+        internal static string AddressFor(string path) => Assets.Single(item => item.Path == AssetNamePaths.Original(path)).Address;
 
         private static void SaveInventoryNavigation()
         {
@@ -166,7 +171,7 @@ namespace AstralOath.Editor
             foreach (var (path, _) in Assets)
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
-                    CollectPath = path,
+                    CollectPath = AssetNamePaths.Resolve(path),
                     CollectorGUID = AssetDatabase.AssetPathToGUID(path),
                     AddressRuleName = nameof(HomeArenaAddressRule),
                     PackRuleName = path == SourceTextVariantsPath ? nameof(PackShaderVariants) : path == OnlineBattleScene || path == SummonPresentationBuilder.AssetPath ||
@@ -230,7 +235,7 @@ namespace AstralOath.Editor
 
         private static RectTransform Root(string name)
         {
-            var item = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var item = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             item.anchorMin = Vector2.zero;
             item.anchorMax = Vector2.one;
             item.sizeDelta = Vector2.zero;
@@ -240,7 +245,7 @@ namespace AstralOath.Editor
         // Normalized canvas areas use a top-left design origin. All prefabs share their parent's Safe Area.
         private static RectTransform Area(RectTransform parent, string name, float x, float y, float w, float h)
         {
-            var result = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var result = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             result.SetParent(parent, false);
             Place(result, x, y, w, h);
             return result;
@@ -397,7 +402,7 @@ namespace AstralOath.Editor
         private static BindingMap Avatar(RectTransform parent, string name, float x, float y, float w, float h)
         {
             var rect = Prefab(parent, "PlayerAvatar", x, y, w, h);
-            rect.name = name;
+            rect.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             var map = rect.GetComponent<BindingMap>();
             var portrait = map.Require<Image>("portrait");
             portrait.sprite = Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c1001_s.png");

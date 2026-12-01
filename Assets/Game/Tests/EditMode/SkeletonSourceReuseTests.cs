@@ -15,7 +15,7 @@ namespace AstralOath.Client.Tests
         public void InstancesOfOneSourceShareParsedDataButKeepIndependentPlaybackAndDisposal(string version)
         {
             var texture = new Texture2D(16, 16);
-            var parent = new GameObject("shared-source");
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("shared-source"));
             ISkeletonPlayer first = null, second = null;
             try
             {
@@ -48,7 +48,7 @@ namespace AstralOath.Client.Tests
         public void SharedSourceKeepsSkinFlipDeformationMixAndEventsLocal(string version)
         {
             var texture = new Texture2D(16, 16);
-            var parent = new GameObject("independent-shared-state");
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("independent-shared-state"));
             ISkeletonPlayer first = null, second = null;
             try
             {

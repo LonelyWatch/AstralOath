@@ -24,7 +24,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (snapshot.Outcome == BattleOutcome.InProgress) throw new ArgumentException("A terminal battle snapshot is required.");
             var instance = UnityEngine.Object.Instantiate(assets.resultPrefab, parent, false);
-            instance.name = assets.resultPrefab.name;
+            instance.name = global::AstralOath.Client.Core.NodeLabel.Format(assets.resultPrefab.name);
             scope.Add(() =>
             {
                 if (!instance) return;

@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 61784728906573317}
   - component: {fileID: 3540452432863843485}
   m_Layer: 0
-  m_Name: Rarity star 2
+  m_Name: RarityStar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 2843977685197562027}
   - component: {fileID: 3478704156434476498}
   m_Layer: 0
-  m_Name: Breakthrough slot 0
+  m_Name: BreakthroughSlot0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -237,7 +237,7 @@ GameObject:
   - component: {fileID: 9071436725457705059}
   - component: {fileID: 7368376578554514843}
   m_Layer: 0
-  m_Name: Breakthrough slot 2
+  m_Name: BreakthroughSlot2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -312,7 +312,7 @@ GameObject:
   - component: {fileID: 6515217898392182316}
   - component: {fileID: 7072852795916857730}
   m_Layer: 0
-  m_Name: Breakthrough slot 1
+  m_Name: BreakthroughSlot1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -387,7 +387,7 @@ GameObject:
   - component: {fileID: 7182505633207966784}
   - component: {fileID: 7180855613872651097}
   m_Layer: 0
-  m_Name: Rarity star 0
+  m_Name: RarityStar0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ GameObject:
   - component: {fileID: 950676540161859965}
   - component: {fileID: 4220726614903151287}
   m_Layer: 0
-  m_Name: Breakthrough 4
+  m_Name: Breakthrough4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -537,7 +537,7 @@ GameObject:
   - component: {fileID: 2972993340082767209}
   - component: {fileID: 5668486700928444524}
   m_Layer: 0
-  m_Name: Breakthrough 2
+  m_Name: Breakthrough2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -612,7 +612,7 @@ GameObject:
   - component: {fileID: 3355923950717084091}
   - component: {fileID: 1304460508863898208}
   m_Layer: 0
-  m_Name: Rarity star 3
+  m_Name: RarityStar3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -687,7 +687,7 @@ GameObject:
   - component: {fileID: 1321934796924353179}
   - component: {fileID: 388907083061266920}
   m_Layer: 0
-  m_Name: Material count
+  m_Name: MaterialCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -821,7 +821,7 @@ GameObject:
   - component: {fileID: 7485549490974976815}
   - component: {fileID: 1217340084742705860}
   m_Layer: 0
-  m_Name: Artifact name
+  m_Name: ArtifactName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -955,7 +955,7 @@ GameObject:
   - component: {fileID: 7848970552184707490}
   - component: {fileID: 8367103578270568762}
   m_Layer: 0
-  m_Name: Rarity star 1
+  m_Name: RarityStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1030,7 +1030,7 @@ GameObject:
   - component: {fileID: 512579520854779746}
   - component: {fileID: 7589776950581933397}
   m_Layer: 0
-  m_Name: Artifact banner
+  m_Name: ArtifactBanner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1105,7 +1105,7 @@ GameObject:
   - component: {fileID: 45315978215298409}
   - component: {fileID: 7618128452020544232}
   m_Layer: 0
-  m_Name: Artifact thumbnail
+  m_Name: ArtifactThumbnail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1403,7 +1403,7 @@ GameObject:
   - component: {fileID: 4803550419236155741}
   - component: {fileID: 8799292142375910886}
   m_Layer: 0
-  m_Name: Breakthrough 0
+  m_Name: Breakthrough0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1478,7 +1478,7 @@ GameObject:
   - component: {fileID: 6588133791615437619}
   - component: {fileID: 2169105057083106630}
   m_Layer: 0
-  m_Name: Selected artifact frame
+  m_Name: SelecArtifacFram7BCA
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1553,7 +1553,7 @@ GameObject:
   - component: {fileID: 215668875252113928}
   - component: {fileID: 7756885864521107432}
   m_Layer: 0
-  m_Name: Breakthrough 3
+  m_Name: Breakthrough3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1628,7 +1628,7 @@ GameObject:
   - component: {fileID: 7953125335304486324}
   - component: {fileID: 80361111297530605}
   m_Layer: 0
-  m_Name: Breakthrough slot 3
+  m_Name: BreakthroughSlot3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1703,7 +1703,7 @@ GameObject:
   - component: {fileID: 5372152358240679797}
   - component: {fileID: 2697752759299375629}
   m_Layer: 0
-  m_Name: Rarity star 4
+  m_Name: RarityStar4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1778,7 +1778,7 @@ GameObject:
   - component: {fileID: 1150830663885472846}
   - component: {fileID: 8931344277783986234}
   m_Layer: 0
-  m_Name: Experience material
+  m_Name: ExperienceMaterial
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1853,7 +1853,7 @@ GameObject:
   - component: {fileID: 6808318833717656952}
   - component: {fileID: 7396453484401688946}
   m_Layer: 0
-  m_Name: Artifact class
+  m_Name: ArtifactClass
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1928,7 +1928,7 @@ GameObject:
   - component: {fileID: 6892026445545730736}
   - component: {fileID: 7957963856130044028}
   m_Layer: 0
-  m_Name: Artifact level
+  m_Name: ArtifactLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2062,7 +2062,7 @@ GameObject:
   - component: {fileID: 1835221660308586725}
   - component: {fileID: 5930613307314046871}
   m_Layer: 0
-  m_Name: Artifact banner rim
+  m_Name: ArtifactBannerRim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2137,7 +2137,7 @@ GameObject:
   - component: {fileID: 8694659769676660651}
   - component: {fileID: 1625351122814905886}
   m_Layer: 0
-  m_Name: Breakthrough slot 4
+  m_Name: BreakthroughSlot4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2212,7 +2212,7 @@ GameObject:
   - component: {fileID: 2968353154322985323}
   - component: {fileID: 2821629195341600408}
   m_Layer: 0
-  m_Name: Breakthrough 1
+  m_Name: Breakthrough1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

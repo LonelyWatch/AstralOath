@@ -217,7 +217,7 @@ namespace AstralOath.Client.CharacterLab
             else if(location==41||location==42)
             {
                 // Group effect plays once, at the center of the experimental target group.
-                var group=new GameObject("Lab effect group anchor").transform;
+                var group=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Lab effect group anchor")).transform;
                 group.SetParent(context.WorldRoot,false);
                 var recipients=allies.Skip(1).ToArray();
                 group.position=recipients.Length==0?caster.Root.transform.position:
@@ -317,7 +317,7 @@ namespace AstralOath.Client.CharacterLab
             if(!documents.TryGetValue(path,out var descriptor)){report("Missing CUTIN "+path);return;}
             var root=UnityEngine.Object.Instantiate(cutinTemplate.gameObject,context.PreviewCamera.transform,false);
             var renderer=root.GetComponent<MeshRenderer>();
-            root.name="CUTIN "+name;
+            root.name=global::AstralOath.Client.Core.NodeLabel.Format("CUTIN "+name);
             root.SetActive(true);
             var curtain = (string)node["curtain_color"];
             bool onBlack = (string.IsNullOrEmpty(curtain) || curtain == "0,0,0,255") &&

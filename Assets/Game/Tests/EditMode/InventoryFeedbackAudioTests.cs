@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 #if UNITY_EDITOR
 using System;
 using System.Reflection;
@@ -42,7 +44,7 @@ namespace AstralOath.Client.Tests
                 var resolve = typeof(GameUiFeedback).GetMethod("Resolve", BindingFlags.Instance | BindingFlags.NonPublic);
                 var clip = (AudioClip)resolve.Invoke(feedback, new object[] { sound });
                 Assert.That(clip, Is.Not.Null, role);
-                Assert.That(AssetDatabase.GetAssetPath(clip), Is.EqualTo("Assets/Game/Common/Res/Sounds/" + asset + ".wav"));
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(clip)), Is.EqualTo("Assets/Game/Common/Res/Sounds/" + asset + ".wav"));
                 var samples = new float[clip.samples * clip.channels];
                 Assert.That(clip.GetData(samples, 0), Is.True, asset);
                 Assert.That(Array.Exists(samples, x => Mathf.Abs(x) > .01f), Is.True, asset);

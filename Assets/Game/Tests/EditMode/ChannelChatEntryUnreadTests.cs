@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using AstralOath.Client.Common;
 using NUnit.Framework;

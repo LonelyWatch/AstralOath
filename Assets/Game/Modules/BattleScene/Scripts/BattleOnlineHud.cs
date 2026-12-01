@@ -57,7 +57,7 @@ namespace AstralOath.Client.BattleScene
         {
             this.copy = copy ?? throw new ArgumentNullException(nameof(copy));
             feedbackLibrary = new BattleNativeFeedbackEffect.Library(feedbackAssets);
-            var art = assets.hudSprites.ToDictionary(item => item.name, StringComparer.Ordinal);
+            var art = assets.hudSprites.ToDictionary(item => SourceAssetKey.Of(item), StringComparer.Ordinal);
             foreach (string name in new[] { "_battle_pvp_icon_vs", "game_hud_bar_pvplive", "game_hud_bar_hp",
                 "game_hud_bar_hp_red", "game_hud_bar_split", "_hero_s_frame_enemy", "_hero_s_bg_ally",
                 "time_progress_bg", "time_progress_bar_blue", "time_progress_bar_red" })
@@ -85,8 +85,8 @@ namespace AstralOath.Client.BattleScene
             }
             Hide(map.Require<GameText>("wave").gameObject);
             Hide(map.Require<GameText>("soulCount").gameObject);
-            Hide(map.transform.Find("Top Bar/Wave Plate")?.gameObject);
-            Hide(map.transform.Find("Top Bar/Help")?.gameObject);
+            Hide(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Wave Plate"))?.gameObject);
+            Hide(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Help"))?.gameObject);
             speed = map.Require<GameButton>("speed").GetComponent<RectTransform>();
             speedMin = speed.anchorMin; speedMax = speed.anchorMax; speedPosition = speed.anchoredPosition;
             speed.anchorMin = speed.anchorMax = Vector2.one;
@@ -95,7 +95,7 @@ namespace AstralOath.Client.BattleScene
             var shade = Picture(root, "Native Team HUD Shade", art["_grow"], new Vector2(.5f, 1f),
                 new Vector2(.5f, 1f), new Vector2(0, -45f), new Vector2(164 * 6.15f * 1.5f, 167 * 2.26f * 1.5f));
             shade.color = new Color(1, 1, 1, .6f);
-            var shadowPreset = Resources.Load<Material>("AstralOathPlayerNameShadow");
+            var shadowPreset = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             if (shadowPreset && font.fontSharedMaterial && font.fontSharedMaterial.HasProperty(ShaderUtilities.ID_UnderlayColor))
             {
                 // The arena and battle labels use different font atlases. Apply the common
@@ -357,7 +357,7 @@ namespace AstralOath.Client.BattleScene
 
         private static RectTransform Rect(Transform parent, string name, Vector2 min, Vector2 max, Vector2 position, Vector2 size)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = min; rect.anchorMax = max;
             rect.anchoredPosition = position; rect.sizeDelta = size;

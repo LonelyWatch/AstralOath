@@ -72,7 +72,7 @@ namespace AstralOath.Client.Arena
             toast = new GameToastBinder(GameToast.ForInstance(view.Toast));
             var choices = view.EmojiPicker.GetComponent<BindingMap>().Require<ScrollRect>("choices");
             foreach (var choice in choices.content.GetComponentsInChildren<GameButton>(true))
-                stickers.Add(choice.name, choice.GetComponent<BindingMap>().Require<Image>("art").sprite);
+                stickers.Add(AstralOath.Client.Core.NodeLabel.Original(choice.name), choice.GetComponent<BindingMap>().Require<Image>("art").sprite);
         }
 
         public Task OpenAsync(ArenaRoomState initial, BindingScope owner)
@@ -364,7 +364,6 @@ namespace AstralOath.Client.Arena
             catch (OperationCanceledException) when (owner.Token.IsCancellationRequested) { }
             catch (ArenaRequestException error) when (StillOpen())
             {
-                GameUiFeedback.Play(source, GameUiFeedback.Sound.Blocked);
                 toast.Show(error.Code == "draft_host_only" ? locale.Resolve("arena.error.room_settings_host_only") :
                     ArenaError.Text(locale, error), owner);
             }
@@ -412,7 +411,6 @@ namespace AstralOath.Client.Arena
                 : SupportsReady && !GuestIsReady ? "arena.error.draft_guest_not_ready" : null;
             if (denial != null)
             {
-                GameUiFeedback.Play(view.Start, GameUiFeedback.Sound.Blocked);
                 toast.Show(locale.Resolve(denial), owner);
                 return;
             }
@@ -427,7 +425,6 @@ namespace AstralOath.Client.Arena
             catch (OperationCanceledException) when (owner.Token.IsCancellationRequested) { }
             catch (ArenaRequestException error) when (!owner.Token.IsCancellationRequested)
             {
-                GameUiFeedback.Play(view.Start, GameUiFeedback.Sound.Blocked);
                 toast.Show(ArenaError.Text(locale, error), owner);
             }
             catch (Exception error)
@@ -475,7 +472,7 @@ namespace AstralOath.Client.Arena
                 });
                 var scroller = map.Require<ScrollRect>("choices");
                 foreach (var choice in scroller.content.GetComponentsInChildren<GameButton>())
-                    choice.Bind(scope, ignored => SendStickerAsync(choice.name));
+                    choice.Bind(scope, ignored => SendStickerAsync(AstralOath.Client.Core.NodeLabel.Original(choice.name)));
             });
         }
 

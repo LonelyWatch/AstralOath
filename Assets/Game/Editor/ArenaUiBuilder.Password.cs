@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Common;
 using TMPro;
@@ -12,29 +14,60 @@ namespace AstralOath.Editor
         private const string PasswordEntryPath = Arena + "Res/Prefab/ArenaPasswordEntry.prefab";
         private const string ToastPath = Common + "Prefab/GameToast.prefab";
 
+        public static void GenerateSharedToast()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+            BuildToastPrefab();
+            AssetDatabase.SaveAssets();
+        }
+
         private static void BuildPasswordEntryPrefabs()
+        {
+            BuildToastPrefab();
+
+            var root = Root("ArenaPasswordEntry");
+            BuildPasswordEntry(root);
+        }
+
+        private static void BuildToastPrefab()
         {
             var toast = Root("GameToast");
             var overlay = toast.gameObject.AddComponent<Canvas>();
             overlay.overrideSorting = true;
             overlay.sortingOrder = 120;
-            var wrap = Area(toast, "Toast bounds", .02f, .817f, .96f, .128f);
+            var opacity = toast.gameObject.AddComponent<CanvasGroup>();
+            opacity.interactable = false;
+            opacity.blocksRaycasts = false;
+            opacity.ignoreParentGroups = false;
+            var sound = toast.gameObject.AddComponent<AudioSource>();
+            sound.playOnAwake = false;
+            sound.spatialBlend = 0;
+            sound.ignoreListenerPause = true;
+            // ui/baloon_message and ui/popup/down_neg share bit-identical PCM.
+            sound.clip = Load<AudioClip>(Common + "Sounds/UiBlocked.wav");
+            // caution.csb: a 624x140 background, bottom at 33-52=-19
+            // in the 720-high source canvas; keep its width proportional to height.
+            var wrap = Area(toast, "ToastBounds", .02f, 599f / 720f, .96f, 140f / 720f);
             var notice = Area(wrap, "Notice", 0, 0, 1, 1);
             var aspect = notice.gameObject.AddComponent<AspectRatioFitter>();
             aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             var background = Load<Sprite>(Common + "Textures/_cm_popnoti_bg.png");
             aspect.aspectRatio = background.rect.width / background.rect.height;
-            Picture(notice, "Background", background, 0, 0, 1, 1);
-            var message = Text(notice, "Message", null, 27, .08f, .345f, .84f, .445f,
+            Picture(notice, "Background", background, -1f / 624f, 0, 1, 1);
+            // txt center is 78 units above the PNG bottom (popnoti=33,
+            // txt=26, bg bottom=-19), hence 62/140 from its top.
+            var message = Text(notice, "Message", null, 27, .08f, 62f / 140f - .445f / 2f, .84f, .445f,
                 new Color32(107, 189, 254, 255), TextAlignmentOptions.Center);
             message.enableAutoSizing = true;
             message.fontSizeMin = 18;
             message.fontSizeMax = 27;
-            Bind(toast, ("message", message));
+            Bind(toast, ("message", message), ("content", wrap), ("opacity", opacity), ("sound", sound));
             toast.gameObject.SetActive(false);
             Save(toast.gameObject, ToastPath);
+        }
 
-            var root = Root("ArenaPasswordEntry");
+        private static void BuildPasswordEntry(RectTransform root)
+        {
             Paint(Area(root, "Modal dim base", 0, 0, 1, 1), null, Black(63f / 255f));
             var dismiss = Button(Area(root, "Dismiss", 0, 0, 1, 1), Art("_dim"), Color.white);
             dismiss.transition = Selectable.Transition.None;

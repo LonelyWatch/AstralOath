@@ -212,7 +212,7 @@ namespace AstralOath.Client.FoundationDemo
             if (chatSession == null) return;
             foreach (var map in root.GetComponentsInChildren<BindingMap>(true))
             {
-                if (map.name != "ChatEntry" || (pageHeaders && mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
+                if (map.name != global::AstralOath.Client.Core.NodeLabel.Format("ChatEntry") || (pageHeaders && mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
                 var button = map.Require<GameButton>("button");
                 ChatEntry.BindUnread(map.Require<BindingMap>("unreadBadge"), chatSession, scope);
                 bool opening = false;

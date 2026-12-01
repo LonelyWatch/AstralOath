@@ -28,7 +28,7 @@ namespace AstralOath.Client.BattleScene
             this.canvas = canvas;
             this.art = art;
             this.textures = textures;
-            layer = (RectTransform)new GameObject("Soul Flights", typeof(RectTransform)).transform;
+            layer = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Soul Flights"), typeof(RectTransform)).transform;
             layer.SetParent(parent, false);
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
@@ -78,7 +78,7 @@ namespace AstralOath.Client.BattleScene
 
             internal Flight(RectTransform layer, Art art, IReadOnlyDictionary<string, Texture2D> textures, Canvas canvas)
             {
-                Root = new GameObject("Earned Soul").transform;
+                Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Earned Soul")).transform;
                 Root.SetParent(layer, false);
                 try
                 {

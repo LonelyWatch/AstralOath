@@ -1,3 +1,4 @@
+using AstralOath.Client.Common;
 using System;
 using System.Collections.Generic;
 using AstralOath.Shared.Battle;
@@ -67,8 +68,8 @@ namespace AstralOath.Client.Home
             for (int index = 0; index < data.templates.Length; ++index)
             {
                 var row = data.templates[index];
-                if (!portraits[index] || portraits[index].name != row.id || !cards[index] || cards[index].name != row.id ||
-                    !combatIcons[index] || combatIcons[index].name != row.id)
+                if (!portraits[index] || SourceAssetKey.Of(portraits[index]) != row.id || !cards[index] || SourceAssetKey.Of(cards[index]) != row.id ||
+                    !combatIcons[index] || SourceAssetKey.Of(combatIcons[index]) != row.id)
                     throw new InvalidOperationException("Missing original artwork for artifact " + row.id + ".");
                 indexed.Add(row.id, new Entry(parsed.Get(row.id), portraits[index], cards[index], combatIcons[index]));
             }

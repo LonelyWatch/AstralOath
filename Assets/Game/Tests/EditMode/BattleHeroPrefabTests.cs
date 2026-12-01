@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System;
 using System.Reflection;
 using Object = UnityEngine.Object;
@@ -18,9 +21,9 @@ namespace AstralOath.Client.Tests
         public void OverheadHudHasNoCombatReadinessStrip()
         {
             var hud = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleHud.prefab");
-            Assert.That(hud.transform.Find("Combat Readiness"), Is.Not.Null, "Keep the separate turn-order rail.");
+            Assert.That(hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness")), Is.Not.Null, "Keep the separate turn-order rail.");
             foreach (string side in new[] { "Allies", "Enemies" })
-                Assert.That(hud.transform.Find("Unit Status/" + side).childCount, Is.Zero,
+                Assert.That(hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/" + side)).childCount, Is.Zero,
                     "The shared HUD owns attachment points, not eight copied actor markers.");
             var actor = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleActor.prefab");
             var owner = actor.GetComponent("BattleActorStatusTemplate");
@@ -32,13 +35,13 @@ namespace AstralOath.Client.Tests
             Assert.That(marker.gameObject.activeSelf, Is.False, "The source template must never render in the world.");
             Assert.That(marker.GetComponentsInChildren<Canvas>(true), Is.Empty);
             Assert.That(marker.GetComponentsInChildren<AstralOath.Client.Common.BindingMap>(true), Is.Empty);
-            Assert.That(marker.Find("Combat Readiness"), Is.Null);
-            Assert.That(marker.Find("Frame").GetComponent<UnityEngine.UI.Image>().sprite.name,
+            Assert.That(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness")), Is.Null);
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")).GetComponent<UnityEngine.UI.Image>().sprite),
                 Is.EqualTo("game_hud_bar_bg_n"));
-            Assert.That(marker.Find("HP/Shield Fill").GetComponent<UnityEngine.UI.Image>().sprite.name,
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Shield Fill")).GetComponent<UnityEngine.UI.Image>().sprite),
                 Is.EqualTo("game_hud_bar_sh"));
-            Assert.That(marker.Find("HP/Shield Fill").gameObject.activeSelf, Is.False);
-            Assert.That(marker.Find("Frame/Status Icons"), Is.Not.Null);
+            Assert.That(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Shield Fill")).gameObject.activeSelf, Is.False);
+            Assert.That(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame/Status Icons")), Is.Not.Null);
             Assert.That(data.FindProperty("profile").objectReferenceValue, Is.Not.Null);
         }
 
@@ -47,7 +50,7 @@ namespace AstralOath.Client.Tests
         {
             const string path = "Assets/Game/Modules/BattleScene/Res/Prefab/BattleHud.prefab";
             var hud = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            var name = hud.transform.Find("Active Unit/Active Name").GetComponent<AstralOath.Client.Common.GameText>();
+            var name = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Unit/Active Name")).GetComponent<AstralOath.Client.Common.GameText>();
             Assert.That(name.font.faceInfo.familyName, Is.EqualTo("EpicSeven"));
             Assert.That(name.color, Is.EqualTo(Color.white));
             Assert.That(name.fontSize, Is.EqualTo(36f), "The 24-point unit plate maps from 720 to 1080.");
@@ -55,9 +58,9 @@ namespace AstralOath.Client.Tests
             Assert.That(nameMaterial.mainTexture, Is.SameAs(name.font.atlasTexture));
             Assert.That(nameMaterial.GetColor(TMPro.ShaderUtilities.ID_OutlineColor), Is.EqualTo(Color.black));
             Assert.That(nameMaterial.GetFloat(TMPro.ShaderUtilities.ID_OutlineWidth), Is.GreaterThan(0));
-            var ordinary = hud.transform.Find("Top Bar/Wave").GetComponent<AstralOath.Client.Common.GameText>();
+            var ordinary = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Wave")).GetComponent<AstralOath.Client.Common.GameText>();
             Assert.That(ordinary.font.name, Is.EqualTo("FoundationFont"));
-            Assert.That(AssetDatabase.GetDependencies(path),
+            Assert.That(System.Array.ConvertAll(AssetDatabase.GetDependencies(path), global::AstralOath.Editor.AssetNamePaths.Original),
                 Does.Contain("Assets/Game/Common/Res/Fonts/EpicSeven.ttf"));
             foreach (char glyph in "尤贝乌斯")
                 Assert.That(name.font.HasCharacter(glyph, false, true), Is.True, glyph.ToString());
@@ -69,7 +72,7 @@ namespace AstralOath.Client.Tests
             var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Game/Common/Res/Fonts/EpicSeven.asset");
             var material = AssetDatabase.LoadAssetAtPath<Material>(
                 "Assets/Game/Modules/BattleScene/Res/Fonts/BattleEffectWordOutline.mat");
-            var marker = new GameObject("Test status", typeof(RectTransform));
+            var marker = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Test status"), typeof(RectTransform));
             try
             {
                 var type = Type.GetType("AstralOath.Client.BattleScene.BattleEffectWords, AstralOath.Client.BattleScene", true);
@@ -89,14 +92,14 @@ namespace AstralOath.Client.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleActor.prefab");
             var actor = Object.Instantiate(prefab);
-            var hud = new GameObject("HUD", typeof(RectTransform), typeof(Canvas));
+            var hud = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("HUD"), typeof(RectTransform), typeof(Canvas));
             IDisposable words = null;
             try
             {
                 var owner = actor.GetComponent("BattleActorStatusTemplate");
                 var marker = (GameObject)owner.GetType().GetMethod("CreateMarker").Invoke(owner,
                     new object[] { hud.transform, "Unit" });
-                var layer = (RectTransform)marker.transform.Find("Effect Words");
+                var layer = (RectTransform)marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"));
                 Assert.That(layer, Is.Not.Null, "The effect words must use the actor's projected prefab marker.");
                 var profile = owner.GetType().GetProperty("Profile").GetValue(owner);
                 var font = (TMPro.TMP_FontAsset)profile.GetType().GetField("EffectWordFont").GetValue(profile);
@@ -125,7 +128,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(first.anchoredPosition.y - second.anchoredPosition.y,
                     Is.GreaterThan(caption.fontSize), "Adjacent words must clear each other as soon as they become readable.");
                 var captionWithIcon = second.GetComponentInChildren<AstralOath.Client.Common.GameText>();
-                var icon = second.Find("Icon").GetComponent<UnityEngine.UI.Image>();
+                var icon = second.Find(global::AstralOath.Client.Core.NodeLabel.Path("Icon")).GetComponent<UnityEngine.UI.Image>();
                 Assert.That(caption.raycastTarget, Is.False);
                 Assert.That(caption.fontSharedMaterial, Is.SameAs(outline));
                 Assert.That(((Color32)caption.color).r, Is.GreaterThanOrEqualTo(240));
@@ -158,7 +161,7 @@ namespace AstralOath.Client.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleActor.prefab");
             var actor = Object.Instantiate(prefab);
-            var canvas = new GameObject("Shared Canvas", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shared Canvas"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 var owner = actor.GetComponent("BattleActorStatusTemplate");
@@ -167,13 +170,13 @@ namespace AstralOath.Client.Tests
                 Assert.That(create, Is.Not.Null);
                 var first = (GameObject)create.Invoke(owner, new object[] { canvas.transform, "01 Front" });
                 var second = (GameObject)create.Invoke(owner, new object[] { canvas.transform, "02 Lower" });
-                Assert.That(first.name, Is.EqualTo("01 Front"));
+                Assert.That(first.name, Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("01 Front")));
                 Assert.That(first.transform.parent, Is.SameAs(canvas.transform));
                 Assert.That(first.activeSelf && second.activeSelf, Is.True);
                 Assert.That(first, Is.Not.SameAs(second));
-                first.transform.Find("HP").GetComponent<UnityEngine.UI.Image>().fillAmount = .25f;
-                Assert.That(second.transform.Find("HP").GetComponent<UnityEngine.UI.Image>().fillAmount, Is.EqualTo(1f));
-                Assert.That(actor.transform.Find("StatusTemplate").gameObject.activeSelf, Is.False);
+                first.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<UnityEngine.UI.Image>().fillAmount = .25f;
+                Assert.That(second.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<UnityEngine.UI.Image>().fillAmount, Is.EqualTo(1f));
+                Assert.That(actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("StatusTemplate")).gameObject.activeSelf, Is.False);
                 Assert.That(canvas.GetComponentsInChildren<Canvas>().Length, Is.EqualTo(1), "Markers reuse the root canvas.");
             }
             finally { Object.DestroyImmediate(canvas); Object.DestroyImmediate(actor); }
@@ -185,8 +188,8 @@ namespace AstralOath.Client.Tests
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleActor.prefab");
             var actor = Object.Instantiate(prefab);
-            var canvas = new GameObject("Shared Canvas", typeof(RectTransform), typeof(Canvas));
-            var camera = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shared Canvas"), typeof(RectTransform), typeof(Canvas));
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera"), typeof(Camera)).GetComponent<Camera>();
             IDisposable healthPresenter = null, iconsPresenter = null;
             try
             {
@@ -194,10 +197,10 @@ namespace AstralOath.Client.Tests
                 Assert.That(owner, Is.Not.Null);
                 var marker = (GameObject)owner.GetType().GetMethod("CreateMarker").Invoke(owner,
                     new object[] { canvas.transform, "01 Front" });
-                var frame = (RectTransform)marker.transform.Find("Frame");
-                var health = marker.transform.Find("HP").GetComponent<UnityEngine.UI.Image>();
-                var shield = health.transform.Find("Shield Fill");
-                var icons = frame.Find("Status Icons");
+                var frame = (RectTransform)marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame"));
+                var health = marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<UnityEngine.UI.Image>();
+                var shield = health.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shield Fill"));
+                var icons = frame.Find(global::AstralOath.Client.Core.NodeLabel.Path("Status Icons"));
                 var profile = owner.GetType().GetProperty("Profile").GetValue(owner);
                 var statusArt = profile.GetType().GetMethod("CreateStatusArt", flags).Invoke(profile, null);
                 var statusType = Type.GetType("AstralOath.Client.BattleScene.BattleUnitStatusPresentation, AstralOath.Client.BattleScene", true);
@@ -205,18 +208,18 @@ namespace AstralOath.Client.Tests
                     actor.transform, (Func<Vector3>)(() => actor.transform.position + Vector3.up), camera, null, 10);
                 var iconsType = Type.GetType("AstralOath.Client.BattleScene.BattleStatusIcons, AstralOath.Client.BattleScene", true);
                 iconsPresenter = (IDisposable)Activator.CreateInstance(iconsType, frame, statusArt, 3, null);
-                Assert.That(health.transform.Find("Shield Fill"), Is.SameAs(shield));
-                Assert.That(health.transform.Cast<Transform>().Count(item => item.name == "Shield Fill"), Is.EqualTo(1));
-                Assert.That(frame.Cast<Transform>().Count(item => item.name == "Status Icons"), Is.EqualTo(1));
+                Assert.That(health.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shield Fill")), Is.SameAs(shield));
+                Assert.That(health.transform.Cast<Transform>().Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Shield Fill")), Is.EqualTo(1));
+                Assert.That(frame.Cast<Transform>().Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Status Icons")), Is.EqualTo(1));
                 var effect = Activator.CreateInstance(typeof(BattleStatusSnapshot), flags, null,
                     new object[] { BattleStatusKind.AttackUp, 2, 5000 }, null);
                 iconsType.GetMethod("Apply").Invoke(iconsPresenter, new[] { effect });
                 Assert.That(icons.childCount, Is.EqualTo(1));
                 iconsPresenter.Dispose(); iconsPresenter = null;
                 healthPresenter.Dispose(); healthPresenter = null;
-                Assert.That(frame.Find("Status Icons"), Is.SameAs(icons));
+                Assert.That(frame.Find(global::AstralOath.Client.Core.NodeLabel.Path("Status Icons")), Is.SameAs(icons));
                 Assert.That(icons.childCount, Is.Zero, "Release runtime icons without deleting the authored container.");
-                Assert.That(health.transform.Find("Shield Fill"), Is.SameAs(shield));
+                Assert.That(health.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shield Fill")), Is.SameAs(shield));
                 Assert.That(shield.gameObject.activeSelf, Is.False);
             }
             finally
@@ -244,7 +247,7 @@ namespace AstralOath.Client.Tests
             if (ownsScene) scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
             try
             {
-                var units = scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
+                var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 var catalogAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(module + "/Configs/battle-catalog.json");
                 Assert.That(catalogAsset, Is.Not.Null);
                 var catalog = JsonUtility.FromJson<BattleCatalogData>(catalogAsset.text);
@@ -252,7 +255,7 @@ namespace AstralOath.Client.Tests
 
                 foreach (string side in new[] { "Allies", "Enemies" })
                 {
-                    var team = units.Find(side);
+                    var team = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(side));
                     Assert.That(team.childCount, Is.EqualTo(4));
                     foreach (Transform slot in team)
                     {

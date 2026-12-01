@@ -142,7 +142,7 @@ namespace AstralOath.Client.Skeletons
         {
             this.runtime = runtime; Version = version;
             Animations = runtime.Animations.AsReadOnly(); Skins = runtime.Skins.AsReadOnly();
-            Root = new GameObject("Skeleton " + version);
+            Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skeleton " + version));
             Root.transform.SetParent(parent, false); Root.layer = parent.gameObject.layer;
             try { mesh = new SkeletonMesh(Root, pma); Redraw(); }
             catch { mesh?.Dispose(); Destroy(Root); throw; }

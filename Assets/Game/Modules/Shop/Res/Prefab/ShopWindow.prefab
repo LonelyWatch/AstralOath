@@ -85,7 +85,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8070363481493280050}
   m_Layer: 0
-  m_Name: Season information
+  m_Name: SeasonInformation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -124,7 +124,7 @@ GameObject:
   - component: {fileID: 4628052098769649733}
   - component: {fileID: 2557607845278485294}
   m_Layer: 0
-  m_Name: jewel1
+  m_Name: Jewel1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -274,7 +274,7 @@ GameObject:
   - component: {fileID: 6333671440398064035}
   - component: {fileID: 6461577961195251391}
   m_Layer: 0
-  m_Name: season9
+  m_Name: Season9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -350,7 +350,7 @@ GameObject:
   - component: {fileID: 5274186959109037990}
   - component: {fileID: 1264300100384269542}
   m_Layer: 0
-  m_Name: Shop rail store
+  m_Name: ShopRailStore
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -477,7 +477,7 @@ GameObject:
   - component: {fileID: 512648086624386204}
   - component: {fileID: 5157302648799647032}
   m_Layer: 0
-  m_Name: Historical discount 60
+  m_Name: HistoricalDiscount60
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -686,7 +686,7 @@ GameObject:
   - component: {fileID: 2448947099216789970}
   - component: {fileID: 2218326850350289789}
   m_Layer: 0
-  m_Name: Selected arena
+  m_Name: SelectedArena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -836,7 +836,7 @@ GameObject:
   - component: {fileID: 5528468024442381674}
   - component: {fileID: 1741531807039603136}
   m_Layer: 0
-  m_Name: Exchange list edge
+  m_Name: ExchangeListEdge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1188,7 +1188,7 @@ GameObject:
   - component: {fileID: 2499728904688046947}
   - component: {fileID: 2258367279848794164}
   m_Layer: 0
-  m_Name: season4
+  m_Name: Season4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1642,7 +1642,7 @@ GameObject:
   - component: {fileID: 4111435189777812655}
   - component: {fileID: 8001655450517283134}
   m_Layer: 0
-  m_Name: season3
+  m_Name: Season3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1717,7 +1717,7 @@ GameObject:
   - component: {fileID: 7377771199954617929}
   - component: {fileID: 7867918343963618531}
   m_Layer: 0
-  m_Name: season6
+  m_Name: Season6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2172,7 +2172,7 @@ GameObject:
   - component: {fileID: 1568091350849566255}
   - component: {fileID: 370676644146539234}
   m_Layer: 0
-  m_Name: Shop rail featured1
+  m_Name: ShopRailFeatured1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2299,7 +2299,7 @@ GameObject:
   - component: {fileID: 8707386945269761067}
   - component: {fileID: 922696818055941188}
   m_Layer: 0
-  m_Name: Historical discount 40
+  m_Name: HistoricalDiscount40
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2374,7 +2374,7 @@ GameObject:
   - component: {fileID: 7257396189352322637}
   - component: {fileID: 8383861120558177127}
   m_Layer: 0
-  m_Name: Historical discount 10
+  m_Name: HistoricalDiscount10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2450,7 +2450,7 @@ GameObject:
   - component: {fileID: 2728836506687915771}
   - component: {fileID: 2041986089828646900}
   m_Layer: 0
-  m_Name: Shop rail packages
+  m_Name: ShopRailPackages
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2575,7 +2575,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5791891619788728003}
   m_Layer: 0
-  m_Name: Catalog sprites
+  m_Name: CatalogSprites
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2771,7 +2771,7 @@ GameObject:
   - component: {fileID: 3806981256395743081}
   - component: {fileID: 1911953464504762990}
   m_Layer: 0
-  m_Name: Exchange tab trials
+  m_Name: ExchangeTabTrials
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3047,7 +3047,7 @@ GameObject:
   - component: {fileID: 4840183033737090836}
   - component: {fileID: 5302967525251996349}
   m_Layer: 0
-  m_Name: Exchange confirmation
+  m_Name: ExchangeConfirmation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3198,7 +3198,7 @@ GameObject:
   - component: {fileID: 692588160736026013}
   - component: {fileID: 3148061963366486238}
   m_Layer: 0
-  m_Name: season0
+  m_Name: Season0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3271,7 +3271,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1000695711866501389}
   m_Layer: 0
-  m_Name: Exchange content
+  m_Name: ExchangeContent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3314,7 +3314,7 @@ GameObject:
   - component: {fileID: 2591969317831372021}
   - component: {fileID: 4916981976410093816}
   m_Layer: 0
-  m_Name: season8
+  m_Name: Season8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3389,7 +3389,7 @@ GameObject:
   - component: {fileID: 5019147519673431871}
   - component: {fileID: 6894851032217894773}
   m_Layer: 0
-  m_Name: season7
+  m_Name: Season7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3464,7 +3464,7 @@ GameObject:
   - component: {fileID: 5114898230423749618}
   - component: {fileID: 6921250396233348911}
   m_Layer: 0
-  m_Name: season10
+  m_Name: Season10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3539,7 +3539,7 @@ GameObject:
   - component: {fileID: 8556215377418494584}
   - component: {fileID: 5518994230053346881}
   m_Layer: 0
-  m_Name: Tab divider
+  m_Name: TabDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3612,7 +3612,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4963795283405253545}
   m_Layer: 0
-  m_Name: Exchange tab arena
+  m_Name: ExchangeTabArena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3651,7 +3651,7 @@ GameObject:
   - component: {fileID: 4285619059463810313}
   - component: {fileID: 3248367579171584787}
   m_Layer: 0
-  m_Name: jewel2
+  m_Name: Jewel2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3726,7 +3726,7 @@ GameObject:
   - component: {fileID: 5580769045666181942}
   - component: {fileID: 6121862998699964201}
   m_Layer: 0
-  m_Name: Historical discount 50
+  m_Name: HistoricalDiscount50
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4070,7 +4070,7 @@ GameObject:
   - component: {fileID: 4660590589243940844}
   - component: {fileID: 1572535714941556142}
   m_Layer: 0
-  m_Name: Shop rail charge
+  m_Name: ShopRailCharge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4197,7 +4197,7 @@ GameObject:
   - component: {fileID: 6698310814972282276}
   - component: {fileID: 5016480996598902840}
   m_Layer: 0
-  m_Name: season2
+  m_Name: Season2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4358,7 +4358,7 @@ GameObject:
   - component: {fileID: 8632445618078245693}
   - component: {fileID: 3070167864323093876}
   m_Layer: 0
-  m_Name: Currency shortcut
+  m_Name: CurrencyShortcut
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4483,7 +4483,7 @@ GameObject:
   - component: {fileID: 3333686725696589598}
   - component: {fileID: 1375718296112935121}
   m_Layer: 0
-  m_Name: energy
+  m_Name: Energy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4559,7 +4559,7 @@ GameObject:
   - component: {fileID: 7179077706177189727}
   - component: {fileID: 9138911000150706280}
   m_Layer: 0
-  m_Name: Currency shortcut
+  m_Name: CurrencyShortcut
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4684,7 +4684,7 @@ GameObject:
   - component: {fileID: 177099272292053019}
   - component: {fileID: 4041891749241565811}
   m_Layer: 0
-  m_Name: Historical discount 70
+  m_Name: HistoricalDiscount70
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4757,7 +4757,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4905210443968985860}
   m_Layer: 0
-  m_Name: Catalog edition
+  m_Name: CatalogEdition
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4795,7 +4795,7 @@ GameObject:
   - component: {fileID: 7511384711631398798}
   - component: {fileID: 7289460690794592697}
   m_Layer: 0
-  m_Name: gear2
+  m_Name: Gear2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5264,7 +5264,7 @@ GameObject:
   - component: {fileID: 8742752529183804015}
   - component: {fileID: 7967280573413708674}
   m_Layer: 0
-  m_Name: season1
+  m_Name: Season1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5412,7 +5412,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3428060606300277274}
   m_Layer: 0
-  m_Name: Background extent
+  m_Name: BackgroundExtent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5584,7 +5584,7 @@ GameObject:
   - component: {fileID: 6034700001536598580}
   - component: {fileID: 680272870482367642}
   m_Layer: 0
-  m_Name: Historical discount 20
+  m_Name: HistoricalDiscount20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5793,7 +5793,7 @@ GameObject:
   - component: {fileID: 3602751383211550337}
   - component: {fileID: 782282724686208090}
   m_Layer: 0
-  m_Name: Selected exchange
+  m_Name: SelectedExchange
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5869,7 +5869,7 @@ GameObject:
   - component: {fileID: 846860840300724460}
   - component: {fileID: 6425476787644668182}
   m_Layer: 0
-  m_Name: Original shop background
+  m_Name: OriginalShopBgDE79
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5958,7 +5958,7 @@ GameObject:
   - component: {fileID: 3136531551563639716}
   - component: {fileID: 8748963105870806636}
   m_Layer: 0
-  m_Name: Historical discount 30
+  m_Name: HistoricalDiscount30
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6125,7 +6125,7 @@ GameObject:
   - component: {fileID: 1622472378830009366}
   - component: {fileID: 7815247336390438937}
   m_Layer: 0
-  m_Name: Exchange tab constellation
+  m_Name: ExchaTConstellatB56D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6421,7 +6421,7 @@ GameObject:
   - component: {fileID: 6743100142823777291}
   - component: {fileID: 1451647447934535809}
   m_Layer: 0
-  m_Name: gear1
+  m_Name: Gear1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6496,7 +6496,7 @@ GameObject:
   - component: {fileID: 4022501361328698034}
   - component: {fileID: 4792330743585217517}
   m_Layer: 0
-  m_Name: Footer rule
+  m_Name: FooterRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6571,7 +6571,7 @@ GameObject:
   - component: {fileID: 6397441000541342106}
   - component: {fileID: 358186259418783387}
   m_Layer: 0
-  m_Name: Bottom rule
+  m_Name: BottomRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6646,7 +6646,7 @@ GameObject:
   - component: {fileID: 458547860824282382}
   - component: {fileID: 8159461209321683174}
   m_Layer: 0
-  m_Name: Season note
+  m_Name: SeasonNote
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6780,7 +6780,7 @@ GameObject:
   - component: {fileID: 1385793395218708283}
   - component: {fileID: 1863789790202973262}
   m_Layer: 0
-  m_Name: Shop feedback
+  m_Name: ShopFeedback
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7250,7 +7250,7 @@ GameObject:
   - component: {fileID: 3654796964883393046}
   - component: {fileID: 2536384140216529642}
   m_Layer: 0
-  m_Name: Shop rail featured2
+  m_Name: ShopRailFeatured2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7503,7 +7503,7 @@ GameObject:
   - component: {fileID: 3115481454637678234}
   - component: {fileID: 8082961176003006023}
   m_Layer: 0
-  m_Name: Header currencies
+  m_Name: HeaderCurrencies
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7584,7 +7584,7 @@ GameObject:
   - component: {fileID: 8562417991267486120}
   - component: {fileID: 7468520638132363099}
   m_Layer: 0
-  m_Name: Exchange tab glory
+  m_Name: ExchangeTabGlory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7710,7 +7710,7 @@ GameObject:
   - component: {fileID: 3405041254791904622}
   - component: {fileID: 6592192335287640380}
   m_Layer: 0
-  m_Name: season5
+  m_Name: Season5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7783,7 +7783,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8737204178228236575}
   m_Layer: 0
-  m_Name: Shop rail exchange
+  m_Name: ShopRailExchange
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7824,7 +7824,7 @@ GameObject:
   - component: {fileID: 335429724141154469}
   - component: {fileID: 4801043317441933093}
   m_Layer: 0
-  m_Name: Shop rail events
+  m_Name: ShopRailEvents
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7952,7 +7952,7 @@ GameObject:
   - component: {fileID: 3935780364702494817}
   - component: {fileID: 9066452529642849464}
   m_Layer: 0
-  m_Name: Shop rail skin
+  m_Name: ShopRailSkin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8079,7 +8079,7 @@ GameObject:
   - component: {fileID: 1161067370880127171}
   - component: {fileID: 6279743478812303241}
   m_Layer: 0
-  m_Name: molagora
+  m_Name: Molagora
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8153,7 +8153,7 @@ GameObject:
   - component: {fileID: 423012222170394931}
   - component: {fileID: 1658286871220781619}
   m_Layer: 0
-  m_Name: Shop offers
+  m_Name: ShopOffers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8518,7 +8518,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: crystals
+      value: Crystals
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8858,7 +8858,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: gold
+      value: Gold26EC
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8899,7 +8899,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 204913946725428497, guid: 64a7f97212567cb41a0872255c39bed5, type: 3}
       propertyPath: m_Name
-      value: Update button
+      value: UpdateButton
       objectReference: {fileID: 0}
     - target: {fileID: 1154624766899037315, guid: 64a7f97212567cb41a0872255c39bed5, type: 3}
       propertyPath: m_text
@@ -9252,7 +9252,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7767362531201152814, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Name
-      value: balance
+      value: Balance9FC0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

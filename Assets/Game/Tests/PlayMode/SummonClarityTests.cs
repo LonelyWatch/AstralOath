@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -46,7 +49,7 @@ namespace AstralOath.Client.Tests
             private readonly SummonApi api;
             internal Page()
             {
-                canvas = new GameObject("Summon clarity controlled page", typeof(RectTransform), typeof(Canvas));
+                canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var registry = new UIViewRegistry(); registry.Register<SummonWindow>();
                 view = registry.CreateAsync<SummonWindow>(new Assets(), canvas.transform, scope).GetAwaiter().GetResult();
@@ -160,8 +163,8 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator OtherStaticPortraitsKeepTheirOriginalBudget()
         {
-            var canvas = new GameObject("Unchanged static list budget", typeof(Canvas));
-            var image = new GameObject("Static portrait", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Unchanged static list budget"), typeof(Canvas));
+            var image = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Static portrait"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             image.transform.SetParent(canvas.transform, false);
             image.rectTransform.sizeDelta = Vector2.one * 1200;
             var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");

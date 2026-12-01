@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

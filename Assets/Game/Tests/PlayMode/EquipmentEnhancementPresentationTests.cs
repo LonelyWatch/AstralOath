@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -33,7 +41,7 @@ namespace AstralOath.Client.Tests
         {
             [Serializable] private sealed class Row { public string key, text; }
             [Serializable] private sealed class File { public Row[] rows; }
-            private readonly Dictionary<string, string> values = JsonUtility.FromJson<File>(System.IO.File.ReadAllText(
+            private readonly Dictionary<string, string> values = JsonUtility.FromJson<File>(global::AstralOath.Editor.NameFiles.ReadAllText(
                 "Assets/Game/Modules/Arena/Configs/arena-zh-hans.json")).rows.ToDictionary(row => row.key, row => row.text);
             public string TextLocale => "zh-Hans";
             public string VoiceLocale => "ja";
@@ -97,7 +105,7 @@ namespace AstralOath.Client.Tests
             internal Page(EquipmentInventoryApi api, EquipmentInventorySnapshot inventory, CancellationToken token, string targetId = null)
             {
                 Scope = new BindingScope(token);
-                CanvasRoot = new GameObject("Equipment enhancement controlled capture", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                CanvasRoot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Equipment enhancement controlled capture"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
                 CanvasRoot.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 CanvasRoot.GetComponent<Canvas>().sortingOrder = 1000;
                 var scaler = CanvasRoot.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -243,7 +251,7 @@ namespace AstralOath.Client.Tests
         {
             string fixturePath = Environment.GetEnvironmentVariable("ASTRAL_ENHANCEMENT_PRIVATE_FIXTURE");
             if (string.IsNullOrEmpty(fixturePath)) Assert.Ignore("Requires a disposable loopback equipment fixture.");
-            var fixture = JsonUtility.FromJson<PrivateFixture>(System.IO.File.ReadAllText(fixturePath));
+            var fixture = JsonUtility.FromJson<PrivateFixture>(File.ReadAllText(fixturePath));
             using var life = new BindingScope(CancellationToken.None);
             using var api = new EquipmentInventoryApi(new Uri(fixture.endpoint), _ => Task.FromResult(fixture.bearer), life.Token);
             var read = api.FetchAsync(life.Token); yield return Wait(() => read.IsCompleted);
@@ -263,7 +271,7 @@ namespace AstralOath.Client.Tests
         {
             string fixturePath = Environment.GetEnvironmentVariable("ASTRAL_ENHANCEMENT_PRIVATE_FIXTURE");
             if (string.IsNullOrEmpty(fixturePath)) Assert.Ignore("Requires a disposable loopback server account and owned equipment.");
-            var fixture = JsonUtility.FromJson<PrivateFixture>(System.IO.File.ReadAllText(fixturePath));
+            var fixture = JsonUtility.FromJson<PrivateFixture>(File.ReadAllText(fixturePath));
             Assert.That(new Uri(fixture.endpoint).IsLoopback, Is.True);
             using var life = new BindingScope(CancellationToken.None);
             using var api = new EquipmentInventoryApi(new Uri(fixture.endpoint), _ => Task.FromResult(fixture.bearer), life.Token);
@@ -306,7 +314,7 @@ namespace AstralOath.Client.Tests
             Assert.That(page.Map.Require<GameText>("cost").text, Is.EqualTo("0"));
             yield return Frame(page.CanvasRoot, "actual-server-result");
             string folder = Environment.GetEnvironmentVariable("ASTRAL_ENHANCEMENT_CAPTURE_DIR");
-            if (!string.IsNullOrEmpty(folder)) System.IO.File.WriteAllLines(Path.Combine(folder, "actual-audio-cues.txt"), cues);
+            if (!string.IsNullOrEmpty(folder)) File.WriteAllLines(Path.Combine(folder, "actual-audio-cues.txt"), cues);
             page.Click("back"); Assert.That(page.Back, Is.EqualTo(1));
         }
 
@@ -322,7 +330,7 @@ namespace AstralOath.Client.Tests
             if (string.IsNullOrEmpty(folder)) yield break;
             Directory.CreateDirectory(folder);
             var canvas = root.GetComponent<Canvas>();
-            var camera = new GameObject("Equipment capture camera", typeof(Camera)).GetComponent<Camera>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Equipment capture camera"), typeof(Camera)).GetComponent<Camera>();
             bool sequence = name.StartsWith("actual-sequence-", StringComparison.Ordinal);
             int width = sequence ? 1478 : 2464, height = sequence ? 720 : 1200;
             var target = RenderTexture.GetTemporary(width, height, 24);
@@ -334,7 +342,7 @@ namespace AstralOath.Client.Tests
                 canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = camera; canvas.planeDistance = 1;
                 Canvas.ForceUpdateCanvases(); yield return null; camera.Render();
                 RenderTexture.active = target; frame.ReadPixels(new Rect(0, 0, width, height), 0, 0); frame.Apply();
-                System.IO.File.WriteAllBytes(Path.Combine(folder, name + ".png"), frame.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(folder, name + ".png"), frame.EncodeToPNG());
             }
             finally
             {

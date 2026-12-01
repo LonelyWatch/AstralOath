@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +30,7 @@ namespace AstralOath.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Module + "/Res/Prefab/BattleHud.prefab");
             root = Object.Instantiate(prefab);
             anchor = (RectTransform)root.transform;
-            camera = new GameObject("Feedback Test Camera", typeof(Camera)).GetComponent<Camera>();
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Feedback Test Camera"), typeof(Camera)).GetComponent<Camera>();
             camera.transform.SetParent(root.transform, false);
             camera.transform.position = Vector3.back * 10f;
             camera.orthographic = true;
@@ -41,7 +42,7 @@ namespace AstralOath.Tests
                 foreach (string guid in AssetDatabase.FindAssets("t:Sprite", new[] { damagePath }))
                 {
                     var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid));
-                    sprites.Add(sprite.name, sprite);
+                    sprites.Add(global::AstralOath.Client.Common.SourceAssetKey.Of(sprite), sprite);
                 }
             }
             damageFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Module + "/Res/Fonts/BattleDamageDigits.asset");
@@ -64,10 +65,10 @@ namespace AstralOath.Tests
             Impact("target-2", 67);
             Impact("target-1", 23);
 
-            Assert.That(ActiveLabels().Count(label => label.name == "target-1"), Is.EqualTo(1));
-            Assert.That(ActiveLabels().Count(label => label.name == "target-2"), Is.EqualTo(1));
-            Assert.That(Number(ActiveLabels().Single(label => label.name == "target-1")), Is.EqualTo("34"));
-            Assert.That(Number(ActiveLabels().Single(label => label.name == "target-2")), Is.EqualTo("67"));
+            Assert.That(ActiveLabels().Count(label => label.name == global::AstralOath.Client.Core.NodeLabel.Format("target-1")), Is.EqualTo(1));
+            Assert.That(ActiveLabels().Count(label => label.name == global::AstralOath.Client.Core.NodeLabel.Format("target-2")), Is.EqualTo(1));
+            Assert.That(Number(ActiveLabels().Single(label => label.name == global::AstralOath.Client.Core.NodeLabel.Format("target-1"))), Is.EqualTo("34"));
+            Assert.That(Number(ActiveLabels().Single(label => label.name == global::AstralOath.Client.Core.NodeLabel.Format("target-2"))), Is.EqualTo("67"));
         }
 
         [Test]
@@ -116,8 +117,8 @@ namespace AstralOath.Tests
                 .Invoke(hud, new object[] { item, anchor, Vector3.zero, camera });
         }
 
-        private Transform[] ActiveLabels() => root.transform.Find("Battle Feedback").Cast<Transform>()
-            .Where(child => child.gameObject.activeSelf && child.name.StartsWith("target-", StringComparison.Ordinal)).ToArray();
+        private Transform[] ActiveLabels() => root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback")).Cast<Transform>()
+            .Where(child => child.gameObject.activeSelf && global::AstralOath.Client.Core.NodeLabel.Original(child.name).StartsWith("target-", StringComparison.Ordinal)).ToArray();
 
         private string Number(Transform label)
         {

@@ -165,7 +165,7 @@ namespace AstralOath.Client.BattleScene
         {
             player = Factory.Create(definition.Source, body.transform);
             var root = player.Root;
-            root.name = objectName;
+            root.name = global::AstralOath.Client.Core.NodeLabel.Format(objectName);
             root.transform.localScale = definition.Scale;
             aura = root.GetComponent<MeshRenderer>();
         }

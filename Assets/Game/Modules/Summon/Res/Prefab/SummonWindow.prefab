@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5424753263347080822}
   - component: {fileID: 2226277167008821016}
   m_Layer: 0
-  m_Name: Artifact emblem star 6
+  m_Name: ArtifactEmblemStar6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -294,7 +294,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5811487403860589813}
   m_Layer: 0
-  m_Name: Roster captions
+  m_Name: RosterCaptions
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -344,7 +344,7 @@ GameObject:
   - component: {fileID: 3127860504768108681}
   - component: {fileID: 8731276291115527739}
   m_Layer: 0
-  m_Name: Table headings
+  m_Name: TableHeadings
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -421,7 +421,7 @@ GameObject:
   - component: {fileID: 2259673648784186915}
   - component: {fileID: 6394872193562861269}
   m_Layer: 0
-  m_Name: wishHero0Owned
+  m_Name: WishHero0Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -556,7 +556,7 @@ GameObject:
   - component: {fileID: 36456115934630973}
   - component: {fileID: 8891989529035100002}
   m_Layer: 0
-  m_Name: wishArtifact
+  m_Name: WishArtifact
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -682,7 +682,7 @@ GameObject:
   - component: {fileID: 1786539173423170867}
   - component: {fileID: 5963666695969116261}
   m_Layer: 0
-  m_Name: Featured artifact illustration
+  m_Name: FeatureArtifacArF92E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -907,7 +907,7 @@ GameObject:
   - component: {fileID: 7180062568668888862}
   - component: {fileID: 8099865094700573190}
   m_Layer: 0
-  m_Name: Repeat summon epic currency
+  m_Name: RepeSummEpCurren8F98
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1116,7 +1116,7 @@ GameObject:
   - component: {fileID: 8026277081162776614}
   - component: {fileID: 1652215163834269819}
   m_Layer: 0
-  m_Name: Native storage icon
+  m_Name: NativeStorageIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1266,7 +1266,7 @@ GameObject:
   - component: {fileID: 8310242654921253995}
   - component: {fileID: 2262398987444560088}
   m_Layer: 0
-  m_Name: wishHero5Owned
+  m_Name: WishHero5Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1401,7 +1401,7 @@ GameObject:
   - component: {fileID: 2652653716698670436}
   - component: {fileID: 204171843739607225}
   m_Layer: 0
-  m_Name: Recommended wishlist
+  m_Name: RecommendedWishlist
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1528,7 +1528,7 @@ GameObject:
   - component: {fileID: 3422840891261289591}
   - component: {fileID: 4514859804301166284}
   m_Layer: 0
-  m_Name: Native frame ice
+  m_Name: NativeFrameIce
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1737,7 +1737,7 @@ GameObject:
   - component: {fileID: 7211248722465472755}
   - component: {fileID: 7285957127753596042}
   m_Layer: 0
-  m_Name: Role name
+  m_Name: RoleName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1904,7 +1904,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8747778393195213636}
   m_Layer: 0
-  m_Name: wishHero4
+  m_Name: WishHero4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1951,7 +1951,7 @@ GameObject:
   - component: {fileID: 2334185705208651033}
   - component: {fileID: 8577554777572808378}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2291,7 +2291,7 @@ GameObject:
   - component: {fileID: 437359476011150359}
   - component: {fileID: 1118562817079535643}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2366,7 +2366,7 @@ GameObject:
   - component: {fileID: 4184485218993080421}
   - component: {fileID: 1329047156653274305}
   m_Layer: 0
-  m_Name: Notice title
+  m_Name: NoticeTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2573,7 +2573,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9203587972926486794}
   m_Layer: 0
-  m_Name: Confirmation prompt
+  m_Name: ConfirmationPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2762,7 +2762,7 @@ GameObject:
   - component: {fileID: 4610336801873127780}
   - component: {fileID: 4271644996338383763}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2852,7 +2852,7 @@ GameObject:
   - component: {fileID: 2682511593133630729}
   - component: {fileID: 3463084902738086962}
   m_Layer: 0
-  m_Name: soul_weaver
+  m_Name: SoulWeaver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3263,7 +3263,7 @@ GameObject:
   - component: {fileID: 8279889856717749850}
   - component: {fileID: 8423388146522922366}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3425,7 +3425,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3063492969128073796}
   m_Layer: 0
-  m_Name: Featured hero offer
+  m_Name: FeaturedHeroOffer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3468,7 +3468,7 @@ GameObject:
   - component: {fileID: 2052438459503504880}
   - component: {fileID: 3926152628336566642}
   m_Layer: 0
-  m_Name: Native result star 1
+  m_Name: NativeResultStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3677,7 +3677,7 @@ GameObject:
   - component: {fileID: 8122360204239353551}
   - component: {fileID: 3371827043574312019}
   m_Layer: 0
-  m_Name: Wish help
+  m_Name: WishHelp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3753,7 +3753,7 @@ GameObject:
   - component: {fileID: 6958274224693331530}
   - component: {fileID: 4292842195729092743}
   m_Layer: 0
-  m_Name: Wish selection surface
+  m_Name: WishSelectionSurface
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3979,7 +3979,7 @@ GameObject:
   - component: {fileID: 8971385522823833559}
   - component: {fileID: 8199545631908325038}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4067,7 +4067,7 @@ GameObject:
   - component: {fileID: 5575849138450397893}
   - component: {fileID: 1901155437030980479}
   m_Layer: 0
-  m_Name: Probability row template
+  m_Name: ProbabiliRTempla5F62
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4260,7 +4260,7 @@ GameObject:
   - component: {fileID: 1333301708294650984}
   - component: {fileID: 7980691170752753957}
   m_Layer: 0
-  m_Name: Original card shadow
+  m_Name: OriginalCardShadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4335,7 +4335,7 @@ GameObject:
   - component: {fileID: 5799848093475572041}
   - component: {fileID: 1743964852671832866}
   m_Layer: 0
-  m_Name: Star 1
+  m_Name: Star1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4411,7 +4411,7 @@ GameObject:
   - component: {fileID: 6655090192671285882}
   - component: {fileID: 481487390524541012}
   m_Layer: 0
-  m_Name: Skip sequence
+  m_Name: SkipSequence
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4575,7 +4575,7 @@ GameObject:
   - component: {fileID: 8096400601773959368}
   - component: {fileID: 5849232228354931974}
   m_Layer: 0
-  m_Name: confirmPrompt
+  m_Name: ConfirmPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4709,7 +4709,7 @@ GameObject:
   - component: {fileID: 5456578650831832117}
   - component: {fileID: 8411029378297961599}
   m_Layer: 0
-  m_Name: status
+  m_Name: StatusCD54
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5054,7 +5054,7 @@ GameObject:
   - component: {fileID: 5321591493841651806}
   - component: {fileID: 5876179083504835382}
   m_Layer: 0
-  m_Name: Star 2
+  m_Name: Star2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5129,7 +5129,7 @@ GameObject:
   - component: {fileID: 6749316488769751838}
   - component: {fileID: 6013685110796058946}
   m_Layer: 0
-  m_Name: Star 3
+  m_Name: Star3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5204,7 +5204,7 @@ GameObject:
   - component: {fileID: 6964424742689413449}
   - component: {fileID: 6600821021912231237}
   m_Layer: 0
-  m_Name: Dialogue backdrop
+  m_Name: DialogueBackdrop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5279,7 +5279,7 @@ GameObject:
   - component: {fileID: 2521066764130654279}
   - component: {fileID: 5777705399394558257}
   m_Layer: 0
-  m_Name: Tab label
+  m_Name: TabLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5413,7 +5413,7 @@ GameObject:
   - component: {fileID: 7063594618844561566}
   - component: {fileID: 3839696238928491781}
   m_Layer: 0
-  m_Name: Native settings icon
+  m_Name: NativeSettingsIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5488,7 +5488,7 @@ GameObject:
   - component: {fileID: 7940512051297117484}
   - component: {fileID: 6276863159681588073}
   m_Layer: 0
-  m_Name: wishHero2Name
+  m_Name: WishHero2Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5623,7 +5623,7 @@ GameObject:
   - component: {fileID: 4028171625664077370}
   - component: {fileID: 3193896300110972604}
   m_Layer: 0
-  m_Name: ten
+  m_Name: Ten
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5752,7 +5752,7 @@ GameObject:
   - component: {fileID: 7661267306243371008}
   - component: {fileID: 7293027523597352205}
   m_Layer: 0
-  m_Name: Native frame wind
+  m_Name: NativeFrameWind
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5827,7 +5827,7 @@ GameObject:
   - component: {fileID: 6817489314553736705}
   - component: {fileID: 6581150501253139176}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6108,7 +6108,7 @@ GameObject:
   - component: {fileID: 7649233178798637182}
   - component: {fileID: 8683607802250963135}
   m_Layer: 0
-  m_Name: Native info icon
+  m_Name: NativeInfoIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6181,7 +6181,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8064536593609658790}
   m_Layer: 0
-  m_Name: wishHero3
+  m_Name: WishHero3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6303,7 +6303,7 @@ GameObject:
   - component: {fileID: 7408685422204392214}
   - component: {fileID: 3424376178506536156}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6376,7 +6376,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6376438940167600071}
   m_Layer: 0
-  m_Name: Notice 1
+  m_Name: Notice1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6415,7 +6415,7 @@ GameObject:
   - component: {fileID: 3246385340737121905}
   - component: {fileID: 7549104987280082269}
   m_Layer: 0
-  m_Name: Original divider
+  m_Name: OriginalDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6490,7 +6490,7 @@ GameObject:
   - component: {fileID: 4742416931435736995}
   - component: {fileID: 6036177014883112893}
   m_Layer: 0
-  m_Name: Free draw
+  m_Name: FreeDraw
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6624,7 +6624,7 @@ GameObject:
   - component: {fileID: 5885670045504244508}
   - component: {fileID: 6814552556836741250}
   m_Layer: 0
-  m_Name: Original slanted divider
+  m_Name: OriginSlantDivid37D1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6699,7 +6699,7 @@ GameObject:
   - component: {fileID: 6348025612822107650}
   - component: {fileID: 7413840331734769095}
   m_Layer: 0
-  m_Name: Star 3
+  m_Name: Star3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6775,7 +6775,7 @@ GameObject:
   - component: {fileID: 1753025706056293427}
   - component: {fileID: 3712651304356029942}
   m_Layer: 0
-  m_Name: Native Covenant backdrop
+  m_Name: NatiCovenaBackdr2407
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6899,7 +6899,7 @@ GameObject:
   - component: {fileID: 3053799641311369452}
   - component: {fileID: 4295053352088658455}
   m_Layer: 0
-  m_Name: Caption shadow
+  m_Name: CaptionShadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6972,7 +6972,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8542573210965693833}
   m_Layer: 0
-  m_Name: Currency item
+  m_Name: CurrencyItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7146,7 +7146,7 @@ GameObject:
   - component: {fileID: 4556958341185329393}
   - component: {fileID: 452867560029877878}
   m_Layer: 0
-  m_Name: Native empty artifact breakthrough marker 1
+  m_Name: NaEArtiBreakthM1338D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7221,7 +7221,7 @@ GameObject:
   - component: {fileID: 1412616932781937032}
   - component: {fileID: 3343698241062304439}
   m_Layer: 0
-  m_Name: Artifact total
+  m_Name: ArtifactTotal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7430,7 +7430,7 @@ GameObject:
   - component: {fileID: 2343887792463073080}
   - component: {fileID: 227503203292906487}
   m_Layer: 0
-  m_Name: wishArtifact selection
+  m_Name: WishArtifacSelecB2B4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7505,7 +7505,7 @@ GameObject:
   - component: {fileID: 1793888025881247133}
   - component: {fileID: 223606031443416148}
   m_Layer: 0
-  m_Name: Star 0
+  m_Name: Star0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7580,7 +7580,7 @@ GameObject:
   - component: {fileID: 1758055838268158305}
   - component: {fileID: 5103391831794468106}
   m_Layer: 0
-  m_Name: Star 4
+  m_Name: Star4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7655,7 +7655,7 @@ GameObject:
   - component: {fileID: 3264041153781269857}
   - component: {fileID: 6730737791948986691}
   m_Layer: 0
-  m_Name: wishHero2Owned
+  m_Name: WishHero2Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7789,7 +7789,7 @@ GameObject:
   - component: {fileID: 1545248529961518541}
   - component: {fileID: 6279943139626788864}
   m_Layer: 0
-  m_Name: Original title glow
+  m_Name: OriginalTitleGlow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7864,7 +7864,7 @@ GameObject:
   - component: {fileID: 5710193470098719003}
   - component: {fileID: 5319181212094341643}
   m_Layer: 0
-  m_Name: Original divider
+  m_Name: OriginalDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7940,7 +7940,7 @@ GameObject:
   - component: {fileID: 5102285566893197736}
   - component: {fileID: 8742188046358893984}
   m_Layer: 0
-  m_Name: wishHero
+  m_Name: WishHero
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8067,7 +8067,7 @@ GameObject:
   - component: {fileID: 3623503935754244620}
   - component: {fileID: 7556216655289665502}
   m_Layer: 0
-  m_Name: warrior
+  m_Name: Warrior
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8327,7 +8327,7 @@ GameObject:
   - component: {fileID: 3691522949906408254}
   - component: {fileID: 7745243591277953434}
   m_Layer: 0
-  m_Name: Artifact emblem
+  m_Name: ArtifactEmblem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8402,7 +8402,7 @@ GameObject:
   - component: {fileID: 8697286193772794507}
   - component: {fileID: 4818187609531817094}
   m_Layer: 0
-  m_Name: confirmType
+  m_Name: ConfirmType
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8536,7 +8536,7 @@ GameObject:
   - component: {fileID: 538545808055015581}
   - component: {fileID: 8606838278133820376}
   m_Layer: 0
-  m_Name: Artifact star 4
+  m_Name: ArtifactStar4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8611,7 +8611,7 @@ GameObject:
   - component: {fileID: 2127918382847892408}
   - component: {fileID: 7612864694553959317}
   m_Layer: 0
-  m_Name: wishHero5Name
+  m_Name: WishHero5Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8746,7 +8746,7 @@ GameObject:
   - component: {fileID: 111155535381266576}
   - component: {fileID: 6683075326356046268}
   m_Layer: 0
-  m_Name: next
+  m_Name: Next
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8873,7 +8873,7 @@ GameObject:
   - component: {fileID: 4464367330572083756}
   - component: {fileID: 4153401157950796130}
   m_Layer: 0
-  m_Name: Native empty artifact breakthrough marker 5
+  m_Name: NaEArtiBreakthM58A82
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8948,7 +8948,7 @@ GameObject:
   - component: {fileID: 7731676313385748094}
   - component: {fileID: 9045242176101535307}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9023,7 +9023,7 @@ GameObject:
   - component: {fileID: 7682016419901844638}
   - component: {fileID: 5542275156706650303}
   m_Layer: 0
-  m_Name: Artifact emblem star 5
+  m_Name: ArtifactEmblemStar5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9098,7 +9098,7 @@ GameObject:
   - component: {fileID: 1574789330426008340}
   - component: {fileID: 1189766531933192158}
   m_Layer: 0
-  m_Name: Tab label
+  m_Name: TabLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9305,7 +9305,7 @@ GameObject:
   m_Component:
   - component: {fileID: 673197499180622972}
   m_Layer: 0
-  m_Name: Currency type and name
+  m_Name: CurrencyTypeAndName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9344,7 +9344,7 @@ GameObject:
   - component: {fileID: 6354558441417512997}
   - component: {fileID: 6129409817580219383}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9419,7 +9419,7 @@ GameObject:
   - component: {fileID: 3806835052922569870}
   - component: {fileID: 1326442990511507687}
   m_Layer: 0
-  m_Name: confirmHeroPity
+  m_Name: ConfirmHeroPity
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9628,7 +9628,7 @@ GameObject:
   - component: {fileID: 6950629729921228886}
   - component: {fileID: 8036292479833373016}
   m_Layer: 0
-  m_Name: Group divider
+  m_Name: GroupDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9703,7 +9703,7 @@ GameObject:
   - component: {fileID: 8678575885117189161}
   - component: {fileID: 7823248044201985293}
   m_Layer: 0
-  m_Name: Character frame
+  m_Name: CharacterFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9776,7 +9776,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2614508556365050953}
   m_Layer: 0
-  m_Name: Owned currency
+  m_Name: OwnedCurrency
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9815,7 +9815,7 @@ GameObject:
   - component: {fileID: 5230167332225703731}
   - component: {fileID: 6166249559346643386}
   m_Layer: 0
-  m_Name: Reward details
+  m_Name: RewardDetails
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10017,7 +10017,7 @@ GameObject:
   - component: {fileID: 1640591912903792733}
   - component: {fileID: 3062922425585449348}
   m_Layer: 0
-  m_Name: Item artwork
+  m_Name: ItemArtwork
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10092,7 +10092,7 @@ GameObject:
   - component: {fileID: 1853274130983882946}
   - component: {fileID: 7533711329804936308}
   m_Layer: 0
-  m_Name: Original slanted divider
+  m_Name: OriginSlantDivid37D1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10242,7 +10242,7 @@ GameObject:
   - component: {fileID: 4438015399235933311}
   - component: {fileID: 535497509824629659}
   m_Layer: 0
-  m_Name: Native back arrow
+  m_Name: NativeBackArrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10392,7 +10392,7 @@ GameObject:
   - component: {fileID: 7756269364274573185}
   - component: {fileID: 6321697600486455735}
   m_Layer: 0
-  m_Name: Original slanted divider
+  m_Name: OriginSlantDivid37D1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10468,7 +10468,7 @@ GameObject:
   - component: {fileID: 6306467348068696226}
   - component: {fileID: 2390740821331526751}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10557,7 +10557,7 @@ GameObject:
   - component: {fileID: 8396392844357876152}
   - component: {fileID: 1866036431751122471}
   m_Layer: 0
-  m_Name: Iseria's original forest
+  m_Name: IseriSOriginFore4508
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10629,7 +10629,7 @@ GameObject:
   - component: {fileID: 227418124770292633}
   - component: {fileID: 3603194563582090623}
   m_Layer: 0
-  m_Name: Hero total
+  m_Name: HeroTotal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10764,7 +10764,7 @@ GameObject:
   - component: {fileID: 7863195262736070307}
   - component: {fileID: 8023323821083308610}
   m_Layer: 0
-  m_Name: wishSave
+  m_Name: WishSave
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10891,7 +10891,7 @@ GameObject:
   - component: {fileID: 597111091170112883}
   - component: {fileID: 4831493996931366054}
   m_Layer: 0
-  m_Name: mage
+  m_Name: Mage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11226,7 +11226,7 @@ GameObject:
   - component: {fileID: 6246938120324826065}
   - component: {fileID: 9220765571835237344}
   m_Layer: 0
-  m_Name: confirmCurrency
+  m_Name: ConfirmCurrency
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11360,7 +11360,7 @@ GameObject:
   - component: {fileID: 4143633514236692592}
   - component: {fileID: 6085699865326063316}
   m_Layer: 0
-  m_Name: Hero element
+  m_Name: HeroElement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11435,7 +11435,7 @@ GameObject:
   - component: {fileID: 7119428003386040928}
   - component: {fileID: 5212442137354393724}
   m_Layer: 0
-  m_Name: Star 3
+  m_Name: Star3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11510,7 +11510,7 @@ GameObject:
   - component: {fileID: 5076133572255536812}
   - component: {fileID: 6580877958127565794}
   m_Layer: 0
-  m_Name: Original price tile
+  m_Name: OriginalPriceTile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11585,7 +11585,7 @@ GameObject:
   - component: {fileID: 1005288980613810247}
   - component: {fileID: 7460592323919579192}
   m_Layer: 0
-  m_Name: Price badge
+  m_Name: PriceBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11660,7 +11660,7 @@ GameObject:
   - component: {fileID: 3371958385294692022}
   - component: {fileID: 5836841113546280000}
   m_Layer: 0
-  m_Name: Source normalCoin
+  m_Name: SourceNormalCoin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11736,7 +11736,7 @@ GameObject:
   - component: {fileID: 1981861602572433420}
   - component: {fileID: 8245253940888773667}
   m_Layer: 0
-  m_Name: resultAgain
+  m_Name: ResultAgain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11866,7 +11866,7 @@ GameObject:
   - component: {fileID: 8980359210803694032}
   - component: {fileID: 8836662580210315100}
   m_Layer: 0
-  m_Name: Native top bar rule
+  m_Name: NativeTopBarRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12014,7 +12014,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7997113523928094767}
   m_Layer: 0
-  m_Name: Clipped originals
+  m_Name: ClippedOriginals
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12058,7 +12058,7 @@ GameObject:
   - component: {fileID: 2946940353903977077}
   - component: {fileID: 1108927619681037021}
   m_Layer: 0
-  m_Name: Star 1
+  m_Name: Star1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12208,7 +12208,7 @@ GameObject:
   - component: {fileID: 136084588239033582}
   - component: {fileID: 3718860647483024185}
   m_Layer: 0
-  m_Name: previewDescription
+  m_Name: PreviewDescription
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12342,7 +12342,7 @@ GameObject:
   - component: {fileID: 4573486914725742177}
   - component: {fileID: 6838823252334016516}
   m_Layer: 0
-  m_Name: Original artifact name glow
+  m_Name: OriginArtifaNaGlEBD5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12418,7 +12418,7 @@ GameObject:
   - component: {fileID: 4702338208997589866}
   - component: {fileID: 8959261338786851175}
   m_Layer: 0
-  m_Name: Native panel
+  m_Name: NativePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12564,7 +12564,7 @@ GameObject:
   - component: {fileID: 7001524599261755887}
   - component: {fileID: 8485210729318011917}
   m_Layer: 0
-  m_Name: Table headings
+  m_Name: TableHeadings
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12642,7 +12642,7 @@ GameObject:
   - component: {fileID: 669325497608622448}
   - component: {fileID: 8381322653788713899}
   m_Layer: 0
-  m_Name: confirmNo
+  m_Name: ConfirmNo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12768,7 +12768,7 @@ GameObject:
   - component: {fileID: 4922053017780529487}
   - component: {fileID: 8136730654387794881}
   m_Layer: 0
-  m_Name: Continue dialogue
+  m_Name: ContinueDialogue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12843,7 +12843,7 @@ GameObject:
   - component: {fileID: 2956914075086151668}
   - component: {fileID: 120800033944489037}
   m_Layer: 0
-  m_Name: Original banner texture
+  m_Name: OriginaBannTextu4941
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12918,7 +12918,7 @@ GameObject:
   - component: {fileID: 359139214953484294}
   - component: {fileID: 2123422932574726097}
   m_Layer: 0
-  m_Name: Native result star 3
+  m_Name: NativeResultStar3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12993,7 +12993,7 @@ GameObject:
   - component: {fileID: 8853447599945492388}
   - component: {fileID: 3919237066196413548}
   m_Layer: 0
-  m_Name: wishHero0Name
+  m_Name: WishHero0Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13128,7 +13128,7 @@ GameObject:
   - component: {fileID: 7294690991674852497}
   - component: {fileID: 3011040886567134294}
   m_Layer: 0
-  m_Name: confirmYes
+  m_Name: ConfirmYes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13252,7 +13252,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6869523470539561366}
   m_Layer: 0
-  m_Name: Original hero badges
+  m_Name: OriginalHeroBadges
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13430,7 +13430,7 @@ GameObject:
   - component: {fileID: 5915326702307936009}
   - component: {fileID: 5251724037976418525}
   m_Layer: 0
-  m_Name: Native help icon
+  m_Name: NativeHelpIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13597,7 +13597,7 @@ GameObject:
   - component: {fileID: 3998189899272763046}
   - component: {fileID: 7583954716369136979}
   m_Layer: 0
-  m_Name: infoPanel
+  m_Name: InfoPanelC28B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13790,7 +13790,7 @@ GameObject:
   - component: {fileID: 1459723524517101957}
   - component: {fileID: 5877163767693316695}
   m_Layer: 0
-  m_Name: Native panel
+  m_Name: NativePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14022,7 +14022,7 @@ GameObject:
   - component: {fileID: 1700345928567642223}
   - component: {fileID: 2493977495290152684}
   m_Layer: 0
-  m_Name: Native background fire
+  m_Name: NativeBackgroundFire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14097,7 +14097,7 @@ GameObject:
   - component: {fileID: 7896258968545579009}
   - component: {fileID: 4265512950140092843}
   m_Layer: 0
-  m_Name: wishHero4Name
+  m_Name: WishHero4Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14230,7 +14230,7 @@ GameObject:
   - component: {fileID: 4750550899636102207}
   - component: {fileID: 1360564979284275500}
   m_Layer: 0
-  m_Name: Featured hero poster
+  m_Name: FeaturedHeroPoster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14282,7 +14282,7 @@ GameObject:
   - component: {fileID: 7789209260923253467}
   - component: {fileID: 3684867624808296830}
   m_Layer: 0
-  m_Name: previewToggle
+  m_Name: PreviewToggle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14484,7 +14484,7 @@ GameObject:
   - component: {fileID: 5853866154404385439}
   - component: {fileID: 7941649657699943499}
   m_Layer: 0
-  m_Name: Acquisition voice
+  m_Name: AcquisitionVoice
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14611,7 +14611,7 @@ GameObject:
   - component: {fileID: 2057391832150615309}
   - component: {fileID: 7384010828813887099}
   m_Layer: 0
-  m_Name: Native background ice
+  m_Name: NativeBackgroundIce
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14686,7 +14686,7 @@ GameObject:
   - component: {fileID: 8329954587445980588}
   - component: {fileID: 500478146932307505}
   m_Layer: 0
-  m_Name: Source epicCoin
+  m_Name: SourceEpicCoin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14761,7 +14761,7 @@ GameObject:
   - component: {fileID: 7561900513230571614}
   - component: {fileID: 5739680209571327670}
   m_Layer: 0
-  m_Name: Native empty artifact breakthrough marker 2
+  m_Name: NaEArtiBreakthM2EF3C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14912,7 +14912,7 @@ GameObject:
   - component: {fileID: 6896913985048254831}
   - component: {fileID: 5644366435054768712}
   m_Layer: 0
-  m_Name: wishPanel
+  m_Name: WishPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15039,7 +15039,7 @@ GameObject:
   - component: {fileID: 1007300674365082346}
   - component: {fileID: 5634579147529864659}
   m_Layer: 0
-  m_Name: thief
+  m_Name: Thief
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15165,7 +15165,7 @@ GameObject:
   - component: {fileID: 7994704318103479654}
   - component: {fileID: 6995032973111981790}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15240,7 +15240,7 @@ GameObject:
   - component: {fileID: 1108158043452532951}
   - component: {fileID: 8934729414596515429}
   m_Layer: 0
-  m_Name: Artifact type
+  m_Name: ArtifactType
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15757,7 +15757,7 @@ GameObject:
   - component: {fileID: 4286253772849976631}
   - component: {fileID: 1793569127185787506}
   m_Layer: 0
-  m_Name: Summon reveal
+  m_Name: SummonReveal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15971,7 +15971,7 @@ GameObject:
   - component: {fileID: 4376983091181208050}
   - component: {fileID: 8082368730720870656}
   m_Layer: 0
-  m_Name: New hero or artifact
+  m_Name: NewHeroOrArtifact
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16046,7 +16046,7 @@ GameObject:
   - component: {fileID: 6837549059596937169}
   - component: {fileID: 3579920979547614739}
   m_Layer: 0
-  m_Name: Hero class
+  m_Name: HeroClass
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16196,7 +16196,7 @@ GameObject:
   - component: {fileID: 4558247829504006478}
   - component: {fileID: 8748059043433443031}
   m_Layer: 0
-  m_Name: Ownership caption shade
+  m_Name: OwnershiCaptiSha89DD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16270,7 +16270,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8260227452629199588}
   m_Layer: 0
-  m_Name: Currency name
+  m_Name: CurrencyName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16308,7 +16308,7 @@ GameObject:
   - component: {fileID: 8978120104589619811}
   - component: {fileID: 2134661243976431314}
   m_Layer: 0
-  m_Name: Native epic icon
+  m_Name: NativeEpicIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16667,7 +16667,7 @@ GameObject:
   - component: {fileID: 5778790593026695817}
   - component: {fileID: 5328745284133976916}
   m_Layer: 0
-  m_Name: wishCount
+  m_Name: WishCountEB92
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17010,7 +17010,7 @@ GameObject:
   - component: {fileID: 1555817108277809126}
   - component: {fileID: 5965793176515181129}
   m_Layer: 0
-  m_Name: Artifact emblem star 4
+  m_Name: ArtifactEmblemStar4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17085,7 +17085,7 @@ GameObject:
   - component: {fileID: 7274534615568806382}
   - component: {fileID: 5705858630750244696}
   m_Layer: 0
-  m_Name: Summon again
+  m_Name: SummonAgain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17220,7 +17220,7 @@ GameObject:
   - component: {fileID: 6182967374602503907}
   - component: {fileID: 50055999381092624}
   m_Layer: 0
-  m_Name: help
+  m_Name: HelpF8CB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17437,7 +17437,7 @@ GameObject:
   - component: {fileID: 6365470612805043417}
   - component: {fileID: 255329283625228227}
   m_Layer: 0
-  m_Name: Artifact star 3
+  m_Name: ArtifactStar3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17512,7 +17512,7 @@ GameObject:
   - component: {fileID: 165235916320808870}
   - component: {fileID: 4555032731774429876}
   m_Layer: 0
-  m_Name: Star 5
+  m_Name: Star5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17796,7 +17796,7 @@ GameObject:
   - component: {fileID: 4796823430664495904}
   - component: {fileID: 2166503681849890301}
   m_Layer: 0
-  m_Name: Original divider
+  m_Name: OriginalDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17871,7 +17871,7 @@ GameObject:
   - component: {fileID: 3286079460742235139}
   - component: {fileID: 1121039001391572320}
   m_Layer: 0
-  m_Name: wishHero1Owned
+  m_Name: WishHero1Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18005,7 +18005,7 @@ GameObject:
   - component: {fileID: 151632711263779283}
   - component: {fileID: 1413111615257546529}
   m_Layer: 0
-  m_Name: wishHero3Owned
+  m_Name: WishHero3Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18139,7 +18139,7 @@ GameObject:
   - component: {fileID: 1069888152738964742}
   - component: {fileID: 748684777448374095}
   m_Layer: 0
-  m_Name: Summon result
+  m_Name: SummonResult
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18295,7 +18295,7 @@ GameObject:
   - component: {fileID: 2666371405123482658}
   - component: {fileID: 9010472938066890183}
   m_Layer: 0
-  m_Name: storageClose
+  m_Name: StorageClose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18421,7 +18421,7 @@ GameObject:
   - component: {fileID: 5189722854997197829}
   - component: {fileID: 4323459755328167609}
   m_Layer: 0
-  m_Name: confirmPanel
+  m_Name: ConfirmPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18497,7 +18497,7 @@ GameObject:
   - component: {fileID: 697089665616931254}
   - component: {fileID: 4740936103802074373}
   m_Layer: 0
-  m_Name: Original artifact frame
+  m_Name: OriginaArtifaFraCFC9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18779,7 +18779,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7528965927342180442}
   m_Layer: 0
-  m_Name: Summon banner page
+  m_Name: SummonBannerPage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18838,7 +18838,7 @@ GameObject:
   - component: {fileID: 6554317722050303420}
   - component: {fileID: 3184417904276338108}
   m_Layer: 0
-  m_Name: wishHero3Name
+  m_Name: WishHero3Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19047,7 +19047,7 @@ GameObject:
   - component: {fileID: 8516552027218929285}
   - component: {fileID: 7891460604203001028}
   m_Layer: 0
-  m_Name: Artifact star 6
+  m_Name: ArtifactStar6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19122,7 +19122,7 @@ GameObject:
   - component: {fileID: 8841125846017138331}
   - component: {fileID: 7495161105201393260}
   m_Layer: 0
-  m_Name: wishHero6Name
+  m_Name: WishHero6Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19331,7 +19331,7 @@ GameObject:
   - component: {fileID: 5019207340222006164}
   - component: {fileID: 6957962830139431920}
   m_Layer: 0
-  m_Name: Original artifact rim
+  m_Name: OriginalArtifactRim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19406,7 +19406,7 @@ GameObject:
   - component: {fileID: 8679752132173152306}
   - component: {fileID: 7707595791891633745}
   m_Layer: 0
-  m_Name: Star 1
+  m_Name: Star1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19481,7 +19481,7 @@ GameObject:
   - component: {fileID: 4384096206044637670}
   - component: {fileID: 2598860618472691201}
   m_Layer: 0
-  m_Name: Original artifact hex emblem
+  m_Name: OriginArtifaHEmb4C01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19554,7 +19554,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4926205825285515834}
   m_Layer: 0
-  m_Name: Covenant composition
+  m_Name: CovenantComposition
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19592,7 +19592,7 @@ GameObject:
   - component: {fileID: 8629123066316069457}
   - component: {fileID: 1543544597737740710}
   m_Layer: 0
-  m_Name: title
+  m_Name: Title01F3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19897,7 +19897,7 @@ GameObject:
   - component: {fileID: 3772051004160561097}
   - component: {fileID: 9090568074485446866}
   m_Layer: 0
-  m_Name: Wishlist title
+  m_Name: WishlistTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20106,7 +20106,7 @@ GameObject:
   - component: {fileID: 4841748622009551888}
   - component: {fileID: 8993101164386995966}
   m_Layer: 0
-  m_Name: Original slanted divider
+  m_Name: OriginSlantDivid37D1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20179,7 +20179,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4711975972099983949}
   m_Layer: 0
-  m_Name: Result cards
+  m_Name: ResultCards
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20217,7 +20217,7 @@ GameObject:
   - component: {fileID: 4682106296262197193}
   - component: {fileID: 3960673093171729003}
   m_Layer: 0
-  m_Name: Original gradient over portraits
+  m_Name: OrigiGradiOPortrA2AB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20472,7 +20472,7 @@ GameObject:
   - component: {fileID: 2603851062829730275}
   - component: {fileID: 8196128889591424339}
   m_Layer: 0
-  m_Name: Result name
+  m_Name: ResultName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20607,7 +20607,7 @@ GameObject:
   - component: {fileID: 1007186151097471465}
   - component: {fileID: 8880908592614565505}
   m_Layer: 0
-  m_Name: epic
+  m_Name: Epic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20733,7 +20733,7 @@ GameObject:
   - component: {fileID: 5746958013134697718}
   - component: {fileID: 2314360212210291717}
   m_Layer: 0
-  m_Name: confirmHeroName
+  m_Name: ConfirmHeroName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20867,7 +20867,7 @@ GameObject:
   - component: {fileID: 7081570085201474547}
   - component: {fileID: 7548716323697527623}
   m_Layer: 0
-  m_Name: Native result star 6
+  m_Name: NativeResultStar6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20940,7 +20940,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4885810829190169214}
   m_Layer: 0
-  m_Name: Hero name
+  m_Name: HeroName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20978,7 +20978,7 @@ GameObject:
   - component: {fileID: 3759850056382399061}
   - component: {fileID: 2234810214361165572}
   m_Layer: 0
-  m_Name: Native background light
+  m_Name: NativeBgLightB930
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21053,7 +21053,7 @@ GameObject:
   - component: {fileID: 4807498103755587296}
   - component: {fileID: 6450412440340732298}
   m_Layer: 0
-  m_Name: Star 6
+  m_Name: Star6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21375,7 +21375,7 @@ GameObject:
   - component: {fileID: 6122169497758177171}
   - component: {fileID: 2648677276180093018}
   m_Layer: 0
-  m_Name: settingsClose
+  m_Name: SettingsClose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21501,7 +21501,7 @@ GameObject:
   - component: {fileID: 4556544645028363150}
   - component: {fileID: 5937242613478049335}
   m_Layer: 0
-  m_Name: storageTitle
+  m_Name: StorageTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21635,7 +21635,7 @@ GameObject:
   - component: {fileID: 6918064783967884910}
   - component: {fileID: 9218840661798486240}
   m_Layer: 0
-  m_Name: wishHero1Name
+  m_Name: WishHero1Name
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21770,7 +21770,7 @@ GameObject:
   - component: {fileID: 8175955948976123931}
   - component: {fileID: 2591450378979614585}
   m_Layer: 0
-  m_Name: Class filter
+  m_Name: ClassFilter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22181,7 +22181,7 @@ GameObject:
   - component: {fileID: 4147838961104757035}
   - component: {fileID: 3794960677885314004}
   m_Layer: 0
-  m_Name: Artifact emblem star 2
+  m_Name: ArtifactEmblemStar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22331,7 +22331,7 @@ GameObject:
   - component: {fileID: 8875634686928035904}
   - component: {fileID: 2074926185001286348}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22406,7 +22406,7 @@ GameObject:
   - component: {fileID: 8309761296778068768}
   - component: {fileID: 720579444402205529}
   m_Layer: 0
-  m_Name: Close glyph
+  m_Name: CloseGlyph
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22481,7 +22481,7 @@ GameObject:
   - component: {fileID: 4435734961832958426}
   - component: {fileID: 8483141628419688849}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22554,7 +22554,7 @@ GameObject:
   - component: {fileID: 4861109910674772321}
   - component: {fileID: 4678689131149680952}
   m_Layer: 0
-  m_Name: ranger
+  m_Name: Ranger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22678,7 +22678,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6836801333530039345}
   m_Layer: 0
-  m_Name: Pickup timer and guarantee
+  m_Name: PickuTimAGuarant84DF
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22851,7 +22851,7 @@ GameObject:
   - component: {fileID: 7886311597858520206}
   - component: {fileID: 8238879954774561880}
   m_Layer: 0
-  m_Name: wishHero6Owned
+  m_Name: WishHero6Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22985,7 +22985,7 @@ GameObject:
   - component: {fileID: 2617392196065889852}
   - component: {fileID: 1622032542243781232}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23223,7 +23223,7 @@ GameObject:
   - component: {fileID: 4158349043993067439}
   - component: {fileID: 1296463716769003174}
   m_Layer: 0
-  m_Name: Artifact star 2
+  m_Name: ArtifactStar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23373,7 +23373,7 @@ GameObject:
   - component: {fileID: 1514300188815723958}
   - component: {fileID: 858761380603256477}
   m_Layer: 0
-  m_Name: Remove wish
+  m_Name: RemoveWish
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23448,7 +23448,7 @@ GameObject:
   - component: {fileID: 5780651670098687652}
   - component: {fileID: 2432257266317004986}
   m_Layer: 0
-  m_Name: Result title
+  m_Name: ResultTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23582,7 +23582,7 @@ GameObject:
   - component: {fileID: 8174209559486663772}
   - component: {fileID: 4204685767606541848}
   m_Layer: 0
-  m_Name: Repeat summon cost
+  m_Name: RepeatSummonCost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23716,7 +23716,7 @@ GameObject:
   - component: {fileID: 251965345651250255}
   - component: {fileID: 3540019415680024421}
   m_Layer: 0
-  m_Name: settingsTitle
+  m_Name: SettingsTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24059,7 +24059,7 @@ GameObject:
   - component: {fileID: 625520118615142825}
   - component: {fileID: 2289608250103981315}
   m_Layer: 0
-  m_Name: Original slanted divider
+  m_Name: OriginSlantDivid37D1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24133,7 +24133,7 @@ GameObject:
   - component: {fileID: 3467694885690216475}
   - component: {fileID: 350030909052984086}
   m_Layer: 0
-  m_Name: Reward caption
+  m_Name: RewardCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24189,7 +24189,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1791879251799318217}
   m_Layer: 0
-  m_Name: Notice 0
+  m_Name: Notice0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24265,7 +24265,7 @@ GameObject:
   - component: {fileID: 183840372657892584}
   - component: {fileID: 3578355580079503702}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24354,7 +24354,7 @@ GameObject:
   - component: {fileID: 2438445907506195608}
   - component: {fileID: 480058764952147075}
   m_Layer: 0
-  m_Name: Original banner texture
+  m_Name: OriginaBannTextu4941
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24429,7 +24429,7 @@ GameObject:
   - component: {fileID: 1218438954608651844}
   - component: {fileID: 5392464581964211939}
   m_Layer: 0
-  m_Name: Native result star 2
+  m_Name: NativeResultStar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24502,7 +24502,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5040941263373073485}
   m_Layer: 0
-  m_Name: Dismiss hint
+  m_Name: DismissHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24635,7 +24635,7 @@ GameObject:
   m_Component:
   - component: {fileID: 628219440256004153}
   m_Layer: 0
-  m_Name: Confirmation title
+  m_Name: ConfirmationTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24673,7 +24673,7 @@ GameObject:
   - component: {fileID: 2695428604685710489}
   - component: {fileID: 1351414429709762203}
   m_Layer: 0
-  m_Name: Featured hero name
+  m_Name: FeaturedHeroName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24807,7 +24807,7 @@ GameObject:
   - component: {fileID: 787441795822611822}
   - component: {fileID: 4380074992211507891}
   m_Layer: 0
-  m_Name: confirmTitle
+  m_Name: ConfirmTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24942,7 +24942,7 @@ GameObject:
   - component: {fileID: 2995361197903241801}
   - component: {fileID: 7778768565324893105}
   m_Layer: 0
-  m_Name: Wishlist info
+  m_Name: WishlistInfo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25069,7 +25069,7 @@ GameObject:
   - component: {fileID: 8479667993359942407}
   - component: {fileID: 5127829334586557190}
   m_Layer: 0
-  m_Name: single
+  m_Name: Single2ACF
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25196,7 +25196,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2472608694054196124}
   m_Layer: 0
-  m_Name: wishHero2
+  m_Name: WishHero2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25243,7 +25243,7 @@ GameObject:
   - component: {fileID: 1083799030711285442}
   - component: {fileID: 468484967733014487}
   m_Layer: 0
-  m_Name: Native summary guide
+  m_Name: NativeSummaryGuide
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25377,7 +25377,7 @@ GameObject:
   - component: {fileID: 208492317078968095}
   - component: {fileID: 5401811676068201697}
   m_Layer: 0
-  m_Name: Header divider
+  m_Name: HeaderDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25452,7 +25452,7 @@ GameObject:
   - component: {fileID: 3339318123403968855}
   - component: {fileID: 3383191729789547299}
   m_Layer: 0
-  m_Name: Native empty artifact breakthrough marker 4
+  m_Name: NaEArtiBreakthM4688D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25678,7 +25678,7 @@ GameObject:
   - component: {fileID: 7242694071432773752}
   - component: {fileID: 1814154167128023629}
   m_Layer: 0
-  m_Name: knight
+  m_Name: Knight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25931,7 +25931,7 @@ GameObject:
   - component: {fileID: 6625842396797829290}
   - component: {fileID: 1557761574145454036}
   m_Layer: 0
-  m_Name: infoNotesTab
+  m_Name: InfoNotesTab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26061,7 +26061,7 @@ GameObject:
   - component: {fileID: 8544543213612134412}
   - component: {fileID: 1112057004044401429}
   m_Layer: 0
-  m_Name: Native item row
+  m_Name: NativeItemRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26230,7 +26230,7 @@ GameObject:
   - component: {fileID: 5972381366050219714}
   - component: {fileID: 4457428052654393128}
   m_Layer: 0
-  m_Name: confirmCost
+  m_Name: ConfirmCost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26364,7 +26364,7 @@ GameObject:
   - component: {fileID: 3269170967951789335}
   - component: {fileID: 6736597490530944655}
   m_Layer: 0
-  m_Name: Character background
+  m_Name: CharacterBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26437,7 +26437,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3311699908117433441}
   m_Layer: 0
-  m_Name: Pickup hero caption
+  m_Name: PickupHeroCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26477,7 +26477,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8962616152909695377}
   m_Layer: 0
-  m_Name: wishHero1
+  m_Name: WishHero1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26522,7 +26522,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6462378874459628257}
   m_Layer: 0
-  m_Name: Hero guarantee
+  m_Name: HeroGuarantee
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26708,7 +26708,7 @@ GameObject:
   m_Component:
   - component: {fileID: 185839524924597589}
   m_Layer: 0
-  m_Name: Currency offer
+  m_Name: CurrencyOffer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26748,7 +26748,7 @@ GameObject:
   - component: {fileID: 6064937705180816108}
   - component: {fileID: 402693246781028184}
   m_Layer: 0
-  m_Name: Artifact class and name
+  m_Name: ArtifactClassAndName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26813,7 +26813,7 @@ GameObject:
   - component: {fileID: 1453645297407139341}
   - component: {fileID: 8725833696142263444}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26888,7 +26888,7 @@ GameObject:
   - component: {fileID: 3340601440137209418}
   - component: {fileID: 1219730528976499736}
   m_Layer: 0
-  m_Name: Star 4
+  m_Name: Star4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26963,7 +26963,7 @@ GameObject:
   - component: {fileID: 3658553247304083082}
   - component: {fileID: 4381646128878771636}
   m_Layer: 0
-  m_Name: Reward art track
+  m_Name: RewardArtTrack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27173,7 +27173,7 @@ GameObject:
   - component: {fileID: 1341115277052433078}
   - component: {fileID: 1990895073227841183}
   m_Layer: 0
-  m_Name: storagePanel
+  m_Name: StoragePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27250,7 +27250,7 @@ GameObject:
   - component: {fileID: 4459194790313830119}
   - component: {fileID: 78979839890806660}
   m_Layer: 0
-  m_Name: info
+  m_Name: Info2A16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27374,7 +27374,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3040404614303168721}
   m_Layer: 0
-  m_Name: Summon top bar
+  m_Name: SummonTopBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27422,7 +27422,7 @@ GameObject:
   - component: {fileID: 7842062733368010693}
   - component: {fileID: 4371978651364573488}
   m_Layer: 0
-  m_Name: Artifact star 5
+  m_Name: ArtifactStar5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27572,7 +27572,7 @@ GameObject:
   - component: {fileID: 3223284436003269616}
   - component: {fileID: 4115743605868428409}
   m_Layer: 0
-  m_Name: Item rarity or probability
+  m_Name: ItRariOProbabili4DBB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27802,7 +27802,7 @@ GameObject:
   - component: {fileID: 8381570888550833957}
   - component: {fileID: 1815212624024970376}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27950,7 +27950,7 @@ GameObject:
   - component: {fileID: 3286265091676426936}
   - component: {fileID: 6058244851203890156}
   m_Layer: 0
-  m_Name: Artifact role
+  m_Name: ArtifactRole
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28045,7 +28045,7 @@ GameObject:
   - component: {fileID: 1668732745778244123}
   - component: {fileID: 912202167078537048}
   m_Layer: 0
-  m_Name: Normal pickup category
+  m_Name: NormalPickupCategory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28121,7 +28121,7 @@ GameObject:
   - component: {fileID: 119450177187764563}
   - component: {fileID: 1302864749237749313}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28327,7 +28327,7 @@ GameObject:
   - component: {fileID: 4988077461269964960}
   - component: {fileID: 7519069331814304858}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28402,7 +28402,7 @@ GameObject:
   - component: {fileID: 6042839816004704429}
   - component: {fileID: 1241965029223419903}
   m_Layer: 0
-  m_Name: Featured portrait
+  m_Name: FeaturedPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28475,7 +28475,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1934878003454445583}
   m_Layer: 0
-  m_Name: wishHero0
+  m_Name: WishHero0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28524,7 +28524,7 @@ GameObject:
   - component: {fileID: 6443139302562448311}
   - component: {fileID: 1189943163430407401}
   m_Layer: 0
-  m_Name: Native summon summary card
+  m_Name: NativSummSummaCa9612
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28749,7 +28749,7 @@ GameObject:
   - component: {fileID: 8487194996427775836}
   - component: {fileID: 3666336156238980400}
   m_Layer: 0
-  m_Name: Native panel
+  m_Name: NativePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28826,7 +28826,7 @@ GameObject:
   - component: {fileID: 1823790292290759070}
   - component: {fileID: 4909730430284699753}
   m_Layer: 0
-  m_Name: Featured artifact poster
+  m_Name: FeaturArtifaPost58BD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29027,7 +29027,7 @@ GameObject:
   - component: {fileID: 3771143816085343072}
   - component: {fileID: 7709339169562072530}
   m_Layer: 0
-  m_Name: wish
+  m_Name: Wish
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29228,7 +29228,7 @@ GameObject:
   - component: {fileID: 1819203118109056854}
   - component: {fileID: 2876988576969529670}
   m_Layer: 0
-  m_Name: Wish count
+  m_Name: WishCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29495,7 +29495,7 @@ GameObject:
   - component: {fileID: 134871909823265619}
   - component: {fileID: 3534642919812823925}
   m_Layer: 0
-  m_Name: Selected heroes
+  m_Name: SelectedHeroes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29705,7 +29705,7 @@ GameObject:
   - component: {fileID: 597788646026956324}
   - component: {fileID: 1232972750649024503}
   m_Layer: 0
-  m_Name: Summon audio
+  m_Name: SummonAudio
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30196,7 +30196,7 @@ GameObject:
   - component: {fileID: 3249691744187608177}
   - component: {fileID: 456590901075778102}
   m_Layer: 0
-  m_Name: Featured artifact card
+  m_Name: FeaturedArtifactCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30259,7 +30259,7 @@ GameObject:
   - component: {fileID: 2046306798075101910}
   - component: {fileID: 5514162908870759744}
   m_Layer: 0
-  m_Name: singleLabel
+  m_Name: SingleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30507,7 +30507,7 @@ GameObject:
   - component: {fileID: 6751808777256518318}
   - component: {fileID: 3841755444733743572}
   m_Layer: 0
-  m_Name: Wish entry
+  m_Name: WishEntry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30671,7 +30671,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2098838281499021327}
   m_Layer: 0
-  m_Name: wishHero6
+  m_Name: WishHero6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30719,7 +30719,7 @@ GameObject:
   - component: {fileID: 3822706869042968052}
   - component: {fileID: 5770199687320562121}
   m_Layer: 0
-  m_Name: Featured original hero artwork
+  m_Name: FeaturOrigiHArtw1036
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30806,7 +30806,7 @@ GameObject:
   - component: {fileID: 668718060197722580}
   - component: {fileID: 2650116192426172910}
   m_Layer: 0
-  m_Name: free
+  m_Name: Free
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30933,7 +30933,7 @@ GameObject:
   - component: {fileID: 6640191322308143519}
   - component: {fileID: 7344913827999969982}
   m_Layer: 0
-  m_Name: Summon information
+  m_Name: SummonInformation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31065,7 +31065,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3737473812834189047}
   m_Layer: 0
-  m_Name: Timed banner
+  m_Name: TimedBanner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31104,7 +31104,7 @@ GameObject:
   - component: {fileID: 6195991590141773564}
   - component: {fileID: 4405194351629371586}
   m_Layer: 0
-  m_Name: Native repeat price plate
+  m_Name: NativRepeaPriPlaF984
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31179,7 +31179,7 @@ GameObject:
   - component: {fileID: 4001494294342874760}
   - component: {fileID: 8122354174889326710}
   m_Layer: 0
-  m_Name: Original hero face artwork
+  m_Name: OriginaHeFaArtwo350A
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31254,7 +31254,7 @@ GameObject:
   - component: {fileID: 2988075086675398811}
   - component: {fileID: 6322302732867186130}
   m_Layer: 0
-  m_Name: Native result star 5
+  m_Name: NativeResultStar5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31328,7 +31328,7 @@ GameObject:
   - component: {fileID: 915816558108930325}
   - component: {fileID: 191564135962525009}
   m_Layer: 0
-  m_Name: Hero attributes
+  m_Name: HeroAttributes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31398,7 +31398,7 @@ GameObject:
   - component: {fileID: 8572497320605249277}
   - component: {fileID: 5906675103673111003}
   m_Layer: 0
-  m_Name: covenant
+  m_Name: Covenant
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31600,7 +31600,7 @@ GameObject:
   - component: {fileID: 8786457033851417182}
   - component: {fileID: 6632157715623055011}
   m_Layer: 0
-  m_Name: Original artifact strip
+  m_Name: OriginaArtifaStr21CC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31751,7 +31751,7 @@ GameObject:
   - component: {fileID: 4773948815509810394}
   - component: {fileID: 6364603311991371683}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32161,7 +32161,7 @@ GameObject:
   - component: {fileID: 8075271261472572474}
   - component: {fileID: 6594499148946520753}
   m_Layer: 0
-  m_Name: Bubble pointer
+  m_Name: BubblePointer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32236,7 +32236,7 @@ GameObject:
   - component: {fileID: 5561820035322663132}
   - component: {fileID: 3085713052540260957}
   m_Layer: 0
-  m_Name: Star 2
+  m_Name: Star2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32312,7 +32312,7 @@ GameObject:
   - component: {fileID: 6415238024360714951}
   - component: {fileID: 3908345553018774312}
   m_Layer: 0
-  m_Name: recovery
+  m_Name: Recovery
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32513,7 +32513,7 @@ GameObject:
   - component: {fileID: 6171120094571464969}
   - component: {fileID: 9195435672739985430}
   m_Layer: 0
-  m_Name: Title divider
+  m_Name: TitleDivider6879
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32587,7 +32587,7 @@ GameObject:
   - component: {fileID: 2313391276474959678}
   - component: {fileID: 3988623833134415277}
   m_Layer: 0
-  m_Name: Selected artifacts
+  m_Name: SelectedArtifacts
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32648,7 +32648,7 @@ GameObject:
   - component: {fileID: 5333575544834728624}
   - component: {fileID: 9169297990931010093}
   m_Layer: 0
-  m_Name: Native frame dark
+  m_Name: NativeFrameDark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32798,7 +32798,7 @@ GameObject:
   - component: {fileID: 7391337960320749610}
   - component: {fileID: 8529382947187308512}
   m_Layer: 0
-  m_Name: Original NEW seal
+  m_Name: OriginalNEWSeal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32873,7 +32873,7 @@ GameObject:
   - component: {fileID: 8010980472744957829}
   - component: {fileID: 7707343608130390535}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32948,7 +32948,7 @@ GameObject:
   - component: {fileID: 9161488316655298788}
   - component: {fileID: 3128770741839515427}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33232,7 +33232,7 @@ GameObject:
   - component: {fileID: 382099480600725246}
   - component: {fileID: 6271785688688420831}
   m_Layer: 0
-  m_Name: Price badge
+  m_Name: PriceBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33305,7 +33305,7 @@ GameObject:
   m_Component:
   - component: {fileID: 479745802712157995}
   m_Layer: 0
-  m_Name: Acquisition dialogue
+  m_Name: AcquisitionDialogue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33347,7 +33347,7 @@ GameObject:
   - component: {fileID: 7583586227539071441}
   - component: {fileID: 3313585625239814999}
   m_Layer: 0
-  m_Name: Class choices
+  m_Name: ClassChoices
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33429,7 +33429,7 @@ GameObject:
   - component: {fileID: 347410533646173127}
   - component: {fileID: 8094725377830073070}
   m_Layer: 0
-  m_Name: Zodiac name
+  m_Name: ZodiacName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33563,7 +33563,7 @@ GameObject:
   - component: {fileID: 4376391530169090894}
   - component: {fileID: 2622067228022289496}
   m_Layer: 0
-  m_Name: Candidate surface
+  m_Name: CandidateSurface
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33639,7 +33639,7 @@ GameObject:
   - component: {fileID: 1374143814768895160}
   - component: {fileID: 5015682104728387623}
   m_Layer: 0
-  m_Name: Original clipped banner
+  m_Name: OriginaClippBann6082
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33729,7 +33729,7 @@ GameObject:
   - component: {fileID: 894866587995838084}
   - component: {fileID: 6735888804762170283}
   m_Layer: 0
-  m_Name: wishHero4Owned
+  m_Name: WishHero4Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33862,7 +33862,7 @@ GameObject:
   - component: {fileID: 7619423542001555497}
   - component: {fileID: 7262002762236815824}
   m_Layer: 0
-  m_Name: storageItems
+  m_Name: StorageItems
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33930,7 +33930,7 @@ GameObject:
   - component: {fileID: 1751887086579172941}
   - component: {fileID: 8746510151380157297}
   m_Layer: 0
-  m_Name: settingsPanel
+  m_Name: SettingsPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34006,7 +34006,7 @@ GameObject:
   - component: {fileID: 2559955870546809098}
   - component: {fileID: 8240676986438383647}
   m_Layer: 0
-  m_Name: Original banner outline
+  m_Name: OriginaBannOutli7CD2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34081,7 +34081,7 @@ GameObject:
   - component: {fileID: 4649604760751026190}
   - component: {fileID: 1296293063874770586}
   m_Layer: 0
-  m_Name: wishHero selection
+  m_Name: WishHeroSelection
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34156,7 +34156,7 @@ GameObject:
   - component: {fileID: 7739366806094963303}
   - component: {fileID: 8256099542754387922}
   m_Layer: 0
-  m_Name: Featured name shadow
+  m_Name: FeaturedNameShadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34363,7 +34363,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7653465374789348212}
   m_Layer: 0
-  m_Name: Native grade stars
+  m_Name: NativeGradeStars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34404,7 +34404,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4156135245875113085}
   m_Layer: 0
-  m_Name: wishHero5
+  m_Name: WishHero5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34527,7 +34527,7 @@ GameObject:
   - component: {fileID: 694741195728049866}
   - component: {fileID: 6510075800704747292}
   m_Layer: 0
-  m_Name: infoRatesTab
+  m_Name: InfoRatesTab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34654,7 +34654,7 @@ GameObject:
   - component: {fileID: 1419810336020532211}
   - component: {fileID: 8379932565414343222}
   m_Layer: 0
-  m_Name: Element name
+  m_Name: ElementName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34861,7 +34861,7 @@ GameObject:
   m_Component:
   - component: {fileID: 458601858417433167}
   m_Layer: 0
-  m_Name: Notice 3
+  m_Name: Notice3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34900,7 +34900,7 @@ GameObject:
   - component: {fileID: 2833499530433839169}
   - component: {fileID: 8912720254276875897}
   m_Layer: 0
-  m_Name: Star 5
+  m_Name: Star5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34975,7 +34975,7 @@ GameObject:
   - component: {fileID: 5692221564906214407}
   - component: {fileID: 5769274241997388702}
   m_Layer: 0
-  m_Name: featuredArtifact
+  m_Name: FeaturedArtifact
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35110,7 +35110,7 @@ GameObject:
   - component: {fileID: 6714432053647304423}
   - component: {fileID: 7545822703449709015}
   m_Layer: 0
-  m_Name: resultClose
+  m_Name: ResultClose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35237,7 +35237,7 @@ GameObject:
   - component: {fileID: 2128128292556905037}
   - component: {fileID: 4756246375635008110}
   m_Layer: 0
-  m_Name: Native sidebar gradient
+  m_Name: NativSidebGradieF10C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35311,7 +35311,7 @@ GameObject:
   - component: {fileID: 4028807151834612927}
   - component: {fileID: 7715555643523337230}
   m_Layer: 0
-  m_Name: Native hero artwork clipping
+  m_Name: NatiHeArtwoClipp850D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35497,7 +35497,7 @@ GameObject:
   - component: {fileID: 2893552658525652351}
   - component: {fileID: 3688918819602291403}
   m_Layer: 0
-  m_Name: Original banner outline
+  m_Name: OriginaBannOutli7CD2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35572,7 +35572,7 @@ GameObject:
   - component: {fileID: 210145613305656855}
   - component: {fileID: 1157644038037777947}
   m_Layer: 0
-  m_Name: Summoning currencies
+  m_Name: SummoningCurrencies
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35652,7 +35652,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7135272945485805075}
   m_Layer: 0
-  m_Name: Currency divider
+  m_Name: CurrencyDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35691,7 +35691,7 @@ GameObject:
   - component: {fileID: 3411361729571061226}
   - component: {fileID: 4253747024924414153}
   m_Layer: 0
-  m_Name: Native slanted portrait mask
+  m_Name: NatiSlantPortraMD43D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35780,7 +35780,7 @@ GameObject:
   - component: {fileID: 1181039997684765887}
   - component: {fileID: 954808637580682180}
   m_Layer: 0
-  m_Name: Acquisition line
+  m_Name: AcquisitionLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35914,7 +35914,7 @@ GameObject:
   - component: {fileID: 6267910993022231267}
   - component: {fileID: 520927111372313974}
   m_Layer: 0
-  m_Name: Original slanted divider
+  m_Name: OriginSlantDivid37D1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35989,7 +35989,7 @@ GameObject:
   - component: {fileID: 7874872659467862801}
   - component: {fileID: 8752039445561810780}
   m_Layer: 0
-  m_Name: Artifact emblem star 1
+  m_Name: ArtifactEmblemStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36064,7 +36064,7 @@ GameObject:
   - component: {fileID: 4350887890434741896}
   - component: {fileID: 4847318734605982615}
   m_Layer: 0
-  m_Name: Temporary storage marker
+  m_Name: TemporaStoraMarkD48F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36139,7 +36139,7 @@ GameObject:
   - component: {fileID: 3940147541210038478}
   - component: {fileID: 4056489286811456154}
   m_Layer: 0
-  m_Name: Time remaining
+  m_Name: TimeRemaining
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36273,7 +36273,7 @@ GameObject:
   - component: {fileID: 6344019790683227942}
   - component: {fileID: 1838105358623659607}
   m_Layer: 0
-  m_Name: Native empty artifact breakthrough marker 3
+  m_Name: NaEArtiBreakthM3ACDD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36422,7 +36422,7 @@ GameObject:
   - component: {fileID: 8112895859924849032}
   - component: {fileID: 8606973095410992320}
   m_Layer: 0
-  m_Name: Chance table
+  m_Name: ChanceTable
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36491,7 +36491,7 @@ GameObject:
   - component: {fileID: 4883251957900347455}
   - component: {fileID: 5864729102106064312}
   m_Layer: 0
-  m_Name: Native panel
+  m_Name: NativePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36773,7 +36773,7 @@ GameObject:
   - component: {fileID: 6718335470441148396}
   - component: {fileID: 4266338059097143698}
   m_Layer: 0
-  m_Name: Tab background
+  m_Name: TabBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36849,7 +36849,7 @@ GameObject:
   - component: {fileID: 7546195813329104101}
   - component: {fileID: 3226037847137820945}
   m_Layer: 0
-  m_Name: Animated hero close-up
+  m_Name: AnimatedHeroCloseUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36935,7 +36935,7 @@ GameObject:
   - component: {fileID: 7917528725662729974}
   - component: {fileID: 318751396978539836}
   m_Layer: 0
-  m_Name: Native frame fire
+  m_Name: NativeFrameFire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37011,7 +37011,7 @@ GameObject:
   - component: {fileID: 5357117682375925546}
   - component: {fileID: 2896151061690019327}
   m_Layer: 0
-  m_Name: Original clipped banner
+  m_Name: OriginaClippBann6082
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37102,7 +37102,7 @@ GameObject:
   - component: {fileID: 2910020724100060987}
   - component: {fileID: 5049673106739634061}
   m_Layer: 0
-  m_Name: storage
+  m_Name: Storage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37362,7 +37362,7 @@ GameObject:
   - component: {fileID: 1269852281207843603}
   - component: {fileID: 6033728482749362630}
   m_Layer: 0
-  m_Name: Native two-line introduction
+  m_Name: NatiTLiIntroduct8EC1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37496,7 +37496,7 @@ GameObject:
   - component: {fileID: 806419989422247090}
   - component: {fileID: 7003701868982895038}
   m_Layer: 0
-  m_Name: Star 2
+  m_Name: Star2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37608,7 +37608,7 @@ GameObject:
   - component: {fileID: 3434323413291207831}
   - component: {fileID: 8265656461367804675}
   m_Layer: 0
-  m_Name: Summon music
+  m_Name: SummonMusic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37740,7 +37740,7 @@ GameObject:
   - component: {fileID: 66379017017733824}
   - component: {fileID: 7704861033157760193}
   m_Layer: 0
-  m_Name: Iseria composition
+  m_Name: IseriaComposition
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37791,7 +37791,7 @@ GameObject:
   - component: {fileID: 8843772060843135659}
   - component: {fileID: 4928170711706386808}
   m_Layer: 0
-  m_Name: Ownership filter
+  m_Name: OwnershipFilter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37919,7 +37919,7 @@ GameObject:
   - component: {fileID: 4773305036639505347}
   - component: {fileID: 69503868319674302}
   m_Layer: 0
-  m_Name: Covenant title
+  m_Name: CovenantTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38053,7 +38053,7 @@ GameObject:
   - component: {fileID: 7861834434474179947}
   - component: {fileID: 5307611761800428341}
   m_Layer: 0
-  m_Name: Selected divider
+  m_Name: SelectedDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38262,7 +38262,7 @@ GameObject:
   - component: {fileID: 5739861213110866288}
   - component: {fileID: 7296551712571929319}
   m_Layer: 0
-  m_Name: Native background wind
+  m_Name: NativeBackgroundWind
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38337,7 +38337,7 @@ GameObject:
   - component: {fileID: 6592478495328316402}
   - component: {fileID: 6413689870819906902}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38410,7 +38410,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5273696078540998239}
   m_Layer: 0
-  m_Name: Current wishes
+  m_Name: CurrentWishes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38582,7 +38582,7 @@ GameObject:
   - component: {fileID: 1962592713632622936}
   - component: {fileID: 8723914281929919427}
   m_Layer: 0
-  m_Name: Featured skill audio
+  m_Name: FeaturedSkillAudio
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39563,7 +39563,7 @@ GameObject:
   - component: {fileID: 2676491331632041436}
   - component: {fileID: 1622219267277804385}
   m_Layer: 0
-  m_Name: Native top bar shade
+  m_Name: NativeTopBarShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39639,7 +39639,7 @@ GameObject:
   - component: {fileID: 8463687506579069036}
   - component: {fileID: 16382329609071326}
   m_Layer: 0
-  m_Name: iseria
+  m_Name: Iseria
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39842,7 +39842,7 @@ GameObject:
   - component: {fileID: 4055138780652731391}
   - component: {fileID: 7832505158161030520}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39966,7 +39966,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8300085789252420405}
   m_Layer: 0
-  m_Name: Covenant wish roster
+  m_Name: CovenantWishRoster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40310,7 +40310,7 @@ GameObject:
   - component: {fileID: 2745338733489632043}
   - component: {fileID: 21125235699095820}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40382,7 +40382,7 @@ GameObject:
   - component: {fileID: 9189931727981669704}
   - component: {fileID: 5873209341887177512}
   m_Layer: 0
-  m_Name: Candidates divider
+  m_Name: CandidatesDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40492,7 +40492,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5799761833850696550}
   m_Layer: 0
-  m_Name: Confirmation title divider
+  m_Name: ConfirmatiTiDiviB3B6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40530,7 +40530,7 @@ GameObject:
   - component: {fileID: 4856215983487576671}
   - component: {fileID: 6598773131989893940}
   m_Layer: 0
-  m_Name: Artifact star 1
+  m_Name: ArtifactStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40605,7 +40605,7 @@ GameObject:
   - component: {fileID: 3118866636927413744}
   - component: {fileID: 3340287710662830465}
   m_Layer: 0
-  m_Name: Ownership label shade
+  m_Name: OwnershipLabelShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40680,7 +40680,7 @@ GameObject:
   - component: {fileID: 7168987985294713304}
   - component: {fileID: 5913814910676079624}
   m_Layer: 0
-  m_Name: tenLabel
+  m_Name: TenLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40814,7 +40814,7 @@ GameObject:
   - component: {fileID: 7697702365971987489}
   - component: {fileID: 6702282372560972986}
   m_Layer: 0
-  m_Name: Original summon scene
+  m_Name: OriginalSummonScene
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41020,7 +41020,7 @@ GameObject:
   - component: {fileID: 259190402575515656}
   - component: {fileID: 3816972238726403282}
   m_Layer: 0
-  m_Name: Native frame light
+  m_Name: NativeFrameLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41093,7 +41093,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4864676116981959488}
   m_Layer: 0
-  m_Name: Native artifact layout
+  m_Name: NativeArtifactLayout
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41145,7 +41145,7 @@ GameObject:
   - component: {fileID: 7410898503430311884}
   - component: {fileID: 8701302071274870803}
   m_Layer: 0
-  m_Name: Close wishlist
+  m_Name: CloseWishlist
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41272,7 +41272,7 @@ GameObject:
   - component: {fileID: 3360481440265113855}
   - component: {fileID: 3382162138770575952}
   m_Layer: 0
-  m_Name: Voice actor
+  m_Name: VoiceActor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41443,7 +41443,7 @@ GameObject:
   - component: {fileID: 1879391402235868795}
   - component: {fileID: 6411883563489716638}
   m_Layer: 0
-  m_Name: Original portrait
+  m_Name: OriginalPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41515,7 +41515,7 @@ GameObject:
   - component: {fileID: 4435759783334795010}
   - component: {fileID: 4371028740685783302}
   m_Layer: 0
-  m_Name: bannerTitle
+  m_Name: BannerTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41724,7 +41724,7 @@ GameObject:
   - component: {fileID: 2667640443198844884}
   - component: {fileID: 3052581942751886625}
   m_Layer: 0
-  m_Name: Filter glyph
+  m_Name: FilterGlyph
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41799,7 +41799,7 @@ GameObject:
   - component: {fileID: 7906892208360829934}
   - component: {fileID: 706875887918805488}
   m_Layer: 0
-  m_Name: Native banner divider
+  m_Name: NativeBannerDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41949,7 +41949,7 @@ GameObject:
   - component: {fileID: 8892902496011889204}
   - component: {fileID: 6355481008884732426}
   m_Layer: 0
-  m_Name: Artifact emblem star 3
+  m_Name: ArtifactEmblemStar3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42025,7 +42025,7 @@ GameObject:
   - component: {fileID: 4076634212542196481}
   - component: {fileID: 8481004509131122507}
   m_Layer: 0
-  m_Name: settings
+  m_Name: Settings
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42151,7 +42151,7 @@ GameObject:
   - component: {fileID: 7577362214005635427}
   - component: {fileID: 8014266856018890092}
   m_Layer: 0
-  m_Name: confirmBody
+  m_Name: ConfirmBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42360,7 +42360,7 @@ GameObject:
   - component: {fileID: 6483840860514069202}
   - component: {fileID: 5440921917610657718}
   m_Layer: 0
-  m_Name: Iseria native skill preview
+  m_Name: IserNatiSkiPreviD2D2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42566,7 +42566,7 @@ GameObject:
   - component: {fileID: 3196321624891542693}
   - component: {fileID: 6072074798461230141}
   m_Layer: 0
-  m_Name: Item name
+  m_Name: ItemName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42700,7 +42700,7 @@ GameObject:
   - component: {fileID: 683029057481991890}
   - component: {fileID: 79192628689067928}
   m_Layer: 0
-  m_Name: Reward name
+  m_Name: RewardName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42832,7 +42832,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2624202582326739239}
   m_Layer: 0
-  m_Name: Notice 2
+  m_Name: Notice2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42871,7 +42871,7 @@ GameObject:
   - component: {fileID: 4473654681493534669}
   - component: {fileID: 2664292941386804157}
   m_Layer: 0
-  m_Name: Native panel
+  m_Name: NativePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42952,7 +42952,7 @@ GameObject:
   - component: {fileID: 4987678831781707054}
   - component: {fileID: 3724721172273361237}
   m_Layer: 0
-  m_Name: Repeat summon currency
+  m_Name: RepeatSummonCurrency
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43159,7 +43159,7 @@ GameObject:
   m_Component:
   - component: {fileID: 357598657949024947}
   m_Layer: 0
-  m_Name: Currency type
+  m_Name: CurrencyType
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43197,7 +43197,7 @@ GameObject:
   - component: {fileID: 6184133231684534272}
   - component: {fileID: 4488096225804553071}
   m_Layer: 0
-  m_Name: Hero rim
+  m_Name: HeroRim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43272,7 +43272,7 @@ GameObject:
   - component: {fileID: 8881339462501460334}
   - component: {fileID: 8555054168688953544}
   m_Layer: 0
-  m_Name: Native background dark
+  m_Name: NativeBackgroundDark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43347,7 +43347,7 @@ GameObject:
   - component: {fileID: 4608150297708249838}
   - component: {fileID: 2191926604555505249}
   m_Layer: 0
-  m_Name: Star 4
+  m_Name: Star4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43422,7 +43422,7 @@ GameObject:
   - component: {fileID: 7345967833278862755}
   - component: {fileID: 1389262053707380173}
   m_Layer: 0
-  m_Name: Native result star 4
+  m_Name: NativeResultStar4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -314,7 +314,7 @@ namespace AstralOath.Client.Home
         private EquipmentItemCardBinder CreateCard(EquipmentInventoryItem item, GameObject source, RectTransform parent, Action click)
         {
             var row = Object.Instantiate(source,parent,false);
-            row.name = item.instanceId;
+            row.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
             var card = new EquipmentItemCardBinder(row.GetComponent<BindingMap>());
             card.Set(Icon(item),GradeArt(item),SetArt(item),StatArt(item.mainStat),WearerArt(item),
                 item.itemLevel,item.enhanceLevel,StatValue(item.mainStat));
@@ -430,7 +430,7 @@ namespace AstralOath.Client.Home
             foreach (var hero in heroes().Where(h => h.instanceId != selected.equippedHeroId))
             {
                 var row = Object.Instantiate(Get<GameObject>("targetTemplate"),choices.content,false);
-                row.name = hero.instanceId;
+                row.name = global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId);
                 var map = row.GetComponent<BindingMap>();
                 map.Require<GameText>("title").text = heroName(hero.instanceId) + "　Lv. " + hero.level;
                 map.Require<GameButton>("select").onClick.AddListener(() => { targetId = hero.instanceId; Quote(); });

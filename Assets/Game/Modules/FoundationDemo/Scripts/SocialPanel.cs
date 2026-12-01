@@ -34,7 +34,7 @@ namespace AstralOath.Client.FoundationDemo
             lifetime = new BindingScope(owner);
             windows = new WindowCoordinator(lifetime.Token);
             lifetime.Add(windows.Dispose);
-            portal = new GameObject("Social window", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            portal = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Social window"), typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             var rect = (RectTransform)portal.transform;
             rect.SetParent(parent, false);
             rect.anchorMin = Vector2.zero;

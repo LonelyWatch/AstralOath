@@ -21,11 +21,11 @@ namespace AstralOath.Client.Tests
             try
             {
                 yield return null;
-                var units = scene.GetRootGameObjects().Single(item => item.name == "Units").transform;
+                var units = scene.GetRootGameObjects().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 var host = scene.GetRootGameObjects().Select(item => item.GetComponent<BattleHudPreview>()).Single(item => item);
                 var simulation = typeof(BattleHudPreview).GetField("simulation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(host);
                 var tick = simulation.GetType().GetMethod("Tick");
-                var ring = units.Find("Active Turn Focus").GetComponent<SpriteRenderer>();
+                var ring = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Turn Focus")).GetComponent<SpriteRenderer>();
                 simulation.GetType().GetMethod("ToggleAuto").Invoke(simulation, null);
                 bool sawFallenActor = false;
                 for (int i = 0; i < 2400 && host.SimulationSnapshot.Outcome == BattleOutcome.InProgress; ++i)
@@ -37,9 +37,9 @@ namespace AstralOath.Client.Tests
                     {
                         var current = snapshot.GetUnit(snapshot.CurrentActorId);
                         Assert.That(current.IsAlive, Is.True);
-                        var team = units.Find(current.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies");
+                        var team = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(current.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies"));
                         var actor = team.GetChild(current.Slot.Position - 1).GetComponentInChildren<BattlePreviewActor>();
-                        Assert.That(Vector3.Distance(ring.transform.position, actor.transform.Find("Shadow").position), Is.LessThan(.001f));
+                        Assert.That(Vector3.Distance(ring.transform.position, actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).position), Is.LessThan(.001f));
                     }
                     if (i % 50 == 0) yield return null;
                 }
@@ -57,18 +57,18 @@ namespace AstralOath.Client.Tests
             try
             {
                 yield return null;
-                var units = scene.GetRootGameObjects().Single(item => item.name == "Units").transform;
+                var units = scene.GetRootGameObjects().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 var host = scene.GetRootGameObjects().Select(item => item.GetComponent<BattleHudPreview>()).Single(item => item);
                 var simulation = typeof(BattleHudPreview).GetField("simulation", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(host);
                 var tick = simulation.GetType().GetMethod("Tick");
                 var map = host.GetComponentInChildren<BindingMap>();
                 var first = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
-                var slot = units.Find(first.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies").GetChild(first.Slot.Position - 1);
-                var floor = slot.GetComponentInChildren<BattlePreviewActor>().transform.Find("Shadow").GetComponent<SpriteRenderer>();
-                var focus = units.Find("Active Turn Focus");
+                var slot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(first.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies")).GetChild(first.Slot.Position - 1);
+                var floor = slot.GetComponentInChildren<BattlePreviewActor>().transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).GetComponent<SpriteRenderer>();
+                var focus = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Turn Focus"));
                 Assert.That(focus, Is.Not.Null, "An active actor needs a separate ground sprite.");
                 var ring = focus.GetComponent<SpriteRenderer>();
-                Assert.That(ring.sprite.name, Is.EqualTo("focus"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(ring.sprite), Is.EqualTo("focus"));
                 Assert.That(ring.enabled, Is.True);
                 Assert.That(ring.bounds.size.x, Is.EqualTo(3.08f).Within(.04f));
                 Assert.That(Vector3.Distance(focus.position, floor.transform.position), Is.LessThan(.001f));
@@ -100,13 +100,13 @@ namespace AstralOath.Client.Tests
                 Assert.That(ring.enabled, Is.True);
                 var second = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
                 Assert.That(second.InstanceId, Is.Not.EqualTo(first.InstanceId));
-                var secondSlot = units.Find(second.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies").GetChild(second.Slot.Position - 1);
-                var secondFloor = secondSlot.GetComponentInChildren<BattlePreviewActor>().transform.Find("Shadow");
+                var secondSlot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(second.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies")).GetChild(second.Slot.Position - 1);
+                var secondFloor = secondSlot.GetComponentInChildren<BattlePreviewActor>().transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow"));
                 Assert.That(Vector3.Distance(focus.position, secondFloor.position), Is.LessThan(.001f));
                 host.RestartBattle();
                 yield return null;
                 Assert.That(focus == null, Is.True);
-                Assert.That(units.Cast<Transform>().Count(t => t.name == "Active Turn Focus"), Is.EqualTo(1));
+                Assert.That(units.Cast<Transform>().Count(t => t.name == global::AstralOath.Client.Core.NodeLabel.Format("Active Turn Focus")), Is.EqualTo(1));
             }
             finally { SceneManager.UnloadSceneAsync(scene); }
         }

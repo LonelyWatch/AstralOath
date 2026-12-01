@@ -150,7 +150,7 @@ namespace AstralOath.Client.BattleScene
             this.worldRoot = worldRoot; this.graphs = graphs; this.assets = assets; this.cache = cache;
             this.targetBodyHolds = targetBodyHolds ?? new Dictionary<Renderer, TargetBody>();
             this.camera = camera; this.cinematicChanged = cinematicChanged; this.background = background;
-            root = new GameObject("Battle Skill Effects").transform;
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle Skill Effects")).transform;
             root.SetParent(worldRoot, false);
             cinematic = new BattleCinematicStage(camera, cinematicChanged, background);
             participants = worldRoot.GetComponentsInChildren<BattlePreviewActor>(true);
@@ -1040,7 +1040,7 @@ namespace AstralOath.Client.BattleScene
                 Kind(cue.Node) is "OBJ_MOVE_BY" or "OBJ_SCALE_TO").ToArray();
             if (tracks.Length == 0) return false;
 
-            var effectObject = new GameObject("Skill object " + id).transform;
+            var effectObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skill object " + id)).transform;
             cinematic.FrameSourceObject();
             effectObject.SetParent(root, false);
             float side = caster.FacingDirection;
@@ -1244,7 +1244,7 @@ namespace AstralOath.Client.BattleScene
                 size *= 720f / 1080f;
             int order = screenOrder ??
                 ((renderer ? renderer.sortingOrder : 55) + (int)Mathf.Sign(Number(part, "globalZ", 1f)) * 2);
-            var group = new GameObject("Skill CFX " + key.Substring(EffectPath.Length)).transform;
+            var group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX " + key.Substring(EffectPath.Length))).transform;
             group.SetParent(effectObject ? effectObject : root, false);
             // STG offsets locate the effect on the formation. Its primitives can retain their authored orientation.
             float visualFacing = disableAutoFlipX ? 1f : side;
@@ -1324,7 +1324,7 @@ namespace AstralOath.Client.BattleScene
             var player = skeletonFactory.Create(Skeleton(key, assets[key]), group);
             try
             {
-                player.Root.name = source;
+                player.Root.name = global::AstralOath.Client.Core.NodeLabel.Format(source);
                 player.Root.transform.localScale = new Vector3(side * size, size, size);
                 var renderer = player.Root.GetComponent<MeshRenderer>();
                 renderer.sortingOrder = order;

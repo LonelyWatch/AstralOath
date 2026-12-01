@@ -10,7 +10,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void ReplacingAnExclusivePageClosesItsOverlaysAndDeactivatesEveryUnderlyingPage()
         {
-            var window = new GameObject("Window");
+            var window = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Window"));
             try
             {
                 GameObject main = Child(window, "Main"), result = Child(window, "Results");
@@ -32,7 +32,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void DuplicateBackWhileAnAsyncCloseIsPendingCannotPopTheParentPage()
         {
-            var window = new GameObject("Window");
+            var window = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Window"));
             try
             {
                 var page = Child(window, "Page");
@@ -60,7 +60,7 @@ namespace AstralOath.Client.Tests
 
         private static GameObject Child(GameObject parent, string name)
         {
-            var child = new GameObject(name);
+            var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name));
             child.transform.SetParent(parent.transform, false);
             return child;
         }

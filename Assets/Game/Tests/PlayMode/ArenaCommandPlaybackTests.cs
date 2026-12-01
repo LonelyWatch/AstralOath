@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -71,7 +79,7 @@ namespace AstralOath.Client.Tests
                 Call(host, "FinishOnlineEntry");
                 var simulation = Field(host, "simulation");
                 var hud = (BindingMap)Field(host, "hud");
-                var skills = hud.transform.Find("Skills").gameObject;
+                var skills = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject;
                 var soul = hud.Require<GameButton>("soulBurn");
                 var first = hud.Require<GameButton>("skill1");
                 Assert.That(first.interactable && skills.activeInHierarchy && soul.gameObject.activeInHierarchy);
@@ -216,13 +224,13 @@ namespace AstralOath.Client.Tests
                     roster.GetAwaiter().GetResult();
                     Call(host, "PrepareOnline", session, assets, catalog);
                     Call(host, "FinishOnlineEntry");
-                    Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name=="Local Player Name").text,Is.EqualTo("竞技场测试"));
-                    Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name=="Opponent Player Name").text,Is.EqualTo("第 1 关"));
-                    Assert.That(host.GetComponentsInChildren<UnityEngine.UI.Image>().Count(i=>i.name.EndsWith(" Player Avatar",StringComparison.Ordinal)), Is.EqualTo(2));
-                    var units = roots.Single(root => root.name == "Units").transform;
+                    Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Local Player Name")).text,Is.EqualTo("竞技场测试"));
+                    Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Opponent Player Name")).text,Is.EqualTo("第 1 关"));
+                    Assert.That(host.GetComponentsInChildren<UnityEngine.UI.Image>().Count(i=>global::AstralOath.Client.Core.NodeLabel.Original(i.name).EndsWith(" Player Avatar",StringComparison.Ordinal)), Is.EqualTo(2));
+                    var units = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                     foreach (var side in new[] { BattleSide.Ally, BattleSide.Enemy })
                     {
-                        var team = units.Find(side == BattleSide.Ally ? "Allies" : "Enemies");
+                        var team = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(side == BattleSide.Ally ? "Allies" : "Enemies"));
                         for (int i = 0; i < 4; ++i)
                         {
                             var expected = ((BattleSnapshot)snapshot.GetValue(session)).Units.SingleOrDefault(unit =>
@@ -247,8 +255,8 @@ namespace AstralOath.Client.Tests
                     using var recorder = ResultAudioCapture.StartIfRequested(outcome);
                     Call(simulation, "Tick", 0f);
                     Call(simulation, "Tick", 0f);
-                    var result = host.GetComponentsInChildren<BindingMap>().Single(map => map.name == "BattleResult");
-                    Assert.That(result.GetComponent<AudioSource>().clip.name,
+                    var result = host.GetComponentsInChildren<BindingMap>().Single(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(result.GetComponent<AudioSource>().clip),
                         Is.EqualTo(outcome == BattleOutcome.AllyVictory ? "ResultVictory" : "ResultDefeat"));
                     if (recorder != null)
                         yield return recorder.Capture(result.GetComponent<AudioSource>().clip.length);

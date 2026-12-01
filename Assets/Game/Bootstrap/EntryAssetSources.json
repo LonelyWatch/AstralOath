@@ -32,7 +32,7 @@
       "conversion": "Adjusted the unpressed patch button RGB contrast only: smooth lightness factor 0.87–1.17 for green pixels, weighted by source alpha. Preserves alpha, source hue ratios and geometry. Pressed state uses the unmodified original frame."
     },
     {
-      "asset": "Assets/Game/Bootstrap/Resources/Entry/ButtonGreenRoundPressed.png",
+      "asset": "Assets/Game/Bootstrap/Resources/Entry/ButtonGreenPress.png",
       "source": "客户端附加资源/启动包/pre/ui/_btn_green_r_p.png",
       "sourceSha256": "a313617d3ebbd7ebd39721b8157178f78b47a4b9f20133e5adb6d45915ec0841",
       "assetSha256": "a313617d3ebbd7ebd39721b8157178f78b47a4b9f20133e5adb6d45915ec0841"
@@ -92,7 +92,7 @@
       "assetSha256": "80b58044904520d4e88b1189ee8aac5dd7c5c40ccffa55a409fbd9413e9354f7"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Entry/26_halloween_bg.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Entry/N26HalloweenBg.jpg",
       "source": "客户端附加资源/在线素材/Live/world_kor/webpubs/res/title/bg/26_halloween_bg.webp",
       "sourceSha256": "d577277c13d9c9d12bfa32ec040a209e404fefe82e81fddd9bbae37fef629442",
       "assetSha256": "2c8c8f8805ed69c9dafdd6ef3b8b01de3ad2b44b6c60fe23a1de506fe65e69a9",

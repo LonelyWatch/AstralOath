@@ -2,6 +2,8 @@
   "name": "AstralOath.Client.BattleScene.Editor",
   "rootNamespace": "AstralOath.Client.BattleScene.Editor",
   "references": [
+    "AstralOath.Client.Editor",
+    "AstralOath.Client.Core",
     "AstralOath.Client.BattleScene",
     "AstralOath.Client.Common",
     "UnityEngine.UI",

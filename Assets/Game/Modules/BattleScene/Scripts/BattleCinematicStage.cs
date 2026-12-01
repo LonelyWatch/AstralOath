@@ -360,7 +360,7 @@ namespace AstralOath.Client.BattleScene
 
             var item = new Layer
             {
-                Root = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)),
+                Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(MeshFilter), typeof(MeshRenderer)),
                 Start = time,
                 Duration = -1f,
                 Mesh = new Mesh { name = "Battle cinematic quad" },

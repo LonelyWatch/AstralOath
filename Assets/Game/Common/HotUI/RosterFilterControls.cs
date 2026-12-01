@@ -81,7 +81,7 @@ namespace AstralOath.Client.Common
                 BindingMap groupMap = panel.Require<BindingMap>(group);
                 foreach (var item in Options(groupMap))
                 {
-                    string key = item.gameObject.name;
+                    string key = AstralOath.Client.Core.NodeLabel.Original(item.gameObject.name);
                     Listen(scope, item.Require<GameButton>("button"), () =>
                     {
                         if (key == "all") selections.Remove(group);
@@ -174,7 +174,7 @@ namespace AstralOath.Client.Common
             var chosen = GetSelection(group);
             foreach (var item in Options(groupMap))
             {
-                string key = item.gameObject.name;
+                string key = AstralOath.Client.Core.NodeLabel.Original(item.gameObject.name);
                 var label = item.Require<GameText>("label");
                 bool active = key == "all" ? chosen.Count == 0 : chosen.Contains(key);
                 item.Require<Image>("on").enabled = active;

@@ -1,4 +1,16 @@
 """Compose the World Arena duel stage from the native atlas and Spine setup meshes."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import io
@@ -12,9 +24,9 @@ from PIL import Image
 
 from ImportHudEffects import MODULE, RAW_DIRECTORY, TOOLS, json_bytes
 
-sys.path.insert(0, str(TOOLS / "Arena"))
+sys.path.insert(0, str(__name_paths.read_path(str(TOOLS / "Arena"))))
 from ImportArenaArt import digest, metadata, read_source, texture_importer, write
-from convert import decode_scsp, decode_sct
+from Convert import decode_scsp, decode_sct
 
 OUTPUT = MODULE / "Res/Textures/Backgrounds/Rta021"
 # The floor occludes the hem of the central backdrop (m_5). The m_3 glow sits on the floor.
@@ -190,11 +202,11 @@ def render(root):
             draw(canvas, texture, points, uvs, triangles, tint, slot.get("blend", "normal"))
     result = Image.fromarray(np.rint(np.clip(canvas, 0, 1) * 255).astype(np.uint8), "RGB")
     output = io.BytesIO()
-    result.save(output, format="PNG")
+    result.save(__name_paths.write_path(output), format="PNG")
     contents = output.getvalue()
     manifest = {
         "schemaVersion": 1,
-        "asset": "rta_021.png",
+        "asset": __name_paths.asset_path(OUTPUT, "rta_021.png"),
         "assetSha256": digest(contents),
         "method": "Spine 3.8.99 setup-pose meshes and slots, viewport aligned static stage",
         "texturePage": info,
@@ -219,10 +231,10 @@ def main():
     if args.preview:
         if args.check:
             parser.error("--preview and --check cannot be combined")
-        args.preview.write_bytes(contents)
+        __name_paths.write_path(args.preview).write_bytes(contents)
         return
     if not args.check:
-        OUTPUT.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(OUTPUT).mkdir(parents=True, exist_ok=True)
     metadata(OUTPUT, args.check, FOLDER_IMPORTER)
     png = OUTPUT / "rta_021.png"
     index = OUTPUT / "source.json"

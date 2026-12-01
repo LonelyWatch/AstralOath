@@ -29,9 +29,9 @@ namespace AstralOath.Client.Tests
             host.AutoStartBattle = false;
             host.enabled = false;
             yield return null;
-            var units = roots.Single(item => item.name == "Units").transform;
+            var units = roots.Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var actors = units.GetComponentsInChildren<BattlePreviewActor>();
-            var enemies = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>();
+            var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
             var target = enemies[0];
             var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleSkillPresentation", true);
             var begin = type.GetMethod("Begin");

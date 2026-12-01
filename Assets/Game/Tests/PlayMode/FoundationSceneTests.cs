@@ -1,4 +1,8 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -98,10 +102,10 @@ namespace AstralOath.Client.Tests
                 view.Require<GameButton>("close").GetComponent<Button>().onClick.Invoke();
                 Assert.That(view.gameObject.activeSelf, Is.False);
                 Button open = scene.GetRootGameObjects()
-                    .SelectMany(go => go.GetComponentsInChildren<Button>(true)).Single(button => button.name == "Open");
+                    .SelectMany(go => go.GetComponentsInChildren<Button>(true)).Single(button => button.name == global::AstralOath.Client.Core.NodeLabel.Format("Open"));
                 var startup = scene.GetRootGameObjects()
                     .SelectMany(go => go.GetComponentsInChildren<RectTransform>(true))
-                    .Single(rect => rect.name == "Startup Status");
+                    .Single(rect => rect.name == global::AstralOath.Client.Core.NodeLabel.Format("Startup Status"));
                 Assert.That(WorldBottom(startup), Is.GreaterThan(WorldTop((RectTransform)view.transform)));
                 Assert.That(WorldBottom((RectTransform)open.transform), Is.GreaterThan(WorldTop(startup)));
                 open.onClick.Invoke();
@@ -124,12 +128,12 @@ namespace AstralOath.Client.Tests
             using var entry = (IHotUpdateEntry)Activator.CreateInstance(type);
             using var lifetime = new BindingScope(default);
             using var services = new ServiceRegistry(lifetime.Token);
-            var owner = new GameObject("Foundation entry test", typeof(RectTransform));
+            var owner = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Foundation entry test"), typeof(RectTransform));
             try
             {
-                var open = new GameObject("Open", typeof(RectTransform), typeof(GameButton));
-                var label = new GameObject("Open label", typeof(RectTransform), typeof(GameText));
-                var startup = new GameObject("Startup status", typeof(RectTransform), typeof(GameText));
+                var open = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Open"), typeof(RectTransform), typeof(GameButton));
+                var label = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Open label"), typeof(RectTransform), typeof(GameText));
+                var startup = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Startup status"), typeof(RectTransform), typeof(GameText));
                 foreach (var item in new[] { open, label, startup })
                     item.transform.SetParent(owner.transform, false);
 

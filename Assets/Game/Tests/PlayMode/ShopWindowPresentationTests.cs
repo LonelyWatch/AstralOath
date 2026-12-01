@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Globalization;
@@ -47,8 +55,8 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator RegularGoodsUpdateFromReceiptAndSeasonDirectoriesAreReadOnly()
         {
-            var canvas = new GameObject("Shop capture canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-            var camera = new GameObject("Shop capture camera",typeof(Camera)).GetComponent<Camera>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shop capture canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shop capture camera"),typeof(Camera)).GetComponent<Camera>();
             // Match the visible game area in the 2:13 reference, excluding its device gutter.
             var size=ArenaReferenceCapture.Size(1920,1080);
             var target = RenderTexture.GetTemporary(size.x,size.y,24);
@@ -110,7 +118,7 @@ namespace AstralOath.Client.Tests
                     Assert.That(purchase.gameObject.activeSelf,Is.EqualTo(i<6));
                     Assert.That(directory.gameObject.activeSelf,Is.EqualTo(i>=6));
                     var visible=i<6 ? purchase : directory;
-                    Assert.That(((Image)visible.targetGraphic).sprite.name,Is.EqualTo(i<6 ? "_btn_green" : "_btn_blue"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)visible.targetGraphic).sprite),Is.EqualTo(i<6 ? "_btn_green" : "_btn_blue"));
                     Assert.That(visible.GetComponent<BindingMap>().Require<GameText>("label").text,
                         Is.EqualTo(i<6 ? offers[i].price.ToString("N0") : "确认目录"));
                 }

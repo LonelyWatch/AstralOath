@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6896202649764892646}
   m_Layer: 0
-  m_Name: Authored source group
+  m_Name: AuthoredSourceGroup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51,7 +51,7 @@ GameObject:
   - component: {fileID: 751320491938597530}
   - component: {fileID: 3453696249054237748}
   m_Layer: 0
-  m_Name: Red mark
+  m_Name: RedMark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -260,7 +260,7 @@ GameObject:
   - component: {fileID: 3308054290093900295}
   - component: {fileID: 5356251752076333277}
   m_Layer: 0
-  m_Name: Maximum enhancement plate
+  m_Name: MaximuEnhancPlatE4B8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -335,7 +335,7 @@ GameObject:
   - component: {fileID: 835296866655925411}
   - component: {fileID: 2555951053761480523}
   m_Layer: 0
-  m_Name: Normal enhancement plate
+  m_Name: NormalEnhancPlatB736
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

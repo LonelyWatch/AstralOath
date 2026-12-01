@@ -114,7 +114,6 @@ namespace AstralOath.Client.Arena
 
         private void Reject(string message)
         {
-            GameUiFeedback.Play(view.Confirm, GameUiFeedback.Sound.Blocked);
             toast.Show(message, screen);
         }
 

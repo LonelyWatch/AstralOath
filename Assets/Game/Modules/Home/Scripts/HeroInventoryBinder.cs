@@ -583,7 +583,7 @@ namespace AstralOath.Client.Home
                 bool selected, int combatPower)
             {
                 Item = item;
-                Root.name = item.instanceId;
+                Root.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
                 if (roster)
                 {
                     rosterCard.DisplayPower(title, art?.cardPortrait ? art.cardPortrait : art?.portrait, art?.role,

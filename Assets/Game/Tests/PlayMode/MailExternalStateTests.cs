@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -118,7 +121,7 @@ namespace AstralOath.Client.Tests
 
             internal InventoryFixture(bool roster)
             {
-                canvas = new GameObject("Mail external state", typeof(RectTransform), typeof(Canvas));
+                canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Mail external state"), typeof(RectTransform), typeof(Canvas));
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var root = (RectTransform)canvas.transform;
                 root.sizeDelta = new Vector2(1920, 1080);

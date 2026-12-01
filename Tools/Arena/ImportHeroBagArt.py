@@ -1,4 +1,16 @@
 """Import the original Epic Seven hero bag art and log its source hashes."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import io
 import json
@@ -45,7 +57,7 @@ def main():
         relative = f"img/{stem}.png"
         data = read_source(root, relative)
         path = DEST / f"{stem}.png"
-        with Image.open(io.BytesIO(data)) as image:
+        with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
             if image.format != "PNG" or not image.convert("RGBA").getchannel("A").getbbox():
                 raise ValueError(f"Invalid source sprite: {relative}")
             width, height = image.size
@@ -59,11 +71,11 @@ def main():
         write(path, data, args.check)
         metadata(path, args.check, importer)
         if args.check:
-            actual = path.with_suffix(".png.meta").read_text(encoding="utf-8-sig")
+            actual = __name_paths.read_path(path.with_suffix(".png.meta")).read_text(encoding="utf-8-sig")
             if set(re.findall(r"(?m)^\s+textureCompression: (\d+)$", actual)) != {"0"}:
                 raise ValueError(f"Unity compression would alter interface artwork: {path}")
         checksum = digest(data)
-        assets.append({"asset": path.relative_to(REPO).as_posix(), "source": relative,
+        assets.append({"asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "source": relative,
                        "sourceSha256": checksum, "outputSha256": checksum, "width": width, "height": height})
     manifest = {
         "referenceLayouts": [

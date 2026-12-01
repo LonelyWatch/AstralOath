@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -59,8 +67,8 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator IconLinksOpenCatalogWithoutOwningEitherReward()
         {
-            var root=new GameObject("Channel fixture",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-            var cam=new GameObject("Capture camera",typeof(Camera)).GetComponent<Camera>();
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Channel fixture"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            var cam=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Capture camera"),typeof(Camera)).GetComponent<Camera>();
             var canvas=root.GetComponent<Canvas>();
             canvas.renderMode=RenderMode.ScreenSpaceCamera;
             canvas.worldCamera=cam;
@@ -130,7 +138,7 @@ namespace AstralOath.Client.Tests
                 load.GetAwaiter().GetResult();
                 yield return null;
                 var rows=chat.Map.Require<ScrollRect>("messages").content.GetComponentsInChildren<BindingMap>(false)
-                    .Where(m=>m.name.StartsWith("Message ")).ToArray();
+                    .Where(m=>global::AstralOath.Client.Core.NodeLabel.Original(m.name).StartsWith("Message ")).ToArray();
                 Assert.That(rows.Length,Is.EqualTo(2));
                 Assert.That(rows[0].Require<GameText>("rewardText").text,Does.Contain(hero.name));
                 var rewardLabel=rows[0].Require<GameText>("rewardText");
@@ -147,7 +155,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 var info=opened.Root.GetComponent<BindingMap>();
                 Assert.That(info.Require<GameText>("name").text,Is.EqualTo(hero.name));
-                Assert.That(info.Require<Image>("imprintFormation").sprite.name,Is.EqualTo("hero_dedi_p_1234"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(info.Require<Image>("imprintFormation").sprite),Is.EqualTo("hero_dedi_p_1234"));
                 Assert.That(info.Require<GameText>("imprintLabel").text,Does.Contain("攻击力"));
                 Assert.That(info.Require<GameText>("name").fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
                 Assert.That(info.Require<GameText>("currentLevel").text,Does.Contain("<color=#C5C5C5>/50</color>"));
@@ -155,7 +163,7 @@ namespace AstralOath.Client.Tests
                 Frame("02-hero");
                 var skillButton=info.Require<GameButton>("skill2");
                 skillButton.onClick.Invoke();
-                var panelRoot=opened.Root.transform.Find("Battle Inspection");
+                var panelRoot=opened.Root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Inspection"));
                 Assert.That(panelRoot.gameObject.activeSelf,Is.False,"Tapping a skill must leave its details closed.");
                 var hold = skillButton.GetComponent<GameLongPress>();
                 Assert.That(hold, Is.Not.Null);
@@ -169,7 +177,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(effects.Select(m=>m.Require<GameText>("title").text),
                     Is.EquivalentTo(new[]{"无法强化","防御力降低"}));
                 var upgradeRows=panelRoot.GetComponentsInChildren<GameText>(false)
-                    .Where(t=>t.name.StartsWith("Upgrade rank ")).ToArray();
+                    .Where(t=>global::AstralOath.Client.Core.NodeLabel.Original(t.name).StartsWith("Upgrade rank ")).ToArray();
                 Assert.That(upgradeRows.Length,Is.EqualTo(6));
                 Assert.That(upgradeRows.All(t=>t.color.r>.95f && t.color.g>.5f),Is.True);
                 yield return new WaitForSecondsRealtime(.20f);
@@ -193,8 +201,8 @@ namespace AstralOath.Client.Tests
                 info.Require<GameButton>("zoom").onClick.Invoke();
                 Assert.That(info.Require<GameObject>("painting").activeSelf,Is.True);
                 var gesturePanel=info.Require<RectTransform>("gesturePanel");
-                var gestureIcon=gesturePanel.Find("Information").GetComponent<Image>();
-                Assert.That(gestureIcon.sprite.name,Is.EqualTo("cm_icon_etcinfor"));
+                var gestureIcon=gesturePanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Information")).GetComponent<Image>();
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(gestureIcon.sprite),Is.EqualTo("cm_icon_etcinfor"));
                 Assert.That(gesturePanel.GetComponent<Image>().color.a,Is.InRange(.17f,.23f));
                 Assert.That(gestureIcon.color.a,Is.InRange(.36f,.44f));
                 var gestureText=info.Require<GameText>("gestureHelp");

@@ -55,7 +55,7 @@ namespace AstralOath.Client.FoundationDemo
             BindingMap Page(string name)
             {
                 foreach (var map in context.ViewRoot.GetComponentsInChildren<BindingMap>())
-                    if (map.name == name || map.name == name + "(Clone)") return map;
+                    if (map.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)")) return map;
                 return null;
             }
 

@@ -128,7 +128,7 @@ namespace AstralOath.Client.FoundationDemo
                 var scene = SceneManager.GetActiveScene();
                 var roots = scene.GetRootGameObjects();
                 var hud = roots.SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>()).Single();
-                var allies = roots.Single(root => root.name == "Units").transform.Find("Allies");
+                var allies = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies"));
                 var battleAllies = hud.SimulationSnapshot.Units.Where(u => u.Slot.Side == BattleSide.Ally)
                     .OrderBy(u => u.Slot.Position).ToArray();
                 var positions = battleAllies.Select(u => u.Slot.Position).ToArray();
@@ -144,7 +144,7 @@ namespace AstralOath.Client.FoundationDemo
                 Debug.Log("ASTRAL_TOWER_BATTLE_ENTRY_OK slots=1,3,4 alive=" + string.Join(",",living));
 
                 BindingMap ResultPanel() => roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>())
-                    .FirstOrDefault(map => map.gameObject.name == "BattleResult");
+                    .FirstOrDefault(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
                 if (openingLoss)
                 {
                     await Until(() => hud.IsPlayingSkill || ResultPanel());

@@ -25,7 +25,7 @@ namespace AstralOath.Client.BattleScene
             this.preview = preview;
             originalVisibility = preview.enabled;
             unit = preview.rectTransform.rect.width / (SourceGlyphWidth * SourceScale);
-            value = new GameObject("Level value", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
+            value = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Level value"), typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
             var rect = value.rectTransform;
             rect.SetParent(preview.rectTransform, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;

@@ -1,4 +1,16 @@
 """Prepare battle status glyphs and preserve the native HUD number textures."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import hashlib
 import io
@@ -97,7 +109,7 @@ def adapt_icon(image):
         pixels.append((*channels, target_alpha))
     result.putdata(pixels)
     stream = io.BytesIO()
-    result.save(stream, format="PNG")
+    result.save(__name_paths.write_path(stream), format="PNG")
     return stream.getvalue()
 
 
@@ -127,7 +139,7 @@ def main():
     source = (args.source / "原始资源").resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("The destination cannot be inside the read-only source.")
-    template = (HUD / "game_hud_bar_split.png.meta").read_text(encoding="utf-8-sig")
+    template = (__name_paths.read_path(HUD / "game_hud_bar_split.png.meta")).read_text(encoding="utf-8-sig")
     template = "\n".join(line.rstrip() for line in template.splitlines()) + "\n"
     sources = {f"buff/{glyph}.png": (28, 28) for _, _, glyph in STATUSES}
     sources.update({f"img/itxt_num{digit}.png": (12, 16) for digit in range(10)})
@@ -137,14 +149,14 @@ def main():
         raw = (source / original).resolve(strict=True)
         if not raw.is_relative_to(source):
             raise ValueError(f"Source escaped its root: {original}")
-        source_bytes = raw.read_bytes()
+        source_bytes = __name_paths.read_path(raw).read_bytes()
         is_icon = original.startswith("buff/")
-        with Image.open(io.BytesIO(source_bytes)) as img:
+        with Image.open(__name_paths.read_path(io.BytesIO(source_bytes))) as img:
             if img.format != "PNG" or img.size != dimensions or not img.convert("RGBA").getbbox():
                 raise ValueError(f"Unexpected source image: {original}, {img.format}, {img.size}")
             data = adapt_icon(img) if is_icon else source_bytes
         asset = OUTPUT / raw.name
-        rows.append({"source": "原始资源/" + original, "asset": asset.name,
+        rows.append({"source": "原始资源/" + original, "asset": __name_paths.read_path(asset).name,
                      "sourceSha256": hashlib.sha256(source_bytes).hexdigest(), "assetSha256": hashlib.sha256(data).hexdigest()})
         writes[asset] = data
 
@@ -152,7 +164,7 @@ def main():
                 "iconTransfer": "Compensate original display-space transmittance for Unity Linear; preserve soft corners.",
                 "digitTransfer": "Byte-identical original PNG.",
                 "sampling": "Bilinear for projected overhead status icons and turn digits; no mipmaps or compression; explicit import override.",
-                "statuses": [{"kind": kind, "group": group, "asset": glyph + ".png"} for kind, group, glyph in STATUSES],
+                "statuses": [{"kind": kind, "group": group, "asset": __name_paths.asset_path(OUTPUT, glyph + ".png")} for kind, group, glyph in STATUSES],
                 "files": rows}
     document = OUTPUT / "source.json"
     writes[document] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -163,32 +175,32 @@ def main():
             meta = asset.with_suffix(".png.meta")
             metadata[meta] = re.sub(r"(?m)^guid: [a-f0-9]+$", "guid: " + guid(asset), template, count=1)
     # These sprites already have source provenance in the HUD / Readiness manifests.
-    for asset in [*(HUD / f"itxt_num{digit}_b.png" for digit in range(10)), *sorted((HUD / "Readiness").glob("stic_*.png"))]:
+    for asset in [*(HUD / f"itxt_num{digit}_b.png" for digit in range(10)), *sorted(__name_paths.logical_glob(HUD / "Readiness", "stic_*.png", False))]:
         meta = asset.with_suffix(".png.meta")
-        if not asset.is_file() or not meta.is_file():
+        if not __name_paths.read_path(asset).is_file() or not __name_paths.read_path(meta).is_file():
             raise ValueError(f"Missing existing battle HUD glyph: {asset}")
-        metadata[meta] = meta.read_text(encoding="utf-8-sig")
+        metadata[meta] = __name_paths.read_path(meta).read_text(encoding="utf-8-sig")
     if args.check:
-        mismatches = [str(path) for path, content in writes.items() if not path.is_file() or path.read_bytes() != content]
-        mismatches += [str(path) for path in metadata if not path.is_file()]
+        mismatches = [str(path) for path, content in writes.items() if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != content]
+        mismatches += [str(path) for path in metadata if not __name_paths.read_path(path).is_file()]
         for path in metadata:
-            if path.name.endswith(".png.meta") and path.is_file():
-                existing = path.read_text(encoding="utf-8-sig")
+            if path.name.endswith(".png.meta") and __name_paths.read_path(path).is_file():
+                existing = __name_paths.read_path(path).read_text(encoding="utf-8-sig")
                 if existing != glyph_sampling(existing, path.parent == OUTPUT):
                     mismatches.append(str(path))
         if mismatches:
             parser.exit(1, "Missing or changed status assets: " + ", ".join(mismatches) + "\n")
     else:
-        OUTPUT.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(OUTPUT).mkdir(parents=True, exist_ok=True)
         for path, content in writes.items():
-            if not path.is_file() or path.read_bytes() != content:
-                path.write_bytes(content)
+            if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != content:
+                __name_paths.write_path(path).write_bytes(content)
         for path, content in metadata.items():
-            if not path.exists() or path.name.endswith(".png.meta"):
-                existing = path.read_text(encoding="utf-8-sig") if path.exists() else None
+            if not __name_paths.read_path(path).exists() or path.name.endswith(".png.meta"):
+                existing = __name_paths.read_path(path).read_text(encoding="utf-8-sig") if __name_paths.read_path(path).exists() else None
                 updated = glyph_sampling(existing or content, path.parent == OUTPUT) if path.name.endswith(".png.meta") else content
                 if existing != updated:
-                    path.write_text(updated, encoding="utf-8", newline="\n")
+                    __name_paths.write_path(path).write_text(updated, encoding="utf-8", newline="\n")
     print(f"{'Verified' if args.check else 'Imported'} {len(rows)} original status HUD PNGs.")
 
 

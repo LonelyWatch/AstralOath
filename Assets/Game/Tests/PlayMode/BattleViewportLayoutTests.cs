@@ -1,4 +1,11 @@
 #if UNITY_EDITOR
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Collections;
@@ -25,7 +32,7 @@ namespace AstralOath.Client.Tests
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var hud = host.GetComponentInChildren<BindingMap>();
-            var units = roots.Single(item => item.name == "Units").transform;
+            var units = roots.Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var simulation = typeof(BattleHudPreview).GetField("simulation", BindingFlags.Instance | BindingFlags.NonPublic)
                 .GetValue(host);
             simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
@@ -59,7 +66,7 @@ namespace AstralOath.Client.Tests
                         tick.Invoke(simulation, new object[] { 0f });
                         camera.Render();
                         Capture(target, size);
-                        var top = (RectTransform)hud.transform.Find("Top Bar");
+                        var top = (RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar"));
                         var canvas = host.GetComponent<Canvas>();
                         var pause = hud.Require<GameButton>("pause").GetComponent<RectTransform>();
                         Debug.Log($"ViewportMetrics {size}: canvasRect={((RectTransform)canvas.transform).rect} " +
@@ -71,15 +78,15 @@ namespace AstralOath.Client.Tests
                         Assert.That(camera.orthographicSize * camera.aspect, Is.GreaterThanOrEqualTo(9.59f));
                         foreach (string key in new[] { "pause", "speed", "auto", "soulBurn", "skill1", "skill2", "skill3" })
                             AssertInside(hud.Require<GameButton>(key).GetComponent<RectTransform>(), camera, safe, key);
-                        var backdrop = (RectTransform)hud.transform.Find("Combat Readiness/Live Readiness/Readiness Details/Details Background");
+                        var backdrop = (RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details/Details Background"));
                         var corners = new Vector3[4];
                         backdrop.GetWorldCorners(corners);
                         var screenY = corners.Select(point => RectTransformUtility.WorldToScreenPoint(camera, point).y);
                         Assert.That(screenY.Min(), Is.EqualTo(0f).Within(1f));
                         Assert.That(screenY.Max(), Is.EqualTo(size.y).Within(1f));
-                        AssertStatusFollowsActors(units, hud.transform.Find("Unit Status"), camera, statusAnchor);
-                        var sky = roots.Select(root => root.transform.Find("Sky")).First(item => item);
-                        var ground = roots.Select(root => root.transform.Find("Ground")).First(item => item);
+                        AssertStatusFollowsActors(units, hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")), camera, statusAnchor);
+                        var sky = roots.Select(root => root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Sky"))).First(item => item);
+                        var ground = roots.Select(root => root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Ground"))).First(item => item);
                         Assert.That(sky.GetComponent<SpriteRenderer>().bounds.max.y,
                             Is.GreaterThanOrEqualTo(camera.transform.position.y + camera.orthographicSize - .01f));
                         Assert.That(ground.GetComponent<SpriteRenderer>().bounds.min.y,
@@ -98,12 +105,12 @@ namespace AstralOath.Client.Tests
         private static void AssertStatusFollowsActors(Transform units, Transform markers, Camera camera, MethodInfo statusAnchor)
         {
             foreach (string side in new[] { "Allies", "Enemies" })
-            foreach (Transform slot in units.Find(side))
+            foreach (Transform slot in units.Find(global::AstralOath.Client.Core.NodeLabel.Path(side)))
             {
                 var actor = slot.GetComponentInChildren<BattlePreviewActor>();
                 var arguments = new object[] { "top", Vector3.zero };
                 Assert.That(statusAnchor.Invoke(actor, arguments), Is.True, actor.name);
-                var frame = (RectTransform)markers.Find(side + "/" + slot.name + "/Frame");
+                var frame = (RectTransform)markers.Find(global::AstralOath.Client.Core.NodeLabel.Path(side + "/" + slot.name + "/Frame"));
                 Vector2 projectedActor = camera.WorldToScreenPoint((Vector3)arguments[1]);
                 Vector2 projectedFrame = RectTransformUtility.WorldToScreenPoint(camera, frame.position);
                 Assert.That(Vector2.Distance(projectedActor, projectedFrame), Is.LessThan(2f), actor.name);

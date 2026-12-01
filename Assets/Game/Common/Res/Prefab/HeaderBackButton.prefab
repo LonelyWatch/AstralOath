@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4979886592344363238}
   - component: {fileID: 7692045079209381223}
   m_Layer: 0
-  m_Name: Native back
+  m_Name: NativeBack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

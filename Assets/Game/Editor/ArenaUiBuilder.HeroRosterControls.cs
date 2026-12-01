@@ -15,14 +15,14 @@ namespace AstralOath.Editor
             T Find<T>(string key) where T : Object => (T)bindings.First(entry => entry.Key == key).Target;
             void Remove(Transform parent, string name)
             {
-                var previous = parent.Find(name);
+                var previous = parent.Find(global::AstralOath.Client.Core.NodeLabel.Path(name));
                 if (previous) Object.DestroyImmediate(previous.gameObject);
             }
 
             var detail = Find<RectTransform>("rosterDetail");
             Remove(Find<RectTransform>("rosterShading"), "Summary shadow");
             var header = Find<RectTransform>("rosterHeaderComposition");
-            var controls = (RectTransform)header.Find("Roster controls");
+            var controls = (RectTransform)header.Find(global::AstralOath.Client.Core.NodeLabel.Path("Roster controls"));
             bindings.RemoveAll(entry => entry.Key == "gearSets" || entry.Key.StartsWith("heroSet")
                 || entry.Key == "heroIdentityShade" || entry.Key == "rosterTools" || entry.Key == "rosterFilterButton"
                 || entry.Key == "rosterSearchButton" || entry.Key == "rosterSearchCaption" || entry.Key == "rosterSortCaption" || entry.Key == "search"
@@ -54,7 +54,7 @@ namespace AstralOath.Editor
             var shade = Shadow("Hero identity shade","_grow_s",new Vector2(154,361.998f),new Vector2(20*38.8f,113*5),90);
             bindings.Add(("heroIdentityShade", shade));
 
-            var readingInk = Resources.Load<Material>("AstralOathPlayerNameShadow");
+            var readingInk = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             Remove(detail, "Attribute contrast");
             foreach (var entry in bindings.Where(item => item.Key.StartsWith("detailStat")))
             {
@@ -64,14 +64,14 @@ namespace AstralOath.Editor
             }
             foreach (var key in new[] { "roster_manage_equipment", "roster_auto_equip", "roster_remove_all" })
             {
-                var action = detail.Find(key);
-                var label = action.Find("Action caption").GetComponent<GameText>();
+                var action = detail.Find(global::AstralOath.Client.Core.NodeLabel.Path(key));
+                var label = action.Find(global::AstralOath.Client.Core.NodeLabel.Path("Action caption")).GetComponent<GameText>();
                 Remove(action, "Caption backing");
                 Place(label.rectTransform, -.13f, .940f, 1.26f, .35f);
                 label.fontSize = 23;
                 label.fontSharedMaterial = readingInk;
             }
-            var inspect = detail.Find("Inspect equipment").GetComponent<Image>();
+            var inspect = detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Inspect equipment")).GetComponent<Image>();
             inspect.type = Image.Type.Sliced;
             inspect.preserveAspect = false;
 

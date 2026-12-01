@@ -6,7 +6,7 @@ Texture2D:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: HeroLevelDigits Atlas
+  m_Name: HeroLevelDigitsAtlas
   m_ImageContentsHash:
     serializedVersion: 2
     Hash: 00000000000000000000000000000000
@@ -413,7 +413,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: HeroLevelDigits Material
+  m_Name: HeroLevelDigitsMat
   m_Shader: {fileID: 4800000, guid: 18b57bc3d66e4eb6ab6d462530ef27be, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0

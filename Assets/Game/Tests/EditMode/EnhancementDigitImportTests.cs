@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using NameImporter = global::AstralOath.Editor.NameImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -22,7 +24,7 @@ namespace AstralOath.Client.Tests
             string path = "Assets/Game/Common/Res/Textures/EnhancementDigits/itxt_num" + token + "_b.png";
             string guid = AssetDatabase.AssetPathToGUID(path);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var importer = (TextureImporter)NameImporter.GetAtPath(path);
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             TestContext.WriteLine($"{path}: imported={texture.format} {texture.width}x{texture.height}, userData={importer.userData}");

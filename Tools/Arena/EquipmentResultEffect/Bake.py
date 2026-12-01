@@ -1,4 +1,16 @@
 """Bake the original itemupgrade_statup Spine curves for an existing Canvas PMA shader."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import io
 import json
@@ -11,9 +23,9 @@ import numpy as np
 from PIL import Image
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / 'Tools/CharacterAssets'))
-sys.path.insert(0, str(REPO / 'Tools/Arena'))
-from convert import decode_scsp, decode_sct
+sys.path.insert(0, str(__name_paths.read_path(str(REPO / 'Tools/CharacterAssets'))))
+sys.path.insert(0, str(__name_paths.read_path(str(REPO / 'Tools/Arena'))))
+from Convert import decode_scsp, decode_sct
 from ImportArenaArt import digest, guid, write
 
 WIDTH, HEIGHT, COLUMNS, ROWS = 512, 192, 8, 4
@@ -66,20 +78,20 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     scratch = REPO / '.artifacts/badge-followup/buttons/result-effect-bake'
-    scratch.mkdir(parents=True, exist_ok=True)
-    raw = {suffix: (args.source / ('effect/itemupgrade_statup.' + suffix)).read_bytes() for suffix in ['scsp', 'atlas', 'sct']}
+    __name_paths.write_path(scratch).mkdir(parents=True, exist_ok=True)
+    raw = {suffix: (__name_paths.read_path(args.source / ('effect/itemupgrade_statup.' + suffix))).read_bytes() for suffix in ['scsp', 'atlas', 'sct']}
     skeleton, report = decode_scsp(raw['scsp'])
     skeletonPath = scratch / 'skeleton.json'
-    skeletonPath.write_text(json.dumps(skeleton), encoding='utf-8')
+    __name_paths.write_path(skeletonPath).write_text(json.dumps(skeleton), encoding='utf-8')
     atlasPath = scratch / 'source.atlas'
-    atlasPath.write_bytes(raw['atlas'])
+    __name_paths.write_path(atlasPath).write_bytes(raw['atlas'])
     project = Path(__file__).with_name('EquipmentResultEffect.csproj')
     dotnet = REPO / '.tools/dotnet/dotnet.exe'
-    subprocess.run([str(dotnet), 'build', str(project), '-o', str(scratch / 'bin'),
-                    '-p:BaseIntermediateOutputPath=' + str(scratch / 'obj') + '/', '--nologo'], check=True)
+    subprocess.run(__name_paths.process_args([str(dotnet), 'build', str(project), '-o', str(scratch / 'bin'),
+                    '-p:BaseIntermediateOutputPath=' + str(scratch / 'obj') + '/', '--nologo'], reads=(2,), writes=()), check=True)
     samples = scratch / 'samples.json'
     subprocess.run([str(dotnet), str(scratch / 'bin/EquipmentResultEffect.dll'), str(skeletonPath), str(atlasPath), str(samples)], check=True)
-    value = json.loads(samples.read_text(encoding='utf-8'))
+    value = json.loads(__name_paths.read_path(samples).read_text(encoding='utf-8'))
     if len(value['frames']) != 32:
         raise ValueError('Original statup duration/frame count changed: ' + str(len(value['frames'])))
     texture, _ = decode_sct(raw['sct'])
@@ -93,23 +105,23 @@ def main():
         if i == len(value['frames']) - 1 and pixels.max():
             raise ValueError('Native result effect does not finish transparent.')
         sheet.paste(picture, (i % COLUMNS * WIDTH, i // COLUMNS * HEIGHT))
-    output = io.BytesIO(); sheet.save(output, format='PNG'); data = output.getvalue()
+    output = io.BytesIO(); sheet.save(__name_paths.write_path(output), format='PNG'); data = output.getvalue()
     path = DEST / 'ResultSweep.png'
     write(path, data, args.check)
-    template = (REPO / 'Assets/Game/Common/Res/Textures/UiTouchPulse.png.meta').read_text(encoding='utf-8-sig').splitlines()[2:]
+    template = (__name_paths.read_path(REPO / 'Assets/Game/Common/Res/Textures/UiTouchPulse.png.meta')).read_text(encoding='utf-8-sig').splitlines()[2:]
     importer = '\n'.join(template) + '\n'
     importer = re.sub(r'(?m)^(\s+maxTextureSize:) \d+$', r'\1 4096', importer)
     importer = re.sub(r'(?m)^(\s+textureCompression:) \d+$', r'\1 0', importer)
     importer = re.sub(r'(?m)^  userData:.*$', '  userData: AstralOath.ImportOverride', importer)
     meta = path.with_name(path.name + '.meta')
     if args.check:
-        existing = meta.read_text(encoding='utf-8-sig')
+        existing = __name_paths.read_path(meta).read_text(encoding='utf-8-sig')
         if 'sRGBTexture: 0' not in existing or 'maxTextureSize: 4096' not in existing or any(
                 n != '0' for n in re.findall(r'(?m)^\s+textureCompression: (\d+)$', existing)):
             raise ValueError('Result sweep import would alter the native frame atlas.')
     else:
-        identifier = re.search(r'(?m)^guid: ([a-f0-9]+)$', meta.read_text(encoding='utf-8-sig'))[1] if meta.exists() else guid(path)
-        meta.write_text('fileFormatVersion: 2\nguid: ' + identifier + '\n' + importer, encoding='utf-8')
+        identifier = re.search(r'(?m)^guid: ([a-f0-9]+)$', __name_paths.read_path(meta).read_text(encoding='utf-8-sig'))[1] if __name_paths.read_path(meta).exists() else guid(path)
+        __name_paths.write_path(meta).write_text('fileFormatVersion: 2\nguid: ' + identifier + '\n' + importer, encoding='utf-8')
     manifest = {'source': 'effect/itemupgrade_statup', 'sourceSha256': {k: digest(v) for k, v in raw.items()},
                 'outputSha256': digest(data), 'fps': value['fps'], 'sourceDuration': value['duration'],
                 'frames': 32, 'columns': COLUMNS, 'rows': ROWS, 'cellPixels': [WIDTH, HEIGHT], 'scale': .5,
@@ -119,8 +131,8 @@ def main():
     manifestPath = DEST / 'result-sweep-source.json'
     write(manifestPath, (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8'), args.check)
     manifestMeta = manifestPath.with_name(manifestPath.name + '.meta')
-    if not manifestMeta.exists() and not args.check:
-        manifestMeta.write_text('fileFormatVersion: 2\nguid: ' + guid(manifestPath) + '\nTextScriptImporter:\n  externalObjects: {}\n', encoding='utf-8')
+    if not __name_paths.read_path(manifestMeta).exists() and not args.check:
+        __name_paths.write_path(manifestMeta).write_text('fileFormatVersion: 2\nguid: ' + guid(manifestPath) + '\nTextScriptImporter:\n  externalObjects: {}\n', encoding='utf-8')
     print(f'Verified {len(value["frames"])} native result frames at30fps, duration{value["duration"]}s.')
 
 

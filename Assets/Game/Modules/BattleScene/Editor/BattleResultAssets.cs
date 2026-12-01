@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
@@ -18,7 +20,7 @@ namespace AstralOath.Client.BattleScene.Editor
         public static void Generate()
         {
             var font = Load<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/EpicSeven.asset");
-            var root = new GameObject("BattleResult", typeof(RectTransform), typeof(BindingMap), typeof(Canvas), typeof(GraphicRaycaster), typeof(AudioSource));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"), typeof(RectTransform), typeof(BindingMap), typeof(Canvas), typeof(GraphicRaycaster), typeof(AudioSource));
             try
             {
                 var rect = (RectTransform)root.transform;
@@ -113,7 +115,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 for (int i = 0; i < 8; i++)
                 {
                     var node = (GameObject)PrefabUtility.InstantiatePrefab(columnPrefab, clip);
-                    node.name = "Hero Statistics " + i;
+                    node.name = global::AstralOath.Client.Core.NodeLabel.Format("Hero Statistics " + i);
                     ((RectTransform)node.transform).anchoredPosition = new Vector2(-384 + 110 * i, -206.5f) * 1.5f;
                     bindings["unit" + i] = node.GetComponent<BindingMap>();
                 }
@@ -142,7 +144,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
                 GameObject ColumnPrefab()
                 {
-                    var column = new GameObject("BattleResultColumn", typeof(RectTransform), typeof(BindingMap),typeof(CanvasGroup));
+                    var column = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("BattleResultColumn"), typeof(RectTransform), typeof(BindingMap),typeof(CanvasGroup));
                     try
                     {
                         var columnMap = new Dictionary<string, Object>();
@@ -243,7 +245,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static RectTransform Rect(RectTransform parent, string name, Vector2 anchor, float x, float y, float w, float h)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = anchor;
             rect.sizeDelta = new Vector2(w, h) * 1.5f;

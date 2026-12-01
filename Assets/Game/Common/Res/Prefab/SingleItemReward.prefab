@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7357258318514487700}
   - component: {fileID: 169635016158762627}
   m_Layer: 0
-  m_Name: Source star 24
+  m_Name: SourceStar24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 6617467528219009875}
   - component: {fileID: 2941134059432896429}
   m_Layer: 0
-  m_Name: Source star 38
+  m_Name: SourceStar38
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 5028935470436369979}
   - component: {fileID: 5580021875262093045}
   m_Layer: 0
-  m_Name: Source star 32
+  m_Name: SourceStar32
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -237,7 +237,7 @@ GameObject:
   - component: {fileID: 6812398338531931108}
   - component: {fileID: 2709354016911428415}
   m_Layer: 0
-  m_Name: Source star 51
+  m_Name: SourceStar51
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -312,7 +312,7 @@ GameObject:
   - component: {fileID: 7347923405767936879}
   - component: {fileID: 9098807136908936809}
   m_Layer: 0
-  m_Name: Source star 34
+  m_Name: SourceStar34
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -387,7 +387,7 @@ GameObject:
   - component: {fileID: 8344563589373306966}
   - component: {fileID: 2064979875824631743}
   m_Layer: 0
-  m_Name: Source star 50
+  m_Name: SourceStar50
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ GameObject:
   - component: {fileID: 1022226914822256119}
   - component: {fileID: 7442961911855914400}
   m_Layer: 0
-  m_Name: Source star 35
+  m_Name: SourceStar35
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -537,7 +537,7 @@ GameObject:
   - component: {fileID: 7179298109742015969}
   - component: {fileID: 8869016208422679607}
   m_Layer: 0
-  m_Name: Source star 78
+  m_Name: SourceStar78
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -612,7 +612,7 @@ GameObject:
   - component: {fileID: 8684187963147416966}
   - component: {fileID: 5256848521057016731}
   m_Layer: 0
-  m_Name: Source star 73
+  m_Name: SourceStar73
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -687,7 +687,7 @@ GameObject:
   - component: {fileID: 6547181317134275818}
   - component: {fileID: 202534432027815515}
   m_Layer: 0
-  m_Name: Source star 64
+  m_Name: SourceStar64
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -762,7 +762,7 @@ GameObject:
   - component: {fileID: 2444459148344315677}
   - component: {fileID: 457316923554763836}
   m_Layer: 0
-  m_Name: Source star 55
+  m_Name: SourceStar55
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -837,7 +837,7 @@ GameObject:
   - component: {fileID: 6644603153559642157}
   - component: {fileID: 4296143630850968110}
   m_Layer: 0
-  m_Name: Source star 48
+  m_Name: SourceStar48
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -912,7 +912,7 @@ GameObject:
   - component: {fileID: 3200940506765211132}
   - component: {fileID: 5052595866644710694}
   m_Layer: 0
-  m_Name: Source star 54
+  m_Name: SourceStar54
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -987,7 +987,7 @@ GameObject:
   - component: {fileID: 1578106692265966632}
   - component: {fileID: 2507752949476217059}
   m_Layer: 0
-  m_Name: Source star 79
+  m_Name: SourceStar79
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1062,7 +1062,7 @@ GameObject:
   - component: {fileID: 7786378271275575622}
   - component: {fileID: 2722859254050321071}
   m_Layer: 0
-  m_Name: Source star 71
+  m_Name: SourceStar71
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1137,7 +1137,7 @@ GameObject:
   - component: {fileID: 6561115331253943990}
   - component: {fileID: 4156608100717298566}
   m_Layer: 0
-  m_Name: Source star 75
+  m_Name: SourceStar75
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1212,7 +1212,7 @@ GameObject:
   - component: {fileID: 1996024887978124130}
   - component: {fileID: 3077639320076219781}
   m_Layer: 0
-  m_Name: Source star 14
+  m_Name: SourceStar14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1287,7 +1287,7 @@ GameObject:
   - component: {fileID: 1608260123575042497}
   - component: {fileID: 2283357181262763200}
   m_Layer: 0
-  m_Name: Source star 65
+  m_Name: SourceStar65
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1362,7 +1362,7 @@ GameObject:
   - component: {fileID: 8204880359518867520}
   - component: {fileID: 4663605222593066057}
   m_Layer: 0
-  m_Name: Source star 57
+  m_Name: SourceStar57
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1437,7 +1437,7 @@ GameObject:
   - component: {fileID: 628930179315102026}
   - component: {fileID: 5915086318257436104}
   m_Layer: 0
-  m_Name: Source star 21
+  m_Name: SourceStar21
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1512,7 +1512,7 @@ GameObject:
   - component: {fileID: 5454798335769847345}
   - component: {fileID: 4307682952463781563}
   m_Layer: 0
-  m_Name: Single item
+  m_Name: SingleItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1589,7 +1589,7 @@ GameObject:
   - component: {fileID: 7504658081544552468}
   - component: {fileID: 4537812616462352709}
   m_Layer: 0
-  m_Name: Source star 31
+  m_Name: SourceStar31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1664,7 +1664,7 @@ GameObject:
   - component: {fileID: 2375458301556738645}
   - component: {fileID: 2568566938638572186}
   m_Layer: 0
-  m_Name: Source star 47
+  m_Name: SourceStar47
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1739,7 +1739,7 @@ GameObject:
   - component: {fileID: 1451037842486751563}
   - component: {fileID: 7316756138540337635}
   m_Layer: 0
-  m_Name: Source star 62
+  m_Name: SourceStar62
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1814,7 +1814,7 @@ GameObject:
   - component: {fileID: 7297022296594210754}
   - component: {fileID: 5219450576533343028}
   m_Layer: 0
-  m_Name: Source star 49
+  m_Name: SourceStar49
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1889,7 +1889,7 @@ GameObject:
   - component: {fileID: 6477383658330776801}
   - component: {fileID: 1047610409752728776}
   m_Layer: 0
-  m_Name: Source star 58
+  m_Name: SourceStar58
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1964,7 +1964,7 @@ GameObject:
   - component: {fileID: 1512918570476971828}
   - component: {fileID: 4516017681472552572}
   m_Layer: 0
-  m_Name: Source star 0
+  m_Name: SourceStar0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2039,7 +2039,7 @@ GameObject:
   - component: {fileID: 3957431352907984410}
   - component: {fileID: 6628808904451194743}
   m_Layer: 0
-  m_Name: Source star 72
+  m_Name: SourceStar72
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2114,7 +2114,7 @@ GameObject:
   - component: {fileID: 1661691425339605761}
   - component: {fileID: 7990691990892376747}
   m_Layer: 0
-  m_Name: Source star 13
+  m_Name: SourceStar13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2189,7 +2189,7 @@ GameObject:
   - component: {fileID: 832627734259286487}
   - component: {fileID: 803160134222100500}
   m_Layer: 0
-  m_Name: Source star 29
+  m_Name: SourceStar29
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2398,7 +2398,7 @@ GameObject:
   - component: {fileID: 7910435331229545739}
   - component: {fileID: 8614431849872068682}
   m_Layer: 0
-  m_Name: Source star 23
+  m_Name: SourceStar23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2473,7 +2473,7 @@ GameObject:
   - component: {fileID: 6680084756170835476}
   - component: {fileID: 710421751166308829}
   m_Layer: 0
-  m_Name: Source star 41
+  m_Name: SourceStar41
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2548,7 +2548,7 @@ GameObject:
   - component: {fileID: 4781623036125690030}
   - component: {fileID: 7940244948838330115}
   m_Layer: 0
-  m_Name: Reward icon
+  m_Name: RewardIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2623,7 +2623,7 @@ GameObject:
   - component: {fileID: 2980241346036226468}
   - component: {fileID: 6638180592616546742}
   m_Layer: 0
-  m_Name: Source star 7
+  m_Name: SourceStar7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2698,7 +2698,7 @@ GameObject:
   - component: {fileID: 4735920818012548599}
   - component: {fileID: 5287721322178281847}
   m_Layer: 0
-  m_Name: Source star 45
+  m_Name: SourceStar45
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2773,7 +2773,7 @@ GameObject:
   - component: {fileID: 8967105049823382018}
   - component: {fileID: 5905401396141969974}
   m_Layer: 0
-  m_Name: Source star 52
+  m_Name: SourceStar52
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2848,7 +2848,7 @@ GameObject:
   - component: {fileID: 3005058649190483151}
   - component: {fileID: 2018513534257002435}
   m_Layer: 0
-  m_Name: Source star 66
+  m_Name: SourceStar66
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2923,7 +2923,7 @@ GameObject:
   - component: {fileID: 2820710805765587805}
   - component: {fileID: 1874345968575538476}
   m_Layer: 0
-  m_Name: Source star 5
+  m_Name: SourceStar5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2998,7 +2998,7 @@ GameObject:
   - component: {fileID: 6022261574328453321}
   - component: {fileID: 6377874965175150714}
   m_Layer: 0
-  m_Name: Source star 37
+  m_Name: SourceStar37
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3073,7 +3073,7 @@ GameObject:
   - component: {fileID: 5983441900886281411}
   - component: {fileID: 3093085210275841684}
   m_Layer: 0
-  m_Name: Source star 76
+  m_Name: SourceStar76
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3148,7 +3148,7 @@ GameObject:
   - component: {fileID: 5441910515428493723}
   - component: {fileID: 4315826502781994074}
   m_Layer: 0
-  m_Name: Source star 18
+  m_Name: SourceStar18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3223,7 +3223,7 @@ GameObject:
   - component: {fileID: 6072529729581094263}
   - component: {fileID: 7416541736937138053}
   m_Layer: 0
-  m_Name: Source star 4
+  m_Name: SourceStar4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3377,7 +3377,7 @@ GameObject:
   - component: {fileID: 8083387631259287694}
   - component: {fileID: 1199442331538082536}
   m_Layer: 0
-  m_Name: Source star 63
+  m_Name: SourceStar63
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3452,7 +3452,7 @@ GameObject:
   - component: {fileID: 4288954890127973875}
   - component: {fileID: 6688619712827375438}
   m_Layer: 0
-  m_Name: Source star 16
+  m_Name: SourceStar16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3527,7 +3527,7 @@ GameObject:
   - component: {fileID: 1969405821651001534}
   - component: {fileID: 9181050060791982248}
   m_Layer: 0
-  m_Name: Source star 6
+  m_Name: SourceStar6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3602,7 +3602,7 @@ GameObject:
   - component: {fileID: 4837382507479387753}
   - component: {fileID: 9101119502789109220}
   m_Layer: 0
-  m_Name: Source star 33
+  m_Name: SourceStar33
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3677,7 +3677,7 @@ GameObject:
   - component: {fileID: 714415560234535742}
   - component: {fileID: 4184762687469906937}
   m_Layer: 0
-  m_Name: Source star 25
+  m_Name: SourceStar25
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3752,7 +3752,7 @@ GameObject:
   - component: {fileID: 4199077717492639438}
   - component: {fileID: 220771493061291826}
   m_Layer: 0
-  m_Name: Source star 9
+  m_Name: SourceStar9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3827,7 +3827,7 @@ GameObject:
   - component: {fileID: 4453953529320064769}
   - component: {fileID: 7355828291233555766}
   m_Layer: 0
-  m_Name: Source star 2
+  m_Name: SourceStar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3902,7 +3902,7 @@ GameObject:
   - component: {fileID: 5667935919478652888}
   - component: {fileID: 3045895713106733059}
   m_Layer: 0
-  m_Name: Source star 43
+  m_Name: SourceStar43
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3977,7 +3977,7 @@ GameObject:
   - component: {fileID: 1762992765987300617}
   - component: {fileID: 3504426621405211076}
   m_Layer: 0
-  m_Name: Source star 15
+  m_Name: SourceStar15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4052,7 +4052,7 @@ GameObject:
   - component: {fileID: 1648694107018385795}
   - component: {fileID: 9039275866488312549}
   m_Layer: 0
-  m_Name: Source star 36
+  m_Name: SourceStar36
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4127,7 +4127,7 @@ GameObject:
   - component: {fileID: 8760170346975539882}
   - component: {fileID: 2417750665401268134}
   m_Layer: 0
-  m_Name: Source star 39
+  m_Name: SourceStar39
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4200,7 +4200,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1196460327593923597}
   m_Layer: 0
-  m_Name: Original burst particles
+  m_Name: OriginBurParticlBAF1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4317,7 +4317,7 @@ GameObject:
   - component: {fileID: 1212270249910693362}
   - component: {fileID: 8465219538829315322}
   m_Layer: 0
-  m_Name: Source star 26
+  m_Name: SourceStar26
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4392,7 +4392,7 @@ GameObject:
   - component: {fileID: 5266295891339432861}
   - component: {fileID: 5044541062584943216}
   m_Layer: 0
-  m_Name: Source star 69
+  m_Name: SourceStar69
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4467,7 +4467,7 @@ GameObject:
   - component: {fileID: 407987251305283755}
   - component: {fileID: 523943566015607242}
   m_Layer: 0
-  m_Name: Source star 60
+  m_Name: SourceStar60
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4676,7 +4676,7 @@ GameObject:
   - component: {fileID: 2831560984934994599}
   - component: {fileID: 2826413133395028456}
   m_Layer: 0
-  m_Name: Source star 11
+  m_Name: SourceStar11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4751,7 +4751,7 @@ GameObject:
   - component: {fileID: 9025892826369793145}
   - component: {fileID: 6014505561698469418}
   m_Layer: 0
-  m_Name: Source star 10
+  m_Name: SourceStar10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4826,7 +4826,7 @@ GameObject:
   - component: {fileID: 4578065454247291234}
   - component: {fileID: 6183656062099174951}
   m_Layer: 0
-  m_Name: Source star 27
+  m_Name: SourceStar27
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4901,7 +4901,7 @@ GameObject:
   - component: {fileID: 4790969791427644301}
   - component: {fileID: 5513968646538603684}
   m_Layer: 0
-  m_Name: Source star 22
+  m_Name: SourceStar22
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4976,7 +4976,7 @@ GameObject:
   - component: {fileID: 8824025455307837361}
   - component: {fileID: 669721142862195033}
   m_Layer: 0
-  m_Name: Source star 74
+  m_Name: SourceStar74
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5051,7 +5051,7 @@ GameObject:
   - component: {fileID: 1827073368258962102}
   - component: {fileID: 6653796440808385324}
   m_Layer: 0
-  m_Name: Source star 1
+  m_Name: SourceStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5126,7 +5126,7 @@ GameObject:
   - component: {fileID: 4652588431854874205}
   - component: {fileID: 7179460548401979515}
   m_Layer: 0
-  m_Name: Source star 68
+  m_Name: SourceStar68
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5201,7 +5201,7 @@ GameObject:
   - component: {fileID: 2220100075834420265}
   - component: {fileID: 4021360771838895741}
   m_Layer: 0
-  m_Name: Source star 3
+  m_Name: SourceStar3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5276,7 +5276,7 @@ GameObject:
   - component: {fileID: 4355507532672045927}
   - component: {fileID: 7350759256333811863}
   m_Layer: 0
-  m_Name: Source star 8
+  m_Name: SourceStar8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5351,7 +5351,7 @@ GameObject:
   - component: {fileID: 5772335109696485026}
   - component: {fileID: 7216748192061169498}
   m_Layer: 0
-  m_Name: Source star 44
+  m_Name: SourceStar44
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5426,7 +5426,7 @@ GameObject:
   - component: {fileID: 8544595256464760328}
   - component: {fileID: 4304360938184360644}
   m_Layer: 0
-  m_Name: Source star 56
+  m_Name: SourceStar56
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5501,7 +5501,7 @@ GameObject:
   - component: {fileID: 2161707344458287105}
   - component: {fileID: 2106397200290908961}
   m_Layer: 0
-  m_Name: Source star 53
+  m_Name: SourceStar53
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5576,7 +5576,7 @@ GameObject:
   - component: {fileID: 12863884027478553}
   - component: {fileID: 5801197819515109180}
   m_Layer: 0
-  m_Name: Source star 28
+  m_Name: SourceStar28
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5651,7 +5651,7 @@ GameObject:
   - component: {fileID: 323787280097785164}
   - component: {fileID: 922279841622387545}
   m_Layer: 0
-  m_Name: Source star 42
+  m_Name: SourceStar42
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5726,7 +5726,7 @@ GameObject:
   - component: {fileID: 5505790943001202858}
   - component: {fileID: 2277483018346554091}
   m_Layer: 0
-  m_Name: Source star 46
+  m_Name: SourceStar46
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5801,7 +5801,7 @@ GameObject:
   - component: {fileID: 1483025853111486943}
   - component: {fileID: 2042493959602742726}
   m_Layer: 0
-  m_Name: Source star 19
+  m_Name: SourceStar19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5876,7 +5876,7 @@ GameObject:
   - component: {fileID: 6343106604412873980}
   - component: {fileID: 734252619219199968}
   m_Layer: 0
-  m_Name: Source star 70
+  m_Name: SourceStar70
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5951,7 +5951,7 @@ GameObject:
   - component: {fileID: 628268327991723196}
   - component: {fileID: 4348590290747617628}
   m_Layer: 0
-  m_Name: Source star 12
+  m_Name: SourceStar12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6026,7 +6026,7 @@ GameObject:
   - component: {fileID: 436655068086014304}
   - component: {fileID: 7005961661665209995}
   m_Layer: 0
-  m_Name: Source star 67
+  m_Name: SourceStar67
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6101,7 +6101,7 @@ GameObject:
   - component: {fileID: 4472521488901640603}
   - component: {fileID: 151993034989876581}
   m_Layer: 0
-  m_Name: Source star 20
+  m_Name: SourceStar20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6176,7 +6176,7 @@ GameObject:
   - component: {fileID: 4794058107379715245}
   - component: {fileID: 4924827873904899714}
   m_Layer: 0
-  m_Name: Source star 17
+  m_Name: SourceStar17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6251,7 +6251,7 @@ GameObject:
   - component: {fileID: 5459332984786906225}
   - component: {fileID: 6407729438321028385}
   m_Layer: 0
-  m_Name: Source star 40
+  m_Name: SourceStar40
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6326,7 +6326,7 @@ GameObject:
   - component: {fileID: 8690323045697813455}
   - component: {fileID: 7408919756636975063}
   m_Layer: 0
-  m_Name: Source star 61
+  m_Name: SourceStar61
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6401,7 +6401,7 @@ GameObject:
   - component: {fileID: 3444442920747152917}
   - component: {fileID: 6653242374185915476}
   m_Layer: 0
-  m_Name: Source star 30
+  m_Name: SourceStar30
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6476,7 +6476,7 @@ GameObject:
   - component: {fileID: 2290279518253086647}
   - component: {fileID: 8335545074175914233}
   m_Layer: 0
-  m_Name: Source star 77
+  m_Name: SourceStar77
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6551,7 +6551,7 @@ GameObject:
   - component: {fileID: 3099298870162879289}
   - component: {fileID: 2441044340109006971}
   m_Layer: 0
-  m_Name: Source star 59
+  m_Name: SourceStar59
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6760,7 +6760,7 @@ GameObject:
   - component: {fileID: 7486233725389282946}
   - component: {fileID: 4278426545291030857}
   m_Layer: 0
-  m_Name: Original64 frame blue base
+  m_Name: Origina64FraBlBaC82A
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

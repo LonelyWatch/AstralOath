@@ -21,7 +21,7 @@ namespace AstralOath.Client.Home
                 throw new InvalidDataException("Incomplete attendance calendar.");
             var map=view.Map;
             var panels=new UIPanelBase.Panels(scope.Token);
-            var icons=art.icons.ToDictionary(icon=>icon.name,StringComparer.Ordinal);
+            var icons=art.icons.ToDictionary(icon=>SourceAssetKey.Of(icon),StringComparer.Ordinal);
             var tooltip=map.Require<BindingMap>("itemTooltip");
             var effect=map.Require<MerurinClaimEffect>("claimEffect");
             RectTransform claimedItem = null;

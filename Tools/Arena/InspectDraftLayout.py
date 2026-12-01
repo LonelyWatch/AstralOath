@@ -1,5 +1,17 @@
 """Audit authored Cocos Studio draft geometry without modifying the source archive."""
 from __future__ import annotations
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import hashlib
@@ -132,12 +144,12 @@ def contact_sheet(source, destination):
     draw = ImageDraw.Draw(sheet)
     for i, name in enumerate(CONTACT_ASSETS):
         x, y = i % cols * width, i // cols * height
-        with Image.open(source / name) as raw:
+        with Image.open(__name_paths.read_path(source / name)) as raw:
             picture = raw.convert("RGBA")
             draw.text((x + 7, y + 6), f"{Path(name).name}  {raw.width}x{raw.height}", fill="#E6EBF3")
             scaled = ImageOps.contain(picture, (width - 16, height - 29), Image.Resampling.LANCZOS)
             sheet.paste(scaled, (x + (width - scaled.width) // 2, y + 22 + (height - 29 - scaled.height) // 2), scaled)
-    sheet.save(destination, quality=94)
+    sheet.save(__name_paths.write_path(destination), quality=94)
 
 
 def main():
@@ -150,7 +162,7 @@ def main():
     output = args.output.resolve()
     if output.is_relative_to(source):
         raise ValueError("Audit output must stay outside the original resource tree.")
-    output.mkdir(parents=True, exist_ok=True)
+    __name_paths.write_path(output).mkdir(parents=True, exist_ok=True)
     report = {
         "schemaVersion": 1,
         "coordinateSystem": "Cocos local coordinates, Y upward, geometry authored before runtime adjustments",
@@ -158,9 +170,9 @@ def main():
     }
     for name in LAYOUTS:
         relative = f"wnd/{name}.csb"
-        data = (source / relative).read_bytes()
+        data = (__name_paths.read_path(source / relative)).read_bytes()
         report["layouts"].append({"source": relative, "sourceSha256": hashlib.sha256(data).hexdigest(), **Csb(data).extract()})
-    (output / "native-bp-layout.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+    (__name_paths.write_path(output / "native-bp-layout.json")).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                                 encoding="utf-8", newline="\n")
     contact_sheet(source, output / "native-bp-assets.jpg")
     print(f"Audited {len(LAYOUTS)} original layouts and {len(CONTACT_ASSETS)} native art files.")

@@ -27,7 +27,7 @@ namespace AstralOath.Client.Home
         {
             ringShader=promotionRingShader;
             inversePortraitRadius=1f/camera.orthographicSize;
-            root=new GameObject("hero_enchant_circle"){layer=parent.gameObject.layer};
+            root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("hero_enchant_circle")){layer=parent.gameObject.layer};
             root.transform.SetParent(parent,false);
             Vector3 center=camera.transform.localPosition;
             root.transform.localPosition=new Vector3(center.x,center.y+camera.orthographicSize*.035f,1);
@@ -38,7 +38,7 @@ namespace AstralOath.Client.Home
             previewScale=root.transform.localScale;
             var native=new SkeletonPlayerSource(art.skeleton.text,art.atlas.text,new Dictionary<string,Texture2D>{
                 ["hero_enchant_circle.sct"]=art.page},true,.01f);
-            var spine=new GameObject("Original magic circle"){layer=root.layer};
+            var spine=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Original magic circle")){layer=root.layer};
             spine.transform.SetParent(root.transform,false);
             spine.transform.localScale=Vector3.one*1.48f;
             try

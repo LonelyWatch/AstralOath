@@ -1,3 +1,6 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
 using System.Collections;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -14,11 +17,11 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ConfirmPrefabPlaysOnCanvasWhenButtonCloses()
         {
-            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Game/Common/Res/Prefab/ConfirmButton.prefab");
             Assert.That(prefab, Is.Not.Null);
-            var canvas = new GameObject("Confirmation owner", typeof(Canvas));
-            var system = new GameObject("Confirmation events", typeof(EventSystem), typeof(AudioListener));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Confirmation owner"), typeof(Canvas));
+            var system = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Confirmation events"), typeof(EventSystem), typeof(AudioListener));
             try
             {
                 var item = Object.Instantiate(prefab, canvas.transform);
@@ -46,8 +49,8 @@ namespace AstralOath.Client.Tests
         {
             var pressType = System.Type.GetType("AstralOath.Client.Common.GameLongPress, AstralOath.Client.Common");
             Assert.That(pressType, Is.Not.Null, "A shared mouse/touch hold recognizer must be installed.");
-            var input = new GameObject("Hold event system", typeof(EventSystem));
-            var obj = new GameObject("Skill", typeof(RectTransform), typeof(Image), typeof(GameButton), pressType);
+            var input = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Hold event system"), typeof(EventSystem));
+            var obj = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skill"), typeof(RectTransform), typeof(Image), typeof(GameButton), pressType);
             try
             {
                 var system = input.GetComponent<EventSystem>();

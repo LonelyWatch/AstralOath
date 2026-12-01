@@ -1,4 +1,16 @@
 """Minimal, reproducible Mail imports from the read-only original archive."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 from pathlib import Path
 import hashlib,json,re,struct,shutil,uuid,sys,subprocess,plistlib
 from io import BytesIO
@@ -13,7 +25,7 @@ ART.update({'art3_1':'item_arti/icon_art3_1.png','weapon':'item/icon_eq_weapon_a
 BORDERS={'_box_big_blue':(24,24,24,24),'_bar_24':(22,4,38,4),'_bar_23':(30,4,30,4),'_bar_2':(32,4,32,4),'renew_popup_bg_2_alpha':(0,30,0,30),'_btn_blue_r_3':(100,63,99,64),'_btn_blue_r_p_3':(100,63,99,64),'_btn_gold_r_2':(100,63,99,64),'_btn_gold_r_p_2':(100,63,99,64),'_box_popup':(44,48,48,44),'_box_r_list':(21,21,21,21),'_btn_green_r':(30,14,30,12),'_btn_green_r_p':(30,14,30,12),'_btn_white_r_p':(30,14,30,12),'_btn_blue_r_2':(30,14,30,12),'_btn_blue_r_p_2':(30,14,30,12),'_box_black_white':(30,30,30,30),'_cm_popnoti_bg':(50,0,50,0)}
 AUDIO={'MailOpen':'ui-main_hud-btn_mail_0.wav','SingleReward':'ui-gain_rare_0.wav','BundleReward':'ui-price_clear_0.wav','RewardTitle':'effect-uieff_msgbox_title_0.wav'}
 BORDERS['_notification_num']=(13,9,15,9)
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def sha(p):return hashlib.sha256(__name_paths.read_path(p).read_bytes()).hexdigest()
 def guid(p):return uuid.uuid5(uuid.NAMESPACE_URL,'AstralOath/'+p.relative_to(ROOT).as_posix()).hex
 
 def raster_effect_frames(frames,atlases,width=1024,height=192):
@@ -42,12 +54,12 @@ def raster_effect_frames(frames,atlases,width=1024,height=192):
 def import_effects(template):
  import numpy as np
  from PIL import Image
- sys.path.insert(0,str(ROOT/'Tools/CharacterAssets'))
+ sys.path.insert(0,str(__name_paths.read_path(str(ROOT/'Tools/CharacterAssets'))))
  from convert import decode_scsp,decode_sct
- scratch=ROOT/'.artifacts/mail-system-review/effect-bake';scratch.mkdir(parents=True,exist_ok=True)
+ scratch=ROOT/'.artifacts/mail-system-review/effect-bake';__name_paths.write_path(scratch).mkdir(parents=True,exist_ok=True)
  source=RAW/'effect';name='uieff_msgbox_title'
- skeleton,_=decode_scsp((source/(name+'.scsp')).read_bytes())
- (scratch/'spine.json').write_text(json.dumps(skeleton),encoding='utf8')
+ skeleton,_=decode_scsp((__name_paths.read_path(source/(name+'.scsp'))).read_bytes())
+ (__name_paths.write_path(scratch/'spine.json')).write_text(json.dumps(skeleton),encoding='utf8')
  program=r"""using System.Text.Json;
 using AstralOath.ThirdParty.Spine38;
 var atlas=new Atlas(args[1],new NoTexture());
@@ -55,26 +67,26 @@ var data=new SkeletonJson(atlas){Scale=.20f}.ReadSkeletonData(args[0]);var sk=ne
 for(int f=0;f<24;f++){sk.SetToSetupPose();anim.Apply(sk,-1,f/30f,false,null,1,MixBlend.Setup,MixDirection.In);sk.UpdateWorldTransform();var layers=new List<object>();foreach(var s in sk.DrawOrder){if(s.Attachment is not RegionAttachment r)throw new InvalidDataException("Expected native region attachment");float[] xy=new float[8];r.ComputeWorldVertices(s.Bone,xy,0);layers.Add(new{xy,uv=r.UVs,tri=new[]{0,1,2,2,3,0},color=new[]{s.R*r.R,s.G*r.G,s.B*r.B,s.A*r.A},add=s.Data.BlendMode==BlendMode.Additive});}frames.Add(layers);}File.WriteAllText(args[2],JsonSerializer.Serialize(frames));
 class NoTexture:TextureLoader{public void Load(AtlasPage p,string path){} public void Unload(object t){}}
 """
- (scratch/'Program.cs').write_text(program,encoding='utf8')
- (scratch/'Skin.cs').write_text((ROOT/'Packages/com.astraloath.spine38/Runtime/Skin.cs').read_text().replace('OrderedDictionary<','AstralOath.ThirdParty.Spine38.Collections.OrderedDictionary<'))
- (scratch/'Bake.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include="Program.cs"/><Compile Include="Skin.cs"/><Compile Include="../../../Packages/com.astraloath.spine38/Runtime/**/*.cs" Exclude="../../../Packages/com.astraloath.spine38/Runtime/Skin.cs"/></ItemGroup></Project>')
+ (__name_paths.write_path(scratch/'Program.cs')).write_text(program,encoding='utf8')
+ (__name_paths.write_path(scratch/'Skin.cs')).write_text((__name_paths.read_path(ROOT/'Packages/com.astraloath.spine38/Runtime/Skin.cs')).read_text().replace('OrderedDictionary<','AstralOath.ThirdParty.Spine38.Collections.OrderedDictionary<'))
+ (__name_paths.write_path(scratch/'Bake.csproj')).write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include="Program.cs"/><Compile Include="Skin.cs"/><Compile Include="../../../Packages/com.astraloath.spine38/Runtime/**/*.cs" Exclude="../../../Packages/com.astraloath.spine38/Runtime/Skin.cs"/></ItemGroup></Project>')
  subprocess.run([str(ROOT/'.tools/dotnet/dotnet.exe'),'run','--project',str(scratch/'Bake.csproj'),'--',str(scratch/'spine.json'),str(source/(name+'.atlas')),str(scratch/'frames.json')],check=True,stdout=subprocess.DEVNULL)
- page,_=decode_sct((source/(name+'.sct')).read_bytes());atlas=np.asarray(page.convert('RGBA'),np.float32)/255
- sheet=raster_effect_frames(json.loads((scratch/'frames.json').read_text()),[atlas])
- path=OUT/'Textures/RewardTitleFrames.png';sheet.save(path)
- pulse=(ROOT/'Assets/Game/Common/Res/Textures/UiTouchPulse.png.meta').read_text();pulse=re.sub(r'^guid: .*$', 'guid: '+guid(path),pulse,flags=re.M);pulse=re.sub(r'maxTextureSize: 2048','maxTextureSize: 4096',pulse);pulse=re.sub(r'textureFormat: -1','textureFormat: 4',pulse);pulse=re.sub(r'textureCompression: 1','textureCompression: 0',pulse);pulse=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',pulse,flags=re.M);Path(str(path)+'.meta').write_text(pulse,newline='\n')
+ page,_=decode_sct((__name_paths.read_path(source/(name+'.sct'))).read_bytes());atlas=np.asarray(page.convert('RGBA'),np.float32)/255
+ sheet=raster_effect_frames(json.loads((__name_paths.read_path(scratch/'frames.json')).read_text()),[atlas])
+ path=OUT/'Textures/RewardTitleFrames.png';sheet.save(__name_paths.write_path(path))
+ pulse=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Textures/UiTouchPulse.png.meta')).read_text();pulse=re.sub(r'^guid: .*$', 'guid: '+guid(path),pulse,flags=re.M);pulse=re.sub(r'maxTextureSize: 2048','maxTextureSize: 4096',pulse);pulse=re.sub(r'textureFormat: -1','textureFormat: 4',pulse);pulse=re.sub(r'textureCompression: 1','textureCompression: 0',pulse);pulse=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',pulse,flags=re.M);__name_paths.write_path(Path(str(path)+'.meta')).write_text(pulse,newline='\n')
  rows=[dict(id='RewardTitleFrames',sources=[dict(path='effect/'+name+ext,sha256=sha(source/(name+ext)))for ext in ['.cfx','.scsp','.sct','.atlas']],path=path.relative_to(ROOT).as_posix(),sha256=sha(path),frames=24,fps=30,cell=[1024,192],layout=[4,6],sourceScale=.20,sampleTimes=[i/30 for i in range(24)])]
  for n in ['zodiac_star1','pati_03']:
-  src=RAW/'particle'/(n+'.sct');im,_=decode_sct(src.read_bytes());dst=OUT/'Textures'/('fx_'+n+'.png');im.save(dst)
-  meta=re.sub(r'^guid: .*$','guid: '+guid(dst),template,flags=re.M);meta=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: 0, y: 0, z: 0, w: 0}',meta,flags=re.M);meta=re.sub(r'    textureFormat: -1','    textureFormat: 4',meta);meta=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',meta,flags=re.M);meta=meta.replace('sRGBTexture: 1','sRGBTexture: 0');Path(str(dst)+'.meta').write_text(meta,newline='\n')
+  src=RAW/'particle'/(n+'.sct');im,_=decode_sct(__name_paths.read_path(src).read_bytes());dst=OUT/'Textures'/('fx_'+n+'.png');im.save(__name_paths.write_path(dst))
+  meta=re.sub(r'^guid: .*$','guid: '+guid(dst),template,flags=re.M);meta=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: 0, y: 0, z: 0, w: 0}',meta,flags=re.M);meta=re.sub(r'    textureFormat: -1','    textureFormat: 4',meta);meta=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',meta,flags=re.M);meta=meta.replace('sRGBTexture: 1','sRGBTexture: 0');__name_paths.write_path(Path(str(dst)+'.meta')).write_text(meta,newline='\n')
   rows.append(dict(id='fx_'+n,source='particle/'+n+'.sct',sha256=sha(src),path=dst.relative_to(ROOT).as_posix(),outputSha256=sha(dst)))
- particle=source/'ui_reward_popup_pati_blue_copy.particle';j=plistlib.loads(particle.read_bytes());fields=['emissionRate','duration','emitterType','particleLifespan','particleLifespanVariance','sourcePositionx','sourcePositiony','sourcePositionVariancex','sourcePositionVariancey','maxRadius','maxRadiusVariance','minRadius','minRadiusVariance','angle','angleVariance','speed','speedVariance','gravityx','gravityy','startParticleSize','startParticleSizeVariance','finishParticleSize','finishParticleSizeVariance','rotationStart','rotationStartVariance'];code='// Generated by Tools/Mail/ImportMailAssets.py from ui_reward_popup_pati_blue_copy.particle; do not edit.\nnamespace AstralOath.Client.Mail { internal static class MailEffectParticleData { internal static readonly float[][] Emitters = {\n'+''.join('new float[]{'+','.join(format(float(e[k]),'.9g')+'f' for k in fields)+'},\n'for e in j['emitters'])+'}; } }\n';(ROOT/'Assets/Game/Modules/Mail/Scripts/MailEffectParticleData.Generated.cs').write_text(code);(OUT/'reward-particles.json').write_text(json.dumps(j,indent=2)+'\n');rows.append(dict(id='reward-particles',source='effect/'+particle.name,sha256=sha(particle)))
- src=RAW/'story/bg/img_event_3000days_1.webp';dst=OUT/'Textures/cover_gm_gift.png';Image.open(src).convert('RGBA').save(dst)
- meta=re.sub(r'^guid: .*$','guid: '+guid(dst),template,flags=re.M);meta=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: 0, y: 0, z: 0, w: 0}',meta,flags=re.M);meta=meta.replace('maxTextureSize: 2048','maxTextureSize: 4096').replace('    textureFormat: -1','    textureFormat: 4');meta=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',meta,flags=re.M);Path(str(dst)+'.meta').write_text(meta,newline='\n');rows.append(dict(id='cover_gm_gift',source='story/bg/img_event_3000days_1.webp',sha256=sha(src),path=dst.relative_to(ROOT).as_posix(),size=[2400,1080],outputSha256=sha(dst)))
+ particle=source/'ui_reward_popup_pati_blue_copy.particle';j=plistlib.loads(__name_paths.read_path(particle).read_bytes());fields=['emissionRate','duration','emitterType','particleLifespan','particleLifespanVariance','sourcePositionx','sourcePositiony','sourcePositionVariancex','sourcePositionVariancey','maxRadius','maxRadiusVariance','minRadius','minRadiusVariance','angle','angleVariance','speed','speedVariance','gravityx','gravityy','startParticleSize','startParticleSizeVariance','finishParticleSize','finishParticleSizeVariance','rotationStart','rotationStartVariance'];code='// Generated by Tools/Mail/ImportMailAssets.py from ui_reward_popup_pati_blue_copy.particle; do not edit.\nnamespace AstralOath.Client.Mail { internal static class MailEffectParticleData { internal static readonly float[][] Emitters = {\n'+''.join('new float[]{'+','.join(format(float(e[k]),'.9g')+'f' for k in fields)+'},\n'for e in j['emitters'])+'}; } }\n';(__name_paths.write_path(ROOT/'Assets/Game/Modules/Mail/Scripts/MailEffectParticleData.Generated.cs')).write_text(code);(__name_paths.write_path(OUT/'reward-particles.json')).write_text(json.dumps(j,indent=2)+'\n');rows.append(dict(id='reward-particles',source='effect/'+particle.name,sha256=sha(particle)))
+ src=RAW/'story/bg/img_event_3000days_1.webp';dst=OUT/'Textures/cover_gm_gift.png';Image.open(__name_paths.read_path(src)).convert('RGBA').save(__name_paths.write_path(dst))
+ meta=re.sub(r'^guid: .*$','guid: '+guid(dst),template,flags=re.M);meta=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: 0, y: 0, z: 0, w: 0}',meta,flags=re.M);meta=meta.replace('maxTextureSize: 2048','maxTextureSize: 4096').replace('    textureFormat: -1','    textureFormat: 4');meta=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',meta,flags=re.M);__name_paths.write_path(Path(str(dst)+'.meta')).write_text(meta,newline='\n');rows.append(dict(id='cover_gm_gift',source='story/bg/img_event_3000days_1.webp',sha256=sha(src),path=dst.relative_to(ROOT).as_posix(),size=[2400,1080],outputSha256=sha(dst)))
  # CFX explicitly selects these two Spine3.8 sources and intro/loop animations.
  single_names=['item_get_panel_1','item_get_panel_eff_1'];pages=[]
  for stem in single_names:
-  document,_=decode_scsp((source/(stem+'.scsp')).read_bytes());(scratch/(stem+'.json')).write_text(json.dumps(document),encoding='utf8');page,_=decode_sct((source/(stem+'.sct')).read_bytes());pages.append(np.asarray(page.convert('RGBA'),np.float32)/255)
+  document,_=decode_scsp((__name_paths.read_path(source/(stem+'.scsp'))).read_bytes());(__name_paths.write_path(scratch/(stem+'.json'))).write_text(json.dumps(document),encoding='utf8');page,_=decode_sct((__name_paths.read_path(source/(stem+'.sct'))).read_bytes());pages.append(np.asarray(page.convert('RGBA'),np.float32)/255)
  single_program=r"""using System.Text.Json;
 using AstralOath.ThirdParty.Spine38;
 var all=new List<(Skeleton sk,Animation intro,Animation loop)>();
@@ -82,42 +94,42 @@ for(int i=0;i<2;i++){var at=new Atlas(args[i*2+1],new NoTexture());var data=new 
 var output=new List<object>();for(int frame=0;frame<64;frame++){var layers=new List<object>();for(int page=0;page<all.Count;page++){var item=all[page];var sk=item.sk;float t=frame/30f;sk.SetToSetupPose();if(item.intro!=null)item.intro.Apply(sk,-1,Math.Min(t,item.intro.Duration),false,null,1,MixBlend.Setup,MixDirection.In);if(item.loop!=null&&t>item.intro.Duration)item.loop.Apply(sk,-1,t-item.intro.Duration,true,null,1,MixBlend.Replace,MixDirection.In);sk.UpdateWorldTransform();var clipper=new SkeletonClipping();foreach(var slot in sk.DrawOrder){if(slot.Attachment is ClippingAttachment mask){clipper.ClipStart(slot,mask);continue;}float[] xy,uv;int[] tri;float r,g,b,a;if(slot.Attachment==null)continue;if(slot.Attachment is RegionAttachment region){xy=new float[8];uv=region.UVs;tri=new[]{0,1,2,2,3,0};region.ComputeWorldVertices(slot.Bone,xy,0);r=region.R;g=region.G;b=region.B;a=region.A;}else if(slot.Attachment is MeshAttachment mesh){uv=mesh.UVs;xy=new float[uv.Length];tri=mesh.Triangles;mesh.ComputeWorldVertices(slot,0,mesh.WorldVerticesLength,xy,0,2);r=mesh.R;g=mesh.G;b=mesh.B;a=mesh.A;}else throw new InvalidDataException("Unknown native banner attachment");if(clipper.IsClipping){clipper.ClipTriangles(xy,xy.Length,tri,tri.Length,uv);xy=clipper.ClippedVertices.Items.Take(clipper.ClippedVertices.Count).ToArray();uv=clipper.ClippedUVs.Items.Take(clipper.ClippedUVs.Count).ToArray();tri=clipper.ClippedTriangles.Items.Take(clipper.ClippedTriangles.Count).ToArray();}layers.Add(new{xy,uv,tri,color=new[]{slot.R*r,slot.G*g,slot.B*b,slot.A*a},add=slot.Data.BlendMode==BlendMode.Additive,page});clipper.ClipEnd(slot);}}output.Add(layers);}File.WriteAllText(args[4],JsonSerializer.Serialize(output));
 class NoTexture:TextureLoader{public void Load(AtlasPage p,string path){}public void Unload(object t){}}
 """
- (scratch/'Single.cs').write_text(single_program,encoding='utf8');(scratch/'Single.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include="Single.cs"/><Compile Include="Skin.cs"/><Compile Include="../../../Packages/com.astraloath.spine38/Runtime/**/*.cs" Exclude="../../../Packages/com.astraloath.spine38/Runtime/Skin.cs"/></ItemGroup></Project>')
+ (__name_paths.write_path(scratch/'Single.cs')).write_text(single_program,encoding='utf8');(__name_paths.write_path(scratch/'Single.csproj')).write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include="Single.cs"/><Compile Include="Skin.cs"/><Compile Include="../../../Packages/com.astraloath.spine38/Runtime/**/*.cs" Exclude="../../../Packages/com.astraloath.spine38/Runtime/Skin.cs"/></ItemGroup></Project>')
  arguments=[str(ROOT/'.tools/dotnet/dotnet.exe'),'run','--project',str(scratch/'Single.csproj'),'--']
  for stem in single_names:arguments.extend([str(scratch/(stem+'.json')),str(source/(stem+'.atlas'))])
  arguments.append(str(scratch/'single-frames.json'));subprocess.run(arguments,check=True,stdout=subprocess.DEVNULL)
- path=ROOT/'Assets/Game/Common/Res/SingleItemReward/SingleRewardFrames.png';path.parent.mkdir(parents=True,exist_ok=True);raster_effect_frames(json.loads((scratch/'single-frames.json').read_text()),pages,768,192).save(path)
- single_meta=re.sub(r'^guid: .*$','guid: 2541e29b5dbb58759159550eb674bb7f',pulse,flags=re.M);Path(str(path)+'.meta').write_text(single_meta,newline='\n')
+ path=ROOT/'Assets/Game/Common/Res/SingleItemReward/SingleRewardFrames.png';__name_paths.write_path(path.parent).mkdir(parents=True,exist_ok=True);raster_effect_frames(json.loads((__name_paths.read_path(scratch/'single-frames.json')).read_text()),pages,768,192).save(__name_paths.write_path(path))
+ single_meta=re.sub(r'^guid: .*$','guid: 2541e29b5dbb58759159550eb674bb7f',pulse,flags=re.M);__name_paths.write_path(Path(str(path)+'.meta')).write_text(single_meta,newline='\n')
  rows.append(dict(id='SingleRewardFrames',sources=[dict(path='effect/'+stem+ext,sha256=sha(source/(stem+ext)))for stem in single_names for ext in ['.scsp','.sct','.atlas']]+[dict(path='effect/'+stem+'.cfx',sha256=sha(source/(stem+'.cfx')))for stem in ['item_get_panel','item_get_panel_eff']],path=path.relative_to(ROOT).as_posix(),sha256=sha(path),frames=64,fps=30,cell=[768,192],layout=[4,16],sourceScale=.51,sampleTimes=[i/30 for i in range(64)]))
  return rows
 def main():
  from ImportSingleItemRewardAssets import migrate_legacy_assets
  migrate_legacy_assets()
- template=(ROOT/'Assets/Game/Common/Res/Textures/InventoryButtons/_btn_green.png.meta').read_text()
+ template=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Textures/InventoryButtons/_btn_green.png.meta')).read_text()
  rows=[]
  for name,relative in ART.items():
-  src=RAW/relative;dst=OUT/'Textures'/(name+'.png');dst.parent.mkdir(parents=True,exist_ok=True)
-  if not src.is_file(): raise FileNotFoundError(src)
-  shutil.copyfile(src,dst)
-  w,h=struct.unpack('>II',src.read_bytes()[16:24]);border=BORDERS.get(name,(0,0,0,0))
+  src=RAW/relative;dst=OUT/'Textures'/(name+'.png');__name_paths.write_path(dst.parent).mkdir(parents=True,exist_ok=True)
+  if not __name_paths.read_path(src).is_file(): raise FileNotFoundError(src)
+  shutil.copyfile(__name_paths.read_path(src),__name_paths.write_path(dst))
+  w,h=struct.unpack('>II',__name_paths.read_path(src).read_bytes()[16:24]);border=BORDERS.get(name,(0,0,0,0))
   meta=template;mp=Path(str(dst)+'.meta')
-  identifier=re.search(r'^guid: (\w+)',mp.read_text(),re.M)[1] if mp.exists() else guid(dst)
+  identifier=re.search(r'^guid: (\w+)',__name_paths.read_path(mp).read_text(),re.M)[1] if __name_paths.read_path(mp).exists() else guid(dst)
   meta=re.sub(r'^guid: .*$', 'guid: '+identifier,meta,flags=re.M)
   meta=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: %s, y: %s, z: %s, w: %s}'%border,meta,flags=re.M)
   meta=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',meta,flags=re.M)
   meta=re.sub(r'    textureFormat: -1','    textureFormat: 4',meta)
-  mp.write_text(meta,newline='\n')
+  __name_paths.write_path(mp).write_text(meta,newline='\n')
   rows.append(dict(id=name,source=relative,sha256=sha(src),path=dst.relative_to(ROOT).as_posix(),size=[w,h],border=border))
- audio_template=(ROOT/'Assets/Game/Common/Res/Sounds/UiRosterScroll.wav.meta').read_text()
+ audio_template=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Sounds/UiRosterScroll.wav.meta')).read_text()
  for name,source in AUDIO.items():
-  src=ROOT/'.artifacts/mail-reference/1122-audio/sources'/source;dst=OUT/'Sounds'/(name+'.wav');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dst)
+  src=ROOT/'.artifacts/mail-reference/1122-audio/sources'/source;dst=OUT/'Sounds'/(name+'.wav');__name_paths.write_path(dst.parent).mkdir(parents=True,exist_ok=True);shutil.copyfile(__name_paths.read_path(src),__name_paths.write_path(dst))
   meta=re.sub(r'^guid: .*$', 'guid: '+guid(dst),audio_template,flags=re.M)
   meta=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',meta,flags=re.M)
-  Path(str(dst)+'.meta').write_text(meta,newline='\n')
+  __name_paths.write_path(Path(str(dst)+'.meta')).write_text(meta,newline='\n')
   rows.append(dict(id=name,source='sound/ui1.bank event '+source,bankSha256=sha(RAW/'sound/ui1.bank'),sha256=sha(src),path=dst.relative_to(ROOT).as_posix()))
  rows.extend(import_effects(template))
  from ImportSingleItemRewardAssets import main as prepare_single_reward
  prepare_single_reward()
- (OUT/'mail-source.json').write_text(json.dumps(dict(schemaVersion=1,assets=rows,notes='Native mail CSB caps and source hashes. Cover identity: img_event_3000days_1.webp and _frame_s.png, presentation only. Title source Spine sampled without runtime dependency; source particles use local deterministic randomness and calibrated units. Audio actual auditory review pending.'),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+ (__name_paths.write_path(OUT/'mail-source.json')).write_text(json.dumps(dict(schemaVersion=1,assets=rows,notes='Native mail CSB caps and source hashes. Cover identity: img_event_3000days_1.webp and _frame_s.png, presentation only. Title source Spine sampled without runtime dependency; source particles use local deterministic randomness and calibrated units. Audio actual auditory review pending.'),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
  print(f'Imported {len(ART)} PNG + {len(AUDIO)} WAV, source hashes preserved.')
 if __name__=='__main__':main()

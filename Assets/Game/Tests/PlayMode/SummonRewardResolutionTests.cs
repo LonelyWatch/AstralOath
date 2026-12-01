@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -26,10 +34,10 @@ namespace AstralOath.Client.Tests
                 .heroes.Single(row => row.id == "c1004");
             Assert.That(new Vector2Int(hero.page.width, hero.page.height), Is.EqualTo(new Vector2Int(2001, 634)));
             Assert.That(new Vector2Int(hero.modelPage.width, hero.modelPage.height), Is.EqualTo(new Vector2Int(126, 2017)));
-            var camera = new GameObject("Reward test camera", typeof(Camera)).GetComponent<Camera>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Reward test camera"), typeof(Camera)).GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.cullingMask = 1 << 5;
-            var canvas = new GameObject("Reward test canvas", typeof(Canvas)).GetComponent<Canvas>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Reward test canvas"), typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = camera;
             canvas.planeDistance = 1f;

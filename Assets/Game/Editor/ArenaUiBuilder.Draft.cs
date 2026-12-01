@@ -1,3 +1,5 @@
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -72,7 +74,7 @@ namespace AstralOath.Editor
                 string floor = index == 0 ? "hero_config_panelleader" : index == 3 ? "hero_config_panelback" : "hero_config_bg";
                 var map = DraftCard(pad, DraftSprite(floor), null, false, false, true);
                 Add("formation" + index, map);
-                var ring = pad.Find("Floor ring") as RectTransform;
+                var ring = pad.Find(global::AstralOath.Client.Core.NodeLabel.Path("Floor ring")) as RectTransform;
                 Place(ring, (floors[index].x - point.x + 120 - 90.3f) / 240, (190 - (floors[index].y - point.y) - 42.7f) / 240, 180.6f / 240, 85.4f / 240);
                 Place(map.Require<Image>("selection").rectTransform, ring.anchorMin.x, 1 - ring.anchorMax.y, 180.6f / 240, 85.4f / 240);
                 Place(map.Require<Image>("change").rectTransform,

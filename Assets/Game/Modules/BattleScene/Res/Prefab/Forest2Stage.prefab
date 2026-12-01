@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7668824227489647692}
   - component: {fileID: 9174606111569565059}
   m_Layer: 0
-  m_Name: Canopy Left
+  m_Name: CanopyLeft
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95,7 +95,7 @@ GameObject:
   - component: {fileID: 3045352150503643452}
   - component: {fileID: 5465729960057617206}
   m_Layer: 0
-  m_Name: Round Tree Right
+  m_Name: RoundTreeRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179,7 +179,7 @@ GameObject:
   - component: {fileID: 6305132385842725953}
   - component: {fileID: 7407370685284094400}
   m_Layer: 0
-  m_Name: Medium Tree Right
+  m_Name: MediumTreeRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -347,7 +347,7 @@ GameObject:
   - component: {fileID: 723428313043675197}
   - component: {fileID: 8935728755534663425}
   m_Layer: 0
-  m_Name: Distant Shrubs
+  m_Name: DistantShrubs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

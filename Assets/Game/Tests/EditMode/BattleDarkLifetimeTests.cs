@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -17,7 +18,7 @@ namespace AstralOath.Tests
 
         [SetUp] public void Create()
         {
-            root = new GameObject("Source DARK lifetime");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source DARK lifetime"));
             camera = root.AddComponent<Camera>();
             camera.orthographic = true;
             camera.orthographicSize = 5f;
@@ -101,7 +102,7 @@ namespace AstralOath.Tests
         }
 
         private Mesh DarkMesh() => root.GetComponentsInChildren<MeshFilter>()
-            .FirstOrDefault(item => item.name.StartsWith("DARK ", StringComparison.Ordinal))?.sharedMesh;
+            .FirstOrDefault(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("DARK ", StringComparison.Ordinal))?.sharedMesh;
         private float Alpha()
         {
             var mesh = DarkMesh();

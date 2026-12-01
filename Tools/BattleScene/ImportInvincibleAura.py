@@ -1,4 +1,16 @@
 """Import or verify the native persistent Invincible effect."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 from hashlib import sha256
@@ -7,7 +19,7 @@ from pathlib import Path
 import plistlib
 import re
 
-from ImportBattleShieldAura import REPO, guid, json_bytes, decode_scsp, decode_sct
+from ImporBattlShieAuE7A8 import REPO, guid, json_bytes, decode_scsp, decode_sct
 
 STEM = "stse_invincible"
 OUTPUT = REPO / "Assets/Game/Modules/BattleScene/Res/Effects/Invincible"
@@ -45,7 +57,7 @@ def make_payloads(raw):
         raise ValueError("Expected translucent pixels in the native Invincible texture.")
 
     png = BytesIO()
-    image.save(png, format="PNG")
+    image.save(__name_paths.write_path(png), format="PNG")
     payloads = {
         SOURCES[".cfx"]: json_bytes(effect),
         SOURCES[".scsp"]: json_bytes(document),
@@ -70,7 +82,7 @@ def make_payloads(raw):
         "files": [{
             "source": "原始资源/effect/" + STEM + extension,
             "sourceSha256": sha256(raw[extension]).hexdigest(),
-            "asset": name,
+            "asset": __name_paths.asset_path(OUTPUT, name),
             "assetSha256": sha256(payloads[name]).hexdigest(),
         } for extension, name in SOURCES.items()],
     })
@@ -82,7 +94,7 @@ def meta_content(path):
     if path == OUTPUT:
         return header + "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n"
     if path.suffix == ".png":
-        template = TEXTURE_META.read_text(encoding="utf-8-sig")
+        template = __name_paths.read_path(TEXTURE_META).read_text(encoding="utf-8-sig")
         return re.sub(r"guid: [a-f0-9]+", "guid: " + guid(path), template, count=1)
     return header + "TextScriptImporter:\n  externalObjects: {}\n"
 
@@ -95,24 +107,24 @@ def main():
     root = (args.source / "原始资源").resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(root):
         raise ValueError("Read-only sources cannot be overwritten.")
-    raw = {extension: (root / "effect" / (STEM + extension)).read_bytes() for extension in SOURCES}
+    raw = {extension: (__name_paths.read_path(root / "effect" / (STEM + extension))).read_bytes() for extension in SOURCES}
     payloads = make_payloads(raw)
     assets = {OUTPUT / name: data for name, data in payloads.items()}
     metadata = {Path(str(path) + ".meta"): meta_content(path) for path in [OUTPUT, *assets]}
     if args.check:
-        changed = [path.name for path, data in assets.items() if not path.is_file() or path.read_bytes() != data]
+        changed = [path.name for path, data in assets.items() if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != data]
         changed.extend(path.name for path, template in metadata.items()
-                       if not path.is_file() or path.read_text(encoding="utf-8-sig") != template)
+                       if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_text(encoding="utf-8-sig") != template)
         if changed:
             parser.exit(1, "Missing or changed Invincible assets: " + ", ".join(changed) + "\n")
     else:
-        OUTPUT.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(OUTPUT).mkdir(parents=True, exist_ok=True)
         for path, data in assets.items():
-            if not path.is_file() or path.read_bytes() != data:
-                path.write_bytes(data)
+            if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != data:
+                __name_paths.write_path(path).write_bytes(data)
         for path, template in metadata.items():
-            if not path.exists():
-                path.write_text(template, encoding="utf-8")
+            if not __name_paths.read_path(path).exists():
+                __name_paths.write_path(path).write_text(template, encoding="utf-8")
     print(("Verified" if args.check else "Imported") + " the native Invincible aura dependency closure.")
 
 

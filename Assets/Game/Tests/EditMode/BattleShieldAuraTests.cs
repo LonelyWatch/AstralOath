@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -45,8 +46,8 @@ namespace AstralOath.Client.Tests
             var definition = type.GetMethod("Prepare").Invoke(null, new[] { asset, Load<TextAsset>(".cfx.json"), (object)0 });
             var sync = type.GetMethod("Sync");
             var presentation = (IDisposable)Activator.CreateInstance(type, definition, null, null);
-            var actor = new GameObject("Shielded test body");
-            var replacement = new GameObject("Replacement test body");
+            var actor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shielded test body"));
+            var replacement = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Replacement test body"));
             try
             {
                 var body = actor.AddComponent<MeshRenderer>();

@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -139,7 +147,7 @@ namespace AstralOath.Client.Tests
             var page=open.GetAwaiter().GetResult();
             var bag=page.Require<BindingMap>("bagGrowth");
             var picker=page.Require<BindingMap>("bagPotionPicker");
-            Assert.That(picker.Require<Image>("filterGlyph").sprite.name,Is.EqualTo("_sorting2"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(picker.Require<Image>("filterGlyph").sprite),Is.EqualTo("_sorting2"));
             var live=picker.Require<RawImage>("live");
             Assert.That(live.material.GetVector("_RightFade").y,Is.LessThanOrEqualTo(1f),
                 "The portrait must fade before its visible right edge.");
@@ -149,7 +157,7 @@ namespace AstralOath.Client.Tests
                 .GetComponentsInChildren<BindingMap>().Where(row => row.transform.parent==owner.Require<GridLayoutGroup>("grid").transform).ToArray();
             var wallet=mail.SummaryAsync(scope.Token);
             yield return Wait(()=>wallet.IsCompleted,"Wallet did not load.");
-            var header=page.GetComponentsInChildren<BindingMap>(true).Single(h=>h.name==AccountHeader.InstancePrefix+AccountHeaderPage.Bag);
+            var header=page.GetComponentsInChildren<BindingMap>(true).Single(h=>h.name==global::AstralOath.Client.Core.NodeLabel.Format(AccountHeader.InstancePrefix+AccountHeaderPage.Bag));
             var balance=wallet.GetAwaiter().GetResult().balances;
             AccountHeader.Amount(header,"gold",balance.gold);
             AccountHeader.Amount(header,"crystals",balance.crystals);
@@ -159,11 +167,11 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(bag,"tab.growth");
             foreach(var row in Rows(bag))
             {
-                var face=row.Require<RectTransform>("art").Find("Penguin face").GetComponent<BindingMap>();
+                var face=row.Require<RectTransform>("art").Find(global::AstralOath.Client.Core.NodeLabel.Path("Penguin face")).GetComponent<BindingMap>();
                 var visibleIcon=face.gameObject.activeInHierarchy ? face.Require<Image>("portrait") : row.Require<Image>("icon");
                 Assert.That(visibleIcon.isActiveAndEnabled&&visibleIcon.sprite,Is.True,row.name);
             }
-            Assert.That(Rows(bag).First().name,Is.EqualTo("ma_m8031"));
+            Assert.That(Rows(bag).First().name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("ma_m8031")));
             var number=Rows(bag)[0].Require<GameText>("stat");
             Assert.That(number.fontStyle.HasFlag(TMPro.FontStyles.Bold),Is.False);
             yield return Capture("bag-materials",2464,1200);
@@ -173,8 +181,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(bag.Require<Image>("lit."+category).gameObject.activeInHierarchy,Is.True);
                 if(category=="craft")
                 {
-                    var shell=Rows(bag).Single(row=>row.name=="ma_que006");
-                    Assert.That(shell.Require<Image>("icon").sprite.name,Is.EqualTo("ma_que006"));
+                    var shell=Rows(bag).Single(row=>row.name==global::AstralOath.Client.Core.NodeLabel.Format("ma_que006"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(shell.Require<Image>("icon").sprite),Is.EqualTo("ma_que006"));
                     Assert.That(bag.Require<GameText>("name").text,Is.EqualTo("亚图斯阿纳克外壳"));
                     Assert.That(bag.Require<GameText>("category").text,Is.EqualTo("外壳"));
                     Assert.That(bag.Require<GameText>("owned").text,Does.Contain("863"));
@@ -186,7 +194,11 @@ namespace AstralOath.Client.Tests
             var read=heroes.FetchGrowthBagAsync(scope.Token);
             yield return Wait(()=>read.IsCompleted,"Could not read tools.");
             var items=read.GetAwaiter().GetResult().items;
-            var box=Rows(bag).FirstOrDefault(row=>row.name=="sp_herobox_3");
+            var ownedSnapshot=heroes.FetchAsync(scope.Token);
+            yield return Wait(()=>ownedSnapshot.IsCompleted,"Could not read authoritative potion-candidate identities.");
+            var ownedIds=ownedSnapshot.GetAwaiter().GetResult().heroes.Select(hero=>hero.instanceId).ToArray();
+            Assert.That(ownedIds,Is.Not.Empty);
+            var box=Rows(bag).FirstOrDefault(row=>row.name==global::AstralOath.Client.Core.NodeLabel.Format("sp_herobox_3"));
             if(box)
             {
                 ClickVisibleCenter(box,"select");
@@ -196,7 +208,7 @@ namespace AstralOath.Client.Tests
                 inspect.OnPointerDown(cursor);
                 var detail=bag.Require<BindingMap>("itemTooltip");
                 yield return Wait(()=>detail.gameObject.activeInHierarchy && detail.GetComponent<CanvasGroup>().alpha>=.999f,"Box detail did not finish opening.");
-                Assert.That(detail.Require<GameText>("tooltipName").text,Is.EqualTo(items.Single(i=>i.itemId==box.name).name));
+                Assert.That(detail.Require<GameText>("tooltipName").text,Is.EqualTo(items.Single(i=>global::AstralOath.Client.Core.NodeLabel.Format(i.itemId)==box.name).name));
                 yield return Capture("bag-box-tooltip",2464,1200);
                 inspect.OnPointerUp(cursor);
                 yield return Wait(()=>!detail.gameObject.activeInHierarchy,"The previous box tooltip remained after releasing it.");
@@ -205,12 +217,12 @@ namespace AstralOath.Client.Tests
             {
                 var potion=items.Single(item=>item.action==action);
                 Assert.That(potion.quantity,Is.GreaterThan(0),action);
-                ClickVisibleCenter(Rows(bag).Single(r=>r.name==potion.itemId),"select");
+                ClickVisibleCenter(Rows(bag).Single(r=>r.name==global::AstralOath.Client.Core.NodeLabel.Format(potion.itemId)),"select");
                 Assert.That(bag.Require<GameText>("name").text,Is.EqualTo(potion.name));
                 if(action=="ascend")
                 {
                     yield return Capture("bag-tools",2464,1200);
-                    var itemRow=Rows(bag).Single(r=>r.name==potion.itemId);
+                    var itemRow=Rows(bag).Single(r=>r.name==global::AstralOath.Client.Core.NodeLabel.Format(potion.itemId));
                     var itemHold=itemRow.Require<GameButton>("select").GetComponent<GameLongPress>();
                     var itemPointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=9};
                     itemHold.OnPointerDown(itemPointer);
@@ -223,7 +235,7 @@ namespace AstralOath.Client.Tests
                 ClickVisibleCenter(bag,"use");
                 yield return Wait(()=>picker.gameObject.activeSelf && Rows(picker).Length>0,"The potion picker had no eligible heroes.");
                 yield return new WaitForSecondsRealtime(.25f);
-                string originalHero=Rows(picker)[0].name;
+                string originalHero=InstanceIdForRow(Rows(picker)[0].name,ownedIds);
                 var beforeCancel=heroes.FetchGrowthAsync(originalHero,scope.Token);
                 yield return Wait(()=>beforeCancel.IsCompleted,"Cancel fixture could not load.");
                 ClickVisibleCenter(picker,"cancel");
@@ -248,23 +260,23 @@ namespace AstralOath.Client.Tests
                 yield return Wait(()=>filter.gameObject.activeInHierarchy && filter.GetComponent<CanvasGroup>()?.alpha>=.999f,
                     "Potion filter did not finish opening.");
                 var elements=filter.Require<BindingMap>("element").Require<RectTransform>("options");
-                ClickVisibleCenter(elements.Find("dark").GetComponent<BindingMap>(),"button");
+                ClickVisibleCenter(elements.Find(global::AstralOath.Client.Core.NodeLabel.Path("dark")).GetComponent<BindingMap>(),"button");
                 Assert.That(Rows(picker).Length,Is.EqualTo(0),"No eligible fixture hero has the dark element.");
-                ClickVisibleCenter(elements.Find("all").GetComponent<BindingMap>(),"button");
+                ClickVisibleCenter(elements.Find(global::AstralOath.Client.Core.NodeLabel.Path("all")).GetComponent<BindingMap>(),"button");
                 var rarity=filter.Require<BindingMap>("rarity");
                 Assert.That(rarity.gameObject.activeInHierarchy,Is.EqualTo(action=="ascend"));
                 if(action=="ascend")
                 {
                     var options=rarity.Require<RectTransform>("options");
-                    CollectionAssert.AreEqual(new[]{"all","5","4","3","2"},options.Cast<Transform>()
+                    CollectionAssert.AreEqual(new[]{"all","5","4","3","2"}.Select(NodeLabel.Format),options.Cast<Transform>()
                         .Where(t=>t.gameObject.activeInHierarchy).Select(t=>t.name));
-                    Assert.That(rarity.transform.Find("Filter group heading").GetComponent<GameText>().text,Is.EqualTo("级别"));
-                    ClickVisibleCenter(options.Find("2").GetComponent<BindingMap>(),"button");
+                    Assert.That(rarity.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Filter group heading")).GetComponent<GameText>().text,Is.EqualTo("级别"));
+                    ClickVisibleCenter(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("2")).GetComponent<BindingMap>(),"button");
                     Assert.That(Rows(picker),Is.Empty);
-                    ClickVisibleCenter(options.Find("all").GetComponent<BindingMap>(),"button");
-                    ClickVisibleCenter(options.Find("3").GetComponent<BindingMap>(),"button");
+                    ClickVisibleCenter(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("all")).GetComponent<BindingMap>(),"button");
+                    ClickVisibleCenter(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("3")).GetComponent<BindingMap>(),"button");
                     Assert.That(Rows(picker),Has.Length.EqualTo(1));
-                    ClickVisibleCenter(options.Find("all").GetComponent<BindingMap>(),"button");
+                    ClickVisibleCenter(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("all")).GetComponent<BindingMap>(),"button");
                 }
                 else
                 {
@@ -279,10 +291,10 @@ namespace AstralOath.Client.Tests
                 yield return Wait(()=>!filter.gameObject.activeSelf,"Potion filter stayed open.");
                 rows=Rows(picker);
                 ClickVisibleCenter(rows[rows.Length-1],"choose");
-                string heroId=rows[rows.Length-1].name;
+                string heroId=InstanceIdForRow(rows[rows.Length-1].name,ownedIds);
                 var skill=picker.Require<Image>("skill0");
                 var gesture=skill.GetComponent<GameLongPress>();
-                var tooltip=page.transform.Find("Battle Inspection").gameObject;
+                var tooltip=page.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Inspection")).gameObject;
                 var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=8};
                 gesture.OnPointerDown(pointer);gesture.OnPointerUp(pointer);
                 Assert.That(tooltip.activeSelf,Is.False);

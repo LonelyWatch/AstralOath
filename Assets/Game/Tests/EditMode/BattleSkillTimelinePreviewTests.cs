@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +37,7 @@ namespace AstralOath.Tests
             float WhiteAt(float at)
             {
                 type.GetMethod("SeekStage", Instance).Invoke(session, new object[] { at });
-                var overlay = camera.transform.Find("DARK wh");
+                var overlay = camera.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("DARK wh"));
                 return overlay ? overlay.GetComponent<MeshFilter>().sharedMesh.colors[0].a : 0f;
             }
             Assert.That(WhiteAt(reveal - .017f), Is.GreaterThan(.98f), "Cover the old backdrop before changing the camera.");
@@ -81,7 +83,7 @@ namespace AstralOath.Tests
             var scene = (Scene)type.GetField("scene", Instance).GetValue(session);
             void Seek(float at) => type.GetMethod("SeekStage", Instance).Invoke(session, new object[] { at });
             bool HasGate() => scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MeshRenderer>())
-                .Any(renderer => renderer.name == "iseria_skill_03_gateopen");
+                .Any(renderer => renderer.name == global::AstralOath.Client.Core.NodeLabel.Format("iseria_skill_03_gateopen"));
             var original = camera.targetTexture;
             var target = RenderTexture.GetTemporary(width, 540, 24, RenderTextureFormat.ARGB32);
             var previous = RenderTexture.active;
@@ -186,7 +188,7 @@ namespace AstralOath.Tests
             var seek = type.GetMethod("SeekStage", Instance);
             seek.Invoke(session, new object[] { cutin.At + .015f });
             var sword = world.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<MeshRenderer>())
-                .Single(r => r.name == "iseria_skill_03_final_front").transform;
+                .Single(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format("iseria_skill_03_final_front")).transform;
             float initialY = sword.position.y, initialScale = Mathf.Abs(sword.lossyScale.x);
             seek.Invoke(session, new object[] { cutin.At + .68f });
             float settledScale = Mathf.Abs(sword.lossyScale.x);
@@ -411,7 +413,7 @@ namespace AstralOath.Tests
                 method.Invoke(session, new object[] { "c1015", "c_baal_skill_01", graph.text, "c1001", flip, false, false, false, true });
                 var recipients = (Component[])type.GetField("recipients", Instance).GetValue(session);
                 Assert.That(recipients, Has.Length.EqualTo(2));
-                Assert.That(recipients.All(actor => actor.transform.parent.parent.name == (flip ? "Allies" : "Enemies")), Is.True);
+                Assert.That(recipients.All(actor => actor.transform.parent.parent.name == global::AstralOath.Client.Core.NodeLabel.Format((flip ? "Allies" : "Enemies"))), Is.True);
                 Assert.That(recipients.Select(actor => actor.transform.parent.GetSiblingIndex()), Is.EquivalentTo(new[] { 0, 1 }));
             }
         }
@@ -444,7 +446,7 @@ namespace AstralOath.Tests
                 Assert.That(player.CurrentAnimation, Is.EqualTo(animation));
                 Assert.That(player.Time, Is.EqualTo(.48f).Within(.025f));
                 var sword = effects.GetComponentsInChildren<MeshRenderer>()
-                    .Single(layer => layer.name == "violetto_eff_skill_3_" + phase);
+                    .Single(layer => layer.name == global::AstralOath.Client.Core.NodeLabel.Format("violetto_eff_skill_3_" + phase));
                 Assert.That(sword.transform.lossyScale.x, Is.EqualTo(body.transform.lossyScale.x).Within(.001f),
                     "The rapier arc and caster have independent native motion tracks in one coordinate system.");
                 Assert.That(sword.transform.lossyScale.y, Is.EqualTo(body.transform.lossyScale.y).Within(.001f));
@@ -488,7 +490,7 @@ namespace AstralOath.Tests
                 {
                     var playback = type.GetField("playback", Instance).GetValue(session);
                     var root = (Transform)playback.GetType().GetField("root", Instance).GetValue(playback);
-                    return root.Find("Skill CFX i_terre_skill_01_ball.cfx");
+                    return root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill CFX i_terre_skill_01_ball.cfx"));
                 }
 
                 seek.Invoke(session, new object[] { 1.38f });
@@ -529,7 +531,7 @@ namespace AstralOath.Tests
             {
                 var playback = type.GetField("playback", Instance).GetValue(session);
                 var root = (Transform)playback.GetType().GetField("root", Instance).GetValue(playback);
-                return root.Find("Skill CFX genie_light_skill_01_ball.cfx");
+                return root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill CFX genie_light_skill_01_ball.cfx"));
             }
 
             seek.Invoke(session, new object[] { shot.At + .04f });
@@ -568,7 +570,7 @@ namespace AstralOath.Tests
 
         private sealed class SceneAllocationProbe : IDisposable
         {
-            internal readonly GameObject Object = new GameObject("Preview allocation probe") { hideFlags = HideFlags.HideAndDontSave };
+            internal readonly GameObject Object = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preview allocation probe")) { hideFlags = HideFlags.HideAndDontSave };
 
             public void Dispose() => UnityEngine.Object.DestroyImmediate(Object);
         }

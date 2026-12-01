@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -68,9 +76,9 @@ namespace AstralOath.Client.Tests
             yield return null;
             Assert.That(host.SimulationSnapshot, Is.Null, "Source playback must be isolated from the match Update loop.");
             camera = host.GetComponent<Canvas>().worldCamera;
-            var units = roots.Single(root => root.name == "Units").transform;
-            var allies = units.Find("Allies").GetComponentsInChildren<BattlePreviewActor>();
-            caster = allies.Single(actor => actor.name == "Angelica [c1062]");
+            var units = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
+            caster = allies.Single(actor => actor.name == global::AstralOath.Client.Core.NodeLabel.Format("Angelica [c1062]"));
             controlledActors = units.GetComponentsInChildren<BattlePreviewActor>();
             foreach (var actor in controlledActors) Control.Invoke(actor, null);
             if (solo)
@@ -85,8 +93,8 @@ namespace AstralOath.Client.Tests
             var player = (ISkeletonPlayer)typeof(BattlePreviewActor).GetField("player", PrivateInstance).GetValue(caster);
             Assert.That(player, Is.Not.Null, "The real imported Angelica Spine must be active.");
             var map = HostField<BindingMap>(host, "hud");
-            var hudObjects = new[] { map.transform.Find("Skills").gameObject,
-                map.Require<GameButton>("soulBurn").gameObject, map.transform.Find("Unit Status").gameObject };
+            var hudObjects = new[] { map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject,
+                map.Require<GameButton>("soulBurn").gameObject, map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")).gameObject };
             var hudVisibility = hudObjects.Select(item => item.activeSelf).ToArray();
             Action<bool> visibility = hidden =>
             {
@@ -98,7 +106,7 @@ namespace AstralOath.Client.Tests
                 camera, visibility, HostField<GameObject>(host, "stageBackground")
             });
             stage = PresentationType.GetField("cinematic", PrivateInstance).GetValue(playback);
-            effects = units.Find("Battle Skill Effects");
+            effects = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects"));
             var timing = ((float Impact, float Duration))Begin.Invoke(playback,
                 new object[] { "c_angelica_skill_03", caster, caster, recipients });
             var hits = (IReadOnlyList<float>)PresentationType.GetProperty("HitTimes").GetValue(playback);
@@ -196,7 +204,7 @@ namespace AstralOath.Client.Tests
         private float SourceTime => (float)StageClock.GetValue(playback);
         private float CutinRemaining => (float)stage.GetType().GetProperty("CutinRemainingSeconds").GetValue(stage);
         private int TargetEffectCount() => effects.Cast<Transform>().Count(child => child.gameObject.activeInHierarchy &&
-            child.name == "Skill CFX angelica_skill_03_target.cfx");
+            child.name == global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX angelica_skill_03_target.cfx"));
 
         private void RecordFrame(int frame, float actorTime)
         {
@@ -218,7 +226,7 @@ namespace AstralOath.Client.Tests
             var oldRect = camera.rect;
             float oldAspect = camera.aspect;
             var oldActive = RenderTexture.active;
-            var blur = camera.transform.Find("Battle post-effect camera");
+            var blur = camera.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle post-effect camera"));
             var postCamera = blur ? blur.GetComponent<Camera>() : null;
             // ReleaseDisplay disables the capture immediately, but Unity destroys its GameObject
             // at the end of the frame. A retiring capture is no longer a render pass.

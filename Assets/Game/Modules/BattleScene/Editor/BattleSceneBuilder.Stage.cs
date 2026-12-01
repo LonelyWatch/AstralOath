@@ -1,3 +1,6 @@
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.IO;
 using System.Linq;
@@ -21,7 +24,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static void CreateFormation()
         {
-            var units = new GameObject("Units").transform;
+            var units = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             CreateTeam(Child("Allies", units), false);
             CreateTeam(Child("Enemies", units), true);
         }
@@ -41,7 +44,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static Transform Child(string name, Transform parent)
         {
-            var child = new GameObject(name).transform;
+            var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name)).transform;
             child.SetParent(parent, false);
             return child;
         }
@@ -50,7 +53,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static GameObject CreateForest(string folder, string prefix)
         {
-            var root = new GameObject(folder + "Stage");
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(folder + "Stage"));
             Sprite Layer(int id) => Asset<Sprite>(BackgroundTextures + folder + "/" + prefix + "_" + id + ".png");
             var sky = Layer(11);
             PlaceSprite("Sky", root.transform, sky, 640, 466, 1282, 512, -90);
@@ -73,7 +76,7 @@ namespace AstralOath.Client.BattleScene.Editor
         private static SpriteRenderer PlaceSprite(string name, Transform parent, Sprite sprite, float x, float y,
             float width, float height, int order)
         {
-            var item = new GameObject(name, typeof(SpriteRenderer));
+            var item = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(SpriteRenderer));
             item.transform.SetParent(parent, false);
             item.transform.localPosition = World(x, y);
             var renderer = item.GetComponent<SpriteRenderer>();
@@ -96,7 +99,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 return prefab;
             }
 
-            var root = new GameObject("BattleActor", typeof(BattlePreviewActor));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("BattleActor"), typeof(BattlePreviewActor));
             var shadow = PlaceSprite("Shadow", root.transform, Asset<Sprite>(HudTextures + "UnitShadow.png"), 640, 363, 85, 23, -50);
             using (var actor = new SerializedObject(root.GetComponent<BattlePreviewActor>()))
             {
@@ -117,7 +120,7 @@ namespace AstralOath.Client.BattleScene.Editor
             if (openedHere) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             try
             {
-                var units = scene.GetRootGameObjects().Single(item => item.name == "Units").transform;
+                var units = scene.GetRootGameObjects().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 var sprite = Asset<Sprite>(HudTextures + "UnitShadow.png");
                 var migrations = (from Transform team in units
                                   from Transform slot in team
@@ -128,14 +131,14 @@ namespace AstralOath.Client.BattleScene.Editor
                                   select (actor, legacy)).ToArray();
                 foreach (var (actor, legacy) in migrations)
                 {
-                    if (!actor || !actor.transform.Find("Shadow"))
+                    if (!actor || !actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")))
                         throw new InvalidOperationException($"站位 {legacy.transform.parent.name} 缺少 BattleActor 预制阴影。");
                     if (legacy.transform.childCount != 0 || legacy.GetComponents<Component>().Length != 2)
                         throw new InvalidOperationException($"站位 {legacy.transform.parent.name} 的旧阴影附加了其他对象，请先移到角色预制。");
                 }
                 foreach (var (actor, legacy) in migrations)
                 {
-                    var shadow = actor.transform.Find("Shadow");
+                    var shadow = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow"));
                     using var serialized = new SerializedObject(actor);
                     var oldScale = legacy.transform.localScale;
                     serialized.FindProperty("shadowSizeMultiplier").vector2Value = new Vector2(
@@ -209,7 +212,7 @@ namespace AstralOath.Client.BattleScene.Editor
                     UnityEngine.Object.DestroyImmediate(previous.gameObject);
             }
 
-            actor.gameObject.name = $"{label} [{id}]";
+            actor.gameObject.name = global::AstralOath.Client.Core.NodeLabel.Format($"{label} [{id}]");
             ConfigureHeroActor(actor, id, model);
             var options = new SerializedObject(actor);
             options.FindProperty("faceLeft").boolValue = enemy;

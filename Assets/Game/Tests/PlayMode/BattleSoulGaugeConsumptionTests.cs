@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -52,24 +55,24 @@ namespace AstralOath.Client.Tests
             burn.onClick.Invoke();
             var enemy = host.SimulationSnapshot.Units.First(unit => unit.Slot.Side == BattleSide.Enemy);
             Assert.That(host.TrySelectBattleTarget(enemy.InstanceId), Is.True);
-            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(new[] { "Soul Consume 2" }),
+            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 2")),
                 "The confirmed cost starts the effect before the skill's hit or Cut-in.");
-            var secondSoul = map.transform.Find("Soul Gauge/Soul Indicators/Soul 2");
-            Assert.That(map.transform.Find("Soul Gauge/Soul Indicators/Soul 1").gameObject.activeSelf, Is.True);
+            var secondSoul = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Soul Gauge/Soul Indicators/Soul 2"));
+            Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Soul Gauge/Soul Indicators/Soul 1")).gameObject.activeSelf, Is.True);
             Assert.That(secondSoul.gameObject.activeSelf, Is.False);
             Assert.That(ActiveSlots()[0].position, Is.EqualTo(secondSoul.position));
             yield return new WaitForSecondsRealtime(.25f);
             var slot = ActiveSlots().Single();
             foreach (string name in new[] { "soul_aura", "was_pati_b" })
             {
-                var mesh = slot.Find("HUD particle " + name).GetComponent<MeshFilter>().sharedMesh;
+                var mesh = slot.Find(global::AstralOath.Client.Core.NodeLabel.Path("HUD particle " + name)).GetComponent<MeshFilter>().sharedMesh;
                 Assert.That(mesh.vertexCount, Is.GreaterThan(0), name);
                 Assert.That(mesh.colors.Any(color => color.a > 0f), Is.True, name);
             }
             Assert.That(host.SimulationSnapshot.AllySoul, Is.EqualTo(12));
 
             host.PauseBattle();
-            var aura = slot.Find("HUD particle soul_aura").GetComponent<MeshFilter>().sharedMesh;
+            var aura = slot.Find(global::AstralOath.Client.Core.NodeLabel.Path("HUD particle soul_aura")).GetComponent<MeshFilter>().sharedMesh;
             var frozen = aura.vertices;
             yield return new WaitForSecondsRealtime(.25f);
             Assert.That(ActiveSlots().Length, Is.EqualTo(1));
@@ -93,11 +96,11 @@ namespace AstralOath.Client.Tests
             Assert.That(ActiveSlots(), Is.Empty);
 
             show.Invoke(gauge, new object[] { 57, true });
-            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(new[] { "Soul Consume 6", "Soul Consume 7" }));
+            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 6", "Soul Consume 7")));
             show.Invoke(gauge, new object[] { 60, false });
-            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(new[] { "Soul Consume 6", "Soul Consume 7" }));
+            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 6", "Soul Consume 7")));
             show.Invoke(gauge, new object[] { 10, false });
-            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(new[] { "Soul Consume 6", "Soul Consume 7" }));
+            Assert.That(ActiveSlots().Select(slot => slot.name), Is.EqualTo(NodeNames("Soul Consume 6", "Soul Consume 7")));
             tick.Invoke(gauge, new object[] { 5f });
             Assert.That(ActiveSlots(), Is.Empty);
         }
@@ -111,7 +114,7 @@ namespace AstralOath.Client.Tests
                 "Assets/Game/Modules/BattleScene/Res/Textures/Hud/game_hud_soul_dot.png");
             using var rail = (IDisposable)Activator.CreateInstance(railType, PrivateInstance, null,
                 new object[] { (RectTransform)map.transform.parent, effect, dot }, null);
-            var railRoot = (RectTransform)map.transform.parent.Find("Opponent Soul Rail");
+            var railRoot = (RectTransform)map.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Opponent Soul Rail"));
             var show = railType.GetMethod("Show", PrivateInstance);
             var restore = railType.GetMethod("Restore", PrivateInstance);
             Assert.That(railRoot.anchorMin, Is.EqualTo(new Vector2(.82f, 1f)));
@@ -119,25 +122,28 @@ namespace AstralOath.Client.Tests
             Assert.That(railRoot.childCount, Is.EqualTo(8));
 
             restore.Invoke(rail, new object[] { 29 });
-            Assert.That(Occupied(), Is.EqualTo(new[] { "Soul 1", "Soul 2" }));
+            Assert.That(Occupied(), Is.EqualTo(NodeNames("Soul 1", "Soul 2")));
             Assert.That(railRoot.GetChild(1).localPosition.x, Is.LessThan(railRoot.GetChild(0).localPosition.x));
             show.Invoke(rail, new object[] { 31, true });
-            Assert.That(Occupied(), Is.EqualTo(new[] { "Soul 1", "Soul 2", "Soul 3" }));
+            Assert.That(Occupied(), Is.EqualTo(NodeNames("Soul 1", "Soul 2", "Soul 3")));
             show.Invoke(rail, new object[] { 11, true });
-            Assert.That(Occupied(), Is.EqualTo(new[] { "Soul 1" }));
+            Assert.That(Occupied(), Is.EqualTo(NodeNames("Soul 1")));
             restore.Invoke(rail, new object[] { 9 });
             Assert.That(Occupied(), Is.Empty);
             restore.Invoke(rail, new object[] { 80 });
             Assert.That(Occupied(), Has.Length.EqualTo(8));
             Assert.That(host.SimulationSnapshot.AllySoul, Is.EqualTo(20), "The enemy display does not alter local souls.");
 
-            string[] Occupied() => railRoot.Cast<Transform>().Select(slot => slot.Find("Soul"))
+            string[] Occupied() => railRoot.Cast<Transform>().Select(slot => slot.Find(global::AstralOath.Client.Core.NodeLabel.Path("Soul")))
                 .Where(mark => mark && mark.gameObject.activeSelf).Select(mark => mark.parent.name).ToArray();
         }
 
+        private static string[] NodeNames(params string[] names) =>
+            names.Select(global::AstralOath.Client.Core.NodeLabel.Format).ToArray();
+
         private Transform[] ActiveSlots()
         {
-            var effects = map.transform.Find("Soul Gauge/Soul Consumption Effects");
+            var effects = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Soul Gauge/Soul Consumption Effects"));
             return effects ? effects.Cast<Transform>().Where(slot => slot.gameObject.activeSelf).ToArray()
                 : Array.Empty<Transform>();
         }

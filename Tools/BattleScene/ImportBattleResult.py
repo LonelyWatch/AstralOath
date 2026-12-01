@@ -1,4 +1,16 @@
 """Import the RTA victory/defeat emblem, its shared animation, and the level-one heart."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -22,7 +34,7 @@ def linear(value):
 def panel_for_linear(source):
     # The original feathered silver edge blends in sRGB over a darkened screen.
     # Preserve its coverage on the recorded backdrop while leaving the blue panel unchanged.
-    image = Image.open(BytesIO(source)).convert("RGBA")
+    image = Image.open(__name_paths.read_path(BytesIO(source))).convert("RGBA")
     backdrop = 20 / 255
     converted = []
     for r, g, b, a in image.getdata():
@@ -32,7 +44,7 @@ def panel_for_linear(source):
         converted.append((r, g, b, a))
     image.putdata(converted)
     encoded = BytesIO()
-    image.save(encoded, format="PNG")
+    image.save(__name_paths.write_path(encoded), format="PNG")
     return encoded.getvalue()
 
 
@@ -42,26 +54,26 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     source_root = (args.source / RAW_DIRECTORY).resolve(strict=True)
-    payloads = collect(source_root, ROOTS)
+    payloads = collect(source_root, ROOTS, output=OUTPUT)
     panel_source = "img/renew_popup_bg_alpha.png"
     panel_name = "result_stat_panel_linear.png"
-    source = (source_root / panel_source).read_bytes()
+    source = (__name_paths.read_path(source_root / panel_source)).read_bytes()
     payloads[panel_name] = panel_for_linear(source)
     manifest = json.loads(payloads["source.json"])
     manifest["files"].append({"source":f"{RAW_DIRECTORY}/{panel_source}","sourceSha256":sha256(source).hexdigest(),
-        "asset":panel_name,"assetSha256":sha256(payloads[panel_name]).hexdigest(),"dependencies":[],
+        "asset":__name_paths.asset_path(OUTPUT, panel_name),"assetSha256":sha256(payloads[panel_name]).hexdigest(),"dependencies":[],
         "conversion":"Linear coverage for the translucent silver frame on the recorded dark backdrop."})
     payloads["source.json"] = json_bytes(manifest)
     mismatches = []
     for name, data in payloads.items():
         path = OUTPUT / name
-        if path.is_file() and path.read_bytes() == data:
+        if __name_paths.read_path(path).is_file() and __name_paths.read_path(path).read_bytes() == data:
             continue
         if args.check:
             mismatches.append(name)
         else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
+            __name_paths.write_path(path.parent).mkdir(parents=True, exist_ok=True)
+            __name_paths.write_path(path).write_bytes(data)
     if mismatches:
         parser.exit(1, "Missing or changed battle result assets: " + ", ".join(mismatches) + "\n")
     print(f"{'Verified' if args.check else 'Imported'} {len(payloads) - 1} battle result assets and provenance manifest.")

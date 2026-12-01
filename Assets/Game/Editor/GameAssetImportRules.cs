@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using UnityEditor;
 using UnityEditor.Build;
@@ -19,6 +20,7 @@ namespace AstralOath.Editor
 
         private static bool PreserveDesktopUiColor(string path)
         {
+            path = AssetNamePaths.Original(path);
             if (!path.EndsWith(".png", StringComparison.Ordinal)) return false;
             int slash = path.LastIndexOf('/');
             string directory = path.Substring(0, slash);
@@ -100,7 +102,7 @@ namespace AstralOath.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { GameRoot }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (AssetImporter.GetAtPath(path) is not TextureImporter importer || HasOverride(importer))
+                if (global::AstralOath.Editor.NameImporter.GetAtPath(path) is not TextureImporter importer || HasOverride(importer))
                     continue;
                 if (importer.isReadable || (importer.textureType == TextureImporterType.Sprite && importer.mipmapEnabled))
                     throw new BuildFailedException($"Reimport {path} to apply Foundation texture readability and mipmap defaults.");

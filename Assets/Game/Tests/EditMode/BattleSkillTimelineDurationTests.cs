@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -79,7 +80,7 @@ namespace AstralOath.Tests
             int TailVertices()
             {
                 var meshes = world.GetComponentsInChildren<MeshFilter>(true)
-                    .Where(mesh => mesh.gameObject.name == "HUD particle bubble" && mesh.gameObject.activeInHierarchy)
+                    .Where(mesh => mesh.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("HUD particle bubble") && mesh.gameObject.activeInHierarchy)
                     .ToArray();
                 Assert.That(meshes, Has.Length.GreaterThan(0));
                 return meshes.Sum(mesh => mesh.sharedMesh.vertexCount);
@@ -92,7 +93,7 @@ namespace AstralOath.Tests
                 "Returning to the original slot should release the caster while the source particles finish.");
             seek.Invoke(session, new object[] { full });
             Assert.That(world.GetComponentsInChildren<MeshFilter>(true)
-                .Any(mesh => mesh.gameObject.name == "HUD particle bubble"), Is.False, "Full playback releases the expired CFX.");
+                .Any(mesh => mesh.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("HUD particle bubble")), Is.False, "Full playback releases the expired CFX.");
             seek.Invoke(session, new object[] { 7f });
             Assert.That(TailVertices(), Is.EqualTo(vertices), "Scrubbing back into the tail rebuilds the same particle state.");
         }
@@ -106,7 +107,7 @@ namespace AstralOath.Tests
             type.GetMethod("Load", Instance).Invoke(session, new object[] { hero, graph, null, null, false, false, false });
             type.GetMethod("SeekStage", Instance).Invoke(session, new object[] { midpoint });
             var camera = (Camera)type.GetField("camera", Instance).GetValue(session);
-            var overlay = camera.transform.Find("DARK " + layer);
+            var overlay = camera.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("DARK " + layer));
             Assert.That(overlay, Is.Not.Null, "The fade must still be rendering half way through its source interval.");
             Assert.That(overlay.GetComponent<MeshFilter>().sharedMesh.colors[0].a, Is.InRange(.38f, .62f),
                 "The white layer should already be revealing the battlefield.");
@@ -185,7 +186,7 @@ namespace AstralOath.Tests
             var seekStage = type.GetMethod("SeekStage", Instance);
             var world = (Transform)type.GetField("world", Instance).GetValue(session);
             MeshFilter[] SourceMeshes() => world.GetComponentsInChildren<MeshFilter>(true)
-                .Where(mesh => mesh.gameObject.name == "HUD particle was_pati" && mesh.gameObject.activeInHierarchy)
+                .Where(mesh => mesh.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("HUD particle was_pati") && mesh.gameObject.activeInHierarchy)
                 .ToArray();
             // Native CFX starts at stage 0; this primitive starts at 1.85s and its last emitter at +0.4s.
             // SeekStage includes the authored Cut-in hold rather than assuming wall time equals source time.

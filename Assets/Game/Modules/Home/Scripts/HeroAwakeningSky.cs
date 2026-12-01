@@ -19,9 +19,9 @@ namespace AstralOath.Client.Home
         public HeroAwakeningSky(RawImage surface,TextAsset emitters,Texture2D sparkle,Texture2D glow)
         {
             this.surface=surface;
-            stage=new GameObject("Awakening sky"){layer=30,hideFlags=HideFlags.HideAndDontSave};
+            stage=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Awakening sky")){layer=30,hideFlags=HideFlags.HideAndDontSave};
             stage.transform.position=new Vector3(72000,16000,0);
-            camera=new GameObject("Awakening sky camera").AddComponent<Camera>();
+            camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Awakening sky camera")).AddComponent<Camera>();
             camera.transform.SetParent(stage.transform,false);
             camera.transform.localPosition=new Vector3(0,0,-10);
             camera.clearFlags=CameraClearFlags.SolidColor;

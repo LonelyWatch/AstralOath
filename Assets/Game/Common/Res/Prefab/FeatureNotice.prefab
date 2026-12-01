@@ -138,7 +138,7 @@ GameObject:
   - component: {fileID: 1494630600776623963}
   - component: {fileID: 7135964530770962079}
   m_Layer: 0
-  m_Name: Click to close
+  m_Name: ClickToClose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -540,7 +540,7 @@ GameObject:
   - component: {fileID: 6700327340252295396}
   - component: {fileID: 8364914428065787669}
   m_Layer: 0
-  m_Name: Source lower ornament
+  m_Name: SourceLowerOrnament
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -615,7 +615,7 @@ GameObject:
   - component: {fileID: 8617227441445039781}
   - component: {fileID: 8482924238209277100}
   m_Layer: 0
-  m_Name: Source upper ornament
+  m_Name: SourceUpperOrnament
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -690,7 +690,7 @@ GameObject:
   - component: {fileID: 551332010301068908}
   - component: {fileID: 3862310018326658443}
   m_Layer: 0
-  m_Name: Source dim
+  m_Name: SourceDim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -765,7 +765,7 @@ GameObject:
   - component: {fileID: 8604515446081702895}
   - component: {fileID: 8954518055694553695}
   m_Layer: 0
-  m_Name: Close arrow
+  m_Name: CloseArrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -840,7 +840,7 @@ GameObject:
   - component: {fileID: 1255666661845435677}
   - component: {fileID: 6704125663632952657}
   m_Layer: 0
-  m_Name: Source banner
+  m_Name: SourceBanner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

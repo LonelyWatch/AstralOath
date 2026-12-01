@@ -1,4 +1,16 @@
 """Render the original FMOD gate, Soul Burn, chained action and result events to PCM."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import io
@@ -12,7 +24,7 @@ import wave
 
 from ImportHudEffects import MODULE, RAW_DIRECTORY, TOOLS, json_bytes
 
-sys.path.insert(0, str(TOOLS / "Arena"))
+sys.path.insert(0, str(__name_paths.read_path(str(TOOLS / "Arena"))))
 from ImportArenaArt import digest, metadata, read_source, write
 
 OUTPUT = MODULE / "Res/Sounds/PvpGate"
@@ -41,10 +53,10 @@ def rendered(probe, source, temp, direction, native_name, event_id, output_frame
     target = temp / (direction + ".wav")
     # Keep native temporary writes on the project drive.
     environment = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp))
-    subprocess.run([str(probe[0]), str(probe[1]), str(TOOLS.parent), str(source / "sound"),
+    subprocess.run(__name_paths.process_args([str(probe[0]), str(probe[1]), str(TOOLS.parent), str(source / "sound"),
                     "--record-ui-event", str(target), "event:/" + native_name.replace("\\", "/"),
-                    "{" + event_id + "}", str(max(3000, output_frames // 48 + 500))], check=True, env=environment)
-    with wave.open(str(target), "rb") as raw:
+                    "{" + event_id + "}", str(max(3000, output_frames // 48 + 500))], reads=(1,), writes=()), check=True, env=environment)
+    with wave.open(__name_paths.read_path(str(target)), "rb") as raw:
         if (raw.getnchannels(), raw.getsampwidth(), raw.getframerate()) != (2, 2, 48_000):
             raise ValueError("Unexpected PCM format from original PvP event: " + direction)
         raw.setpos(MIXER_PADDING)
@@ -52,7 +64,7 @@ def rendered(probe, source, temp, direction, native_name, event_id, output_frame
     if len(data) != output_frames * 4 or not any(data):
         raise ValueError("Native PvP event produced incomplete or silent PCM: " + direction)
     writer = io.BytesIO()
-    with wave.open(writer, "wb") as result:
+    with wave.open(__name_paths.write_path(writer), "wb") as result:
         result.setparams((2, 2, 48_000, output_frames, "NONE", "not compressed"))
         result.writeframes(data)
     return writer.getvalue()
@@ -75,14 +87,14 @@ def main():
     for path in ("sound/master.bank", "sound/master.strings.bank", "sound/ui1.bank", "sound/ui1.yml", "sound/events.yml"):
         manifest["sources"].append({"source": path, "sha256": digest(read_source(source, path))})
     if not args.check:
-        OUTPUT.mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(OUTPUT).mkdir(parents=True, exist_ok=True)
     metadata(OUTPUT, args.check, FOLDER_IMPORTER)
-    template = (project / "Assets/Game/Common/Res/Sounds/UiConfirm.wav.meta").read_text(encoding="utf-8-sig")
+    template = (__name_paths.read_path(project / "Assets/Game/Common/Res/Sounds/UiConfirm.wav.meta")).read_text(encoding="utf-8-sig")
     importer = "\n".join(line.rstrip() for line in template.splitlines()[2:]) + "\n"
     importer = importer.replace("    compressionFormat: 1", "    compressionFormat: 0")
     importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
     artifact_dir = project / ".artifacts"
-    artifact_dir.mkdir(exist_ok=True)
+    __name_paths.write_path(artifact_dir).mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pvp-gate-audio-", dir=artifact_dir) as tmp:
         for clip, direction, native_name, sample, event_id, frames in CLIPS:
             match = re.search(r"(?m)^" + re.escape(native_name) + r":\n((?: +.+\n)+)", index)
@@ -97,7 +109,7 @@ def main():
             metadata(output, args.check, importer)
             manifest["events"].append({"name": native_name.replace("\\", "/"), "eventId": event_id,
                 ("sourceSample" if isinstance(sample, str) else "sourceSamples"): sample,
-                "bank": "ui1", "asset": filename, "sha256": digest(wave_data),
+                "bank": "ui1", "asset": __name_paths.asset_path(OUTPUT, filename), "sha256": digest(wave_data),
                 "sampleRate": 48000, "sampleFrames": frames, "channels": 2})
     output = OUTPUT / "source.json"
     write(output, json_bytes(manifest), args.check)

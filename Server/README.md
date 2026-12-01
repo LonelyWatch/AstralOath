@@ -6,7 +6,7 @@
 
 迁移 031–034 新增配置与英雄实例状态，已有未训练英雄从零经验、零觉醒和零加点开始。数据库中修改经验、物品值、星级上限、用量或金币后，下次读写立即使用新值。逐阶战斗属性与机制来自双方同版的共享战斗表。[配置与原始资料](../Tools/HeroGrowth/README.md)
 
-R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，保持运营已改的顺序。036 只替换两种灵药的原默认说明。037 在 `hero_growth_item_config` 增加 `type_label`，并登记制作材料「亚图斯阿纳克外壳」，已有同编码配置保持原值。接口的物品投影增加 `typeLabel`，旧配置默认为空，客户端用它显示详情类别。配置不发放免费库存。独立恢复库实测 034→037、重复运行、运营覆盖值和迁移校验和拒绝，73 张原有表的数据保持；服务端 717 项测试通过。[R57 修订与验证](../docs/delivery/2026-11-30-r57-visual.md)
+R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，保持运营已改的顺序。036 只替换两种灵药的原默认说明。037 在 `hero_growth_item_config` 增加 `type_label`，并登记制作材料「亚图斯阿纳克外壳」，已有同编码配置保持原值。接口的物品投影增加 `typeLabel`，旧配置默认为空，客户端用它显示详情类别。配置不发放免费库存。独立恢复库实测 034→037、重复运行、运营覆盖值和迁移校验和拒绝，73 张原有表的数据保持；服务端 717 项测试通过。[R57 修订与验证](../Docs/Delivery/R57Visual.md)
 
 竞技场机器人比玩家先出手时，首次读取战斗也能取得出手前的权威快照。第 32 关的开场团灭和玩家行动后落败均有回归用例。[开局事件与重连](Host/ArenaTower/README.md#http)
 
@@ -22,9 +22,9 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 
 新增 [Social模块与准确API契约](Host/Social/README.md)，资料读取复用本人/他人投影，支持免费改昵称/查重、50字问候语、双战绩可见开关、真实头像/库存代表摘要。没有权威账号Rank/榜单时明确available=false。公共聊天独立于竞技场房间，按服务器realm+频道1–9999隔离，支持文字/67目录表情、游标/长轮询/NDJSON、收藏与通知偏好；默认频道1，骑士团广播不冒充实现。
 
-候选服务启用前需专用身份依次应用新增迁移018/019/020（新增八表SELECT/INSERT/UPDATE），旧同名不清洗、不对原列加UNIQUE；Entry初始身份/首次入区与Social改名通过同一数据库名字键仲裁，登录凭据与稳定ID不变。公共频道从分配ID至提交持有独立channel数据库X锁，避免乱序提交永久漏游标，不串行其他频道。写入/幂等/审计同事务，audit不存自由文本，通知四字段缺失400。隔离MySQL实际Social32/32、完整Server677/677通过0跳过，含真实15秒Token复核断流；RED与GREEN收据在 `.artifacts/home-profile-chat-review/server-tests/`。本轮未迁移主库、替换主服务或分发；客户端视听另行验收。[计划与参考边界](../docs/plans/2026-11-28-home-profile-chat.md)。
+候选服务启用前需专用身份依次应用新增迁移018/019/020（新增八表SELECT/INSERT/UPDATE），旧同名不清洗、不对原列加UNIQUE；Entry初始身份/首次入区与Social改名通过同一数据库名字键仲裁，登录凭据与稳定ID不变。公共频道从分配ID至提交持有独立channel数据库X锁，避免乱序提交永久漏游标，不串行其他频道。写入/幂等/审计同事务，audit不存自由文本，通知四字段缺失400。隔离MySQL实际Social32/32、完整Server677/677通过0跳过，含真实15秒Token复核断流；RED与GREEN收据在 `.artifacts/home-profile-chat-review/server-tests/`。本轮未迁移主库、替换主服务或分发；客户端视听另行验收。[计划与参考边界](../Docs/Plans/HomeProfileChat.md)。
 
-2026-11-27新增游戏内邮件，入口为 [Mail模块](Host/Mail/README.md)，唯一目录 [Config/Mail/catalog.json](../Config/Mail/catalog.json)，新迁移017（未修改已应用011–016）。按owner→mailbox→delivery顺序锁定，同一个MySQL事务提交领取、真实钱包/材料/行动力、英雄/神器/装备实例、图鉴、回执、版本outbox和审计。收件上限100；历史为最近90天与最新100条的交集，裁剪查询不删除防重账本。打开详情只记已读；服务端UTC到期与权威领取才释放收件容量。
+2026-11-27新增游戏内邮件，入口为 [Mail模块](Host/Mail/README.md)，唯一目录 [Config/Mail/Catalog.json](../Config/Mail/Catalog.json)，新迁移017（未修改已应用011–016）。按owner→mailbox→delivery顺序锁定，同一个MySQL事务提交领取、真实钱包/材料/行动力、英雄/神器/装备实例、图鉴、回执、版本outbox和审计。收件上限100；历史为最近90天与最新100条的交集，裁剪查询不删除防重账本。打开详情只记已读；服务端UTC到期与权威领取才释放收件容量。
 
 玩家 `/api/mail/catalog`、`summary`、`inbox?cursor=&limit=`、`history?cursor=&limit=`、`{deliveryId}`、POST `claim`/`claim-all` 和NDJSON `events` 均使用Arena Bearer与固定已选区服。列表默认50，最大100；稳定游标由服务端生成。单领请求 `{requestId,deliveryId}`；批领 `{requestId,deliveryIds}` 固定最多100封快照，GM始终略过。每封多附件原子；批领仅对已领/过期/GM及受控容量或安全上限失败跳过，不吞数据库异常。无可领取返回409 `no_eligible_mail`。成功回执包含claimed/skipped、合并rewards、affectedKinds、summary及表现标识；同请求重试回原回执，同ID改参数409，同封换ID也不能再发奖。
 
@@ -40,19 +40,19 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 
 复验示例（私密连接仅从忽略目录读取，勿输出）：先初始化 `Tools/ProjectEnvironment.ps1`，设置 `ASTRALOATH_MYSQL_TEST` 为独立连接，再用 `.tools/dotnet/dotnet.exe test Server/Tests -p:TargetPlatformSdkPath=D:/UnityProjects/AstralOath/.tools -p:TargetPlatformDisplayName=Windows --logger "trx;LogFileName=server-full-final.trx" --results-directory .artifacts/mail-system-review/server`。SDK7.0探测会尝试读取受限C盘目录，因此本机显式给出D盘SDK探测目录；NuGet漏洞源离线警告不代表依赖升级，锁定包仍实际还原/编译。
 
-2026-11-26：迁移016为独立副属性行新增nullable `enhancement_count`。新生成初始掷值不计次数，既有词条每次实际强化+1，新解锁为0；GM合法配方保存Rolls-1，计数随数值同事务提交及幂等重放。响应新增`enhancementCountKnown`，已知才输出`enhancementCount`，不根据属性值反推旧GM次数。旧+0可确认0；旧+N只有完整唯一且无未来事件的历史才恢复，否则未知。迁移重入通过，迁移专用连接允许脚本变量，业务连接不变。完整服务端599项、独立候选服API的计数/强化/幂等/同类GM余额重读通过。[本轮细节及数据库状态](../docs/delivery/2026-11-26-equipment-followup.md)
+2026-11-26：迁移016为独立副属性行新增nullable `enhancement_count`。新生成初始掷值不计次数，既有词条每次实际强化+1，新解锁为0；GM合法配方保存Rolls-1，计数随数值同事务提交及幂等重放。响应新增`enhancementCountKnown`，已知才输出`enhancementCount`，不根据属性值反推旧GM次数。旧+0可确认0；旧+N只有完整唯一且无未来事件的历史才恢复，否则未知。迁移重入通过，迁移专用连接允许脚本变量，业务连接不变。完整服务端599项、独立候选服API的计数/强化/幂等/同类GM余额重读通过。[本轮细节及数据库状态](../Docs/Delivery/EquipmentFollowup.md)
 
-战斗响应中的 `cooldownReduction` 随技能结算给出实减的回合数。菲奥雷托满专注使用「蝴蝶斩击」时，三技能未强化减少 6 回合，强化到 +3 减少 5 回合，两种情况下剩余值均为零。旧响应缺少该字段时，新客户端按零读取。[战斗复核](../docs/delivery/2026-11-22-battle-followup.md)
+战斗响应中的 `cooldownReduction` 随技能结算给出实减的回合数。菲奥雷托满专注使用「蝴蝶斩击」时，三技能未强化减少 6 回合，强化到 +3 减少 5 回合，两种情况下剩余值均为零。旧响应缺少该字段时，新客户端按零读取。[战斗复核](../Docs/Delivery/BattleFollowup.md)
 
 开发版 GM 在回环地址的 Development 游戏服注册 `GET /api/development/gm` 与 `POST /api/development/gm/actions`。已有会话的任一账号可查看和设置自己的目录余额（含装备/饰品强化材料），按目录发放英雄、神器及训练装备。绝对余额的范围为 0 至 10 亿，每次发放 1 至 10 件。账号取自 Bearer 会话，服务端在同一账号锁和事务内检查容量、登记请求、写库存及审计。同一请求 ID 的同参数重试读取当前结果，参数冲突返回 409。正式环境和对外监听不注册这组路由。测试入口为 `DevelopmentGmTests`。
 
-共享战斗规则会随反击动作回传实际触发来源；查尔斯反击状态和技能被动反击分别回归。[动作事件与客户端表现](../docs/delivery/2026-11-22-battle-action-recovery.md)
+共享战斗规则会随反击动作回传实际触发来源；查尔斯反击状态和技能被动反击分别回归。[动作事件与客户端表现](../Docs/Delivery/BattleActionRecovery.md)
 
-装备分数从当前主副属性计算。服务端测试直接调用与客户端同源的共享方法，用六组国服实录数值校验。现有库存协议已包含计算所需字段。[装备评分与取整](../Shared/com.astraloath.shared/README.md)
+装备分数从当前主副属性计算。服务端测试直接调用与客户端同源的共享方法，用六组国服实录数值校验。现有库存协议已包含计算所需字段。[装备评分与取整](../Shared/ComAstraloathShared/README.md)
 
 ## 开发 GM 自定义锻造
 
-新目录只宣传源规则可支持的70/85级稀有/英雄/传说。`forgeRules.enhancementRulesVersion` 由新客户端随配方 `rulesVersion` 提交，主属性按 `MainValues[enhanceLevel]`，副属性按 `GradeRanges` 的当前品质范围及掷数/开放时机检查，发放带来源profile。旧请求不带版本时仍走下述历史近似规则以兼容旧回执，不获得可强化profile，不将旧属性静默迁为新曲线。[源表、精度/经济策略与 API](../docs/development/equipment-enhancement.md)
+新目录只宣传源规则可支持的70/85级稀有/英雄/传说。`forgeRules.enhancementRulesVersion` 由新客户端随配方 `rulesVersion` 提交，主属性按 `MainValues[enhanceLevel]`，副属性按 `GradeRanges` 的当前品质范围及掷数/开放时机检查，发放带来源profile。旧请求不带版本时仍走下述历史近似规则以兼容旧回执，不获得可强化profile，不将旧属性静默迁为新曲线。[源表、精度/经济策略与 API](../Docs/Development/EquipmentEnhancement.md)
 
 ### 未带版本的旧客户端兼容配方
 
@@ -72,28 +72,28 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 
 ## 服务端运行与测试
 
-.NET 10 模块单体入口位于 `Host`。Foundation 模块持久化 Echo 请求并提供健康检查，`Tests` 覆盖协议和真实 MySQL 集成。开发、迁移和运维命令见 [服务端开发手册](../docs/development/server.md)，模块边界和数据访问决定见 [服务端架构](../docs/architecture/server.md)。
+.NET 10 模块单体入口位于 `Host`。Foundation 模块持久化 Echo 请求并提供健康检查，`Tests` 覆盖协议和真实 MySQL 集成。开发、迁移和运维命令见 [服务端开发手册](../Docs/Development/Server.md)，模块边界和数据访问决定见 [服务端架构](../Docs/Architecture/Server.md)。
 
-战斗验证入口按房间串行处理两侧命令，并通过事件游标与快照续接。它使用构建时嵌入的 Luban 战斗快照，只在本机 Development 显式开启。启动与请求协议见[战斗第三步](../docs/development/battle-execution.md)。
+战斗验证入口按房间串行处理两侧命令，并通过事件游标与快照续接。它使用构建时嵌入的 Luban 战斗快照，只在本机 Development 显式开启。启动与请求协议见[战斗第三步](../Docs/Development/BattleExecution.md)。
 
 战斗规则版本为 15，当前 60 名英雄使用同一权威内核。客户端与服务器需携带同一生成配表。挑衅引起的强制 S1 由房间在同一锁内自动提交。响应可能带连续多条命令的事件和最后快照，客户端以下一个 `lastCommandSequence + 1` 发新命令。重试返回当时的原快照和事件，按事件序号续接。
 
 标准战斗每队最多 80 点魂力。SoulChanged 携带变更后的绝对值，客户端每 10 点显示一个完整魂。燃魂仍由接受的指令和权威魂力余额决定。
 
-战斗单位快照可选带 `resource`，记录专注或斗志的类别、当前值与上限；`ResourceChanged` 事件携带更新后的绝对值。行动值仍走原有回合顺序。受击资源消耗按权威攻击计算，客户端源动画可以呈现多个 HIT。[字段与范围](../docs/delivery/2026-11-13-battle-unit-feedback.md)。
+战斗单位快照可选带 `resource`，记录专注或斗志的类别、当前值与上限；`ResourceChanged` 事件携带更新后的绝对值。行动值仍走原有回合顺序。受击资源消耗按权威攻击计算，客户端源动画可以呈现多个 HIT。[字段与范围](../Docs/Delivery/BattleUnitFeedback.md)。
 
-`UnitRevived` 事件携带复活时的当前及最大生命。复活目标校验、状态周期与追击在共享内核执行。 [本批规则与边界](../docs/delivery/2026-11-14-roster21-30.md)
+`UnitRevived` 事件携带复活时的当前及最大生命。复活目标校验、状态周期与追击在共享内核执行。 [本批规则与边界](../Docs/Delivery/Roster2130.md)
 
 ## 模拟战目录、房间与竞技场聊天
 
-房间选禁设置和当前回合候选的写入、读取及迁移见[联机选禁与入场](../docs/development/arena-draft.md)。
+房间选禁设置和当前回合候选的写入、读取及迁移见[联机选禁与入场](../Docs/Development/ArenaDraft.md)。
 
 启动前用原有迁移入口应用 `002_arena_rooms.sql`、`003_game_operation_audit.sql`、`004_arena_chat_stickers.sql`、`005_arena_room_member_lease.sql`。服务运行账户需要 `arena_player` 的 SELECT/INSERT/UPDATE（`FOR UPDATE` 行锁需要 UPDATE 权限），`arena_room` 的 SELECT/INSERT/UPDATE/DELETE，`arena_room_member` 的 SELECT/INSERT/DELETE，`arena_room_member_lease` 的 SELECT/INSERT/UPDATE，`arena_room_message` 和 `arena_room_message_sticker` 的 SELECT/INSERT，以及 `game_operation_audit` 的 INSERT。服务启动沿用 `Server` 的现有监听和 TLS 约束。本机明文开发入口默认为 `http://127.0.0.1:7728`，可通过 `Server__Port` 覆盖端口。其他地址使用 HTTPS。
 
 - `POST /api/arena/sessions` 用 `{displayName, avatarId}` 创建独立访客会话。返回 `{token, player}`，后续请求使用 Bearer。服务端持久化随机令牌的 SHA-256，返回给客户端的明文令牌需要由客户端保存以便重连。
 - `GET /api/arena/rooms` 支持 `visibility=all|public|private`、`sort=recent|players`、`direction=asc|desc` 和 `query` 名称搜索，返回排序后的前 100 个房间。默认 `sort=recent&direction=desc`。按人数排序的同人数房间优先返回较新的房间。私密房只返回密码标志。创建房间用 `POST /api/arena/rooms` 提交 `{name, password, allowChat, rule}`。名称最多 28 个 Unicode 字符，设密须四位 ASCII 数字，服务器只保存带随机盐的 PBKDF2 摘要。
 - `GET /api/arena/rooms/current` 可使用同一个令牌恢复当前房间，无房间时返回 204。成员用 `GET /api/arena/rooms/{id}` 查询状态，用 `POST /api/arena/rooms/{id}/join` 携带 `{password}` 入场，用 `POST /api/arena/rooms/{id}/leave` 离场。每人同时属于一个房间，每房最多 50 人。成功读取房间状态、重新入场或发送聊天会续租成员，旧客户端使用的房间状态接口仍然适用。成员租约为 60 秒，同一成员的租约写入间隔至少 10 秒。服务每 10 秒扫描过期房间。手动刷新目录也会处理已到期房间。进程中止或网络断开超过租约后，成员由服务端回收，后续读取返回 403 `not_in_room` 或 404 `room_not_found`。正常离开或房主租约到期时，房主转给最早加入仍活跃的成员，末位成员离开或过期即删除房间和聊天。迁移为已有成员提供一次完整 60 秒宽限。服务端会话身份与房间租约独立。
-- `GET /api/arena/rooms/{id}/messages?after=...` 使用消息 ID 游标，初次最多返回最近 50 条，续读最多返回 100 条。`waitMs` 可选，范围为 0 到 8000。提供正数时，已有消息立即返回，暂无时在同一服务实例中等待已提交消息的通知或超时，然后查询 MySQL。等待期间释放数据库连接。省略该参数或传 0 保持即时查询。成员可通过 `POST /api/arena/rooms/{id}/messages` 提交 `{text}` 或 `{kind:"text",text}`，最多 240 个 Unicode 字符。原版表情使用 `{kind:"sticker",stickerId}`，稳定 ID 见 `Host/Arena/arena-chat-stickers.txt`。响应包含 `kind`，表情消息同时返回 `stickerId` 和空 `text`。旧文本记录读取为 `kind=text`。服务器对两种消息使用相同的成员资格、房间聊天许可和频率校验。表情数据随消息清理，只接受 67 个原图标识。操作审计不保存正文、表情 ID 或资源路径。该频道对应当前竞技场房间。
+- `GET /api/arena/rooms/{id}/messages?after=...` 使用消息 ID 游标，初次最多返回最近 50 条，续读最多返回 100 条。`waitMs` 可选，范围为 0 到 8000。提供正数时，已有消息立即返回，暂无时在同一服务实例中等待已提交消息的通知或超时，然后查询 MySQL。等待期间释放数据库连接。省略该参数或传 0 保持即时查询。成员可通过 `POST /api/arena/rooms/{id}/messages` 提交 `{text}` 或 `{kind:"text",text}`，最多 240 个 Unicode 字符。原版表情使用 `{kind:"sticker",stickerId}`，稳定 ID 见 `Host/Arena/ArenaChatStickers.txt`。响应包含 `kind`，表情消息同时返回 `stickerId` 和空 `text`。旧文本记录读取为 `kind=text`。服务器对两种消息使用相同的成员资格、房间聊天许可和频率校验。表情数据随消息清理，只接受 67 个原图标识。操作审计不保存正文、表情 ID 或资源路径。该频道对应当前竞技场房间。
 - `POST /api/arena/telemetry` 需要访客会话，接收 `{eventId,name}`。客户端生成非空 N 格式 GUID，并按操作使用 `directory_refresh`、`directory_filter`、`directory_search` 或 `create_dialog_open`。同一主体重复提交同一 ID 返回 204。接口限制请求体和来源请求频率，只接收明确字段。客户端以尽力方式提交。
 - 模拟战的房间准备与设置通知依赖迁移 `008_arena_room_ready.sql`。设置真实变动时，服务端在同一事务中保存配置、清除准备并追加对应系统通知；通知随聊天游标广播。支持准备的客户端在开局请求中声明需要客席准备。
 
@@ -127,7 +127,7 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 - 两侧完成站位即建立权威战斗。房主是 `Ally`，对手是 `Enemy`。通过 `GET /api/arena/rooms/{id}/battle?after={eventSequence}` 取快照及新增事件。提交命令到 `POST /api/arena/rooms/{id}/battle/commands`，沿用开发战斗命令格式并填写当前 `battleId` 与 `contentHash`。配置 SHA-256 基于去除 BOM 并将 CRLF 统一为 LF 的 UTF-8 文本。双方都用同一快照，服务端校验当前行动方、英雄归属、内容哈希、规则版本和命令幂等。旧局指令会被拒绝。战斗请求也续期成员资格。
 - 已接受的命令按序存储，服务端重启后用固定配置与随机种子重放。轮询从有界只读缓存读取已提交状态，修改以 MySQL 房间锁和事务为准。草案、战斗命令随所属房间清理，审计保留。现有战斗版本需一致，发布不兼容规则前先结束在途局。
 - 权威审计记录草案开始、实际提交的阶段、超时推进、取消以及战斗开始／结束，在同一事务写入，不含选择内容。GUI、BP 超时和重开检查见项目验收记录。观战、其他房间玩法另行接入。
-- 在线战斗响应增加版本 1 的 `clock`；双方在完成对应事件演出后向 `/battle/ready?after={eventSequence}` 提交 `{battleId,commandSequence,eventSequence,actorId}`。两侧就绪后才设置决策截止时间。`Arena:BattleTurnSeconds` 与 `Arena:BattlePresentationWaitSeconds` 默认分别为 15 秒和 30 秒，配置范围 5–120 秒，并在本局首次生成时固定。演出等待到达上限时自动开启计时。行动席在计时开始前即可提交当前回合的合法技能，另一席可读到相同快照。若技能、目标或指令序号无效，响应携带当前权威快照及完整事件序列供客户端恢复。到期后下一次有效请求先按共享 AI 选择合法动作并同事务保存，再处理手动命令。重复 ready 或重连不延时，状态随草案 JSON 持久化，无新增迁移。新客户端要求计时协议版本 1。详见[回合计时与验证](../docs/delivery/2026-11-15-online-turn-clock.md)。
+- 在线战斗响应增加版本 1 的 `clock`；双方在完成对应事件演出后向 `/battle/ready?after={eventSequence}` 提交 `{battleId,commandSequence,eventSequence,actorId}`。两侧就绪后才设置决策截止时间。`Arena:BattleTurnSeconds` 与 `Arena:BattlePresentationWaitSeconds` 默认分别为 15 秒和 30 秒，配置范围 5–120 秒，并在本局首次生成时固定。演出等待到达上限时自动开启计时。行动席在计时开始前即可提交当前回合的合法技能，另一席可读到相同快照。若技能、目标或指令序号无效，响应携带当前权威快照及完整事件序列供客户端恢复。到期后下一次有效请求先按共享 AI 选择合法动作并同事务保存，再处理手动命令。重复 ready 或重连不延时，状态随草案 JSON 持久化，无新增迁移。新客户端要求计时协议版本 1。详见[回合计时与验证](../Docs/Delivery/OnlineTurnClock.md)。
 
 真实 MySQL 回归用 `dotnet test Server/Tests --filter FullyQualifiedName~ArenaDraftTests`。测试覆盖选禁隐私、同时抢选、选人计时与保护、双方站位、战斗权限、重启重放、退出取消及旧局请求拒绝。
 
@@ -163,27 +163,27 @@ SMTP 使用 `Entry__Smtp__Host`、`Entry__Smtp__Port`、`Entry__Smtp__From` 以�
 - `HEAD /api/inventory/equipment` 使用同一 Bearer，只读当前玩家和区服的版本，返回十进制加双引号的 `ETag` 及 `Cache-Control: no-store`，无记录时为 `"0"`。回前台时可将已知版本作为 `If-None-Match` 传入。匹配时返回 304，版本改变返回 200 和新标签，再按需读取完整装备。探测不发放奖励，也不创建背包。
 - `POST /api/inventory/equipment/actions` 传入 `{requestId,action,instanceId,heroInstanceId,slot,expectedVersion}`。动作支持 `equip` 和 `unequip`，ID 使用 32 位无横杠 GUID。服务端从物品实例读取实际部位并核对可选的 `slot`。换装从原穿戴者取下物品，并替换目标英雄同部位的旧件。卸装检查请求中的英雄确实正在穿戴该件。阶段一穿脱免费。
 - 成功返回完整装备快照。账号锁覆盖鉴权后库存操作中的归属检查、换槽、版本更新、回执和审计。相同请求重试会取回第一次操作的完整回执。复用请求号但改参数返回 409 `request_conflict`。使用过期版本返回 409 `equipment_version_conflict`，客户端刷新后用新请求号重新确认。部位不符返回 400 `equipment_slot_mismatch`，英雄或物品不属于当前玩家返回 404。
-- 开发环境显式设置 `Inventory__DevelopmentEquipmentGrant=true` 后，首次访问装备接口可一次领取七件 Lv.15、+0 的训练装备。包括速度四件、暴击两件以及一把替换武器。训练数值保存在实例与副属性行，目录源在 [training-equipment.json](Host/Inventory/training-equipment.json)。默认配置与生产环境均无训练发放。
-- 在独立 MySQL 8.4 实例设置 `ASTRALOATH_MYSQL_TEST`，执行 `dotnet test Server/Tests --filter FullyQualifiedName~EquipmentInventoryTests`。用例通过真实 HTTP 和数据库检查六槽穿脱、换装、重复英雄模板、两端争抢、跨账号访问、固定奖励及精确回执。阶段边界和后续养成见[普通装备方案](../docs/plans/2026-11-21-equipment-system.md)。
+- 开发环境显式设置 `Inventory__DevelopmentEquipmentGrant=true` 后，首次访问装备接口可一次领取七件 Lv.15、+0 的训练装备。包括速度四件、暴击两件以及一把替换武器。训练数值保存在实例与副属性行，目录源在 [training-equipment.json](Host/Inventory/TrainingEquipment.json)。默认配置与生产环境均无训练发放。
+- 在独立 MySQL 8.4 实例设置 `ASTRALOATH_MYSQL_TEST`，执行 `dotnet test Server/Tests --filter FullyQualifiedName~EquipmentInventoryTests`。用例通过真实 HTTP 和数据库检查六槽穿脱、换装、重复英雄模板、两端争抢、跨账号访问、固定奖励及精确回执。阶段边界和后续养成见[普通装备方案](../Docs/Plans/EquipmentSystem.md)。
 
 ### 本机联调服务复启
 
 已有测试数据库、已发布的服务 DLL 和已签名的资源目录时，在主工程根目录运行：
 
 ```powershell
-pwsh -File Server/Ops/Start-LocalTestStack.ps1 -ServerDll ".artifacts/local-game-server/r17-summon/server/AstralOath.Server.dll" -FeedDirectory ".artifacts/update-and-battle-2026-11-17/local-release" -MinimumAppVersion "0.1.20"
+pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-server/r17-summon/server/AstralOath.Server.dll" -FeedDirectory ".artifacts/update-and-battle-2026-11-17/local-release" -MinimumAppVersion "0.1.20"
 ```
 
 脚本复用开发环境已安装的 MySQL、.NET、Python，在本机回环按需启动 MySQL（3307）、游戏 API（7728）和内容服务（5093）。本地栈可通过 `-ApiPort` 指定游戏端口，Windows 验收脚本通过 `-BaseUrl` 指向同一地址。它检查 /health/ready、/api/entry/version 与签名目录对应的清单版本。最低客户端版本与内容发布必须配套，0.1.20 门槛只在对应母包已分发后启用。现有 0.1.19/R16 环境使用空门槛。此命令不注册开机计划或系统服务。
 
-灭亡事件及快照保存复活资格。反击可携带专用演出 ID，护盾、反射、吸血之手和炸弹由共享内核结算。[第 31–40 名角色与实测记录](../docs/delivery/2026-11-20-roster31-40.md)
+灭亡事件及快照保存复活资格。反击可携带专用演出 ID，护盾、反射、吸血之手和炸弹由共享内核结算。[第 31–40 名角色与实测记录](../Docs/Delivery/Roster3140.md)
 
-济纽亚的一次致命保护随单位快照同步，A 计划的冷却独立计数。肯恩魄力和济纽亚主动、追加、被动的实际演出 ID 都由共享内核确定。服务端与客户端须配套发布规则版本 14。[第 41–50 名角色交付](../docs/delivery/2026-11-20-roster41-50.md)
+济纽亚的一次致命保护随单位快照同步，A 计划的冷却独立计数。肯恩魄力和济纽亚主动、追加、被动的实际演出 ID 都由共享内核确定。服务端与客户端须配套发布规则版本 14。[第 41–50 名角色交付](../Docs/Delivery/Roster4150.md)
 
 ## 第 51–60 名英雄
 
-共享战斗规则版本 15 使用本批技能、资源和状态，选禁和战斗消费同一目录。战斗事件返回实际选中的技能图号，重放用此图号复现。 [本批权威行为](../docs/delivery/2026-11-20-roster51-60.md)
+共享战斗规则版本 15 使用本批技能、资源和状态，选禁和战斗消费同一目录。战斗事件返回实际选中的技能图号，重放用此图号复现。 [本批权威行为](../Docs/Delivery/Roster5160.md)
 
 ## 第 61–70 名战斗规则
 
-客户端和房间服务使用同一份战斗目录和规则版本 17。迪埃妮至薇薇安的回归通过正式命令核对技能触发顺序、燃魂、强化及神器对实际血量的影响。 [批次记录](../docs/delivery/2026-11-20-roster61-70.md) · [技能效果复核](../docs/delivery/2026-11-20-roster61-70-effect-audit.md)
+客户端和房间服务使用同一份战斗目录和规则版本 17。迪埃妮至薇薇安的回归通过正式命令核对技能触发顺序、燃魂、强化及神器对实际血量的影响。 [批次记录](../Docs/Delivery/Roster6170.md) · [技能效果复核](../Docs/Delivery/Roste6170EffeAudE8E0.md)

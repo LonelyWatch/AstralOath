@@ -25,7 +25,7 @@ namespace AstralOath.Client.Tests
         private GameObject parent;
         private Texture2D texture;
         private readonly List<ISkeletonPlayer> players = new List<ISkeletonPlayer>();
-        [SetUp] public void SetUp() { parent = new GameObject("skin-state"); texture = new Texture2D(16, 16); }
+        [SetUp] public void SetUp() { parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("skin-state")); texture = new Texture2D(16, 16); }
         [TearDown] public void TearDown()
         {
             foreach (var player in players) player.Dispose();

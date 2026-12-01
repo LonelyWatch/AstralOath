@@ -135,7 +135,7 @@ GameObject:
   - component: {fileID: 46083860}
   - component: {fileID: 46083859}
   m_Layer: 0
-  m_Name: CharacterLab Canvas
+  m_Name: CharacterLabCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -234,7 +234,7 @@ GameObject:
   m_Component:
   - component: {fileID: 246996206}
   m_Layer: 0
-  m_Name: Character Stage
+  m_Name: CharacterStage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -267,7 +267,7 @@ GameObject:
   - component: {fileID: 302004243}
   - component: {fileID: 302004244}
   m_Layer: 0
-  m_Name: Character Preview Camera
+  m_Name: CharPreviewCamerF682
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -358,7 +358,7 @@ GameObject:
   - component: {fileID: 504341287}
   - component: {fileID: 504341286}
   m_Layer: 0
-  m_Name: CharacterLab Screen Output Camera
+  m_Name: ChaLScreOutpCame94B2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -442,7 +442,7 @@ GameObject:
   - component: {fileID: 1133113414}
   - component: {fileID: 1133113412}
   m_Layer: 0
-  m_Name: Startup Status
+  m_Name: StartupStatus
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -576,7 +576,7 @@ GameObject:
   - component: {fileID: 1268314991}
   - component: {fileID: 1268314990}
   m_Layer: 0
-  m_Name: Event System
+  m_Name: EventSystem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -643,7 +643,7 @@ GameObject:
   - component: {fileID: 1429441446}
   - component: {fileID: 1429441445}
   m_Layer: 0
-  m_Name: CharacterLab Bootstrap
+  m_Name: CharLabBootstrapCA27
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -691,7 +691,7 @@ GameObject:
   - component: {fileID: 2146302295}
   - component: {fileID: 2146302296}
   m_Layer: 0
-  m_Name: Safe Area
+  m_Name: SafeArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -1,4 +1,16 @@
 """Import the source HUD sprites referenced by the battle roster CSV files."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import csv
 import hashlib
@@ -18,7 +30,7 @@ ROLE_NAMES = {"thief": "assassin", "soul_weaver": "manauser"}
 
 
 def table(name):
-    with (REPO / "Config/Tables" / f"{name}.csv").open(encoding="utf-8-sig", newline="") as source:
+    with (__name_paths.read_path(REPO / "Config/Tables" / f"{name}.csv")).open(encoding="utf-8-sig", newline="") as source:
         return list(csv.DictReader(source))
 
 
@@ -47,7 +59,7 @@ def roster_art(heroes, skills, source):
         if skill["target"] == "passive":
             name = f"pa_{skill['heroId']}_{skill['slot']}.png"
             original = f"skill/{name}"
-            if contained(source, f"原始资源/{original}").is_file():
+            if __name_paths.read_path(contained(source, f"原始资源/{original}")).is_file():
                 files[f"Skills/{name}"] = original
     return files
 
@@ -60,23 +72,24 @@ def contained(root, relative):
 
 
 def import_art(source, files, check=False):
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
-    registered = {row["asset"]: row for row in manifest["assets"]}
-    template = (HUD / "Skills/sk_c1001_1.png.meta").read_text(encoding="utf-8-sig")
+    manifest = json.loads(__name_paths.read_path(MANIFEST).read_text(encoding="utf-8-sig"))
+    registered = {__name_paths.logical_asset_path(HUD, row["asset"]):
+                  {**row, "asset": __name_paths.asset_path(HUD, row["asset"])} for row in manifest["assets"]}
+    template = (__name_paths.read_path(HUD / "Skills/sk_c1001_1.png.meta")).read_text(encoding="utf-8-sig")
     template = "\n".join(line.rstrip() for line in template.splitlines()) + "\n"
     additions = []
     outputs = []
     hud = HUD.resolve()
     for asset, original in sorted(files.items()):
         relative = f"原始资源/{original}"
-        data = contained(source, relative).read_bytes()
-        with Image.open(io.BytesIO(data)) as image:
+        data = __name_paths.read_path(contained(source, relative)).read_bytes()
+        with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
             if image.format != "PNG":
                 raise ValueError(f"Expected PNG: {relative}")
             bounds = image.convert("RGBA").getchannel("A").getbbox()
             if bounds is None:
                 raise ValueError(f"Entirely transparent sprite: {relative}")
-            entry = {"asset": asset, "source": relative, "sha256": hashlib.sha256(data).hexdigest(),
+            entry = {"asset": __name_paths.asset_path(HUD, asset), "source": relative, "sha256": hashlib.sha256(data).hexdigest(),
                      "width": image.width, "height": image.height, "alphaBoundsLTRB": list(bounds)}
         previous = registered.get(asset)
         if previous is None:
@@ -86,23 +99,23 @@ def import_art(source, files, check=False):
         target = contained(hud, asset)
         metadata = target.with_suffix(".png.meta")
         if check:
-            if not target.is_file() or target.read_bytes() != data or not metadata.is_file():
+            if not __name_paths.read_path(target).is_file() or __name_paths.read_path(target).read_bytes() != data or not __name_paths.read_path(metadata).is_file():
                 raise ValueError(f"Imported sprite or metadata differs: {asset}")
         else:
             outputs.append((target, metadata, data))
     if check and additions:
         raise ValueError("Missing roster entries in the source manifest: " + ", ".join(row["asset"] for row in additions))
     for target, metadata, data in outputs:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists() or target.read_bytes() != data:
-            target.write_bytes(data)
-        if not metadata.exists():
+        __name_paths.write_path(target.parent).mkdir(parents=True, exist_ok=True)
+        if not __name_paths.read_path(target).exists() or __name_paths.read_path(target).read_bytes() != data:
+            __name_paths.write_path(target).write_bytes(data)
+        if not __name_paths.read_path(metadata).exists():
             guid = uuid.uuid5(uuid.NAMESPACE_URL, "astraloath:" + target.relative_to(REPO).as_posix()).hex
-            metadata.write_text(re.sub(r"(?m)^guid: [0-9a-f]+$", "guid: " + guid, template, count=1),
+            __name_paths.write_path(metadata).write_text(re.sub(r"(?m)^guid: [0-9a-f]+$", "guid: " + guid, template, count=1),
                                 encoding="utf-8", newline="\n")
     if additions:
         manifest["assets"].extend(additions)
-        MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        __name_paths.write_path(MANIFEST).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{'Verified' if check else 'Imported'} {len(files)} roster HUD sprites, {len(additions)} new manifest entries.")
 
 

@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +17,7 @@ namespace AstralOath.Tests
         private GameObject root;
         private FakePlayer player;
         private Camera camera;
-        [SetUp] public void Setup(){root=new GameObject("Graph test");camera=root.AddComponent<Camera>();camera.orthographicSize=5;player=new FakePlayer(root);}
+        [SetUp] public void Setup(){root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Graph test"));camera=root.AddComponent<Camera>();camera.orthographicSize=5;player=new FakePlayer(root);}
         [TearDown] public void Cleanup()=>UnityEngine.Object.DestroyImmediate(root);
         private static JObject Graph(string entities,string connections,string listeners="[]") =>
             JObject.Parse("{'id':'test','source':{'entrypoint':{'start':1},'entities':"+entities+",'connections':"+connections+",'eventlisteners':"+listeners+"}}");
@@ -65,7 +66,7 @@ namespace AstralOath.Tests
         [Test] public void SourceTimelineDispatchesMatchingArminOneventAtItsNamedDelay()
         {
             const string assets = "Game/Modules/CharacterPresentation/Res/Characters/c1008/Configs/";
-            JObject Read(string path) => JObject.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, assets, path)));
+            JObject Read(string path) => JObject.Parse(File.ReadAllText(System.IO.Path.Combine(Application.dataPath, assets, path)));
             var graph = Read("stagept/c_aming_skill_02.graph.json");
             using var session = new StgPlaybackSession(graph, player, camera, false, _ => { });
             session.Timeline = Read("model/arming.timeline.json");
@@ -111,7 +112,7 @@ namespace AstralOath.Tests
         [Test] public void ActualCfxRangesAreDiagnosedBeforeSchedulingAndDoNotRejectValidSibling()
         {
             string path=System.IO.Path.Combine(Application.dataPath,"Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/hit_new_blunt_normal.cfx.json");
-            var document=JObject.Parse(System.IO.File.ReadAllText(path));
+            var document=JObject.Parse(File.ReadAllText(path));
             var primitives=(JArray)document["primitive"];
             Assert.That(CharacterEffectStage.TryValidatePrimitiveScalars((JObject)primitives[0],out string diagnostic),Is.False);
             StringAssert.Contains("scale=0.45~0.7",diagnostic);
@@ -123,7 +124,7 @@ namespace AstralOath.Tests
         {
             string path = System.IO.Path.Combine(Application.dataPath,
                 "Game/Modules/CharacterPresentation/Res/Characters/c1050/Effects/effect/tenebria_skill_" + skill + ".cfx.json");
-            var parts = JObject.Parse(System.IO.File.ReadAllText(path))["primitive"].OfType<JObject>()
+            var parts = JObject.Parse(File.ReadAllText(path))["primitive"].OfType<JObject>()
                 .Where(part => part["scale"]?.ToString().Contains(",") == true).ToArray();
             Assert.That(parts.Length, Is.EqualTo(expectedCount));
             foreach (var part in parts)
@@ -137,8 +138,8 @@ namespace AstralOath.Tests
             string dir = System.IO.Path.Combine(Application.dataPath,
                 "Game/Modules/CharacterPresentation/Res/Characters/c1050/Effects/effect");
             const string name = "tenebria_skill_02_pati4";
-            var doc = JObject.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(dir, name + ".particle.json")));
-            var parts = JObject.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "tenebria_skill_02.cfx.json")))
+            var doc = JObject.Parse(File.ReadAllText(System.IO.Path.Combine(dir, name + ".particle.json")));
+            var parts = JObject.Parse(File.ReadAllText(System.IO.Path.Combine(dir, "tenebria_skill_02.cfx.json")))
                 ["primitive"].OfType<JObject>().Where(part => (string)part["source"] == name).ToArray();
             var textures = doc["emitters"].OfType<JObject>().Select(emitter => (string)emitter["textureFileName"])
                 .Distinct().ToDictionary(key => key, key => Texture2D.whiteTexture);
@@ -147,7 +148,7 @@ namespace AstralOath.Tests
             foreach (var part in parts)
             {
                 Assert.That(CharacterEffectStage.TryValidatePrimitiveScalars(part, out string diagnostic), Is.True, diagnostic);
-                var host = new GameObject("Particle layer");
+                var host = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Particle layer"));
                 host.transform.SetParent(root.transform, false);
                 var particles = new CharacterParticlePreview(doc, part, Vector3.zero, textures, host.transform, _ => {});
                 try
@@ -198,10 +199,10 @@ namespace AstralOath.Tests
             using var screen=new CharacterScreenEffects(context,lifetime,new Dictionary<string,SkeletonPlayerSource>(),_=>{});
             screen.Play(JObject.Parse("{'etty':'DARK','id':'d1','color':'0,0,0,255','opacity':0.7,'duration':-1,'fadeIn':0}"));
             screen.Play(JObject.Parse("{'etty':'DARK','id':'d2','color':'0,0,0,255','opacity':0.5,'duration':-1,'fadeIn':0}"));
-            Assert.That(root.transform.Find("DARK d1").gameObject.activeSelf,Is.True);
+            Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("DARK d1")).gameObject.activeSelf,Is.True);
             screen.Play(JObject.Parse("{'etty':'STOP','targetId':'d1'}"));
-            Assert.That(root.transform.Find("DARK d1").gameObject.activeSelf,Is.False);
-            Assert.That(root.transform.Find("DARK d2").gameObject.activeSelf,Is.True);
+            Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("DARK d1")).gameObject.activeSelf,Is.False);
+            Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("DARK d2")).gameObject.activeSelf,Is.True);
         }
         private sealed class FakeFactory : ISkeletonPlayerFactory
         {

@@ -96,7 +96,7 @@ namespace AstralOath.Client.BattleScene
         private void ShowNumber(Feedback popup, string targetId, long amount, BattleHitKind kind, bool healing,
             RectTransform anchor, Vector3 targetWorld, Camera worldCamera)
         {
-            popup.Root.name = targetId;
+            popup.Root.name = global::AstralOath.Client.Core.NodeLabel.Format(targetId);
             popup.Root.SetAsLastSibling();
             popup.Anchor = anchor;
             popup.WorldPoint = targetWorld;

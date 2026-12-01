@@ -1,4 +1,13 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -97,7 +106,7 @@ namespace AstralOath.Client.Tests
             ClickHero(draft, "grid", pool[0]);
             ClickHero(draft, "grid", pool[1]);
             var selectedMark = Hero(draft, "grid", pool[1]).GetComponent<BindingMap>().Require<Image>("mark");
-            Assert.That(selectedMark.sprite.name, Is.EqualTo("preban_banned_icon"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(selectedMark.sprite), Is.EqualTo("preban_banned_icon"));
             var footer = draft.Require<GameObject>("preSelected").transform;
             var footerCards = footer.Cast<Transform>().Where(card => card.gameObject.activeSelf).ToArray();
             Assert.That(footerCards.Length, Is.EqualTo(2));
@@ -160,15 +169,18 @@ namespace AstralOath.Client.Tests
             var prebanReveal = draft.Require<GameObject>("reveal");
             var revealedHeader = draft.Require<GameObject>("preHeader");
             yield return Wait(() => prebanReveal.activeInHierarchy, "Preban reveal did not show.");
+            var revealNames = new System.Collections.Generic.HashSet<string>(pool.Take(2)
+                .Select(id => global::AstralOath.Client.Core.NodeLabel.Format("Own reveal portrait " + id))
+                .Concat(pool.Skip(2).Take(2).Select(id => global::AstralOath.Client.Core.NodeLabel.Format("Opponent reveal portrait " + id))),
+                StringComparer.Ordinal);
             RawImage[] VisibleHalves() => prebanReveal.GetComponentsInChildren<RawImage>()
-                .Where(half => half.isActiveAndEnabled && (half.name.StartsWith("Own reveal portrait ", StringComparison.Ordinal) ||
-                    half.name.StartsWith("Opponent reveal portrait ", StringComparison.Ordinal))).ToArray();
+                .Where(half => half.isActiveAndEnabled && revealNames.Contains(half.name)).ToArray();
             var halves = VisibleHalves();
             Assert.That(halves, Has.Length.EqualTo(2), "Each round needs one diagonal portrait surface per side.");
             Assert.That(halves.All(half => half.texture && !half.raycastTarget), Is.True);
             Assert.That(revealedHeader.activeInHierarchy, Is.False, "The footer must wait for the full reveal.");
             var firstPair = halves.Select(half => half.name).ToArray();
-            var stamp = prebanReveal.GetComponentsInChildren<RawImage>().Single(item => item.name == "Preban BANNED stamp");
+            var stamp = prebanReveal.GetComponentsInChildren<RawImage>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Preban BANNED stamp"));
             Assert.That(stamp.texture, Is.Not.Null);
             var stampPage = stamp.texture;
             yield return Capture("arena-draft-preban-reveal");
@@ -188,7 +200,7 @@ namespace AstralOath.Client.Tests
             Assert.That(allyGuide.enabled && allyGuide.texture, Is.True, "Our pick turn must light the allied arc.");
             Assert.That(enemyGuide.enabled, Is.False, "The opponent's inactive arc must keep its base frame.");
             Assert.That(allyGuide.raycastTarget || enemyGuide.raycastTarget, Is.False);
-            Assert.That(draft.transform.Find("Native reference layout/Draft stage/Exit draft"), Is.Null);
+            Assert.That(draft.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native reference layout/Draft stage/Exit draft")), Is.Null);
             Assert.That(draft.Require<GameObject>("revealedOwn").transform.childCount, Is.EqualTo(2));
             Assert.That(draft.Require<GameObject>("revealedEnemy").transform.childCount, Is.EqualTo(2));
             yield return Wait(() => draft.Require<GameButton>("openRosterFilters").interactable,
@@ -202,7 +214,7 @@ namespace AstralOath.Client.Tests
             var rowMap = rollFirst.GetComponent<BindingMap>();
             var star = rowMap.Require<Image>("star0");
             var nextStar = rowMap.Require<Image>("star1");
-            Assert.That(star.sprite.name, Is.EqualTo("cm_icon_star_j"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(star.sprite), Is.EqualTo("cm_icon_star_j"));
             Assert.That(nextStar.rectTransform.anchorMin.x - star.rectTransform.anchorMin.x,
                 Is.LessThan(star.rectTransform.anchorMax.x - star.rectTransform.anchorMin.x));
             // Compare the live prefab on both sides with the authored slot_line attachment bounds.
@@ -222,7 +234,7 @@ namespace AstralOath.Client.Tests
             }
             var emptyOutline = draft.Require<BindingMap>("blue0").Require<Image>("pending");
             Assert.That(emptyOutline.enabled, Is.True);
-            Assert.That(emptyOutline.sprite.name, Does.EndWith("_glow_blue"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(emptyOutline.sprite), Does.EndWith("_glow_blue"));
             Assert.That(emptyOutline.color.b, Is.GreaterThan(emptyOutline.color.r));
             var emptyPlate = draft.Require<BindingMap>("blue0").Require<GameButton>("button").targetGraphic;
             Assert.That(emptyPlate.color.r, Is.InRange(.5f, .65f),
@@ -269,10 +281,10 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => filter.gameObject.activeInHierarchy, "Roster filter did not open.");
             yield return Capture("arena-draft-roster-filter");
             var options = filter.Require<BindingMap>("element").Require<RectTransform>("options");
-            Click(options.Find("fire").GetComponent<BindingMap>(), "button");
+            Click(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("fire")).GetComponent<BindingMap>(), "button");
             Assert.That(Hero(draft, "roster", "c1001").gameObject.activeSelf, Is.True);
             yield return Wait(() => Hero(draft, "roster", "c1003") == null, "Fire filter did not hide the ice hero c1003.");
-            Click(options.Find("all").GetComponent<BindingMap>(), "button");
+            Click(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("all")).GetComponent<BindingMap>(), "button");
             Assert.That(Hero(draft, "roster", "c1003").gameObject.activeSelf, Is.True);
             Click(filter, "close");
 
@@ -320,7 +332,7 @@ namespace AstralOath.Client.Tests
                         Assert.That(opponentCard.Require<GameButton>("button").interactable, Is.False);
                         var opponentOutline = opponentCard.Require<Image>("pending");
                         Assert.That(opponentOutline.enabled, Is.True);
-                        Assert.That(opponentOutline.sprite.name, Does.EndWith("_glow_red"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(opponentOutline.sprite), Does.EndWith("_glow_red"));
                         Assert.That(opponentOutline.color.r, Is.GreaterThan(.9f));
                         Assert.That(opponentOutline.color.g, Is.LessThan(.5f));
                         float minAlpha = portrait.color.a, maxAlpha = portrait.color.a;
@@ -472,7 +484,7 @@ namespace AstralOath.Client.Tests
                 yield return Wait(() => InArrival() && (float)arrivalTime.GetValue(arrival.GetValue(hostHud)) >= .47f &&
                     battleScene.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<Transform>())
-                    .Any(node => node.name.StartsWith("PvP Arrival Warning ", StringComparison.Ordinal) &&
+                    .Any(node => global::AstralOath.Client.Core.NodeLabel.Original(node.name).StartsWith("PvP Arrival Warning ", StringComparison.Ordinal) &&
                         node.GetComponentsInChildren<MeshRenderer>().Any(renderer => renderer.enabled)),
                     "The original warning Spine effect did not appear.", 35);
                 yield return CaptureBattle(battleScene, hostHud, "arena-draft-entry-warning", 1920, 900, gateOverlay: true);
@@ -496,12 +508,12 @@ namespace AstralOath.Client.Tests
                 battleId = (string)timedSnapshot["battleId"], commandSequence = (ulong)timedSnapshot["lastCommandSequence"],
                 eventSequence = (ulong)timedSnapshot["lastEventSequence"], actorId = (string)timedSnapshot["currentActorId"]
             }, null);
-            var clockNode = hostHud.transform.Find("Online PvP HUD/Authoritative Turn Clock");
+            var clockNode = hostHud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Online PvP HUD/Authoritative Turn Clock"));
             yield return Wait(() => clockNode && clockNode.gameObject.activeInHierarchy,
                 "Both ready seats did not produce an authoritative visible countdown.");
             var heroId = typeof(BattlePreviewActor).GetProperty("HeroId", flags);
-            var units = battleScene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            string[] HeroesAtPositions(string team) => units.Find(team).Cast<Transform>()
+            var units = battleScene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            string[] HeroesAtPositions(string team) => units.Find(global::AstralOath.Client.Core.NodeLabel.Path(team)).Cast<Transform>()
                 .Select(slot => slot.GetComponentInChildren<BattlePreviewActor>(true))
                 .Select(actor => (string)heroId.GetValue(actor)).ToArray();
             Assert.That(HeroesAtPositions("Allies"), Is.EqualTo(hostPicksSurviving));
@@ -547,19 +559,20 @@ namespace AstralOath.Client.Tests
             Assert.That((bool)simulation.GetType().GetProperty("IsTurnEntryPlaying", flags).GetValue(simulation), Is.False,
                 "The authoritative clock must wait for the visible turn-entry animation.");
             var opponentRail = hostHud.GetComponentsInChildren<RectTransform>(true)
-                .Single(node => node.name == "Opponent Soul Rail");
+                .Single(node => node.name == global::AstralOath.Client.Core.NodeLabel.Format("Opponent Soul Rail"));
             Assert.That(opponentRail.childCount, Is.EqualTo(8));
-            Assert.That(opponentRail.Cast<Transform>().Count(slot => slot.Find("Soul") is Transform soul && soul.gameObject.activeSelf),
+            Assert.That(opponentRail.Cast<Transform>().Count(slot => slot.Find(global::AstralOath.Client.Core.NodeLabel.Path("Soul")) is Transform soul && soul.gameObject.activeSelf),
                 Is.EqualTo(LiveSnapshot().EnemySoul / BattleFlowRules.SoulPerSlot),
                 "The rendered rail shows the remote seat's authoritative whole souls.");
-            Assert.That(opponentRail.Cast<Transform>().All(slot => slot.GetComponent<Image>().sprite?.name == "game_hud_soul_dot"), Is.True);
+            Assert.That(opponentRail.Cast<Transform>().All(slot => slot.GetComponent<Image>().sprite &&
+                global::AstralOath.Client.Common.SourceAssetKey.Of(slot.GetComponent<Image>().sprite) == "game_hud_soul_dot"), Is.True);
             yield return CaptureBattle(battleScene, hostHud, "arena-draft-my-turn-16x9", 1920, 1080);
             yield return CaptureBattle(battleScene, hostHud, "arena-draft-my-turn-21x9", 2240, 960);
             var unit = LiveSnapshot().Units.First(entry => entry.Slot.Side == BattleSide.Enemy && entry.IsAlive);
             var views = (IDictionary)simulation.GetType().GetField("views", flags).GetValue(simulation);
             var deathView = views[unit.InstanceId];
             var particles = (TextAsset)deathView.GetType().GetField("deathParticles", flags).GetValue(deathView);
-            Assert.That(particles.name, Is.EqualTo("death_pati_01.particle"), "Arena must use the red native death variant.");
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(particles), Is.EqualTo("death_pati_01.particle"), "Arena must use the red native death variant.");
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR")))
             {
                 // Sample the same presentation in the live arena after normal authoritative turns are verified.
@@ -605,8 +618,8 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator PrebanRevealCanReleaseAfterViewIsDestroyed()
         {
-            var root = new GameObject("Preban reveal lifecycle fixture", typeof(RectTransform));
-            var chips = new GameObject("Legacy chips", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preban reveal lifecycle fixture"), typeof(RectTransform));
+            var chips = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Legacy chips"), typeof(RectTransform));
             chips.transform.SetParent(root.transform, false);
             var type = typeof(ArenaDraft).Assembly.GetType("AstralOath.Client.Arena.ArenaPrebanReveal", true);
             const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -665,7 +678,7 @@ namespace AstralOath.Client.Tests
 
         private BindingMap Screen(string name) => !home.IsValid() || !home.isLoaded ? null : home.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<BindingMap>()).FirstOrDefault(map =>
-                map.gameObject.name == name || map.gameObject.name == name + "(Clone)");
+                map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private static string RequestId() => Guid.NewGuid().ToString("N");
         private static void Click(BindingMap map, string name)
@@ -680,7 +693,7 @@ namespace AstralOath.Client.Tests
         private static GameButton Hero(BindingMap map, string list, string heroId)
         {
             var row = Heroes(map, list).Cast<Transform>().FirstOrDefault(item => item && item.gameObject.activeInHierarchy &&
-                string.Equals(item.gameObject.name, heroId, StringComparison.Ordinal));
+                string.Equals(item.gameObject.name, global::AstralOath.Client.Core.NodeLabel.Format(heroId), StringComparison.Ordinal));
             return row ? row.GetComponent<BindingMap>().Require<GameButton>("button") : null;
         }
         private static void ClickHero(BindingMap map, string list, string heroId)
@@ -743,15 +756,15 @@ namespace AstralOath.Client.Tests
         {
             var viewport = camera.GetComponent<BattlePreviewViewport>();
             var apply = typeof(BattlePreviewViewport).GetMethod("ApplyScreen", BindingFlags.Instance | BindingFlags.NonPublic);
-            var backdrop = scene.GetRootGameObjects().Single(root => root.name == "RTA 021 Stage").GetComponent<SpriteRenderer>();
+            var backdrop = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("RTA 021 Stage")).GetComponent<SpriteRenderer>();
             void Apply(Vector2Int size, Rect safe) => apply.Invoke(viewport, new object[] { size, safe });
             try
             {
                 foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(2240, 960) })
                 {
                     Apply(size, new Rect(0, 0, size.x, size.y));
-                    var lower = camera.WorldToViewportPoint(units.Find("Allies").GetChild(1).position);
-                    var upper = camera.WorldToViewportPoint(units.Find("Allies").GetChild(2).position);
+                    var lower = camera.WorldToViewportPoint(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetChild(1).position);
+                    var upper = camera.WorldToViewportPoint(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetChild(2).position);
                     Assert.That(lower.y, Is.InRange(.12f, .18f), "The lower line must clear the bottom HUD.");
                     Assert.That(upper.y - lower.y, Is.GreaterThan(.2f), "The arena must preserve front-to-back depth.");
                     Assert.That(camera.WorldToViewportPoint(backdrop.bounds.center).y, Is.InRange(.66f, .70f));
@@ -788,7 +801,7 @@ namespace AstralOath.Client.Tests
             var target = RenderTexture.GetTemporary(width, height, 24);
             var image = new Texture2D(width, height, TextureFormat.RGB24, false);
             var active = RenderTexture.active;
-            var transitionCanvas = gateOverlay ? GameObject.Find("Online Battle Gate")?.GetComponent<Canvas>() : null;
+            var transitionCanvas = gateOverlay ? GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("Online Battle Gate"))?.GetComponent<Canvas>() : null;
             var transitionMode = transitionCanvas ? transitionCanvas.renderMode : default;
             var transitionCamera = transitionCanvas ? transitionCanvas.worldCamera : null;
             float transitionDistance = transitionCanvas ? transitionCanvas.planeDistance : 0f;

@@ -25,7 +25,7 @@ namespace AstralOath.Client.Bootstrap
         {
             if (!Environment.GetCommandLineArgs().Contains("-astral-lab-smoke")) return;
             Application.runInBackground = true;
-            new GameObject("CharacterLab Acceptance Probe").AddComponent<CharacterLabPlayerProbe>();
+            new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CharacterLab Acceptance Probe")).AddComponent<CharacterLabPlayerProbe>();
         }
 
         private async void Start()

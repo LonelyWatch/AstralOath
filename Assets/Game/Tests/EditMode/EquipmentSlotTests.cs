@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using NUnit.Framework;
@@ -18,11 +20,11 @@ namespace AstralOath.Client.Tests
         {
             var page = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath).GetComponent<BindingMap>();
             var template = page.Require<GameObject>("artifactCard");
-            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(template),
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(template)),
                 Is.EqualTo("Assets/Game/Modules/Home/Res/Prefab/ArtifactInventoryCard.prefab"));
             var card = template.GetComponent<BindingMap>();
             var badge = card.Require<BindingMap>("artifactCardBadge");
-            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(badge.gameObject),
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(badge.gameObject)),
                 Is.EqualTo(CommonPath + "NotificationBadge.prefab"));
             Assert.That(card.Require<GameText>("artifactCardLevel"), Is.EqualTo(badge.Require<GameText>("label")));
             Assert.That(card.Require<BindingMap>("artifactCardWearer").Require<Image>("portrait"), Is.Not.Null);
@@ -45,7 +47,7 @@ namespace AstralOath.Client.Tests
                     manager.Require<BindingMap>("manageCurrent_" + apiKeys[i]), manager.Require<BindingMap>("managePreview_" + apiKeys[i]) })
                 {
                     var card = slot.Require<BindingMap>("wornCard");
-                    Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(card.gameObject),
+                    Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(card.gameObject)),
                         Is.EqualTo(CommonPath + "EquipmentItemCard.prefab"));
                     Assert.That(slot.Require<Image>("item"), Is.EqualTo(card.Require<Image>("icon")));
                     Assert.That(card.gameObject.activeSelf, Is.False);
@@ -63,11 +65,11 @@ namespace AstralOath.Client.Tests
                 foreach (string slot in new[] { "weapon", "helmet", "armor", "necklace", "ring", "boots" })
                 {
                     var map = browser.Require<BindingMap>(group + "_" + slot);
-                    Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(map.gameObject),
+                    Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(map.gameObject)),
                         Is.EqualTo(CommonPath + "EquipmentSlot.prefab"));
                 }
                 var row = browser.Require<BindingMap>(group + "_attack");
-                Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(row.gameObject),
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(row.gameObject)),
                     Is.EqualTo(CommonPath + "EquipmentStatRow.prefab"));
             }
             Assert.That(browser.Require<ScrollRect>("items").GetComponent<RectTransform>().anchorMin.x,Is.GreaterThan(.45f));
@@ -79,12 +81,12 @@ namespace AstralOath.Client.Tests
             var page = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath).GetComponent<BindingMap>();
             var browser = page.Require<BindingMap>("gearBrowser");
             var card = browser.Require<GameObject>("template");
-            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(card),
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(card)),
                 Is.EqualTo(CommonPath + "EquipmentItemCard.prefab"));
             foreach (var key in new[] { "bagMain", "bagSub0", "bagSub1", "bagSub2", "bagSub3" })
             {
                 var row = browser.Require<BindingMap>(key);
-                Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(row.gameObject),
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(row.gameObject)),
                     Is.EqualTo(CommonPath + "EquipmentStatRow.prefab"), key);
             }
             var grid = browser.Require<ScrollRect>("bagItems").content.GetComponent<GridLayoutGroup>();
@@ -98,7 +100,7 @@ namespace AstralOath.Client.Tests
         {
             var page = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath).GetComponent<BindingMap>();
             var source = page.Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane");
-            var root = (RectTransform)new GameObject("Bag layout",typeof(RectTransform)).transform;
+            var root = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Bag layout"),typeof(RectTransform)).transform;
             try
             {
                 root.sizeDelta = new Vector2(width,1080f);
@@ -114,7 +116,7 @@ namespace AstralOath.Client.Tests
                 float available = list.viewport.rect.width - grid.padding.horizontal;
                 int columns = Mathf.FloorToInt((available+grid.spacing.x)/(grid.cellSize.x+grid.spacing.x));
                 Assert.That(columns,Is.EqualTo(expectedColumns));
-                Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(source.Require<BindingMap>("thumbnail").gameObject),
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(source.Require<BindingMap>("thumbnail").gameObject)),
                     Is.EqualTo(CommonPath+"EquipmentItemCard.prefab"));
             }
             finally { Object.DestroyImmediate(root.gameObject); }
@@ -196,9 +198,9 @@ namespace AstralOath.Client.Tests
             var page = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath).GetComponent<BindingMap>();
             foreach (string key in new[] { "artifactDetailSkillTab", "artifactDetailStoryTab", "artifactDetailZoom", "artifactChange" })
                 Assert.That(page.Require<GameButton>(key).targetGraphic.raycastTarget, Is.True, key);
-            Assert.That(page.Require<Image>("artifactSellGlyph").sprite.name, Is.EqualTo("cm_icon_etcbin"));
-            Assert.That(page.Require<Image>("artifactLockOn").sprite.name, Is.EqualTo("cm_icon_etclocked"));
-            Assert.That(page.Require<Image>("artifactLockOff").sprite.name, Is.EqualTo("cm_icon_etclockun"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(page.Require<Image>("artifactSellGlyph").sprite), Is.EqualTo("cm_icon_etcbin"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(page.Require<Image>("artifactLockOn").sprite), Is.EqualTo("cm_icon_etclocked"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(page.Require<Image>("artifactLockOff").sprite), Is.EqualTo("cm_icon_etclockun"));
             Assert.That(page.Require<BindingMap>("artifactDetailBadge"), Is.Not.Null);
             Assert.That(page.Require<Image>("artifactDetailEmblem"), Is.Not.Null);
             Assert.That(page.Require<Image>("artifactDetailWearer"), Is.Not.Null);

@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -172,7 +176,7 @@ namespace AstralOath.Editor
             selected.color=new Color32(253,249,241,196);
             var stageTitle=Text(row,"Stage",null,26,.148f,.20f,.248f,.33f);
             var stageState=Text(row,"State",null,23,.148f,.565f,.247f,.34f,gold);
-            stageTitle.fontSharedMaterial=stageState.fontSharedMaterial=Resources.Load<Material>("AstralOathPlayerNameShadow");
+            stageTitle.fontSharedMaterial=stageState.fontSharedMaterial=Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             var rk=new List<(string,Object)>{("choose",select),("selected",selected.gameObject),("label",stageTitle),("state",stageState)};
             rk.Add(("leader",TowerBadge(row,"Defense captain",.076f,.51f,108f,false,false)));
             Picture(TowerPoint(row,"NPC marker",.041f,.234f,46.5f,46.5f),"NPC",TowerArt("cm_icon_etcnpc_b"),0,0,1,1,true);

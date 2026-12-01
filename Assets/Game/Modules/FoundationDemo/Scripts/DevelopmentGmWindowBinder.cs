@@ -72,7 +72,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     var hud = next.GetRootGameObjects().Select(root => root.GetComponentInChildren<BattleHudPreview>(true)).FirstOrDefault(item => item);
                     if (!hud) return;
-                    battleArea = new GameObject("GM battle safe area", typeof(RectTransform), typeof(SafeAreaLayout));
+                    battleArea = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GM battle safe area"), typeof(RectTransform), typeof(SafeAreaLayout));
                     battleArea.transform.SetParent(hud.transform, false);
                     view.Root.transform.SetParent(battleArea.transform, false);
                     // The transition has just suspended all home canvases, including this nested canvas.

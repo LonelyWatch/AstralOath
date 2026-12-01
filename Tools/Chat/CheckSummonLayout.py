@@ -1,4 +1,16 @@
 """Compare fresh ChannelSummonInformationTests captures against the measured phone frame."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import json
 from pathlib import Path
@@ -14,7 +26,7 @@ def main():
     issues = []
 
     def check(state, suffix, expected, tolerance, right=False, painted=False, edges=(0, 1, 2, 3), aspect=None):
-        data = json.loads((args.capture_directory / (state + '.bounds.json')).read_text(encoding='utf-8-sig'))
+        data = json.loads((__name_paths.read_path(args.capture_directory / (state + '.bounds.json'))).read_text(encoding='utf-8-sig'))
         nodes = [r for r in data['elements'] if r['path'].endswith(suffix)]
         if len(nodes) != 1:
             raise ValueError(f'{state} needs one node ending {suffix!r}, found {len(nodes)}')
@@ -34,7 +46,7 @@ def main():
             y1, y2 = cy - height / 2, cy + height / 2
         box = [x1,y1,x2,y2]
         if painted:
-            with Image.open(args.capture_directory / (state + '.png')) as im:
+            with Image.open(__name_paths.read_path(args.capture_directory / (state + '.png'))) as im:
                 # A fixed column near the right of both original bubbles contains uninterrupted cream fill.
                 col = round(box[0] + (box[2] - box[0]) * .87)
                 rows = [y for y in range(max(0, round(box[1])), min(h, round(box[3])))
@@ -75,7 +87,7 @@ def main():
                   captureDirectory=str(args.capture_directory), checks=measured, failed=issues)
     output = json.dumps(report,ensure_ascii=False,indent=2)
     print(output)
-    if args.output: args.output.write_text(output + '\n',encoding='utf-8')
+    if args.output: __name_paths.write_path(args.output).write_text(output + '\n',encoding='utf-8')
     return int(bool(issues))
 
 

@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -17,7 +18,7 @@ namespace AstralOath.Tests
 
         [Test] public void CollectionIncludesOriginalCutinDescriptorAndEveryFrame()
         {
-            root = new GameObject("Cutin collection test"); root.SetActive(false);
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cutin collection test")); root.SetActive(false);
             var host = root.AddComponent(Type.GetType("AstralOath.Client.BattleScene.BattleHudPreview, " + RuntimeAssembly, true));
             using var serialized = new SerializedObject(host);
             var property = serialized.FindProperty("skillAssets");
@@ -36,10 +37,10 @@ namespace AstralOath.Tests
 
         [Test] public void SourceZoomAndCameraRestoreOnInterruptedCinematic()
         {
-            root = new GameObject("Cinematic lifecycle test");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cinematic lifecycle test"));
             var camera = root.AddComponent<Camera>(); camera.orthographic = true; camera.orthographicSize = 5;
             camera.transform.position = new Vector3(1,2,-10);
-            var background = new GameObject("Background"); background.transform.SetParent(root.transform);
+            var background = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Background")); background.transform.SetParent(root.transform);
             bool hidden = false;
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, " + RuntimeAssembly);
             Assert.That(type, Is.Not.Null, "Battle playback needs a source-driven cinematic stage.");
@@ -56,11 +57,11 @@ namespace AstralOath.Tests
 
         [Test] public void AuthoredBackgroundFadeKeepsLayerTintAndInstantCommandsCanInterruptIt()
         {
-            root = new GameObject("Background transition");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Background transition"));
             var camera = root.AddComponent<Camera>();
             camera.orthographic = true;
             camera.backgroundColor = Color.gray;
-            var map = new GameObject("Stage");
+            var map = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Stage"));
             map.transform.SetParent(root.transform);
             var sprite = map.AddComponent<SpriteRenderer>();
             var original = new Color(.8f, .6f, .4f, .75f);
@@ -117,7 +118,7 @@ namespace AstralOath.Tests
         }
         [Test] public void SequentialCutinsReachTheirExactWallClockBoundaries()
         {
-            root = new GameObject("Sequential Cut-in clock test");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Sequential Cut-in clock test"));
             var camera = root.AddComponent<Camera>(); camera.orthographic = true;
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, " + RuntimeAssembly, true);
             var assetType = Type.GetType("AstralOath.Client.BattleScene.BattleSkillPresentationAsset, " + RuntimeAssembly, true);
@@ -144,7 +145,7 @@ namespace AstralOath.Tests
 
         [Test] public void CutinIsExcludedFromTheWorldBlurCapture()
         {
-            root = new GameObject("Overlay composition test");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Overlay composition test"));
             var camera = root.AddComponent<Camera>(); camera.orthographic = true;
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, " + RuntimeAssembly, true);
             var assetType = Type.GetType("AstralOath.Client.BattleScene.BattleSkillPresentationAsset, " + RuntimeAssembly, true);
@@ -157,7 +158,7 @@ namespace AstralOath.Tests
             {
                 Call("Begin", root.transform, Array.Empty<Transform>(), true);
                 Call("PlayCutin", asset);
-                var overlay = root.GetComponentsInChildren<MeshRenderer>().Single(item => item.name.StartsWith("CUTIN "));
+                var overlay = root.GetComponentsInChildren<MeshRenderer>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "));
                 Assert.That(overlay.gameObject.layer, Is.EqualTo(5), "CUTIN must be composited once above world blur.");
             }
             finally { UnityEngine.Object.DestroyImmediate(descriptor); }
@@ -165,10 +166,10 @@ namespace AstralOath.Tests
 
         [Test] public void FarAwaySourceLayoutRestoresRendererVisibilityWithoutMovingSlots()
         {
-            root = new GameObject("Source layout test");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source layout test"));
             var camera=root.AddComponent<Camera>(); camera.orthographic=true; camera.orthographicSize=5;
-            var actor=new GameObject("Caster"); actor.transform.SetParent(root.transform);
-            var target=new GameObject("Target",typeof(MeshRenderer)); target.transform.SetParent(root.transform);
+            var actor=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Caster")); actor.transform.SetParent(root.transform);
+            var target=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Target"),typeof(MeshRenderer)); target.transform.SetParent(root.transform);
             target.transform.localPosition=new Vector3(3,1,0);
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, "+RuntimeAssembly,true);
             stage=Activator.CreateInstance(type,new object[]{camera,(Action<bool>)(_=>{}),null});
@@ -186,10 +187,10 @@ namespace AstralOath.Tests
         }
         [Test] public void ImmediateSourceCameraIsAppliedBeforeItsTimedSuccessor()
         {
-            root=new GameObject("Source camera chain test");
-            var camera=new GameObject("Camera").AddComponent<Camera>(); camera.transform.SetParent(root.transform); camera.orthographic=true; camera.orthographicSize=5;
+            root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source camera chain test"));
+            var camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera")).AddComponent<Camera>(); camera.transform.SetParent(root.transform); camera.orthographic=true; camera.orthographicSize=5;
             camera.transform.position=new Vector3(0,0,-10);
-            var target=new GameObject("Target"); target.transform.SetParent(root.transform); target.transform.position=new Vector3(4,1,0);
+            var target=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Target")); target.transform.SetParent(root.transform); target.transform.position=new Vector3(4,1,0);
             var type=Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, "+RuntimeAssembly,true);
             stage=Activator.CreateInstance(type,new object[]{camera,(Action<bool>)(_=>{}),null});
             Call("Begin",target.transform,new[]{target.transform},true);
@@ -203,7 +204,7 @@ namespace AstralOath.Tests
         }
         [Test] public void LargeFrameAdvancesNewCueFromItsSourceTime()
         {
-            root=new GameObject("Frame scheduling test");
+            root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Frame scheduling test"));
             var camera=root.AddComponent<Camera>(); camera.orthographic=true; camera.transform.position=new Vector3(0,0,-10);
             var runtime=Type.GetType("AstralOath.Client.BattleScene.BattleSkillPresentation, "+RuntimeAssembly,true);
             var asset=Type.GetType("AstralOath.Client.BattleScene.BattleSkillPresentationAsset, "+RuntimeAssembly,true);
@@ -220,8 +221,8 @@ namespace AstralOath.Tests
         [TestCase("dispose")]
         public void FocusLayoutKeepsCasterAndTargetsAndRestoresSpectators(string finish)
         {
-            root = new GameObject("Focus layout test");
-            var camera = new GameObject("Camera").AddComponent<Camera>();
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Focus layout test"));
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera")).AddComponent<Camera>();
             camera.transform.SetParent(root.transform);
             camera.orthographic = true;
             camera.orthographicSize = 5f;
@@ -231,15 +232,15 @@ namespace AstralOath.Tests
             var renderers = new MeshRenderer[4];
             for (int index = 0; index < slots.Length; index++)
             {
-                slots[index] = new GameObject("Slot " + index).transform;
+                slots[index] = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Slot " + index)).transform;
                 slots[index].SetParent(root.transform);
                 slots[index].localPosition = new Vector3(index, 1f, 0f);
-                actors[index] = new GameObject("Actor " + index, typeof(MeshRenderer)).transform;
+                actors[index] = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor " + index), typeof(MeshRenderer)).transform;
                 actors[index].SetParent(slots[index], false);
                 renderers[index] = actors[index].GetComponent<MeshRenderer>();
             }
             renderers[3].enabled = false;
-            var spectatorShadow = new GameObject("Spectator shadow", typeof(SpriteRenderer));
+            var spectatorShadow = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Spectator shadow"), typeof(SpriteRenderer));
             spectatorShadow.transform.SetParent(slots[2], false);
 
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleCinematicStage, " + RuntimeAssembly, true);

@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Linq;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -26,15 +27,15 @@ namespace AstralOath.Client.Tests
             Assert.That(label.fontSize, Is.EqualTo(31.5f));
             Assert.That(label.fontStyle.HasFlag(FontStyles.Bold), Is.True);
             Assert.That(label.rectTransform.anchoredPosition.y, Is.EqualTo(5.49f).Within(.001f));
-            Assert.That(surface.sprite.name, Is.EqualTo(sprite));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(surface.sprite), Is.EqualTo(sprite));
             Assert.That(surface.type, Is.EqualTo(Image.Type.Sliced));
             Assert.That(surface.pixelsPerUnitMultiplier, Is.EqualTo(2f / 3f).Within(.001f));
             Assert.That(surface.sprite.border, Is.EqualTo(new Vector4(50f, 14f, 50f, 12f)));
-            Assert.That(button.spriteState.pressedSprite.name, Is.EqualTo(sprite + "_p"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(button.spriteState.pressedSprite), Is.EqualTo(sprite + "_p"));
             Assert.That(button.spriteState.pressedSprite.border, Is.EqualTo(surface.sprite.border));
             var audio = (AudioSource)new SerializedObject(button).FindProperty("clickAudio").objectReferenceValue;
             Assert.That(audio, Is.Not.Null);
-            Assert.That(audio.clip.name, Is.EqualTo(clip));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(audio.clip), Is.EqualTo(clip));
             Assert.That(audio.playOnAwake, Is.False);
         }
 
@@ -60,7 +61,7 @@ namespace AstralOath.Client.Tests
             var map = prefab.GetComponent<BindingMap>();
             var portrait = map.Require<Image>("portrait");
             Assert.That(portrait.GetComponentInParent<Mask>(true), Is.Not.Null);
-            Assert.That(map.Require<Image>("frame").sprite.name, Is.EqualTo("_hero_s_frame_enemy"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("frame").sprite), Is.EqualTo("_hero_s_frame_enemy"));
             Assert.That(map.Require<Image>("owner").gameObject.activeSelf, Is.False);
             Assert.That(map.Require<Image>("badge").gameObject.activeSelf, Is.False);
             Assert.That(prefab.GetComponentsInChildren<Image>(true).All(image => !image.raycastTarget), Is.True);

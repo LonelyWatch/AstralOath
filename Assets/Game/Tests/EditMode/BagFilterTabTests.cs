@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using UnityEditor;
@@ -19,15 +21,15 @@ namespace AstralOath.Client.Tests
             var emptyGear = page.Require<GameObject>("emptyEquipmentChrome").transform;
             for(int i=0;i<7;i++)
             {
-                var tab=emptyGear.Find("Category "+i).GetComponent<GameButton>();
+                var tab=emptyGear.Find(global::AstralOath.Client.Core.NodeLabel.Path("Category "+i)).GetComponent<GameButton>();
                 Assert.That(tab.enabled,Is.False);
-                Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(tab.gameObject),Is.EqualTo(folder+"BagFilterTab.prefab"));
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(tab.gameObject)),Is.EqualTo(folder+"BagFilterTab.prefab"));
             }
             for(int i=0;i<8;i++)
             {
                 var tab=page.Require<GameButton>("artifactFilter"+i);
                 Assert.That(tab.enabled);
-                Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(tab.gameObject),Is.EqualTo(folder+"BagFilterTab.prefab"));
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(tab.gameObject)),Is.EqualTo(folder+"BagFilterTab.prefab"));
                 Assert.That(page.Require<Image>("artifactFilterActive"+i),Is.SameAs(tab.GetComponent<BindingMap>().Require<Image>("selected")));
             }
 
@@ -36,7 +38,7 @@ namespace AstralOath.Client.Tests
                 for(int i=0;i<keys.Length;i++)
                 {
                     var button=map.Require<GameButton>("filter_"+keys[i]);
-                    Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(button.gameObject),Is.EqualTo(folder+"BagFilterTab.prefab"));
+                    Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(button.gameObject)),Is.EqualTo(folder+"BagFilterTab.prefab"));
                     var rect=(RectTransform)button.transform;
                     Assert.That(rect.sizeDelta,Is.EqualTo(new Vector2(112.5f,87)));
                     Assert.That(rect.offsetMin.x,Is.EqualTo((145.5f+75f*i)*1.5f));

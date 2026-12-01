@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -58,9 +66,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(button.spriteState.pressedSprite, Is.Not.Null, key);
                 Assert.That(button.spriteState.pressedSprite.border, Is.EqualTo(face.sprite.border), key);
             }
-            Assert.That(summon.Require<GameButton>("single").transform.Find("Price badge").GetComponent<Image>().type,
+            Assert.That(summon.Require<GameButton>("single").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Price badge")).GetComponent<Image>().type,
                 Is.EqualTo(Image.Type.Sliced));
-            Assert.That(summon.Require<GameButton>("resultAgain").transform.Find("Native repeat price plate").GetComponent<Image>().type,
+            Assert.That(summon.Require<GameButton>("resultAgain").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native repeat price plate")).GetComponent<Image>().type,
                 Is.EqualTo(Image.Type.Sliced));
             var preview = summon.Require<RawImage>("featuredSkillCanvas");
             if (summon.Require<GameButton>("iseria").interactable)
@@ -82,7 +90,7 @@ namespace AstralOath.Client.Tests
                 Click(summon, "ten");
                 Assert.That(Panel(summon, "confirmPanel"), Is.True);
                 var portrait = summon.Require<Image>("confirmHeroPortrait");
-                Assert.That(portrait.sprite.name, Is.EqualTo("c1024_s"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(portrait.sprite), Is.EqualTo("c1024_s"));
                 yield return Capture("summon-featured-confirm");
                 // Screenshot capture temporarily projects the canvas through a different camera.
                 // Compare live frames only after the normal viewport has its own target again.
@@ -119,10 +127,10 @@ namespace AstralOath.Client.Tests
                 Assert.That(((RectTransform)control.transform).sizeDelta, Is.EqualTo(new Vector2(114f, 114f)));
                 if (QualitySettings.activeColorSpace == ColorSpace.Linear)
                 {
-                    Assert.That(control.image.sprite.name, Is.EqualTo("_btn_circle_black_76_linear"));
-                    Assert.That(control.spriteState.pressedSprite.name, Is.EqualTo("_btn_circle_black_76_p_linear"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(control.image.sprite), Is.EqualTo("_btn_circle_black_76_linear"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(control.spriteState.pressedSprite), Is.EqualTo("_btn_circle_black_76_p_linear"));
                 }
-                var icon = (RectTransform)control.transform.Find("Native " + key + " icon");
+                var icon = (RectTransform)control.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native " + key + " icon"));
                 var rest = icon.anchoredPosition;
                 var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
                 control.OnPointerEnter(pointer);
@@ -404,9 +412,9 @@ namespace AstralOath.Client.Tests
             EventSystem.current.RaycastAll(pointer, hits);
             Assert.That(hits.First().gameObject, Is.EqualTo(button.gameObject), "The price shares the button's input surface.");
             ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
-            Assert.That(button.image.overrideSprite.name, Is.EqualTo("_btn_green_p"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(button.image.overrideSprite), Is.EqualTo("_btn_green_p"));
             ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
-            Assert.That(button.image.overrideSprite.name, Is.EqualTo("_btn_green"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(button.image.overrideSprite), Is.EqualTo("_btn_green"));
             ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
         }
 
@@ -463,7 +471,7 @@ namespace AstralOath.Client.Tests
         private BindingMap FindWindow(string name) =>
             !home.IsValid() || !home.isLoaded ? null : home.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<BindingMap>())
-                .FirstOrDefault(map => map.gameObject.name == name || map.gameObject.name == name + "(Clone)");
+                .FirstOrDefault(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private static bool Panel(BindingMap window, string key) => window.Require<GameObject>(key).activeInHierarchy;
 

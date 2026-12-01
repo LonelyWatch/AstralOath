@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -30,7 +31,7 @@ namespace AstralOath.Client.Tests
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);Assert.That(prefab,Is.Not.Null);
             var map=prefab.GetComponent<BindingMap>();var upper=map.Require<Image>("upperRule");var lower=map.Require<Image>("lowerRule");
-            Assert.That(upper.sprite.name,Is.EqualTo("_bar_23"));Assert.That(lower.sprite.name,Is.EqualTo("_bar_2"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(upper.sprite),Is.EqualTo("_bar_23"));Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(lower.sprite),Is.EqualTo("_bar_2"));
             Assert.That(upper.type,Is.EqualTo(Image.Type.Sliced));Assert.That(lower.type,Is.EqualTo(Image.Type.Sliced));
             Assert.That(upper.sprite.border,Is.EqualTo(new Vector4(30,4,30,4)));Assert.That(lower.sprite.border,Is.EqualTo(new Vector4(32,4,32,4)));
             Assert.That(upper.rectTransform.sizeDelta,Is.EqualTo(new Vector2(960,18)));Assert.That(lower.rectTransform.sizeDelta,Is.EqualTo(new Vector2(955.5f,15)));

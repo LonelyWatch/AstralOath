@@ -366,7 +366,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8416689223191736904, guid: fc3dae0edbad437d8f6855644e86ec78, type: 3}
       propertyPath: m_Name
-      value: Public channel unread
+      value: PublicChannelUnread
       objectReference: {fileID: 0}
     - target: {fileID: 8416689223191736904, guid: fc3dae0edbad437d8f6855644e86ec78, type: 3}
       propertyPath: m_IsActive

@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -46,7 +49,7 @@ namespace AstralOath.Client.Tests
         public IEnumerator ReopeningAnInnerPanelCancelsItsOldDismissal()
         {
             using var page=new BindingScope(default);
-            var panel=new GameObject("Nested dialog",typeof(RectTransform));
+            var panel=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Nested dialog"),typeof(RectTransform));
             try
             {
                 var fade=PageFades(page.Token);
@@ -70,12 +73,12 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator DismissingAVisiblePanelFadesBeforeReleasingItsScope()
         {
-            var root = new GameObject("Panel fade fixture",typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Panel fade fixture"),typeof(RectTransform));
             using var owner = new BindingScope(default);
             var panel = Panel(root.transform,owner.Token);
             try
             {
-                var content = new GameObject("Visible panel",typeof(RectTransform));
+                var content = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Visible panel"),typeof(RectTransform));
                 content.transform.SetParent(Portal(panel).transform,false);
                 yield return Open(panel,_=>Task.CompletedTask);
                 var fade = Portal(panel).GetComponent<CanvasGroup>();
@@ -94,7 +97,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator NestedSocialClosePreservesUnderlyingPageAndOverlay()
         {
-            var root = new GameObject("Social ownership fixture", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Social ownership fixture"), typeof(RectTransform));
             using var login = new BindingScope(default);
             using var underlying = new WindowCoordinator(login.Token);
             object panel = null;
@@ -127,7 +130,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ParentCloseCancelsPendingOpeningAndReleasesBindings()
         {
-            var root = new GameObject("Social cancellation fixture", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Social cancellation fixture"), typeof(RectTransform));
             using var owner = new BindingScope(default);
             object panel = Panel(root.transform, owner.Token);
             int released = 0;
@@ -157,12 +160,12 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator CachedMailChatEntryUsesMailOpeningAndRebindsAfterClose()
         {
-            var root = new GameObject("Cached headers fixture", typeof(RectTransform));
-            var mail = new GameObject("Mail overlay", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cached headers fixture"), typeof(RectTransform));
+            var mail = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Mail overlay"), typeof(RectTransform));
             mail.transform.SetParent(root.transform, false);
             var template = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab");
             var entry = Object.Instantiate(template, mail.transform, false);
-            entry.name = template.name;
+            entry.name = global::AstralOath.Client.Core.NodeLabel.Format(template.name);
             var button = entry.GetComponent<BindingMap>().Require<GameButton>("button");
             mail.SetActive(false);
             using var mainPage = new BindingScope(default);

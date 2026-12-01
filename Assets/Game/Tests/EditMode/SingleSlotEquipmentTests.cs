@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
 using System.Linq;
 using NUnit.Framework;
@@ -14,7 +16,7 @@ namespace AstralOath.Client.Tests
         {
             var window = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Game/Modules/Home/Res/Prefab/SingleSlotEquipment.prefab").GetComponent<BindingMap>();
-            var panel = (RectTransform)window.Require<GameObject>("popup").transform.Find("Detail safe area/Equipment details");
+            var panel = (RectTransform)window.Require<GameObject>("popup").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Detail safe area/Equipment details"));
             Assert.That(panel.GetComponent<AspectRatioFitter>(), Is.Null, "The worn detail must not resize itself to its available height.");
             Assert.That(panel.anchorMin, Is.EqualTo(Vector2.one * .5f));
             Assert.That(panel.anchorMax, Is.EqualTo(Vector2.one * .5f));
@@ -23,10 +25,10 @@ namespace AstralOath.Client.Tests
             Assert.That(panel.sizeDelta, Is.EqualTo(new Vector2(585, 900)));
             var surface = window.Require<Image>("popupPlate");
             Assert.That(surface, Is.SameAs(window.Require<Image>("popupPlate")));
-            Assert.That(surface.sprite.name, Is.EqualTo("_box_equip_1"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(surface.sprite), Is.EqualTo("_box_equip_1"));
             Assert.That(surface.type, Is.EqualTo(Image.Type.Sliced));
             Assert.That(surface.color.a, Is.EqualTo(1f));
-            Assert.That(panel.Find("Frame/Readable interior"), Is.Null,
+            Assert.That(panel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame/Readable interior")), Is.Null,
                 "An opaque overlay must not hide the native leather, trim and ornament.");
         }
 
@@ -105,10 +107,10 @@ namespace AstralOath.Client.Tests
                 var column = slot.Require<BindingMap>(key);
                 var card = column.Require<BindingMap>("card");
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromOriginalSource(card.gameObject).name,
-                    Is.EqualTo("EquipmentItemCard"));
+                    Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("EquipmentItemCard")));
                 var main = column.Require<BindingMap>("main");
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromOriginalSource(main.gameObject).name,
-                    Is.EqualTo("EquipmentStatRow"));
+                    Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("EquipmentStatRow")));
                 for (int i = 0; i < 4; i++) Assert.That(column.Require<BindingMap>("sub" + i), Is.Not.Null);
             }
             var current = slot.Require<BindingMap>("current");

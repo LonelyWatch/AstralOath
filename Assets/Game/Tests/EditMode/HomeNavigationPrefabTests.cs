@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Linq;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -18,7 +20,7 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameButton>("profileOpen"),Is.Not.Null);Assert.That(map.Require<GameText>("profileRank").text,Does.Not.Contain("4"));
             Assert.That(map.Require<GameText>("profileExperiencePercent").text,Is.Empty,"无经验权威不能造29.3%或其他样例");
             Assert.That(map.Require<Image>("profileExperienceFill").enabled,Is.False);
-            Assert.That(prefab.GetComponentsInChildren<BindingMap>(true).Any(m=>AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(m))=="Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab"),Is.True);
+            Assert.That(prefab.GetComponentsInChildren<BindingMap>(true).Any(m=>global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(m)))=="Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab"),Is.True);
         }
         [Test]public void MoreUnavailableGridAndBottomActionsAreRealButtons()
         {

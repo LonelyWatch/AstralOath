@@ -19,7 +19,7 @@ namespace AstralOath.Client.Tests
             var scene = BattleScenePreviewTests.LoadPlayerOpeningScene(useDefaultRoster: true);
             yield return null;
             var host = scene.GetRootGameObjects().Select(item => item.GetComponent<BattleHudPreview>()).Single(item => item);
-            var units = scene.GetRootGameObjects().Single(item => item.name == "Units").transform;
+            var units = scene.GetRootGameObjects().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             try
             {
                 var actors = units.GetComponentsInChildren<BattlePreviewActor>();
@@ -30,7 +30,7 @@ namespace AstralOath.Client.Tests
                 setReady.Invoke(mercedes, new object[] { false });
                 setReady.Invoke(mercedes, new object[] { true });
 
-                var dust = units.Find("Battle Turn Entry Dust");
+                var dust = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Turn Entry Dust"));
                 Assert.That(dust, Is.Not.Null);
                 Assert.That(dust.gameObject.activeSelf, Is.False);
                 player.Tick(.45f);

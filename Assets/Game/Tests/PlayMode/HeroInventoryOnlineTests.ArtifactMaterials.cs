@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
 using System.Threading;
@@ -40,9 +43,9 @@ namespace AstralOath.Client.Tests
             var popup = page.Require<BindingMap>("artifactHeroEquipment");
             Click(page,"artifactSlot");
             Assert.That(popup.Require<GameObject>("popup").activeInHierarchy,Is.True);
-            var frame = popup.Require<GameObject>("popup").transform.Find("Details panel");
-            Assert.That(frame.Find("Detail lining") == null,Is.True,"The source gradient must remain visible.");
-            Assert.That(frame.GetComponent<Image>().sprite.name,Is.EqualTo("_box_equip_0_linear"));
+            var frame = popup.Require<GameObject>("popup").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Details panel"));
+            Assert.That(frame.Find(global::AstralOath.Client.Core.NodeLabel.Path("Detail lining")) == null,Is.True,"The source gradient must remain visible.");
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(frame.GetComponent<Image>().sprite),Is.EqualTo("_box_equip_0_linear"));
             yield return Capture("artifact-material-worn-skill",1478,720);
             Click(popup,"storyTab");
             yield return Capture("artifact-material-worn-story",1478,720);
@@ -137,14 +140,14 @@ namespace AstralOath.Client.Tests
             priorScene=SceneManager.GetActiveScene();
             home=SceneManager.CreateScene("Artifact material review");
             SceneManager.SetActiveScene(home);
-            new GameObject("Review camera",typeof(Camera));
-            var canvas=new GameObject("Review canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Review camera"),typeof(Camera));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Review canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1920,1080);
             scaler.matchWidthOrHeight=1;
-            if(!EventSystem.current) new GameObject("Review events",typeof(EventSystem));
+            if(!EventSystem.current) new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Review events"),typeof(EventSystem));
             var assets=new InventoryPrefab();
             var registry=new UIViewRegistry();
             registry.Register<HeroInventory>();

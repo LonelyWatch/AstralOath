@@ -1,4 +1,11 @@
 #if UNITY_EDITOR
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -41,7 +48,7 @@ namespace AstralOath.Client.Tests
             var effect = (BattleStatusSnapshot)Activator.CreateInstance(typeof(BattleStatusSnapshot), Private, null,
                 new object[] { BattleStatusKind.Frostbite, 1, 0 }, null);
             void Call(string method, params object[] args) => view.GetType().GetMethod(method).Invoke(view, args);
-            Transform Burst() => body.transform.Find("Battle frostbite application");
+            Transform Burst() => body.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle frostbite application"));
 
             var mutableActor = match.GetType().GetField("actor", Private).GetValue(match);
             var statuses = (IList)mutableActor.GetType().GetProperty("Statuses").GetValue(mutableActor);
@@ -95,9 +102,9 @@ namespace AstralOath.Client.Tests
 
         [UnityTest] public IEnumerator RealAnimatedTopDrivesMarkerPositionAndCameraScale()
         {
-            var actor = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).Single(x => x.name == "Ras [c1001]");
-            var marker = map.transform.Find("Unit Status/Allies/01 Front");
-            var frame = (RectTransform)marker.Find("Frame");
+            var actor = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).Single(x => x.name == global::AstralOath.Client.Core.NodeLabel.Format("Ras [c1001]"));
+            var marker = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front"));
+            var frame = (RectTransform)marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame"));
             var camera = map.GetComponentInParent<Canvas>().worldCamera;
             float width = Width(frame, camera);
             Capture("idle");
@@ -123,8 +130,8 @@ namespace AstralOath.Client.Tests
         }
         [UnityTest] public IEnumerator DefeatKeepsTheActorForBlackeningAndPauseFreezesTheFade()
         {
-            var actor = scene.GetRootGameObjects().Single(x => x.name == "Units").transform
-                .Find("Enemies").GetChild(0).GetComponentInChildren<BattlePreviewActor>();
+            var actor = scene.GetRootGameObjects().Single(x => x.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform
+                .Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetChild(0).GetComponentInChildren<BattlePreviewActor>();
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             var defeat = BattleDualAttackTimingTests.Event(BattleFlowEventKind.UnitDefeated, "ally-1", "c1001.s1", null, BattleActionOrigin.Primary);
             simulation.GetType().GetMethod("Present", Private).Invoke(simulation, new object[] { defeat });
@@ -157,9 +164,9 @@ namespace AstralOath.Client.Tests
             var views = (IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation);
             var view = views["enemy-1"];
             var actor = (BattlePreviewActor)view.GetType().GetProperty("Actor").GetValue(view);
-            var marker = map.transform.Find("Unit Status/Enemies/01 Front");
-            var hp = marker.Find("HP").GetComponent<Image>();
-            var trail = hp.transform.Find("Damage Trail").GetComponent<Image>();
+            var marker = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front"));
+            var hp = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>();
+            var trail = hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Damage Trail")).GetComponent<Image>();
             void Call(string method, params object[] args) => view.GetType().GetMethod(method).Invoke(view, args);
             Call("SetHealthCapacity", 1000, 1000);
             Call("SetHealth", 1000L, 1000); Call("SetHealth", 350L, 1000);
@@ -193,7 +200,7 @@ namespace AstralOath.Client.Tests
             Assert.That(deathBlock.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
             Assert.That(marker.gameObject.activeInHierarchy, Is.False, "The defeated silhouette has no overhead HUD.");
             Assert.That(hp.fillAmount, Is.Zero.Within(.001f));
-            var particles = actor.transform.Find("Battle death particles");
+            var particles = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle death particles"));
             Assert.That(particles.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
                 "The particle burst must leave the opaque black silhouette unobscured.");
             Capture("death-020");
@@ -256,7 +263,7 @@ namespace AstralOath.Client.Tests
 
                 Sample("b_idle", 0f);
                 view.GetType().GetMethod("ApplyStatus").Invoke(view, new object[] { barrier });
-                var aura = body.transform.Find("Battle shield aura");
+                var aura = body.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle shield aura"));
                 Assert.That(aura, Is.Not.Null, id);
                 AssertAnchor(.7405f);
                 if (id == "ally-4") Capture("kise-barrier-waiting");
@@ -287,13 +294,13 @@ namespace AstralOath.Client.Tests
         [UnityTest] public IEnumerator StatusIconsFollowTheBarAndBarrierUsesAcceptedHitEvents()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
-            var marker = map.transform.Find("Unit Status/Enemies/01 Front");
+            var marker = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front"));
             var view = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["enemy-1"];
             var actor = (BattlePreviewActor)view.GetType().GetProperty("Actor").GetValue(view);
             var body = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(actor);
-            var frame = (RectTransform)marker.Find("Frame");
+            var frame = (RectTransform)marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame"));
             var camera = map.GetComponentInParent<Canvas>().worldCamera;
-            float health = marker.Find("HP").GetComponent<Image>().fillAmount;
+            float health = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>().fillAmount;
             void Call(string method, params object[] args) => simulation.GetType().GetMethod(method, Private).Invoke(simulation, args);
             simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
             void Present(BattleFlowEventKind kind, int amount = 0, BattleStatusKind? statusKind = null, int turns = 0,
@@ -307,20 +314,20 @@ namespace AstralOath.Client.Tests
             Present(BattleFlowEventKind.StatusApplied, 2000, BattleStatusKind.Barrier, 3);
             Present(BattleFlowEventKind.StatusApplied, 5000, BattleStatusKind.DefenseDown, 3);
             Call("ShowDueFeedback");
-            var icons = frame.Find("Status Icons");
+            var icons = frame.Find(global::AstralOath.Client.Core.NodeLabel.Path("Status Icons"));
             Assert.That(icons, Is.Not.Null, "The scene needs status icon Images under the projected marker.");
             string[] VisibleIcons() => icons.Cast<Transform>().Where(x => x.gameObject.activeSelf)
-                .Select(x => x.GetComponent<Image>().sprite.name).ToArray();
+                .Select(x => global::AstralOath.Client.Common.SourceAssetKey.Of(x.GetComponent<Image>().sprite)).ToArray();
             CollectionAssert.AreEqual(new[] { "stic_protect", "stic_att_up", "stic_def_dn" }, VisibleIcons());
-            var digit = icons.GetChild(0).Find("Remaining Turns").GetComponent<Image>();
-            Assert.That(digit.sprite.name, Is.EqualTo("itxt_num3"));
+            var digit = icons.GetChild(0).Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num3"));
             Present(BattleFlowEventKind.StatusApplied, 5000, BattleStatusKind.AttackUp, 4);
             Call("ShowDueFeedback");
             CollectionAssert.AreEqual(new[] { "stic_protect", "stic_att_up", "stic_def_dn" }, VisibleIcons());
-            var shield = marker.Find("HP/Shield Fill").GetComponent<Image>();
+            var shield = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Shield Fill")).GetComponent<Image>();
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .25f });
             Assert.That(shield.gameObject.activeSelf, Is.True);
-            var aura = body.transform.Find("Battle shield aura");
+            var aura = body.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle shield aura"));
             Assert.That(aura, Is.Not.Null);
             Assert.That(aura.gameObject.activeInHierarchy, Is.True);
             var shadow = (Transform)typeof(BattlePreviewActor).GetProperty("PresentationShadow", Private).GetValue(actor);
@@ -362,14 +369,14 @@ namespace AstralOath.Client.Tests
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .5f });
             Assert.That(shield.gameObject.activeSelf, Is.False);
             Assert.That(aura.gameObject.activeInHierarchy, Is.False);
-            Assert.That(marker.Find("HP").GetComponent<Image>().fillAmount, Is.EqualTo(health).Within(.001f));
+            Assert.That(marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>().fillAmount, Is.EqualTo(health).Within(.001f));
             CollectionAssert.AreEqual(new[] { "stic_att_up", "stic_def_dn" }, VisibleIcons());
             Capture("status-barrier-consumed");
 
             Present(BattleFlowEventKind.StatusApplied, 1100, BattleStatusKind.Barrier, 2);
             Call("ShowDueFeedback");
-            var healthImage = marker.Find("HP").GetComponent<Image>();
-            var red = marker.GetComponentsInChildren<Image>(true).Single(image => image.name == "Damage Trail");
+            var healthImage = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>();
+            var red = marker.GetComponentsInChildren<Image>(true).Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"));
             float RedWidth() => red.enabled ? red.rectTransform.rect.width : 0f;
             simulation.GetType().GetField("hitTimes", Private).SetValue(simulation, new[] { 1f, 2f, 3f });
             Present(BattleFlowEventKind.BarrierAbsorbed, 1100);
@@ -377,7 +384,7 @@ namespace AstralOath.Client.Tests
             Present(BattleFlowEventKind.Damage, 1800);
             Present(BattleFlowEventKind.StatusApplied, 5000, BattleStatusKind.DefenseUp, 2, target: "ally-1");
             Present(BattleFlowEventKind.StatusRemoved, statusKind: BattleStatusKind.AttackUp, source: "enemy-1");
-            var friendlyIcons = map.transform.Find("Unit Status/Allies/01 Front/Frame/Status Icons");
+            var friendlyIcons = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Frame/Status Icons"));
             var healthValue = view.GetType().GetField("presentedHealth", Private);
             long previousHealth = (long)healthValue.GetValue(view);
 
@@ -429,7 +436,7 @@ namespace AstralOath.Client.Tests
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { 1.05f });
             Assert.That(RedWidth(), Is.Zero, "The red segment is cleared after the transition.");
             Assert.That(healthValue.GetValue(view), Is.EqualTo(previousHealth - 1800));
-            Assert.That(friendlyIcons.GetChild(0).GetComponent<Image>().sprite.name, Is.EqualTo("stic_def_up"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(friendlyIcons.GetChild(0).GetComponent<Image>().sprite), Is.EqualTo("stic_def_up"));
             CollectionAssert.DoesNotContain(VisibleIcons(), "stic_att_up");
             yield return null;
         }
@@ -484,7 +491,7 @@ namespace AstralOath.Client.Tests
             match.GetType().GetProperty("Snapshot").SetValue(match, snapshot);
 
             simulation.GetType().GetMethod("Refresh", Private).Invoke(simulation, null);
-            Assert.That(map.transform.Find("Skills").gameObject.activeSelf, Is.False);
+            Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject.activeSelf, Is.False);
             Assert.That(host.TrySelectBattleTarget("enemy-1"), Is.False);
             Assert.That(match.Snapshot.LastCommandSequence, Is.Zero);
             simulation.GetType().GetMethod("Tick").Invoke(simulation, new object[] { 0f });
@@ -496,7 +503,7 @@ namespace AstralOath.Client.Tests
             Assert.That(action.SkillId, Is.EqualTo(actor.Form.SkillIds[0]));
             Assert.That(action.UseSoulBurn, Is.False);
             simulation.GetType().GetMethod("PresentReadyEvents", Private).Invoke(simulation, null);
-            Assert.That(map.transform.Find("Skills").gameObject.activeSelf, Is.False);
+            Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject.activeSelf, Is.False);
             yield return null;
         }
 
@@ -508,7 +515,7 @@ namespace AstralOath.Client.Tests
             var showDue = simulation.GetType().GetMethod("ShowDueFeedback", Private);
             var elapsed = simulation.GetType().GetField("actionElapsed", Private);
             simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
-            var icons = map.transform.Find("Unit Status/Enemies/01 Front/Frame/Status Icons");
+            var icons = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons"));
             var kind = (BattleStatusKind)Enum.Parse(typeof(BattleStatusKind), "Provoke");
             var durationChanged = (BattleFlowEventKind)Enum.Parse(typeof(BattleFlowEventKind), "StatusDurationChanged");
             void Deliver(BattleFlowEventKind eventKind, int turns)
@@ -521,18 +528,18 @@ namespace AstralOath.Client.Tests
             Deliver(BattleFlowEventKind.StatusApplied, 2);
             showDue.Invoke(simulation, null);
             var icon = icons.GetChild(0).GetComponent<Image>();
-            var digit = icon.transform.Find("Remaining Turns").GetComponent<Image>();
-            Assert.That(icon.sprite.name, Is.EqualTo("stic_provoke"));
-            Assert.That(digit.sprite.name, Is.EqualTo("itxt_num2"));
+            var digit = icon.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(icon.sprite), Is.EqualTo("stic_provoke"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num2"));
             simulation.GetType().GetField("hitTimes", Private).SetValue(simulation, new[] { 0.5f, 1f });
             Deliver(durationChanged, 1);
             elapsed.SetValue(simulation, 0.75f);
             showDue.Invoke(simulation, null);
-            Assert.That(digit.sprite.name, Is.EqualTo("itxt_num2"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num2"));
             elapsed.SetValue(simulation, 1f);
             showDue.Invoke(simulation, null);
             Assert.That(icons.GetChild(0).GetComponent<Image>(), Is.SameAs(icon));
-            Assert.That(digit.sprite.name, Is.EqualTo("itxt_num1"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num1"));
             yield return null;
         }
 
@@ -541,7 +548,7 @@ namespace AstralOath.Client.Tests
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             var view = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["enemy-1"];
-            var icons = map.transform.Find("Unit Status/Enemies/01 Front/Frame/Status Icons");
+            var icons = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons"));
             var apply = view.GetType().GetMethod("ApplyStatus");
             foreach (var item in new[]
             {
@@ -564,7 +571,7 @@ namespace AstralOath.Client.Tests
             {
                 var visible = icons.Cast<RectTransform>().Where(item => item.gameObject.activeSelf)
                     .OrderBy(item => item.anchoredPosition.y).ThenBy(item => item.anchoredPosition.x).ToArray();
-                CollectionAssert.AreEqual(expected, visible.Select(item => item.GetComponent<Image>().sprite.name));
+                CollectionAssert.AreEqual(expected, visible.Select(item => global::AstralOath.Client.Common.SourceAssetKey.Of(item.GetComponent<Image>().sprite)));
                 Assert.That(visible[3].GetSiblingIndex(), Is.LessThan(visible[0].GetSiblingIndex()),
                     "Upper row tiles must render behind the overlapping turn digits of the lower row.");
                 float step = visible[0].rect.width;
@@ -582,7 +589,7 @@ namespace AstralOath.Client.Tests
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             var view = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["enemy-1"];
-            var icons = map.transform.Find("Unit Status/Enemies/01 Front/Frame/Status Icons");
+            var icons = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons"));
             var apply = view.GetType().GetMethod("ApplyStatus");
             var remove = view.GetType().GetMethod("RemoveStatusInstance");
             var early = NewStatus(10, 1);
@@ -599,7 +606,7 @@ namespace AstralOath.Client.Tests
                     new object[] { BattleStatusKind.Poison, turns, 500, "ally-1", id }, null);
             string[] Digits() => icons.Cast<RectTransform>().Where(item => item.gameObject.activeSelf)
                 .OrderBy(item => item.anchoredPosition.x)
-                .Select(item => item.Find("Remaining Turns").GetComponent<Image>().sprite.name).ToArray();
+                .Select(item => global::AstralOath.Client.Common.SourceAssetKey.Of(item.Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<Image>().sprite)).ToArray();
         }
 
         [UnityTest]
@@ -612,10 +619,10 @@ namespace AstralOath.Client.Tests
             var status = Activator.CreateInstance(typeof(BattleStatusSnapshot), Private, null,
                 new object[] { BattleStatusKind.Invincible, 1, 0 }, null);
             view.GetType().GetMethod("ApplyStatus").Invoke(view, new[] { status });
-            var aura = body.transform.Find("Battle invincibility aura");
+            var aura = body.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle invincibility aura"));
             Assert.That(aura && aura.gameObject.activeSelf, Is.True);
             Assert.That(aura.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(0));
-            Assert.That(body.transform.Find("Battle shield aura"), Is.Null);
+            Assert.That(body.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle shield aura")), Is.Null);
             var previous = aura.position;
             body.transform.position += Vector3.right;
             Assert.That(aura.position.x - previous.x, Is.EqualTo(1f).Within(.001f));
@@ -637,9 +644,9 @@ namespace AstralOath.Client.Tests
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             var view = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["enemy-1"];
-            var hp = map.transform.Find("Unit Status/Enemies/01 Front/HP").GetComponent<Image>();
-            var injury = hp.transform.Find("Injury").GetComponent<Image>();
-            var trail = hp.transform.Find("Damage Trail").GetComponent<Image>();
+            var hp = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/HP")).GetComponent<Image>();
+            var injury = hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Injury")).GetComponent<Image>();
+            var trail = hp.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Damage Trail")).GetComponent<Image>();
             void Call(string method, params object[] args) => view.GetType().GetMethod(method).Invoke(view, args);
 
             Call("SetHealthCapacity", 1000, 1000);
@@ -673,7 +680,7 @@ namespace AstralOath.Client.Tests
                 BattleActionOrigin.Primary, BattleStatusKind.Bleed, amount: 10, target: "enemy-2"));
 
             simulation.GetType().GetMethod("Present", Private).Invoke(simulation, new object[] { damage });
-            var trail = map.transform.Find("Unit Status/Enemies/01 Front/HP/Damage Trail").GetComponent<Image>();
+            var trail = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/HP/Damage Trail")).GetComponent<Image>();
             float start = trail.rectTransform.anchorMax.x;
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .5f });
             Assert.That(trail.rectTransform.anchorMax.x, Is.LessThan(start - .0001f),
@@ -706,15 +713,15 @@ namespace AstralOath.Client.Tests
             Assert.That(skillHold, Is.Not.Null);
             skillHold.OnPointerDown(pointer);
             yield return new WaitForSecondsRealtime(.55f);
-            var inspection = map.transform.Find("Battle Inspection");
+            var inspection = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Inspection"));
             var binder = (InspectionPanel)simulation.GetType().GetField("inspection", Private).GetValue(simulation);
             Assert.That(inspection.gameObject.activeSelf, Is.True);
             var labels = inspection.GetComponentsInChildren<GameText>();
             Assert.That(labels.Any(label => label.text.Contains("获得灵魂") && label.font.faceInfo.familyName == "EpicSeven"), Is.True);
             Assert.That(labels.Any(label => label.text.Contains("冷却时间3回合")), Is.True);
             var skillCard = inspection.GetComponentsInChildren<BindingMap>().Single(item => item.Require<GameText>("title").text == "指挥一击");
-            Assert.That(skillCard.Require<Image>("background").sprite.name, Is.EqualTo("_box_equip_0"));
-            Assert.That(skillCard.Require<Image>("burnDivider").sprite.name, Is.EqualTo("_bar_2"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(skillCard.Require<Image>("background").sprite), Is.EqualTo("_box_equip_0"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(skillCard.Require<Image>("burnDivider").sprite), Is.EqualTo("_bar_2"));
             var primary = (RectTransform)skillCard.transform;
             Assert.That(inspection.GetComponent<Canvas>().overrideSorting, Is.True);
             var secondary = (RectTransform)inspection.GetComponentsInChildren<BindingMap>()
@@ -750,7 +757,7 @@ namespace AstralOath.Client.Tests
             var status = (BattleStatusSnapshot)Activator.CreateInstance(typeof(BattleStatusSnapshot),
                 Private, null, new object[] { BattleStatusKind.DefenseUp, 2, 6000 }, null);
             view.GetType().GetMethod("ApplyStatus").Invoke(view, new object[] { status });
-            var icon = map.transform.Find("Unit Status/Allies/01 Front/Frame/Status Icons").GetChild(0);
+            var icon = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Frame/Status Icons")).GetChild(0);
             var buffHold = icon.GetComponent<GameLongPress>();
             Assert.That(buffHold, Is.Not.Null);
             buffHold.OnPointerDown(pointer);

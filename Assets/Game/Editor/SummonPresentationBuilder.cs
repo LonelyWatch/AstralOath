@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using AstralOath.Client.Common;
 using System;
 using System.IO;
 using System.Linq;
@@ -43,7 +45,7 @@ namespace AstralOath.Editor
                         return new SummonPresentation.Layer
                         {
                             particle = Read<TextAsset>(particle.document),
-                            pageNames = particle.pages.Select(page => page.name).ToArray(),
+                            pageNames = particle.pages.Select(page => SourceAssetKey.Resolve(page.name)).ToArray(),
                             pages = particle.pages.Select(page => Read<Texture2D>(page.asset)).ToArray(),
                             x = part.x, y = part.y, delay = part.delay, rotate = part.rotate, speed = part.speed,
                             scale = part.scale, loop = part.loop
@@ -54,7 +56,7 @@ namespace AstralOath.Editor
                     {
                         animation = part.animation, skeleton = Read<TextAsset>(skeleton.document),
                         atlas = Read<TextAsset>(skeleton.atlas),
-                        pageNames = skeleton.pages.Select(page => page.name).ToArray(),
+                        pageNames = skeleton.pages.Select(page => SourceAssetKey.Resolve(page.name)).ToArray(),
                         pages = skeleton.pages.Select(page => Read<Texture2D>(page.asset)).ToArray(),
                         x = part.x, y = part.y, delay = part.delay, rotate = part.rotate, speed = part.speed,
                         scale = part.scale, loop = part.loop

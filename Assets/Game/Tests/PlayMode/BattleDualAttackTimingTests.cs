@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -33,10 +36,10 @@ namespace AstralOath.Client.Tests
             map.Require<GameButton>("skill1").onClick.Invoke();
             Assert.That(host.TrySelectBattleTarget("enemy-1"), Is.True);
             Call(simulation, "Tick", .16f);
-            var banner = map.transform.Find("Top Bar/Skill Use Banner");
+            var banner = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Skill Use Banner"));
             Assert.That(banner.gameObject.activeInHierarchy, Is.True);
-            var name = banner.Find("Skill Name").GetComponent<GameText>();
-            Assert.That(banner.Find("Caster Name").GetComponent<GameText>().text, Is.EqualTo("埃德勒"));
+            var name = banner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Name")).GetComponent<GameText>();
+            Assert.That(banner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Caster Name")).GetComponent<GameText>().text, Is.EqualTo("埃德勒"));
             Assert.That(name.text, Is.EqualTo("精灵的絮语"));
             Canvas.ForceUpdateCanvases();
             name.ForceMeshUpdate();
@@ -88,11 +91,11 @@ namespace AstralOath.Client.Tests
             queue.Enqueue(Event(BattleFlowEventKind.Action, "ally-3", "c1005.s1", "c_mercedes_skill_01", BattleActionOrigin.DualAttack));
             queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-3", "c1005.s1", null, BattleActionOrigin.DualAttack));
             Call(simulation, "Present", Event(BattleFlowEventKind.Action, "ally-1", "c1001.s2", "c_ras_skill_02", BattleActionOrigin.Primary));
-            var skillBanner = host.GetComponentInChildren<BindingMap>().transform.Find("Top Bar/Skill Use Banner");
+            var skillBanner = host.GetComponentInChildren<BindingMap>().transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Skill Use Banner"));
             Assert.That(skillBanner.gameObject.activeInHierarchy, Is.True);
-            Assert.That(skillBanner.Find("Skill Icon").GetComponent<Image>().sprite.name, Is.EqualTo("sk_c1001_2"));
-            Assert.That(skillBanner.Find("Caster Name").GetComponent<GameText>().text, Is.Not.Empty);
-            Assert.That(skillBanner.Find("Skill Name").GetComponent<GameText>().text, Is.Not.Empty);
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(skillBanner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Icon")).GetComponent<Image>().sprite), Is.EqualTo("sk_c1001_2"));
+            Assert.That(skillBanner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Caster Name")).GetComponent<GameText>().text, Is.Not.Empty);
+            Assert.That(skillBanner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Name")).GetComponent<GameText>().text, Is.Not.Empty);
             Assert.That(((GameText)Field(simulation, "banner")).text, Is.Empty);
             var first = Field(simulation, "skillPresentation");
             var hits = (float[])Field(simulation, "hitTimes");
@@ -106,7 +109,7 @@ namespace AstralOath.Client.Tests
             Assert.That(Field(first, "caster"), Is.Not.Null, "The first actor keeps its recovery instead of teleporting home.");
             Assert.That(Field(simulation, "skillPresentation"), Is.Not.SameAs(first));
             Assert.That(skillBanner.gameObject.activeInHierarchy, Is.True);
-            Assert.That(skillBanner.Find("Skill Icon").GetComponent<Image>().sprite.name, Is.EqualTo("sk_c1005_1"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(skillBanner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Icon")).GetComponent<Image>().sprite), Is.EqualTo("sk_c1005_1"));
             Call(simulation, "ShowPrompt");
             Assert.That(skillBanner.gameObject.activeSelf, Is.False, "Returning to the command prompt dismisses the skill banner.");
         }
@@ -133,17 +136,17 @@ namespace AstralOath.Client.Tests
             float duration = (float)Field(simulation, "actionDuration");
             Call(simulation, "Tick", duration - .001f);
             Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1007.s1"));
-            Assert.That(map.transform.Find("Unit Status/Enemies/01 Front/Frame/Status Icons").GetChild(0)
-                .GetComponent<Image>().sprite.name, Is.EqualTo("stic_att_up"));
-            Assert.That(map.Require<GameButton>("skill2").transform.Find("Cooldown Overlay").gameObject.activeSelf, Is.True);
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons")).GetChild(0)
+                .GetComponent<Image>().sprite), Is.EqualTo("stic_att_up"));
+            Assert.That(map.Require<GameButton>("skill2").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Cooldown Overlay")).gameObject.activeSelf, Is.True);
             Assert.That(map.Require<GameButton>("skill2").interactable, Is.False);
             int hits = (int)Field(feedback, "hitCount");
             Call(simulation, "Tick", .002f);
             Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1007.s2"));
             Assert.That((int)Field(feedback, "hitCount"), Is.EqualTo(hits), "Passive joins the existing combo.");
-            Assert.That(map.transform.Find("Top Bar/Skill Use Banner/Skill Icon").GetComponent<Image>().sprite.name,
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Skill Use Banner/Skill Icon")).GetComponent<Image>().sprite),
                 Is.EqualTo("pa_c1007_2"));
-            Assert.That(map.transform.Find("Skills").gameObject.activeSelf, Is.False);
+            Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject.activeSelf, Is.False);
         }
 
         [UnityTest]
@@ -162,9 +165,9 @@ namespace AstralOath.Client.Tests
             var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var simulation = Field(host, "simulation");
             var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
-            var marker = host.GetComponentInChildren<BindingMap>().transform.Find("Unit Status/Enemies/01 Front");
-            var health = marker.Find("HP").GetComponent<Image>();
-            var trail = marker.GetComponentsInChildren<Image>(true).Single(image => image.name == "Damage Trail");
+            var marker = host.GetComponentInChildren<BindingMap>().transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front"));
+            var health = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>();
+            var trail = marker.GetComponentsInChildren<Image>(true).Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"));
             float RedEnd() => trail.rectTransform.anchorMax.x;
 
             queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-1", "c1001.s2", null, BattleActionOrigin.Primary, amount: 900));
@@ -204,9 +207,9 @@ namespace AstralOath.Client.Tests
             var map = host.GetComponentInChildren<BindingMap>();
             var simulation = Field(host, "simulation");
             var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
-            var rail = map.transform.Find("Combat Readiness/Live Readiness/Readiness Portraits");
-            var flash = rail.Find("enemy-1/Hit Flash").GetComponent<Image>();
-            var other = rail.Find("enemy-2/Hit Flash").GetComponent<Image>();
+            var rail = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Portraits"));
+            var flash = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("enemy-1/Hit Flash")).GetComponent<Image>();
+            var other = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("enemy-2/Hit Flash")).GetComponent<Image>();
             queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-1", "c1001.s2", null, BattleActionOrigin.Primary, amount: 900));
             Call(simulation, "Present", Event(BattleFlowEventKind.Action, "ally-1", "c1001.s2", "c_ras_skill_02", BattleActionOrigin.Primary));
             var hits = (float[])Field(simulation, "hitTimes");
@@ -230,7 +233,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var simulation = Field(host, "simulation");
-            var words = host.GetComponentInChildren<BindingMap>().transform.Find("Unit Status/Allies/01 Front/Effect Words");
+            var words = host.GetComponentInChildren<BindingMap>().transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
             Assert.That(words, Is.Not.Null);
             string[] Captions() => words.GetComponentsInChildren<TMPro.TMP_Text>(true)
                 .Select(caption => caption.text).ToArray();

@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using System;
 using System.Reflection;
@@ -46,7 +47,7 @@ namespace AstralOath.Client.Tests
             ArrangePreviousSettings();
             Prepare(false);
 
-            Assert.That(AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene), Is.EqualTo(Home));
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene)), Is.EqualTo(Home));
             Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7852"));
             Assert.That(Environment.GetEnvironmentVariable(Skip), Is.Null);
             Assert.That(Environment.GetEnvironmentVariable(Account), Is.Null,

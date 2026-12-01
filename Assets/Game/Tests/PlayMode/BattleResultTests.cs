@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -34,7 +40,7 @@ namespace AstralOath.Client.Tests
                 var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
                 var simulation = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
                 var original = (BattleSnapshot)simulation.GetType().GetProperty("Snapshot", Members).GetValue(simulation);
-                var sprites = ((Sprite[])typeof(BattleHudPreview).GetField("battleSprites", Members).GetValue(host)).ToDictionary(s => s.name);
+                var sprites = ((Sprite[])typeof(BattleHudPreview).GetField("battleSprites", Members).GetValue(host)).ToDictionary(s => global::AstralOath.Client.Common.SourceAssetKey.Of(s));
                 var resources = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
                 var copyType = typeof(BattleOnlineTransitionAssets).GetNestedType("Copy", BindingFlags.NonPublic);
                 var copy = copyType.GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null,
@@ -52,11 +58,11 @@ namespace AstralOath.Client.Tests
                     using var panel = (IDisposable)Activator.CreateInstance(type, Members, null, new object[] {
                         host.transform, resources, copy, result, sprites, (Action)(() => exits++) }, null);
                     type.GetMethod("Tick", Members).Invoke(panel, new object[] { 2f });
-                    var view = host.GetComponentsInChildren<BindingMap>(true).Single(map => map.name == "BattleResult");
+                    var view = host.GetComponentsInChildren<BindingMap>(true).Single(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
                     var sound = view.GetComponent<AudioSource>();
                     Assert.That(sound, Is.Not.Null, "Opening the result must trigger the corresponding native event.");
                     string cue = outcome == BattleOutcome.AllyVictory ? "ResultVictory" : outcome == BattleOutcome.EnemyVictory ? "ResultDefeat" : null;
-                    Assert.That(sound.clip ? sound.clip.name : null, Is.EqualTo(cue));
+                    Assert.That(sound.clip ? global::AstralOath.Client.Common.SourceAssetKey.Of(sound.clip) : null, Is.EqualTo(cue));
                     if (cue != null)
                     {
                         Assert.That(sound.playOnAwake || sound.loop, Is.False);
@@ -68,30 +74,30 @@ namespace AstralOath.Client.Tests
                         var label = view.Require<GameText>(key + "Label");
                         Assert.That(label.font.name, Is.EqualTo("EpicSeven"), "Result labels must use the game's regular UI font.");
                         Assert.That(label.color, Is.EqualTo(Color.white));
-                        var shade = view.transform.Find("Shade");
+                        var shade = view.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shade"));
                         Assert.That(button.transform.parent, Is.EqualTo(shade.parent));
                         Assert.That(button.transform.GetSiblingIndex(), Is.GreaterThan(shade.GetSiblingIndex()));
-                        Assert.That(button.transform.GetSiblingIndex(), Is.GreaterThan(view.transform.Find("Vignette").GetSiblingIndex()));
+                        Assert.That(button.transform.GetSiblingIndex(), Is.GreaterThan(view.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Vignette")).GetSiblingIndex()));
                         Assert.That(label.transform.IsChildOf(button.transform));
                         Assert.That(label.canvasRenderer.GetInheritedAlpha(), Is.EqualTo(1f).Within(.005f));
                     }
                     var allies = result.Units.Where(unit => unit.Slot.Side == BattleSide.Ally).OrderBy(unit => unit.Slot.Position).ToArray();
                     for (int i = 0; i < allies.Length; ++i)
                     {
-                        Assert.That(view.Require<Image>("face" + i).sprite.name, Is.EqualTo(allies[i].DefinitionId + "_s"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(view.Require<Image>("face" + i).sprite), Is.EqualTo(allies[i].DefinitionId + "_s"));
                         Assert.That(view.Require<GameText>("friendship" + i).text, Is.EqualTo("1"));
                     }
                     var badge = view.Require<RectTransform>("emblem");
                     Assert.That(badge.GetComponentsInChildren<MeshFilter>().Any(mesh => mesh.sharedMesh && mesh.sharedMesh.vertexCount > 0),
                         Is.EqualTo(outcome != BattleOutcome.Draw));
-                    Assert.That(view.transform.Find("Draw"), Is.Null, "The emblem area has no additional result caption.");
+                    Assert.That(view.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Draw")), Is.Null, "The emblem area has no additional result caption.");
                     Assert.That(view.Require<GameText>("title").text, Is.EqualTo(outcome == BattleOutcome.Draw ? "平局" : "战斗结果"));
                     string capture = Environment.GetEnvironmentVariable("ASTRAL_RESULT_CAPTURE_DIR");
                     yield return BattleActionFeedbackVisualTests.CaptureScene(scene, outcome.ToString(), capture);
                     if (outcome == BattleOutcome.AllyVictory && !string.IsNullOrWhiteSpace(capture))
                     {
-                        var shade = view.transform.Find("Shade").gameObject;
-                        var vignette = view.transform.Find("Vignette").gameObject;
+                        var shade = view.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shade")).gameObject;
+                        var vignette = view.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Vignette")).gameObject;
                         shade.SetActive(false);
                         vignette.SetActive(false);
                         yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "VictoryWithoutBackdrop", capture);
@@ -155,8 +161,8 @@ namespace AstralOath.Client.Tests
                     Assert.That(visibleColumns[0].GetComponentInParent<RectMask2D>(),Is.Not.Null);
                     var soundTracks = cue == null ? null : UiAudioLifetimeTests.Playing(sound.clip);
                     var column = view.Require<BindingMap>("unit0");
-                    Assert.That(column.Require<Image>("face").sprite.name, Is.EqualTo(allies[0].DefinitionId + "_s"));
-                    Assert.That(column.Require<Image>("kill").sprite.name, Is.EqualTo("_battle_pvp_2kill"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(column.Require<Image>("face").sprite), Is.EqualTo(allies[0].DefinitionId + "_s"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(column.Require<Image>("kill").sprite), Is.EqualTo("_battle_pvp_2kill"));
                     var badgePlate = column.Require<GameObject>("mvp").GetComponent<Image>();
                     Assert.That(badgePlate.type, Is.EqualTo(Image.Type.Sliced));
                     Assert.That(badgePlate.pixelsPerUnitMultiplier, Is.EqualTo(1f / (.49f * 1.5f)).Within(.001f));

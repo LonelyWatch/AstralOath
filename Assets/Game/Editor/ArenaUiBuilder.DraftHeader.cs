@@ -29,7 +29,7 @@ namespace AstralOath.Editor
                 360 / DraftStageWidth, 10 / DraftStageHeight, lineColor, "_bar_2");
             refs.Add(("hostAvatar", DraftHeaderAvatar(stage, "Local profile", 59)));
             refs.Add(("guestAvatar", DraftHeaderAvatar(stage, "Remote profile", 939)));
-            var shadow = Resources.Load<Material>("AstralOathPlayerNameShadow");
+            var shadow = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             if (shadow)
                 foreach (var (key, value) in refs)
                     if (key is "host" or "guest") ((GameText)value).fontSharedMaterial = shadow;
@@ -54,7 +54,7 @@ namespace AstralOath.Editor
             Place(frame, shift, shift, 1, 1);
             var clip = (RectTransform)avatar.Require<Image>("portrait").transform.parent;
             Place(clip, inset, inset, 1 - 2 * inset, 1 - 2 * inset);
-            var plate = (RectTransform)avatar.transform.Find("Plate");
+            var plate = (RectTransform)avatar.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Plate"));
             Place(plate, inset, inset, 1 - 2 * inset, 1 - 2 * inset);
             return avatar;
         }

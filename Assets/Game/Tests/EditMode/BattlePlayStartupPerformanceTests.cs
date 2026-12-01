@@ -1,3 +1,4 @@
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System;
 using System.Collections;
 using System.Linq;

@@ -81,7 +81,7 @@ namespace AstralOath.Client.Common
                 if (prefab.activeSelf)
                 {
                     // Keep an active source's clone inactive before Unity can call OnEnable.
-                    staging = new GameObject("UIBaseView Staging", typeof(RectTransform));
+                    staging = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("UIBaseView Staging"), typeof(RectTransform));
                     staging.SetActive(false);
                     initialParent = staging.transform;
                 }

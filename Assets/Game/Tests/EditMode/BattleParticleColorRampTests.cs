@@ -25,7 +25,7 @@ namespace AstralOath.Tests
                 'colorBlends':['0,1,1,0,0;1,0,1,0,0','0,1,0,1,0;1,0,0,1,0']
             }]}").ToString());
             var texture = new Texture2D(2, 2);
-            var root = new GameObject("Multiple source particle ramp regression");
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Multiple source particle ramp regression"));
             IDisposable particles = null;
             try
             {

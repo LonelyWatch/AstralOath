@@ -1,5 +1,5 @@
 {
   "name": "AstralOath.Client.Skeletons",
-  "references": ["AstralOath.ThirdParty.Spine21", "AstralOath.ThirdParty.Spine38"],
+  "references": ["AstralOath.Client.Core", "AstralOath.ThirdParty.Spine21", "AstralOath.ThirdParty.Spine38"],
   "autoReferenced": false
 }

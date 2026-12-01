@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using AstralOath.Client.Mail;
 using NUnit.Framework;
@@ -47,18 +48,18 @@ namespace AstralOath.Client.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab");
             var layer = prefab.GetComponent<BindingMap>().Require<GameObject>("tooltip");
-            var card = layer.transform.Find("Attachment description") as RectTransform;
+            var card = layer.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Attachment description")) as RectTransform;
             Assert.That(card, Is.Not.Null);
             Assert.That(card.anchorMin, Is.EqualTo(card.anchorMax), "物品卡不得随窗口分别拉伸长宽");
             Assert.That(card.sizeDelta, Is.EqualTo(new Vector2(480, 375)));
-            var background = card.Find("Original frame and shadow").GetComponent<Image>();
-            Assert.That(background.sprite.name, Is.EqualTo("MailItemTooltipFrame"));
+            var background = card.Find(global::AstralOath.Client.Core.NodeLabel.Path("Original frame and shadow")).GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(background.sprite), Is.EqualTo("MailItemTooltipFrame"));
             Assert.That(background.sprite.border, Is.EqualTo(new Vector4(65, 60, 65, 60)));
             Assert.That(background.type, Is.EqualTo(Image.Type.Sliced));
             var icon = prefab.GetComponent<BindingMap>().Require<Image>("tooltipIcon");
             var iconBackground = icon.transform.parent.GetComponent<Image>();
             Assert.That(iconBackground, Is.Not.Null, "物品图必须保留方形原物品底板");
-            Assert.That(iconBackground.sprite.name, Is.EqualTo("_itembg_stuff_1"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(iconBackground.sprite), Is.EqualTo("_itembg_stuff_1"));
             Assert.That(icon.preserveAspect, Is.True);
         }
     }

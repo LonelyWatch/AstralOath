@@ -76,7 +76,7 @@ namespace AstralOath.Client.FoundationDemo
                 await Until(() => tower.gameObject.activeInHierarchy && rows.childCount > 0);
 
                 await chatSession.JoinAsync(channel, ct);
-                tower.GetComponentsInChildren<BindingMap>(false).Single(x => x.name == "ChatEntry")
+                tower.GetComponentsInChildren<BindingMap>(false).Single(x => x.name == global::AstralOath.Client.Core.NodeLabel.Format("ChatEntry"))
                     .Require<GameButton>("button").onClick.Invoke();
                 await Until(() => chatPanel?.IsOpen == true && chatPanel.Parent
                     .GetComponentsInChildren<BindingMap>(false).Any(x => x.name.StartsWith("ChannelChat",StringComparison.Ordinal)
@@ -87,7 +87,7 @@ namespace AstralOath.Client.FoundationDemo
                 foreach (string kind in new[] {"hero5","artifact5"})
                 {
                     var entry = chatSession.Messages.Last(m => m.kind == kind);
-                    var row = chat.Require<ScrollRect>("messages").content.Find("Message " + entry.id).GetComponent<BindingMap>();
+                    var row = chat.Require<ScrollRect>("messages").content.Find(global::AstralOath.Client.Core.NodeLabel.Path("Message " + entry.id)).GetComponent<BindingMap>();
                     row.Require<GameButton>("rewardButton").onClick.Invoke();
                     string prefix = kind == "hero5" ? "HeroInformation" : "ArtifactInformation";
                     await Until(() => informationPanel?.IsOpen == true && informationPanel.Parent
@@ -102,7 +102,7 @@ namespace AstralOath.Client.FoundationDemo
                         skill.OnPointerDown(pointer);
                         try
                         {
-                            await Until(() => info.transform.Find("Battle Inspection").gameObject.activeSelf);
+                            await Until(() => info.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Inspection")).gameObject.activeSelf);
                             await Capture("09-hero-skill");
                         }
                         finally { skill.OnPointerUp(pointer); }

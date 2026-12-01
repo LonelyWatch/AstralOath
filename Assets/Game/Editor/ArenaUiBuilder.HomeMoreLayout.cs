@@ -1,3 +1,6 @@
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using System.Collections.Generic;
@@ -174,7 +177,7 @@ namespace AstralOath.Editor
 
             DrawHomeTopRule(root);
             var bell=DrawNativeTopBarIcons(root, drawerOpen: true);keys.Add(("feature.notifications",bell));
-            var bagImage=drawer.parent.GetComponentsInChildren<Image>(true).First(image=>image.name=="Bag");
+            var bagImage=drawer.parent.GetComponentsInChildren<Image>(true).First(image=>image.name==global::AstralOath.Client.Core.NodeLabel.Format("Bag"));
             var bag=bagImage.gameObject.AddComponent<GameButton>();bag.targetGraphic=bagImage;PressSprites(bag,Art("cm_hud_top_btn_bag",Home),HomeMoreArt("cm_hud_top_btn_bag_p"));keys.Add(("bag",bag));
             var closeRect = HomeRightRect(root, "Close more", -9, 0, 64, 66, Vector2.one);
             var closeIcon = InventoryArt("quick_esc");

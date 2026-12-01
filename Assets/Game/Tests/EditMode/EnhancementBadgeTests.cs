@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using UnityEditor;
@@ -26,7 +27,10 @@ namespace AstralOath.Client.Tests
                 Assert.That(instance.GetComponentsInChildren<BitmapNumber>(true), Is.Empty);
                 var label = map.Require<GameText>("label");
                 Assert.That(label.enabled, Is.True);
-                Assert.That(label.font.name, Is.EqualTo("EquipmentEnhancementDigits"));
+                Assert.That(label.font, Is.SameAs(AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
+                    "Assets/Game/Common/Res/Fonts/WhiteDigits.asset")));
+                Assert.That(label.font.name, Is.EqualTo("WhiteDigits"),
+                    "Read the actual serialized object label after the product rename; do not replace this check with a source alias.");
                 Assert.That(label.fontSharedMaterial.shader.name, Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
                 Assert.That(instance.GetComponentsInChildren<GameText>(true), Is.EqualTo(new[] { label }));
                 Assert.That(label.text, Is.EqualTo("+15"));
@@ -48,23 +52,23 @@ namespace AstralOath.Client.Tests
                 {
                     binder.Set(false, level);
                     Assert.That(instance.activeSelf, Is.True);
-                    Assert.That(mark.sprite.name, Is.EqualTo("_upgrade_num_orange"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite), Is.EqualTo("_upgrade_num_orange"));
                     Assert.That(map.Require<GameText>("label").text, Is.EqualTo("+" + level));
                 }
                 binder.Set(false, 15);
-                Assert.That(mark.sprite.name, Is.EqualTo("_upgrade_num_red"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite), Is.EqualTo("_upgrade_num_red"));
                 binder.Set(false, 3);
-                Assert.That(mark.sprite.name, Is.EqualTo("_upgrade_num_orange"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite), Is.EqualTo("_upgrade_num_orange"));
                 binder.Set(false, 15, 15);
-                Assert.That(mark.sprite.name, Is.EqualTo("_upgrade_num_red"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite), Is.EqualTo("_upgrade_num_red"));
                 binder.Set(false, 15, 18);
-                Assert.That(mark.sprite.name, Is.EqualTo("_upgrade_num_orange"), "A limit break changes the cap without changing the level.");
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite), Is.EqualTo("_upgrade_num_orange"), "A limit break changes the cap without changing the level.");
                 binder.Set(false, 0);
                 Assert.That(instance.activeSelf, Is.False);
                 binder.Set(true);
                 Assert.That(instance.activeSelf, Is.True);
                 Assert.That(map.Require<GameText>("label").enabled, Is.False);
-                Assert.That(mark.sprite.name, Is.EqualTo("_notification_num"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(mark.sprite), Is.EqualTo("_notification_num"));
             }
             finally { Object.DestroyImmediate(instance); }
         }

@@ -1,4 +1,16 @@
 """Import the individual UI sprites referenced by the retail hero growth layouts."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import json
 import io
 import plistlib
@@ -7,7 +19,7 @@ import sys
 from pathlib import Path
 from PIL import Image
 from ImportArenaArt import REPO, SOURCE_FOLDER, UNCOMPRESSED_UI, digest, metadata, read_source, texture_importer, write
-from ReadGrowthConstellations import SIGNS,chart
+from ReGroConstellati6DB8 import SIGNS,chart
 from ImportPromotionTitle import import_title
 
 ROOT = Path("D:/sevenepic") / SOURCE_FOLDER
@@ -40,11 +52,11 @@ def potion_background_sources(check):
             variant = DEST / "_grow_s_white_ccw.png"
             UNCOMPRESSED_UI.add(variant.stem)
             png = io.BytesIO()
-            with Image.open(io.BytesIO(data)) as img:
-                img.transpose(Image.Transpose.ROTATE_90).save(png, "PNG")
+            with Image.open(__name_paths.read_path(io.BytesIO(data))) as img:
+                img.transpose(Image.Transpose.ROTATE_90).save(__name_paths.write_path(png), "PNG")
             write(variant, png.getvalue(), check)
             metadata(variant, check, texture_importer(variant, sprite=True))
-            entry["quarterTurnCCW"] = {"asset": variant.name, "sha256": digest(png.getvalue())}
+            entry["quarterTurnCCW"] = {"asset": __name_paths.read_path(variant).name, "sha256": digest(png.getvalue())}
         entries.append(entry)
     for stem, owner in (("vignetting", "Arena/Res/Textures"),
                         ("_grow_small", "Home/Res/Textures/Inventory/Equipment/Management"),
@@ -53,7 +65,7 @@ def potion_background_sources(check):
         data = read_source(ROOT, source)
         path = REPO / "Assets/Game/Modules" / owner / (stem + ".png")
         write(path, data, check=True)  # The owning module already imports this texture.
-        entry = {"source": source, "asset": path.relative_to(REPO).as_posix(), "sha256": digest(data)}
+        entry = {"source": source, "asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "sha256": digest(data)}
         if stem == "vignetting":
             entry["sourceCapInsetsXYWH"] = [16, 29, 94, 32]
         entries.append(entry)
@@ -84,7 +96,7 @@ if __name__ == "__main__":
         import_title(tracked, DEST, check)
     manifest_file = DEST / "source-manifest.json"
     if args.result_title_only:
-        manifest=json.loads(manifest_file.read_bytes())
+        manifest=json.loads(__name_paths.read_path(manifest_file).read_bytes())
         record_title(manifest)
         write(manifest_file,(json.dumps(manifest,indent=2)+"\n").encode(),check)
         sys.exit(0)
@@ -105,7 +117,7 @@ if __name__ == "__main__":
     write(path, shell, check)
     metadata(path, check, texture_importer(path, sprite=True))
     sources.append({"source": source, "sha256": digest(shell)})
-    sys.path.insert(0,str(REPO/"Tools/CharacterAssets"))
+    sys.path.insert(0,str(__name_paths.read_path(str(REPO/"Tools/CharacterAssets"))))
     from convert import decode_scsp,decode_sct
     def read(relative):
         data=read_source(ROOT,relative)
@@ -118,7 +130,7 @@ if __name__ == "__main__":
     emitters=plistlib.loads(read("effect/"+name+"_pati.particle"))
     assert {e["textureFileName"] for e in emitters["emitters"]}=={"particle/pati_01.sct"}
     image,_=decode_sct(read("effect/"+name+".sct"))
-    buf=io.BytesIO();image.save(buf,"PNG")
+    buf=io.BytesIO();image.save(__name_paths.write_path(buf),"PNG")
     UNCOMPRESSED_UI.add(name)
     for filename,data in [(name+".json",json.dumps(document,separators=(",",":")).encode()),
                           (name+".atlas.txt",read("effect/"+name+".atlas")),
@@ -136,7 +148,7 @@ if __name__ == "__main__":
     def export_texture(stem,relative):
         img,_=decode_sct(read(relative))
         png=io.BytesIO()
-        img.save(png,"PNG")
+        img.save(__name_paths.write_path(png),"PNG")
         UNCOMPRESSED_UI.add(stem)
         export(stem+".png",png.getvalue())
     spine_parts=[p for p in parts if p["format"]=="spine"]
@@ -165,7 +177,7 @@ if __name__ == "__main__":
     export("zodiac_sky.json",json.dumps({"emitters":sky_layers},separators=(",",":")).encode())
     # The verified skill CFX consists of one additive region skeleton followed by
     # two additive particle emitters. Use the same Canvas quad format as attendance.
-    sys.path.insert(0,str(REPO/"Tools/Attendance"))
+    sys.path.insert(0,str(__name_paths.read_path(str(REPO/"Tools/Attendance"))))
     from ImportClaimEffect import encode_quads, particles
     skill="ui_skill_enchant_eff"
     skill_parts=plistlib.loads(read("effect/"+skill+".cfx"))["primitive"]
@@ -174,15 +186,15 @@ if __name__ == "__main__":
     rig,_=decode_scsp(read("effect/"+skill+".scsp"))
     assert all(s.get("additive") for s in rig["slots"])
     scratch=REPO/".artifacts/hero-growth-review/skill-sampler"
-    scratch.mkdir(exist_ok=True,parents=True)
+    __name_paths.write_path(scratch).mkdir(exist_ok=True,parents=True)
     dll=scratch/"EquipmentResultEffect.dll"
     dotnet=REPO/".tools/dotnet/dotnet.exe"
-    if not dll.exists():
-        subprocess.run([dotnet,"build",REPO/"Tools/Arena/EquipmentResultEffect/EquipmentResultEffect.csproj","-o",scratch],check=True)
-    (scratch/"rig.json").write_text(json.dumps(rig),encoding="utf8")
-    (scratch/"rig.atlas").write_bytes(read("effect/"+skill+".atlas"))
+    if not __name_paths.read_path(dll).exists():
+        subprocess.run(__name_paths.process_args([dotnet,"build",REPO/"Tools/Arena/EquipmentResultEffect/EquipmentResultEffect.csproj","-o",scratch], reads=(2,), writes=()),check=True)
+    (__name_paths.write_path(scratch/"rig.json")).write_text(json.dumps(rig),encoding="utf8")
+    (__name_paths.write_path(scratch/"rig.atlas")).write_bytes(read("effect/"+skill+".atlas"))
     subprocess.run([dotnet,dll,scratch/"rig.json",scratch/"rig.atlas",scratch/"frames.json"],check=True)
-    samples=json.loads((scratch/"frames.json").read_text())
+    samples=json.loads((__name_paths.read_path(scratch/"frames.json")).read_text())
     sparkles=[]
     for part in skill_parts[1:]:
         emitters=plistlib.loads(read("effect/"+part["source"]+".particle"))["emitters"]
@@ -192,7 +204,7 @@ if __name__ == "__main__":
     spark,_=decode_sct(read("particle/pati_03.sct"))
     canvas,frames=encode_quads(atlas,spark,samples,sparkles)
     png=io.BytesIO()
-    canvas.save(png,"PNG")
+    canvas.save(__name_paths.write_path(png),"PNG")
     UNCOMPRESSED_UI.add(skill)
     export(skill+".png",png.getvalue())
     export(skill+".bytes",frames)

@@ -86,8 +86,8 @@ namespace AstralOath.Client.BattleScene
             hourglassSprite = hourglass.sprite;
             var rail = (RectTransform)hourglass.transform.parent;
             originalRailSibling = rail.GetSiblingIndex();
-            var detailsArtwork = rail.Find("Details Background").GetComponent<Image>();
-            track = (RectTransform)rail.Find("Track");
+            var detailsArtwork = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Details Background")).GetComponent<Image>();
+            track = (RectTransform)rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Track"));
             foreach (Transform child in rail)
             {
                 if (!child.TryGetComponent<Image>(out var image) || !image.enabled ||
@@ -145,7 +145,7 @@ namespace AstralOath.Client.BattleScene
             for (int index = 1; index <= 3; index++)
             {
                 var button = map.Require<GameButton>("skill" + index);
-                var frame = button.transform.parent.Find($"Skill {index} Frame")?.GetComponent<Image>();
+                var frame = button.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path($"Skill {index} Frame"))?.GetComponent<Image>();
                 cooldowns.Add(new Cooldown(button, frame, textSource, presentation, cooldownFormat));
             }
         }
@@ -389,7 +389,7 @@ namespace AstralOath.Client.BattleScene
 
         private static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = Vector2.zero;
             rect.anchoredPosition = position;
@@ -471,12 +471,12 @@ namespace AstralOath.Client.BattleScene
                 var badgeOffset = new Vector2(45f, 0f);
                 var badgeSize = new Vector2(42f, 48f);
                 TargetNumber = new BattleTargetBadge(root, badgeOffset, badgeSize);
-                detailPortrait = (RectTransform)detail.Root.Find("Portrait");
+                detailPortrait = (RectTransform)detail.Root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Portrait"));
                 DetailTargetNumber = new BattleTargetBadge(detailPortrait, badgeOffset, badgeSize);
                 Detail = detail;
                 railPosition = root.anchoredPosition;
-                flash = root.Find("Hit Flash").GetComponent<Image>();
-                detailFlash = detailPortrait.Find("Hit Flash").GetComponent<Image>();
+                flash = root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hit Flash")).GetComponent<Image>();
+                detailFlash = detailPortrait.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hit Flash")).GetComponent<Image>();
             }
 
             internal void PlayHit()

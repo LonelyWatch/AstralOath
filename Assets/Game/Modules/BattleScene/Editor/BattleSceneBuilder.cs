@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.IO;
 using AstralOath.Client.Common;
@@ -63,7 +67,7 @@ namespace AstralOath.Client.BattleScene.Editor
             font = Asset<TMP_FontAsset>("Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset");
             healthFont = BuildHealthDigits();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var frameCamera = new GameObject("Frame Camera", typeof(Camera)).GetComponent<Camera>();
+            var frameCamera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Frame Camera"), typeof(Camera)).GetComponent<Camera>();
             frameCamera.depth = -10;
             frameCamera.cullingMask = 0;
             frameCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -71,7 +75,7 @@ namespace AstralOath.Client.BattleScene.Editor
             frameCamera.allowHDR = false;
             frameCamera.allowMSAA = false;
 
-            var camera = new GameObject("Battle Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle Camera"), typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             camera.gameObject.tag = "MainCamera";
             camera.transform.position = new Vector3(0, 0, -10);
             camera.orthographic = true;
@@ -91,7 +95,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
             CreateFormation();
 
-            var canvas = new GameObject("Battle Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle Canvas"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             var screenCanvas = canvas.GetComponent<Canvas>();
             screenCanvas.renderMode = RenderMode.ScreenSpaceCamera;
             screenCanvas.worldCamera = camera;
@@ -126,7 +130,7 @@ namespace AstralOath.Client.BattleScene.Editor
         {
             foreach (string path in Directory.GetFiles(folder, "*.png", SearchOption.AllDirectories))
             {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path.Replace('\\', '/'));
+                var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(path.Replace('\\', '/'));
                 if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single &&
                     importer.npotScale == TextureImporterNPOTScale.None && !importer.mipmapEnabled && importer.alphaIsTransparency)
                     continue;
@@ -146,7 +150,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static void ImportSlimePage()
         {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(Module + "/Res/Units/Slime/slime.png");
+            var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(Module + "/Res/Units/Slime/slime.png");
             if (importer.userData == "AstralOath.ImportOverride")
                 return;
             importer.userData = "AstralOath.ImportOverride";

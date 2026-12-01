@@ -1,3 +1,11 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -69,7 +77,7 @@ namespace AstralOath.Client.Tests
             using var session = new MailSession(new MailReads());
             var handler = new Replies();
             var api = new DevelopmentGmMailApi(new Uri("http://127.0.0.6:7728"), _ => Task.FromResult("test"), handler);
-            var canvas = new GameObject("GM mail binding", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GM mail binding"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 var registry = new UIViewRegistry(); registry.Register<DevelopmentGmWindow>();
@@ -105,7 +113,7 @@ namespace AstralOath.Client.Tests
             if (string.IsNullOrEmpty(folder)) return;
             Directory.CreateDirectory(folder);
             var canvas = root.GetComponent<Canvas>();
-            var camera = new GameObject("GM capture camera", typeof(Camera)).GetComponent<Camera>();
+            var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GM capture camera"), typeof(Camera)).GetComponent<Camera>();
             var target = RenderTexture.GetTemporary(width, height, 24);
             var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
             var previous = RenderTexture.active;

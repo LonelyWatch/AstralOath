@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using NameImporter = global::AstralOath.Editor.NameImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -37,7 +39,7 @@ namespace AstralOath.Client.Tests
 
         private static void AssertLosslessGlyph(string path, FilterMode sampling = FilterMode.Point)
         {
-            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            var importer = NameImporter.GetAtPath(path) as TextureImporter;
             Assert.That(importer, Is.Not.Null, path);
             Assert.That(importer.userData, Is.EqualTo("AstralOath.ImportOverride"), path);
             Assert.That(importer.filterMode, Is.EqualTo(sampling), path);

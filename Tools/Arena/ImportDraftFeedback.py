@@ -1,4 +1,16 @@
 """Import the original World Arena pick guides, confirmations and final-ban effects."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 import hashlib
@@ -9,7 +21,7 @@ from pathlib import Path
 
 from ImportArenaArt import MODULES, REPO, SOURCE_FOLDER, metadata, texture_importer, write
 
-sys.path.insert(0, str(REPO / "Tools/BattleScene"))
+sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/BattleScene"))))
 from ImportHudEffects import collect, json_bytes
 
 
@@ -30,7 +42,7 @@ def texture_metadata(target, check):
     importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
     metadata(target, check, importer)
     if check:
-        contents = target.with_suffix(".png.meta").read_text(encoding="utf-8-sig")
+        contents = __name_paths.read_path(target.with_suffix(".png.meta")).read_text(encoding="utf-8-sig")
         conditions = (
             "    enableMipMap: 0",
             "    sRGBTexture: 1",

@@ -1,4 +1,16 @@
 """Import only the source dependency closure for the battle HUD effects."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 
 import argparse
 from hashlib import sha256
@@ -8,9 +20,9 @@ from pathlib import Path, PurePosixPath
 import sys
 
 TOOLS = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TOOLS / "CharacterAssets"))
-from convert import decode_scsp, decode_sct
-from import_characters import Closure, atlas_pages, hash_file, resolve_atlas, safe_source
+sys.path.insert(0, str(__name_paths.read_path(str(TOOLS / "CharacterAssets"))))
+from Convert import decode_scsp, decode_sct
+from ImportCharacters import Closure, atlas_pages, hash_file, resolve_atlas, safe_source
 
 MODULE = TOOLS.parent / "Assets/Game/Modules/BattleScene"
 OUTPUT = MODULE / "Res/Effects/Hud"
@@ -52,7 +64,7 @@ def asset_path(source):
     return "Particles/" + name if path.parent.name == "particle" or path.suffix == ".particle" else name
 
 
-def collect(root, roots=ROOTS):
+def collect(root, roots=ROOTS, *, output=OUTPUT):
     closure = Closure(root)
     for source in roots:
         closure.include(source, "battle-hud")
@@ -68,29 +80,29 @@ def collect(root, roots=ROOTS):
         entry = {
             "source": f"{RAW_DIRECTORY}/{source}",
             "sourceSha256": hash_file(source_path),
-            "asset": target,
-            "dependencies": [paths[dependency] for dependency in closure.dependencies[source]],
+            "asset": __name_paths.asset_path(output, target),
+            "dependencies": [__name_paths.asset_path(output, paths[dependency]) for dependency in closure.dependencies[source]],
         }
         suffix = source_path.suffix
         if suffix == ".scsp":
-            skeleton, report = decode_scsp(source_path.read_bytes())
+            skeleton, report = decode_scsp(__name_paths.read_path(source_path).read_bytes())
             atlas = str(PurePosixPath(source).with_suffix(".atlas"))
             entry["spineVersion"] = report["spineVersion"]
             entry["animations"] = report["animations"]
             entry["pages"] = [
-                {"pageName": page["name"], "asset": paths[page["source"]]}
+                {"pageName": page["name"], "asset": __name_paths.asset_path(output, paths[page["source"]])}
                 for page in atlas_pages(root, atlas)
             ]
             content = json_bytes(skeleton, compact=True)
         elif suffix == ".png":
-            content = source_path.read_bytes()
+            content = __name_paths.read_path(source_path).read_bytes()
         elif suffix == ".atlas":
             atlas = resolve_atlas(root, source)
-            content = safe_source(root, atlas).read_bytes()
+            content = __name_paths.read_path(safe_source(root, atlas)).read_bytes()
         elif suffix in (".sct", ".sct2"):
-            image, texture = decode_sct(source_path.read_bytes())
+            image, texture = decode_sct(__name_paths.read_path(source_path).read_bytes())
             encoded = BytesIO()
-            image.save(encoded, format="PNG")
+            image.save(__name_paths.write_path(encoded), format="PNG")
             content = encoded.getvalue()
             entry["texture"] = texture
         else:
@@ -122,13 +134,13 @@ def main():
     mismatches = []
     for relative, content in payloads.items():
         target = OUTPUT / relative
-        if target.is_file() and target.read_bytes() == content:
+        if __name_paths.read_path(target).is_file() and __name_paths.read_path(target).read_bytes() == content:
             continue
         if args.check:
             mismatches.append(relative)
         else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
+            __name_paths.write_path(target.parent).mkdir(parents=True, exist_ok=True)
+            __name_paths.write_path(target).write_bytes(content)
     if mismatches:
         parser.exit(1, "Missing or changed battle HUD assets:\n" + "\n".join(mismatches) + "\n")
     action = "Verified" if args.check else "Imported"

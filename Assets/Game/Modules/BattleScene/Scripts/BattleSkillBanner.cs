@@ -23,8 +23,8 @@ namespace AstralOath.Client.BattleScene
 
         internal BattleSkillBanner(RectTransform topBar, GameText style, IReadOnlyDictionary<string, Sprite> sprites)
         {
-            waveLabel = topBar.Find("Wave")?.gameObject;
-            wavePlate = topBar.Find("Wave Plate")?.gameObject;
+            waveLabel = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave"))?.gameObject;
+            wavePlate = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave Plate"))?.gameObject;
             root = Rect(topBar, "Skill Use Banner", Home, new Vector2(360f, 80f));
             var canvas = root.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
@@ -106,7 +106,7 @@ namespace AstralOath.Client.BattleScene
 
         private static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.gameObject.layer = parent.gameObject.layer;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;

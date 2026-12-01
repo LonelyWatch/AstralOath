@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8849692082884948273}
   - component: {fileID: 5738979673587097287}
   m_Layer: 0
-  m_Name: Portrait fallback
+  m_Name: PortraitFallback
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 4029405816238247555}
   - component: {fileID: 8424564243577634953}
   m_Layer: 0
-  m_Name: Imprint state
+  m_Name: ImprintState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -337,7 +337,7 @@ GameObject:
   - component: {fileID: 5000836166982409777}
   - component: {fileID: 1987053010764918015}
   m_Layer: 0
-  m_Name: Current level
+  m_Name: CurrentLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -544,7 +544,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6985123350096611382}
   m_Layer: 0
-  m_Name: Skill tooltip anchor 0
+  m_Name: SkillTooltipAnchor0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -790,7 +790,7 @@ GameObject:
   - component: {fileID: 8232312513094206459}
   - component: {fileID: 2498422466675363053}
   m_Layer: 0
-  m_Name: Locked imprint
+  m_Name: LockedImprint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -865,7 +865,7 @@ GameObject:
   - component: {fileID: 3437888889535849056}
   - component: {fileID: 9117116630821030591}
   m_Layer: 0
-  m_Name: Star 2
+  m_Name: Star2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -940,7 +940,7 @@ GameObject:
   - component: {fileID: 3944589579572637329}
   - component: {fileID: 1115670868829929296}
   m_Layer: 0
-  m_Name: zodiac label
+  m_Name: ZodiacLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1074,7 +1074,7 @@ GameObject:
   - component: {fileID: 947505203440558543}
   - component: {fileID: 4376108409823392885}
   m_Layer: 0
-  m_Name: Hero name
+  m_Name: HeroName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1208,7 +1208,7 @@ GameObject:
   - component: {fileID: 3671399280778603550}
   - component: {fileID: 6501220192337360242}
   m_Layer: 0
-  m_Name: Animated portrait
+  m_Name: AnimatedPortrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1280,7 +1280,7 @@ GameObject:
   - component: {fileID: 2104137759954658828}
   - component: {fileID: 1405796783015872257}
   m_Layer: 0
-  m_Name: element label
+  m_Name: ElementLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1414,7 +1414,7 @@ GameObject:
   - component: {fileID: 1320786055319548277}
   - component: {fileID: 1301204149095716033}
   m_Layer: 0
-  m_Name: Star 0
+  m_Name: Star0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1564,7 +1564,7 @@ GameObject:
   - component: {fileID: 259459429690849176}
   - component: {fileID: 8549230882471366830}
   m_Layer: 0
-  m_Name: Imprint effect
+  m_Name: ImprintEffect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1773,7 +1773,7 @@ GameObject:
   - component: {fileID: 3897592457158997056}
   - component: {fileID: 1640988334167655406}
   m_Layer: 0
-  m_Name: Star 1
+  m_Name: Star1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1848,7 +1848,7 @@ GameObject:
   - component: {fileID: 4443852083707705447}
   - component: {fileID: 3841723102966080072}
   m_Layer: 0
-  m_Name: Original silver rim
+  m_Name: OriginalSilverRim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1923,7 +1923,7 @@ GameObject:
   - component: {fileID: 8994384982241569890}
   - component: {fileID: 2150116879870813598}
   m_Layer: 0
-  m_Name: element
+  m_Name: ElementEF2F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1998,7 +1998,7 @@ GameObject:
   - component: {fileID: 6020632855509581515}
   - component: {fileID: 5631905842665253889}
   m_Layer: 0
-  m_Name: role
+  m_Name: RoleACA6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2315,7 +2315,7 @@ GameObject:
   - component: {fileID: 3468514687128279931}
   - component: {fileID: 6032967103625281213}
   m_Layer: 0
-  m_Name: zodiac
+  m_Name: Zodiac01E8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2390,7 +2390,7 @@ GameObject:
   - component: {fileID: 2524437149758327190}
   - component: {fileID: 2002029610284325549}
   m_Layer: 0
-  m_Name: role label
+  m_Name: RoleLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2522,7 +2522,7 @@ GameObject:
   m_Component:
   - component: {fileID: 914605177258185974}
   m_Layer: 0
-  m_Name: Skill tooltip anchor 2
+  m_Name: SkillTooltipAnchor2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2560,7 +2560,7 @@ GameObject:
   - component: {fileID: 8040853677755829677}
   - component: {fileID: 6950799542692451291}
   m_Layer: 0
-  m_Name: Inspect imprint
+  m_Name: InspectImprint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2684,7 +2684,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6101902603502588294}
   m_Layer: 0
-  m_Name: Skill tooltip anchor 1
+  m_Name: SkillTooltipAnchor1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2721,7 +2721,7 @@ GameObject:
   - component: {fileID: 4871843214166938987}
   - component: {fileID: 8094780635011197925}
   m_Layer: 0
-  m_Name: Star 5
+  m_Name: Star5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2795,7 +2795,7 @@ GameObject:
   - component: {fileID: 7181734234974729696}
   - component: {fileID: 4856363976825660805}
   m_Layer: 0
-  m_Name: Illustration surface
+  m_Name: IllustrationSurface
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2849,7 +2849,7 @@ GameObject:
   - component: {fileID: 7029794025459776680}
   - component: {fileID: 7701761132120217821}
   m_Layer: 0
-  m_Name: Original frame shadow
+  m_Name: OriginalFrameShadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2924,7 +2924,7 @@ GameObject:
   - component: {fileID: 7676740947003266498}
   - component: {fileID: 7685488194761927290}
   m_Layer: 0
-  m_Name: Level prefix
+  m_Name: LevelPrefix
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2999,7 +2999,7 @@ GameObject:
   - component: {fileID: 4637597454695371359}
   - component: {fileID: 4291126705292022315}
   m_Layer: 0
-  m_Name: Star 3
+  m_Name: Star3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3074,7 +3074,7 @@ GameObject:
   - component: {fileID: 8260458612293288155}
   - component: {fileID: 2039676092365312076}
   m_Layer: 0
-  m_Name: Star 4
+  m_Name: Star4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3147,7 +3147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 977372663521906878}
   m_Layer: 0
-  m_Name: Grade artwork
+  m_Name: GradeArtwork
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3186,7 +3186,7 @@ GameObject:
   - component: {fileID: 5220005628209145303}
   - component: {fileID: 8009661903114552818}
   m_Layer: 0
-  m_Name: Imprint formation
+  m_Name: ImprintFormation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3320,7 +3320,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4527463318340874389}
   m_Layer: 0
-  m_Name: Hero level
+  m_Name: HeroLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3365,7 +3365,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1975472924404637451, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
       propertyPath: m_Name
-      value: Skill 2
+      value: Skill2
       objectReference: {fileID: 0}
     - target: {fileID: 3920246494596832480, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
       propertyPath: m_Pivot.x
@@ -3508,7 +3508,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1975472924404637451, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
       propertyPath: m_Name
-      value: Skill 0
+      value: Skill0
       objectReference: {fileID: 0}
     - target: {fileID: 3920246494596832480, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
       propertyPath: m_Pivot.x
@@ -3762,7 +3762,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1975472924404637451, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
       propertyPath: m_Name
-      value: Skill 1
+      value: Skill1
       objectReference: {fileID: 0}
     - target: {fileID: 3920246494596832480, guid: 5696e499f14d63144849189e434bb7b1, type: 3}
       propertyPath: m_Pivot.x

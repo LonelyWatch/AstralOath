@@ -618,7 +618,7 @@ namespace AstralOath.Client.Bootstrap
         {
             if (!art.TryGetValue(name, out Sprite sprite))
             {
-                sprite = Resources.Load<Sprite>("Entry/" + name);
+                sprite = Resources.Load<Sprite>("Entry/" + global::AstralOath.Client.Common.SourceAssetKey.LabelFor(name));
                 art.Add(name, sprite);
             }
             return sprite;
@@ -639,7 +639,7 @@ namespace AstralOath.Client.Bootstrap
             float right = 1, float bottom = 1, float insetLeft = 0, float insetBottom = 0, float insetRight = 0,
             float insetTop = 0)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = new Vector2(left, 1 - bottom);
             rect.anchorMax = new Vector2(right, 1 - top);

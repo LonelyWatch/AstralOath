@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.IO;
 using System.Linq;
@@ -34,7 +37,7 @@ namespace AstralOath.Client.Tests
             // shared face must not add a new Mail/other business dependency or rewrite it.
             var inheritedFontDependencies=AssetDatabase.GetDependencies("Assets/Game/Common/Res/Fonts/EpicSeven.asset",true);
             foreach(var label in prefab.GetComponentsInChildren<GameText>(true))
-                Assert.That(AssetDatabase.GetAssetPath(label.font).StartsWith("Assets/Game/Common/Res/Fonts/"),Is.True);
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(label.font)).StartsWith("Assets/Game/Common/Res/Fonts/"),Is.True);
             foreach(string dependency in AssetDatabase.GetDependencies(Prefab,true).Where(p=>p.StartsWith("Assets/")))
                 Assert.That(dependency.StartsWith("Assets/Game/Common/")||dependency.StartsWith("Assets/Game/Core/")||
                     dependency.StartsWith("Assets/ThirdParty/Fonts/")||dependency.StartsWith("Assets/TextMesh Pro/")||

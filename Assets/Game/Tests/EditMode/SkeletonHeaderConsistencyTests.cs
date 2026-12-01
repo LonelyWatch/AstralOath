@@ -17,7 +17,7 @@ namespace AstralOath.Client.Tests
         public void SetUp()
         {
             texture = new Texture2D(16, 16);
-            root = new GameObject("Skeleton Header Contract");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skeleton Header Contract"));
         }
 
         [TearDown]

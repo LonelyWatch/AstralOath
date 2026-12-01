@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using TMPro;
@@ -31,7 +32,7 @@ namespace AstralOath.Client.Tests
         [TestCase(1920,1080)] [TestCase(3840,2160)] [TestCase(1440,1080)]
         public void TemplateAndResourceListsKeepUsableHeightAndPreviewCanScrollLongBody(int width, int height)
         {
-            var canvas = new GameObject("GM mail layout", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GM mail layout"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;

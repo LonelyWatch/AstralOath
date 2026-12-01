@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -36,8 +44,8 @@ namespace AstralOath.Client.Tests
 
         private sealed class DraftScreen : IDisposable
         {
-            internal readonly Camera Camera = new GameObject("Draft viewport", typeof(Camera)).GetComponent<Camera>();
-            private readonly Canvas canvas = new GameObject("Draft canvas", typeof(Canvas)).GetComponent<Canvas>();
+            internal readonly Camera Camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Draft viewport"), typeof(Camera)).GetComponent<Camera>();
+            private readonly Canvas canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Draft canvas"), typeof(Canvas)).GetComponent<Canvas>();
             private readonly BindingScope lifetime = new(CancellationToken.None);
             internal readonly ArenaDraft View;
             internal readonly BindingMap Map;
@@ -144,14 +152,14 @@ namespace AstralOath.Client.Tests
                 new object[] { root, screen.Map.Require<GameObject>("revealHeroes") }, null);
             var heroes = screen.Art.Heroes.Where(hero => hero.PortraitSkeleton).Take(4).ToArray();
             var parameters = new object[] { heroes.Take(2).ToArray(), heroes.Skip(2).ToArray(), screen.Art.FinalBan,
-                screen.Art.ParticleTextures.ToDictionary(texture => texture.name, StringComparer.Ordinal) };
+                screen.Art.ParticleTextures.ToDictionary(texture => global::AstralOath.Client.Common.SourceAssetKey.Of(texture), StringComparer.Ordinal) };
             void Start() => type.GetMethod("Start", Internal).Invoke(reveal, parameters);
             void Tick(float seconds) => type.GetMethod("Tick", Internal).Invoke(reveal, new object[] { seconds });
             RawImage[] Surfaces() => root.GetComponentsInChildren<RawImage>(true)
-                .Where(image => image.name.Contains(" reveal portrait ")).ToArray();
+                .Where(image => global::AstralOath.Client.Core.NodeLabel.Original(image.name).Contains(" reveal portrait ")).ToArray();
             Start();
             var portraits = Surfaces();
-            var stamp = root.transform.Find("Preban BANNED stamp").GetComponent<RawImage>();
+            var stamp = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Preban BANNED stamp")).GetComponent<RawImage>();
             Assert.That(portraits.Count(image => image.texture), Is.EqualTo(2));
             foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(3840, 2160) })
             {
@@ -178,7 +186,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void PrebanSortsByOriginalStarsAndPlaysTheSelectedPortraitStrike()
         {
-            var canvas = new GameObject("Preban selection test", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preban selection test"), typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             using var lifetime = new BindingScope(CancellationToken.None);
             using var windows = new WindowCoordinator(lifetime.Token);
@@ -203,12 +211,13 @@ namespace AstralOath.Client.Tests
                 var grid = bindings.Require<ScrollRect>("grid").content;
                 var filters = bindings.Require<GameObject>("rosterFilters").GetComponent<BindingMap>();
                 var expected = heroes.OrderByDescending(hero => hero.BaseStars).ThenBy(hero => hero.Id, StringComparer.Ordinal);
-                Assert.That(grid.Cast<Transform>().Select(row => row.name), Is.EqualTo(expected.Select(hero => hero.Id)));
+                Assert.That(grid.Cast<Transform>().Select(row => row.name), Is.EqualTo(
+                    expected.Select(hero => global::AstralOath.Client.Core.NodeLabel.Format(hero.Id))));
                 bindings.Require<GameButton>("preSort").onClick.Invoke();
                 Assert.That(filters.gameObject.activeInHierarchy, Is.True);
                 filters.Require<GameButton>("sort_stars").onClick.Invoke();
                 filters.Require<GameButton>("close").onClick.Invoke();
-                Assert.That(grid.GetChild(0).name, Is.EqualTo(heroes[0].Id));
+                Assert.That(grid.GetChild(0).name, Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format(heroes[0].Id)));
                 Canvas.ForceUpdateCanvases();
                 var choice = grid.GetChild(0).GetComponent<BindingMap>();
                 choice.Require<GameButton>("button").onClick.Invoke();
@@ -259,8 +268,8 @@ namespace AstralOath.Client.Tests
                 var path = Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR");
                 if (!string.IsNullOrWhiteSpace(path))
                 {
-                    System.IO.Directory.CreateDirectory(path);
-                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(path, name + ".png"), scan.EncodeToPNG());
+                    Directory.CreateDirectory(path);
+                    File.WriteAllBytes(System.IO.Path.Combine(path, name + ".png"), scan.EncodeToPNG());
                 }
                 return scan.GetPixels32();
             }
@@ -279,13 +288,13 @@ namespace AstralOath.Client.Tests
                 Assert.Ignore("Preban compositing requires a graphics device.");
             const string historyKey = "arena.draft.recent";
             var previousHistory = PlayerPrefs.HasKey(historyKey) ? PlayerPrefs.GetString(historyKey) : null;
-            var screen = new GameObject("Preban UI camera", typeof(Camera)).GetComponent<Camera>();
+            var screen = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preban UI camera"), typeof(Camera)).GetComponent<Camera>();
             var target = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32);
             screen.targetTexture = target;
             screen.clearFlags = CameraClearFlags.SolidColor;
             screen.backgroundColor = Color.black;
             screen.enabled = false;
-            var canvas = new GameObject("Preban UI", typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preban UI"), typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = screen;
             canvas.planeDistance = 1f;
@@ -320,7 +329,7 @@ namespace AstralOath.Client.Tests
                 var lists = new[] { grid.transform, recent };
                 string click = clickRecent ? "recent" : "grid";
                 string selectedId = ids[clickRecent ? 2 : 1];
-                var cells = lists.Select(list => list.Find(selectedId).GetComponent<BindingMap>()).ToArray();
+                var cells = lists.Select(list => list.Find(global::AstralOath.Client.Core.NodeLabel.Path(selectedId)).GetComponent<BindingMap>()).ToArray();
                 Rect Portrait(Transform cell)
                 {
                     var rect = cell.GetComponent<BindingMap>().Require<GameButton>("button").targetGraphic.rectTransform;
@@ -421,7 +430,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void DraftGuidesFollowPickOwnershipWithoutReplayingOnRefresh()
         {
-            var canvas = new GameObject("Draft guide regression", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Draft guide regression"), typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             using var lifetime = new BindingScope(CancellationToken.None);
             using var windows = new WindowCoordinator(lifetime.Token);
@@ -572,9 +581,9 @@ namespace AstralOath.Client.Tests
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
             var type = typeof(ArenaDraftArt).Assembly.GetType("AstralOath.Client.Arena.ArenaDraftPortrait", true);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var root = new GameObject("Preview regression", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preview regression"), typeof(RectTransform));
             ((RectTransform)root.transform).sizeDelta = new Vector2(240, 240);
-            var image = new GameObject("Battle model", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var image = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle model"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             var surface = image.rectTransform;
             surface.SetParent(root.transform, false);
             surface.anchorMin = Vector2.zero;

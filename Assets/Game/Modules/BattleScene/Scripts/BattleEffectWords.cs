@@ -40,7 +40,7 @@ namespace AstralOath.Client.BattleScene
         {
             font = preferredFont ? preferredFont : TMP_Settings.defaultFontAsset;
             outlinePreset = font && preferredOutline && preferredOutline.mainTexture == font.atlasTexture ? preferredOutline : null;
-            layer = marker.Find(LayerName) as RectTransform;
+            layer = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path(LayerName)) as RectTransform;
             if (!layer)
             {
                 // Older authored actors can still use their existing projected marker.
@@ -167,7 +167,7 @@ namespace AstralOath.Client.BattleScene
 
         private static RectTransform MakeRect(string name, Transform parent)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
             rect.sizeDelta = Vector2.zero;

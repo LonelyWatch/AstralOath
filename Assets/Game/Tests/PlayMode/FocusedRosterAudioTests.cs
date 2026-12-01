@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System.Reflection;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -16,24 +19,24 @@ namespace AstralOath.Client.Tests
 
         [Test]
         public void HomeCanvasIncludesOriginalRosterTick() =>
-            Assert.That(AssetDatabase.GetDependencies("Assets/Game/Modules/Home/Scenes/GameHome.unity"), Does.Contain(ClipPath));
+            Assert.That(System.Array.ConvertAll(AssetDatabase.GetDependencies("Assets/Game/Modules/Home/Scenes/GameHome.unity"), global::AstralOath.Editor.AssetNamePaths.Original), Does.Contain(ClipPath));
 
         [Test]
         public void OnlyPointerDrivenRowCrossingsPlayIncludingCoasting()
         {
             using var scope = new BindingScope(default);
-            var root = new GameObject("Audio test", typeof(RectTransform), typeof(Canvas), typeof(GameUiFeedback));
-            var events = new GameObject("Roster events", typeof(EventSystem));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Audio test"), typeof(RectTransform), typeof(Canvas), typeof(GameUiFeedback));
+            var events = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Roster events"), typeof(EventSystem));
             var sample = AudioClip.Create("Roster test sound", 4800, 1, 48000, false);
             try
             {
                 var feedback = root.GetComponent<GameUiFeedback>();
                 typeof(GameUiFeedback).GetField("rosterScroll", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(feedback, sample);
-                var panel = new GameObject("Cards", typeof(RectTransform), typeof(ScrollRect));
+                var panel = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cards"), typeof(RectTransform), typeof(ScrollRect));
                 var scroll = panel.GetComponent<ScrollRect>();
                 panel.transform.SetParent(root.transform, false);
                 scroll.viewport = (RectTransform)panel.transform;
-                scroll.content = (RectTransform)new GameObject("Content", typeof(RectTransform)).transform;
+                scroll.content = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Content"), typeof(RectTransform)).transform;
                 scroll.content.SetParent(scroll.viewport, false);
                 scroll.content.anchorMin = scroll.content.anchorMax = scroll.content.pivot = Vector2.up;
                 scroll.horizontal = false;

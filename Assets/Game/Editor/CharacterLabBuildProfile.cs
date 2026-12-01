@@ -1,3 +1,5 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Globalization;
 using System.IO;

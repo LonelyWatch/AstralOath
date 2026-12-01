@@ -1,4 +1,11 @@
 #if UNITY_EDITOR
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -49,7 +56,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator SkillCameraKeepsWorldHealthAndLevelMarkersActive()
         {
-            var status = map.transform.Find("Unit Status").gameObject;
+            var status = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")).gameObject;
             Assert.That(status.activeInHierarchy, Is.True);
             var simulation = typeof(BattleHudPreview).GetField("simulation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(host);
             var cinematic = simulation.GetType().GetField("cinematicVisible", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -80,7 +87,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             Click(map.Require<GameButton>("pause"));
             Assert.That(Paused(), Is.True);
-            var panel = map.transform.Find("Pause Panel");
+            var panel = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Pause Panel"));
             Assert.That(panel, Is.Not.Null);
             Assert.That(panel.gameObject.activeSelf, Is.True);
             Assert.That(panel.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(30000),
@@ -109,13 +116,13 @@ namespace AstralOath.Client.Tests
             Assert.That(host.StartedSkillSounds, Is.EqualTo(sounds));
             CapturePauseMenu(camera);
 
-            Click(panel.Find("Continue").GetComponent<GameButton>());
+            Click(panel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Continue")).GetComponent<GameButton>());
             Assert.That(Paused(), Is.False);
             Assert.That(panel.gameObject.activeSelf, Is.False);
             map.Require<GameButton>("pause").onClick.Invoke();
             // Reopening re-registers its Graphics; the user can click only after it has rendered.
             yield return null;
-            Click(panel.Find("Restart").GetComponent<GameButton>());
+            Click(panel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Restart")).GetComponent<GameButton>());
             Assert.That(Paused(), Is.False);
             Assert.That(host.SimulationSnapshot.LastCommandSequence, Is.Zero);
             foreach (var unit in host.SimulationSnapshot.Units)
@@ -135,7 +142,7 @@ namespace AstralOath.Client.Tests
             int burnIndex = Array.FindIndex(actor.Form.SkillIds.ToArray(),
                 id => catalog.skills.Single(skill => skill.id == id).soulBurnCost > 0);
             var burnSkill = catalog.skills.Single(skill => skill.id == actor.Form.SkillIds[burnIndex]);
-            var stateLabel = map.transform.Find("Battle State").GetComponent<GameText>();
+            var stateLabel = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle State")).GetComponent<GameText>();
             int previousIndex = (burnIndex + 1) % skills.Length;
             skills[previousIndex].onClick.Invoke();
             Assert.That(map.Require<Image>("skillSelected" + (previousIndex + 1)).gameObject.activeSelf, Is.True);
@@ -159,7 +166,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(skills[index].interactable, Is.EqualTo(index == burnIndex));
             Assert.That(burn.interactable, Is.True);
             yield return new WaitForSecondsRealtime(0.28f);
-            Assert.That(((Image)burn.targetGraphic).sprite.name, Is.EqualTo("game_hud_btn_burnc_d"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)burn.targetGraphic).sprite), Is.EqualTo("game_hud_btn_burnc_d"));
             Assert.That(map.Require<Image>("skillSelected" + (previousIndex + 1)).gameObject.activeSelf, Is.False);
             burn.onClick.Invoke();
             foreach (var skill in skills) Assert.That(skill.interactable, Is.True);
@@ -176,15 +183,15 @@ namespace AstralOath.Client.Tests
             Assert.That(result.AllySoul, Is.EqualTo(initial.AllySoul + burnSkill.soulGain),
                 "The normal cast earns souls without spending any.");
 
-            var actionBanner = map.transform.Find("Top Bar/Skill Use Banner");
+            var actionBanner = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Skill Use Banner"));
             double deadline = Time.realtimeSinceStartupAsDouble + 2d;
             while (!actionBanner.gameObject.activeInHierarchy && Time.realtimeSinceStartupAsDouble < deadline)
                 yield return null;
             Assert.That(actionBanner.gameObject.activeInHierarchy, Is.True);
             Assert.That(actionBanner.GetComponent<Canvas>().sortingOrder,
                 Is.GreaterThan(map.Require<GameButton>("pause").GetComponent<Canvas>().sortingOrder));
-            Assert.That(actionBanner.Find("Caster Name").GetComponent<GameText>().text, Is.Not.Empty);
-            Assert.That(actionBanner.Find("Skill Name").GetComponent<GameText>().text, Is.Not.Empty,
+            Assert.That(actionBanner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Caster Name")).GetComponent<GameText>().text, Is.Not.Empty);
+            Assert.That(actionBanner.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skill Name")).GetComponent<GameText>().text, Is.Not.Empty,
                 "The actual cast should still show its skill title.");
         }
 
@@ -213,8 +220,8 @@ namespace AstralOath.Client.Tests
             host.enabled = false;
             yield return null;
             Assert.That(host.SimulationSnapshot, Is.Null);
-            var units = scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            Assert.That(units.Find("Battle Skill Effects"), Is.Null);
+            var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            Assert.That(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects")), Is.Null);
             foreach (var actor in units.GetComponentsInChildren<BattlePreviewActor>())
             {
                 AssertActorField(actor, "paused", false);
@@ -227,18 +234,18 @@ namespace AstralOath.Client.Tests
             {
                 host.PauseBattle();
                 host.RestartBattle();
-                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == "Pause Panel"), Is.EqualTo(1),
+                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Pause Panel")), Is.EqualTo(1),
                     "Restart must detach the disposed panel immediately, before deferred Destroy runs.");
-                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == "Live Readiness"), Is.EqualTo(1),
+                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Live Readiness")), Is.EqualTo(1),
                     "Restart must detach the disposed readiness HUD immediately.");
-                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == "Battle Feedback"), Is.EqualTo(1),
+                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Feedback")), Is.EqualTo(1),
                     "Restart must detach the disposed feedback layer immediately.");
                 yield return null;
                 Assert.That(host.IsPaused, Is.False);
                 Assert.That(host.SimulationSnapshot.LastCommandSequence, Is.Zero);
-                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == "Pause Panel"), Is.EqualTo(1));
-                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == "Live Readiness"), Is.EqualTo(1));
-                Assert.That(units.GetComponentsInChildren<Transform>(true).Count(item => item.name == "Battle Skill Effects"), Is.EqualTo(1));
+                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Pause Panel")), Is.EqualTo(1));
+                Assert.That(map.GetComponentsInChildren<Transform>(true).Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Live Readiness")), Is.EqualTo(1));
+                Assert.That(units.GetComponentsInChildren<Transform>(true).Count(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Skill Effects")), Is.EqualTo(1));
                 var pause = map.Require<GameButton>("pause");
                 Assert.That(pause.GetComponents<Canvas>().Length, Is.EqualTo(1));
                 Assert.That(pause.GetComponents<GraphicRaycaster>().Length, Is.EqualTo(1));
@@ -246,7 +253,7 @@ namespace AstralOath.Client.Tests
             // A leaked Burn listener would toggle twice or access a disposed old simulation.
             var burn = map.Require<GameButton>("soulBurn");
             burn.onClick.Invoke();
-            Assert.That(((Image)burn.targetGraphic).sprite.name, Is.EqualTo("game_hud_btn_burnc_d"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)burn.targetGraphic).sprite), Is.EqualTo("game_hud_btn_burnc_d"));
         }
 
         private static void AssertActorField(BattlePreviewActor actor, string name, object expected)

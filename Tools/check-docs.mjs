@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { originalProjectPath } from './Naming/NonCsRewrite.mjs';
 
 const changeLog = 'docs/development/change-log.md';
 const implementationRoots = /^(Assets\/Game|Server|Shared|Config|Tools|Packages|ProjectSettings|\.github\/workflows)\//;
@@ -10,8 +11,8 @@ const modulePath = /^(Assets\/Game\/Modules\/[^/]+)\//;
 // Both lists use repository-relative Git paths. currentPaths is the target
 // snapshot (index or HEAD), so deleted documentation never counts as an update.
 export function validateChangedPaths(changedPaths, currentPaths) {
-  const changed = new Set(changedPaths);
-  const current = new Set(currentPaths);
+  const changed = new Set(changedPaths.map(name => originalProjectPath(name)));
+  const current = new Set(currentPaths.map(name => originalProjectPath(name)));
   const implementation = [...changed].filter(name => (implementationRoots.test(name) || rootConfigurations.has(name)) &&
     !/\.(md|meta)$/i.test(name) && !name.startsWith('Tools/Tests/'));
   if (implementation.length === 0) return [];

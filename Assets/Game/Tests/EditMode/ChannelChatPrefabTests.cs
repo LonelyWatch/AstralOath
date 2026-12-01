@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Linq;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -14,7 +15,7 @@ namespace AstralOath.Client.Tests
         {
             var root=AssetDatabase.LoadAssetAtPath<GameObject>(Res+"ChatEntry.prefab");Assert.That(root,Is.Not.Null,"公共频道顶栏入口尚未生成");
             var map=root.GetComponent<BindingMap>();var button=map.Require<GameButton>("button");var source=map.Require<AudioSource>("source");
-            Assert.That(((Image)button.targetGraphic).sprite.name,Is.EqualTo("HeaderChat"));Assert.That(button.FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Normal));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)button.targetGraphic).sprite),Is.EqualTo("HeaderChat"));Assert.That(button.FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Normal));
             Assert.That(source.playOnAwake,Is.False);Assert.That(source.clip,Is.Not.Null);Assert.That(new SerializedObject(button).FindProperty("clickAudio").objectReferenceValue,Is.SameAs(source));
         }
         [Test] public void DrawerRetainsOriginalFixedSourceWidthAndPlainTextBindings()
@@ -27,7 +28,7 @@ namespace AstralOath.Client.Tests
             Assert.That(rewardText.richText, Is.True, "服务端奖励播报使用模板着色");
             Assert.That(root.GetComponentsInChildren<GameText>(true).Where(t => t != rewardText).All(t => !t.richText),
                 Is.True, "自由文本、昵称和关键词不可解析富文本");
-            var frame=map.Require<Image>("drawerSurface");Assert.That(frame.sprite.name,Is.EqualTo("DrawerFrame"));Assert.That(frame.type,Is.EqualTo(Image.Type.Sliced));Assert.That(frame.pixelsPerUnitMultiplier,Is.EqualTo(1/1.5f).Within(.0001));
+            var frame=map.Require<Image>("drawerSurface");Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(frame.sprite),Is.EqualTo("DrawerFrame"));Assert.That(frame.type,Is.EqualTo(Image.Type.Sliced));Assert.That(frame.pixelsPerUnitMultiplier,Is.EqualTo(1/1.5f).Within(.0001));
             Assert.That(root.GetComponentsInChildren<MonoBehaviour>(true).Any(c=>c&&c.GetType().Name=="ChannelChat"),Is.False);
         }
         [Test] public void MessageRowsAndStickerPickerAreReusableSourceLayouts()

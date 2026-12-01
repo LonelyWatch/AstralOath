@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System.Collections;
 using System.Threading;
 using AstralOath.Client.Core;
@@ -15,7 +18,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator DismissalIsSingleUseAndClosingTheOwnerUnbindsTheReusableBanner()
         {
-            var canvas=new GameObject("Feature notice test",typeof(RectTransform),typeof(Canvas));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Feature notice test"),typeof(RectTransform),typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/FeatureNotice.prefab");
             Assert.That(prefab,Is.Not.Null);

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1851435717986969116}
   - component: {fileID: 8205186439775118411}
   m_Layer: 0
-  m_Name: Hero face
+  m_Name: HeroFace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 4782834711852504633}
   - component: {fileID: 8093100560357973743}
   m_Layer: 0
-  m_Name: Gold frame
+  m_Name: GoldFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 6161527767303977182}
   - component: {fileID: 1623030141326492399}
   m_Layer: 0
-  m_Name: Star 1
+  m_Name: Star1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -237,7 +237,7 @@ GameObject:
   - component: {fileID: 8940625432652633333}
   - component: {fileID: 3277996146563413028}
   m_Layer: 0
-  m_Name: Star 3
+  m_Name: Star3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -312,7 +312,7 @@ GameObject:
   - component: {fileID: 215584395354907306}
   - component: {fileID: 7830450080831037389}
   m_Layer: 0
-  m_Name: Native face ground
+  m_Name: NativeFaceGround
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -387,7 +387,7 @@ GameObject:
   - component: {fileID: 8079629325369261249}
   - component: {fileID: 867401795619023763}
   m_Layer: 0
-  m_Name: Star 2
+  m_Name: Star2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -462,7 +462,7 @@ GameObject:
   - component: {fileID: 3155936150541252104}
   - component: {fileID: 5315494531680987361}
   m_Layer: 0
-  m_Name: Gold star art
+  m_Name: GoldStarArt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -618,7 +618,7 @@ GameObject:
   - component: {fileID: 2281043856300931223}
   - component: {fileID: 1158974555851479171}
   m_Layer: 0
-  m_Name: Star 5
+  m_Name: Star5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -693,7 +693,7 @@ GameObject:
   - component: {fileID: 5328749916194449117}
   - component: {fileID: 2769432675343588091}
   m_Layer: 0
-  m_Name: Star 0
+  m_Name: Star0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -768,7 +768,7 @@ GameObject:
   - component: {fileID: 428723909450663641}
   - component: {fileID: 4129261978797192817}
   m_Layer: 0
-  m_Name: Star 4
+  m_Name: Star4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -841,7 +841,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5437748277963053107}
   m_Layer: 0
-  m_Name: Grade stars
+  m_Name: GradeStars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -959,7 +959,7 @@ GameObject:
   - component: {fileID: 7882860765609144189}
   - component: {fileID: 8503882438998164028}
   m_Layer: 0
-  m_Name: Awakened star art
+  m_Name: AwakenedStarArt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1030,6 +1030,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6547624197573702295}
     m_Modifications:
+    - target: {fileID: 110051123522185873, guid: 29298427f3e0a6c40a9c9171473ed2a4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.4093333
+      objectReference: {fileID: 0}
+    - target: {fileID: 110051123522185873, guid: 29298427f3e0a6c40a9c9171473ed2a4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.4093333
+      objectReference: {fileID: 0}
     - target: {fileID: 6521042498330400625, guid: 29298427f3e0a6c40a9c9171473ed2a4, type: 3}
       propertyPath: m_Name
       value: HeroLevelBadge

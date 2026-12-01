@@ -14,7 +14,7 @@ namespace AstralOath.Client.Tests
         private ISkeletonPlayer player;
         [SetUp] public void SetUp()
         {
-            owner = new GameObject("Skeleton space test");
+            owner = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skeleton space test"));
             owner.transform.SetPositionAndRotation(new Vector3(40, -20, 0), Quaternion.Euler(0, 0, 25));
             owner.transform.localScale = new Vector3(2, 3, 1);
             texture = new Texture2D(16, 16);

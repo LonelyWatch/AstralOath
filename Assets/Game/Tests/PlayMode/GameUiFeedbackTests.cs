@@ -1,3 +1,9 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
 using System;
 using System.Collections;
 using System.Reflection;
@@ -16,15 +22,15 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator PressDimsTheCompleteButtonAndRestoresEachTint()
         {
-            var canvas = new GameObject("Button press", typeof(Canvas));
-            var events = new GameObject("Press events", typeof(EventSystem));
-            var item = new GameObject("Draw", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Button press"), typeof(Canvas));
+            var events = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Press events"), typeof(EventSystem));
+            var item = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Draw"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             item.transform.SetParent(canvas.transform, false);
-            var price = new GameObject("Price", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
+            var price = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Price"), typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
             price.transform.SetParent(item.transform, false);
-            var nested = new GameObject("Independent button", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var nested = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Independent button"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             nested.transform.SetParent(item.transform, false);
-            var thumbnail = new GameObject("Passive equipment card", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var thumbnail = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Passive equipment card"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             thumbnail.transform.SetParent(item.transform, false);
             thumbnail.GetComponent<GameButton>().enabled = false;
             try
@@ -67,14 +73,14 @@ namespace AstralOath.Client.Tests
         public IEnumerator AuthoredPulseBeginsFilledThenOpensIntoARing()
         {
             const string resources = "Assets/Game/Common/Res/";
-            var atlas = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(resources + "Textures/UiTouchPulse.png");
-            var blend = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(resources + "Materials/UiTouchPulse.mat");
+            var atlas = AssetDatabase.LoadAssetAtPath<Texture2D>(resources + "Textures/UiTouchPulse.png");
+            var blend = AssetDatabase.LoadAssetAtPath<Material>(resources + "Materials/UiTouchPulse.mat");
             Assert.That(atlas, Is.Not.Null, "The native weighted attachment animation must be imported.");
             Assert.That(atlas.width, Is.EqualTo(1792));
             Assert.That(atlas.height, Is.EqualTo(896));
             Assert.That(blend.shader.isSupported, Is.True);
-            var target = new GameObject("Native feedback canvas", typeof(Canvas), typeof(GameUiFeedback));
-            var cameraObject = new GameObject("Native feedback test camera", typeof(Camera));
+            var target = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native feedback canvas"), typeof(Canvas), typeof(GameUiFeedback));
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native feedback test camera"), typeof(Camera));
             var canvas = target.GetComponent<Canvas>();
             var camera = cameraObject.GetComponent<Camera>();
             var render = new RenderTexture(320, 240, 16, RenderTextureFormat.ARGB32);
@@ -114,7 +120,7 @@ namespace AstralOath.Client.Tests
                     frame.ReadPixels(new Rect(0, 0, 320, 240), 0, 0);
                     frame.Apply();
                     string directory = Environment.GetEnvironmentVariable("ASTRAL_FEEDBACK_CAPTURE_DIR");
-                    if (!string.IsNullOrEmpty(directory)) System.IO.File.WriteAllBytes(
+                    if (!string.IsNullOrEmpty(directory)) File.WriteAllBytes(
                         System.IO.Path.Combine(directory, filename), frame.EncodeToPNG());
                 }
 
@@ -147,9 +153,9 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator BlockedButtonPlaysDeniedSoundWithoutDispatchingClick()
         {
-            var canvas = new GameObject("Blocked feedback test canvas", typeof(Canvas), typeof(GameUiFeedback), typeof(AudioListener));
-            var events = new GameObject("Blocked feedback events", typeof(EventSystem));
-            var item = new GameObject("Blocked button", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Blocked feedback test canvas"), typeof(Canvas), typeof(GameUiFeedback), typeof(AudioListener));
+            var events = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Blocked feedback events"), typeof(EventSystem));
+            var item = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Blocked button"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             var normal = AudioClip.Create("normal feedback", 24000, 1, 48000, false);
             var cancel = AudioClip.Create("cancel feedback", 24000, 1, 48000, false);
             var blocked = AudioClip.Create("blocked feedback", 24000, 1, 48000, false);
@@ -191,7 +197,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ACanvasReusesNonInteractiveClickGlows()
         {
-            var target = new GameObject("Feedback test canvas", typeof(Canvas));
+            var target = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Feedback test canvas"), typeof(Canvas));
             target.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             yield return null;
             Canvas.ForceUpdateCanvases();

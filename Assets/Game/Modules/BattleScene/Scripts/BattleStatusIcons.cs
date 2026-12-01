@@ -29,7 +29,7 @@ namespace AstralOath.Client.BattleScene
             if (!manifest) return;
             var sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             foreach (var glyph in glyphs ?? Array.Empty<Sprite>())
-                if (glyph) sprites.Add(glyph.name + ".png", glyph);
+                if (glyph) sprites.Add(SourceAssetKey.Of(glyph) + ".png", glyph);
             var mappings = JsonUtility.FromJson<Manifest>(manifest.text)?.statuses;
             if (mappings == null) throw new InvalidOperationException("Missing battle status icon mappings.");
             foreach (var mapping in mappings)
@@ -84,7 +84,7 @@ namespace AstralOath.Client.BattleScene
             this.columns = Mathf.Clamp(columns, 1, MaximumColumns);
             float unit = frame.rect.width / SourceFrameWidth;
             glyphScale = unit * SourceIconScale;
-            root = frame.Find("Status Icons") as RectTransform;
+            root = frame.Find(global::AstralOath.Client.Core.NodeLabel.Path("Status Icons")) as RectTransform;
             ownsRoot = !root;
             if (ownsRoot)
             {
@@ -202,7 +202,7 @@ namespace AstralOath.Client.BattleScene
 
         private static RectTransform CreateRect(string name, Transform parent, Vector2 position, Vector2 size)
         {
-            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
             rect.anchoredPosition = position;

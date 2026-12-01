@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -45,7 +46,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static void PreserveFeedbackTexture(string path)
         {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(path);
             var windows = importer.GetPlatformTextureSettings("Standalone");
             if (importer.userData == "AstralOath.ImportOverride" && !importer.mipmapEnabled &&
                 !importer.alphaIsTransparency && importer.sRGBTexture && importer.npotScale == TextureImporterNPOTScale.None &&

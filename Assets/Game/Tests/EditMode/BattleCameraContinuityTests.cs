@@ -21,17 +21,17 @@ namespace AstralOath.Tests
 
         [SetUp] public void Create()
         {
-            root = new GameObject("Camera continuity");
-            camera = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>();
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera continuity"));
+            camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Camera"), typeof(Camera)).GetComponent<Camera>();
             camera.transform.SetParent(root.transform);
             camera.transform.position = new Vector3(0, 0, -10);
             camera.orthographic = true;
             camera.orthographicSize = 5;
             camera.aspect = 16f / 9f;
-            actor = new GameObject("Actor").transform;
+            actor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor")).transform;
             actor.SetParent(root.transform);
             actor.position = new Vector3(4, -3, 0);
-            background = new GameObject("Map", typeof(SpriteRenderer));
+            background = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Map"), typeof(SpriteRenderer));
             background.transform.SetParent(root.transform);
             texture = new Texture2D(2, 2);
             sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * .5f, 1);
@@ -129,9 +129,9 @@ namespace AstralOath.Tests
                 Call(stage, "TickCutin", .3f);
                 Assert.That(camera.transform.position, Is.EqualTo(new Vector3(0, 0, -10)));
                 var meshes = root.GetComponentsInChildren<MeshRenderer>();
-                Assert.That(Array.Exists(meshes, item => item.name.StartsWith("DARK ")), Is.True,
+                Assert.That(Array.Exists(meshes, item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("DARK ")), Is.True,
                     "World layers must retain their source-clock lifetime during Cut-in.");
-                var overlay = Array.Find(meshes, item => item.name.StartsWith("CUTIN "));
+                var overlay = Array.Find(meshes, item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "));
                 Assert.That(overlay.sharedMaterial.mainTexture, Is.SameAs(Texture2D.blackTexture));
                 var remaining = StageType.GetProperty("CutinRemainingSeconds");
                 Assert.That(remaining, Is.Not.Null);

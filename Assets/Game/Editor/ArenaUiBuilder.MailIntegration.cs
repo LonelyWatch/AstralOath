@@ -1,3 +1,5 @@
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using System.Linq;
 using TMPro;

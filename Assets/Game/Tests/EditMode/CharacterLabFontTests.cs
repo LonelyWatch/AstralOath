@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System.Linq;
 using AstralOath.Editor;
 using NUnit.Framework;

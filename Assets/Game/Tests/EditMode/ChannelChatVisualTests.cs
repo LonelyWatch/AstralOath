@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
 using System.IO;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -21,24 +23,24 @@ namespace AstralOath.Client.Tests
         {
             var map=View();var modal=map.Require<GameObject>("favoriteLayer");
             Assert.That(((Image)map.Require<GameButton>("favoriteClose").targetGraphic).sprite?.name,Is.EqualTo("FavoriteDim"));
-            var frame=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name=="favorite original frame");
+            var frame=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("favorite original frame"));
             Assert.That(frame.sizeDelta,Is.EqualTo(new Vector2(837,579)),"558x386 source frame already has the correct height.");
             var input=map.Require<TMPro.TMP_InputField>("favoriteInput").GetComponent<RectTransform>();
             Assert.That(input.anchoredPosition.y,Is.EqualTo(-246*1.5f).Within(.01f));
             var save=map.Require<GameButton>("favoriteSave").GetComponent<RectTransform>();
             Assert.That(save.anchoredPosition.y,Is.EqualTo(-246*1.5f).Within(.01f));
-            Assert.That(modal.GetComponentsInChildren<Image>(true).Any(i=>i.sprite&&i.sprite.name=="FavoriteShadow"),Is.True);
+            Assert.That(modal.GetComponentsInChildren<Image>(true).Any(i=>i.sprite&&global::AstralOath.Client.Common.SourceAssetKey.Of(i.sprite)=="FavoriteShadow"),Is.True);
         }
         [Test] public void FavoriteTitleRulesMeetAtCenterAndRangeRemainsInsideVisibleFrame()
         {
             var modal=View().Require<GameObject>("favoriteLayer");
-            var frame=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name=="favorite original frame");
-            var left=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name=="Title rule left");
-            var right=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name=="Title rule right");
+            var frame=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("favorite original frame"));
+            var left=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Title rule left"));
+            var right=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Title rule right"));
             Rect l=Bounds(left,frame),r=Bounds(right,frame);
             Assert.That(l.xMax,Is.EqualTo(frame.rect.xMin+276.998f*1.5f).Within(.02f));
             Assert.That(r.xMin,Is.EqualTo(frame.rect.xMin+275.998f*1.5f).Within(.02f));
-            var caption=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name=="Allowed channel range");
+            var caption=modal.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Allowed channel range"));
             Assert.That(Bounds(caption,frame).yMin,Is.GreaterThan(frame.rect.yMin+48),"Range caption must stay above the PNG's visible lower border.");
         }
         [Test] public void DrawerKeepsSourceTopAndTranslucentNeutralPixels()
@@ -58,7 +60,7 @@ namespace AstralOath.Client.Tests
         }
         [Test] public void NoticeArrowRotatesItsOriginalUnstretchedSourceAspect()
         {
-            var map=View();var arrow=map.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name=="Notice collapse arrow");
+            var map=View();var arrow=map.GetComponentsInChildren<RectTransform>(true).Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Notice collapse arrow"));
             Assert.That(arrow.sizeDelta,Is.EqualTo(new Vector2(17,26)*1.5f));
             Assert.That(arrow.pivot,Is.EqualTo(Vector2.one*.5f));
             var bounds=Bounds(arrow,map.Require<RectTransform>("drawer"));

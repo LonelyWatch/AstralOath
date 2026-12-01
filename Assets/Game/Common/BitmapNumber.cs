@@ -28,7 +28,7 @@ namespace AstralOath.Client.Common
             while (digits.Count < text.Length)
             {
                 var image = Instantiate(digitTemplate, transform, false);
-                image.name = "Digit " + digits.Count;
+                image.name = global::AstralOath.Client.Core.NodeLabel.Format("Digit " + digits.Count);
                 digits.Add(image);
             }
             digitTemplate.gameObject.SetActive(false);

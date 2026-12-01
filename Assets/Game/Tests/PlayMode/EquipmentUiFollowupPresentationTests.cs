@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -48,7 +56,7 @@ namespace AstralOath.Client.Tests
         {
             [Serializable] private sealed class Row { public string key, text; }
             [Serializable] private sealed class File { public Row[] rows; }
-            private readonly Dictionary<string, string> values = JsonUtility.FromJson<File>(System.IO.File.ReadAllText(
+            private readonly Dictionary<string, string> values = JsonUtility.FromJson<File>(global::AstralOath.Editor.NameFiles.ReadAllText(
                 "Assets/Game/Modules/Arena/Configs/arena-zh-hans.json")).rows.ToDictionary(row => row.key, row => row.text);
             public string TextLocale => "zh-Hans";
             public string VoiceLocale => "ja";
@@ -88,9 +96,9 @@ namespace AstralOath.Client.Tests
             private readonly string directory = Environment.GetEnvironmentVariable("ASTRAL_ENHANCEMENT_CAPTURE_DIR");
             internal Capture()
             {
-                Root = new GameObject("Offline equipment followup capture", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Offline equipment followup capture"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
                 surface = Root.GetComponent<Canvas>(); surface.sortingOrder = 30000;
-                camera = new GameObject("Followup capture camera", typeof(Camera)).GetComponent<Camera>();
+                camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Followup capture camera"), typeof(Camera)).GetComponent<Camera>();
                 camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.01f, .02f, .04f, 1);
                 camera.cullingMask = 1 << 31; camera.enabled = false;
                 surface.renderMode = RenderMode.ScreenSpaceCamera; surface.worldCamera = camera; surface.planeDistance = 1;
@@ -126,7 +134,7 @@ namespace AstralOath.Client.Tests
                     {
                         var path = Path.Combine(directory, name + ".png");
                         Directory.CreateDirectory(Path.GetDirectoryName(path));
-                        System.IO.File.WriteAllBytes(path, picture.EncodeToPNG());
+                        File.WriteAllBytes(path, picture.EncodeToPNG());
                     }
                 }
                 finally { RenderTexture.active = previous; Object.Destroy(picture); }
@@ -134,7 +142,7 @@ namespace AstralOath.Client.Tests
 
             internal void Manifest(string text)
             {
-                if (!string.IsNullOrEmpty(directory)) System.IO.File.WriteAllText(Path.Combine(directory, "followup-evidence.json"), text);
+                if (!string.IsNullOrEmpty(directory)) File.WriteAllText(Path.Combine(directory, "followup-evidence.json"), text);
             }
 
             internal Color32[] Pixels(Rect region)
@@ -269,7 +277,7 @@ namespace AstralOath.Client.Tests
             {
                 Single.Require<GameButton>("change").onClick.Invoke();
                 var row = Single.Require<ScrollRect>("candidates").content.GetComponentsInChildren<BindingMap>(true)
-                    .First(map => map.gameObject.name == "followup-candidate");
+                    .First(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("followup-candidate"));
                 row.Require<GameButton>("select").onClick.Invoke();
             }
             internal void Worn() => Call(binder, "Show", true, "boots");
@@ -285,7 +293,7 @@ namespace AstralOath.Client.Tests
             var panel = (RectTransform)page.Map.Require<GameObject>("autoPopup").transform;
             // A bright test probe behind the actual production panel isolates its coverage.
             // This is an occlusion regression fixture, not a replacement panel or gameplay reference.
-            var probe = new GameObject("Automatic menu occlusion probe", typeof(RectTransform), typeof(Image));
+            var probe = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Automatic menu occlusion probe"), typeof(RectTransform), typeof(Image));
             var rect = (RectTransform)probe.transform;
             rect.SetParent(panel.parent, false); rect.anchorMin = panel.anchorMin; rect.anchorMax = panel.anchorMax;
             rect.pivot = panel.pivot; rect.sizeDelta = panel.sizeDelta; rect.anchoredPosition = panel.anchoredPosition;
@@ -375,7 +383,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(inventory.Single.Require<BindingMap>("candidate").Require<BindingMap>("card").Require<GameText>("enhancement").text, Is.EqualTo("+15"));
                 capture.Frame("followup-controls-plus3-plus15");
                 inventory.Worn(); yield return null;
-                var panel = (RectTransform)inventory.Single.Require<GameObject>("popup").transform.Find("Detail safe area/Equipment details");
+                var panel = (RectTransform)inventory.Single.Require<GameObject>("popup").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Detail safe area/Equipment details"));
                 Assert.That(panel.rect.size, Is.EqualTo(new Vector2(585, 900)));
                 capture.Frame("followup-detail-wide");
                 capture.Resize(1400); yield return null;

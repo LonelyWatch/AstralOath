@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -28,8 +31,8 @@ namespace AstralOath.Client.Tests
 
             internal Surface()
             {
-                Root = new GameObject("Inspection placement fixture");
-                Camera = new GameObject("Inspection placement camera", typeof(Camera)).GetComponent<Camera>();
+                Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inspection placement fixture"));
+                Camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inspection placement camera"), typeof(Camera)).GetComponent<Camera>();
                 Camera.transform.SetParent(Root.transform, false);
                 Camera.transform.localPosition = new Vector3(0, 0, -10);
                 Camera.orthographic = true;
@@ -37,13 +40,13 @@ namespace AstralOath.Client.Tests
                 Camera.clearFlags = CameraClearFlags.SolidColor;
                 texture = new RenderTexture(2464, 1200, 16);
                 Camera.targetTexture = texture;
-                Canvas = (RectTransform)new GameObject("Canvas", typeof(RectTransform), typeof(Canvas)).transform;
+                Canvas = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(RectTransform), typeof(Canvas)).transform;
                 Canvas.SetParent(Root.transform, false);
                 Canvas.sizeDelta = new Vector2(2464, 1200);
                 var canvas = Canvas.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.WorldSpace;
                 canvas.worldCamera = Camera;
-                Anchor = (RectTransform)new GameObject("Held skill", typeof(RectTransform), typeof(Image)).transform;
+                Anchor = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Held skill"), typeof(RectTransform), typeof(Image)).transform;
                 Anchor.SetParent(Canvas, false);
                 Anchor.sizeDelta = new Vector2(110, 110);
                 Anchor.anchoredPosition = new Vector2(-650, 100);
@@ -54,7 +57,7 @@ namespace AstralOath.Client.Tests
                 Panel = new InspectionPanel(prefab, Canvas, lifetime.Token);
             }
 
-            internal RectTransform Container => (RectTransform)Canvas.Find("Battle Inspection");
+            internal RectTransform Container => (RectTransform)Canvas.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Inspection"));
             internal RectTransform Main => Container.Cast<Transform>()
                 .Where(child => child.GetComponent<BindingMap>())
                 .Select(child => (RectTransform)child)
@@ -171,7 +174,7 @@ namespace AstralOath.Client.Tests
         {
             using var surface = new Surface();
             var events = EventSystem.current;
-            var ownEvents = events ? null : new GameObject("Inspection placement input", typeof(EventSystem));
+            var ownEvents = events ? null : new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inspection placement input"), typeof(EventSystem));
             if (!events) events = ownEvents.GetComponent<EventSystem>();
             try
             {

@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -106,7 +109,7 @@ namespace AstralOath.Editor
         internal static string RunScript(string relative, string privateKey, int timeoutSeconds,
             params (string name, string value)[] args)
         {
-            string path = Path.Combine(ToolRoot, "Tools", relative);
+            string path = Path.Combine(ToolRoot, AssetNamePaths.Resolve("Tools/" + relative));
             if (!File.Exists(path))
                 throw new BuildFailedException("找不到工具脚本：" + path);
             // A hidden Windows process may default to the local ANSI code page. Set both ends to UTF-8.

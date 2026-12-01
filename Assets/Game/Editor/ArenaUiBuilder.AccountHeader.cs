@@ -1,3 +1,6 @@
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -57,7 +60,7 @@ namespace AstralOath.Editor
             ((Image)help.targetGraphic).preserveAspect = true;
             entries.Add(("help",help));
             foreach (var pair in new[] { ("more","More"), ("bag","Bag"), ("notifications","Notifications"), ("mail","Mail"), ("chat","Chat") })
-                entries.Add((pair.Item1 + "Group", root.Find(pair.Item2).gameObject.AddComponent<CanvasGroup>()));
+                entries.Add((pair.Item1 + "Group", root.Find(global::AstralOath.Client.Core.NodeLabel.Path(pair.Item2)).gameObject.AddComponent<CanvasGroup>()));
             var row = HomeRightRect(root,"Wallet",-328,33,0,52,new Vector2(1,.5f));
             var layout=row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment=TextAnchor.MiddleRight;
@@ -72,7 +75,7 @@ namespace AstralOath.Editor
             {
                 string key=AccountHeader.WalletKeys[i];
                 var token=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(HeaderTokenPrefab),row);
-                token.name=key;
+                token.name=global::AstralOath.Client.Core.NodeLabel.Format(key);
                 var map=token.GetComponent<BindingMap>();
                 map.Require<Image>("icon").sprite=icons[i];
                 map.Require<GameObject>("plus").SetActive(key=="gold"||key=="energy"||key=="crystals"||key=="flags");
@@ -92,7 +95,7 @@ namespace AstralOath.Editor
         {
             if(!LoadAccountHeader()) BuildAccountHeader();
             var instance=(GameObject)PrefabUtility.InstantiatePrefab(LoadAccountHeader(),parent);
-            instance.name=AccountHeader.InstancePrefix+page;
+            instance.name=global::AstralOath.Client.Core.NodeLabel.Format(AccountHeader.InstancePrefix+page);
             Place((RectTransform)instance.transform,0,0,1,1);
             var map=instance.GetComponent<BindingMap>();
             AccountHeader.ShowPage(map,page);
@@ -111,7 +114,7 @@ namespace AstralOath.Editor
         public static void GenerateGrowthEntryPages()
         {
             font=Load<TMPro.TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
-            labels=JsonUtility.FromJson<LabelFile>(System.IO.File.ReadAllText(Assets[4].Path)).rows
+            labels=JsonUtility.FromJson<LabelFile>(global::AstralOath.Editor.NameFiles.ReadAllText(Assets[4].Path)).rows
                 .ToDictionary(row=>row.key,row=>row.text);
             BuildAccountHeader();
             Save(BuildHome(),Assets[0].Path);

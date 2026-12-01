@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 7745017993988652524}
   - component: {fileID: 5442883960417717899}
   m_Layer: 0
-  m_Name: Shield Fill
+  m_Name: ShieldFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -461,7 +461,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3320367846355986948}
   m_Layer: 0
-  m_Name: Status Icons
+  m_Name: StatusIcons
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -620,7 +620,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6654871530407245152}
   m_Layer: 0
-  m_Name: Effect Words
+  m_Name: EffectWords
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

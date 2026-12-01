@@ -139,7 +139,7 @@ namespace AstralOath.Client.CharacterLab
             foreach(var value in values)
             {
                 var row = UnityEngine.Object.Instantiate(view.RowTemplate.gameObject,view.List(list),false);
-                row.name=list+" row"; row.SetActive(true);
+                row.name=global::AstralOath.Client.Core.NodeLabel.Format(list+" row"); row.SetActive(true);
                 rows.Add(() => UnityEngine.Object.Destroy(row));
                 row.GetComponentInChildren<GameText>(true).Bind(locale,rows,"lab.raw",value.text);
                 row.GetComponent<GameButton>().Bind(rows,_ => Guard(value.action));

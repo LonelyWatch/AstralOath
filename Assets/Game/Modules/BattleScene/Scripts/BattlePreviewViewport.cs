@@ -159,7 +159,7 @@ namespace AstralOath.Client.BattleScene
             return false;
         }
 
-        private RectTransform FindGroup(string name) => hud.Find(name) as RectTransform;
+        private RectTransform FindGroup(string name) => hud.Find(global::AstralOath.Client.Core.NodeLabel.Path(name)) as RectTransform;
 
         private void LayoutHud(Vector2Int size, Rect safe, Vector2 pixelsToCanvas)
         {
@@ -200,8 +200,8 @@ namespace AstralOath.Client.BattleScene
             // The rail is docked to the safe area. Its close surface still covers the physical screen.
             if (!detailsClose)
             {
-                detailsClose = rail.Find("Live Readiness/Readiness Details/Close Surface") as RectTransform;
-                detailsBackdrop = rail.Find("Live Readiness/Readiness Details/Details Background") as RectTransform;
+                detailsClose = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Live Readiness/Readiness Details/Close Surface")) as RectTransform;
+                detailsBackdrop = rail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Live Readiness/Readiness Details/Details Background")) as RectTransform;
             }
             if (!detailsClose) return;
             var origin = new Vector2(-railPosition.x / railScale.x, -railPosition.y / railScale.y);
@@ -309,8 +309,8 @@ namespace AstralOath.Client.BattleScene
             if (sky == null || !sky.Transform || ground == null || !ground.Transform)
                 foreach (var root in gameObject.scene.GetRootGameObjects())
                 {
-                    var skyLayer = root.transform.Find("Sky");
-                    var groundLayer = root.transform.Find("Ground");
+                    var skyLayer = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Sky"));
+                    var groundLayer = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Ground"));
                     if (!skyLayer || !groundLayer || !skyLayer.TryGetComponent<SpriteRenderer>(out var skyRenderer) ||
                         !groundLayer.TryGetComponent<SpriteRenderer>(out var groundRenderer)) continue;
                     sky = new Backdrop(skyRenderer);

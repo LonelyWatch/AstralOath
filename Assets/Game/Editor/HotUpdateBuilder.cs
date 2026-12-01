@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -300,7 +303,7 @@ namespace AstralOath.Editor
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
                 EditorUserBuildSettings.development = development;
                 // The battle scene contains hot-update-managed components and is loaded from Foundation after startup.
-                var scenePaths = new[] { profile.ScenePath };
+                var scenePaths = new[] { AssetNamePaths.Resolve(profile.ScenePath) };
                 EditorBuildSettings.scenes = scenePaths.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
                 if (options.developmentHttp)
                     PlayerSettings.insecureHttpOption = InsecureHttpOption.DevelopmentOnly;
@@ -454,7 +457,7 @@ namespace AstralOath.Editor
                 {
                     name = name,
                     address = "code/hot/" + name,
-                    size = new FileInfo(path).Length,
+                    size = new FileInfo(AssetNamePaths.ResolveNative(path)).Length,
                     sha256 = HotUpdateBuildInputs.Hash(path),
                     dependencies = module.GetAssemblyRefs().Select(reference => reference.Name.String)
                         .Where(config.assemblies.Contains).Distinct(StringComparer.Ordinal).ToArray()
@@ -479,7 +482,7 @@ namespace AstralOath.Editor
             {
                 name = name,
                 address = "code/aot/" + name,
-                size = new FileInfo(path).Length,
+                size = new FileInfo(AssetNamePaths.ResolveNative(path)).Length,
                 sha256 = HotUpdateBuildInputs.Hash(path)
             };
         }
@@ -490,7 +493,7 @@ namespace AstralOath.Editor
             {
                 string path = Path.Combine(aot, file.name + ".dll");
                 if (!HotUpdateBuildInputs.IsSafeId(file.name) || !HotUpdateBuildInputs.HasMatchingHash(path, file.sha256) ||
-                    new FileInfo(path).Length != file.size)
+                    new FileInfo(AssetNamePaths.ResolveNative(path)).Length != file.size)
                     throw new BuildFailedException("母包 AOT DLL 缺失或与记录不符：" + file.name);
             }
         }
@@ -592,7 +595,7 @@ namespace AstralOath.Editor
             foreach (string file in Directory.GetFiles(Generated, "*", SearchOption.AllDirectories)
                          .Where(file => !file.EndsWith(".meta", StringComparison.Ordinal)))
             {
-                string destination = Path.Combine(sourceSnapshot, file.Substring(Generated.Length + 1));
+                string destination = Path.Combine(sourceSnapshot, AssetNamePaths.OriginalNative(file).Substring(Generated.Length + 1));
                 Directory.CreateDirectory(Path.GetDirectoryName(destination));
                 File.Copy(file, destination);
             }
@@ -603,7 +606,7 @@ namespace AstralOath.Editor
             var collector = new AssetBundleCollectorGroup { GroupName = "HotUpdate" };
             collector.Collectors.Add(new AssetBundleCollector
             {
-                CollectPath = Generated,
+                CollectPath = AssetNamePaths.Resolve(Generated),
                 CollectorGUID = AssetDatabase.AssetPathToGUID(Generated),
                 AddressRuleName = nameof(HotUpdateAddressRule),
                 PackRuleName = nameof(HotUpdatePackRule)
@@ -666,7 +669,7 @@ namespace AstralOath.Editor
         private static AssetBundleCollector CharacterDependencyCollector(string path, string packRule) =>
             new AssetBundleCollector
             {
-                CollectPath = path,
+                CollectPath = AssetNamePaths.Resolve(path),
                 CollectorGUID = AssetDatabase.AssetPathToGUID(path),
                 CollectorType = ECollectorType.DependAssetCollector,
                 PackRuleName = packRule
@@ -904,7 +907,7 @@ namespace AstralOath.Editor
     {
         public string GetAssetAddress(AddressRuleData data)
         {
-            string path = data.AssetPath.Substring(HotUpdateBuilder.Generated.Length + 1);
+            string path = AssetNamePaths.Original(data.AssetPath).Substring(HotUpdateBuilder.Generated.Length + 1);
             return "code/" + path.Substring(0, path.LastIndexOf('.'));
         }
     }
@@ -913,7 +916,7 @@ namespace AstralOath.Editor
     {
         public PackRuleResult GetPackRuleResult(PackRuleData data)
         {
-            string relative = data.AssetPath.Substring(HotUpdateBuilder.Generated.Length + 1);
+            string relative = AssetNamePaths.Original(data.AssetPath).Substring(HotUpdateBuilder.Generated.Length + 1);
             int slash = relative.IndexOf('/');
             string name = slash >= 0 ? relative.Substring(0, slash) : Path.GetFileNameWithoutExtension(relative);
             return new PackRuleResult("code_" + name, "bundle");

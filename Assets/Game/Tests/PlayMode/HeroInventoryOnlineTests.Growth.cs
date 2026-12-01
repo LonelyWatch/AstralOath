@@ -1,4 +1,8 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+#endif
+#if UNITY_EDITOR
 using System.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
@@ -25,22 +29,22 @@ namespace AstralOath.Client.Tests
             foreach(var key in new[]{"promote","potionPrelude"})
             {
                 var socket=bindings.Require<GameObject>(key).GetComponentsInChildren<BindingMap>(true)
-                    .Single(m=>PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(m.gameObject).EndsWith("/PromotionOffering.prefab"));
+                    .Single(m=>global::AstralOath.Editor.AssetNamePaths.Original(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(m.gameObject)).EndsWith("/PromotionOffering.prefab"));
                 var images=socket.GetComponentsInChildren<UnityEngine.UI.Image>(true);
                 foreach(var rect in socket.GetComponentsInChildren<RectTransform>(true))
                     Assert.That(float.IsFinite(rect.anchoredPosition.x) && float.IsFinite(rect.sizeDelta.x),Is.True,rect.name);
-                Assert.That(images.Count(i=>i.sprite && i.sprite.name=="upgrade_jewel"),Is.EqualTo(8));
-                Assert.That(images.Count(i=>i.sprite && i.sprite.name=="upgrade_bar_deco"),Is.EqualTo(2));
-                Assert.That(images.Any(i=>i.sprite && i.sprite.name=="upgrade_halo"),Is.True);
-                Assert.That(images.Any(i=>i.sprite && i.sprite.name=="upgrade_star"),Is.True);
+                Assert.That(images.Count(i=>i.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(i.sprite)=="upgrade_jewel"),Is.EqualTo(8));
+                Assert.That(images.Count(i=>i.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(i.sprite)=="upgrade_bar_deco"),Is.EqualTo(2));
+                Assert.That(images.Any(i=>i.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(i.sprite)=="upgrade_halo"),Is.True);
+                Assert.That(images.Any(i=>i.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(i.sprite)=="upgrade_star"),Is.True);
                 Assert.That(socket.Require<UnityEngine.UI.Image>("item"),Is.SameAs(
                     bindings.Require<UnityEngine.UI.Image>(key=="promote"?"promotionIcon":"potionItem")));
                 var light=socket.Require<UnityEngine.UI.RawImage>("light");
                 Assert.That(light.transform.GetSiblingIndex(),Is.GreaterThan(
-                    images.Single(i=>i.sprite && i.sprite.name=="upgrade_star").transform.GetSiblingIndex()));
+                    images.Single(i=>i.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(i.sprite)=="upgrade_star").transform.GetSiblingIndex()));
             }
             var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            Assert.That(AssetDatabase.GetAssetPath(art.growthCircle.promotionRingShader),Does.StartWith("Assets/Game/Modules/Home/Res/"));
+            Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(art.growthCircle.promotionRingShader)),Does.StartWith("Assets/Game/Modules/Home/Res/"));
             Assert.That(art.growthCircle.zodiacEmitters.text,Does.Contain("particle/zodiac_star1.sct"));
             Assert.That(art.growthCircle.zodiacStar,Is.Not.Null);
             Assert.That(art.growthCircle.skeleton.text,Does.Contain("\"loop\""));

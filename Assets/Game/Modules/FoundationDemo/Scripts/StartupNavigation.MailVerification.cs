@@ -262,13 +262,13 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         private BindingMap MailVerificationPage(string name) => parent.GetComponentsInChildren<BindingMap>(true)
-            .FirstOrDefault(map => map.name == name || map.name == name + "(Clone)");
+            .FirstOrDefault(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private BindingMap MailVerificationHeader() => parent.GetComponentsInChildren<BindingMap>()
-            .First(map => map.name == "MailEntry" && (!mailPortal || !map.transform.IsChildOf(mailPortal.transform)));
+            .First(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("MailEntry") && (!mailPortal || !map.transform.IsChildOf(mailPortal.transform)));
 
         private BindingMap MailVerificationRow(string id) => mailView?.Map.Require<ScrollRect>("scroll").content
-            .GetComponentsInChildren<BindingMap>().FirstOrDefault(map => map.name == "Mail " + id);
+            .GetComponentsInChildren<BindingMap>().FirstOrDefault(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("Mail " + id));
 
         private static void MailVerificationClick(BindingMap map, string key)
         {

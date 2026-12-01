@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -71,7 +75,7 @@ namespace AstralOath.Editor
                 if (string.IsNullOrEmpty(guid)) throw new BuildFailedException("资源未导入：" + path);
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
-                    CollectPath = path, CollectorGUID = guid,
+                    CollectPath = AssetNamePaths.Resolve(path), CollectorGUID = guid,
                     AddressRuleName = nameof(CharacterLabAddressRule),
                     PackRuleName = nameof(CharacterLabPackRule)
                 });
@@ -137,7 +141,7 @@ namespace AstralOath.Editor
                 throw new BuildFailedException("不支持的角色资源清单。");
             foreach (JObject entry in entries)
             {
-                string path = (string)entry["path"], address = (string)entry["address"];
+                string path = AssetNamePaths.Original((string)entry["path"]), address = (string)entry["address"];
                 if (string.IsNullOrEmpty(path) || !path.StartsWith(ResourceRoot, StringComparison.Ordinal) ||
                     path.Contains('\\') || path.Split('/').Any(p => p is "." or "..") ||
                     string.IsNullOrEmpty(address) || !address.StartsWith("characterlab/source/", StringComparison.Ordinal))
@@ -159,7 +163,7 @@ namespace AstralOath.Editor
         internal static Dictionary<string, string> AddressMap(JArray entries)
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (JObject entry in entries) map.Add((string)entry["path"], (string)entry["address"]);
+            foreach (JObject entry in entries) map.Add(AssetNamePaths.Original((string)entry["path"]), (string)entry["address"]);
             map.Add(CharacterLabSceneBuilder.PrefabPath, CharacterLabWindow.PrefabAddress);
             map.Add(CatalogPath, "characterlab/catalog");
             map.Add(LocalizationPath, "characterlab/localization");
@@ -175,7 +179,7 @@ namespace AstralOath.Editor
         // Imported SCT RGB is already premultiplied; do not bleed/dilate transparent pixels.
         private static void ApplyTextureSettings(string path)
         {
-            if (AssetImporter.GetAtPath(path) is not TextureImporter importer) throw new BuildFailedException("缺失纹理导入器：" + path);
+            if (global::AstralOath.Editor.NameImporter.GetAtPath(path) is not TextureImporter importer) throw new BuildFailedException("缺失纹理导入器：" + path);
             importer.userData = "AstralOath.ImportOverride";
             importer.textureType = TextureImporterType.Default;
             importer.sRGBTexture = true; importer.alphaIsTransparency = false;
@@ -193,7 +197,7 @@ namespace AstralOath.Editor
 
         private static void ValidateTextureSettings(string path)
         {
-            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            var importer = global::AstralOath.Editor.NameImporter.GetAtPath(path) as TextureImporter;
             var platform = importer?.GetPlatformTextureSettings("Standalone");
             if (!importer || importer.userData != "AstralOath.ImportOverride" || !importer.sRGBTexture ||
                 importer.alphaIsTransparency || importer.mipmapEnabled || importer.isReadable ||
@@ -218,7 +222,7 @@ namespace AstralOath.Editor
 
         private static Dictionary<string, string> GetAddressMap(string manifestPath)
         {
-            string fullPath = Path.GetFullPath(manifestPath);
+            string fullPath = Path.GetFullPath(AssetNamePaths.ResolveNative(manifestPath));
             var file = new FileInfo(fullPath);
             DateTime writeTimeUtc = file.LastWriteTimeUtc;
             long length = file.Length;
@@ -237,7 +241,7 @@ namespace AstralOath.Editor
 
         public string GetAssetAddress(AddressRuleData data)
         {
-            if (!GetAddressMap(CharacterLabAssets.ManifestPath).TryGetValue(data.AssetPath, out string address))
+            if (!GetAddressMap(CharacterLabAssets.ManifestPath).TryGetValue(AssetNamePaths.Original(data.AssetPath), out string address))
                 throw new BuildFailedException("未登记的角色资源：" + data.AssetPath);
             return address;
         }

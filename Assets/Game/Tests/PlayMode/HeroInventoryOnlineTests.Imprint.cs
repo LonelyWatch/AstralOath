@@ -131,7 +131,7 @@ namespace AstralOath.Client.Tests
             var growth=page.Require<BindingMap>("growth");
             var modal=growth.Require<GameObject>("imprintModal");
             yield return Wait(()=>modal.GetComponent<CanvasGroup>()?.alpha>=.999f,"Imprint did not finish opening.");
-            var face=(RectTransform)modal.transform.Find("Imprint effects");
+            var face=(RectTransform)modal.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Imprint effects"));
             foreach(var normalized in new[]{new Vector2(.5f,.94f),new Vector2(.5f,.5f),new Vector2(.15f,.15f)})
             {
                 ClickPoint(face,Rect.NormalizedToPoint(face.rect,normalized),face.gameObject);

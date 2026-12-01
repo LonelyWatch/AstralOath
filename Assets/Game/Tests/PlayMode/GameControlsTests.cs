@@ -29,11 +29,11 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator TextIsTheGraphicAndKeepsAuthoredTypographyDuringBinding()
         {
-            var root = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(RectTransform), typeof(Canvas));
             using var scope = new BindingScope(default);
             try
             {
-                var child = new GameObject("Title", typeof(RectTransform), typeof(GameText));
+                var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Title"), typeof(RectTransform), typeof(GameText));
                 child.transform.SetParent(root.transform, false);
                 var control = child.GetComponent<GameText>();
                 var label = child.GetComponent<TextMeshProUGUI>();
@@ -80,8 +80,8 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ButtonIsTheSelectableAndCancelsPendingClickOnDisable()
         {
-            var go = new GameObject("Action", typeof(RectTransform), typeof(Image), typeof(GameButton));
-            var eventSystemObject = new GameObject("Events", typeof(EventSystem));
+            var go = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Action"), typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var eventSystemObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Events"), typeof(EventSystem));
             using var scope = new BindingScope(default);
             var pending = new TaskCompletionSource<bool>();
             try
@@ -129,7 +129,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ButtonDeduplicatesCancelsAndRebinds()
         {
-            var owner = new GameObject("Button", typeof(RectTransform), typeof(GameButton));
+            var owner = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Button"), typeof(RectTransform), typeof(GameButton));
             try
             {
                 var button = owner.GetComponent<Button>();
@@ -176,7 +176,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator HeaderBackSurvivesTemporaryHidingAndReleasesWithItsWindow()
         {
-            var go = new GameObject("Back", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            var go = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Back"), typeof(RectTransform), typeof(Image), typeof(GameButton));
             using var scope = new BindingScope(default);
             var pending = new TaskCompletionSource<bool>();
             try
@@ -207,7 +207,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator TweenUsesUnscaledTimeAndRestoresInitialScaleOnClose()
         {
-            var owner = new GameObject("Tween");
+            var owner = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Tween"));
             owner.transform.localScale = Vector3.one * 2;
             float previousTimeScale = Time.timeScale;
             var animations = new DotweenAnimations();

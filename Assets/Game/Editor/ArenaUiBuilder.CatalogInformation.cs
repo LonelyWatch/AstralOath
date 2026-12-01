@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
@@ -88,7 +89,7 @@ namespace AstralOath.Editor
             for (int i = 0; i < 3; i++)
             {
                 var skill = Prefab(card, "HeroSkillButton", .035f + i * .0933f, .596f, .09f, .122f).GetComponent<BindingMap>();
-                skill.name = "Skill " + i;
+                skill.name = global::AstralOath.Client.Core.NodeLabel.Format("Skill " + i);
                 keys.Add(("skill" + i, skill.Require<GameButton>("button")));
                 keys.Add(("skillIcon" + i, skill.Require<Image>("icon")));
                 keys.Add(("skillSoul" + i, skill.Require<Image>("soul")));

@@ -44,7 +44,7 @@ namespace AstralOath.Client.FoundationDemo
             await OpenInventory(true, cancellation);
             var page = (await pages.Inventory.Get()).Root.GetComponent<BindingMap>();
             var growth = page.Require<BindingMap>("growth");
-            var card = page.Require<ScrollRect>("rosterScroll").content.Find(ras.instanceId).GetComponent<GameButton>();
+            var card = page.Require<ScrollRect>("rosterScroll").content.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)).GetComponent<GameButton>();
             card.onClick.Invoke();
             VerifyClick(page, "growthHeroTab");
             await VerifyUntil(() => page.Require<GameButton>("growthOpenlevel").IsInteractable() &&
@@ -84,13 +84,13 @@ namespace AstralOath.Client.FoundationDemo
                 var prior = await heroInventory.FetchGrowthAsync(ras.instanceId, cancellation);
                 string potion = prior.items.Single(x => x.action == action).itemId;
                 var grid = bag.Require<GridLayoutGroup>("grid").transform;
-                await VerifyUntil(() => grid.Find(potion) && grid.Find(potion).gameObject.activeInHierarchy, cancellation);
-                VerifyClick(grid.Find(potion).GetComponent<BindingMap>(), "select");
+                await VerifyUntil(() => grid.Find(global::AstralOath.Client.Core.NodeLabel.Path(potion)) && grid.Find(global::AstralOath.Client.Core.NodeLabel.Path(potion)).gameObject.activeInHierarchy, cancellation);
+                VerifyClick(grid.Find(global::AstralOath.Client.Core.NodeLabel.Path(potion)).GetComponent<BindingMap>(), "select");
                 await CaptureEquipmentVerification(action + "-inventory", cancellation);
                 VerifyClick(bag, "use");
                 var candidates = picker.Require<GridLayoutGroup>("grid").transform;
-                await VerifyUntil(() => candidates.Find(ras.instanceId) && candidates.Find(ras.instanceId).gameObject.activeInHierarchy, cancellation);
-                VerifyClick(candidates.Find(ras.instanceId).GetComponent<BindingMap>(), "choose");
+                await VerifyUntil(() => candidates.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)) && candidates.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)).gameObject.activeInHierarchy, cancellation);
+                VerifyClick(candidates.Find(global::AstralOath.Client.Core.NodeLabel.Path(ras.instanceId)).GetComponent<BindingMap>(), "choose");
                 await CaptureEquipmentVerification(action + "-selection", cancellation);
                 await SubmitAndCapture(picker, "confirm", "potionLight", action);
                 var after = await heroInventory.FetchGrowthAsync(ras.instanceId, cancellation);
@@ -105,10 +105,10 @@ namespace AstralOath.Client.FoundationDemo
 
             async Task SubmitAndCapture(BindingMap source, string button, string lightKey, string tag)
             {
-                await VerifyUntil(() => !GameObject.Find("UI audio: HeroLevelUp"), cancellation);
+                await VerifyUntil(() => !GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("UI audio: HeroLevelUp")), cancellation);
                 VerifyClick(source, button);
-                await VerifyUntil(() => GameObject.Find("UI audio: HeroLevelUp"), cancellation);
-                var sound = GameObject.Find("UI audio: HeroLevelUp").GetComponent<AudioSource>();
+                await VerifyUntil(() => GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("UI audio: HeroLevelUp")), cancellation);
+                var sound = GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("UI audio: HeroLevelUp")).GetComponent<AudioSource>();
                 double started = Time.realtimeSinceStartupAsDouble - sound.time;
                 var surface = growth.Require<RawImage>(lightKey);
                 await VerifyUntil(() => surface.isActiveAndEnabled && surface.texture is RenderTexture rt &&

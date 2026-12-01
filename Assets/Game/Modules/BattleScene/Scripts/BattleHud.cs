@@ -89,7 +89,7 @@ namespace AstralOath.Client.BattleScene
                 if (prefab)
                 {
                     var instance = UnityEngine.Object.Instantiate(prefab, parent, false);
-                    instance.name = name;
+                    instance.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
                     var authored = (RectTransform)instance.transform;
                     authored.anchorMin = authored.anchorMax = Vector2.one * .5f;
                     authored.sizeDelta = new Vector2(400f, 84f);
@@ -121,7 +121,7 @@ namespace AstralOath.Client.BattleScene
 
             private static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
             {
-                var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+                var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
                 rect.SetParent(parent, false);
                 rect.gameObject.layer = parent.gameObject.layer;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);

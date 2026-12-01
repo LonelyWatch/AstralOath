@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,7 +45,7 @@ namespace AstralOath.Tests
             Call(hud, "ShowDamageHit", "target", 0, kind,
                 (RectTransform)root.transform, Vector3.zero, null);
 
-            Assert.That(root.transform.Find("Battle Feedback/target"), Is.Null);
+            Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/target")), Is.Null);
         }
 
         [TestCase(true)]
@@ -66,7 +67,7 @@ namespace AstralOath.Tests
             var healing = BattlePresentationWire.Event(1, 1, BattleFlowEventKind.Healing, "caster", "target", 3402,
                 null, null, BattleActionOrigin.Primary, null, null, null, null, BattleHitKind.None, null, false, null, null);
             Call(hud, "ShowImpact", healing, anchor, Vector3.zero, null);
-            var label = root.transform.Find("Battle Feedback/target");
+            var label = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/target"));
             var digits = label.GetComponentsInChildren<RawImage>();
             if (nativeFont)
             {
@@ -105,14 +106,14 @@ namespace AstralOath.Tests
             CheckGradient(true);
             Call(hud, "TickFeedback", 2f);
             Call(hud, "ShowDamageHit", "target", 8640, BattleHitKind.Normal, anchor, Vector3.zero, null);
-            Assert.That(root.transform.Find("Battle Feedback/target"), Is.SameAs(label));
+            Assert.That(root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/target")), Is.SameAs(label));
             CheckGradient(false);
         }
 
         [Test]
         public void LargeFrameShowsEachFeedbackAtItsOwnWorldPose()
         {
-            var world = new GameObject("Battle World").transform;
+            var world = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle World")).transform;
             world.SetParent(root.transform, false);
             using var stage = (IDisposable)Activator.CreateInstance(BattleType("BattleSkillPresentation"),
                 new object[] { world, Array.Empty<TextAsset>(), Array.CreateInstance(BattleType("BattleSkillPresentationAsset"), 0),
@@ -128,7 +129,7 @@ namespace AstralOath.Tests
             Set("turnHud", hud);
             var hudMap = root.GetComponent<BindingMap>();
             var skillBanner = Activator.CreateInstance(BattleType("BattleSkillBanner"), Instance, null,
-                new object[] { (RectTransform)root.transform.Find("Top Bar"), hudMap.Require<GameText>("wave"),
+                new object[] { (RectTransform)root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")), hudMap.Require<GameText>("wave"),
                     new Dictionary<string, Sprite>() }, null);
             Set("skillBanner", skillBanner);
             Set("voice", FormatterServices.GetUninitializedObject(BattleType("BattleVoice")));

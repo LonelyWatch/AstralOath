@@ -24,7 +24,7 @@ namespace AstralOath.Client.BattleScene
             if (this.actors.Length == 0) return;
 
             dust = new SkeletonPlayerFactory().Create(asset.CreateSource(DustSizeInBattleUnits), units);
-            dust.Root.name = "Battle Turn Entry Dust";
+            dust.Root.name = global::AstralOath.Client.Core.NodeLabel.Format("Battle Turn Entry Dust");
             renderer = dust.Root.GetComponent<MeshRenderer>();
             dust.Play(DustAnimation, false);
             dust.Root.SetActive(false);

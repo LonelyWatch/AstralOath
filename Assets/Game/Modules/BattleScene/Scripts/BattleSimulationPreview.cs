@@ -102,7 +102,7 @@ namespace AstralOath.Client.BattleScene
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
             messages = catalog.messages.ToDictionary(item => item.key, item => item.zhCn, StringComparer.Ordinal);
-            sprites = icons.ToDictionary(sprite => sprite.name, StringComparer.Ordinal);
+            sprites = icons.ToDictionary(sprite => SourceAssetKey.Of(sprite), StringComparer.Ordinal);
             sprites.TryGetValue("game_hud_target1", out targetBadgeArt);
             sprites.TryGetValue("game_hud_target2", out railTargetBadgeArt);
             for (int index = 0; index < targetDigits.Length; ++index)
@@ -114,8 +114,8 @@ namespace AstralOath.Client.BattleScene
             this.onlineAssets = onlineAssets;
             entering = online != null;
             ai = new BattleAiPolicy(catalog);
-            var units = scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            var statusRoot = hud.transform.Find("Unit Status");
+            var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            var statusRoot = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status"));
             var unitPresentation = units.GetComponentInChildren<BattleActorStatusTemplate>(true)?.Profile;
             if (!statusRoot || !unitPresentation)
                 throw new InvalidOperationException("BattleActor requires a unit status template and shared presentation profile.");
@@ -143,10 +143,10 @@ namespace AstralOath.Client.BattleScene
                 foreach (var state in Snapshot.Units)
                 {
                     string team = state.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies";
-                    var slot = units.Find(team).GetChild(state.Slot.Position - 1);
+                    var slot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(team)).GetChild(state.Slot.Position - 1);
                     var actor = slot.GetComponentInChildren<BattlePreviewActor>(true);
                     var template = actor.GetComponent<BattleActorStatusTemplate>();
-                    var marker = template.CreateMarker(statusRoot.Find(team), slot.name);
+                    var marker = template.CreateMarker(statusRoot.Find(global::AstralOath.Client.Core.NodeLabel.Path(team)), slot.name);
                     try
                     {
                         sprites.TryGetValue("game_hud_bar_" + state.Element.ToString().ToLowerInvariant(), out var element);
@@ -179,7 +179,7 @@ namespace AstralOath.Client.BattleScene
             var soulFill = hud.Require<Image>("soulFill");
             string oldName = text.text, oldHp = hp.text, oldSoul = soul.text;
             float oldHpFill = hpFill.fillAmount, oldSoulFill = soulFill.fillAmount;
-            var skillGroup = hud.transform.Find("Skills").gameObject;
+            var skillGroup = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject;
             var burnButton = hud.Require<GameButton>("soulBurn").gameObject;
             bool oldSkillVisibility = skillGroup.activeSelf, oldBurnVisibility = burnButton.activeSelf;
             var buttons = SkillButtons().Select(button => (button, image: (Image)button.targetGraphic)).ToArray();
@@ -228,7 +228,7 @@ namespace AstralOath.Client.BattleScene
                 opponentSouls = new BattleOpponentSoulRail((RectTransform)hud.transform.parent, soulDisplay, soulDot);
                 opponentSouls.Restore(Snapshot.EnemySoul);
             }
-            skillBanner = new BattleSkillBanner((RectTransform)hud.transform.Find("Top Bar"), text, sprites);
+            skillBanner = new BattleSkillBanner((RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")), text, sprites);
             actionFeedback = new BattleActionFeedback(skillAssets, hud.transform, unitPresentation.ChainFlash);
             actionFeedback.Clear(Snapshot.LastEventSequence);
             double buildGraphs = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
@@ -261,9 +261,9 @@ namespace AstralOath.Client.BattleScene
                 InspectStatus, CloseInspection, statusArt, skills, unitPresentation,
                 EffectWordLabel("battle.hud.cooldown_turns"));
             soulGauge = new BattleSoulGauge(soulFill, soul, match?.MaximumSoul ?? BattleFlowRules.StandardMaximumSoul, soulDisplay, soulConsume, soulGain,
-                particles.Single(item => item.name == "soul_pati_01.particle"),
-                particles.Single(item => item.name == "soul_consume_pati.particle"),
-                particleTextures.ToDictionary(texture => texture.name + ".sct", StringComparer.Ordinal));
+                particles.Single(item => SourceAssetKey.Of(item) == "soul_pati_01.particle"),
+                particles.Single(item => SourceAssetKey.Of(item) == "soul_consume_pati.particle"),
+                particleTextures.ToDictionary(texture => SourceAssetKey.Of(texture) + ".sct", StringComparer.Ordinal));
             turnEntryEffects = new BattleTurnEntryEffects(units, views.Values.Select(view => view.Actor), readyDust);
             sprites.TryGetValue("focus", out var focusSprite);
             turnFocus = new BattleTurnFocus(units, focusSprite);
@@ -1218,7 +1218,7 @@ namespace AstralOath.Client.BattleScene
 
         private void SetPlayerControlsVisible(bool visible)
         {
-            SetHudObjectVisible(hud.transform.Find("Skills").gameObject, visible);
+            SetHudObjectVisible(hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject, visible);
             SetHudObjectVisible(hud.Require<GameButton>("soulBurn").gameObject, visible);
         }
 
@@ -1238,7 +1238,7 @@ namespace AstralOath.Client.BattleScene
             {
                 CloseInspection();
                 // Each status follows its body mask; Cut-in covers the remaining status through renderer ordering.
-                foreach (var item in new[] { hud.transform.Find("Skills").gameObject,
+                foreach (var item in new[] { hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject,
                     hud.Require<GameButton>("soulBurn").gameObject })
                 {
                     cinematicHudStates.Add(item, item.activeSelf);
@@ -1255,7 +1255,7 @@ namespace AstralOath.Client.BattleScene
 
         private void SetActorArt(string name, string spriteName)
         {
-            var image = hud.transform.Find("Active Unit/" + name).GetComponent<Image>();
+            var image = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Unit/" + name)).GetComponent<Image>();
             image.enabled = sprites.TryGetValue(spriteName, out var sprite);
             if (image.enabled) image.sprite = sprite;
         }
@@ -1435,7 +1435,7 @@ namespace AstralOath.Client.BattleScene
         private static GameText CreateText(Transform parent, GameText source, string name, Vector2 anchor,
             Vector2 position, Vector2 size, float point)
         {
-            var label = new GameObject(name, typeof(RectTransform)).AddComponent<GameText>();
+            var label = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).AddComponent<GameText>();
             label.transform.SetParent(parent, false);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = anchor;
             label.rectTransform.anchoredPosition = position;
@@ -1538,9 +1538,9 @@ namespace AstralOath.Client.BattleScene
                 if (!markerGroup) markerGroup = marker.AddComponent<CanvasGroup>();
                 originalMarkerAlpha = markerGroup.alpha;
                 Actor = actor;
-                Health = marker.transform.Find("HP").GetComponent<Image>();
-                elementBadge = marker.transform.Find("Element").GetComponent<Image>();
-                FeedbackAnchor = (RectTransform)marker.transform.Find("Frame");
+                Health = marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>();
+                elementBadge = marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Element")).GetComponent<Image>();
+                FeedbackAnchor = (RectTransform)marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame"));
                 this.profile = profile;
                 this.deathParticles = deathParticles;
                 this.deathTextures = deathTextures;
@@ -1571,7 +1571,7 @@ namespace AstralOath.Client.BattleScene
                     status.DamageSeconds = profile.DamageSeconds; status.HealSeconds = profile.HealSeconds;
                     status.TrailDelaySeconds = profile.TrailDelaySeconds; status.TrailSeconds = profile.TrailSeconds;
                 }
-                var level = (RectTransform)marker.transform.Find("Level");
+                var level = (RectTransform)marker.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Level"));
                 levelBadge = new BattleUnitLevelBadge(level.GetComponent<Image>(), profile ? profile.LevelFont : null);
                 targetBadgeOffset = level.anchoredPosition + new Vector2(-42f, 0f);
                 var targetBadgeSize = new Vector2(52f, 48f);

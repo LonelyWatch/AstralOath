@@ -68,7 +68,7 @@ namespace AstralOath.Client.Bootstrap
 
         private Action RetainUiClip(UnityEngine.AudioClip clip)
         {
-            string address = UiAudioPlayback.ClipAddress(clip.name);
+            string address = UiAudioPlayback.ClipAddress(SourceAssetKey.Of(clip));
             if (!package.CheckLocationValid(address)) return null; // Runtime clips and built-in entry sounds can have no package entry.
             if (package.IsNeedDownloadFromRemote(address))
                 throw new InvalidOperationException("UI audio was not prepared locally: " + address);

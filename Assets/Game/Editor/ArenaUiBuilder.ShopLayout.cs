@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
@@ -56,7 +57,7 @@ namespace AstralOath.Editor
             void Currency(string key,Sprite icon,bool plus)
             {
                 var go=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(HeaderTokenPrefab),money);
-                go.name=key;
+                go.name=global::AstralOath.Client.Core.NodeLabel.Format(key);
                 var map=go.GetComponent<BindingMap>();
                 var token=map.Require<Image>("icon");
                 token.sprite=icon;

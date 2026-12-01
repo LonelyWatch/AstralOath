@@ -1,4 +1,16 @@
 """Sample the original promotion title burst with the project's Spine 3.8 runtime."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import io
 import json
 import math
@@ -52,21 +64,21 @@ def import_title(read, destination, check):
     rig, _ = decode_scsp(read(f"effect/{NAME}.scsp"))
     assert rig["skeleton"]["spine"].startswith("3.8.")
     work = REPO/".artifacts/hero-growth-review/promotion-result-sampler"
-    work.mkdir(parents=True, exist_ok=True)
+    __name_paths.write_path(work).mkdir(parents=True, exist_ok=True)
     runtime_name = Path("Library/ScriptAssemblies/AstralOath.ThirdParty.Spine38.dll")
     candidates = [REPO/runtime_name, REPO/".artifacts/UnityProject"/runtime_name]
-    runtime = next((path for path in candidates if path.is_file()), None)
+    runtime = next((path for path in candidates if __name_paths.read_path(path).is_file()), None)
     if runtime is None:
         raise FileNotFoundError("Import the project's Spine 3.8 package in Unity to produce " + str(runtime_name))
     dotnet = REPO/".tools/dotnet/dotnet.exe"
     project = REPO/"Tools/Arena/PromotionResultEffect/PromotionResultEffect.csproj"
-    subprocess.run([dotnet, "build", project, "-o", work, "-p:SpineRuntimeAssembly="+str(runtime),
-                    "--nologo", "-v", "quiet"], check=True)
+    subprocess.run(__name_paths.process_args([dotnet, "build", project, "-o", work, "-p:SpineRuntimeAssembly="+str(runtime),
+                    "--nologo", "-v", "quiet"], reads=(2,), writes=()), check=True)
     skeleton, atlas, frames = [work/file for file in ("rig.json", "rig.atlas", "frames.json")]
-    skeleton.write_text(json.dumps(rig), encoding="utf8")
-    atlas.write_bytes(read(f"effect/{NAME}.atlas"))
+    __name_paths.write_path(skeleton).write_text(json.dumps(rig), encoding="utf8")
+    __name_paths.write_path(atlas).write_bytes(read(f"effect/{NAME}.atlas"))
     subprocess.run([dotnet, work/"PromotionResultEffect.dll", skeleton, atlas, frames], check=True)
-    samples = json.loads(frames.read_bytes())
+    samples = json.loads(__name_paths.read_path(frames).read_bytes())
     assert samples["fps"] == 30 and all(len(frame)==3 for frame in samples["frames"])
     emitters = [e for e in plistlib.loads(read(f"effect/{particle['source']}.particle"))["emitters"]
                 if not e.get("disable", False)]
@@ -87,7 +99,7 @@ def import_title(read, destination, check):
     canvas, data = encode_quads(art, textures[0], samples, stars, sprite_images=textures[1:],
                                 particles_first=True, sample_particle=title_quad)
     png = io.BytesIO()
-    canvas.save(png, "PNG")
+    canvas.save(__name_paths.write_path(png), "PNG")
     UNCOMPRESSED_UI.add(NAME)
     for suffix, content in [(".png", png.getvalue()), (".bytes", data)]:
         path = destination/(NAME+suffix)

@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
@@ -134,7 +136,7 @@ namespace AstralOath.Client.Tests
         public void AWholeNumericRunDrawsWithOneGameTextAndNoDigitImages(string name, string value)
         {
             var font = Load(name);
-            var root = new GameObject("Whole numeric run", typeof(RectTransform), typeof(Canvas));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Whole numeric run"), typeof(RectTransform), typeof(Canvas));
             var texture = new RenderTexture(256, 96, 24, RenderTextureFormat.ARGB32);
             var pixels = new Texture2D(256, 96, TextureFormat.RGBA32, false);
             var previous = RenderTexture.active;
@@ -144,7 +146,7 @@ namespace AstralOath.Client.Tests
                 var canvas = root.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.WorldSpace;
                 ((RectTransform)root.transform).sizeDelta = new Vector2(256, 96);
-                var node = new GameObject("Number", typeof(RectTransform));
+                var node = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Number"), typeof(RectTransform));
                 node.layer = root.layer;
                 node.transform.SetParent(root.transform, false);
                 var label = node.AddComponent<GameText>();
@@ -172,7 +174,7 @@ namespace AstralOath.Client.Tests
 
                 if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                     Assert.Ignore("Mesh geometry checked; pixel rendering requires the graphical Unity validation run.");
-                var cameraNode = new GameObject("Number render camera", typeof(Camera));
+                var cameraNode = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Number render camera"), typeof(Camera));
                 cameraNode.transform.SetParent(root.transform, false);
                 cameraNode.transform.localPosition = new Vector3(0, 0, -10);
                 var camera = cameraNode.GetComponent<Camera>();
@@ -212,7 +214,7 @@ namespace AstralOath.Client.Tests
             char fallbackCharacter = (char)fallback.characterTable.First(item =>
                 item.unicode >= 32 && item.unicode < 0xD800 && !font.HasCharacter((char)item.unicode)).unicode;
             font.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
-            var root = new GameObject("Numeric fallback material", typeof(Canvas));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Numeric fallback material"), typeof(Canvas));
             var errors = new List<string>();
             void Capture(string message, string trace, LogType type)
             {
@@ -221,7 +223,7 @@ namespace AstralOath.Client.Tests
             Application.logMessageReceived += Capture;
             try
             {
-                var node = new GameObject("Number with fallback", typeof(RectTransform));
+                var node = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Number with fallback"), typeof(RectTransform));
                 node.transform.SetParent(root.transform, false);
                 var label = node.AddComponent<GameText>();
                 label.font = font;

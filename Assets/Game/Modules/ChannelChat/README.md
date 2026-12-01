@@ -1,10 +1,12 @@
 # 公共频道
 
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
 ## 2026-12-01 公共角标数字合同
 
 频道未读继续使用登录 Session 与既有 MailCountDigits 的单条 GameText，计数、按实际阅读确认及订阅生命周期不变。嵌套的 Common NotificationBadge 已移除 BitmapNumber 组件和 number 绑定；频道生成器同步删除旧的停用 number 调用，只覆盖其整串 label 的字体与用途。普通装备/技能强化角标则使用 Common 原白字字体显示 `+N`，不能将其字体或前缀规则套到聊天未读数上。
 
-两份等级/强化位图字体的最终材质为 Common `SourceBitmapNumber`，不是直接使用纯 UI/Default；包装原 pass 并补 TMP 回退与 padding 元数据，聊天自身 MailCountDigits 的字体用途不变。共享数字材质的修复、Common AOT 变动与裁切实验边界见[本轮实施记录](../../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)。当前需要的新母包仍待构建，聊天入口及嵌套 GUID 的实际回归和包身份以 [R60 交付记录](../../../../docs/delivery/2026-12-01-r60-ui-followup.md) 为准，不将历史版本或单个 RT 实验当作本轮 Player 通过。
+两份等级/强化位图字体的最终材质为 Common `SourceBitmapNumber`，不是直接使用纯 UI/Default；包装原 pass 并补 TMP 回退与 padding 元数据，聊天自身 MailCountDigits 的字体用途不变。共享数字材质的修复、Common AOT 变动与裁切实验边界见[本轮实施记录](../../../../Docs/Plans/HeroUiEntryFollowup.md)。当前需要的新母包仍待构建，聊天入口及嵌套 GUID 的实际回归和包身份以 [R60 交付记录](../../../../Docs/Delivery/R60UiFollowup.md) 为准，不将历史版本或单个 RT 实验当作本轮 Player 通过。
 
 ## 11/28追加：登录未读与房间共用频道
 
@@ -52,7 +54,7 @@ Binder接受登录Owner持有的Session、`Action close`、`Action<string> unava
 
 收藏1..9999只保存偏好，不静默跳频道；切频道入口复用已实际看清的收藏输入框架，真正成功Join后才换标题和列表，未构造未见原片的n_channel_layer弹板。关键词编辑使用已确认的五个原黑底输入行，去空槽、最多5个、每个20 Unicode标量；没有冒造录像未显示的独立编辑弹板。通知提交完整四个布尔字段，骑士团两个入口和暂无权威公告的折叠公告入口调用外层通用未完成功能提示。五星英雄和神器现由召唤服务发布到玩家抽取时的公开频道。骑士团宣传仍仅保存偏好。generalChat关闭不删除当前频道可读历史；登录级新消息通知由Owner调度，页面不另开后台监听。透明背景保留完整原图的灰黑底与阴影，只降低原节点opacity，不能按像素颜色抹除中性背景；转换与录像推定边界见下文。
 
-`Tools/Chat/ImportChatAssets.py`仅导入37个最小UI变体和服务端白名单67张原表情，`Res/chat-source.json`记录源/输出SHA、用途opacity、转换和cap；默认RGBA32、无Mip、源尺寸，D:/sevenepic只读。发送/收藏使用同PNG的不同切片变体，其他业务模块无反向依赖。原图三列表情固定原比例；窄窗将整个Picker移回可见范围，不拉伸单格。
+`Tools/Chat/ImportChatAssets.py`仅导入37个最小UI变体和服务端白名单67张原表情，`Res/ChatSource.json`记录源/输出SHA、用途opacity、转换和cap；默认RGBA32、无Mip、源尺寸，D:/sevenepic只读。发送/收藏使用同PNG的不同切片变体，其他业务模块无反向依赖。原图三列表情固定原比例；窄窗将整个Picker移回可见范围，不拉伸单格。
 
 ### 收藏与透明背景复核（内容45候选，未覆盖44）
 
@@ -82,7 +84,7 @@ Binder接受登录Owner持有的Session、`Action close`、`Action<string> unava
 
 ChannelChatBinder 渲染模板标识、名与图标，普通聊天仍显示纯文本。色标仅在受控播报模板中解析，插入的昵称和物品名中尖括号会转为全角。点击图标由 StartupNavigation.Social 打开角色或神器资料，头像仍可查看发送者资料。主界面抽屉和世界竞技场的公共频道共用这条路径。
 
-首次加入频道用历史建立游标基线，之后其他玩家的播报按各自的五星英雄或神器通知偏好累计未读。关闭相应通知仍能在频道里找到该条播报。自己的播报可见，但不增加自己的未读。复验入口为 EditMode 的 ChannelChatUnreadTests、ChannelChatPrefabTests 与 PlayMode 的 ChannelSummonInformationTests。各类依据和证据路径见 docs/development/channel-summon-announcements.md。
+首次加入频道用历史建立游标基线，之后其他玩家的播报按各自的五星英雄或神器通知偏好累计未读。关闭相应通知仍能在频道里找到该条播报。自己的播报可见，但不增加自己的未读。复验入口为 EditMode 的 ChannelChatUnreadTests、ChannelChatPrefabTests 与 PlayMode 的 ChannelSummonInformationTests。各类依据和证据路径见 Docs/Development/ChanSumAnnouncem7903.md。
 
 短历史的最末气泡紧邻输入区。消息内容的最小高度跟随视口，布局向下对齐；内容超过一屏后保留顶部锚点和已有游标位置。播报英雄图标从底到顶依次使用原底片、原头像、原框和星级。
 

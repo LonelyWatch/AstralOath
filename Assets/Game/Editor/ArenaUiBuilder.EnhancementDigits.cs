@@ -1,3 +1,5 @@
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using TMPro;
@@ -19,6 +21,7 @@ namespace AstralOath.Editor
                 existing.material && existing.characterLookupTable['+'].glyph.metrics.horizontalAdvance == 15)
             {
                 UseSourceNumberShader(existing);
+                NameNumberAssets(existing, path);
                 return existing;
             }
             var atlas = new Texture2D(512, 64, TextureFormat.RGBA32, false) { name = "EquipmentEnhancementDigits Atlas", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -89,6 +92,7 @@ namespace AstralOath.Editor
             if (!existing) AssetDatabase.CreateAsset(fontAsset, path);
             AssetDatabase.AddObjectToAsset(atlas, fontAsset);
             AssetDatabase.AddObjectToAsset(material, fontAsset);
+            NameNumberAssets(fontAsset, path);
             EditorUtility.SetDirty(fontAsset);
             AssetDatabase.SaveAssetIfDirty(fontAsset);
             return fontAsset;

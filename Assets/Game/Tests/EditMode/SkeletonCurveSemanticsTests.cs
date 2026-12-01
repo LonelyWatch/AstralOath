@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -51,7 +52,7 @@ namespace AstralOath.Client.Tests
                 ""outgoing"":{""bones"":{""root"":{""translate"":[{""time"":0,""y"":16},{""time"":1,""y"":16}]}}},
                 ""incoming"":{""bones"":{""root"":{""translate"":[{""time"":0,""y"":8},{""time"":1,""y"":8}]}},
                 ""astralOathTranslateTracks"":{""root"":[[{""time"":0.75,""y"":-4}]]}}}}";
-            var parent = new GameObject("Ordered Spine crossfade");
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Ordered Spine crossfade"));
             try
             {
                 var source = new SkeletonPlayerSource(json, "", new Dictionary<string, Texture2D>(), scale: 1);
@@ -70,7 +71,7 @@ namespace AstralOath.Client.Tests
 
         private static void WithMercedes(System.Action<ISkeletonPlayer> assertion)
         {
-            var parent = new GameObject("SCSP curve semantics");
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("SCSP curve semantics"));
             var texture = new Texture2D(2, 2);
             try
             {

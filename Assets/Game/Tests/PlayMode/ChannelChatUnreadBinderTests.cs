@@ -1,3 +1,6 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -37,7 +40,7 @@ namespace AstralOath.Client.Tests
         }
         private sealed class Fixture : IDisposable
         {
-            internal readonly GameObject root = new GameObject("Unread chat canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            internal readonly GameObject root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Unread chat canvas"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             internal readonly BindingScope scope = new BindingScope(default);
             internal ChatView view;
             internal ChannelChatBinder binder;
@@ -45,7 +48,7 @@ namespace AstralOath.Client.Tests
             {
                 GameObject prefab = null;
 #if UNITY_EDITOR
-                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab");
+                prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab");
 #endif
                 Assert.That(prefab, Is.Not.Null); root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var registry = new UIViewRegistry(); registry.Register<ChatView>();

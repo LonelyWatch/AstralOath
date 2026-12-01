@@ -77,7 +77,7 @@ namespace AstralOath.Client.BattleScene
 
         internal BattleNativeFeedbackEffect(Library library, string source, Transform parent, float pixelScale, int sortingLayer, int sortingOrder)
         {
-            Root = new GameObject("Native Feedback " + source);
+            Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native Feedback " + source));
             Root.transform.SetParent(parent, false);
             Root.SetActive(false);
             try
@@ -92,7 +92,7 @@ namespace AstralOath.Client.BattleScene
                     string name = (string)data["source"];
                     float scale = Number(data, "scale", 1f);
                     if (scale <= 0) throw new FormatException("Invalid feedback scale: " + source);
-                    var group = new GameObject(name).transform;
+                    var group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name)).transform;
                     group.SetParent(Root.transform, false);
                     group.localPosition = new Vector3(Number(data, "x"), Number(data, "y"), 0) * pixelScale;
                     group.localRotation = Quaternion.Euler(0, 0, -Number(data, "rotate"));

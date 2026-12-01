@@ -54,7 +54,7 @@ namespace AstralOath.Client.FoundationDemo
             BindingMap Page(string name)
             {
                 foreach (var map in context.ViewRoot.GetComponentsInChildren<BindingMap>())
-                    if (map.name == name || map.name == name + "(Clone)") return map;
+                    if (map.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)")) return map;
                 return null;
             }
 
@@ -93,7 +93,7 @@ namespace AstralOath.Client.FoundationDemo
             var single = browser.Require<BindingMap>("singleSlot");
             Click(hero, "gearOpen_helmet");
             await Until(() => single.Require<GameObject>("comparison").activeInHierarchy &&
-                CardCount(single, "candidates") == 1 && Card(single, "candidates").name == instance,
+                CardCount(single, "candidates") == 1 && Card(single, "candidates").name == global::AstralOath.Client.Core.NodeLabel.Format(instance),
                 "show the same helmet in the slot picker", token);
             Click(Card(single, "candidates"), "select");
             await Until(() => single.Require<BindingMap>("candidate").Require<GameObject>("detail").activeInHierarchy, "preview the candidate", token);

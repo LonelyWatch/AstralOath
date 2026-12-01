@@ -1,3 +1,6 @@
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -99,7 +102,7 @@ namespace AstralOath.Editor
             for(int i=0;i<28;i++)
             {
                 var cell=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(AttendanceDayPath),board);
-                cell.name="Day "+(i+1);
+                cell.name=global::AstralOath.Client.Core.NodeLabel.Format("Day "+(i+1));
                 Place((RectTransform)cell.transform,.053f+(i%7)*112f/860f,.198f+(i/7)*130f/691f,.106f,.172f);
                 map.Add(("day"+(i+1),cell.GetComponent<BindingMap>()));
             }
@@ -133,7 +136,7 @@ namespace AstralOath.Editor
             var card = tip.Require<RectTransform>("tooltipPanel");
             var frame = card.GetComponentInChildren<Image>(true);
             var underlay = Object.Instantiate(frame,frame.transform.parent,false);
-            underlay.name = "Calendar paper occlusion";
+            underlay.name = global::AstralOath.Client.Core.NodeLabel.Format("Calendar paper occlusion");
             underlay.transform.SetAsFirstSibling();
             underlay.color = new Color32(16,24,33,220);
             underlay.raycastTarget = false;
@@ -148,7 +151,7 @@ namespace AstralOath.Editor
         {
             if(string.IsNullOrWhiteSpace(name)) return null;
             var paths=AssetDatabase.FindAssets(name+" t:Sprite",new[]{"Assets/Game"})
-                .Select(AssetDatabase.GUIDToAssetPath).Where(path=>Path.GetFileNameWithoutExtension(path)==name)
+                .Select(AssetDatabase.GUIDToAssetPath).Where(path=>Path.GetFileNameWithoutExtension(AssetNamePaths.OriginalNative(path))==name)
                 .OrderBy(path=>path.StartsWith(AttendanceFolder,System.StringComparison.Ordinal)?0:1)
                 .ThenBy(path=>path,System.StringComparer.Ordinal);
             return paths.Select(AssetDatabase.LoadAssetAtPath<Sprite>).FirstOrDefault(sprite=>sprite);

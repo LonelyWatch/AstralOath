@@ -1,4 +1,13 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -25,8 +34,43 @@ namespace AstralOath.Client.Tests
 {
     public sealed partial class HeroInventoryOnlineTests
     {
+        [Test]
+        public void CanonicalRowsResolveOnlyUniqueRawDtoInstanceIds()
+        {
+            const string first = "ac3f4c3d50ad432b95ed430a76a65001";
+            const string second = "ac3f4c3d50ad432b95ed430a76a65002";
+            var ids = new[] { first, second };
+            string label = NodeLabel.Format(first);
+            Assert.That(label, Is.Not.EqualTo(first));
+            Assert.That(NodeLabel.Original(label), Is.Not.EqualTo(first),
+                "A runtime GUID is not an authored reverse-map entry; test the actual non-invertible case.");
+            var method = typeof(HeroInventoryOnlineTests).GetMethod("InstanceIdForRow",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, "Rows must recover the real ID from authoritative DTOs, not from a display-name substring.");
+            Assert.That(method.Invoke(null, new object[] { label, ids }), Is.EqualTo(first));
+            CollectionAssert.AreEqual(new[] { first, second }, ids, "Resolving display labels must never rewrite protocol IDs.");
+            foreach (var candidates in new[] { new[] { second }, new[] { first, first }, Array.Empty<string>() })
+            {
+                var error = Assert.Throws<System.Reflection.TargetInvocationException>(() =>
+                    method.Invoke(null, new object[] { label, candidates }));
+                Assert.That(error.InnerException, Is.TypeOf<AssertionException>(),
+                    "Missing or ambiguous DTO matches must fail; an empty candidate set must never imply successful consumption.");
+            }
+        }
+
         private const string HomePath = "Assets/Game/Modules/Home/Scenes/GameHome.unity";
         private static readonly string[] StarterNames = { "拉斯", "梅赛德丝", "安洁莉卡" };
+        private static string InstanceIdForRow(string rowName, IEnumerable<string> instanceIds)
+        {
+            Assert.That(rowName, Is.Not.Null.And.Not.Empty);
+            Assert.That(instanceIds, Is.Not.Null);
+            var matches = instanceIds.Where(id => !string.IsNullOrEmpty(id) &&
+                string.Equals(NodeLabel.Format(id), rowName, StringComparison.Ordinal)).ToArray();
+            Assert.That(matches, Has.Length.EqualTo(1),
+                "A displayed row must match exactly one raw authoritative DTO ID; never reverse a runtime name hash.");
+            return matches[0];
+        }
+
         private Scene home, priorScene;
         private string priorEndpoint, priorSkipEntry;
         private bool settingsChanged;
@@ -55,13 +99,13 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator FocusedRosterSkipsUnavailableRowsAndHandlesEmptyLayout()
         {
-            var panel = new GameObject("Focused roster", typeof(RectTransform), typeof(ScrollRect));
+            var panel = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Focused roster"), typeof(RectTransform), typeof(ScrollRect));
             try
             {
                 using var scope = new BindingScope(CancellationToken.None);
                 var scroll = panel.GetComponent<ScrollRect>();
                 scroll.viewport = (RectTransform)panel.transform;
-                scroll.content = (RectTransform)new GameObject("Content", typeof(RectTransform)).transform;
+                scroll.content = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Content"), typeof(RectTransform)).transform;
                 scroll.content.SetParent(scroll.viewport, false);
                 scroll.content.anchorMin = scroll.content.anchorMax = scroll.content.pivot = Vector2.up;
                 scroll.horizontal = false;
@@ -90,9 +134,9 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ResizingHeroDetailKeepsEquipmentAndRosterInProportion()
         {
-            var canvas = new GameObject("Hero detail resize", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Hero detail resize"), typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            var frame = new GameObject("Window", typeof(RectTransform)).GetComponent<RectTransform>();
+            var frame = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Window"), typeof(RectTransform)).GetComponent<RectTransform>();
             frame.SetParent(canvas.transform, false);
             frame.sizeDelta = new Vector2(1920, 1080);
             using var scope = new BindingScope(CancellationToken.None);
@@ -126,7 +170,7 @@ namespace AstralOath.Client.Tests
                     foreach (var name in new[] { "weapon", "helm", "armor", "neck", "ring", "boots", "artifact" })
                     {
                         bool artifact = name == "artifact";
-                        var plate = (RectTransform)detail.Find("Hero equipment slots/Empty " + name + " slot");
+                        var plate = (RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hero equipment slots/Empty " + name + " slot"));
                         Rect outer = InWindow(plate);
                         float width = artifact ? 123 : 98, height = artifact ? 137 : 99;
                         Assert.That(outer.width / outer.height, Is.EqualTo(width / height).Within(.01f), name + " plate " + size);
@@ -140,10 +184,10 @@ namespace AstralOath.Client.Tests
                         Assert.That((icon.center.y - outer.yMin) / outer.height,
                             Is.EqualTo((artifact ? 32f : 28f) / height).Within(.01f), name);
                     }
-                    var manage = (RectTransform)detail.Find("roster_manage_equipment");
-                    Assert.That(manage.Find("Action caption"), Is.Not.Null, "Caption must follow the equipment control at " + size);
-                    Rect focused = InWindow((RectTransform)list.content.Find("resize-0"));
-                    Rect necklace = InWindow((RectTransform)detail.Find("Hero equipment slots/Empty neck slot"));
+                    var manage = (RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("roster_manage_equipment"));
+                    Assert.That(manage.Find(global::AstralOath.Client.Core.NodeLabel.Path("Action caption")), Is.Not.Null, "Caption must follow the equipment control at " + size);
+                    Rect focused = InWindow((RectTransform)list.content.Find(global::AstralOath.Client.Core.NodeLabel.Path("resize-0")));
+                    Rect necklace = InWindow((RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hero equipment slots/Empty neck slot")));
                     Assert.That(focused.xMin, Is.GreaterThan(necklace.xMax - necklace.width * .15f),
                         "The roster obscured the right equipment column at " + size);
                     Assert.That(InWindow(map.Require<GameText>("title").rectTransform).center.y,
@@ -160,10 +204,10 @@ namespace AstralOath.Client.Tests
             var snapshot = new HeroInventorySnapshot { capacity = 1000, used = 3,
                 heroes = Enumerable.Range(0,3).Select(i => new HeroInventoryItem { instanceId = "copy-" + i,
                     templateId = "c1001", level = 3 - i, stars = 3 + i }).ToArray() };
-            var canvas = new GameObject("Owned roster pointer canvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Owned roster pointer canvas"),typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var events = EventSystem.current;
-            var eventObject = events ? null : new GameObject("Roster input",typeof(EventSystem));
+            var eventObject = events ? null : new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Roster input"),typeof(EventSystem));
             if (!events) events = eventObject.GetComponent<EventSystem>();
             try
             {
@@ -180,7 +224,7 @@ namespace AstralOath.Client.Tests
                 Canvas.ForceUpdateCanvases();
                 var map = view.Root.GetComponent<BindingMap>();
                 var scroll = map.Require<ScrollRect>("rosterScroll");
-                var row = (RectTransform)scroll.content.Find("copy-0");
+                var row = (RectTransform)scroll.content.Find(global::AstralOath.Client.Core.NodeLabel.Path("copy-0"));
                 var pointer = new PointerEventData(events) {
                     position = RectTransformUtility.WorldToScreenPoint(null,row.TransformPoint(row.rect.center)),
                     button = PointerEventData.InputButton.Left, scrollDelta = Vector2.down };
@@ -230,7 +274,7 @@ namespace AstralOath.Client.Tests
                 new HeroInventoryItem { instanceId = "same-level", templateId = "c1005", level = 1, stars = 4, awakenings = 1 },
                 new HeroInventoryItem { instanceId = "max-level", templateId = "c1062", level = 60, stars = 6 }
             }};
-            var canvas = new GameObject("Roster card samples", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Roster card samples"), typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             try
             {
@@ -246,7 +290,7 @@ namespace AstralOath.Client.Tests
                 open.GetAwaiter().GetResult();
                 Canvas.ForceUpdateCanvases();
                 var rows = view.Root.GetComponent<BindingMap>().Require<ScrollRect>("rosterScroll").content;
-                var first = rows.Find("first-level").GetComponent<BindingMap>();
+                var first = rows.Find(global::AstralOath.Client.Core.NodeLabel.Path("first-level")).GetComponent<BindingMap>();
                 var name = first.Require<GameText>("name");
                 name.text = "永劫漂流者鲁特比";
                 name.ForceMeshUpdate();
@@ -260,7 +304,7 @@ namespace AstralOath.Client.Tests
                 var observed = new List<string>();
                 foreach (var hero in snapshot.heroes)
                 {
-                    var row = rows.Find(hero.instanceId).GetComponent<BindingMap>();
+                    var row = rows.Find(global::AstralOath.Client.Core.NodeLabel.Path(hero.instanceId)).GetComponent<BindingMap>();
                     var template = art.heroes.Single(source => source.id == hero.templateId);
                     var basis = OwnedHeroStats.BaseStats(hero, template.growth, template.awakeningSteps);
                     var expected = OwnedHeroStats.CombatPower(basis, 0, 0).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -312,7 +356,7 @@ namespace AstralOath.Client.Tests
                 heroes = ids.Select(id => new HeroInventoryItem { instanceId = "owned-" + id, templateId = id, level = 1, stars = 4 }).ToArray() };
             var registry = new UIViewRegistry();
             registry.Register<HeroInventory>();
-            var canvas = new GameObject("Inventory catalog test", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory catalog test"), typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             try
             {
@@ -435,9 +479,9 @@ namespace AstralOath.Client.Tests
             foreach (var row in VisibleRows(bag, "bagScroll"))
             {
                 for (int slot = 0; slot < 6; ++slot)
-                    Assert.That(row.Require<Image>("emptyGear" + slot).sprite.name, Is.EqualTo("cm_item_slot"));
-                Assert.That(row.Require<Image>("emptyArtifact").sprite.name, Is.EqualTo("cm_item_slot_arti"));
-                Assert.That(row.Require<Image>("emptyExclusive").sprite.name, Is.EqualTo("cm_item_slot_private"));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(row.Require<Image>("emptyGear" + slot).sprite), Is.EqualTo("cm_item_slot"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(row.Require<Image>("emptyArtifact").sprite), Is.EqualTo("cm_item_slot_arti"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(row.Require<Image>("emptyExclusive").sprite), Is.EqualTo("cm_item_slot_private"));
                 Assert.That(row.Require<GameText>("bagLevel").text, Is.EqualTo("1"));
             }
             yield return Capture("inventory-bag-heroes", 1478, 720);
@@ -505,11 +549,11 @@ namespace AstralOath.Client.Tests
             Assert.That(effectSurface.enabled,Is.True);
             Assert.That(effectSurface.texture,Is.InstanceOf<RenderTexture>());
             yield return Capture("08-bloom-preview",2464,1200);
-            var circle=GameObject.Find("hero_enchant_circle").transform;
+            var circle=GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("hero_enchant_circle")).transform;
             float previewRadius=circle.localScale.x;
             ClickVisibleCenter(growth,"submit");
-            yield return Wait(()=>GameObject.Find("UI audio: HeroLevelUp"),"Flower settlement did not start its native presentation.");
-            double started=Time.realtimeSinceStartupAsDouble-GameObject.Find("UI audio: HeroLevelUp").GetComponent<AudioSource>().time;
+            yield return Wait(()=>GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("UI audio: HeroLevelUp")),"Flower settlement did not start its native presentation.");
+            double started=Time.realtimeSinceStartupAsDouble-GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("UI audio: HeroLevelUp")).GetComponent<AudioSource>().time;
             var frames=new Dictionary<string,Texture2D>();
             try
             {
@@ -619,7 +663,7 @@ namespace AstralOath.Client.Tests
             Assert.That(growth.Require<GameText>("resultRankGain").text,Is.EqualTo("10"));
             Assert.That(growth.Require<GameText>("resultRank").text,Does.Contain("<color=#FFFFFF>"),"Promotion keeps the previous cap white.");
             Assert.That(growth.Require<Image>("resultRankArrow").enabled,Is.True);
-            Assert.That(growth.Require<Image>("resultDeltaArrow0").sprite.name,Is.EqualTo("cm_icon_etccompu"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(growth.Require<Image>("resultDeltaArrow0").sprite),Is.EqualTo("cm_icon_etccompu"));
             yield return Capture("09-bloom-success",2464,1200);
             read=heroes.FetchGrowthAsync(id,scope.Token);
             yield return Wait(()=>read.IsCompleted,"Failed to read committed promotion.");
@@ -668,7 +712,7 @@ namespace AstralOath.Client.Tests
                 "The imprint explanation preserves the growth tab underneath it.");
             Assert.That(roster.Require<GameObject>("growthEquipmentHighlight").activeSelf,Is.False);
             Assert.That(growth.Require<Image>("releaseMark").color.maxColorComponent,Is.LessThan(.65f));
-            Assert.That(growth.Require<Image>("releaseStat0").sprite.name,Does.StartWith("cm_icon_stat_"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(growth.Require<Image>("releaseStat0").sprite),Does.StartWith("cm_icon_stat_"));
             yield return Capture("02-imprint",2464,1200);
             Click(growth,"closeImprint");
             yield return Wait(()=>!growth.Require<GameObject>("imprintModal").activeSelf,"Imprint panel stayed open.");
@@ -725,9 +769,9 @@ namespace AstralOath.Client.Tests
             int plus=nameBefore.LastIndexOf(" +",System.StringComparison.Ordinal);
             int before=plus<0?0:int.Parse(nameBefore.Substring(plus+2));
             string expectedName=(plus<0?nameBefore:nameBefore.Substring(0,plus))+" +"+(before+1);
-            int SkillSounds()=>UnityEngine.Object.FindObjectsOfType<UiAudioPlayback>().Count(x=>x.name=="UI audio: UiAccept");
+            int SkillSounds()=>UnityEngine.Object.FindObjectsOfType<UiAudioPlayback>().Count(x=>x.name==global::AstralOath.Client.Core.NodeLabel.Format("UI audio: UiAccept"));
             Assert.That(growth.Require<GameButton>("skillSubmit").FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Silent));
-            Assert.That(growth.Require<AudioSource>("skillSuccessSound").clip.name,Is.EqualTo("UiAccept"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(growth.Require<AudioSource>("skillSuccessSound").clip),Is.EqualTo("UiAccept"));
             rejectNext=true;
             ClickVisibleCenter(growth,"skillSubmit");
             yield return Wait(()=>growth.Require<GameText>("status").text.Length>0 && growth.Require<GameButton>("skillSubmit").IsInteractable(),"Rejected skill was not refreshed.");
@@ -786,19 +830,19 @@ namespace AstralOath.Client.Tests
             foreach (var row in cards.Take(3))
             {
                 Click(row, "artifactCardButton");
-                var entry = art.Find(items[row.name].templateId);
+                var instance = items[InstanceIdForRow(row.name, items.Keys)];
+                var entry = art.Find(instance.templateId);
                 Assert.That(row.Require<Image>("artifactCardPortrait").sprite, Is.SameAs(entry.combatIcon));
                 Assert.That(row.Require<Image>("artifactCardBanner").sprite, Is.SameAs(entry.portrait));
                 Assert.That(row.Require<GameText>("artifactCardName").text, Is.EqualTo(entry.template.Name));
-                var instance = items[row.name];
                 int rank = 1 + instance.level / 3, maximum = 6 + instance.limitBreaks;
                 Assert.That(row.Require<GameText>("artifactCardLimit").text,
                     Is.EqualTo(rank == maximum ? $"Lv. Max / {maximum}" : $"Lv. {rank} / {maximum}"));
                 Assert.That(row.Require<BindingMap>("artifactCardBadge").gameObject.activeSelf, Is.EqualTo(instance.level > 0));
                 Assert.That(map.Require<Image>("artifactPortrait").sprite, Is.SameAs(entry.card));
-                Assert.That(map.Require<GameText>("artifactAttack").text, Does.Contain(entry.template.AttackAt(items[row.name].level).ToString()));
-                Assert.That(map.Require<GameText>("artifactHealth").text, Does.Contain(entry.template.HealthAt(items[row.name].level).ToString()));
-                Assert.That(map.Require<GameText>("artifactSkill").text, Is.EqualTo(entry.template.DescriptionAt(items[row.name].level)));
+                Assert.That(map.Require<GameText>("artifactAttack").text, Does.Contain(entry.template.AttackAt(instance.level).ToString()));
+                Assert.That(map.Require<GameText>("artifactHealth").text, Does.Contain(entry.template.HealthAt(instance.level).ToString()));
+                Assert.That(map.Require<GameText>("artifactSkill").text, Is.EqualTo(entry.template.DescriptionAt(instance.level)));
                 Click(map, "artifactDetailStoryTab");
                 Assert.That(map.Require<Image>("artifactDetailStoryActive").enabled, Is.True);
                 Assert.That(map.Require<GameText>("artifactSkill").text, Is.Not.Empty.And.Not.EqualTo(entry.template.Description));
@@ -868,10 +912,12 @@ namespace AstralOath.Client.Tests
             }
             int beforeUpgrade = Cards().Length;
             Click(map, "artifactAction_enhance");
-            yield return Wait(() => enhancement.gameObject.activeInHierarchy && Materials().Any(row => items.ContainsKey(row.name)),
+            yield return Wait(() => enhancement.gameObject.activeInHierarchy && Materials().Any(row => items.Keys.Any(id => NodeLabel.Format(id) == row.name)),
                 "The enhancement page must include a consumable artifact.");
-            var material = Materials().First(row => items.ContainsKey(row.name));
-            string fodder = material.name;
+            var material = Materials().First(row => items.Keys.Any(id => NodeLabel.Format(id) == row.name));
+            string fodder = InstanceIdForRow(material.name, items.Keys);
+            Assert.That(balance.Result.artifacts.Any(item => item.instanceId == fodder), Is.True,
+                "The selected material must exist in the authoritative inventory before testing its consumption.");
             Click(material, "artifactCardButton");
             var quote = enhancement.Require<GameText>("cost").text;
             Assert.That(quote, Is.Not.EqualTo("0"));
@@ -884,6 +930,8 @@ namespace AstralOath.Client.Tests
             var upgraded = api.FetchAsync(scope.Token);
             yield return Wait(() => upgraded.IsCompleted, "Could not verify the enhanced artifact.");
             Assert.That(upgraded.Result.artifacts.Any(item => item.instanceId == fodder), Is.False);
+            Assert.That(upgraded.Result.artifacts.Length, Is.EqualTo(balance.Result.artifacts.Length - 1),
+                "The server receipt must consume exactly the selected one material, not merely return an empty/unknown list.");
             Assert.That(upgraded.Result.artifacts.Any(item => item.experience > 0 || item.limitBreaks > 0), Is.True);
             Assert.That(upgraded.Result.materials.gold, Is.EqualTo(balance.Result.materials.gold -
                 int.Parse(quote, System.Globalization.NumberStyles.AllowThousands, System.Globalization.CultureInfo.CurrentCulture)));
@@ -917,9 +965,11 @@ namespace AstralOath.Client.Tests
             var options = map.Require<BindingMap>("artifactListOptions");
             Assert.That(options.gameObject.activeInHierarchy,Is.True);
             Click(options,"dismiss");
+            var identitySnapshot = api.FetchAsync(scope.Token);
+            yield return Wait(() => identitySnapshot.IsCompleted, "Could not read the picker identities from the server.");
             var row = VisibleRows(page, "list")[0];
             Click(row, "artifactCardButton");
-            string instanceId = row.name;
+            string instanceId = InstanceIdForRow(row.name, identitySnapshot.Result.artifacts.Select(item => item.instanceId));
             var emblem = row.Require<Image>("artifactCardPortrait").sprite;
             yield return Capture("artifact-equip-picker", 1478, 720);
             if (page.Require<GameButton>("equip").gameObject.activeInHierarchy)
@@ -1067,8 +1117,8 @@ namespace AstralOath.Client.Tests
                     }
                     Assert.That(single.Require<BindingMap>("candidate").Require<GameObject>("empty").activeInHierarchy, Is.True);
                     if (index == 0) yield return Capture("equipment-slot-empty",1478,720);
-                    var candidate = VisibleRows(single,"candidates").Single(m => m.name == item.instanceId);
-                    Assert.That(candidate.Require<BindingMap>("card").Require<Image>("icon").sprite.name,
+                    var candidate = VisibleRows(single,"candidates").Single(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(candidate.Require<BindingMap>("card").Require<Image>("icon").sprite),
                         Is.EqualTo(trainingWeaponIcons[index]));
                     Click(candidate,"select");
                     Assert.That(single.Require<BindingMap>("candidate").Require<GameObject>("detail").activeInHierarchy, Is.True);
@@ -1084,7 +1134,7 @@ namespace AstralOath.Client.Tests
                 }
                 else
                 {
-                    Click(VisibleRows(bag,"items").Single(m => m.name == item.instanceId),"select");
+                    Click(VisibleRows(bag,"items").Single(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId)),"select");
                     Click(bag,"apply");
                     Click(VisibleRows(browser,"targets")[0],"select");
                     Assert.That(browser.Require<GameText>("change").text,Does.Contain("→"));
@@ -1107,7 +1157,7 @@ namespace AstralOath.Client.Tests
                         Is.EqualTo((int.Parse(page.Require<GameText>("detailStat_attack").text) - int.Parse(initialAttack)).ToString()),
                         "The hero page must show the complete current bonus, including after replacing a weapon.");
                     Assert.That(page.Require<Image>("detailBonusArrow_attack").gameObject.activeInHierarchy,Is.True);
-                    Assert.That(weaponSlot.sprite.name,Is.EqualTo(trainingWeaponIcons[index]));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(weaponSlot.sprite),Is.EqualTo(trainingWeaponIcons[index]));
                 }
             }
             if (roster)
@@ -1116,7 +1166,7 @@ namespace AstralOath.Client.Tests
                 yield return Capture("equipment-equipped-hero-narrow",1040,960);
                 Click(page,"gearOpen_weapon");
                 Assert.That(single.Require<GameObject>("popup").activeInHierarchy, Is.True);
-                Assert.That(single.Require<Image>("popupPlate").sprite.name,Is.EqualTo("_box_equip_2"),
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(single.Require<Image>("popupPlate").sprite),Is.EqualTo("_box_equip_2"),
                     "The worn good-quality item must use its full native quality frame.");
                 yield return Capture("equipment-equipped-detail",1478,720);
                 Click(single,"popupRemove");
@@ -1154,9 +1204,9 @@ namespace AstralOath.Client.Tests
             priorScene = SceneManager.GetActiveScene();
             home = SceneManager.CreateScene("Artifact inventory test");
             SceneManager.SetActiveScene(home);
-            new GameObject("Inventory camera", typeof(Camera));
-            var canvas = new GameObject("Inventory canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            if (!EventSystem.current) new GameObject("Inventory events",typeof(EventSystem));
+            new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory camera"), typeof(Camera));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory canvas"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            if (!EventSystem.current) new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory events"),typeof(EventSystem));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -1211,7 +1261,7 @@ namespace AstralOath.Client.Tests
 
         private BindingMap FindWindow(string name) => !home.IsValid() || !home.isLoaded ? null : home.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<BindingMap>()).FirstOrDefault(map =>
-                map.gameObject.name == name || map.gameObject.name == name + "(Clone)");
+                map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private static void Click(BindingMap window, string key) => Click(window.Require<GameButton>(key), key);
 

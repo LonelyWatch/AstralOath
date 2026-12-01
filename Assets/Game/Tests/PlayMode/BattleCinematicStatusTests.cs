@@ -1,4 +1,11 @@
 #if UNITY_EDITOR
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -75,11 +82,11 @@ namespace AstralOath.Client.Tests
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
             var views = (IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation);
-            var units = roots.Single(x => x.name == "Units").transform;
+            var units = roots.Single(x => x.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var all = units.GetComponentsInChildren<BattlePreviewActor>();
-            var enemies = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>();
-            var spectator = all.Single(x => x.name == "Angelica [c1062]");
-            var spectatorMarker = map.transform.Find("Unit Status/Allies/" + spectator.transform.parent.name);
+            var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
+            var spectator = all.Single(x => x.name == global::AstralOath.Client.Core.NodeLabel.Format("Angelica [c1062]"));
+            var spectatorMarker = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/" + spectator.transform.parent.name));
             var camera = host.GetComponent<Canvas>().worldCamera;
             var background = (GameObject)typeof(BattleHudPreview).GetField("stageBackground", Private).GetValue(host);
             stage = new BattleCinematicStage(camera, null, background);
@@ -91,11 +98,11 @@ namespace AstralOath.Client.Tests
                 foreach (var actor in all)
                 {
                     string team = actor.transform.parent.parent.name;
-                    var marker = map.transform.Find("Unit Status/" + team + "/" + actor.transform.parent.name);
+                    var marker = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/" + team + "/" + actor.transform.parent.name));
                     if (!marker.gameObject.activeInHierarchy) continue;
                     object[] args = { "top", Vector3.zero };
                     Assert.That((bool)typeof(BattlePreviewActor).GetMethod("TryGetPresentationAnchor", Private).Invoke(actor, args), Is.True);
-                    var frame = (RectTransform)marker.Find("Frame");
+                    var frame = (RectTransform)marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame"));
                     var actual = RectTransformUtility.WorldToScreenPoint(camera, frame.TransformPoint(frame.rect.center));
                     var expected = (Vector2)camera.WorldToScreenPoint((Vector3)args[1]);
                     Assert.That(Vector2.Distance(actual, expected), Is.LessThan(2f), actor.name + " must remain aligned after the same camera render.");
@@ -103,7 +110,7 @@ namespace AstralOath.Client.Tests
             }
             foreach (string name in new[] { "Ras [c1001]", "Mercedes [c1005]" })
             {
-                var caster = all.Single(x => x.name == name);
+                var caster = all.Single(x => x.name == global::AstralOath.Client.Core.NodeLabel.Format(name));
                 stage.Begin(caster.transform, enemies.Select(x => x.transform).ToArray(), false);
                 bool offscreen = name == "Ras [c1001]";
                 PlayNode(offscreen
@@ -117,7 +124,7 @@ namespace AstralOath.Client.Tests
                     foreach (var enemy in enemies)
                     {
                         Assert.That(Body(enemy).enabled, Is.False);
-                        Assert.That(map.transform.Find("Unit Status/Enemies/" + enemy.transform.parent.name).gameObject.activeSelf, Is.False);
+                        Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/" + enemy.transform.parent.name)).gameObject.activeSelf, Is.False);
                     }
                     Capture(camera, "ras-layout-offscreen", Refresh, ValidateRenderedAnchors);
                     PlayNode("{'etty':'CAM','location':42,'time':200,'y':-50}");
@@ -127,7 +134,7 @@ namespace AstralOath.Client.Tests
                 foreach (var enemy in enemies)
                 {
                     Assert.That(Body(enemy).enabled, Is.True);
-                    Assert.That(map.transform.Find("Unit Status/Enemies/" + enemy.transform.parent.name).gameObject.activeSelf, Is.True);
+                    Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/" + enemy.transform.parent.name)).gameObject.activeSelf, Is.True);
                 }
                 stage.Reset(); Refresh();
                 Assert.That(Body(spectator).enabled, Is.True);
@@ -138,10 +145,10 @@ namespace AstralOath.Client.Tests
             // A dying unit keeps its status bar through the authored fade.
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { 2f });
             stage.Reset(); Refresh();
-            Assert.That(map.transform.Find("Unit Status/Enemies/" + enemies[0].transform.parent.name).gameObject.activeSelf, Is.False,
+            Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/" + enemies[0].transform.parent.name)).gameObject.activeSelf, Is.False,
                 "Restoring a cinematic mask cannot revive a defeated unit's status.");
             host.RestartBattle(); yield return null;
-            spectatorMarker = map.transform.Find("Unit Status/Allies/" + spectator.transform.parent.name);
+            spectatorMarker = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/" + spectator.transform.parent.name));
             Assert.That(spectatorMarker.gameObject.activeSelf, Is.True);
         }
     }

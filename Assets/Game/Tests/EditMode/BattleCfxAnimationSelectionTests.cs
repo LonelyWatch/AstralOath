@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -200,7 +201,7 @@ namespace AstralOath.Tests
             PrepareKenLettering(enemy, sourceFlag, out var node, out var actor);
             runtime.GetMethod("Effect", Private).Invoke(playback, new object[] { node, actor, Array.CreateInstance(actor.GetType(), 0) });
             runtime.GetMethod("Tick").Invoke(playback, new object[] { 1.2f });
-            var mesh = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "ken_nbg_tx");
+            var mesh = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("ken_nbg_tx"));
             Assert.That(mesh.sharedMesh.vertexCount, Is.GreaterThan(0));
             Assert.That(Math.Sign(mesh.transform.TransformVector(Vector3.right).x), Is.EqualTo(expectedSign),
                 "Ken's authored lettering must keep the same reading direction when the caster is on the right.");
@@ -210,7 +211,7 @@ namespace AstralOath.Tests
         [TestCase(false)]
         public void KenLetteringProjectionDuringSourceZoomPulse(bool confirmedLayer)
         {
-            var cameraObject = new GameObject("Ken pulse camera");
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Ken pulse camera"));
             owned.Add(cameraObject);
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
@@ -232,7 +233,7 @@ namespace AstralOath.Tests
             runtime.GetMethod("Tick").Invoke(playback, new object[] { .2f });
             runtime.GetMethod("Effect", Private).Invoke(playback, new object[] { node, actor, Array.CreateInstance(actor.GetType(), 0) });
             runtime.GetMethod("Tick").Invoke(playback, new object[] { 1.2f });
-            var mesh = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "ken_nbg_tx");
+            var mesh = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("ken_nbg_tx"));
             var vertex = Array.FindIndex(mesh.sharedMesh.colors32, c => c.a > 200);
             Assert.That(vertex, Is.GreaterThanOrEqualTo(0));
             Vector2 Project() => camera.WorldToViewportPoint(mesh.transform.TransformPoint(mesh.sharedMesh.vertices[vertex]));
@@ -274,7 +275,7 @@ namespace AstralOath.Tests
             documents.Add("effect/ken_skill_03_tx.cfx", JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(prefix +
                 "Effects/effect/ken_skill_03_tx.cfx.json").text));
             var actorType = Type.GetType(Module + ".BattlePreviewActor, " + Module, true);
-            var actorObject = new GameObject("Actor");
+            var actorObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor"));
             actorObject.transform.SetParent(root.transform, false);
             actor = actorObject.AddComponent(actorType);
             actorType.GetField("faceLeft", Private).SetValue(actor, enemy);
@@ -309,7 +310,7 @@ namespace AstralOath.Tests
             float facing = enemy ? -1f : 1f;
             Component Actor(float x, float y, bool otherTeam)
             {
-                var go = new GameObject("Actor");
+                var go = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor"));
                 go.transform.SetParent(root.transform,false);
                 go.transform.position = new Vector3(x*facing,y,0f);
                 var unit = go.AddComponent(actors);
@@ -334,7 +335,7 @@ namespace AstralOath.Tests
             recipients.SetValue(caster,0);
             runtime.GetMethod("Effect",Private).Invoke(playback,new object[]{node,caster,recipients});
             runtime.GetMethod("Tick").Invoke(playback,new object[]{.666f});
-            var layers = root.GetComponentsInChildren<MeshFilter>().Where(m => m.name == source).ToArray();
+            var layers = root.GetComponentsInChildren<MeshFilter>().Where(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format(source)).ToArray();
             Assert.That(layers.Length, Is.EqualTo(1));
             Assert.That(layers[0].sharedMesh.colors32.Any(c => c.a > 0), Is.True);
             Assert.That(layers[0].transform.parent.position.x, Is.EqualTo(-5f * facing).Within(.001f));
@@ -360,7 +361,7 @@ namespace AstralOath.Tests
             var actorType = Type.GetType(Module + ".BattlePreviewActor, " + Module, true);
             Component Actor(bool caster)
             {
-                var go = new GameObject(caster ? "Caster" : "Opponent");
+                var go = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(caster ? "Caster" : "Opponent"));
                 go.transform.SetParent(root.transform, false);
                 go.transform.position = Vector3.right * (caster == mirrored ? 4 : -4);
                 var actor = go.AddComponent(actorType);
@@ -374,7 +375,7 @@ namespace AstralOath.Tests
             recipients.SetValue(target, 0);
             runtime.GetMethod("Effect", Private).Invoke(playback, new object[] { node, target, recipients });
             runtime.GetMethod("Tick").Invoke(playback, new object[] { 1.6f });
-            var circle = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name == layer);
+            var circle = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format(layer));
             Assert.That(circle.sharedMesh.vertexCount, Is.GreaterThan(0));
             Assert.That(circle.transform.parent.position.x, Is.EqualTo((paired ? source : target).transform.position.x).Within(.001f));
         }
@@ -398,7 +399,7 @@ namespace AstralOath.Tests
                 string label = "dome" + index;
                 runtime.GetMethod("Spawn", Private).Invoke(playback, new object[] { "effect/" + label, parsed,
                     (Func<Vector3>)(() => Vector3.zero), null, 1f, Vector2.zero, 1f, false, null, false, false, false, null });
-                meshes.Add(root.GetComponentsInChildren<Transform>().Single(item => item.name == "Skill CFX " + label).GetComponentInChildren<MeshFilter>());
+                meshes.Add(root.GetComponentsInChildren<Transform>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Skill CFX " + label)).GetComponentInChildren<MeshFilter>());
             }
             runtime.GetMethod("Tick").Invoke(playback, new object[] { 2.55f });
             var mesh = meshes[0].sharedMesh;
@@ -437,7 +438,7 @@ namespace AstralOath.Tests
                     Mathf.Abs(item.bounds.min.y), Mathf.Abs(item.bounds.max.y));
                 item.enabled = false;
             }
-            var cameraObject = new GameObject("CFX frame"); cameraObject.transform.SetParent(root.transform, false);
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CFX frame")); cameraObject.transform.SetParent(root.transform, false);
             var camera = cameraObject.AddComponent<Camera>();
             camera.transform.position = new Vector3(0, 0, -20);
             camera.orthographic = true; camera.orthographicSize = 1.05f * extent; camera.aspect = 1f;
@@ -490,7 +491,7 @@ namespace AstralOath.Tests
             var textures = (Dictionary<string, Texture2D>)runtime.GetProperty("textures", Private).GetValue(playback);
             textures.Add("particle/pati_01.sct", texture);
             var particleRuntime = runtime.Assembly.GetType(Module + ".BattleHudParticles", true);
-            var referenceRoot = new GameObject("Source burst"); referenceRoot.transform.SetParent(root.transform);
+            var referenceRoot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source burst")); referenceRoot.transform.SetParent(root.transform);
             using var reference = (IDisposable)Activator.CreateInstance(particleRuntime, definition, textures,
                 referenceRoot.transform, Vector2.zero, .01f, 55);
             particleRuntime.GetMethod("Play").Invoke(reference, null);
@@ -527,8 +528,8 @@ namespace AstralOath.Tests
         {
             runtime = Type.GetType(Module + ".BattleSkillPresentation, " + Module, true);
             var assetType = Type.GetType(Module + ".BattleSkillPresentationAsset, " + Module, true);
-            root = new GameObject("CFX selection fixture");
-            group = new GameObject("CFX group"); group.transform.SetParent(root.transform, false);
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CFX selection fixture"));
+            group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CFX group")); group.transform.SetParent(root.transform, false);
             if (!atlas) { atlas = new TextAsset(SkeletonPlayerTests.Atlas); owned.Add(atlas); }
             if (!texture) { texture = new Texture2D(16, 16); owned.Add(texture); }
             var asset = Activator.CreateInstance(assetType);

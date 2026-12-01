@@ -56,7 +56,7 @@ namespace AstralOath.Client.BattleScene
                     var position = new Vector3(SlotX[i], i < 6 ? 44f : 44.0599f, 0f) * CanvasPixelsPerSourcePixel;
                     var player = factory.Create(source, root.transform);
                     slots[i] = new Slot(player);
-                    player.Root.name = "Soul " + (i + 1);
+                    player.Root.name = global::AstralOath.Client.Core.NodeLabel.Format("Soul " + (i + 1));
                     player.Root.transform.localPosition = position;
                     var renderer = player.Root.GetComponent<MeshRenderer>();
                     renderer.sortingLayerID = canvas.sortingLayerID;
@@ -66,7 +66,7 @@ namespace AstralOath.Client.BattleScene
                         new Vector2(0, 30f), scale, renderer.sortingOrder);
                     player.Root.SetActive(false);
 
-                    var consumeAnchor = new GameObject("Soul Consume " + (i + 1));
+                    var consumeAnchor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Soul Consume " + (i + 1)));
                     consumeAnchor.layer = consumptionRoot.layer;
                     consumeAnchor.transform.SetParent(consumptionRoot.transform, false);
                     consumeAnchor.transform.localPosition = position;
@@ -133,7 +133,7 @@ namespace AstralOath.Client.BattleScene
 
         private static GameObject CreateAnchor(string name, Transform parent)
         {
-            var anchor = new GameObject(name, typeof(RectTransform));
+            var anchor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform));
             anchor.layer = parent.gameObject.layer;
             var rect = (RectTransform)anchor.transform;
             rect.SetParent(parent, false);

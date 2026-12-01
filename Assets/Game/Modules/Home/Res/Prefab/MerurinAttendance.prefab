@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5595058257525982177}
   - component: {fileID: 5624968775404261221}
   m_Layer: 0
-  m_Name: Consecutive logins
+  m_Name: ConsecutiveLogins
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 1881073600931933469}
   - component: {fileID: 2038712598275403188}
   m_Layer: 0
-  m_Name: Daily rule
+  m_Name: DailyRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -279,7 +279,7 @@ GameObject:
   - component: {fileID: 7148399448072884712}
   - component: {fileID: 5674794214547752729}
   m_Layer: 0
-  m_Name: Calendar composition
+  m_Name: CalendarComposition
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -337,7 +337,7 @@ GameObject:
   - component: {fileID: 1177258691799001799}
   - component: {fileID: 1700182046602231922}
   m_Layer: 0
-  m_Name: Lobby shade
+  m_Name: LobbyShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -412,7 +412,7 @@ GameObject:
   - component: {fileID: 1455166640603733348}
   - component: {fileID: 4890015167525514612}
   m_Layer: 0
-  m_Name: Original calendar paper
+  m_Name: OriginaCalendPapD585
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -517,7 +517,7 @@ GameObject:
   - component: {fileID: 436970839942399682}
   - component: {fileID: 3741718225236917919}
   m_Layer: 0
-  m_Name: Source dim
+  m_Name: SourceDim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -592,7 +592,7 @@ GameObject:
   - component: {fileID: 3769694026635862265}
   - component: {fileID: 8185506966007262466}
   m_Layer: 0
-  m_Name: Summary separator
+  m_Name: SummarySeparator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -789,7 +789,7 @@ GameObject:
   - component: {fileID: 8121997063940958550}
   - component: {fileID: 6326576592601585778}
   m_Layer: 0
-  m_Name: Courier lower shade
+  m_Name: CourierLowerShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -936,7 +936,7 @@ GameObject:
   - component: {fileID: 3468422107800707378}
   - component: {fileID: 5521110076351651218}
   m_Layer: 0
-  m_Name: Calendar claim light
+  m_Name: CalendarClaimLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1003,7 +1003,7 @@ GameObject:
   - component: {fileID: 1228507224629547186}
   - component: {fileID: 366919228792737229}
   m_Layer: 0
-  m_Name: Rewards received
+  m_Name: RewardsReceived
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1137,7 +1137,7 @@ GameObject:
   - component: {fileID: 1916109108077929617}
   - component: {fileID: 2879287642756143352}
   m_Layer: 0
-  m_Name: Calendar paper occlusion
+  m_Name: CalendPapOcclusi0036
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1424,7 +1424,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 2
+      value: Day2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1537,7 +1537,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 4
+      value: Day4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1650,7 +1650,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 14
+      value: Day14
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1763,7 +1763,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 10
+      value: Day10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1876,7 +1876,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 27
+      value: Day27
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1989,7 +1989,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 1
+      value: Day1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2102,7 +2102,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 12
+      value: Day12
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2360,7 +2360,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 28
+      value: Day28
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2473,7 +2473,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 16
+      value: Day16
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2586,7 +2586,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 25
+      value: Day25
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2699,7 +2699,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 21
+      value: Day21
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2812,7 +2812,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 3
+      value: Day3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2925,7 +2925,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 5
+      value: Day5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3038,7 +3038,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 24
+      value: Day24
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3151,7 +3151,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 9
+      value: Day9
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3264,7 +3264,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 15
+      value: Day15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3377,7 +3377,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 11
+      value: Day11
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3490,7 +3490,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 8
+      value: Day8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3603,7 +3603,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 18
+      value: Day18
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3716,7 +3716,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 6
+      value: Day6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3829,7 +3829,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 22
+      value: Day22
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3942,7 +3942,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 13
+      value: Day13
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4055,7 +4055,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 7
+      value: Day7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4168,7 +4168,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 23
+      value: Day23
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4281,7 +4281,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 20
+      value: Day20
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4394,7 +4394,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 26
+      value: Day26
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4507,7 +4507,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 17
+      value: Day17
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4620,7 +4620,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5346510331409731130, guid: 304c828d12135624687e1b251d0dae3a, type: 3}
       propertyPath: m_Name
-      value: Day 19
+      value: Day19
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

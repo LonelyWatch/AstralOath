@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
@@ -76,7 +77,7 @@ namespace AstralOath.Editor
             var placeholder = slot.Require<Image>("placeholder");
             var badge = slot.Require<BindingMap>("badge");
             // The equipment-only generator can also run against a previously generated inventory.
-            var existing = root.Find("Worn equipment");
+            var existing = root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Worn equipment"));
             if (existing) Object.DestroyImmediate(existing.gameObject);
             var holder = Area(root, "Worn equipment", 0, 0, 1, 1);
             holder.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
@@ -118,7 +119,7 @@ namespace AstralOath.Editor
         private static BindingMap InstantiateEquipmentSlot(RectTransform parent, string name, Sprite frame, Sprite placeholder)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(EquipmentSlotPrefabPath), parent);
-            instance.name = name;
+            instance.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             var bindings = instance.GetComponent<BindingMap>();
             var plate = bindings.Require<Image>("frame");
             var symbol = bindings.Require<Image>("placeholder");

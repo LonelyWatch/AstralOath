@@ -1,3 +1,4 @@
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace AstralOath.Client.Tests
         [SetUp]
         public void SetUp()
         {
-            root = new GameObject("Actor source cache regression");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Actor source cache regression"));
             root.SetActive(false);
             string json = SkeletonPlayerTests.Json("2.1.25").Replace("\"move\"", "\"idle\"");
             ras = new TextAsset(json) { name = "Ras source" };
@@ -116,7 +117,7 @@ namespace AstralOath.Client.Tests
         public void SeparateScenesKeepIndependentSourceLifetimes()
         {
             var foreignScene = EditorSceneManager.NewPreviewScene();
-            var foreignRoot = new GameObject("Independent battle owner");
+            var foreignRoot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Independent battle owner"));
             foreignRoot.SetActive(false);
             SceneManager.MoveGameObjectToScene(foreignRoot, foreignScene);
             Component foreign = null;
@@ -197,7 +198,7 @@ namespace AstralOath.Client.Tests
 
         private Component Create(TextAsset source)
         {
-            var gameObject = new GameObject(source.name);
+            var gameObject = new GameObject(global::AstralOath.Client.Common.SourceAssetKey.Of(source));
             gameObject.transform.SetParent(root.transform, false);
             var actor = gameObject.AddComponent(ActorType);
             ActorType.GetField("skeleton", Private).SetValue(actor, source);

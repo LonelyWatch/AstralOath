@@ -48,7 +48,7 @@ namespace AstralOath.Client.CharacterLab
             Stop(id);
             var shader=Resources.Load<Shader>("CharacterLabUnlit");
             if(!shader){report("Missing DARK shader");return;}
-            var root=new GameObject("DARK "+id,typeof(MeshFilter),typeof(MeshRenderer));
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("DARK "+id),typeof(MeshFilter),typeof(MeshRenderer));
             root.transform.SetParent(context.PreviewCamera.transform,false);
             // Source layer codes are retained; only the explicit lab preview selects a depth.
             root.transform.localPosition=new Vector3(0,0,N(node,"globalZ",-1)<0?12:2);

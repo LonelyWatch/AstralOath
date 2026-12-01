@@ -52,7 +52,7 @@ namespace AstralOath.Client.Home
                 {
                     var row = Object.Instantiate(view.Row, view.Candidates.content, false);
                     instances.Add(row);
-                    row.name = item.instanceId;
+                    row.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
                     var map = row.GetComponent<BindingMap>();
                     bindCard(new EquipmentItemCardBinder(map.Require<BindingMap>("card")), item);
                     var icon = map.Require<Image>("statIcon");

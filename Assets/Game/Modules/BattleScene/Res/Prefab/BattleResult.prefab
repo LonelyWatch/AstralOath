@@ -313,7 +313,7 @@ GameObject:
   - component: {fileID: 6067733360605291933}
   - component: {fileID: 6132585732967102610}
   m_Layer: 0
-  m_Name: confirm
+  m_Name: Confirm1A81
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -723,7 +723,7 @@ GameObject:
   - component: {fileID: 5399348117265434108}
   - component: {fileID: 469547619654189006}
   m_Layer: 0
-  m_Name: Title Divider
+  m_Name: TitleDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -797,7 +797,7 @@ GameObject:
   - component: {fileID: 6348425109047987687}
   - component: {fileID: 2717255339706742524}
   m_Layer: 0
-  m_Name: Statistics Clip
+  m_Name: StatisticsClip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -856,7 +856,7 @@ GameObject:
   - component: {fileID: 766071214593711697}
   - component: {fileID: 792339789889344629}
   m_Layer: 0
-  m_Name: Rail Border
+  m_Name: RailBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1058,7 +1058,7 @@ GameObject:
   - component: {fileID: 6730056706163399473}
   - component: {fileID: 3172372298475345801}
   m_Layer: 0
-  m_Name: details
+  m_Name: DetailsE05A
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1534,7 +1534,7 @@ GameObject:
   m_Component:
   - component: {fileID: 161907720450519951}
   m_Layer: 0
-  m_Name: Hero 2
+  m_Name: Hero2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1574,7 +1574,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3244854742476652066}
   m_Layer: 0
-  m_Name: Hero 3
+  m_Name: Hero3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1973,7 +1973,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6833413655008810969}
   m_Layer: 0
-  m_Name: Hero 1
+  m_Name: Hero1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2016,7 +2016,7 @@ GameObject:
   - component: {fileID: 216572854404780043}
   - component: {fileID: 3748308714259601984}
   m_Layer: 0
-  m_Name: Tab 0
+  m_Name: Tab0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2216,7 +2216,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5860263377001906333}
   m_Layer: 0
-  m_Name: Hero 0
+  m_Name: Hero0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2293,7 +2293,7 @@ GameObject:
   - component: {fileID: 4082584844202330698}
   - component: {fileID: 4957475592478355167}
   m_Layer: 0
-  m_Name: Grid 1
+  m_Name: Grid1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2443,7 +2443,7 @@ GameObject:
   - component: {fileID: 4827064429942138900}
   - component: {fileID: 5541286842521516957}
   m_Layer: 0
-  m_Name: Grid 3
+  m_Name: Grid3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2653,7 +2653,7 @@ GameObject:
   - component: {fileID: 7951585454090830959}
   - component: {fileID: 8281826196571746236}
   m_Layer: 0
-  m_Name: Tab 2
+  m_Name: Tab2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2780,7 +2780,7 @@ GameObject:
   - component: {fileID: 1316293827270738437}
   - component: {fileID: 7651867768299956385}
   m_Layer: 0
-  m_Name: Statistics Vignette
+  m_Name: StatisticsVignette
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2989,7 +2989,7 @@ GameObject:
   - component: {fileID: 6345636901728408061}
   - component: {fileID: 2599822734309883878}
   m_Layer: 0
-  m_Name: Emblem Band
+  m_Name: EmblemBand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3139,7 +3139,7 @@ GameObject:
   - component: {fileID: 6361433397398111044}
   - component: {fileID: 6433158310831884568}
   m_Layer: 0
-  m_Name: Friendship Rail
+  m_Name: FriendshipRail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3482,7 +3482,7 @@ GameObject:
   - component: {fileID: 7517401375178863029}
   - component: {fileID: 1642768594436063856}
   m_Layer: 0
-  m_Name: Portrait Rail Shade
+  m_Name: PortraitRailShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3782,7 +3782,7 @@ GameObject:
   - component: {fileID: 522485166614095058}
   - component: {fileID: 2657691118732951311}
   m_Layer: 0
-  m_Name: Grid 0
+  m_Name: Grid0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4141,7 +4141,7 @@ GameObject:
   - component: {fileID: 6950723421935240970}
   - component: {fileID: 8050359081214500836}
   m_Layer: 0
-  m_Name: Grid 2
+  m_Name: Grid2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4877,7 +4877,7 @@ GameObject:
   - component: {fileID: 2059244961572369622}
   - component: {fileID: 4200998487647379957}
   m_Layer: 0
-  m_Name: Close Icon
+  m_Name: CloseIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4952,7 +4952,7 @@ GameObject:
   - component: {fileID: 4750185871206454324}
   - component: {fileID: 787792529979404773}
   m_Layer: 0
-  m_Name: Close Label
+  m_Name: CloseLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5221,7 +5221,7 @@ GameObject:
   - component: {fileID: 8301577922169159421}
   - component: {fileID: 6723801459241596741}
   m_Layer: 0
-  m_Name: Tab 1
+  m_Name: Tab1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5426,7 +5426,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 6
+      value: HeroStatistics6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5539,7 +5539,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 0
+      value: HeroStatistics0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5652,7 +5652,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 2
+      value: HeroStatistics2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5765,7 +5765,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 3
+      value: HeroStatistics3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5878,7 +5878,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 1
+      value: HeroStatistics1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5991,7 +5991,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 4
+      value: HeroStatistics4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6104,7 +6104,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 7
+      value: HeroStatistics7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6217,7 +6217,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8814706389197602857, guid: b000a964f798fbf4cb3938256dd38a38, type: 3}
       propertyPath: m_Name
-      value: Hero Statistics 5
+      value: HeroStatistics5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using AstralOath.Client.Common;
@@ -36,7 +37,7 @@ namespace AstralOath.Client.Tests
                 binder.Set(false, 15);
                 var label = map.Require<GameText>("label");
                 var font = label.font;
-                Assert.That(AssetDatabase.GetAssetPath(font), Is.EqualTo("Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset"));
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(font)), Is.EqualTo("Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset"));
                 Assert.That(font.faceInfo.pointSize, Is.EqualTo(34));
                 Assert.That(label.fontSharedMaterial.shader.name, Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
                 Assert.That(label.geometrySortingOrder, Is.EqualTo(VertexSortingOrder.Reverse),
@@ -90,12 +91,12 @@ namespace AstralOath.Client.Tests
             });
         }
 
-        private static bool IsSourceGlyph(Image image) => image.sprite && image.sprite.name.StartsWith("itxt_num", StringComparison.Ordinal);
+        private static bool IsSourceGlyph(Image image) => image.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite).StartsWith("itxt_num", StringComparison.Ordinal);
 
         private static void WithBadge(Action<BindingMap, NotificationBadgeBinder> check)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/NotificationBadge.prefab");
-            var canvas = new GameObject("Badge bitmap text", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Badge bitmap text"), typeof(RectTransform), typeof(Canvas));
             var instance = Object.Instantiate(prefab, canvas.transform, false);
             try
             {

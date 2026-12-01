@@ -104,7 +104,7 @@ namespace AstralOath.Client.Home
 
         public void Stop()
         {
-            enabled = false;
+            if (this) enabled = false;
             RevealStamp();
             origin = null;
             reader?.Dispose();

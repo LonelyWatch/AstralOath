@@ -1,0 +1,7 @@
+# Core
+
+Core 提供绑定生命周期、资源接口、窗口协调和项目节点名称边界，不引用业务模块。骨骼播放位于独立 Skeletons 程序集；它只通过 Core 的 `NodeLabel` 规范自建层级标签，不改变原版骨骼、动画或图集内部身份。
+
+`NodeLabel.Format/Path/Original` 使用 `Resources/NodeLabels.json` 的持久映射；SubsystemRegistration 清空缓存。相同原名在各生成器和运行时入口产生同一规范名，BindingMap key 不改。动态身份只能格式化后成对比较，不能依赖 Original 反解未知 GUID。原节点、规范节点及 C# View 精确保留表随命名迁移同步，见 [ADR018](../../../Docs/Architecture/Adr/ResourceNaming.md)。
+
+本轮 NodeLabel 26项、来源桥接集中59项已通过；真实运行时两张表和项目路径表另有完整数据校验，物理迁移及最终 Player 状态见 [实施记录](../../../Docs/Plans/UiNameRepair.md)。

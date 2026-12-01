@@ -1,26 +1,28 @@
 # Arena
 
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
 ## 2026-12-01 公共英雄数字与提示修订
 
 普通竞技场、首通阵容和两药候选共用的 `HeroLevelBadge` 改为 `value(GameText)` 与两参 `HeroLevelBadgeBinder.Show`；小徽标仍显示 `01`。模拟战队伍槽保留 levelRoot 外壳，用 `levelValue(GameText)` 显示原不补零的等级。模拟战宽卡的速度和持有英雄宽卡的战力分别使用公共卡的 speed/power 文本，保留原格式、透明边和布局步距，不再读取 speed0..2、power0..6 或数字 Image 库。两份位图字体材质使用 Common `SourceBitmapNumber`，只包装原 UI pass 并补 TMP 元数据；四个 UI 裁切变体由 SourceTextVariants 保留。MAX、星图、段位图标与倒计时演出不作数字字体替换。
 
-英雄详情、两药与战斗的技能提示由热更 `InspectionPanel` 复用 AOT 卡片排版，主卡竖向中心对齐技能中心，关联说明整体避让安全区。相关预制/生成器与运行时必须同批更新；Common AOT 合同改变要求新母包，不能向旧 R52 母包直接下发这组新预制。依据见[本轮计划](../../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)，截图、失败/修后回执与新母包构建状态见 [R60 交付](../../../../docs/delivery/2026-12-01-r60-ui-followup.md)。当前新母包待构建，不称本轮 Player 已通过。
+英雄详情、两药与战斗的技能提示由热更 `InspectionPanel` 复用 AOT 卡片排版，主卡竖向中心对齐技能中心，关联说明整体避让安全区。相关预制/生成器与运行时必须同批更新；Common AOT 合同改变要求新母包，不能向旧 R52 母包直接下发这组新预制。依据见[本轮计划](../../../../Docs/Plans/HeroUiEntryFollowup.md)，截图、失败/修后回执与新母包构建状态见 [R60 交付](../../../../Docs/Delivery/R60UiFollowup.md)。当前新母包待构建，不称本轮 Player 已通过。
 
-R59 签名包再生成目录/编队预制以同步共用控件引用，继续使用原有 GUID。签名来源使用实际隔离编辑器工程；48 项完整图形回归含目录刷新、权威钱包和英雄列表，原 R52 入口已升级 R59，Windows 胜利、失败与开场战败实际通过，原生钱包与页内数字比对一致；[本轮回执与残差](../../../../docs/delivery/2026-12-01-r59-ui-review.md)。
+R59 签名包再生成目录/编队预制以同步共用控件引用，继续使用原有 GUID。签名来源使用实际隔离编辑器工程；48 项完整图形回归含目录刷新、权威钱包和英雄列表，原 R52 入口已升级 R59，Windows 胜利、失败与开场战败实际通过，原生钱包与页内数字比对一致；[本轮回执与残差](../../../../Docs/Delivery/R59UiReview.md)。
 
 立绘合成着色器支持用两层有色渐变的原始透明度，还原 sRGB 前景。背包的两种灵药在人物材质上启用 `SOURCE_GAMMA_RAMPS`；竞技场选禁沿用现有材质。渐变贴图、颜色、位置均由使用它的窗口传入。[两药对照与像素测量](../Home/README.md#背包图鉴与签到的弹板交互)
 
-R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `AccountHeader.prefab`，标题及帮助使用同一生成辅助方法。顶栏图标、货币字基线和内距在 2464×1200 的原片有效画幅下复核。备战的标题变化随 `ArenaTower.prefab` 重生成，既有预制 GUID 保留。[逐页顶栏与状态对照](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html#header-tower)
+R57 的普通竞技场目录、备战和模拟战目录继续嵌套 Home 的 `AccountHeader.prefab`，标题及帮助使用同一生成辅助方法。顶栏图标、货币字基线和内距在 2464×1200 的原片有效画幅下复核。备战的标题变化随 `ArenaTower.prefab` 重生成，既有预制 GUID 保留。[逐页顶栏与状态对照](../../../../Docs/Delivery/N20261130HGroAArB3F6.html#header-tower)
 
-[R56 竞技场与战后统计截图](../../../../docs/delivery/2026-11-30-hero-growth-and-arena.html#battle)收录了原片和工程中的开窗、关窗与三个统计页签。可对照内容出现的时序、板框和图表占比。
+[R56 竞技场与战后统计截图](../../../../Docs/Delivery/N20261130HGroAArB3F6.html#battle)收录了原片和工程中的开窗、关窗与三个统计页签。可对照内容出现的时序、板框和图表占比。
 
 关卡列表按服务端返回的每个防守英雄显示实际星级和等级，角色详情复用通用英雄面板。攻方备战战力读取该实例的实际觉醒，开场以服务端冻结的阵容为准。[百关配置](../../../../Config/ArenaTower/README.md)
 
-竞技场关卡的入口复用模拟战目录外壳。中央按原版 34 秒画面显示三行，100 关使用滚动行复用；公开的关卡只能按已有解锁进度挑战。备战目录支持按名字搜索持有英雄。首通放大镜只展示已经冻结的双方阵容。参见[原版、修前与对照标尺](../../../../docs/development/arena-tower-visual-revision.md)。
+竞技场关卡的入口复用模拟战目录外壳。中央按原版 34 秒画面显示三行，100 关使用滚动行复用；公开的关卡只能按已有解锁进度挑战。备战目录支持按名字搜索持有英雄。首通放大镜只展示已经冻结的双方阵容。参见[原版、修前与对照标尺](../../../../Docs/Development/AreTowVisuRevisi3138.md)。
 
 固定防守关卡使用 `ArenaTower.prefab` / `ArenaTower` / `ArenaTowerBinder`。参考本次用户录像 02:11 交战对手列表及 03:26 左右对阵编队、04:29 攻击指南；首通阵容页按用户要求显示个人队伍，项目将中栏换为固定可滚动百关，打开时滚动到当前关（通完后到最后一关）。选关、组队、首通阵容查看和侧栏使用独立作用域；对战记录先保留第三项，商店、模拟战及进入战场由 Foundation 组合。详见 [服务端接口、阵容和奖励](../../../../Server/Host/ArenaTower/README.md)。
 
-编队背景取自 `Res/Textures/Tower/base_pvp.png`，双方阵型地板取自 `Res/Textures/Draft/hero_config_*.png`，中央使用已有的 `_battle_pvp_icon_vs.png`。两侧模型、持有英雄目录的卡绘和星星分别复用 `Configs/ArenaDraftArt.asset` 和 `Res/Textures/Draft/TeamBadges/cm_icon_star_j.png`。首通放大镜按服务器记录显示当时双方阵容，使用居中固定尺寸的通用样式底板。按钮沿用通用反馈。
+编队背景取自 `Res/Textures/Tower/BasePvp.png`，双方阵型地板取自 `Res/Textures/Draft/hero_config_*.png`，中央使用已有的 `_battle_pvp_icon_vs.png`。两侧模型、持有英雄目录的卡绘和星星分别复用 `Configs/ArenaDraftArt.asset` 和 `Res/Textures/Draft/TeamBadges/CmIconStarJ.png`。首通放大镜按服务器记录显示当时双方阵容，使用居中固定尺寸的通用样式底板。按钮沿用通用反馈。
 
 PlayMode 用例 `ArenaTowerPageTests.ScrollsToCurrentStageAndRoutesClearTeamAndOwnedFormationIndependently` 从相同的 100 关运行表载入，构造已过第 54 关的账号状态，核对第 55 关位于视口、上下关权限、首通阵容、可编辑出战队伍与三个侧栏入口。设置 `ASTRAL_TOWER_CAPTURE_DIR` 为 D 盘目录可在带图形设备的 Editor 中输出关卡列表、首通阵容、对阵编队三张受控图。三张图采用测试账号及回调，真实账号进度、奖励和重启恢复在 Server 测试中独立验收。
 
@@ -36,41 +38,41 @@ PlayMode 用例 `ArenaTowerPageTests.ScrollsToCurrentStageAndRoutesClearTeamAndO
 
 新增真实传输边界回归 `Tests/PlayMode/ArenaConnectionTests.cs`，通过注入 `HttpMessageHandler` 门控并发请求，覆盖8个Bearer仅一次建立、首次503后重试、取消等待者、取消创建者后重试、owner取消及Dispose在途竞态。协调者实际修前RED6项2过4失败：请求数分别8/2/4，Dispose抛 `ArenaRequestException unavailable`；修后PlayMode联合GREEN27/27、0跳过，其中新增6/6，并包含ArenaDirectory、HomeStartup、ChatBinder及ProfileBinder既有回归。实际回执位于 `.artifacts/home-social-visual-fix/arena-connection-red46.xml/.log` 与 `arena-connection-green46.xml/.log`。R46原生冷启动日志和签名交付仍待协调者执行，不将Editor检查称为原生或已分发通过。本项是连接行为修复，无新增视觉或音效。
 
-共享中文目录`Configs/arena-zh-hans.json`本轮新增`home.gear.combatPower`与`home.gear.manageChangeSummary`，供Home换装战力确认使用；Arena选禁与战斗流程没有因此变更。原版布局、项目CP规则及验收边界见[装备复核](../../../../docs/delivery/2026-11-26-equipment-followup.md)。
+共享中文目录`Configs/ArenaZhHans.json`本轮新增`home.gear.combatPower`与`home.gear.manageChangeSummary`，供Home换装战力确认使用；Arena选禁与战斗流程没有因此变更。原版布局、项目CP规则及验收边界见[装备复核](../../../../Docs/Delivery/EquipmentFollowup.md)。
 
-共用 `arena-zh-hans.json` 新增普通装备强化、结果返粉及开发GM各部位强化材料的稳定中文key，供Home/Foundation使用；竞技场规则未改。[强化实现与边界](../../../../docs/development/equipment-enhancement.md)
+共用 `arena-zh-hans.json` 新增普通装备强化、结果返粉及开发GM各部位强化材料的稳定中文key，供Home/Foundation使用；竞技场规则未改。[强化实现与边界](../../../../Docs/Development/EquipmentEnhancement.md)
 
-主页共用的简中文案表 `Configs/arena-zh-hans.json` 补齐装备套装效果、管理页主副能力值和英雄搜索提示；本轮仅调整这些 Home 使用的文案，不改变竞技场权威规则。[原素材复核](../../../../docs/development/ui-material-reference.md)
+主页共用的简中文案表 `Configs/ArenaZhHans.json` 补齐装备套装效果、管理页主副能力值和英雄搜索提示；本轮仅调整这些 Home 使用的文案，不改变竞技场权威规则。[原素材复核](../../../../Docs/Development/UiMaterialReference.md)
 
-预禁确认的短闪只跟随当次被点击的头像，镜像头像直接更新禁用标记，避免大面积白光覆盖邻格。原帧、运行截图和验证范围见 [本轮复核](../../../../docs/delivery/2026-11-23-equipment-battle-review.md)。
+预禁确认的短闪只跟随当次被点击的头像，镜像头像直接更新禁用标记，避免大面积白光覆盖邻格。原帧、运行截图和验证范围见 [本轮复核](../../../../Docs/Delivery/EquipBattleRevieD89B.md)。
 
-选人立绘、阵型模型和预禁展示的离屏目标跟随画布上的实际像素。双人预禁按每张 4K 像素面积限制内存，完成过渡后释放隐藏立绘。[显示尺寸、原帧及验证](../../../../docs/delivery/2026-11-22-client-image-quality.md)
+选人立绘、阵型模型和预禁展示的离屏目标跟随画布上的实际像素。双人预禁按每张 4K 像素面积限制内存，完成过渡后释放隐藏立绘。[显示尺寸、原帧及验证](../../../../Docs/Delivery/ClientImageQuality.md)
 
-选禁切换时，Windows 房间事件流的读取可能以三层异常结束。房间已关闭时按生命周期取消读取，仍在房间时走现有的事件游标续接。两条分支分别用原生日志的异常链回归。[复现与验证](../../../../docs/delivery/2026-11-22-battle-followup.md)
+选禁切换时，Windows 房间事件流的读取可能以三层异常结束。房间已关闭时按生命周期取消读取，仍在房间时走现有的事件游标续接。两条分支分别用原生日志的异常链回归。[复现与验证](../../../../Docs/Delivery/BattleFollowup.md)
 
 共享中文词表包含开发版 GM 窗口的资源、库存、诊断和错误提示键，窗口与网络调用由 FoundationDemo 持有。
 
-房间事件流和选禁请求按请求生命周期处理 Windows 套接字中止。离房取消会退出等待，活跃房间的传输故障进入重连并补消息。选人卡条与英雄页共用跨卡音效。[原声核对](../../../../docs/development/roster-scroll-audio.md)
+房间事件流和选禁请求按请求生命周期处理 Windows 套接字中止。离房取消会退出等待，活跃房间的传输故障进入重连并补消息。选人卡条与英雄页共用跨卡音效。[原声核对](../../../../Docs/Development/RosterScrollAudio.md)
 
-与 Home 共用的中文资源 `Configs/arena-zh-hans.json` 提供神器配戴、筛选、容量上限、技能等级及已收录神器的背景短述。装备页的操作不触发竞技场流程。
+与 Home 共用的中文资源 `Configs/ArenaZhHans.json` 提供神器配戴、筛选、容量上限、技能等级及已收录神器的背景短述。装备页的操作不触发竞技场流程。
 
 普通训练装的描述按模板 ID 存在 `home.gear.description.*`，由背包、配戴和管理详情共用。七件训练装使用本项目文案，切换同部位的两把武器也会更新描述。
 
-首页装备背包、单槽配戴和管理页沿用本模块的中文词库 `Configs/arena-zh-hans.json`。单槽区分「配戴中」「选择中」和两种空状态，管理页使用「当前属性」「预览属性」「更换装备」。各状态与录屏的对应关系见[装备界面参考](../../../../docs/development/equipment-ui-reference.md)。
+首页装备背包、单槽配戴和管理页沿用本模块的中文词库 `Configs/ArenaZhHans.json`。单槽区分「配戴中」「选择中」和两种空状态，管理页使用「当前属性」「预览属性」「更换装备」。各状态与录屏的对应关系见[装备界面参考](../../../../Docs/Development/EquipmentUiReference.md)。
 
-与主页共用的简体中文表 `Configs/arena-zh-hans.json` 中，`home.gear.*` 用于英雄装备槽、背包筛选、穿脱确认和库存冲突提示。[主页装备界面](../Home/README.md)
+与主页共用的简体中文表 `Configs/ArenaZhHans.json` 中，`home.gear.*` 用于英雄装备槽、背包筛选、穿脱确认和库存冲突提示。[主页装备界面](../Home/README.md)
 
-预禁头像的五个叠加粒子发射器沿用原素材的源透明度混合。落章初始仍可宽幅闪白，之后白芯收缩，红色斜杠显现。主列表和最近选择均按最终画面中头像及邻位的覆盖率回归。[录像逐帧对照](../../../../docs/delivery/2026-11-21-preban-flash-r24.md)
+预禁头像的五个叠加粒子发射器沿用原素材的源透明度混合。落章初始仍可宽幅闪白，之后白芯收缩，红色斜杠显现。主列表和最近选择均按最终画面中头像及邻位的覆盖率回归。[录像逐帧对照](../../../../Docs/Delivery/PrebanFlashR24.md)
 
-预禁英雄的选择效果读取原包 `ui_pre_banned.cfx`，主列表、最近选择使用同一落章和三层粒子。底部头像显示已选阵容。全屏揭示期间两半立绘向相反方向连续移动，每组间隔 28 个录像帧，中央印章贯穿两组。战斗场景预载从揭示结束后开始。卡片列表共用底板投影，选人槽的横头像按原图高度对齐，可容纳薇薇安较宽的透明留白。[录像与验收](../../../../docs/delivery/2026-11-21-battle-and-summon-r23.md)
+预禁英雄的选择效果读取原包 `ui_pre_banned.cfx`，主列表、最近选择使用同一落章和三层粒子。底部头像显示已选阵容。全屏揭示期间两半立绘向相反方向连续移动，每组间隔 28 个录像帧，中央印章贯穿两组。战斗场景预载从揭示结束后开始。卡片列表共用底板投影，选人槽的横头像按原图高度对齐，可容纳薇薇安较宽的透明留白。[录像与验收](../../../../Docs/Delivery/BattleAndSummonR23.md)
 
-模拟战选人期间，己方行动点亮左侧蓝弧，对方行动点亮右侧红弧，另一侧露出暗金属框。换手时切边，同方连续选人或切换预览会接着当前亮暗周期播放。卡槽确认闪光有独立的生命周期。右侧目录与英雄详情共用卡片排列及吸附行为。[原版画面及复现](../../../../docs/development/arena-draft.md#角色滑条与引导光复核)
+模拟战选人期间，己方行动点亮左侧蓝弧，对方行动点亮右侧红弧，另一侧露出暗金属框。换手时切边，同方连续选人或切换预览会接着当前亮暗周期播放。卡槽确认闪光有独立的生命周期。右侧目录与英雄详情共用卡片排列及吸附行为。[原版画面及复现](../../../../Docs/Development/ArenaDraft.md#角色滑条与引导光复核)
 
 战场预载导致单帧耗时较长时，预禁揭示每帧最多推进 0.10 秒，确保逐组显示立绘、灰化和收起。服务端的选人时间仍按权威截止时间计算。结算后由登录导航选择大厅或仍有效的房间，再恢复 Canvas，房间恢复时跳过已经退出的该次对局。
 
-正式启动完成登录和选服后，竞技场沿用该区服发放的会话和稳定玩家 ID。测试期使用服务端发放的访客会话，是否开放由服务端配置控制。 [游戏入口和区服会话](../../../../docs/development/game-entry.md)
+正式启动完成登录和选服后，竞技场沿用该区服发放的会话和稳定玩家 ID。测试期使用服务端发放的访客会话，是否开放由服务端配置控制。 [游戏入口和区服会话](../../../../Docs/Development/GameEntry.md)
 
-模拟战目录、创建房间弹窗和房间页由独立 View/Binder 管理。目录用 ScrollRect 支持鼠标滚轮与触屏拖动。更新目录从服务端查询，可按公开状态、人数、最近创建和房名筛选。创建房名最多 28 字，支持四位数字密码、聊天开关、五个规则选项。进入「基本」房间后，房主可从顶部按钮设置预禁人数（0–3）和第三手禁用保护，在两个席位资料下方勾选一方先手。变更时房间聊天显示系统提示，两席准备复位。客席重新准备后房主可以开始，双方进入选禁。双方确认阵型后，竞技场通过当前 Foundation 资源包进入战斗。详细流程见 [联机选禁与入场](../../../../docs/development/arena-draft.md)。
+模拟战目录、创建房间弹窗和房间页由独立 View/Binder 管理。目录用 ScrollRect 支持鼠标滚轮与触屏拖动。更新目录从服务端查询，可按公开状态、人数、最近创建和房名筛选。创建房名最多 28 字，支持四位数字密码、聊天开关、五个规则选项。进入「基本」房间后，房主可从顶部按钮设置预禁人数（0–3）和第三手禁用保护，在两个席位资料下方勾选一方先手。变更时房间聊天显示系统提示，两席准备复位。客席重新准备后房主可以开始，双方进入选禁。双方确认阵型后，竞技场通过当前 Foundation 资源包进入战斗。详细流程见 [联机选禁与入场](../../../../Docs/Development/ArenaDraft.md)。
 
 区服正式账号的会话同时用于竞技场与英雄背包。测试直进时，由主页启动组合层复用当前竞技场的访客会话。选禁仍使用原有模拟战模板目录，持有英雄背包的实例不参与该规则。
 
@@ -84,7 +86,7 @@ PlayMode 用例 `ArenaTowerPageTests.ScrollsToCurrentStageAndRoutesClearTeamAndO
 
 目录由玩家手动更新。设密房间从目录打开独立的 `ArenaPasswordEntry` 预制体。密码保留四位数字，在弹窗确认时提交到服务器，接口只返回是否设密。无效密码、房间操作被拒绝和创建参数错误显示共用的底栏提示并播放禁止音。会话由服务端发放，客户端在同一进程内持有令牌。网络使用与 Foundation 一致的 HTTPS 或本机回环 HTTP 地址。竞技场复用同一个托管 HTTP 客户端发送请求，回环地址直连，请求取消随窗口和入口生命周期传播，退出入口时释放连接。
 
-`arena/directory`、`arena/create-room`、`arena/room`、`arena/draft`、`arena/draft-art` 和 `arena/zh-hans` 加入 Foundation 的 `HomeArena` 收集组。原版素材与截图对照见 `Res/Textures/source-manifest.json` 和[操作与验收](../../../../docs/development/arena-lobby.md)。
+`arena/directory`、`arena/create-room`、`arena/room`、`arena/draft`、`arena/draft-art` 和 `arena/zh-hans` 加入 Foundation 的 `HomeArena` 收集组。原版素材与截图对照见 `Res/Textures/SourceManifest.json` 和[操作与验收](../../../../Docs/Development/ArenaLobby.md)。
 
 依据 2026-11-14 国服录屏优化。默认按人数降序，重复点击排序项切换方向，选择时保留筛选浮层。搜索需用户主动聚焦输入，提交后可继续修改，取消时解除过滤。创建页默认选中基本，并将规则横栏滚至基本卡。 点击弹窗外空白使用普通点击声，关闭提示将灰色叉号与文案组合居中。密码说明、分隔和输入框随设置密码选项统一灰显。允许聊天选中为绿，不允许选中为红。取消和确认复用 Common 按钮样式。房间聊天按头像、发送者、时间、正文排版，跟随底部时自动续滚，阅读旧消息时保持锚点。
 
@@ -92,35 +94,35 @@ PlayMode 用例 `ArenaTowerPageTests.ScrollsToCurrentStageAndRoutesClearTeamAndO
 
 模拟战工具条使用目录原版九宫格、分隔线和右栏选中贴图。锁房入场使用独立 ArenaPasswordEntry 预制体，校验失败保留弹窗并触发 Common GameToast。房间标示锁定状态，自己的昵称追加 [me]。聊天相对时间紧跟昵称，房间顶部使用原版黑色渐变，规则文字和成员列表背后都使用原版黑色光晕贴图，从中心向四边渐隐。成员列表从左上开始，每列三人，从上到下填满后再向右增加列。访客会话当前只有名称和头像，没有公会与大区信息。
 
-`WindowCoordinator` 管理目录、房间以及筛选、搜索、创建与密码弹窗。目录交互记录必要的客户端语义事件，创建、进出房和聊天走服务端事务留痕。参见[操作留痕](../../../../docs/development/operation-audit.md)与[录像对照交付](../../../../docs/delivery/2026-11-14-arena-recording.md)。
+`WindowCoordinator` 管理目录、房间以及筛选、搜索、创建与密码弹窗。目录交互记录必要的客户端语义事件，创建、进出房和聊天走服务端事务留痕。参见[操作留痕](../../../../Docs/Development/OperationAudit.md)与[录像对照交付](../../../../Docs/Delivery/ArenaRecording.md)。
 
-房间聊天的表情从输入栏打开三列表情浮层，可滚动。底板取自原版 wnd/chat_emoji_tip.csb 对应贴图，使用薄棕边和不透明黑色内底。房间内使用独立的无压缩头像及头像框 Sprite，沿用 Common 头像预制体。服务端与资源导入验证使用同一组 67 个 `emoticon_chat` 资源 ID。客户端显示原版静态聊天图，文本和表情共用消息游标及禁聊规则。源素材及界面对照见[本轮复核](../../../../docs/delivery/2026-11-14-arena-ui-fidelity.md)。
+房间聊天的表情从输入栏打开三列表情浮层，可滚动。底板取自原版 wnd/chat_emoji_tip.csb 对应贴图，使用薄棕边和不透明黑色内底。房间内使用独立的无压缩头像及头像框 Sprite，沿用 Common 头像预制体。服务端与资源导入验证使用同一组 67 个 `emoticon_chat` 资源 ID。客户端显示原版静态聊天图，文本和表情共用消息游标及禁聊规则。源素材及界面对照见[本轮复核](../../../../Docs/Delivery/ArenaUiFidelity.md)。
 
 ## 选禁界面来源与验收
 
 选人、终禁和阵型采用原版玩家布局的 1280×720 设计坐标。原版 CSB 记录卡槽镜像、头像边缘锚点、轮廓、圈位和换位按钮坐标。待选框按各槽原版 Spine 附件的尺寸居中，使亮边沿整张底板轮廓呼吸。我方蓝色、对方红色。运行时生成的骨骼模型显示比例须用原作录像对照。当前试用每个源像素约 0.435 个设计像素，并基于初始网格为超宽或超高模型一次性缩小，保留足底锚点。宽屏按统一设计画布等比显示，可能留有边缘空白。
 
-在 D 盘主工程运行 `& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/Arena/InspectDraftLayout.py`，在 `.artifacts/arena-draft/revision` 生成原版布局结构 JSON 和素材图册。等级、数字和星级的独立复核入口是 `Tools/Arena/ImportArenaArt.py --team-badges-only --check`。各组源坐标、对应素材和待核对项见[选禁与阵型原始布局审计](../../../../docs/delivery/2026-11-15-draft-source-audit.md)。
+在 D 盘主工程运行 `& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/Arena/InspectDraftLayout.py`，在 `.artifacts/arena-draft/revision` 生成原版布局结构 JSON 和素材图册。等级、数字和星级的独立复核入口是 `Tools/Arena/ImportArenaArt.py --team-badges-only --check`。各组源坐标、对应素材和待核对项见[选禁与阵型原始布局审计](../../../../Docs/Delivery/DraftSourceAudit.md)。
 
 本轮先交付房间设置、预禁、选角闪烁、禁用防护与入场的 Unity 实机截图，用户确认后才构建或发客户端包。
 
-BP 待选框沿槽位轮廓呼吸。服务器确认新增选人后，按本机视角播放原包同槽的 `blue_set` 或 `red_set` 骨骼与粒子。中央立绘保留待机、短暂上跳并用轮廓白闪渐退。录像 4:24 附近的确认卡槽先短白闪，再还原头像细节并退出亮边和星点；原包分层颜色和 Unity 离屏合成的调校记录见[选禁流程](../../../../docs/development/arena-draft.md)。预禁底栏使用原 CSB 尺寸的头像和金框，红色印章越过金框外沿。终禁起始隐藏立绘，选择目标后用去色立绘与暗卡提示，提交成功播放原包中央 BANNED 和红橙粒子。双方终禁结果公开后，在靠中轴的印章位同步播放缩小的原包终禁爆光与火星，随后保留静态红章。阵型模型的显示面绕原脚点放大 50%，超宽或超高模型保留按原待机网格的限幅。预禁已提交后暗显「选择」，对手选人和本方终禁、阵型已提交时暗显「等待中」。保护槽依源文件镜像并显示本地化说明。配套服务端必须注册预选接口，对手才能同时看到预选卡槽的闪烁和中央立绘。出现只见红框时，按上面的选禁流程文档核对当前服务进程；Windows 成品验收会检查双向预选。选人阶段预载战斗场景和已锁定的角色模型，阵型最终确认后按权威快照接管。两侧弧形进度按当前选禁截止时间填充，空槽、蒙层、轨道在同一设计坐标对齐。双方预禁头像分组，图标和标题整体居中。阵型常规播放 `idle`（缺失时才回退 `b_idle`）。顶部不放返回箭头。右栏小卡按原包斜切底板、肖像蒙版和觉醒星贴图拼装。初始第一张位于第三个视觉槽；滑动时焦点卡保持最高绘制层并向左跨过边栏分隔线，所有卡片贴齐右边界并沿竖向相叠。列表保留上下裁切，只有卡片本身能在边栏外接收点击，空白拖动区仍在边栏内。目录只显示战斗配置中的速度，不显示尚未接入的账号装备加成、锁定状态等资料。筛选底板按原包九宫格切片，详见[筛选说明](../../../../docs/delivery/2026-11-15-draft-roster-filter.md)。
+BP 待选框沿槽位轮廓呼吸。服务器确认新增选人后，按本机视角播放原包同槽的 `blue_set` 或 `red_set` 骨骼与粒子。中央立绘保留待机、短暂上跳并用轮廓白闪渐退。录像 4:24 附近的确认卡槽先短白闪，再还原头像细节并退出亮边和星点；原包分层颜色和 Unity 离屏合成的调校记录见[选禁流程](../../../../Docs/Development/ArenaDraft.md)。预禁底栏使用原 CSB 尺寸的头像和金框，红色印章越过金框外沿。终禁起始隐藏立绘，选择目标后用去色立绘与暗卡提示，提交成功播放原包中央 BANNED 和红橙粒子。双方终禁结果公开后，在靠中轴的印章位同步播放缩小的原包终禁爆光与火星，随后保留静态红章。阵型模型的显示面绕原脚点放大 50%，超宽或超高模型保留按原待机网格的限幅。预禁已提交后暗显「选择」，对手选人和本方终禁、阵型已提交时暗显「等待中」。保护槽依源文件镜像并显示本地化说明。配套服务端必须注册预选接口，对手才能同时看到预选卡槽的闪烁和中央立绘。出现只见红框时，按上面的选禁流程文档核对当前服务进程；Windows 成品验收会检查双向预选。选人阶段预载战斗场景和已锁定的角色模型，阵型最终确认后按权威快照接管。两侧弧形进度按当前选禁截止时间填充，空槽、蒙层、轨道在同一设计坐标对齐。双方预禁头像分组，图标和标题整体居中。阵型常规播放 `idle`（缺失时才回退 `b_idle`）。顶部不放返回箭头。右栏小卡按原包斜切底板、肖像蒙版和觉醒星贴图拼装。初始第一张位于第三个视觉槽；滑动时焦点卡保持最高绘制层并向左跨过边栏分隔线，所有卡片贴齐右边界并沿竖向相叠。列表保留上下裁切，只有卡片本身能在边栏外接收点击，空白拖动区仍在边栏内。目录只显示战斗配置中的速度，不显示尚未接入的账号装备加成、锁定状态等资料。筛选底板按原包九宫格切片，详见[筛选说明](../../../../Docs/Delivery/DraftRosterFilter.md)。
 
 共享中文文案表提供召唤普通 UP 标签和愿望单的职业筛选、推荐名单文案。这些界面由 Summon 模块生成。
 
 房间目录左上使用公共 HeaderBackButton，返回先处理当前浮层，再回主页。
 
-选禁目录 `ArenaDraftArt` 按战斗表生成 40 名英雄的头像、卡图、动态立绘与战斗模型。新增状态也要同步更新选禁 Prefab 内的筛选候选，本批在弱化中增加炸弹、吸血之手，强化中增加反射。[角色目录验收](../../../../docs/delivery/2026-11-20-roster31-40-assets.md#主页与竞技场目录)
+选禁目录 `ArenaDraftArt` 按战斗表生成 40 名英雄的头像、卡图、动态立绘与战斗模型。新增状态也要同步更新选禁 Prefab 内的筛选候选，本批在弱化中增加炸弹、吸血之手，强化中增加反射。[角色目录验收](../../../../Docs/Delivery/Roster3140Assets.md#主页与竞技场目录)
 
-BP 角色目录已覆盖 50 人。随机状态候选分别进入实际增益或减益，依目标、暴击或施加状态获得的行动值可用提高行动条筛选。六种新增状态能从相应组进入筛选。[第 41–50 名角色验收](../../../../docs/delivery/2026-11-20-roster41-50-assets.md)
+BP 角色目录已覆盖 50 人。随机状态候选分别进入实际增益或减益，依目标、暴击或施加状态获得的行动值可用提高行动条筛选。六种新增状态能从相应组进入筛选。[第 41–50 名角色验收](../../../../Docs/Delivery/Roster4150Assets.md)
 
-选禁目录现在覆盖 60 名普通英雄。基础模型由正式角色目录选择，支持同一英雄拥有多个模型文件。塔玛林尔、卡威利、菲奥雷托分别可按歌姬、魔力力场、识破的实际正面效果筛选；修尼尔可解除剧毒，选禁筛选以实际赋予状态和实际技能结果为准。 [第 51–60 名角色资源与验收](../../../../docs/delivery/2026-11-20-roster51-60-assets.md)
+选禁目录现在覆盖 60 名普通英雄。基础模型由正式角色目录选择，支持同一英雄拥有多个模型文件。塔玛林尔、卡威利、菲奥雷托分别可按歌姬、魔力力场、识破的实际正面效果筛选；修尼尔可解除剧毒，选禁筛选以实际赋予状态和实际技能结果为准。 [第 51–60 名角色资源与验收](../../../../Docs/Delivery/Roster5160Assets.md)
 
 ## 第 61–70 名普通角色
 
-第 61–70 位增加 10 张普通选人侧脸，团队、英雄目录与选人资源覆盖 70 人。迪埃妮的穿透抗性提升归入强化，杰诺的冻伤和破裂归入弱化。护盾按璐璐卡的攻击力结算时也能筛出，卡瓦朱触发被动的推进可按速攻值提升筛出。普通召唤结果、英雄详情所用的本批简中获得语、人物简介、故事和日语演员共 40 项。 [本批来源与验收](../../../../docs/delivery/2026-11-20-roster61-70-assets.md)
+第 61–70 位增加 10 张普通选人侧脸，团队、英雄目录与选人资源覆盖 70 人。迪埃妮的穿透抗性提升归入强化，杰诺的冻伤和破裂归入弱化。护盾按璐璐卡的攻击力结算时也能筛出，卡瓦朱触发被动的推进可按速攻值提升筛出。普通召唤结果、英雄详情所用的本批简中获得语、人物简介、故事和日语演员共 40 项。 [本批来源与验收](../../../../Docs/Delivery/Roster6170Assets.md)
 
-开发GM邮件页本轮沿用Arena简体中文文案目录中的`gm.mail.*`稳定key，并新增真实行动力资源名称。Mail运行时仍独立于Arena；文案聚合由Foundation既有locale服务注入，不把Arena战斗作为Mail业务依赖。邮件类型/奖励/模板唯一源为Config/Mail/catalog.json，具体行为和验收见Mail模块及本轮交付记录。
+开发GM邮件页本轮沿用Arena简体中文文案目录中的`gm.mail.*`稳定key，并新增真实行动力资源名称。Mail运行时仍独立于Arena；文案聚合由Foundation既有locale服务注入，不把Arena战斗作为Mail业务依赖。邮件类型/奖励/模板唯一源为Config/Mail/Catalog.json，具体行为和验收见Mail模块及本轮交付记录。
 ### 竞技场持久编队
 
 在关卡页选取可挑战关卡后进入编队。03:26 原帧左侧为可滚动的队伍列表，活动队伍右侧有羽毛笔；下方固定添加入口。队伍按账号读取，初始十支空队，每支四个固定阵位。右侧使用英雄页和模拟战共用的 `HeroRosterCard` 与 `FocusedRosterScroll`，播放已有滚动音。滑动及点击卡面只改变焦点。焦点卡左侧可增删英雄；点击空阵位可以直接放入焦点英雄。点场上角色展开本人的移除、详情及其他位置的换位按钮。点目标阵位可交换或移入空位。战斗力左侧的阵型标志与连胜奖励旁的小加号都只显示图标。当前队伍、名称和四个位置自动保存，战斗开始前等待保存结束；请求失败保留待提交的最新状态，避免旧响应覆盖新操作。

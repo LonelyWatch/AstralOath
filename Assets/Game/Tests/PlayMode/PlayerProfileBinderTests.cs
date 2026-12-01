@@ -1,3 +1,11 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
 using System;
 using System.Collections;
 using System.IO;
@@ -34,9 +42,9 @@ namespace AstralOath.Client.Tests
         {
             GameObject prefab=null;
 #if UNITY_EDITOR
-            if(!prefab)prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            if(!prefab)prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
 #endif
-            Assert.That(prefab,Is.Not.Null);var canvas=new GameObject("Profile test canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            Assert.That(prefab,Is.Not.Null);var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Profile test canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
             try
             {
@@ -44,7 +52,7 @@ namespace AstralOath.Client.Tests
                 var view=await registry.CreateAsync<ProfileView>(new Assets{prefab=prefab},canvas.transform,scope);var api=new Api{first=new TaskCompletionSource<PlayerProfileData>()};using var session=new PlayerProfileSession(api);
                 HomeHeroArt art=null;
 #if UNITY_EDITOR
-                if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_PROFILE_CAPTURE_DIR")))art=UnityEditor.AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+                if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_PROFILE_CAPTURE_DIR")))art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
 #endif
                 string copied=null;var binder=new PlayerProfileBinder(view,scope,session,()=>{},_=>{},heroArt:art,copyId:id=>copied=id);
                 var first=binder.OpenAsync("slow",default);await binder.OpenAsync("other",default);api.first.SetResult(Data("slow",false));await first;
@@ -69,7 +77,7 @@ namespace AstralOath.Client.Tests
         {
             string folder=Environment.GetEnvironmentVariable("ASTRAL_PROFILE_CAPTURE_DIR");if(string.IsNullOrEmpty(folder))return;Directory.CreateDirectory(folder);
             var canvas=root.GetComponent<Canvas>();var originalMode=canvas.renderMode;var originalCamera=canvas.worldCamera;float originalDistance=canvas.planeDistance;
-            var camera=new GameObject("Profile capture camera",typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
+            var camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Profile capture camera"),typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
             try
             {
                 camera.targetTexture=target;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;

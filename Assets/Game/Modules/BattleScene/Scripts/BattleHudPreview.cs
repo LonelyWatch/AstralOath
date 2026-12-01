@@ -27,14 +27,14 @@ namespace AstralOath.Client.BattleScene
 
             internal SkeletonPlayerSource CreateSource(float scale)
             {
-                var pages = new Dictionary<string, Texture2D>(StringComparer.Ordinal) { { page.name + ".sct", page } };
+                var pages = new Dictionary<string, Texture2D>(StringComparer.Ordinal) { { SourceAssetKey.Of(page) + ".sct", page } };
                 return new SkeletonPlayerSource(skeleton.text, atlas.text, pages, premultipliedAlpha: true, scale: scale);
             }
 
             internal ISkeletonPlayer Create(Transform anchor, string name, float scale, int sortingOrder)
             {
                 var player = new SkeletonPlayerFactory().Create(CreateSource(scale), anchor);
-                player.Root.name = name;
+                player.Root.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
                 var renderer = player.Root.GetComponent<MeshRenderer>();
                 var canvas = anchor.GetComponentInParent<Canvas>();
                 renderer.sortingLayerID = canvas.sortingLayerID;
@@ -137,9 +137,9 @@ namespace AstralOath.Client.BattleScene
             if (!Application.isPlaying || !hud || !hud.isActiveAndEnabled || !battleCatalog)
                 throw new InvalidOperationException("Open the battle scene in Play mode before starting.");
             var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(battleCatalog.text);
-            var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            var allyActors = GetTeamActors(units.Find("Allies"), DefaultAllyHeroIds.Count);
-            var enemyActors = GetTeamActors(units.Find("Enemies"), DefaultEnemyHeroIds.Count);
+            var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            var allyActors = GetTeamActors(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), DefaultAllyHeroIds.Count);
+            var enemyActors = GetTeamActors(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), DefaultEnemyHeroIds.Count);
             var allies = SelectHeroes(allyActors, allyHeroIds, DefaultAllyHeroIds);
             var enemies = SelectHeroes(enemyActors, enemyHeroIds, DefaultEnemyHeroIds);
             var nextMatch = BattlePreviewFactory.Create("local", 271828UL, catalog, allyHeroIds: allies, enemyHeroIds: enemies);
@@ -195,9 +195,9 @@ namespace AstralOath.Client.BattleScene
             var loaded = requested.ToDictionary(entry => entry.Key, entry => entry.Value.Result, StringComparer.Ordinal);
             preparedModels.Clear();
 
-            var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            var allies = OnlineTeam(units.Find("Allies"), snapshot, BattleSide.Ally);
-            var enemies = OnlineTeam(units.Find("Enemies"), snapshot, BattleSide.Enemy);
+            var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), snapshot, BattleSide.Ally);
+            var enemies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), snapshot, BattleSide.Enemy);
             ApplyTeam(ResolveTeam(allies.Actors, allies.Heroes, models), loaded);
             ApplyTeam(ResolveTeam(enemies.Actors, enemies.Heroes, models), loaded);
         }
@@ -219,9 +219,9 @@ namespace AstralOath.Client.BattleScene
             // Disposing a prior presentation restores its original slot visibility.
             // Apply the authoritative formation only after that restoration.
             if (simulation != null) ClearBinding();
-            var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-            var allies = OnlineTeam(units.Find("Allies"), session.Snapshot, BattleSide.Ally);
-            var enemies = OnlineTeam(units.Find("Enemies"), session.Snapshot, BattleSide.Enemy);
+            var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), session.Snapshot, BattleSide.Ally);
+            var enemies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), session.Snapshot, BattleSide.Enemy);
             online = session;
             onlineCopy = BattleOnlineTransitionAssets.Copy.Load(assets.zhHans);
             var viewport = GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>();
@@ -249,11 +249,11 @@ namespace AstralOath.Client.BattleScene
         {
             arrival?.Begin();
             // Level and HP follow the characters during the entry without enabling the action HUD.
-            entryUnitStatus = hud.transform.Find("Unit Status").gameObject.AddComponent<CanvasGroup>();
+            entryUnitStatus = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")).gameObject.AddComponent<CanvasGroup>();
             entryUnitStatus.ignoreParentGroups = true;
             entryUnitStatus.blocksRaycasts = false;
             if (online.Mode == OnlineBattleMode.ArtifactTrial) return;
-            var title = new GameObject("PvP Arena Title", typeof(RectTransform), typeof(GameText));
+            var title = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("PvP Arena Title"), typeof(RectTransform), typeof(GameText));
             title.transform.SetParent(transform, false);
             var rect = (RectTransform)title.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .615f);
@@ -274,7 +274,7 @@ namespace AstralOath.Client.BattleScene
         private SpriteRenderer InstallOnlineBackdrop(Sprite sprite)
         {
             if (stageBackground) stageBackground.SetActive(false);
-            stageBackground = new GameObject("RTA 021 Stage", typeof(SpriteRenderer));
+            stageBackground = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("RTA 021 Stage"), typeof(SpriteRenderer));
             var renderer = stageBackground.GetComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = -70;

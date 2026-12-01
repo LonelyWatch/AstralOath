@@ -1,3 +1,8 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.IO;
 using System.Linq;
@@ -97,13 +102,13 @@ namespace AstralOath.Editor
             TMP_FontAsset font = GetFont();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Main Camera"), typeof(Camera), typeof(AudioListener));
             cameraObject.tag = "MainCamera";
             var camera = cameraObject.GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color32(17, 24, 39, 255);
             camera.cullingMask = 0;
-            var canvas = new GameObject("Foundation Canvas", typeof(RectTransform), typeof(Canvas),
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Foundation Canvas"), typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -125,8 +130,8 @@ namespace AstralOath.Editor
             UnityEngine.Object.DestroyImmediate(window);
             ConfigureCollectors();
 
-            _ = new GameObject("Event System", typeof(EventSystem), typeof(StandaloneInputModule));
-            var services = new GameObject("Foundation Bootstrap", typeof(AudioSource), typeof(FoundationBootstrap));
+            _ = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Event System"), typeof(EventSystem), typeof(StandaloneInputModule));
+            var services = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Foundation Bootstrap"), typeof(AudioSource), typeof(FoundationBootstrap));
             var audio = services.GetComponent<AudioSource>();
             audio.playOnAwake = false;
             var bootstrap = new SerializedObject(services.GetComponent<FoundationBootstrap>());
@@ -239,7 +244,7 @@ namespace AstralOath.Editor
 
         private static RectTransform Rect(string name, Transform parent)
         {
-            var child = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var child = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             child.SetParent(parent, false);
             return child;
         }
@@ -326,7 +331,7 @@ namespace AstralOath.Editor
                 _ = RequireAsset<UnityEngine.Object>(path);
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
-                    CollectPath = path,
+                    CollectPath = AssetNamePaths.Resolve(path),
                     CollectorGUID = AssetDatabase.AssetPathToGUID(path),
                     AddressRuleName = nameof(FoundationDemoAddressRule)
                 });
@@ -355,9 +360,9 @@ namespace AstralOath.Editor
     {
         public string GetAssetAddress(AddressRuleData data)
         {
-            if (data.AssetPath == FoundationBuilder.PrefabPath)
+            if (AssetNamePaths.Original(data.AssetPath) == FoundationBuilder.PrefabPath)
                 return FoundationWindow.PrefabAddress;
-            return "foundation/" + Path.GetFileNameWithoutExtension(data.AssetPath);
+            return "foundation/" + Path.GetFileNameWithoutExtension(AssetNamePaths.Original(data.AssetPath));
         }
     }
 }

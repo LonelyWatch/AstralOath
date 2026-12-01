@@ -24,7 +24,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator TypographyWrapsEllipsizesAndStopsListeningOnDisable()
         {
-            var owner = new GameObject("Text", typeof(RectTransform), typeof(GameText));
+            var owner = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Text"), typeof(RectTransform), typeof(GameText));
             using var scope = new BindingScope(default);
             try
             {

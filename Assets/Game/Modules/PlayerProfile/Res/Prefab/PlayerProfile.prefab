@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1298798449340531204}
   - component: {fileID: 7997698602696417988}
   m_Layer: 0
-  m_Name: Support avatar source ring
+  m_Name: SupporAvatSourRi60F3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89,7 +89,7 @@ GameObject:
   - component: {fileID: 4220123419970458624}
   - component: {fileID: 693270117670026552}
   m_Layer: 0
-  m_Name: support
+  m_Name: Support
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -227,7 +227,7 @@ GameObject:
   - component: {fileID: 7783223205590211374}
   - component: {fileID: 2756853005349156444}
   m_Layer: 0
-  m_Name: Close text
+  m_Name: CloseText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -495,7 +495,7 @@ GameObject:
   - component: {fileID: 1388210690996050851}
   - component: {fileID: 5673809655949267952}
   m_Layer: 0
-  m_Name: Edit greeting
+  m_Name: EditGreeting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -570,7 +570,7 @@ GameObject:
   - component: {fileID: 3856357391307890337}
   - component: {fileID: 5010166208141018439}
   m_Layer: 0
-  m_Name: greeting source frame
+  m_Name: GreetingSourceFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1188,7 +1188,7 @@ GameObject:
   - component: {fileID: 6941265498978351420}
   - component: {fileID: 7857889063012886522}
   m_Layer: 0
-  m_Name: Close caption button
+  m_Name: CloseCaptionButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1313,7 +1313,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7679319949259440814}
   m_Layer: 0
-  m_Name: seasonArenaCaption
+  m_Name: SeasonArenaCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1671,7 +1671,7 @@ GameObject:
   - component: {fileID: 2468328088814817932}
   - component: {fileID: 919462289437368217}
   m_Layer: 0
-  m_Name: Close cross
+  m_Name: CloseCross
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1878,7 +1878,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7766689752289556880}
   m_Layer: 0
-  m_Name: greetingText
+  m_Name: GreetingText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1914,7 +1914,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2807296812210515678}
   m_Layer: 0
-  m_Name: nickname design
+  m_Name: NicknameDesign
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2088,7 +2088,7 @@ GameObject:
   - component: {fileID: 541983308366444995}
   - component: {fileID: 5450862560265621741}
   m_Layer: 0
-  m_Name: representative
+  m_Name: Representative
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2351,7 +2351,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4511007168268852041}
   m_Layer: 0
-  m_Name: friends
+  m_Name: Friends
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2523,7 +2523,7 @@ GameObject:
   - component: {fileID: 5525499804372106957}
   - component: {fileID: 1889670397960924494}
   m_Layer: 0
-  m_Name: Account avatar source ring
+  m_Name: AccounAvatSourRi8D41
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2596,7 +2596,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2261580827452712539}
   m_Layer: 0
-  m_Name: bestWorld
+  m_Name: BestWorld
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2707,7 +2707,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1164046154784465909}
   m_Layer: 0
-  m_Name: displayName
+  m_Name: DisplayName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2743,7 +2743,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4382468098666447295}
   m_Layer: 0
-  m_Name: bestTitle
+  m_Name: BestTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2779,7 +2779,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9104582605193661071}
   m_Layer: 0
-  m_Name: serverId
+  m_Name: ServerId
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2951,7 +2951,7 @@ GameObject:
   - component: {fileID: 97817924894073631}
   - component: {fileID: 5212355955281259477}
   m_Layer: 0
-  m_Name: Original record lower rule
+  m_Name: OriginaRecoLowRu49D8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3026,7 +3026,7 @@ GameObject:
   - component: {fileID: 8421892466067108845}
   - component: {fileID: 1803312138781994839}
   m_Layer: 0
-  m_Name: Original title rule
+  m_Name: OriginalTitleRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3101,7 +3101,7 @@ GameObject:
   - component: {fileID: 7586196048146152383}
   - component: {fileID: 8938004230491937178}
   m_Layer: 0
-  m_Name: Original record backing
+  m_Name: OriginaRecoBacki998F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3174,7 +3174,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8449242613448521263}
   m_Layer: 0
-  m_Name: Self actions
+  m_Name: SelfActions
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3214,7 +3214,7 @@ GameObject:
   - component: {fileID: 2024327638984113263}
   - component: {fileID: 8646874637863923855}
   m_Layer: 0
-  m_Name: Original right-side source shade
+  m_Name: OriginRigSiSouShC89B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3730,7 +3730,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2043018950996090383}
   m_Layer: 0
-  m_Name: bestWorldCaption
+  m_Name: BestWorldCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4034,7 +4034,7 @@ GameObject:
   m_Component:
   - component: {fileID: 620806117166759470}
   m_Layer: 0
-  m_Name: bestArenaCaption
+  m_Name: BestArenaCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4073,7 +4073,7 @@ GameObject:
   - component: {fileID: 7129117906713184033}
   - component: {fileID: 672543268632382652}
   m_Layer: 0
-  m_Name: bestPrivacy
+  m_Name: BestPrivacy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4201,7 +4201,7 @@ GameObject:
   - component: {fileID: 8531922243420114523}
   - component: {fileID: 6875221773107533272}
   m_Layer: 0
-  m_Name: Representative hero
+  m_Name: RepresentativeHero
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4273,7 +4273,7 @@ GameObject:
   - component: {fileID: 5790673065380309607}
   - component: {fileID: 5437340994984351469}
   m_Layer: 0
-  m_Name: nickname design viewport
+  m_Name: NicknaDesiViewpo491C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4339,7 +4339,7 @@ GameObject:
   - component: {fileID: 2305608519629035640}
   - component: {fileID: 4935659686311808215}
   m_Layer: 0
-  m_Name: Unassigned guild
+  m_Name: UnassignedGuild
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4414,7 +4414,7 @@ GameObject:
   - component: {fileID: 8446980312856047616}
   - component: {fileID: 1588747700648966040}
   m_Layer: 0
-  m_Name: Private selected
+  m_Name: PrivateSelected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4487,7 +4487,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6289121868438033299}
   m_Layer: 0
-  m_Name: greeting design
+  m_Name: GreetingDesign
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4673,7 +4673,7 @@ GameObject:
   - component: {fileID: 5887573596270389451}
   - component: {fileID: 8058340005480129539}
   m_Layer: 0
-  m_Name: greeting design viewport
+  m_Name: GreetiDesiViewpo6CA1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4740,7 +4740,7 @@ GameObject:
   - component: {fileID: 206199568085690249}
   - component: {fileID: 6884558234604017950}
   m_Layer: 0
-  m_Name: seasonPrivacy
+  m_Name: SeasonPrivacy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4868,7 +4868,7 @@ GameObject:
   - component: {fileID: 6392193135867228653}
   - component: {fileID: 6785503820399326832}
   m_Layer: 0
-  m_Name: Unconfigured support mage
+  m_Name: UnconfigurSuppoM0A1F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5211,7 +5211,7 @@ GameObject:
   - component: {fileID: 7276763089631095998}
   - component: {fileID: 3420072386995790165}
   m_Layer: 0
-  m_Name: nickname editor
+  m_Name: NicknameEditor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5287,7 +5287,7 @@ GameObject:
   - component: {fileID: 4771371943769642195}
   - component: {fileID: 711498540992740125}
   m_Layer: 0
-  m_Name: greeting editor
+  m_Name: GreetingEditor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5363,7 +5363,7 @@ GameObject:
   - component: {fileID: 6961048837908696961}
   - component: {fileID: 7294795076727590004}
   m_Layer: 0
-  m_Name: Unconfigured support ranger
+  m_Name: UnconfiguSuppRan53B5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5570,7 +5570,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5744717393801209001}
   m_Layer: 0
-  m_Name: seasonArena
+  m_Name: SeasonArena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5608,7 +5608,7 @@ GameObject:
   - component: {fileID: 1412968077934269939}
   - component: {fileID: 450582128768470534}
   m_Layer: 0
-  m_Name: Unconfigured support assassin
+  m_Name: UnconfiguSupAssaD9AE
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5817,7 +5817,7 @@ GameObject:
   - component: {fileID: 912110238782443607}
   - component: {fileID: 6273476474938058421}
   m_Layer: 0
-  m_Name: Unconfigured support warrior
+  m_Name: UnconfiguSuppWarBF18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5893,7 +5893,7 @@ GameObject:
   - component: {fileID: 1911748380214844631}
   - component: {fileID: 5404686601698401165}
   m_Layer: 0
-  m_Name: Copy player identifier
+  m_Name: CopyPlayerIdentifier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6152,7 +6152,7 @@ GameObject:
   - component: {fileID: 1150730131324174439}
   - component: {fileID: 1958221978447828342}
   m_Layer: 0
-  m_Name: nickname source frame
+  m_Name: NicknameSourceFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6368,7 +6368,7 @@ GameObject:
   - component: {fileID: 8864464981219165886}
   - component: {fileID: 754859920042621704}
   m_Layer: 0
-  m_Name: Original profile frame
+  m_Name: OriginalProfileFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6442,7 +6442,7 @@ GameObject:
   m_Component:
   - component: {fileID: 482077282685127897}
   m_Layer: 0
-  m_Name: Profile content
+  m_Name: ProfileContent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6517,7 +6517,7 @@ GameObject:
   - component: {fileID: 8588327151420435912}
   - component: {fileID: 31116702493936750}
   m_Layer: 0
-  m_Name: Original title rule
+  m_Name: OriginalTitleRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6592,7 +6592,7 @@ GameObject:
   - component: {fileID: 6230450631121146629}
   - component: {fileID: 3001541780261657360}
   m_Layer: 0
-  m_Name: Unconfigured support knight
+  m_Name: UnconfiguSuppKni40D8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6665,7 +6665,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5959734399850386522}
   m_Layer: 0
-  m_Name: rank
+  m_Name: Rank56A6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6972,7 +6972,7 @@ GameObject:
   - component: {fileID: 4129457148561488408}
   - component: {fileID: 1743849290950976652}
   m_Layer: 0
-  m_Name: greeting
+  m_Name: GreetingDB09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7273,7 +7273,7 @@ GameObject:
   - component: {fileID: 5341183123554671337}
   - component: {fileID: 5218289898226630006}
   m_Layer: 0
-  m_Name: Original record column rule
+  m_Name: OriginRecoColuRu8CAC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7350,7 +7350,7 @@ GameObject:
   - component: {fileID: 4748219685036365023}
   - component: {fileID: 8234696290566356572}
   m_Layer: 0
-  m_Name: customCard
+  m_Name: CustomCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7488,7 +7488,7 @@ GameObject:
   - component: {fileID: 6122351382137623088}
   - component: {fileID: 8102955501879922806}
   m_Layer: 0
-  m_Name: Profile source design viewport
+  m_Name: ProfiSouDesViewp00BC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7552,7 +7552,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6974216297316780263}
   m_Layer: 0
-  m_Name: bestArena
+  m_Name: BestArena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7588,7 +7588,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8556230114766766195}
   m_Layer: 0
-  m_Name: seasonWorldCaption
+  m_Name: SeasonWorldCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7758,7 +7758,7 @@ GameObject:
   m_Component:
   - component: {fileID: 595361119960686230}
   m_Layer: 0
-  m_Name: Profile source design
+  m_Name: ProfileSourceDesign
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7798,7 +7798,7 @@ GameObject:
   - component: {fileID: 6180537073874811282}
   - component: {fileID: 5851790328173909614}
   m_Layer: 0
-  m_Name: Outside close
+  m_Name: OutsideClose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7924,7 +7924,7 @@ GameObject:
   - component: {fileID: 5228894370909596669}
   - component: {fileID: 6669519344881230076}
   m_Layer: 0
-  m_Name: Support avatar
+  m_Name: SupportAvatar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8015,7 +8015,7 @@ GameObject:
   - component: {fileID: 5136831885079311359}
   - component: {fileID: 2927014030251377924}
   m_Layer: 0
-  m_Name: Forest personal card
+  m_Name: ForestPersonalCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8105,7 +8105,7 @@ GameObject:
   - component: {fileID: 8243484620624704310}
   - component: {fileID: 4671037368801856468}
   m_Layer: 0
-  m_Name: Greeting length
+  m_Name: GreetingLength
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8239,7 +8239,7 @@ GameObject:
   - component: {fileID: 7235026036734550089}
   - component: {fileID: 4417139110071764524}
   m_Layer: 0
-  m_Name: Nickname rules
+  m_Name: NicknameRules
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8505,7 +8505,7 @@ GameObject:
   m_Component:
   - component: {fileID: 730914863435616279}
   m_Layer: 0
-  m_Name: seasonTitle
+  m_Name: SeasonTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8811,7 +8811,7 @@ GameObject:
   - component: {fileID: 2542269644730469617}
   - component: {fileID: 4687513851985446572}
   m_Layer: 0
-  m_Name: Unconfigured support manauser
+  m_Name: UnconfiguSupManaE93F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9154,7 +9154,7 @@ GameObject:
   - component: {fileID: 1614784084798371666}
   - component: {fileID: 9074642269823634337}
   m_Layer: 0
-  m_Name: Visibility icon
+  m_Name: VisibilityIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9227,7 +9227,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7561023796804198099}
   m_Layer: 0
-  m_Name: seasonWorld
+  m_Name: SeasonWorld
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9265,7 +9265,7 @@ GameObject:
   - component: {fileID: 7461523148323007975}
   - component: {fileID: 1071903307262268201}
   m_Layer: 0
-  m_Name: Private selected
+  m_Name: PrivateSelected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9341,7 +9341,7 @@ GameObject:
   - component: {fileID: 6032978285771365213}
   - component: {fileID: 7898438754505405224}
   m_Layer: 0
-  m_Name: nickname
+  m_Name: NicknameEA55
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9467,7 +9467,7 @@ GameObject:
   - component: {fileID: 3817553848565863611}
   - component: {fileID: 1276163155387360182}
   m_Layer: 0
-  m_Name: Visibility icon
+  m_Name: VisibilityIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9540,7 +9540,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4224236264923418992}
   m_Layer: 0
-  m_Name: clan
+  m_Name: Clan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9714,7 +9714,7 @@ GameObject:
   - component: {fileID: 373982673574588172}
   - component: {fileID: 1927777123758460838}
   m_Layer: 0
-  m_Name: frame
+  m_Name: FrameE27C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9853,7 +9853,7 @@ GameObject:
   - component: {fileID: 4310101579553616807}
   - component: {fileID: 8099810948674223559}
   m_Layer: 0
-  m_Name: Account avatar
+  m_Name: AccountAvatar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9941,7 +9941,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1112208401575701527, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_Name
-      value: nicknameSave
+      value: NicknameSave
       objectReference: {fileID: 0}
     - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_text
@@ -10070,7 +10070,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1112208401575701527, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_Name
-      value: nicknameCheck
+      value: NicknameCheck
       objectReference: {fileID: 0}
     - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_text
@@ -10199,7 +10199,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 468557070034195229, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Name
-      value: nicknameCancel
+      value: NicknameCancel
       objectReference: {fileID: 0}
     - target: {fileID: 621735322004217094, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Pivot.x
@@ -10328,7 +10328,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 468557070034195229, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Name
-      value: greetingCancel
+      value: GreetingCancel
       objectReference: {fileID: 0}
     - target: {fileID: 621735322004217094, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Pivot.x
@@ -10564,7 +10564,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1112208401575701527, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_Name
-      value: greetingSave
+      value: GreetingSave
       objectReference: {fileID: 0}
     - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_text

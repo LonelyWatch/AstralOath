@@ -1,6 +1,6 @@
 # CharacterPresentation
 
-萝季、席可、维德瑞和亚敏的三技能从普通身体的 `skill3/cutin` 标记触发各自的 WebP，并沿用源帧时长。角色索引、形态辨认和可复查的录像时码见[三技能逐人核对](../../../../docs/delivery/2026-11-21-s3-video-review.md)。
+萝季、席可、维德瑞和亚敏的三技能从普通身体的 `skill3/cutin` 标记触发各自的 WebP，并沿用源帧时长。角色索引、形态辨认和可复查的录像时码见[三技能逐人核对](../../../../Docs/Delivery/S3VideoReview.md)。
 
 热更业务程序集 `AstralOath.Client.CharacterPresentation`，不结算战斗和奖励。
 
@@ -8,7 +8,7 @@
 
 `StgPlaybackSession` 直接保留和遍历导入 graph.source 的 entities/connections/entrypoint/eventlisteners。ANI 完成和 ONEVENT 匹配分开处理，ONEVENT 保留源动画名；不把未知 when/location 改写成绝对时间。
 
-若原始 STG 缺少已被原骨骼事件和实机共同确认的演出节点，导入工具可以生成独立的 `graph.additions`。战斗与角色实验室以相同规则读取追加的实体与连接。原始 `graph.source` 保留不动。当前仅登记梅赛德丝基础皮肤 S3。Foundation 发布时把支持 `additions` 的 BattleScene 代码与新资源放入同一热更包，并按选定母包执行兼容检查。角色实验室随现有离线 Windows 测试包一起构建。此立绘补充不涉及 AOT、原生库或网络协议。参见[演出排查记录](../../../../docs/delivery/2026-11-14-mercedes-s3-cutin.md)。
+若原始 STG 缺少已被原骨骼事件和实机共同确认的演出节点，导入工具可以生成独立的 `graph.additions`。战斗与角色实验室以相同规则读取追加的实体与连接。原始 `graph.source` 保留不动。当前仅登记梅赛德丝基础皮肤 S3。Foundation 发布时把支持 `additions` 的 BattleScene 代码与新资源放入同一热更包，并按选定母包执行兼容检查。角色实验室随现有离线 Windows 测试包一起构建。此立绘补充不涉及 AOT、原生库或网络协议。参见[演出排查记录](../../../../Docs/Delivery/MercedesS3Cutin.md)。
 
 默认严格模式对编码条件给出诊断；实验模式明确提示 when=1 起始、缺省连接完成，以及外部显式注入的试验目标锚点。实验 CAM/MOVE/ZOOM 不声称原始曲线一致。CFX/timeline/粒子/CUTIN 的资源预加载与视觉执行位于 CharacterLab 的 CharacterEffectStage，与本调度器消费相同 Tick。
 
@@ -22,26 +22,26 @@
 
 SpriteBlurSettings 校验原始 PPEFFECT uniform 并保留 shader 的样本上限与 ratio clamp；PresentationScalar 在入队前识别未知范围语法与非有限值。新增真实 CFX 范围回归和 PPEFFECT 仅按源连接触发的回归。后处理 shader 数学移植有源码证据，整体 sprite 作用范围和 SINE_VALUE 参数驱动仍保留差异。
 
-肯恩 S3 的 PPEFFECT #26 使用 `system/program/sprite_invert.frag` 与 `system/program_v4/sprite_invert.frag` 的相同反色公式。实验室的 `CharacterSpriteBlur.shader` 在显示色域反转三色通道，保留 alpha，在已触发的方向模糊处理后再反色。原片与节点时间、关闭恢复及 GPU 读回证据见[角色资源记录](../../../../docs/delivery/2026-11-20-roster41-50-assets.md)。
+肯恩 S3 的 PPEFFECT #26 使用 `system/program/sprite_invert.frag` 与 `system/program_v4/sprite_invert.frag` 的相同反色公式。实验室的 `CharacterSpriteBlur.shader` 在显示色域反转三色通道，保留 alpha，在已触发的方向模糊处理后再反色。原片与节点时间、关闭恢复及 GPU 读回证据见[角色资源记录](../../../../Docs/Delivery/Roster4150Assets.md)。
 
-SCT1 的中性白光遮罩按源 atlas 区域审计和登记，RGB 由未量化的 alpha 恢复，其他区块按原解码输出。新增角色及转换器修改必须执行 `docs/development/character-asset-import.md`；SCSP 曲线类型、局部翻转和继承语义在转换层保留，不由演出层添加逐角色偏移补偿。
+SCT1 的中性白光遮罩按源 atlas 区域审计和登记，RGB 由未量化的 alpha 恢复，其他区块按原解码输出。新增角色及转换器修改必须执行 `Docs/Development/CharacterAssetImport.md`；SCSP 曲线类型、局部翻转和继承语义在转换层保留，不由演出层添加逐角色偏移补偿。
 
-2026-11-13 已将十名角色及三十个技能槽演出导入资源清单，按 E7 ID 顺序供实验室和战斗使用。原资源名和技能图名不一致时按源数据记录映射。`NODE_ANI` 读取 `spani/` 原骨骼轨道，无渲染附件时可使用空图集。命名 timeline 事件、DELAY、空 SHOT 与完成连接按源时刻调度。十名角色的模型、立绘、资源地址、音频表及源闭包边界见[角色资源进入 Unity](../../../../docs/development/character-asset-import.md)。
+2026-11-13 已将十名角色及三十个技能槽演出导入资源清单，按 E7 ID 顺序供实验室和战斗使用。原资源名和技能图名不一致时按源数据记录映射。`NODE_ANI` 读取 `spani/` 原骨骼轨道，无渲染附件时可使用空图集。命名 timeline 事件、DELAY、空 SHOT 与完成连接按源时刻调度。十名角色的模型、立绘、资源地址、音频表及源闭包边界见[角色资源进入 Unity](../../../../Docs/Development/CharacterAssetImport.md)。
 
-杰拉图的原骨骼使用 zerato 拼写，技能演出图使用 jerato。第三技能的立绘由本形态骨骼命名事件定位，作为导入图的附加节点登记。见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+杰拉图的原骨骼使用 zerato 拼写，技能演出图使用 jerato。第三技能的立绘由本形态骨骼命名事件定位，作为导入图的附加节点登记。见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-新增 32 张源演出图。导入闭包保留 10 个模型、立绘与依赖的源版本；克莱莉莎补入骨骼事件驱动的原版立绘。 [第 21–30 名角色验收](../../../../docs/delivery/2026-11-14-roster21-30.md)
+新增 32 张源演出图。导入闭包保留 10 个模型、立绘与依赖的源版本；克莱莉莎补入骨骼事件驱动的原版立绘。 [第 21–30 名角色验收](../../../../Docs/Delivery/Roster2130.md)
 
-本批十名英雄增加 31 张技能图。CFX 原语的局部时钟读取源倍速，镜头采样保留父骨旋转及缩放。检查同一原语在不同倍速下的实际网格，镜头检查带符号的峰值与归位。[第 31–40 名角色与实测记录](../../../../docs/delivery/2026-11-20-roster31-40.md)
+本批十名英雄增加 31 张技能图。CFX 原语的局部时钟读取源倍速，镜头采样保留父骨旋转及缩放。检查同一原语在不同倍速下的实际网格，镜头检查带符号的峰值与归位。[第 31–40 名角色与实测记录](../../../../Docs/Delivery/Roster3140.md)
 
-第 41–50 名新增 31 张 STG。丽迪卡立绘和洛曼特效包含 Spine 2.1 重复颜色或缩放轨，转换与 AOT 读取按源顺序保留多轨，避免网格或特效采样失真。肯恩的两个 S1 动作与济纽亚的被动和主动图按技能关系选取。[角色规则与实测](../../../../docs/delivery/2026-11-20-roster41-50.md)
+第 41–50 名新增 31 张 STG。丽迪卡立绘和洛曼特效包含 Spine 2.1 重复颜色或缩放轨，转换与 AOT 读取按源顺序保留多轨，避免网格或特效采样失真。肯恩的两个 S1 动作与济纽亚的被动和主动图按技能关系选取。[角色规则与实测](../../../../Docs/Delivery/Roster4150.md)
 
-第 51–60 位增加露娜三个 S1 分支、塔玛林尔偶像双技及克劳乌燃魂 S3。实验室 STG 对有完成边的有限 Spine CFX 依据实际动画最后一帧、速度、显式生命周期与延迟动作求值。CUTIN 有独立墙钟；同一图时刻的后继节点等待其完整播放。两段 CFX 之后的 MODEL_BODY 保留原施法者时钟，切换屏幕可见形态。 [第 51–60 名角色资源与验收](../../../../docs/delivery/2026-11-20-roster51-60-assets.md)
+第 51–60 位增加露娜三个 S1 分支、塔玛林尔偶像双技及克劳乌燃魂 S3。实验室 STG 对有完成边的有限 Spine CFX 依据实际动画最后一帧、速度、显式生命周期与延迟动作求值。CUTIN 有独立墙钟；同一图时刻的后继节点等待其完整播放。两段 CFX 之后的 MODEL_BODY 保留原施法者时钟，切换屏幕可见形态。 [第 51–60 名角色资源与验收](../../../../Docs/Delivery/Roster5160Assets.md)
 
 ## 第 61–70 名普通角色
 
-第 61–70 位包含 29 张普通技能图和 244 帧过场。所有 S3 均有源 STG 的显式 CUTIN；除薇薇安每帧 60 毫秒，其余九段保留 WebP 的逐帧时长。10 名战斗角色均为 Spine 2.1.27，卡瓦娜立绘使用单独的 3.8.99 数据。新导入 1,199 个地址和 1,426 个元文件，旧 6,089 项逐字段一致。 [本批来源与验收](../../../../docs/delivery/2026-11-20-roster61-70-assets.md)
+第 61–70 位包含 29 张普通技能图和 244 帧过场。所有 S3 均有源 STG 的显式 CUTIN；除薇薇安每帧 60 毫秒，其余九段保留 WebP 的逐帧时长。10 名战斗角色均为 Spine 2.1.27，卡瓦娜立绘使用单独的 3.8.99 数据。新导入 1,199 个地址和 1,426 个元文件，旧 6,089 项逐字段一致。 [本批来源与验收](../../../../Docs/Delivery/Roster6170Assets.md)

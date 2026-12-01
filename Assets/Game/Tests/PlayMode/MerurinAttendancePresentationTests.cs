@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -49,7 +57,7 @@ namespace AstralOath.Client.Tests
             var labels=JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/arena-zh-hans.json"))["rows"]
                 .ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
             var locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>> { ["zh"]=labels },"zh","ja","ja");
-            var root=new GameObject("Attendance presentation",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Attendance presentation"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -84,7 +92,7 @@ namespace AstralOath.Client.Tests
                 {
                     var cell=map.Require<BindingMap>("day"+i);
                     Assert.That(cell.Require<GameObject>("stamp").activeSelf,Is.EqualTo(i<=2));
-                    Assert.That(cell.Require<Image>("rewardIcon").sprite.name,Is.EqualTo(state.rewards[i-1].icon));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(cell.Require<Image>("rewardIcon").sprite),Is.EqualTo(state.rewards[i-1].icon));
                 }
                 yield return MailPresentationTests.Frame(root,"login-day-2",2464,1200,captureVariable);
                 map.Require<GameButton>("confirm").onClick.Invoke();
@@ -148,7 +156,7 @@ namespace AstralOath.Client.Tests
 
         private static IEnumerator ClaimFlash(Canvas canvas,MerurinClaimEffect effect,BindingMap day,string captureVariable)
         {
-            var camera=new GameObject("Calendar reward capture",typeof(Camera)).GetComponent<Camera>();
+            var camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Calendar reward capture"),typeof(Camera)).GetComponent<Camera>();
             var target=RenderTexture.GetTemporary(2464,1200,24);
             var previous=RenderTexture.active;
             var buffer=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);

@@ -1,3 +1,4 @@
+using File = global::AstralOath.Editor.NameFiles;
 using System.Collections.Generic;
 using System.IO;
 using AstralOath.Client.Skeletons;
@@ -11,7 +12,7 @@ namespace AstralOath.Client.Tests
         private GameObject parent;
         private Texture2D texture;
         private ISkeletonPlayer player;
-        [SetUp] public void SetUp() { parent = new GameObject("render-test"); texture = new Texture2D(16,16); }
+        [SetUp] public void SetUp() { parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("render-test")); texture = new Texture2D(16,16); }
         [TearDown] public void TearDown()
         { player?.Dispose(); Object.DestroyImmediate(parent); Object.DestroyImmediate(texture); }
         private Mesh Create(string slots, string attachments, bool pma = false, string animations = null)

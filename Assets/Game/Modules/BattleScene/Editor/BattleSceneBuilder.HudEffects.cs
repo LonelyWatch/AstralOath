@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
@@ -37,7 +41,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
             var scene = EditorSceneManager.OpenScene(ScenePath);
             var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>(true))
-                .Single(map => map.gameObject.name == "BattleHud");
+                .Single(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             ConfigureHudScene(hud);
             if (!EditorSceneManager.SaveScene(scene))
                 throw new IOException("Unable to save " + ScenePath);
@@ -55,7 +59,7 @@ namespace AstralOath.Client.BattleScene.Editor
             ImportSprites(HudTextures + "Skills");
             var scene = EditorSceneManager.OpenScene(ScenePath);
             var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>(true))
-                .Single(map => map.gameObject.name == "BattleHud");
+                .Single(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             ConfigureHudScene(hud, rosterOnly: true);
             BattleUnitPresentationAssets.RefreshStatusArt();
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Unable to save " + ScenePath);
@@ -262,7 +266,7 @@ namespace AstralOath.Client.BattleScene.Editor
             SetObject("confirmPrefab", Asset<GameObject>("Assets/Game/Common/Res/Prefab/ConfirmButton.prefab"));
             SetObject("battleDamageFont", BuildDamageDigits());
             SetObject("stageBackground", canvas.gameObject.scene.GetRootGameObjects()
-                .Single(root => root.name == "Forest2Stage" || root.name == "Forest3Stage"));
+                .Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Forest2Stage") || root.name == global::AstralOath.Client.Core.NodeLabel.Format("Forest3Stage")));
             SetObject("burnPressed", Asset<Sprite>(HudTextures + "game_hud_btn_burn_p.png"));
             SetObject("cancelNormal", Asset<Sprite>(HudEffects + "game_hud_btn_burnc_d.png"));
             SetObject("cancelPressed", Asset<Sprite>(HudEffects + "game_hud_btn_burnc_p.png"));
@@ -294,7 +298,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
             var scene = canvas.gameObject.scene;
             if (!scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<EventSystem>(true)))
-                _ = new GameObject("Event System", typeof(EventSystem), typeof(StandaloneInputModule));
+                _ = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Event System"), typeof(EventSystem), typeof(StandaloneInputModule));
 
             void SetObject(string field, Object value) => properties.FindProperty(field).objectReferenceValue = value;
 
@@ -325,7 +329,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 Enumerable.Range(0, oldDefaults.Length).All(i => allies.GetArrayElementAtIndex(i).stringValue == oldDefaults[i]))
                 allies.arraySize = 0;
 
-            var units = hud.gameObject.scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
+            var units = hud.gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             ConfigureTeam("Allies", allies, BattleHudPreview.DefaultAllyHeroIds, false);
             ConfigureTeam("Enemies", enemies, BattleHudPreview.DefaultEnemyHeroIds, true);
             allies.arraySize = 0;
@@ -335,7 +339,7 @@ namespace AstralOath.Client.BattleScene.Editor
             {
                 for (int i = 0; i < Slots.Length; i++)
                 {
-                    var slot = units.Find(name).GetChild(i);
+                    var slot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(name)).GetChild(i);
                     var currentActor = slot.GetComponentInChildren<BattlePreviewActor>(true);
                     var currentId = currentActor
                         ? new SerializedObject(currentActor).FindProperty("heroId").stringValue
@@ -354,8 +358,8 @@ namespace AstralOath.Client.BattleScene.Editor
         {
             foreach (string path in Directory.GetFiles(HudEffects, "*.png", SearchOption.AllDirectories))
             {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path.Replace('\\', '/'));
-                bool isButtonSprite = Path.GetFileName(path).StartsWith("game_hud_btn_burnc_", System.StringComparison.Ordinal);
+                var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(path.Replace('\\', '/'));
+                bool isButtonSprite = Path.GetFileName(global::AstralOath.Editor.AssetNamePaths.OriginalNative(path)).StartsWith("game_hud_btn_burnc_", System.StringComparison.Ordinal);
                 if (importer.userData == "AstralOath.ImportOverride")
                     continue;
                 importer.userData = "AstralOath.ImportOverride";

@@ -1,3 +1,5 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.IO;
 using System.Linq;
@@ -114,7 +116,7 @@ namespace AstralOath.Client.BattleScene.Editor
         {
             string path = Root + "Res/Textures/Hud/" + name;
             AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var importer = (TextureImporter)global::AstralOath.Editor.NameImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
             importer.mipmapEnabled = false; importer.alphaIsTransparency = true; importer.filterMode = FilterMode.Point;
             importer.wrapMode = TextureWrapMode.Clamp; importer.textureCompression = TextureImporterCompression.Uncompressed;

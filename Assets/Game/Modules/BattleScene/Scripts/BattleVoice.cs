@@ -215,7 +215,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     var bank = assets[i];
                     string filename = Path.GetFileName(addresses[i]);
-                    if (!bank || (bank.name != filename && bank.name != filename + ".bytes"))
+                    if (!bank || (AstralOath.Client.Common.SourceAssetKey.Of(bank) != filename && AstralOath.Client.Common.SourceAssetKey.Of(bank) != filename + ".bytes"))
                         throw new InvalidDataException("Missing or out-of-order battle scene audio bank " + addresses[i]);
                     banks.Add(addresses[i], bank);
                 }

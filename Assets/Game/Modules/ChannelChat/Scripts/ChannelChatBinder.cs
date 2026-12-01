@@ -49,14 +49,14 @@ namespace AstralOath.Client.ChannelChat
             Hook(scope,"close",()=>{if(!TryCloseOverlay())close?.Invoke();});Hook(scope,"publicTab",()=>TryCloseOverlay());Hook(scope,"guildTab",()=>unavailable?.Invoke("chat.guild"));Hook(scope,"notice",()=>unavailable?.Invoke("chat.notices"));
             Hook(scope,"favorite",()=>Editor("favorite"));Hook(scope,"channelSwitch",()=>Editor("channel"));Hook(scope,"opacity",()=>_=Background());Hook(scope,"settings",()=>Settings());Hook(scope,"emoji",()=>Picker());Hook(scope,"send",()=>_=Send(null));
             foreach(string key in new[]{"favoriteLayer","channelLayer","settingsLayer","stickerLayer"})Get<GameObject>(key).SetActive(false);
-            foreach(var image in Get<BindingMap>("stickerArt").GetComponentsInChildren<Image>(true))if(image.sprite)stickers.Add(image.sprite.name,image.sprite);
+            foreach(var image in Get<BindingMap>("stickerArt").GetComponentsInChildren<Image>(true))if(image.sprite)stickers.Add(SourceAssetKey.Of(image.sprite),image.sprite);
             var history=Get<ScrollRect>("messages");UnityAction<Vector2> read=_=>{if(!rendering)ReadVisible();};history.onValueChanged.AddListener(read);scope.Add(()=>{if(history)history.onValueChanged.RemoveListener(read);});
             if(embedded)
             {
                 foreach(string key in new[]{"close","publicTab","guildTab","notice"})Get<GameButton>(key).gameObject.SetActive(false);
                 Get<Image>("publicSelected").gameObject.SetActive(false);
                 foreach(Transform child in Get<RectTransform>("drawer"))
-                    if(child.name=="Original header shadow"||child.name=="Notice collapse arrow"||child.name=="Original gold rule")child.gameObject.SetActive(false);
+                    if(child.name==global::AstralOath.Client.Core.NodeLabel.Format("Original header shadow")||child.name==global::AstralOath.Client.Core.NodeLabel.Format("Notice collapse arrow")||child.name==global::AstralOath.Client.Core.NodeLabel.Format("Original gold rule"))child.gameObject.SetActive(false);
             }
             BuildStickerCells();RenderPreferences();
         }
@@ -77,7 +77,7 @@ namespace AstralOath.Client.ChannelChat
         private void Hook(BindingScope owner,string key,UnityAction action){Hook(owner,Get<GameButton>(key),action);}
         private static void Hook(BindingScope owner,GameButton button,UnityAction action)
         {button.onClick.AddListener(action);owner.Add(()=>{if(button)button.onClick.RemoveListener(action);});}
-        private void Notice(string key){if(Closed)return;toast.Show(L(key),scope);if(key!="loading")GameUiFeedback.Play(Get<GameText>("channelName"),key=="saved"?GameUiFeedback.Sound.Confirm:GameUiFeedback.Sound.Blocked);}
+        private void Notice(string key){if(Closed)return;toast.Show(L(key),scope);}
         private void Faulted(string code){if(!Closed&&opened)Notice(code);}
         private void Uncertain(){if(!Closed&&opened)Notice("pending");}
         private void Error(Exception error)=>Notice(session.HasPendingSend||session.HasPendingPreferences?"pending":error is ChannelChatRequestException reject?reject.Code:"error");
@@ -101,7 +101,7 @@ namespace AstralOath.Client.ChannelChat
             {
                 if(!rows.TryGetValue(message.id,out var row))
                 {
-                    var root=Object.Instantiate(Get<GameObject>("row"),scroll.content,false);root.name="Message "+message.id;root.SetActive(true);row=new Row{root=root,map=root.GetComponent<BindingMap>(),bindings=new BindingScope(scope.Token)};rows.Add(message.id,row);
+                    var root=Object.Instantiate(Get<GameObject>("row"),scroll.content,false);root.name=global::AstralOath.Client.Core.NodeLabel.Format("Message "+message.id);root.SetActive(true);row=new Row{root=root,map=root.GetComponent<BindingMap>(),bindings=new BindingScope(scope.Token)};rows.Add(message.id,row);
                     if (message.IsReward)
                         Hook(row.bindings, row.map.Require<GameButton>("rewardButton"), () =>
                         {
@@ -258,7 +258,7 @@ namespace AstralOath.Client.ChannelChat
         {
             var template=Get<GameObject>("stickerCell");var parent=Get<ScrollRect>("stickerScroll").content;
             foreach(var pair in stickers.OrderBy(p=>p.Key,StringComparer.Ordinal))
-            {var cell=Object.Instantiate(template,parent,false);cell.name=pair.Key;cell.SetActive(true);var map=cell.GetComponent<BindingMap>();map.Require<Image>("icon").sprite=pair.Value;map.Require<Image>("icon").enabled=true;string id=pair.Key;Hook(scope,map.Require<GameButton>("button"),()=>_=Send(id));stickerCells.Add(cell);}
+            {var cell=Object.Instantiate(template,parent,false);cell.name=global::AstralOath.Client.Core.NodeLabel.Format(pair.Key);cell.SetActive(true);var map=cell.GetComponent<BindingMap>();map.Require<Image>("icon").sprite=pair.Value;map.Require<Image>("icon").enabled=true;string id=pair.Key;Hook(scope,map.Require<GameButton>("button"),()=>_=Send(id));stickerCells.Add(cell);}
         }
         private void Picker()
         {

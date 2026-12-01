@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7415472231969668037}
   - component: {fileID: 107360664196947879}
   m_Layer: 0
-  m_Name: Skill icon
+  m_Name: SkillIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -238,7 +238,7 @@ GameObject:
   - component: {fileID: 3054808089513335416}
   - component: {fileID: 555932227994719578}
   m_Layer: 0
-  m_Name: Soul burn
+  m_Name: SoulBurn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 50301947500213602}
   - component: {fileID: 5513815360507517111}
   m_Layer: 0
-  m_Name: Text viewport
+  m_Name: TextViewport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64,7 +64,7 @@ GameObject:
   - component: {fileID: 7368518534353676865}
   - component: {fileID: 1011185967724655509}
   m_Layer: 0
-  m_Name: History divider
+  m_Name: HistoryDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -140,7 +140,7 @@ GameObject:
   - component: {fileID: 6059238911620005174}
   - component: {fileID: 6647811116750149299}
   m_Layer: 0
-  m_Name: Search heroes
+  m_Name: SearchHeroes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -315,7 +315,7 @@ GameObject:
   - component: {fileID: 4726519202402342236}
   - component: {fileID: 8663904997559722365}
   m_Layer: 0
-  m_Name: Empty search history
+  m_Name: EmptySearchHistory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -659,7 +659,7 @@ GameObject:
   - component: {fileID: 3820630986447984765}
   - component: {fileID: 4700893825469602612}
   m_Layer: 0
-  m_Name: submit
+  m_Name: Submit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -785,7 +785,7 @@ GameObject:
   - component: {fileID: 2242617479757838370}
   - component: {fileID: 7860826107621602025}
   m_Layer: 0
-  m_Name: Recent searches
+  m_Name: RecentSearches
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1045,7 +1045,7 @@ GameObject:
   - component: {fileID: 4991305740401713092}
   - component: {fileID: 3850907210395959454}
   m_Layer: 0
-  m_Name: Search icon
+  m_Name: SearchIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1120,7 +1120,7 @@ GameObject:
   - component: {fileID: 6045410952299696754}
   - component: {fileID: 6332480135552643232}
   m_Layer: 0
-  m_Name: Native frame
+  m_Name: NativeFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1329,7 +1329,7 @@ GameObject:
   - component: {fileID: 3031145656528363165}
   - component: {fileID: 3801392146997622910}
   m_Layer: 0
-  m_Name: Search text
+  m_Name: SearchText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1527,7 +1527,7 @@ GameObject:
   - component: {fileID: 6239868581773246504}
   - component: {fileID: 7302157188128836089}
   m_Layer: 0
-  m_Name: Clear search
+  m_Name: ClearSearch
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

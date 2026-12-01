@@ -25,7 +25,7 @@ namespace AstralOath.Client.Home
             string skillLevel, bool selected, Sprite wearer = null)
         {
             Item = item;
-            Root.name = item.instanceId;
+            Root.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
             view.Emblem.sprite = entry.combatIcon;
             view.Emblem.enabled = entry.combatIcon;
             view.Banner.sprite = entry.portrait;
@@ -54,7 +54,7 @@ namespace AstralOath.Client.Home
         internal void DisplayMaterial(string key, Sprite emblem, Sprite banner, string title, string amount)
         {
             Item = null;
-            Root.name = key;
+            Root.name = global::AstralOath.Client.Core.NodeLabel.Format(key);
             view.Emblem.sprite = emblem;
             view.Emblem.enabled = emblem;
             view.Banner.sprite = banner;

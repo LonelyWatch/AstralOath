@@ -1,11 +1,23 @@
 """Compare measured Unity shop positions against the 02:13 and 02:16 video frames."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import json
 from pathlib import Path
 
 
 def measure(file, end):
-    capture = json.loads(file.read_text(encoding="utf-8-sig"))
+    capture = json.loads(__name_paths.read_path(file).read_text(encoding="utf-8-sig"))
     scale = capture["height"] / 600
     width = capture["width"] / scale
     nodes = capture["elements"]
@@ -51,7 +63,7 @@ def first_item_edges(file):
     import numpy as np
     from PIL import Image
 
-    with Image.open(file) as frame:
+    with Image.open(__name_paths.read_path(file)) as frame:
         normalized = frame.convert("RGB").resize((round(600 * frame.width / frame.height), 600))
     rgb = np.asarray(normalized, dtype=np.float32)
 

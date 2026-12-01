@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -20,12 +23,12 @@ namespace AstralOath.Client.Tests
         {
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
             ArenaDraftArt.Hero Hero(string id) => art.Heroes.Single(hero => hero.Id == id);
-            var canvas = new GameObject("Preban reveal surface", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preban reveal surface"), typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            var root = new GameObject("Two-pair reveal", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Two-pair reveal"), typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
             ((RectTransform)root.transform).sizeDelta = new Vector2(1280, 720);
-            var chips = new GameObject("Legacy chips", typeof(RectTransform));
+            var chips = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Legacy chips"), typeof(RectTransform));
             chips.transform.SetParent(root.transform, false);
             var type = typeof(ArenaDraftArt).Assembly.GetType("AstralOath.Client.Arena.ArenaPrebanReveal", true);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -36,8 +39,14 @@ namespace AstralOath.Client.Tests
                 type.GetMethod("Start", flags).Invoke(reveal, new object[] {
                     new[] { Hero("c1001"), Hero("c1002") }, new[] { Hero("c1003"), Hero("c1004") }, null, null
                 });
-                RawImage Portrait(string side) => root.GetComponentsInChildren<RawImage>().Single(image =>
-                    image.isActiveAndEnabled && image.name.StartsWith(side + " reveal portrait ", StringComparison.Ordinal));
+                string PortraitName(string side, string id) => global::AstralOath.Client.Core.NodeLabel.Format(side + " reveal portrait " + id);
+                RawImage Portrait(string side)
+                {
+                    var ids = side == "Own" ? new[] { "c1001", "c1002" } : new[] { "c1003", "c1004" };
+                    var names = ids.Select(id => PortraitName(side, id)).ToArray();
+                    return root.GetComponentsInChildren<RawImage>().Single(image =>
+                        image.isActiveAndEnabled && names.Contains(image.name));
+                }
                 for (int frame = 0; frame < 21; ++frame) tick(1f / 60f);
                 float upperX = Portrait("Own").rectTransform.anchoredPosition.x;
                 float lowerX = Portrait("Opponent").rectTransform.anchoredPosition.x;
@@ -45,15 +54,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(Portrait("Own").rectTransform.anchoredPosition.x, Is.LessThan(upperX - 10));
                 Assert.That(Portrait("Opponent").rectTransform.anchoredPosition.x, Is.GreaterThan(lowerX + 10));
                 for (int frame = 0; frame < 24; ++frame) tick(1f / 60f);
-                Assert.That(Portrait("Own").name, Does.EndWith("c1001"));
+                Assert.That(Portrait("Own").name, Is.EqualTo(PortraitName("Own", "c1001")));
                 Assert.That(tick(1.120996f), Is.False, "The preload frame must leave the second pair on screen.");
                 for (int frame = 0; frame < 3; ++frame) tick(1f / 60f);
                 yield return null;
                 Assert.That(root.activeInHierarchy, Is.True);
                 var own = Portrait("Own");
                 var opponent = Portrait("Opponent");
-                Assert.That(own.name, Does.EndWith("c1002"));
-                Assert.That(opponent.name, Does.EndWith("c1004"));
+                Assert.That(own.name, Is.EqualTo(PortraitName("Own", "c1002")));
+                Assert.That(opponent.name, Is.EqualTo(PortraitName("Opponent", "c1004")));
                 foreach (var portrait in new[] { own, opponent })
                     Assert.That(HasPaintedPixels(portrait), Is.True, portrait.name);
                 for (int frame = 0; frame < 20; ++frame) Assert.That(tick(1f / 60f), Is.False);

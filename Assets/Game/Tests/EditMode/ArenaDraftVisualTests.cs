@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using File = global::AstralOath.Editor.NameFiles;
 using AstralOath.Client.Common;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -34,7 +37,7 @@ namespace AstralOath.Client.Tests
         [TestCase("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset", "heroes", "id", "portrait", "cardPortrait", "skeleton", "modelSkeleton")]
         public void RosterArtworkCoversEveryBattleHero(string asset, string rows, string idField, params string[] artFields)
         {
-            var source = JObject.Parse(System.IO.File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
+            var source = JObject.Parse(File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
             var expected = source["heroes"].Select(row => (string)row["id"]).ToArray();
             var heroes = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(asset)).FindProperty(rows);
             var ids = Enumerable.Range(0, heroes.arraySize).Select(index =>
@@ -45,7 +48,7 @@ namespace AstralOath.Client.Tests
                 {
                     Assert.That(row.FindPropertyRelative(field).objectReferenceValue, Is.Not.Null, id + "/" + field);
                     if(id=="c1067"&&field.Equals("modelSkeleton",System.StringComparison.OrdinalIgnoreCase))
-                        Assert.That(AssetDatabase.GetAssetPath(row.FindPropertyRelative(field).objectReferenceValue),
+                        Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(row.FindPropertyRelative(field).objectReferenceValue)),
                             Does.EndWith("/model/tamarinne.spine.json"),"Inventory and draft must start in the ordinary form.");
                 }
                 return id;
@@ -101,7 +104,7 @@ namespace AstralOath.Client.Tests
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(Path).GetComponent<BindingMap>();
             var filters = view.Require<GameObject>("rosterFilters").GetComponent<BindingMap>();
             var options = filters.Require<BindingMap>(group).Require<RectTransform>("options");
-            Assert.That(options.Find("status_" + status), Is.Not.Null);
+            Assert.That(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("status_" + status)), Is.Not.Null);
         }
 
         [Test]
@@ -128,7 +131,7 @@ namespace AstralOath.Client.Tests
                 var pending = card.Require<Image>("pending");
                 var confirmation = card.Require<RawImage>("confirm");
                 Vector2 center = Center(tray.rectTransform);
-                Assert.That(pending.sprite.name, Is.EqualTo(tray.sprite.name + "_glow_" + side));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(pending.sprite), Is.EqualTo(global::AstralOath.Client.Common.SourceAssetKey.Of(tray.sprite) + "_glow_" + side));
                 Assert.That(Vector2.Distance(Center(pending.rectTransform), center), Is.LessThan(.001f));
                 Assert.That(Vector2.Distance(Center(confirmation.rectTransform), center), Is.LessThan(.001f));
                 Assert.That(pending.rectTransform.anchorMin.x, Is.LessThan(tray.rectTransform.anchorMin.x));
@@ -148,7 +151,7 @@ namespace AstralOath.Client.Tests
             var upper = bindings.Require<BindingMap>("formation2");
             var lower = bindings.Require<BindingMap>("formation1");
             var change = upper.Require<Image>("change");
-            Assert.That(change.sprite.name, Is.EqualTo("hero_config_btn_change"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(change.sprite), Is.EqualTo("hero_config_btn_change"));
             Assert.That(((RectTransform)upper.transform).anchorMin.x, Is.LessThan(((RectTransform)lower.transform).anchorMin.x));
         }
     }

@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
@@ -258,7 +260,7 @@ namespace AstralOath.Client.Tests
             var reloaded = PrefabUtility.LoadPrefabContents(prefabPath);
             try
             {
-                var reloadedChild = reloaded.transform.Find("Target").gameObject;
+                var reloadedChild = reloaded.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Target")).gameObject;
                 Assert.That(Read(reloaded.GetComponent<BindingMap>()), Is.EqualTo(new (string, Object)[]
                 {
                     ("Target", reloadedChild.transform), (string.Empty, null), (string.Empty, null)
@@ -280,7 +282,7 @@ namespace AstralOath.Client.Tests
             var stage = PrefabStageUtility.OpenPrefab(prefabPath);
             Assert.That(stage, Is.Not.Null);
             var stageRoot = stage.prefabContentsRoot;
-            var child = stageRoot.transform.Find("Target").gameObject;
+            var child = stageRoot.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Target")).gameObject;
             Assert.That(TryGetHierarchyBindings(child, out var keys), Is.True);
             Assert.That(keys, Is.Empty, "Unbound objects in Prefab Mode must retain the add button.");
             Assert.That(Add(child), Is.True);
@@ -304,7 +306,7 @@ namespace AstralOath.Client.Tests
             var reloaded = PrefabUtility.LoadPrefabContents(prefabPath);
             try
             {
-                var reloadedChild = reloaded.transform.Find("Target").gameObject;
+                var reloadedChild = reloaded.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Target")).gameObject;
                 Assert.That(Read(reloaded.GetComponent<BindingMap>()),
                     Is.EqualTo(new[] { ("Target", (Object)reloadedChild) }));
             }
@@ -325,7 +327,7 @@ namespace AstralOath.Client.Tests
             roots.Add(instance);
             var binder = instance.GetComponent<BindingMap>();
 
-            Assert.That(Add(instance.transform.Find("Target").gameObject), Is.True);
+            Assert.That(Add(instance.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Target")).gameObject), Is.True);
             Assert.That(PrefabUtility.HasPrefabInstanceAnyOverrides(instance, false), Is.True);
             Assert.That(Read(asset.GetComponent<BindingMap>()), Is.Empty);
             Assert.That(Read(binder), Has.Length.EqualTo(1));
@@ -338,14 +340,14 @@ namespace AstralOath.Client.Tests
 
         private GameObject CreateRoot()
         {
-            var root = new GameObject("Binding Map Test");
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Binding Map Test"));
             roots.Add(root);
             return root;
         }
 
         private static GameObject CreateChild(Transform parent, string name, params Type[] components)
         {
-            var child = new GameObject(name, components);
+            var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), components);
             child.transform.SetParent(parent, false);
             return child;
         }

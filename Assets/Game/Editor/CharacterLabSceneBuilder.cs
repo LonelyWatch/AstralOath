@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -30,20 +34,20 @@ namespace AstralOath.Editor
             var font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset");
             if(!font) throw new InvalidOperationException("Foundation font must be imported first.");
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-            var cameraObject=new GameObject("Character Preview Camera",typeof(Camera),typeof(AudioListener));
+            var cameraObject=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Character Preview Camera"),typeof(Camera),typeof(AudioListener));
             var camera=cameraObject.GetComponent<Camera>();
             camera.orthographic=true;camera.orthographicSize=5;camera.nearClipPlane=.1f;camera.farClipPlane=100;
             camera.transform.position=new Vector3(0,1,-10);camera.clearFlags=CameraClearFlags.SolidColor;
             camera.backgroundColor=new Color32(18,25,38,255);cameraObject.tag="MainCamera";
             // The preview camera renders to a texture at runtime. Keep a separate backbuffer
             // camera so URP always presents a screen target before the Overlay Canvas.
-            var outputObject=new GameObject("CharacterLab Screen Output Camera",typeof(Camera));
+            var outputObject=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CharacterLab Screen Output Camera"),typeof(Camera));
             var output=outputObject.GetComponent<Camera>();
             output.targetTexture=null;output.cullingMask=0;output.depth=camera.depth+1;
             output.clearFlags=CameraClearFlags.SolidColor;output.backgroundColor=camera.backgroundColor;
             output.allowHDR=false;output.allowMSAA=false;output.useOcclusionCulling=false;
-            var stage=new GameObject("Character Stage");
-            var canvas=new GameObject("CharacterLab Canvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            var stage=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Character Stage"));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CharacterLab Canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1920,1080);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
@@ -52,8 +56,8 @@ namespace AstralOath.Editor
             var window=CreateWindow(safe,font);
             if(!PrefabUtility.SaveAsPrefabAsset(window,PrefabPath))throw new IOException("Could not save CharacterLab window.");
             UnityEngine.Object.DestroyImmediate(window);
-            new GameObject("Event System",typeof(EventSystem),typeof(StandaloneInputModule));
-            var bootstrap=new GameObject("CharacterLab Bootstrap",typeof(CharacterLabBootstrap)).GetComponent<CharacterLabBootstrap>();
+            new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Event System"),typeof(EventSystem),typeof(StandaloneInputModule));
+            var bootstrap=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CharacterLab Bootstrap"),typeof(CharacterLabBootstrap)).GetComponent<CharacterLabBootstrap>();
             var serialized=new SerializedObject(bootstrap);
             serialized.FindProperty("viewRoot").objectReferenceValue=safe;
             serialized.FindProperty("worldRoot").objectReferenceValue=stage.transform;
@@ -154,7 +158,7 @@ namespace AstralOath.Editor
                 material = new Material(shader) { name = "CharacterCutinBlack" };
                 AssetDatabase.CreateAsset(material, path);
             }
-            var template = new GameObject("Cut-in Template", typeof(MeshFilter), typeof(MeshRenderer));
+            var template = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Cut-in Template"), typeof(MeshFilter), typeof(MeshRenderer));
             template.transform.SetParent(parent, false);
             var renderer = template.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
@@ -199,7 +203,7 @@ namespace AstralOath.Editor
             var rect=Rect(name,parent);Size(rect,pos,size);rect.gameObject.AddComponent<Image>().color=PanelColor;return rect;
         }
         private static RectTransform Rect(string name,Transform parent)
-        {var rect=(RectTransform)new GameObject(name,typeof(RectTransform)).transform;rect.SetParent(parent,false);return rect;}
+        {var rect=(RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name),typeof(RectTransform)).transform;rect.SetParent(parent,false);return rect;}
         private static void Size(RectTransform rect,Vector2 pos,Vector2 size)
         {rect.anchorMin=rect.anchorMax=new Vector2(.5f,.5f);rect.anchoredPosition=pos;rect.sizeDelta=size;}
         private static void Stretch(RectTransform rect)

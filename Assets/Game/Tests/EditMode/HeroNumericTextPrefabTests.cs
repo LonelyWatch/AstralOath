@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Linq;
 using System.Text.RegularExpressions;
 using AstralOath.Client.Common;
@@ -53,7 +54,7 @@ namespace AstralOath.Client.Tests
             BitmapText(map, "profileRank", 30);
             NoBindings(map, "^profileRank(Slot|Digit)[0-9]+$");
             NoImageNames(map, "^(Rank digit [0-9]+|Digit [0-9]+)$");
-            Assert.That(map.GetComponentsInChildren<Transform>(true).Any(node => node.name == "Rank numeral sources"),
+            Assert.That(map.GetComponentsInChildren<Transform>(true).Any(node => node.name == global::AstralOath.Client.Core.NodeLabel.Format("Rank numeral sources")),
                 Is.False, "The removed numeric image library must not remain hidden in the prefab.");
         }
 
@@ -157,10 +158,33 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [Test]
+        public void LegacyImageScanStillRejectsACanonicalHiddenDigit()
+        {
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("NumericGuardFixture"), typeof(RectTransform), typeof(BindingMap));
+            try
+            {
+                var digit = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Digit 1"), typeof(RectTransform), typeof(Image));
+                digit.transform.SetParent(root.transform, false);
+                digit.SetActive(false);
+                Assert.Throws<AssertionException>(() => NoImageNames(root.GetComponent<BindingMap>(), "^Digit [0-9]+$"),
+                    "Canonical labels must not conceal a retired hidden numeral Image from this negative contract.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         private static void NoImageNames(BindingMap map, string pattern)
         {
+            // These private patterns contain literal ASCII label words and
+            // numeric groups. Keep both their old labels and Pascal labels
+            // under test, including newly introduced labels absent from the
+            // authored reverse table.
+            string canonicalPattern = Regex.Replace(pattern, "[A-Za-z]+", match =>
+                char.ToUpperInvariant(match.Value[0]) + match.Value.Substring(1)).Replace(" ", "");
             foreach (var image in map.GetComponentsInChildren<Image>(true))
-                Assert.That(Regex.IsMatch(image.name, pattern), Is.False, "Remove hidden numeric-image node: " + image.name);
+                Assert.That(Regex.IsMatch(image.name, pattern) || Regex.IsMatch(image.name, canonicalPattern) ||
+                    Regex.IsMatch(global::AstralOath.Client.Core.NodeLabel.Original(image.name), pattern), Is.False,
+                    "Remove hidden numeric-image node: " + image.name);
         }
     }
 }

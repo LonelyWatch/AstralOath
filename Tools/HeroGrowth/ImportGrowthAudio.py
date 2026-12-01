@@ -1,4 +1,16 @@
 """Import the two FMOD events identified in the original hero growth recording."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / '../CharacterAssets/NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import hashlib
 import json
@@ -8,7 +20,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "Tools/Common"))
+sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/Common"))))
 from ImportInventoryAudio import rendered, trimmed
 from ImportArenaArt import metadata, write
 
@@ -22,8 +34,8 @@ def main():
     parser.add_argument("--probe", type=Path, required=True)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    index = (args.raw / "sound/events.yml").read_text(encoding="utf-8-sig")
-    template = (ROOT / "Assets/Game/Common/Res/Sounds/UiRosterScroll.wav.meta").read_text()
+    index = (__name_paths.read_path(args.raw / "sound/events.yml")).read_text(encoding="utf-8-sig")
+    template = (__name_paths.read_path(ROOT / "Assets/Game/Common/Res/Sounds/UiRosterScroll.wav.meta")).read_text()
     importer = "AudioImporter:" + template.split("AudioImporter:", 1)[1].replace("compressionFormat: 1", "compressionFormat: 0")
     importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
     renderer = ROOT / ".tools/dotnet/dotnet.exe", args.probe.resolve(strict=True)

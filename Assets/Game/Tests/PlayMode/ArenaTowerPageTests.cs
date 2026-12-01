@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -42,8 +50,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(value.font.material.shader.name,Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
                 var metrics=value.font.characterLookupTable['0'].glyph.metrics;
                 float scale=value.fontSize/value.font.faceInfo.pointSize;
-                Assert.That(metrics.width*scale,Is.EqualTo(26f*.53f).Within(.01f));
-                Assert.That(metrics.horizontalAdvance*scale+value.characterSpacing*value.fontSize*.01f,Is.EqualTo(8f).Within(.01f));
+                Assert.That(metrics.width*scale,Is.EqualTo(26f*.55f).Within(.01f));
+                Assert.That(metrics.horizontalAdvance*scale+value.characterSpacing*value.fontSize*.01f,Is.EqualTo(7.7f).Within(.01f));
             }
             finally { Object.DestroyImmediate(instance); }
         }
@@ -120,8 +128,8 @@ namespace AstralOath.Client.Tests
             var heroes = new[] { "c1001", "c1005", "c1062" }.Select((id, i) => new TowerHeroDto {
                 instanceId = "owned-" + i, heroId = id, level = 1, combatPower=1500+i*120,
                 stars = i == 0 ? 3 : 4, slot = i + 1 }).ToArray();
-            var canvas = new GameObject("Arena tower fixture", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            var cameraObject = new GameObject("Arena tower capture camera", typeof(Camera));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena tower fixture"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena tower capture camera"), typeof(Camera));
             var camera = cameraObject.GetComponent<Camera>();
             var size = ArenaReferenceCapture.Size(1920, 900);
             var target = RenderTexture.GetTemporary(size.x, size.y, 24);
@@ -203,9 +211,12 @@ namespace AstralOath.Client.Tests
                 Assert.That(rt.rect.height,Is.EqualTo(162).Within(1));
                 var badge=StageRow(55).Require<Image>("portrait0").transform.parent.GetComponent<BindingMap>();
                 var numbers=badge.Require<BindingMap>("level");
-                Assert.That(badge.name,Is.EqualTo("HeroAvatar"));
-                Assert.That(numbers.name,Is.EqualTo("HeroLevelBadge"));
-                Assert.That(numbers.Require<Image>("tens").isActiveAndEnabled,Is.True);
+                Assert.That(badge.name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("HeroAvatar")));
+                Assert.That(numbers.name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("HeroLevelBadge")));
+                var stageLevel = numbers.Require<GameText>("value");
+                Assert.That(stageLevel.isActiveAndEnabled, Is.True);
+                Assert.That(stageLevel.text, Is.EqualTo(table.stages.Single(stage => stage.stage == 55).level.ToString("D2")));
+                Assert.That(numbers.GetComponentsInChildren<GameText>(true).Length, Is.EqualTo(1));
                 Assert.That(badge.Require<Image>("role").enabled,Is.True);
                 Assert.That(StageRow(56).Require<GameButton>("choose").interactable, Is.False);
                 Assert.That(StageRow(55).Require<GameButton>("inspect").interactable, Is.False);
@@ -238,7 +249,7 @@ namespace AstralOath.Client.Tests
                     for (int seat = 0; seat < 4; seat++)
                     {
                         var number=overlay.Require<BindingMap>(side+"Level"+seat);
-                        Assert.That(number.name,Is.EqualTo("HeroLevelBadge"));
+                        Assert.That(number.name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("HeroLevelBadge")));
                         var actor=(RectTransform)overlay.Require<RawImage>(side+"Model"+seat).transform.parent;
                         var pad=(RectTransform)actor.parent;
                         var floor=actor.TransformPoint(actor.rect.center.x,actor.rect.yMin+actor.rect.height*50f/240f,0);
@@ -268,6 +279,9 @@ namespace AstralOath.Client.Tests
                 var search=overlay.Require<BindingMap>("searchPanel");
                 search.Require<GameButton>("clear").onClick.Invoke();
                 search.Require<GameButton>("submit").onClick.Invoke();
+                double searchCloseDeadline = Time.realtimeSinceStartupAsDouble + 1;
+                while (search.gameObject.activeSelf && Time.realtimeSinceStartupAsDouble < searchCloseDeadline)
+                    await Task.Yield();
                 Assert.That(search.gameObject.activeSelf,Is.False);
                 Assert.That(choices.Count(t=>t.gameObject.activeSelf),Is.EqualTo(3));
                 var roster=overlay.Require<ScrollRect>("list").GetComponent<FocusedRosterScroll>();
@@ -292,10 +306,10 @@ namespace AstralOath.Client.Tests
                 Focus(art.Heroes.Single(h=>h.Id=="c1062").Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","owned-2","",""}));
-                var footer=overlay.transform.Find("Challenge formation/Formation information");
+                var footer=overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Formation information"));
                 foreach(string symbol in new[]{"Formation symbol","Win streak plus"})
                 {
-                    var icon=footer.Find(symbol);
+                    var icon=footer.Find(global::AstralOath.Client.Core.NodeLabel.Path(symbol));
                     Assert.That(icon,Is.Not.Null);
                     Assert.That(icon.GetComponent<Button>(),Is.Null);
                     Assert.That(icon.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),Is.True);
@@ -360,7 +374,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.gameObject.activeSelf,Is.False);
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
-                Assert.That(overlay.transform.Find("Challenge formation/Quick battle mode"),Is.Null);
+                Assert.That(overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Quick battle mode")),Is.Null);
                 overlay.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(launched,Is.EqualTo(54));
                 Assert.That(formation,Is.EqualTo(saved.squads[0].heroInstanceIds));

@@ -31,10 +31,10 @@ namespace AstralOath.Client.Tests
                     var outline = nameMaterial.GetColor("_OutlineColor");
                     Assert.That(outline.a, Is.EqualTo(1f));
                     Assert.That(outline.maxColorComponent, Is.LessThan(.1f));
-                    var label = caption.transform.parent.Find("Ownership/Ownership label shade") as RectTransform;
+                    var label = caption.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Ownership/Ownership label shade")) as RectTransform;
                     Assert.That(label.rect.size, Is.EqualTo(new Vector2(164, 48) * 1.5f));
-                    var line = caption.transform.parent.Find("Native banner divider").GetComponent<UnityEngine.UI.Image>();
-                    Assert.That(line.sprite.name, Is.EqualTo(index == 6 ? "gacha_wish_deco_2" : "gacha_wish_deco_1"));
+                    var line = caption.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native banner divider")).GetComponent<UnityEngine.UI.Image>();
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(line.sprite), Is.EqualTo(index == 6 ? "gacha_wish_deco_2" : "gacha_wish_deco_1"));
                 }
             }
             var root = (RectTransform)window.transform;

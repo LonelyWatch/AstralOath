@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -22,9 +25,9 @@ namespace AstralOath.Client.Tests
         {
             var frame=typeof(HeroRosterPortrait).GetMethod("FrameToStage");
             Assert.That(frame,Is.Not.Null,"Potion portraits must use the source 680×470 stage, not per-hero mesh bounds.");
-            var canvas=new GameObject("Source potion stage",typeof(RectTransform),typeof(Canvas));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source potion stage"),typeof(RectTransform),typeof(Canvas));
             var root=(RectTransform)canvas.transform;
-            var output=new GameObject("Portrait viewport",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            var output=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait viewport"),typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
             output.transform.SetParent(root,false);
             output.rectTransform.anchorMin=new Vector2(.239f,0);
             output.rectTransform.anchorMax=Vector2.one;
@@ -73,8 +76,8 @@ namespace AstralOath.Client.Tests
             var sources = new HeroPortraitSources();
             var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
             var hero = catalog.heroes.Single(row => row.id == "c1001");
-            var canvas = new GameObject("Portrait session test", typeof(Canvas));
-            var surface = new GameObject("Portrait", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait session test"), typeof(Canvas));
+            var surface = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             surface.transform.SetParent(canvas.transform, false);
             SkeletonPlayerSource Source() => (SkeletonPlayerSource)typeof(HeroPortraitSources)
                 .GetMethod("Get", members).Invoke(sources, new object[] { hero });
@@ -117,7 +120,7 @@ namespace AstralOath.Client.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
             var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            var canvas = new GameObject("Equipment portrait test", typeof(Canvas)).GetComponent<Canvas>();
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Equipment portrait test"), typeof(Canvas)).GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             try
             {

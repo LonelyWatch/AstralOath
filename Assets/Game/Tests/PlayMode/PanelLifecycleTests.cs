@@ -1,3 +1,6 @@
+#if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
 using System.Collections;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -20,7 +23,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator TypedViewsFadeOnShowAndHideUnlessTheirContainerOwnsTheTransition()
         {
-            var root = new GameObject("Typed panel", typeof(RectTransform), typeof(BindingMap));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Typed panel"), typeof(RectTransform), typeof(BindingMap));
             try
             {
                 var panel = new TestPanel(root);
@@ -35,7 +38,7 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.22f);
                 Assert.That(root.activeSelf, Is.False);
                 // An independently loaded view inside a portal has one opacity owner.
-                var hosted = new GameObject("Hosted content", typeof(RectTransform), typeof(BindingMap));
+                var hosted = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Hosted content"), typeof(RectTransform), typeof(BindingMap));
                 hosted.transform.SetParent(root.transform, false);
                 var content = new TestPanel(hosted);
                 content.UseContainerTransition();
@@ -51,10 +54,10 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator HoldingTheShippedImprintSurfaceKeepsTheCardAndItsTextBright()
         {
-            var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
             var source=prefab.GetComponent<BindingMap>().Require<BindingMap>("growth").Require<GameObject>("imprintModal");
-            var canvas=new GameObject("Imprint canvas",typeof(Canvas));
-            var input=new GameObject("Input",typeof(EventSystem));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Imprint canvas"),typeof(Canvas));
+            var input=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Input"),typeof(EventSystem));
             using var page=new BindingScope(default);
             try
             {
@@ -84,17 +87,17 @@ namespace AstralOath.Client.Tests
         public IEnumerator HoldingAFullPanelDoesNotTintItsContentsOrChangeItsFade()
         {
             using var owner = new BindingScope(default);
-            var canvas = new GameObject("Canvas", typeof(Canvas));
-            var events = new GameObject("Input", typeof(EventSystem));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(Canvas));
+            var events = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Input"), typeof(EventSystem));
             try
             {
-                var root = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(GameButton));
+                var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Panel"), typeof(RectTransform), typeof(Image), typeof(GameButton));
                 root.transform.SetParent(canvas.transform, false);
-                var label = new GameObject("Contents", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var label = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Contents"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 label.transform.SetParent(root.transform, false);
-                var confirm = new GameObject("Confirm", typeof(RectTransform), typeof(Image), typeof(GameButton)).GetComponent<GameButton>();
+                var confirm = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Confirm"), typeof(RectTransform), typeof(Image), typeof(GameButton)).GetComponent<GameButton>();
                 confirm.transform.SetParent(root.transform, false);
-                var card = new GameObject("Inset panel", typeof(RectTransform), typeof(Image), typeof(GameButton)).GetComponent<GameButton>();
+                var card = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inset panel"), typeof(RectTransform), typeof(Image), typeof(GameButton)).GetComponent<GameButton>();
                 card.transform.SetParent(root.transform, false);
                 var inset = (RectTransform)card.transform;
                 inset.anchorMin = new Vector2(.13f,.04f);
@@ -141,7 +144,7 @@ namespace AstralOath.Client.Tests
             using var owner = new BindingScope(default);
             using var first = new BindingScope(owner.Token);
             using var next = new BindingScope(owner.Token);
-            var root = new GameObject("Reusable panel", typeof(RectTransform));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Reusable panel"), typeof(RectTransform));
             try
             {
                 var panels = new UIPanelBase.Panels(owner.Token);

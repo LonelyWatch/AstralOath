@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -53,7 +56,7 @@ namespace AstralOath.Client.Tests
             }
             yield return Capture("equipment-manager-six-worn",1478,720);
             var replacement = snapshot.items.Single(value => value.slot == "weapon" && string.IsNullOrEmpty(value.equippedHeroId));
-            Click(VisibleRows(browser,"items").Single(row => row.name == replacement.instanceId),"select");
+            Click(VisibleRows(browser,"items").Single(row => row.name == global::AstralOath.Client.Core.NodeLabel.Format(replacement.instanceId)),"select");
             Assert.That(browser.Require<GameText>("manageSetEffect").text,Does.Contain("12%"));
             Assert.That(browser.Require<GameText>("manageSet").text,Does.Contain("(3/2)"),
                 "Candidate details must count the target hero's proposed pieces, not the unowned candidate's former wearer.");
@@ -98,7 +101,7 @@ namespace AstralOath.Client.Tests
             var page = opening.GetAwaiter().GetResult();
             Click(page,"gearManage");
             var browser = page.Require<BindingMap>("gearBrowser");
-            Click(VisibleRows(browser,"items").Single(row => row.name == weapons[1].instanceId),"select");
+            Click(VisibleRows(browser,"items").Single(row => row.name == global::AstralOath.Client.Core.NodeLabel.Format(weapons[1].instanceId)),"select");
             Click(browser,"apply");
             var notes = browser.Require<GameText>("manageChange");
             Assert.That(notes.text.Split('\n').Length,Is.GreaterThanOrEqualTo(2));
@@ -151,7 +154,7 @@ namespace AstralOath.Client.Tests
             Assert.That(page.Require<GameText>("detailName").text, Is.EqualTo("拉斯"));
             Click(page, "back");
             Assert.That(page.Require<GameObject>("bag").activeInHierarchy, Is.True);
-            Assert.That(VisibleRows(page, "bagScroll").Single().name, Is.EqualTo(row.name));
+            Assert.That(VisibleRows(page, "bagScroll").Single().name, Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format(row.name)));
             Click(page, "filter_all");
             Assert.That(VisibleRows(page, "bagScroll").Length, Is.EqualTo(3));
             Click(page, "bagSort");
@@ -178,7 +181,7 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => artifactRead.IsCompleted,"Could not confirm the fixture's artifact progress.");
             var artifactSnapshot = artifactRead.GetAwaiter().GetResult();
             Assert.That(artifactSnapshot.artifacts,Is.Empty,"This project's CP fixture has confirmed no equipped artifact.");
-            var artifactArt = UnityEditor.AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var artifactArt = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
             var opening = OpenArtifactWindow(true,scope,heroes,artifacts,artifactArt,equipment,initialArtifacts: artifactSnapshot);
             yield return Wait(() => opening.IsCompleted,"Hero screen did not open.");
             var page = opening.GetAwaiter().GetResult();
@@ -203,7 +206,7 @@ namespace AstralOath.Client.Tests
             Assert.That(browser.Require<BindingMap>("managePreview_attack").gameObject.activeSelf,Is.False,
                 "The original empty selection shows its prompt, then reveals proposed values after choosing an item.");
             Assert.That(browser.Require<Image>("manageDetailPlate").sprite,Is.Not.Null);
-            Assert.That(browser.Require<BindingMap>("managePreview_weapon").Require<Image>("frame").sprite.name,Is.EqualTo("cm_item_slot"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(browser.Require<BindingMap>("managePreview_weapon").Require<Image>("frame").sprite),Is.EqualTo("cm_item_slot"));
             yield return Capture("equipment-manager-before",1478,720);
             yield return CheckManagementFilters(browser);
             Click(browser,"managePreviewSelect_helmet");
@@ -211,7 +214,7 @@ namespace AstralOath.Client.Tests
             Assert.That(browser.Require<Image>("active_helmet").enabled, Is.True);
             Click(browser,"filter_weapon");
             Assert.That(VisibleRows(browser,"items").Length,Is.EqualTo(2));
-            Click(VisibleRows(browser,"items").Single(m => m.name == weapon.instanceId),"select");
+            Click(VisibleRows(browser,"items").Single(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format(weapon.instanceId)),"select");
             var current = browser.Require<BindingMap>("manageCurrent_weapon").Require<Image>("item");
             var preview = browser.Require<BindingMap>("managePreview_weapon").Require<Image>("item");
             Assert.That(current.enabled,Is.False);
@@ -220,7 +223,7 @@ namespace AstralOath.Client.Tests
             Assert.That(previewFrame.rectTransform.rect.width,Is.GreaterThan(20));
             Assert.That(previewFrame.rectTransform.rect.height,Is.GreaterThan(20));
             Assert.That(browser.Require<GameText>("manageDescription").text,Is.Not.Empty);
-            Assert.That(browser.Require<Image>("manageDetailPlate").sprite.name,Is.EqualTo("_box_equip_" +
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(browser.Require<Image>("manageDetailPlate").sprite),Is.EqualTo("_box_equip_" +
                 (Array.IndexOf(new[] { "normal","good","rare","heroic","epic" },weapon.grade) + 1)));
             Assert.That(browser.Require<GameText>("manageSetEffect").text,Is.Not.Empty);
             Assert.That(int.TryParse(browser.Require<BindingMap>("manageScore").Require<GameText>("value").text,out _),Is.True);
@@ -260,7 +263,7 @@ namespace AstralOath.Client.Tests
             Assert.That(after.version,Is.EqualTo(before.version + 1));
             Assert.That(after.items.Single(i => i.instanceId == weapon.instanceId).equippedHeroId,Is.Not.Null.And.Not.Empty);
             yield return Capture("equipment-manager-applied",1478,720);
-            Click(VisibleRows(browser,"items").Single(m => m.name == weapons.First().instanceId),"select");
+            Click(VisibleRows(browser,"items").Single(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format(weapons.First().instanceId)),"select");
             Assert.That(difference.text,Does.StartWith("-"));
             Assert.That((Color32)difference.color,Is.EqualTo(new Color32(56,148,240,255)));
             Click(browser,"manageReset");

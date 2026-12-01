@@ -26,10 +26,10 @@ namespace AstralOath.Client.Arena
             this.root = root;
             legacyChips.SetActive(false);
             var layout = (RectTransform)root.transform;
-            var caption = layout.Find("Preban result caption");
+            var caption = layout.Find(global::AstralOath.Client.Core.NodeLabel.Path("Preban result caption"));
             if (caption) caption.gameObject.SetActive(false);
-            var shadow = layout.Find("Reveal shadow");
-            var slash = layout.Find("Central slash") as RectTransform;
+            var shadow = layout.Find(global::AstralOath.Client.Core.NodeLabel.Path("Reveal shadow"));
+            var slash = layout.Find(global::AstralOath.Client.Core.NodeLabel.Path("Central slash")) as RectTransform;
             if (slash) Place(slash, new Vector2(-.022f, .171f), new Vector2(1.022f, .911f));
             opacity = root.GetComponent<CanvasGroup>();
             if (!opacity) opacity = root.AddComponent<CanvasGroup>();
@@ -118,7 +118,7 @@ namespace AstralOath.Client.Arena
 
         private static T Child<T>(RectTransform parent, string name, Vector2 min, Vector2 max) where T : Graphic
         {
-            var node = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
+            var node = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform), typeof(CanvasRenderer));
             var rect = (RectTransform)node.transform;
             rect.SetParent(parent, false);
             Place(rect, min, max);

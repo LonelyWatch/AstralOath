@@ -1,3 +1,21 @@
+# AstralOath naming bootstrap
+. (& {
+    $__nameDirect = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../Naming/NonCsRewrite.ps1'))
+    if ([IO.File]::Exists($__nameDirect)) { return $__nameDirect }
+    $__nameAnchor = [IO.Path]::GetFullPath($PSScriptRoot)
+    while ($__nameAnchor) {
+        $__nameCandidate = Join-Path $__nameAnchor 'Tools/Naming/NonCsRewrite.ps1'
+        if ([IO.File]::Exists($__nameCandidate)) { return $__nameCandidate }
+        $__nameParent = [IO.Directory]::GetParent($__nameAnchor)
+        $__nameAnchor = if ($__nameParent) { $__nameParent.FullName } else { '' }
+    }
+    $__nameRepository = Get-Variable -Name Repository -ValueOnly -ErrorAction SilentlyContinue
+    if ($__nameRepository -is [string] -and $__nameRepository) {
+        $__nameCandidate = Join-Path $__nameRepository 'Tools/Naming/NonCsRewrite.ps1'
+        if ([IO.File]::Exists($__nameCandidate)) { return $__nameCandidate }
+    }
+    throw 'The owning project naming helper is unavailable.'
+})
 function Resolve-ContentSourceFile([string]$Root, [string]$Path) {
     # Provenance records local file names, not portable payload names.
     if ([string]::IsNullOrEmpty($Path) -or [IO.Path]::IsPathRooted($Path)) {
@@ -10,8 +28,9 @@ function Resolve-ContentSourceFile([string]$Root, [string]$Path) {
         }
     }
 
-    $file = [IO.Path]::GetFullPath($Path, $Root)
-    $relative = [IO.Path]::GetRelativePath($Root, $file)
+    $file = Resolve-NamePath -Path ([IO.Path]::GetFullPath($Path, $Root))
+    $physicalRoot = Resolve-NamePath -Path ([IO.Path]::GetFullPath($Root))
+    $relative = [IO.Path]::GetRelativePath($physicalRoot, $file)
     if ([IO.Path]::IsPathRooted($relative) -or $relative -in '.','..' -or
         $relative.StartsWith('..' + [IO.Path]::DirectorySeparatorChar)) {
         throw "Source path '$Path' is outside its source root."
@@ -22,7 +41,7 @@ function Resolve-ContentSourceFile([string]$Root, [string]$Path) {
     $current = ''
     foreach ($segment in @($volume) + $file.Substring($volume.Length).Split([IO.Path]::DirectorySeparatorChar)) {
         $current = [IO.Path]::Combine($current, $segment)
-        $attributes = [IO.File]::GetAttributes($current)
+        $attributes = [IO.File]::GetAttributes((Resolve-NamePath -Path $current))
         if ($attributes -band [IO.FileAttributes]::ReparsePoint) {
             throw "A symbolic link or reparse point is not allowed at '$current'."
         }

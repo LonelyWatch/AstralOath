@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using TMPro;
@@ -25,9 +27,9 @@ namespace AstralOath.Client.Tests
                 if (graphic != button.targetGraphic)
                     Assert.That(graphic.raycastTarget, Is.False, graphic.name);
             Assert.That(button.transition, Is.EqualTo(Selectable.Transition.SpriteSwap));
-            Assert.That(button.image.sprite.name, Is.EqualTo("_btn_green"));
-            Assert.That(button.spriteState.pressedSprite.name, Is.EqualTo("_btn_green_p"));
-            var plate = rect.Find("Native repeat price plate").GetComponent<Image>();
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(button.image.sprite), Is.EqualTo("_btn_green"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(button.spriteState.pressedSprite), Is.EqualTo("_btn_green_p"));
+            var plate = rect.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native repeat price plate")).GetComponent<Image>();
             Assert.That(plate.color, Is.EqualTo(Color.black), "Source n_counter/bg tints the nine-slice black.");
             void Center(RectTransform child, float x, float y)
             {
@@ -43,7 +45,7 @@ namespace AstralOath.Client.Tests
                     new Vector2(50.4f, 50.4f)), Is.LessThan(.001f), key);
             }
             Center(map.Require<GameText>("resultAgainPrice").rectTransform, 93, 39);
-            Center((RectTransform)rect.Find("Summon again"), 238, 39);
+            Center((RectTransform)rect.Find(global::AstralOath.Client.Core.NodeLabel.Path("Summon again")), 238, 39);
         }
 
         [Test]
@@ -60,13 +62,13 @@ namespace AstralOath.Client.Tests
             {
                 var label = map.Require<GameText>(key);
                 var source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(label);
-                Assert.That(AssetDatabase.GetAssetPath(source), Does.EndWith("/TopBarToken.prefab"), key);
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(source)), Does.EndWith("/TopBarToken.prefab"), key);
             }
             var back = map.Require<GameButton>("back");
-            Assert.That(back.image.sprite.name, Is.EqualTo("cm_hud_top_btn_back"));
-            Assert.That(back.spriteState.pressedSprite.name, Is.EqualTo("cm_hud_top_btn_back_p"));
-            Assert.That(map.Require<GameButton>("settings").transform.Find("Native settings icon")
-                .GetComponent<Image>().sprite.name, Is.EqualTo("renew_icon_quick_setting"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(back.image.sprite), Is.EqualTo("cm_hud_top_btn_back"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(back.spriteState.pressedSprite), Is.EqualTo("cm_hud_top_btn_back_p"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<GameButton>("settings").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native settings icon"))
+                .GetComponent<Image>().sprite), Is.EqualTo("renew_icon_quick_setting"));
         }
 
         [Test]
@@ -107,17 +109,17 @@ namespace AstralOath.Client.Tests
             foreach (var key in new[] { "single", "ten" })
             {
                 var draw = view.Require<GameButton>(key);
-                var badge = draw.transform.Find("Price badge").GetComponent<Image>();
-                Assert.That(badge.sprite.name, Is.EqualTo("_btn_small_black_p_linear"));
+                var badge = draw.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Price badge")).GetComponent<Image>();
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(badge.sprite), Is.EqualTo("_btn_small_black_p_linear"));
                 Assert.That(badge.type, Is.EqualTo(Image.Type.Sliced));
                 Assert.That(view.Require<GameText>(key + "Price").fontSize, Is.EqualTo(28.8f).Within(.01f));
                 Assert.That(view.Require<GameText>(key + "Label").fontSize, Is.EqualTo(31.5f).Within(.01f));
             }
 
             var free = view.Require<GameButton>("free");
-            Assert.That(((Image)free.targetGraphic).sprite.name, Is.EqualTo("cm_ballonsm"));
-            Assert.That(free.spriteState.pressedSprite.name, Is.EqualTo("cm_ballonsm_p"));
-            Assert.That(free.transform.Find("Bubble pointer").GetComponent<Image>().sprite.name,
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)free.targetGraphic).sprite), Is.EqualTo("cm_ballonsm"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(free.spriteState.pressedSprite), Is.EqualTo("cm_ballonsm_p"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(free.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Bubble pointer")).GetComponent<Image>().sprite),
                 Is.EqualTo("cm_ballonsm_arrow"));
         }
     }

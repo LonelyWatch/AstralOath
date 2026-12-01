@@ -1,4 +1,13 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -81,24 +90,24 @@ namespace AstralOath.Client.Tests
             var assetType = resource.GetType();
             var close = (TextAsset)assetType.GetField("closeCfx", Members).GetValue(resource);
             var open = (TextAsset)assetType.GetField("openCfx", Members).GetValue(resource);
-            Assert.That(close.name, Is.EqualTo("treff_pd_pvp_battle_close.cfx"));
-            Assert.That(open.name, Is.EqualTo("treff_pd_pvp_battle_open.cfx"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(close), Is.EqualTo("treff_pd_pvp_battle_close.cfx"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(open), Is.EqualTo("treff_pd_pvp_battle_open.cfx"));
             var ignition = (TextAsset)assetType.GetField("ignitionCfx", Members).GetValue(resource);
-            Assert.That(ignition.name, Is.EqualTo("eff_pvp_intro.cfx"),
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(ignition), Is.EqualTo("eff_pvp_intro.cfx"),
                 "World Arena uses the white serif intro with red vertical light and translucent strip.");
             var closeAudio = (AudioClip)assetType.GetField("doorClose", Members).GetValue(resource);
             var openAudio = (AudioClip)assetType.GetField("doorOpen", Members).GetValue(resource);
-            Assert.That(closeAudio && closeAudio.name == "DoorClose" && closeAudio.length > 1.5f, Is.True);
-            Assert.That(openAudio && openAudio.name == "DoorOpen" && openAudio.length > 1.5f, Is.True);
+            Assert.That(closeAudio && global::AstralOath.Client.Common.SourceAssetKey.Of(closeAudio) == "DoorClose" && closeAudio.length > 1.5f, Is.True);
+            Assert.That(openAudio && global::AstralOath.Client.Common.SourceAssetKey.Of(openAudio) == "DoorOpen" && openAudio.length > 1.5f, Is.True);
             var backdrop = (Sprite)assetType.GetField("arenaBackdrop", Members).GetValue(resource);
-            Assert.That(backdrop && backdrop.name == "rta_021", Is.True);
+            Assert.That(backdrop && global::AstralOath.Client.Common.SourceAssetKey.Of(backdrop) == "rta_021", Is.True);
             var labels = assetType.GetNestedType("Copy", BindingFlags.NonPublic);
             var copy = labels.GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null,
                 new object[] { assetType.GetField("zhHans", Members).GetValue(resource) });
             Assert.That(labels.GetField("arenaTitle").GetValue(copy), Is.EqualTo("决斗场"));
             var type = assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineGate", true);
             GameObject listener = UnityEngine.Object.FindObjectOfType<AudioListener>() ?
-                null : new GameObject("Test Audio Listener", typeof(AudioListener));
+                null : new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Test Audio Listener"), typeof(AudioListener));
             try
             {
                 using var gate = (IDisposable)Activator.CreateInstance(type, Members, null, new[] { resource }, null);
@@ -136,7 +145,7 @@ namespace AstralOath.Client.Tests
                         Assert.That(active, Is.EquivalentTo(new[]
                         {
                             "treff_pd_pvp_battle_close_b", "treff_pd_pvp_battle_close_f", "treff_pd_pvp_battle_close_m"
-                        }), "The three native loop layers must cover both scenes until reveal.");
+                        }.Select(global::AstralOath.Client.Core.NodeLabel.Format)), "The three native loop layers must cover both scenes until reveal.");
                         CaptureTransition(gate, type, "pvp-gate-closed", true);
                     }
                 }
@@ -157,14 +166,14 @@ namespace AstralOath.Client.Tests
                 if (listener) UnityEngine.Object.Destroy(listener);
             }
             yield return null;
-            Assert.That(GameObject.Find("Online Battle Gate"), Is.Null);
+            Assert.That(GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("Online Battle Gate")), Is.Null);
         }
 
         [Test]
         public void TeamHealthRetainsTheHitAtTheOuterEdgeBeforeRetracting()
         {
             var art = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
-            var canvas = new GameObject("Team HP test", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Team HP test"), typeof(RectTransform), typeof(Canvas));
             try
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleHud.prefab");
@@ -179,12 +188,12 @@ namespace AstralOath.Client.Tests
                 var images = canvas.GetComponentsInChildren<UnityEngine.UI.Image>(true);
                 foreach (string side in new[] { "Local", "Opponent" })
                 {
-                    var fill = images.Single(image => image.name == side + " Team Health");
+                    var fill = images.Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format(side + " Team Health"));
                     Assert.That(fill.fillOrigin, Is.EqualTo(side == "Local" ? 1 : 0), side);
                 }
                 Health(100);
                 Health(75);
-                var tail = images.Single(image => image.name == "Local Team Damage");
+                var tail = images.Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format("Local Team Damage"));
                 Tick(.18f);
                 Assert.That(tail.fillAmount, Is.EqualTo(1f));
                 Health(75);
@@ -203,7 +212,7 @@ namespace AstralOath.Client.Tests
         {
             const string prefabPath = "Assets/Game/Modules/BattleScene/Res/Prefab/BattleHud.prefab";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            var canvas = new GameObject("Countdown test", typeof(RectTransform), typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Countdown test"), typeof(RectTransform), typeof(Canvas));
             var bindings = UnityEngine.Object.Instantiate(prefab, canvas.transform, false).GetComponent<BindingMap>();
             var resource = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
             var assetType = resource.GetType();
@@ -218,7 +227,7 @@ namespace AstralOath.Client.Tests
                 var draw = type.GetMethod("ShowTurn", Members);
                 var clockRoot = (RectTransform)type.GetField("clockRoot", Members).GetValue(view);
                 var allDigits = clockRoot.GetComponentsInChildren<UnityEngine.UI.Image>(true)
-                    .Where(item => item.name.StartsWith("Countdown ", StringComparison.Ordinal)).ToArray();
+                    .Where(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("Countdown ", StringComparison.Ordinal)).ToArray();
                 foreach (int seconds in new[] { 0, 1, 9, 10, 30, 88, 100, 120, 9 })
                 {
                     var clock = new BattleTurnClockView { DecisionSeconds = 120, ServerNowUnixMilliseconds = 1000,
@@ -272,7 +281,7 @@ namespace AstralOath.Client.Tests
             using var gate = (IDisposable)Activator.CreateInstance(type, Members, null, new[] { resource }, null);
             var canvas = ((GameObject)type.GetField("overlay", Members).GetValue(gate)).GetComponent<Canvas>();
             var effectCamera = (Camera)type.GetField("camera", Members).GetValue(gate);
-            var viewport = new GameObject("Gate output camera", typeof(Camera)).GetComponent<Camera>();
+            var viewport = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Gate output camera"), typeof(Camera)).GetComponent<Camera>();
             var output = RenderTexture.GetTemporary(width, height, 0);
             try
             {
@@ -323,7 +332,7 @@ namespace AstralOath.Client.Tests
             var effectCamera = (Camera)type.GetField("camera", Members).GetValue(gate);
             var canvas = overlay.GetComponent<Canvas>();
             var picture = overlay.GetComponentInChildren<UnityEngine.UI.RawImage>();
-            var viewport = new GameObject("Test viewport", typeof(Camera));
+            var viewport = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Test viewport"), typeof(Camera));
             var outputCamera = viewport.GetComponent<Camera>();
             outputCamera.enabled = false;
             var task = (Task)type.GetMethod("IgniteAsync", Members).Invoke(gate, new object[] { cancellation.Token });
@@ -416,7 +425,7 @@ namespace AstralOath.Client.Tests
                 if (mode != LoadSceneMode.Additive || loaded.path != BattleOnlineLaunch.ScenePath) return;
                 parsedDefaultRigs = loaded.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<BattlePreviewActor>(true))
-                    .Count(actor => actor.GetComponentsInChildren<MeshFilter>(true).Any(mesh => mesh.name.StartsWith("Skeleton ", StringComparison.Ordinal)));
+                    .Count(actor => actor.GetComponentsInChildren<MeshFilter>(true).Any(mesh => global::AstralOath.Client.Core.NodeLabel.Original(mesh.name).StartsWith("Skeleton ", StringComparison.Ordinal)));
             }
             // Subscribe before preload parks the roots so a brief default rig allocation cannot go unnoticed.
             SceneManager.sceneLoaded += ObserveLoadedScene;
@@ -497,7 +506,7 @@ namespace AstralOath.Client.Tests
             try
             {
                 yield return null;
-                var units = scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
+                var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 var actors = units.GetComponentsInChildren<BattlePreviewActor>(true);
                 var scale = typeof(BattlePreviewActor).GetMethod("SetBattleDisplayScale", Members);
                 Assert.That(scale, Is.Not.Null);
@@ -505,12 +514,12 @@ namespace AstralOath.Client.Tests
                 foreach (var actor in actors)
                 {
                     var feet = actor.transform.position;
-                    var shadow = actor.transform.Find("Shadow").position;
+                    var shadow = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).position;
                     var bounds = actor.Bounds;
                     Assert.That(bounds.size.y, Is.GreaterThan(0f));
                     scale.Invoke(actor, new object[] { 1.17f });
                     Assert.That(actor.transform.position, Is.EqualTo(feet));
-                    Assert.That(actor.transform.Find("Shadow").position, Is.EqualTo(shadow));
+                    Assert.That(actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).position, Is.EqualTo(shadow));
                     Assert.That(actor.Bounds.size.y / bounds.size.y, Is.EqualTo(1.17f).Within(.001f));
                     scale.Invoke(actor, new object[] { 1f });
                     Assert.That(actor.Bounds.size.y, Is.EqualTo(bounds.size.y).Within(.001f));
@@ -531,12 +540,12 @@ namespace AstralOath.Client.Tests
                 var camera = host.GetComponent<Canvas>().worldCamera;
                 var viewport = camera.GetComponent<BattlePreviewViewport>();
                 float baseline = camera.orthographicSize;
-                var units = scene.GetRootGameObjects().Single(root => root.name == "Units").transform;
-                var allies = units.Find("Allies").GetComponentsInChildren<BattlePreviewActor>(true);
-                var enemies = units.Find("Enemies").GetComponentsInChildren<BattlePreviewActor>(true);
+                var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+                var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>(true);
+                var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>(true);
                 var allyPositions = allies.Select(actor => actor.transform.position).ToArray();
                 var enemyPositions = enemies.Select(actor => actor.transform.position).ToArray();
-                var enemyShadows = enemies.Select(actor => actor.transform.Find("Shadow").position).ToArray();
+                var enemyShadows = enemies.Select(actor => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).position).ToArray();
                 var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineArrival", true);
                 var transition = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>(
                     "Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
@@ -551,14 +560,14 @@ namespace AstralOath.Client.Tests
                     type.GetMethod("Prepare", Members).Invoke(animation, null);
                     float wide = camera.orthographicSize;
                     var warnings = units.GetComponentsInChildren<MeshFilter>(true)
-                        .Where(mesh => mesh.name.StartsWith("PvP Arrival Warning ", StringComparison.Ordinal)).ToArray();
+                        .Where(mesh => global::AstralOath.Client.Core.NodeLabel.Original(mesh.name).StartsWith("PvP Arrival Warning ", StringComparison.Ordinal)).ToArray();
                     Assert.That(wide, Is.GreaterThan(baseline));
                     Assert.That(warnings, Has.Length.EqualTo(allies.Length));
                     Assert.That(warnings.All(warning => !warning.gameObject.activeSelf), Is.True);
                     Assert.That(allies.Select(actor => actor.transform.position), Is.EqualTo(allyPositions));
                     Assert.That(enemies.All(actor => FrontX(actor) > 1f), Is.True);
                     Assert.That(enemies.Select(actor => actor.transform.position.y), Is.EqualTo(enemyPositions.Select(pos => pos.y)));
-                    Assert.That(enemies.Select(actor => actor.transform.Find("Shadow").position.y),
+                    Assert.That(enemies.Select(actor => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).position.y),
                         Is.EqualTo(enemyShadows.Select(pos => pos.y)));
 
                     float firstEnemyStartX = enemies[0].transform.position.x;
@@ -577,14 +586,14 @@ namespace AstralOath.Client.Tests
                     Assert.That(camera.orthographicSize, Is.EqualTo(wide));
                     Assert.That(allies.Select(actor => actor.transform.position), Is.EqualTo(allyPositions));
                     Assert.That(enemies.Select(actor => actor.transform.position), Is.EqualTo(enemyPositions));
-                    Assert.That(enemies.Select(actor => actor.transform.Find("Shadow").position), Is.EqualTo(enemyShadows));
+                    Assert.That(enemies.Select(actor => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Shadow")).position), Is.EqualTo(enemyShadows));
                     Tick(.17f);
                     var dustTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(
                         "Assets/Game/Modules/BattleScene/Res/Online/AstralOathBattleArrival/dust_landing.png");
                     Assert.That(dustTexture, Is.Not.Null);
                     Assert.That(dustTexture.width, Is.EqualTo(97));
                     Assert.That(units.GetComponentsInChildren<MeshRenderer>()
-                        .Where(renderer => renderer.name == "Battle Arrival Dust")
+                        .Where(renderer => renderer.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Arrival Dust"))
                         .SelectMany(renderer => renderer.sharedMaterials)
                         .Any(material => material.mainTexture == dustTexture), Is.True,
                         "The visible arrival puffs must use the original landing atlas.");
@@ -595,7 +604,7 @@ namespace AstralOath.Client.Tests
                 }
                 yield return null;
                 Assert.That(units.GetComponentsInChildren<Transform>(true).Any(tr =>
-                    tr.name == "Battle Arrival Dust" || tr.name.StartsWith("PvP Arrival Warning ", StringComparison.Ordinal)), Is.False);
+                    tr.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Arrival Dust") || global::AstralOath.Client.Core.NodeLabel.Original(tr.name).StartsWith("PvP Arrival Warning ", StringComparison.Ordinal)), Is.False);
             }
             finally { UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene); }
         }

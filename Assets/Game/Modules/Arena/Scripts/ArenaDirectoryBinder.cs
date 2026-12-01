@@ -366,7 +366,6 @@ namespace AstralOath.Client.Arena
             {
                 if (!token.IsCancellationRequested)
                 {
-                    GameUiFeedback.Play(view.List, GameUiFeedback.Sound.Blocked);
                     toast.Show(ArenaError.Text(locale, error), owner);
                 }
             }

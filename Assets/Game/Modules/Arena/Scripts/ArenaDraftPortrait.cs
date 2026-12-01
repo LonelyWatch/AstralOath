@@ -1,3 +1,4 @@
+using AstralOath.Client.Common;
 using System;
 using System.Collections.Generic;
 using AstralOath.Client.Skeletons;
@@ -159,7 +160,7 @@ namespace AstralOath.Client.Arena
             float delay, float angle, int order, string bone = null)
         {
             if (!definition || !stage) return;
-            var particleAnchor = new GameObject("Draft effect particles") { layer = PreviewLayer };
+            var particleAnchor = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Draft effect particles")) { layer = PreviewLayer };
             particleAnchor.transform.SetParent(stage.transform, false);
             particleAnchor.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
             particleAnchor.transform.localScale = Vector3.one * effectScale;
@@ -406,7 +407,7 @@ namespace AstralOath.Client.Arena
                     layer.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
                 // The broad native halo and compact sparks use different textures.
                 // Keep the spark cores bright while letting the halo fall away quickly.
-                bool banHalo = BanLight && layer.mainTexture && layer.mainTexture.name == "pati_03";
+                bool banHalo = BanLight && layer.mainTexture && SourceAssetKey.Of(layer.mainTexture) == "pati_03";
                 if (!BanLight || banHalo) layer.SetFloat("_SoftEmissionFalloff", 1f);
                 if (banHalo) layer.SetFloat("_PresentationOpacity", .34f);
             }
@@ -428,15 +429,15 @@ namespace AstralOath.Client.Arena
 
         private void CreateStage()
         {
-            var shader = Resources.Load<Shader>("AstralOathArenaDraftPortrait");
+            var shader = Resources.Load<Shader>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathArenaDraftPortrait"));
             if (!shader) throw new InvalidOperationException("缺少竞技场预览的透明合成 Shader。");
 
             stageIndex = 0;
             while (!ActiveStages.Add(stageIndex)) stageIndex++;
-            stage = new GameObject("Arena draft preview") { layer = PreviewLayer, hideFlags = HideFlags.HideAndDontSave };
+            stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena draft preview")) { layer = PreviewLayer, hideFlags = HideFlags.HideAndDontSave };
             // Distinct camera frustums also isolate simultaneous preview slots on this layer.
             stage.transform.position = new Vector3(16384 + stageIndex * 256, 16384, stageIndex * 48);
-            var cameraObject = new GameObject("Preview camera", typeof(Camera)) { hideFlags = HideFlags.HideAndDontSave };
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preview camera"), typeof(Camera)) { hideFlags = HideFlags.HideAndDontSave };
             cameraObject.transform.SetParent(stage.transform, false);
             camera = cameraObject.GetComponent<Camera>();
             camera.enabled = false;

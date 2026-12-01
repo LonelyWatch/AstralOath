@@ -1,18 +1,20 @@
 # Mail
 
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
 账户顶栏通过 MailSession 的余额快照展示金币、天空石、征服点与竞技场旗帜。相同邮箱版本下可以接收服务器时间更靠后的余额，切换背包和竞技场时可看到自然恢复后的旗帜。[对应服务端](../../../../Server/Host/Mail/README.md)
 
 钱包摘要包含竞技场旗帜及上限、征服点和原有货币。旗帜自然恢复或消耗时，账本版本可能相同，客户端使用服务端时间决定是否更新余额；迟到的旧快照不能覆盖新余额。邮箱自己的版本独立判断，确保新邮件与旗帜同时正确刷新。
 
-签到与附件共用物品详情窗口。签到优先在按住格子的右侧展开，靠近屏幕边缘时避让；附件沿用原锚点。邮件窗口随所属页面的生命周期淡入淡出，关闭期间拦截输入。[本轮改动与验证](../../../../docs/delivery/2026-11-29-attendance-arena-followup.md)
+签到与附件共用物品详情窗口。签到优先在按住格子的右侧展开，靠近屏幕边缘时避让；附件沿用原锚点。邮件窗口随所属页面的生命周期淡入淡出，关闭期间拦截输入。[本轮改动与验证](../../../../Docs/Delivery/AttendanAreFollo8641.md)
 
 邮件附件、梅露铃签到与背包使用同一物品详情预制 `Common/Res/Prefab/ItemTooltip.prefab`（GUID `79e2dfcb8d249b64986d726e1ecc7dce`）。邮件热更程序集引用 `AstralOath.Client.UI`，通过 `Common.ItemTooltipBinder` 填入物品名、类别、描述、可选数量栏并计算浮窗位置。签到由组合层传入显示回调，背包给出长按物品的图标和实时持有数。[共用组件说明](../../Common/README.md)
 
 11 月 29 日受控 PlayMode 从主页「活动」进入签到，点击第 4 天的誓约书签并关闭说明，验证了同一物品弹板的名称、正文、数量和生命周期。[共享说明实拍](../../../../.artifacts/arena-entry-fix/attendance-captures/inspect-bookmarks.png)
 
-11/28 R44候选重新生成共享顶栏ChatEntry嵌套；Mail不拥有公共聊天业务，Foundation只在当前Mail opening scope绑定该入口。主页面全树扫描排除缓存Mail portal，关Mail会取消由它打开的Chat，重开只绑定一次；实际Play行为回归通过。共享确认文字用源灰180、常规字重/.06细轮廓；43纯白/过重被用户否定，失败图保留，不能因功能通过声称视觉一致。联合Editor53/53、Play14/14；Native44/包结果另验。[本轮上下文](../../../../docs/development/home-profile-chat-reference.md)
+11/28 R44候选重新生成共享顶栏ChatEntry嵌套；Mail不拥有公共聊天业务，Foundation只在当前Mail opening scope绑定该入口。主页面全树扫描排除缓存Mail portal，关Mail会取消由它打开的Chat，重开只绑定一次；实际Play行为回归通过。共享确认文字用源灰180、常规字重/.06细轮廓；43纯白/过重被用户否定，失败图保留，不能因功能通过声称视觉一致。联合Editor53/53、Play14/14；Native44/包结果另验。[本轮上下文](../../../../Docs/Development/HoProfiChReferen9C52.md)
 
-11/28后续用户复核明确43说明过白、按钮过粗，因此43下文仅是功能/构建阶段历史。当前44文字候选在Common共享预制中统一修为RGB180说明、同号内容和.06细白描边；实拍核心灰180、按钮255。当前MailPrefab8/8与邮件Play7/7通过，Native44尚待集成验证，不计入其他组件的测试数量。失败的117灰候选保留，不能把预先linear转换写作通用规则。[本轮现状](../../../../docs/delivery/2026-11-28-mail-ui-followup.md)
+11/28后续用户复核明确43说明过白、按钮过粗，因此43下文仅是功能/构建阶段历史。当前44文字候选在Common共享预制中统一修为RGB180说明、同号内容和.06细白描边；实拍核心灰180、按钮255。当前MailPrefab8/8与邮件Play7/7通过，Native44尚待集成验证，不计入其他组件的测试数量。失败的117灰候选保留，不能把预先linear转换写作通用规则。[本轮现状](../../../../Docs/Delivery/MailUiFollowup.md)
 
 ## 邮件UI修订（11/28内容43交付）
 
@@ -20,18 +22,18 @@
 
 提示复用嵌套Common/GameToast及GameToastBinder，2秒关闭、替换重新计时、页面取消立即隐藏。排序只播放一次普通声；领取拒绝复用UiBlocked（原片93.042/94.258波形匹配），关闭仍沿OneShots淡出。确认复用Common/SourceConfirmation完整预制与源圆角按钮，保存后重载核对四处中文及UiAccept/UiCancel，禁止用装备直边样式替代。顶栏角标按top_bar.csb固定锚点、九宫格和原Dinmed数字；零隐藏，一位31/两位38原设计宽，三位48是项目容量扩展。
 
-附件使用原物品卡底板及方形物品底，卡内容固定480×375，GM礼物480×285；源图自带约31–35px阴影内缩，框体单独外扩留白，图标/文本不能盖框。定位跟随所点附件左侧，边缘安全约束只改变位置/整体缩放。显示原分类与描述，行动力持有量取摘要；未提供权威恢复计时不编造倒计时。书签说明来自原日文DB的项目翻译，未核实国服逐字文案；未知物品不再以名称×领取数量冒充描述。[来源、修前修后与验收](../../../../docs/delivery/2026-11-28-mail-ui-followup.md)。
+附件使用原物品卡底板及方形物品底，卡内容固定480×375，GM礼物480×285；源图自带约31–35px阴影内缩，框体单独外扩留白，图标/文本不能盖框。定位跟随所点附件左侧，边缘安全约束只改变位置/整体缩放。显示原分类与描述，行动力持有量取摘要；未提供权威恢复计时不编造倒计时。书签说明来自原日文DB的项目翻译，未核实国服逐字文案；未知物品不再以名称×领取数量冒充描述。[来源、修前修后与验收](../../../../Docs/Delivery/MailUiFollowup.md)。
 
 ## 内容41系统交付历史（UI最新为上述43）
 
-产品739ec080复用R37/app0.1.27母包，实际IL2CPP/D3D11的1080p与4K各14状态、GM自发、独立HTTP生产者事件通知、领取真实资源、礼包一次回执两阶段、历史与原页重开通过；前后摘要完整保留。API修后受影响Edit20/20，后端645/645，普通启动助手通过。38/39线上复杂字段解析和40诊断摘要漏写失败均保留，不把旧候选当交付。最终入口/准确文件/原版对照与未完成内容见[本机交付](../../../../docs/delivery/2026-11-27-mail-system.md)。267ms粒子、业务倍率/绝对同步、聚合排序差异与试听仍列边界；下文Editor历史不代替最终原生。
+产品739ec080复用R37/app0.1.27母包，实际IL2CPP/D3D11的1080p与4K各14状态、GM自发、独立HTTP生产者事件通知、领取真实资源、礼包一次回执两阶段、历史与原页重开通过；前后摘要完整保留。API修后受影响Edit20/20，后端645/645，普通启动助手通过。38/39线上复杂字段解析和40诊断摘要漏写失败均保留，不把旧候选当交付。最终入口/准确文件/原版对照与未完成内容见[本机交付](../../../../Docs/Delivery/MailSystem.md)。267ms粒子、业务倍率/绝对同步、聚合排序差异与试听仍列边界；下文Editor历史不代替最终原生。
 
 ## 职责、地址与接入
 
 独立热更业务模块，仅引用Core/Common、TMP和UGUI。`MailWindow : UIBaseView` / `MailWindowBinder`为普通C#；MailWindow.prefab、MailEntry.prefab只挂BindingMap和基础控件，不挂业务组件。Foundation拥有登录scope和页面返回，Mail不反向引用Foundation/Home。
 
 - `MailWindow.Address = mail/window`；`MailEntry.Address = mail/header-entry`。Entry绑定button/count/counter/audio，audio为原btn_mail的AudioSource，按钮FeedbackSound=Silent。
-- `new MailApi(Uri endpoint, Func<CancellationToken,Task<string>> bearer)`；可注入HttpMessageHandler用于真实transport边界测试。协议使用后端camelCase契约，奖励规则唯一源为`Config/Mail/catalog.json`，客户端不决定奖励或重随机。
+- `new MailApi(Uri endpoint, Func<CancellationToken,Task<string>> bearer)`；可注入HttpMessageHandler用于真实transport边界测试。协议使用后端camelCase契约，奖励规则唯一源为`Config/Mail/Catalog.json`，客户端不决定奖励或重随机。
 - `new MailSession(IMailApi)`由每次登录持有。公开Summary、Changed、Invalidated、Claimed、Uncertain及RefreshAsync/ObserveAsync/ListAsync/ClaimAsync/ClaimAllAsync/RetryPendingAsync。退出账号Dispose，不能跨登录重用。
 - `new MailWindowBinder(MailWindow view, BindingScope scope, ILocaleService locale, MailSession session, Action close, Func<MailClaimReceipt,CancellationToken,Task> reconcile)`后调用InitializeAsync(token)。同一个缓存View可以每次新建Binder/scope；关闭不Dispose登录session。
 
@@ -55,7 +57,7 @@ MailApi与开发GM Mail API现统一沿用现有SummonApi已经Native验证的`J
 
 ## 原素材与生成
 
-运行前初始化Tools/ProjectEnvironment.ps1。使用项目`.tools/character-assets/Scripts/python.exe Tools/Mail/ImportMailAssets.py`最小导入，D:/sevenepic只读；音频输入是本次原声审计导出的4条FMOD WAV，需保留`.artifacts/mail-reference/1122-audio/sources`。来源/原始哈希/输出哈希、尺寸、切片见`Res/mail-source.json`。当前为62张原PNG、2400×1080原WebP解码、2张原SCT粒子贴图解码、原标题24帧图集、单项蓝条64帧图集及4条原音；不含整目录导入。
+运行前初始化Tools/ProjectEnvironment.ps1。使用项目`.tools/character-assets/Scripts/python.exe Tools/Mail/ImportMailAssets.py`最小导入，D:/sevenepic只读；音频输入是本次原声审计导出的4条FMOD WAV，需保留`.artifacts/mail-reference/1122-audio/sources`。来源/原始哈希/输出哈希、尺寸、切片见`Res/MailSource.json`。当前为62张原PNG、2400×1080原WebP解码、2张原SCT粒子贴图解码、原标题24帧图集、单项蓝条64帧图集及4条原音；不含整目录导入。
 
 - 邮件胶囊绿按钮cap(30,12,92,35)→Unity(30,14,30,12)，不同于装备直边。正文_box_popup cap(44,44,38,140)→(44,48,48,44)；行_box_r_list边21；正文_bar_24 cap(22,4,3,17)并使用原蓝色(42,70,116)。确认金/蓝按钮200×128原cap(100,64,1,1)，不能按152×61绿色按钮切片。
 - GM蓝龙npc1010_s、送货员npc1004_s；紫金邮件礼物箱为实际查看后确认的item/sp_promotion_package.png，棕红sp_7th_giftbox不是该封箱。头像使用已有圆框，头像内缩避免盖框。
@@ -69,7 +71,7 @@ MailApi与开发GM Mail API现统一沿用现有SummonApi已经Native验证的`J
 
 单项奖励现在嵌套 `Assets/Game/Common/Res/Prefab/SingleItemReward.prefab`，原外部诊断键 `singleReward/singleEffect/singleIcon/singleQuantity/singleKind/singleText` 保留；`singleEffect` 改为UGUI `Image`，不能继续直接写RawImage.uvRect。预制只引用Common用途资源和现有基础控件，普通 `SingleItemReward : UIBaseView` / `SingleItemRewardBinder` 留在已登记Mail热更程序集，Common没有反向业务引用或新增AOT组件。基座仍用原64帧30fps、768×192格、3072×3072图集及UiTouchPulse材质，显示1024×256；源图集字节原样移到Common/Res/SingleItemReward，原GUID `2541e29b5dbb58759159550eb674bb7f` 保留。Binder创建稳定000..063索引的临时Sprite矩形，不创建新Texture；关闭owner销毁这些Sprite。SourceAdditive.shader/.mat同步移到Common保留GUID与内容，礼包原粒子只改材质路径，不替换成单项粒子。
 
-用 `Tools/Mail/ImportSingleItemRewardAssets.py` 最小重导，或全量Mail导入器自动调用它。编辑入口是只读原 `effect/item_get_panel_eff.cfx` / `effect/item_get_panel_pati1_2.particle`，专用导入器同时生成Common审计JSON和Mail `SingleItemRewardSource.Generated.cs`，禁止手改Generated。运行用既有Newtonsoft解析生成常量，不依赖JsonUtility反射复杂热更字段。来源、哈希、SCT解码、PMA像素依据、原字段与源到设计.68倍率均在 `Common/Res/SingleItemReward/source-manifest.json`。
+用 `Tools/Mail/ImpoSingItRewAssC424.py` 最小重导，或全量Mail导入器自动调用它。编辑入口是只读原 `effect/item_get_panel_eff.cfx` / `effect/item_get_panel_pati1_2.particle`，专用导入器同时生成Common审计JSON和Mail `SingleItemRewardSource.Generated.cs`，禁止手改Generated。运行用既有Newtonsoft解析生成常量，不依赖JsonUtility反射复杂热更字段。来源、哈希、SCT解码、PMA像素依据、原字段与源到设计.68倍率均在 `Common/Res/SingleItemReward/source-manifest.json`。
 
 本次实际查看原055截图及54–57秒连续36张12fps取帧：约54.417蓝闪、54.833–55.083星点密集、55.167–55.583散开并消退。源CFX在267ms后将粒子放到y35/z8；两个emitter的 `burningType=1` 是一次burst max50+30，不能把duration=-1误当成持续50/30每秒刷星。寿命为.7±.5，速度/角度/出生位置/大小/径向40±39和2500±2000、切向0±200、gravity等字段按原值使用。原五点 `colorBlends` 列顺序是time/alpha/red/green/blue，按每个粒子的归一寿命分段插值；不是礼包的近似颜色或RGBA猜测。128×128原zodiac_star1.sct解码后12356个半透明像素全部R=G=B=A，证明为中性白PMA；因此复用已有SourceAdditive，不再次乘纹理alpha或猜改shader。所有星点是UGUI Image，原方差由局部固定种子1122抽样，120Hz固定步进保证不同Canvas帧率不改变轨迹积分；不能把随机星的每个位置称为与录像逐点相同。
 

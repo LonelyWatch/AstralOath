@@ -63,7 +63,7 @@ namespace AstralOath.Client.Tests
             var dialog = browser.Require<GameObject>("dialog");
             var feedback = slot.Require<GameText>("feedback");
             var selected = slot.Require<BindingMap>("candidate");
-            BindingMap WeaponRow() => VisibleRows(slot, "candidates").Single(r => r.name == weapon.instanceId);
+            BindingMap WeaponRow() => VisibleRows(slot, "candidates").Single(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(weapon.instanceId));
             void ChooseAndQuote()
             {
                 Click(WeaponRow(), "select");
@@ -103,7 +103,7 @@ namespace AstralOath.Client.Tests
             Assert.That(dialog.activeSelf, Is.False);
             Assert.That(feedback.text, Does.Contain("重新确认"));
             Assert.That(selected.Require<GameObject>("empty").activeInHierarchy, Is.True);
-            Assert.That(VisibleRows(slot, "candidates").Any(r => r.name == weapon.instanceId), Is.False);
+            Assert.That(VisibleRows(slot, "candidates").Any(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(weapon.instanceId)), Is.False);
             Assert.That(slot.Require<GameButton>("equip").gameObject.activeSelf, Is.False);
             var equipped = slot.Require<BindingMap>("current");
             Assert.That(equipped.Require<BindingMap>("card").Require<Image>("wearerIcon").isActiveAndEnabled, Is.True);

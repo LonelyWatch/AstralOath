@@ -1,3 +1,5 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
 using System;
 using System.Collections;
 using System.IO;
@@ -21,7 +23,7 @@ namespace AstralOath.Tests
         [SetUp]
         public void SetUp()
         {
-            root = new GameObject("Feedback test");
+            root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Feedback test"));
             var loader = Type.GetType("AstralOath.Client.BattleScene.Editor.BattleActionFeedbackAssets, AstralOath.Client.BattleScene.Editor", true);
             var assets = loader.GetMethod("Load", Static).Invoke(null, null);
             var type = NativeType().GetNestedType("Library", BindingFlags.NonPublic);
@@ -56,7 +58,7 @@ namespace AstralOath.Tests
                     Assert.That(ImageConversion.LoadImage(source, File.ReadAllBytes(path)), Is.True, path);
                     if (imported.width != source.width || imported.height != source.height)
                     {
-                        changed.Add($"{imported.name}: {source.width}x{source.height} -> {imported.width}x{imported.height}");
+                        changed.Add($"{(global::AstralOath.Client.Common.SourceAssetKey.Of(imported))}: {source.width}x{source.height} -> {imported.width}x{imported.height}");
                         continue;
                     }
                     var original = ReadTexels(source);
@@ -71,7 +73,7 @@ namespace AstralOath.Tests
                         if (delta > 1) count++;
                         worst = Math.Max(worst, delta);
                     }
-                    if (count > 0) changed.Add($"{imported.name} ({imported.format}): {count}/{actual.Length} texels, peak {worst}/255");
+                    if (count > 0) changed.Add($"{(global::AstralOath.Client.Common.SourceAssetKey.Of(imported))} ({imported.format}): {count}/{actual.Length} texels, peak {worst}/255");
                 }
                 finally { Object.DestroyImmediate(source); }
             }
@@ -209,8 +211,8 @@ namespace AstralOath.Tests
         {
             var effect = New("stse_addturn");
             Call(effect, "Play");
-            var visual = EffectRoot(effect).transform.Find("stse_addturn_renew");
-            var particle = EffectRoot(effect).transform.Find("stse_addturn_pati1");
+            var visual = EffectRoot(effect).transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("stse_addturn_renew"));
+            var particle = EffectRoot(effect).transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("stse_addturn_pati1"));
             Assert.That(visual.localPosition.y, Is.EqualTo(-1f).Within(.0001f));
             Assert.That(visual.localScale.x, Is.EqualTo(1.2f).Within(.0001f));
             Call(effect, "Tick", .16f);
@@ -229,7 +231,7 @@ namespace AstralOath.Tests
                 var effect = New(source);
                 Call(effect, "Play"); Call(effect, "Tick", .2f);
                 var renderers = EffectRoot(effect).GetComponentsInChildren<MeshRenderer>()
-                    .Where(r => r.gameObject.name.StartsWith("HUD particle ", StringComparison.Ordinal)).ToArray();
+                    .Where(r => global::AstralOath.Client.Core.NodeLabel.Original(r.gameObject.name).StartsWith("HUD particle ", StringComparison.Ordinal)).ToArray();
                 Assert.That(renderers, Is.Not.Empty);
                 foreach (var renderer in renderers)
                     Assert.That(renderer.sharedMaterial.GetFloat("_PremultipliedAlpha"), Is.EqualTo(1f),

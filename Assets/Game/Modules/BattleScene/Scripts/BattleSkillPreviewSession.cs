@@ -36,7 +36,7 @@ namespace AstralOath.Client.BattleScene
                 throw new ArgumentException("The skill preview requires a graph, its source ID and a backdrop.", nameof(definition));
             previousTexture = output.texture;
             while (!LiveStages.Add(stageIndex)) stageIndex++;
-            stage = new GameObject("Offscreen skill preview " + definition.GraphId) { hideFlags = HideFlags.HideAndDontSave };
+            stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Offscreen skill preview " + definition.GraphId)) { hideFlags = HideFlags.HideAndDontSave };
             try
             {
                 // World-space battle cameras look towards +Z. A separate depth band per
@@ -69,7 +69,7 @@ namespace AstralOath.Client.BattleScene
 
         private static Transform Child(string name, Transform parent)
         {
-            var child = new GameObject(name).transform;
+            var child = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name)).transform;
             child.SetParent(parent, false);
             return child;
         }

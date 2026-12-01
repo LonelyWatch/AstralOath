@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using UnityEditor;
@@ -30,8 +31,8 @@ namespace AstralOath.Client.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Path);
             Assert.That(prefab, Is.Not.Null);
             var map = prefab.GetComponent<BindingMap>();
-            Assert.That(map.Require<Image>("stoneImage").sprite.name, Is.EqualTo("stone"));
-            Assert.That(map.Require<Image>("background").sprite.name, Is.EqualTo("base_unit_hero"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("stoneImage").sprite), Is.EqualTo("stone"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("background").sprite), Is.EqualTo("base_unit_hero"));
             Assert.That(map.Require<BindingMap>("card"), Is.Not.Null);
             Assert.That(map.Require<BindingMap>("thumbnail"), Is.Not.Null);
             for (int i = 0; i < 4; i++)

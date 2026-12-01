@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -78,7 +79,7 @@ namespace AstralOath.Client.Tests
             {
                 var hero = heroes.GetArrayElementAtIndex(i);
                 string id = hero.FindPropertyRelative("id").stringValue;
-                string AssetPath(string field) => AssetDatabase.GetAssetPath(hero.FindPropertyRelative(field).objectReferenceValue);
+                string AssetPath(string field) => global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(hero.FindPropertyRelative(field).objectReferenceValue));
                 Assert.That(AssetPath("skeleton"), Does.Contain("/Animations/portrait/"), id);
                 Assert.That(AssetPath("modelSkeleton"), Does.Contain("/Animations/model/"), id);
                 Assert.That(AssetPath("modelAtlas"), Does.Contain("/Atlas/model/"), id);
@@ -95,7 +96,7 @@ namespace AstralOath.Client.Tests
             var row = map.Require<GameObject>("heroCaption").GetComponent<HorizontalLayoutGroup>();
             Assert.That(row.childControlWidth && row.childControlHeight, Is.True, "Attribute icons and labels must get their preferred sizes.");
             for (int i = 0; i < 6; i++)
-                Assert.That(map.Require<GameObject>("revealStar" + i).GetComponent<Image>().sprite.name, Is.EqualTo("cm_icon_star"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<GameObject>("revealStar" + i).GetComponent<Image>().sprite), Is.EqualTo("cm_icon_star"));
         }
     }
 }

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8637415020825725053}
   - component: {fileID: 7860016333008652380}
   m_Layer: 0
-  m_Name: detailClaim
+  m_Name: DetailClaim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -139,7 +139,7 @@ GameObject:
   - component: {fileID: 1422436370507922639}
   - component: {fileID: 7751171077078520346}
   m_Layer: 0
-  m_Name: Particle 174
+  m_Name: Particle174
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -214,7 +214,7 @@ GameObject:
   - component: {fileID: 5802998601602406866}
   - component: {fileID: 6950866478034088013}
   m_Layer: 0
-  m_Name: charm_artifact_3
+  m_Name: CharmArtifact3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -289,7 +289,7 @@ GameObject:
   - component: {fileID: 1535380068739127666}
   - component: {fileID: 6076713300841340297}
   m_Layer: 0
-  m_Name: Particle 20
+  m_Name: Particle20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -364,7 +364,7 @@ GameObject:
   - component: {fileID: 5796768937142674278}
   - component: {fileID: 9204299808578386761}
   m_Layer: 0
-  m_Name: Particle 197
+  m_Name: Particle197
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -439,7 +439,7 @@ GameObject:
   - component: {fileID: 7043482563955663302}
   - component: {fileID: 2156386072326235240}
   m_Layer: 0
-  m_Name: Particle 99
+  m_Name: Particle99
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -514,7 +514,7 @@ GameObject:
   - component: {fileID: 4581954485013626174}
   - component: {fileID: 2170798376004539872}
   m_Layer: 0
-  m_Name: Particle 123
+  m_Name: Particle123
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -589,7 +589,7 @@ GameObject:
   - component: {fileID: 2191173644816697123}
   - component: {fileID: 8001222228028033916}
   m_Layer: 0
-  m_Name: rewardCloseLabel
+  m_Name: RewardCloseLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -723,7 +723,7 @@ GameObject:
   - component: {fileID: 8636781941057640330}
   - component: {fileID: 1830195066930800889}
   m_Layer: 0
-  m_Name: cm_icon_gm
+  m_Name: CmIconGm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -798,7 +798,7 @@ GameObject:
   - component: {fileID: 7992104602654326534}
   - component: {fileID: 5405224737148905479}
   m_Layer: 0
-  m_Name: Particle 184
+  m_Name: Particle184
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -873,7 +873,7 @@ GameObject:
   - component: {fileID: 3357370972987812303}
   - component: {fileID: 8187971083137407794}
   m_Layer: 0
-  m_Name: gold
+  m_Name: Gold26EC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1007,7 +1007,7 @@ GameObject:
   - component: {fileID: 6751271173474335350}
   - component: {fileID: 7123692757233274879}
   m_Layer: 0
-  m_Name: Particle 52
+  m_Name: Particle52
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1157,7 +1157,7 @@ GameObject:
   - component: {fileID: 2102018674040228333}
   - component: {fileID: 2812185346637346286}
   m_Layer: 0
-  m_Name: Particle 135
+  m_Name: Particle135
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1232,7 +1232,7 @@ GameObject:
   - component: {fileID: 6814543083194273036}
   - component: {fileID: 2850399483744422171}
   m_Layer: 0
-  m_Name: Particle 94
+  m_Name: Particle94
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1307,7 +1307,7 @@ GameObject:
   - component: {fileID: 8177413523583724855}
   - component: {fileID: 3141627618706312728}
   m_Layer: 0
-  m_Name: allArrow
+  m_Name: AllArrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1382,7 +1382,7 @@ GameObject:
   - component: {fileID: 1826245989134953758}
   - component: {fileID: 735214189778043233}
   m_Layer: 0
-  m_Name: npc1004_s
+  m_Name: Npc1004S
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1459,7 +1459,7 @@ GameObject:
   - component: {fileID: 5107155732384703463}
   - component: {fileID: 885041141770602115}
   m_Layer: 0
-  m_Name: Mail row
+  m_Name: MailRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1598,7 +1598,7 @@ GameObject:
   - component: {fileID: 1252340198640879794}
   - component: {fileID: 5250824003350594603}
   m_Layer: 0
-  m_Name: _notification_num
+  m_Name: NotificationNum
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1673,7 +1673,7 @@ GameObject:
   - component: {fileID: 3707497414985072523}
   - component: {fileID: 9016855195439080126}
   m_Layer: 0
-  m_Name: Particle 34
+  m_Name: Particle34
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1748,7 +1748,7 @@ GameObject:
   - component: {fileID: 5646874666437067675}
   - component: {fileID: 1684995070378173066}
   m_Layer: 0
-  m_Name: Particle 0
+  m_Name: Particle0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1823,7 +1823,7 @@ GameObject:
   - component: {fileID: 5331466790683101932}
   - component: {fileID: 4431444664359172865}
   m_Layer: 0
-  m_Name: Particle 201
+  m_Name: Particle201
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1898,7 +1898,7 @@ GameObject:
   - component: {fileID: 9084553819549106557}
   - component: {fileID: 5608372522221191192}
   m_Layer: 0
-  m_Name: Particle 81
+  m_Name: Particle81
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2048,7 +2048,7 @@ GameObject:
   - component: {fileID: 5634868399962768122}
   - component: {fileID: 2632818191134175603}
   m_Layer: 0
-  m_Name: Particle 47
+  m_Name: Particle47
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2123,7 +2123,7 @@ GameObject:
   - component: {fileID: 7590171066342478108}
   - component: {fileID: 8325017289853480517}
   m_Layer: 0
-  m_Name: fx_pati_03
+  m_Name: FxPati03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2198,7 +2198,7 @@ GameObject:
   - component: {fileID: 8885308808755573432}
   - component: {fileID: 6517422815368569376}
   m_Layer: 0
-  m_Name: Particle 18
+  m_Name: Particle18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2273,7 +2273,7 @@ GameObject:
   - component: {fileID: 3483698365189058690}
   - component: {fileID: 5110902996499561798}
   m_Layer: 0
-  m_Name: Particle 137
+  m_Name: Particle137
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2348,7 +2348,7 @@ GameObject:
   - component: {fileID: 2136283359596022548}
   - component: {fileID: 6230231051442346145}
   m_Layer: 0
-  m_Name: Particle 91
+  m_Name: Particle91
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2423,7 +2423,7 @@ GameObject:
   - component: {fileID: 7652780698126415859}
   - component: {fileID: 6701236434721497450}
   m_Layer: 0
-  m_Name: Particle 121
+  m_Name: Particle121
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2498,7 +2498,7 @@ GameObject:
   - component: {fileID: 1286146972822051888}
   - component: {fileID: 2291488951700504671}
   m_Layer: 0
-  m_Name: Particle 185
+  m_Name: Particle185
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2707,7 +2707,7 @@ GameObject:
   - component: {fileID: 2129487777154054502}
   - component: {fileID: 6365032837160709549}
   m_Layer: 0
-  m_Name: Particle 24
+  m_Name: Particle24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2782,7 +2782,7 @@ GameObject:
   - component: {fileID: 477456783202401511}
   - component: {fileID: 4828393790245269959}
   m_Layer: 0
-  m_Name: Particle 156
+  m_Name: Particle156
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2857,7 +2857,7 @@ GameObject:
   - component: {fileID: 3105187598728681021}
   - component: {fileID: 2713075530097329119}
   m_Layer: 0
-  m_Name: Particle 117
+  m_Name: Particle117
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2932,7 +2932,7 @@ GameObject:
   - component: {fileID: 3454757939107108736}
   - component: {fileID: 4746224151978877247}
   m_Layer: 0
-  m_Name: Particle 142
+  m_Name: Particle142
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3007,7 +3007,7 @@ GameObject:
   - component: {fileID: 5404444529919901422}
   - component: {fileID: 2614314474498593691}
   m_Layer: 0
-  m_Name: Particle 120
+  m_Name: Particle120
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3082,7 +3082,7 @@ GameObject:
   - component: {fileID: 6882926722863262388}
   - component: {fileID: 4141654208605291844}
   m_Layer: 0
-  m_Name: capacity
+  m_Name: Capacity
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3216,7 +3216,7 @@ GameObject:
   - component: {fileID: 6906972965179761670}
   - component: {fileID: 261332433561740599}
   m_Layer: 0
-  m_Name: Particle 53
+  m_Name: Particle53
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3366,7 +3366,7 @@ GameObject:
   - component: {fileID: 2391701285955518594}
   - component: {fileID: 8355799289646260844}
   m_Layer: 0
-  m_Name: _itembg_stuff_1
+  m_Name: ItembgStuff1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3441,7 +3441,7 @@ GameObject:
   - component: {fileID: 82573479341247580}
   - component: {fileID: 4669984540749088778}
   m_Layer: 0
-  m_Name: Reward 18
+  m_Name: Reward18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3518,7 +3518,7 @@ GameObject:
   - component: {fileID: 1003470047133176152}
   - component: {fileID: 8527095414026450395}
   m_Layer: 0
-  m_Name: historySelected
+  m_Name: HistorySelected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3593,7 +3593,7 @@ GameObject:
   - component: {fileID: 6328339179310996229}
   - component: {fileID: 1599137615958318582}
   m_Layer: 0
-  m_Name: Particle 205
+  m_Name: Particle205
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3668,7 +3668,7 @@ GameObject:
   - component: {fileID: 5162997944722197258}
   - component: {fileID: 6332663756874999026}
   m_Layer: 0
-  m_Name: Particle 7
+  m_Name: Particle7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3743,7 +3743,7 @@ GameObject:
   - component: {fileID: 6487836852540663595}
   - component: {fileID: 23766154249896777}
   m_Layer: 0
-  m_Name: rewardQuantity18
+  m_Name: RewardQuantity18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3877,7 +3877,7 @@ GameObject:
   - component: {fileID: 5611185002518759487}
   - component: {fileID: 3432980061737796123}
   m_Layer: 0
-  m_Name: Particle 152
+  m_Name: Particle152
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3952,7 +3952,7 @@ GameObject:
   - component: {fileID: 6989346281952164690}
   - component: {fileID: 8837084389519344452}
   m_Layer: 0
-  m_Name: Particle 175
+  m_Name: Particle175
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4027,7 +4027,7 @@ GameObject:
   - component: {fileID: 11594558065887559}
   - component: {fileID: 1782591724366859697}
   m_Layer: 0
-  m_Name: claimAllLabel
+  m_Name: ClaimAllLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4161,7 +4161,7 @@ GameObject:
   - component: {fileID: 6679190195700144585}
   - component: {fileID: 3479460948587607166}
   m_Layer: 0
-  m_Name: Particle 133
+  m_Name: Particle133
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4236,7 +4236,7 @@ GameObject:
   - component: {fileID: 789311782231628173}
   - component: {fileID: 5753873004427069128}
   m_Layer: 0
-  m_Name: Particle 111
+  m_Name: Particle111
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4311,7 +4311,7 @@ GameObject:
   - component: {fileID: 493636246825349117}
   - component: {fileID: 203319491292638569}
   m_Layer: 0
-  m_Name: _bar_5
+  m_Name: Bar5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4386,7 +4386,7 @@ GameObject:
   - component: {fileID: 8397303866907811270}
   - component: {fileID: 4219785306042415186}
   m_Layer: 0
-  m_Name: Particle 60
+  m_Name: Particle60
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4461,7 +4461,7 @@ GameObject:
   - component: {fileID: 4467118687913661503}
   - component: {fileID: 7263151284460482290}
   m_Layer: 0
-  m_Name: Particle 189
+  m_Name: Particle189
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4535,7 +4535,7 @@ GameObject:
   - component: {fileID: 3364523264917497151}
   - component: {fileID: 3553924128237340724}
   m_Layer: 0
-  m_Name: Original illustration viewport
+  m_Name: OriginaArViewporD403
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4587,7 +4587,7 @@ GameObject:
   - component: {fileID: 8830239795004220891}
   - component: {fileID: 918756212567309308}
   m_Layer: 0
-  m_Name: Particle 79
+  m_Name: Particle79
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4752,7 +4752,7 @@ GameObject:
   - component: {fileID: 1849137506663383021}
   - component: {fileID: 3097114970589990857}
   m_Layer: 0
-  m_Name: renew_popup_bg
+  m_Name: RenewPopupBg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4827,7 +4827,7 @@ GameObject:
   - component: {fileID: 4573820162976727522}
   - component: {fileID: 1282379772966527473}
   m_Layer: 0
-  m_Name: Reward 16
+  m_Name: Reward16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4904,7 +4904,7 @@ GameObject:
   - component: {fileID: 837963615503688680}
   - component: {fileID: 159515714106093917}
   m_Layer: 0
-  m_Name: crystalsIcon
+  m_Name: CrystalsIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4979,7 +4979,7 @@ GameObject:
   - component: {fileID: 6182068580116713889}
   - component: {fileID: 4771255209888190898}
   m_Layer: 0
-  m_Name: Particle 51
+  m_Name: Particle51
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5054,7 +5054,7 @@ GameObject:
   - component: {fileID: 611867170674201189}
   - component: {fileID: 727195183188942030}
   m_Layer: 0
-  m_Name: sortLabel
+  m_Name: SortLabelCAC6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5263,7 +5263,7 @@ GameObject:
   - component: {fileID: 8338868260858235787}
   - component: {fileID: 1949652320022444169}
   m_Layer: 0
-  m_Name: Particle 55
+  m_Name: Particle55
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5413,7 +5413,7 @@ GameObject:
   - component: {fileID: 1969455003829605280}
   - component: {fileID: 7814899226935672193}
   m_Layer: 0
-  m_Name: Particle 198
+  m_Name: Particle198
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5488,7 +5488,7 @@ GameObject:
   - component: {fileID: 331502877389460833}
   - component: {fileID: 86118865683445228}
   m_Layer: 0
-  m_Name: weapon
+  m_Name: Weapon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5564,7 +5564,7 @@ GameObject:
   - component: {fileID: 3744757386204275281}
   - component: {fileID: 6871782634680720083}
   m_Layer: 0
-  m_Name: sort
+  m_Name: Sort163A
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5691,7 +5691,7 @@ GameObject:
   - component: {fileID: 6565512567045105685}
   - component: {fileID: 4522911855489646032}
   m_Layer: 0
-  m_Name: Particle 178
+  m_Name: Particle178
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5841,7 +5841,7 @@ GameObject:
   - component: {fileID: 2545948672912752177}
   - component: {fileID: 6210249825143562096}
   m_Layer: 0
-  m_Name: Particle 98
+  m_Name: Particle98
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5916,7 +5916,7 @@ GameObject:
   - component: {fileID: 2639680596994217944}
   - component: {fileID: 4158622572262799476}
   m_Layer: 0
-  m_Name: Particle 122
+  m_Name: Particle122
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5991,7 +5991,7 @@ GameObject:
   - component: {fileID: 8309631300049122036}
   - component: {fileID: 6535092343572072655}
   m_Layer: 0
-  m_Name: Original card frame
+  m_Name: OriginalCardFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6066,7 +6066,7 @@ GameObject:
   - component: {fileID: 1530549024890314757}
   - component: {fileID: 4670710621801610213}
   m_Layer: 0
-  m_Name: Reward 10
+  m_Name: Reward10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6143,7 +6143,7 @@ GameObject:
   - component: {fileID: 3108592108809525410}
   - component: {fileID: 7314156892826593466}
   m_Layer: 0
-  m_Name: powder
+  m_Name: Powder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6218,7 +6218,7 @@ GameObject:
   - component: {fileID: 1633343770764814517}
   - component: {fileID: 4696071954813804502}
   m_Layer: 0
-  m_Name: rewardQuantity0
+  m_Name: RewardQuantity0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6352,7 +6352,7 @@ GameObject:
   - component: {fileID: 3912649568551649366}
   - component: {fileID: 712732884071164085}
   m_Layer: 0
-  m_Name: rewardQuantity6
+  m_Name: RewardQuantity6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6486,7 +6486,7 @@ GameObject:
   - component: {fileID: 5398352380852528428}
   - component: {fileID: 7569532556610619182}
   m_Layer: 0
-  m_Name: _btn_gold_r_p_2
+  m_Name: BtnGoldRP2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6561,7 +6561,7 @@ GameObject:
   - component: {fileID: 3392445400462399253}
   - component: {fileID: 5971646799617589197}
   m_Layer: 0
-  m_Name: Particle 119
+  m_Name: Particle119
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6636,7 +6636,7 @@ GameObject:
   - component: {fileID: 6150710165083384509}
   - component: {fileID: 1814191810976101655}
   m_Layer: 0
-  m_Name: Particle 136
+  m_Name: Particle136
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6877,7 +6877,7 @@ GameObject:
   - component: {fileID: 5073886569295550751}
   - component: {fileID: 3054540609592686151}
   m_Layer: 0
-  m_Name: Particle 164
+  m_Name: Particle164
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6952,7 +6952,7 @@ GameObject:
   - component: {fileID: 1503619340480168259}
   - component: {fileID: 7043939361178304314}
   m_Layer: 0
-  m_Name: detailGm
+  m_Name: DetailGm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7027,7 +7027,7 @@ GameObject:
   - component: {fileID: 6624718767274626093}
   - component: {fileID: 2299916439296870628}
   m_Layer: 0
-  m_Name: detailIcon
+  m_Name: DetailIcon67DD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7215,7 +7215,7 @@ GameObject:
   - component: {fileID: 6313835452310238711}
   - component: {fileID: 5369400154832790413}
   m_Layer: 0
-  m_Name: Particle 67
+  m_Name: Particle67
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7290,7 +7290,7 @@ GameObject:
   - component: {fileID: 1441660495257559992}
   - component: {fileID: 9036358703170788617}
   m_Layer: 0
-  m_Name: Particle 106
+  m_Name: Particle106
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7365,7 +7365,7 @@ GameObject:
   - component: {fileID: 139118188325706505}
   - component: {fileID: 1417039562108145083}
   m_Layer: 0
-  m_Name: Particle 128
+  m_Name: Particle128
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7440,7 +7440,7 @@ GameObject:
   - component: {fileID: 3636590070753197915}
   - component: {fileID: 7918922953864059391}
   m_Layer: 0
-  m_Name: Particle 143
+  m_Name: Particle143
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7515,7 +7515,7 @@ GameObject:
   - component: {fileID: 4292681851419494225}
   - component: {fileID: 4034217697841868292}
   m_Layer: 0
-  m_Name: Particle 97
+  m_Name: Particle97
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7590,7 +7590,7 @@ GameObject:
   - component: {fileID: 828486727330032979}
   - component: {fileID: 1397214033426821766}
   m_Layer: 0
-  m_Name: art3_1
+  m_Name: Art31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7665,7 +7665,7 @@ GameObject:
   - component: {fileID: 6860832227262334148}
   - component: {fileID: 3386869957771985523}
   m_Layer: 0
-  m_Name: cm_hud_top_btn_mail
+  m_Name: CmHudTopBtnMail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7739,7 +7739,7 @@ GameObject:
   - component: {fileID: 70833217175029778}
   - component: {fileID: 6761363835342017697}
   m_Layer: 0
-  m_Name: Audio MailOpen
+  m_Name: AudioMailOpen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7872,7 +7872,7 @@ GameObject:
   - component: {fileID: 1988090046401736114}
   - component: {fileID: 8999760462977111772}
   m_Layer: 0
-  m_Name: energy
+  m_Name: Energy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8006,7 +8006,7 @@ GameObject:
   - component: {fileID: 3068965375654628210}
   - component: {fileID: 3539517619679462687}
   m_Layer: 0
-  m_Name: Reward 6
+  m_Name: Reward6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8083,7 +8083,7 @@ GameObject:
   - component: {fileID: 3230814527038259019}
   - component: {fileID: 2529934014486166259}
   m_Layer: 0
-  m_Name: Particle 63
+  m_Name: Particle63
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8158,7 +8158,7 @@ GameObject:
   - component: {fileID: 421224412637720830}
   - component: {fileID: 1257915017590603038}
   m_Layer: 0
-  m_Name: rewardQuantity13
+  m_Name: RewardQuantity13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8292,7 +8292,7 @@ GameObject:
   - component: {fileID: 573529748711212596}
   - component: {fileID: 4016217835420730415}
   m_Layer: 0
-  m_Name: Particle 17
+  m_Name: Particle17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9010,7 +9010,7 @@ GameObject:
   - component: {fileID: 381049288270063028}
   - component: {fileID: 6814859615706805696}
   m_Layer: 0
-  m_Name: _box_popup
+  m_Name: BoxPopup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9085,7 +9085,7 @@ GameObject:
   - component: {fileID: 5978419439278392583}
   - component: {fileID: 8345937445412885009}
   m_Layer: 0
-  m_Name: to_crystal
+  m_Name: ToCrystal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9160,7 +9160,7 @@ GameObject:
   - component: {fileID: 4943041152195892032}
   - component: {fileID: 6490808384313102708}
   m_Layer: 0
-  m_Name: c1001_s
+  m_Name: C1001S
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9235,7 +9235,7 @@ GameObject:
   - component: {fileID: 8251906196397099069}
   - component: {fileID: 5264011819044359591}
   m_Layer: 0
-  m_Name: Particle 147
+  m_Name: Particle147
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9310,7 +9310,7 @@ GameObject:
   - component: {fileID: 3445481806705281864}
   - component: {fileID: 7294871121801637977}
   m_Layer: 0
-  m_Name: Particle 19
+  m_Name: Particle19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9385,7 +9385,7 @@ GameObject:
   - component: {fileID: 5721708672712240423}
   - component: {fileID: 2932479118552455056}
   m_Layer: 0
-  m_Name: to_galaxy
+  m_Name: ToGalaxy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9460,7 +9460,7 @@ GameObject:
   - component: {fileID: 2542219418060560087}
   - component: {fileID: 4215963303474702458}
   m_Layer: 0
-  m_Name: inboxSelected
+  m_Name: InboxSelected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9535,7 +9535,7 @@ GameObject:
   - component: {fileID: 6813215124537376983}
   - component: {fileID: 1046862811915795659}
   m_Layer: 0
-  m_Name: Particle 104
+  m_Name: Particle104
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9610,7 +9610,7 @@ GameObject:
   - component: {fileID: 7964971487007860010}
   - component: {fileID: 5524869888135062484}
   m_Layer: 0
-  m_Name: rewardQuantity17
+  m_Name: RewardQuantity17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9743,7 +9743,7 @@ GameObject:
   - component: {fileID: 5144195296034619596}
   - component: {fileID: 3635536319051479350}
   m_Layer: 0
-  m_Name: Audio SingleReward
+  m_Name: AudioSingleReward
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9876,7 +9876,7 @@ GameObject:
   - component: {fileID: 8157849792915995935}
   - component: {fileID: 7315990313328492139}
   m_Layer: 0
-  m_Name: _bar_2
+  m_Name: Bar2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9952,7 +9952,7 @@ GameObject:
   - component: {fileID: 2022325286532278740}
   - component: {fileID: 6931137466168699185}
   m_Layer: 0
-  m_Name: detailAttachment
+  m_Name: DetailAttachment
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10079,7 +10079,7 @@ GameObject:
   - component: {fileID: 4864971939774377828}
   - component: {fileID: 1171568085706157377}
   m_Layer: 0
-  m_Name: reward
+  m_Name: RewardC91D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10248,7 +10248,7 @@ GameObject:
   - component: {fileID: 6872613741133210986}
   - component: {fileID: 8002238759302451420}
   m_Layer: 0
-  m_Name: Particle 2
+  m_Name: Particle2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10323,7 +10323,7 @@ GameObject:
   - component: {fileID: 4456100913428812787}
   - component: {fileID: 8208080202390050012}
   m_Layer: 0
-  m_Name: Particle 168
+  m_Name: Particle168
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10396,7 +10396,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1276723894865820311}
   m_Layer: 0
-  m_Name: Authoritative balances
+  m_Name: AuthoritatiBalanBA17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10514,7 +10514,7 @@ GameObject:
   - component: {fileID: 7532490890612975382}
   - component: {fileID: 1522406688032405001}
   m_Layer: 0
-  m_Name: Particle 44
+  m_Name: Particle44
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10589,7 +10589,7 @@ GameObject:
   - component: {fileID: 1632905390723838371}
   - component: {fileID: 3308712496637267457}
   m_Layer: 0
-  m_Name: to_epic
+  m_Name: ToEpic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10664,7 +10664,7 @@ GameObject:
   - component: {fileID: 8970445404824713224}
   - component: {fileID: 7241777356114532642}
   m_Layer: 0
-  m_Name: Reward 1
+  m_Name: Reward1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10741,7 +10741,7 @@ GameObject:
   - component: {fileID: 4277236315343581934}
   - component: {fileID: 8912944517618087048}
   m_Layer: 0
-  m_Name: cover_gm_gift
+  m_Name: CoverGmGift
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10816,7 +10816,7 @@ GameObject:
   - component: {fileID: 3898081532503465090}
   - component: {fileID: 3781645407110910029}
   m_Layer: 0
-  m_Name: Particle 114
+  m_Name: Particle114
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10994,7 +10994,7 @@ GameObject:
   - component: {fileID: 6991169986519625421}
   - component: {fileID: 1139613131238584286}
   m_Layer: 0
-  m_Name: Particle 188
+  m_Name: Particle188
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11069,7 +11069,7 @@ GameObject:
   - component: {fileID: 8716442095241420550}
   - component: {fileID: 6905410347655506003}
   m_Layer: 0
-  m_Name: Particle 180
+  m_Name: Particle180
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11144,7 +11144,7 @@ GameObject:
   - component: {fileID: 8012446639335306694}
   - component: {fileID: 3472776062875928075}
   m_Layer: 0
-  m_Name: rewardQuantity5
+  m_Name: RewardQuantity5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11278,7 +11278,7 @@ GameObject:
   - component: {fileID: 4482830419048488893}
   - component: {fileID: 7064763034084920403}
   m_Layer: 0
-  m_Name: _box_big_blue
+  m_Name: BoxBigBlue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11353,7 +11353,7 @@ GameObject:
   - component: {fileID: 8759802775941556533}
   - component: {fileID: 6510605482521259107}
   m_Layer: 0
-  m_Name: Particle 165
+  m_Name: Particle165
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11428,7 +11428,7 @@ GameObject:
   - component: {fileID: 5414808308789236657}
   - component: {fileID: 6289510886886063798}
   m_Layer: 0
-  m_Name: Particle 14
+  m_Name: Particle14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11503,7 +11503,7 @@ GameObject:
   - component: {fileID: 1318876509479576886}
   - component: {fileID: 5152298157427807552}
   m_Layer: 0
-  m_Name: Particle 199
+  m_Name: Particle199
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11578,7 +11578,7 @@ GameObject:
   - component: {fileID: 237659257945111349}
   - component: {fileID: 2237408322845296841}
   m_Layer: 0
-  m_Name: Particle 6
+  m_Name: Particle6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11653,7 +11653,7 @@ GameObject:
   - component: {fileID: 8690896843602967978}
   - component: {fileID: 2096057930063167638}
   m_Layer: 0
-  m_Name: Particle 129
+  m_Name: Particle129
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11728,7 +11728,7 @@ GameObject:
   - component: {fileID: 5681629664293482488}
   - component: {fileID: 3248398831097513213}
   m_Layer: 0
-  m_Name: Particle 202
+  m_Name: Particle202
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11803,7 +11803,7 @@ GameObject:
   - component: {fileID: 3009371395810037227}
   - component: {fileID: 6063287522889944198}
   m_Layer: 0
-  m_Name: Particle 88
+  m_Name: Particle88
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11878,7 +11878,7 @@ GameObject:
   - component: {fileID: 3714368575966695107}
   - component: {fileID: 1286730688844433591}
   m_Layer: 0
-  m_Name: Particle 27
+  m_Name: Particle27
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11953,7 +11953,7 @@ GameObject:
   - component: {fileID: 1004769412367705342}
   - component: {fileID: 8666868638390043209}
   m_Layer: 0
-  m_Name: Particle 155
+  m_Name: Particle155
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12028,7 +12028,7 @@ GameObject:
   - component: {fileID: 8599823271838129092}
   - component: {fileID: 3868544176157582097}
   m_Layer: 0
-  m_Name: Particle 9
+  m_Name: Particle9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12103,7 +12103,7 @@ GameObject:
   - component: {fileID: 872497010268979068}
   - component: {fileID: 6877007316175012741}
   m_Layer: 0
-  m_Name: Particle 90
+  m_Name: Particle90
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12178,7 +12178,7 @@ GameObject:
   - component: {fileID: 8424170573566673068}
   - component: {fileID: 2953166752934513799}
   m_Layer: 0
-  m_Name: Reward 4
+  m_Name: Reward4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12255,7 +12255,7 @@ GameObject:
   - component: {fileID: 1634384361572720722}
   - component: {fileID: 4994575751330834431}
   m_Layer: 0
-  m_Name: rewardQuantity19
+  m_Name: RewardQuantity19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12390,7 +12390,7 @@ GameObject:
   - component: {fileID: 5707882054751718279}
   - component: {fileID: 4997213392281652973}
   m_Layer: 0
-  m_Name: Dismiss rewards
+  m_Name: DismissRewards
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12515,7 +12515,7 @@ GameObject:
   - component: {fileID: 7035583986242517650}
   - component: {fileID: 4074669370081983265}
   m_Layer: 0
-  m_Name: Particle 138
+  m_Name: Particle138
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12665,7 +12665,7 @@ GameObject:
   - component: {fileID: 1288777657396550957}
   - component: {fileID: 2937552885263392694}
   m_Layer: 0
-  m_Name: Particle 59
+  m_Name: Particle59
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12740,7 +12740,7 @@ GameObject:
   - component: {fileID: 265081605413240979}
   - component: {fileID: 8066937579165064226}
   m_Layer: 0
-  m_Name: Particle 37
+  m_Name: Particle37
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12815,7 +12815,7 @@ GameObject:
   - component: {fileID: 8469036495602050719}
   - component: {fileID: 7717055089081292533}
   m_Layer: 0
-  m_Name: Particle 169
+  m_Name: Particle169
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12890,7 +12890,7 @@ GameObject:
   - component: {fileID: 6380358344151562485}
   - component: {fileID: 4350655133667912979}
   m_Layer: 0
-  m_Name: helmet
+  m_Name: Helmet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12965,7 +12965,7 @@ GameObject:
   - component: {fileID: 8408020621161751499}
   - component: {fileID: 7679412161967812052}
   m_Layer: 0
-  m_Name: Particle 183
+  m_Name: Particle183
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13040,7 +13040,7 @@ GameObject:
   - component: {fileID: 8418178498853815334}
   - component: {fileID: 7482734706505415601}
   m_Layer: 0
-  m_Name: Particle 192
+  m_Name: Particle192
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13116,7 +13116,7 @@ GameObject:
   - component: {fileID: 541396163432464523}
   - component: {fileID: 6972970309578300479}
   m_Layer: 0
-  m_Name: tooltip
+  m_Name: Tooltip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13279,7 +13279,7 @@ GameObject:
   - component: {fileID: 8442704148990531781}
   - component: {fileID: 4414155009568281245}
   m_Layer: 0
-  m_Name: detailSender
+  m_Name: DetailSender
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13488,7 +13488,7 @@ GameObject:
   - component: {fileID: 4453609536110445289}
   - component: {fileID: 2058192482069892935}
   m_Layer: 0
-  m_Name: Footer rule
+  m_Name: FooterRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13563,7 +13563,7 @@ GameObject:
   - component: {fileID: 1564327345764420599}
   - component: {fileID: 3389219655191671910}
   m_Layer: 0
-  m_Name: Particle 206
+  m_Name: Particle206
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13638,7 +13638,7 @@ GameObject:
   - component: {fileID: 5989216868738536838}
   - component: {fileID: 876979168929214226}
   m_Layer: 0
-  m_Name: rewardTitle
+  m_Name: RewardTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13772,7 +13772,7 @@ GameObject:
   - component: {fileID: 9219282296159344321}
   - component: {fileID: 4301926546191722632}
   m_Layer: 0
-  m_Name: Particle 140
+  m_Name: Particle140
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13847,7 +13847,7 @@ GameObject:
   - component: {fileID: 1321283015860952083}
   - component: {fileID: 9019928135842093340}
   m_Layer: 0
-  m_Name: Particle 77
+  m_Name: Particle77
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13922,7 +13922,7 @@ GameObject:
   - component: {fileID: 4262315414291451238}
   - component: {fileID: 6664127852036985598}
   m_Layer: 0
-  m_Name: Particle 187
+  m_Name: Particle187
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13998,7 +13998,7 @@ GameObject:
   - component: {fileID: 2790187809175805510}
   - component: {fileID: 8747435200542126393}
   m_Layer: 0
-  m_Name: detail
+  m_Name: Detail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14087,7 +14087,7 @@ GameObject:
   - component: {fileID: 2613789786574295872}
   - component: {fileID: 2276097654016939105}
   m_Layer: 0
-  m_Name: Particle 25
+  m_Name: Particle25
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14162,7 +14162,7 @@ GameObject:
   - component: {fileID: 5863208367316480342}
   - component: {fileID: 8275330810291430827}
   m_Layer: 0
-  m_Name: Particle 43
+  m_Name: Particle43
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14237,7 +14237,7 @@ GameObject:
   - component: {fileID: 1067417539836416038}
   - component: {fileID: 8317579583037028945}
   m_Layer: 0
-  m_Name: Particle 56
+  m_Name: Particle56
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14312,7 +14312,7 @@ GameObject:
   - component: {fileID: 3269620958302327452}
   - component: {fileID: 5185585294777810609}
   m_Layer: 0
-  m_Name: Reward 0
+  m_Name: Reward0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14389,7 +14389,7 @@ GameObject:
   - component: {fileID: 5925351507650102163}
   - component: {fileID: 4226239690605070207}
   m_Layer: 0
-  m_Name: Particle 28
+  m_Name: Particle28
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14464,7 +14464,7 @@ GameObject:
   - component: {fileID: 5820825691952886094}
   - component: {fileID: 2450204541985858271}
   m_Layer: 0
-  m_Name: Particle 162
+  m_Name: Particle162
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14539,7 +14539,7 @@ GameObject:
   - component: {fileID: 4027200035719800562}
   - component: {fileID: 3590517323997232512}
   m_Layer: 0
-  m_Name: Particle 124
+  m_Name: Particle124
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14614,7 +14614,7 @@ GameObject:
   - component: {fileID: 8870754825346414501}
   - component: {fileID: 3582118184451674579}
   m_Layer: 0
-  m_Name: Particle 89
+  m_Name: Particle89
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14816,7 +14816,7 @@ GameObject:
   - component: {fileID: 2704293027301758727}
   - component: {fileID: 4542731646714592575}
   m_Layer: 0
-  m_Name: Particle 181
+  m_Name: Particle181
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14891,7 +14891,7 @@ GameObject:
   - component: {fileID: 4747928952551334016}
   - component: {fileID: 1456855087372656065}
   m_Layer: 0
-  m_Name: rewardQuantity2
+  m_Name: RewardQuantity2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15025,7 +15025,7 @@ GameObject:
   - component: {fileID: 2181836708958171012}
   - component: {fileID: 7364589933769711231}
   m_Layer: 0
-  m_Name: Particle 179
+  m_Name: Particle179
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15101,7 +15101,7 @@ GameObject:
   - component: {fileID: 5958692794041459088}
   - component: {fileID: 3045317701545661794}
   m_Layer: 0
-  m_Name: confirmation
+  m_Name: Confirmation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15264,7 +15264,7 @@ GameObject:
   - component: {fileID: 2114988891686811378}
   - component: {fileID: 7106177906123536588}
   m_Layer: 0
-  m_Name: detailTime
+  m_Name: DetailTime
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15398,7 +15398,7 @@ GameObject:
   - component: {fileID: 2572982144189450439}
   - component: {fileID: 7045139954495657442}
   m_Layer: 0
-  m_Name: Particle 41
+  m_Name: Particle41
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15473,7 +15473,7 @@ GameObject:
   - component: {fileID: 3937730584946458168}
   - component: {fileID: 8103964668877138379}
   m_Layer: 0
-  m_Name: Particle 96
+  m_Name: Particle96
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15548,7 +15548,7 @@ GameObject:
   - component: {fileID: 6108916525374397691}
   - component: {fileID: 1374938834529160521}
   m_Layer: 0
-  m_Name: rewardQuantity10
+  m_Name: RewardQuantity10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15682,7 +15682,7 @@ GameObject:
   - component: {fileID: 6154281528999870971}
   - component: {fileID: 7157157783126074197}
   m_Layer: 0
-  m_Name: Particle 70
+  m_Name: Particle70
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15757,7 +15757,7 @@ GameObject:
   - component: {fileID: 6362044443018103139}
   - component: {fileID: 1618593168367527064}
   m_Layer: 0
-  m_Name: Particle 38
+  m_Name: Particle38
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15832,7 +15832,7 @@ GameObject:
   - component: {fileID: 180702300774427258}
   - component: {fileID: 5239475793960174027}
   m_Layer: 0
-  m_Name: Particle 23
+  m_Name: Particle23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15907,7 +15907,7 @@ GameObject:
   - component: {fileID: 3021737932456099522}
   - component: {fileID: 7725139119882824412}
   m_Layer: 0
-  m_Name: Particle 75
+  m_Name: Particle75
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15982,7 +15982,7 @@ GameObject:
   - component: {fileID: 7365351250754976465}
   - component: {fileID: 6120993627363094277}
   m_Layer: 0
-  m_Name: base_menu
+  m_Name: BaseMenu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16158,7 +16158,7 @@ GameObject:
   - component: {fileID: 6686997660402170081}
   - component: {fileID: 8606292377573958777}
   m_Layer: 0
-  m_Name: Particle 200
+  m_Name: Particle200
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16233,7 +16233,7 @@ GameObject:
   - component: {fileID: 7134649446879561080}
   - component: {fileID: 5151942909315266093}
   m_Layer: 0
-  m_Name: Particle 125
+  m_Name: Particle125
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16308,7 +16308,7 @@ GameObject:
   - component: {fileID: 161559620876820321}
   - component: {fileID: 344354073779854363}
   m_Layer: 0
-  m_Name: Particle 112
+  m_Name: Particle112
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16383,7 +16383,7 @@ GameObject:
   - component: {fileID: 4246366051154859590}
   - component: {fileID: 4309127099868114818}
   m_Layer: 0
-  m_Name: Particle 170
+  m_Name: Particle170
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16458,7 +16458,7 @@ GameObject:
   - component: {fileID: 1511874362143830766}
   - component: {fileID: 3293488928524905726}
   m_Layer: 0
-  m_Name: to_goldtransmit
+  m_Name: ToGoldtransmit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16533,7 +16533,7 @@ GameObject:
   - component: {fileID: 8765158882400425252}
   - component: {fileID: 2818427868135469017}
   m_Layer: 0
-  m_Name: Particle 100
+  m_Name: Particle100
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16608,7 +16608,7 @@ GameObject:
   - component: {fileID: 4032266297661850778}
   - component: {fileID: 5375348110427288577}
   m_Layer: 0
-  m_Name: rewardQuantity14
+  m_Name: RewardQuantity14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16742,7 +16742,7 @@ GameObject:
   - component: {fileID: 602355431962889468}
   - component: {fileID: 3221845834486857698}
   m_Layer: 0
-  m_Name: Particle 69
+  m_Name: Particle69
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16817,7 +16817,7 @@ GameObject:
   - component: {fileID: 4074498966243795374}
   - component: {fileID: 6859155623156926026}
   m_Layer: 0
-  m_Name: charm_artifact_1
+  m_Name: CharmArtifact1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16892,7 +16892,7 @@ GameObject:
   - component: {fileID: 947888447242977316}
   - component: {fileID: 4174095686090038706}
   m_Layer: 0
-  m_Name: Particle 31
+  m_Name: Particle31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16967,7 +16967,7 @@ GameObject:
   - component: {fileID: 2741770422779636012}
   - component: {fileID: 6519939324224529808}
   m_Layer: 0
-  m_Name: Particle 95
+  m_Name: Particle95
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17042,7 +17042,7 @@ GameObject:
   - component: {fileID: 7076190213044893995}
   - component: {fileID: 8436274116363322563}
   m_Layer: 0
-  m_Name: Header rule
+  m_Name: HeaderRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17117,7 +17117,7 @@ GameObject:
   - component: {fileID: 5883837710501922920}
   - component: {fileID: 2878860831422305677}
   m_Layer: 0
-  m_Name: Particle 74
+  m_Name: Particle74
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17192,7 +17192,7 @@ GameObject:
   - component: {fileID: 5960027946826782852}
   - component: {fileID: 1046283212815620784}
   m_Layer: 0
-  m_Name: Close rule
+  m_Name: CloseRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17267,7 +17267,7 @@ GameObject:
   - component: {fileID: 6173404866266560278}
   - component: {fileID: 4758380431837128455}
   m_Layer: 0
-  m_Name: Particle 46
+  m_Name: Particle46
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17342,7 +17342,7 @@ GameObject:
   - component: {fileID: 7645000798387759356}
   - component: {fileID: 494801089833466156}
   m_Layer: 0
-  m_Name: Particle 78
+  m_Name: Particle78
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17417,7 +17417,7 @@ GameObject:
   - component: {fileID: 9054164611594152006}
   - component: {fileID: 1774030554662188908}
   m_Layer: 0
-  m_Name: Particle 42
+  m_Name: Particle42
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17492,7 +17492,7 @@ GameObject:
   - component: {fileID: 3759805961472587964}
   - component: {fileID: 4050003261443429916}
   m_Layer: 0
-  m_Name: Particle 203
+  m_Name: Particle203
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17567,7 +17567,7 @@ GameObject:
   - component: {fileID: 7556740873637221612}
   - component: {fileID: 3375831670955285397}
   m_Layer: 0
-  m_Name: Particle 39
+  m_Name: Particle39
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17642,7 +17642,7 @@ GameObject:
   - component: {fileID: 1543384209245547368}
   - component: {fileID: 5315021950150360076}
   m_Layer: 0
-  m_Name: _btn_blue_r_3
+  m_Name: BtnBlueR3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17717,7 +17717,7 @@ GameObject:
   - component: {fileID: 5874846120045181925}
   - component: {fileID: 785716282978794570}
   m_Layer: 0
-  m_Name: emptyIcon
+  m_Name: EmptyIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17828,7 +17828,7 @@ GameObject:
   - component: {fileID: 9125842376255981073}
   - component: {fileID: 2369994317883049698}
   m_Layer: 0
-  m_Name: Reward 11
+  m_Name: Reward11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17905,7 +17905,7 @@ GameObject:
   - component: {fileID: 3574184622134972664}
   - component: {fileID: 3154732950788342691}
   m_Layer: 0
-  m_Name: Particle 146
+  m_Name: Particle146
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17980,7 +17980,7 @@ GameObject:
   - component: {fileID: 160574713160777221}
   - component: {fileID: 894738583594911049}
   m_Layer: 0
-  m_Name: goldIcon
+  m_Name: GoldIconC251
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18055,7 +18055,7 @@ GameObject:
   - component: {fileID: 6851473253930228104}
   - component: {fileID: 4612083813600506764}
   m_Layer: 0
-  m_Name: Particle 54
+  m_Name: Particle54
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18130,7 +18130,7 @@ GameObject:
   - component: {fileID: 3010116149124016052}
   - component: {fileID: 6908385839554784411}
   m_Layer: 0
-  m_Name: Particle 10
+  m_Name: Particle10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18205,7 +18205,7 @@ GameObject:
   - component: {fileID: 1034241405813214322}
   - component: {fileID: 6537345281710917115}
   m_Layer: 0
-  m_Name: Particle 11
+  m_Name: Particle11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18280,7 +18280,7 @@ GameObject:
   - component: {fileID: 4862255394467800077}
   - component: {fileID: 5254661733970892801}
   m_Layer: 0
-  m_Name: rewardQuantity3
+  m_Name: RewardQuantity3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18414,7 +18414,7 @@ GameObject:
   - component: {fileID: 4307049682727430475}
   - component: {fileID: 7412329264550427235}
   m_Layer: 0
-  m_Name: Particle 68
+  m_Name: Particle68
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18489,7 +18489,7 @@ GameObject:
   - component: {fileID: 3305486445303116839}
   - component: {fileID: 3835791570769609257}
   m_Layer: 0
-  m_Name: Particle 110
+  m_Name: Particle110
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18564,7 +18564,7 @@ GameObject:
   - component: {fileID: 2437455237865392485}
   - component: {fileID: 197440894462809306}
   m_Layer: 0
-  m_Name: Particle 45
+  m_Name: Particle45
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18714,7 +18714,7 @@ GameObject:
   - component: {fileID: 67608223044334198}
   - component: {fileID: 3798518750121071297}
   m_Layer: 0
-  m_Name: Particle 93
+  m_Name: Particle93
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18789,7 +18789,7 @@ GameObject:
   - component: {fileID: 3950741651225579391}
   - component: {fileID: 4892776438389329132}
   m_Layer: 0
-  m_Name: cm_icon_mail_log
+  m_Name: CmIconMailLog
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18864,7 +18864,7 @@ GameObject:
   - component: {fileID: 4640195745752492188}
   - component: {fileID: 5605266486188482396}
   m_Layer: 0
-  m_Name: title
+  m_Name: Title01F3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18998,7 +18998,7 @@ GameObject:
   - component: {fileID: 102355295257911221}
   - component: {fileID: 5960587504718352033}
   m_Layer: 0
-  m_Name: energyIcon
+  m_Name: EnergyIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19073,7 +19073,7 @@ GameObject:
   - component: {fileID: 8165885711890431342}
   - component: {fileID: 1510991066317856215}
   m_Layer: 0
-  m_Name: Particle 86
+  m_Name: Particle86
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19148,7 +19148,7 @@ GameObject:
   - component: {fileID: 5004554309727781754}
   - component: {fileID: 2503871341996022494}
   m_Layer: 0
-  m_Name: Particle 107
+  m_Name: Particle107
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19223,7 +19223,7 @@ GameObject:
   - component: {fileID: 3107517688715985213}
   - component: {fileID: 8545430651343478367}
   m_Layer: 0
-  m_Name: Particle 195
+  m_Name: Particle195
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19298,7 +19298,7 @@ GameObject:
   - component: {fileID: 5101113718412450907}
   - component: {fileID: 1990818977787390903}
   m_Layer: 0
-  m_Name: renew_popup_bg_2_alpha
+  m_Name: RenewPopupBg2Alpha
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19448,7 +19448,7 @@ GameObject:
   - component: {fileID: 466642256337267055}
   - component: {fileID: 2622166054237903770}
   m_Layer: 0
-  m_Name: rewardQuantity7
+  m_Name: RewardQuantity7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19582,7 +19582,7 @@ GameObject:
   - component: {fileID: 5332803936605303397}
   - component: {fileID: 4584929993012755139}
   m_Layer: 0
-  m_Name: Particle 5
+  m_Name: Particle5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19732,7 +19732,7 @@ GameObject:
   - component: {fileID: 6899590812469733327}
   - component: {fileID: 4495577801050835601}
   m_Layer: 0
-  m_Name: Particle 21
+  m_Name: Particle21
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19807,7 +19807,7 @@ GameObject:
   - component: {fileID: 3329273523230152133}
   - component: {fileID: 2268028219190255239}
   m_Layer: 0
-  m_Name: fx_zodiac_star1
+  m_Name: FxZodiacStar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19882,7 +19882,7 @@ GameObject:
   - component: {fileID: 7852036333428058261}
   - component: {fileID: 6916465565961547720}
   m_Layer: 0
-  m_Name: Particle 13
+  m_Name: Particle13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19957,7 +19957,7 @@ GameObject:
   - component: {fileID: 5500500118445801551}
   - component: {fileID: 5988990354851278659}
   m_Layer: 0
-  m_Name: Particle 102
+  m_Name: Particle102
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20032,7 +20032,7 @@ GameObject:
   - component: {fileID: 884400074276378999}
   - component: {fileID: 4661054749035107460}
   m_Layer: 0
-  m_Name: Particle 115
+  m_Name: Particle115
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20107,7 +20107,7 @@ GameObject:
   - component: {fileID: 6573524005187104665}
   - component: {fileID: 3721223828574242710}
   m_Layer: 0
-  m_Name: Reward 2
+  m_Name: Reward2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20184,7 +20184,7 @@ GameObject:
   - component: {fileID: 5252519977603298274}
   - component: {fileID: 3262849600831480181}
   m_Layer: 0
-  m_Name: Particle 48
+  m_Name: Particle48
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20259,7 +20259,7 @@ GameObject:
   - component: {fileID: 7621746469265180919}
   - component: {fileID: 276412261954368815}
   m_Layer: 0
-  m_Name: _tap_select_blue
+  m_Name: TapSelectBlue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20334,7 +20334,7 @@ GameObject:
   - component: {fileID: 7920689928410187075}
   - component: {fileID: 6768599870215221764}
   m_Layer: 0
-  m_Name: _cm_popup_bg
+  m_Name: CmPopupBg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20409,7 +20409,7 @@ GameObject:
   - component: {fileID: 4160938659747363828}
   - component: {fileID: 8351192424052566303}
   m_Layer: 0
-  m_Name: Particle 177
+  m_Name: Particle177
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20484,7 +20484,7 @@ GameObject:
   - component: {fileID: 3810125751534749575}
   - component: {fileID: 5593725555417023561}
   m_Layer: 0
-  m_Name: Particle 83
+  m_Name: Particle83
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20559,7 +20559,7 @@ GameObject:
   - component: {fileID: 2357081346455211376}
   - component: {fileID: 8805570680247896931}
   m_Layer: 0
-  m_Name: Particle 58
+  m_Name: Particle58
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20634,7 +20634,7 @@ GameObject:
   - component: {fileID: 3306474274640905229}
   - component: {fileID: 8259915325206221386}
   m_Layer: 0
-  m_Name: Particle 141
+  m_Name: Particle141
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20843,7 +20843,7 @@ GameObject:
   - component: {fileID: 6523513927809692894}
   - component: {fileID: 3701480825945707677}
   m_Layer: 0
-  m_Name: Particle 73
+  m_Name: Particle73
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20993,7 +20993,7 @@ GameObject:
   - component: {fileID: 4537923197860805096}
   - component: {fileID: 5245234386514949177}
   m_Layer: 0
-  m_Name: Particle 113
+  m_Name: Particle113
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21068,7 +21068,7 @@ GameObject:
   - component: {fileID: 297982368313680852}
   - component: {fileID: 4232491020468460566}
   m_Layer: 0
-  m_Name: Particle 103
+  m_Name: Particle103
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21143,7 +21143,7 @@ GameObject:
   - component: {fileID: 3167914341903988518}
   - component: {fileID: 7695223625292712860}
   m_Layer: 0
-  m_Name: cm_icon_etcinfor
+  m_Name: CmIconEtcinfor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21427,7 +21427,7 @@ GameObject:
   - component: {fileID: 3344198339142922211}
   - component: {fileID: 1379911083004437131}
   m_Layer: 0
-  m_Name: _btn_white_r_p
+  m_Name: BtnWhiteRP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21502,7 +21502,7 @@ GameObject:
   - component: {fileID: 1275089561974723669}
   - component: {fileID: 3057603427784571091}
   m_Layer: 0
-  m_Name: Particle 167
+  m_Name: Particle167
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21577,7 +21577,7 @@ GameObject:
   - component: {fileID: 4268800558504115206}
   - component: {fileID: 7445416240978038187}
   m_Layer: 0
-  m_Name: Particle 190
+  m_Name: Particle190
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21652,7 +21652,7 @@ GameObject:
   - component: {fileID: 2788221703377439213}
   - component: {fileID: 2282591995526624067}
   m_Layer: 0
-  m_Name: Particle 76
+  m_Name: Particle76
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21727,7 +21727,7 @@ GameObject:
   - component: {fileID: 1174518406271035379}
   - component: {fileID: 8536443537437531886}
   m_Layer: 0
-  m_Name: Tab rule
+  m_Name: TabRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21802,7 +21802,7 @@ GameObject:
   - component: {fileID: 773158506427401294}
   - component: {fileID: 7134862259216003010}
   m_Layer: 0
-  m_Name: Particle 84
+  m_Name: Particle84
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21877,7 +21877,7 @@ GameObject:
   - component: {fileID: 7317194114113864270}
   - component: {fileID: 4579603786834791350}
   m_Layer: 0
-  m_Name: Particle 172
+  m_Name: Particle172
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21952,7 +21952,7 @@ GameObject:
   - component: {fileID: 3709161592503807909}
   - component: {fileID: 794704188983197181}
   m_Layer: 0
-  m_Name: Particle 209
+  m_Name: Particle209
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22102,7 +22102,7 @@ GameObject:
   - component: {fileID: 1944056756756819732}
   - component: {fileID: 6044025442737724139}
   m_Layer: 0
-  m_Name: _btn_green_r
+  m_Name: BtnGreenR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22177,7 +22177,7 @@ GameObject:
   - component: {fileID: 2388124841674513894}
   - component: {fileID: 7386782164622815554}
   m_Layer: 0
-  m_Name: rewardQuantity11
+  m_Name: RewardQuantity11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22311,7 +22311,7 @@ GameObject:
   - component: {fileID: 8875965321418082676}
   - component: {fileID: 5754976181305229711}
   m_Layer: 0
-  m_Name: rewardQuantity9
+  m_Name: RewardQuantity9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22445,7 +22445,7 @@ GameObject:
   - component: {fileID: 1329071752982265215}
   - component: {fileID: 1987247235150332447}
   m_Layer: 0
-  m_Name: Particle 4
+  m_Name: Particle4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22520,7 +22520,7 @@ GameObject:
   - component: {fileID: 7401080126799544548}
   - component: {fileID: 807563260724013164}
   m_Layer: 0
-  m_Name: charm_artifact_2
+  m_Name: CharmArtifact2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22595,7 +22595,7 @@ GameObject:
   - component: {fileID: 7981091966822818151}
   - component: {fileID: 838057629250430268}
   m_Layer: 0
-  m_Name: _cm_popnoti_bg
+  m_Name: CmPopnotiBg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22745,7 +22745,7 @@ GameObject:
   - component: {fileID: 3769838388743958114}
   - component: {fileID: 3861837829934912511}
   m_Layer: 0
-  m_Name: _box_black_white
+  m_Name: BoxBlackWhite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22820,7 +22820,7 @@ GameObject:
   - component: {fileID: 4634294720091036030}
   - component: {fileID: 5042677127460494324}
   m_Layer: 0
-  m_Name: rewardQuantity15
+  m_Name: RewardQuantity15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22954,7 +22954,7 @@ GameObject:
   - component: {fileID: 2437456385183410492}
   - component: {fileID: 2870689295188218662}
   m_Layer: 0
-  m_Name: Particle 35
+  m_Name: Particle35
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23029,7 +23029,7 @@ GameObject:
   - component: {fileID: 1053577772537099619}
   - component: {fileID: 8501902342052213460}
   m_Layer: 0
-  m_Name: _btn_gold_p
+  m_Name: BtnGoldP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23104,7 +23104,7 @@ GameObject:
   - component: {fileID: 5004148213306690473}
   - component: {fileID: 7944263934458972922}
   m_Layer: 0
-  m_Name: Original title flash
+  m_Name: OriginalTitleFlash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23176,7 +23176,7 @@ GameObject:
   - component: {fileID: 6122895885771798344}
   - component: {fileID: 4710696071480342308}
   m_Layer: 0
-  m_Name: rewardQuantity4
+  m_Name: RewardQuantity4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23310,7 +23310,7 @@ GameObject:
   - component: {fileID: 3807636226425695804}
   - component: {fileID: 4503961074295032198}
   m_Layer: 0
-  m_Name: Time divider
+  m_Name: TimeDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23385,7 +23385,7 @@ GameObject:
   - component: {fileID: 6480099316834414349}
   - component: {fileID: 2450872693305962521}
   m_Layer: 0
-  m_Name: gm_gift
+  m_Name: GmGift
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23460,7 +23460,7 @@ GameObject:
   - component: {fileID: 3892860873118745311}
   - component: {fileID: 744444014732891658}
   m_Layer: 0
-  m_Name: Particle 127
+  m_Name: Particle127
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23613,7 +23613,7 @@ GameObject:
   - component: {fileID: 8233929402009782196}
   - component: {fileID: 6492615599923397740}
   m_Layer: 0
-  m_Name: Ornament left
+  m_Name: OrnamentLeft
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23688,7 +23688,7 @@ GameObject:
   - component: {fileID: 2193890729739452725}
   - component: {fileID: 1698459656979104988}
   m_Layer: 0
-  m_Name: empty
+  m_Name: Empty
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23822,7 +23822,7 @@ GameObject:
   - component: {fileID: 457866573032905101}
   - component: {fileID: 7378464755747695011}
   m_Layer: 0
-  m_Name: Particle 50
+  m_Name: Particle50
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23897,7 +23897,7 @@ GameObject:
   - component: {fileID: 8937311544931984603}
   - component: {fileID: 9129645185466827605}
   m_Layer: 0
-  m_Name: Particle 16
+  m_Name: Particle16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23972,7 +23972,7 @@ GameObject:
   - component: {fileID: 6231836510676312492}
   - component: {fileID: 1789772929718270544}
   m_Layer: 0
-  m_Name: Particle 40
+  m_Name: Particle40
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24102,7 +24102,7 @@ GameObject:
   - component: {fileID: 5828228583025386018}
   - component: {fileID: 559146258316861959}
   m_Layer: 0
-  m_Name: Particle 148
+  m_Name: Particle148
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24177,7 +24177,7 @@ GameObject:
   - component: {fileID: 3542319355255272433}
   - component: {fileID: 4591650824771394317}
   m_Layer: 0
-  m_Name: detailBody
+  m_Name: DetailBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24310,7 +24310,7 @@ GameObject:
   - component: {fileID: 6188904451938650729}
   - component: {fileID: 1874207354973526515}
   m_Layer: 0
-  m_Name: Letter body
+  m_Name: LetterBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24378,7 +24378,7 @@ GameObject:
   - component: {fileID: 4266511896424299554}
   - component: {fileID: 7053988493529757749}
   m_Layer: 0
-  m_Name: rewardBody
+  m_Name: RewardBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24646,7 +24646,7 @@ GameObject:
   - component: {fileID: 1997859937851790093}
   - component: {fileID: 3785279715719498043}
   m_Layer: 0
-  m_Name: historyIcon
+  m_Name: HistoryIconDD41
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24721,7 +24721,7 @@ GameObject:
   - component: {fileID: 1728181225791358321}
   - component: {fileID: 1714199576315946502}
   m_Layer: 0
-  m_Name: Particle 160
+  m_Name: Particle160
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24795,7 +24795,7 @@ GameObject:
   - component: {fileID: 5732470695096076474}
   - component: {fileID: 4058173884541295639}
   m_Layer: 0
-  m_Name: Audio RewardTitle
+  m_Name: AudioRewardTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24928,7 +24928,7 @@ GameObject:
   - component: {fileID: 6747317444579384373}
   - component: {fileID: 7219970410082351735}
   m_Layer: 0
-  m_Name: Reward 3
+  m_Name: Reward3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25005,7 +25005,7 @@ GameObject:
   - component: {fileID: 1571194002967028754}
   - component: {fileID: 8470273741069004989}
   m_Layer: 0
-  m_Name: cm_hud_top_btn_mail_p
+  m_Name: CmHudTopBtnMailP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25080,7 +25080,7 @@ GameObject:
   - component: {fileID: 2482206786616555317}
   - component: {fileID: 6559832113700305252}
   m_Layer: 0
-  m_Name: rewardQuantity12
+  m_Name: RewardQuantity12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25214,7 +25214,7 @@ GameObject:
   - component: {fileID: 6911964663703810049}
   - component: {fileID: 403340655252475517}
   m_Layer: 0
-  m_Name: to_mystic
+  m_Name: ToMystic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25289,7 +25289,7 @@ GameObject:
   - component: {fileID: 5007326236117673930}
   - component: {fileID: 5038907554990903708}
   m_Layer: 0
-  m_Name: Particle 153
+  m_Name: Particle153
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25364,7 +25364,7 @@ GameObject:
   - component: {fileID: 1887101994838763716}
   - component: {fileID: 8706757677558706470}
   m_Layer: 0
-  m_Name: Particle 186
+  m_Name: Particle186
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25439,7 +25439,7 @@ GameObject:
   - component: {fileID: 8803354272020690987}
   - component: {fileID: 3720466559881231706}
   m_Layer: 0
-  m_Name: Particle 131
+  m_Name: Particle131
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25513,7 +25513,7 @@ GameObject:
   - component: {fileID: 8820369102252228521}
   - component: {fileID: 8675367617037947286}
   m_Layer: 0
-  m_Name: Audio UiBlocked
+  m_Name: AudioUiBlocked
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25646,7 +25646,7 @@ GameObject:
   - component: {fileID: 4958036619678434166}
   - component: {fileID: 7151110136815124999}
   m_Layer: 0
-  m_Name: _btn_green_r_p
+  m_Name: BtnGreenRP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25871,7 +25871,7 @@ GameObject:
   - component: {fileID: 6990109750363510533}
   - component: {fileID: 319120517046121314}
   m_Layer: 0
-  m_Name: _dim
+  m_Name: Dim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25946,7 +25946,7 @@ GameObject:
   - component: {fileID: 7140255715887145358}
   - component: {fileID: 4743400145950313382}
   m_Layer: 0
-  m_Name: Particle 49
+  m_Name: Particle49
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26021,7 +26021,7 @@ GameObject:
   - component: {fileID: 5885032073902476576}
   - component: {fileID: 6848334170061548833}
   m_Layer: 0
-  m_Name: Reward 9
+  m_Name: Reward9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26098,7 +26098,7 @@ GameObject:
   - component: {fileID: 7188160223265610945}
   - component: {fileID: 3819663067658320623}
   m_Layer: 0
-  m_Name: historyHint
+  m_Name: HistoryHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26232,7 +26232,7 @@ GameObject:
   - component: {fileID: 3671038021216806262}
   - component: {fileID: 1535087433699044022}
   m_Layer: 0
-  m_Name: _btn_blue_r_p_3
+  m_Name: BtnBlueRP3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26307,7 +26307,7 @@ GameObject:
   - component: {fileID: 864175022491151116}
   - component: {fileID: 7492382919779885399}
   m_Layer: 0
-  m_Name: Reward 17
+  m_Name: Reward17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26384,7 +26384,7 @@ GameObject:
   - component: {fileID: 2236863844590156876}
   - component: {fileID: 6412945201272158640}
   m_Layer: 0
-  m_Name: Particle 26
+  m_Name: Particle26
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26459,7 +26459,7 @@ GameObject:
   - component: {fileID: 7915473048889123669}
   - component: {fileID: 8954889068029189407}
   m_Layer: 0
-  m_Name: Particle 182
+  m_Name: Particle182
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26534,7 +26534,7 @@ GameObject:
   - component: {fileID: 4233665132072369928}
   - component: {fileID: 5254859641676677946}
   m_Layer: 0
-  m_Name: Particle 62
+  m_Name: Particle62
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26609,7 +26609,7 @@ GameObject:
   - component: {fileID: 9028712538912289465}
   - component: {fileID: 5952981726965163930}
   m_Layer: 0
-  m_Name: _btn_blue_r_2
+  m_Name: BtnBlueR2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26684,7 +26684,7 @@ GameObject:
   - component: {fileID: 6874063268213335184}
   - component: {fileID: 6542404381244442419}
   m_Layer: 0
-  m_Name: detailAvatar
+  m_Name: DetailAvatar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26760,7 +26760,7 @@ GameObject:
   - component: {fileID: 4757791053647592768}
   - component: {fileID: 3129322921774738118}
   m_Layer: 0
-  m_Name: inbox
+  m_Name: Inbox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26885,7 +26885,7 @@ GameObject:
   - component: {fileID: 1028209142877386612}
   - component: {fileID: 4291130620348045194}
   m_Layer: 0
-  m_Name: _bar_23
+  m_Name: Bar23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26960,7 +26960,7 @@ GameObject:
   - component: {fileID: 8561744247345869525}
   - component: {fileID: 8236064478543542355}
   m_Layer: 0
-  m_Name: Particle 208
+  m_Name: Particle208
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27035,7 +27035,7 @@ GameObject:
   - component: {fileID: 6232374572732205486}
   - component: {fileID: 1124115955659568277}
   m_Layer: 0
-  m_Name: Particle 82
+  m_Name: Particle82
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27110,7 +27110,7 @@ GameObject:
   - component: {fileID: 7455163428867405390}
   - component: {fileID: 3235803050958292441}
   m_Layer: 0
-  m_Name: Particle 194
+  m_Name: Particle194
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27185,7 +27185,7 @@ GameObject:
   - component: {fileID: 5206356365903911123}
   - component: {fileID: 5014766450753141838}
   m_Layer: 0
-  m_Name: Particle 3
+  m_Name: Particle3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27260,7 +27260,7 @@ GameObject:
   - component: {fileID: 4615552396946937869}
   - component: {fileID: 6158298258698239531}
   m_Layer: 0
-  m_Name: Particle 126
+  m_Name: Particle126
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27335,7 +27335,7 @@ GameObject:
   - component: {fileID: 850086660602538084}
   - component: {fileID: 6779151142197335008}
   m_Layer: 0
-  m_Name: Particle 30
+  m_Name: Particle30
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27410,7 +27410,7 @@ GameObject:
   - component: {fileID: 8652099694497350549}
   - component: {fileID: 7124491607570526929}
   m_Layer: 0
-  m_Name: Particle 61
+  m_Name: Particle61
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27485,7 +27485,7 @@ GameObject:
   - component: {fileID: 2882589714063980785}
   - component: {fileID: 190517874041750494}
   m_Layer: 0
-  m_Name: bottle
+  m_Name: BottleA144
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27560,7 +27560,7 @@ GameObject:
   - component: {fileID: 4290506729607142064}
   - component: {fileID: 1927997521409952819}
   m_Layer: 0
-  m_Name: Particle 22
+  m_Name: Particle22
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27635,7 +27635,7 @@ GameObject:
   - component: {fileID: 329783276084541969}
   - component: {fileID: 360436443116354857}
   m_Layer: 0
-  m_Name: npc1010_s
+  m_Name: Npc1010S
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27710,7 +27710,7 @@ GameObject:
   - component: {fileID: 883556995511070654}
   - component: {fileID: 9164171391473041893}
   m_Layer: 0
-  m_Name: to_gold
+  m_Name: ToGold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27860,7 +27860,7 @@ GameObject:
   - component: {fileID: 8624795303495677270}
   - component: {fileID: 256954760395798105}
   m_Layer: 0
-  m_Name: Particle 109
+  m_Name: Particle109
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28008,7 +28008,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7701985911283907805}
   m_Layer: 0
-  m_Name: Original reward particles
+  m_Name: OriginRewaPartic473B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28255,7 +28255,7 @@ GameObject:
   - component: {fileID: 5240004471442498710}
   - component: {fileID: 3140063035645919389}
   m_Layer: 0
-  m_Name: Particle 92
+  m_Name: Particle92
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28330,7 +28330,7 @@ GameObject:
   - component: {fileID: 1148677925291393935}
   - component: {fileID: 2092979362525669324}
   m_Layer: 0
-  m_Name: crystals
+  m_Name: Crystals
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28464,7 +28464,7 @@ GameObject:
   - component: {fileID: 3965586850706773555}
   - component: {fileID: 1011293504030602796}
   m_Layer: 0
-  m_Name: Particle 33
+  m_Name: Particle33
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28539,7 +28539,7 @@ GameObject:
   - component: {fileID: 7490412655211577656}
   - component: {fileID: 4487750209953820716}
   m_Layer: 0
-  m_Name: Particle 151
+  m_Name: Particle151
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28705,7 +28705,7 @@ GameObject:
   - component: {fileID: 2540370604145529736}
   - component: {fileID: 4307809432307474389}
   m_Layer: 0
-  m_Name: to_stamina
+  m_Name: ToStamina
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28780,7 +28780,7 @@ GameObject:
   - component: {fileID: 3648137498803296661}
   - component: {fileID: 1790902511297871781}
   m_Layer: 0
-  m_Name: rewardQuantity16
+  m_Name: RewardQuantity16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28914,7 +28914,7 @@ GameObject:
   - component: {fileID: 538442101618633189}
   - component: {fileID: 5402740524605989483}
   m_Layer: 0
-  m_Name: Particle 118
+  m_Name: Particle118
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28989,7 +28989,7 @@ GameObject:
   - component: {fileID: 3488939620205920362}
   - component: {fileID: 6112405057515610162}
   m_Layer: 0
-  m_Name: Particle 145
+  m_Name: Particle145
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29149,7 +29149,7 @@ GameObject:
   - component: {fileID: 6681912005751505905}
   - component: {fileID: 922929662019495926}
   m_Layer: 0
-  m_Name: Particle 166
+  m_Name: Particle166
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29224,7 +29224,7 @@ GameObject:
   - component: {fileID: 2442983147704527462}
   - component: {fileID: 590982398952607340}
   m_Layer: 0
-  m_Name: _btn_gold
+  m_Name: BtnGold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29299,7 +29299,7 @@ GameObject:
   - component: {fileID: 7696385601115354974}
   - component: {fileID: 5526479510268201757}
   m_Layer: 0
-  m_Name: _btn_gold_r_2
+  m_Name: BtnGoldR2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29374,7 +29374,7 @@ GameObject:
   - component: {fileID: 4621404403028600327}
   - component: {fileID: 4532300984798831008}
   m_Layer: 0
-  m_Name: Title rule
+  m_Name: TitleRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29449,7 +29449,7 @@ GameObject:
   - component: {fileID: 6763125139152855833}
   - component: {fileID: 802880282625731155}
   m_Layer: 0
-  m_Name: Particle 64
+  m_Name: Particle64
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29524,7 +29524,7 @@ GameObject:
   - component: {fileID: 7701807268310342650}
   - component: {fileID: 6266545147533192746}
   m_Layer: 0
-  m_Name: Particle 130
+  m_Name: Particle130
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29599,7 +29599,7 @@ GameObject:
   - component: {fileID: 748069652106955891}
   - component: {fileID: 8506128321927912380}
   m_Layer: 0
-  m_Name: Reward 8
+  m_Name: Reward8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29676,7 +29676,7 @@ GameObject:
   - component: {fileID: 3369661317287780760}
   - component: {fileID: 3814674085727539444}
   m_Layer: 0
-  m_Name: Particle 173
+  m_Name: Particle173
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29751,7 +29751,7 @@ GameObject:
   - component: {fileID: 6894535372627183139}
   - component: {fileID: 7625378257898360544}
   m_Layer: 0
-  m_Name: Time label
+  m_Name: TimeLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29885,7 +29885,7 @@ GameObject:
   - component: {fileID: 5282516954903908402}
   - component: {fileID: 5591791460464285263}
   m_Layer: 0
-  m_Name: rewardQuantity8
+  m_Name: RewardQuantity8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30019,7 +30019,7 @@ GameObject:
   - component: {fileID: 5714027522946187294}
   - component: {fileID: 4206193910710549422}
   m_Layer: 0
-  m_Name: cm_icon_mail
+  m_Name: CmIconMail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30176,7 +30176,7 @@ GameObject:
   - component: {fileID: 6543727284112296975}
   - component: {fileID: 7398348611748501922}
   m_Layer: 0
-  m_Name: Particle 105
+  m_Name: Particle105
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30251,7 +30251,7 @@ GameObject:
   - component: {fileID: 1685061606612091358}
   - component: {fileID: 8481358339534248299}
   m_Layer: 0
-  m_Name: Particle 12
+  m_Name: Particle12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30326,7 +30326,7 @@ GameObject:
   - component: {fileID: 3136968954763546268}
   - component: {fileID: 5916147134418668439}
   m_Layer: 0
-  m_Name: Particle 139
+  m_Name: Particle139
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30401,7 +30401,7 @@ GameObject:
   - component: {fileID: 230237073910935995}
   - component: {fileID: 5468986595040710617}
   m_Layer: 0
-  m_Name: cm_icon_etctime_b
+  m_Name: CmIconEtctimeB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30475,7 +30475,7 @@ GameObject:
   - component: {fileID: 2957405389352312086}
   - component: {fileID: 3807064668354771713}
   m_Layer: 0
-  m_Name: Audio BundleReward
+  m_Name: AudioBundleReward
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30608,7 +30608,7 @@ GameObject:
   - component: {fileID: 7489056335914899222}
   - component: {fileID: 1234527392745585510}
   m_Layer: 0
-  m_Name: Particle 144
+  m_Name: Particle144
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30683,7 +30683,7 @@ GameObject:
   - component: {fileID: 5518532480148529351}
   - component: {fileID: 1626370321051575866}
   m_Layer: 0
-  m_Name: Reward 12
+  m_Name: Reward12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30760,7 +30760,7 @@ GameObject:
   - component: {fileID: 3588954940724893899}
   - component: {fileID: 812787715258553600}
   m_Layer: 0
-  m_Name: Particle 1
+  m_Name: Particle1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30835,7 +30835,7 @@ GameObject:
   - component: {fileID: 4219572644129319656}
   - component: {fileID: 2396291347820764588}
   m_Layer: 0
-  m_Name: Particle 36
+  m_Name: Particle36
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30911,7 +30911,7 @@ GameObject:
   - component: {fileID: 1139778381284778387}
   - component: {fileID: 7786750500226927709}
   m_Layer: 0
-  m_Name: history
+  m_Name: HistoryDF32
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31036,7 +31036,7 @@ GameObject:
   - component: {fileID: 1337341988176229798}
   - component: {fileID: 6908548148123585162}
   m_Layer: 0
-  m_Name: Particle 150
+  m_Name: Particle150
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31111,7 +31111,7 @@ GameObject:
   - component: {fileID: 2674983255804365362}
   - component: {fileID: 6734197088925424848}
   m_Layer: 0
-  m_Name: Particle 158
+  m_Name: Particle158
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31186,7 +31186,7 @@ GameObject:
   - component: {fileID: 104486501068865018}
   - component: {fileID: 4046782146092832065}
   m_Layer: 0
-  m_Name: Particle 159
+  m_Name: Particle159
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31414,7 +31414,7 @@ GameObject:
   - component: {fileID: 7831441621037389954}
   - component: {fileID: 4784613605317430464}
   m_Layer: 0
-  m_Name: rewardQuantity1
+  m_Name: RewardQuantity1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31548,7 +31548,7 @@ GameObject:
   - component: {fileID: 8227551760574766832}
   - component: {fileID: 8334823315952182370}
   m_Layer: 0
-  m_Name: cm_icon_etcdown
+  m_Name: CmIconEtcdown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31623,7 +31623,7 @@ GameObject:
   - component: {fileID: 745412787534301076}
   - component: {fileID: 7258833786059015222}
   m_Layer: 0
-  m_Name: Particle 29
+  m_Name: Particle29
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31698,7 +31698,7 @@ GameObject:
   - component: {fileID: 8252673496903332250}
   - component: {fileID: 8236172952611053436}
   m_Layer: 0
-  m_Name: Particle 134
+  m_Name: Particle134
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31773,7 +31773,7 @@ GameObject:
   - component: {fileID: 7091848418277283767}
   - component: {fileID: 4033309769467560226}
   m_Layer: 0
-  m_Name: Reward 19
+  m_Name: Reward19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31848,7 +31848,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3268899929436531993}
   m_Layer: 0
-  m_Name: Illustration card
+  m_Name: IllustrationCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31887,7 +31887,7 @@ GameObject:
   - component: {fileID: 9148487752704319423}
   - component: {fileID: 6438951314161942786}
   m_Layer: 0
-  m_Name: Particle 85
+  m_Name: Particle85
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31962,7 +31962,7 @@ GameObject:
   - component: {fileID: 8048402883102159195}
   - component: {fileID: 6157049589415501575}
   m_Layer: 0
-  m_Name: Particle 116
+  m_Name: Particle116
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32037,7 +32037,7 @@ GameObject:
   - component: {fileID: 6136622254304665621}
   - component: {fileID: 8496594006137965601}
   m_Layer: 0
-  m_Name: Particle 72
+  m_Name: Particle72
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32112,7 +32112,7 @@ GameObject:
   - component: {fileID: 4520256073820915880}
   - component: {fileID: 243740561128834904}
   m_Layer: 0
-  m_Name: Particle 193
+  m_Name: Particle193
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32187,7 +32187,7 @@ GameObject:
   - component: {fileID: 1609057780914139881}
   - component: {fileID: 8902330013192586649}
   m_Layer: 0
-  m_Name: Particle 15
+  m_Name: Particle15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32262,7 +32262,7 @@ GameObject:
   - component: {fileID: 7348281447890619264}
   - component: {fileID: 4843363990095407690}
   m_Layer: 0
-  m_Name: supply_box
+  m_Name: SupplyBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32337,7 +32337,7 @@ GameObject:
   - component: {fileID: 7594663801046975020}
   - component: {fileID: 5353203198751926344}
   m_Layer: 0
-  m_Name: Particle 87
+  m_Name: Particle87
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32412,7 +32412,7 @@ GameObject:
   - component: {fileID: 3568675612653132614}
   - component: {fileID: 7381446086970191703}
   m_Layer: 0
-  m_Name: _itembg_stuff_2
+  m_Name: ItembgStuff2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32613,7 +32613,7 @@ GameObject:
   - component: {fileID: 5311569802708810754}
   - component: {fileID: 3500044324774573987}
   m_Layer: 0
-  m_Name: Particle 132
+  m_Name: Particle132
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32814,7 +32814,7 @@ GameObject:
   - component: {fileID: 6594022824592826829}
   - component: {fileID: 6426962948483251812}
   m_Layer: 0
-  m_Name: _sorting
+  m_Name: Sorting414D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32889,7 +32889,7 @@ GameObject:
   - component: {fileID: 4213981923516577906}
   - component: {fileID: 4835521648976006982}
   m_Layer: 0
-  m_Name: Particle 204
+  m_Name: Particle204
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32964,7 +32964,7 @@ GameObject:
   - component: {fileID: 1813420914932874069}
   - component: {fileID: 9206020507702015784}
   m_Layer: 0
-  m_Name: Particle 196
+  m_Name: Particle196
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33080,7 +33080,7 @@ GameObject:
   - component: {fileID: 5424181822012621055}
   - component: {fileID: 4002186312692582694}
   m_Layer: 0
-  m_Name: Reward 5
+  m_Name: Reward5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33157,7 +33157,7 @@ GameObject:
   - component: {fileID: 7110956485670628028}
   - component: {fileID: 4128322652870858772}
   m_Layer: 0
-  m_Name: Particle 32
+  m_Name: Particle32
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33232,7 +33232,7 @@ GameObject:
   - component: {fileID: 5344952438022066750}
   - component: {fileID: 4900601986116786184}
   m_Layer: 0
-  m_Name: Particle 66
+  m_Name: Particle66
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33307,7 +33307,7 @@ GameObject:
   - component: {fileID: 5167321875276838215}
   - component: {fileID: 6869441223197047816}
   m_Layer: 0
-  m_Name: Reward 14
+  m_Name: Reward14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33384,7 +33384,7 @@ GameObject:
   - component: {fileID: 7642736625319541248}
   - component: {fileID: 9150317113234436827}
   m_Layer: 0
-  m_Name: _frame_s
+  m_Name: FrameS
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33460,7 +33460,7 @@ GameObject:
   - component: {fileID: 4044087585838970829}
   - component: {fileID: 6992840966197500589}
   m_Layer: 0
-  m_Name: Dismiss letter
+  m_Name: DismissLetter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33585,7 +33585,7 @@ GameObject:
   - component: {fileID: 5815134828486616195}
   - component: {fileID: 3192633988450956998}
   m_Layer: 0
-  m_Name: Reward 7
+  m_Name: Reward7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33662,7 +33662,7 @@ GameObject:
   - component: {fileID: 4121234436231474204}
   - component: {fileID: 6792949219818967885}
   m_Layer: 0
-  m_Name: to_covenant
+  m_Name: ToCovenant
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33737,7 +33737,7 @@ GameObject:
   - component: {fileID: 7261968383584619915}
   - component: {fileID: 3772971704328705618}
   m_Layer: 0
-  m_Name: detailClaimLabel
+  m_Name: DetailClaimLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33871,7 +33871,7 @@ GameObject:
   - component: {fileID: 7749640884625921578}
   - component: {fileID: 6017220701007183002}
   m_Layer: 0
-  m_Name: Particle 207
+  m_Name: Particle207
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33946,7 +33946,7 @@ GameObject:
   - component: {fileID: 2091938529030516926}
   - component: {fileID: 5879316032321605040}
   m_Layer: 0
-  m_Name: Ornament right
+  m_Name: OrnamentRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34021,7 +34021,7 @@ GameObject:
   - component: {fileID: 3508912615676553784}
   - component: {fileID: 3360719401796660851}
   m_Layer: 0
-  m_Name: inboxIcon
+  m_Name: InboxIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34096,7 +34096,7 @@ GameObject:
   - component: {fileID: 1825758989623085918}
   - component: {fileID: 1185272509095282779}
   m_Layer: 0
-  m_Name: Particle 163
+  m_Name: Particle163
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34171,7 +34171,7 @@ GameObject:
   - component: {fileID: 2180194043771665801}
   - component: {fileID: 3236067869009831559}
   m_Layer: 0
-  m_Name: Particle 171
+  m_Name: Particle171
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34321,7 +34321,7 @@ GameObject:
   - component: {fileID: 8347002463841910197}
   - component: {fileID: 7449786437204242690}
   m_Layer: 0
-  m_Name: Particle 80
+  m_Name: Particle80
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34396,7 +34396,7 @@ GameObject:
   - component: {fileID: 9169235901280510291}
   - component: {fileID: 8513667872524523790}
   m_Layer: 0
-  m_Name: _bar_1
+  m_Name: Bar1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34546,7 +34546,7 @@ GameObject:
   - component: {fileID: 3549585808395552969}
   - component: {fileID: 4871468220181405902}
   m_Layer: 0
-  m_Name: Reward 15
+  m_Name: Reward15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34623,7 +34623,7 @@ GameObject:
   - component: {fileID: 3412581169778284975}
   - component: {fileID: 1480296709561063616}
   m_Layer: 0
-  m_Name: Particle 108
+  m_Name: Particle108
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34698,7 +34698,7 @@ GameObject:
   - component: {fileID: 5435737092118197508}
   - component: {fileID: 6316689774442255614}
   m_Layer: 0
-  m_Name: Particle 176
+  m_Name: Particle176
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34773,7 +34773,7 @@ GameObject:
   - component: {fileID: 2522775971821705187}
   - component: {fileID: 5404042434446441283}
   m_Layer: 0
-  m_Name: Particle 71
+  m_Name: Particle71
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34848,7 +34848,7 @@ GameObject:
   - component: {fileID: 4250496330340919570}
   - component: {fileID: 834124296504889139}
   m_Layer: 0
-  m_Name: sortIcon
+  m_Name: SortIcon9BFE
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35036,7 +35036,7 @@ GameObject:
   - component: {fileID: 8421919532145045902}
   - component: {fileID: 4375030308220793110}
   m_Layer: 0
-  m_Name: _box_r_list
+  m_Name: BoxRList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35111,7 +35111,7 @@ GameObject:
   - component: {fileID: 215625243697184539}
   - component: {fileID: 1442291673565394371}
   m_Layer: 0
-  m_Name: Particle 101
+  m_Name: Particle101
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35261,7 +35261,7 @@ GameObject:
   - component: {fileID: 3442891114777204520}
   - component: {fileID: 3046907386613790705}
   m_Layer: 0
-  m_Name: Particle 149
+  m_Name: Particle149
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35336,7 +35336,7 @@ GameObject:
   - component: {fileID: 6636010696901204421}
   - component: {fileID: 6715309996598099838}
   m_Layer: 0
-  m_Name: c1005_s
+  m_Name: C1005S
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35411,7 +35411,7 @@ GameObject:
   - component: {fileID: 3053649843398962558}
   - component: {fileID: 2292039847217851277}
   m_Layer: 0
-  m_Name: Particle 57
+  m_Name: Particle57
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35486,7 +35486,7 @@ GameObject:
   - component: {fileID: 2371642823807838582}
   - component: {fileID: 2746481975028140589}
   m_Layer: 0
-  m_Name: Particle 157
+  m_Name: Particle157
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35561,7 +35561,7 @@ GameObject:
   - component: {fileID: 4664140115111011403}
   - component: {fileID: 7267646830071492483}
   m_Layer: 0
-  m_Name: _btn_blue_r_p_2
+  m_Name: BtnBlueRP2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35636,7 +35636,7 @@ GameObject:
   - component: {fileID: 8609481580179691398}
   - component: {fileID: 2169765515436749852}
   m_Layer: 0
-  m_Name: Particle 8
+  m_Name: Particle8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35712,7 +35712,7 @@ GameObject:
   - component: {fileID: 2256866686929245785}
   - component: {fileID: 833626209840876286}
   m_Layer: 0
-  m_Name: claimAll
+  m_Name: ClaimAll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35973,7 +35973,7 @@ GameObject:
   - component: {fileID: 2673412487472997231}
   - component: {fileID: 4107843620096177058}
   m_Layer: 0
-  m_Name: Particle 65
+  m_Name: Particle65
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36048,7 +36048,7 @@ GameObject:
   - component: {fileID: 8100367960749951252}
   - component: {fileID: 2142464308504762931}
   m_Layer: 0
-  m_Name: Reward 13
+  m_Name: Reward13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36125,7 +36125,7 @@ GameObject:
   - component: {fileID: 7048927933134520678}
   - component: {fileID: 4680450699147641140}
   m_Layer: 0
-  m_Name: Particle 191
+  m_Name: Particle191
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36200,7 +36200,7 @@ GameObject:
   - component: {fileID: 3575374280779839805}
   - component: {fileID: 5140852207501750215}
   m_Layer: 0
-  m_Name: Particle 154
+  m_Name: Particle154
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36275,7 +36275,7 @@ GameObject:
   - component: {fileID: 7761120190837655815}
   - component: {fileID: 1928187930448231972}
   m_Layer: 0
-  m_Name: Particle 161
+  m_Name: Particle161
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36349,7 +36349,7 @@ GameObject:
   - component: {fileID: 8571783941507690964}
   - component: {fileID: 8135361958000234587}
   m_Layer: 0
-  m_Name: Audio UiConfirm
+  m_Name: AudioUiConfirm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36482,7 +36482,7 @@ GameObject:
   - component: {fileID: 5212170816473286837}
   - component: {fileID: 4729346009376217013}
   m_Layer: 0
-  m_Name: _bar_24
+  m_Name: Bar24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

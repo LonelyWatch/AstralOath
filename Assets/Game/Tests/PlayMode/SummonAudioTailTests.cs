@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -21,7 +24,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ClosingThePageFadesThePlayingSourceWithoutChangingTheReopenedTheme()
         {
-            var page = new GameObject("Audio test summon page", typeof(RectTransform), typeof(RawImage));
+            var page = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Audio test summon page"), typeof(RectTransform), typeof(RawImage));
             var effects = page.AddComponent<AudioSource>();
             var music = page.AddComponent<AudioSource>();
             music.volume = .64f;
@@ -34,7 +37,7 @@ namespace AstralOath.Client.Tests
                 new[] { new SummonPresentation.Cue { id = "Theme", clip = clip } }, Shader.Find("UI/Default"));
             var old = assets.CreatePlayer(page.GetComponent<RawImage>(), effects);
             float originalScale = Time.timeScale;
-            var nextPage = new GameObject("Reopened summon page", typeof(RectTransform), typeof(RawImage));
+            var nextPage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Reopened summon page"), typeof(RectTransform), typeof(RawImage));
             var next = assets.CreatePlayer(nextPage.GetComponent<RawImage>(), nextPage.AddComponent<AudioSource>());
             try
             {
@@ -79,7 +82,7 @@ namespace AstralOath.Client.Tests
             var asset = AssetDatabase.LoadAssetAtPath<SummonSkillLoop>(
                 "Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset");
             var clip = (AudioClip)new SerializedObject(asset).FindProperty("originalAudio").objectReferenceValue;
-            var page = new GameObject("Featured preview", typeof(RectTransform), typeof(RawImage), typeof(CanvasGroup), typeof(AudioSource));
+            var page = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Featured preview"), typeof(RectTransform), typeof(RawImage), typeof(CanvasGroup), typeof(AudioSource));
             var settings = page.GetComponent<AudioSource>();
             var group = page.GetComponent<CanvasGroup>();
             var scope = new BindingScope(CancellationToken.None);
@@ -117,14 +120,14 @@ namespace AstralOath.Client.Tests
         {
             var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(
                 "Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset");
-            var page = new GameObject("Summon card audio", typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
+            var page = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon card audio"), typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
             using var player = assets.CreatePlayer(page.GetComponent<RawImage>(), page.GetComponent<AudioSource>());
             try
             {
                 player.PlayCardFlip(false, true);
                 player.PlayHeroVoice("c1004");
                 AudioSource Playing(string name) => Resources.FindObjectsOfTypeAll<UiAudioPlayback>()
-                    .Select(item => item.GetComponent<AudioSource>()).Single(item => item.isPlaying && item.clip.name == name);
+                    .Select(item => item.GetComponent<AudioSource>()).Single(item => item.isPlaying && global::AstralOath.Client.Common.SourceAssetKey.Of(item.clip) == name);
                 var flip = Playing("FlipCommon");
                 var badge = Playing("New");
                 var voice = Playing("Voice_c1004");
@@ -146,7 +149,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ACompletedOrMissingClipDoesNotWaitForAFade()
         {
-            var page = new GameObject("Short UI cue", typeof(AudioSource));
+            var page = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Short UI cue"), typeof(AudioSource));
             var clip = AudioClip.Create("Short natural UI cue", 4800, 1, 48000, false);
             var source = page.GetComponent<AudioSource>();
             try

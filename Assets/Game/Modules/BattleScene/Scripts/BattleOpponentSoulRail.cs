@@ -23,7 +23,7 @@ namespace AstralOath.Client.BattleScene
         {
             // pvplive_global_hp.csb n_gauge_right/n_soul_burn. Source starts at x988/y640
             // and moves left in 23px steps; align the row to the opponent avatar at 82% of the safe area.
-            root = (RectTransform)new GameObject("Opponent Soul Rail", typeof(RectTransform)).transform;
+            root = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Opponent Soul Rail"), typeof(RectTransform)).transform;
             root.SetParent(parent, false);
             root.anchorMin = root.anchorMax = new Vector2(.82f, 1f);
             root.anchoredPosition = new Vector2(-92.4f, -120f);
@@ -32,7 +32,7 @@ namespace AstralOath.Client.BattleScene
             source = effect.CreateSource(1.5f / 2.24f * .6f);
             for (int index = 0; index < SlotCount; ++index)
             {
-                var slot = new GameObject("Soul " + (index + 1), typeof(RectTransform), typeof(Image));
+                var slot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Soul " + (index + 1)), typeof(RectTransform), typeof(Image));
                 var anchor = anchors[index] = (RectTransform)slot.transform;
                 anchor.SetParent(root, false);
                 anchor.anchoredPosition = new Vector2(-34.5f * index, 0f);
@@ -89,7 +89,7 @@ namespace AstralOath.Client.BattleScene
         private ISkeletonPlayer CreateSoul(int index)
         {
             var player = factory.Create(source, anchors[index]);
-            player.Root.name = "Soul";
+            player.Root.name = global::AstralOath.Client.Core.NodeLabel.Format("Soul");
             var renderer = player.Root.GetComponent<MeshRenderer>();
             renderer.sortingLayerID = canvas.sortingLayerID;
             renderer.sortingOrder = canvas.sortingOrder + 1;
@@ -101,7 +101,7 @@ namespace AstralOath.Client.BattleScene
             foreach (var soul in souls) soul?.Dispose();
             if (!root) return;
             root.gameObject.SetActive(false);
-            root.name = "Retired Opponent Soul Rail";
+            root.name = global::AstralOath.Client.Core.NodeLabel.Format("Retired Opponent Soul Rail");
             Object.Destroy(root.gameObject);
         }
     }

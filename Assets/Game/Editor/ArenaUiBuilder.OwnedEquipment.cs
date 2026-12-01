@@ -1,3 +1,5 @@
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -32,7 +34,7 @@ namespace AstralOath.Editor
                     if (!key.StartsWith("gear",System.StringComparison.Ordinal))
                         retained.Add((key,entry.FindPropertyRelative("component").objectReferenceValue));
                 }
-                var previous = root.transform.Find("Equipment browser");
+                var previous = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Equipment browser"));
                 if (previous) Object.DestroyImmediate(previous.gameObject);
                 var roster = (RectTransform)retained.First(item => item.Key == "rosterComposition").Target;
                 BuildOwnedEquipment((RectTransform)root.transform,roster,retained);
@@ -55,7 +57,7 @@ namespace AstralOath.Editor
             string[] slots = { "weapon", "helmet", "armor", "necklace", "ring", "boots" };
             string[] authored = { "weapon", "helm", "armor", "neck", "ring", "boots" };
             string[] icons = { "weapon", "helmet", "armor", "neck", "ring", "boot" };
-            var detail = (RectTransform)roster.Find("Selected hero detail");
+            var detail = (RectTransform)roster.Find(global::AstralOath.Client.Core.NodeLabel.Path("Selected hero detail"));
             GameButton Clickable(Image plate)
             {
                 var button = plate.GetComponent<GameButton>() ?? plate.gameObject.AddComponent<GameButton>();
@@ -79,7 +81,7 @@ namespace AstralOath.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(plate);
                 outer.Add(("gearOpen_" + slots[i], button));
             }
-            outer.Add(("gearManage", Clickable(detail.Find("roster_manage_equipment").GetComponent<Image>())));
+            outer.Add(("gearManage", Clickable(detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("roster_manage_equipment")).GetComponent<Image>())));
 
             var frame = Area(root, "Equipment browser", 0, 0, 1, 1);
             var shade = Button(Area(frame, "Dismiss backdrop", 0, 0, 1, 1), null, Black(.68f));

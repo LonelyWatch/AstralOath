@@ -64,7 +64,6 @@ namespace AstralOath.Client.Arena
 
         private void Reject(string message, BindingScope scope)
         {
-            GameUiFeedback.Play(view.Confirm, GameUiFeedback.Sound.Blocked);
             toast.Show(message, scope);
         }
     }

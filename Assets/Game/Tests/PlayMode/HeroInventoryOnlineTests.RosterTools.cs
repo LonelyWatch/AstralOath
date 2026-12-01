@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -106,14 +109,14 @@ namespace AstralOath.Client.Tests
             priorScene = SceneManager.GetActiveScene();
             home = SceneManager.CreateScene("Hero roster test");
             SceneManager.SetActiveScene(home);
-            new GameObject("Roster camera", typeof(Camera));
-            var canvas = new GameObject("Roster tools canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Roster camera"), typeof(Camera));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Roster tools canvas"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920,1080);
             scaler.matchWidthOrHeight = 1;
-            var events = EventSystem.current ? null : new GameObject("Roster input", typeof(EventSystem));
+            var events = EventSystem.current ? null : new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Roster input"), typeof(EventSystem));
             try
             {
                 int exits = 0;
@@ -146,7 +149,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(page.Require<GameText>("heroSetLabel0").text, Is.EqualTo(locale.Resolve("home.gear.criticalSet")));
                 Assert.That(page.Require<GameText>("heroSetLabel1").text, Is.EqualTo(locale.Resolve("home.gear.criticalSet")));
                 Assert.That(page.Require<GameText>("heroSetLabel2").text, Is.EqualTo(locale.Resolve("home.hero_inventory.roster_no_set")));
-                Assert.That(page.Require<Image>("heroSetIcon0").overrideSprite.name, Is.EqualTo("icon_set_cri"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(page.Require<Image>("heroSetIcon0").overrideSprite), Is.EqualTo("icon_set_cri"));
                 ClickRosterControl(page, "rosterFilterButton");
                 Assert.That(tools.Require<GameObject>("filters").activeSelf, Is.True);
                 yield return null;
@@ -154,7 +157,7 @@ namespace AstralOath.Client.Tests
                 yield return Capture("hero-roster-filter",1478,720);
                 Assert.That(VisibleStarCount(page), Is.EqualTo(4), "Reordering must preserve the selected copy.");
                 var rows = VisibleRows(page,"rosterScroll");
-                Assert.That(rows.OrderBy(t => -((RectTransform)t.transform).anchoredPosition.y).First().name, Is.EqualTo("new"));
+                Assert.That(rows.OrderBy(t => -((RectTransform)t.transform).anchoredPosition.y).First().name, Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("new")));
                 ClickRosterControl(tools,"element_ice");
                 Assert.That(VisibleRows(page,"rosterScroll").Length, Is.EqualTo(1));
                 Assert.That(page.Require<GameText>("heroSetLabel0").text, Is.EqualTo(locale.Resolve("home.hero_inventory.roster_no_set")));
@@ -178,7 +181,7 @@ namespace AstralOath.Client.Tests
                 yield return Wait(() => !tools.Require<GameObject>("searchPanel").activeSelf,
                     "Returning from roster search must complete its closing transition.");
                 Assert.That(exits, Is.Zero);
-                var inspect = page.Require<RectTransform>("rosterDetail").Find("Inspect equipment").GetComponent<Image>();
+                var inspect = page.Require<RectTransform>("rosterDetail").Find(global::AstralOath.Client.Core.NodeLabel.Path("Inspect equipment")).GetComponent<Image>();
                 Assert.That(inspect.type, Is.EqualTo(Image.Type.Sliced));
                 Assert.That(inspect.transform.GetChild(0).GetComponent<Image>().preserveAspect, Is.True);
                 Assert.That(page.Require<Image>("heroIdentityShade").raycastTarget, Is.False);

@@ -1,5 +1,7 @@
 # PlayerProfile
 
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
 11/28追加修订：公开玩家编号改为服务端分配的永久随机十位`uid`（JSON字符串），右上`serverId`绑定显示`UID 1234567890`，点击复制同一公开UID，不回退内部playerId或区服名称。`PlayerProfileApi.FindByUidAsync`接入鉴权`/api/profile/uids/{uid}`，供后续玩家查询使用，本轮未新增好友系统。资料大背景运行时关闭整板按压压暗。界面依赖新021身份初始化；本轮按用户要求不运行客户端回归，由用户验收新包。
 
 玩家账号资料独立模块，普通 `PlayerProfile : UIBaseView` / `PlayerProfileBinder`，预制只挂 `BindingMap` 和基础控件。本人和他人共用 `profile/window`；Foundation拥有登录级API/Session、资源Scope和窗口组合，Home及聊天通过回调打开，不让Common反向引用业务。
@@ -28,7 +30,7 @@ Rank/赛季/最佳/好友/骑士团没有完整权威资料：不复刻参考账
 
 ## 原素材与生成
 
-运行 `Tools/ProjectEnvironment.ps1` 初始化后，用项目Python执行 `Tools/Profile/ImportProfileAssets.py`，仅导入28张所需用途PNG；`Res/profile-source.json`记录原/输出哈希、尺寸、源节点透明度与切片。22张PNG字节相同，6张受控派生：主框白边alpha沿用sRGB覆盖率转Linear（原34→4、115→44），连续蓝底与纯黑阴影改用深色透射换算，保留原RGB、渐变、灰边和几何；新增 `ProfileDim` 恢复完整原 `_dim.png` 径向纹理；`RecordShade` 先折入原tint8/14/23及opacity76，再转换深色覆盖率，运行时Image均为白色、不再重复乘tint/opacity。两个标题Divider及记录区竖Divider先乘原节点透明度，再把白像素有效alpha转Linear覆盖率，非白阴影保留有效alpha。森林精确为 `profile/bg/profile_bg13.png`；主框原 `renew_popup_bg_alpha.png` cap(54,54,258,470)→Unity(54,54,54,54)，昵称原框cap(44,44,24,24)→(44,48,48,44)。主框/昵称框Point采样，其余按UI原尺寸无Mipmap、显式RGBA32、保留GUID。未批量导入外部解包，未修改 `D:/sevenepic`。
+运行 `Tools/ProjectEnvironment.ps1` 初始化后，用项目Python执行 `Tools/Profile/ImportProfileAssets.py`，仅导入28张所需用途PNG；`Res/ProfileSource.json`记录原/输出哈希、尺寸、源节点透明度与切片。22张PNG字节相同，6张受控派生：主框白边alpha沿用sRGB覆盖率转Linear（原34→4、115→44），连续蓝底与纯黑阴影改用深色透射换算，保留原RGB、渐变、灰边和几何；新增 `ProfileDim` 恢复完整原 `_dim.png` 径向纹理；`RecordShade` 先折入原tint8/14/23及opacity76，再转换深色覆盖率，运行时Image均为白色、不再重复乘tint/opacity。两个标题Divider及记录区竖Divider先乘原节点透明度，再把白像素有效alpha转Linear覆盖率，非白阴影保留有效alpha。森林精确为 `profile/bg/profile_bg13.png`；主框原 `renew_popup_bg_alpha.png` cap(54,54,258,470)→Unity(54,54,54,54)，昵称原框cap(44,44,24,24)→(44,48,48,44)。主框/昵称框Point采样，其余按UI原尺寸无Mipmap、显式RGBA32、保留GUID。未批量导入外部解包，未修改 `D:/sevenepic`。
 
 深色覆盖率沿用本项目Home/Chat的白参考透射方法：`aLinear=(1-L(1-a+a*g))/(1-L(g))`，`g`为原RGB均值、`a`包含源节点透明度，`L`为sRGB→Linear传递函数。主框原蓝底alpha230在原图x183/y60、289、518分别转换为251、249、245；`ProfileDim`中心保留RGB25、alpha141→202。记录黑底63在Image上使用 `1-L(192/255)`，白色下横线仍用原白覆盖率。固定alpha用途图对彩色背景只能近似还原sRGB混合，必须以实际主页背景叠开资料作最终视觉验收，不能拿独立黑Canvas替代。
 

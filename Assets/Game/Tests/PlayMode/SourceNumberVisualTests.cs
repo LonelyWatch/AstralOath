@@ -1,4 +1,12 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using File = global::System.IO.File;
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -51,7 +59,7 @@ namespace AstralOath.Client.Tests
                 Assert.Ignore("This comparison needs a graphical Unity run; no pixel equivalence is inferred from mesh metadata.");
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset");
             Assert.That(font, Is.Not.Null);
-            var root = new GameObject("Source numeral pixel comparison", typeof(RectTransform), typeof(Canvas));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source numeral pixel comparison"), typeof(RectTransform), typeof(Canvas));
             var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32)
                 { antiAliasing = 1, filterMode = FilterMode.Point };
             Texture2D source = null, text = null, rgbaDifference = null, alphaDifference = null;
@@ -121,7 +129,7 @@ namespace AstralOath.Client.Tests
                 label.geometrySortingOrder = VertexSortingOrder.Reverse;
                 label.text = value;
                 candidate.SetActive(false);
-                var cameraNode = new GameObject("Number pixel camera", typeof(Camera));
+                var cameraNode = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Number pixel camera"), typeof(Camera));
                 cameraNode.transform.SetParent(root.transform, false);
                 cameraNode.transform.localPosition = new Vector3(0, 0, -10);
                 camera = cameraNode.GetComponent<Camera>();
@@ -256,7 +264,7 @@ namespace AstralOath.Client.Tests
 
         static GameObject Child(string name, Transform parent)
         {
-            var node = new GameObject(name, typeof(RectTransform));
+            var node = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform));
             node.layer = parent.gameObject.layer;
             node.transform.SetParent(parent, false);
             var rect = (RectTransform)node.transform;

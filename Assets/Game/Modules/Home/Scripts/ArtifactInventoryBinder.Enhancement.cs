@@ -244,7 +244,7 @@ namespace AstralOath.Client.Home
                     BindAction(enhancementOwner, row.Button, _ =>
                     {
                         if (!CanEditEnhancement()) return Task.CompletedTask;
-                        var material = availableMaterials.FirstOrDefault(choice => (choice.instanceId ?? choice.kind) == row.Root.name);
+                        var material = availableMaterials.FirstOrDefault(choice => global::AstralOath.Client.Core.NodeLabel.Format((choice.instanceId ?? choice.kind)) == row.Root.name);
                         if (material == null) return Task.CompletedTask;
                         if (ingredients.Count == EnhancementSlots) enhancementMessage = "maxMaterials";
                         else { ingredients.Add(material); enhancementMessage = null; }

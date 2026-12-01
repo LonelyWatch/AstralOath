@@ -1,3 +1,5 @@
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.IO;
 using System.Linq;
 using AstralOath.Client.Arena;
@@ -281,7 +283,7 @@ namespace AstralOath.Editor
             FollowKeyboard(composer, message);
             var roomChatContents = Area(chat, "Arena room chat contents", 0, 0, 1, 1);
             foreach (string childName in new[] { "Participant board", "Participants icon", "Member count caption", "Member count", "Participant separator", "Message history", "Composer" })
-                chat.Find(childName).SetParent(roomChatContents, false);
+                chat.Find(global::AstralOath.Client.Core.NodeLabel.Path(childName)).SetParent(roomChatContents, false);
             var publicHost = Area(chat, "Public channel contents", 0, .147f, 1, .853f);
             publicHost.gameObject.SetActive(false);
             var draftSettings = Area(left, "Basic room draft settings", 0, 0, 1, 1);

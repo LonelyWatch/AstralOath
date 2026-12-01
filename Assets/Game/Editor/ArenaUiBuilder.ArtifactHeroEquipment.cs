@@ -46,9 +46,9 @@ namespace AstralOath.Editor
             void Act(RectTransform parent, string key, string caption, float size, float x, float y, float w, float h,
                 Sprite sprite)
             {
-                string style = sprite && sprite.name == "_btn_blue" ? "Blue" :
-                    sprite && sprite.name == "_btn_small_black" ? "Black" :
-                    sprite && sprite.name == "_btn_green" ? "Green" : sprite && sprite.name == "_btn_gold" ? "Gold" : null;
+                string style = sprite && SourceAssetKey.Of(sprite) == "_btn_blue" ? "Blue" :
+                    sprite && SourceAssetKey.Of(sprite) == "_btn_small_black" ? "Black" :
+                    sprite && SourceAssetKey.Of(sprite) == "_btn_green" ? "Green" : sprite && SourceAssetKey.Of(sprite) == "_btn_gold" ? "Gold" : null;
                 GameText label;
                 var button = style == null ? Action(parent, key, caption, size, x, y, w, h, out label, sprite, Color.white) :
                     InventoryAction(parent, key, caption, size, x, y, w, h, out label, style);

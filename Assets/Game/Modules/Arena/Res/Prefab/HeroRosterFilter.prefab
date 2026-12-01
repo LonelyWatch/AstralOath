@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5365833930383224633}
   - component: {fileID: 6872950310982252555}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 1675782157096389086}
   - component: {fileID: 1189705910621281626}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -221,7 +221,7 @@ GameObject:
   - component: {fileID: 5273071497568365219}
   - component: {fileID: 6634747618527457003}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -430,7 +430,7 @@ GameObject:
   - component: {fileID: 4552410625127200015}
   - component: {fileID: 3378155408514240790}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -564,7 +564,7 @@ GameObject:
   - component: {fileID: 1426814063346428712}
   - component: {fileID: 286883159248007661}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -639,7 +639,7 @@ GameObject:
   - component: {fileID: 8660923319987577810}
   - component: {fileID: 6715851334622334799}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -866,7 +866,7 @@ GameObject:
   - component: {fileID: 6861728966638425873}
   - component: {fileID: 5225119731193219734}
   m_Layer: 0
-  m_Name: status_MagicBarrier
+  m_Name: StatusMagicBarrier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1012,7 +1012,7 @@ GameObject:
   - component: {fileID: 5097940654128654460}
   - component: {fileID: 852562905489998759}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1146,7 +1146,7 @@ GameObject:
   - component: {fileID: 3502876063005993966}
   - component: {fileID: 3879620817671029643}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1221,7 +1221,7 @@ GameObject:
   - component: {fileID: 478165641459365836}
   - component: {fileID: 5623171176453881788}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1296,7 +1296,7 @@ GameObject:
   - component: {fileID: 3841036632169116081}
   - component: {fileID: 3218824062507084915}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1429,7 +1429,7 @@ GameObject:
   - component: {fileID: 4561815202636862518}
   - component: {fileID: 1084309679658047477}
   m_Layer: 0
-  m_Name: Filter element
+  m_Name: FilterElement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1486,7 +1486,7 @@ GameObject:
   - component: {fileID: 8564444191747243316}
   - component: {fileID: 8952989748394441063}
   m_Layer: 0
-  m_Name: mage
+  m_Name: Mage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1635,7 +1635,7 @@ GameObject:
   - component: {fileID: 5504780706838207045}
   - component: {fileID: 8793685796260234749}
   m_Layer: 0
-  m_Name: status_Barrier
+  m_Name: StatusBarrier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1781,7 +1781,7 @@ GameObject:
   - component: {fileID: 1867762702893746848}
   - component: {fileID: 4043368192378619316}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1856,7 +1856,7 @@ GameObject:
   - component: {fileID: 487151400427179763}
   - component: {fileID: 2672242406620158758}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1930,7 +1930,7 @@ GameObject:
   - component: {fileID: 1578451627489419412}
   - component: {fileID: 7021546345683951615}
   m_Layer: 0
-  m_Name: Effect group general
+  m_Name: EffectGroupGeneral
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1985,7 +1985,7 @@ GameObject:
   - component: {fileID: 318327240745261146}
   - component: {fileID: 7942836694752147448}
   m_Layer: 0
-  m_Name: Skill effect choices
+  m_Name: SkillEffectChoices
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2066,7 +2066,7 @@ GameObject:
   - component: {fileID: 7010816769451908969}
   - component: {fileID: 2328195343895000033}
   m_Layer: 0
-  m_Name: status_Unbuffable
+  m_Name: StatusUnbuffable
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2212,7 +2212,7 @@ GameObject:
   - component: {fileID: 2257148671369590847}
   - component: {fileID: 2366821814872121744}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2421,7 +2421,7 @@ GameObject:
   - component: {fileID: 9182565427663046354}
   - component: {fileID: 109530870609606025}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2557,7 +2557,7 @@ GameObject:
   - component: {fileID: 2767544541536178478}
   - component: {fileID: 7625667705257576390}
   m_Layer: 0
-  m_Name: effect_injury
+  m_Name: EffectInjury
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2703,7 +2703,7 @@ GameObject:
   - component: {fileID: 2164579874687258048}
   - component: {fileID: 5939881444271218252}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2778,7 +2778,7 @@ GameObject:
   - component: {fileID: 5318002557057746142}
   - component: {fileID: 6761909031195149406}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2912,7 +2912,7 @@ GameObject:
   - component: {fileID: 3968878440263721929}
   - component: {fileID: 3430259329335285653}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2989,7 +2989,7 @@ GameObject:
   - component: {fileID: 8706813397203616736}
   - component: {fileID: 1846555102636044505}
   m_Layer: 0
-  m_Name: status_Restrict
+  m_Name: StatusRestrict
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3137,7 +3137,7 @@ GameObject:
   - component: {fileID: 1756179340547988191}
   - component: {fileID: 8687773926724046580}
   m_Layer: 0
-  m_Name: 6
+  m_Name: Node6E7F6C011
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3284,7 +3284,7 @@ GameObject:
   - component: {fileID: 2249331531731181940}
   - component: {fileID: 6557319407747450356}
   m_Layer: 0
-  m_Name: Sort power
+  m_Name: SortPower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3414,7 +3414,7 @@ GameObject:
   - component: {fileID: 8362905772391072573}
   - component: {fileID: 6829786221265458593}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3550,7 +3550,7 @@ GameObject:
   - component: {fileID: 6857800662724550087}
   - component: {fileID: 5088175115631855043}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3697,7 +3697,7 @@ GameObject:
   - component: {fileID: 8119639544640002826}
   - component: {fileID: 8782840797283370189}
   m_Layer: 0
-  m_Name: Set all
+  m_Name: SetAll
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3823,7 +3823,7 @@ GameObject:
   - component: {fileID: 3717165546396652805}
   - component: {fileID: 3620612442099471655}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3989,7 +3989,7 @@ GameObject:
   - component: {fileID: 5890983156402580761}
   - component: {fileID: 7158279886705687192}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4123,7 +4123,7 @@ GameObject:
   - component: {fileID: 6739982221323216460}
   - component: {fileID: 603116981550043919}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4257,7 +4257,7 @@ GameObject:
   - component: {fileID: 1209449427670543823}
   - component: {fileID: 494068586187177772}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4391,7 +4391,7 @@ GameObject:
   - component: {fileID: 6498372080034472153}
   - component: {fileID: 8294640926664649428}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4468,7 +4468,7 @@ GameObject:
   - component: {fileID: 8063383142979216430}
   - component: {fileID: 7847028302675633942}
   m_Layer: 0
-  m_Name: status_Silence
+  m_Name: StatusSilence
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4614,7 +4614,7 @@ GameObject:
   - component: {fileID: 4276437425724043812}
   - component: {fileID: 5384830807200502834}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4690,7 +4690,7 @@ GameObject:
   - component: {fileID: 7453183172922670840}
   - component: {fileID: 5494118054683300320}
   m_Layer: 0
-  m_Name: Sort speed
+  m_Name: SortSpeed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4819,7 +4819,7 @@ GameObject:
   - component: {fileID: 6217466503888520392}
   - component: {fileID: 3837796440384501305}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4896,7 +4896,7 @@ GameObject:
   - component: {fileID: 250450486636660271}
   - component: {fileID: 8658975189479000576}
   m_Layer: 0
-  m_Name: status_VampiricTouch
+  m_Name: StatusVampiricTouch
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5044,7 +5044,7 @@ GameObject:
   - component: {fileID: 7183946706518390065}
   - component: {fileID: 3807137019685331887}
   m_Layer: 0
-  m_Name: effect_revive
+  m_Name: EffectRevive
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5190,7 +5190,7 @@ GameObject:
   - component: {fileID: 3026949550684589742}
   - component: {fileID: 3674684824396292041}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5324,7 +5324,7 @@ GameObject:
   - component: {fileID: 5780499119992399101}
   - component: {fileID: 1949749964958533605}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5460,7 +5460,7 @@ GameObject:
   - component: {fileID: 1504369458180092936}
   - component: {fileID: 8379172893903909653}
   m_Layer: 0
-  m_Name: status_Unhealable
+  m_Name: StatusUnhealable
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5647,7 +5647,7 @@ GameObject:
   - component: {fileID: 1530830395348629404}
   - component: {fileID: 2750220618338857696}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5722,7 +5722,7 @@ GameObject:
   - component: {fileID: 6579592284056104685}
   - component: {fileID: 1080630138327261281}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6140,7 +6140,7 @@ GameObject:
   - component: {fileID: 2693024726767440874}
   - component: {fileID: 4022165116442886794}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6274,7 +6274,7 @@ GameObject:
   - component: {fileID: 3888747409305036601}
   - component: {fileID: 3289626205679658130}
   m_Layer: 0
-  m_Name: Equipment filter disabled
+  m_Name: EquiFilteDisableACE8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6351,7 +6351,7 @@ GameObject:
   - component: {fileID: 7272492809714489096}
   - component: {fileID: 3048302673194951621}
   m_Layer: 0
-  m_Name: effect_heal
+  m_Name: EffectHeal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6498,7 +6498,7 @@ GameObject:
   - component: {fileID: 6764187459367213410}
   - component: {fileID: 615748112958754875}
   m_Layer: 0
-  m_Name: Sort health
+  m_Name: SortHealth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6627,7 +6627,7 @@ GameObject:
   - component: {fileID: 4505795221819106269}
   - component: {fileID: 7286860842256708544}
   m_Layer: 0
-  m_Name: Effect count plate
+  m_Name: EffectCountPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6704,7 +6704,7 @@ GameObject:
   - component: {fileID: 4118078247177677435}
   - component: {fileID: 7356795249500965456}
   m_Layer: 0
-  m_Name: wind
+  m_Name: Wind
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6851,7 +6851,7 @@ GameObject:
   - component: {fileID: 6331160808871698447}
   - component: {fileID: 4038579978577822115}
   m_Layer: 0
-  m_Name: Native filter gradient and frame
+  m_Name: NatiFiltGradiAFrB186
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7060,7 +7060,7 @@ GameObject:
   - component: {fileID: 8704601935063096201}
   - component: {fileID: 7090485056263673603}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7193,7 +7193,7 @@ GameObject:
   - component: {fileID: 7412242161099701396}
   - component: {fileID: 6684377972611483720}
   m_Layer: 0
-  m_Name: Filter rarity
+  m_Name: FilterRarity
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7458,7 +7458,7 @@ GameObject:
   - component: {fileID: 2807438325693913816}
   - component: {fileID: 2847282048360786904}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7589,7 +7589,7 @@ GameObject:
   - component: {fileID: 9041859799038215379}
   - component: {fileID: 6999982785375958456}
   m_Layer: 0
-  m_Name: status_HitChanceDown
+  m_Name: StatusHitChanceDown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7736,7 +7736,7 @@ GameObject:
   - component: {fileID: 2335510810561419344}
   - component: {fileID: 4384884335362548990}
   m_Layer: 0
-  m_Name: Sort stars
+  m_Name: SortStars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7940,7 +7940,7 @@ GameObject:
   - component: {fileID: 5302905021994376104}
   - component: {fileID: 619238963537296228}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8015,7 +8015,7 @@ GameObject:
   - component: {fileID: 5334159812762771773}
   - component: {fileID: 4452651418032900113}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8226,7 +8226,7 @@ GameObject:
   - component: {fileID: 8639325464532429331}
   - component: {fileID: 7709038595384683303}
   m_Layer: 0
-  m_Name: status_CriticalDamageUp
+  m_Name: StatuCriticDamaU72D9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8373,7 +8373,7 @@ GameObject:
   - component: {fileID: 8195421006520283565}
   - component: {fileID: 5093960727453273076}
   m_Layer: 0
-  m_Name: Sort defense
+  m_Name: SortDefense
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8502,7 +8502,7 @@ GameObject:
   - component: {fileID: 1144914358713108472}
   - component: {fileID: 7639393537135304492}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8636,7 +8636,7 @@ GameObject:
   - component: {fileID: 9117061691921867494}
   - component: {fileID: 7963872613785521242}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8770,7 +8770,7 @@ GameObject:
   - component: {fileID: 386752866234055360}
   - component: {fileID: 1129866411844711039}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8886,7 +8886,7 @@ GameObject:
   - component: {fileID: 283504430464935342}
   - component: {fileID: 2697279429916960252}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9022,7 +9022,7 @@ GameObject:
   - component: {fileID: 7972784714007325201}
   - component: {fileID: 6850642509831928064}
   m_Layer: 0
-  m_Name: status_Sleep
+  m_Name: StatusSleep
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9169,7 +9169,7 @@ GameObject:
   - component: {fileID: 320005396764057784}
   - component: {fileID: 3788276143779334708}
   m_Layer: 0
-  m_Name: Sort level
+  m_Name: SortLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9300,7 +9300,7 @@ GameObject:
   - component: {fileID: 6543325989702250778}
   - component: {fileID: 394335364930387133}
   m_Layer: 0
-  m_Name: status_Perception
+  m_Name: StatusPerception
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9446,7 +9446,7 @@ GameObject:
   - component: {fileID: 4244579820855913764}
   - component: {fileID: 8794246245195524976}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9521,7 +9521,7 @@ GameObject:
   - component: {fileID: 309424225284371337}
   - component: {fileID: 6586703958382670641}
   m_Layer: 0
-  m_Name: Unavailable account filters
+  m_Name: UnavailaAccoFilt9944
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9656,7 +9656,7 @@ GameObject:
   - component: {fileID: 8019461413728006115}
   - component: {fileID: 2130659707611920552}
   m_Layer: 0
-  m_Name: Skill group enhance
+  m_Name: SkillGroupEnhance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9784,7 +9784,7 @@ GameObject:
   - component: {fileID: 5845028907929755501}
   - component: {fileID: 565486811029517522}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9918,7 +9918,7 @@ GameObject:
   - component: {fileID: 6075312118948976050}
   - component: {fileID: 8279724920476315207}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10127,7 +10127,7 @@ GameObject:
   - component: {fileID: 4527961299792836408}
   - component: {fileID: 3600860340150531411}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10261,7 +10261,7 @@ GameObject:
   - component: {fileID: 8265926087076995550}
   - component: {fileID: 2445070379016896818}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10336,7 +10336,7 @@ GameObject:
   - component: {fileID: 8070241440383126075}
   - component: {fileID: 8426896194913674670}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10411,7 +10411,7 @@ GameObject:
   - component: {fileID: 4093832707967212810}
   - component: {fileID: 4960664551237357498}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10486,7 +10486,7 @@ GameObject:
   - component: {fileID: 8522864599204821678}
   - component: {fileID: 5213444582685307328}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10622,7 +10622,7 @@ GameObject:
   - component: {fileID: 7008637378488952665}
   - component: {fileID: 6850865653877669497}
   m_Layer: 0
-  m_Name: status_Immortality
+  m_Name: StatusImmortality
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10768,7 +10768,7 @@ GameObject:
   - component: {fileID: 3002765067273652169}
   - component: {fileID: 6512322461149654402}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10902,7 +10902,7 @@ GameObject:
   - component: {fileID: 1480489917561430731}
   - component: {fileID: 230653177819427790}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11036,7 +11036,7 @@ GameObject:
   - component: {fileID: 886411291600794161}
   - component: {fileID: 8953266323461032651}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11111,7 +11111,7 @@ GameObject:
   - component: {fileID: 1008543108274170884}
   - component: {fileID: 7995106420841376304}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11245,7 +11245,7 @@ GameObject:
   - component: {fileID: 8199912158053794124}
   - component: {fileID: 5005997900812415196}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11378,7 +11378,7 @@ GameObject:
   - component: {fileID: 4864089876130574780}
   - component: {fileID: 2328203963152478691}
   m_Layer: 0
-  m_Name: Effect list
+  m_Name: EffectList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11446,7 +11446,7 @@ GameObject:
   - component: {fileID: 627305283473366445}
   - component: {fileID: 5733963268864449031}
   m_Layer: 0
-  m_Name: Effect count
+  m_Name: EffectCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11580,7 +11580,7 @@ GameObject:
   - component: {fileID: 8866987654445099349}
   - component: {fileID: 6884521780490407240}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11714,7 +11714,7 @@ GameObject:
   - component: {fileID: 9156971444825663584}
   - component: {fileID: 7777452409861807851}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11791,7 +11791,7 @@ GameObject:
   - component: {fileID: 1663779727842685163}
   - component: {fileID: 8894145786104310518}
   m_Layer: 0
-  m_Name: status_GreaterSpeedUp
+  m_Name: StatusGreaterSpeedUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11937,7 +11937,7 @@ GameObject:
   - component: {fileID: 2554825980459196745}
   - component: {fileID: 4201969079406653307}
   m_Layer: 0
-  m_Name: Unavailable sort bond
+  m_Name: UnavailableSortBond
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12071,7 +12071,7 @@ GameObject:
   - component: {fileID: 3148548728102048829}
   - component: {fileID: 7301471554403957109}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12355,7 +12355,7 @@ GameObject:
   - component: {fileID: 6821036171072454432}
   - component: {fileID: 7179026809796446023}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12505,7 +12505,7 @@ GameObject:
   - component: {fileID: 5266776261415380526}
   - component: {fileID: 5908441348624557427}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12582,7 +12582,7 @@ GameObject:
   - component: {fileID: 2599130710173026494}
   - component: {fileID: 9075115484538665122}
   m_Layer: 0
-  m_Name: status_Bomb
+  m_Name: StatusBomb
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12728,7 +12728,7 @@ GameObject:
   - component: {fileID: 5060610418336456689}
   - component: {fileID: 8041857525384399189}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12864,7 +12864,7 @@ GameObject:
   - component: {fileID: 6784350200803446930}
   - component: {fileID: 6821242184918274033}
   m_Layer: 0
-  m_Name: status_SpeedDown
+  m_Name: StatusSpeedDown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13012,7 +13012,7 @@ GameObject:
   - component: {fileID: 5031754997631935158}
   - component: {fileID: 1131908937487526971}
   m_Layer: 0
-  m_Name: 4
+  m_Name: Node44B227777
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13160,7 +13160,7 @@ GameObject:
   - component: {fileID: 1024734169969360855}
   - component: {fileID: 8539439728344529456}
   m_Layer: 0
-  m_Name: status_DamageLimit
+  m_Name: StatusDamageLimit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13306,7 +13306,7 @@ GameObject:
   - component: {fileID: 364026099804002588}
   - component: {fileID: 8673150883820218262}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13442,7 +13442,7 @@ GameObject:
   - component: {fileID: 1034116666383645653}
   - component: {fileID: 5800543577087941656}
   m_Layer: 0
-  m_Name: status_Rupture
+  m_Name: StatusRupture
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13586,7 +13586,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5113505512683157080}
   m_Layer: 0
-  m_Name: Friendship filter unavailable
+  m_Name: FriendsFiUnavailF454
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13718,7 +13718,7 @@ GameObject:
   - component: {fileID: 7229319547743091418}
   - component: {fileID: 5745753655633481180}
   m_Layer: 0
-  m_Name: Native filter gradient and frame
+  m_Name: NatiFiltGradiAFrB186
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13795,7 +13795,7 @@ GameObject:
   - component: {fileID: 3589173244490608885}
   - component: {fileID: 3209892871130391468}
   m_Layer: 0
-  m_Name: status_Frostbite
+  m_Name: StatusFrostbite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13941,7 +13941,7 @@ GameObject:
   - component: {fileID: 9144613176013899787}
   - component: {fileID: 4681679299983806453}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14016,7 +14016,7 @@ GameObject:
   - component: {fileID: 53486140117461184}
   - component: {fileID: 1843623567939327064}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14091,7 +14091,7 @@ GameObject:
   - component: {fileID: 3139981558210777953}
   - component: {fileID: 1114629353792507598}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14166,7 +14166,7 @@ GameObject:
   - component: {fileID: 8173723577397750796}
   - component: {fileID: 1012059564768656208}
   m_Layer: 0
-  m_Name: Effect count
+  m_Name: EffectCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14300,7 +14300,7 @@ GameObject:
   - component: {fileID: 1764730911208851647}
   - component: {fileID: 6265140208642952114}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14434,7 +14434,7 @@ GameObject:
   - component: {fileID: 6281985729993974455}
   - component: {fileID: 2569377071044805552}
   m_Layer: 0
-  m_Name: Checkbox label
+  m_Name: CheckboxLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14568,7 +14568,7 @@ GameObject:
   - component: {fileID: 2539440706794713195}
   - component: {fileID: 4964594764394534349}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14643,7 +14643,7 @@ GameObject:
   - component: {fileID: 7603076396915974005}
   - component: {fileID: 3181205878611726554}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14720,7 +14720,7 @@ GameObject:
   - component: {fileID: 1168643341398312709}
   - component: {fileID: 4134182950115478737}
   m_Layer: 0
-  m_Name: status_ContinuousHealing
+  m_Name: StatContinuoHeal200D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14866,7 +14866,7 @@ GameObject:
   - component: {fileID: 351785765965621367}
   - component: {fileID: 5405645223697480315}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14941,7 +14941,7 @@ GameObject:
   - component: {fileID: 8025456619178774885}
   - component: {fileID: 8441598892322309059}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15018,7 +15018,7 @@ GameObject:
   - component: {fileID: 2285547069423805911}
   - component: {fileID: 8272783599468905974}
   m_Layer: 0
-  m_Name: effect_barrier
+  m_Name: EffectBarrier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15164,7 +15164,7 @@ GameObject:
   - component: {fileID: 1897924741175403803}
   - component: {fileID: 215382908498692497}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15239,7 +15239,7 @@ GameObject:
   - component: {fileID: 4997580084643843194}
   - component: {fileID: 284370759592263336}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15316,7 +15316,7 @@ GameObject:
   - component: {fileID: 9024010507610268201}
   - component: {fileID: 4923868118913523813}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15610,7 +15610,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3951059106128624895}
   m_Layer: 0
-  m_Name: Lock filter unavailable
+  m_Name: LocFiltUnavailab5339
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15650,7 +15650,7 @@ GameObject:
   - component: {fileID: 7664023725568376151}
   - component: {fileID: 3106861862975595472}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15784,7 +15784,7 @@ GameObject:
   - component: {fileID: 2722297736588516019}
   - component: {fileID: 6261160267461311191}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15918,7 +15918,7 @@ GameObject:
   - component: {fileID: 1373560831984068331}
   - component: {fileID: 938451381030879547}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15995,7 +15995,7 @@ GameObject:
   - component: {fileID: 511290132041416216}
   - component: {fileID: 1159126945124331803}
   m_Layer: 0
-  m_Name: status_Reflect
+  m_Name: StatusReflect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16141,7 +16141,7 @@ GameObject:
   - component: {fileID: 6771662489267174005}
   - component: {fileID: 4191170141635445479}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16216,7 +16216,7 @@ GameObject:
   - component: {fileID: 7636859348557504376}
   - component: {fileID: 6699262075611302582}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16350,7 +16350,7 @@ GameObject:
   - component: {fileID: 2395686904668242952}
   - component: {fileID: 6530005964219106010}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16484,7 +16484,7 @@ GameObject:
   - component: {fileID: 7944034996759738925}
   - component: {fileID: 5046939685933972255}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16618,7 +16618,7 @@ GameObject:
   - component: {fileID: 3345735138585215537}
   - component: {fileID: 8183294319419541668}
   m_Layer: 0
-  m_Name: Checkbox label
+  m_Name: CheckboxLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16827,7 +16827,7 @@ GameObject:
   - component: {fileID: 5722308481314067364}
   - component: {fileID: 7176239201502481914}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17036,7 +17036,7 @@ GameObject:
   - component: {fileID: 1098296139855774350}
   - component: {fileID: 7289701554183643657}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17112,7 +17112,7 @@ GameObject:
   - component: {fileID: 6343568971950502035}
   - component: {fileID: 269788909324786216}
   m_Layer: 0
-  m_Name: Reset skill filters
+  m_Name: ResetSkillFilters
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17239,7 +17239,7 @@ GameObject:
   - component: {fileID: 1213075620077253989}
   - component: {fileID: 3690420286772821818}
   m_Layer: 0
-  m_Name: Skill group weaken
+  m_Name: SkillGroupWeaken
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17369,7 +17369,7 @@ GameObject:
   - component: {fileID: 8261057181240620062}
   - component: {fileID: 6118327577827785281}
   m_Layer: 0
-  m_Name: 2
+  m_Name: Node2D4735E3A
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17515,7 +17515,7 @@ GameObject:
   - component: {fileID: 2484945796700467484}
   - component: {fileID: 1283677939839656332}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17667,7 +17667,7 @@ GameObject:
   - component: {fileID: 1688382160623130855}
   - component: {fileID: 2356472645437408914}
   m_Layer: 0
-  m_Name: knight
+  m_Name: Knight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17814,7 +17814,7 @@ GameObject:
   - component: {fileID: 2307092984484765523}
   - component: {fileID: 736497938566051894}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17948,7 +17948,7 @@ GameObject:
   - component: {fileID: 6396295179910678418}
   - component: {fileID: 2742436676552571095}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18157,7 +18157,7 @@ GameObject:
   - component: {fileID: 5557848501913727903}
   - component: {fileID: 4236044819099412814}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18291,7 +18291,7 @@ GameObject:
   - component: {fileID: 2378859215869731618}
   - component: {fileID: 6052182759298191865}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18366,7 +18366,7 @@ GameObject:
   - component: {fileID: 7259179597603639712}
   - component: {fileID: 1012615607485067716}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18502,7 +18502,7 @@ GameObject:
   - component: {fileID: 8853778852181531756}
   - component: {fileID: 9167976038950821913}
   m_Layer: 0
-  m_Name: effect_extra_turn
+  m_Name: EffectExtraTurn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18741,7 +18741,7 @@ GameObject:
   - component: {fileID: 107476223295362560}
   - component: {fileID: 1089678683338635966}
   m_Layer: 0
-  m_Name: effect_reduce_cd
+  m_Name: EffectReduceCd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18887,7 +18887,7 @@ GameObject:
   - component: {fileID: 1448692560715806027}
   - component: {fileID: 1832196953426667009}
   m_Layer: 0
-  m_Name: Effect count plate
+  m_Name: EffectCountPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18962,7 +18962,7 @@ GameObject:
   - component: {fileID: 6915233884941024832}
   - component: {fileID: 817197309767091852}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19037,7 +19037,7 @@ GameObject:
   - component: {fileID: 1110656324955833096}
   - component: {fileID: 1561220333911797690}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19110,7 +19110,7 @@ GameObject:
   m_Component:
   - component: {fileID: 81568500266093882}
   m_Layer: 0
-  m_Name: Attribute sorts
+  m_Name: AttributeSorts
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19149,7 +19149,7 @@ GameObject:
   - component: {fileID: 1461226008576732297}
   - component: {fileID: 8172957740393269928}
   m_Layer: 0
-  m_Name: Native roster filter panel
+  m_Name: NativRostFiltPan1C99
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19260,7 +19260,7 @@ GameObject:
   - component: {fileID: 2951907228716116908}
   - component: {fileID: 8147283459693484367}
   m_Layer: 0
-  m_Name: Effect count
+  m_Name: EffectCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19394,7 +19394,7 @@ GameObject:
   - component: {fileID: 1392619561518736445}
   - component: {fileID: 4990108381849350668}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19469,7 +19469,7 @@ GameObject:
   - component: {fileID: 8076001327427546206}
   - component: {fileID: 5300124084148606702}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19604,7 +19604,7 @@ GameObject:
   - component: {fileID: 6672312487613356910}
   - component: {fileID: 7056941595758247497}
   m_Layer: 0
-  m_Name: Set critical
+  m_Name: SetCritical
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19805,7 +19805,7 @@ GameObject:
   - component: {fileID: 4620074034365445269}
   - component: {fileID: 4661116672143637207}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19939,7 +19939,7 @@ GameObject:
   - component: {fileID: 4409633623325347932}
   - component: {fileID: 4641008859160551485}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20073,7 +20073,7 @@ GameObject:
   - component: {fileID: 1158582487582054428}
   - component: {fileID: 290573351544430251}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20207,7 +20207,7 @@ GameObject:
   - component: {fileID: 7476648538547013872}
   - component: {fileID: 310401202778533217}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20341,7 +20341,7 @@ GameObject:
   - component: {fileID: 3046730787716944334}
   - component: {fileID: 3212133794673680161}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20476,7 +20476,7 @@ GameObject:
   - component: {fileID: 4377038814757414028}
   - component: {fileID: 3436849958437663991}
   m_Layer: 0
-  m_Name: Equipment sets
+  m_Name: EquipmentSets
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20604,7 +20604,7 @@ GameObject:
   - component: {fileID: 2695067978876750143}
   - component: {fileID: 9047586161464736082}
   m_Layer: 0
-  m_Name: status_SkillNullifier
+  m_Name: StatusSkillNullifier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20752,7 +20752,7 @@ GameObject:
   - component: {fileID: 730151160036647009}
   - component: {fileID: 4138962680316465992}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20898,7 +20898,7 @@ GameObject:
   - component: {fileID: 6312806303885518741}
   - component: {fileID: 431069008791533709}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20973,7 +20973,7 @@ GameObject:
   - component: {fileID: 1538663921762975413}
   - component: {fileID: 8853539235020184287}
   m_Layer: 0
-  m_Name: Set selection
+  m_Name: SetSelection
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21107,7 +21107,7 @@ GameObject:
   - component: {fileID: 8108407302488647349}
   - component: {fileID: 1060519945803908306}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21184,7 +21184,7 @@ GameObject:
   - component: {fileID: 900619059260311664}
   - component: {fileID: 3969474213444279046}
   m_Layer: 0
-  m_Name: status_Bleed
+  m_Name: StatusBleed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21330,7 +21330,7 @@ GameObject:
   - component: {fileID: 4066755993813103003}
   - component: {fileID: 6900663679399000937}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21464,7 +21464,7 @@ GameObject:
   - component: {fileID: 8882341196838854698}
   - component: {fileID: 6479778030360575523}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21539,7 +21539,7 @@ GameObject:
   - component: {fileID: 5891209957372762352}
   - component: {fileID: 9040105503934455658}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21614,7 +21614,7 @@ GameObject:
   - component: {fileID: 8195494388798988186}
   - component: {fileID: 2176374448446775833}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21748,7 +21748,7 @@ GameObject:
   - component: {fileID: 161775382033488206}
   - component: {fileID: 8845656894757843531}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21822,7 +21822,7 @@ GameObject:
   - component: {fileID: 784651305001812703}
   - component: {fileID: 2575335541745684147}
   m_Layer: 0
-  m_Name: Effect list
+  m_Name: EffectList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21890,7 +21890,7 @@ GameObject:
   - component: {fileID: 8538725151491938870}
   - component: {fileID: 6449308298209661325}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22024,7 +22024,7 @@ GameObject:
   - component: {fileID: 3536813003612360748}
   - component: {fileID: 4531946834249375228}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22158,7 +22158,7 @@ GameObject:
   - component: {fileID: 7977604103333416671}
   - component: {fileID: 4005303615877921674}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22231,7 +22231,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4617835286549080695}
   m_Layer: 0
-  m_Name: Draft equipment unavailable
+  m_Name: DrafEquUnavailab96FB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22370,7 +22370,7 @@ GameObject:
   - component: {fileID: 5624402305319644039}
   - component: {fileID: 3391133862920267728}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22504,7 +22504,7 @@ GameObject:
   - component: {fileID: 6113388845355685958}
   - component: {fileID: 7790478501418462295}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22579,7 +22579,7 @@ GameObject:
   - component: {fileID: 4485802660574144129}
   - component: {fileID: 7770132032238002521}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22698,7 +22698,7 @@ GameObject:
   - component: {fileID: 6549254127809612851}
   - component: {fileID: 5134823356302547326}
   m_Layer: 0
-  m_Name: ice
+  m_Name: Ice
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22845,7 +22845,7 @@ GameObject:
   - component: {fileID: 3359383792427534427}
   - component: {fileID: 1989538705207652060}
   m_Layer: 0
-  m_Name: Effect name
+  m_Name: EffectName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22979,7 +22979,7 @@ GameObject:
   - component: {fileID: 7915930862880053998}
   - component: {fileID: 6599749465577123355}
   m_Layer: 0
-  m_Name: Effect name
+  m_Name: EffectName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23115,7 +23115,7 @@ GameObject:
   - component: {fileID: 8528962723221379981}
   - component: {fileID: 4183757982089412517}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23263,7 +23263,7 @@ GameObject:
   - component: {fileID: 5112702103757071499}
   - component: {fileID: 8499091568816523280}
   m_Layer: 0
-  m_Name: status_DefenseDown
+  m_Name: StatusDefenseDown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23484,7 +23484,7 @@ GameObject:
   - component: {fileID: 7386275920817212106}
   - component: {fileID: 5774507208711516272}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23618,7 +23618,7 @@ GameObject:
   - component: {fileID: 5386358066807631097}
   - component: {fileID: 7913968952339518129}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23754,7 +23754,7 @@ GameObject:
   - component: {fileID: 619333697153614985}
   - component: {fileID: 3430575231132515061}
   m_Layer: 0
-  m_Name: status_Bind
+  m_Name: StatusBind
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23902,7 +23902,7 @@ GameObject:
   - component: {fileID: 4111637232906198362}
   - component: {fileID: 822798715798472661}
   m_Layer: 0
-  m_Name: status_SpeedUp
+  m_Name: StatusSpeedUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24048,7 +24048,7 @@ GameObject:
   - component: {fileID: 4610277337866829082}
   - component: {fileID: 1929940337195907926}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24123,7 +24123,7 @@ GameObject:
   - component: {fileID: 4483812608589968125}
   - component: {fileID: 6810870080824616151}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24198,7 +24198,7 @@ GameObject:
   - component: {fileID: 6979840724370310588}
   - component: {fileID: 8829739657563803987}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24273,7 +24273,7 @@ GameObject:
   - component: {fileID: 7710902902020839349}
   - component: {fileID: 8314137497478137057}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24409,7 +24409,7 @@ GameObject:
   - component: {fileID: 9003224458816232036}
   - component: {fileID: 8790028941734152473}
   m_Layer: 0
-  m_Name: status_Stun
+  m_Name: StatusStun
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24557,7 +24557,7 @@ GameObject:
   - component: {fileID: 7948856101453834334}
   - component: {fileID: 3721056668048364035}
   m_Layer: 0
-  m_Name: status_EffectivenessUp
+  m_Name: StatEffectiveneUA951
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24705,7 +24705,7 @@ GameObject:
   - component: {fileID: 3594155872196732297}
   - component: {fileID: 3808870623273360683}
   m_Layer: 0
-  m_Name: status_Vigor
+  m_Name: StatusVigor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24851,7 +24851,7 @@ GameObject:
   - component: {fileID: 645960425822995343}
   - component: {fileID: 991913761962456185}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24926,7 +24926,7 @@ GameObject:
   - component: {fileID: 7780350029733157805}
   - component: {fileID: 3862196476697696899}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25001,7 +25001,7 @@ GameObject:
   - component: {fileID: 230527119550840525}
   - component: {fileID: 2747320849556804756}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25151,7 +25151,7 @@ GameObject:
   - component: {fileID: 514995890209179484}
   - component: {fileID: 2294154298499745760}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25226,7 +25226,7 @@ GameObject:
   - component: {fileID: 2932776890299967891}
   - component: {fileID: 1305159796254278829}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25303,7 +25303,7 @@ GameObject:
   - component: {fileID: 9186843475614651239}
   - component: {fileID: 1649743237901007378}
   m_Layer: 0
-  m_Name: 3
+  m_Name: Node34E074085
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25449,7 +25449,7 @@ GameObject:
   - component: {fileID: 3517106393804581771}
   - component: {fileID: 5421287818866422158}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25524,7 +25524,7 @@ GameObject:
   - component: {fileID: 6466029446781734146}
   - component: {fileID: 4743187827018083856}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25599,7 +25599,7 @@ GameObject:
   - component: {fileID: 2407933770893366028}
   - component: {fileID: 8347331021089052814}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25733,7 +25733,7 @@ GameObject:
   - component: {fileID: 1238579043245058830}
   - component: {fileID: 7830079546124722678}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26019,7 +26019,7 @@ GameObject:
   - component: {fileID: 8247964132187511746}
   - component: {fileID: 466558606879043012}
   m_Layer: 0
-  m_Name: status_SpiritlordProtection
+  m_Name: StaSpiritlProtecB73F
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26239,7 +26239,7 @@ GameObject:
   - component: {fileID: 7458317835185259176}
   - component: {fileID: 3786691560592553102}
   m_Layer: 0
-  m_Name: Effect list
+  m_Name: EffectList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26307,7 +26307,7 @@ GameObject:
   - component: {fileID: 8539851450580861373}
   - component: {fileID: 260143800159501153}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26443,7 +26443,7 @@ GameObject:
   - component: {fileID: 2372846015066889324}
   - component: {fileID: 5873926787164615305}
   m_Layer: 0
-  m_Name: status_EvasionUp
+  m_Name: StatusEvasionUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26591,7 +26591,7 @@ GameObject:
   - component: {fileID: 66017085922752181}
   - component: {fileID: 5265881852708173333}
   m_Layer: 0
-  m_Name: status_Provoke
+  m_Name: StatusProvoke
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26739,7 +26739,7 @@ GameObject:
   - component: {fileID: 6521107913587813665}
   - component: {fileID: 5557200629191417796}
   m_Layer: 0
-  m_Name: effect_reduce
+  m_Name: EffectReduce
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26885,7 +26885,7 @@ GameObject:
   - component: {fileID: 7385498943026374921}
   - component: {fileID: 3776373720173967084}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26961,7 +26961,7 @@ GameObject:
   - component: {fileID: 3803804668452332403}
   - component: {fileID: 2317722611612020507}
   m_Layer: 0
-  m_Name: Sort attack
+  m_Name: SortAttack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27092,7 +27092,7 @@ GameObject:
   - component: {fileID: 7856181477038893938}
   - component: {fileID: 562596531331515728}
   m_Layer: 0
-  m_Name: status_MagicNail
+  m_Name: StatusMagicNail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27238,7 +27238,7 @@ GameObject:
   - component: {fileID: 2319051850397754139}
   - component: {fileID: 2823626026408932768}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27468,7 +27468,7 @@ GameObject:
   - component: {fileID: 3784747622364560194}
   - component: {fileID: 474843285727979408}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27543,7 +27543,7 @@ GameObject:
   - component: {fileID: 1167556259969400714}
   - component: {fileID: 6449763250054473627}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27677,7 +27677,7 @@ GameObject:
   - component: {fileID: 8950824773838465175}
   - component: {fileID: 3577248620864331169}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27752,7 +27752,7 @@ GameObject:
   - component: {fileID: 2390506521535693160}
   - component: {fileID: 5393844527018536719}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27827,7 +27827,7 @@ GameObject:
   - component: {fileID: 3137738052692194746}
   - component: {fileID: 6828971434787714702}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27904,7 +27904,7 @@ GameObject:
   - component: {fileID: 7991779372019971220}
   - component: {fileID: 578380766996449435}
   m_Layer: 0
-  m_Name: status_Burn
+  m_Name: StatusBurn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28052,7 +28052,7 @@ GameObject:
   - component: {fileID: 3478216731492084853}
   - component: {fileID: 7955000108916531543}
   m_Layer: 0
-  m_Name: effect_raise
+  m_Name: EffectRaise
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28198,7 +28198,7 @@ GameObject:
   - component: {fileID: 8031404736480811632}
   - component: {fileID: 2097142464976132392}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28273,7 +28273,7 @@ GameObject:
   - component: {fileID: 4854846561417005661}
   - component: {fileID: 891831855428851114}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28409,7 +28409,7 @@ GameObject:
   - component: {fileID: 922792621763293066}
   - component: {fileID: 1701252240277285734}
   m_Layer: 0
-  m_Name: status_DefenseUp
+  m_Name: StatusDefenseUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28557,7 +28557,7 @@ GameObject:
   - component: {fileID: 8564515621148515431}
   - component: {fileID: 2732002940834805199}
   m_Layer: 0
-  m_Name: status_Idol
+  m_Name: StatusIdol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28703,7 +28703,7 @@ GameObject:
   - component: {fileID: 1408498595529015721}
   - component: {fileID: 5303756220908051621}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28778,7 +28778,7 @@ GameObject:
   - component: {fileID: 1671867241784407161}
   - component: {fileID: 61243531920617585}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28914,7 +28914,7 @@ GameObject:
   - component: {fileID: 8631998809326569496}
   - component: {fileID: 1818152305414034787}
   m_Layer: 0
-  m_Name: warrior
+  m_Name: Warrior
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29136,7 +29136,7 @@ GameObject:
   - component: {fileID: 7276201745488611336}
   - component: {fileID: 3385755582751667375}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29211,7 +29211,7 @@ GameObject:
   - component: {fileID: 3986673052518172787}
   - component: {fileID: 4269927295098667376}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29345,7 +29345,7 @@ GameObject:
   - component: {fileID: 7477256064652303174}
   - component: {fileID: 9098143501738683816}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29479,7 +29479,7 @@ GameObject:
   - component: {fileID: 7211066308257167708}
   - component: {fileID: 349390698723627969}
   m_Layer: 0
-  m_Name: Equipment availability
+  m_Name: EquipAvailabilitCD9C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29688,7 +29688,7 @@ GameObject:
   - component: {fileID: 7446046369453170095}
   - component: {fileID: 2590104414772584733}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29822,7 +29822,7 @@ GameObject:
   - component: {fileID: 6817069981385465566}
   - component: {fileID: 633770319316366656}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29956,7 +29956,7 @@ GameObject:
   - component: {fileID: 2288710882619530600}
   - component: {fileID: 5851481766765477163}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30033,7 +30033,7 @@ GameObject:
   - component: {fileID: 1365962612569523286}
   - component: {fileID: 8828482973348299429}
   m_Layer: 0
-  m_Name: status_Rage
+  m_Name: StatusRage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30179,7 +30179,7 @@ GameObject:
   - component: {fileID: 8000429711955238166}
   - component: {fileID: 7773026094796512875}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30253,7 +30253,7 @@ GameObject:
   - component: {fileID: 8800593821487371651}
   - component: {fileID: 1641756007029023211}
   m_Layer: 0
-  m_Name: Filter class
+  m_Name: FilterClass
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30308,7 +30308,7 @@ GameObject:
   - component: {fileID: 4767442519369859311}
   - component: {fileID: 2347407499906096122}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30383,7 +30383,7 @@ GameObject:
   - component: {fileID: 7163331948414568040}
   - component: {fileID: 623825236852849598}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30458,7 +30458,7 @@ GameObject:
   - component: {fileID: 5425723120494681733}
   - component: {fileID: 2498232462665393718}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30592,7 +30592,7 @@ GameObject:
   - component: {fileID: 7974167196161797180}
   - component: {fileID: 8106964158969083347}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30667,7 +30667,7 @@ GameObject:
   - component: {fileID: 7710494670614761896}
   - component: {fileID: 4444969442081500146}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30742,7 +30742,7 @@ GameObject:
   - component: {fileID: 5811539857644633228}
   - component: {fileID: 5326904750404407934}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30894,7 +30894,7 @@ GameObject:
   - component: {fileID: 2286141963990768464}
   - component: {fileID: 372769953842315880}
   m_Layer: 0
-  m_Name: effect_soul
+  m_Name: EffectSoul
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31042,7 +31042,7 @@ GameObject:
   - component: {fileID: 2753608842531343459}
   - component: {fileID: 7793657634381086509}
   m_Layer: 0
-  m_Name: status_GreaterAttackUp
+  m_Name: StatuGreateAttaUC0D5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31265,7 +31265,7 @@ GameObject:
   - component: {fileID: 2652161264899471134}
   - component: {fileID: 4718064296752911829}
   m_Layer: 0
-  m_Name: 5
+  m_Name: Node5EF2D127D
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31413,7 +31413,7 @@ GameObject:
   - component: {fileID: 4571604224790544359}
   - component: {fileID: 685343668396426443}
   m_Layer: 0
-  m_Name: ranger
+  m_Name: Ranger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31560,7 +31560,7 @@ GameObject:
   - component: {fileID: 2168105468425347866}
   - component: {fileID: 65938910083505514}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31694,7 +31694,7 @@ GameObject:
   - component: {fileID: 7205092135826065947}
   - component: {fileID: 5053213987685055987}
   m_Layer: 0
-  m_Name: Filter group heading
+  m_Name: FilterGroupHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31829,7 +31829,7 @@ GameObject:
   - component: {fileID: 7339596410279568060}
   - component: {fileID: 940125345228319577}
   m_Layer: 0
-  m_Name: Compact roster toggle
+  m_Name: CompactRosterToggle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32048,7 +32048,7 @@ GameObject:
   - component: {fileID: 629616621072570448}
   - component: {fileID: 6838155210231737693}
   m_Layer: 0
-  m_Name: Unavailable sort imprint
+  m_Name: UnavailabSoImpriFF98
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32184,7 +32184,7 @@ GameObject:
   - component: {fileID: 4301031451877807659}
   - component: {fileID: 7094373615540073626}
   m_Layer: 0
-  m_Name: soul_weaver
+  m_Name: SoulWeaver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32331,7 +32331,7 @@ GameObject:
   - component: {fileID: 2723729377057988801}
   - component: {fileID: 1368352511585202245}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32465,7 +32465,7 @@ GameObject:
   - component: {fileID: 2517117821194105997}
   - component: {fileID: 3477702918385193566}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32674,7 +32674,7 @@ GameObject:
   - component: {fileID: 2204930322673897023}
   - component: {fileID: 3065006019493955958}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32749,7 +32749,7 @@ GameObject:
   - component: {fileID: 5533635644784785538}
   - component: {fileID: 4397536587857451811}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32883,7 +32883,7 @@ GameObject:
   - component: {fileID: 3677208361186428104}
   - component: {fileID: 9029359423177952272}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33092,7 +33092,7 @@ GameObject:
   - component: {fileID: 9064707042644244818}
   - component: {fileID: 3393143989788411356}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33226,7 +33226,7 @@ GameObject:
   - component: {fileID: 9162692072677060873}
   - component: {fileID: 7526799188070478666}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33435,7 +33435,7 @@ GameObject:
   - component: {fileID: 2577491051141823038}
   - component: {fileID: 8315349655129721754}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33569,7 +33569,7 @@ GameObject:
   - component: {fileID: 2999743799428245709}
   - component: {fileID: 8633019216171375964}
   m_Layer: 0
-  m_Name: Combat power
+  m_Name: CombatPower
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33646,7 +33646,7 @@ GameObject:
   - component: {fileID: 2816188609851015340}
   - component: {fileID: 1991080955918679681}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33792,7 +33792,7 @@ GameObject:
   - component: {fileID: 8033307390441233359}
   - component: {fileID: 6181983104331283857}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33867,7 +33867,7 @@ GameObject:
   - component: {fileID: 1622099650532711529}
   - component: {fileID: 5554452279772534113}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34003,7 +34003,7 @@ GameObject:
   - component: {fileID: 6131049239602731564}
   - component: {fileID: 3764323162736087709}
   m_Layer: 0
-  m_Name: effect_cleanse
+  m_Name: EffectCleanse
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34151,7 +34151,7 @@ GameObject:
   - component: {fileID: 8086310956102295548}
   - component: {fileID: 5321228310904995353}
   m_Layer: 0
-  m_Name: effect_dispel
+  m_Name: EffectDispel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34297,7 +34297,7 @@ GameObject:
   - component: {fileID: 5077858612949945111}
   - component: {fileID: 7481489775693781108}
   m_Layer: 0
-  m_Name: Options divider
+  m_Name: OptionsDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34372,7 +34372,7 @@ GameObject:
   - component: {fileID: 1164361753887372058}
   - component: {fileID: 7541681788260811657}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34506,7 +34506,7 @@ GameObject:
   - component: {fileID: 495603587809214088}
   - component: {fileID: 771495852419997911}
   m_Layer: 0
-  m_Name: Effect name
+  m_Name: EffectName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34640,7 +34640,7 @@ GameObject:
   - component: {fileID: 2220403883555984324}
   - component: {fileID: 3512745531340700155}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34715,7 +34715,7 @@ GameObject:
   - component: {fileID: 5849171259581550539}
   - component: {fileID: 8423015181252940856}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34849,7 +34849,7 @@ GameObject:
   - component: {fileID: 6772694610685645648}
   - component: {fileID: 7836394361555596317}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34924,7 +34924,7 @@ GameObject:
   - component: {fileID: 4913232261376058292}
   - component: {fileID: 3617315865217319486}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34999,7 +34999,7 @@ GameObject:
   - component: {fileID: 7644891061549682695}
   - component: {fileID: 7309995280240094848}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35074,7 +35074,7 @@ GameObject:
   - component: {fileID: 6510078982890838853}
   - component: {fileID: 2733319548732795268}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35149,7 +35149,7 @@ GameObject:
   - component: {fileID: 6075487917734516693}
   - component: {fileID: 7483589213933281958}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35285,7 +35285,7 @@ GameObject:
   - component: {fileID: 5924258771821295040}
   - component: {fileID: 6657084476115168229}
   m_Layer: 0
-  m_Name: status_AttackUp
+  m_Name: StatusAttackUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35432,7 +35432,7 @@ GameObject:
   - component: {fileID: 923395094478879826}
   - component: {fileID: 3773283535764916393}
   m_Layer: 0
-  m_Name: Set speed
+  m_Name: SetSpeed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35560,7 +35560,7 @@ GameObject:
   - component: {fileID: 2502851947728406268}
   - component: {fileID: 5421014550560008088}
   m_Layer: 0
-  m_Name: fire
+  m_Name: Fire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35707,7 +35707,7 @@ GameObject:
   - component: {fileID: 7396783818963498034}
   - component: {fileID: 1875917434266868230}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35842,7 +35842,7 @@ GameObject:
   - component: {fileID: 95649869932084241}
   - component: {fileID: 6282083916788143859}
   m_Layer: 0
-  m_Name: Skill group general
+  m_Name: SkillGroupGeneral
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35972,7 +35972,7 @@ GameObject:
   - component: {fileID: 3951883064110964280}
   - component: {fileID: 5058739257431496605}
   m_Layer: 0
-  m_Name: light
+  m_Name: Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36119,7 +36119,7 @@ GameObject:
   - component: {fileID: 1101637738344719907}
   - component: {fileID: 3591783584375533799}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36194,7 +36194,7 @@ GameObject:
   - component: {fileID: 2701599468671336983}
   - component: {fileID: 2927396067264092291}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36330,7 +36330,7 @@ GameObject:
   - component: {fileID: 1147589254937320796}
   - component: {fileID: 5233068498545292771}
   m_Layer: 0
-  m_Name: dark
+  m_Name: Dark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36477,7 +36477,7 @@ GameObject:
   - component: {fileID: 3074053558527712879}
   - component: {fileID: 3301475518417927896}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36552,7 +36552,7 @@ GameObject:
   - component: {fileID: 4941471427644989322}
   - component: {fileID: 7291137827828302850}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36702,7 +36702,7 @@ GameObject:
   - component: {fileID: 5572785410864528069}
   - component: {fileID: 339099194986858495}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36779,7 +36779,7 @@ GameObject:
   - component: {fileID: 3412140585142199486}
   - component: {fileID: 3338742005173545729}
   m_Layer: 0
-  m_Name: status_Indomitable
+  m_Name: StatusIndomitable
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36925,7 +36925,7 @@ GameObject:
   - component: {fileID: 622809241126472746}
   - component: {fileID: 4036710957942149998}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36999,7 +36999,7 @@ GameObject:
   - component: {fileID: 2462868946936980345}
   - component: {fileID: 6206128971114172675}
   m_Layer: 0
-  m_Name: Effect group enhance
+  m_Name: EffectGroupEnhance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37054,7 +37054,7 @@ GameObject:
   - component: {fileID: 4735742615410555228}
   - component: {fileID: 2585169869719838764}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37188,7 +37188,7 @@ GameObject:
   - component: {fileID: 4042370771140915864}
   - component: {fileID: 36961534827340568}
   m_Layer: 0
-  m_Name: Checkbox label
+  m_Name: CheckboxLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37472,7 +37472,7 @@ GameObject:
   - component: {fileID: 5216933052707659256}
   - component: {fileID: 1094283589216801067}
   m_Layer: 0
-  m_Name: Heading shade
+  m_Name: HeadingShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37547,7 +37547,7 @@ GameObject:
   - component: {fileID: 626835074097942562}
   - component: {fileID: 2813352512639903407}
   m_Layer: 0
-  m_Name: Select equipment sets
+  m_Name: SelectEquipmentSets
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37626,7 +37626,7 @@ GameObject:
   - component: {fileID: 5597486955327588607}
   - component: {fileID: 8570417570981021735}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37701,7 +37701,7 @@ GameObject:
   - component: {fileID: 8761305791358654062}
   - component: {fileID: 5534750187079790297}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37776,7 +37776,7 @@ GameObject:
   - component: {fileID: 3258724250363547484}
   - component: {fileID: 1155875640878667400}
   m_Layer: 0
-  m_Name: Sort column divider
+  m_Name: SortColumnDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37851,7 +37851,7 @@ GameObject:
   - component: {fileID: 8309370178542176280}
   - component: {fileID: 2826423987847360482}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37926,7 +37926,7 @@ GameObject:
   - component: {fileID: 7523362492145690834}
   - component: {fileID: 7568929698466714175}
   m_Layer: 0
-  m_Name: Native filter gradient and frame
+  m_Name: NatiFiltGradiAFrB186
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38001,7 +38001,7 @@ GameObject:
   - component: {fileID: 6098314163539794884}
   - component: {fileID: 436687861741311092}
   m_Layer: 0
-  m_Name: Unavailable sort acquired
+  m_Name: UnavailabSoAcqui2ED1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38135,7 +38135,7 @@ GameObject:
   - component: {fileID: 6076158337643506426}
   - component: {fileID: 6377307416232466340}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38271,7 +38271,7 @@ GameObject:
   - component: {fileID: 7899251061977866490}
   - component: {fileID: 554003601971844012}
   m_Layer: 0
-  m_Name: status_Targeted
+  m_Name: StatusTargeted
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38419,7 +38419,7 @@ GameObject:
   - component: {fileID: 1716738813396422071}
   - component: {fileID: 3897680192280241873}
   m_Layer: 0
-  m_Name: status_Immunity
+  m_Name: StatusImmunity
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38566,7 +38566,7 @@ GameObject:
   - component: {fileID: 6677014550674370670}
   - component: {fileID: 6674779845361773257}
   m_Layer: 0
-  m_Name: Dismiss roster filters
+  m_Name: DismissRosterFilters
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38691,7 +38691,7 @@ GameObject:
   - component: {fileID: 6521763629238587336}
   - component: {fileID: 4811863341858092871}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38766,7 +38766,7 @@ GameObject:
   - component: {fileID: 6616923670409202169}
   - component: {fileID: 8363920523473887143}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38842,7 +38842,7 @@ GameObject:
   - component: {fileID: 1724313487553805013}
   - component: {fileID: 1667355131028690446}
   m_Layer: 0
-  m_Name: Hide max level toggle
+  m_Name: HideMaxLevelToggle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -38970,7 +38970,7 @@ GameObject:
   - component: {fileID: 4142754052037484596}
   - component: {fileID: 9084533388417005491}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39047,7 +39047,7 @@ GameObject:
   - component: {fileID: 4968954774149264474}
   - component: {fileID: 4111997351963675112}
   m_Layer: 0
-  m_Name: status_Counter
+  m_Name: StatusCounter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39195,7 +39195,7 @@ GameObject:
   - component: {fileID: 4882927448118353798}
   - component: {fileID: 1041668371863674528}
   m_Layer: 0
-  m_Name: status_CriticalChanceUp
+  m_Name: StatuCriticChanU5EEC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39341,7 +39341,7 @@ GameObject:
   - component: {fileID: 5310772966289980874}
   - component: {fileID: 4764059375637193492}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39550,7 +39550,7 @@ GameObject:
   - component: {fileID: 5361176776639599183}
   - component: {fileID: 8685907008464779672}
   m_Layer: 0
-  m_Name: Checkbox label
+  m_Name: CheckboxLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39684,7 +39684,7 @@ GameObject:
   - component: {fileID: 7711616532050804327}
   - component: {fileID: 658084025469522782}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39759,7 +39759,7 @@ GameObject:
   - component: {fileID: 9126378696154749405}
   - component: {fileID: 4072874955674121983}
   m_Layer: 0
-  m_Name: Filter choice icon
+  m_Name: FilterChoiceIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39834,7 +39834,7 @@ GameObject:
   - component: {fileID: 7357223376958657373}
   - component: {fileID: 7312334242862325093}
   m_Layer: 0
-  m_Name: Sort name
+  m_Name: SortName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40043,7 +40043,7 @@ GameObject:
   - component: {fileID: 6106407240384823434}
   - component: {fileID: 1797221837557811004}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40177,7 +40177,7 @@ GameObject:
   - component: {fileID: 5168907910410945804}
   - component: {fileID: 7306250322107922723}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40254,7 +40254,7 @@ GameObject:
   - component: {fileID: 5988767485453047852}
   - component: {fileID: 8190931615105028427}
   m_Layer: 0
-  m_Name: status_Invincible
+  m_Name: StatusInvincible
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40401,7 +40401,7 @@ GameObject:
   - component: {fileID: 1843773001226817478}
   - component: {fileID: 8991100348675845154}
   m_Layer: 0
-  m_Name: Sort acquired
+  m_Name: SortAcquired
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40532,7 +40532,7 @@ GameObject:
   - component: {fileID: 6883505979742068378}
   - component: {fileID: 7189076869925450697}
   m_Layer: 0
-  m_Name: all
+  m_Name: All6EF0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40680,7 +40680,7 @@ GameObject:
   - component: {fileID: 565998821187510096}
   - component: {fileID: 4991490301594241317}
   m_Layer: 0
-  m_Name: status_Poison
+  m_Name: StatusPoison
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40828,7 +40828,7 @@ GameObject:
   - component: {fileID: 986982992710500558}
   - component: {fileID: 8241284257314721108}
   m_Layer: 0
-  m_Name: thief
+  m_Name: Thief
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40975,7 +40975,7 @@ GameObject:
   - component: {fileID: 2305047821694078166}
   - component: {fileID: 7943454722105460389}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41109,7 +41109,7 @@ GameObject:
   - component: {fileID: 1750766503106837156}
   - component: {fileID: 9037035036941856689}
   m_Layer: 0
-  m_Name: Reset graphic
+  m_Name: ResetGraphic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41186,7 +41186,7 @@ GameObject:
   - component: {fileID: 7712553247698651345}
   - component: {fileID: 3483491547455908331}
   m_Layer: 0
-  m_Name: status_AttackDown
+  m_Name: StatusAttackDown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41332,7 +41332,7 @@ GameObject:
   - component: {fileID: 6262617549932979684}
   - component: {fileID: 6547430405585764296}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41407,7 +41407,7 @@ GameObject:
   - component: {fileID: 915102303416903827}
   - component: {fileID: 5300345187000401881}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41541,7 +41541,7 @@ GameObject:
   - component: {fileID: 6264233509348959142}
   - component: {fileID: 1388904005380768600}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41675,7 +41675,7 @@ GameObject:
   - component: {fileID: 1443389495202178937}
   - component: {fileID: 2121806093404839756}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41811,7 +41811,7 @@ GameObject:
   - component: {fileID: 3185937033164502842}
   - component: {fileID: 2038973596577360183}
   m_Layer: 0
-  m_Name: status_PenetrationResistanceUp
+  m_Name: StPenetraResistU3C8C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41959,7 +41959,7 @@ GameObject:
   - component: {fileID: 9002588032735726329}
   - component: {fileID: 2272238566240430042}
   m_Layer: 0
-  m_Name: effect_extend_cd
+  m_Name: EffectExtendCd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42105,7 +42105,7 @@ GameObject:
   - component: {fileID: 6424720645297044742}
   - component: {fileID: 5924886185752465036}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42239,7 +42239,7 @@ GameObject:
   - component: {fileID: 5951015470602229979}
   - component: {fileID: 266318767794973688}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42316,7 +42316,7 @@ GameObject:
   - component: {fileID: 7299163602474048124}
   - component: {fileID: 8133644791829231514}
   m_Layer: 0
-  m_Name: status_Stealth
+  m_Name: StatusStealth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42462,7 +42462,7 @@ GameObject:
   - component: {fileID: 8803657369838964380}
   - component: {fileID: 104927402164725993}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42596,7 +42596,7 @@ GameObject:
   - component: {fileID: 1814574330093274155}
   - component: {fileID: 4788093213101957531}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42729,7 +42729,7 @@ GameObject:
   - component: {fileID: 4770839164954675078}
   - component: {fileID: 2523724221197255787}
   m_Layer: 0
-  m_Name: Effect group weaken
+  m_Name: EffectGroupWeaken
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42784,7 +42784,7 @@ GameObject:
   - component: {fileID: 5199486915648905295}
   - component: {fileID: 1063588794441191831}
   m_Layer: 0
-  m_Name: Effect count plate
+  m_Name: EffectCountPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42859,7 +42859,7 @@ GameObject:
   - component: {fileID: 2512849514497912380}
   - component: {fileID: 2207159472596346204}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42993,7 +42993,7 @@ GameObject:
   - component: {fileID: 3670684059393628856}
   - component: {fileID: 8928737803017636574}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43068,7 +43068,7 @@ GameObject:
   - component: {fileID: 8356025579155978701}
   - component: {fileID: 4998969766569805480}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43143,7 +43143,7 @@ GameObject:
   - component: {fileID: 2404519584169101774}
   - component: {fileID: 102288550189719124}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43277,7 +43277,7 @@ GameObject:
   - component: {fileID: 6509609687703024330}
   - component: {fileID: 9127652555800102158}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43411,7 +43411,7 @@ GameObject:
   - component: {fileID: 6874317856625423215}
   - component: {fileID: 2889346817417434774}
   m_Layer: 0
-  m_Name: Filter option
+  m_Name: FilterOption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43545,7 +43545,7 @@ GameObject:
   - component: {fileID: 5003662733518164405}
   - component: {fileID: 114543468551454014}
   m_Layer: 0
-  m_Name: Selected filter state
+  m_Name: SelectedFilterState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

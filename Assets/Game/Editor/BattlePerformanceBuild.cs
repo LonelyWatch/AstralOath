@@ -1,3 +1,6 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.IO;
 using HybridCLR.Settings;
@@ -52,7 +55,7 @@ namespace AstralOath.Editor
                 EditorUserBuildSettings.development = true;
                 var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = new[] { ScenePath }, locationPathName = executable,
+                    scenes = new[] { AssetNamePaths.Resolve(ScenePath) }, locationPathName = executable,
                     target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone,
                     options = BuildOptions.Development,
                     extraScriptingDefines = new[] { "ASTRAL_BATTLE_PERFORMANCE" }

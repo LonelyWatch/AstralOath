@@ -53,7 +53,7 @@ namespace AstralOath.Client.BattleScene
                     built.Add(slot);
                     var source = isAlly ? warning : dust;
                     slot.Effect = factory.Create(source, parent);
-                    slot.Effect.Root.name = isAlly ? "PvP Arrival Warning " + actor.HeroId : "Battle Arrival Dust";
+                    slot.Effect.Root.name = global::AstralOath.Client.Core.NodeLabel.Format(isAlly ? "PvP Arrival Warning " + actor.HeroId : "Battle Arrival Dust");
                     var renderer = slot.Effect.Root.GetComponent<MeshRenderer>();
                     renderer.sortingOrder = isAlly ? actor.PresentationDrawOrder + 100 : actor.PresentationDrawOrder - 1;
                     slot.Effect.Root.transform.position = slot.ShadowPosition;

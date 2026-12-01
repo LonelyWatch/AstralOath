@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 9199830060766336366}
   - component: {fileID: 1141639888152678387}
   m_Layer: 0
-  m_Name: Effect description
+  m_Name: EffectDescription
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 2412315112074386149}
   - component: {fileID: 8623960757368073319}
   m_Layer: 0
-  m_Name: Effect title
+  m_Name: EffectTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -380,7 +380,7 @@ GameObject:
   - component: {fileID: 3822895521445873339}
   - component: {fileID: 4892940123966383750}
   m_Layer: 0
-  m_Name: Effect icon
+  m_Name: EffectIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

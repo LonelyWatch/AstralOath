@@ -1,42 +1,44 @@
 # FoundationDemo
 
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
 Windows 开发版的竞技场战斗验收入口在胜负揭示后打开通用统计面板，等待头像和柱形进场，依次触发综合、伤害与治疗、辅助三页的页签按钮。每一页核对唯一选中项、首项指标图标和柱数后分别截图。统计面板淡出结束后再确认返回关卡。入口限于显式 `-astral-tower-battle-check` 的本机隔离验收，窗口操作与玩家使用同一套按钮。
 
 签到页面由 `StartupNavigation.Attendance.cs` 将服务端奖励交给 `Common.ItemTooltipBinder` 显示。它与邮件附件、背包嵌套同一物品详情预制（GUID `79e2dfcb8d249b64986d726e1ecc7dce`）；共用逻辑位于 `AstralOath.Client.UI` 热更程序集。签到的手势和领取事务仍由签到页面与服务端负责。[共用面板与实际页面](../../Common/README.md)
 
 英雄养成的读写由启动导航注入当前账号与网络生命周期。养成写入成功后刷新英雄列表和顶栏余额，竞技场备战随实例的觉醒步数更新面板。背包和养成页共用已登录账号的库存接口。[服务端入口](../../../../Server/README.md#英雄养成)
 
-签到与社交弹窗由窗口宿主统一处理淡入、淡出、输入和作用域释放。登录自动签到时，领取回执触发当天格子的特效。同日再次打开仅展示领取状态。签到奖励与英雄技能均按住查看，松开收起。竞技场挑战保留编队页至战场就绪，失败后可在原队伍上重试。[本轮验收](../../../../docs/delivery/2026-11-29-attendance-arena-followup.md)
+签到与社交弹窗由窗口宿主统一处理淡入、淡出、输入和作用域释放。登录自动签到时，领取回执触发当天格子的特效。同日再次打开仅展示领取状态。签到奖励与英雄技能均按住查看，松开收起。竞技场挑战保留编队页至战场就绪，失败后可在原队伍上重试。[本轮验收](../../../../Docs/Delivery/AttendanAreFollo8641.md)
 
 登录首次进入主页时读取梅露铃签到。若本服务日可领取，按 GET 对应的日期提交领取，再显示已盖章的日历。请求回执丢失或服务日变更时重新读状态，按新状态决定是否重试。「活动」可重复打开日历检查奖励。领取完成刷新账户余额和背包缓存；关闭或切换页面时取消其界面请求。签到视图及图集按需从签名资源包加载。
 
-竞技场首页打开固定关卡列表，出战入口只提交手动挑战，并保留预设队中的空槽。战斗顶栏复用模拟战身份模型，显示当前资料昵称和头像、被挑战的关卡名以及该关守方首位头像。爬塔战斗结束回到关卡进度，模拟战仍可通过第二个页签进入。主页、展开菜单与竞技场共用商店窗口，返回路由记录原入口。Foundation 的导航负责取得真实认证与资源，并在页面关闭时释放绑定。[本轮接口和验收](../../../../docs/delivery/2026-11-28-arena-tower-shop.md)
+竞技场首页打开固定关卡列表，出战入口只提交手动挑战，并保留预设队中的空槽。战斗顶栏复用模拟战身份模型，显示当前资料昵称和头像、被挑战的关卡名以及该关守方首位头像。爬塔战斗结束回到关卡进度，模拟战仍可通过第二个页签进入。主页、展开菜单与竞技场共用商店窗口，返回路由记录原入口。Foundation 的导航负责取得真实认证与资源，并在页面关闭时释放绑定。[本轮接口和验收](../../../../Docs/Delivery/ArenaTowerShop.md)
 
 发起挑战前持久保存随机请求号，按服务地址、当前账号、关卡及出战实例顺序的摘要分开。连接中断、切页、关闭客户端或场景加载中断后，再选相同队伍会恢复同一场对局。战场完成登场，或者服务端明确返回越关、实例失效等业务拒绝时结束本次请求。实际返回由 `BattleOnlineLaunch.Returning` 订阅触发，使用登录生命周期重开关卡列表并读取最新进度。
 
 11/28追加公共频道未读与房间入口：`StartupNavigation.Social.cs`在既有登录Session注入稳定玩家ID getter，将同一Session/Binder嵌入世界竞技场左「频道」签，右「竞技场」仍归房间Binder。顶栏/More各`ChatEntry`和房间签都按各页`BindingScope`订阅同一登录未读；离页解绑，登录Owner的唯一NDJSON观察继续，登出释放。无新增服务、后台轮询或AOT边界。行为、源图和未执行项见[ChannelChat](../ChannelChat/README.md)与[Arena](../Arena/README.md)；用户本轮明确跳过回归并自行验收，先行测试未运行，不以旧R46证据覆盖本候选。
 
-当前本机签名内容为R46/app0.1.27（产品d312f43b，R37母包），入口`.artifacts/windows-r46/Play-R46.exe`。1080/4K各Social25+召唤12及Mail14状态实际通过，单项奖励源星粒子真实启用；游客首会话串行修复后两冷启动预取警告为0。普通Limited入口实际显示登录页、服务/Feed身份及0业务重复下载通过，不称无人干预已登录。R44/45以下是候选历史，当前交付、原版/前后图、代码位置和视听缺口以[最终回执](../../../../docs/delivery/2026-11-28-home-social-visual-fix.md)为准；没有用45桌面遮挡录像冒充Native连续奖励。
+当前本机签名内容为R46/app0.1.27（产品d312f43b，R37母包），入口`.artifacts/windows-r46/Play-R46.exe`。1080/4K各Social25+召唤12及Mail14状态实际通过，单项奖励源星粒子真实启用；游客首会话串行修复后两冷启动预取警告为0。普通Limited入口实际显示登录页、服务/Feed身份及0业务重复下载通过，不称无人干预已登录。R44/45以下是候选历史，当前交付、原版/前后图、代码位置和视听缺口以[最终回执](../../../../Docs/Delivery/HomeSocialVisualFix.md)为准；没有用45桌面遮挡录像冒充Native连续奖励。
 
-R45候选的邮件原生诊断先等待共享单项奖励的源粒子启用，再拍第10状态并记录`singleRewardParticleCount>0`，避免只拍到267ms之前的蓝条闪光。仍保留14状态、4封真实领取、资源Delta和原页恢复断言；它只在显式开发验收入口运行，不在正常业务中发测试邮件。角色卡/频道等R44候选随后与本轮视觉修正统一进入R45，实际包及验收状态见[本轮方案](../../../../docs/plans/2026-11-28-home-social-visual-fix.md)。
+R45候选的邮件原生诊断先等待共享单项奖励的源粒子启用，再拍第10状态并记录`singleRewardParticleCount>0`，避免只拍到267ms之前的蓝条闪光。仍保留14状态、4封真实领取、资源Delta和原页恢复断言；它只在显式开发验收入口运行，不在正常业务中发测试邮件。角色卡/频道等R44候选随后与本轮视觉修正统一进入R45，实际包及验收状态见[本轮方案](../../../../Docs/Plans/HomeSocialVisualFix.md)。
 
 11/28追加反馈后，43确认文字视觉被否定；44候选修正共享文字，并继续集成主页资料/公共频道，下述43/44仅为各自阶段事实。其后45视觉修订及46游客连接修复已完成当前实包验收，不将旧阶段图录冒作46截图。
 
-11/28邮件UI修订只重存开发GM所在页的共享MailEntry顶栏，保留自发当前账号及原收发协议；无启动/AOT改动。最终产品源824d49ee的签名内容43已本机发布，Editor43/43、Play7/7及真实IL2CPP 1080/4K帧缓冲各14状态通过，旧41/42入口Limited实际启动43通过，原主服务/MySQL不换。人工试听等未完见[本轮复核](../../../../docs/delivery/2026-11-28-mail-ui-followup.md)，不以前内容41或42行为结果替代最终图。
+11/28邮件UI修订只重存开发GM所在页的共享MailEntry顶栏，保留自发当前账号及原收发协议；无启动/AOT改动。最终产品源824d49ee的签名内容43已本机发布，Editor43/43、Play7/7及真实IL2CPP 1080/4K帧缓冲各14状态通过，旧41/42入口Limited实际启动43通过，原主服务/MySQL不换。人工试听等未完见[本轮复核](../../../../Docs/Delivery/MailUiFollowup.md)，不以前内容41或42行为结果替代最终图。
 
 Foundation内容43新增显式资源地址`common/source-text-variants`，仅收集原TMP Mobile描边及两种UI裁切关键字的四组合SVC；由Yoo合入shader bundle。实际43包vertex/fragment各8程序且四个描边组合均保留，解决Editor正常而Player字细；它不是开窗业务组件，不加载新AOT接口，不变更现有业务地址或服务协议。
 
-邮件系统首次本机交付为R37母包/app0.1.27的签名内容41，产品739ec080。IL2CPP 1080p/4K各14状态及完整摘要、GM当前账号自发、收领/历史/原页恢复通过；Limited用户`Play-R41.exe`实际启动原本体通过。后端仍已验证R38路径，41助手仅代理，不复制数据库。暖重开0业务payload；38/39/40失败分别保留。声音/原特效/参考不足等边界见[当时回执](../../../../docs/delivery/2026-11-27-mail-system.md)，下列旧版本记录不作为本次全部通过的证明。
+邮件系统首次本机交付为R37母包/app0.1.27的签名内容41，产品739ec080。IL2CPP 1080p/4K各14状态及完整摘要、GM当前账号自发、收领/历史/原页恢复通过；Limited用户`Play-R41.exe`实际启动原本体通过。后端仍已验证R38路径，41助手仅代理，不复制数据库。暖重开0业务payload；38/39/40失败分别保留。声音/原特效/参考不足等边界见[当时回执](../../../../Docs/Delivery/MailSystem.md)，下列旧版本记录不作为本次全部通过的证明。
 
-装备开发冒烟增加本轮校验：真实穿训练头盔后左侧总生命增加80、卸下后零值隐藏；新锻造装备实际强化至+15后，GET的四条副属性必须已知且强化次数合计5。成功分别记录`ASTRAL_EQUIPMENT_BONUS_PLAYER_OK`与`ASTRAL_ENHANCEMENT_COUNTS_PLAYER_OK`。+15实际显示的三个数字Image另读取其Sprite纹理格式及26×34源尺寸，必须为RGBA32，记录`ASTRAL_ENHANCEMENT_DIGITS_PLAYER_OK`；不从源meta声明推断Player格式，也不倒推旧版本已发生BC失真。此为显式开发回环验证路径，常规登录不执行；目标Player是否已运行见[本轮回执](../../../../docs/delivery/2026-11-26-equipment-followup.md)。
+装备开发冒烟增加本轮校验：真实穿训练头盔后左侧总生命增加80、卸下后零值隐藏；新锻造装备实际强化至+15后，GET的四条副属性必须已知且强化次数合计5。成功分别记录`ASTRAL_EQUIPMENT_BONUS_PLAYER_OK`与`ASTRAL_ENHANCEMENT_COUNTS_PLAYER_OK`。+15实际显示的三个数字Image另读取其Sprite纹理格式及26×34源尺寸，必须为RGBA32，记录`ASTRAL_ENHANCEMENT_DIGITS_PLAYER_OK`；不从源meta声明推断Player格式，也不倒推旧版本已发生BC失真。此为显式开发回环验证路径，常规登录不执行；目标Player是否已运行见[本轮回执](../../../../Docs/Delivery/EquipmentFollowup.md)。
 
-本机Windows0.1.26/R36最小母包与签名资源已配对交付，新启动器为 `.artifacts/windows-r36/Play-R36.exe`，本体位于同目录 `client/AstralOath.exe`。原生1080p和4K强化冒烟通过；隐藏截图无效与DPI采集问题单列，启动器冷恢复本地游戏服务和内容源通过，正常登录点击未自动验收。[回执与边界](../../../../docs/delivery/2026-11-26-equipment-enhancement.md)
+本机Windows0.1.26/R36最小母包与签名资源已配对交付，新启动器为 `.artifacts/windows-r36/Play-R36.exe`，本体位于同目录 `client/AstralOath.exe`。原生1080p和4K强化冒烟通过；隐藏截图无效与DPI采集问题单列，启动器冷恢复本地游戏服务和内容源通过，正常登录点击未自动验收。[回执与边界](../../../../Docs/Delivery/EquipmentEnhancement.md)
 
-新GM锻造读取版本化 `MainValues` 和按品质 `GradeRanges`，提交同一 `rulesVersion`，不再向新客户端预览线性近似。资源页同时列装备/饰品强化材料。`Tools/Test-WindowsEquipment.ps1 -Enhancement` 在显式开发/回环访客下，先验旧穿脱，再实际GM发放、背包登记、仅经验、+3橙底、+15红底及返回，截图只写D盘；常规登录不创建这段验收委托。[规则与边界](../../../../docs/development/equipment-enhancement.md)
+新GM锻造读取版本化 `MainValues` 和按品质 `GradeRanges`，提交同一 `rulesVersion`，不再向新客户端预览线性近似。资源页同时列装备/饰品强化材料。`Tools/TestWindowsEquipment.ps1 -Enhancement` 在显式开发/回环访客下，先验旧穿脱，再实际GM发放、背包登记、仅经验、+3橙底、+15红底及返回，截图只写D盘；常规登录不创建这段验收委托。[规则与边界](../../../../Docs/Development/EquipmentEnhancement.md)
 
-Foundation 收集设置新增二维音频地址组 `UiAudio`，由 `UiAudioCollector.Refresh` 维护 Common、Summon 与竞技场门的音频目录。声音单独保留加载句柄，尾音结束后释放，详细范围及母包要求见 [复核记录](../../../../docs/delivery/2026-11-23-equipment-battle-review.md)。
+Foundation 收集设置新增二维音频地址组 `UiAudio`，由 `UiAudioCollector.Refresh` 维护 Common、Summon 与竞技场门的音频目录。声音单独保留加载句柄，尾音结束后释放，详细范围及母包要求见 [复核记录](../../../../Docs/Delivery/EquipBattleRevieD89B.md)。
 
-Windows 召唤冒烟从主页实际进入卡池，读取实时技能的 GPU 目标与窗口尺寸并写入 `ASTRAL_SUMMON_FEATURED_LIVE`，切换常驻池后再验证愿望单与结果页。[召唤预览来源](../../../../docs/delivery/2026-11-22-client-image-quality.md)
+Windows 召唤冒烟从主页实际进入卡池，读取实时技能的 GPU 目标与窗口尺寸并写入 `ASTRAL_SUMMON_FEATURED_LIVE`，切换常驻池后再验证愿望单与结果页。[召唤预览来源](../../../../Docs/Delivery/ClientImageQuality.md)
 
 开发构建登录后显示 GM 悬浮入口。资源页设置钱包和材料的绝对余额，库存页可搜索并发放英雄、神器和训练装备，锻造页可为当前账号生成自定义普通装备，诊断页可查看和复制当前运行信息。独立窗口地址为 `development/gm-window`。操作沿用当前账号会话，断线重试沿用请求 ID，账号退出时释放窗口与绑定。
 
@@ -66,21 +68,21 @@ Windows 召唤冒烟从主页实际进入卡池，读取实时技能的 GPU 目�
 
 GM 的帮助图标与文字共用一块深色按钮背景。按住拖动可以将入口放在安全区内，轻点打开。位置随本次登录会话从大厅带入战斗及带回。资源与库存共用可伸缩的左列，收起库存分类后，搜索框和列表自动向上填充。图形回归以 12 种资源覆盖长列表，验证 720p、810p、1080p 下能显示至少六个完整条目并能滚到末项。本次反馈和改动前后截图在主工作区的 `.artifacts/gm-r34/reported-list.png`、`.artifacts/gm-ui/` 和 `.artifacts/gm-r34/screens/`。
 
-登录及大厅到英雄页共用 `ScreenFadeTransition`。加载期间保持全黑，目标准备完成后淡出遮罩；取消或失败会清理遮罩并恢复输入。普通背包入口遵循原录像直接切页。[录屏和回归](../../../../docs/delivery/2026-11-22-screen-fade.md)
+登录及大厅到英雄页共用 `ScreenFadeTransition`。加载期间保持全黑，目标准备完成后淡出遮罩；取消或失败会清理遮罩并恢复输入。普通背包入口遵循原录像直接切页。[录屏和回归](../../../../Docs/Delivery/ScreenFade.md)
 
 普通装备原生回归也会读出背包中头盔的描述和分数，再打开单槽候选，要求两处数据一致后才继续穿脱。
 
 原生双端房间回归在主页启动成功后驱动操作。房主确认热更已激活且已经入房，脚本才以同一安装缓存打开第二个客户端。每个进程分别检查消息和成员数，再自行退出。
 
-普通装备的原生回归可用 `Tools/Test-WindowsEquipment.ps1` 运行。`-Player` 指向隔离测试安装中的 Windows Player，`-ExpectedRelease` 指定待验签名内容版本，`-Endpoint` 指向显式开启训练装备的本机开发服。脚本以独立访客从背包筛选头盔，再点英雄空槽，选择同一件装备并配戴。回到英雄页后，再点已穿槽，从单件详情解除配戴，检查生命增加 80 后还原。
+普通装备的原生回归可用 `Tools/TestWindowsEquipment.ps1` 运行。`-Player` 指向隔离测试安装中的 Windows Player，`-ExpectedRelease` 指定待验签名内容版本，`-Endpoint` 指向显式开启训练装备的本机开发服。脚本以独立访客从背包筛选头盔，再点英雄空槽，选择同一件装备并配戴。回到英雄页后，再点已穿槽，从单件详情解除配戴，检查生命增加 80 后还原。
 
-角色资源收集清单纳入萝季、席可、维德瑞和亚敏的三技能切入描述与 78 张原生帧。战斗场景的显式引用与内容包使用同一份导入结果。[录像与依赖核对](../../../../docs/delivery/2026-11-21-s3-video-review.md)
+角色资源收集清单纳入萝季、席可、维德瑞和亚敏的三技能切入描述与 78 张原生帧。战斗场景的显式引用与内容包使用同一份导入结果。[录像与依赖核对](../../../../Docs/Delivery/S3VideoReview.md)
 
-模拟战结算的确认按钮先读取当前房间成员关系，仍在房内就直接恢复原房间，房间已经关闭则返回目录。旧局的选禁 ID 会在这一登录会话内跳过，直到房主开启新局。[返回流程回归](../../../../docs/delivery/2026-11-21-battle-and-summon-r23.md)
+模拟战结算的确认按钮先读取当前房间成员关系，仍在房内就直接恢复原房间，房间已经关闭则返回目录。旧局的选禁 ID 会在这一登录会话内跳过，直到房主开启新局。[返回流程回归](../../../../Docs/Delivery/BattleAndSummonR23.md)
 
 演示场景的 Echo 和游戏主页共用本机游戏服务 `http://localhost:7728`。进程环境变量 `ASTRAL_FOUNDATION_URL` 可覆盖场景中保存的地址。
 
-正式 GameHome 先由母包完成登录、选服与更新，再调用 FoundationEntry。YooAsset 的 `entry/theme` 和活动背景由 Luban 源表及收集器登记，随签名资源发布。 [启动和更新边界](../../../../docs/development/game-entry.md)
+正式 GameHome 先由母包完成登录、选服与更新，再调用 FoundationEntry。YooAsset 的 `entry/theme` 和活动背景由 Luban 源表及收集器登记，随签名资源发布。 [启动和更新边界](../../../../Docs/Development/GameEntry.md)
 
 `Scripts` 定义 `FoundationEntry`、普通 C# `FoundationWindow` 与 `FoundationWindowBinder`，`Configs` 保存 Luban 演示生成物，`Res` 保存字体、窗口预制体与示例资源。场景位于 `Scenes/FoundationDemo.unity`。
 
@@ -95,21 +97,21 @@ GameHome 在点击「更多」或「背包」时加载对应预制体，进入�
 
 正式 GameHome 导航在进入选禁时才加载 ArenaDraft 和角色预览资源。Foundation 母包的内置场景为 GameHome。从当前 Foundation YooAsset 包预载 `battle/online-transition` 和 `battle/online-scene`；选禁完成且权威快照有效后，才在闸门遮挡下激活对局。Windows 冒烟脚本的 `-Preload` 选项演练预载及正式衔接。新增场景加载服务属于 AOT 层，0.1.9 及更早版本需安装新 Windows 母包。
 
-窗口每次打开建立新作用域，关闭时取消请求并释放资源、事件和动画。GameHome 入口作用域持有竞技场 HTTP 客户端，退出入口时统一取消请求并释放连接。演示文案使用 key，默认为简体中文，语音选择独立。详细启动、更新和构建步骤见 `docs/architecture/client.md`。
+窗口每次打开建立新作用域，关闭时取消请求并释放资源、事件和动画。GameHome 入口作用域持有竞技场 HTTP 客户端，退出入口时统一取消请求并释放连接。演示文案使用 key，默认为简体中文，语音选择独立。详细启动、更新和构建步骤见 `Docs/Architecture/Client.md`。
 
-`AssetBundleCollectorSetting.asset` 同时保存 CharacterLab 包的收集配置。十名角色接入后，角色实验室组由导入清单重新生成，继续使用原稳定地址和角色分包规则。见[十名角色接入](../../../../docs/delivery/2026-11-13-ten-hero-roster.md)。
+`AssBunCollecSett16F1.asset` 同时保存 CharacterLab 包的收集配置。十名角色接入后，角色实验室组由导入清单重新生成，继续使用原稳定地址和角色分包规则。见[十名角色接入](../../../../Docs/Delivery/TenHeroRoster.md)。
 
-共享的 YooAsset 收集器配置另有 CharacterLab 包，梅赛德丝基础皮肤 S3 的 21 帧和帧时长描述已登记在该包。详情见 [立绘回归](../../../../docs/delivery/2026-11-14-mercedes-s3-cutin.md)。
+共享的 YooAsset 收集器配置另有 CharacterLab 包，梅赛德丝基础皮肤 S3 的 21 帧和帧时长描述已登记在该包。详情见 [立绘回归](../../../../Docs/Delivery/MercedesS3Cutin.md)。
 
 CharacterLab 的 YooAsset 收集设置由编辑器按导入清单维护，本次增量包含 c1010 的依赖。
 
-卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-实验室 YooAsset 收集配置已接入第 21–30 名角色及相关依赖，已有地址和 GUID 保持一致。 [角色批次](../../../../docs/delivery/2026-11-14-roster21-30.md)
+实验室 YooAsset 收集配置已接入第 21–30 名角色及相关依赖，已有地址和 GUID 保持一致。 [角色批次](../../../../Docs/Delivery/Roster2130.md)
 
-正式启动使用 Home/Scenes/GameHome.unity，FoundationDemo 场景保留作诊断。Foundation 包新增 HomeArena 收集组及两个业务程序集。 [启动与模拟战](../../../../docs/development/arena-lobby.md)
+正式启动使用 Home/Scenes/GameHome.unity，FoundationDemo 场景保留作诊断。Foundation 包新增 HomeArena 收集组及两个业务程序集。 [启动与模拟战](../../../../Docs/Development/ArenaLobby.md)
 
 正式主页、模拟战目录及房间切换使用现有 `WindowCoordinator`。启动根拥有窗口协调器、内容加载和竞技场会话生命周期。旧 Foundation 诊断窗口仍使用 `IClientWindow` 注册入口。
 正式启动的 Windows Canvas 提供 `DesktopDisplayMode`，由 Home Binder 显示切换入口。Arena 房间的表情浮层与其他窗口共用启动阶段创建的 `WindowCoordinator`。
@@ -122,13 +124,13 @@ Windows 开发包同时传入 `-astral-startup-smoke -astral-summon-smoke` 可�
 
 Windows Development 客户端在回环测试服上可使用 `-astral-startup-smoke -astral-summon-resize-smoke`。使用专属访客十连并切换原生窗口尺寸，成功写入 ASTRAL_SUMMON_RESIZE_OK 和 ASTRAL_SUMMON_PLAYER_OK。
 
-使用 `Tools/Test-WindowsArenaRoomEvents.ps1 -Player <客户端程序路径> -ExpectedRelease <版本号>` 验证已打包的房间界面。传入发行目录中 `client/AstralOath.exe` 的路径。脚本以独立测试身份启动两个 Windows 图形进程，房主从主页创建临时房，客方从目录加入。双方各发一条消息，在实际聊天列表检查各显示一次，并验证成员数和离房。成功记录在 `.artifacts/room-events-player` 下。此开关限定 Development 客户端及回环服务。
+使用 `Tools/TeWindoAreRoEven6E70.ps1 -Player <客户端程序路径> -ExpectedRelease <版本号>` 验证已打包的房间界面。传入发行目录中 `client/AstralOath.exe` 的路径。脚本以独立测试身份启动两个 Windows 图形进程，房主从主页创建临时房，客方从目录加入。双方各发一条消息，在实际聊天列表检查各显示一次，并验证成员数和离房。成功记录在 `.artifacts/room-events-player` 下。此开关限定 Development 客户端及回环服务。
 
-第 31–40 名批次将实验室收集清单扩大到 3722 项。第 41–50 名新增 1114 项，合计 4836 项。角色实验室构建输入校验读取相同的收集器、地址及资源目录。[第 31–40 名角色与实测记录](../../../../docs/delivery/2026-11-20-roster31-40.md)
+第 31–40 名批次将实验室收集清单扩大到 3722 项。第 41–50 名新增 1114 项，合计 4836 项。角色实验室构建输入校验读取相同的收集器、地址及资源目录。[第 31–40 名角色与实测记录](../../../../Docs/Delivery/Roster3140.md)
 
-第 51–60 名新增 1,253 个收集地址，清单现含 6,089 项。塔玛林尔的两种战斗模型与对应时间轴分别登记，旧地址继续解析到原资源。 [本批角色交付](../../../../docs/delivery/2026-11-20-roster51-60.md)
+第 51–60 名新增 1,253 个收集地址，清单现含 6,089 项。塔玛林尔的两种战斗模型与对应时间轴分别登记，旧地址继续解析到原资源。 [本批角色交付](../../../../Docs/Delivery/Roster5160.md)
 
-第 61–70 名新增 1,199 个收集地址，现有 7,288 项。原有 6,089 个目录项逐字段核对一致。 [批次记录](../../../../docs/delivery/2026-11-20-roster61-70.md)
+第 61–70 名新增 1,199 个收集地址，现有 7,288 项。原有 6,089 个目录项逐字段核对一致。 [批次记录](../../../../Docs/Delivery/Roster6170.md)
 
 ### 登录后首次进入英雄、背包与召唤
 
@@ -138,7 +140,7 @@ Windows Development 客户端在回环测试服上可使用 `-astral-startup-smo
 
 ### 主页与竞技场的会话缓存
 
-登录黑屏期间并行取得英雄、神器、普通装备和召唤首屏数据，并预解析默认持有英雄的立绘。英雄页、背包和竞技场目录在同一个 GameHome 场景中切换。持有数据、页面资源、已经解析的英雄立绘由该账号本次登录持有，进入及退出战斗场景后继续复用。关闭页面释放演员、摄像机、渲染目标和页面事件，退出登录释放会话缓存。召唤和保管箱领取取得权威回执后，按实例 ID 把实发奖励加入对应库存。服务端明确拒绝时保留原库存，提交后失联等结果不确定的情况立即发起权威校准。神器穿脱、强化、锁定和出售沿用神器库存失效机制。召唤横幅与免费重置时间保留原有时效检查。[导航与账号隔离](../../../../docs/delivery/2026-11-21-hero-layout-and-navigation.md)
+登录黑屏期间并行取得英雄、神器、普通装备和召唤首屏数据，并预解析默认持有英雄的立绘。英雄页、背包和竞技场目录在同一个 GameHome 场景中切换。持有数据、页面资源、已经解析的英雄立绘由该账号本次登录持有，进入及退出战斗场景后继续复用。关闭页面释放演员、摄像机、渲染目标和页面事件，退出登录释放会话缓存。召唤和保管箱领取取得权威回执后，按实例 ID 把实发奖励加入对应库存。服务端明确拒绝时保留原库存，提交后失联等结果不确定的情况立即发起权威校准。神器穿脱、强化、锁定和出售沿用神器库存失效机制。召唤横幅与免费重置时间保留原有时效检查。[导航与账号隔离](../../../../Docs/Delivery/HerLayoANavigati174A.md)
 
 普通装备在当前登录持有带版本的快照。穿戴、替换和卸下成功后，权威回执直接更新缓存。重复送达的旧版本回执不能覆盖新值。窗口回到前台时，用 HEAD 和已知版本验证装备库存。304 保留快照，版本变化才补读并通知打开的装备页。写入冲突或提交结果不确定也触发装备补读，英雄和神器继续使用各自快照。
 
@@ -162,7 +164,7 @@ Windows Development 客户端在回环测试服上可使用 `-astral-startup-smo
 
 正式原生诊断使用Development显式`-astral-social-smoke`且严格限制`127.0.0.6`，入口`SocialPlayerSmoke`及`SocialChatSettingsSmoke`。它创建独立QA身份，真实UI修改昵称/问候语/隐私并用独立API核对，测试主页及更多所有灰入口、两账号文字/原表情和事件流入站、头像只读资料、收藏/频道/通知/关键词/透明设置及重开。25状态截图是Player帧缓冲，另保存召唤12帧连续idle及实际七个RT尺寸、名字几何斜度、短时idle帧间隔；不把HTTP第二账号称作第二个Windows进程，不把诊断断言当视觉或人工试听通过。输出必须为D盘新目录，失败保留证据且不覆盖旧回执。
 
-当前真实联合Editor53/53、Play14/14通过；修复前布局三项、关键词慢回执/不确定回执、TMP斜体及首次诊断编译失败均保留。主服务安全切服、签名构建和Native实包仍待协调者执行，结果入口见[本轮参考和边界](../../../../docs/development/home-profile-chat-reference.md)。
+当前真实联合Editor53/53、Play14/14通过；修复前布局三项、关键词慢回执/不确定回执、TMP斜体及首次诊断编译失败均保留。主服务安全切服、签名构建和Native实包仍待协调者执行，结果入口见[本轮参考和边界](../../../../Docs/Development/HoProfiChReferen9C52.md)。
 
 ### FeatureNotice 原素材复核（R45候选，11/28）
 
@@ -178,9 +180,9 @@ FeatureNotice进入0.18秒、退出0.16秒，用CanvasGroup与unscaled时钟平�
 
 ## 竞技场实机验收入口
 
-R58 的 Windows 开发包可以用 `Tools/LocalPlay/Test-R54NativeBattle.ps1 -ContentVersion 58 -Growth` 在 7867 隔离服跑英雄养成。该命令创建独立游客，通过开发服本人 GM 接口配置金币、企鹅、花与两种灵药，然后操作实际英雄和背包按钮。企鹅满级后用花升星，再用飞翔、觉醒灵药。每段在声音起始后的 240、366、489、777 毫秒附近拍摄正常玩家画面，记录实际取帧时间，检查前景 RenderTexture 已创建、结果可关闭、原页面恢复，以及服务器星数、觉醒和实扣。画面判断需要打开截图，旧装备验收不构成养成前置条件。
+R58 的 Windows 开发包可以用 `Tools/LocalPlay/TestR54NativeBattle.ps1 -ContentVersion 58 -Growth` 在 7867 隔离服跑英雄养成。该命令创建独立游客，通过开发服本人 GM 接口配置金币、企鹅、花与两种灵药，然后操作实际英雄和背包按钮。企鹅满级后用花升星，再用飞翔、觉醒灵药。每段在声音起始后的 240、366、489、777 毫秒附近拍摄正常玩家画面，记录实际取帧时间，检查前景 RenderTexture 已创建、结果可关闭、原页面恢复，以及服务器星数、觉醒和实扣。画面判断需要打开截图，旧装备验收不构成养成前置条件。
 
-`StartupNavigation.ArenaPresentationVerification.cs` 在显式开发参数和回环测试服下，从正常的竞技场按钮、商店商品卡、频道奖励图标依次采集画面。实机结论还需检查截图内容、尺寸及当前签名版本。路由、原片与样例在[竞技场重做记录](../../../../docs/delivery/2026-11-29-arena-visual-rework.md)。
+`StartupNavigation.ArenaPresentationVerification.cs` 在显式开发参数和回环测试服下，从正常的竞技场按钮、商店商品卡、频道奖励图标依次采集画面。实机结论还需检查截图内容、尺寸及当前签名版本。路由、原片与样例在[竞技场重做记录](../../../../Docs/Delivery/ArenaVisualRework.md)。
 
 返回主页时异步刷新本人资料，离开即取消读取。竞技场 ReadTowerRoster 从当前账号的角色、装备及神器快照按英雄实例 ID 汇合，应用实装成长、装备套装和神器等级，使用与管理装备同一战力函数。资料加载失败由编队读取流程呈现错误，避免把暂缺资料的战力显示成零。
 

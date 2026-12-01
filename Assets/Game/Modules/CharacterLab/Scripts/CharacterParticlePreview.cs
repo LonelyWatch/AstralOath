@@ -36,7 +36,7 @@ namespace AstralOath.Client.CharacterLab
                 if(N(data,"emitterType",0)!=0){report("Unsupported radial particle emitter "+data["name"]);continue;}
                 string textureName=(string)data["textureFileName"];
                 if(textureName==null||!textures.TryGetValue(textureName,out var texture)){report("Missing particle texture "+textureName);continue;}
-                var root=new GameObject("Particle "+data["name"],typeof(MeshFilter),typeof(MeshRenderer));
+                var root=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Particle "+data["name"]),typeof(MeshFilter),typeof(MeshRenderer));
                 root.transform.SetParent(parent,false);
                 root.transform.position=position+new Vector3(N(primitive,"x",0)*.01f,N(primitive,"y",0)*.01f,-.1f);
                 root.transform.localScale=CharacterEffectStage.PrimitiveScale(primitive["scale"]);

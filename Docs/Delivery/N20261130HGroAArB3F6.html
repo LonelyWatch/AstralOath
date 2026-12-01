@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R58 英雄养成、背包与竞技场 · 截图对比报告</title><style>:root{font-family:Inter,"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#e8edf0;background:#0b1219;color-scheme:dark;line-height:1.55;--accent:#8bded5;--line:#34444e;--pane:#15212b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:3.7rem}body{margin:0}main,header>div,nav>div{max-width:1540px;margin:auto;padding:0 clamp(14px,3vw,54px)}header{background:linear-gradient(120deg,#15303c,#192637 60%,#14212c);padding:36px 0 24px}h1,h2,h3{line-height:1.3;margin:0 0 .55em}h1{font-size:clamp(28px,3vw,47px)}h2{font-size:clamp(23px,2.4vw,34px);margin-top:1.8em}h3{font-size:23px}p{margin:.55em 0 1em}a,.pass{color:var(--accent)}a{text-underline-offset:.18em}nav{position:sticky;top:0;background:#101c25f7;border-bottom:1px solid var(--line);z-index:10}nav>div{display:flex;gap:1.2rem;align-items:center;overflow-x:auto}nav a{white-space:nowrap;text-decoration:none;padding:.72rem 0}article,.block{background:var(--pane);border:1px solid var(--line);border-radius:9px;padding:clamp(12px,1.5vw,25px);margin:1em 0}.lead{font-size:1.05rem;max-width:90ch;color:#cad9dd}.quiet,small,.sub,.evidence p{color:#aabac3}.fail{color:#ff9c91}.state-head{display:flex;align-items:baseline;gap:1em;flex-wrap:wrap}.state-head h3{margin:0}.state-head time{color:#e8bf80;font-variant-numeric:tabular-nums}.bar{display:flex;gap:.8em;flex-wrap:wrap;align-items:center;margin:.7em 0}.bar label{display:flex;gap:.4em;align-items:center}select,button{font:inherit;border:1px solid #506471;border-radius:5px;background:#233440;color:#e8edf0;padding:.22em .52em}button{cursor:pointer}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.65em}.capture,.layers{background:#06090d;position:relative;overflow:hidden;aspect-ratio:2.055/1}.capture img,.layer img{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;width:auto;max-width:100%;object-fit:contain}.pair figcaption{font-size:.85em;color:#c2d1d7}figure{margin:0}.layer{position:absolute;inset:0}.layers{max-width:1170px;margin:auto}.splitline{position:absolute;top:0;bottom:0;width:2px;background:#f1fbff;pointer-events:none}.range{display:flex;justify-content:center;align-items:center;gap:.7em;margin:.55em}.range input{width:min(400px,70%)}details{margin:.65em 0}summary{cursor:pointer;color:#bce5e5}summary::marker{color:#77b6b3}.evidence-grid,.shells,.audios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em;margin:.7em 0}.evidence{display:block;border:1px solid var(--line);border-radius:5px;background:#101b23;text-decoration:none;padding:.45em}.evidence img{width:100%;aspect-ratio:2.05;object-fit:contain;background:#06090d;display:block;margin-bottom:.35em}.evidence b,.evidence small{display:block}.missing{border-style:dashed}.missing b{color:#bdc9cf}.shells{grid-template-columns:repeat(2,minmax(0,1fr))}.audios audio{display:block;width:100%;height:40px;margin:.5em 0}.tablewrap{max-height:31rem;overflow:auto}table{width:100%;border-collapse:collapse;font-size:.88em}td,th{border-bottom:1px solid var(--line);padding:.32em .55em;text-align:left}th{background:#22333d;position:sticky;top:0}td{font-variant-numeric:tabular-nums}.links{display:flex;gap:.8rem;flex-wrap:wrap}li+li{margin-top:.35rem}footer{font-size:.85em;color:#b3c6cc;margin:1.7em 0}
+@media(max-width:740px){nav>div{gap:.7em}.pair,.shells{grid-template-columns:1fr}.evidence-grid,.audios{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:.4em}select{max-width:10.5em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.layer{background:#06090d}
+
+[hidden]{display:none!important}html{scroll-padding-top:4.4rem}body{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+header{padding:29px 0 18px}header h1{margin-bottom:.25em}header .lead{max-width:90ch}
+.status{font-size:.86rem;border:1px solid currentColor;padding:.08rem .5rem;border-radius:4px}
+[data-kind="有差异"]{color:#ffae98}[data-kind="证据不足"]{color:#e8c88f}[data-kind="画面相符"]{color:#96d9cf}
+.summary{margin:1.4rem 0}.summary h2{margin-top:0}.summary ul{padding-left:1.35rem}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1em 0}
+.filters button[aria-pressed="true"]{background:#afe3d7;color:#102027;border-color:#afe3d7}
+.state-head h3{font-size:clamp(1.05rem,1.6vw,1.45rem)}.state-head{gap:.6rem 1rem}.cases h2 small{font-size:1rem;font-weight:400}
+.capture,.layers{aspect-ratio:var(--ratio,2.055);background:#080d13}.capture img,.layer img{inset:0;transform:none;width:100%;height:100%;object-fit:contain}
+.capture{border:1px solid #354651}.links{gap:.5em 1.2em;margin:.7em 0}.single{max-width:850px}.bar{row-gap:.45rem}.bar select{min-height:34px}.range input{accent-color:#9bdccc}
+.noimg{padding:1em .2em;color:#d2b37d}.audio-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1em}.audio-row audio{width:100%;margin:.3em 0}
+.contents a{display:inline-block;margin:.15em .9em .15em 0}.one-label{display:block;margin-top:.2em;color:#b6c8cf;font-size:.88rem}
+@media(max-width:740px){.state-head h3{flex-basis:100%}.pair{gap:.6rem}.bar select{max-width:12em}}
+code{overflow-wrap:anywhere;word-break:break-word}</style></head><body>
+<header><div><h1>R58 截图对比报告</h1><p class="lead">英雄养成、背包与竞技场　·　Windows 母包 0.1.28　·　R56 修前和 R58 复拍</p></div></header>
+<nav aria-label="报告导航"><div><a href="#review">自检结论</a><a href="#bag">背包与灵药</a><a href="#growth">英雄养成</a><a href="#header">主页与顶栏</a><a href="#battle">竞技场与战斗统计</a><a href="#sound">声音与动效</a><a href="#proof">验收依据</a></div></nav><main>
+<section id="review" class="summary block"><h2>R58 素材与比例复核</h2><p id="potion-picker-return-1201"><strong>12 月 1 日复核</strong>　飞翔、觉醒两种灵药的选人页、飞翔药取消后的背包数量位置和升星／灵药结果板外观均已退回。英雄总览、企鹅预览及结果、花预览、技能强化、统计页 MVP 背景以及整板按压又在当日退回。原报告遗漏技能图标、战斗力字体、头像星级和立绘取景的差异。修后状态尚待实拍。<a href="../../.artifacts/hero-growth-review/report-r58-original.html">11 月 30 日原始报告</a> · <a href="PotionPickerReview.md">逐项像素测量</a></p>
+<p>逐项对照原版单帧、R56 修前与本轮实际运行画面。右图默认显示 R58，菜单可切换版本，叠图滑块用于检查位置和尺寸。原片先去除录像左侧黑边，原始未裁帧保留独立链接。不同英雄、库存和对局数据在各项说明中标明。</p>
+<ul><li>金色花托、升星环、星空和 Rank 数字采用对应原素材。升级与升星的金币价格复用同一通用按钮。<a href="#growth-bloom-preview">看材料预览</a> · <a href="#growth-bloom-flash">看成功亮帧</a></li><li>昵称黑描边、帮助图标、各页资源及禁用状态已按统一画幅复拍。<a href="#header-home-nickname">看昵称</a> · <a href="#header-bag">看背包顶栏</a></li><li>背包详情、两种灵药、长按提示与筛选采用共享预制。选人标题原片与新版的墨迹起点相差约 1 像素，宽度约为 211 和 210 像素。<a href="#bag-ascend-picker">看飞翔灵药</a> · <a href="#bag-awaken-filter">看觉醒筛选</a></li><li>统计窗先淡入空框，再逐列显示贡献和头像。开、关各提供同阶段原片单帧，连续过程保留在附图。<a href="#battle-stat-opening">看统计入场</a></li></ul>
+<p>亲密度与刻印排序在项目中尚无可用数据，相关选项置灰。原片未录下技能提交成功，负局和平局也缺少同状态原片；报告按实际证据标明。可试听原片及成功声音源，Windows 扬声器输出尚缺独立录音。</p>
+<p>本轮曾在自行复核中发现候选仍有漏层、错动画与明暗问题，已在 R58 修正：花托共用一个嵌套预制；成功重播原版内外双轨；结果幕下遮挡和正文分别渐入，补回原资源中的青白横光与星点。最终完整图形流程 8/8 通过，测量和失败回执保留在下方。局部色温、星点随机位置等仍有差异，不能把接口或测试通过等同于所有像素完全一致。</p>
+<details><summary>按画面定位</summary><details><summary>背包与灵药</summary><div class="contents"><a href="#bag-materials">成长材料格与企鹅详情</a><a href="#bag-other-tabs">材料的全部、强化、制作和货币分栏</a><a href="#bag-box-preview">箱子图标的消耗品页与道具详情浮层</a><a href="#bag-tools">道具页选中飞翔药与「使用」按钮</a><a href="#bag-ascend-picker">飞翔药选人、默认筛选器与确认键</a><a href="#bag-ascend-skill">飞翔药选人时长按技能</a><a href="#bag-ascend-filter">飞翔药的星级、属性、职业和技能效果筛选</a><a href="#bag-awaken-picker">觉醒药选人与确认键</a><a href="#bag-awaken-skill">觉醒药选人时长按技能</a><a href="#bag-awaken-filter">觉醒药精简筛选</a><a href="#bag-ascend-cancel">取消飞翔药、保留选中物品</a><a href="#bag-awaken-cancel">退出觉醒药选人、保留选中物品</a><a href="#bag-ascend-light">飞翔药确认后的五角花托与背光</a><a href="#bag-ascend-result">飞翔药确认成功的结果面板</a><a href="#bag-awaken-light">觉醒药确认后的五角花托与背光</a><a href="#bag-awaken-result">觉醒药确认成功的结果面板</a></div></details><details><summary>英雄养成</summary><div class="contents"><a href="#growth-owned">持有英雄的养成页</a><a href="#growth-imprint">刻印记忆效果</a><a href="#growth-penguins">企鹅选择及升级预览</a><a href="#growth-level-result">企鹅升级结果</a><a href="#growth-bloom-preview">用花升星预览</a><a href="#growth-bloom-flash">花托及人物背后的升星亮环</a><a href="#growth-bloom-result">花升星结果及最高等级</a><a href="#growth-awakening">觉醒星图与操作区</a><a href="#growth-skill">技能强化页</a><a href="#growth-skill-costs">展开技能逐阶强化效果与花费</a><a href="#growth-skill-commit">技能强化成功闪光和确认声</a><a href="#growth-audio">进入养成、企鹅升级与花升星声音</a></div></details><details><summary>主页与顶栏</summary><div class="contents"><a href="#header-home">主页资源与快捷入口</a><a href="#header-home-nickname">主页昵称描边</a><a href="#header-bag">背包通用顶栏</a><a href="#header-artifacts">神器背包顶栏</a><a href="#header-hero">英雄资料顶栏</a><a href="#header-level">选择升级材料时的顶栏</a><a href="#header-awakening">觉醒页顶栏</a><a href="#header-skill">技能强化材料顶栏</a><a href="#header-tower">普通竞技场顶栏</a><a href="#header-world-arena">世界竞技场顶栏</a></div></details><details><summary>竞技场与战斗统计</summary><div class="contents"><a href="#arena-stages">竞技场固定关卡列表</a><a href="#arena-data-evidence">百关防守与装备样本</a><a href="#battle-stat-opening">胜利后打开战斗统计</a><a href="#battle-stat-closing">收回战斗统计</a><a href="#battle-stat-tab-0">战斗统计 · 全体</a><a href="#battle-stat-tab-1">战斗统计 · 伤害量和恢复量</a><a href="#battle-stat-tab-2">战斗统计 · 战斗支援</a><a href="#battle-result-variants">负局与平局的结算入口</a></div></details></details></section>
+<div class="filters" aria-label="筛选自检结论"><button type="button" data-filter="全部" aria-pressed="true">全部（46）</button><button type="button" data-filter="画面相符" aria-pressed="false">画面相符（20）</button><button type="button" data-filter="有差异" aria-pressed="false">有差异（14）</button><button type="button" data-filter="证据不足" aria-pressed="false">证据不足（4）</button><button type="button" data-filter="按项目设计" aria-pressed="false">按项目设计（8）</button> <small role="status" id="filter-result"></small></div>
+<section id="bag" class="cases"><h2>背包与灵药 <small>16 项</small></h2><article id="bag-materials" data-verdict="画面相符">
+<div class="state-head"><h3>成长材料格与企鹅详情</h3><time>00:23</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>原片 00:23 与本轮实拍均为八列材料格，前三只企鹅按高、中、低排列，隔离库存为 31、26、23。数量与头像分层；「31」原片墨迹 31×26，本轮 29×24 像素。可见整理及出售入口，录像没有打开两种操作。</p><div id="compare-bag-materials"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 两边均选中「成长材料」。原片为八列布局，首行三只企鹅由高到低排列，圆形头像，数量显示在独立深色底条；R56 的企鹅顺序相反，头像为方图，数量更小更粗。原片的「整理」和选中企鹅后的「出售」在本次画面中都未出现。R56 右侧详情窄、图标与文字贴边。两边库存及所选企鹅种类不同。原交付把 00:24 的强化材料与本图并排，现换用同页帧。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-materials.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-materials-detail.jpg" target="_blank" rel="noopener">材料格、字体与数量同宽裁切</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-23.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-materials.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-first-materials.jpg" target="_blank" rel="noopener">成长材料首行局部</a><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-materials.jpg" target="_blank" rel="noopener">企鹅详情局部</a></div></details></article>
+<article id="bag-other-tabs" data-verdict="画面相符">
+<div class="state-head"><h3>材料的全部、强化、制作和货币分栏</h3><time>00:21–00:30</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>实拍分别点开全部、强化、制作与货币。00:26 与 R58 的第一格均为亚图斯阿纳克外壳、持有 863；右栏类别、原图与两段用途对应。录制账号拥有多整行制作材料，本轮隔离账号持有一种制作材料。</p><div id="compare-bag-other-tabs"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原录屏依次切换全部、成长、强化、制作和货币。R56 的成长材料截图能辨认分栏标签，但本轮找不到其余四栏各自选中后的实拍，无法核对各页列表、详情与整理入口。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-materials-craft.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/bag-materials-all.png" target="_blank" rel="noopener">全部材料</a><a href="../../.artifacts/r58-visual/after/bag-materials-enhance.png" target="_blank" rel="noopener">强化材料</a><a href="../../.artifacts/r58-visual/after/bag-materials-currency.png" target="_blank" rel="noopener">货币</a><a href="../../.artifacts/r58-visual/bag-compare/craft-name.jpg" target="_blank" rel="noopener">原片外壳图标与详情</a><a href="../../.artifacts/r58-visual/bag-compare/bag-materials-craft.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-24.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><span class="quiet">缺同状态 R56 截图</span></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-src-21.jpg" target="_blank" rel="noopener">原片全部材料</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-26.jpg" target="_blank" rel="noopener">原片制作材料</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-28.jpg" target="_blank" rel="noopener">原片货币</a></div></details></article>
+<article id="bag-box-preview" data-verdict="画面相符">
+<div class="state-head"><h3>箱子图标的消耗品页与道具详情浮层</h3><time>00:35–00:36</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>00:36 原片按住增益卷轴，R58 按住隔离账号实际持有的物品箱（两种箱各 3 个）。两边均可看到贴近所按图标的浮窗和右侧当前详情。原片未展示这两种箱的实际开启结果。</p><div id="compare-bag-box-preview"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片箱子分类含增益卷轴、灵药和宝箱。00:36 右侧仍为讨伐材料增益，第二格旁单独弹出「符文获得量增加100%增益」的图标、说明和持有数。R56 留存的隔离账号截图仅有两种药；没有同类浮层和宝箱操作实拍，尚不能验收。录像这一帧选中的是卷轴，未显示开箱结果。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-box-tooltip.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/bag-box-detail.png" target="_blank" rel="noopener">选中物品箱</a><a href="../../.artifacts/r58-visual/after/bag-item-tooltip.png" target="_blank" rel="noopener">同页长按另一物品</a><a href="../../.artifacts/r58-visual/bag-compare/bag-box-tooltip.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-36.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><span class="quiet">缺同状态 R56 截图</span></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/bag-tools.png" target="_blank" rel="noopener">R56 同一背包分类，画面仅有两种药</a></div></details></article>
+<article id="bag-tools" data-verdict="画面相符">
+<div class="state-head"><h3>道具页选中飞翔药与「使用」按钮</h3><time>00:39</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>00:39 飞翔的灵药同文同宽测量（2464×1200）。标题原片 x1969/y332、151×30，R57 与 R58 均为 x1968/y333、154×29。持有数原片为159×27，本轮162×28。说明前两行顶端原片 y561/595，本轮 y561/594；末行原片 y696，本轮 y694。说明区最亮 6% 像素的 RGB 中位数原片 (185, 191, 193)、本轮 (185, 191, 193)；持有数原片 (119, 177, 63)、本轮 (117, 174, 63)。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-bag-tools"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 蓝色选中页签、右侧名称和图标、绿色持有数及底部使用按钮均可辨认。原片详情卡有四周留白、持有数下方细线和分段说明；R56 卡片更窄、图标贴上边，说明起点过于靠左，绿色持有数和按钮顶到右边。实际库存差异未作为缺陷。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-tools.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-tools-detail.jpg" target="_blank" rel="noopener">飞翔药同宽详情裁切</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-inventory.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-39.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-tools.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-tools.jpg" target="_blank" rel="noopener">同一瓶药的详情及按钮局部</a></div></details></article>
+<article id="bag-ascend-picker" data-verdict="有差异">
+<div class="state-head"><h3>飞翔药选人、默认筛选器与确认键</h3><time>00:46</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>12 月 1 日用户退回 R58 的选人画面。左侧三枚技能图标偏小，战斗力数字字形不符，候选英雄的星级组向左偏移，立绘的大小和摆放也与原片不同。下方保留原片与已分发 R58 的真实截图。修后画面尚未验证。</p><div id="compare-bag-ascend-picker"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 外框、技能区、候选人区以及取消与确认大致落在原位置。原片有「漏斗 级别（★）」和分隔装饰，立绘融入左侧背景；R56 显示「等级」无漏斗，图片放大，画面右边缘整齐硬切，属性、名称、星级和说明明显偏小。原版底部两按钮较高，辅助关闭提示带 ×。选人数量和英雄本身随账号变化。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-ascend.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-ascend-detail.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/r59-potion-review/skills-detail.jpg" target="_blank" rel="noopener">12 月 1 日 · 三技能同宽裁切</a><a href="../../.artifacts/r59-potion-review/cp-detail.jpg" target="_blank" rel="noopener">12 月 1 日 · 战斗力字形同宽裁切</a><a href="../../.artifacts/r59-potion-review/stars-detail.jpg" target="_blank" rel="noopener">12 月 1 日 · 候选头像星级偏移</a><a href="../../.artifacts/r59-potion-review/portrait-grid.jpg" target="_blank" rel="noopener">12 月 1 日 · 立绘 50 像素坐标格</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-selection.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-46.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-potion-ascend.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-picker.jpg" target="_blank" rel="noopener">选人窗口放大</a></div></details></article>
+<article id="bag-ascend-skill" data-verdict="画面相符">
+<div class="state-head"><h3>飞翔药选人时长按技能</h3><time>00:50</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>对照真正展开的 00:50。实拍长按拉斯第一技能，说明浮窗从该图标右侧展开，松手收起。原片选的是赛西莉亚第三技能；技能名、行数与关联效果按该英雄的数据变化。</p><div id="compare-bag-ascend-skill"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 00:48 原片只有选人窗口；00:50 才可见技能和关联效果。原片提示从技能右侧靠下展开，半透明底能透出人物，R56 提示锚在图标上方、底色更实。技能不同，未将关联效果卡数量、技能文案和换行数列作缺陷。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-skill-ascend.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-skill-ascend.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-50.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-skill-ascend.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-skill.jpg" target="_blank" rel="noopener">长按技能的锚点</a></div></details></article>
+<article id="bag-ascend-filter" data-verdict="有差异">
+<div class="state-head"><h3>飞翔药的星级、属性、职业和技能效果筛选</h3><time>00:51</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>与 00:51 对照左列效果筛选、中间属性／职业／星级、右侧排序与当前项箭头。组标题分隔线有留白。实际切换筛选并恢复，候选列表随之更新。 「等级」墨迹原片x1643/y385、59×28，实拍x1643/y384、60×29；「属性」标题左右边缘误差为2像素。 原片提供亲密度及刻印记忆排序，当前项目仅显示这两项未开放状态，标签颜色较暗。</p><div id="compare-bag-ascend-filter"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 左右宽度、各组位置、5／4／3／2 星四个选项及右栏排序结构接近。R56 的组标题后有较重的横条，控件文字较小、描边较亮，排序展开键浅色区域内的黑白箭头更小。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-filter-ascend.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-filter-ascend-detail.jpg" target="_blank" rel="noopener">筛选布局与字号同宽裁切</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-51.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-filter-ascend.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-filter.jpg" target="_blank" rel="noopener">筛选器局部</a></div></details></article>
+<article id="bag-awaken-picker" data-verdict="有差异">
+<div class="state-head"><h3>觉醒药选人与确认键</h3><time>01:10</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>12 月 1 日用户退回 R58 的选人画面。左侧三枚技能图标偏小，战斗力数字字形不符，候选英雄的星级组向左偏移，立绘的大小和摆放也与原片不同。下方保留原片与已分发 R58 的真实截图。修后画面尚未验证。</p><div id="compare-bag-awaken-picker"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片显示「漏斗 属性」、带蓝色场景的渐隐立绘、底部战力和分隔装饰；R56 显示没有漏斗的「职业」，角色头饰贴住上界，右侧为硬切的矩形边，选中英雄的属性文字和星级更小。取消和确认两键均出现。英雄和可用人数不同。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-awaken.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-awaken-detail.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/r59-potion-review/skills-detail.jpg" target="_blank" rel="noopener">12 月 1 日 · 三技能同宽裁切</a><a href="../../.artifacts/r59-potion-review/cp-detail.jpg" target="_blank" rel="noopener">12 月 1 日 · 战斗力字形同宽裁切</a><a href="../../.artifacts/r59-potion-review/stars-detail.jpg" target="_blank" rel="noopener">12 月 1 日 · 候选头像星级偏移</a><a href="../../.artifacts/r59-potion-review/portrait-grid.jpg" target="_blank" rel="noopener">12 月 1 日 · 立绘 50 像素坐标格</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-selection.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-70.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-potion-awaken.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"></div></details></article>
+<article id="bag-awaken-skill" data-verdict="画面相符">
+<div class="state-head"><h3>觉醒药选人时长按技能</h3><time>01:08</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>01:08 原片和实拍均由持续按住技能图标展开，主面板下延并且右侧可显示关联效果，松手收起。录像与实拍角色不同，释义、底色和行数按实际技能内容变化。</p><div id="compare-bag-awaken-skill"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 两边都有技能说明及其右侧关联效果。原片提示从技能列右侧向下伸至按钮区域；R56 主提示放在窗口上半部，技能图标与提示之间的指向关系偏弱，底板更实。两张图技能不同，关联效果的名称、颜色和长度各随技能变化。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-skill-awaken.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-skill-awaken.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-68.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-skill-awaken.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"></div></details></article>
+<article id="bag-awaken-filter" data-verdict="画面相符">
+<div class="state-head"><h3>觉醒药精简筛选</h3><time>01:11.5</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>对照 01:11.5 的窄版外框、属性／职业组、分割线和右侧排序。打开时选中属性，实际切换筛选后可恢复全部符合条件的英雄。</p><div id="compare-bag-awaken-filter"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 精简筛选的位置、两排属性／职业、右侧排序选项和外框大小基本吻合。R56 组标题后的横条更亮更厚，排序按钮箭头更小。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-filter-awaken.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-filter-awaken.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-71_5.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-filter-awaken.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-afilter.jpg" target="_blank" rel="noopener">原片与R56筛选器局部</a></div></details></article>
+<article id="bag-ascend-cancel" data-verdict="有差异">
+<div class="state-head"><h3>取消飞翔药、保留选中物品</h3><time>01:02–01:03</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>12 月 1 日用户退回取消后的背包数量位置。原片 01:02.7 与 R58 都返回红色飞翔药详情，取消后仍持有 2，但 R58 道具格上的数量向左偏移。按钮行为和道具数量位置分别记录，修后画面尚未验证。</p><div id="compare-bag-ascend-cancel"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片在这次选人关闭后回到飞翔药，数量仍为 2。本轮仅有 R56 确认消耗、返回后库存减少的截图；未找到点「取消」后同一时刻的截图，不能据此判定取消反馈和关闭动画。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-ascend-cancel.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-ascend-cancel.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/r59-potion-review/quantity-ref.png" target="_blank" rel="noopener">12 月 1 日 · 取消后原片数字位置</a><a href="../../.artifacts/r59-potion-review/quantity-win.png" target="_blank" rel="noopener">12 月 1 日 · 取消后 R58 数字位置</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-62_7.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><span class="quiet">缺同状态 R56 截图</span></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/bag-potion-ascend-inventory.png" target="_blank" rel="noopener">R56 确认消耗后返回，不同操作</a></div></details></article>
+<article id="bag-awaken-cancel" data-verdict="画面相符">
+<div class="state-head"><h3>退出觉醒药选人、保留选中物品</h3><time>01:12.5–01:13</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>对应原片 01:13。取消回到蓝色觉醒药详情，数量仍为 2；重新选择、确认后，同一隔离账号实测该药从 2 减至 1。</p><div id="compare-bag-awaken-cancel"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片退出后蓝色觉醒药仍选中且持有数为 2。R56 留存的是确认扣件后返回的画面，未找到取消路径的同态截图。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-awaken-cancel.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-awaken-cancel.jpg" target="_blank" rel="noopener">原片、R57 与本轮实拍</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-73.jpg" target="_blank" rel="noopener">原片 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><span class="quiet">缺同状态 R56 截图</span></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/bag-potion-awaken-inventory.png" target="_blank" rel="noopener">R56 确认扣件后返回，不同操作</a></div></details></article>
+<article id="bag-ascend-light" data-verdict="按项目设计">
+<div class="state-head"><h3>飞翔药确认后的五角花托与背光</h3><time>02:43.25（共用升星参考）</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>两药在原片均于提交前取消。按用户指定参照普通花升星，R58 实拍确认飞翔的灵药后，在拉斯前出现对应药图和带青晶、横饰的金色星托。实拍取自收到服务端回执、打开演出后约 0.24 秒，可见金白前景、蓝白雕花内盘及带小圆点的细亮外圈；左侧原片 02:43.25 是花升星较晚的高亮白弧。此处展示起光与星托，两张图不能单独证明两药峰值亮度和时序。 本图为全程保持前台的复跑，第一次花光 +385ms 的前景与本图有差异，冷暖两组另附。</p><div id="compare-bag-ascend-light"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 两种药在原片中都未确认，用户指定复用此处花升星演出。R56 有道具居中、五角金边与人物背后法阵；当前两药实拍中的背景布满蓝色星云，亮环向上较细、偏蓝，原参考环上半部更粗、更接近白色。原片两侧仍有升星页面，此项不推定原作独立用药时也保留升星侧栏。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-ascend-light.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-ascend-light.jpg" target="_blank" rel="noopener">原片花升星、R57 药水、R58 药水</a><a href="../../.artifacts/r58-visual/growth-proof/reference-timing.jpg" target="_blank" rel="noopener">花升星原片逐帧，成功音前后 3 秒</a><a href="../../.artifacts/r58-verification/native/hero-growth/growth/ascend-light-366.png" target="_blank" rel="noopener">R58 首次实机运行 · 请求 +366ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth/growth/ascend-light-777.png" target="_blank" rel="noopener">R58 首次实机运行 · 请求 +777ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-light-366.png" target="_blank" rel="noopener">R58 全程前台复跑 · 请求 +366ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-light-777.png" target="_blank" rel="noopener">R58 全程前台复跑 · 请求 +777ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-light-489.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-163_25.jpg" target="_blank" rel="noopener">原片 · 花升星共用参考 · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/bloom-ring/before-bag-potion-ascend-light.png" target="_blank" rel="noopener">本轮修前实拍 · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/bag-potion-ascend-light.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"></div></details></article>
+<article id="bag-ascend-result" data-verdict="按项目设计">
+<div class="state-head"><h3>飞翔药确认成功的结果面板</h3><time>02:45.5（共用升星参考）</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>12 月 1 日结果板外观已退回待复核。R58 标题及重点数字的笔画偏细，上下边框过亮且过厚。两药使用这块结果板的机制沿用项目设计。 修后画面尚未验证。原片 02:45.5 展示普通花升星的等级上限 50→60。R58 用同一结果板实拍拉斯「星级 3→6」和四项战斗属性；普通花与两药均在成功音约 1.23 秒开始压暗下方页面，40 毫秒后让结果板用 0.43 秒渐显，两药前奏同时退出。21:58 回归截图取于结果开启约 0.28 秒，可以看到标题下的冷蓝横光和散开的青色星点，顶栏和道具背景已压暗。关闭后回到原选中的物品，飞翔的灵药由 2 减至 1。最终阶数和消耗在真实服务端回读；两药结果按用户规则比较。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-bag-ascend-result"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 使用花升星结果核对共同版式：原片用横贯的蓝色提亮底条突出首项，数值大，增量带金色三角；R56 首行变化数较小，标注为「+」数值，没有同样明显的色带。上边与标题分隔线更亮，左侧立绘边缘被垂直矩形裁切。不同物品提升的属性不同，字幕和数值内容不逐字比较。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-ascend-result.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/bag-potion-ascend-inventory.png" target="_blank" rel="noopener">确认后回包</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potions-cancel-and-return.jpg" target="_blank" rel="noopener">本轮两种灵药的取消与确认返回</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-ascend-result.jpg" target="_blank" rel="noopener">三版结果板及用户指定的原片花升星参照</a><a href="../../.artifacts/r58-visual/growth-proof/result-backdrop-luma.jpg" target="_blank" rel="noopener">普通花结果板的原片与本轮幕下顶栏亮度曲线</a><a href="../../.artifacts/r59-potion-review/result-baseline.jpg" target="_blank" rel="noopener">12 月 1 日 · 原片及 R58 六幅结果板</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-result.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-165_5.jpg" target="_blank" rel="noopener">原片 · 花升星共用参考 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-potion-ascend-result.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/bag-potion-ascend-inventory.png" target="_blank" rel="noopener">R56 关闭结果后返回道具页</a><a href="../../.artifacts/hero-growth-review/report-input/bag-detail-stats.jpg" target="_blank" rel="noopener">结果数据所在区域</a></div></details></article>
+<article id="bag-awaken-light" data-verdict="按项目设计">
+<div class="state-head"><h3>觉醒药确认后的五角花托与背光</h3><time>02:43.25（共用升星参考）</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>两药在原片均于提交前取消。按用户指定参照普通花升星，R58 实拍确认觉醒的灵药后，在安洁莉卡前出现对应药图和带青晶、横饰的金色星托。实拍取自收到服务端回执、打开演出后约 0.24 秒，可见金白前景、蓝白雕花内盘及带小圆点的细亮外圈；左侧原片 02:43.25 是花升星较晚的高亮白弧。此处展示起光与星托，两张图不能单独证明两药峰值亮度和时序。 本图为全程保持前台的复跑，第一次花光 +385ms 的前景与本图有差异，冷暖两组另附。</p><div id="compare-bag-awaken-light"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 两种药在原片中都未确认，用户指定复用此处花升星演出。R56 有道具居中、五角金边与人物背后法阵；当前两药实拍中的背景布满蓝色星云，亮环向上较细、偏蓝，原参考环上半部更粗、更接近白色。原片两侧仍有升星页面，此项不推定原作独立用药时也保留升星侧栏。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-awaken-light.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-awaken-light.jpg" target="_blank" rel="noopener">原片花升星、R57 药水、R58 药水</a><a href="../../.artifacts/r58-visual/growth-proof/reference-timing.jpg" target="_blank" rel="noopener">花升星原片逐帧，成功音前后 3 秒</a><a href="../../.artifacts/r58-verification/native/hero-growth/growth/awaken-light-366.png" target="_blank" rel="noopener">R58 首次实机运行 · 请求 +366ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth/growth/awaken-light-777.png" target="_blank" rel="noopener">R58 首次实机运行 · 请求 +777ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-light-366.png" target="_blank" rel="noopener">R58 全程前台复跑 · 请求 +366ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-light-777.png" target="_blank" rel="noopener">R58 全程前台复跑 · 请求 +777ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-light-489.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-163_25.jpg" target="_blank" rel="noopener">原片 · 花升星共用参考 · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/bloom-ring/before-bag-potion-awaken-light.png" target="_blank" rel="noopener">本轮修前实拍 · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/bag-potion-awaken-light.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"></div></details></article>
+<article id="bag-awaken-result" data-verdict="按项目设计">
+<div class="state-head"><h3>觉醒药确认成功的结果面板</h3><time>02:45.5（共用升星参考）</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>12 月 1 日结果板外观已退回待复核。R58 标题及重点数字的笔画偏细，上下边框过亮且过厚。两药使用这块结果板的机制沿用项目设计。 修后画面尚未验证。原片 02:45.5 展示普通花升星的等级上限 50→60。R58 用同一结果板实拍安洁莉卡「觉醒 0→6」和四项战斗属性；普通花与两药均在成功音约 1.23 秒开始压暗下方页面，40 毫秒后让结果板用 0.43 秒渐显，两药前奏同时退出。21:58 回归截图取于结果开启约 0.28 秒，可以看到标题下的冷蓝横光和散开的青色星点，顶栏和道具背景已压暗。关闭后回到原选中的物品，觉醒的灵药由 2 减至 1。最终阶数和消耗在真实服务端回读；两药结果按用户规则比较。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-bag-awaken-result"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 使用花升星结果核对共同版式：原片用横贯的蓝色提亮底条突出首项，数值大，增量带金色三角；R56 首行变化数较小，标注为「+」数值，没有同样明显的色带。上边与标题分隔线更亮，左侧立绘边缘被垂直矩形裁切。不同物品提升的属性不同，字幕和数值内容不逐字比较。</p><div class="links"><a href="../../.artifacts/r58-visual/after/bag-potion-awaken-result.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/bag-potion-awaken-inventory.png" target="_blank" rel="noopener">确认后回包</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potions-cancel-and-return.jpg" target="_blank" rel="noopener">本轮两种灵药的取消与确认返回</a><a href="../../.artifacts/r58-visual/bag-compare/bag-potion-awaken-result.jpg" target="_blank" rel="noopener">三版结果板及用户指定的原片花升星参照</a><a href="../../.artifacts/r58-visual/growth-proof/result-backdrop-luma.jpg" target="_blank" rel="noopener">普通花结果板的原片与本轮幕下顶栏亮度曲线</a><a href="../../.artifacts/r59-potion-review/result-baseline.jpg" target="_blank" rel="noopener">12 月 1 日 · 原片及 R58 六幅结果板</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-result.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/bag-src-165_5.jpg" target="_blank" rel="noopener">原片 · 花升星共用参考 · 2464×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/bag-potion-awaken-result.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/bag-potion-awaken-inventory.png" target="_blank" rel="noopener">R56 关闭结果后返回道具页</a></div></details></article></section><section id="growth" class="cases"><h2>英雄养成 <small>12 项</small></h2><article id="growth-owned" data-verdict="有差异">
+<div class="state-head"><h3>持有英雄的养成页</h3><time>01:54</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>01:54 已拥有英雄的详情总览在 12 月 1 日被退回，界面与立绘需要重新比对。 修后画面尚待实拍。11 月 30 日保留记录如下。技能行下方可见「前往成长庇护」与箭头，底边显示快捷图标。它们在本项目中按可用性显示禁用状态。原片为莉莉贝和满列高等级英雄，实测为拉斯和测试账号的三名英雄。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-growth-owned"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片莉莉贝的三个技能下方还有成长入口，面板底边有一排小图标。实测拉斯的三个技能下方为空，四个圆形养成按钮和右侧英雄列表均可见。两边账号、英雄、持有数和排序条件不同。未找到旧包同状态单帧。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/114.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/01-owned-growth.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-owned.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/hero-overview.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/reference/114.jpg" target="_blank" rel="noopener">原片 · 1260×580</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/01-owned-growth.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/compare-first.jpg" target="_blank" rel="noopener">本轮 01:55 候选合图，第一行右侧</a></div></details></article>
+<article id="growth-imprint" data-verdict="画面相符">
+<div class="state-head"><h3>刻印记忆效果</h3><time>01:43</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>原片与实拍都从装备布局上方显示双列刻印说明，关闭恢复进入时的页签。左为团队技能、右为自身技能，均有彩色等阶徽记、属性图标及该英雄的数值。同区域图标、标题、说明的第99百分位亮度分别为 117/114/102（原片）和 117/113/105（R58）。莉莉贝的首阶为 B，分别提高暴击率和攻击力；实拍拉斯从 D 阶起显示两类生命值加成。</p><div id="compare-growth-imprint"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 左右两列都有开放型、自身刻印及分级数值。原片弹板下方的装备页整体压暗更多，底板顶部近黑。项目中弹板透出角色白衣，横分割线更亮，两列标题也更白。莉莉贝与拉斯的刻印等级和属性不同。旧包没有同状态单图。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/103.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/02-imprint.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-imprint.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-visual/growth-proof/ring-imprint-metrics.jpg" target="_blank" rel="noopener">刻印与白环同画幅测点</a><a href="../../.artifacts/hero-growth-review/reference/103.jpg" target="_blank" rel="noopener">原片 · 1260×580</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/02-imprint.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/compare-first.jpg" target="_blank" rel="noopener">最早候选的刻印双列，第二行右侧</a></div></details></article>
+<article id="growth-penguins" data-verdict="有差异">
+<div class="state-head"><h3>企鹅选择及升级预览</h3><time>02:04–02:13</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>02:04–02:13 企鹅选择与升级预览的界面已退回，现有材料、经验或选中机制按项目规则取值。 修后画面尚待实拍。11 月 30 日保留记录如下。拿起一只企鹅后，胸前显示橙色追加经验，经验条右端显示橙色 +13 徽章。材料栏显示本次使用量，左栏把战斗力和八项属性分开，底部显示刻印。两侧金色箭头可来回切换持有英雄，底部带金币框的绿色按钮显示实际费用。原片说明经验返还，项目实际达到上限后停止累积，信息栏依此显示。原片预计升两级，实测从 1 级预计升至 14 级。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-growth-penguins"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片在角色胸前显示橙色追加经验，经验条横跨腰部，右端标预升等级。项目三格企鹅与清空、升等、自动补满均可见，但经验数叠到白衣与剑上，没看见同样的长条和橙色角标。原片放了多只企鹅，实测只放一只；旧栏是本轮 02:37 零库存候选，能看到法阵的矩形边界。</p><div class="links"><a href="../../.artifacts/r58-visual/after/03-level-preview.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-penguins.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/penguin-preview.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/growth-ref-127.5.jpg" target="_blank" rel="noopener">原片 · 1232×600</a><a href="../../.artifacts/hero-growth-review/after/header-level.png" target="_blank" rel="noopener">本轮早期候选 · Unity · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/03-level-preview.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/reference/124.jpg" target="_blank" rel="noopener">原片尚未放入企鹅 02:04</a><a href="../../.artifacts/hero-growth-review/report-input/growth-ref-133.0.jpg" target="_blank" rel="noopener">原片第三格也已放入 02:13</a><a href="../../.artifacts/hero-growth-review/report-input/growth-ref-131.5.jpg" target="_blank" rel="noopener">原片法阵亮起 02:11.5</a></div></details></article>
+<article id="growth-level-result" data-verdict="有差异">
+<div class="state-head"><h3>企鹅升级结果</h3><time>02:16</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>02:16 企鹅升级结果页已退回，原版结果演出与其中的文字、边框需分别复核。 修后画面尚待实拍。11 月 30 日保留记录如下。首行蓝底上的升级前后数字均为橙色。原片 Lv.36 → Lv.40，实拍 Lv.1 → Lv.14；下方四行将原值、现值和金色上三角增量分开，底部材料按钮已隐藏。等级与增量来自各自玩家的投入。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-growth-level-result"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 结果都是横贯屏幕的深蓝板，左侧立绘，右侧列等级和四项属性。原片底板外的画面更暗，项目能看清前页的企鹅列表与下方绿色按钮。原片另有左下角成就提示，这次拉斯从 1 升到 14，未触发相同成就。最早候选只存有合图。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/136.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/04-level-success.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-level-result.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/penguin-result.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/reference/136.jpg" target="_blank" rel="noopener">原片 · 1260×580</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/04-level-success.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/compare-first.jpg" target="_blank" rel="noopener">最早候选合图，第四行右侧</a><a href="../../.artifacts/hero-growth-review/reference/level-success-frames.jpg" target="_blank" rel="noopener">原片结果淡入连续帧</a></div></details></article>
+<article id="growth-bloom-preview" data-verdict="有差异">
+<div class="state-head"><h3>用花升星预览</h3><time>02:38</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>02:38 花升星预览已退回，原先记录的材料规则及花托尺寸只覆盖个别节点。 修后画面尚待实拍。11 月 30 日保留记录如下。同一原花位由放射底光、金色五角框、左右横饰与八颗定向晶石组成。原片与实拍的金框中心 (1247,681)，尺寸均约 284×269 像素。花名下方两颗晶石取相同 27×27 区域，青色像素绿通道第 80 百分位在原片为 128/127，在 R58 为 126/127。原片紫色高阶花，本账号为白色下级花。中央显示 12/12，右栏表示扣 12 后余 108；实际费用取本关服务器配置。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-growth-bloom-preview"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片用最上级花，中央显示投入量 20/20，右栏另显示 28(-20)，不适用材料明显置暗。本次用下级花时中央是 120/12，右栏仍写现有 120，四个材料行的亮度接近。项目能显示三星升四星及上限 30→40，原片为五星升六星及 50→60。未找到此预览的独立修前帧。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/158.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/08-bloom-preview.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-bloom-preview.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-preview.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/reference/158.jpg" target="_blank" rel="noopener">原片 · 1260×580</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/08-bloom-preview.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/reference/bloom-162.6.jpg" target="_blank" rel="noopener">原片确认前特写 02:42.6</a></div></details></article>
+<article id="growth-bloom-flash" data-verdict="有差异">
+<div class="state-head"><h3>花托及人物背后的升星亮环</h3><time>02:42.90–02:43.25</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>以原片 02:42.767 的成功声对齐实拍。两者的雕花内盘向外展开、带圆点的细轨向内收拢，在 +0.49 秒重合。两种灵药和花均复用同一个金托、青色晶石和前景亮星。原片与实拍人物和花的品阶不同。按相同有效画幅缩至 1232×600，从上弧最外的白色像素拟合，原片半径 236.7、R58 236.8 像素；原片上/下亮度 254/92，R58 255/78。实拍下弧仍略偏冷、偏暗。已签名的 Windows R58 首轮花升星中，法阵正常收拢，但成功声后 +247、+385、+532 毫秒三张图的五角金框仍接近静态亮度，+783 毫秒才出现白金亮峰。换新账号并保持窗口前台复测，+243 毫秒有 5794/5879 个框像素达到白金阈值，+368 毫秒全部达到，+780 毫秒开始回落。飞翔与觉醒灵药两轮都可见早段金光。首轮的局部延迟未在前台复现。截图开销、窗口焦点与首次加载的影响尚不能单独判定。 本图为全程保持前台的复跑，第一次花光 +385ms 的前景与本图有差异，冷暖两组另附。</p><div id="compare-growth-bloom-flash"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 修前拉斯背后的法阵接近静止蓝色。修后整圈向外扫亮，中央花位也有金色光点。对照 02:43.25，原片上半圈接近白色且照亮身后空间，项目仍偏青，中央金花托也较难从拉斯白衣上辨认。修前栏为改动亮环时间轴前实际留存的同一角色升星操作。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/bloom-163.25.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/08b-bloom-rays.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-bloom-flash.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-visual/growth-proof/ring-imprint-metrics.jpg" target="_blank" rel="noopener">原片、R57 和 R58 的刻印与亮环测点</a><a href="../../.artifacts/r58-visual/growth-proof/native-promotion-sweep.gif" target="_blank" rel="noopener">按成功音效对齐的升星连续帧（左原片、右实拍）</a><a href="../../.artifacts/r58-visual/growth-proof/native-promotion-sweep.jpg" target="_blank" rel="noopener">内盘展开与外轨收拢的六个时点</a><a href="../../.artifacts/r58-visual/growth-proof/native-promotion-light-ab.jpg" target="_blank" rel="noopener">原片与三版实拍的盘纹局部光</a><a href="../../.artifacts/r58-visual/growth-proof/promotion-offering-frames.jpg" target="_blank" rel="noopener">花托从选材到成功亮帧</a><a href="../../.artifacts/r58-visual/growth-proof/promotion-offering-uses.jpg" target="_blank" rel="noopener">花升星与两种灵药共用的花托</a><a href="../../.artifacts/r58-verification/native/native-foreground.jpg" target="_blank" rel="noopener">已签名 Windows R58 首轮，升星金框迟亮</a><a href="../../.artifacts/r58-verification/native/native-foreground-warm.jpg" target="_blank" rel="noopener">同版本前台复跑，花与两种灵药的四个相位</a><a href="../../.artifacts/r58-verification/native/native-foreground-warm.json" target="_blank" rel="noopener">前台复跑的实时采样与白金像素数</a><a href="../../.artifacts/r58-visual/after/08a-bloom-flash.png" target="_blank" rel="noopener">白环起亮前的金光</a><a href="../../.artifacts/r58-visual/growth-proof/ring-imprint-metrics.json" target="_blank" rel="noopener">弧段与文本区域取样值</a><a href="../../.artifacts/r58-verification/native/hero-growth/growth/flower-light-366.png" target="_blank" rel="noopener">R58 首次实机运行 · 请求 +366ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth/growth/flower-light-777.png" target="_blank" rel="noopener">R58 首次实机运行 · 请求 +777ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-light-366.png" target="_blank" rel="noopener">R58 全程前台复跑 · 请求 +366ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-light-777.png" target="_blank" rel="noopener">R58 全程前台复跑 · 请求 +777ms（实际时刻见时序表）</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-light-489.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/reference/bloom-163.25.jpg" target="_blank" rel="noopener">原片 · 1304×600</a><a href="../../.artifacts/hero-growth-review/after/bloom-ring/before-08b-bloom-rays.png" target="_blank" rel="noopener">本轮修前实拍 · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/08b-bloom-rays.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/08a-bloom-flash.png" target="_blank" rel="noopener">修后第一时间帧</a><a href="../../.artifacts/hero-growth-review/reference/bloom-162.9.jpg" target="_blank" rel="noopener">原片较早时间帧</a><a href="../../.artifacts/hero-growth-review/after/bloom-ring/promotion-ring-comparison.jpg" target="_blank" rel="noopener">亮环修前/后连续帧</a></div></details></article>
+<article id="growth-bloom-result" data-verdict="有差异">
+<div class="state-head"><h3>花升星结果及最高等级</h3><time>02:45.5</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>12 月 1 日结果板外观已退回待复核。R58 标题及重点数字的笔画偏细，上下边框过亮且过厚。原片与实拍同为「升级成功」，亮墨覆盖约 4,270 和 3,011 像素，主边框亮度峰值约 71 和 150。 修后画面尚未验证。原片在成功声后约 1.31 秒首次显示横框，约 1.72 秒显示完整结果。R58 在 1.27 秒后开始专用 0.43 秒淡入。右侧青色横光在原片首个可见画面经过第 193 行，实拍为第 192 行（有效画面高 600 像素）。左上返回箭头与动作前的亮度比，在 +1.31、+1.43 秒原片分别为 0.73、0.41，实拍分别为 0.73、0.50。实拍横光稍偏蓝，星点的具体位置有差异。原片升星上限从 50 到 60，本账号从 30 到 40；两者均按当前英雄显示 +10。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-growth-bloom-result"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 最高等级条都在四项属性上方，均显示提升十级。原片 50→60 及增量更大更醒目，灰黑幕压住了前页。项目 30→40，右侧材料栏、角色与底部开始按钮仍能从幕下辨认。本次实耗 12 朵下级花、20,000 金币。没有旧包这项结果的独立截图。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/bloom-165.5.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/09-bloom-success.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-bloom-result.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/r58-visual/growth-proof/native-result-transition.jpg" target="_blank" rel="noopener">结果进入时按原录时间对齐的三个阶段</a><a href="../../.artifacts/r58-visual/growth-proof/growth-result-beam.jpg" target="_blank" rel="noopener">标题横光与青色星点的四个实际画面</a><a href="../../.artifacts/r58-visual/growth-proof/result-backdrop-luma.jpg" target="_blank" rel="noopener">返回箭头与另一处固定图形的遮暗进度</a><a href="../../.artifacts/r59-potion-review/result-baseline.jpg" target="_blank" rel="noopener">12 月 1 日 · 原片及 R58 六幅结果板</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-result.png" target="_blank" rel="noopener">R58 · Windows 前台复跑 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/reference/bloom-165.5.jpg" target="_blank" rel="noopener">原片 · 1304×600</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/09-bloom-success.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/three-growth-flows-final.xml" target="_blank" rel="noopener">三种实服操作回执</a></div></details></article>
+<article id="growth-awakening" data-verdict="按项目设计">
+<div class="state-head"><h3>觉醒星图与操作区</h3><time>02:55</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>在天秤座六个大节点、六颗路星与连线后方可见蓝绿星点和暗蓝星云。右侧保留灵药使用与逐阶觉醒两个按钮。按项目规则，前者在合资格条件下可用，后者禁用。原片焦点在第一节点，实测在第三节点，显示该节点的实际属性说明。</p><div id="compare-growth-awakening"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 两位英雄均为天秤座，主星连接形状可以直接对照。原片背景以较暗星点为主，底部可见灵药使用与觉醒两行。项目背景有大片亮蓝云层，右下只显示「觉醒的灵药」。原片焦点在左边第一节点，实测选中第三节点，不能用节点说明的行数判断还原程度。旧栏是本轮 02:37 同一星座的早期候选。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/175.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/05-awakening.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-awakening.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/hero-growth-review/reference/175.jpg" target="_blank" rel="noopener">原片 · 1260×580</a><a href="../../.artifacts/hero-growth-review/after/header-awakening.png" target="_blank" rel="noopener">本轮早期候选 · Unity · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/05-awakening.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"></div></details></article>
+<article id="growth-skill" data-verdict="有差异">
+<div class="state-head"><h3>技能强化页</h3><time>03:14</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>03:14 技能强化页已退回，技能边框与选中状态、说明与强化层次、费用和按钮均待修后对照。 修后画面尚待实拍。11 月 30 日保留记录如下。技能说明与费用表由右上深色小按钮切换，三枚技能图标与底部材料、强化按钮的位置可对照。原片莉莉贝显示带冷却的技能，拉斯本次选中无冷却的第一技能。</p><div id="compare-growth-skill"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 两边都有三枚技能图标、技能说明、材料与底部强化按钮。原片切页开关是右上角一个深色小圆钮；项目显示更大的白色双箭头。原片莉莉贝展示有冷却回合的技能，项目拉斯选中第一技能，名称、冷却和价格不能直接对照。旧栏为本轮 02:37 候选，其人物身后的法阵有矩形边缘。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/194.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/06-skill-upgrade.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-skill.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/hero-growth-review/reference/194.jpg" target="_blank" rel="noopener">原片 · 1260×580</a><a href="../../.artifacts/hero-growth-review/after/header-skill.png" target="_blank" rel="noopener">本轮早期候选 · Unity · 2464×1200</a><a href="../../.artifacts/hero-growth-review/after/06-skill-upgrade.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"></div></details></article>
+<article id="growth-skill-costs" data-verdict="按项目设计">
+<div class="state-head"><h3>展开技能逐阶强化效果与花费</h3><time>03:16.5</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>五阶强化各显示效果及消耗，末行 +5 与金币均位于分隔线上方。项目按既定规则只消耗魔罗戈拉和金币，原片的额外催化剂不纳入本项目。</p><div id="compare-growth-skill-costs"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片最后一行下面留有单独的横线。项目底部横线穿过 +5、提升量和两枚费用图标。两边都有五行；项目按既定规则只显示魔罗戈拉和金币。原片为莉莉贝第三技能，实测为拉斯第一技能。早期没有单帧留存，右侧合图可看到当时的纯文字清单。</p><div class="links"><a href="../../.artifacts/hero-growth-review/reference/196.5.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-visual/after/07-skill-costs.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/growth-proof/growth-skill-costs.jpg" target="_blank" rel="noopener">原片、R57 与 R58 同比例对照</a><a href="../../.artifacts/hero-growth-review/reference/196.5.jpg" target="_blank" rel="noopener">原片 · 1600×736</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/07-skill-costs.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/compare-second.jpg" target="_blank" rel="noopener">本轮早期清单，最后一行右侧</a><a href="../../.artifacts/hero-growth-review/report-input/growth-ref-195.5.jpg" target="_blank" rel="noopener">原片切换过程 03:15.5</a></div></details></article>
+<article id="growth-skill-commit" data-verdict="证据不足">
+<div class="state-head"><h3>技能强化成功闪光和确认声</h3><time>03:05–03:20</time><span class="status" data-kind="证据不足">证据不足</span></div>
+<p>项目回包后所选技能升至 +1，可见青色闪光。用例验证拒绝时无成功声、恢复会话重试后只播放一次。原片 03:05–03:20 仅切换技能与费用表，缺少原版提交成功后可直接对比的画面或音轨。</p><div id="compare-growth-skill-commit"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片在三个技能和费用表间切换，未提交强化，无法从这段录屏判定成功闪光和确认声是否相同。实测在有效回执后技能升至 +1，第一枚技能图标发出青白闪光；会话失效时未触发成功声，恢复有效会话后仅触发一次。声音按用户要求采用通用确认音。</p><div class="links"><a href="../../.artifacts/r58-visual/after/07a-skill-confirm.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/reference/skill-confirm-evidence.jpg" target="_blank" rel="noopener">原片切换技能和费用表</a><a href="../../Assets/Game/Common/Res/Sounds/UiAccept.wav" target="_blank" rel="noopener">项目使用的确认音</a><span class="quiet">缺同状态原片</span><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/07a-skill-confirm.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/reference/skill-confirm-evidence.jpg" target="_blank" rel="noopener">录屏内三技能切换与花费展开</a><a href="../../Assets/Game/Common/Res/Sounds/UiAccept.wav" target="_blank" rel="noopener">项目确认声音源</a><a href="../../.artifacts/hero-growth-review/after/three-growth-flows-final.xml" target="_blank" rel="noopener">隔离服实际客户端回执</a></div></details></article>
+<article id="growth-audio" data-verdict="证据不足">
+<div class="state-head"><h3>进入养成、企鹅升级与花升星声音</h3><time>01:56.176、02:14.437、02:24.634、02:42.767</time><span class="status" data-kind="证据不足">证据不足</span></div>
+<p>录屏的开页声、企鹅与花成功声有音源对齐样本，图形测试检测到成功播放。本项缺少 R58 Windows 播放器同操作的独立录音，无法实测扬声器端音量和混音。</p><div id="compare-growth-audio"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 录屏的开页与成功声分别能和 UpgradeEnter、HeroLevelUp 的源音对齐；花升星的 Unity 回执也实际检测到了播放对象。可播放录屏与源音的对照片段。现有材料没有最终 R56 播放器独立录制的同状态音轨，无法据此验收扬声器输出的音量、叠音及与画面的同步。</p><div class="links"><a href="../../.artifacts/hero-growth-review/audio/matched-events.mp3" target="_blank" rel="noopener">可试听的原片与音源对照</a><a href="../../Assets/Game/Modules/Home/Res/Sounds/Growth/UpgradeEnter.wav" target="_blank" rel="noopener">开页声音源</a><a href="../../Assets/Game/Modules/Home/Res/Sounds/Growth/HeroLevelUp.wav" target="_blank" rel="noopener">成功声音源</a><span class="quiet">缺同状态原片</span><span class="quiet">缺同状态修前截图</span><span class="quiet">缺同状态 R56 截图</span></div><div class="links"><a href="../../.artifacts/hero-growth-review/audio/matched-events.mp3" target="_blank" rel="noopener">录屏与两段素材对照音频</a><a href="../../Assets/Game/Modules/Home/Res/Sounds/Growth/UpgradeEnter.wav" target="_blank" rel="noopener">开页声音源</a><a href="../../Assets/Game/Modules/Home/Res/Sounds/Growth/HeroLevelUp.wav" target="_blank" rel="noopener">升等和花升星声音源</a><a href="../../.artifacts/hero-growth-review/audio/pairs.json" target="_blank" rel="noopener">波形对齐时刻与相关值</a><a href="../../Tools/HeroGrowth/GrowthAudio.json" target="_blank" rel="noopener">原始事件名和音频哈希</a></div></details></article></section><section id="header" class="cases"><h2>主页与顶栏 <small>10 项</small></h2><article id="header-home" data-verdict="画面相符">
+<div class="state-head"><h3>主页资源与快捷入口</h3><time>11/30　00:00</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>主页左侧显示头像和昵称，右侧依次显示资源、通知、背包、邮件、频道和菜单。此图来自图形模式正常导航，红点与余额取自当前测试账号。</p><div id="compare-header-home"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 头像与名称在左，战旗、体力、天空石和五个快捷入口在右。两边的账号等级、余额和角标数量不同。这张图来自 2464×1200 的 Unity 运行画面；Windows 母包的主页采集未得到有效画面。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-home.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-home.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/hero-growth-review/report-input/hb-home-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><a href="../../.artifacts/hero-growth-review/report-input/hb-home-prior.jpg" target="_blank" rel="noopener">本轮修前实拍 · 2464×125</a><a href="../../.artifacts/hero-growth-review/report-input/hb-home-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-home.png" target="_blank" rel="noopener">Unity 正常入口全屏</a></div></details></article>
+<article id="header-home-nickname" data-verdict="画面相符">
+<div class="state-head"><h3>主页昵称描边</h3><time>11/30　00:00</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>在同一有效画幅显示原片昵称「一只小守望」。修前末笔和金按钮相差约 4–6 像素，缩紧字距后同字白色笔画与黑边对齐。Rank.70 使用原作的两张橙色数字图，描边和原来的 Rank. 前缀一并可见。昵称局部叠图和完整画面均可打开。</p><div id="compare-header-home-nickname"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 修前在亮背景上只有白字。修后已经出现完整黑边，拉近观察，项目字身更细长、字边更硬，原片白色笔画更厚。三图昵称不同，字形轮廓不能逐字套合。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-name-region.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/after/home/home-recorded-nickname.png" target="_blank" rel="noopener">R58 同名全屏，2464×1200</a><a href="../../.artifacts/r58-header-battle/nickname-compare-r58.jpg" target="_blank" rel="noopener">原片、R56、R58 名牌局部</a><a href="../../.artifacts/hero-growth-review/report-input/hb-name-source.jpg" target="_blank" rel="noopener">原片 · 810×116</a><a href="../../.artifacts/hero-growth-review/report-input/hb-name-old.jpg" target="_blank" rel="noopener">本轮修前实拍 · 810×116</a><a href="../../.artifacts/hero-growth-review/report-input/hb-name-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 810×116</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-home-name-zoom.png" target="_blank" rel="noopener">三个版本的相同区域放大</a></div></details></article>
+<article id="header-bag" data-verdict="画面相符">
+<div class="state-head"><h3>背包通用顶栏</h3><time>11/30　00:06</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>金币、天空石及五个快捷入口的次序和可用状态与原片相符。原片停在装备分类，图形用例从英雄背包进入。 R58 Windows 背包的道具分类，顶栏来自完整运行帧。</p><div id="compare-header-bag"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 金币和天空石在右，通知、邮件和菜单为暗态，背包与频道入口为亮态。录像中的红点属于另一账号。原片停在装备分类，Unity 顶栏来自英雄背包；母包的两张实拍可补验不同分类在 1920×1080 下的布局。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-bag.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-bag.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-inventory.png" target="_blank" rel="noopener">R58 Windows 播放器完整帧</a><a href="../../.artifacts/r58-verification/native/report-media/header-bag.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/hb-bag-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-bag-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-bag.png" target="_blank" rel="noopener">Unity 正常入口全屏</a><a href="../../.artifacts/hero-growth-review/report-input/hb-ref-full-6.jpg" target="_blank" rel="noopener">原片完整装备页</a><a href="../../.artifacts/r56-verification/native-original/bag-equipment-tabs.png" target="_blank" rel="noopener">R56 Windows 母包 · 装备背包</a><a href="../../.artifacts/r56-verification/native-original/bag-hero-tabs.png" target="_blank" rel="noopener">R56 Windows 母包 · 英雄背包</a></div></details></article>
+<article id="header-artifacts" data-verdict="画面相符">
+<div class="state-head"><h3>神器背包顶栏</h3><time>11/30　00:18</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>神器分类在金币前增加知识粉末，天空石仍在金币右侧。图标与间距在相同有效画幅下可比，数额来自测试账号。</p><div id="compare-header-artifacts"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 粉色知识粉末位于金币之前，其后是天空石和同组快捷入口。候选图的粉末余额为 0，原片为 233。Windows 补拍停在英雄和装备分类，神器页的依据为 Unity。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-artifacts.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-artifacts.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/hero-growth-review/report-input/hb-artifacts-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-artifacts-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-artifacts.png" target="_blank" rel="noopener">Unity 正常入口全屏</a><a href="../../.artifacts/hero-growth-review/report-input/hb-ref-full-18.jpg" target="_blank" rel="noopener">原片完整神器页</a></div></details></article>
+<article id="header-hero" data-verdict="画面相符">
+<div class="state-head"><h3>英雄资料顶栏</h3><time>11/30　01:38</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>从实际导航选中英雄后，标题、帮助图标、体力、金币、天空石及快捷入口依序显示。测试为拉斯，原片为莉莉贝。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-header-hero"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 英雄姓名、帮助按钮和体力、金币、天空石、快捷入口的顺序相符。原片为莉莉贝，项目正常入口选中拉斯；帮助图标随标题宽度移动。独立养成用例中未注入的账号余额显示横线。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-hero.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-hero.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/hero-overview.png" target="_blank" rel="noopener">R58 Windows 播放器完整帧</a><a href="../../.artifacts/r58-verification/native/report-media/header-hero.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/hb-hero-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-hero-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-hero.png" target="_blank" rel="noopener">Unity 正常入口全屏</a><a href="../../.artifacts/hero-growth-review/report-input/hb-hero-latest.jpg" target="_blank" rel="noopener">本轮独立养成用例的顶栏</a></div></details></article>
+<article id="header-level" data-verdict="画面相符">
+<div class="state-head"><h3>选择升级材料时的顶栏</h3><time>11/30　01:57</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>选择升级材料时仍显示英雄姓名、帮助、体力、金币、天空石和频道按钮，通知、背包、邮件、菜单转为暗态。 R58 Windows 正常页面，2464×1200；隔离账户的拉斯与原片角色不同。</p><div id="compare-header-level"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 同样保留姓名、帮助、体力、金币、天空石；通知、背包、邮件和菜单压暗，频道入口仍亮。正常入口取证的资源数可读。后续养成夹具画面只接实际用到的余额。 早轮全屏图中心的方形法阵已在后续养成画面中修正。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-level.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-level.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/penguin-preview.png" target="_blank" rel="noopener">R58 Windows 播放器完整帧</a><a href="../../.artifacts/r58-verification/native/report-media/header-level.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/hb-level-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-level-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-level.png" target="_blank" rel="noopener">早轮 Unity 完整窗口 · 仅作此处顶栏依据</a><a href="../../.artifacts/hero-growth-review/report-input/hb-level-latest.jpg" target="_blank" rel="noopener">最终养成截图顶部</a></div></details></article>
+<article id="header-awakening" data-verdict="画面相符">
+<div class="state-head"><h3>觉醒页顶栏</h3><time>11/30　02:54</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>觉醒页资源、频道及四个暗态按钮位置与原片相符。不同角色采用各自星座背景。</p><div id="compare-header-awakening"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 体力、金币、天空石及快捷图标的顺序和明暗与参考一致，星座和账号余额由角色、账户决定。正常入口与独立养成用例的背景位置与数字不同。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-awakening.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-awakening.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/hero-growth-review/report-input/hb-awakening-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-awakening-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-awakening.png" target="_blank" rel="noopener">Unity 正常入口全屏</a><a href="../../.artifacts/hero-growth-review/report-input/hb-awakening-latest.jpg" target="_blank" rel="noopener">最终觉醒截图顶部</a></div></details></article>
+<article id="header-skill" data-verdict="按项目设计">
+<div class="state-head"><h3>技能强化材料顶栏</h3><time>11/30　03:09</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>项目技能加点只收魔罗戈拉和金币。顶栏按此费用展示魔罗戈拉、金币和天空石；原片中另有催化剂。</p><div id="compare-header-skill"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原作在金币之前列出多种材料。项目按已确定的费用规则展示魔罗戈拉和金币，并保留天空石；材料列数可见减少。原片底部的其他道具不构成项目技能收费要求。 早轮全屏图中心的方形法阵已在后续养成画面中修正。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-skill.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-skill.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/hero-growth-review/report-input/hb-skill-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-skill-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-skill.png" target="_blank" rel="noopener">早轮 Unity 完整窗口 · 仅作此处顶栏依据</a><a href="../../.artifacts/hero-growth-review/report-input/hb-skill-latest.jpg" target="_blank" rel="noopener">最终技能实操的顶栏</a></div></details></article>
+<article id="header-tower" data-verdict="画面相符">
+<div class="state-head"><h3>普通竞技场顶栏</h3><time>11/30　03:54</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>战旗、征服点、金币、天空石和五个快捷入口依次排列，战旗上限为暗色。中部采用项目的固定关卡列表。 R58 Windows 实机；中间为项目的固定关卡。</p><div id="compare-header-tower"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 战旗、征服点、金币、天空石与右侧入口顺序相同，旗帜分母压暗可辨。原作此刻在 NPC 对战，项目当前是首关固定挑战，故此处只比较顶栏。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-tower.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-tower.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/r58-verification/native/battles/win/00a-opponents.png" target="_blank" rel="noopener">R58 Windows 播放器完整帧</a><a href="../../.artifacts/r58-verification/native/report-media/header-tower.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/hb-tower-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-tower-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-tower.png" target="_blank" rel="noopener">Unity 正常入口全屏</a><a href="../../.artifacts/hero-growth-review/report-input/hb-ref-full-234.jpg" target="_blank" rel="noopener">原片完整 NPC 列表</a></div></details></article>
+<article id="header-world-arena" data-verdict="画面相符">
+<div class="state-head"><h3>世界竞技场顶栏</h3><time>11/30　03:48</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>同画幅测量，世界竞技场标题原片为 199×40 像素，R58 为 200×38 像素，左上角相差 1 像素。帮助、金币、天空石和五项快捷入口的位置已对齐。项目画面位于模拟战目录，原片位于排名战。</p><div id="compare-header-world-arena"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 左侧世界竞技场、帮助以及右侧金币、天空石、快捷入口齐全。原片处于排名战殿堂，项目截图处于模拟战房间目录，两者正中央背景与选中的子页不同。</p><div class="links"><a href="../../.artifacts/r58-header-battle/final-header-world-arena.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-visual/after/header-world-arena.png" target="_blank" rel="noopener">R58 图形模式完整画面</a><a href="../../.artifacts/r58-header-battle/header-measure.jpg" target="_blank" rel="noopener">九页顶栏同倍率对照</a><a href="../../.artifacts/hero-growth-review/report-input/hb-world-arena-source.jpg" target="_blank" rel="noopener">原片 · 2464×124</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-world-arena-after.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×125</a></div><div class="links"><a href="../../.artifacts/hero-growth-review/after/header-world-arena.png" target="_blank" rel="noopener">Unity 正常入口全屏</a><a href="../../.artifacts/hero-growth-review/report-input/hb-ref-full-228.jpg" target="_blank" rel="noopener">原片完整排名战页面</a></div></details></article></section><section id="battle" class="cases"><h2>竞技场与战斗统计 <small>8 项</small></h2><article id="arena-stages" data-verdict="按项目设计">
+<div class="state-head"><h3>竞技场固定关卡列表</h3><time>11/30　03:54</time><span class="status" data-kind="按项目设计">按项目设计</span></div>
+<p>可见当前关卡选中、固定阵容和三个侧栏入口。原片使用 NPC 对手目录。项目按需求保留竞技场、模拟战和对战记录，并按关卡进度开放挑战。 R58 Windows 实机；中间为项目的固定关卡。</p><div id="compare-arena-stages"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片是原作 NPC 对战，每行四人，侧栏含排名、荣誉殿堂等。R56 右侧为竞技场、模拟战、对战记录，前三关各显示两名防守英雄、选中行和查看阵容按钮，符合项目爬塔设计。R55 修前图停在第 55 关，不对应相同关卡。</p><div class="links"><a href="../../.artifacts/r58-visual/after/header-tower.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-verification/native/battles/win/00a-opponents.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/hero-growth-review/report-input/hb-ref-full-234.jpg" target="_blank" rel="noopener">原片 · 985×480</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/after/header-tower.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 2464×1200</a></div><div class="links"><a href="../../.artifacts/r55-verification/formation/01-tower-stage-55.png" target="_blank" rel="noopener">R55 第 55 关 · 仅作旧列表参考</a></div></details></article>
+<article id="arena-data-evidence" data-verdict="证据不足">
+<div class="state-head"><h3>百关防守与装备样本</h3><time>2020 前百／2026 近期阵容</time><span class="status" data-kind="证据不足">证据不足</span></div>
+<p>历史竞技场阵容榜与近期公开防守画面支持阵容参考。对手的逐件装备和百关实战胜率仍缺少逐关可见的原始记录；关卡数值是项目设计。</p><div id="compare-arena-data-evidence"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 公开的 5,143 分红方画面可以辨认四个站位；8 月图明确属于 Rookie Arena。画面没有列出对手逐件装备，也不能证明本项目百关的实战胜率。历史榜、匿名装备样本与项目关卡配置是不同证据。</p><div class="links"><a href="../../.artifacts/arena-defense-design/arena-2026-10-28-preview.jpg" target="_blank" rel="noopener">近期实机阵容</a><a href="../../.artifacts/arena-defense-design/arena-2026-10-28-preview.jpg" target="_blank" rel="noopener">公开防守实拍 · 369×470</a><span class="quiet">缺同状态修前截图</span><span class="quiet">缺同状态 R56 截图</span></div><div class="links"><a href="../../.artifacts/arena-defense-design/arena-2026-08-04-preview.png" target="_blank" rel="noopener">2026-08-04 公开新手竞技场画面</a></div></details></article>
+<article id="battle-stat-opening" data-verdict="画面相符">
+<div class="state-head"><h3>胜利后打开战斗统计</h3><time>11/28　05:03.336–05:03.625</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>原片 05:03.418 开始显出统计空框，05:03.665 首列出现，05:04.199 八列就位。R58 连续帧先显示空框，随后头像滑入、柱条上升。底层徽记随之变暗。中间帧以快速采样尺寸导出，最终图为同原片有效画幅的 2464×1200。</p><div id="compare-battle-stat-opening"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 修前点击后首帧即显示整板。修后能看见胜利徽记逐渐被统计板接替，截到的中间帧为 72%、90%。原片在开板末段先露出空统计框，修后中间帧已出现角色与图表；原片为暗色殿堂，Unity 为草地实战场景。</p><div class="links"><a href="../../.artifacts/r58-header-battle/after/battle/opening-05-100.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/open.jpg" target="_blank" rel="noopener">原片连续 30 帧及时间</a><a href="../../.artifacts/r58-header-battle/opening-final.jpg" target="_blank" rel="noopener">打开统计的 R58 连续帧</a><a href="../../.artifacts/battle-result-fade/reference/statistics-opening.jpg" target="_blank" rel="noopener">原片 · 1536×398</a><a href="../../.artifacts/battle-result-fade/qa/before/frames/Open-00.png" target="_blank" rel="noopener">修前实拍 · 1920×1080</a><a href="../../.artifacts/hero-growth-review/report-input/hb-stat-opening.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 1360×216</a></div><div class="links"><a href="../../.artifacts/battle-result-fade/qa/statistics-fade.gif" target="_blank" rel="noopener">完整 Unity 开关动图</a></div></details></article>
+<article id="battle-stat-closing" data-verdict="画面相符">
+<div class="state-head"><h3>收回战斗统计</h3><time>11/28　05:08.805–05:09.093</time><span class="status" data-kind="画面相符">画面相符</span></div>
+<p>R58 的离场帧依次出现 100%、45%、34%、26%、18%、11%、6%、2%、0% 的统计窗显示强度，底层胜利徽记恢复。原片 05:08.805 至 05:09.093 显示相同的交接。截图使用草地战场，原片为殿堂。</p><div id="compare-battle-stat-closing"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 原片可见统计图淡去、下层胜利徽记逐渐恢复。修后连续帧经过 63%、33% 到 0%，可看见同一交接。项目镜头使用草地、原片为殿堂，整幅场景亮度不能横向比较；修前没有独立的关闭中间帧。</p><div class="links"><a href="../../.artifacts/r58-header-battle/after/battle/closing-02-034.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/closing-final.jpg" target="_blank" rel="noopener">R58 连续离场帧</a><a href="../../.artifacts/battle-result-fade/reference/statistics-closing.jpg" target="_blank" rel="noopener">原片离场帧及播放时间</a><a href="../../.artifacts/battle-result-fade/reference/statistics-closing.jpg" target="_blank" rel="noopener">原片 · 1536×398</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/hero-growth-review/report-input/hb-stat-closing.jpg" target="_blank" rel="noopener">R56 · Unity 图形模式 · 1360×216</a></div><div class="links"><a href="../../.artifacts/battle-result-fade/reference/statistics-reopen.jpg" target="_blank" rel="noopener">原片再次打开</a><a href="../../.artifacts/battle-result-fade/reference/statistics-close-again.jpg" target="_blank" rel="noopener">原片再次关闭</a></div></details></article>
+<article id="battle-stat-tab-0" data-verdict="有差异">
+<div class="state-head"><h3>战斗统计 · 全体</h3><time>11/28　05:04.5</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>11 月 28 日录像 05:04.5 的 MVP 背景与当前页有差异，用户还指出大面板按下时出现了不应有的反馈。 修后画面尚待实拍。11 月 30 日保留记录如下。原片有效画幅和项目均为 2464×1200。已对照双柱、双阵营及 MVP、上下分区、框边和头像中心。草地测试场景与殿堂原片的徽章底光位置略有不同。柱高和比例反映两场对局各自的贡献。 R58 Windows 实机，第1关胜利；另附同版本正常失败和开场落败的对应实机画面。</p><div id="compare-battle-stat-tab-0"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 八个头像、蓝红阵营、选中页签及下方百分比同向排列。参考视频含左侧黑边、有效画面更宽；项目为 1920×1080 的草地测试对局，统计框在屏幕所占宽度更大。项目测试将多数计数集中到单一英雄，不能据此比较原作八人柱高。</p><div class="links"><a href="../../.artifacts/battle-result-stat/reference-304.5.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-header-battle/after/battle/Statistics-0.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/statistics-compare-r58.jpg" target="_blank" rel="noopener">三页原片与修后等比并排</a><a href="../../.artifacts/r58-verification/native/battles/loss/04-statistics.png" target="_blank" rel="noopener">R58 Windows · 正常战败</a><a href="../../.artifacts/r58-verification/native/battles/opening-loss/04-statistics.png" target="_blank" rel="noopener">R58 Windows · 开场战败</a><a href="../../.artifacts/r58-verification/native/battles/win/04-statistics.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/battle-result-stat/reference-304.5.jpg" target="_blank" rel="noopener">原片 · 2608×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/battle-result-fade/qa/final/frames/Statistics-0.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 1920×1080</a></div><div class="links"></div></details></article>
+<article id="battle-stat-tab-1" data-verdict="有差异">
+<div class="state-head"><h3>战斗统计 · 伤害量和恢复量</h3><time>11/28　05:05.6</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>统计页与其他分页共用 MVP 背景和大型面板，其外观及按压反馈在 12 月 1 日退回。 修后画面尚待实拍。11 月 30 日保留记录如下。原片有效画幅和项目均为 2464×1200。已对照伤害量、承受伤害和治疗量、上下分区、框边和头像中心。草地测试场景与殿堂原片的徽章底光位置略有不同。柱高和比例反映两场对局各自的贡献。 R58 Windows 实机，第1关胜利；另附同版本正常失败和开场落败的对应实机画面。</p><div id="compare-battle-stat-tab-1"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 八个头像、蓝红阵营、选中页签及下方百分比同向排列。参考视频含左侧黑边、有效画面更宽；项目为 1920×1080 的草地测试对局，统计框在屏幕所占宽度更大。项目测试将多数计数集中到单一英雄，不能据此比较原作八人柱高。</p><div class="links"><a href="../../.artifacts/battle-result-stat/reference-305.6.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-header-battle/after/battle/Statistics-1.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/statistics-compare-r58.jpg" target="_blank" rel="noopener">三页原片与修后等比并排</a><a href="../../.artifacts/r58-verification/native/battles/loss/04a-statistics-amounts.png" target="_blank" rel="noopener">R58 Windows · 正常战败</a><a href="../../.artifacts/r58-verification/native/battles/opening-loss/04a-statistics-amounts.png" target="_blank" rel="noopener">R58 Windows · 开场战败</a><a href="../../.artifacts/r58-verification/native/battles/win/04a-statistics-amounts.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/battle-result-stat/reference-305.6.jpg" target="_blank" rel="noopener">原片 · 2608×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/battle-result-fade/qa/final/frames/Statistics-1.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 1920×1080</a></div><div class="links"></div></details></article>
+<article id="battle-stat-tab-2" data-verdict="有差异">
+<div class="state-head"><h3>战斗统计 · 战斗支援</h3><time>11/28　05:07.4</time><span class="status" data-kind="有差异">有差异</span></div>
+<p>统计页与其他分页共用 MVP 背景和大型面板，其外观及按压反馈在 12 月 1 日退回。 修后画面尚待实拍。11 月 30 日保留记录如下。原片有效画幅和项目均为 2464×1200。已对照多项战斗支援、当前页签和击杀标志、上下分区、框边和头像中心。草地测试场景与殿堂原片的徽章底光位置略有不同。柱高和比例反映两场对局各自的贡献。 R58 Windows 实机，第1关胜利；另附同版本正常失败和开场落败的对应实机画面。</p><div id="compare-battle-stat-tab-2"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 八个头像、蓝红阵营、选中页签及下方百分比同向排列。参考视频含左侧黑边、有效画面更宽；项目为 1920×1080 的草地测试对局，统计框在屏幕所占宽度更大。项目测试将多数计数集中到单一英雄，不能据此比较原作八人柱高。</p><div class="links"><a href="../../.artifacts/battle-result-stat/reference-307.4.jpg" target="_blank" rel="noopener">原片未裁剪单帧</a><a href="../../.artifacts/r58-header-battle/after/battle/Statistics-2.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/statistics-compare-r58.jpg" target="_blank" rel="noopener">三页原片与修后等比并排</a><a href="../../.artifacts/r58-verification/native/battles/loss/04b-statistics-support.png" target="_blank" rel="noopener">R58 Windows · 正常战败</a><a href="../../.artifacts/r58-verification/native/battles/opening-loss/04b-statistics-support.png" target="_blank" rel="noopener">R58 Windows · 开场战败</a><a href="../../.artifacts/r58-verification/native/battles/win/04b-statistics-support.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><a href="../../.artifacts/battle-result-stat/reference-307.4.jpg" target="_blank" rel="noopener">原片 · 2608×1200</a><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/battle-result-fade/qa/final/frames/Statistics-2.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 1920×1080</a></div><div class="links"></div></details></article>
+<article id="battle-result-variants" data-verdict="证据不足">
+<div class="state-head"><h3>负局与平局的结算入口</h3><time>11/28　05:03 前后仅见胜局</time><span class="status" data-kind="证据不足">证据不足</span></div>
+<p>本轮负局和平局均有独立图形实拍。该段原片只展示胜局，负局和平局缺少同状态原作画面。 R58 Windows 实机，第1关胜利；另附同版本正常失败和开场落败的对应实机画面。</p><div id="compare-battle-result-variants"></div>
+<details><summary>原图、局部与证据缺口</summary><p>R56 复核记录 · 项目负局图有紫色 DEFEAT，平局图有统计和确认入口，本帧没有胜负徽记。该段原片只有胜利，无法判断负局、平局与原版的逐帧一致程度。</p><div class="links"><a href="../../.artifacts/r58-header-battle/after/battle/EnemyVictory.png" target="_blank" rel="noopener">R58 · Unity 图形模式 · 原尺寸</a><a href="../../.artifacts/r58-header-battle/after/battle/Draw.png" target="_blank" rel="noopener">R58 平局</a><a href="../../.artifacts/r58-header-battle/after/battle/AllyVictory.png" target="_blank" rel="noopener">R58 胜局</a><a href="../../.artifacts/r58-verification/native/battles/loss/03-loss.png" target="_blank" rel="noopener">R58 Windows · 正常战败</a><a href="../../.artifacts/r58-verification/native/battles/opening-loss/03-opening-loss.png" target="_blank" rel="noopener">R58 Windows · 开场战败</a><a href="../../.artifacts/r58-verification/native/battles/win/03-win.png" target="_blank" rel="noopener">R58 · Windows 播放器 · 原尺寸</a><span class="quiet">缺同状态原片</span><span class="quiet">缺同状态修前截图</span><a href="../../.artifacts/battle-result-fade/qa/final/frames/EnemyVictory.png" target="_blank" rel="noopener">R56 · Unity 图形模式 · 1920×1080</a></div><div class="links"><a href="../../.artifacts/battle-result-fade/qa/final/frames/Draw.png" target="_blank" rel="noopener">Unity 平局实拍</a><a href="../../.artifacts/battle-result-fade/qa/final/frames/AllyVictory.png" target="_blank" rel="noopener">Unity 胜局实拍</a></div></details></article></section>
+<section class="block" id="sound"><h2>声音与动效</h2><p>下列音源为两版共用。R58 的演出截图与时序记录见上方各状态。</p><p>原片 02:14.437、02:24.634 的企鹅升级与 02:42.767 的花升星，均匹配工程中的成功音。技能页在原片中只展示费用，按用户确认，R56 强化成功后播放通用确认音。可试听下列文件。此处没有 Windows 播放器的系统回录，音量与混音听感仍待同设备复核。</p><div class="audio-row"><div><strong>录像片段与对应素材拼接</strong><audio preload="none" controls src="../../.artifacts/hero-growth-review/audio/matched-events.mp3"></audio></div><div><strong>工程原声 · 升级与升星</strong><audio preload="none" controls src="../../Assets/Game/Modules/Home/Res/Sounds/Growth/HeroLevelUp.wav"></audio></div><div><strong>工程原声 · 强化成功确认</strong><audio preload="none" controls src="../../Assets/Game/Common/Res/Sounds/UiAccept.wav"></audio></div></div>
+<p><a href="../../.artifacts/hero-growth-review/after/bloom-ring/promotion-ring-comparison.jpg" target="_blank" rel="noopener">升星亮环的原片、修前和修后</a>　<a href="../../.artifacts/battle-result-fade/qa/statistics-fade.gif" target="_blank" rel="noopener">战后统计打开与关闭的连续帧</a></p></section>
+<section class="block" id="proof"><h2>验收依据</h2><h3>R58 的图形验证与发布状态</h3>
+<p>R58 已签名归档并切换原试玩服务；以下图形模式实拍与 Windows 运行证据分别标注，不以打包成功替代玩法验收。源码为 <code>b3e048b53040f60a687c3459711e0df1beec1cda</code>，构建 <code>bfe9d2edf9ef4d8790ff3d7c3b0d5fdc</code>，继续复用 R52 / Windows 0.1.28。完整包含 165 项、110 个签名资源，共 2,489,620,198 字节，SHA-256 <code>7e5213d9c61bad35a6ed848e050b5f920c4551224b13a1878a599c7dcd258020</code>。<a href="../../.artifacts/windows-r58/AstralOath-R58-Windows.zip">R58 完整 ZIP</a> · <a href="../../.artifacts/windows-r58/archive.json">归档与哈希</a> · <a href="../../.artifacts/windows-r52/%E7%8B%AC%E7%AB%8B%E8%AF%95%E7%8E%A9.cmd">原试玩入口</a> · <a href="../../.artifacts/arena-r58/r58-inplace-upgrade.json">R58 激活与 73 表数据保持</a>。Windows 已实际安装、在下一进程加载并执行养成与战斗；冷暖差异和具体通过范围见下方原生记录。</p>
+<ul>
+<li>花托首次嵌入后执行 8 项图形测试，5 项通过、3 项失败。两项报告花位坐标无效，另一项报告窗口关闭后访问了已销毁的绑定。生成器先设有效尺寸再计算比例，同时修正用药请求跨窗口关闭时的收尾。相同 8 项复跑全部通过；预制用例另查两个实例下子节点的坐标与尺寸。<a href="../../.artifacts/r58-visual/offering-final-r58.xml">首次失败回执</a> · <a href="../../.artifacts/r58-visual/offering-geometry-final-r58.xml">几何修正后 8/8</a> · <a href="../../Assets/Game/Tests/PlayMode/HeroInventoryOnlineTests.Growth.cs">预制实例及有限数值断言，第 25–31 行</a></li>
+<li>修订前景光后，背包两药、英雄养成、顶栏与战后统计等 8 项图形流程全部通过。换回原生双环入场后，普通花升星和两药定向复跑 2 项通过。这两次是结果淡入改动前的回执。<a href="../../.artifacts/r58-visual/foreground-final-r58.xml">前景光修正后 8/8</a> · <a href="../../.artifacts/r58-visual/intro-final-r58.xml">原生入场复跑 2/2</a></li>
+<li>结果板首次加入渐显后缺少 <code>CanvasGroup</code>，完整回归 4 项通过、4 项失败。修复绑定时补齐组件，21:10 再跑同组 8 项全部通过，包含英雄养成、两药选人和确认返回、主页与背包顶栏、战后统计。<a href="../../.artifacts/r58-visual/visual-final-r58.xml">结果板改动后 4/8</a> · <a href="../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.Growth.cs">补齐 CanvasGroup 并绑定渐显，第 60–90 行</a> · <a href="../../.artifacts/r58-visual/visual-corrected-r58.xml">21:10 完整图形回执 8/8</a></li>
+<li>结果板随后加上独立背景遮罩和冷色标题特效。标题光阶段定向 3 项通过；21:58 使用最终场景和预制完整复跑 8 项，8 项通过、0 失败、0 跳过。页面中的两药演出和返回库存截图取自这次完整复跑。<a href="../../.artifacts/r58-visual/result-light-final-r58.xml">中间结果光复跑 3/3</a> · <a href="../../.artifacts/r58-visual/backdrop-light-final-r58.xml">最终 21:58 完整图形回执 8/8</a></li>
+<li>本轮复用 R57 的服务端和 037 迁移。R57 全套服务端测试完成 717 项，全部通过；当轮 034→037 演练核对 73 张表、运营自定义值和再次迁移幂等，随后升级过试玩原库。<a href="../../.artifacts/r57-visual/complete-server.trx">R57 服务端回执</a> · <a href="../../.artifacts/arena-r57/config-upgrade-rehearsal.json">R57 隔离迁移演练</a> · <a href="../../.artifacts/arena-r57/r57-inplace-upgrade.json">R57 试玩库升级回执</a></li>
+</ul>
+<h3>原花位、共享预制与双环</h3>
+<p>11 月 30 日原片 02:38 的花位包含八颗青晶、左右金饰、五角星框及说明底光。R58 在普通花与两药前奏中嵌套同一花托，预制 GUID 为 <code>79341aa89e3123a41bdabb836c6577b7</code>。生成器第 21 行建花托，第 255、368 行分别放进普通升星与药水前奏。实际 HeroInventory 预制第 157046、182597 行均为该 GUID 的源预制引用。<a href="../../Assets/Game/Modules/Home/Res/Prefab/PromotionOffering.prefab.meta">花托 GUID</a> · <a href="../../Assets/Game/Editor/ArenaUiBuilder.HeroGrowth.cs">生成器</a> · <a href="../../Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab">实际嵌套预制</a> · <a href="../../.artifacts/r58-visual/growth-proof/promotion-offering-frames.jpg">三版花位对照</a></p>
+<p>以 2464×1200 有效画面计，02:38 的原片与 R58 星框中心约 (1247,681)、尺寸 284×269；左右横饰中心 (975,695) 和 (1519,695)，各约 290×50。底部两颗晶石各取同一 27×27 区域，在青色像素中计算绿色通道第 80 百分位。原片为 128.0、127.2；R58 的 21:58 回归实拍为 126.2、128.0。原片使用紫花，该测试账号使用白花。<a href="../../.artifacts/hero-growth-review/reference/158.jpg">原片 02:38</a> · <a href="../../.artifacts/r58-visual/after/08-bloom-preview.png">R58 普通花实拍</a></p>
+<p>原片成功音起点为 162.767 秒。在 1232×600 比对画幅下，内层雕花盘从起音后 0.20 秒约 193 像素扩至 0.49 秒约 238 像素；外层带圆点细轨道在 0.325 秒约 272 像素，向内收至与内盘重合。164.078 秒可清楚辨认结果横框，164.119 秒可辨「升级成功」。资源导入器校验原 <code>hero_enchant_circle</code> 的 <code>intro,loop</code> 配置，成功阶段重放原始 <code>intro</code>，0.47 秒时固定已交会的骨骼姿态，粒子继续运动；扫光时钟到 1.75 秒结束该状态时切回 <code>loop</code>。<a href="../../.artifacts/r58-visual/growth-proof/reference-ring-phases.jpg">原片双环连续裁帧</a> · <a href="../../.artifacts/r58-visual/growth-proof/reference-timing.json">原片逐帧测量与时间戳</a> · <a href="../../.artifacts/r58-visual/growth-proof/reference-result-first.jpg">结果板首次出现</a> · <a href="../../Tools/Arena/ImportHeroGrowthArt.py">导入器，第 77–79 行</a> · <a href="../../Assets/Game/Modules/Home/Scripts/HeroGrowthCirclePlayback.cs">入场、定姿和恢复待机，第 85、115–118、153–162 行</a></p>
+<p><code>uieff_char_promotion_star</code> 的骨骼和粒子同步重播。Canvas 先绘制物品、星框、两条金饰、八颗青晶与说明底光，再绘制独立 RawImage 前景，特效中心与花图对齐。两种灵药在原片都取消，R58 的两药成功采用用户指定的花升星模板；实拍分别展示真实药图、拉斯星级 3→6、安洁莉卡觉醒 0→6。从成功音与星光同起点计，1.23 秒开始渐暗背景，1.27 秒开始结果板 0.43 秒淡入，两药前奏同时退场。两种灵药和花升星共用这段入场时间。两药图分别取自前奏开启后约 0.24 秒、结果板开启后约 0.28 秒，后者可看到已压暗的背包，以及标题下一道冷蓝横光和青色星点。两药均实际关闭结果板回到原物品，原库存 2 减为 1。<a href="../../Assets/Game/Modules/Home/Scripts/HeroPromotionStarPlayback.cs">重播与释放，第 102、130 行</a> · <a href="../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.GrowthPresentation.cs">背景渐暗、两药退场及结果光，第 328–356、375–386、430–438 行</a> · <a href="../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.GrowthBag.cs">权威用药入口，第 388 行</a> · <a href="../../.artifacts/r58-visual/review-bag.json">背包和灵药逐项结果</a> · <a href="../../.artifacts/r58-visual/bag-compare/bag-potions-cancel-and-return.jpg">两药取消与成功返回库存对照</a></p>
+<h3>结果板背景渐暗与冷色标题光</h3>
+<p>上一页的遮罩与结果板各有独立的 CanvasGroup。遮罩用时 0.494 秒，按原片固定顶栏图标的可见亮度构建曲线；结果板使用独立的 0.43 秒入场，关闭时两层同时退场。普通花实拍中，成功音后 1.312、1.434、1.724 秒，结果板 Alpha 分别为 0.025、0.322、1.000。Alpha 记录属于结果板本身；幕下亮度按另外一组画面采样。<a href="../../Assets/Game/Common/HotUI/WindowFade.cs">通用透明度曲线，第 30、62–74 行</a> · <a href="../../Assets/Game/Editor/ArenaUiBuilder.HeroGrowth.cs">独立背景节点，第 372–376 行</a> · <a href="../../.artifacts/r58-visual/after/09-result-times.csv">普通花结果板逐帧 Alpha</a> · <a href="../../.artifacts/r58-visual/growth-proof/result-backdrop-luma.jpg">原片与本轮背景亮度轨迹</a></p>
+<p>结果标题使用原始 <code>uieff_msgbox_title.cfx</code>。离线采样保留 Spine 3.8 的三层加色图形和启用的三组粒子，共 30 fps、46 帧。两份原结果板 CSB 均含空的 <code>content/n_eff</code> 挂点；本轮通过该挂点位置、原片亮带、源特效的冷色光轨和星纹对照接入。尚缺原作运行脚本对该挂点调用资源名的直接证据。<a href="../../Tools/Arena/ImportPromotionTitle.py">CFX 导入与启用层筛选</a> · <a href="../../Assets/Game/Editor/ArenaUiBuilder.HeroGrowth.cs">结果光预制绑定，第 423–430 行</a> · <a href="../../.artifacts/r58-visual/after/09-result-1434.png">21:58 普通花结果板入场截帧</a> · <a href="../../.artifacts/r58-visual/after/bag-potion-awaken-result.png">21:58 觉醒灵药实拍</a></p>
+<h3>Windows 安装、冷暖运行与战斗</h3>
+<p>原 R52 / 0.1.28 播放器提示更新 8 项、42,004,886 字节，下载并校验后显示退出重开的提示。退出按钮点击后窗口仍在，随后通过正常关闭窗口完成退出，再以新 PID 启动 R58；不把这次取证当作退出按钮已验证。安装 58/57 指针与 110 个签名对象校验通过。普通暖启只请求签名元数据，业务 GET 和业务字节均为 0。<a href="../../.artifacts/r58-verification/native/install01/05-complete.png">实际完成提示</a> · <a href="../../.artifacts/r58-verification/native-installed-content.json">安装核对</a> · <a href="../../.artifacts/r58-verification/native/warm-requests.log">普通暖启逐请求日志</a> · <a href="../../.artifacts/r58-verification/native/summary.json">完整原生摘要</a></p>
+<p>两轮原生养成均执行企鹅升级、普通花升星、两药实际扣费、结果及返回。第一轮花 +247/+385/+532 毫秒仍迟亮，同期人物和法阵有变化；前台复跑 +243 毫秒有 5,794/5,879 个不透明金框像素变亮、+368 毫秒全部变亮，+780 毫秒回落。两药两轮均正常。监测的启动初两项不在目标窗口，后 283 项均在目标窗口。不能独立确定冷加载、焦点与截图开销各自影响，因此本报告将花亮帧列为「有差异」，保留两组，不以暖跑覆盖首轮。<a href="../../.artifacts/r58-verification/native/hero-growth/growth/receipt.json">首轮养成回执</a> · <a href="../../.artifacts/r58-verification/native/hero-growth-focus/growth/receipt.json">前台复跑回执</a> · <a href="../../.artifacts/r58-verification/native/native-foreground.jpg">首轮实帧和数据</a> · <a href="../../.artifacts/r58-verification/native/native-foreground-warm.jpg">前台实帧和数据</a></p>
+<p>胜利、正常失败与机器人先手团灭三场都进入真实战斗并退出 0，逐个打开三个统计页、查看对应胜负效果并返回。首次三个新客探针都提前断言了签到暂时隐藏的勾，尚未入战即停止；保留原失败回执，相同账号再次打开后实际战斗通过，不合并为六场通过。<a href="../../.artifacts/r58-verification/native/battles/win/receipt.json">胜局</a> · <a href="../../.artifacts/r58-verification/native/battles/loss/receipt.json">败局</a> · <a href="../../.artifacts/r58-verification/native/battles/opening-loss/receipt.json">先手团灭</a> · <a href="../../.artifacts/r58-verification/native/battles/statistics-native.jpg">九个统计页</a> · <a href="../../.artifacts/r58-verification/native/battles-initial-attendance/win/receipt.json">首轮签到门槛失败示例</a>。测试播放器与 7867 已关闭，原试玩 7852、签名资源 5392 和 MySQL 保持运行。<a href="../../.artifacts/r58-verification/native/cleanup.json">收尾监听核对</a></p>
+<h3>其余实拍与证据边界</h3>
+<p>刻印从装备页打开，复核了两列图标、文字亮度及幕下背景。企鹅升级结果将前后等级均显示为橙色；花升星显示原等级上限和提升后的上限。背包、昵称、共享顶栏与战报分别提供实拍，角色、库存或参战阵容依各测试账号记录。<a href="../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.Growth.cs">刻印入口，第 301 行</a> · <a href="../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.GrowthPresentation.cs">刻印绘制第 47 行、结果颜色第 407–415 行</a> · <a href="../../.artifacts/r58-visual/growth-proof/growth-imprint.jpg">刻印对照</a> · <a href="../../.artifacts/r58-visual/growth-proof/growth-level-result.jpg">企鹅结果对照</a> · <a href="../../.artifacts/r58-visual/review-header.json">顶栏与战报的逐状态结果</a></p>
+<p>飞翔灵药筛选的亲密度和刻印排序仍置灰。原片未展示技能强化提交、两药自身的成功流程，也缺少负局或平局同状态原版实拍。声音有原片和源音资源，独立的 Windows 扬声器输出录音仍缺。22 项状态已附独立 Windows 单帧或等比裁图，缺少对应实机帧的项目保留图形模式证据，不用其它页面充数。</p>
+<h3>R56 历史证据</h3><p>R56 对应内容提交 88e5bf2f。养成画面来自 Unity 图形模式连接隔离服的实操。Windows 原母包另有两张背包截图，主页昵称、用药、技能的终局画面用 Unity 留图。修前只列能定位到相同操作的实拍；本轮候选图单独标注。11 月 30 日是录像提供日，未确认拍摄发布日期及额外播放倍速。</p>
+<p>左右图片保留原比例。原片若有左侧黑边，只在预览中裁去。点图片可打开未改动的证据图。不同屏宽、不同角色的叠图适合对比布局，同步动作与技能机制另看连续帧或测试记录。</p>
+<div class="links"><a href="file:///C:/Users/Admin/Downloads/Screenrecorder-2026-11-30-00-17-59-705.mp4" target="_blank" rel="noopener">打开 4 分 03 秒参考录像</a><a href="../../.artifacts/r56-verification/native-original/bag-proof.jpg" target="_blank" rel="noopener">Windows 背包双页实拍</a><a href="../../.artifacts/hero-growth-review/after/three-growth-flows-final.xml" target="_blank" rel="noopener">隔离服养成测试</a><a href="../../.artifacts/hero-growth-review/arena-balance.csv" target="_blank" rel="noopener">百关平衡实测数据</a><a href="HeroGrowthAndArena.md" target="_blank" rel="noopener">完整功能与发包记录</a></div></section>
+</main><script type="application/json" id="states">[
+ {
+  "id": "bag-materials",
+  "title": "成长材料格与企鹅详情",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7a01fd223c909cb6fa83.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-23.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/2bd50edb613a3f.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-materials.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-eeb92e64231d85492c6d.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-materials.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-eeb92e64231d85492c6d.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-materials.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-other-tabs",
+  "title": "材料的全部、强化、制作和货币分栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-92ef43b5a65ba4551b86.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-26.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-5f6916a595ccd1769829.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-materials-craft.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5f6916a595ccd1769829.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-materials-craft.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-box-preview",
+  "title": "箱子图标的消耗品页与道具详情浮层",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-0287da97c347f9bdd623.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-36.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-412c71fdbcc21d3b993e.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-box-tooltip.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-412c71fdbcc21d3b993e.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-box-tooltip.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-tools",
+  "title": "道具页选中飞翔药与「使用」按钮",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-acb48a337d62e925cd73.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-39.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/4d951730f5d204.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-tools.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-7c5b17bf00d94bb0789c.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-tools.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7c5b17bf00d94bb0789c.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-tools.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-16defe23b47cd6e56084.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-inventory.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-ascend-picker",
+  "title": "飞翔药选人、默认筛选器与确认键",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-c1708215bfa81ebb8cac.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-46.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/381eb7a2ea7ce2.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-potion-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-8f7182773a850d96e8ea.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-d48139df654d35aee920.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-8777ffd1055f1ed5ca25.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-selection.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "bag-ascend-skill",
+  "title": "飞翔药选人时长按技能",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a6ddfa72a463aa209b49.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-50.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/28716b7519f715.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-skill-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-8c3856694c006820b167.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-skill-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5278b88ff6f1af2a5822.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-skill-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-ascend-filter",
+  "title": "飞翔药的星级、属性、职业和技能效果筛选",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-e62ac8519fed46e17473.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-51.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/b8f32928966f2e.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-filter-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-be6ac8dc9658d970c2a3.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-filter-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-be6ac8dc9658d970c2a3.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-filter-ascend.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "bag-awaken-picker",
+  "title": "觉醒药选人与确认键",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-c44734433085014365f4.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-70.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/85167523fa8eb7.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-potion-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-fdc0261e24b2d2c53ad8.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-b61970e3ae89f0e79577.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-ef26f0488cb8871e6534.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-selection.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "bag-awaken-skill",
+  "title": "觉醒药选人时长按技能",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7950de7f15effc749afc.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-68.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/e8c2940f4586b8.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-skill-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-613f531e46d5816f16fe.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-skill-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a3bbc5248bb905c49a34.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-skill-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-awaken-filter",
+  "title": "觉醒药精简筛选",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-0f2acd41e811f3b053ea.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-71_5.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/dab9d6d118ac18.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-filter-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-1d9a3d2312ce729bbe7b.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-filter-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-1d9a3d2312ce729bbe7b.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-filter-awaken.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-ascend-cancel",
+  "title": "取消飞翔药、保留选中物品",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-d658dca205a1847546b8.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-62_7.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-cbe0b368a6f87fdb202f.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-ascend-cancel.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-cbe0b368a6f87fdb202f.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-ascend-cancel.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "bag-awaken-cancel",
+  "title": "退出觉醒药选人、保留选中物品",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-315feca6e362ab69d966.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-73.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-f01e5b088252620ff74c.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-awaken-cancel.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-f01e5b088252620ff74c.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-awaken-cancel.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "bag-ascend-light",
+  "title": "飞翔药确认后的五角花托与背光",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5b552eea7144147c21e3.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-163_25.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/b3bde52cb55707.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bloom-ring/before-bag-potion-ascend-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/a85c6be29b5d5c.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-potion-ascend-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-eb4aa53aaa9a7cc0dbd0.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-ascend-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-e50cc75244366b8f4b74.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-ascend-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-35b1dabc9b598b07f735.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-light-489.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "old": "本轮修前实拍",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "bag-ascend-result",
+  "title": "飞翔药确认成功的结果面板",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a61970d4aef2d0c9ba1e.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-165_5.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/c2bb7f2481815a.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-potion-ascend-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-321f74b79cc29ccd89e5.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-ascend-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-c8bbfa9f6142af5a7c29.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-ascend-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-45ff8d8d5dd295386725.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/ascend-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "bag-awaken-light",
+  "title": "觉醒药确认后的五角花托与背光",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5b552eea7144147c21e3.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-163_25.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/4be4d3cd5d1520.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bloom-ring/before-bag-potion-awaken-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/543d55091cb5ba.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-potion-awaken-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-0bd2e2afd64c7309afbc.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-awaken-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5e4ba329a4afc36406a9.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-awaken-light.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-0503804f76c2a7b850ce.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-light-489.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "old": "本轮修前实拍",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "bag-awaken-result",
+  "title": "觉醒药确认成功的结果面板",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a61970d4aef2d0c9ba1e.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/bag-src-165_5.jpg",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/671a3c14d27119.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bag-potion-awaken-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-0cda2c2a8e4b25e20d24.webp",
+    "full": "../../.artifacts/r57-visual/after/bag-potion-awaken-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-475922181d5a823379ca.webp",
+    "full": "../../.artifacts/r58-visual/after/bag-potion-awaken-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-3b8eb771fd2981e9052d.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/awaken-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "growth-owned",
+  "title": "持有英雄的养成页",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5b7c74e578102ef88f7e.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/435f12b3e9b724f7045f.png",
+    "size": "1191×580",
+    "ratio": 2.053448275862069
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/f2ee2ba445649c.webp",
+    "full": "../../.artifacts/hero-growth-review/after/01-owned-growth.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-fe7c50916cb30cfe1147.webp",
+    "full": "../../.artifacts/r57-visual/after/01-owned-growth.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-03432dbc1bb8ad27e945.webp",
+    "full": "../../.artifacts/r58-visual/after/01-owned-growth.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-3579b11881c6de9be838.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/hero-overview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-imprint",
+  "title": "刻印记忆效果",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-1707a814b027d83177ac.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/6db14e4e99f64d75ec79.png",
+    "size": "1191×580",
+    "ratio": 2.053448275862069
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/517a8a5ffccd6f.webp",
+    "full": "../../.artifacts/hero-growth-review/after/02-imprint.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-6efbc9782425fcf2445c.webp",
+    "full": "../../.artifacts/r57-visual/after/02-imprint.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-2fd00946f0fe2c499613.webp",
+    "full": "../../.artifacts/r58-visual/after/02-imprint.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "growth-penguins",
+  "title": "企鹅选择及升级预览",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/b28057a72c833e.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/growth-ref-127.5.jpg",
+    "size": "1232×600",
+    "ratio": 2.0533333333333332
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/e78438a5a57a1e.webp",
+    "full": "../../.artifacts/hero-growth-review/after/header-level.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/828e76ce30decb.webp",
+    "full": "../../.artifacts/hero-growth-review/after/03-level-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-c54c7e66cfa58c5b12c4.webp",
+    "full": "../../.artifacts/r57-visual/after/03-level-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-9a2c592e1e79bd6317d3.webp",
+    "full": "../../.artifacts/r58-visual/after/03-level-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-4c926c95eccd26cd8b54.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/penguin-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片",
+   "old": "本轮早期候选 · Unity",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-level-result",
+  "title": "企鹅升级结果",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-456d88844185b37077b9.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/12a623a59f3bcc9ff931.png",
+    "size": "1191×580",
+    "ratio": 2.053448275862069
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/34865a8e248ade.webp",
+    "full": "../../.artifacts/hero-growth-review/after/04-level-success.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-f368329e22a3e07186a6.webp",
+    "full": "../../.artifacts/r57-visual/after/04-level-success.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-296b91b717d988c09931.webp",
+    "full": "../../.artifacts/r58-visual/after/04-level-success.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-001e86d32802da29324d.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/penguin-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-bloom-preview",
+  "title": "用花升星预览",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-2149346b4bfc70ccebb9.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/ce10474e9978834e10ac.png",
+    "size": "1191×580",
+    "ratio": 2.053448275862069
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/edf298ac61216c.webp",
+    "full": "../../.artifacts/hero-growth-review/after/08-bloom-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-597c5068c71f435a66d7.webp",
+    "full": "../../.artifacts/r57-visual/after/08-bloom-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-4da319303182f9586d2f.webp",
+    "full": "../../.artifacts/r58-visual/after/08-bloom-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-f02d015390a5efe6f433.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-preview.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-bloom-flash",
+  "title": "花托及人物背后的升星亮环",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-b9983e84d76677d58a19.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/2d5fef368e6e46ae906c.png",
+    "size": "1232×600",
+    "ratio": 2.0533333333333332
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/720712496535cf.webp",
+    "full": "../../.artifacts/hero-growth-review/after/bloom-ring/before-08b-bloom-rays.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/30da6c1f34bc48.webp",
+    "full": "../../.artifacts/hero-growth-review/after/08b-bloom-rays.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-00d5c67d8177ba1953f7.webp",
+    "full": "../../.artifacts/r57-visual/after/08b-bloom-rays.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-292d8234e79c28742f5d.webp",
+    "full": "../../.artifacts/r58-visual/after/08b-bloom-rays.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-74a621bd0ac8bdcd1761.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-light-489.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "old": "本轮修前实拍",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-bloom-result",
+  "title": "花升星结果及最高等级",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-90a41ff31ef4264f5cb3.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/13d2f102621109a3bded.png",
+    "size": "1232×600",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/689a616349f52c.webp",
+    "full": "../../.artifacts/hero-growth-review/after/09-bloom-success.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-99dd04c06499b82bedb0.webp",
+    "full": "../../.artifacts/r57-visual/after/09-bloom-success.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-e64d8aa2c49cdbb262f3.webp",
+    "full": "../../.artifacts/r58-visual/after/09-bloom-success.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-86029e7bc3c654c759ed.webp",
+    "full": "../../.artifacts/r58-verification/native/hero-growth-focus/growth/flower-result.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 前台复跑"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-awakening",
+  "title": "觉醒星图与操作区",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-cb687b39a7c88cd9a41f.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/e4f82cdbe2248cd8085f.png",
+    "size": "1191×580",
+    "ratio": 2.053448275862069
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/7b7aff91330fa0.webp",
+    "full": "../../.artifacts/hero-growth-review/after/header-awakening.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/cd8490404b0897.webp",
+    "full": "../../.artifacts/hero-growth-review/after/05-awakening.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-d42b8bfb14949f6fab95.webp",
+    "full": "../../.artifacts/r57-visual/after/05-awakening.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-996b60ad950b0a0e62af.webp",
+    "full": "../../.artifacts/r58-visual/after/05-awakening.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "old": "本轮早期候选 · Unity",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "growth-skill",
+  "title": "技能强化页",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-d2f53b3e4f8e631dbd1f.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/5af698cc383ff9e38c90.png",
+    "size": "1191×580",
+    "ratio": 2.053448275862069
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/a57d7ffe7a1b8f.webp",
+    "full": "../../.artifacts/hero-growth-review/after/header-skill.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/39dc226d93a31a.webp",
+    "full": "../../.artifacts/hero-growth-review/after/06-skill-upgrade.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-0dad34d57e2d86061270.webp",
+    "full": "../../.artifacts/r57-visual/after/06-skill-upgrade.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-00a802add5afcf0a1f26.webp",
+    "full": "../../.artifacts/r58-visual/after/06-skill-upgrade.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "old": "本轮早期候选 · Unity",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "growth-skill-costs",
+  "title": "展开技能逐阶强化效果与花费",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-3de5af6ac816d7091ac7.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/cee760b8b07464b707ef.png",
+    "size": "1511×736",
+    "ratio": 2.0529891304347827
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/fee0b47809e7f2.webp",
+    "full": "../../.artifacts/hero-growth-review/after/07-skill-costs.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-7bd0bfcddf4227b605a8.webp",
+    "full": "../../.artifacts/r57-visual/after/07-skill-costs.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-b8efdd9d517b944bc3bf.webp",
+    "full": "../../.artifacts/r58-visual/after/07-skill-costs.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "growth-skill-commit",
+  "title": "技能强化成功闪光和确认声",
+  "assets": {
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/abdbd7d40b18d3.webp",
+    "full": "../../.artifacts/hero-growth-review/after/07a-skill-confirm.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-480beb012344af4740ed.webp",
+    "full": "../../.artifacts/r57-visual/after/07a-skill-confirm.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-2fe3068773f7019e8c94.webp",
+    "full": "../../.artifacts/r58-visual/after/07a-skill-confirm.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "证据不足"
+ },
+ {
+  "id": "growth-audio",
+  "title": "进入养成、企鹅升级与花升星声音",
+  "assets": {},
+  "labels": {},
+  "verdict": "证据不足"
+ },
+ {
+  "id": "header-home",
+  "title": "主页资源与快捷入口",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-c984755b3ef87ccfc45b.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-home-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/5569922973ce53.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-home-prior.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/fb56b2b07add9f.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-home-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-0f768f6a6e30aad58703.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-home.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-b5a6adcfbbe6f2433bc3.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-home.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "old": "本轮修前实拍",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-home-nickname",
+  "title": "主页昵称描边",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-ad05508236127dcef635.webp",
+    "full": "../../.artifacts/r58-header-battle/original-name-region.png",
+    "size": "810×116",
+    "ratio": 6.982758620689655
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/4e42a80e4574c0.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-name-old.jpg",
+    "size": "810×116",
+    "ratio": 6.982758620689655
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/42ec72ca27cc3e.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-name-after.jpg",
+    "size": "810×116",
+    "ratio": 6.982758620689655
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-cd7c4ab121ec55183a1e.webp",
+    "full": "../../.artifacts/r57-header-battle/final-name-region.png",
+    "size": "810×116",
+    "ratio": 6.982758620689655
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-1598356e67b70f973efa.webp",
+    "full": "../../.artifacts/r58-header-battle/final-name-region.png",
+    "size": "810×116",
+    "ratio": 6.982758620689655
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "old": "本轮修前实拍",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-bag",
+  "title": "背包通用顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-3f5f98d9a14532506140.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-bag-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "windows": {
+    "src": "../../.artifacts/hero-growth-review/report-media/b171612477614b.webp",
+    "full": "../../.artifacts/r56-verification/native-original/bag-equipment-tabs.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/e278d3ced1487f.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-bag-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-c449a80edc4439fd7e69.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-bag.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-c449a80edc4439fd7e69.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-bag.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-be96b0a4c037f11e4a20.webp",
+    "full": "../../.artifacts/r58-verification/native/report-media/header-bag.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "windows": "R56 Windows 母包 · 装备背包",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-artifacts",
+  "title": "神器背包顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7cd10b9f6c4f9c5a196d.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-artifacts-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/ee972219d8ed0b.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-artifacts-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-c7341c512700672c4c87.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-artifacts.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-c7341c512700672c4c87.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-artifacts.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-hero",
+  "title": "英雄资料顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a4fba038a157f6abb70b.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-hero-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/286e00a6d5386c.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-hero-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-5f548541f25fe25a09fa.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-hero.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5f548541f25fe25a09fa.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-hero.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-e478f0de693ff6730104.webp",
+    "full": "../../.artifacts/r58-verification/native/report-media/header-hero.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-level",
+  "title": "选择升级材料时的顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-257d4982fe0ca79b07c7.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-level-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/afbac089eacf66.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-level-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-0d3458c2a3039a5cd0ee.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-level.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a93b2288a8989d9fa265.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-level.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-4e5f49cb93c5fdc9fc9a.webp",
+    "full": "../../.artifacts/r58-verification/native/report-media/header-level.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-awakening",
+  "title": "觉醒页顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-6705c9e92975d97e9194.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-awakening-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/a5c28d79376fbc.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-awakening-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-da0ba15ba9c8d6c699fa.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-awakening.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-75d3afa90acbb7114d87.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-awakening.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-skill",
+  "title": "技能强化材料顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-92449aaa3f015df85166.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-skill-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/dbc182ea5e359e.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-skill-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-3de426f2084008439be6.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-skill.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5d8a31ffacf777d3314a.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-skill.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "header-tower",
+  "title": "普通竞技场顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-17fc089d68bda29e07c2.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-tower-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/41daed9b477e8d.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-tower-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-33d69437d0ea088fd52f.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-tower.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-33d69437d0ea088fd52f.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-tower.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-050247cc951f8c68dbce.webp",
+    "full": "../../.artifacts/r58-verification/native/report-media/header-tower.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "header-world-arena",
+  "title": "世界竞技场顶栏",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5420352f50f49547622b.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-world-arena-source.jpg",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/acb6e5fb5e9f9a.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-world-arena-after.jpg",
+    "size": "2464×125",
+    "ratio": 19.712
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-39426adfbc1af4e69bc2.webp",
+    "full": "../../.artifacts/r57-header-battle/final-header-world-arena.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-39426adfbc1af4e69bc2.webp",
+    "full": "../../.artifacts/r58-header-battle/final-header-world-arena.png",
+    "size": "2464×124",
+    "ratio": 19.870967741935484
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "arena-stages",
+  "title": "竞技场固定关卡列表",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/caea5a7c091a5e.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-ref-full-234.jpg",
+    "size": "985×480",
+    "ratio": 2.0520833333333335
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/de2b45a019becf.webp",
+    "full": "../../.artifacts/hero-growth-review/after/header-tower.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-20c4a273379fa7ab9ba6.webp",
+    "full": "../../.artifacts/r57-visual/after/header-tower.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-104d16f137d4d59f7de1.webp",
+    "full": "../../.artifacts/r58-visual/after/header-tower.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7d73f0ec53d59fb15513.webp",
+    "full": "../../.artifacts/r58-verification/native/battles/win/00a-opponents.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "按项目设计"
+ },
+ {
+  "id": "arena-data-evidence",
+  "title": "百关防守与装备样本",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/fd871aa3ffc7b9.webp",
+    "full": "../../.artifacts/arena-defense-design/arena-2026-10-28-preview.jpg",
+    "size": "369×470",
+    "ratio": 0.7851063829787234
+   }
+  },
+  "labels": {
+   "ref": "公开防守实拍"
+  },
+  "verdict": "证据不足"
+ },
+ {
+  "id": "battle-stat-opening",
+  "title": "胜利后打开战斗统计",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-eb86d77c2b077b4b9314.webp",
+    "full": "../../.artifacts/r58-header-battle/final-ref-opening.png",
+    "size": "770×375",
+    "ratio": 2.0533333333333332
+   },
+   "old": {
+    "src": "../../.artifacts/hero-growth-review/report-media/aa294bf003ab1c.webp",
+    "full": "../../.artifacts/battle-result-fade/qa/before/frames/Open-00.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/71a2a3eeba5e11.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-stat-opening.jpg",
+    "size": "1360×216",
+    "ratio": 6.296296296296297
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-751a2d8964398b55b6c9.webp",
+    "full": "../../.artifacts/r57-header-battle/after/battle/opening-06-100.png",
+    "size": "770×375",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-54ec8c5043e448cdd630.webp",
+    "full": "../../.artifacts/r58-header-battle/after/battle/opening-05-100.png",
+    "size": "770×375",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "old": "修前实拍",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "battle-stat-closing",
+  "title": "收回战斗统计",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-27dc9ed2c27497470c90.webp",
+    "full": "../../.artifacts/r58-header-battle/final-ref-closing.png",
+    "size": "770×375",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/35e63e28911a11.webp",
+    "full": "../../.artifacts/hero-growth-review/report-input/hb-stat-closing.jpg",
+    "size": "1360×216",
+    "ratio": 6.296296296296297
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-74088aaccb976dcb3ac1.webp",
+    "full": "../../.artifacts/r57-header-battle/after/battle/closing-03-032.png",
+    "size": "770×375",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-a6a53a119596fe180ce1.webp",
+    "full": "../../.artifacts/r58-header-battle/after/battle/closing-02-034.png",
+    "size": "770×375",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 同状态单帧",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式"
+  },
+  "verdict": "画面相符"
+ },
+ {
+  "id": "battle-stat-tab-0",
+  "title": "战斗统计 · 全体",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-e2302da45887cf10e510.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/6bd4d1af854f46698d89.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/9f76c0ff14b249.webp",
+    "full": "../../.artifacts/battle-result-fade/qa/final/frames/Statistics-0.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-3a746935799265fd18e3.webp",
+    "full": "../../.artifacts/r57-header-battle/after/battle/Statistics-0.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-05611136723a3e216f92.webp",
+    "full": "../../.artifacts/r58-header-battle/after/battle/Statistics-0.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7b829f9d39354474aca6.webp",
+    "full": "../../.artifacts/r58-verification/native/battles/win/04-statistics.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "battle-stat-tab-1",
+  "title": "战斗统计 · 伤害量和恢复量",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-7b31b9b408ba00bf13fb.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/fac6174a65572367a852.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/c9a22259c85e66.webp",
+    "full": "../../.artifacts/battle-result-fade/qa/final/frames/Statistics-1.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-8004495c41df275a6f00.webp",
+    "full": "../../.artifacts/r57-header-battle/after/battle/Statistics-1.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-5ceeaa48ebdff22f6e0c.webp",
+    "full": "../../.artifacts/r58-header-battle/after/battle/Statistics-1.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-513fc48b6f9d9e25afa4.webp",
+    "full": "../../.artifacts/r58-verification/native/battles/win/04a-statistics-amounts.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "battle-stat-tab-2",
+  "title": "战斗统计 · 战斗支援",
+  "assets": {
+   "ref": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-dfcff59d7352fb9ebe82.webp",
+    "full": "../../.artifacts/r58-visual/reference-normalized/bc2812aeddd4da4341fc.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/513199d7462278.webp",
+    "full": "../../.artifacts/battle-result-fade/qa/final/frames/Statistics-2.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-0a93877024db9d3230b2.webp",
+    "full": "../../.artifacts/r57-header-battle/after/battle/Statistics-2.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-60f926c6964703ff9906.webp",
+    "full": "../../.artifacts/r58-header-battle/after/battle/Statistics-2.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-6483232843df75bba094.webp",
+    "full": "../../.artifacts/r58-verification/native/battles/win/04b-statistics-support.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "ref": "原片 · 去除录像左侧黑边",
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "有差异"
+ },
+ {
+  "id": "battle-result-variants",
+  "title": "负局与平局的结算入口",
+  "assets": {
+   "r56": {
+    "src": "../../.artifacts/hero-growth-review/report-media/10021ff9ed46d4.webp",
+    "full": "../../.artifacts/battle-result-fade/qa/final/frames/EnemyVictory.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "r57": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r57-5a6ded6ef2c2991b8bd4.webp",
+    "full": "../../.artifacts/r57-header-battle/after/battle/EnemyVictory.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "after": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-236cbc8eef6b8253270e.webp",
+    "full": "../../.artifacts/r58-header-battle/after/battle/EnemyVictory.png",
+    "size": "1920×1080",
+    "ratio": 1.7777777777777777
+   },
+   "native": {
+    "src": "../../.artifacts/hero-growth-review/report-media/r58-d8e5d15773dbc74c7fe2.webp",
+    "full": "../../.artifacts/r58-verification/native/battles/win/03-win.png",
+    "size": "2464×1200",
+    "ratio": 2.0533333333333332
+   }
+  },
+  "labels": {
+   "r56": "R56 · Unity 图形模式",
+   "r57": "R57 · 复核发现差异的候选",
+   "after": "R58 · Unity 图形模式",
+   "native": "R58 · Windows 播放器"
+  },
+  "verdict": "证据不足"
+ }
+]</script><script>const cases = JSON.parse(document.querySelector('#states').textContent);
+function node(tag, cls, value) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (value) el.textContent = value;
+  return el;
+}
+for (const row of cases) {
+  const host = document.getElementById('compare-' + row.id);
+  const keys = Object.keys(row.assets);
+  if (!keys.length) {
+    host.append(node('p','noimg','此项的依据见下方音频与操作回执。'));
+    continue;
+  }
+  function image(key) {
+    const im = node('img');
+    im.alt = row.title + ' · ' + row.labels[key];
+    im.src = row.assets[key].src;
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    return im;
+  }
+  function figure(key, ratio) {
+    const item = row.assets[key];
+    const fig = node('figure');
+    const a = node('a');
+    a.href = item.full;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('aria-label', '打开原图 · ' + row.title + ' · ' + row.labels[key]);
+    const box = node('div','capture');
+    box.style.setProperty('--ratio', ratio);
+    box.append(image(key));
+    a.append(box);
+    fig.append(a, node('figcaption','one-label',row.labels[key] + ' · ' + item.size));
+    return fig;
+  }
+  if (keys.length === 1) {
+    const single = node('div','single');
+    single.append(figure(keys[0],row.assets[keys[0]].ratio));
+    host.append(single);
+    continue;
+  }
+  const controls = node('div','bar');
+  const body = node('div');
+  host.append(controls,body);
+  function select(caption, initial) {
+    const label = node('label','',caption);
+    const input = node('select');
+    for (const key of keys) {
+      const opt = node('option','',row.labels[key]);
+      opt.value = key;
+      input.append(opt);
+    }
+    input.value = initial;
+    input.addEventListener('change',draw);
+    label.append(input);
+    controls.append(label);
+    return input;
+  }
+  const left = select('左图', keys.includes('ref')?'ref':keys[0]);
+  const right = select('右图', keys.includes('after')?'after':(keys.includes('native')?'native':(keys.includes('r56')?'r56':keys[keys.length-1])));
+  const toggle = node('button');
+  controls.append(toggle);
+  let overlay = false;
+  let split = 50;
+  toggle.addEventListener('click',()=>{overlay=!overlay;draw()});
+  function draw() {
+    body.replaceChildren();
+    toggle.textContent = overlay ? '切换至左右并排' : '切换至滑动叠图';
+    toggle.setAttribute('aria-pressed',String(overlay));
+    // A common viewport permits comparing the two sides without stretching either.
+    const ratio = Math.min(row.assets[left.value].ratio,row.assets[right.value].ratio);
+    if (!overlay) {
+      const pair = node('div','pair');
+      pair.append(figure(left.value,ratio),figure(right.value,ratio));
+      body.append(pair);
+      return;
+    }
+    const layers = node('div','layers');
+    layers.style.setProperty('--ratio',ratio);
+    const back = node('div','layer'), front = node('div','layer'), line = node('i','splitline');
+    back.append(image(left.value));
+    front.append(image(right.value));
+    layers.append(back,front,line);
+    const label = node('label','range','左图占比');
+    const slider = node('input');
+    slider.type='range'; slider.min=0; slider.max=100; slider.value=split;
+    const value = node('output');
+    function change() {
+      split = slider.value;
+      front.style.clipPath = 'inset(0 0 0 ' + split + '%)';
+      line.style.left = split + '%';
+      value.textContent = split + '%';
+    }
+    slider.addEventListener('input',change);
+    change(); label.append(slider,value); body.append(layers,label);
+  }
+  draw();
+}
+const filters = Array.from(document.querySelectorAll('[data-filter]'));
+function filter(value) {
+  let visible = 0;
+  for (const article of document.querySelectorAll('article[data-verdict]')) {
+    article.hidden = value !== '全部' && article.dataset.verdict !== value;
+    if (!article.hidden) visible++;
+  }
+  for (const section of document.querySelectorAll('.cases')) {
+    section.hidden = !section.querySelector('article:not([hidden])');
+  }
+  for (const b of filters) b.setAttribute('aria-pressed',String(b.dataset.filter===value));
+  document.querySelector('#filter-result').textContent='显示 ' + visible + ' 项';
+}
+for (const b of filters) b.addEventListener('click',()=>filter(b.dataset.filter));
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const t=document.getElementById(a.hash.substring(1));
+  if (t && t.closest('[hidden]')) filter('全部');
+});
+filter('全部');
+</script></body></html>

@@ -1,3 +1,7 @@
+using Directory = global::AstralOath.Editor.NameDirs;
+using File = global::AstralOath.Editor.NameFiles;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -34,7 +38,7 @@ namespace AstralOath.Editor
         private static BindingMap BuildChatUnreadBadge(RectTransform parent,Vector2 position)
         {
             var instance=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(BadgePrefabPath),parent);
-            instance.name="Public channel unread";var rect=(RectTransform)instance.transform;
+            instance.name=global::AstralOath.Client.Core.NodeLabel.Format("Public channel unread");var rect=(RectTransform)instance.transform;
             rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);rect.anchoredPosition=position;rect.sizeDelta=new Vector2(38,30)*1.5f;
             var map=instance.GetComponent<BindingMap>();var mark=map.Require<Image>("mark");mark.type=Image.Type.Sliced;mark.preserveAspect=false;mark.raycastTarget=false;
             var label=map.Require<GameText>("label");label.font=Load<TMP_FontAsset>(MailRes+"Fonts/MailCountDigits.asset");label.fontSharedMaterial=label.font.material;label.fontSize=21*.82f*1.5f;label.fontStyle=FontStyles.Normal;label.alignment=TextAlignmentOptions.Center;label.enabled=true;label.enableAutoSizing=false;label.overflowMode=TextOverflowModes.Overflow;label.raycastTarget=false;
@@ -114,8 +118,8 @@ namespace AstralOath.Editor
             var grid=stickerScroll.content.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(175.5f,151.5f);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=3;Link("stickerScroll",stickerScroll);
             var cell=ChatBox(stickerScroll.content,"Sticker cell",0,0,117,101);var cb=Button(cell,null,Color.clear);var ci=Picture(cell,"Original sticker",null,0,0,0,0,true);ChatPlace(ci.rectTransform,7.125f,18.75f,102.75f,82.5f);Bind(cell,("button",cb),("icon",ci));Link("stickerCell",cell.gameObject);cell.gameObject.SetActive(false);
             var art=ChatBox(root,"Sticker art catalogue",0,0,1,1);var entries=new List<(string Key,Object Target)>();
-            foreach(string path in System.IO.Directory.GetFiles(ChatRes+"Stickers","*.png").OrderBy(p=>p,StringComparer.Ordinal))
-            {var s=Load<Sprite>(path.Replace('\\','/'));var image=Picture(art,s.name,s,0,0,1,1,true);entries.Add((s.name,image));}
+            foreach(string path in global::AstralOath.Editor.NameDirs.GetFiles(ChatRes+"Stickers","*.png").OrderBy(p=>p,StringComparer.Ordinal))
+            {var s=Load<Sprite>(path.Replace('\\','/'));var image=Picture(art,SourceAssetKey.Of(s),s,0,0,1,1,true);entries.Add((SourceAssetKey.Of(s),image));}
             Bind(art,entries.ToArray());Link("stickerArt",art.GetComponent<BindingMap>());art.gameObject.SetActive(false);stickerLayer.gameObject.SetActive(false);
             var toast=CreateDirectoryToast(root);Link("messageChrome",toast);toast.transform.SetAsLastSibling();Bind(root,keys.ToArray());return root;
 

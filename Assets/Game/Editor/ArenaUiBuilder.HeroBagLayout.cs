@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
@@ -151,7 +153,7 @@ namespace AstralOath.Editor
         private static BindingMap PlaceBagFilterTab(RectTransform parent,string name,int index,Sprite icon)
         {
             var row = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(BagFilterTabPath),parent);
-            row.name = name;
+            row.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             var rect = (RectTransform)row.transform;
             rect.anchorMin = rect.anchorMax = Vector2.up;
             float left = 145.5f + index * 75f;

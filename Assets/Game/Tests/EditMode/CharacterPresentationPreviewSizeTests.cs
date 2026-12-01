@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.CharacterLab;
 using AstralOath.Client.Common;
 using System.Linq;
@@ -18,13 +19,13 @@ namespace AstralOath.Client.Tests
         private CharacterBlurPreview preview;
         [SetUp] public void SetUp()
         {
-            canvasRoot=new GameObject("preview-canvas",typeof(RectTransform),typeof(Canvas));
+            canvasRoot=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("preview-canvas"),typeof(RectTransform),typeof(Canvas));
             canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-            var imageRoot=new GameObject("preview",typeof(RectTransform),typeof(RawImage));
+            var imageRoot=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("preview"),typeof(RectTransform),typeof(RawImage));
             image=imageRoot.GetComponent<RawImage>();image.rectTransform.SetParent(canvasRoot.transform,false);
             image.rectTransform.anchorMin=image.rectTransform.anchorMax=new Vector2(.5f,.5f);
             image.rectTransform.sizeDelta=new Vector2(1920,1080);
-            cameraRoot=new GameObject("preview-camera",typeof(Camera));camera=cameraRoot.GetComponent<Camera>();
+            cameraRoot=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("preview-camera"),typeof(Camera));camera=cameraRoot.GetComponent<Camera>();
             source=AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Modules/CharacterPresentation/Res/Materials/CharacterSpriteBlur.mat");
             Assert.That(source,Is.Not.Null);
         }

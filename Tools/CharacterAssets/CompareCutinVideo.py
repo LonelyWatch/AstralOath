@@ -1,4 +1,16 @@
 """Locate the default hero cut-ins in a local battle video. No network access or Unity edits."""
+# AstralOath naming I/O boundary
+import importlib.util as __names_import
+import pathlib as __names_pathlib
+import sys as __names_sys
+__names_file = (__names_pathlib.Path(__file__).resolve().parent / 'NamePaths.py').resolve()
+__name_paths = __names_sys.modules.get('astraloath_name_paths')
+if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+    __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
+    __name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = __name_paths
+    __names_spec.loader.exec_module(__name_paths)
+__name_paths.install_modules()
 import argparse
 import csv
 import json
@@ -15,18 +27,18 @@ SIZE = (40, 24)
 
 def extract(video, ffmpeg, destination):
     frames = destination / "frames"
-    frames.mkdir()
+    __name_paths.write_path(frames).mkdir()
     log = destination / "ffmpeg.log"
     command = [str(ffmpeg), "-hide_banner", "-nostdin", "-threads", "4", "-i", str(video), "-an",
                "-vf", "select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.4999)',scale=512:288,showinfo",
                "-fps_mode", "passthrough", "-q:v", "4", "-threads", "2", str(frames / "frame-%05d.jpg")]
-    with log.open("w", encoding="utf-8") as file:
-        subprocess.run(command, stderr=file, check=True)
+    with __name_paths.write_path(log).open("w", encoding="utf-8") as file:
+        subprocess.run(__name_paths.process_args(command, reads=(0, 6), writes=()), stderr=file, check=True)
     index = destination / "frame-index.tsv"
-    with index.open("w", encoding="utf-8", newline="") as file:
+    with __name_paths.write_path(index).open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
         writer.writerow(["seconds", "path"])
-        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        for line in __name_paths.read_path(log).read_text(encoding="utf-8", errors="replace").splitlines():
             match = re.search(r"showinfo.*? n:\s*(\d+) pts:\s*-?\d+ pts_time:([\d.eE+-]+)", line)
             if match:
                 writer.writerow([match[2], f"frames/frame-{int(match[1])+1:05}.jpg"])
@@ -36,8 +48,8 @@ def extract(video, ffmpeg, destination):
 def references():
     folder = REPO / "Assets/Game/Modules/CharacterPresentation/Res/Characters"
     frames, masks, labels = [], [], []
-    for path in sorted(folder.glob("*/Effects/cut/*/*_frames/*.png")):
-        with Image.open(path) as image:
+    for path in sorted(__name_paths.logical_glob(folder, "*/Effects/cut/*/*_frames/*.png", False)):
+        with Image.open(__name_paths.read_path(path)) as image:
             pixels = np.asarray(image.convert("RGBA").resize(SIZE, Image.Resampling.BOX), np.float32) / 255
         mask = pixels[:, :, 3] > 0.87
         mask[:2] = False
@@ -62,7 +74,7 @@ def correlations(targets, masks, area, means, centered, norms):
 
 
 def compare(index, output, threshold):
-    with index.open(encoding="utf-8-sig", newline="") as file:
+    with __name_paths.read_path(index).open(encoding="utf-8-sig", newline="") as file:
         samples = [(float(row["seconds"]), index.parent / row["path"]) for row in csv.DictReader(file, delimiter="\t")]
     if not samples:
         raise ValueError(f"No timestamped video frames in {index}")
@@ -77,7 +89,7 @@ def compare(index, output, threshold):
         batch = samples[pos:pos+256]
         pixels = []
         for _, image_path in batch:
-            with Image.open(image_path) as image:
+            with Image.open(__name_paths.read_path(image_path)) as image:
                 pixels.append(np.asarray(image.convert("RGB").resize(SIZE, Image.Resampling.BOX), np.float32) / 255)
         images = np.array(pixels)
         matches = {}
@@ -95,11 +107,11 @@ def compare(index, output, threshold):
             all_matches.append(row)
             if hero not in best or score > best[hero][0]:
                 best[hero] = (score, row)
-    heroes = json.loads((REPO / "Config/CharacterAssets/catalog.generated.json").read_text("utf-8"))["characters"]
+    heroes = json.loads((__name_paths.read_path(REPO / "Config/CharacterAssets/catalog.generated.json")).read_text("utf-8"))["characters"]
     for name, rows in (("matches.tsv", all_matches), ("heroes.tsv", [
         best[hero["id"]][1] if hero["id"] in best else [hero["id"], "", "", "", ""] for hero in heroes
     ])):
-        with (output / name).open("w", encoding="utf-8", newline="") as file:
+        with (__name_paths.write_path(output / name)).open("w", encoding="utf-8", newline="") as file:
             writer = csv.writer(file, delimiter="\t")
             writer.writerow(["hero", "seconds", "score", "reference", "orientation"])
             writer.writerows(rows)
@@ -120,5 +132,5 @@ if __name__ == "__main__":
     output = args.output.resolve()
     if not output.is_relative_to(REPO / ".artifacts"):
         parser.error("Write local video evidence under the workspace .artifacts directory.")
-    output.mkdir(parents=True, exist_ok=True)
+    __name_paths.write_path(output).mkdir(parents=True, exist_ok=True)
     compare(args.frame_index or extract(args.video, args.ffmpeg, output), output, args.threshold)

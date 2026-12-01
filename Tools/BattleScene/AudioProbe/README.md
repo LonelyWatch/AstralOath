@@ -32,4 +32,4 @@
 
 附属录音命令 `--record-button <绝对 WAV 路径>` 只加载原 master/master.strings/ui1，校验 `event:/ui/btn_normal` 的 GUID，再用 FMOD `WAVWRITER` 写出完整事件。Unity 通用按钮使用剪去首尾多余静音的独立 PCM 文件。
 
-`ImportPvpGateAudio.py` 使用探针的 `--record-ui-event` 离线重放 ui1 声音事件，校验源 GUID 和每个采样的映射。它导出开门、关门、灵魂燃烧以及模拟战的胜负声。可先运行 `dotnet build Tools/BattleScene/AudioProbe -c Release -o .artifacts/arena-draft/gate-audio-bin`，再运行 `Tools/BattleScene/ImportPvpGateAudio.py --check` 逐字节比对五份 PCM。胜利声与原录像的匹配时间见[胜败结算复核](../../../docs/delivery/2026-11-21-result-r24.md)。
+`ImportPvpGateAudio.py` 使用探针的 `--record-ui-event` 离线重放 ui1 声音事件，校验源 GUID 和每个采样的映射。它导出开门、关门、灵魂燃烧以及模拟战的胜负声。可先运行 `dotnet build Tools/BattleScene/AudioProbe -c Release -o .artifacts/arena-draft/gate-audio-bin`，再运行 `Tools/BattleScene/ImportPvpGateAudio.py --check` 逐字节比对五份 PCM。胜利声与原录像的匹配时间见[胜败结算复核](../../../Docs/Delivery/ResultR24.md)。

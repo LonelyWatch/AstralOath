@@ -1,3 +1,7 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using File = global::AstralOath.Editor.NameFiles;
+using Directory = global::AstralOath.Editor.NameDirs;
+using NameImporter = global::AstralOath.Editor.NameImporter;
 using System;
 using System.IO;
 using System.Text;
@@ -43,7 +47,7 @@ namespace AstralOath.Client.Tests
             string path = root + "/clip.wav";
             WriteWave(path, 1);
             Import(path);
-            var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+            var importer = (AudioImporter)NameImporter.GetAtPath(path);
             importer.userData = "AstralOath.ImportOverride";
             var settings = importer.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.Streaming;
@@ -62,12 +66,12 @@ namespace AstralOath.Client.Tests
             finally { UnityEngine.Object.DestroyImmediate(texture); }
             Import(path);
 
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var importer = (TextureImporter)NameImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.isReadable = true;
             importer.mipmapEnabled = true;
             importer.SaveAndReimport();
-            importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer = (TextureImporter)NameImporter.GetAtPath(path);
             Assert.That(importer.isReadable, Is.False);
             Assert.That(importer.mipmapEnabled, Is.False);
             foreach (string platform in new[] { "Standalone", "Android" })
@@ -83,7 +87,7 @@ namespace AstralOath.Client.Tests
             importer.isReadable = true;
             importer.SaveAndReimport();
             Import(path);
-            Assert.That(((TextureImporter)AssetImporter.GetAtPath(path)).isReadable, Is.True);
+            Assert.That(((TextureImporter)NameImporter.GetAtPath(path)).isReadable, Is.True);
         }
 
         [TestCase("Modules/Home/Res/Textures/lobby_bg3.png")]
@@ -97,7 +101,7 @@ namespace AstralOath.Client.Tests
         {
             string path = "Assets/Game/" + relativePath;
             Import(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var importer = (TextureImporter)NameImporter.GetAtPath(path);
             var desktop = importer.GetPlatformTextureSettings("Standalone");
             Assert.That(desktop.overridden, Is.True);
             Assert.That(desktop.format, Is.EqualTo(TextureImporterFormat.RGBA32));
@@ -113,7 +117,7 @@ namespace AstralOath.Client.Tests
             ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
 
         private static AudioImporterSampleSettings AudioSettings(string path) =>
-            ((AudioImporter)AssetImporter.GetAtPath(path)).defaultSampleSettings;
+            ((AudioImporter)NameImporter.GetAtPath(path)).defaultSampleSettings;
 
         private static void WriteWave(string path, int seconds)
         {

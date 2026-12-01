@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -216,8 +222,10 @@ namespace AstralOath.Client.Tests
                 }
                 yield return Wait(() => room.Require<GameText>("count").text == "4/50", "The member list did not reach two columns.");
                 AssertMemberOrder(room);
-                var memberShade = room.transform.Find("Room contents/Member list shade").GetComponent<Image>();
-                Assert.That(memberShade.sprite?.name, Is.EqualTo("_grow"), "The roster uses the native feathered mask.");
+                var memberShade = room.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Room contents/Member list shade")).GetComponent<Image>();
+            Assert.That(memberShade.sprite, Is.Not.Null);
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(memberShade.sprite), Is.EqualTo("_grow"),
+                "This checks the original feathered-mask identity, not a renamed physical label.");
                 Assert.That(memberShade.raycastTarget, Is.False);
                 yield return Capture("arena-room-member-order");
                 yield return Capture("arena-room-member-order-16x9", 1600, 900);
@@ -229,18 +237,18 @@ namespace AstralOath.Client.Tests
                 var scroll = picker.GetComponent<BindingMap>().Require<ScrollRect>("choices");
                 Assert.That(scroll.viewport.GetComponent<RectMask2D>(), Is.Not.Null);
                 Assert.That(picker.GetComponentsInChildren<Image>().Any(image => image.sprite &&
-                    image.sprite.name == "emoji_picker_frame" && image.type == Image.Type.Sliced), Is.True);
+                    global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite) == "emoji_picker_frame" && image.type == Image.Type.Sliced), Is.True);
                 var portrait = room.Require<BindingMap>("host").Require<Image>("portrait").sprite;
-                Assert.That(portrait.name, Is.EqualTo("c1001_avatar_room"));
+                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(portrait), Is.EqualTo("c1001_avatar_room"));
                 Assert.That(portrait.rect.width, Is.EqualTo(140f));
                 var emojiRows = picker.GetComponentsInChildren<GameButton>();
                 Assert.That(emojiRows.Length, Is.GreaterThan(60));
                 // This exercises a successful send after the server's 500 ms cadence guard.
                 yield return new WaitForSecondsRealtime(.55f);
-                emojiRows.Single(button => button.name == "c1001_smile_001").onClick.Invoke();
+                emojiRows.Single(button => button.name == global::AstralOath.Client.Core.NodeLabel.Format("c1001_smile_001")).onClick.Invoke();
                 yield return Wait(() => !picker.activeInHierarchy, "Sticker picker did not close.");
                 room.Require<GameButton>("emoji").onClick.Invoke();
-                emojiRows.Single(button => button.name == "c1001_smile_001").onClick.Invoke();
+                emojiRows.Single(button => button.name == global::AstralOath.Client.Core.NodeLabel.Format("c1001_smile_001")).onClick.Invoke();
                 yield return Wait(() => !string.IsNullOrEmpty(room.Require<GameText>("status").text),
                     "The cadence guard did not report the rapid second send.");
                 Assert.That(picker.activeInHierarchy, Is.True, "A rejected sticker send closed the picker.");
@@ -248,10 +256,10 @@ namespace AstralOath.Client.Tests
                 yield return Complete(peer.Read());
                 Assert.That(peer.Chat, Does.Contain("c1001_smile_001"));
                 Assert.That(room.Require<ScrollRect>("messages").content.GetComponentsInChildren<Image>()
-                    .Count(image => image.sprite && image.sprite.name == "c1001_smile_001"), Is.EqualTo(1));
+                    .Count(image => image.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite) == "c1001_smile_001"), Is.EqualTo(1));
                 yield return Complete(peer.SendSticker("c1005_cry_001"));
                 yield return Wait(() => room.Require<ScrollRect>("messages").content.GetComponentsInChildren<Image>()
-                    .Any(image => image.sprite && image.sprite.name == "c1005_cry_001"), "Unity did not render a peer sticker.");
+                    .Any(image => image.sprite && global::AstralOath.Client.Common.SourceAssetKey.Of(image.sprite) == "c1005_cry_001"), "Unity did not render a peer sticker.");
                 yield return Capture("arena-emoji-chat");
                 yield return Complete(peer.Leave());
                 room.Require<GameButton>("leave").onClick.Invoke();
@@ -298,8 +306,8 @@ namespace AstralOath.Client.Tests
             var search = directory.Require<GameObject>("searchPanel");
             Assert.That(search.activeInHierarchy, Is.True);
             var searchButton = directory.Require<GameButton>("search");
-            Assert.That(((Image)searchButton.targetGraphic).sprite.name, Is.EqualTo("_btn_white_flat"));
-            Assert.That(searchButton.spriteState.pressedSprite.name, Is.EqualTo("_btn_white_flat_p"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(((Image)searchButton.targetGraphic).sprite), Is.EqualTo("_btn_white_flat"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(searchButton.spriteState.pressedSprite), Is.EqualTo("_btn_white_flat_p"));
             Assert.That(directory.Require<TMP_InputField>("query").isFocused, Is.False);
             directory.Require<TMP_InputField>("query").text = privateTitle;
             yield return Capture("arena-search");
@@ -392,7 +400,7 @@ namespace AstralOath.Client.Tests
 
         private BindingMap ScreenMap(string name) => scene.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<BindingMap>())
-            .FirstOrDefault(item => item.gameObject.name == name || item.gameObject.name == name + "(Clone)");
+            .FirstOrDefault(item => item.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || item.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private static int ChatCount(BindingMap room, string message) =>
             room.Require<ScrollRect>("messages").content.GetComponentsInChildren<GameText>()
@@ -421,7 +429,7 @@ namespace AstralOath.Client.Tests
             var roots = scene.GetRootGameObjects();
             var canvas = roots.Select(item => item.GetComponent<Canvas>()).First(item => item);
             var camera = roots.Select(item => item.GetComponent<Camera>()).First(item => item);
-            var stageCamera = GameObject.Find("UI portrait camera")?.GetComponent<Camera>();
+            var stageCamera = GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("UI portrait camera"))?.GetComponent<Camera>();
             if (stageCamera) stageCamera.Render();
             var target = RenderTexture.GetTemporary(width, height, 24);
             var image = new Texture2D(width, height, TextureFormat.RGB24, false);
@@ -444,7 +452,7 @@ namespace AstralOath.Client.Tests
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 image.Apply();
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), image.EncodeToPNG());
+                File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), image.EncodeToPNG());
             }
             finally
             {

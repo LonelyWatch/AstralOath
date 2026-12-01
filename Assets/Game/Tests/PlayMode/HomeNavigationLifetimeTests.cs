@@ -1,4 +1,10 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using Directory = global::AstralOath.Editor.NameDirs;
+#else
+using Directory = global::System.IO.Directory;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -31,11 +37,11 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ClosingQuickMenuRepeatedlyPreservesEveryHomeNavigationBinding()
         {
-            var canvas=new GameObject("Home navigation lifecycle",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Home navigation lifecycle"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
-            var events=EventSystem.current?null:new GameObject("Home navigation input",typeof(EventSystem));
+            var events=EventSystem.current?null:new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Home navigation input"),typeof(EventSystem));
             using var screen=new BindingScope(CancellationToken.None);
             BindingScope overlay=null;
             var locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>>{

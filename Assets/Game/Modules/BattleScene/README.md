@@ -1,18 +1,20 @@
 # BattleScene
 
+本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
 ## 2026-12-01 HUD 等级与通用技能提示
 
 头顶等级的 `BattleUnitLevelBadge` 每个实例只拥有一条 `Level value(GameText)`，不再为十位、个位创建 Image。字体由现有 `BattleUnitPresentationProfile.LevelFont` 资源字段显式传入；生成器注入 Common 的 `EquipmentEnhancementDigits.asset`，运行时不查 AssetDatabase 或猜资源地址。字号与字距保持源 26×34、53% 缩放和 8 源单位步距，一位数仍为 `1`，二位数中心保留原偏移。Show 只复用该文本；离场 Restore 先释放它，再移除 marker，并恢复原占位 Image 可见性。HP、伤害、状态回合、目标序号和倒计时保持各自原有实现。
 
 技能长按使用热更 `InspectionPanel` 复用公共主卡/关联卡，使主卡中心跟随技能中心并夹取安全区；松手立即禁用本次提示交互，视觉仍按公共淡退关闭。数字字体最终使用 Common `SourceBitmapNumber.shader`，唯一 UsePass 复用 UI/Default/Default，仅补 `_CullMode=0` / `_Padding=-1` 以满足 TMP 回退 SubMesh 与原透明 quad；不另写混合或描边程序。纯 UI/Default 未裁切 RT 对照的 mask 差异 0 只属于该实验；真实 Mask/RectMask2D 图像最大差为 1 LSB，RectMask 的 127/128 阈值边界不能称 raw mask 完全一致。包装 shader 的整合回归以交付回执为准，均不能替代 Player 验证。
 
-本轮 Common AOT 数字合同改变，需要新母包；当前待构建，不能沿用下文 R59 Windows 回执。参考与实现范围见[本轮计划](../../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)，实际图形/行为、截图差异与交付包状态见 [R60 交付记录](../../../../docs/delivery/2026-12-01-r60-ui-followup.md)。
+本轮 Common AOT 数字合同改变，需要新母包；当前待构建，不能沿用下文 R59 Windows 回执。参考与实现范围见[本轮计划](../../../../Docs/Plans/HeroUiEntryFollowup.md)，实际图形/行为、截图差异与交付包状态见 [R60 交付记录](../../../../Docs/Delivery/R60UiFollowup.md)。
 
-R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用，保留原 GUID。完整图形回归再次核三页贡献、MVP 和长按退场；Windows 同一签名包的胜利、失败、NPC 开场战败及各三页统计均实际通过；[本轮报告](../../../../docs/delivery/2026-12-01-r59-ui-review.md) 保留首次签到探针失败和其复跑，未称平局已在本轮实机验证。
+R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用，保留原 GUID。完整图形回归再次核三页贡献、MVP 和长按退场；Windows 同一签名包的胜利、失败、NPC 开场战败及各三页统计均实际通过；[本轮报告](../../../../Docs/Delivery/R59UiReview.md) 保留首次签到探针失败和其复跑，未称平局已在本轮实机验证。
 
 竞技场和模拟战的战后统计窗统一使用 [WindowFade](../../Common/HotUI/WindowFade.cs)。11 月 28 日原片 05:03.418 开始显出空框，05:03.665 出现首列，05:04.199 时八列就位。R57 先用 0.20 秒显示面板，再从左向右每隔 0.045 秒引入一名参战英雄。每列的头像、计数和贡献条在自己的裁剪范围内用 0.22 秒展开。切换统计页签直接更新已展开的列。关窗在 0.20 秒内淡出，收回或离场会取消未完成的入列动画。[原片逐帧时间](../../../../.artifacts/r57-header-battle/open.jpg) · [R57 图形模式逐列入场](../../../../.artifacts/r57-header-battle/after/battle/statistics-columns-entering.png)
 
-普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效。点击「战斗结果」可查看双方的贡献统计，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../docs/delivery/2026-11-21-result-r24.md)。
+普通竞技场与模拟战共用战斗场景、行动播放、入场和 `BattleResult.prefab` 结算。服务端确认终局且最后一段行动播完后，两者都播放胜利或失败徽章及音效。点击「战斗结果」可查看双方的贡献统计，点击确认返回各自的入口。平局沿用同一张结算面板。徽章和声音参照 [模拟战结算录像 P2 08:44–08:47](../../../../Docs/Delivery/ResultR24.md)。
 
 2026-11-28 20:01 录屏在 05:04.5、05:05.6、05:07.4 展示「全体」「伤害量和恢复量」「战斗支援」。统计页使用原包 `result_stat.csb`、`result_stat_item.csb` 的布局和美术，八个位置嵌套同一个 `BattleResultColumn.prefab`。己方白框、对方红框，头像上方显示当前页签的队内占比、首次行动回合和个人击杀数，胜方最高贡献者显示 MVP。点击面板外可回到结算。该片段的客户端构建号及录制倍速未确认。[全体原帧](../../../../.artifacts/battle-result-stat/reference-304.5.jpg) · [伤害与恢复原帧](../../../../.artifacts/battle-result-stat/reference-305.6.jpg) · [支援原帧](../../../../.artifacts/battle-result-stat/reference-307.4.jpg)
 
@@ -28,43 +30,43 @@ R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用
 
 设置环境变量 `ASTRAL_RESULT_AUDIO_CAPTURE_DIR` 后，`TowerKeepsSparseSlotsAndShowsArenaResultsForVictoryAndDefeat` 在开启结算前接入 Unity 主混音输出，导出完整 48 kHz 双声道 WAV。普通竞技场胜负声音与同一套模拟战资源实测对齐，录得非静音结果；原胜利片段带原片现场混音，原片这一场没有失败。听感由试听者判断。[胜利原片接项目输出](../../../../.artifacts/arena-entry-fix/result-audio/victory-reference-then-tower.mp3) · [失败原事件接项目输出](../../../../.artifacts/arena-entry-fix/result-audio/defeat-source-then-tower.mp3) · [主混音量化结果](../../../../.artifacts/arena-entry-fix/result-audio/mix-verification.json)
 
-技能横幅两行分别显示角色名及实际技能名，按 TMP 可见字形核对第二行。轮到无法行动的角色时，表现层切到该角色头像，显示「无法行动」，停留约 1 秒后再推进后续事件。该等待只影响客户端表现时钟。胜败中心提示及闲置平局标签从结算绑定与生成器移除。[公开眩晕录像、项目取舍和回归](../../../../docs/delivery/2026-11-23-equipment-battle-review.md)
+技能横幅两行分别显示角色名及实际技能名，按 TMP 可见字形核对第二行。轮到无法行动的角色时，表现层切到该角色头像，显示「无法行动」，停留约 1 秒后再推进后续事件。该等待只影响客户端表现时钟。胜败中心提示及闲置平局标签从结算绑定与生成器移除。[公开眩晕录像、项目取舍和回归](../../../../Docs/Delivery/EquipBattleRevieD89B.md)
 
-召唤页可以用 `BattleSkillPreviewDefinition` 在独立镜头中播放指定技能。会话用同一演出图、人物骨骼和目标受击逻辑，将 CUTIN 停顿计入播放时长。窗口按实际显示像素取图；两份预览各自管理时钟和资源。预览只运行表现。[国服召唤分镜与 4K 对照](../../../../docs/delivery/2026-11-22-client-image-quality.md)
+召唤页可以用 `BattleSkillPreviewDefinition` 在独立镜头中播放指定技能。会话用同一演出图、人物骨骼和目标受击逻辑，将 CUTIN 停顿计入播放时长。窗口按实际显示像素取图；两份预览各自管理时钟和资源。预览只运行表现。[国服召唤分镜与 4K 对照](../../../../Docs/Delivery/ClientImageQuality.md)
 
-竞技场入场门与 IGNITION 根据实际视口绘制，战斗头像在 Windows 上按源 PNG 保留颜色。1920×1080、3840×2160 和超宽屏分别做图形回归。[渲染尺寸、导入格式与源图](../../../../docs/delivery/2026-11-22-client-image-quality.md)
+竞技场入场门与 IGNITION 根据实际视口绘制，战斗头像在 Windows 上按源 PNG 保留颜色。1920×1080、3840×2160 和超宽屏分别做图形回归。[渲染尺寸、导入格式与源图](../../../../Docs/Delivery/ClientImageQuality.md)
 
-塔玛林尔变身后，两个偶像技能保留在原来的前两格。凯隆强化普攻和迪埃妮三技能分别按自己的原始动作恢复战场和人物。反击、夹攻、额外攻击及被动启动时的闪光共用原声；技能明确改变冷却时，角色头顶显示实际减少的回合数。[技能栏原帧、动作和声音验证](../../../../docs/delivery/2026-11-22-battle-followup.md)
+塔玛林尔变身后，两个偶像技能保留在原来的前两格。凯隆强化普攻和迪埃妮三技能分别按自己的原始动作恢复战场和人物。反击、夹攻、额外攻击及被动启动时的闪光共用原声；技能明确改变冷却时，角色头顶显示实际减少的回合数。[技能栏原帧、动作和声音验证](../../../../Docs/Delivery/BattleFollowup.md)
 
-2026-11-22 核对 70 名角色的动作收尾，修正凯隆、伊赛丽亚和济纽亚的等待，按施法方镜像立绘、逐技能结清多段伤害拖尾，并调整冷却选择、反击提示、技能横幅和烧魂光束。[技能收尾与操作](../../../../docs/delivery/2026-11-22-battle-action-recovery.md) · [凯隆与泰妮布里雅镜头](../../../../docs/delivery/2026-11-22-stage-contact.md)
+2026-11-22 核对 70 名角色的动作收尾，修正凯隆、伊赛丽亚和济纽亚的等待，按施法方镜像立绘、逐技能结清多段伤害拖尾，并调整冷却选择、反击提示、技能横幅和烧魂光束。[技能收尾与操作](../../../../Docs/Delivery/BattleActionRecovery.md) · [凯隆与泰妮布里雅镜头](../../../../Docs/Delivery/StageContact.md)
 
-当前行动者姓名采用原版姓名栏的常规字族、字号与独立细黑边。战斗效果提示在亮色技能背景上使用更深的黑边。[文字与原版录像对照](../../../../docs/delivery/2026-11-21-battle-text-r24.md)
+当前行动者姓名采用原版姓名栏的常规字族、字号与独立细黑边。战斗效果提示在亮色技能背景上使用更深的黑边。[文字与原版录像对照](../../../../Docs/Delivery/BattleTextR24.md)
 
-模拟战结算首次出现时播放对应的原始胜利或失败音效。固定预制使用游戏字体显示按钮，遮罩开关已逐像素比较。[结算画面与声音复核](../../../../docs/delivery/2026-11-21-result-r24.md)
+模拟战结算首次出现时播放对应的原始胜利或失败音效。固定预制使用游戏字体显示按钮，遮罩开关已逐像素比较。[结算画面与声音复核](../../../../Docs/Delivery/ResultR24.md)
 
-普通伊赛丽亚三技能按原对象轨道一起移动和收缩巨剑，反打期间只保留目标。剑门白芯、镜头范围、原切入及左右方效果已逐帧复核。[伊赛丽亚三技能逐帧记录](../../../../docs/delivery/2026-11-21-iseria-s3-r24.md)
+普通伊赛丽亚三技能按原对象轨道一起移动和收缩巨剑，反打期间只保留目标。剑门白芯、镜头范围、原切入及左右方效果已逐帧复核。[伊赛丽亚三技能逐帧记录](../../../../Docs/Delivery/IseriaS3R24.md)
 
 战场背景按技能图 `BGSHOW.time` 渐暗与恢复，伊赛丽亚开场用时 200 毫秒。未指定时长时立即切换，角色与 HUD 保留自己的颜色。
 
-普通巴尔＆塞尚依据 `ANI_POS.delay` 在立绘后横飞并引爆目标。[三技能镜头来源与复核](../../../../docs/delivery/2026-11-21-battle-presentation-review.md)
+普通巴尔＆塞尚依据 `ANI_POS.delay` 在立绘后横飞并引爆目标。[三技能镜头来源与复核](../../../../Docs/Delivery/BattPresentatRev5078.md)
 
-当前行动者脚下使用原包 `focus.png`，椭圆固定在人物脚点，亮度约每 0.96 秒循环一次。联机、本地预览及操作被服务器退回时都从当前行动者恢复指示。[光圈原帧与场景测试](../../../../docs/delivery/2026-11-21-battle-active-ground-focus.md)
+当前行动者脚下使用原包 `focus.png`，椭圆固定在人物脚点，亮度约每 0.96 秒循环一次。联机、本地预览及操作被服务器退回时都从当前行动者恢复指示。[光圈原帧与场景测试](../../../../Docs/Delivery/BattlActiGrouFocAD0B.md)
 
-复核大招时同时核对切入前后的战场角色。赛西莉亚飞枪镜头按原图移开敌方，汀果厨锅镜头按 `LAYOUT.alone` 只保留施法者。塞丽拉的模糊动画由源节点的振幅驱动。现有 70 个普通形态的录像对照和时点见[角色清单](../../../../docs/delivery/2026-11-21-s3-video-roster.tsv)和[镜头复核记录](../../../../docs/delivery/2026-11-21-serila-strageth-s3.md)。
+复核大招时同时核对切入前后的战场角色。赛西莉亚飞枪镜头按原图移开敌方，汀果厨锅镜头按 `LAYOUT.alone` 只保留施法者。塞丽拉的模糊动画由源节点的振幅驱动。现有 70 个普通形态的录像对照和时点见[角色清单](../../../../Docs/Delivery/N20261121S3ViRos762D.tsv)和[镜头复核记录](../../../../Docs/Delivery/SerilaStragethS3.md)。
 
-技能输入使用权威回合的本方行动者，选好技能与目标后隐藏控件。服务器验证后送出演出或恢复操作。新增的模拟战结算预制读取实际终态和本方四人，爱心固定为 1 级。头顶血条、队伍血条、行动条与跳字的节奏、身边回血及头顶增益的原包依赖见[战斗与召唤复核](../../../../docs/delivery/2026-11-21-battle-and-summon-r23.md)和[角色与结算复核](../../../../docs/delivery/2026-11-21-battle-presentation-review.md)。
+技能输入使用权威回合的本方行动者，选好技能与目标后隐藏控件。服务器验证后送出演出或恢复操作。新增的模拟战结算预制读取实际终态和本方四人，爱心固定为 1 级。头顶血条、队伍血条、行动条与跳字的节奏、身边回血及头顶增益的原包依赖见[战斗与召唤复核](../../../../Docs/Delivery/BattleAndSummonR23.md)和[角色与结算复核](../../../../Docs/Delivery/BattPresentatRev5078.md)。
 
 `BattleHudParticles` 的源粒子解释器也由 Arena 的确认特效复用，竞技场自行持有时钟、相机、图集和播放生命周期。
 
-治疗和状态获得等通用反馈的 Windows 纹理使用 RGBA32 保留原包 PMA 的色阶。治疗的软光、实色十字与受疗者共用排序层和队列，较近一排人物及 HUD 按场景顺序遮挡这些粒子。原生全屏、平台导入和像素复核见[Windows 战场清晰度](../../../../docs/delivery/2026-11-21-windows-display-clarity.md)。
+治疗和状态获得等通用反馈的 Windows 纹理使用 RGBA32 保留原包 PMA 的色阶。治疗的软光、实色十字与受疗者共用排序层和队列，较近一排人物及 HUD 按场景顺序遮挡这些粒子。原生全屏、平台导入和像素复核见[Windows 战场清晰度](../../../../Docs/Delivery/WindowDisplClari4C94.md)。
 
-眩晕与睡眠通过权威事件及重连快照驱动角色原包的 `groggy` 循环。受击和技能骨骼占用结束时仍受控则回到该姿势，两种控制均解除后恢复待机。本批十个战斗模型均含此动作。原状态表 `cs_player` 205 / 205k 把五星环 `stse_stun.cfx` 挂到 `top`，缩放 1.7。206 / 206k 在同一骨骼挂睡眠 Z 字 `stse_sleep.cfx`，缩放 0.4、向下偏移 50 源像素。两组特效各自随附着骨骼移动，净化、到期、死亡或离场时按对应状态回收。`Tools/BattleScene/ImportBattleStunEffect.py --effect sleep --check` 可复查睡眠资源，换成 `--effect stun` 可复查眩晕。
+眩晕与睡眠通过权威事件及重连快照驱动角色原包的 `groggy` 循环。受击和技能骨骼占用结束时仍受控则回到该姿势，两种控制均解除后恢复待机。本批十个战斗模型均含此动作。原状态表 `cs_player` 205 / 205k 把五星环 `stse_stun.cfx` 挂到 `top`，缩放 1.7。206 / 206k 在同一骨骼挂睡眠 Z 字 `stse_sleep.cfx`，缩放 0.4、向下偏移 50 源像素。两组特效各自随附着骨骼移动，净化、到期、死亡或离场时按对应状态回收。`Tools/BattleScene/ImporBattlStEffeD397.py --effect sleep --check` 可复查睡眠资源，换成 `--effect stun` 可复查眩晕。
 
 `BattleActor` 的状态模板包含效果文字层，复用头顶状态条的投影、缩放和显隐。已收到的状态施加、速攻值变更、抵抗、回合和被动等权威反馈在角色旁堆叠升起，沿用原版状态图标、界面字型及简体中文文案。文字使用原包 `daum.ttf` 的正常字重、亮金／浅紫字面和黑色描边，图标跟在同一文字列左侧。描边材质随 `UnitPresentation` 显式引用，使用 TMP SDF 基础通道渲染外轮廓。提示词按 HUD 的可见时间计时，避免在长帧或全屏遮挡中出现并消失。只对已有明确事件的效果显示名称。已持有的不死实际挡住致死伤害时，权威伤害事件标记本次触发。直接攻击在最后一个命中点显示「不死」，持续伤害在结算时显示。
 
-战斗场景使用原作 HUD、两套森林背景和双方各四个站位。默认八名英雄互不重复，使用同一个 `Res/Prefab/BattleActor.prefab` 的八个实例。相关规则及画面证据见[战斗资料](../../../../docs/development/epic-seven-battle-reference.md)。
+战斗场景使用原作 HUD、两套森林背景和双方各四个站位。默认八名英雄互不重复，使用同一个 `Res/Prefab/BattleActor.prefab` 的八个实例。相关规则及画面证据见[战斗资料](../../../../Docs/Development/EpSevBattReferen4159.md)。
 
-模拟战在线入口接收服务器创建的 4 对 4 对局，按本方视角显示阵型。开局快照、回合就绪、命令和事件轮询复用同一个托管 HTTP 客户端。走本机回环地址时直接连接服务端，退出对局时取消请求并释放连接。蓝光闸门遮住加载。开门后我方原地显示感叹号，对方沿地面跑入，入位时播放原包 `dust_landing` 的浅色脚边扬尘，双方就位后镜头拉近。联机按 16:9 参考帧校准决斗场地板透视、两队脚点和最终镜头，入场期间背景固定在世界坐标，镜头约收近 15% 并小幅下移。超宽屏保持战斗的垂直取景。决斗场的白帷幔源层 `rta_021_m_5` 位于地面层后方，缆线下方的原版红色落地光 `rta_021_m_3` 叠在地面上。用 `Tools/BattleScene/ImportRtaStage.py --check` 验证合成及源清单。参见[联机选禁与入场](../../../../docs/development/arena-draft.md)。
+模拟战在线入口接收服务器创建的 4 对 4 对局，按本方视角显示阵型。开局快照、回合就绪、命令和事件轮询复用同一个托管 HTTP 客户端。走本机回环地址时直接连接服务端，退出对局时取消请求并释放连接。蓝光闸门遮住加载。开门后我方原地显示感叹号，对方沿地面跑入，入位时播放原包 `dust_landing` 的浅色脚边扬尘，双方就位后镜头拉近。联机按 16:9 参考帧校准决斗场地板透视、两队脚点和最终镜头，入场期间背景固定在世界坐标，镜头约收近 15% 并小幅下移。超宽屏保持战斗的垂直取景。决斗场的白帷幔源层 `rta_021_m_5` 位于地面层后方，缆线下方的原版红色落地光 `rta_021_m_3` 叠在地面上。用 `Tools/BattleScene/ImportRtaStage.py --check` 验证合成及源清单。参见[联机选禁与入场](../../../../Docs/Development/ArenaDraft.md)。
 
 ## 打开与编辑
 
@@ -75,7 +77,7 @@ R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用
 
 `BattleSceneBuilder.Generate` 是可从隔离工程调用的作者工具，会重建示例场景、三个预制体和生命数字位图字体。编辑好的正式布局以保存的 Unity 资产为准。其完整批处理方法名是 `AstralOath.Client.BattleScene.Editor.BattleSceneBuilder.Generate`。
 
-技能演出编辑器的时间轴按帧显示。重叠片段在同轨道的不同子行可单独点选，悬停同时显示播放帧和源时点。双目标演出可换边预览，支持撤销整套还原。见[编辑器操作](../../../../docs/development/battle-skill-timeline-editor.md)。
+技能演出编辑器的时间轴按帧显示。重叠片段在同轨道的不同子行可单独点选，悬停同时显示播放帧和源时点。双目标演出可换边预览，支持撤销整套还原。见[编辑器操作](../../../../Docs/Development/BattSkiTimeliEdi41F1.md)。
 
 ## 结构和后续接入
 
@@ -89,7 +91,7 @@ R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用
 - 进入 Play，Burn 播放原版入场和 0.6666 秒闪动。普通技能选中叠加 `hud_skill.csb` 的 `selected` 图层（`cm_select_skill.png`，114×120，中心相对技能图标左 3、上 4 个设计像素）、Spine 闪动和粒子。切换时清除上一枚的效果。
 - 点击 Burn 立刻播放魂力闪光并切换为 Cancel，同时拉斯的 S2 播放燃魂起手。231 毫秒后出现蓝色燃魂描边与粒子。点击 Cancel 中断闪光并解除燃魂，刚才选中的燃魂技能继续以普通样式选中。
 - 这段说明适用于进入 Play 后的布局模式。试玩模式的消耗、目标与技能结算见下节。关闭或隐藏 HUD 时释放粒子、骨骼与按钮监听。
-- `Res/Effects/Hud/source.json` 记录原版 SCSP、SCT、atlas、CFX、粒子和按钮 PNG 的来源及哈希。Git 保留原版 atlas 的字节及换行。使用项目素材 Python 环境运行 `Tools/BattleScene/ImportHudEffects.py --check` 验证，去掉 `--check` 复现素材。Unity 编辑器批处理入口 `AstralOath.Client.BattleScene.Editor.BattleSceneBuilder.InstallHudEffects` 只更新 HUD 点击配置与场景组件，可用于保留已编辑的站位和布局。
+- `Res/Effects/Hud/Source.json` 记录原版 SCSP、SCT、atlas、CFX、粒子和按钮 PNG 的来源及哈希。Git 保留原版 atlas 的字节及换行。使用项目素材 Python 环境运行 `Tools/BattleScene/ImportHudEffects.py --check` 验证，去掉 `--check` 复现素材。Unity 编辑器批处理入口 `AstralOath.Client.BattleScene.Editor.BattleSceneBuilder.InstallHudEffects` 只更新 HUD 点击配置与场景组件，可用于保留已编辑的站位和布局。
 - 源 CFX 的顺序、描边颜色和 Spine 曲线沿用原数据。粒子在 Unity 中按原参数播放，专有的发射模式按爆发与持续发射重建。视觉外观参考原版战斗截图，按钮和技能锚点按当前布局对齐，原作连续录像逐帧对照仍待验证。[原作战斗截图](https://d3kxs6kpbh59hp.cloudfront.net/community/COMMUNITY/718883b8c9f34eaca8e89ee116e1e29d/1f0480fa6b5144a584877ad1c1d10df7_1617085685.png)
 - Unity 2022.3.62f3 实际 HUD PlayMode 回归 2/2，EditMode 215/215。PlayMode 带图形运行 `BattleScenePreviewTests`，设置 `ASTRAL_BATTLE_CAPTURE_DIR` 可导出 Burn、技能选中和使用反馈的 1920×1080 截帧。
 
@@ -98,36 +100,36 @@ R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用
 进入 Play 后自动开始本地试玩，无需点击入口按钮。单击技能可手动选择友军或敌军。以技能高亮和可选单位表现选技状态；中央不再显示选技或点击目标的引导，实际释放仍播放原版技能标题。0.5 秒内再次点击同一技能时，AI 仅代选该技能的目标。敌方自动行动；右上 Auto 可将己方交给同一套 AI。燃魂准备期间保留已选技能，只允许该技能出手或使用 Cancel。点击 Burn 准备时播放原版 FMOD 音效，实际魂力仍在接受施放指令时结算。
 技能冷却、生命、状态和魂力按共享规则更新。右上暂停提供继续与重新开始；编辑器菜单 `Tools/战斗场景/开始试玩` 仍可用于重开。退出并重新进入 Play 会创建新局。
 
-已导入的 STG、CFX、Spine、粒子与角色 timeline 驱动动作、位移和命中特效，FMOD 在 Windows 播放原版技能音效和日语语音。敌方回合隐藏技能组和 Burn。行动条头像按行动值从上向下移动，当前行动者在下端。我方头像使用白色边框，敌方使用红色。点击左侧沙漏展开原版行结构的行动值、生命、技能冷却与状态，点击空白关闭。技能冷却使用贴合图标的遮罩与回合数，伤害与治疗使用独立浮字。动画消费有序事件，状态由同源规则决定。试玩场景依赖共享战斗程序集，`BattleScene` 已登记为 HybridCLR 业务程序集。双人 HTTP 验证、规则口径及当前差异见[战斗第三步](../../../../docs/development/battle-execution.md)。
+已导入的 STG、CFX、Spine、粒子与角色 timeline 驱动动作、位移和命中特效，FMOD 在 Windows 播放原版技能音效和日语语音。敌方回合隐藏技能组和 Burn。行动条头像按行动值从上向下移动，当前行动者在下端。我方头像使用白色边框，敌方使用红色。点击左侧沙漏展开原版行结构的行动值、生命、技能冷却与状态，点击空白关闭。技能冷却使用贴合图标的遮罩与回合数，伤害与治疗使用独立浮字。动画消费有序事件，状态由同源规则决定。试玩场景依赖共享战斗程序集，`BattleScene` 已登记为 HybridCLR 业务程序集。双人 HTTP 验证、规则口径及当前差异见[战斗第三步](../../../../Docs/Development/BattleExecution.md)。
 
-非行动角色循环播放 `idle`；轮到角色时单次播放 `b_idle_ready`，随后循环 `b_idle`。受击或技能可以中断入场准备，同一回合恢复时沿用当前待机。多段命中逐段播放受击、护盾消耗、绿条扣血和飘字，同一目标的红色损血区间在末段命中后才开始收缩。死亡由已接受的事件触发。末击动作继续到身体变黑，收起头顶信息并保留末击姿势。爆发开始时剪影短暂保持，随后身体逐渐淡出，粒子独立播放余韵。联机模拟战用原包红色 `death_eff_02 / death_pati_01`，试玩用原包紫灰色变体。死亡粒子的源色在提交给 Linear 渲染前转换，保留原版深色外雾与红色亮部。见[战斗演出修订](../../../../docs/delivery/2026-11-13-battle-visual-refinement.md)。
+非行动角色循环播放 `idle`；轮到角色时单次播放 `b_idle_ready`，随后循环 `b_idle`。受击或技能可以中断入场准备，同一回合恢复时沿用当前待机。多段命中逐段播放受击、护盾消耗、绿条扣血和飘字，同一目标的红色损血区间在末段命中后才开始收缩。死亡由已接受的事件触发。末击动作继续到身体变黑，收起头顶信息并保留末击姿势。爆发开始时剪影短暂保持，随后身体逐渐淡出，粒子独立播放余韵。联机模拟战用原包红色 `death_eff_02 / death_pati_01`，试玩用原包紫灰色变体。死亡粒子的源色在提交给 Linear 渲染前转换，保留原版深色外雾与红色亮部。见[战斗演出修订](../../../../Docs/Delivery/BattVisuRefinemeA42A.md)。
 
 ## 魂力和战斗说明
 
 - 标准魂力上限 80，每满 10 点点亮一个原版蓝色火魂。剩余点数显示在进度槽，燃魂按权威事件消耗。原版 Burn 和 Cancel 在对应阶段暂时覆盖右侧槽位。
 - 长按底部技能、角色头顶状态或行动条详情图标查看说明。技能附带关联状态、夹攻和燃魂信息，主技能区还展示强化列表。松手、拖离或取消按压立即关闭说明，长按松手不触发施法。
-- 世界铺满横屏，互动 HUD 对齐安全区。高宽比、技能标题和音频的验证见 [说明与录像对照](../../../../docs/delivery/2026-11-14-battle-inspection-ui.md)、[全面屏](../../../../docs/delivery/2026-11-14-battle-wide-viewport.md)、[魂力](../../../../docs/delivery/2026-11-14-battle-soul-gauge.md)、[日语变体](../../../../docs/delivery/2026-11-14-battle-voice-variants.md)、[技能标题](../../../../docs/delivery/2026-11-14-battle-skill-banner.md)。
+- 世界铺满横屏，互动 HUD 对齐安全区。高宽比、技能标题和音频的验证见 [说明与录像对照](../../../../Docs/Delivery/BattleInspectionUi.md)、[全面屏](../../../../Docs/Delivery/BattleWideViewport.md)、[魂力](../../../../Docs/Delivery/BattleSoulGauge.md)、[日语变体](../../../../Docs/Delivery/BattleVoiceVariants.md)、[技能标题](../../../../Docs/Delivery/BattleSkillBanner.md)。
 
 ## 头顶状态与护盾
 
-头顶 Buff 图标与回合数字保留源分辨率和无压缩，使用双线性采样缓和跟随镜头时的非整数缩放锯齿。行动条详情状态图和等级贴图沿用点采样。等级显示使用原 `itxt_num*_b` 位图和 `hp_bar.csb` 的位置；左下 HP 和伤害字体维持各自字体。AI、双击、资源及验收见[本次交付](../../../../docs/delivery/2026-11-13-battle-ai-hud.md)。
+头顶 Buff 图标与回合数字保留源分辨率和无压缩，使用双线性采样缓和跟随镜头时的非整数缩放锯齿。行动条详情状态图和等级贴图沿用点采样。等级显示使用原 `itxt_num*_b` 位图和 `hp_bar.csb` 的位置；左下 HP 和伤害字体维持各自字体。AI、双击、资源及验收见[本次交付](../../../../Docs/Delivery/BattleAiHud.md)。
 
 - 状态图标和回合数字挂在血条 Frame 下，沿用角色的骨骼 `top` 投影、镜头缩放和显隐。普通增益、减益由 15 项原图映射支持。左起每行最多三个，从贴近血条的一排向上折行，同类刷新复用格子。
-- 白色护盾段紧接绿色生命，盾值由权威事件驱动。多段攻击共用原技能 HIT 时间逐段消耗护盾，末段触发生命扣减。普通护盾播放原版 `stse_protect.cfx` 的六层白蓝护盾，挂在身体节点下，每帧读取原 `shadow` 骨骼位置并叠加 CFX 偏移。缺骨骼时使用初始化的地面锚点。盾消失、角色被遮罩或死亡时隐藏。见[挂点与待机复核](../../../../docs/delivery/2026-11-13-battle-shield-anchor-ready.md)。状态图标在导入时对齐 Linear 工程的底板透射率，保留原始轮廓与回合数字。
-- 使用 `Tools/BattleScene/ImportStatusHud.py` 和 `Tools/BattleScene/ImportBattleShieldAura.py` 重建小范围源资源，追加 `--check` 核对哈希。通过 `Tools/战斗场景/更新血条、状态与死亡资源引用` 更新 UnitPresentation。配置、数据流和原版证据见[头顶状态与护盾复核](../../../../docs/delivery/2026-11-13-battle-status-shield.md)及[原版六层护盾和底板校正](../../../../docs/delivery/2026-11-13-battle-shield-refinement.md)。
+- 白色护盾段紧接绿色生命，盾值由权威事件驱动。多段攻击共用原技能 HIT 时间逐段消耗护盾，末段触发生命扣减。普通护盾播放原版 `stse_protect.cfx` 的六层白蓝护盾，挂在身体节点下，每帧读取原 `shadow` 骨骼位置并叠加 CFX 偏移。缺骨骼时使用初始化的地面锚点。盾消失、角色被遮罩或死亡时隐藏。见[挂点与待机复核](../../../../Docs/Delivery/BattlShieAnchRea07A6.md)。状态图标在导入时对齐 Linear 工程的底板透射率，保留原始轮廓与回合数字。
+- 使用 `Tools/BattleScene/ImportStatusHud.py` 和 `Tools/BattleScene/ImporBattlShieAuE7A8.py` 重建小范围源资源，追加 `--check` 核对哈希。通过 `Tools/战斗场景/更新血条、状态与死亡资源引用` 更新 UnitPresentation。配置、数据流和原版证据见[头顶状态与护盾复核](../../../../Docs/Delivery/BattleStatusShield.md)及[原版六层护盾和底板校正](../../../../Docs/Delivery/BattShieRefineme685D.md)。
 
 ## 角色配置
 
-Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、觉醒节点、120 个技能槽及文案。编辑入口及来源见[战斗角色数据](../../../../docs/development/battle-character-data.md)。换人时在场景选择 `Units/Allies` 或 `Units/Enemies` 下对应槽位的角色实例，修改 `BattlePreviewActor > Hero Id`，进入 Play 或重开应用。可用 `Tools/战斗场景/更新角色资源引用` 刷新布局预览使用的缓存引用。默认阵容及验收见[八英雄通用预制体](../../../../docs/delivery/2026-11-13-eight-hero-battle.md)。
+Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、觉醒节点、120 个技能槽及文案。编辑入口及来源见[战斗角色数据](../../../../Docs/Development/BattleCharacterData.md)。换人时在场景选择 `Units/Allies` 或 `Units/Enemies` 下对应槽位的角色实例，修改 `BattlePreviewActor > Hero Id`，进入 Play 或重开应用。可用 `Tools/战斗场景/更新角色资源引用` 刷新布局预览使用的缓存引用。默认阵容及验收见[八英雄通用预制体](../../../../Docs/Delivery/EightHeroBattle.md)。
 
 ## 素材和验证
 
 - `Res/Textures/Hud` 含原图、三人头像和九张技能图标。来源清单记录 13 份原始 CSB 布局证据和 PNG 的尺寸、透明边界、SHA-256。燃魂按钮的英文是原图的一部分。
-- `Res/Fonts/BattleHpDigits.asset` 用本地原版 epic7num 图集和度量生成。原作行动者动态节点的实际字体绑定尚未证实。沙漏、完整头顶条、技能框与半透明底条的源图和摆放依据见[HUD 复核](../../../../docs/delivery/2026-11-12-battle-hud-fidelity.md)。
+- `Res/Fonts/BattleHpDigits.asset` 用本地原版 epic7num 图集和度量生成。原作行动者动态节点的实际字体绑定尚未证实。沙漏、完整头顶条、技能框与半透明底条的源图和摆放依据见[HUD 复核](../../../../Docs/Delivery/BattleHudFidelity.md)。
 - `Res/Textures/Backgrounds` 含 Forest2/Forest3 各六层。裁块保持原尺寸，PMA 边缘转换为常规透明，适用于 Unity SpriteRenderer。完整原图集及其余关卡留在只读来源。
 - `Res/Units/Slime` 含一个怪物的 SCSP/图集/SCT 转换产物，保留原骨骼版本。其 PMA 图集保持无压缩且关闭透明边缘扩展，复用现有 Spine 渲染桥接。
 - 用项目角色素材 Python 环境执行 `Tools/BattleScene/PreparePreviewArt.py` 可核对 HUD/背景；加 `--restore` 按同一来源复现。怪物导入入口为 `Tools/BattleScene/ImportPreviewUnit.py`。原始目录始终只读，GUID 由已提交的 meta 保持。
-- 实际执行见[HUD 复核](../../../../docs/delivery/2026-11-12-battle-hud-fidelity.md)和[首次场景验收](../../../../docs/delivery/2026-11-12-battle-scene.md)。试玩验收记录见[战斗第三步](../../../../docs/development/battle-execution.md)。
+- 实际执行见[HUD 复核](../../../../Docs/Delivery/BattleHudFidelity.md)和[首次场景验收](../../../../Docs/Delivery/BattleScene.md)。试玩验收记录见[战斗第三步](../../../../Docs/Development/BattleExecution.md)。
 
 ## 全屏演出与音频维护
 
@@ -135,9 +137,9 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 
 史莱姆攻击使用原始 model/slime/ani/skill1，命中按原 hit 时间0.7秒播放钝击和目标自己的日语受击事件。新增 Res/Sounds/gerneal.bank.bytes 通过 Git LFS 保存，来源在相邻 source.json。行动条四种史莱姆头像与本场皮肤目检匹配，记录于 Hud/Readiness/source.json，不等同于原版怪物数据库已解码。
 
-素材校验与恢复入口分别为 Tools/BattleScene/ImportBattleAudio.py、ImportReadinessHud.py、PreparePreviewArt.py，使用项目的 .tools/character-assets/Scripts/python.exe。场景序列化更新仍使用 InstallHudEffects，保留作者布局和现有 GUID。[完整调用、复现与限制](../../../../docs/development/battle-execution.md#2026-11-12-演出对照修订)
+素材校验与恢复入口分别为 Tools/BattleScene/ImportBattleAudio.py、ImportReadinessHud.py、PreparePreviewArt.py，使用项目的 .tools/character-assets/Scripts/python.exe。场景序列化更新仍使用 InstallHudEffects，保留作者布局和现有 GUID。[完整调用、复现与限制](../../../../Docs/Development/BattleExecution.md#2026-11-12-演出对照修订)
 
-本轮网络参考限定近期实际查看的画面，并明确录像版本不可确认的范围；详情面板以本地原版 CSB 为结构依据。[参考记录](../../../../docs/delivery/2026-11-12-battle-presentation-reference.md)。部分后处理、镜头锚点、移动曲线和精细布局仍有诊断，不能称所有技能逐帧还原通过。
+本轮网络参考限定近期实际查看的画面，并明确录像版本不可确认的范围；详情面板以本地原版 CSB 为结构依据。[参考记录](../../../../Docs/Delivery/BatPresentaRefer9137.md)。部分后处理、镜头锚点、移动曲线和精细布局仍有诊断，不能称所有技能逐帧还原通过。
 
 ## 2026-11-13 通用演出规则
 
@@ -145,58 +147,58 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 
 原 damage.fnt 位图字形按实际片段逐字弹跳、渐变和短暂停留；每段显示额按原 HIT 时间从权威总额分配，协攻继续累计，死亡显示等待末击。ImportDamageFeedback.py --check 校验12张原 combo 图及字体/CSB来源，InstallHudEffects 更新资源引用并保留场景布局。
 
-新增角色必须遵守[源演出通用规则](../../../../docs/development/battle-source-presentation.md)，证据和推断见[镜头调查](../../../../docs/delivery/2026-11-13-camera-source-audit.md)。本轮无需新增外部插件。Shader/内置资源更新仍遵守母包与热更边界，Player平台另行验收；EditMode/Editor画面不能替代目标平台构建。
+新增角色必须遵守[源演出通用规则](../../../../Docs/Development/BattSouPresentatABF0.md)，证据和推断见[镜头调查](../../../../Docs/Delivery/CameraSourceAudit.md)。本轮无需新增外部插件。Shader/内置资源更新仍遵守母包与热更边界，Player平台另行验收；EditMode/Editor画面不能替代目标平台构建。
 
 ## 自动试玩与连续表现（2026-11-13）
 
 直接运行BattleScene进入本地实战，敌方读取真实60级实体。右上暂停提供继续/重新开始，暂停保留选技和燃魂；燃魂后仅对应技能可操作，其他图标变暗，只有Cancel撤销。大行动头像在行动条后方。AutoStartBattle=false仅用于编辑布局和独立源演出测试。
 
-源数据预备在进入交互前执行。Cut-in有独立时钟，舞台和命中等待其结束；夹攻在主末击开始，旧演员回位和新动作并行，只有新舞台拥有镜头。角色、镜头、粒子和反馈使用源时间；暂停不修改全局时间或权威状态。音频暂停限定本场FMOD。操作和时序规则见[源演出规范](../../../../docs/development/battle-source-presentation.md)与[录像复核](../../../../docs/delivery/2026-11-13-angelica-timing-reference.md)。最终测试和性能数值以本轮交付记录为准。
+源数据预备在进入交互前执行。Cut-in有独立时钟，舞台和命中等待其结束；夹攻在主末击开始，旧演员回位和新动作并行，只有新舞台拥有镜头。角色、镜头、粒子和反馈使用源时间；暂停不修改全局时间或权威状态。音频暂停限定本场FMOD。操作和时序规则见[源演出规范](../../../../Docs/Development/BattSouPresentatABF0.md)与[录像复核](../../../../Docs/Delivery/AngeliTimiRefere50B2.md)。最终测试和性能数值以本轮交付记录为准。
 
-本次通用时序还包括：CFX primitive显式ani与寿命一致、有限DARK的duration后追加fadeOut、CUTIN按源幕布颜色/透明度覆盖普通HUD但保留暂停层。完整失败回归、实帧和性能条件见[时序与试玩验收](../../../../docs/delivery/2026-11-13-battle-timing.md)。
+本次通用时序还包括：CFX primitive显式ani与寿命一致、有限DARK的duration后追加fadeOut、CUTIN按源幕布颜色/透明度覆盖普通HUD但保留暂停层。完整失败回归、实帧和性能条件见[时序与试玩验收](../../../../Docs/Delivery/BattleTiming.md)。
 
 ## 性能诊断与字体维护
 
 2026-11-13 起，重复站位共享场景内不可变骨骼源，播放实例保持独立，最后持有者禁用后释放源缓存。版本头不再反序列化整个骨骼 DOM；完整原生解析结果须核对版本，避免冲突头选择错误运行库。
 
-`Tools/战斗场景/重建数值字体` 只重建 HP 与伤害数字字体，保持原图和数字指标，补齐 TMP 保留字符。`Tools/战斗场景/构建 Windows 性能诊断包（Mono）` 生成独立性能包；不修改正式母包、热更或发布配置。用法与实际验证见[性能报告](../../../../docs/delivery/2026-11-13-battle-performance.md)，长期规则见 [ADR 013](../../../../docs/architecture/adr/013-battle-performance.md)。
+`Tools/战斗场景/重建数值字体` 只重建 HP 与伤害数字字体，保持原图和数字指标，补齐 TMP 保留字符。`Tools/战斗场景/构建 Windows 性能诊断包（Mono）` 生成独立性能包；不修改正式母包、热更或发布配置。用法与实际验证见[性能报告](../../../../Docs/Delivery/BattlePerformance.md)，长期规则见 [ADR 013](../../../../Docs/Architecture/Adr/N013BattPerforma45BE.md)。
 
 ## 信息条与动作恢复
 
 普通攻击/技能的 CAM、BGHATCH 不整体隐藏生命、等级和状态；各单位信息条随身体Renderer显示，LAYOUT排除旁观者时其条组同步隐藏；全屏 CUTIN 使用幕布覆盖这些信息。技能与 Burn 控制仍按回合/演出管理。BGHATCH 同时保留原 PNG alpha 与预乘混合，不能通过换图或角色参数调整掩盖纹理编码问题。
 
-动作回待机须连续衔接并收敛到完整的目标姿态，检查旧版运行库遗漏键、尾轨清理、循环、暂停和实例隔离。源码、红绿测试、平台边界见[本轮修复记录](../../../../docs/delivery/2026-11-13-battle-presentation-fixes.md)；后续角色导入遵守[源演出规范](../../../../docs/development/battle-source-presentation.md)。Core 桥接改变需新母包，不能只发布业务 DLL。
+动作回待机须连续衔接并收敛到完整的目标姿态，检查旧版运行库遗漏键、尾轨清理、循环、暂停和实例隔离。源码、红绿测试、平台边界见[本轮修复记录](../../../../Docs/Delivery/BattPresentatiFiB2B9.md)；后续角色导入遵守[源演出规范](../../../../Docs/Development/BattSouPresentatABF0.md)。Core 桥接改变需新母包，不能只发布业务 DLL。
 
 ## 多段受击、个人资源与切换骨骼视角
 
 - 每个源 HIT 重播通用受击，包括完全被护盾吸收的命中。源 NODE_ANI 优先，终结命中交给击倒；受击音仍沿用原有首段触发规则。
 - 角色表现 View 统一拥有血条、等级、Buff、个人资源条和护盾。头顶组沿骨骼 `top` 投影到共享 HUD Canvas，护盾光效挂在角色身体 Mesh 下；两者读取同一身体显隐条件。共用 Canvas 让文字和图标保持正向并使用统一排序。
 - 普通单位使用原版无资源槽底板。角色快照含专注或斗志时显示原版黄条或红条，行动值在左侧行动条维护。席可头像按原图等比缩放并固定左下角。
-- Spine 2.1 兼容桥根据当前与入场姿态的可见附件识别互斥的同级视角分支。跨分支按源关键帧切换，兼容姿态继续混合。测试与发布边界见[本轮交付](../../../../docs/delivery/2026-11-13-battle-unit-feedback.md)。
+- Spine 2.1 兼容桥根据当前与入场姿态的可见附件识别互斥的同级视角分支。跨分支按源关键帧切换，兼容姿态继续混合。测试与发布边界见[本轮交付](../../../../Docs/Delivery/BattleUnitFeedback.md)。
 
 ## 血条跟随、损血与死亡（2026-11-13）
 
-`BattleUnitStatusPresentation`维护运行时条组；普通条十等分、50% 主刻度更高，沿用原 split 图片。伤害由命中事件逐段表现，鲜红区间从首次实际失血累积，固定外缘，等同一攻击链对该目标的末段命中后再回收。夹攻、追加攻击和攻击型被动延续该链，反击、下一次主动作和治疗有独立边界。全额护盾吸收不生成红段，权威数据不变。当前原作证据与验收见[交付记录](../../../../docs/delivery/2026-11-13-health-death-presentation.md)。
+`BattleUnitStatusPresentation`维护运行时条组；普通条十等分、50% 主刻度更高，沿用原 split 图片。伤害由命中事件逐段表现，鲜红区间从首次实际失血累积，固定外缘，等同一攻击链对该目标的末段命中后再回收。夹攻、追加攻击和攻击型被动延续该链，反击、下一次主动作和治疗有独立边界。全额护盾吸收不生成红段，权威数据不变。当前原作证据与验收见[交付记录](../../../../Docs/Delivery/HealDeaPresentatA93E.md)。
 
 `Res/Configs/UnitPresentation.asset`集中锚点、刻度、过渡和死亡资源配置；特殊Boss政策需独立证据。`Tools/战斗场景/更新血条与死亡资源引用`保留作者布局，`ImportDeathEffects.py --check`核对源依赖。死亡开场预备、末击黑化并淡出，原烟雾碎片到期释放；暂停、复活和重开不污染其他实例。Core shader/挂点接口需要新母包，不改变服务器规则。
 
 ## S1 镜头与 S3 目标恢复（2026-11-13）
 
-拉斯/安洁莉卡S1缺省time的CAM/ZOOM继承jump→landing事件窗口，保留各自原倍率、偏移和曲线。拉斯S3起手离屏布局在目标群镜头切入时恢复接受目标，旁观者继续隐藏；梅赛德丝有限布局的目标保持显示。View按当前骨架Renderer联动血条/等级/状态，死亡与布局复位互不覆盖。每个HIT、两朝向、中断和重开回归及证据范围见[本次交付](../../../../docs/delivery/2026-11-13-camera-visibility-fixes.md)。
+拉斯/安洁莉卡S1缺省time的CAM/ZOOM继承jump→landing事件窗口，保留各自原倍率、偏移和曲线。拉斯S3起手离屏布局在目标群镜头切入时恢复接受目标，旁观者继续隐藏；梅赛德丝有限布局的目标保持显示。View按当前骨架Renderer联动血条/等级/状态，死亡与布局复位互不覆盖。每个HIT、两朝向、中断和重开回归及证据范围见[本次交付](../../../../Docs/Delivery/CamerVisibiliFixAC9C.md)。
 
 信息条投影使用根Canvas局部坐标与相对比例，避免ScreenSpaceCamera在Render阶段更新位姿后重复移动/缩放血条。验收检查Camera.Render后的同帧挂点，不只检查渲染前RectTransform；无逐单位Canvas强制重建。
 
 ## 十人阵容
 
-双方各四个站位使用同一个 BattleActor 预制体。退出 Play，在场景里选中站位下的实例并修改 `Hero Id`，再运行场景。模型、技能图、头像和音频引用由配表与导入清单生成，`Tools/战斗场景/更新角色资源引用` 可更新现有场景的引用。主动技能按权威流程提交，被动槽按配表触发。十人名单、使用方式、源差异和回归见[十名角色接入](../../../../docs/delivery/2026-11-13-ten-hero-roster.md)。
+双方各四个站位使用同一个 BattleActor 预制体。退出 Play，在场景里选中站位下的实例并修改 `Hero Id`，再运行场景。模型、技能图、头像和音频引用由配表与导入清单生成，`Tools/战斗场景/更新角色资源引用` 可更新现有场景的引用。主动技能按权威流程提交，被动槽按配表触发。十人名单、使用方式、源差异和回归见[十名角色接入](../../../../Docs/Delivery/TenHeroRoster.md)。
 
-技能、头顶状态与行动条长按共用 Common 弹板。折叠行动条时只更新可见头像和进度，展开时刷新详情行。技能和效果卡的字体、底板及分区按原始 CSB，详见 [录屏和素材对照](../../../../docs/delivery/2026-11-14-battle-inspection-ui.md)。梅赛德丝 S3 立绘及入回合的 Spine 扬尘事件分别见 [立绘](../../../../docs/delivery/2026-11-14-mercedes-s3-cutin.md) 和 [交接帧报告](../../../../docs/delivery/2026-11-14-battle-turn-handoff.md)。
+技能、头顶状态与行动条长按共用 Common 弹板。折叠行动条时只更新可见头像和进度，展开时刷新详情行。技能和效果卡的字体、底板及分区按原始 CSB，详见 [录屏和素材对照](../../../../Docs/Delivery/BattleInspectionUi.md)。梅赛德丝 S3 立绘及入回合的 Spine 扬尘事件分别见 [立绘](../../../../Docs/Delivery/MercedesS3Cutin.md) 和 [交接帧报告](../../../../Docs/Delivery/BattleTurnHandoff.md)。
 
 行动顺序展开底板由模拟战、爬塔竞技场共用。原始 `wnd/inbattle_order_detail.csb` 的 `bg_glow` 将 20×113 的 `_grow_s_white` 旋转 90°，颜色为 RGB(23,29,35)。九宫格中心在原图左上坐标 (6,32)，宽 8、高 7，对应 Unity 的左、下、右、上边距 (6,74,6,32)。Linear 项目内对这张小图的透明通道使用与玩家资料页相同的暗面遮盖率转换，保留原色和渐变位置。原角色录像 `s3-readiness.png` 与同场收起帧 `full-field.png`（2608×1200）中，将固定背景区域两帧对照，横坐标 550、950、1350、1750、1950 附近的遮盖率中位数约为 89%、88%、68%、12%、0%。验收可在设置 `ASTRAL_BATTLE_CAPTURE_DIR` 后运行 `PlayableBattleCommitsOnlyAfterTargetAndPlaysSkill`，对比其收起与渐显完成后两张图。
 
 2026-11-29 实测 `.artifacts/r55-verification/battle/battle-readiness-closed.png` 与 `battle-readiness-details.png`。在按高度等比折算的原片横坐标 950、1350、1750、1950，取 y=60 至 310、宽 21 像素色带，按 RGB(23,29,35) 求展开前后的遮盖率中位数，原片约 88%、71%、14%、0%，这轮 Unity 1920×1080 实拍约 89%、73%、15%、0%。源 PNG 与 CSB 通过 `Tools/BattleScene/ImportReadinessHud.py --check` 核对。
 
-长按浮层的世界坐标由角色状态条重投影后传给 Common Binder。独立 Buff 卡在触发图标右上并跟随移动，技能关联效果卡按主框可见边缘对齐。原版帧的测量值与边距见 [长按对照](../../../../docs/delivery/2026-11-14-battle-inspection-ui.md#长按浮层位置和透明度复核)。
+长按浮层的世界坐标由角色状态条重投影后传给 Common Binder。独立 Buff 卡在触发图标右上并跟随移动，技能关联效果卡按主框可见边缘对齐。原版帧的测量值与边距见 [长按对照](../../../../Docs/Delivery/BattleInspectionUi.md#长按浮层位置和透明度复核)。
 
 ## 状态规则与客户端反馈
 
@@ -205,13 +207,13 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 - 免疫、效果抵抗与禁疗按权威拒绝原因分别显示，未命中沿用命中反馈，随机未触发保持安静。潜行使用既有骨骼透明度参数，死亡开始前归还该参数；0.55 的透明度和状态粒子范围尚需原作画面对照。
 - 维德瑞的攻击型被动使用对应源演出与技能图标，等待前一动作反馈后播放并延续组合计数。被动技能槽保持不可点，存在冷却时仍可查看遮罩与回合数。
 
-技能编辑入口为 **Tools → 战斗场景 → 技能演出编辑器**。轨道与视口复用战斗播放器，并显示模型时间轴附带的特效、震动和命名事件。拖动节点时按 Cut-in 暂停区间换算回源时间。保存的节点覆盖随场景资源发布。见[操作说明](../../../../docs/development/battle-skill-timeline-editor.md)和[前十名演出基线](../../../../docs/delivery/2026-11-14-skill-presentation-first-ten.md)。
+技能编辑入口为 **Tools → 战斗场景 → 技能演出编辑器**。轨道与视口复用战斗播放器，并显示模型时间轴附带的特效、震动和命名事件。拖动节点时按 Cut-in 暂停区间换算回源时间。保存的节点覆盖随场景资源发布。见[操作说明](../../../../Docs/Development/BattSkiTimeliEdi41F1.md)和[前十名演出基线](../../../../Docs/Delivery/SkiPresentatiFiTAD33.md)。
 
 第 11 名杰拉图 c1010 的场景引用包含三个技能图及递归特效依赖。更新角色资源引用只重建目录，不修改作者已设的八个站位。
 
-卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
-萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../docs/development/battle-roster-expansion.md)。
+萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
 ## 角色预制与回合反馈（2026-11-14）
 
@@ -220,11 +222,11 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 - 取消燃魂保留刚才选中的技能，可直接点目标普通施放。己方燃魂在权威指令确认扣费时，于减少的整魂槽原位播放 hud_soul_consume；准备、取消和魂力收入不触发消散。
 - 近身 MOVE 根据角色地面尺寸拉开距离并限制过度前冲，保留源时点。实际显示新回合时尝试一次该角色的日语 b_idle_ready 事件，刷新与暂停继续不重复触发。梅赛德丝尘土事件仍由骨骼触发。
 
-操作与验证见[本轮验收](../../../../docs/delivery/2026-11-14-battle-actor-burn.md)。
+操作与验证见[本轮验收](../../../../Docs/Delivery/BattleActorBurn.md)。
 
 ## 技能演出编辑器交互修订（2026-11-14）
 
-技能列表、预览与参数区分栏可调，底部时间轴独占整行；播放/暂停、逐帧、循环、声音和速度统一位于轴上方。F聚焦、A看全、C定位播放头；选中节点在回退重建、重播和循环后保持关联。编辑器区分主演出与完整余辉范围；原始粒子多组颜色渐变分别解析，不再因第二组从0开始而丢弃发射器。操作、实测与边界见[技能演出编辑器](../../../../docs/development/battle-skill-timeline-editor.md)及[本轮验收](../../../../docs/delivery/2026-11-14-timeline-usability.md)。
+技能列表、预览与参数区分栏可调，底部时间轴独占整行；播放/暂停、逐帧、循环、声音和速度统一位于轴上方。F聚焦、A看全、C定位播放头；选中节点在回退重建、重播和循环后保持关联。编辑器区分主演出与完整余辉范围；原始粒子多组颜色渐变分别解析，不再因第二组从0开始而丢弃发射器。操作、实测与边界见[技能演出编辑器](../../../../Docs/Development/BattSkiTimeliEdi41F1.md)及[本轮验收](../../../../Docs/Delivery/TimelineUsability.md)。
 
 
 ### 被动技能、状态说明与受击反馈
@@ -233,52 +235,52 @@ Luban 快照 `Configs/battle-catalog.json` 含四十名英雄、成长模板、�
 
 红色血条以视觉回合开始时的生命为上边缘。每次实际受击推进绿色血条并闪亮红段。最后一次命中后，所有当回合受击角色的红段开始缓收，群攻、夹攻、追击和反击沿用同一回合边界。行动条对应头像随命中短暂闪动，行序与站位不受影响。
 
-第 21–30 名接入后场景目录达到 30 人。复活与新增状态通过权威事件更新角色、血条及行动条；燃魂独立演出和额外攻击仍走同一动作播放器。 [第 21–30 名角色验收](../../../../docs/delivery/2026-11-14-roster21-30.md)
+第 21–30 名接入后场景目录达到 30 人。复活与新增状态通过权威事件更新角色、血条及行动条；燃魂独立演出和额外攻击仍走同一动作播放器。 [第 21–30 名角色验收](../../../../Docs/Delivery/Roster2130.md)
 
 ## 在线决斗场入场与队伍 HUD（2026-11-15）
 
 在线入口通过 `BattleOnlinePlayers` 传入对局双方的显示名、头像 ID 和已分类的头像 Sprite；头像由大厅持有到叠加战斗场景退出。无资料时使用本地化的阵营称呼，不填入虚构玩家。离线场景继续使用原有波次 HUD。
 
-`BattleOnlineHud` 在战斗安全区上缘展示双方头像、名称、分段总生命条和原版 VS。生命聚合当前实际呈现的单位生命，随受击演出更新；回合文字与原版红／蓝计时环只在权威决策窗口显示，入场、动作播放、断线和结束时隐藏。双方演出完成通过会话 ready 接口同步，服务器保存期限并处理超时合法默认动作，客户端只投影剩余秒数。服务版本不支持计时时显示明确错误并停止输入。该图层不接收射线，不改变鼠标和触摸命中。协议、等待上限和验收见[在线计时记录](../../../../docs/delivery/2026-11-15-online-turn-clock.md)。
+`BattleOnlineHud` 在战斗安全区上缘展示双方头像、名称、分段总生命条和原版 VS。生命聚合当前实际呈现的单位生命，随受击演出更新；回合文字与原版红／蓝计时环只在权威决策窗口显示，入场、动作播放、断线和结束时隐藏。双方演出完成通过会话 ready 接口同步，服务器保存期限并处理超时合法默认动作，客户端只投影剩余秒数。服务版本不支持计时时显示明确错误并停止输入。该图层不接收射线，不改变鼠标和触摸命中。协议、等待上限和验收见[在线计时记录](../../../../Docs/Delivery/OnlineTurnClock.md)。
 
 联机参与者的对手魂量在右头像旁显示为八格。以 `pvplive_global_hp.csb` 中 `n_gauge_right/n_soul_burn` 为依据，使用 `game_hud_soul_dot` 和已有的原版 `soul_01` 动画，满十点亮一格，从右向左。P2 8:12 的右头像旁可见一格，13:41 对手魂燃时扣除当次消耗，13:44 的头像火环另由权威魂燃动作控制。本机魂量继续显示在底栏。队伍镜像解析、战斗快照恢复、魂量事件和魂燃预扣沿用权威服务端数据。
 
 入场标题在 IGNITION 下方显示金色竞技场与白色决斗场，入场结束释放标题，队伍 HUD 持续显示。独立图层避免被普通 HUD 的入场淡出一同隐藏，退出战斗恢复原波次与速度按钮布局。
 
-素材入口为 `Tools/BattleScene/ImportOnlineHud.py`；`--check` 验证 15 张来源 PNG 逐字节一致及 10 张原版 `score.fnt` 位图数字按字框裁切，`Res/Online/AstralOathOnlineHud/source.json` 记录每张文件与 `wnd/pvplive_global_hp.csb` 布局证据的 SHA-256。CSB 仅作布局依据，不进入运行时。联机 HUD 与入场演出由签名资源包地址 battle/online-transition 持有，联机预加载阶段一次取得。Unity 编译与 16:9、21:9 实帧截图分别验收；资源校验不能替代视觉对照。
+素材入口为 `Tools/BattleScene/ImportOnlineHud.py`；`--check` 验证 15 张来源 PNG 逐字节一致及 10 张原版 `score.fnt` 位图数字按字框裁切，`Res/Online/AstralOathOnlineHud/Source.json` 记录每张文件与 `wnd/pvplive_global_hp.csb` 布局证据的 SHA-256。CSB 仅作布局依据，不进入运行时。联机 HUD 与入场演出由签名资源包地址 battle/online-transition 持有，联机预加载阶段一次取得。Unity 编译与 16:9、21:9 实帧截图分别验收；资源校验不能替代视觉对照。
 
-联机转场配置和战斗场景由当前 Foundation YooAsset 包在热更新程序集加载后读取。选位确认后先加载关门素材，再增量加载场景；退出时卸载该场景，释放转场资源句柄并恢复主页。Windows 安装包验收见[模拟战选禁与入场](../../../../docs/development/arena-draft.md)。
+联机转场配置和战斗场景由当前 Foundation YooAsset 包在热更新程序集加载后读取。选位确认后先加载关门素材，再增量加载场景；退出时卸载该场景，释放转场资源句柄并恢复主页。Windows 安装包验收见[模拟战选禁与入场](../../../../Docs/Development/ArenaDraft.md)。
 
-联机入场改用原包 `effect/eff_pvp_intro.cfx` 指定的 `eff_pvp_outro_draw / ignition`。源轨包含白色衬线字、半透明横条和红光柱，时长 1.8667 秒；原火焰粒子不再由联机入场引用。进入在线场景时以本机视角区分阵营。我方留在站位上播放原版 `effect/encounter_01.cfx` 的白色星芒和红色感叹号，对方按入场顺序从镜头右侧沿地面跑进各自站位，停止后按足底位置播放原版 `effect/dust_landing.scsp` 的浅色尘团，保留源网格变形、配色和约 0.567 秒时长。头顶等级和生命值从入场开始跟随角色。最后一名对手入位后镜头才平滑推近，镜头完成和 IGNITION 播放结束后才开放权威战斗输入。素材通过 `Tools/BattleScene/ImportOnlineArrival.py --check` 核对，来源及哈希见 `Res/Online/AstralOathBattleArrival/source.json`。局内权威倒计时用源位图数字，保持原字距，并把整组数字的可见像素边界居中对齐回合环；回合环仍按己／敌方着色。队伍顶栏恢复 `pvplive_global_hp.csb` 的 `_grow` 半透明底和通用昵称微投影，仅显示实际可取得的玩家资料与本机请求延迟。
+联机入场改用原包 `effect/eff_pvp_intro.cfx` 指定的 `eff_pvp_outro_draw / ignition`。源轨包含白色衬线字、半透明横条和红光柱，时长 1.8667 秒；原火焰粒子不再由联机入场引用。进入在线场景时以本机视角区分阵营。我方留在站位上播放原版 `effect/encounter_01.cfx` 的白色星芒和红色感叹号，对方按入场顺序从镜头右侧沿地面跑进各自站位，停止后按足底位置播放原版 `effect/dust_landing.scsp` 的浅色尘团，保留源网格变形、配色和约 0.567 秒时长。头顶等级和生命值从入场开始跟随角色。最后一名对手入位后镜头才平滑推近，镜头完成和 IGNITION 播放结束后才开放权威战斗输入。素材通过 `Tools/BattleScene/ImportOnlineArrival.py --check` 核对，来源及哈希见 `Res/Online/AstraOaBattArriv8916/Source.json`。局内权威倒计时用源位图数字，保持原字距，并把整组数字的可见像素边界居中对齐回合环；回合环仍按己／敌方着色。队伍顶栏恢复 `pvplive_global_hp.csb` 的 `_grow` 半透明底和通用昵称微投影，仅显示实际可取得的玩家资料与本机请求延迟。
 
 技能预览工具支持 preview.slime 目标。召唤预览录制固定使用冰皮肤及原版 slime 骨骼、图集和纹理，保留伊赛丽亚 S3 的单体目标数与命中时间。
 
 ## 第 31–40 名英雄
 
-场景角色目录扩至泰温。法济斯的普通被动图与反击图分别预加载并按权威事件选择。固定分辨率回放时使用输出画幅布局舞台，分别保存命中、立绘与归位帧。局部倍速和镜头骨骼的验收见[演出规范](../../../../docs/development/battle-source-presentation.md#逐角色的帧与镜头验收)。[第 31–40 名角色与实测记录](../../../../docs/delivery/2026-11-20-roster31-40.md)
+场景角色目录扩至泰温。法济斯的普通被动图与反击图分别预加载并按权威事件选择。固定分辨率回放时使用输出画幅布局舞台，分别保存命中、立绘与归位帧。局部倍速和镜头骨骼的验收见[演出规范](../../../../Docs/Development/BattSouPresentatABF0.md#逐角色的帧与镜头验收)。[第 31–40 名角色与实测记录](../../../../Docs/Delivery/Roster3140.md)
 
 ## 第 41–50 名英雄
 
-洛曼至济纽亚的十人可在 BattleScene 布阵。肯恩起手有 40 斗志，大招需 80。普通 S1 和魄力 S1 按状态匹配各自表现图，均随角色预热。济纽亚的 S2「A计划」调用带立绘的第三号图，S3 与追加攻击调用四次命中的第二号图。编辑器按权威地址标注槽位和状态变体。克萝爱的两段立绘各自停表并抓取中段。十人的正常回合 HUD、逐图回放、公开录像定位和画面复核见[本批实战记录](../../../../docs/delivery/2026-11-20-roster41-50-presentation.md)。
+洛曼至济纽亚的十人可在 BattleScene 布阵。肯恩起手有 40 斗志，大招需 80。普通 S1 和魄力 S1 按状态匹配各自表现图，均随角色预热。济纽亚的 S2「A计划」调用带立绘的第三号图，S3 与追加攻击调用四次命中的第二号图。编辑器按权威地址标注槽位和状态变体。克萝爱的两段立绘各自停表并抓取中段。十人的正常回合 HUD、逐图回放、公开录像定位和画面复核见[本批实战记录](../../../../Docs/Delivery/Ros4150Presentat602F.md)。
 ## 第 51–60 名英雄
 
-战斗阵容从修尼尔扩至菲奥雷托。塔玛林尔按 S3 的 MODEL_BODY 节点换用偶像骨架，偶像 S1、S2 读取各自模型时间轴、按钮图标和长按说明。露娜 S1 的三个档位和克劳乌 S3 燃魂图均随入场预热；克劳乌两图均有三次独立的立绘停表。开场冷却、真实变身回合、原图采样和归位见[本批实战记录](../../../../docs/delivery/2026-11-20-roster51-60-presentation.md)。
+战斗阵容从修尼尔扩至菲奥雷托。塔玛林尔按 S3 的 MODEL_BODY 节点换用偶像骨架，偶像 S1、S2 读取各自模型时间轴、按钮图标和长按说明。露娜 S1 的三个档位和克劳乌 S3 燃魂图均随入场预热；克劳乌两图均有三次独立的立绘停表。开场冷却、真实变身回合、原图采样和归位见[本批实战记录](../../../../Docs/Delivery/Ros5160PresentatF1CA.md)。
 
 ## 第 61–70 名英雄
 
-实战横幅通过权威追加事件选择隐藏技能的原名。卡瓦朱 S1 触发「火焰之息」时保留火焰强击图标；S2 被动「咬牙切齿」保留自己的技能名与图标。两者使用同一演出图，可在 PlayMode 的 `CeriseKhawazuAndVivianDispatchTheirAcceptedFollowUpGraphs` 分别复现。 [效果复核](../../../../docs/delivery/2026-11-20-roster61-70-effect-audit.md)
+实战横幅通过权威追加事件选择隐藏技能的原名。卡瓦朱 S1 触发「火焰之息」时保留火焰强击图标；S2 被动「咬牙切齿」保留自己的技能名与图标。两者使用同一演出图，可在 PlayMode 的 `CeriseKhawazuAndVivianDispatchTheirAcceptedFollowUpGraphs` 分别复现。 [效果复核](../../../../Docs/Delivery/Roste6170EffeAudE8E0.md)
 
-洁若米亚、赛瑞丝、卡瓦娜和尤贝乌斯的单受术者 CAM 2 跟随实际受术者。杰诺 S3 从目标自身骨架播放腾空动作首遍；受术者的姿势、队形节点和镜头分别推进。 [实录对照与回归](../../../../docs/delivery/2026-11-20-roster61-70-presentation.md)
+洁若米亚、赛瑞丝、卡瓦娜和尤贝乌斯的单受术者 CAM 2 跟随实际受术者。杰诺 S3 从目标自身骨架播放腾空动作首遍；受术者的姿势、队形节点和镜头分别推进。 [实录对照与回归](../../../../Docs/Delivery/Ros6170PresentatE240.md)
 
-迪埃妮至薇薇安进入同一布阵和演出入口。十人共 29 张源图，杰诺 S2 为无图被动。赛瑞丝的蓝束使用受术队形的位移轨，卡瓦朱的净化与追加通过各自权威动作调用同一张 S2 图。迪埃妮和杰诺的三种新状态在血条及详情共用原图，璐璐卡的隐藏攻击成长保留在权威快照。普通形态视频、实战帧及回归结果见[本批镜头记录](../../../../docs/delivery/2026-11-20-roster61-70-presentation.md)。
+迪埃妮至薇薇安进入同一布阵和演出入口。十人共 29 张源图，杰诺 S2 为无图被动。赛瑞丝的蓝束使用受术队形的位移轨，卡瓦朱的净化与追加通过各自权威动作调用同一张 S2 图。迪埃妮和杰诺的三种新状态在血条及详情共用原图，璐璐卡的隐藏攻击成长保留在权威快照。普通形态视频、实战帧及回归结果见[本批镜头记录](../../../../Docs/Delivery/Ros6170PresentatE240.md)。
 
 ### 冻伤的施加特效
 
-状态 239 的新施加事件按战斗命中时间播放一次 `deb_freezing.cfx`。冰晶绑定受击者的 `target` 骨，使用源偏移 -10/+30、排序 +30 和 1.8333 秒的 Spine 动画；动画结束、角色退场或表现销毁时释放。重连只从快照恢复冻伤图标。原件的只读导入由 `Tools/BattleScene/ImportBattleStunEffect.py --effect frostbite` 复现。状态 153、244 的原始记录分别指向 `stse_penres_up.cfx`、`stse_rupture.cfx`，r4262 固定文件清单未收录这两份特效，当前展示已验证的 HUD 图标和状态反馈。 [资源和验证记录](../../../../docs/delivery/2026-11-20-roster61-70-assets.md)
+状态 239 的新施加事件按战斗命中时间播放一次 `deb_freezing.cfx`。冰晶绑定受击者的 `target` 骨，使用源偏移 -10/+30、排序 +30 和 1.8333 秒的 Spine 动画；动画结束、角色退场或表现销毁时释放。重连只从快照恢复冻伤图标。原件的只读导入由 `Tools/BattleScene/ImporBattlStEffeD397.py --effect frostbite` 复现。状态 153、244 的原始记录分别指向 `stse_penres_up.cfx`、`stse_rupture.cfx`，r4262 固定文件清单未收录这两份特效，当前展示已验证的 HUD 图标和状态反馈。 [资源和验证记录](../../../../Docs/Delivery/Roster6170Assets.md)
 
 ### 伊赛丽亚三技能
 
-「盛开」开场按源 `BGSHOW` 指令在 200 毫秒内淡出关卡。带时长的背景指令从当前亮度过渡，没有时长则即时切换。终结段按命名效果对象的位移与缩放驱动整套剑阵，反打镜头同时框定剑阵与受击者，回到战场后恢复队形和镜头。技能专项覆盖开场像素、六剑亮部、两侧藤蔓、两方施放和返场。[原片逐帧复查](../../../../docs/delivery/2026-11-21-iseria-s3-r24.md)
+「盛开」开场按源 `BGSHOW` 指令在 200 毫秒内淡出关卡。带时长的背景指令从当前亮度过渡，没有时长则即时切换。终结段按命名效果对象的位移与缩放驱动整套剑阵，反打镜头同时框定剑阵与受击者，回到战场后恢复队形和镜头。技能专项覆盖开场像素、六剑亮部、两侧藤蔓、两方施放和返场。[原片逐帧复查](../../../../Docs/Delivery/IseriaS3R24.md)
 
 ### 在线结算返回
 

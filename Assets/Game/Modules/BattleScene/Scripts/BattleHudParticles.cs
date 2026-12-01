@@ -101,7 +101,7 @@ namespace AstralOath.Client.BattleScene
                 colors = new List<Color>(capacity * 4);
                 triangles = new List<int>(capacity * 6);
 
-                root = new GameObject("HUD particle " + data.name, typeof(MeshFilter), typeof(MeshRenderer));
+                root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("HUD particle " + data.name), typeof(MeshFilter), typeof(MeshRenderer));
                 root.SetActive(false);
                 root.layer = parent.gameObject.layer;
                 root.transform.SetParent(parent, false);

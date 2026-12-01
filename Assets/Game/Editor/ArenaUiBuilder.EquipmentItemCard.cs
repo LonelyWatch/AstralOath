@@ -1,3 +1,5 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using TMPro;
@@ -160,7 +162,7 @@ namespace AstralOath.Editor
         private static BindingMap InstantiateEquipmentItemCard(RectTransform parent, string name)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(EquipmentItemCardPath), parent);
-            instance.name = name;
+            instance.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
             PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
             return instance.GetComponent<BindingMap>();
         }

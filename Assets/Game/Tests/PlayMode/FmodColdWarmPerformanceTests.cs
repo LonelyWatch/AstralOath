@@ -1,4 +1,7 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+#endif
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -30,7 +33,7 @@ namespace AstralOath.Client.Tests
         {
             // Read the authored scene's dependency closure without creating BattleHudPreview.
             // Loading the full scene would already create another FMOD system and warm samples.
-            var dependencies = AssetDatabase.GetDependencies(ScenePath, true);
+            var dependencies = AssetDatabase.GetDependencies(ScenePath, true).Select(global::AstralOath.Editor.AssetNamePaths.Original).ToArray();
             var catalogPath = dependencies.Single(path => path.EndsWith("/CharacterLab/Configs/catalog.json", StringComparison.Ordinal));
             var catalogAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(catalogPath);
             Assert.That(catalogAsset, Is.Not.Null);

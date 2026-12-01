@@ -1,3 +1,4 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
@@ -16,14 +17,33 @@ namespace AstralOath.Editor
         private static void GenerateHeroAvatarControls()
         {
             var badge=Root("HeroLevelBadge");
-            badge.sizeDelta=new Vector2(28,24);
-            var frame=Picture(badge,"Frame",null,0,0,1,1);
-            var element=Picture(badge,"Element",null,.075f,.075f,.85f,.85f);
+            badge.sizeDelta=new Vector2(30,27);
+            var artwork=Area(badge,"AuthoredArtwork",0,0,1,1);
+            artwork.anchorMin=artwork.anchorMax=new Vector2(.5f,.5f);
+            artwork.sizeDelta=new Vector2(30,27);
+            artwork.anchoredPosition=Vector2.zero;
+            var scaleLayout=badge.gameObject.AddComponent<AuthoredHeightLayout>();
+            var settings=new SerializedObject(scaleLayout);
+            settings.FindProperty("content").objectReferenceValue=artwork;
+            settings.FindProperty("authoredHeight").floatValue=27;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            // mob_icon.csb/n_info: the 24x21 element sits (-.99,+1) from
+            // the 30x27 frame. Preserve this source group when a consumer
+            // changes the badge rectangle; stretching Images alone left the
+            // single GameText at an unrelated fixed size.
+            var frame=Picture(artwork,"Frame",null,0,0,1,1);
+            var element=Picture(artwork,"Element",null,0,0,1,1);
+            element.rectTransform.anchorMin=element.rectTransform.anchorMax=new Vector2(.5f,.5f);
+            element.rectTransform.sizeDelta=new Vector2(24,21);
+            element.rectTransform.anchoredPosition=new Vector2(-.99f,1);
             frame.enabled=element.enabled=false;
-            // hp_bar.csb places 26x34 digit sprites at 0.53 scale with eight units between their centers.
-            var value=BitmapNumeralLabel(Text(badge,"Level value",null,34f*.53f,1f/28f,0,1,1,
+            // The nested source l1/l2 transforms give .55-scale 26x34
+            // quads with 7.7 units of pitch, centered (-.04,+1) on the frame.
+            // hp_bar.csb's .53/8 layout belongs to the separate battle HUD.
+            var value=BitmapNumeralLabel(Text(artwork,"Level value",null,34f*.55f,0,0,1,1,
                 Color.white,TextAlignmentOptions.CenterGeoAligned),EnhancementBitmapDigits(),
-                (8f-16f*.53f)/(34f*.53f*.01f));
+                (7.7f-16f*.55f)/(34f*.55f*.01f));
+            value.rectTransform.anchoredPosition=new Vector2(-.04f,1);
             value.text="01";
             Bind(badge,("frame",frame),("element",element),("value",value));
             Save(badge.gameObject,HeroLevelBadgePath);

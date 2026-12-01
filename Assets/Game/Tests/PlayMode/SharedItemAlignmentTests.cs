@@ -1,4 +1,11 @@
 #if UNITY_EDITOR
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using File = global::AstralOath.Editor.NameFiles;
+#else
+using File = global::System.IO.File;
+#endif
+#if UNITY_EDITOR
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using NUnit.Framework;
@@ -23,14 +30,14 @@ namespace AstralOath.Client.Tests
             {
                 var button = root.Require<GameButton>("growthOpen"+key);
                 var source = PrefabUtility.GetCorrespondingObjectFromSource(button.gameObject);
-                Assert.That(AssetDatabase.GetAssetPath(source), Does.EndWith("/RoundActionButton.prefab"));
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(source)), Does.EndWith("/RoundActionButton.prefab"));
                 Assert.That(button.GetComponent<BindingMap>().Require<Image>("icon").enabled, Is.True);
             }
             for(int i=0;i<3;i++)
             {
                 var button = root.Require<GameButton>("heroGrowthSkill"+i);
                 var source = PrefabUtility.GetCorrespondingObjectFromSource(button.gameObject);
-                Assert.That(AssetDatabase.GetAssetPath(source), Does.EndWith("/HeroSkillButton.prefab"));
+                Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(source)), Does.EndWith("/HeroSkillButton.prefab"));
                 Assert.That(root.Require<Image>("heroGrowthSkillSoul"+i), Is.Not.Null);
             }
             Assert.That(root.Require<BindingMap>("overviewLevel").Require<GameText>("value").font.HasCharacter('/'),Is.True);
@@ -51,8 +58,8 @@ namespace AstralOath.Client.Tests
                 root.sizeDelta=new Vector2(100,100);
                 var icon=instance.GetComponent<BindingMap>().Require<Image>("icon");
                 icon.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_c1005_1.png");
-                var rim=root.Find("skillRim"+index).GetComponent<Image>();
-                var selected=root.Find("skillSelection"+index).GetComponent<Image>();
+                var rim=root.Find(global::AstralOath.Client.Core.NodeLabel.Path("skillRim"+index)).GetComponent<Image>();
+                var selected=root.Find(global::AstralOath.Client.Core.NodeLabel.Path("skillSelection"+index)).GetComponent<Image>();
                 root.ForceUpdateRectTransforms();
 
                 // hud_skill.csb uses a 100-unit button. Its icon is deliberately
@@ -86,7 +93,7 @@ namespace AstralOath.Client.Tests
         [TestCase(1920,900)]
         public void OverviewSkillsUseTheSourceSizeAndSpacingAtTheRecordedViewport(int viewportWidth,int viewportHeight)
         {
-            var canvas=new GameObject("Overview skill geometry",typeof(RectTransform),typeof(Canvas));
+            var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Overview skill geometry"),typeof(RectTransform),typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;
             var canvasRect=(RectTransform)canvas.transform;
             canvasRect.sizeDelta=new Vector2(viewportWidth,viewportHeight);
@@ -167,7 +174,7 @@ namespace AstralOath.Client.Tests
             var texture=new Texture2D(2,2,TextureFormat.RGBA32,false);
             try
             {
-                Assert.That(texture.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))),Is.True);
+                Assert.That(texture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))),Is.True);
                 var pixels=texture.GetPixels32();
                 int left=texture.width,bottom=texture.height,right=-1,top=-1;
                 for(int y=0;y<texture.height;y++)for(int x=0;x<texture.width;x++)
@@ -200,7 +207,7 @@ namespace AstralOath.Client.Tests
                         var star = map.Require<Image>("star" + i);
                         Assert.That(star.enabled, Is.EqualTo(i < grade));
                         if (i >= grade) continue;
-                        Assert.That(star.sprite.name, Is.EqualTo(i < 2 ? "cm_icon_star_j" : "cm_icon_star"));
+                        Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(star.sprite), Is.EqualTo(i < 2 ? "cm_icon_star_j" : "cm_icon_star"));
                         var rect = star.rectTransform;
                         left = Mathf.Min(left, avatar.InverseTransformPoint(rect.TransformPoint(rect.rect.min)).x);
                         right = Mathf.Max(right, avatar.InverseTransformPoint(rect.TransformPoint(rect.rect.max)).x);
@@ -235,7 +242,7 @@ namespace AstralOath.Client.Tests
         {
             var inventory = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
             var bag = inventory.GetComponent<BindingMap>().Require<BindingMap>("bagGrowth");
-            var canvas = new GameObject("Quantity geometry", typeof(Canvas));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Quantity geometry"), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var root = Object.Instantiate(bag.Require<BindingMap>("item").gameObject,canvas.transform,false);
             try

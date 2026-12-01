@@ -1,0 +1,449 @@
+{
+  "layouts": [
+    "unit_detail",
+    "unit_level_up",
+    "unit_max_level_upgrad",
+    "unit_skill_renewal",
+    "unit_zodiac2_renewal",
+    "unit_upgrade",
+    "dlg_promote_levelup",
+    "unit_up",
+    "dlg_promote_reward_stat"
+  ],
+  "images": [
+    {
+      "source": "img/base_mystic.png",
+      "sha256": "f3b8d3301e4811675cc1dec8299c4386a9a1ecadb8327eff5ad3a86243802410"
+    },
+    {
+      "source": "img/_grow_s_white.png",
+      "sha256": "0b59b48e0f453c38b1c35529d58f19459ac3465ec5e156ea6b576a73b5491e04",
+      "quarterTurnCCW": {
+        "asset": "_grow_s_white_ccw.png",
+        "sha256": "bea41c046143c9667a63368ff428dc6d5da1240d90b487452d93200b2ee3354d"
+      }
+    },
+    {
+      "source": "img/vignetting.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Vignetting.png",
+      "sha256": "bc40069ac43f31ac59f9e1ca5d8a0288af27f3d39265afd7251eaf2accf72b87",
+      "sourceCapInsetsXYWH": [
+        16,
+        29,
+        94,
+        32
+      ]
+    },
+    {
+      "source": "img/_grow_small.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/Management/GrowSmall.png",
+      "sha256": "0f085c1cd6920b71484d1a30b80f6f6ef776b269078982aeefbdd7902f0d3dd9"
+    },
+    {
+      "source": "img/_grow_white.png",
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/GrowWhite.png",
+      "sha256": "b63dd6ce5325599d3a9bc68201a8718cd0eb24d470f428f9764d8909e257f770"
+    },
+    {
+      "source": "img/_grow.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Grow.png",
+      "sha256": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c"
+    },
+    {
+      "source": "img/icon_menu_heroup.png",
+      "sha256": "f03868dd97918bd4b260c5114fdcf4e45c7dc019e45012ff276f83912083e007"
+    },
+    {
+      "source": "img/icon_menu_mura.png",
+      "sha256": "781b0ec30a4346140c240b6f02d40ff2d8b6b2f4b6369638ac5a19dcb6b4e922"
+    },
+    {
+      "source": "img/icon_menu_awake.png",
+      "sha256": "0346ca741957d97f6b201902b00dbfad6c0a61c0a0767c4c3cc042fd3ae2b80b"
+    },
+    {
+      "source": "img/hero_dedi_type2.png",
+      "sha256": "4557b83fec1f9235edd8e772d23366656906eef748f8e67460e7ee3debedaca1"
+    },
+    {
+      "source": "img/hero_zodiac_keystone.png",
+      "sha256": "4a9fb502158ad1403ee531fcf7d3856cd7fa8de82e316248f49842e0804449fb"
+    },
+    {
+      "source": "img/hero_zodiac_now.png",
+      "sha256": "132bca2cfdaab2a5ba96e785ab6ef5a7b00d8f5014b8f1e181cf2ead1bf06803"
+    },
+    {
+      "source": "img/cm_zodiac_slot.png",
+      "sha256": "1ea80a99ecd9c87fa4badaeb7b5993fbe41b18f712fc02cb4c0ad09db0234a53"
+    },
+    {
+      "source": "img/cm_material_slot.png",
+      "sha256": "3232f6b974a1a1ca1816c013fab33ff7c4b884cdbf90533a413986e405cb61a3"
+    },
+    {
+      "source": "img/cm_select_lineon.png",
+      "sha256": "6a037a90b11c9dfd638700fc1e2e0b5e49aa45b4d81961f6e0f4385048a4db36"
+    },
+    {
+      "source": "img/cm_select_lineoff.png",
+      "sha256": "dfbcdbe98c308ef5a662c5c7dfa2bfe51fcd39646bd7d5202ca1a39a1bff7ba2"
+    },
+    {
+      "source": "img/_progress_bg.png",
+      "sha256": "7dc78bfaeea874636e4585d9ea9d44f77fc447ee73e89a9aae7139343f169ba6"
+    },
+    {
+      "source": "img/_progress_bar.png",
+      "sha256": "f58e4b66c8a119023edc6054097a6896d778b473a92dc49403996c4597f81614"
+    },
+    {
+      "source": "img/memory_imprint_bg3.png",
+      "sha256": "a6b144d3f3edc34e780762b740f60eeba49a30d7639593e8f2b0c03d6db89241"
+    },
+    {
+      "source": "img/dlg_promote_line.png",
+      "sha256": "6520bf59093fbbd471d9da67c0f54481e476cfdba21f7f8eb4da6748708badea"
+    },
+    {
+      "source": "img/dlg_promote_deco1.png",
+      "sha256": "75aed466f5390af6ba0c96b65c21e7b80ed7fb41041e9149d3ae98354f9a953c"
+    },
+    {
+      "source": "img/dlg_promote_deco3.png",
+      "sha256": "25c011f37f6739ed9be375749e0bf451684a309f4f401121c57073e661459f57"
+    },
+    {
+      "source": "img/renew_glow_quick_deco_2.png",
+      "sha256": "5d39acb643c9511492b8fd60412423d6bfbbd8d2ef5a59169a2e1940a54f62c4"
+    },
+    {
+      "source": "img/hero_jodiac_stone_green.png",
+      "sha256": "e542589c131feb0b1b49e94aeb354611d70f36dd9af3ff47457b241c0ffb897f"
+    },
+    {
+      "source": "img/hero_jodiac_stone_blue.png",
+      "sha256": "3b7007c8836b360e72d9aa1bff7a69187506806dfe927c1bad59cb59b5f106ba"
+    },
+    {
+      "source": "img/hero_jodiac_stone_red.png",
+      "sha256": "65432a195821c9cc35e1ea4ae25503a5a892306eaabffd6acd581440113d6c26"
+    },
+    {
+      "source": "img/hero_jodiac_stone_yellow.png",
+      "sha256": "a7aeaa68cd37832e8eaa42d569f8b345927e0e008733ec007f3883782b2909cf"
+    },
+    {
+      "source": "img/hero_jodiac_stone_purple.png",
+      "sha256": "502b7fd7fdde821b3e667dc3a999ea0f4308dd51817bb0b98ad45eeae118b65c"
+    },
+    {
+      "source": "img/hero_jodiac_stone_none.png",
+      "sha256": "ff2c7eb29cd025c5dc497210a9d50426f54eeddaf00beeea05d18624f5f7fa31"
+    },
+    {
+      "source": "img/hero_jodiac_stone_skill.png",
+      "sha256": "74ac567e21eecb10ed88133f1c13d4fa0c26afed55e6e7c56a2478a1abded3fc"
+    },
+    {
+      "source": "img/hero_jodiac_label_orange.png",
+      "sha256": "d1eea3921ef259f049b1945847e893469e99a86f9f2b86d2c2e5c24ecb8467a5"
+    },
+    {
+      "source": "img/_skillup_bg.png",
+      "sha256": "216f3302e4406988df6b2c0e6405984ad1b54330347bfada0016bd3a27cda6b3"
+    },
+    {
+      "source": "img/_skillup_bg_un.png",
+      "sha256": "abec117bc19004042e33897ff378eda6100e5f9f6e8d22b2b8bb63c14714bcba"
+    },
+    {
+      "source": "img/change_icon.png",
+      "sha256": "cc166aa67991f0cf113ae68d66b6668d140c3f6332ee659419adeedf03ca9b5b"
+    },
+    {
+      "source": "img/icon_quick_blessing.png",
+      "sha256": "53723b26c4579c845caf5fe3d2270091a17fac45fca3d5887de615f6bdc764cd"
+    },
+    {
+      "source": "img/icon_menu_favorite.png",
+      "sha256": "166c834c598985fc8dce4a46c71392eab43a8b8b4d47aeb6bc201a8fe4cbe647"
+    },
+    {
+      "source": "img/icon_menu_share_chat.png",
+      "sha256": "537d917b3d947e7d53b9f88f59266e60784b9d4def990cf56f313dfac4d27a6c"
+    },
+    {
+      "source": "img/_upgrade_num_orange2.png",
+      "sha256": "d34fb6b25665aca96eebfb71ce8ac37e9ad5837be9e47db7a4787921b956bdf4"
+    },
+    {
+      "source": "img/upgrade_star.png",
+      "sha256": "db407f6cc7be93cbfbd81974fc32ea6d0d0093964fb38dd86e260ddab3acd0c4"
+    },
+    {
+      "source": "img/upgrade_halo.png",
+      "sha256": "397bb41fdfbb2a35fc7c77c40bcea840f4010860def7684c4d1d3d886627bb90"
+    },
+    {
+      "source": "img/upgrade_jewel.png",
+      "sha256": "adfcb80f4be97f8579333429e0b395722b205fac6a06788626dc695951869536"
+    },
+    {
+      "source": "img/upgrade_bar_deco.png",
+      "sha256": "87a5b18c39ed878d9ee22d3d8e34683d2f54aa2269fa644b234494d6e66bb84e"
+    },
+    {
+      "source": "img/_cm_arrow_big.png",
+      "sha256": "ddb04c4b06b33d14f04f79e369d00bd37aa9948628e309ccb811013a94767be1"
+    },
+    {
+      "source": "img/cm_icon_stat_coop.png",
+      "sha256": "f9d611db579a27f4bc674646c439a1ffa2695ab42204730d4843b3f7f44ca069"
+    },
+    {
+      "source": "img/hero_dedi_a_d.png",
+      "sha256": "3ba9279aa14b70c89370f8df3d6bbe29b34dcbf148c82d8db6d507ff4588e9d5"
+    },
+    {
+      "source": "img/hero_dedi_a_c.png",
+      "sha256": "2a8b5f1be7dd956b06dd2a271a5da0c30a6dbb6b2ea9ae32fd04f7e91473edd4"
+    },
+    {
+      "source": "img/hero_dedi_a_b.png",
+      "sha256": "bec5d6ae64f7db314dd3b90d095877baedb6fdbaad0c52459636520b15cd0ce6"
+    },
+    {
+      "source": "img/hero_dedi_a_a.png",
+      "sha256": "8fea3ac3366734c56ce76d18f20695ecdb7e7aa224d6d2b8e7290d5d0ad8d304"
+    },
+    {
+      "source": "img/hero_dedi_a_s.png",
+      "sha256": "2970f7704858785a4dab38a42132acaee4a2cfe5b93bafbceea1baa70711167b"
+    },
+    {
+      "source": "img/hero_dedi_a_ss.png",
+      "sha256": "6b3362c57ff1a7d21bb80583f10477918c335ec95482c093ad1d7a454d7a2425"
+    },
+    {
+      "source": "img/hero_dedi_a_sss.png",
+      "sha256": "3be3cb4ef59d9d5dab33fff65dce65d5454068b05116b184855949140c749a05"
+    },
+    {
+      "source": "item/ma_que006.png",
+      "sha256": "9f1b2e71d44b9a2187b6abc9acf42139c2f7d738d46cf72e7e3cf8e9d55aa83c"
+    },
+    {
+      "source": "effect/hero_enchant_circle.cfx",
+      "sha256": "b12741576444a3ce6139a4321bc8c1466cb087060293167cd508e1c0b6abe402"
+    },
+    {
+      "source": "effect/hero_enchant_circle.scsp",
+      "sha256": "867e9aea5263ffe4d741e60c1ba8fe903e688936e8eb8f5850ed968394d14a1e"
+    },
+    {
+      "source": "effect/hero_enchant_circle_pati.particle",
+      "sha256": "18360e2d8bbfd8ad2c44502fabc429119b8a5511b92d8d14a89bdf7013735f4f"
+    },
+    {
+      "source": "effect/hero_enchant_circle.sct",
+      "sha256": "b56875396ec775682dc70755c3aa94957f55dfcfeeccc0137741e162388443d9"
+    },
+    {
+      "source": "effect/hero_enchant_circle.atlas",
+      "sha256": "2e6f202eb2ae99dc99fda0e6bb03dc450ac1259a76019b4f90db3647a5e62212"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star.cfx",
+      "sha256": "df73719ea88efc6690f630be6f6d35134c9427ec529c2c5e1a967f38645d7403"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_sideline.scsp",
+      "sha256": "64a121b8a7a296d9cb680bf49e224f6a00139ccac4756cc43bc1dcaf42c49830"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_sideline.atlas",
+      "sha256": "d47ec494a65cf57c0f7ebac9f861cc57aa13c30122261fe78b1f1805218c91ee"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_sideline.sct",
+      "sha256": "a6cbbbcc4c49c291d5108677178f692997bb4449298260edd106508f66f21d57"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centerimpect.scsp",
+      "sha256": "0dfb7d34c2989473e87dd72bf5335ef074b130d052d8acfc817ecb8379d38129"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centerimpect.atlas",
+      "sha256": "9b4348710fff91eaf4037dc139d93e78a9d43b490828a33cc53839272841caf5"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centerimpect.sct",
+      "sha256": "f3208af01ceca98525a0e655c03fee7ea4825ef81a2e16db7b4c3753d1760497"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centereff_1.scsp",
+      "sha256": "e13d1ac8c6bf18a95aa441217fa024802fcd0a2789e95a0d8cafde1972f79cb0"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centereff_1.atlas",
+      "sha256": "84c407fb735f3213c80d9a4055c6a48ed922e391f96629c95a6690ea5c6de487"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centereff_1.sct",
+      "sha256": "cc30fea7aa6ac9c9804785bb47c393ddbfb65a8c59c7b8ee39a1338dc8753bdb"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centereff_2.scsp",
+      "sha256": "620e6a202ba2b39d38b3e345acb4983e23ceea0efe5db0563d9854486e1733bc"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centereff_2.atlas",
+      "sha256": "453a9dad51391fd444b9d58667f6cd8f9c1285f9a0617fca976faec26cc76101"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_centereff_2.sct",
+      "sha256": "f7ea07197440148b7cbccb4e468e04f9a08e37002f83cb213a51f14aa6ca9db0"
+    },
+    {
+      "source": "effect/uieff_char_promotion_star_pat.particle",
+      "sha256": "0c96dd7e9cbfde1c98cc4b5c0966de291b53daa24d4ad9ca7f54967e09233098"
+    },
+    {
+      "source": "particle/fire.sct",
+      "sha256": "41152f44afcaea4981777e7140a6f5b38593e51ae16a3255bf0dedf55b8af553"
+    },
+    {
+      "source": "effect/zodiac_stars_back.cfx",
+      "sha256": "969436987ffd4c97d88655d953824fbd0b36c859f3f0abc8ce6ceab59bde1a47"
+    },
+    {
+      "source": "effect/zodiac_stars_pati3.particle",
+      "sha256": "3aada21664e9fe4f428ca4571805bfa9a23674e6108396c287f8c17226216b9d"
+    },
+    {
+      "source": "effect/zodiac_stars_front.cfx",
+      "sha256": "5d4e1d7b7b3bbf1e95372cf3f1ebab181c91353bc104a3bc7b652d5abddf8314"
+    },
+    {
+      "source": "effect/zodiac_stars_pati1.particle",
+      "sha256": "b0114b9edcd8f7dcae5ab58beefd09946394da8deeb92fc87178a7a93e999d70"
+    },
+    {
+      "source": "effect/zodiac_stars_pati2.particle",
+      "sha256": "5e0030dc7995fc386610538fa1837d58df65b41b3e6549f423c57a6299dcb8c7"
+    },
+    {
+      "source": "effect/zodiac_stars_pati6.particle",
+      "sha256": "21f0c25eaa47bf06206fbdc0868e0eef4f035e05fc730e9323378ee77f256ea6"
+    },
+    {
+      "source": "effect/ui_skill_enchant_eff.cfx",
+      "sha256": "7f2079ec7c618d889f3a90abf5a2422e95f7d72241c9470e3df4ba830b1f2fc8"
+    },
+    {
+      "source": "effect/ui_skill_enchant_eff.scsp",
+      "sha256": "c9170995e3e1b166bd437caf9cc058e4035bc465dfc0dcb6d04bde358d7c3537"
+    },
+    {
+      "source": "effect/ui_skill_enchant_eff.atlas",
+      "sha256": "edfa1673dec53cb2ed6b0958fd7f9b11daea974bcb66c8784e3c04e3e8c11ffc"
+    },
+    {
+      "source": "effect/ui_skill_enchant_pati_01.particle",
+      "sha256": "8d8a786802b5e12432737f67477f5488c14df151616c468b9bc9312029a9e201"
+    },
+    {
+      "source": "effect/ui_skill_enchant_pati_02.particle",
+      "sha256": "fe1df6135f1100296945c48c3b6aed61d029c6070393da22d3ed861040d1fbc6"
+    },
+    {
+      "source": "effect/ui_skill_enchant_eff.sct",
+      "sha256": "e0270f89687477f0455db482ffbf5cd9181708e131abcc592d4bc501b60a9d60"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "sha256": "5b0dea52e1fb929af01a0ed52cfd671d8632532336e98cfec7948b66b42d74b0"
+    },
+    {
+      "source": "zodiac2/wnd_ram.csb",
+      "sha256": "04bc0c4a7c8af5e9cf2873c95062f90ca10b95433ef03b6db8d8e2431d0f7668"
+    },
+    {
+      "source": "zodiac2/wnd_bull.csb",
+      "sha256": "b8cbfbbab2f0ce34bb3c1eea007365595cebefb3dc1cae78a0148d299a3b98cf"
+    },
+    {
+      "source": "zodiac2/wnd_twins.csb",
+      "sha256": "9b43ff212a7268973ee52548fdaead088710fbeeb53b769eea4d27c74e478a40"
+    },
+    {
+      "source": "zodiac2/wnd_crab.csb",
+      "sha256": "dfc103ac121690eaf8f4c037ad75233bbff85f6935233c7ba5fedd50e5dff772"
+    },
+    {
+      "source": "zodiac2/wnd_lion.csb",
+      "sha256": "c19e14fdaf3074e6b0be059c5e23f9aef2e2ce5c6331ba67acfb42da914f59a9"
+    },
+    {
+      "source": "zodiac2/wnd_maiden.csb",
+      "sha256": "f79031aa8d8c9b69ffe59215e38c46dc470385c6c9f789bfdafe1cbc8091e6f2"
+    },
+    {
+      "source": "zodiac2/wnd_scales.csb",
+      "sha256": "8855ded501ac5ce9ca01f42068cee76426007d06b241147d98113f925cff9310"
+    },
+    {
+      "source": "zodiac2/wnd_scorpion.csb",
+      "sha256": "e8d56fafe0cb82db7489196c43066737ad28de6396beb33b32b3b16c02a1ade8"
+    },
+    {
+      "source": "zodiac2/wnd_archer.csb",
+      "sha256": "2ace7e0ceb3ac19001a07c69900f538dfe46ce52496a3793f00ec6affc22f237"
+    },
+    {
+      "source": "zodiac2/wnd_goat.csb",
+      "sha256": "9fd60596dc5b716ffc06393f4288cac3079e757f20bdf1deceb373b41ffac37c"
+    },
+    {
+      "source": "zodiac2/wnd_waterbearer.csb",
+      "sha256": "b61912f08ab8d59c7a549e0e9a9265338e474aa32bd3496cf428da923e6f2633"
+    },
+    {
+      "source": "zodiac2/wnd_fish.csb",
+      "sha256": "bfed2b43e9deff71d4fd5d464e537e74a1a46a807f29fdc94f565833aaf21d4d"
+    },
+    {
+      "source": "wnd/unit_up.csb",
+      "sha256": "74b8361125fdf063f67c8ab5cc907df0da8de8003196d4ea1312f82f66753d21"
+    },
+    {
+      "source": "wnd/dlg_promote_reward_stat.csb",
+      "sha256": "fef4b9f14d9117c347091231ac7bfd99ab0f6a2fd6d0e0c5e15eaa0ffc93aba6"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.cfx",
+      "sha256": "5f81ef64c64a7b71bd28fc0c3bab37dbf14cf85f8cc87a3151a3cf3615a1f0cf"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.scsp",
+      "sha256": "a5146ebb4e0cc93eb75ef34d55c01094ebd520516c2cd37aa4ed36c24ef662b9"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.atlas",
+      "sha256": "7d2b6320c8179bc57fa40ad66036eac4a41c9a8b4b84c3ad48b4ce2a6ef464a3"
+    },
+    {
+      "source": "effect/ui_reward_popup_pati_blue_copy.particle",
+      "sha256": "0102cdfdc3ee9aa5335b6d7813b69818b3752d9e061b6d1311ef8a7a9296a4ed"
+    },
+    {
+      "source": "particle/zodiac_star1.sct",
+      "sha256": "9f80904f690d2233af3390fc2aa9b406798758362d86e37d80d999fed5a84cee"
+    },
+    {
+      "source": "effect/uieff_msgbox_title.sct",
+      "sha256": "8510caed8e9c102378f9bbf755d45d2bc450298fb2b72c8a1b1f268c0cc03d1c"
+    }
+  ]
+}

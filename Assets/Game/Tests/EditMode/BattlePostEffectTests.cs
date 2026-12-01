@@ -1,3 +1,4 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -23,7 +24,7 @@ namespace AstralOath.Tests
             var graph = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(path).text);
             var plate = graph["source"]["entities"].OfType<JObject>().Single(node => (int)node["guid"] == 20);
             Assert.That((string)plate["color"], Is.EqualTo("255,53,0,255"));
-            var root = new GameObject("Dingo plate camera", typeof(Camera));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Dingo plate camera"), typeof(Camera));
             try
             {
                 var camera = root.GetComponent<Camera>();
@@ -33,7 +34,7 @@ namespace AstralOath.Tests
                 type.GetMethod("Begin").Invoke(stage, new object[] { null, Array.Empty<Transform>(), false });
                 type.GetMethod("Play").Invoke(stage, new object[] { plate });
                 type.GetMethod("Tick").Invoke(stage, new object[] { .1f });
-                var color = root.GetComponentsInChildren<MeshFilter>().Single(item => item.name.StartsWith("DARK ")).sharedMesh.colors[0];
+                var color = root.GetComponentsInChildren<MeshFilter>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("DARK ")).sharedMesh.colors[0];
                 var display = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.gamma : color;
                 Assert.That((Color32)display, Is.EqualTo(new Color32(255, 53, 0, 255)));
             }
@@ -52,7 +53,7 @@ namespace AstralOath.Tests
             type.GetMethod("Render", flags).Invoke(session, null);
             var scene = (UnityEngine.SceneManagement.Scene)type.GetField("scene", flags).GetValue(session);
             var smoke = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MeshRenderer>())
-                .Single(renderer => renderer.name == "dingo_eff_sk3_p2");
+                .Single(renderer => renderer.name == global::AstralOath.Client.Core.NodeLabel.Format("dingo_eff_sk3_p2"));
             var slots = smoke.GetComponent<MeshFilter>().sharedMesh.colors32;
             Assert.That(slots, Does.Contain(new Color32(255, 165, 88, 255)), "The orange fire slot is active.");
             Assert.That(slots, Does.Contain(new Color32(255, 255, 255, 255)), "The neutral slot is active.");
@@ -131,7 +132,7 @@ namespace AstralOath.Tests
         [Test]
         public void InversionComplementsDisplayRgbAndPreservesAlpha()
         {
-            var shader = Resources.Load<Shader>("BattleSourcePostEffect");
+            var shader = Resources.Load<Shader>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("BattleSourcePostEffect"));
             var material = new Material(shader);
             var sample = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
             var result = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);

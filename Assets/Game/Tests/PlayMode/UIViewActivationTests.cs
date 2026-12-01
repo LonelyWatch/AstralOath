@@ -20,14 +20,14 @@ namespace AstralOath.Client.Tests
         public void SetUp()
         {
             ActivationProbe.Activations = 0;
-            prefab = new GameObject("Active Window", typeof(RectTransform), typeof(BindingMap), typeof(ActivationProbe));
+            prefab = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Active Window"), typeof(RectTransform), typeof(BindingMap), typeof(ActivationProbe));
             var layout = (RectTransform)prefab.transform;
             layout.anchorMin = new Vector2(0.2f, 0.35f);
             layout.anchorMax = new Vector2(0.7f, 0.85f);
             layout.pivot = new Vector2(0.3f, 0.8f);
             layout.sizeDelta = new Vector2(320, 160);
             layout.anchoredPosition3D = new Vector3(90, -45, 3);
-            parent = new GameObject("Window Parent", typeof(RectTransform));
+            parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Window Parent"), typeof(RectTransform));
             ((RectTransform)parent.transform).sizeDelta = new Vector2(1400, 900);
             assets = new TestAssets(prefab);
             Assert.That(ActivationProbe.Activations, Is.EqualTo(1), "The source probe should start enabled.");

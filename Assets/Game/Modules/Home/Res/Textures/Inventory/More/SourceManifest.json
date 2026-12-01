@@ -1,0 +1,387 @@
+{
+  "referenceLayouts": [
+    {
+      "source": "wnd/quick_menu_renew.csb",
+      "sha256": "9b9957712ecbae18f9430fa59b683b516d6e12ee19cc4b06276996817d3acf6b"
+    },
+    {
+      "source": "wnd/top_bar.csb",
+      "sha256": "a2651949d1acba21455357b07b0a8beb29855b4b145302680dea74b9429eff98"
+    },
+    {
+      "source": "wnd/lobby_ui_renew.csb",
+      "sha256": "b3feab99142e1b78607e8b880137df4e666a3db187b9049ec8ae7b02282d3aa2"
+    }
+  ],
+  "assets": [
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/CmHudTopBtnBagP.png",
+      "source": "img/cm_hud_top_btn_bag_p.png",
+      "sourceSha256": "ca0c5e1f23ae4d4e503983bf39ac342e743bf9fd8435cea25c46f6a5457a45f4",
+      "outputSha256": "ca0c5e1f23ae4d4e503983bf39ac342e743bf9fd8435cea25c46f6a5457a45f4",
+      "width": 59,
+      "height": 66
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/CmHudTopBtnQuickP.png",
+      "source": "img/cm_hud_top_btn_quick_p.png",
+      "sourceSha256": "afdee25ac571eb2858c2bb10ebf0c42db0a915f1bc6c823fa8ce044bad77dd36",
+      "outputSha256": "afdee25ac571eb2858c2bb10ebf0c42db0a915f1bc6c823fa8ce044bad77dd36",
+      "width": 68,
+      "height": 66
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewGlowQuick.png",
+      "source": "img/renew_glow_quick.png",
+      "sourceSha256": "db0b769726e05b47aa067c770ed64ede9e75a05dccf492c5f81db1d29af7afe9",
+      "outputSha256": "db0b769726e05b47aa067c770ed64ede9e75a05dccf492c5f81db1d29af7afe9",
+      "width": 1000,
+      "height": 720
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewGlowQuick2.png",
+      "source": "img/renew_glow_quick_2.png",
+      "sourceSha256": "3412b00703ce595edccf1a87ea7bede2eb2d8151607911e317429690cfb35356",
+      "outputSha256": "3412b00703ce595edccf1a87ea7bede2eb2d8151607911e317429690cfb35356",
+      "width": 129,
+      "height": 72
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewMainHudBtnDeco1.png",
+      "source": "img/renew_main_hud_btn_deco_1.png",
+      "sourceSha256": "96fd68cdb33999ba4cd8d80158336e527e500401042cd150721669277aa3f38f",
+      "outputSha256": "96fd68cdb33999ba4cd8d80158336e527e500401042cd150721669277aa3f38f",
+      "width": 28,
+      "height": 28
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/IconLobbyMasterGuide.png",
+      "source": "img/icon_lobby_master_guide.png",
+      "sourceSha256": "60687411d9d79defb83413975792c5cbc9d257cb6ef6ba2234a82e8a5eb2e6b1",
+      "outputSha256": "60687411d9d79defb83413975792c5cbc9d257cb6ef6ba2234a82e8a5eb2e6b1",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenIcQuiDictiona3DD6.png",
+      "source": "img/renew_icon_quick_dictionary.png",
+      "sourceSha256": "c979d90bbf601f1e20344c3ca1f8ade1a5301b5a2fb54cc5c6465583653585b2",
+      "outputSha256": "c979d90bbf601f1e20344c3ca1f8ade1a5301b5a2fb54cc5c6465583653585b2",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcoQuiBlessi7B63.png",
+      "source": "img/renew_icon_quick_blessing.png",
+      "sourceSha256": "fb465478c86645e95f390d833f7bdf3ec422463731853420a8f00cd3b6ad6d19",
+      "outputSha256": "fb465478c86645e95f390d833f7bdf3ec422463731853420a8f00cd3b6ad6d19",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewIconQuickPet.png",
+      "source": "img/renew_icon_quick_pet.png",
+      "sourceSha256": "799fabdaa0dd75e77c66ed7eb4e1a7e285e4ed727bebebd9aaa4d06fb0239753",
+      "outputSha256": "799fabdaa0dd75e77c66ed7eb4e1a7e285e4ed727bebebd9aaa4d06fb0239753",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcoQuicRecruD223.png",
+      "source": "img/renew_icon_quick_recruit.png",
+      "sourceSha256": "06b78c48c2284e07ecc7748adc64e73cf9bac41cadb325ccd0e5f6879062faaa",
+      "outputSha256": "06b78c48c2284e07ecc7748adc64e73cf9bac41cadb325ccd0e5f6879062faaa",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewIconQuickFriend.png",
+      "source": "img/renew_icon_quick_friend.png",
+      "sourceSha256": "b4ad1a0e9bf37f65753cab080045819d5070089d680177f5994dc1ca22bafe50",
+      "outputSha256": "b4ad1a0e9bf37f65753cab080045819d5070089d680177f5994dc1ca22bafe50",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcQuiKnightaEFEE.png",
+      "source": "img/renew_icon_quick_knightage.png",
+      "sourceSha256": "0356fa4bae2f0ecc7b2a2034666fcc2e013408a505cec82d54eee3f63e5a2542",
+      "outputSha256": "0356fa4bae2f0ecc7b2a2034666fcc2e013408a505cec82d54eee3f63e5a2542",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewIconQuickCreate.png",
+      "source": "img/renew_icon_quick_create.png",
+      "sourceSha256": "8d4a12f70a52d40def1be65fd51d3c62b2813bef7245abb34cc3bfdbcca1b2d1",
+      "outputSha256": "8d4a12f70a52d40def1be65fd51d3c62b2813bef7245abb34cc3bfdbcca1b2d1",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcoQuicAchie427D.png",
+      "source": "img/renew_icon_quick_achieve.png",
+      "sourceSha256": "1f22f4883b4f247a53fd32f97ed4deed07ce630756ced00d45de96bef0d82263",
+      "outputSha256": "1f22f4883b4f247a53fd32f97ed4deed07ce630756ced00d45de96bef0d82263",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcoQuicStoraFA1A.png",
+      "source": "img/renew_icon_quick_storage.png",
+      "sourceSha256": "4efe9e34615d610e290b3c8a276c8f40236b1852b40d2e58d4de9a709ea2b5bc",
+      "outputSha256": "4efe9e34615d610e290b3c8a276c8f40236b1852b40d2e58d4de9a709ea2b5bc",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/SoulImprintBoard.png",
+      "source": "img/soul_imprint_board.png",
+      "sourceSha256": "5b14c4267292173f5853eb1da1f95e8e56dfe337d776b185f67e0d237aef2cc0",
+      "outputSha256": "5b14c4267292173f5853eb1da1f95e8e56dfe337d776b185f67e0d237aef2cc0",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewIconQuickNotice.png",
+      "source": "img/renew_icon_quick_notice.png",
+      "sourceSha256": "2f65fed3ffd9f718d1c611ba444851181a9a0f34cab2226d31626700e47bd07c",
+      "outputSha256": "2f65fed3ffd9f718d1c611ba444851181a9a0f34cab2226d31626700e47bd07c",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcQuiLobCustE6C2.png",
+      "source": "img/renew_icon_quick_lobby_custom.png",
+      "sourceSha256": "3add2ccff913f9750087b9e9c3c57f309b922ea3ca6b4d1a68e473e6cb78a28a",
+      "outputSha256": "3add2ccff913f9750087b9e9c3c57f309b922ea3ca6b4d1a68e473e6cb78a28a",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewIconQuickPub.png",
+      "source": "img/renew_icon_quick_pub.png",
+      "sourceSha256": "042a06021b952f59c9f9c30eceabd13be8400d342df28e6cbcd082c0412c044d",
+      "outputSha256": "042a06021b952f59c9f9c30eceabd13be8400d342df28e6cbcd082c0412c044d",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/ReneIcoQuicSettiF587.png",
+      "source": "img/renew_icon_quick_setting.png",
+      "sourceSha256": "58de38f2aed20cc80000a83e401ff66f484c87467a5a430b92375eb345f68fb5",
+      "outputSha256": "58de38f2aed20cc80000a83e401ff66f484c87467a5a430b92375eb345f68fb5",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewMusicPlayerBg.png",
+      "source": "img/renew_music_player_bg.png",
+      "sourceSha256": "bd5687b521d810e8a3d53468e1cdcbf2e63148a2f1a68c701bfd65376eab56a3",
+      "outputSha256": "bd5687b521d810e8a3d53468e1cdcbf2e63148a2f1a68c701bfd65376eab56a3",
+      "width": 56,
+      "height": 56
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/IconMenuPlayerff.png",
+      "source": "img/icon_menu_playerff.png",
+      "sourceSha256": "c4c11f230e805d736b6829176412d0715bd133d205344cf50d53142a8f2927be",
+      "outputSha256": "c4c11f230e805d736b6829176412d0715bd133d205344cf50d53142a8f2927be",
+      "width": 100,
+      "height": 100
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/IconMenuPlayMusic.png",
+      "source": "img/icon_menu_play_music.png",
+      "sourceSha256": "51422d6ca2c3ba56e9a6cb2b8c6334107f67385cfc22b12829a465b1f8620bba",
+      "outputSha256": "51422d6ca2c3ba56e9a6cb2b8c6334107f67385cfc22b12829a465b1f8620bba",
+      "width": 100,
+      "height": 100
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/MusicSEpi1Intro1.png",
+      "source": "musicplayer/music_s_epi1_intro1.png",
+      "sourceSha256": "cd52aceb60f0b98d023976df473160bfcb0a29e06410068af1f61e88ba91b640",
+      "outputSha256": "cd52aceb60f0b98d023976df473160bfcb0a29e06410068af1f61e88ba91b640",
+      "width": 60,
+      "height": 60
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/CmIconAccountAlram.png",
+      "source": "img/cm_icon_account_alram.png",
+      "sourceSha256": "c369cdc379214b84c34fa61b7ad9f663ac4f281189c7aa784dd5d705bbcb5d1b",
+      "outputSha256": "c369cdc379214b84c34fa61b7ad9f663ac4f281189c7aa784dd5d705bbcb5d1b",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewGlow4.png",
+      "source": "img/renew_glow_4.png",
+      "sourceSha256": "4ca76c87bbd500a6612f27740d182fcc077ff243952e68341bd769c5c66cadb3",
+      "outputSha256": "4ca76c87bbd500a6612f27740d182fcc077ff243952e68341bd769c5c66cadb3",
+      "width": 520,
+      "height": 720
+    }
+  ],
+  "collapsedLobbyNavigation": {
+    "sourceLayout": "wnd/quick_menu_renew.csb",
+    "sourceLayoutSha256": "9b9957712ecbae18f9430fa59b683b516d6e12ee19cc4b06276996817d3acf6b",
+    "sourceNode": "Layer/n_quick_menu/notch_grow2/grow2",
+    "sourceTexture": "img/renew_glow_quick.png",
+    "sourceSha256": "db0b769726e05b47aa067c770ed64ede9e75a05dccf492c5f81db1d29af7afe9",
+    "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenewGlowQuick.png",
+    "assetSha256": "db0b769726e05b47aa067c770ed64ede9e75a05dccf492c5f81db1d29af7afe9",
+    "size": [
+      1000,
+      720
+    ],
+    "sourcePosition": [
+      38.516,
+      360
+    ],
+    "sourceAnchor": [
+      0.5,
+      0.5
+    ],
+    "sourceRgb": [
+      255,
+      255,
+      255
+    ],
+    "sourceOpacity": 255,
+    "canvasPositionAgainstRight": [
+      57.774,
+      0
+    ],
+    "canvasPivot": [
+      0.5,
+      1
+    ],
+    "canvasSize": [
+      1500,
+      1080
+    ],
+    "visibleWidthAt1080": 692.226,
+    "expandedDrawerShiftSource": -377,
+    "previousFailure": "Unreferenced129x72 renew_glow_quick_2 thumbnail stretched at right-top pivot1/1 put1000 source pixels on-screen instead of461.484. No arbitrary alpha reduction or new texture import.",
+    "evidence": ".artifacts/home-social-visual-fix/before-contract.json",
+    "validation": "Source-byte identity and old prefab static RED verified; new rendered and Native validation pending.",
+    "coverageVariant": {
+      "source": "D:/sevenepic/原始资源/img/renew_glow_quick.png",
+      "sourceSha256": "db0b769726e05b47aa067c770ed64ede9e75a05dccf492c5f81db1d29af7afe9",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/RenGlQuCollapLin3D9A.png",
+      "outputSha256": "44b07183b74d4d910b141efe3975dd9e37c269085f365078f91ee5c194365c33",
+      "size": [
+        1000,
+        720
+      ],
+      "changedAlphaPixels": 317618,
+      "rgbChangedPixels": 0,
+      "mask": "x<462; 0<a<255; R<=G<=B; weight=(1-smoothstep(76,112,B))*(1-smoothstep(30,48,B-R)). Otherwise weight0.",
+      "maskBasis": "Visible source crop is461.484px; measured blue-gray backing maxRGB76/spread30. Feather to112/48 protects bright-gray ornament cores and colored art without hard palette contours. Offscreen x462+ unchanged.",
+      "conversion": "g=(R+G+B)/(3*255); aLinear=(1-sRGBtoLinear(1-a+a*g))/(1-sRGBtoLinear(g)); outputAlpha=round(255*lerp(a,aLinear,weight)). Source RGB always unchanged.",
+      "limits": "White-reference neutral-gray contrast calibration, not exact all-colored-background blend equivalence. Source brighter ornaments are retained; antialiased transition pixels use continuous weights. Requires real visual follow-up; no Native or audio pass claim.",
+      "samples": [
+        {
+          "xy": [
+            350,
+            360
+          ],
+          "sourceRgba": [
+            36,
+            40,
+            45,
+            164
+          ],
+          "outputRgba": [
+            36,
+            40,
+            45,
+            214
+          ],
+          "sourceSrgbOverWhite": [
+            114.153,
+            116.725,
+            119.941
+          ],
+          "beforeLinearOverWhite": [
+            163.393,
+            163.854,
+            164.499
+          ],
+          "afterLinearOverWhite": [
+            116.292,
+            117.216,
+            118.497
+          ]
+        },
+        {
+          "xy": [
+            430,
+            544
+          ],
+          "sourceRgba": [
+            42,
+            51,
+            63,
+            226
+          ],
+          "outputRgba": [
+            42,
+            51,
+            63,
+            245
+          ],
+          "sourceSrgbOverWhite": [
+            66.224,
+            74.2,
+            84.835
+          ],
+          "beforeLinearOverWhite": [
+            102.5,
+            105.63,
+            110.612
+          ],
+          "afterLinearOverWhite": [
+            70.123,
+            75.348,
+            83.22
+          ]
+        },
+        {
+          "xy": [
+            438,
+            544
+          ],
+          "sourceRgba": [
+            132,
+            138,
+            145,
+            241
+          ],
+          "outputRgba": [
+            132,
+            138,
+            145,
+            241
+          ],
+          "sourceSrgbOverWhite": [
+            138.753,
+            144.424,
+            151.039
+          ],
+          "beforeLinearOverWhite": [
+            142.594,
+            147.763,
+            153.862
+          ],
+          "afterLinearOverWhite": [
+            142.594,
+            147.763,
+            153.862
+          ]
+        }
+      ]
+    }
+  }
+}

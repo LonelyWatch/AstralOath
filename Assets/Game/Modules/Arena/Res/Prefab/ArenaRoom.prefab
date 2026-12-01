@@ -239,7 +239,7 @@ GameObject:
   - component: {fileID: 3569415228049637614}
   - component: {fileID: 6133256102574431667}
   m_Layer: 0
-  m_Name: c5128_yawn_001
+  m_Name: C5128Yawn001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -381,7 +381,7 @@ GameObject:
   - component: {fileID: 7744952071462839834}
   - component: {fileID: 6205098415082117138}
   m_Layer: 0
-  m_Name: Room lock
+  m_Name: RoomLock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -477,7 +477,7 @@ GameObject:
   - component: {fileID: 7423774129522305366}
   - component: {fileID: 2096322459686002962}
   m_Layer: 0
-  m_Name: Guest first pick
+  m_Name: GuestFirstPick
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -607,7 +607,7 @@ GameObject:
   - component: {fileID: 7474841632699964456}
   - component: {fileID: 161100814605901294}
   m_Layer: 0
-  m_Name: c2187_aha_001
+  m_Name: C2187Aha001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -748,7 +748,7 @@ GameObject:
   - component: {fileID: 2433472547162342709}
   - component: {fileID: 1298323567049658400}
   m_Layer: 0
-  m_Name: Rule accent
+  m_Name: RuleAccent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -825,7 +825,7 @@ GameObject:
   - component: {fileID: 5177827100586329711}
   - component: {fileID: 3857576823895286872}
   m_Layer: 0
-  m_Name: c1001_clan_001
+  m_Name: C1001Clan001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -968,7 +968,7 @@ GameObject:
   - component: {fileID: 813255372694308122}
   - component: {fileID: 3310653837239388332}
   m_Layer: 0
-  m_Name: c5175_warning_001
+  m_Name: C5175Warning001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1109,7 +1109,7 @@ GameObject:
   - component: {fileID: 2586755491628263062}
   - component: {fileID: 8113085639948628831}
   m_Layer: 0
-  m_Name: Battle rule caption
+  m_Name: BattleRuleCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1243,7 +1243,7 @@ GameObject:
   - component: {fileID: 670900183654789181}
   - component: {fileID: 7725167074980187178}
   m_Layer: 0
-  m_Name: Emoji icon
+  m_Name: EmojiIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1320,7 +1320,7 @@ GameObject:
   - component: {fileID: 2455991963006679301}
   - component: {fileID: 5840085987212413813}
   m_Layer: 0
-  m_Name: c2185_clap_001
+  m_Name: C2185Clap001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1613,7 +1613,7 @@ GameObject:
   - component: {fileID: 418989545651680653}
   - component: {fileID: 7886482224234270303}
   m_Layer: 0
-  m_Name: npc1476_observe_001
+  m_Name: Npc1476Observe001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1756,7 +1756,7 @@ GameObject:
   - component: {fileID: 4682194200054444399}
   - component: {fileID: 4780910273258072681}
   m_Layer: 0
-  m_Name: c2038_panic_001
+  m_Name: C2038Panic001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1899,7 +1899,7 @@ GameObject:
   - component: {fileID: 4482406645314802308}
   - component: {fileID: 4576317989312399228}
   m_Layer: 0
-  m_Name: c1171_saliva_001
+  m_Name: C1171Saliva001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2189,7 +2189,7 @@ GameObject:
   - component: {fileID: 5632973024987922030}
   - component: {fileID: 831860036252086900}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2326,7 +2326,7 @@ GameObject:
   - component: {fileID: 7933340118298189595}
   - component: {fileID: 29429991310759254}
   m_Layer: 0
-  m_Name: c2001_blank_001
+  m_Name: C2001Blank001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2467,7 +2467,7 @@ GameObject:
   - component: {fileID: 5026206512382504689}
   - component: {fileID: 4899200379732971967}
   m_Layer: 0
-  m_Name: Room header shading
+  m_Name: RoomHeaderShading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2617,7 +2617,7 @@ GameObject:
   - component: {fileID: 9119317305617275283}
   - component: {fileID: 6163360294814937169}
   m_Layer: 0
-  m_Name: Channel separator
+  m_Name: ChannelSeparator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2692,7 +2692,7 @@ GameObject:
   - component: {fileID: 2689839505282952920}
   - component: {fileID: 3498403468230532811}
   m_Layer: 0
-  m_Name: Composer shade
+  m_Name: ComposerShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2766,7 +2766,7 @@ GameObject:
   - component: {fileID: 4694875004954110025}
   - component: {fileID: 3266057890468925339}
   m_Layer: 0
-  m_Name: Member template
+  m_Name: MemberTemplate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2824,7 +2824,7 @@ GameObject:
   - component: {fileID: 1311990397304652274}
   - component: {fileID: 936009578915176586}
   m_Layer: 0
-  m_Name: c1039_provoke_001
+  m_Name: C1039Provoke001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3091,7 +3091,7 @@ GameObject:
   - component: {fileID: 774050660932161910}
   - component: {fileID: 4013228886164993428}
   m_Layer: 0
-  m_Name: Channel label
+  m_Name: ChannelLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3223,7 +3223,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1826124663323990762}
   m_Layer: 0
-  m_Name: Arena room chat contents
+  m_Name: ArenRooChaContenF99E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3269,7 +3269,7 @@ GameObject:
   - component: {fileID: 7215765085761433392}
   - component: {fileID: 5322969228487353368}
   m_Layer: 0
-  m_Name: c5002_disappointed_001
+  m_Name: C5002Disappointed001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3410,7 +3410,7 @@ GameObject:
   - component: {fileID: 6477636302930731566}
   - component: {fileID: 3914232288154384119}
   m_Layer: 0
-  m_Name: Chat separator
+  m_Name: ChatSeparator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3619,7 +3619,7 @@ GameObject:
   - component: {fileID: 2957910387893558694}
   - component: {fileID: 9073332355569797563}
   m_Layer: 0
-  m_Name: Chat heading board
+  m_Name: ChatHeadingBoard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3696,7 +3696,7 @@ GameObject:
   - component: {fileID: 794768419725954458}
   - component: {fileID: 1681921411534325286}
   m_Layer: 0
-  m_Name: c1027_readyq_001
+  m_Name: C1027Readyq001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3836,7 +3836,7 @@ GameObject:
   - component: {fileID: 7380090128539599561}
   - component: {fileID: 7748140151481000963}
   m_Layer: 0
-  m_Name: Protection picker
+  m_Name: ProtectionPicker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3904,7 +3904,7 @@ GameObject:
   - component: {fileID: 4596592013974224822}
   - component: {fileID: 4668184276528245906}
   m_Layer: 0
-  m_Name: alki_glasses_001
+  m_Name: AlkiGlasses001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4121,7 +4121,7 @@ GameObject:
   - component: {fileID: 1552662371996866811}
   - component: {fileID: 8999894930275715712}
   m_Layer: 0
-  m_Name: Choice 0
+  m_Name: Choice0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4250,7 +4250,7 @@ GameObject:
   - component: {fileID: 28498068274059375}
   - component: {fileID: 3746607544211081167}
   m_Layer: 0
-  m_Name: Leave icon
+  m_Name: LeaveIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4325,7 +4325,7 @@ GameObject:
   - component: {fileID: 7065455056919868517}
   - component: {fileID: 7753618092972907868}
   m_Layer: 0
-  m_Name: Chat message template
+  m_Name: ChatMessageTemplate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4407,7 +4407,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3501973188727206255}
   m_Layer: 0
-  m_Name: Vacant details
+  m_Name: VacantDetails
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4446,7 +4446,7 @@ GameObject:
   - component: {fileID: 6768657801292351462}
   - component: {fileID: 8034432967609864877}
   m_Layer: 0
-  m_Name: Member count caption
+  m_Name: MemberCountCaption
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4747,7 +4747,7 @@ GameObject:
   - component: {fileID: 1676742672278431840}
   - component: {fileID: 2716969758006924260}
   m_Layer: 0
-  m_Name: c5190_sense_001
+  m_Name: C5190Sense001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4888,7 +4888,7 @@ GameObject:
   - component: {fileID: 584345323421194696}
   - component: {fileID: 1390484878787378301}
   m_Layer: 0
-  m_Name: Choice value
+  m_Name: ChoiceValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5022,7 +5022,7 @@ GameObject:
   - component: {fileID: 6225603898615204360}
   - component: {fileID: 3195939833668669842}
   m_Layer: 0
-  m_Name: Arena symbol
+  m_Name: ArenaSymbol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5099,7 +5099,7 @@ GameObject:
   - component: {fileID: 965429469022619268}
   - component: {fileID: 2934531177574659193}
   m_Layer: 0
-  m_Name: c2148_taunt_001
+  m_Name: C2148Taunt001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5242,7 +5242,7 @@ GameObject:
   - component: {fileID: 345657527117413223}
   - component: {fileID: 3528590287720950106}
   m_Layer: 0
-  m_Name: c5154_scent_001
+  m_Name: C5154Scent001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5382,7 +5382,7 @@ GameObject:
   - component: {fileID: 5225032114813823828}
   - component: {fileID: 1988889793550748602}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5441,7 +5441,7 @@ GameObject:
   - component: {fileID: 2570349172036657975}
   - component: {fileID: 822314795877679002}
   m_Layer: 0
-  m_Name: Emoji picker
+  m_Name: EmojiPicker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5688,7 +5688,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4491008406941776338}
   m_Layer: 0
-  m_Name: Public channel contents
+  m_Name: PubliChannConten1FC2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5860,7 +5860,7 @@ GameObject:
   - component: {fileID: 6896200590168364194}
   - component: {fileID: 7853867836873468081}
   m_Layer: 0
-  m_Name: Choice 3
+  m_Name: Choice3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5989,7 +5989,7 @@ GameObject:
   - component: {fileID: 479938512932555286}
   - component: {fileID: 259162435952062837}
   m_Layer: 0
-  m_Name: Native room vignette
+  m_Name: NativeRoomVignette
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6138,7 +6138,7 @@ GameObject:
   - component: {fileID: 5514344552301248454}
   - component: {fileID: 9181023693618832302}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6348,7 +6348,7 @@ GameObject:
   - component: {fileID: 3930910762816585329}
   - component: {fileID: 7567909159998935194}
   m_Layer: 0
-  m_Name: Member rank
+  m_Name: MemberRank
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6500,7 +6500,7 @@ GameObject:
   - component: {fileID: 5184315933452498711}
   - component: {fileID: 5127486384164177533}
   m_Layer: 0
-  m_Name: c1173_sulk_001
+  m_Name: C1173Sulk001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6795,7 +6795,7 @@ GameObject:
   - component: {fileID: 4968630801089629012}
   - component: {fileID: 2145685643702694171}
   m_Layer: 0
-  m_Name: c2066_cheers_001
+  m_Name: C2066Cheers001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6937,7 +6937,7 @@ GameObject:
   - component: {fileID: 975062201086865678}
   - component: {fileID: 871266255209878953}
   m_Layer: 0
-  m_Name: Preban count
+  m_Name: PrebanCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7064,7 +7064,7 @@ GameObject:
   - component: {fileID: 4495590340911870940}
   - component: {fileID: 2513844695453147684}
   m_Layer: 0
-  m_Name: Member count
+  m_Name: MemberCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7198,7 +7198,7 @@ GameObject:
   - component: {fileID: 436922938479463197}
   - component: {fileID: 6672749927419194798}
   m_Layer: 0
-  m_Name: Guest rank
+  m_Name: GuestRank
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7275,7 +7275,7 @@ GameObject:
   - component: {fileID: 6459802787671368715}
   - component: {fileID: 2894985889485324805}
   m_Layer: 0
-  m_Name: c1007_curiosity_001
+  m_Name: C1007Curiosity001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7699,7 +7699,7 @@ GameObject:
   - component: {fileID: 8319998775407520228}
   - component: {fileID: 1246700676387438108}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7759,7 +7759,7 @@ GameObject:
   - component: {fileID: 2206564751674082624}
   - component: {fileID: 8680984994514271896}
   m_Layer: 0
-  m_Name: Battle rule icon
+  m_Name: BattleRuleIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7836,7 +7836,7 @@ GameObject:
   - component: {fileID: 6181861122165606448}
   - component: {fileID: 7031323492668602965}
   m_Layer: 0
-  m_Name: c1005_panic_001
+  m_Name: C1005Panic001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8110,7 +8110,7 @@ GameObject:
   - component: {fileID: 5360042111751290929}
   - component: {fileID: 8664611853862884262}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8245,7 +8245,7 @@ GameObject:
   - component: {fileID: 7758738062140100498}
   - component: {fileID: 2947362081294138337}
   m_Layer: 0
-  m_Name: Participant board
+  m_Name: ParticipantBoard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8322,7 +8322,7 @@ GameObject:
   - component: {fileID: 5109503253314020896}
   - component: {fileID: 4791054820632184158}
   m_Layer: 0
-  m_Name: c3121_provoke_001
+  m_Name: C3121Provoke001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8465,7 +8465,7 @@ GameObject:
   - component: {fileID: 3761032522421582671}
   - component: {fileID: 3978623098921983497}
   m_Layer: 0
-  m_Name: c1174_cry_001
+  m_Name: C1174Cry001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8683,7 +8683,7 @@ GameObject:
   - component: {fileID: 3742442891088320545}
   - component: {fileID: 7383723325391055660}
   m_Layer: 0
-  m_Name: c1151_nope_001
+  m_Name: C1151Nope001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8824,7 +8824,7 @@ GameObject:
   - component: {fileID: 9072313695351619087}
   - component: {fileID: 5362587606329382978}
   m_Layer: 0
-  m_Name: Member name
+  m_Name: MemberName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8960,7 +8960,7 @@ GameObject:
   - component: {fileID: 5758243199045004429}
   - component: {fileID: 5310718394876805186}
   m_Layer: 0
-  m_Name: c1079_beg_001
+  m_Name: C1079Beg001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9101,7 +9101,7 @@ GameObject:
   - component: {fileID: 1733009602716285625}
   - component: {fileID: 8388316378887911603}
   m_Layer: 0
-  m_Name: Chat status
+  m_Name: ChatStatus
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9233,7 +9233,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4921618136830280314}
   m_Layer: 0
-  m_Name: Room contents
+  m_Name: RoomContents
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9292,7 +9292,7 @@ GameObject:
   - component: {fileID: 3522354865075783917}
   - component: {fileID: 1104892339516850130}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9579,7 +9579,7 @@ GameObject:
   - component: {fileID: 383206339631032670}
   - component: {fileID: 5162565002291996173}
   m_Layer: 0
-  m_Name: c1171_frustration_001
+  m_Name: C1171Frustration001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9797,7 +9797,7 @@ GameObject:
   - component: {fileID: 4210832874581166937}
   - component: {fileID: 2338960709396353680}
   m_Layer: 0
-  m_Name: c5147_secret_001
+  m_Name: C5147Secret001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9938,7 +9938,7 @@ GameObject:
   - component: {fileID: 2107429764985464490}
   - component: {fileID: 6448631991320136297}
   m_Layer: 0
-  m_Name: Guest name
+  m_Name: GuestName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10146,7 +10146,7 @@ GameObject:
   - component: {fileID: 4720993514893778682}
   - component: {fileID: 3381456928962816529}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10639,7 +10639,7 @@ GameObject:
   - component: {fileID: 8838344378106790145}
   - component: {fileID: 2770905216296300908}
   m_Layer: 0
-  m_Name: Preban picker
+  m_Name: PrebanPicker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10717,7 +10717,7 @@ GameObject:
   - component: {fileID: 1173821733840026115}
   - component: {fileID: 7187923125698804761}
   m_Layer: 0
-  m_Name: Scene tint
+  m_Name: SceneTint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10791,7 +10791,7 @@ GameObject:
   - component: {fileID: 4488007929978207262}
   - component: {fileID: 2792850266497337814}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10928,7 +10928,7 @@ GameObject:
   - component: {fileID: 3699042924523624052}
   - component: {fileID: 735303722675032600}
   m_Layer: 0
-  m_Name: c2111_ice_001
+  m_Name: C2111Ice001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11226,7 +11226,7 @@ GameObject:
   - component: {fileID: 801345814410654911}
   - component: {fileID: 4212067607412263638}
   m_Layer: 0
-  m_Name: c2127_pathetic_001
+  m_Name: C2127Pathetic001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11500,7 +11500,7 @@ GameObject:
   - component: {fileID: 7192689490468279761}
   - component: {fileID: 7825055445866857829}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11562,7 +11562,7 @@ GameObject:
   - component: {fileID: 9125892608359485012}
   - component: {fileID: 7257621437512680651}
   m_Layer: 0
-  m_Name: c3014_sneer_001
+  m_Name: C3014Sneer001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11880,7 +11880,7 @@ GameObject:
   - component: {fileID: 8493868257908218578}
   - component: {fileID: 7864139935695844790}
   m_Layer: 0
-  m_Name: c1018_friend_001
+  m_Name: C1018Friend001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12098,7 +12098,7 @@ GameObject:
   - component: {fileID: 7355431255490512677}
   - component: {fileID: 2970622487298906543}
   m_Layer: 0
-  m_Name: c7016_fighting_001
+  m_Name: C7016Fighting001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12316,7 +12316,7 @@ GameObject:
   - component: {fileID: 6839415959380082057}
   - component: {fileID: 6998177498379134995}
   m_Layer: 0
-  m_Name: c6050_sneer_001
+  m_Name: C6050Sneer001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12622,7 +12622,7 @@ GameObject:
   - component: {fileID: 259486205194976106}
   - component: {fileID: 5165560256966658946}
   m_Layer: 0
-  m_Name: Chat heading
+  m_Name: ChatHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12686,7 +12686,7 @@ GameObject:
   - component: {fileID: 1439052082116933482}
   - component: {fileID: 5285356377459795448}
   m_Layer: 0
-  m_Name: Member list
+  m_Name: MemberList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12756,7 +12756,7 @@ GameObject:
   - component: {fileID: 1689779500065885020}
   - component: {fileID: 4314570996947811110}
   m_Layer: 0
-  m_Name: c6005_drowse_001
+  m_Name: C6005Drowse001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13106,7 +13106,7 @@ GameObject:
   - component: {fileID: 6997683848668785576}
   - component: {fileID: 4711538005896256169}
   m_Layer: 0
-  m_Name: Top rule
+  m_Name: TopRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13181,7 +13181,7 @@ GameObject:
   - component: {fileID: 1437007004803368759}
   - component: {fileID: 2157084725313133650}
   m_Layer: 0
-  m_Name: Host rank
+  m_Name: HostRank
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13483,7 +13483,7 @@ GameObject:
   - component: {fileID: 4542864142239236007}
   - component: {fileID: 8485639723635352159}
   m_Layer: 0
-  m_Name: c1076_pray_001
+  m_Name: C1076Pray001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13699,7 +13699,7 @@ GameObject:
   - component: {fileID: 984324755463733844}
   - component: {fileID: 7303199274638324007}
   m_Layer: 0
-  m_Name: Member list shade
+  m_Name: MemberListShade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13772,7 +13772,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6911275481388249755}
   m_Layer: 0
-  m_Name: Sliding area
+  m_Name: SlidingArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14088,7 +14088,7 @@ GameObject:
   - component: {fileID: 2939065941857514502}
   - component: {fileID: 2497102603185808303}
   m_Layer: 0
-  m_Name: c1039_friend_001
+  m_Name: C1039Friend001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14231,7 +14231,7 @@ GameObject:
   - component: {fileID: 3707664611777479696}
   - component: {fileID: 2004315063624845445}
   m_Layer: 0
-  m_Name: c1117_laughter_001
+  m_Name: C1117Laughter001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14446,7 +14446,7 @@ GameObject:
   - component: {fileID: 275931798284928401}
   - component: {fileID: 8022790956786725899}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14505,7 +14505,7 @@ GameObject:
   - component: {fileID: 7216307119472022110}
   - component: {fileID: 6459038705200277276}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14640,7 +14640,7 @@ GameObject:
   - component: {fileID: 3060354588614940941}
   - component: {fileID: 1701791388207207091}
   m_Layer: 0
-  m_Name: First pick
+  m_Name: FirstPick
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14776,7 +14776,7 @@ GameObject:
   - component: {fileID: 8892701622844264219}
   - component: {fileID: 33284485237887165}
   m_Layer: 0
-  m_Name: c1001_gg_001
+  m_Name: C1001Gg001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14919,7 +14919,7 @@ GameObject:
   - component: {fileID: 1919114636842448170}
   - component: {fileID: 1911908720114711283}
   m_Layer: 0
-  m_Name: c1076_heart_001
+  m_Name: C1076Heart001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15285,7 +15285,7 @@ GameObject:
   - component: {fileID: 7988950361237425280}
   - component: {fileID: 3758858605128293999}
   m_Layer: 0
-  m_Name: Chat status board
+  m_Name: ChatStatusBoard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15436,7 +15436,7 @@ GameObject:
   - component: {fileID: 6315772887984308087}
   - component: {fileID: 7519657844392096589}
   m_Layer: 0
-  m_Name: Battle rule
+  m_Name: BattleRule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15570,7 +15570,7 @@ GameObject:
   - component: {fileID: 7151328231833583072}
   - component: {fileID: 5905294495572869036}
   m_Layer: 0
-  m_Name: Choice value
+  m_Name: ChoiceValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15702,7 +15702,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2173138688225394989}
   m_Layer: 0
-  m_Name: Basic room draft settings
+  m_Name: BasiRooDraSettinFF59
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15742,7 +15742,7 @@ GameObject:
   - component: {fileID: 1676695397640839367}
   - component: {fileID: 209520238891763456}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15802,7 +15802,7 @@ GameObject:
   - component: {fileID: 2565151200856685552}
   - component: {fileID: 3279892473087334282}
   m_Layer: 0
-  m_Name: Check box
+  m_Name: CheckBoxF300
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15879,7 +15879,7 @@ GameObject:
   - component: {fileID: 1521903411017978882}
   - component: {fileID: 4221812464765334618}
   m_Layer: 0
-  m_Name: System message template
+  m_Name: SysteMessaTempla9B6C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16164,7 +16164,7 @@ GameObject:
   - component: {fileID: 5097546994613077548}
   - component: {fileID: 1287739503142959528}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16226,7 +16226,7 @@ GameObject:
   - component: {fileID: 6521707593047871328}
   - component: {fileID: 5786975179323901673}
   m_Layer: 0
-  m_Name: c2066_spear_001
+  m_Name: C2066Spear001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16519,7 +16519,7 @@ GameObject:
   - component: {fileID: 4919002768974604374}
   - component: {fileID: 7283459925755707576}
   m_Layer: 0
-  m_Name: c5009_hard_001
+  m_Name: C5009Hard001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16662,7 +16662,7 @@ GameObject:
   - component: {fileID: 3302861508891213311}
   - component: {fileID: 1889777623965228642}
   m_Layer: 0
-  m_Name: c1001_smile_001
+  m_Name: C1001Smile001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16878,7 +16878,7 @@ GameObject:
   - component: {fileID: 931438086838477027}
   - component: {fileID: 2114489537158373385}
   m_Layer: 0
-  m_Name: Channel symbol
+  m_Name: ChannelSymbol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16955,7 +16955,7 @@ GameObject:
   - component: {fileID: 1582088390481097820}
   - component: {fileID: 2046603763633495892}
   m_Layer: 0
-  m_Name: c1180_sulk_001
+  m_Name: C1180Sulk001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17173,7 +17173,7 @@ GameObject:
   - component: {fileID: 6618189272379595402}
   - component: {fileID: 2109395385429016094}
   m_Layer: 0
-  m_Name: c2148_heart_001
+  m_Name: C2148Heart001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17316,7 +17316,7 @@ GameObject:
   - component: {fileID: 9220802132437467128}
   - component: {fileID: 7031749359392948751}
   m_Layer: 0
-  m_Name: c2125_drink_001
+  m_Name: C2125Drink001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17457,7 +17457,7 @@ GameObject:
   - component: {fileID: 1507284161055433439}
   - component: {fileID: 6250408595177177481}
   m_Layer: 0
-  m_Name: Choice value
+  m_Name: ChoiceValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17590,7 +17590,7 @@ GameObject:
   - component: {fileID: 3555967091983987213}
   - component: {fileID: 7804697447545737771}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17650,7 +17650,7 @@ GameObject:
   - component: {fileID: 1140408469743742587}
   - component: {fileID: 4077006391866338560}
   m_Layer: 0
-  m_Name: Arena chat
+  m_Name: ArenaChat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17734,7 +17734,7 @@ GameObject:
   - component: {fileID: 1474383667325183961}
   - component: {fileID: 177751002416081377}
   m_Layer: 0
-  m_Name: Choice value
+  m_Name: ChoiceValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17870,7 +17870,7 @@ GameObject:
   - component: {fileID: 5946883216346813923}
   - component: {fileID: 6212891549888604351}
   m_Layer: 0
-  m_Name: zieg_glasses_001
+  m_Name: ZiegGlasses001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18088,7 +18088,7 @@ GameObject:
   - component: {fileID: 8406967364106684367}
   - component: {fileID: 3633038262231943993}
   m_Layer: 0
-  m_Name: c2014_clan_001
+  m_Name: C2014Clan001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18455,7 +18455,7 @@ GameObject:
   - component: {fileID: 2540101801192818267}
   - component: {fileID: 7088229437781432395}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18587,7 +18587,7 @@ GameObject:
   - component: {fileID: 975474465721606719}
   - component: {fileID: 3233449519287332461}
   m_Layer: 0
-  m_Name: Room heading
+  m_Name: RoomHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18728,7 +18728,7 @@ GameObject:
   - component: {fileID: 293937250964016266}
   - component: {fileID: 2735135425326849105}
   m_Layer: 0
-  m_Name: Host first pick
+  m_Name: HostFirstPick
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18856,7 +18856,7 @@ GameObject:
   - component: {fileID: 4421992767255050802}
   - component: {fileID: 821357884253225198}
   m_Layer: 0
-  m_Name: Vacant guest slot
+  m_Name: VacantGuestSlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18931,7 +18931,7 @@ GameObject:
   - component: {fileID: 9079617943967540688}
   - component: {fileID: 2898845393303110771}
   m_Layer: 0
-  m_Name: Message divider
+  m_Name: MessageDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19006,7 +19006,7 @@ GameObject:
   - component: {fileID: 3572121018831511400}
   - component: {fileID: 5360905237731259957}
   m_Layer: 0
-  m_Name: Members divider
+  m_Name: MembersDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19080,7 +19080,7 @@ GameObject:
   - component: {fileID: 8792552464650011819}
   - component: {fileID: 571928145173857188}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19290,7 +19290,7 @@ GameObject:
   - component: {fileID: 542753496574844913}
   - component: {fileID: 6965904906671613176}
   m_Layer: 0
-  m_Name: Check box
+  m_Name: CheckBoxF300
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19367,7 +19367,7 @@ GameObject:
   - component: {fileID: 5006909976931834615}
   - component: {fileID: 8578365383038063319}
   m_Layer: 0
-  m_Name: c1171_tear_001
+  m_Name: C1171Tear001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19510,7 +19510,7 @@ GameObject:
   - component: {fileID: 8151848740689642131}
   - component: {fileID: 4664396902213499071}
   m_Layer: 0
-  m_Name: c5190_snap_001
+  m_Name: C5190Snap001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20092,7 +20092,7 @@ GameObject:
   - component: {fileID: 7734011399750212373}
   - component: {fileID: 5642135855115148466}
   m_Layer: 0
-  m_Name: c3123_tired_001
+  m_Name: C3123Tired001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20234,7 +20234,7 @@ GameObject:
   - component: {fileID: 5291019973768633415}
   - component: {fileID: 8914345808596485352}
   m_Layer: 0
-  m_Name: Public channel
+  m_Name: PublicChannel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20647,7 +20647,7 @@ GameObject:
   - component: {fileID: 7935816021987685030}
   - component: {fileID: 4345797195148119663}
   m_Layer: 0
-  m_Name: Rule board
+  m_Name: RuleBoard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20724,7 +20724,7 @@ GameObject:
   - component: {fileID: 5624842434271529925}
   - component: {fileID: 8398093909564072849}
   m_Layer: 0
-  m_Name: c1018_provoke_001
+  m_Name: C1018Provoke001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20867,7 +20867,7 @@ GameObject:
   - component: {fileID: 4830325411701258251}
   - component: {fileID: 6709104050660383075}
   m_Layer: 0
-  m_Name: c1110_smh_001
+  m_Name: C1110Smh001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21083,7 +21083,7 @@ GameObject:
   - component: {fileID: 6532268893895669089}
   - component: {fileID: 5353097755960824241}
   m_Layer: 0
-  m_Name: Participant separator
+  m_Name: ParticipantSeparator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21160,7 +21160,7 @@ GameObject:
   - component: {fileID: 1675068103919213081}
   - component: {fileID: 1292910135232801090}
   m_Layer: 0
-  m_Name: c1159_chocolate_001
+  m_Name: C1159Chocolate001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21547,7 +21547,7 @@ GameObject:
   - component: {fileID: 6885698138653804522}
   - component: {fileID: 7461783253121836619}
   m_Layer: 0
-  m_Name: Channel name
+  m_Name: ChannelName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21683,7 +21683,7 @@ GameObject:
   - component: {fileID: 1419051677555932377}
   - component: {fileID: 5799582166788980992}
   m_Layer: 0
-  m_Name: c2066_hug_001
+  m_Name: C2066Hug001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21906,7 +21906,7 @@ GameObject:
   - component: {fileID: 4270881519728840128}
   - component: {fileID: 3015360677876985139}
   m_Layer: 0
-  m_Name: Empty label
+  m_Name: EmptyLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22040,7 +22040,7 @@ GameObject:
   - component: {fileID: 6764428061353819361}
   - component: {fileID: 4044267090855145836}
   m_Layer: 0
-  m_Name: First pick
+  m_Name: FirstPick
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22176,7 +22176,7 @@ GameObject:
   - component: {fileID: 8228315511788851192}
   - component: {fileID: 2173636017154717623}
   m_Layer: 0
-  m_Name: c1001_goodjob_001
+  m_Name: C1001Goodjob001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22317,7 +22317,7 @@ GameObject:
   - component: {fileID: 7783710792357363676}
   - component: {fileID: 8585662774307168090}
   m_Layer: 0
-  m_Name: Guest ready
+  m_Name: GuestReady
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22453,7 +22453,7 @@ GameObject:
   - component: {fileID: 154725698703783482}
   - component: {fileID: 2147089934487266884}
   m_Layer: 0
-  m_Name: c2076_smile_001
+  m_Name: C2076Smile001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22596,7 +22596,7 @@ GameObject:
   - component: {fileID: 8486392310893069220}
   - component: {fileID: 2545261915415370999}
   m_Layer: 0
-  m_Name: c1005_cry_001
+  m_Name: C1005Cry001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22739,7 +22739,7 @@ GameObject:
   - component: {fileID: 7526189800791156070}
   - component: {fileID: 9198192364679840670}
   m_Layer: 0
-  m_Name: c3005_curiosity_001
+  m_Name: C3005Curiosity001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22959,7 +22959,7 @@ GameObject:
   - component: {fileID: 7837292558968304801}
   - component: {fileID: 4189461629697169956}
   m_Layer: 0
-  m_Name: c2109_burn_001
+  m_Name: C2109Burn001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23099,7 +23099,7 @@ GameObject:
   - component: {fileID: 8036399936473718905}
   - component: {fileID: 2757044399506133304}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23160,7 +23160,7 @@ GameObject:
   - component: {fileID: 5462316258270989337}
   - component: {fileID: 8695230214409416863}
   m_Layer: 0
-  m_Name: Ban protection
+  m_Name: BanProtection
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23437,7 +23437,7 @@ GameObject:
   - component: {fileID: 1516412906791807260}
   - component: {fileID: 9098035352614408174}
   m_Layer: 0
-  m_Name: Choice value
+  m_Name: ChoiceValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23571,7 +23571,7 @@ GameObject:
   - component: {fileID: 5400110274123218637}
   - component: {fileID: 493086698125631299}
   m_Layer: 0
-  m_Name: Choice value
+  m_Name: ChoiceValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23705,7 +23705,7 @@ GameObject:
   - component: {fileID: 1244942779414487598}
   - component: {fileID: 4765247942316448561}
   m_Layer: 0
-  m_Name: System notice
+  m_Name: SystemNotice
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23838,7 +23838,7 @@ GameObject:
   - component: {fileID: 4271684648601513673}
   - component: {fileID: 9141669558182352935}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23899,7 +23899,7 @@ GameObject:
   - component: {fileID: 1735174395229014136}
   - component: {fileID: 6501955537495981967}
   m_Layer: 0
-  m_Name: Choice 1
+  m_Name: Choice1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24230,7 +24230,7 @@ GameObject:
   - component: {fileID: 4801940114604178274}
   - component: {fileID: 2526198663109890259}
   m_Layer: 0
-  m_Name: Choice 0
+  m_Name: Choice0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24433,7 +24433,7 @@ GameObject:
   - component: {fileID: 92182783968663424}
   - component: {fileID: 2534385838358972357}
   m_Layer: 0
-  m_Name: Message history
+  m_Name: MessageHistory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24577,7 +24577,7 @@ GameObject:
   - component: {fileID: 7239436824375435077}
   - component: {fileID: 2233469378111150818}
   m_Layer: 0
-  m_Name: Leave room
+  m_Name: LeaveRoom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24907,7 +24907,7 @@ GameObject:
   - component: {fileID: 4079613054701704601}
   - component: {fileID: 2685927901144255593}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24969,7 +24969,7 @@ GameObject:
   - component: {fileID: 9223291539181358339}
   - component: {fileID: 8227143045286845498}
   m_Layer: 0
-  m_Name: c1018_readyy_001
+  m_Name: C1018Readyy001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25261,7 +25261,7 @@ GameObject:
   - component: {fileID: 5919841025942077091}
   - component: {fileID: 948311677775626994}
   m_Layer: 0
-  m_Name: Room title
+  m_Name: RoomTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25492,7 +25492,7 @@ GameObject:
   - component: {fileID: 2637306100923105589}
   - component: {fileID: 3929871628019476323}
   m_Layer: 0
-  m_Name: c1007_angry_001
+  m_Name: C1007Angry001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25783,7 +25783,7 @@ GameObject:
   - component: {fileID: 5190218706819013044}
   - component: {fileID: 4778806133850960482}
   m_Layer: 0
-  m_Name: Chat title
+  m_Name: ChatTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25992,7 +25992,7 @@ GameObject:
   - component: {fileID: 5572424389390493407}
   - component: {fileID: 408092735051158643}
   m_Layer: 0
-  m_Name: Participants icon
+  m_Name: ParticipantsIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26069,7 +26069,7 @@ GameObject:
   - component: {fileID: 6346393604145614349}
   - component: {fileID: 6910741894965808883}
   m_Layer: 0
-  m_Name: c2184_adios_001
+  m_Name: C2184Adios001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26209,7 +26209,7 @@ GameObject:
   - component: {fileID: 6333273938076734327}
   - component: {fileID: 7633841885737772339}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26269,7 +26269,7 @@ GameObject:
   - component: {fileID: 8943259532333384970}
   - component: {fileID: 1720564054535843154}
   m_Layer: 0
-  m_Name: Arena selected
+  m_Name: ArenaSelected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26418,7 +26418,7 @@ GameObject:
   - component: {fileID: 143807182431772451}
   - component: {fileID: 9208123910978815297}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26480,7 +26480,7 @@ GameObject:
   - component: {fileID: 1111883950090680259}
   - component: {fileID: 4184701687574520140}
   m_Layer: 0
-  m_Name: c1172_satisfied_001
+  m_Name: C1172Satisfied001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26622,7 +26622,7 @@ GameObject:
   - component: {fileID: 824178187082467122}
   - component: {fileID: 2989529056966487493}
   m_Layer: 0
-  m_Name: Arena channel
+  m_Name: ArenaChannel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26827,7 +26827,7 @@ GameObject:
   - component: {fileID: 7197395301738265446}
   - component: {fileID: 6885178130068098727}
   m_Layer: 0
-  m_Name: c1047_fighting_001
+  m_Name: C1047Fighting001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26969,7 +26969,7 @@ GameObject:
   - component: {fileID: 1080429393952205925}
   - component: {fileID: 6105098249445185952}
   m_Layer: 0
-  m_Name: Choice 1
+  m_Name: Choice1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27100,7 +27100,7 @@ GameObject:
   - component: {fileID: 7277665816798565887}
   - component: {fileID: 5180631923037884154}
   m_Layer: 0
-  m_Name: c2186_peek_001
+  m_Name: C2186Peek001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27243,7 +27243,7 @@ GameObject:
   - component: {fileID: 1918085547341660996}
   - component: {fileID: 4677672737042035217}
   m_Layer: 0
-  m_Name: c1168_seduce_001
+  m_Name: C1168Seduce001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27761,7 +27761,7 @@ GameObject:
   - component: {fileID: 6349638753446744711}
   - component: {fileID: 1651810694791773613}
   m_Layer: 0
-  m_Name: c2033_angry_001
+  m_Name: C2033Angry001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27902,7 +27902,7 @@ GameObject:
   - component: {fileID: 2168273341768626018}
   - component: {fileID: 3267981013969208301}
   m_Layer: 0
-  m_Name: Public selected
+  m_Name: PublicSelected
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27979,7 +27979,7 @@ GameObject:
   - component: {fileID: 7127020508750538082}
   - component: {fileID: 5439712986356056275}
   m_Layer: 0
-  m_Name: c1018_readyn_001
+  m_Name: C1018Readyn001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28119,7 +28119,7 @@ GameObject:
   - component: {fileID: 2305620533962666844}
   - component: {fileID: 7868583514353860252}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28180,7 +28180,7 @@ GameObject:
   - component: {fileID: 2864082876027097819}
   - component: {fileID: 3007746661632643653}
   m_Layer: 0
-  m_Name: Choice 2
+  m_Name: Choice2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28309,7 +28309,7 @@ GameObject:
   - component: {fileID: 4273156647107616255}
   - component: {fileID: 106506772882898755}
   m_Layer: 0
-  m_Name: Host name
+  m_Name: HostName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28644,7 +28644,7 @@ GameObject:
   - component: {fileID: 2494626853741346107}
   - component: {fileID: 9195791763878781306}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28696,7 +28696,7 @@ GameObject:
   - component: {fileID: 4695455469010164708}
   - component: {fileID: 3465660742248041955}
   m_Layer: 0
-  m_Name: Emoji row
+  m_Name: EmojiRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28928,7 +28928,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: b211f39cee1f513bac186aa8f438ceb3, type: 3}
     - target: {fileID: 7212088422771769519, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Name
-      value: Host avatar
+      value: HostAvatar
       objectReference: {fileID: 0}
     - target: {fileID: 8463755015317989630, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Pivot.x
@@ -29173,7 +29173,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: b211f39cee1f513bac186aa8f438ceb3, type: 3}
     - target: {fileID: 7212088422771769519, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Name
-      value: Guest avatar
+      value: GuestAvatar
       objectReference: {fileID: 0}
     - target: {fileID: 8463755015317989630, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Pivot.x
@@ -29297,7 +29297,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: b211f39cee1f513bac186aa8f438ceb3, type: 3}
     - target: {fileID: 7212088422771769519, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Name
-      value: Member avatar
+      value: MemberAvatar
       objectReference: {fileID: 0}
     - target: {fileID: 8463755015317989630, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Pivot.x
@@ -29525,7 +29525,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8416689223191736904, guid: fc3dae0edbad437d8f6855644e86ec78, type: 3}
       propertyPath: m_Name
-      value: Public channel unread
+      value: PublicChannelUnread
       objectReference: {fileID: 0}
     - target: {fileID: 8416689223191736904, guid: fc3dae0edbad437d8f6855644e86ec78, type: 3}
       propertyPath: m_IsActive
@@ -29857,7 +29857,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: b211f39cee1f513bac186aa8f438ceb3, type: 3}
     - target: {fileID: 7212088422771769519, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Name
-      value: Sender avatar
+      value: SenderAvatar
       objectReference: {fileID: 0}
     - target: {fileID: 8463755015317989630, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}
       propertyPath: m_Pivot.x

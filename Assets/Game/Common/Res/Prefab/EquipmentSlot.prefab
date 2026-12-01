@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 1551835749909525422}
   - component: {fileID: 8294033868636490245}
   m_Layer: 0
-  m_Name: Slot symbol
+  m_Name: SlotSymbol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 3193868243304329878}
   - component: {fileID: 2641316485616943761}
   m_Layer: 0
-  m_Name: Equipped item
+  m_Name: EquippedItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

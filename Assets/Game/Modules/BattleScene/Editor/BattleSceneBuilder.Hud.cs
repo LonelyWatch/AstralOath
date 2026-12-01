@@ -12,7 +12,7 @@ namespace AstralOath.Client.BattleScene.Editor
     {
         private static GameObject CreateHud()
         {
-            var root = new GameObject("BattleHud", typeof(RectTransform), typeof(BindingMap));
+            var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"), typeof(RectTransform), typeof(BindingMap));
             var rect = (RectTransform)root.transform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -114,7 +114,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static RectTransform Group(string name, RectTransform parent)
         {
-            var group = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var group = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             group.SetParent(parent, false);
             group.anchorMin = Vector2.zero;
             group.anchorMax = Vector2.one;
@@ -124,7 +124,7 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static RectTransform Item(RectTransform parent, string name, float x, float y, float width, float height)
         {
-            var item = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            var item = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             item.SetParent(parent, false);
             item.anchorMin = item.anchorMax = Vector2.zero;
             item.anchoredPosition = new Vector2(x, y) * PixelScale;

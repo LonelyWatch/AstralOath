@@ -147,7 +147,7 @@ GameObject:
   - component: {fileID: 6086885517613598378}
   - component: {fileID: 6475469559913328248}
   m_Layer: 0
-  m_Name: Dismiss description
+  m_Name: DismissDescription
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -270,7 +270,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8109573750157283547}
   m_Layer: 0
-  m_Name: Attachment description
+  m_Name: AttachmentDesc2266
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -311,7 +311,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3156807248959900174}
   m_Layer: 0
-  m_Name: Owned amount
+  m_Name: OwnedAmount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -348,7 +348,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7242373465089521602}
   m_Layer: 0
-  m_Name: tooltipBody
+  m_Name: TooltipBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -461,7 +461,7 @@ GameObject:
   - component: {fileID: 1459689121523211788}
   - component: {fileID: 5259545382814267141}
   m_Layer: 0
-  m_Name: Original frame and shadow
+  m_Name: OriginaFramAShadB247
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -947,7 +947,7 @@ GameObject:
   m_Component:
   - component: {fileID: 868934584179908740}
   m_Layer: 0
-  m_Name: tooltipName
+  m_Name: TooltipName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -985,7 +985,7 @@ GameObject:
   - component: {fileID: 1435277419384341235}
   - component: {fileID: 8474864513769021130}
   m_Layer: 0
-  m_Name: Original divider
+  m_Name: OriginalDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1192,7 +1192,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4038293071102998003}
   m_Layer: 0
-  m_Name: tooltipKind
+  m_Name: TooltipKind
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

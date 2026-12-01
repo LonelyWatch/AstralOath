@@ -145,7 +145,7 @@ GameObject:
   - component: {fileID: 913214856100324808}
   - component: {fileID: 4941372012646339331}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -198,7 +198,7 @@ GameObject:
   - component: {fileID: 1033412153227505123}
   - component: {fileID: 7827908696634228759}
   m_Layer: 0
-  m_Name: forgeSub
+  m_Name: ForgeSub
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -333,7 +333,7 @@ GameObject:
   - component: {fileID: 6641718517921903728}
   - component: {fileID: 8780650901549845220}
   m_Layer: 0
-  m_Name: mailSearch
+  m_Name: MailSearch
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -599,7 +599,7 @@ GameObject:
   - component: {fileID: 7790985257923533226}
   - component: {fileID: 4871030520544665917}
   m_Layer: 0
-  m_Name: diagnostics
+  m_Name: DiagnosticsF25B
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -726,7 +726,7 @@ GameObject:
   - component: {fileID: 5313498123587013137}
   - component: {fileID: 5250839610237697826}
   m_Layer: 0
-  m_Name: forgeValue2
+  m_Name: ForgeValue2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1168,7 +1168,7 @@ GameObject:
   - component: {fileID: 363779948934149886}
   - component: {fileID: 9207277717129225060}
   m_Layer: 0
-  m_Name: Readable interior
+  m_Name: ReadableInterior
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1378,7 +1378,7 @@ GameObject:
   - component: {fileID: 7129839311076727216}
   - component: {fileID: 4105043200949263297}
   m_Layer: 0
-  m_Name: mailSend
+  m_Name: MailSend
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1771,7 +1771,7 @@ GameObject:
   - component: {fileID: 8267908522835250265}
   - component: {fileID: 3673252645755988081}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1823,7 +1823,7 @@ GameObject:
   - component: {fileID: 8771672664494114869}
   - component: {fileID: 3513279690953138607}
   m_Layer: 0
-  m_Name: mailTemplates
+  m_Name: MailTemplates
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1889,7 +1889,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7852247310166100346}
   m_Layer: 0
-  m_Name: Equipment forge
+  m_Name: EquipmentForge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2071,7 +2071,7 @@ GameObject:
   - component: {fileID: 1989341100124823794}
   - component: {fileID: 8989320258009628367}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2215,7 +2215,7 @@ GameObject:
   - component: {fileID: 6331150901064715936}
   - component: {fileID: 6929455927991447675}
   m_Layer: 0
-  m_Name: Amount label
+  m_Name: AmountLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3017,7 +3017,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2966986612294912956}
   m_Layer: 0
-  m_Name: Mail compose
+  m_Name: MailCompose
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3327,7 +3327,7 @@ GameObject:
   - component: {fileID: 9026687981203847372}
   - component: {fileID: 7490671538895089041}
   m_Layer: 0
-  m_Name: forgeCount
+  m_Name: ForgeCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3677,7 +3677,7 @@ GameObject:
   - component: {fileID: 5958222722690733406}
   - component: {fileID: 8467509630976015234}
   m_Layer: 0
-  m_Name: forgeSet
+  m_Name: ForgeSet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3938,7 +3938,7 @@ GameObject:
   - component: {fileID: 6083306145730916886}
   - component: {fileID: 2173277741183898428}
   m_Layer: 0
-  m_Name: artifact
+  m_Name: Artifact63B0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4199,7 +4199,7 @@ GameObject:
   - component: {fileID: 6152911357592610681}
   - component: {fileID: 6146021240488688815}
   m_Layer: 0
-  m_Name: forgeValue0
+  m_Name: ForgeValue0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4465,7 +4465,7 @@ GameObject:
   - component: {fileID: 772502354830939148}
   - component: {fileID: 7387396319991493478}
   m_Layer: 0
-  m_Name: forgeTier
+  m_Name: ForgeTier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4858,7 +4858,7 @@ GameObject:
   - component: {fileID: 7820793082950087994}
   - component: {fileID: 983432699738464045}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4912,7 +4912,7 @@ GameObject:
   - component: {fileID: 6017735952872570026}
   - component: {fileID: 982463141290206319}
   m_Layer: 0
-  m_Name: forgeEnhance
+  m_Name: ForgeEnhance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5087,7 +5087,7 @@ GameObject:
   - component: {fileID: 4491274390478256917}
   - component: {fileID: 6201665740966853559}
   m_Layer: 0
-  m_Name: forgeRolls2
+  m_Name: ForgeRolls2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5396,7 +5396,7 @@ GameObject:
   - component: {fileID: 3295165126489164205}
   - component: {fileID: 5704108300242535777}
   m_Layer: 0
-  m_Name: forgeSub2
+  m_Name: ForgeSub2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6284,7 +6284,7 @@ GameObject:
   - component: {fileID: 1125332098343901230}
   - component: {fileID: 671777732998923877}
   m_Layer: 0
-  m_Name: mail
+  m_Name: Mail341E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6411,7 +6411,7 @@ GameObject:
   - component: {fileID: 954565347910542078}
   - component: {fileID: 4191542999733772828}
   m_Layer: 0
-  m_Name: copy
+  m_Name: Copy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6835,7 +6835,7 @@ GameObject:
   - component: {fileID: 1777055433655340}
   - component: {fileID: 6340832714385709032}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7021,7 +7021,7 @@ GameObject:
   - component: {fileID: 8128357031795779790}
   - component: {fileID: 4525894224800848290}
   m_Layer: 0
-  m_Name: Selected module
+  m_Name: SelectedModule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7163,7 +7163,7 @@ GameObject:
   - component: {fileID: 8734630531808166739}
   - component: {fileID: 7122843693441475902}
   m_Layer: 0
-  m_Name: mailAttachments
+  m_Name: MailAttachments
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7232,7 +7232,7 @@ GameObject:
   - component: {fileID: 231734489026306172}
   - component: {fileID: 129914526313376473}
   m_Layer: 0
-  m_Name: refresh
+  m_Name: RefreshCBDB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7359,7 +7359,7 @@ GameObject:
   - component: {fileID: 5731189326424580124}
   - component: {fileID: 5882557198373250124}
   m_Layer: 0
-  m_Name: forgeSub3
+  m_Name: ForgeSub3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7486,7 +7486,7 @@ GameObject:
   - component: {fileID: 5068020356655435899}
   - component: {fileID: 6873439017793237641}
   m_Layer: 0
-  m_Name: mailType
+  m_Name: MailType
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7745,7 +7745,7 @@ GameObject:
   - component: {fileID: 9108512282939908646}
   - component: {fileID: 1623615920685077309}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7797,7 +7797,7 @@ GameObject:
   - component: {fileID: 5805691637368046864}
   - component: {fileID: 3320439677587487930}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7849,7 +7849,7 @@ GameObject:
   - component: {fileID: 6648945307911015327}
   - component: {fileID: 6877152645154661936}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8037,7 +8037,7 @@ GameObject:
   - component: {fileID: 1183366111219564143}
   - component: {fileID: 4192514976049092156}
   m_Layer: 0
-  m_Name: hero
+  m_Name: Hero9EE8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8360,7 +8360,7 @@ GameObject:
   - component: {fileID: 7056239168574089912}
   - component: {fileID: 3801829378071638191}
   m_Layer: 0
-  m_Name: forgeValue1
+  m_Name: ForgeValue1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8533,7 +8533,7 @@ GameObject:
   - component: {fileID: 7068834709462683194}
   - component: {fileID: 3214060267520170318}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8854,7 +8854,7 @@ GameObject:
   - component: {fileID: 8409937430034716614}
   - component: {fileID: 1106452571882761525}
   m_Layer: 0
-  m_Name: Catalog hint
+  m_Name: CatalogHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8987,7 +8987,7 @@ GameObject:
   - component: {fileID: 1306814519892696415}
   - component: {fileID: 2921718624352813488}
   m_Layer: 0
-  m_Name: Substat 0
+  m_Name: Substat0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9175,7 +9175,7 @@ GameObject:
   - component: {fileID: 3782199600776166847}
   - component: {fileID: 5455458921483083313}
   m_Layer: 0
-  m_Name: mailPreviewMake
+  m_Name: MailPreviewMake
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9614,7 +9614,7 @@ GameObject:
   - component: {fileID: 356209686777906794}
   - component: {fileID: 206551620713186781}
   m_Layer: 0
-  m_Name: submit
+  m_Name: Submit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9739,7 +9739,7 @@ GameObject:
   - component: {fileID: 2138743193883686649}
   - component: {fileID: 5869447200514752708}
   m_Layer: 0
-  m_Name: Inventory kinds
+  m_Name: InventoryKinds
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9800,7 +9800,7 @@ GameObject:
   - component: {fileID: 4387573119451290860}
   - component: {fileID: 4694019789096419772}
   m_Layer: 0
-  m_Name: resources
+  m_Name: Resources
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9927,7 +9927,7 @@ GameObject:
   - component: {fileID: 6546533797170824033}
   - component: {fileID: 308623352005667269}
   m_Layer: 0
-  m_Name: forgeRolls1
+  m_Name: ForgeRolls1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10368,7 +10368,7 @@ GameObject:
   - component: {fileID: 458619392332740602}
   - component: {fileID: 1661433741355596405}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10555,7 +10555,7 @@ GameObject:
   - component: {fileID: 1665428894114336591}
   - component: {fileID: 6689793114908316900}
   m_Layer: 0
-  m_Name: Help glyph
+  m_Name: HelpGlyph
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10707,7 +10707,7 @@ GameObject:
   - component: {fileID: 5059185102328847393}
   - component: {fileID: 1674209438363912683}
   m_Layer: 0
-  m_Name: forgeCount
+  m_Name: ForgeCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10841,7 +10841,7 @@ GameObject:
   - component: {fileID: 4777203577595097450}
   - component: {fileID: 3676075875899557659}
   m_Layer: 0
-  m_Name: Expiry label
+  m_Name: ExpiryLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10976,7 +10976,7 @@ GameObject:
   - component: {fileID: 5494823663431842703}
   - component: {fileID: 5904849199769483825}
   m_Layer: 0
-  m_Name: mailSender
+  m_Name: MailSender
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11101,7 +11101,7 @@ GameObject:
   - component: {fileID: 6627648106767336006}
   - component: {fileID: 5109517763260747501}
   m_Layer: 0
-  m_Name: mailResources
+  m_Name: MailResources
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11302,7 +11302,7 @@ GameObject:
   - component: {fileID: 1821841433642263463}
   - component: {fileID: 4879630838859449988}
   m_Layer: 0
-  m_Name: Substat 1
+  m_Name: Substat1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11856,7 +11856,7 @@ GameObject:
   - component: {fileID: 8580134763988622281}
   - component: {fileID: 1656554913873785583}
   m_Layer: 0
-  m_Name: forgeGrade
+  m_Name: ForgeGrade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11983,7 +11983,7 @@ GameObject:
   - component: {fileID: 2692664363001463748}
   - component: {fileID: 2692264280622617469}
   m_Layer: 0
-  m_Name: forgeSlot
+  m_Name: ForgeSlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12109,7 +12109,7 @@ GameObject:
   - component: {fileID: 979349558389092166}
   - component: {fileID: 7637193647470218056}
   m_Layer: 0
-  m_Name: Current recipient
+  m_Name: CurrentRecipient
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12241,7 +12241,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6046242821026088066}
   m_Layer: 0
-  m_Name: Server frozen preview
+  m_Name: ServerFrozenPreview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12550,7 +12550,7 @@ GameObject:
   - component: {fileID: 7106880949310783926}
   - component: {fileID: 4764839716576700555}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12604,7 +12604,7 @@ GameObject:
   - component: {fileID: 2090016246010124182}
   - component: {fileID: 2284350584864912573}
   m_Layer: 0
-  m_Name: mailAdd
+  m_Name: MailAdd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12864,7 +12864,7 @@ GameObject:
   - component: {fileID: 6639160331455200182}
   - component: {fileID: 2277687231764160015}
   m_Layer: 0
-  m_Name: GM overlay
+  m_Name: GMOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13072,7 +13072,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2170035438773839632}
   m_Layer: 0
-  m_Name: Reward catalog
+  m_Name: RewardCatalog
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13116,7 +13116,7 @@ GameObject:
   - component: {fileID: 5986680572306553792}
   - component: {fileID: 744213063636259792}
   m_Layer: 0
-  m_Name: mailTitle
+  m_Name: MailTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13289,7 +13289,7 @@ GameObject:
   - component: {fileID: 2102611467270684436}
   - component: {fileID: 3977098549558295918}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13343,7 +13343,7 @@ GameObject:
   - component: {fileID: 4966302500840235384}
   - component: {fileID: 462116735185032617}
   m_Layer: 0
-  m_Name: mailCategory
+  m_Name: MailCategory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14481,7 +14481,7 @@ GameObject:
   - component: {fileID: 997217141959262924}
   - component: {fileID: 6198471046785576147}
   m_Layer: 0
-  m_Name: forgeRolls0
+  m_Name: ForgeRolls0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14654,7 +14654,7 @@ GameObject:
   - component: {fileID: 5063599829690483857}
   - component: {fileID: 6933837323117089167}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14708,7 +14708,7 @@ GameObject:
   - component: {fileID: 3102018343192637803}
   - component: {fileID: 8883572530078461196}
   m_Layer: 0
-  m_Name: inventory
+  m_Name: Inventory
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14835,7 +14835,7 @@ GameObject:
   - component: {fileID: 2303380556860159213}
   - component: {fileID: 238742517257325769}
   m_Layer: 0
-  m_Name: forgeMain
+  m_Name: ForgeMain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14961,7 +14961,7 @@ GameObject:
   - component: {fileID: 3093489812845521334}
   - component: {fileID: 6557098221092053090}
   m_Layer: 0
-  m_Name: Templates heading
+  m_Name: TemplatesHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15499,7 +15499,7 @@ GameObject:
   - component: {fileID: 7424107170004388823}
   - component: {fileID: 9145048679627968391}
   m_Layer: 0
-  m_Name: Item template
+  m_Name: ItemTemplate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15646,7 +15646,7 @@ GameObject:
   - component: {fileID: 7570630027692160121}
   - component: {fileID: 6997853030631725173}
   m_Layer: 0
-  m_Name: close
+  m_Name: Close2B82
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15773,7 +15773,7 @@ GameObject:
   - component: {fileID: 2024595116451264415}
   - component: {fileID: 3719337967483923466}
   m_Layer: 0
-  m_Name: GM entry
+  m_Name: GMEntry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15899,7 +15899,7 @@ GameObject:
   - component: {fileID: 823993615652393058}
   - component: {fileID: 6889758722816343783}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16029,7 +16029,7 @@ GameObject:
   - component: {fileID: 5440979526521718172}
   - component: {fileID: 8025114420827475930}
   m_Layer: 0
-  m_Name: Attachments heading
+  m_Name: AttachmentsHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16164,7 +16164,7 @@ GameObject:
   - component: {fileID: 7314480254407283058}
   - component: {fileID: 8695267027891142322}
   m_Layer: 0
-  m_Name: forgeValue3
+  m_Name: ForgeValue3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17009,7 +17009,7 @@ GameObject:
   - component: {fileID: 1220045726266878382}
   - component: {fileID: 5002380073074696611}
   m_Layer: 0
-  m_Name: forgeSub1
+  m_Name: ForgeSub1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17136,7 +17136,7 @@ GameObject:
   - component: {fileID: 721004921317768927}
   - component: {fileID: 3033790437093376625}
   m_Layer: 0
-  m_Name: equipment
+  m_Name: Equipment489E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17394,7 +17394,7 @@ GameObject:
   m_Component:
   - component: {fileID: 251163357963806953}
   m_Layer: 0
-  m_Name: Mail module
+  m_Name: MailModule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17701,7 +17701,7 @@ GameObject:
   - component: {fileID: 8278526148027063618}
   - component: {fileID: 1365205269940063402}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18291,7 +18291,7 @@ GameObject:
   - component: {fileID: 5311274571865172324}
   - component: {fileID: 6979570253724251257}
   m_Layer: 0
-  m_Name: forgeSub0
+  m_Name: ForgeSub0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18416,7 +18416,7 @@ GameObject:
   - component: {fileID: 1808050901045369603}
   - component: {fileID: 6513772650742441005}
   m_Layer: 0
-  m_Name: Frozen mail
+  m_Name: FrozenMail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18484,7 +18484,7 @@ GameObject:
   - component: {fileID: 1471013717409340635}
   - component: {fileID: 2598018887258741671}
   m_Layer: 0
-  m_Name: Frozen mail text
+  m_Name: FrozenMailText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18751,7 +18751,7 @@ GameObject:
   - component: {fileID: 8261917020125141702}
   - component: {fileID: 845275785324972530}
   m_Layer: 0
-  m_Name: Substat 2
+  m_Name: Substat2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18805,7 +18805,7 @@ GameObject:
   - component: {fileID: 1923654072513399499}
   - component: {fileID: 6809050755026797789}
   m_Layer: 0
-  m_Name: mailBody
+  m_Name: MailBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19114,7 +19114,7 @@ GameObject:
   - component: {fileID: 3125818452376524653}
   - component: {fileID: 6980532957540031268}
   m_Layer: 0
-  m_Name: mailQuantity
+  m_Name: MailQuantity
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19288,7 +19288,7 @@ GameObject:
   - component: {fileID: 7990499528830721399}
   - component: {fileID: 6136681353806205299}
   m_Layer: 0
-  m_Name: forgeValue
+  m_Name: ForgeValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19423,7 +19423,7 @@ GameObject:
   - component: {fileID: 6549099154286539476}
   - component: {fileID: 2478587548997407884}
   m_Layer: 0
-  m_Name: mailExpiry
+  m_Name: MailExpiry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19732,7 +19732,7 @@ GameObject:
   - component: {fileID: 5998566186080462761}
   - component: {fileID: 3135602431207353435}
   m_Layer: 0
-  m_Name: mailEdit
+  m_Name: MailEdit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19858,7 +19858,7 @@ GameObject:
   - component: {fileID: 4634994667029103814}
   - component: {fileID: 2095301722060457316}
   m_Layer: 0
-  m_Name: forgeEnhance
+  m_Name: ForgeEnhance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19992,7 +19992,7 @@ GameObject:
   - component: {fileID: 6167846380014168350}
   - component: {fileID: 1565811434980116706}
   m_Layer: 0
-  m_Name: forgeRange
+  m_Name: ForgeRange
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20261,7 +20261,7 @@ GameObject:
   - component: {fileID: 3816363188669554413}
   - component: {fileID: 3840647442950804289}
   m_Layer: 0
-  m_Name: mailAnother
+  m_Name: MailAnother
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20520,7 +20520,7 @@ GameObject:
   - component: {fileID: 7480189331052998302}
   - component: {fileID: 7109776862842263417}
   m_Layer: 0
-  m_Name: Substat 3
+  m_Name: Substat3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20573,7 +20573,7 @@ GameObject:
   - component: {fileID: 7330105107017190935}
   - component: {fileID: 1450166864052257536}
   m_Layer: 0
-  m_Name: Roll budget
+  m_Name: RollBudget
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20706,7 +20706,7 @@ GameObject:
   - component: {fileID: 4760151346743239470}
   - component: {fileID: 2172648532713257882}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20759,7 +20759,7 @@ GameObject:
   - component: {fileID: 2317935184496996661}
   - component: {fileID: 8462998593553584094}
   m_Layer: 0
-  m_Name: Title line
+  m_Name: TitleLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20835,7 +20835,7 @@ GameObject:
   - component: {fileID: 4150174335666024720}
   - component: {fileID: 7120555094262987715}
   m_Layer: 0
-  m_Name: forge
+  m_Name: Forge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20962,7 +20962,7 @@ GameObject:
   - component: {fileID: 1069075479687860397}
   - component: {fileID: 6778261513499783406}
   m_Layer: 0
-  m_Name: forgeMake
+  m_Name: ForgeMake
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21222,7 +21222,7 @@ GameObject:
   - component: {fileID: 4667503583032143838}
   - component: {fileID: 195114512882048414}
   m_Layer: 0
-  m_Name: forgeRolls
+  m_Name: ForgeRolls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21624,7 +21624,7 @@ GameObject:
   - component: {fileID: 4192491558275386766}
   - component: {fileID: 2726563959409197903}
   m_Layer: 0
-  m_Name: Send receipt
+  m_Name: SendReceipt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21893,7 +21893,7 @@ GameObject:
   - component: {fileID: 1824188604969056335}
   - component: {fileID: 4013756795220983567}
   m_Layer: 0
-  m_Name: forgeRolls3
+  m_Name: ForgeRolls3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22066,7 +22066,7 @@ GameObject:
   - component: {fileID: 1563470886182453562}
   - component: {fileID: 6356869851342140772}
   m_Layer: 0
-  m_Name: Text Area
+  m_Name: TextArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22252,7 +22252,7 @@ GameObject:
   - component: {fileID: 1768627966702344257}
   - component: {fileID: 480447759002304346}
   m_Layer: 0
-  m_Name: Selection and action
+  m_Name: SelectionAndAction
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Skeletons;
 using UnityEngine;
@@ -29,9 +28,6 @@ namespace AstralOath.Client.Home
         private Camera camera;
         private RenderTexture target;
         private Material material;
-        private Mesh litActor;
-        private readonly List<Vector3> actorVertices=new List<Vector3>();
-        private readonly List<Color> actorColors=new List<Color>();
         private ISkeletonPlayer player;
         private HomeHeroArt.Hero source;
         private bool visible;
@@ -112,9 +108,9 @@ namespace AstralOath.Client.Home
             {
                 var skeleton = sources == null ? HeroPortraitSources.Create(next) : sources.Get(next);
                 if (skeleton == null) return false;
-                var shader = authoredMaterial ? authoredMaterial.shader : Resources.Load<Shader>("AstralOathArenaDraftPortrait");
+                var shader = authoredMaterial ? authoredMaterial.shader : Resources.Load<Shader>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathArenaDraftPortrait"));
                 if (!shader) return false;
-                stage = new GameObject("Inventory hero portrait") { layer = Layer, hideFlags = HideFlags.HideAndDontSave };
+                stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory hero portrait")) { layer = Layer, hideFlags = HideFlags.HideAndDontSave };
                 stage.transform.position = new Vector3(24000 + positionOffset, 16000, 0);
                 player = new SkeletonPlayerFactory().Create(skeleton, stage.transform);
                 if (player.Skins.Contains("normal")) player.SetSkin("normal");
@@ -122,7 +118,7 @@ namespace AstralOath.Client.Home
                 var mesh = player.Root.GetComponent<MeshFilter>().sharedMesh;
                 if (!mesh || mesh.vertexCount == 0) { Clear(); return false; }
 
-                camera = new GameObject("Portrait camera", typeof(Camera)).GetComponent<Camera>();
+                camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait camera"), typeof(Camera)).GetComponent<Camera>();
                 camera.transform.SetParent(stage.transform, false);
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = Color.clear;
@@ -159,9 +155,7 @@ namespace AstralOath.Client.Home
                 camera.enabled = animated;
                 if(growthCircle?.skeleton)
                 {
-                    litActor=mesh;
                     circlePlayer=new HeroGrowthCirclePlayback(growthCircle,camera,stage.transform,promotionRingShader);
-                    ShadeGrowthActor();
                 }
                 EnsureTarget();
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
@@ -196,26 +190,8 @@ namespace AstralOath.Client.Home
             ApplyStageFrame();
             if (animated) EnsureTarget();
             player?.Tick(Time.unscaledDeltaTime);
-            if(player!=null && !player.IsPaused && player.CurrentAnimation!=null && Time.unscaledDeltaTime>0)ShadeGrowthActor();
             circlePlayer?.Tick(Time.unscaledDeltaTime);
             promotionPlayer?.Tick(Time.unscaledDeltaTime);
-        }
-
-        void ShadeGrowthActor()
-        {
-            if(!litActor || !camera)return;
-            // The flower, experience rail and gold frame are composited over a
-            // shadowed waist. Apply the vertical falloff only to the hero mesh.
-            litActor.GetVertices(actorVertices);
-            litActor.GetColors(actorColors);
-            for(int i=0;i<actorColors.Count;i++)
-            {
-                float y=.5f+(actorVertices[i].y-camera.transform.localPosition.y)/(2*camera.orthographicSize);
-                float brightness=Mathf.Lerp(.11f,1f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.48f,.77f,y)));
-                var color=actorColors[i];
-                actorColors[i]=new Color(color.r*brightness,color.g*brightness,color.b*brightness,color.a);
-            }
-            litActor.SetColors(actorColors);
         }
 
         public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RawImage light)
@@ -260,7 +236,7 @@ namespace AstralOath.Client.Home
             var replacement = new RenderTexture(width, height, 16, RenderTextureFormat.ARGB32) { name = "Owned hero portrait" };
             if (!replacement.Create())
             {
-                Object.Destroy(replacement);
+                DestroyOwned(replacement);
                 throw new InvalidOperationException("Cannot allocate a hero portrait surface.");
             }
             camera.targetTexture = replacement;
@@ -275,13 +251,13 @@ namespace AstralOath.Client.Home
             {
                 camera.targetTexture = previous;
                 replacement.Release();
-                Object.Destroy(replacement);
+                DestroyOwned(replacement);
                 throw;
             }
             target = replacement;
             output.texture = target;
             output.canvasRenderer.SetTexture(target);
-            if (previous) { previous.Release(); Object.Destroy(previous); }
+            if (previous) { previous.Release(); DestroyOwned(previous); }
         }
 
         private void Clear()
@@ -289,7 +265,6 @@ namespace AstralOath.Client.Home
             SetVisible(false);
             circlePlayer?.Dispose();
             circlePlayer=null;
-            litActor=null;
             promotionPlayer?.Dispose();promotionPlayer=null;
             player?.Dispose();
             player = null;
@@ -300,9 +275,16 @@ namespace AstralOath.Client.Home
                 output.texture = null;
             }
             if (camera) { camera.targetTexture = null; camera = null; }
-            if (stage) { Object.Destroy(stage); stage = null; }
-            if (target) { target.Release(); Object.Destroy(target); target = null; }
-            if (material) { Object.Destroy(material); material = null; }
+            if (stage) { DestroyOwned(stage); stage = null; }
+            if (target) { target.Release(); DestroyOwned(target); target = null; }
+            if (material) { DestroyOwned(material); material = null; }
+        }
+
+        private static void DestroyOwned(Object instance)
+        {
+            if (!instance) return;
+            if (Application.isPlaying) Object.Destroy(instance);
+            else Object.DestroyImmediate(instance);
         }
 
         public void Dispose() => Clear();

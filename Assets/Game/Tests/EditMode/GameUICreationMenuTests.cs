@@ -1,3 +1,6 @@
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using EditorSceneManager = global::AstralOath.Editor.NameScenes;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -60,8 +63,8 @@ namespace AstralOath.Client.Tests
         [Test]
         public void TextMenuCreatesOnlyGameTextUnderTheContextWithDefaultFontAndUsableLayout()
         {
-            var canvas = new GameObject("Canvas", typeof(Canvas));
-            var parent = new GameObject("Container", typeof(RectTransform));
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(Canvas));
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Container"), typeof(RectTransform));
             parent.transform.SetParent(canvas.transform, false);
             parent.layer = LayerMask.NameToLayer("UI");
 
@@ -80,7 +83,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void ButtonMenuCreatesOneGameButtonWithImageTargetAndStretchedGameTextChild()
         {
-            var parent = new GameObject("Canvas", typeof(Canvas));
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(Canvas));
             GameObject created = Create(ButtonMenu, parent);
 
             Assert.That(created.transform.parent, Is.EqualTo(parent.transform));
@@ -125,8 +128,8 @@ namespace AstralOath.Client.Tests
         [Test]
         public void PlainContextGetsCanvasWithoutDuplicatingAnExistingEventSystem()
         {
-            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-            var parent = new GameObject("UI Owner");
+            new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("EventSystem"), typeof(EventSystem), typeof(StandaloneInputModule));
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("UI Owner"));
             var created = Create(TextMenu, parent);
             Assert.That(created.transform.parent.GetComponent<Canvas>(), Is.Not.Null);
             Assert.That(created.transform.parent.parent, Is.EqualTo(parent.transform));
@@ -142,7 +145,7 @@ namespace AstralOath.Client.Tests
             {
                 otherScene = OpenTemporaryEmptyScene(out otherScenePath);
                 SceneManager.SetActiveScene(scene);
-                var existing = new GameObject("ExistingEventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                var existing = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("ExistingEventSystem"), typeof(EventSystem), typeof(StandaloneInputModule));
                 SceneManager.MoveGameObjectToScene(existing, otherScene);
 
                 var created = Create(TextMenu, null);
@@ -163,7 +166,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void RepeatedCreationUsesUniqueNamesAndUndoKeepsTheExistingParent()
         {
-            var parent = new GameObject("Canvas", typeof(Canvas));
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Canvas"), typeof(Canvas));
             var first = Create(TextMenu, parent);
             var second = Create(TextMenu, parent);
             Assert.That(first.name, Is.Not.EqualTo(second.name));
@@ -180,8 +183,8 @@ namespace AstralOath.Client.Tests
         [TestCase(false)]
         public void PrefabModeCreatesInsideThePrefabWithoutChangingTheMainScene(bool useContext)
         {
-            var mainCanvas = new GameObject("Main Scene Canvas", typeof(Canvas));
-            var source = new GameObject("Window", typeof(RectTransform));
+            var mainCanvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Main Scene Canvas"), typeof(Canvas));
+            var source = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Window"), typeof(RectTransform));
             prefabPath = AssetDatabase.GenerateUniqueAssetPath("Assets/GameUICreationMenuTest.prefab");
             Assert.That(PrefabUtility.SaveAsPrefabAsset(source, prefabPath), Is.Not.Null);
             Object.DestroyImmediate(source);
