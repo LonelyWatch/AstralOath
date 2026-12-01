@@ -2,6 +2,7 @@ using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AstralOath.Editor
 {
@@ -32,6 +33,20 @@ namespace AstralOath.Editor
             Bind(root, ("button",button), ("icon",icon), ("soul",soul), ("enhancement",enhancement.GetComponent<BindingMap>()));
             UIViewRegistry.ValidatePrefab<HeroSkillButton>(root.gameObject);
             Save(root.gameObject, HeroSkillButtonPath);
+        }
+
+        // Source skill_icon/hud_skill place the painted icon and its frames at
+        // different coordinates to account for each PNG's transparent padding.
+        // Keep this as an instance override: information and potion cards use
+        // the default button layout above.
+        private static void PlaceSourceSkillArt(Image image, float rootSize,
+            float centerX, float centerY, float width, float height)
+        {
+            Place(image.rectTransform, (centerX-width*.5f)/rootSize,
+                1f-(centerY+height*.5f)/rootSize, width/rootSize, height/rootSize);
+            image.preserveAspect=false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(image.rectTransform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(image);
         }
 
         private static Material CombatPowerInk(TMP_FontAsset font) =>

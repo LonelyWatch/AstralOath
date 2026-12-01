@@ -314,7 +314,7 @@ namespace AstralOath.Client.Arena
                         if (definition != null && surfaces[i].Show(definition.MakeModel()))
                             fallback.enabled = false;
                         else surfaces[i].Clear();
-                        if (id != null) HeroLevelBadgeBinder.Show(badge, member?.level ?? stage.level, view.Digit);
+                        if (id != null) HeroLevelBadgeBinder.Show(badge, member?.level ?? stage.level);
                     }
                 }
             }
@@ -384,7 +384,7 @@ namespace AstralOath.Client.Arena
             if (levelBadge.gameObject.activeSelf)
             {
                 SetElement(levelBadge.Require<Image>("element"),hero?.Element);
-                HeroLevelBadgeBinder.Show(levelBadge,level,view.Digit);
+                HeroLevelBadgeBinder.Show(levelBadge,level);
             }
             if (!map.Require<GameObject>("stars").activeSelf) return;
             int stars = configuredStars > 0 ? configuredStars : Mathf.Clamp(Mathf.Max(hero?.BaseStars ?? 0, (level+9)/10), 1, 6);

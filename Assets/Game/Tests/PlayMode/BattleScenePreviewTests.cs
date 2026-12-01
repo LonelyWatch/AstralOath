@@ -387,15 +387,16 @@ namespace AstralOath.Client.Tests
                 Is.EqualTo("cm_icon_role_mage"));
             var marker = map.transform.Find("Unit Status/Enemies").GetChild(0);
             var level = marker.Find("Level");
-            var tens = level.Find("Level Tens")?.GetComponent<Image>();
-            var ones = level.Find("Level Ones")?.GetComponent<Image>();
             int enemyLevel = initial.GetUnit("enemy-1").Level;
-            Assert.That(tens, Is.Not.Null);
-            Assert.That(ones, Is.Not.Null);
-            Assert.That(tens.sprite.name, Is.EqualTo("itxt_num" + enemyLevel / 10 + "_b"));
-            Assert.That(ones.sprite.name, Is.EqualTo("itxt_num" + enemyLevel % 10 + "_b"));
-            Assert.That(tens.rectTransform.anchoredPosition.x, Is.EqualTo(-4.5f).Within(.001f));
-            Assert.That(ones.rectTransform.anchoredPosition.x, Is.EqualTo(7.5f).Within(.001f));
+            var value=level.GetComponentsInChildren<GameText>().Single();
+            Assert.That(value.text,Is.EqualTo(enemyLevel.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(value.font.name,Is.EqualTo("EquipmentEnhancementDigits"));
+            value.ForceMeshUpdate();
+            Assert.That(value.textInfo.characterCount,Is.EqualTo(2));
+            Assert.That(value.textInfo.characterInfo[1].origin-value.textInfo.characterInfo[0].origin,
+                Is.EqualTo(12f).Within(.02f));
+            Assert.That(level.Find("Level Tens"),Is.Null);
+            Assert.That(level.Find("Level Ones"),Is.Null);
             var health = marker.Find("HP").GetComponent<Image>();
             float originalFill = health.fillAmount;
             Assert.That(EffectVisible(map.Require<GameButton>("skill1").transform, "Skill Selection"), Is.True);

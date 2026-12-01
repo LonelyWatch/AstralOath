@@ -70,12 +70,16 @@ namespace AstralOath.Client.Home
             }
             RenderPipelineManager.beginCameraRendering += FitPortrait;
             screen.Add(() => RenderPipelineManager.beginCameraRendering -= FitPortrait);
-            view.Arena.Bind(screen, openArena);
-            view.Feature("shop").Bind(screen, OpenShop ?? (ct => Unavailable("shop",ct)));
-            view.Summon.Bind(screen,openSummon??(token=>Unavailable("summon",token)));
+            // The quick menu temporarily disables this navigation group. Its
+            // actions belong to the home window, including after that group returns.
+            void BindNavigation(GameButton navigation,Func<CancellationToken,Task> action) =>
+                navigation.BindBack(screen,()=>action(screen.Token));
+            BindNavigation(view.Arena,openArena);
+            BindNavigation(view.Feature("shop"),OpenShop ?? (ct => Unavailable("shop",ct)));
+            BindNavigation(view.Summon,openSummon??(token=>Unavailable("summon",token)));
             view.ProfileOpen.Bind(screen,openProfile??(token=>Unavailable("profile",token)));
             foreach(var id in HomeFeatureLabels.Main)
-            {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;view.Feature(feature).Bind(screen,token=>Unavailable(feature,token));}
+            {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;BindNavigation(view.Feature(feature),token=>Unavailable(feature,token));}
             foreach(var id in HomeFeatureLabels.Rail)
             {
                 string feature=id;

@@ -973,10 +973,9 @@ namespace AstralOath.Client.Arena
             internal readonly Image GuardPlate, FilledGuard, Change, Pending;
             internal readonly GameText GuardCaption;
             private readonly CanvasGroup levelVisibility, starVisibility;
-            private readonly Image tens, units;
+            private readonly GameText levelValue, speed;
             private readonly ArenaDraftArt gradeArt;
-            private readonly Sprite[] levelDigits;
-            private readonly Image[] grade, speed;
+            private readonly Image[] grade;
             private readonly Image pickedIcon, bannedIcon;
             private readonly GameText title, stars, state;
             private readonly RawImage prebanSurface;
@@ -1006,11 +1005,9 @@ namespace AstralOath.Client.Arena
                 dim = map.Require<Image>("dim");
                 if (teamSlot)
                 {
-                    levelDigits = artwork.LevelDigits;
                     levelVisibility = map.Require<GameObject>("levelRoot").GetComponent<CanvasGroup>();
                     starVisibility = map.Require<GameObject>("starRoot").GetComponent<CanvasGroup>();
-                    tens = map.Require<Image>("levelTens");
-                    units = map.Require<Image>("levelUnits");
+                    levelValue = map.Require<GameText>("levelValue");
                     grade = Enumerable.Range(0, 6).Select(index => map.Require<Image>("star" + index)).ToArray();
                     Pending = map.Require<Image>("pending");
                     if (protectedSlot)
@@ -1023,8 +1020,11 @@ namespace AstralOath.Client.Arena
                 if (miniature) Change = map.Require<Image>("change");
                 if (rosterCard)
                 {
-                    levelDigits = artwork.LevelDigits;
-                    speed = Enumerable.Range(0, 3).Select(index => map.Require<Image>("speed" + index)).ToArray();
+                    speed = map.Require<GameText>("speed");
+                    speed.enabled = true;
+                    map.Require<GameText>("power").enabled = false;
+                    map.Require<GameText>("rosterLevel").enabled = false;
+                    map.Require<Image>("rosterLevelMax").enabled = false;
                     grade = Enumerable.Range(0, 6).Select(index => map.Require<Image>("star" + index)).ToArray();
                     pickedIcon = map.Require<Image>("pickedIcon");
                     bannedIcon = map.Require<Image>("bannedIcon");
@@ -1056,8 +1056,7 @@ namespace AstralOath.Client.Arena
                             float width = rect.rect.height * hero.Card.rect.width / hero.Card.rect.height;
                             rect.anchorMin = new Vector2(rect.anchorMax.x - width / clip.rect.width, rect.anchorMin.y);
                         }
-                        tens.sprite = levelDigits[Mathf.Clamp(hero.Level / 10, 0, 9)];
-                        units.sprite = levelDigits[Mathf.Clamp(hero.Level % 10, 0, 9)];
+                        levelValue.text = Mathf.Clamp(hero.Level, 0, 99).ToString(CultureInfo.InvariantCulture);
                         PaintGrade(hero.Stars, hero.Awakenings);
                     }
                 }
@@ -1069,7 +1068,7 @@ namespace AstralOath.Client.Arena
                 element.enabled = tags && element.sprite;
                 role.enabled = tags && role.sprite;
                 stars.text = "";
-                if (speed != null && hero != null) SetRosterDetails(hero);
+                if (speed && hero != null) SetRosterDetails(hero);
                 if (prebanSurface && hero != null) SetPrebanGrade(hero);
             }
 
@@ -1179,12 +1178,7 @@ namespace AstralOath.Client.Arena
             {
                 HeroRosterCard.FitPortrait(Portrait);
                 int value = Mathf.Clamp(hero.Speed, 0, 999);
-                speed[0].sprite = levelDigits[value / 100];
-                speed[1].sprite = levelDigits[value / 10 % 10];
-                speed[2].sprite = levelDigits[value % 10];
-                speed[0].enabled = value >= 100;
-                speed[1].enabled = value >= 10;
-                speed[2].enabled = true;
+                speed.text = value.ToString(CultureInfo.InvariantCulture);
                 PaintGrade(hero.Stars, hero.Awakenings);
             }
 

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using AstralOath.Client.Common;
 using NUnit.Framework;
 using UnityEditor;
@@ -46,12 +45,14 @@ namespace AstralOath.Client.Tests
             {
                 new NotificationBadgeBinder(map).Set(false, 15);
                 var mark = map.Require<Image>("mark").rectTransform;
-                var glyph = map.GetComponentsInChildren<Image>().First(image => image.sprite && image.sprite.name == "itxt_num1_b").rectTransform;
+                var label = map.Require<GameText>("label");
                 host.sizeDelta = new Vector2(100, 45);
                 LayoutRebuilder.ForceRebuildLayoutImmediate(host);
                 Vector2 plate = WorldSize(mark);
-                float glyphHeight = WorldSize(glyph).y;
+                Vector2 glyph = WorldGlyphSize(label, 1);
+                float glyphHeight = glyph.y;
                 Assert.That(glyphHeight, Is.EqualTo(29.07f).Within(.01f));
+                Assert.That(glyph.x, Is.EqualTo(26 * .855f).Within(.01f));
                 foreach (float height in new[] { 22.5f, 67.5f, 45f })
                 {
                     host.sizeDelta = new Vector2(170, height);
@@ -60,8 +61,10 @@ namespace AstralOath.Client.Tests
                     Assert.That(WorldSize(mark).x, Is.EqualTo(plate.x * scale).Within(.01f),
                         "Only host height controls the complete source composition; host width must not stretch it.");
                     Assert.That(WorldSize(mark).y, Is.EqualTo(plate.y * scale).Within(.01f));
-                    Assert.That(WorldSize(glyph).y,
-                        Is.EqualTo(glyphHeight * scale).Within(.01f), "The actual Sprite number must shrink with its plate.");
+                    var resizedGlyph = WorldGlyphSize(label, 1);
+                    Assert.That(resizedGlyph.y,
+                        Is.EqualTo(glyphHeight * scale).Within(.01f), "The actual uploaded GameText glyph must shrink with its plate.");
+                    Assert.That(resizedGlyph.x, Is.EqualTo(glyph.x * scale).Within(.01f));
                 }
             });
         }
@@ -100,12 +103,27 @@ namespace AstralOath.Client.Tests
         private static void WithBadge(Action<BindingMap, RectTransform> check)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            var instance = Object.Instantiate(prefab);
+            var canvas = new GameObject("Badge text geometry", typeof(RectTransform), typeof(Canvas));
+            var instance = Object.Instantiate(prefab, canvas.transform, false);
             try
             {
                 check(instance.GetComponent<BindingMap>(), (RectTransform)instance.transform);
             }
-            finally { Object.DestroyImmediate(instance); }
+            finally { Object.DestroyImmediate(canvas); }
+        }
+
+        private static Vector2 WorldGlyphSize(GameText label, int characterIndex)
+        {
+            label.ForceMeshUpdate();
+            var character = label.textInfo.characterInfo[characterIndex];
+            Assert.That(character.isVisible, Is.True);
+            var vertices = label.textInfo.meshInfo[character.materialReferenceIndex].mesh.vertices;
+            // +15 is reverse-sorted; its middle character keeps the same quad
+            // index. Read its uploaded quad rather than the label's container.
+            var a = label.rectTransform.TransformPoint(vertices[character.vertexIndex]);
+            var b = label.rectTransform.TransformPoint(vertices[character.vertexIndex + 1]);
+            var d = label.rectTransform.TransformPoint(vertices[character.vertexIndex + 3]);
+            return new Vector2(Vector3.Distance(a, d), Vector3.Distance(a, b));
         }
 
         private static Vector2 WorldSize(RectTransform rect)

@@ -78,28 +78,25 @@ namespace AstralOath.Editor
                 ("role", role), ("element", element), ("dim", shade), ("state", state),
                 ("pickedIcon", picked), ("bannedIcon", banned)
             };
-            var units=RosterPicture(root,"Level units",null,53.15f,62.7f,17.85f,25.5f,true);
-            var tens=RosterPicture(root,"Level tens",null,39.42f,62.7f,17.85f,25.5f,true);
+            var level=BitmapNumeralLabel(Text(root,"Level value",null,25.5f,
+                20.85f/361,62.7f/112,50.15f/361,25.5f/112,Color.white,TextAlignmentOptions.MidlineRight),
+                HeroLevelBitmapDigits(),(13.73f-16f*.85f)/(25.5f*.01f));
             var max=RosterPicture(root,"Max level",HeroBarArt("hero_lv_max"),20.85f,62.7f,51.85f,25.5f,true);
-            units.enabled=tens.enabled=max.enabled=false;
-            keys.Add(("rosterLevelFirst",units)); keys.Add(("rosterLevelSecond",tens)); keys.Add(("rosterLevelMax",max));
+            level.enabled=max.enabled=false;
+            keys.Add(("rosterLevel",level)); keys.Add(("rosterLevelMax",max));
             var library=Area(root,"Artwork references",0,0,0,0); library.gameObject.SetActive(false);
             keys.Add(("baseStar",RosterPicture(library,"Base star",HeroBarArt("cm_icon_star"),0,0,0,0)));
             keys.Add(("awakenedStar",RosterPicture(library,"Awakened star",HeroBarArt("cm_icon_star_j"),0,0,0,0)));
-            for(int i=0;i<10;i++)
-                keys.Add(("rosterLevelDigit"+i,RosterPicture(library,"Digit "+i,HeroBarArt("hero_lv_"+i),0,0,0,0)));
-            for(int i=0;i<7;i++)
-            {
-                var glyph=RosterPicture(root,"Combat power digit "+i,null,32+i*11,67,14,24,true);
-                glyph.enabled=false;
-                keys.Add(("power"+i,glyph));
-            }
-            for (int digit = 0; digit < 3; digit++)
-            {
-                var image=RosterPicture(root,"Speed digit "+digit,null,22+16*digit,70,18,26,true);
-                image.enabled=false;
-                keys.Add(("speed"+digit,image));
-            }
+            // Source hero_lv sprites are 21x30. The previous 14x24 Image had
+            // preserveAspect=true, so its painted quad was 14x20 with 2px top/bottom
+            // padding, not a stretched 14x24. 20pt and characterSpacing=5/3 keep 11px pitch.
+            var power=BitmapNumeralLabel(Text(root,"Combat power",null,20,
+                32f/361,67f/112,91f/361,24f/112,Color.white),HeroLevelBitmapDigits(),5f/3f);
+            var speed=BitmapNumeralLabel(Text(root,"Speed value",null,30f*18f/21f,
+                22f/361,70f/112,50f/361,26f/112,Color.white),HeroLevelBitmapDigits(),80f/9f);
+            power.enabled=speed.enabled=false;
+            keys.Add(("power",power));
+            keys.Add(("speed",speed));
             for (int star = 0; star < 6; star++)
                 keys.Add(("star" + star, RosterPicture(root, "Awakened star " + star, HeroBarArt("cm_icon_star_j"),
                     103 + 10 * star, 69, 26.1f, 25.23f, true)));

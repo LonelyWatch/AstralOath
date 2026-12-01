@@ -347,7 +347,7 @@ namespace AstralOath.Client.Home
                 HeroAvatarBinder.ShowStars(avatar, hero.stars, hero.awakenings);
                 var badge=avatar.Require<BindingMap>("level");
                 if(art!=null)SetSprite(badge.Require<Image>("element"),growthBag.Require<Image>("element."+art.elementId).sprite);
-                HeroLevelBadgeBinder.Show(badge,hero.level,d=>growthBag.Require<Image>("digit"+d).sprite);
+                HeroLevelBadgeBinder.Show(badge,hero.level);
                 tile.Require<Image>("highlight").enabled=hero==potionTarget;
                 tile.Require<GameButton>("choose").onClick.AddListener(()=>
                 {

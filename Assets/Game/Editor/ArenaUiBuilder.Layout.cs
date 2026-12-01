@@ -64,18 +64,11 @@ namespace AstralOath.Editor
             accountMark.rectTransform.sizeDelta=new Vector2(85,73)*(.8f*nicknameScale*HomeDesignScale);
             keys.Add(("profileAccountMark",accountMark));
             Paint(HeaderRect("Original Rank prefix",107,48,50.4f,18),Art("hero_rank",Home),Color.white);
-            var rankRect=HeaderRect("Account rank",158,47,90,20);var rank=Text(rankRect,"Rank",null,27,0,0,1,1,new Color32(255,137,0,255));rank.text="—";rank.richText=false;
+            var rankRect=HeaderRect("Account rank",158,48,90,18);
+            var rank=BitmapNumeralLabel(Text(rankRect,"Rank",null,18f*HomeDesignScale,0,0,1,1,Color.white),
+                HeroLevelBitmapDigits(),10);
+            rank.text="";
             // lobby_ui_renew / n_acc_lv uses the same outlined 21x30 numeral sprites as the roster.
-            for(int i=0;i<3;i++)
-            {
-                var slot=Paint(HeaderRect("Rank digit "+i,158+i*11.4f,48,12.6f,18),null,Color.white);
-                slot.enabled=false;
-                keys.Add(("profileRankSlot"+i,slot));
-            }
-            var digitLibrary=Area(profile,"Rank numeral sources",0,0,0,0);
-            for(int i=0;i<10;i++)
-                keys.Add(("profileRankDigit"+i,Picture(digitLibrary,"Digit "+i,HeroBarArt("hero_lv_"+i),0,0,1,1)));
-            digitLibrary.gameObject.SetActive(false);
             var gauge=HeaderRect("Profile gauge backing",105,74,160,9);Paint(gauge,Art("renew_gauge_profile_bg",Home),Color.white);
             var fill=Picture(gauge,"Profile gauge fill",Art("renew_gauge_profile_bar",Home),0,0,1,1);fill.type=Image.Type.Filled;fill.fillMethod=Image.FillMethod.Horizontal;fill.fillAmount=0;fill.enabled=false;
             var percent=Text(HeaderRect("Account experience percent",166.25f,70.5f,45,15),"Percent",null,19.5f,0,0,1,1,Color.white,TextAlignmentOptions.Center);percent.text="";percent.richText=false;

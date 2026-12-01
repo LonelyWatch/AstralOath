@@ -38,11 +38,12 @@ namespace AstralOath.Client.Common
                 PlaceLeft(image.rectTransform,elementX+33+10*i);
                 Set(image,i<stars?star:null);
             }
-            for(int i=0;i<7;i++)
-            {
-                var glyph=Bindings.Require<Image>("power"+i);
-                Set(glyph,i<number.Length?Bindings.Require<Image>("rosterLevelDigit"+(number[i]-'0')).sprite:null);
-            }
+            var power=Bindings.Require<GameText>("power");
+            power.text=number;
+            power.enabled=true;
+            Bindings.Require<GameText>("rosterLevel").enabled=false;
+            Bindings.Require<GameText>("speed").enabled=false;
+            Bindings.Require<Image>("rosterLevelMax").enabled=false;
         }
         private static void PlaceLeft(RectTransform rect,float x)
         {

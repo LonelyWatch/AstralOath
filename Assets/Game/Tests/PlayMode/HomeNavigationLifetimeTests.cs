@@ -1,0 +1,123 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Home;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object=UnityEngine.Object;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class HomeNavigationLifetimeTests
+    {
+        sealed class Assets:IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address,BindingScope scope) where T:Object =>
+                Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Home/Res/Prefab/"+
+                    (address==HomeWindow.Address?"HomeWindow":"HomeMoreMenu")+".prefab"));
+        }
+
+        [UnityTest]
+        public IEnumerator ClosingQuickMenuRepeatedlyPreservesEveryHomeNavigationBinding()
+        {
+            var canvas=new GameObject("Home navigation lifecycle",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+            var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
+            var events=EventSystem.current?null:new GameObject("Home navigation input",typeof(EventSystem));
+            using var screen=new BindingScope(CancellationToken.None);
+            BindingScope overlay=null;
+            var locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>>{
+                ["zh"]=new Dictionary<string,string>()},"zh","ja","ja");
+            var registry=new UIViewRegistry();registry.Register<HomeWindow>();registry.Register<HomeMoreMenu>();
+            var assets=new Assets();
+            var views=registry.CreateAsync<HomeWindow>(assets,canvas.transform,screen);
+            while(!views.IsCompleted)yield return null;
+            var home=views.GetAwaiter().GetResult();
+            var menus=registry.CreateAsync<HomeMoreMenu>(assets,canvas.transform,screen);
+            while(!menus.IsCompleted)yield return null;
+            var menu=menus.GetAwaiter().GetResult();menu.Root.SetActive(false);
+            var counts=new Dictionary<string,int>{{"arena",0},{"summon",0},{"shop",0}};
+            var transitions=new UIPanelBase.Panels(screen.Token);
+            Task Visit(string route){counts[route]++;return Task.CompletedTask;}
+            HomeWindowBinder binder=null;
+            Task OpenMenu(CancellationToken token)
+            {
+                Assert.That(overlay,Is.Null);
+                overlay=new BindingScope(screen.Token);
+                binder.HideArenaWhile(overlay);
+                new HomeMoreMenuBinder(menu,locale,_=>Task.CompletedTask,_=>Task.CompletedTask,()=>{
+                    var closing=overlay;overlay=null;closing.Dispose();
+                }).Open(overlay,transitions);
+                return Task.CompletedTask;
+            }
+            binder=new HomeWindowBinder(home,locale,_=>Visit("arena"),OpenMenu,_=>Task.CompletedTask,null);
+            binder.OpenShop=_=>Visit("shop");
+            binder.ConfigureNavigation(null,_=>Visit("summon"),null);
+            try
+            {
+                binder.OpenAsync(screen).GetAwaiter().GetResult();
+                yield return new WaitForSecondsRealtime(.1f);
+                yield return Capture(canvas,"home-before-menu");
+                foreach(var route in counts.Keys.ToArray())Click(home.Feature(route));
+                for(int round=0;round<3;round++)
+                {
+                    Click(home.More);
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Assert.That(home.Arena.gameObject.activeInHierarchy,Is.False,"The drawer replaces the home navigation.");
+                    Assert.That(menu.Root.activeInHierarchy,Is.True);
+                    yield return Capture(canvas,"menu-open-"+round);
+                    Click(menu.Root.GetComponent<BindingMap>().Require<GameButton>("close"));
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Assert.That(overlay,Is.Null);
+                    Assert.That(menu.Root.activeInHierarchy,Is.False);
+                    yield return Capture(canvas,"home-after-close-"+round);
+                    foreach(var route in counts.Keys.ToArray())
+                    {
+                        Click(home.Feature(route));
+                        Assert.That(counts[route],Is.EqualTo(round+2),route+" lost its navigation after menu close "+round);
+                    }
+                }
+                screen.Dispose();
+                home.Root.SetActive(true);
+                foreach(var route in counts.Keys.ToArray())
+                {
+                    home.Feature(route).onClick.Invoke();
+                    Assert.That(counts[route],Is.EqualTo(4),"A disposed home scope must still release navigation.");
+                }
+            }
+            finally {overlay?.Dispose();Object.Destroy(canvas);if(events)Object.Destroy(events);}
+        }
+
+        static void Click(GameButton button)
+        {
+            Canvas.ForceUpdateCanvases();
+            var box=(RectTransform)button.transform;
+            var pointer=new PointerEventData(EventSystem.current){position=RectTransformUtility.WorldToScreenPoint(null,box.TransformPoint(box.rect.center))};
+            var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(pointer,hits);
+            Assert.That(hits.Count,Is.GreaterThan(0),button.name+" at "+pointer.position+" active="+button.gameObject.activeInHierarchy);
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),Is.EqualTo(button.gameObject));
+            ExecuteEvents.ExecuteHierarchy(hits[0].gameObject,pointer,ExecuteEvents.pointerClickHandler);
+        }
+
+        static IEnumerator Capture(GameObject canvas,string name)
+        {
+            string directory=Environment.GetEnvironmentVariable("ASTRAL_HOME_MENU_CAPTURE_DIR");
+            if(string.IsNullOrEmpty(directory))yield break;
+            Directory.CreateDirectory(directory);
+            yield return MailPresentationTests.Frame(canvas,name,2464,1200,"ASTRAL_HOME_MENU_CAPTURE_DIR");
+        }
+    }
+}
+#endif

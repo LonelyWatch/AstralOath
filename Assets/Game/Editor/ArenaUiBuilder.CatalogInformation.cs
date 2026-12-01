@@ -101,31 +101,12 @@ namespace AstralOath.Editor
 
         private static void BuildCatalogLevel(RectTransform host, bool hero, List<(string Key, Object Target)> keys)
         {
-            Sprite Digit(int n) => DraftSprite("TeamBadges/hero_lv_" + n);
             Picture(host, "Level prefix", hero ? DraftSprite("TeamBadges/hero_lv") : InventoryArt("Catalog/hero_lv_artiskill"), 0, 0, .30f, 1, true);
-            var current = Picture(host, "Current level", Digit(1), .31f, 0, .16f, 1, true);
-            if (hero)
-            {
-                keys.Add(("currentFirst", current));
-                keys.Add(("currentSecond", Picture(host, "Second level digit", Digit(1), .452f, 0, .16f, 1, true)));
-                var digits = Area(host, "Level digit sprites", 0, 0, 0, 0);
-                for (int i = 0; i <= 9; i++)
-                    keys.Add(("digit" + i, Picture(digits, "Digit " + i, Digit(i), 0, 0, 1, 1, true)));
-                digits.gameObject.SetActive(false);
-                host = Area(host, "Level limit", 0, 0, 1, 1);
-                keys.Add(("cap",host));
-            }
-            var separator=Picture(host, "Level separator", InventoryArt("Catalog/hero_lv_s"), .43f, 0, .16f, 1, true);
-            if (!hero) { Picture(host, "Skill level limit", Digit(6), .58f, 0, .16f, 1, true); return; }
-            var capColor=new Color32(197,197,197,255);
-            separator.color=capColor;
-            for (int stars = 1; stars <= 6; stars++)
-            {
-                var limit=Picture(host, "Native grade " + stars, Digit(stars), .614f, 0, .17f, 1, true);
-                limit.color=capColor;
-                keys.Add(("limit" + stars,limit));
-            }
-            Picture(host, "Level units", Digit(0), .762f, 0, .17f, 1, true).color=capColor;
+            var current=Text(host,"Current level",null,hero?42.8f:29,.31f,0,.85f,1,Color.white,TextAlignmentOptions.MidlineLeft);
+            current.font=HeroLevelBitmapDigits();current.fontSharedMaterial=current.font.material;
+            current.richText=true;current.characterSpacing=hero?8.8f:0;
+            current.text=hero?"1<color=#C5C5C5>/30</color>":"1/6";
+            keys.Add(("currentLevel",current));
         }
 
         private static void BuildCatalogArtifact(RectTransform card, RectTransform root, List<(string Key, Object Target)> keys)

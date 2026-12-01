@@ -1,5 +1,7 @@
 # 热更与强更构建
 
+2026-12-02 英雄等级数字重构改变了 Common/AOT 的 HeroLevelBadge、HeroRosterCard 与 NotificationBadge 方法/预制绑定合同，必须新母包。计划目标 Windows 0.1.29 / R60，当前尚待构建和原生实测，不能以 R52/0.1.28 母包兼容热更分发。数字材质使用独立 SourceBitmapNumber 的 UI/Default 原 Pass，SVC 显式保留四种裁切变体；新母包验收同时检查单文本、描边、蒙版与真实签名来源。[本轮记录](../delivery/2026-12-01-r60-ui-followup.md)
+
 签名的 `SourceRoot` 必须是实际参与 Unity 构建的工程。`HotUpdateBuildSettings.Sign` 自动传入 `Application.dataPath` 的父目录；`Package-Unity.ps1` 和 `Release.ps1` 共同以它核查 Assets/Config 来源，Generated 和 registry 包仍读取该构建的冻结快照。单独恢复签名须显式传 `-SourceRoot <实际工程>`，不传时保留主仓库默认以兼容原调用。不能用工具所在主工作区的脏字体/素材哈希替代隔离编辑器的来源。`Tests/Content/ReleaseSmoke.ps1` 实际签名并验签两份不同来源夹具，另验证跨工程审计被拒绝。
 
 R59 首个候选资源构建完成，但签名暂存时磁盘不足，未分发。回收前逐项核对原始报告和来源快照；失败候选的 107 个包经 MD5/SHA-256 验证移回增量缓存，源码、回执、失败日志和图片保留。最终修订使用新构建 ID `c357eac7cc6a41ceb6b36a76216e83b5`，已经完成签名、原母包安装及 Windows 实机；首个失败候选不计分发。

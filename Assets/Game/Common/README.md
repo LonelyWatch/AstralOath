@@ -1,5 +1,17 @@
 # Common UI
 
+## 2026-12-01 英雄界面与单文本数字修订
+
+本轮现行源码、原片依据和逐状态验收范围见[实施记录](../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)；截图、测试失败与修复、包身份和未完成项以 [R60 交付记录](../../../docs/delivery/2026-12-01-r60-ui-followup.md) 为准。Common 的等级、宽卡与强化角标合同已改变，需要新 AOT 母包；当前新母包待构建，不能沿用 R59 的 Player 结果声称本轮已通过。
+
+英雄数字统一由整串 `GameText` 配合原图位图字体绘制：`HeroLevelDigits.asset` 保存原橙色 `hero_lv_*` 字形，`EquipmentEnhancementDigits.asset` 保存白色 `itxt_num*_b` 字形。字形原 RGBA、透明留白和 advance 保留，调用方用字号、字距和锚点适配原布局，不再按每个字符创建 Image。`HeroLevelBadge` 使用 `value`，Binder 的入口为 `Show(BindingMap,int)`，仅该共享徽标保留 D2（`01`、`09`）。`HeroRosterCard` 使用 `rosterLevel`、`power`、`speed` 三个 GameText；各消费页决定启用哪一条，MAX 保留静态图片。背包、宽卡、资料与 HUD 的等级保持原不补零格式，宽卡 CP 不加千分位。
+
+两份字体的最终材质使用 `Res/Materials/SourceBitmapNumber.shader`（`AstralOath/UI/SourceBitmapNumber`），唯一绘制 pass 为 `UsePass "UI/Default/Default"`。包装层只为 TMP 补 `_CullMode=0` 与 `_Padding=-1` 元数据，避免回退 SubMesh 因父材质缺 CullMode 报错，以及非 SDF 默认 padding 额外扩出 1 像素透明 quad；原混合、PNG 描边、图集和既有 GUID 保留。字体材质就地迁移并显式重置这两个值。`SourceTextVariants` 同时收集无关键字、`UNITY_UI_CLIP_RECT`、`UNITY_UI_ALPHACLIP` 及两者组合的四个 UI 裁切变体。
+
+纯 `UI/Default` 是对照实验，不是最终可直接供 TMP 使用的材质。受控透明 RT 的 `+15` 样本中，旧 TMP Bitmap 将均匀 alpha 128 写成 64；纯 UI/Default 恢复覆盖框，未裁切样本严格 mask 差异为 0、最大 RGBA/alpha 差异为 1。真实 Mask 与 RectMask2D 的两组实验最大图像差异均为 1 LSB；RectMask 边界存在 alpha 127/128 的量化跨阈值差异，不能将其 raw mask 写成 0。包装 shader 的整合回归与包/Player 状态以交付记录为准，不能用这些局部实验宣称全页面或 Player 逐像素一致。
+
+`InspectionPanel` 在热更 UI 层复用 AOT `InfoPanelBinder` 的主卡和关联卡布局，并将主卡竖向中心对齐技能按钮中心；靠近边缘时按安全区夹取整组位置，关联卡保持原间距。松手、取消或窗口释放沿用公共淡退及绑定清理。`HeroSkillButton` 的源图透明边由具体页面的图标/边框实例覆盖处理，按钮尺寸、可见图形尺寸和间距分别核对，不通过缩小整颗按钮掩盖边框错位。
+
 `SourceBackdrop.mat` 是可复用的深灰幕样式，保持 Image 顶点为白色，把精确色值放入材质 uniform，避免 Linear Canvas 的 8 位顶点色使暗部在 12/21 间跳档。刻印实例采用该样式；仍由 `UIPanelBase` 控制淡变和整板按压保护。原片白墨/黑底亮度约 60/14，末次实拍为 60/16，未宣称其它底图的每个像素完全一致。
 
 共享弹窗渐变位于 [HotUI/WindowFade.cs](HotUI/WindowFade.cs)，随 `AstralOath.Client.UI` 更新。页面与战斗可使用相同的打开、反向关闭和生命周期取消逻辑。非 UGUI 的 Spine 网格通过透明度回调同步过渡，面板完成退出后再隐藏根节点。[统计弹窗连续帧](../../../.artifacts/battle-result-fade/qa/statistics-fade-frames.jpg)
@@ -44,7 +56,7 @@ Common 提供通用组件和资源，业务文案、图标数据、事件和生�
 
 强化角标两张源图均为30×30，cap(12,11,3,8)换算为Unity border(12,11,15,11)，不能以显示宽39/44计算右边界。`AuthoredHeightLayout`按宿主高度统一缩放原尺寸组，数字和底板不分别拉伸；`NotificationBadgeBinder`按当前上限选择普通39/满级44宽，通知点恢复31宽。原图坐标补偿保留暗边/阴影留白。
 
-`BitmapNumber`直接以默认UGUI Image绘制原`itxt_num*_b.png`，每字26×34、源比例.57、前缀步长15/数字16，个位→十位→加号的遮盖顺序与原节点层次对应；字位按需创建并复用。隐藏的GameText只保留旧`label.text`读取契约，不重复绘制。早期`EquipmentEnhancementDigits.asset`/生成器仍供该兼容字段使用，不作为最终数字显示路径。两项通用组件只做显示，无业务模块引用或全局事件。它们及Binder变更位于AOT，须R37新母包交付，不能当作兼容R36业务热更。
+`NotificationBadge` 当前直接启用既有 `label(GameText)` 绘制 `+N`，使用 `EquipmentEnhancementDigits.asset` 的原始字形和前缀 15/数字 16 的 advance。`+0` 关闭编号，有通知时保留原红点；从 `+15` 切回 `+3` 或红点时重用同一文本，不生成、隐藏或保留逐字 Image 兼容节点。`BitmapNumber` 是历史实现类，当前角标预制与 Binder 不再依赖其组件或 `number` 绑定。此次 Common AOT 合同变化须随新母包交付，旧母包内的校验与绘制实现不能由业务热更替换。
 
 11张数字字图使用现有`AstralOath.ImportOverride`，显式RGBA32/Uncompressed、26×34、不缩NPOT、不生成mip；保持原PNG及GUID。只写meta无压缩会被通用导入器重新覆盖，`ImportEnhancementDigits.py --check`现同时检查导入配置，`EnhancementDigitImportTests`强制走实际导入后检查Texture2D及目标平台设置。11例有效先红后绿，图形Editor44项通过；不能从旧Compressed配置倒推旧小图实际发生GPU BC失真，Native格式另由开发Player验收。
 
@@ -94,14 +106,14 @@ HeaderBackButton 与 TopBarToken 供顶部导航复用。全屏子页由 UIPageL
 ### R47热更接入说明
 
 FeatureNotice预制新增既有CanvasGroup，普通FoundationDemo Binder负责0.18/0.16秒淡入淡出和取消释放。大面板的背景/空白阻挡控件按语义在各热更View/Binder运行时设GameButton.KeepBrightnessOnPress=true；不能只关Selectable.transition，因为GameButton仍递归压暗子图形。真实小按钮维持原反馈，Common控件源码和AOT边界不变。本轮用户免回归，无新连续视听验收。
-技能详情共用 InfoPanel.prefab，右侧每个状态或机制各实例化 SkillEffectPanel.prefab。战斗长按与图鉴点击共享该布局、图标和状态色。强化等级与每档效果独立排版，长说明可换行；当前项目所有强化档均点亮。CommonUiPrefabs.GenerateSkillPanels 生成两个预制。Common 为 AOT，本轮变更需要随新母包分发。
+技能详情共用 InfoPanel.prefab，右侧每个状态或机制各实例化 SkillEffectPanel.prefab。战斗、英雄与资料页通过长按共享该布局、图标和状态色。强化等级与每档效果独立排版，长说明可换行；当前项目所有强化档均点亮。CommonUiPrefabs.GenerateSkillPanels 生成两个预制；当前生命周期与竖向跟随由热更 `InspectionPanel` 适配，Common AOT 的数字合同变化另须随新母包分发。
 ### 三处英雄目录的公共卡条
 
 竞技场编队、英雄页与模拟战选人以嵌套预制引用 `Assets/Game/Common/Res/Prefab/HeroRosterCard.prefab`。斜边遮罩、宽头像、焦点底板、职业、元素、星级和数字位置共用一份布局。卡面常量美术位于 `Common/Res/Textures/HeroRoster`；运行时角色资源和不同页面的数值由所属模块绑定。卡面按原图宽度在遮罩里对齐。滑动、近大远小和松手吸附沿用 `FocusedRosterScroll`，页面选择仅影响自己的业务。
 
 执行 `AstralOath.Editor.ArenaUiBuilder.GenerateSquadRosters` 可同时更新公共卡与引用它的三个预制。EditMode 的 `ThreeRostersUseOneNestedHeroRosterCard` 检查三个页面实际挂载的是同一个嵌套资源。
 
-竞技场关卡列表和通关阵容的方形头像共用 `Res/Prefab/HeroAvatar.prefab`。头像包含脸、边框、可选职业和星级，以及嵌套的 `HeroLevelBadge.prefab`。布阵双方的头顶等级也使用同一个等级预制。等级按两位独立原图显示，1 级为 `01`。`hp_bar.csb` 中两张数字的中心相隔 8 个源单位，每张图的原始 26×34 尺寸缩放到 53%。执行 `ArenaUiBuilder.GenerateTowerShop()` 会依次生成等级、头像与竞技场预制。图片使用 Common 下的 `Textures/EnhancementDigits/itxt_num*_b.png`，元素和竞技场专用底片由所属页面提供。
+竞技场关卡列表和通关阵容的方形头像共用 `Res/Prefab/HeroAvatar.prefab`。头像包含脸、边框、可选职业和星级，以及嵌套的 `HeroLevelBadge.prefab`。布阵双方的头顶等级也使用同一个等级预制。等级用单个 GameText 显示两位数，1 级为 `01`；字号和字距保持 `hp_bar.csb` 的 26×34 字形、53% 缩放与 8 源单位步距。执行 `ArenaUiBuilder.GenerateTowerShop()` 会依次生成等级、头像与竞技场预制。白字字体取自 Common 下的 `Textures/EnhancementDigits/itxt_num*_b.png`，元素和竞技场专用底片由所属页面提供。
 
 飞翔灵药、觉醒灵药的候选列表与竞技场的关卡、通关阵容嵌套同一份 `HeroAvatar.prefab`（GUID `4555729892a9d08438d32554f911def3`）。`HeroAvatarBinder.ShowStars` 按本次实际星数取首尾星的边界，将它们的中点对齐头像中心。换人和换星级会重新计算位置。英雄名单和模拟战右栏使用宽型 `HeroRosterCard`；这类星级跟随元素与战力数字排列。
 

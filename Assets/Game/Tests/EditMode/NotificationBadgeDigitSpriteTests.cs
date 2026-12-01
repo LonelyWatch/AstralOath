@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using AstralOath.Client.Common;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,99 +13,96 @@ namespace AstralOath.Client.Tests
     public sealed class NotificationBadgeDigitSpriteTests
     {
         [Test]
-        public void PlusThreeDrawsTwoOriginalSpriteImagesAndKeepsTheCompatibilityLabelHidden()
+        public void PlusThreeUsesOneOriginalBitmapGameText()
         {
             WithBadge((map, binder) =>
             {
                 binder.Set(false, 3);
-                Assert.That(map.Require<GameText>("label").enabled, Is.False,
-                    "The original Sprite numerals must draw directly instead of using the TMP rendering path.");
-                Assert.That(map.Require<GameText>("label").text, Is.EqualTo("+3"));
-                Assert.That(LiveGlyphs(map).Select(image => image.sprite.name),
-                    Is.EqualTo(new[] { "itxt_numplus_b", "itxt_num3_b" }));
+                var label = map.Require<GameText>("label");
+                Assert.That(label.enabled, Is.True);
+                Assert.That(label.text, Is.EqualTo("+3"));
+                Assert.That(map.GetComponentsInChildren<GameText>(true).Length, Is.EqualTo(1));
+                Assert.That(map.GetComponentsInChildren<BitmapNumber>(true), Is.Empty);
+                Assert.That(map.GetComponentsInChildren<Image>(true).Where(IsSourceGlyph), Is.Empty,
+                    "A whole numeric run must not retain a per-digit image bank, prefix or template.");
             });
         }
 
         [Test]
-        public void PlusFifteenUsesNativeSpriteQuadsDefaultUiMaterialAndSourceAdvances()
+        public void PlusFifteenRetainsNativeBitmapQuadsAndSourceAdvancesAtAuthoredScale()
         {
             WithBadge((map, binder) =>
             {
                 binder.Set(false, 15);
-                var images = LiveGlyphs(map);
-                Assert.That(images.Length, Is.EqualTo(3), "Only plus, tens and ones should draw.");
-                Assert.That(images.Select(image => image.sprite.name),
-                    Is.EqualTo(new[] { "itxt_numplus_b", "itxt_num1_b", "itxt_num5_b" }));
-                foreach (var image in images)
+                var label = map.Require<GameText>("label");
+                var font = label.font;
+                Assert.That(AssetDatabase.GetAssetPath(font), Is.EqualTo("Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset"));
+                Assert.That(font.faceInfo.pointSize, Is.EqualTo(34));
+                Assert.That(label.fontSharedMaterial.shader.name, Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
+                Assert.That(label.geometrySortingOrder, Is.EqualTo(VertexSortingOrder.Reverse),
+                    "The source draws the ones first and the overlapping plus last.");
+                Assert.That(label.enableAutoSizing, Is.False);
+                Assert.That(label.color, Is.EqualTo(Color.white));
+                const float sourceScale = .855f;
+                float fontScale = label.fontSize / font.faceInfo.pointSize * font.faceInfo.scale;
+                Assert.That(fontScale, Is.EqualTo(sourceScale).Within(.0001f),
+                    "Scale comes from the authored 34px font metrics, not the label rectangle.");
+                label.ForceMeshUpdate();
+                Assert.That(label.textInfo.characterCount, Is.EqualTo(3));
+                foreach (char token in "+15")
                 {
-                    Assert.That(AssetDatabase.GetAssetPath(image.sprite),
-                        Does.StartWith("Assets/Game/Common/Res/Textures/EnhancementDigits/"));
-                    Assert.That(image.sprite.rect.size, Is.EqualTo(new Vector2(26, 34)));
-                    Assert.That(image.rectTransform.rect.size, Is.EqualTo(new Vector2(26, 34)));
-                    Assert.That(image.rectTransform.localScale.x, Is.EqualTo(.855f).Within(.0001f));
-                    Assert.That(image.rectTransform.localScale.y, Is.EqualTo(.855f).Within(.0001f));
-                    Assert.That(image.rectTransform.localScale.z, Is.EqualTo(1));
-                    Assert.That(image.rectTransform.anchorMin, Is.EqualTo(new Vector2(0, .5f)));
-                    Assert.That(image.rectTransform.anchorMax, Is.EqualTo(new Vector2(0, .5f)));
-                    Assert.That(image.rectTransform.pivot, Is.EqualTo(new Vector2(0, .5f)));
-                    Assert.That(image.type, Is.EqualTo(Image.Type.Simple));
-                    Assert.That(image.material, Is.SameAs(image.defaultMaterial));
-                    Assert.That(image.material.shader.name, Is.EqualTo("UI/Default"));
-                    Assert.That(image.color, Is.EqualTo(Color.white));
+                    var glyph = font.characterLookupTable[token].glyph;
+                    Assert.That(new Vector2(glyph.metrics.width, glyph.metrics.height), Is.EqualTo(new Vector2(26, 34)));
+                    Assert.That(new Vector2(glyph.glyphRect.width, glyph.glyphRect.height), Is.EqualTo(new Vector2(26, 34)));
+                    Assert.That(glyph.metrics.horizontalAdvance, Is.EqualTo(token == '+' ? 15 : 16));
                 }
-                Assert.That(images[0].rectTransform.anchoredPosition, Is.EqualTo(Vector2.zero));
-                Assert.That(images[1].rectTransform.anchoredPosition.x - images[0].rectTransform.anchoredPosition.x,
-                    Is.EqualTo(15 * .855f).Within(.001f));
-                Assert.That(images[2].rectTransform.anchoredPosition.x - images[1].rectTransform.anchoredPosition.x,
-                    Is.EqualTo(16 * .855f).Within(.001f));
-                Assert.That(images[2].transform.GetSiblingIndex(), Is.LessThan(images[1].transform.GetSiblingIndex()),
-                    "The source draws the ones image before its nested tens image.");
-                Assert.That(images[1].transform.GetSiblingIndex(), Is.LessThan(images[0].transform.GetSiblingIndex()),
-                    "The plus image draws last over the deliberately overlapping dark edges.");
+                var characters = label.textInfo.characterInfo;
+                Assert.That(characters.Take(3).All(character => character.isVisible && character.fontAsset == font), Is.True);
+                Assert.That(characters[1].origin - characters[0].origin, Is.EqualTo(15 * sourceScale).Within(.001f));
+                Assert.That(characters[2].origin - characters[1].origin, Is.EqualTo(16 * sourceScale).Within(.001f));
             });
         }
 
         [Test]
-        public void ReusingFifteenAsThreeAndThenADotHidesOldDigitsWithoutDuplicatingThePool()
+        public void ReusingFifteenAsThreeAndThenADotKeepsOneTextWithoutOldDigitNodes()
         {
             WithBadge((map, binder) =>
             {
+                var label = map.Require<GameText>("label");
+                int nodes = map.GetComponentsInChildren<Transform>(true).Length;
                 binder.Set(false, 15);
-                var original = LiveGlyphs(map);
-                Assert.That(original.Length, Is.EqualTo(3));
+                Assert.That(label.enabled, Is.True);
+                Assert.That(label.text, Is.EqualTo("+15"));
                 binder.Set(false, 3);
-                var single = LiveGlyphs(map);
-                Assert.That(single.Select(image => image.sprite.name),
-                    Is.EqualTo(new[] { "itxt_numplus_b", "itxt_num3_b" }));
-                Assert.That(single[0], Is.SameAs(original[0]));
-                Assert.That(single[1], Is.SameAs(original[1]));
+                Assert.That(map.Require<GameText>("label"), Is.SameAs(label));
+                Assert.That(label.enabled, Is.True);
+                Assert.That(label.text, Is.EqualTo("+3"));
                 binder.Set(true);
-                Assert.That(LiveGlyphs(map), Is.Empty, "No previous tens or ones image may remain over a notification dot.");
-                Assert.That(map.Require<Component>("number").gameObject.activeSelf, Is.False);
-                Assert.That(map.Require<GameText>("label").enabled, Is.False);
+                Assert.That(label.enabled, Is.False);
+                Assert.That(label.text, Is.Empty);
+                Assert.That(map.GetComponentsInChildren<Image>(true).Where(IsSourceGlyph), Is.Empty);
+                Assert.That(map.GetComponentsInChildren<BitmapNumber>(true), Is.Empty);
                 binder.Set(false, 15);
-                Assert.That(LiveGlyphs(map), Is.EqualTo(original));
-                Assert.That(map.GetComponentsInChildren<Image>(true).Count(IsSourceGlyph), Is.LessThanOrEqualTo(4),
-                    "Pool only the needed two digits, prefix and inactive template, rather than an eleven-image bank.");
+                Assert.That(label.text, Is.EqualTo("+15"));
+                Assert.That(label.enabled, Is.True);
+                Assert.That(map.GetComponentsInChildren<Transform>(true).Length, Is.EqualTo(nodes));
+                Assert.That(map.GetComponentsInChildren<GameText>(true), Is.EqualTo(new[] { label }));
             });
         }
-
-        private static Image[] LiveGlyphs(BindingMap map) => map.GetComponentsInChildren<Image>()
-            .Where(image => image.enabled && IsSourceGlyph(image))
-            .OrderBy(image => image.rectTransform.anchoredPosition.x).ToArray();
 
         private static bool IsSourceGlyph(Image image) => image.sprite && image.sprite.name.StartsWith("itxt_num", StringComparison.Ordinal);
 
         private static void WithBadge(Action<BindingMap, NotificationBadgeBinder> check)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/NotificationBadge.prefab");
-            var instance = Object.Instantiate(prefab);
+            var canvas = new GameObject("Badge bitmap text", typeof(RectTransform), typeof(Canvas));
+            var instance = Object.Instantiate(prefab, canvas.transform, false);
             try
             {
                 var map = instance.GetComponent<BindingMap>();
                 check(map, new NotificationBadgeBinder(map));
             }
-            finally { Object.DestroyImmediate(instance); }
+            finally { Object.DestroyImmediate(canvas); }
         }
     }
 }

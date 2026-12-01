@@ -1,6 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
+using AstralOath.Client.Common;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,64 +10,58 @@ namespace AstralOath.Client.BattleScene
     internal sealed class BattleUnitLevelBadge : IDisposable
     {
         private const float SourceGlyphWidth = 26f;
+        private const float SourceGlyphHeight = 34f;
         private const float SourceScale = .53f;
         private const float SourceDigitSpacing = 8f;
         private readonly Image preview;
-        private readonly Sprite[] glyphs;
+        private readonly GameText value;
         private readonly bool originalVisibility;
         private readonly float unit;
-        private readonly List<Image> digits = new List<Image>(2);
-        private int displayedLevel;
+        private int displayedLevel = int.MinValue;
 
-        internal BattleUnitLevelBadge(Image preview, Sprite[] glyphs)
+        internal BattleUnitLevelBadge(Image preview, TMP_FontAsset font)
         {
+            if (!font) throw new ArgumentNullException(nameof(font), "The battle unit presentation profile needs a level font.");
             this.preview = preview;
-            this.glyphs = glyphs;
             originalVisibility = preview.enabled;
-            preview.enabled = false;
             unit = preview.rectTransform.rect.width / (SourceGlyphWidth * SourceScale);
+            value = new GameObject("Level value", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
+            var rect = value.rectTransform;
+            rect.SetParent(preview.rectTransform, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+            rect.sizeDelta = new Vector2(SourceGlyphWidth * SourceScale + SourceDigitSpacing,
+                SourceGlyphHeight * SourceScale) * unit;
+            value.font = font;
+            value.fontSharedMaterial = font.material;
+            value.fontSize = SourceGlyphHeight * SourceScale * unit;
+            // The numeric font advances 16 source pixels. hp_bar.csb uses an 8-unit step.
+            value.characterSpacing = (SourceDigitSpacing - 16f * SourceScale) /
+                (SourceGlyphHeight * SourceScale * .01f);
+            value.alignment = TextAlignmentOptions.CenterGeoAligned;
+            value.enableWordWrapping = value.enableAutoSizing = value.richText = false;
+            value.overflowMode = TextOverflowModes.Overflow;
+            value.raycastTarget = false;
+            preview.enabled = false;
         }
 
         internal void Show(int level)
         {
-            if (displayedLevel == level || glyphs?.Length != 10) return;
+            if (!value || displayedLevel == level) return;
             displayedLevel = level;
-            string value = level.ToString(CultureInfo.InvariantCulture);
-            for (int i = 0; i < value.Length; i++)
-            {
-                if (digits.Count == i) digits.Add(CreateDigit(i));
-                var image = digits[i];
-                image.sprite = glyphs[value[i] - '0'];
-                // hp_bar.csb positions l2 and l1 at x=11 and x=19, relative to lv_color x=14.
-                float x = value.Length == 2 ? (i == 0 ? -3f : 5f) :
-                    (i - (value.Length - 1) * .5f) * SourceDigitSpacing;
-                image.rectTransform.anchoredPosition = new Vector2(x * unit, 0f);
-                if (image.sprite) image.rectTransform.sizeDelta = image.sprite.rect.size * (unit * SourceScale);
-                image.gameObject.SetActive(image.sprite);
-            }
-            for (int i = value.Length; i < digits.Count; i++) digits[i].gameObject.SetActive(false);
-        }
-
-        private Image CreateDigit(int index)
-        {
-            string name = index == 0 ? "Level Tens" : index == 1 ? "Level Ones" : "Level Digit " + (index + 1);
-            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            image.rectTransform.SetParent(preview.rectTransform, false);
-            image.rectTransform.anchorMin = image.rectTransform.anchorMax = Vector2.one * .5f;
-            image.raycastTarget = false;
-            return image;
+            value.text = Mathf.Max(0, level).ToString(CultureInfo.InvariantCulture);
+            // The original two glyph centres are -3 and +5 relative to the level marker.
+            value.rectTransform.anchoredPosition = new Vector2(value.text.Length == 2 ? unit : 0f, 0f);
         }
 
         public void Dispose()
         {
-            foreach (var image in digits)
+            if (value)
             {
-                if (!image) continue;
-                image.gameObject.SetActive(false);
-                image.transform.SetParent(null, false);
-                UnityEngine.Object.Destroy(image.gameObject);
+                value.gameObject.SetActive(false);
+                value.transform.SetParent(null, false);
+                if (Application.isPlaying) UnityEngine.Object.Destroy(value.gameObject);
+                else UnityEngine.Object.DestroyImmediate(value.gameObject);
             }
-            digits.Clear();
             if (preview) preview.enabled = originalVisibility;
         }
     }

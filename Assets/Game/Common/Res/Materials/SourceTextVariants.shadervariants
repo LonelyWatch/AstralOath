@@ -19,3 +19,14 @@ ShaderVariantCollection:
         passType: 0
       - keywords: OUTLINE_ON UNITY_UI_CLIP_RECT
         passType: 0
+  - first: {fileID: 4800000, guid: 18b57bc3d66e4eb6ab6d462530ef27be, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+      - keywords: UNITY_UI_ALPHACLIP
+        passType: 0
+      - keywords: UNITY_UI_ALPHACLIP UNITY_UI_CLIP_RECT
+        passType: 0
+      - keywords: UNITY_UI_CLIP_RECT
+        passType: 0

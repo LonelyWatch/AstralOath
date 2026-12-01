@@ -355,9 +355,9 @@ namespace AstralOath.Client.Tests
                     Assert.That(view.Profile.fontSize,Is.EqualTo(24f*.77f*1.5f).Within(.01f));
                     Assert.That(view.Profile.characterSpacing,Is.LessThan(-2f));
                     var map=view.Root.GetComponent<BindingMap>();
-                    Assert.That(map.Require<UnityEngine.UI.Image>("profileRankSlot0").sprite.name,Is.EqualTo("hero_lv_7"));
-                    Assert.That(map.Require<UnityEngine.UI.Image>("profileRankSlot1").sprite.name,Is.EqualTo("hero_lv_0"));
-                    Assert.That(map.Require<UnityEngine.UI.Image>("profileRankSlot2").enabled,Is.False);
+                    Assert.That(map.Require<GameText>("profileRank").text,Is.EqualTo("70"));
+                    Assert.That(map.Require<GameText>("profileRank").enabled,Is.True);
+                    Assert.That(map.Require<GameText>("profileRank").font.name,Is.EqualTo("HeroLevelDigits"));
                     Assert.That(mark.rectTransform.anchoredPosition.x - view.Profile.preferredWidth,Is.EqualTo(24f).Within(.1f));
                     Assert.That(mark.rectTransform.anchoredPosition.x,Is.GreaterThan(prior));
                     prior = mark.rectTransform.anchoredPosition.x;

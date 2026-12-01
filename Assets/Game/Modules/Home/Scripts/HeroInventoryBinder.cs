@@ -519,18 +519,16 @@ namespace AstralOath.Client.Home
 
         private sealed class Card
         {
-            private readonly GameText name, level;
+            private readonly GameText name, level, numericLevel;
             private readonly Image portrait, selection, element, role;
             private readonly Image[] stars;
-            private readonly Image firstLevelDigit, secondLevelDigit, maximumLevel;
-            private readonly Sprite[] levelDigits;
+            private readonly Image maximumLevel;
             private readonly EquipmentSlotBinder artifactSlot;
             private readonly CenteredRarityStars bagPortraitStars, artifactStars;
             private readonly Image artifactLock;
             private readonly EquipmentInventoryBinder.WornSlot[] gearSlots;
             private readonly bool roster;
             private readonly HeroRosterCard rosterCard;
-            private readonly Image firstPowerDigit;
 
             internal readonly RectTransform Root;
             internal readonly GameButton Button;
@@ -549,15 +547,12 @@ namespace AstralOath.Client.Home
                 stars = Enumerable.Range(0, 6).Select(index => map.Require<Image>("star" + index)).ToArray();
                 Button = instance.GetComponent<GameButton>();
                 string prefix = roster ? "rosterLevel" : "bagLevel";
-                firstLevelDigit = map.Require<Image>(prefix + "First");
-                secondLevelDigit = map.Require<Image>(prefix + "Second");
+                numericLevel = map.Require<GameText>(prefix);
                 maximumLevel = map.Require<Image>(prefix + "Max");
-                levelDigits = Enumerable.Range(0, 10).Select(index => map.Require<Image>(prefix + "Digit" + index).sprite).ToArray();
                 if (roster)
                 {
                     rosterCard = new HeroRosterCard(map);
-                    firstPowerDigit = map.Require<Image>("power0");
-                    firstLevelDigit.enabled = secondLevelDigit.enabled = maximumLevel.enabled = false;
+                    numericLevel.enabled = maximumLevel.enabled = false;
                 }
                 else
                 {
@@ -593,7 +588,6 @@ namespace AstralOath.Client.Home
                 {
                     rosterCard.DisplayPower(title, art?.cardPortrait ? art.cardPortrait : art?.portrait, art?.role,
                         art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower);
-                    if (combatPower == 0) firstPowerDigit.enabled = false;
                 }
                 else
                 {
@@ -604,9 +598,8 @@ namespace AstralOath.Client.Home
                     SetSprite(role, art?.role);
                     bool max = item.level == (item.stars == 1 ? 15 : item.stars * 10);
                     maximumLevel.enabled = max;
-                    int first = item.level >= 10 ? item.level / 10 : item.level;
-                    SetSprite(firstLevelDigit, max ? null : levelDigits[first]);
-                    SetSprite(secondLevelDigit, !max && item.level >= 10 ? levelDigits[item.level % 10] : null);
+                    numericLevel.text = item.level.ToString(CultureInfo.InvariantCulture);
+                    numericLevel.enabled = !max;
                 }
                 selection.enabled = selected;
                 for (int index = 0; index < stars.Length; ++index)

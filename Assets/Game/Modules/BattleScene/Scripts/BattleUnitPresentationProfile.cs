@@ -14,9 +14,9 @@ namespace AstralOath.Client.BattleScene
         public Sprite ResourceFrame, FocusFill, FightingSpiritFill;
         public TextAsset StatusManifest, EffectWordCopy;
         public AudioClip ChainFlash;
-        public TMP_FontAsset EffectWordFont;
+        public TMP_FontAsset EffectWordFont, LevelFont;
         public Material EffectWordOutline;
-        public Sprite[] StatusGlyphs, StatusDigits, LevelDigits;
+        public Sprite[] StatusGlyphs, StatusDigits;
         [Range(1, BattleStatusIcons.MaximumColumns)] public int StatusIconsPerRow = BattleStatusIcons.MaximumColumns;
         public BattleSkillPresentationAsset ShieldAura;
         public TextAsset ShieldAuraEffect;

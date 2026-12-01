@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AstralOath.Client.Common;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,10 +21,11 @@ namespace AstralOath.Editor
             var element=Picture(badge,"Element",null,.075f,.075f,.85f,.85f);
             frame.enabled=element.enabled=false;
             // hp_bar.csb places 26x34 digit sprites at 0.53 scale with eight units between their centers.
-            const float w=26f*.53f/28f, h=34f*.53f/24f;
-            var tens=Picture(badge,"Tens",CommonArt("EnhancementDigits/itxt_num0_b"),11f/28f-w/2,(1-h)/2,w,h,true);
-            var ones=Picture(badge,"Units",CommonArt("EnhancementDigits/itxt_num1_b"),19f/28f-w/2,(1-h)/2,w,h,true);
-            Bind(badge,("frame",frame),("element",element),("tens",tens),("ones",ones));
+            var value=BitmapNumeralLabel(Text(badge,"Level value",null,34f*.53f,1f/28f,0,1,1,
+                Color.white,TextAlignmentOptions.CenterGeoAligned),EnhancementBitmapDigits(),
+                (8f-16f*.53f)/(34f*.53f*.01f));
+            value.text="01";
+            Bind(badge,("frame",frame),("element",element),("value",value));
             Save(badge.gameObject,HeroLevelBadgePath);
             UIViewRegistry.ValidatePrefab<HeroLevelBadge>(Load<GameObject>(HeroLevelBadgePath));
             GenerateHeroAvatar();
@@ -60,6 +62,22 @@ namespace AstralOath.Editor
             for (int i = 0; i < 6; i++)
                 Picture(row, "Star " + i, CommonArt("HeroRoster/cm_icon_star"), i * 20f / 130f, 0f, 30f / 130f, 1f, true);
             return row;
+        }
+
+        // Bitmap numerals carry the original fill and dark edge in their atlas.
+        // Instance spacing preserves source placement without changing font metrics.
+        private static GameText BitmapNumeralLabel(GameText label,TMP_FontAsset bitmap,float spacing=0)
+        {
+            label.font=bitmap;
+            label.fontSharedMaterial=bitmap.material;
+            label.fontStyle=FontStyles.Normal;
+            label.richText=false;
+            label.enableAutoSizing=false;
+            label.enableWordWrapping=false;
+            label.overflowMode=TextOverflowModes.Overflow;
+            label.characterSpacing=spacing;
+            label.margin=Vector4.zero;
+            return label;
         }
 
         private static BindingMap PlaceLevelBadge(RectTransform parent,float x,float y,float w,float h)

@@ -11,15 +11,15 @@ namespace AstralOath.Client.Tests
     public sealed class SourceTextVariantTests
     {
         [Test]
-        public void SourceCaptionsAndMailCountersExplicitlyCollectTheirFourOutlineVariants()
+        public void SourceCaptionsAndBitmapNumbersExplicitlyCollectTheirUiVariants()
         {
             const string common = "Assets/Game/Common/Res/";
             const string variantsPath = common + "Materials/SourceTextVariants.shadervariants";
             var variants = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(variantsPath);
             Assert.That(variants, Is.Not.Null);
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader");
-            Assert.That(variants.shaderCount, Is.EqualTo(1));
-            Assert.That(variants.variantCount, Is.EqualTo(4));
+            Assert.That(variants.shaderCount, Is.EqualTo(2));
+            Assert.That(variants.variantCount, Is.EqualTo(8));
             foreach (var keywords in new[]
             {
                 new[] { "OUTLINE_ON" },
@@ -29,6 +29,17 @@ namespace AstralOath.Client.Tests
             })
                 Assert.That(variants.Contains(new ShaderVariantCollection.ShaderVariant(
                     shader, PassType.Normal, keywords)), Is.True, string.Join(" ", keywords));
+
+            var bitmap = AssetDatabase.LoadAssetAtPath<Shader>(common + "Materials/SourceBitmapNumber.shader");
+            Assert.That(bitmap, Is.Not.Null);
+            foreach (var keywords in new[]
+            {
+                new string[0], new[] { "UNITY_UI_CLIP_RECT" },
+                new[] { "UNITY_UI_ALPHACLIP" },
+                new[] { "UNITY_UI_CLIP_RECT", "UNITY_UI_ALPHACLIP" }
+            })
+                Assert.That(variants.Contains(new ShaderVariantCollection.ShaderVariant(
+                    bitmap, PassType.Normal, keywords)), Is.True, "Bitmap " + string.Join(" ", keywords));
 
             var settings = AssetDatabase.LoadAssetAtPath<AssetBundleCollectorSetting>(
                 "Assets/Game/Modules/FoundationDemo/AssetBundleCollectorSetting.asset");

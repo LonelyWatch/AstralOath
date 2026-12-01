@@ -36,19 +36,10 @@ namespace AstralOath.Client.Home
             stars.offsetMax=new Vector2(stars.offsetMin.x+170,0);
             level = Mathf.Clamp(level, 1, 60);
             int grade = instanceStars > 0 ? Mathf.Clamp(instanceStars, 1, 6) : Mathf.Max(hero.growth?.nativeStars ?? 5, (level+9)/10);
-            var second = map.Require<Image>("currentSecond");
-            second.enabled = level >= 10;
-            map.Require<Image>("currentFirst").sprite = map.Require<Image>("digit" + (level >= 10 ? level/10 : level)).sprite;
-            if (second.enabled)
-            {
-                second.sprite = map.Require<Image>("digit" + level%10).sprite;
-                var cap = map.Require<RectTransform>("cap");
-                cap.anchorMin += new Vector2(.142f,0);
-                cap.anchorMax += new Vector2(.142f,0);
-            }
+            map.Require<GameText>("currentLevel").text=level.ToString(System.Globalization.CultureInfo.InvariantCulture)+
+                "<color=#C5C5C5>/"+(grade*10).ToString(System.Globalization.CultureInfo.InvariantCulture)+"</color>";
             HeroGradeStars.Show(stars, grade, awakenings, map.Require<Image>("gradeGold").sprite,
                 map.Require<Image>("gradeAwakened").sprite);
-            for(int i=1;i<=6;i++) map.Require<Image>("limit"+i).enabled = i==grade;
             string introKey="summon.reveal."+hero.id+".intro";
             var intro=map.Require<GameText>("intro");
             try { intro.text=locale.Resolve(introKey); }

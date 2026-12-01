@@ -1572,7 +1572,7 @@ namespace AstralOath.Client.BattleScene
                     status.TrailDelaySeconds = profile.TrailDelaySeconds; status.TrailSeconds = profile.TrailSeconds;
                 }
                 var level = (RectTransform)marker.transform.Find("Level");
-                levelBadge = new BattleUnitLevelBadge(level.GetComponent<Image>(), profile ? profile.LevelDigits : null);
+                levelBadge = new BattleUnitLevelBadge(level.GetComponent<Image>(), profile ? profile.LevelFont : null);
                 targetBadgeOffset = level.anchoredPosition + new Vector2(-42f, 0f);
                 var targetBadgeSize = new Vector2(52f, 48f);
                 // Preserve the digit offset from the original 40×39 hud_order badge artwork.

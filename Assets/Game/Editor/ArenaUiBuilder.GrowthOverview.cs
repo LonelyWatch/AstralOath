@@ -44,19 +44,12 @@ namespace AstralOath.Editor
 
         private static BindingMap BuildOverviewLevel(RectTransform parent)
         {
-            var row = Area(parent,"Native level digits",.072f,.259f,.109f,.055f);
-            var refs = new System.Collections.Generic.List<(string Key,UnityEngine.Object Target)>();
+            var row = Area(parent,"Native hero level",.072f,.259f,.109f,.055f);
             Picture(row,"Level prefix",DraftSprite("TeamBadges/hero_lv"),0,0,.278f,1,true);
-            var library = Area(row,"Digit artwork",0,0,0,0);
-            library.gameObject.SetActive(false);
-            for(int i=0;i<10;i++) refs.Add(("art"+i,Picture(library,"Digit "+i,DraftSprite("TeamBadges/hero_lv_"+i),0,0,0,0)));
-            for(int i=0;i<5;i++)
-            {
-                var img=Picture(row,"Level digit "+i,null,0,0,.145f,1,true);
-                refs.Add(("glyph"+i,img));
-            }
-            refs.Add(("slash",Picture(library,"Slash",InventoryArt("Catalog/hero_lv_s"),0,0,0,0)));
-            Bind(row,refs.ToArray());
+            var value=Text(row,"Level value",null,50,.263f,0,.9f,1,Color.white,TextAlignmentOptions.MidlineLeft);
+            value.font=HeroLevelBitmapDigits();value.fontSharedMaterial=value.font.material;
+            value.richText=true;value.characterSpacing=-2.08f;
+            Bind(row,("value",value));
             return row.GetComponent<BindingMap>();
         }
     }

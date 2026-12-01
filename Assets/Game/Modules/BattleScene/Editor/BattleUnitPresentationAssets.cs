@@ -75,8 +75,8 @@ namespace AstralOath.Client.BattleScene.Editor
                 .Select(path => AssetDatabase.LoadAssetAtPath<Sprite>(path.Replace('\\', '/'))).ToArray();
             profile.StatusDigits = Enumerable.Range(0, 10)
                 .Select(digit => AssetDatabase.LoadAssetAtPath<Sprite>(status + "itxt_num" + digit + ".png")).ToArray();
-            profile.LevelDigits = Enumerable.Range(0, 10)
-                .Select(digit => AssetDatabase.LoadAssetAtPath<Sprite>(hud + "itxt_num" + digit + "_b.png")).ToArray();
+            profile.LevelFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
+                "Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset");
             profile.ShieldAura = LoadAura(shield, "stse_protect", out profile.ShieldAuraEffect);
             profile.InvincibleAura = LoadAura(Root + "Res/Effects/Invincible/stse_invincible", "stse_invincible",
                 out profile.InvincibleAuraEffect);
@@ -87,7 +87,7 @@ namespace AstralOath.Client.BattleScene.Editor
             profile.FrostbiteApplication = LoadAura(Root + "Res/Effects/Frostbite/freezing", "freezing",
                 out profile.FrostbiteApplicationEffect, "deb_freezing");
             if (!profile.Shield || !profile.StatusManifest || profile.StatusGlyphs.Any(sprite => !sprite) ||
-                profile.StatusDigits.Any(sprite => !sprite) || profile.LevelDigits.Any(sprite => !sprite))
+                profile.StatusDigits.Any(sprite => !sprite) || !profile.LevelFont)
                 throw new InvalidOperationException("Run ImportStatusHud.py before updating the unit profile.");
             profile.ValidateStatusArt();
         }

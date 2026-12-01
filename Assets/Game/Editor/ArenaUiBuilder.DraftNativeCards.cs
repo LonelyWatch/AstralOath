@@ -71,10 +71,10 @@ namespace AstralOath.Editor
             level.gameObject.AddComponent<CanvasGroup>();
             TeamCardPicture(level, "Level plate", DraftSprite("TeamBadges/hero_lv"), width,
                 new Vector2(levelX, 30.5f), new Vector2(43 * .65f, 30 * .65f), Vector2.zero);
-            var tens = TeamCardPicture(level, "Level tens", DraftSprite("TeamBadges/hero_lv_6"), width,
-                new Vector2(levelX + 43 * .65f, 30.5f), new Vector2(21 * .65f, 30 * .65f), Vector2.zero);
-            var units = TeamCardPicture(level, "Level units", DraftSprite("TeamBadges/hero_lv_0"), width,
-                new Vector2(levelX + 60 * .65f, 30.5f), new Vector2(21 * .65f, 30 * .65f), Vector2.zero);
+            var levelValue=BitmapNumeralLabel(Text(level,"Level value",null,30f*.65f,
+                (levelX+43f*.65f)/width,1-(30.5f+30f*.65f)/NativeSlotHeight,
+                38f*.65f/width,30f*.65f/NativeSlotHeight,Color.white),HeroLevelBitmapDigits(),10f/3f);
+            levelValue.text="60";
             level.gameObject.SetActive(false);
 
             var starRoot = Area(root, "Native stars", 0, 0, 1, 1);
@@ -146,7 +146,7 @@ namespace AstralOath.Editor
                 ("button", button), ("filled", filled), ("pending", pending), ("selection", selection), ("portrait", portrait),
                 ("guard", guard), ("mark", mark), ("element", element), ("role", role), ("name", name),
                 ("stars", stars), ("state", state), ("dim", dim), ("levelRoot", level.gameObject),
-                ("levelTens", tens), ("levelUnits", units), ("starRoot", starRoot.gameObject)
+                ("levelValue", levelValue), ("starRoot", starRoot.gameObject)
             };
             if (guardPlate)
             {

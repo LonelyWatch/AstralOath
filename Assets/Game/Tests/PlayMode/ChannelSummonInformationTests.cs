@@ -150,7 +150,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(info.Require<Image>("imprintFormation").sprite.name,Is.EqualTo("hero_dedi_p_1234"));
                 Assert.That(info.Require<GameText>("imprintLabel").text,Does.Contain("攻击力"));
                 Assert.That(info.Require<GameText>("name").fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
-                Assert.That(info.Require<Image>("limit5").color.r,Is.LessThan(.85f));
+                Assert.That(info.Require<GameText>("currentLevel").text,Does.Contain("<color=#C5C5C5>/50</color>"));
                 yield return new WaitForSecondsRealtime(.20f);
                 Frame("02-hero");
                 var skillButton=info.Require<GameButton>("skill2");

@@ -20,16 +20,8 @@ namespace AstralOath.Client.Home
         public GameText ProfileRank=>Bindings.Require<GameText>("profileRank");
         internal void ShowRank(int? rank)
         {
-            string digits=rank?.ToString(System.Globalization.CultureInfo.InvariantCulture)??"—";
-            bool hasSprites=rank>=0 && digits.Length<=3;
-            ProfileRank.text=digits;
-            ProfileRank.enabled=!hasSprites;
-            for(int i=0;i<3;i++)
-            {
-                var slot=Bindings.Require<Image>("profileRankSlot"+i);
-                slot.enabled=hasSprites && i<digits.Length;
-                if(slot.enabled) slot.sprite=Bindings.Require<Image>("profileRankDigit"+digits[i]).sprite;
-            }
+            ProfileRank.text=rank?.ToString(System.Globalization.CultureInfo.InvariantCulture)??"—";
+            ProfileRank.enabled=true;
         }
         public GameText ProfileExperiencePercent=>Bindings.Require<GameText>("profileExperiencePercent");
         public Image ProfileExperienceFill=>Bindings.Require<Image>("profileExperienceFill");

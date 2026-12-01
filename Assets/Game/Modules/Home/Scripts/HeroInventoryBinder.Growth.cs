@@ -201,7 +201,7 @@ namespace AstralOath.Client.Home
                 button.onClick.AddListener(Submit);
                 scope.Add(()=>{if(button)button.onClick.RemoveListener(Submit);});
             }
-            section=null;overview=false;overviewSurface.SetActive(false);
+            section=null;overview=false;ShowRosterTab(false);
         }
 
         Task SwitchOverview(bool value)
@@ -218,7 +218,8 @@ namespace AstralOath.Client.Home
             foreach(var group in gearOnly) {group.alpha=value?0:1;group.blocksRaycasts=group.interactable=!value;}
             Inv<GameObject>("growthEquipmentHighlight").SetActive(!value);
             Inv<GameObject>("growthOverview").SetActive(value);
-            view.DetailLevel.gameObject.SetActive(!value);
+            // Both tabs use the same source-art level/cap and authoritative XP header.
+            view.DetailLevel.gameObject.SetActive(false);
         }
 
         void RefreshGrowthOverview(HomeHeroArt.Hero art)
@@ -226,7 +227,6 @@ namespace AstralOath.Client.Home
             if(!growth || art==null) return;
             SetSprite(Inv<Image>("growthImprintIcon"),art.imprintFormation);
             Inv<GameText>("growthImprintTitle").text=(art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
-            if(!overview)return;
             for(int i=0;i<3;i++)
             {
                 var skill=art.skills?.ElementAtOrDefault(i);
@@ -238,20 +238,8 @@ namespace AstralOath.Client.Home
             var levelStrip=Inv<BindingMap>("overviewLevel");
             string current=selected.level.ToString(System.Globalization.CultureInfo.InvariantCulture);
             string maximum=same?growthState.levelCap.ToString(System.Globalization.CultureInfo.InvariantCulture):"";
-            string digits=maximum.Length>0?current+"/"+maximum:current;
-            for(int i=0;i<5;i++)
-            {
-                var glyph=levelStrip.Require<Image>("glyph"+i);
-                glyph.enabled=i<digits.Length;
-                if(!glyph.enabled)continue;
-                char value=digits[i];
-                glyph.sprite=levelStrip.Require<Image>(value=='/'?"slash":"art"+value).sprite;
-                glyph.color=i<current.Length?Color.white:new Color32(191,191,191,255);
-                var box=glyph.rectTransform;
-                float left=.263f+i*.106f;
-                box.anchorMin=new Vector2(left,0);
-                box.anchorMax=new Vector2(left+.145f,1);
-            }
+            levelStrip.Require<GameText>("value").text=maximum.Length>0
+                ?current+"<color=#BFBFBF>/"+maximum+"</color>":current;
             int threshold=same?LevelThreshold(growthState):0;
             Inv<GameText>("heroGrowthXp").text=same?(threshold>0?growthState.xp.ToString("N0")+"/"+threshold.ToString("N0"):"MAX"):"";
             Inv<Image>("heroGrowthXpFill").fillAmount=same?(threshold>0?growthState.xp/(float)threshold:1):0;
@@ -323,7 +311,6 @@ namespace AstralOath.Client.Home
             Node(panel).SetActive(true);
             if(destination=="imprint")
             {
-                ShowRosterTab(false);
                 PaintImprint(artwork[selected.templateId]);
                 await fadeGrowth(Node(panel),true);
                 return;
@@ -366,7 +353,6 @@ namespace AstralOath.Client.Home
             var surface=Node(panel);
             if(!await fadeGrowth(surface,false) || !surface) return;
             surface.SetActive(false);
-            if(panel=="imprintModal") ShowRosterTab(overview);
             if(panel=="result") {resultPortrait.SetVisible(false);PaintGrowth();return;}
             section=null;pendingCommand=null;ingredients.Clear();trainingPortrait.SetVisible(false);
             SetGrowthTopBar("hero",growthState);SetDetail();

@@ -21,9 +21,14 @@ namespace AstralOath.Client.Tests
                 Assert.That(plate.sprite.rect.size, Is.EqualTo(new Vector2(30, 30)), "The source is a circle, not the final 44px-wide plate.");
                 Assert.That(plate.sprite.border, Is.EqualTo(new Vector4(12, 11, 15, 11)),
                     "Insets must be converted from the source texture size; using the displayed width duplicates the round ends.");
-                Assert.That(instance.GetComponentsInChildren<Image>().Length, Is.EqualTo(4), "One live plate and the three original numeral sprites should draw.");
+                Assert.That(plate.type, Is.EqualTo(Image.Type.Sliced));
+                Assert.That(instance.GetComponentsInChildren<Image>().Length, Is.EqualTo(1), "Only the live plate draws; all numeral glyphs share one GameText.");
+                Assert.That(instance.GetComponentsInChildren<BitmapNumber>(true), Is.Empty);
                 var label = map.Require<GameText>("label");
-                Assert.That(label.enabled, Is.False, "The compatibility text must not draw a second set of numerals.");
+                Assert.That(label.enabled, Is.True);
+                Assert.That(label.font.name, Is.EqualTo("EquipmentEnhancementDigits"));
+                Assert.That(label.fontSharedMaterial.shader.name, Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
+                Assert.That(instance.GetComponentsInChildren<GameText>(true), Is.EqualTo(new[] { label }));
                 Assert.That(label.text, Is.EqualTo("+15"));
             }
             finally { Object.DestroyImmediate(instance); }

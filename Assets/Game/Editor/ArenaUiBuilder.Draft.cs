@@ -432,7 +432,6 @@ namespace AstralOath.Editor
                 catalog = ScriptableObject.CreateInstance<ArenaDraftArt>();
                 AssetDatabase.CreateAsset(catalog, DraftArtPath);
             }
-            catalog.LevelDigits = Enumerable.Range(0, 10).Select(digit => DraftSprite("TeamBadges/hero_lv_" + digit)).ToArray();
             catalog.GradeGold = HeroBarArt("cm_icon_star");
             catalog.GradeAwakened = HeroBarArt("cm_icon_star_j");
             catalog.ActionGreen = CommonArt("_btn_green");

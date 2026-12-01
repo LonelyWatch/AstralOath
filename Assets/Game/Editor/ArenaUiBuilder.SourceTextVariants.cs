@@ -9,8 +9,8 @@ namespace AstralOath.Editor
     {
         private const string SourceTextVariantsPath = Common + "Materials/SourceTextVariants.shadervariants";
 
-        // Materials live outside Yoo's shared shader bundle. Retain the four actual
-        // UI outline combinations explicitly instead of relying on scene usage.
+        // Materials live outside Yoo's shared shader bundle. Retain the actual
+        // UI outline and bitmap clip combinations instead of relying on scene usage.
         // ArenaUiBuilder collects this as common/source-text-variants with PackShaderVariants.
         // BindingMap intentionally accepts only GameObject/Component targets, not asset references.
         private static ShaderVariantCollection SourceTextVariants()
@@ -35,6 +35,16 @@ namespace AstralOath.Editor
                 if (!collection.Add(variant))
                     throw new InvalidDataException("Could not retain a required TMP UI outline variant.");
             }
+            var bitmap = Load<Shader>(Common + "Materials/SourceBitmapNumber.shader");
+            foreach (var keywords in new[]
+            {
+                new string[0],
+                new[] { "UNITY_UI_CLIP_RECT" },
+                new[] { "UNITY_UI_ALPHACLIP" },
+                new[] { "UNITY_UI_CLIP_RECT", "UNITY_UI_ALPHACLIP" }
+            })
+                if (!collection.Add(new ShaderVariantCollection.ShaderVariant(bitmap, PassType.Normal, keywords)))
+                    throw new InvalidDataException("Could not retain a required source bitmap UI variant.");
             EditorUtility.SetDirty(collection);
             AssetDatabase.SaveAssetIfDirty(collection);
             return collection;

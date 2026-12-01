@@ -26,7 +26,7 @@ namespace AstralOath.Client.Tests
         [TestCase(1, 0, 1)]
         [TestCase(10, 1, 0)]
         [TestCase(60, 6, 0)]
-        public void SharedHeroLevelUsesTwoOriginalDigitsWithSourceSpacing(int level, int expectedTens, int expectedUnits)
+        public void SharedHeroLevelUsesOneBitmapTextWithSourceSpacing(int level, int expectedTens, int expectedUnits)
         {
             const string root = "Assets/Game/Common/Res/";
             var original = AssetDatabase.LoadAssetAtPath<GameObject>(root + "Prefab/HeroLevelBadge.prefab");
@@ -34,18 +34,16 @@ namespace AstralOath.Client.Tests
             var instance = Object.Instantiate(original);
             try
             {
-                Sprite Digit(int value) => AssetDatabase.LoadAssetAtPath<Sprite>(
-                    root + "Textures/EnhancementDigits/itxt_num" + value + "_b.png");
                 var map = instance.GetComponent<BindingMap>();
-                HeroLevelBadgeBinder.Show(map, level, Digit);
-                var tens = map.Require<Image>("tens");
-                var units = map.Require<Image>("ones");
-                Assert.That(tens.enabled && units.enabled, Is.True);
-                Assert.That(tens.sprite, Is.SameAs(Digit(expectedTens)));
-                Assert.That(units.sprite, Is.SameAs(Digit(expectedUnits)));
-                Assert.That(tens.rectTransform.rect.width, Is.EqualTo(26f * .53f).Within(.01f));
-                var gap = units.rectTransform.localPosition.x - tens.rectTransform.localPosition.x;
-                Assert.That(gap, Is.EqualTo(8f).Within(.01f));
+                HeroLevelBadgeBinder.Show(map, level);
+                var value=map.Require<GameText>("value");
+                Assert.That(value.enabled,Is.True);
+                Assert.That(value.text,Is.EqualTo(expectedTens.ToString()+expectedUnits));
+                Assert.That(value.font.material.shader.name,Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
+                var metrics=value.font.characterLookupTable['0'].glyph.metrics;
+                float scale=value.fontSize/value.font.faceInfo.pointSize;
+                Assert.That(metrics.width*scale,Is.EqualTo(26f*.53f).Within(.01f));
+                Assert.That(metrics.horizontalAdvance*scale+value.characterSpacing*value.fontSize*.01f,Is.EqualTo(8f).Within(.01f));
             }
             finally { Object.DestroyImmediate(instance); }
         }

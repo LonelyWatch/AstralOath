@@ -1,5 +1,11 @@
 # 公共频道
 
+## 2026-12-01 公共角标数字合同
+
+频道未读继续使用登录 Session 与既有 MailCountDigits 的单条 GameText，计数、按实际阅读确认及订阅生命周期不变。嵌套的 Common NotificationBadge 已移除 BitmapNumber 组件和 number 绑定；频道生成器同步删除旧的停用 number 调用，只覆盖其整串 label 的字体与用途。普通装备/技能强化角标则使用 Common 原白字字体显示 `+N`，不能将其字体或前缀规则套到聊天未读数上。
+
+两份等级/强化位图字体的最终材质为 Common `SourceBitmapNumber`，不是直接使用纯 UI/Default；包装原 pass 并补 TMP 回退与 padding 元数据，聊天自身 MailCountDigits 的字体用途不变。共享数字材质的修复、Common AOT 变动与裁切实验边界见[本轮实施记录](../../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)。当前需要的新母包仍待构建，聊天入口及嵌套 GUID 的实际回归和包身份以 [R60 交付记录](../../../../docs/delivery/2026-12-01-r60-ui-followup.md) 为准，不将历史版本或单个 RT 实验当作本轮 Player 通过。
+
 ## 11/28追加：登录未读与房间共用频道
 
 世界竞技场左侧「频道」页签与主页/各页聊天入口复用同一个登录所有的`ChannelChatSession`和`ChannelChatBinder`，不新增聊天服务、消息存储或轮询器。房间通过Foundation注入回调，Arena不引用ChannelChat程序集；内嵌模式保留频道名、收藏/切换/设置、消息/表情与发送，隐藏公共抽屉自己的重复页签。切回「竞技场」仅释放本次公共页`WindowCoordinator`/`BindingScope`，房间成员、房间聊天和事件连接继续保留。

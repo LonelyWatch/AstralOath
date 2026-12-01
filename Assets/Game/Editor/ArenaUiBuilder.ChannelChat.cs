@@ -39,7 +39,7 @@ namespace AstralOath.Editor
             var map=instance.GetComponent<BindingMap>();var mark=map.Require<Image>("mark");mark.type=Image.Type.Sliced;mark.preserveAspect=false;mark.raycastTarget=false;
             var label=map.Require<GameText>("label");label.font=Load<TMP_FontAsset>(MailRes+"Fonts/MailCountDigits.asset");label.fontSharedMaterial=label.font.material;label.fontSize=21*.82f*1.5f;label.fontStyle=FontStyles.Normal;label.alignment=TextAlignmentOptions.Center;label.enabled=true;label.enableAutoSizing=false;label.overflowMode=TextOverflowModes.Overflow;label.raycastTarget=false;
             var labelRect=label.rectTransform;labelRect.anchorMin=Vector2.zero;labelRect.anchorMax=Vector2.one;labelRect.offsetMin=new Vector2(-1,2.5f)*1.5f;labelRect.offsetMax=new Vector2(-1,2.5f)*1.5f;
-            map.Require<BitmapNumber>("number").gameObject.SetActive(false);instance.SetActive(false);return map;
+            instance.SetActive(false);return map;
         }
         private static RectTransform BuildChannelChat()
         {

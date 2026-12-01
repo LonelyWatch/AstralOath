@@ -10,8 +10,7 @@ namespace AstralOath.Client.Common
         {
             _ = Bindings.Require<Image>("frame");
             _ = Bindings.Require<Image>("element");
-            _ = Bindings.Require<Image>("tens");
-            _ = Bindings.Require<Image>("ones");
+            _ = Bindings.Require<GameText>("value");
         }
     }
 }

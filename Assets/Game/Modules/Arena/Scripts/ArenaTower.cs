@@ -54,7 +54,6 @@ namespace AstralOath.Client.Arena
         internal GameText Text(string key) => Bindings.Require<GameText>(key);
         internal Image RankIcon => Bindings.Require<Image>("rankIcon");
         internal Sprite RankArt(string rank) => Bindings.Require<Image>("rank." + rank).sprite;
-        internal Sprite Digit(int digit) => Bindings.Require<Image>("digit." + digit).sprite;
         internal Sprite Element(string id) => Bindings.Require<Image>("element." + id).sprite;
         internal ScrollRect List => Bindings.Require<ScrollRect>("list");
         internal GameObject Row => Bindings.Require<GameObject>("row");

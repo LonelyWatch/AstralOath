@@ -21,9 +21,10 @@ MonoBehaviour:
   FocusFill: {fileID: 21300000, guid: ca48f5dbd60a49d4af638a5de1811e9b, type: 3}
   FightingSpiritFill: {fileID: 21300000, guid: 92fbd8c746bb402993d792cba4252afa, type: 3}
   StatusManifest: {fileID: 4900000, guid: 9667b1e71c615d12a31380d99e1faab7, type: 3}
-  ChainFlash: {fileID: 8300000, guid: 1d7c0b016be955f18240f8559b3b32bc, type: 3}
   EffectWordCopy: {fileID: 4900000, guid: ff16c32da46b4a1c9633294ec6876bc8, type: 3}
+  ChainFlash: {fileID: 8300000, guid: 1d7c0b016be955f18240f8559b3b32bc, type: 3}
   EffectWordFont: {fileID: 11400000, guid: f88001289c690f945b4d49e8b3f4f9c6, type: 2}
+  LevelFont: {fileID: 11400000, guid: 0651fa256f580e9459deea743c0cadc0, type: 2}
   EffectWordOutline: {fileID: 2100000, guid: ff93be1716644241af5ecf1f6189cf6f, type: 2}
   StatusGlyphs:
   - {fileID: 21300000, guid: 52f2ab71e0845ea8a43a96ee5fbc3b47, type: 3}
@@ -87,17 +88,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 9b75e96114855016982838cd24fee111, type: 3}
   - {fileID: 21300000, guid: 8295dff8e8075f93b6f92102acc9da71, type: 3}
   - {fileID: 21300000, guid: 57f5a32a44a151028e125a0d822ce220, type: 3}
-  LevelDigits:
-  - {fileID: 21300000, guid: f06a0a266e65a7f47a2b5cab51cd5e16, type: 3}
-  - {fileID: 21300000, guid: f902d79899128bd438c8c685df775f07, type: 3}
-  - {fileID: 21300000, guid: 5bf9acc4b877ec74fa906169b4e266a1, type: 3}
-  - {fileID: 21300000, guid: 0fc48c9a10dec3a4dbd9c1f254bb0942, type: 3}
-  - {fileID: 21300000, guid: 54af6e4a13186e34cb1a962db0ed5760, type: 3}
-  - {fileID: 21300000, guid: f79645195716df74797b6447e1dda9c2, type: 3}
-  - {fileID: 21300000, guid: 9adbd90a34bb78748b341ba2a979bf08, type: 3}
-  - {fileID: 21300000, guid: 5e0766752782d3c46a647a31da845815, type: 3}
-  - {fileID: 21300000, guid: 1d702842098452c419f26b4ff18e74ce, type: 3}
-  - {fileID: 21300000, guid: d65faf8e110930645b4b084cc45300be, type: 3}
   StatusIconsPerRow: 3
   ShieldAura:
     source: effect/stse_protect.scsp
@@ -108,6 +98,7 @@ MonoBehaviour:
     pages:
     - {fileID: 2800000, guid: 079e32263340515792b0b1f256f6f625, type: 3}
     texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
   ShieldAuraEffect: {fileID: 4900000, guid: 40f8357c67fc598287984e38b2ffd213, type: 3}
@@ -120,6 +111,7 @@ MonoBehaviour:
     pages:
     - {fileID: 2800000, guid: 729b688489fa5b5081346d76a6610c16, type: 3}
     texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
   InvincibleAuraEffect: {fileID: 4900000, guid: f7af34dd497258c397fdb650eef9322a, type: 3}
@@ -132,6 +124,7 @@ MonoBehaviour:
     pages:
     - {fileID: 2800000, guid: 0352f97ff58c5135abe882381d023e5d, type: 3}
     texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
   StunStarsEffect: {fileID: 4900000, guid: 45be6f9c3791562688a9124d7414ea0f, type: 3}
@@ -144,6 +137,7 @@ MonoBehaviour:
     pages:
     - {fileID: 2800000, guid: df0a921cc6a456ae806fcd966f8b8ca9, type: 3}
     texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
   SleepSymbolsEffect: {fileID: 4900000, guid: 4ca6ae4b72485db482d03e6d86018df4, type: 3}
@@ -156,6 +150,7 @@ MonoBehaviour:
     pages:
     - {fileID: 2800000, guid: 91e0929a9d0c59b3bbe0a4a2a295f15d, type: 3}
     texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
   FrostbiteApplicationEffect: {fileID: 4900000, guid: f200737634b058a89aa3f5a042f92163, type: 3}

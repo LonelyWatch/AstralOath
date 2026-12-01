@@ -264,13 +264,13 @@ namespace AstralOath.Client.Tests
                     var template = art.heroes.Single(source => source.id == hero.templateId);
                     var basis = OwnedHeroStats.BaseStats(hero, template.growth, template.awakeningSteps);
                     var expected = OwnedHeroStats.CombatPower(basis, 0, 0).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    var glyphs = Enumerable.Range(0, 7).Select(i => row.Require<Image>("power" + i)).Where(glyph => glyph.enabled).ToArray();
-                    string actual = string.Concat(glyphs.Select(glyph => glyph.sprite.name.Substring("hero_lv_".Length)));
+                    var power=row.Require<GameText>("power");
+                    string actual=power.text;
                     Assert.That(actual, Is.EqualTo(expected), hero.instanceId);
                     observed.Add(actual);
-                    Assert.That(row.Require<Image>("rosterLevelFirst").enabled || row.Require<Image>("rosterLevelSecond").enabled ||
+                    Assert.That(row.Require<GameText>("rosterLevel").enabled ||
                         row.Require<Image>("rosterLevelMax").enabled, Is.False, "Level and MAX must not cover combat power.");
-                    Assert.That(glyphs.Last().rectTransform.anchorMax.x, Is.LessThanOrEqualTo(row.Require<Image>("element").rectTransform.anchorMin.x+.01f));
+                    Assert.That(power.font.material.shader.name,Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
                     Assert.That(row.Require<Image>("star0").sprite, Is.SameAs(hero.awakenings > 0 ? art.awakenedStar : art.star));
                 }
                 Assert.That(observed[0], Is.Not.EqualTo(observed[1]), "Same-level heroes have distinct combat power.");
@@ -438,7 +438,7 @@ namespace AstralOath.Client.Tests
                     Assert.That(row.Require<Image>("emptyGear" + slot).sprite.name, Is.EqualTo("cm_item_slot"));
                 Assert.That(row.Require<Image>("emptyArtifact").sprite.name, Is.EqualTo("cm_item_slot_arti"));
                 Assert.That(row.Require<Image>("emptyExclusive").sprite.name, Is.EqualTo("cm_item_slot_private"));
-                Assert.That(row.Require<Image>("bagLevelFirst").sprite.name, Is.EqualTo("hero_lv_1"));
+                Assert.That(row.Require<GameText>("bagLevel").text, Is.EqualTo("1"));
             }
             yield return Capture("inventory-bag-heroes", 1478, 720);
             yield return Capture("inventory-bag-heroes-16x9", 1920, 1080);
@@ -664,8 +664,9 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(roster,"growthInspectImprint");
             yield return Settled("imprintModal");
             Assert.That(growth.Require<GameObject>("imprintModal").activeInHierarchy,Is.True);
-            Assert.That(roster.Require<GameObject>("growthOverview").activeSelf,Is.False);
-            Assert.That(roster.Require<GameObject>("growthEquipmentHighlight").activeSelf,Is.True);
+            Assert.That(roster.Require<GameObject>("growthOverview").activeSelf,Is.True,
+                "The imprint explanation preserves the growth tab underneath it.");
+            Assert.That(roster.Require<GameObject>("growthEquipmentHighlight").activeSelf,Is.False);
             Assert.That(growth.Require<Image>("releaseMark").color.maxColorComponent,Is.LessThan(.65f));
             Assert.That(growth.Require<Image>("releaseStat0").sprite.name,Does.StartWith("cm_icon_stat_"));
             yield return Capture("02-imprint",2464,1200);
@@ -1299,6 +1300,9 @@ namespace AstralOath.Client.Tests
                 canvas.renderMode = priorMode;
                 canvas.worldCamera = priorCamera;
                 canvas.planeDistance = priorDistance;
+                // The following real pointer action must use the restored overlay
+                // geometry, not the previous off-screen camera's canvas dimensions.
+                Canvas.ForceUpdateCanvases();
                 RenderTexture.active = priorActive;
                 RenderTexture.ReleaseTemporary(target);
                 if(image)UnityEngine.Object.Destroy(image);

@@ -1,5 +1,17 @@
 # 变更与交接日志
 
+## 2026-12-01 R60 英雄页、启动与单文本数字修订
+
+按用户追加截图修正英雄入口默认装备页、两页签共享信息头和等级/上限/经验区；刻印只打开浮层、保持当前页签，面板内拦截点击，外侧区域负责关闭。技能源图透明边、可见尺寸与按钮间距按原布局实例覆盖，主提示卡由热更 InspectionPanel 对齐技能中心并共同避让关联卡；公共淡退与释放语义保留。主页菜单临时停用右侧导航组时，入口改用现有 BindBack 保持主页作用域监听，避免 X 关闭后只恢复音效而丢失导航。
+
+Editor-only 启动适配在普通交互 Play 临时选择 GameHome、本机现行 7852 服务并清理测试跳过/强制账号标志；原启动场景与进程环境跨 Domain Reload 保存，停止后按值所有权恢复。批处理测试保留显式设置，未改 Player AOT 启动分支。Editor 本地资源只执行实际检查，不伪造远端下载或加载远端 C#。
+
+共享等级徽标、宽卡等级/CP/速度、背包等级、主页 Rank、英雄总览及资料等级、战斗 HUD 和强化角标改为整串 GameText；原橙字 HeroLevelDigits 和白字 EquipmentEnhancementDigits 保存原图 RGBA、透明边与 advance，仅小徽标保留 D2，MAX 保留静态图，其他已有正确文本字体不变。撤掉当前 BitmapNumber 及逐位 Image 绑定要求，不以隐藏旧节点兼容新合同。
+
+严格透明 RT 实验保留了失败：原 TMP Bitmap 相比 UI/Default 在均匀样本把 alpha 128 写成 64；纯 UI/Default 未裁切 +15 样本覆盖框一致、mask 差异 0、最大 RGBA/alpha 差异 1，但 TMP 回退 SubMesh 缺 `_CullMode` 会报错，非 SDF 默认 padding 还会增加 1 像素透明 quad。最终新增 Common `SourceBitmapNumber.shader`，唯一 `UsePass UI/Default/Default` 只补 `_CullMode=0`、`_Padding=-1` 元数据；两字体材质就地迁至 `AstralOath/UI/SourceBitmapNumber`，保留原混合、PNG 描边、图集和 GUID，并为 SourceTextVariants 增加四个 UI 裁切组合。真实 Mask 与 RectMask2D 对照图像最大差均为 1 LSB，RectMask 的 alpha 127/128 边界有量化跨阈值差异，不称 raw mask 全为 0。包装材质整合回归状态见交付回执，不能将局部实验外推为完整页面或 Player 相符。Common 为 AOT，新 Show 签名、View 校验与绘制实现均已改变，必须构建新母包；当前待构建，未称已分发或 Player 已通过。
+
+源码位置、原片范围与取舍见[本轮计划](../plans/2026-12-01-hero-ui-entry-followup.md)；各轮红灯、修后回执、主/镜像资源同步、逐页截图和最终包状态统一见 [R60 交付记录](../delivery/2026-12-01-r60-ui-followup.md)，不把旧 R59 验收套用于本轮。
+
 ## 2026-12-01 R59 界面退回修订与原入口升级
 
 末次全帧审查继续修复刻印灰幕的黑/白失衡和花外圈提前收缩，未用既有 48 项绿灯覆盖这两项差异。新外圈相位断言先红（0.442 < 0.8），校准同一源动画后通过；完整修订回归 `final-revised-ui.xml` 再次 48/48。签名工具增加实际工程 `SourceRoot` 并通过完整签名、验签与错误工程拒绝回归。首候选仅资源构建成功、签名因磁盘不足失败，未分发；最终新候选的构建、签名、原生包验证按各自实际回执记账。

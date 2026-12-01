@@ -1,5 +1,13 @@
 # BattleScene
 
+## 2026-12-01 HUD 等级与通用技能提示
+
+头顶等级的 `BattleUnitLevelBadge` 每个实例只拥有一条 `Level value(GameText)`，不再为十位、个位创建 Image。字体由现有 `BattleUnitPresentationProfile.LevelFont` 资源字段显式传入；生成器注入 Common 的 `EquipmentEnhancementDigits.asset`，运行时不查 AssetDatabase 或猜资源地址。字号与字距保持源 26×34、53% 缩放和 8 源单位步距，一位数仍为 `1`，二位数中心保留原偏移。Show 只复用该文本；离场 Restore 先释放它，再移除 marker，并恢复原占位 Image 可见性。HP、伤害、状态回合、目标序号和倒计时保持各自原有实现。
+
+技能长按使用热更 `InspectionPanel` 复用公共主卡/关联卡，使主卡中心跟随技能中心并夹取安全区；松手立即禁用本次提示交互，视觉仍按公共淡退关闭。数字字体最终使用 Common `SourceBitmapNumber.shader`，唯一 UsePass 复用 UI/Default/Default，仅补 `_CullMode=0` / `_Padding=-1` 以满足 TMP 回退 SubMesh 与原透明 quad；不另写混合或描边程序。纯 UI/Default 未裁切 RT 对照的 mask 差异 0 只属于该实验；真实 Mask/RectMask2D 图像最大差为 1 LSB，RectMask 的 127/128 阈值边界不能称 raw mask 完全一致。包装 shader 的整合回归以交付回执为准，均不能替代 Player 验证。
+
+本轮 Common AOT 数字合同改变，需要新母包；当前待构建，不能沿用下文 R59 Windows 回执。参考与实现范围见[本轮计划](../../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)，实际图形/行为、截图差异与交付包状态见 [R60 交付记录](../../../../docs/delivery/2026-12-01-r60-ui-followup.md)。
+
 R59 签名包重新生成 `BattleResult` 和列预制以同步共用资源引用，保留原 GUID。完整图形回归再次核三页贡献、MVP 和长按退场；Windows 同一签名包的胜利、失败、NPC 开场战败及各三页统计均实际通过；[本轮报告](../../../../docs/delivery/2026-12-01-r59-ui-review.md) 保留首次签到探针失败和其复跑，未称平局已在本轮实机验证。
 
 竞技场和模拟战的战后统计窗统一使用 [WindowFade](../../Common/HotUI/WindowFade.cs)。11 月 28 日原片 05:03.418 开始显出空框，05:03.665 出现首列，05:04.199 时八列就位。R57 先用 0.20 秒显示面板，再从左向右每隔 0.045 秒引入一名参战英雄。每列的头像、计数和贡献条在自己的裁剪范围内用 0.22 秒展开。切换统计页签直接更新已展开的列。关窗在 0.20 秒内淡出，收回或离场会取消未完成的入列动画。[原片逐帧时间](../../../../.artifacts/r57-header-battle/open.jpg) · [R57 图形模式逐列入场](../../../../.artifacts/r57-header-battle/after/battle/statistics-columns-entering.png)

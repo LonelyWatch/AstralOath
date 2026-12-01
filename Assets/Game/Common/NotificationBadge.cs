@@ -12,7 +12,6 @@ namespace AstralOath.Client.Common
         internal Image MaximumPlate { get; private set; }
         internal RectTransform SourceGroup { get; private set; }
         internal AuthoredHeightLayout ScaleLayout { get; private set; }
-        internal BitmapNumber Number { get; private set; }
 
         internal NotificationBadge(BindingMap instance) => Attach(instance.gameObject);
         public NotificationBadge() { }
@@ -25,7 +24,6 @@ namespace AstralOath.Client.Common
             MaximumPlate = Bindings.Require<Image>("maximumPlate");
             SourceGroup = Bindings.Require<RectTransform>("sourceGroup");
             ScaleLayout = Bindings.Require<AuthoredHeightLayout>("scaleLayout");
-            Number = Bindings.Require<BitmapNumber>("number");
         }
     }
 }

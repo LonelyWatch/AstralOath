@@ -9,13 +9,18 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
-        private static TMP_FontAsset EnhancementBitmapDigits()
+        public static TMP_FontAsset EnhancementBitmapDigits() =>
+            BuildEnhancementBitmapDigits(Common + "Fonts/EquipmentEnhancementDigits.asset");
+
+        private static TMP_FontAsset BuildEnhancementBitmapDigits(string path)
         {
-            const string path = Common + "Fonts/EquipmentEnhancementDigits.asset";
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
             if (existing && existing.characterTable.Count >= 12 && existing.faceInfo.pointSize == 34 &&
-                existing.material.shader.name == "TextMeshPro/Bitmap Custom Atlas" &&
-                existing.characterLookupTable['+'].glyph.metrics.horizontalAdvance == 15) return existing;
+                existing.material && existing.characterLookupTable['+'].glyph.metrics.horizontalAdvance == 15)
+            {
+                UseSourceNumberShader(existing);
+                return existing;
+            }
             var atlas = new Texture2D(512, 64, TextureFormat.RGBA32, false) { name = "EquipmentEnhancementDigits Atlas", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             atlas.SetPixels32(new Color32[512 * 64]);
             var glyphs = new List<Glyph>();
@@ -58,13 +63,12 @@ namespace AstralOath.Editor
             }
             atlas.Apply(false, false);
             var fontAsset = existing ? existing : ScriptableObject.CreateInstance<TMP_FontAsset>();
+            var material = new Material(SourceNumberShader()) { name = "EquipmentEnhancementDigits Material", mainTexture = atlas };
+            fontAsset.material = material;
             if (existing)
                 foreach (var subasset in AssetDatabase.LoadAllAssetsAtPath(path))
                     if (subasset is Texture2D || subasset is Material) Object.DestroyImmediate(subasset, true);
             // An unset version makes TMP run its legacy upgrader, replacing the hand-authored tables.
-            var serialized = new SerializedObject(fontAsset);
-            serialized.FindProperty("m_Version").stringValue = "1.1.0";
-            serialized.ApplyModifiedPropertiesWithoutUndo();
             fontAsset.name = "EquipmentEnhancementDigits";
             fontAsset.faceInfo = new FaceInfo { familyName = "Epic Seven enhancement bitmap", styleName = "Original", pointSize = 34, scale = 1,
                 lineHeight = 34, ascentLine = 34, capLine = 30, meanLine = 24, baseline = 0, descentLine = 0,
@@ -75,15 +79,12 @@ namespace AstralOath.Editor
             fontAsset.characterTable.Clear();
             fontAsset.glyphTable.AddRange(glyphs);
             fontAsset.characterTable.AddRange(characters);
-            serialized.Update();
+            var serialized = new SerializedObject(fontAsset);
+            serialized.FindProperty("m_Version").stringValue = "1.1.0";
             serialized.FindProperty("m_AtlasWidth").intValue = 512;
             serialized.FindProperty("m_AtlasHeight").intValue = 64;
             serialized.FindProperty("m_AtlasRenderMode").intValue = (int)UnityEngine.TextCore.LowLevel.GlyphRenderMode.RASTER;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            var shader = Shader.Find("TextMeshPro/Bitmap Custom Atlas");
-            if (!shader) throw new InvalidDataException("The TMP bitmap shader is unavailable.");
-            var material = new Material(shader) { name = "EquipmentEnhancementDigits Material", mainTexture = atlas };
-            fontAsset.material = material;
             fontAsset.ReadFontAssetDefinition();
             if (!existing) AssetDatabase.CreateAsset(fontAsset, path);
             AssetDatabase.AddObjectToAsset(atlas, fontAsset);

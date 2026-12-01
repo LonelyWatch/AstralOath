@@ -94,16 +94,16 @@ namespace AstralOath.Editor
             }
             BuildRoundActionButton();
             BuildHeroSkillButton();
-            outer.Add(("overviewLevel",BuildOverviewLevel(overview)));
+            outer.Add(("overviewLevel",BuildOverviewLevel(detail)));
             Picture(overview,"Selected hero category",InventoryArt("_tap_select_blue"),0,.094f,.078f,.087f);
             Picture(overview,"Hero",RosterArt("icon_menu_hero"),.010f,.102f,.038f,.066f,true);
-            var xp = Picture(overview,"XP rail",GrowthArt("_progress_bg"),.071f,.323f,.17f,.014f);
+            var xp = Picture(detail,"XP rail",GrowthArt("_progress_bg"),.071f,.323f,.17f,.014f);
             var fill = Picture(xp.rectTransform,"Fill",GrowthArt("_progress_bar"),0,0,1,1);
             fill.color=new Color32(146,109,62,255);
             fill.type=Image.Type.Filled;
             fill.fillMethod=Image.FillMethod.Horizontal;
             outer.Add(("heroGrowthXpFill",fill));
-            outer.Add(("heroGrowthXp",Text(overview,"Experience",null,22,.07f,.307f,.171f,.048f,Color.white,TextAlignmentOptions.Center)));
+            outer.Add(("heroGrowthXp",Text(detail,"Experience",null,22,.07f,.307f,.171f,.048f,Color.white,TextAlignmentOptions.Center)));
             var imprint=Picture(detail,"Imprint formation",null,.071f,.371f,.043f,.070f,true);
             imprint.color=new Color32(87,87,87,255);
             outer.Add(("growthImprintIcon",imprint));
@@ -114,10 +114,37 @@ namespace AstralOath.Editor
             var inspect=Button(Area(detail,"Inspect imprint",.214f,.367f,.034f,.066f),CommonArt("_btn_small_black"),Color.white);
             Picture((RectTransform)inspect.transform,"Inspect",Art("cm_icon_etczoomer"),.16f,.16f,.68f,.68f,true).color=new Color32(144,144,144,255);
             outer.Add(("growthInspectImprint",inspect));
+            // The source's left-side coordinates scale with its 720-unit
+            // height, independently of the window's additional horizontal room.
+            var skillReference=Area(overview,"Hero skills reference",0,0,1,1);
+            skillReference.anchorMin=skillReference.anchorMax=new Vector2(0,.5f);
+            skillReference.pivot=new Vector2(0,.5f);
+            skillReference.sizeDelta=new Vector2(1280,720);
+            skillReference.anchoredPosition=Vector2.zero;
+            var skillReferenceFit=skillReference.gameObject.AddComponent<AspectRatioFitter>();
+            skillReferenceFit.aspectRatio=1280f/720f;
+            skillReferenceFit.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;
+            skillReference.anchorMin=Vector2.zero;
+            skillReference.anchorMax=Vector2.up;
+            skillReference.sizeDelta=new Vector2(skillReference.sizeDelta.x,0);
             for(int i=0;i<3;i++)
             {
-                var skill=Prefab(overview,"HeroSkillButton",.0765f+i*.0564f,.488f,.0475f,.095f).GetComponent<BindingMap>();
+                // unit_detail: .95 skill line, 88-unit attachment spacing;
+                // skill_icon: 80-unit root, 82x84 art at (43,35). The third
+                // attachment scales both axes by 1.07, the others only X.
+                float xScale=.95f*1.07f/1280f;
+                float yScale=.95f*(i==2?1.07f:1f)/720f;
+                float width=80*xScale,height=80*yScale;
+                float centerX=(74+2+(80+i*88)*.95f)/1280f;
+                // The 01:54 recorded painted centers share Y=646.7/1200;
+                // the runtime attachment's Y is not fully stored in the CSB.
+                float top=646.7f/1200f-yScale-height*.5f;
+                var skill=Prefab(skillReference,"HeroSkillButton",centerX-width*.5f,top,width,height).GetComponent<BindingMap>();
                 skill.name="Hero skill "+i;
+                PlaceSourceSkillArt(skill.Require<Image>("icon"),80,43,35,82,84);
+                // skill_icon.csb soul1: anchor(.33,.49), pos(69,13), scale .65.
+                PlaceSourceSkillArt(skill.Require<Image>("soul"),80,
+                    69+(.5f-.33f)*28*.65f,13+(.5f-.49f)*39*.65f,28*.65f,39*.65f);
                 outer.Add(("heroGrowthSkill"+i,skill.Require<GameButton>("button")));
                 outer.Add(("heroGrowthSkillArt"+i,skill.Require<Image>("icon")));
                 outer.Add(("heroGrowthSkillSoul"+i,skill.Require<Image>("soul")));
@@ -394,11 +421,14 @@ namespace AstralOath.Editor
                 var shared=slot.GetComponent<BindingMap>();
                 rows.Add(("skill"+i,shared.Require<GameButton>("button")));
                 var icon=shared.Require<Image>("icon");
-                Place(icon.rectTransform,.015f,.015f,.97f,.97f);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(icon.rectTransform);
+                // hud_skill.csb's 100-unit root deliberately offsets the art
+                // and each frame so their painted centers, not PNG boxes, align.
+                PlaceSourceSkillArt(icon,100,54,45,82*1.25f,84*1.25f);
                 rows.Add(("skillIcon"+i,icon));
-                Icon(slot,"skillRim"+i,-.03f,-.035f,1.06f,1.07f,copperRim);
-                var selection=Icon(slot,"skillSelection"+i,-.082f,-.094f,1.164f,1.188f,selectionArt);
+                var rim=Icon(slot,"skillRim"+i,0,0,1,1,copperRim);
+                PlaceSourceSkillArt(rim,100,50.5f,47.5f,104,107);
+                var selection=Icon(slot,"skillSelection"+i,0,0,1,1,selectionArt);
+                PlaceSourceSkillArt(selection,100,51,49,114,120);
                 selection.enabled=i==0;
                 var soul=shared.Require<Image>("soul");
                 rows.Add(("skillBurn"+i,soul));
@@ -609,6 +639,13 @@ namespace AstralOath.Editor
             close.KeepBrightnessOnPress=true;rows.Add(("closeImprint",close));
             var card=Area(modal,"Imprint effects",.247f,.079f,.506f,.838f);
             Paint(card,Art("renew_popup_bg_alpha"),Color.black,true,true);
+            // A face handler consumes bubbling clicks before they reach the backdrop.
+            // The shared panel controller suppresses brightness feedback on inset cards.
+            var faceBlocker=card.gameObject.AddComponent<GameButton>();
+            faceBlocker.targetGraphic=card.GetComponent<Image>();
+            faceBlocker.image.raycastTarget=true;
+            faceBlocker.transition=UnityEngine.UI.Selectable.Transition.None;
+            faceBlocker.FeedbackSound=GameUiFeedback.Sound.Silent;
             card=Area(card,"Imprint face",0,0,1,1);
             Paint(card,Art("renew_popup_bg_alpha"),Color.white,true,true);
             Text(card,"Title",GrowthText+"imprintTitle",37,.04f,.032f,.92f,.085f,alignment:TextAlignmentOptions.Center);

@@ -522,7 +522,7 @@ namespace AstralOath.Client.Tests
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 var choice = typeof(ArenaDraftBinder).GetNestedType("Choice", BindingFlags.NonPublic);
                 var item = Activator.CreateInstance(choice, flags, null,
-                    new object[] { card, art.LevelDigits, true, true, false, false, null, null }, null);
+                    new object[] { card, art, true, true, false, false, null }, null);
                 foreach (string id in new[] { "c1088", "c1001", "c1088" })
                 {
                     var hero = art.Heroes.Single(entry => entry.Id == id);

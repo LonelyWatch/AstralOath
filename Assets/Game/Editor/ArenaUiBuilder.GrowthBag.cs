@@ -95,7 +95,6 @@ namespace AstralOath.Editor
             foreach(var iconAsset in Load<AstralOath.Client.Home.MerurinAttendanceArt>(AttendanceArtPath).icons)
                 if(iconAsset && !art.Find(iconAsset.name)) Picture(art,iconAsset.name,iconAsset,0,0,1,1);
             for(int i=1;i<=5;i++) keys.Add(("quality"+i,Picture(art,"Grade"+i, InventoryArt("EquipmentEnhancement/_itembg_stuff_"+i),0,0,1,1)));
-            for(int i=0;i<10;i++) keys.Add(("digit"+i,Picture(art,"Digit"+i,CommonArt("EnhancementDigits/itxt_num"+i+"_b"),0,0,1,1)));
             foreach(string element in new[]{"fire","ice","wind","dark","light"})
                 keys.Add(("element."+element,Picture(art,element,TowerArt("game_hud_bar_"+element),0,0,1,1)));
             art.gameObject.SetActive(false);

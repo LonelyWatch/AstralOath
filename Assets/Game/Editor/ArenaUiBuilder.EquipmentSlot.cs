@@ -37,34 +37,16 @@ namespace AstralOath.Editor
             label.enableAutoSizing = false;
             label.overflowMode = TextOverflowModes.Overflow;
             label.alignment = TextAlignmentOptions.CenterGeoAligned;
+            label.richText = false;
+            // The source draws the overlapping plus and tens above later digits.
+            label.geometrySortingOrder = VertexSortingOrder.Reverse;
             label.enabled = false;
-            // The source CSB draws individual sprite numerals. Keep the old label only as a readback contract.
-            var numberRoot = Area(sourceGroup,"Original numeral sprites",0,0,0,0);
-            numberRoot.anchorMin = numberRoot.anchorMax = new Vector2(1,.5f);
-            numberRoot.pivot = new Vector2(.5f,.5f);
-            numberRoot.sizeDelta = Vector2.zero;
-            var prefix = Picture(numberRoot,"Prefix",Load<Sprite>(Common + "Textures/EnhancementDigits/itxt_numplus_b.png"),0,0,0,0,true);
-            var template = Picture(numberRoot,"Digit template",Load<Sprite>(Common + "Textures/EnhancementDigits/itxt_num0_b.png"),0,0,0,0,true);
-            template.gameObject.SetActive(false);
-            var number = numberRoot.gameObject.AddComponent<BitmapNumber>();
-            var numberSettings = new SerializedObject(number);
-            var digitSprites = numberSettings.FindProperty("digitSprites");
-            digitSprites.arraySize = 10;
-            for (int i = 0; i < 10; i++)
-                digitSprites.GetArrayElementAtIndex(i).objectReferenceValue = Load<Sprite>(Common + "Textures/EnhancementDigits/itxt_num" + i + "_b.png");
-            numberSettings.FindProperty("prefixSprite").objectReferenceValue = prefix.sprite;
-            numberSettings.FindProperty("prefixImage").objectReferenceValue = prefix;
-            numberSettings.FindProperty("digitTemplate").objectReferenceValue = template;
-            numberSettings.FindProperty("prefixAdvance").floatValue = 15;
-            numberSettings.FindProperty("digitAdvance").floatValue = 16;
-            numberSettings.ApplyModifiedPropertiesWithoutUndo();
-            numberRoot.gameObject.SetActive(false);
             var normalPlate = Picture(sourceGroup, "Normal enhancement plate", Load<Sprite>(Common + "Textures/_upgrade_num_orange.png"), 0, 0, 1, 1, true);
             var maximumPlate = Picture(sourceGroup, "Maximum enhancement plate", Load<Sprite>(Common + "Textures/_upgrade_num_red.png"), 0, 0, 1, 1, true);
             normalPlate.gameObject.SetActive(false);
             maximumPlate.gameObject.SetActive(false);
             Bind(badge, ("mark", mark), ("label", label), ("normalPlate", normalPlate), ("maximumPlate", maximumPlate),
-                ("sourceGroup",sourceGroup),("scaleLayout",scaleLayout),("number",number));
+                ("sourceGroup",sourceGroup),("scaleLayout",scaleLayout));
             Save(badge.gameObject, BadgePrefabPath);
             UIViewRegistry.ValidatePrefab<NotificationBadge>(Load<GameObject>(BadgePrefabPath));
 

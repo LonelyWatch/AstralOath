@@ -118,8 +118,6 @@ namespace AstralOath.Editor
             var library=Area(root,"Rank artwork",0,0,0,0);
             foreach(string rank in new[]{"bronze","silver","gold","master","challenger","champion","emperor","legend"})
                 keys.Add(("rank."+rank,Picture(library,rank,TowerArt("icon_pvp_sa_league_"+rank),0,0,1,1,true)));
-            for(int i=0;i<10;i++)
-                keys.Add(("digit."+i,Picture(library,"Level digit "+i,CommonArt("EnhancementDigits/itxt_num"+i+"_b"),0,0,1,1,true)));
             foreach(string element in new[]{"fire","ice","wind","dark","light"})
                 keys.Add(("element."+element,Picture(library,"Level "+element,TowerArt("game_hud_bar_"+element),0,0,1,1,true)));
             library.gameObject.SetActive(false);

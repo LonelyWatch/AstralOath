@@ -42,7 +42,6 @@ namespace AstralOath.Client.Arena
         public Texture2D[] ParticleTextures = Array.Empty<Texture2D>();
         public Hero[] Heroes = Array.Empty<Hero>();
         public Sprite[] ScoreDigits = Array.Empty<Sprite>();
-        public Sprite[] LevelDigits = Array.Empty<Sprite>();
         public Sprite GradeGold, GradeAwakened;
         public Sprite ActionGreen, ActionGreenPressed, ActionRed, ActionRedPressed;
     }

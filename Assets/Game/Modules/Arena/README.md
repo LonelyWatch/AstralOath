@@ -1,5 +1,11 @@
 # Arena
 
+## 2026-12-01 公共英雄数字与提示修订
+
+普通竞技场、首通阵容和两药候选共用的 `HeroLevelBadge` 改为 `value(GameText)` 与两参 `HeroLevelBadgeBinder.Show`；小徽标仍显示 `01`。模拟战队伍槽保留 levelRoot 外壳，用 `levelValue(GameText)` 显示原不补零的等级。模拟战宽卡的速度和持有英雄宽卡的战力分别使用公共卡的 speed/power 文本，保留原格式、透明边和布局步距，不再读取 speed0..2、power0..6 或数字 Image 库。两份位图字体材质使用 Common `SourceBitmapNumber`，只包装原 UI pass 并补 TMP 元数据；四个 UI 裁切变体由 SourceTextVariants 保留。MAX、星图、段位图标与倒计时演出不作数字字体替换。
+
+英雄详情、两药与战斗的技能提示由热更 `InspectionPanel` 复用 AOT 卡片排版，主卡竖向中心对齐技能中心，关联说明整体避让安全区。相关预制/生成器与运行时必须同批更新；Common AOT 合同改变要求新母包，不能向旧 R52 母包直接下发这组新预制。依据见[本轮计划](../../../../docs/plans/2026-12-01-hero-ui-entry-followup.md)，截图、失败/修后回执与新母包构建状态见 [R60 交付](../../../../docs/delivery/2026-12-01-r60-ui-followup.md)。当前新母包待构建，不称本轮 Player 已通过。
+
 R59 签名包再生成目录/编队预制以同步共用控件引用，继续使用原有 GUID。签名来源使用实际隔离编辑器工程；48 项完整图形回归含目录刷新、权威钱包和英雄列表，原 R52 入口已升级 R59，Windows 胜利、失败与开场战败实际通过，原生钱包与页内数字比对一致；[本轮回执与残差](../../../../docs/delivery/2026-12-01-r59-ui-review.md)。
 
 立绘合成着色器支持用两层有色渐变的原始透明度，还原 sRGB 前景。背包的两种灵药在人物材质上启用 `SOURCE_GAMMA_RAMPS`；竞技场选禁沿用现有材质。渐变贴图、颜色、位置均由使用它的窗口传入。[两药对照与像素测量](../Home/README.md#背包图鉴与签到的弹板交互)

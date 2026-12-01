@@ -108,14 +108,44 @@ namespace AstralOath.Editor
 
         private static void BuildBagFilterTabPrefab()
         {
-            var root = Root("BagFilterTab");
-            var button = Button(root,null,Color.clear);
-            var normal = BagImage(Area(root,"Icon",21f/75,18.5f/58,33f/75,33f/58),BagArt("cm_icon_all"),BagInactiveIcon);
-            var selected = BagImage(Area(root,"Selected",0,4f/58,1,54f/58),BagArt("_tap_select_blue2"),Color.white,true);
-            var lit = BagImage(Area(selected.rectTransform,"Icon",21f/75,14.5f/54,33f/75,33f/54),normal.sprite,Color.white);
-            Bind(root,("button",button),("icon",normal),("selected",selected),("selectedIcon",lit));
-            UIViewRegistry.ValidatePrefab<AstralOath.Client.Home.BagFilterTab>(root.gameObject);
-            Save(root.gameObject,BagFilterTabPath);
+            bool editing = AssetDatabase.LoadAssetAtPath<GameObject>(BagFilterTabPath);
+            // Consumers bind directly to these nested components. Editing the loaded
+            // prefab keeps their localIDs; replacing a new hierarchy makes Unity match
+            // the two same-named Icon objects ambiguously and can leave dangling refs.
+            var root = editing ? (RectTransform)PrefabUtility.LoadPrefabContents(BagFilterTabPath).transform : Root("BagFilterTab");
+            try
+            {
+                var map = editing ? root.GetComponent<BindingMap>() : null;
+                var button = editing ? map.Require<GameButton>("button") : Button(root, null, Color.clear);
+                var normal = editing ? map.Require<Image>("icon") : Area(root, "Icon", 0, 0, 1, 1).gameObject.AddComponent<Image>();
+                var selected = editing ? map.Require<Image>("selected") : Area(root, "Selected", 0, 0, 1, 1).gameObject.AddComponent<Image>();
+                var lit = editing ? map.Require<Image>("selectedIcon") : Area(selected.rectTransform, "Icon", 0, 0, 1, 1).gameObject.AddComponent<Image>();
+                Place(normal.rectTransform, 21f / 75, 18.5f / 58, 33f / 75, 33f / 58);
+                Place(selected.rectTransform, 0, 4f / 58, 1, 54f / 58);
+                Place(lit.rectTransform, 21f / 75, 14.5f / 54, 33f / 75, 33f / 54);
+                UpdateBagFilterImage(normal, BagArt("cm_icon_all"), BagInactiveIcon);
+                UpdateBagFilterImage(selected, BagArt("_tap_select_blue2"), Color.white, true);
+                UpdateBagFilterImage(lit, normal.sprite, Color.white);
+                Bind(root, ("button", button), ("icon", normal), ("selected", selected), ("selectedIcon", lit));
+                UIViewRegistry.ValidatePrefab<AstralOath.Client.Home.BagFilterTab>(root.gameObject);
+                if (!PrefabUtility.SaveAsPrefabAsset(root.gameObject, BagFilterTabPath))
+                    throw new System.IO.IOException("Unable to save " + BagFilterTabPath);
+            }
+            finally
+            {
+                if (editing) PrefabUtility.UnloadPrefabContents(root.gameObject);
+                else Object.DestroyImmediate(root.gameObject);
+            }
+        }
+
+        private static void UpdateBagFilterImage(Image image, Sprite sprite, Color color, bool sliced = false)
+        {
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            image.type = sliced && sprite && sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = !sliced;
+            image.pixelsPerUnitMultiplier = image.type == Image.Type.Sliced ? 2f / 3f : 1f;
         }
 
         private static BindingMap PlaceBagFilterTab(RectTransform parent,string name,int index,Sprite icon)
@@ -219,8 +249,8 @@ namespace AstralOath.Editor
             var element = BagImage(BagRowArea(row, "Hero element", 72, 24, 31, 31), null, Color.white);
             BagImage(BagRowArea(row, "Lv. sprite", 109, 26.8f, 27.52f, 19.2f),
                 DraftSprite("TeamBadges/hero_lv"), Color.white);
-            var firstDigit = BagImage(BagRowArea(row, "First level digit", 139, 26.8f, 13.44f, 19.2f), null, Color.white);
-            var secondDigit = BagImage(BagRowArea(row, "Second level digit", 151, 26.8f, 13.44f, 19.2f), null, Color.white);
+            var bagLevel=BitmapNumeralLabel(Text(BagRowArea(row,"Level value",139,26.8f,48,19.2f),
+                "Level",null,19.2f,0,0,1,1,Color.white),HeroLevelBitmapDigits(),55f/6f);
             var max = BagImage(BagRowArea(row, "Max level", 139, 26.8f, 39.04f, 19.2f),
                 BagArt("hero_lv_max"), Color.white);
             max.enabled = false;
@@ -228,15 +258,9 @@ namespace AstralOath.Editor
             var bindings = new List<(string Key, Object Target)>
             {
                 ("name", name), ("level", level), ("portrait", portrait), ("selection", selection),
-                ("element", element), ("role", role), ("bagLevelFirst", firstDigit), ("bagLevelSecond", secondDigit),
+                ("element", element), ("role", role), ("bagLevel", bagLevel),
                 ("bagLevelMax", max)
             };
-            for (int index = 0; index < 10; ++index)
-            {
-                var digit = BagImage(Area(hidden, "Level sprite " + index, 0, 0, 1, 1),
-                    DraftSprite("TeamBadges/hero_lv_" + index), Color.white);
-                bindings.Add(("bagLevelDigit" + index, digit));
-            }
             for (int index = 0; index < 6; ++index)
             {
                 var star = BagImage(BagRowArea(row, "Star " + index, 15 + 12.6f * index, 97, 18, 18), null, Color.white);
