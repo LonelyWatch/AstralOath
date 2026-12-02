@@ -1,5 +1,11 @@
 # 变更与交接日志
 
+## 2026-12-02 新筛选资源的实际导入配置封版
+
+源码aa81提交后，1509份Main/镜像输入检查发现91处差异：10 README及其缺失meta1、78张新PNG的TextureImporter语义、两Shared普通脚本meta GUID。按逐项SHA白名单将13项Main→镜像、78新PNG meta镜像→Main，保留全部Main GUID，用户原1496份meta及两字体/场景均不动。78图采用已实际截图回归的schema13、wrapU/V0（Repeat）、compression1/max2048/平台override配置，不冒称纯格式修订或改成未测无损配置。
+
+首轮执行复制13项及首张PNG后因回执字段名错误停止；修正脚本先接受且仅接受原值或精确已审目标值，重核GUID后完成91项，原日志及部分执行事实保留。两个Shared镜像GUID未被任何序列化对象引用，旧签名母包及其sources没有改写。原生与最终签名Hot60仍待执行，见[本轮交付状态](../Delivery/EntryUiReview.md)。
+
 ## 2026-12-02 ArchiveFeed 大文件流式核验
 
 真实新0.2.0母包种子59包含1,949,158,572字节ReplayArchive bundle，旧Feed的256MiB上限会在启动前拒绝。先保存实际种子拒绝与合法签名256MiB+17 sparse夹具失败，再将payload上限对齐既有8GiB合同；用128KiB块完整SHA验证和同句柄GET/HEAD/Range，保留元数据小上限、RSA/URL/签入路径/NoReparse和竞态保护。补校验后改写的小元数据回归，最终24/24；最终源码SHA256为`8988ca6a1181391fa5ba8728aaddf6883da041aff1395b8ce6d698de1fd92234`。
