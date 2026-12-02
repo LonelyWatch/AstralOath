@@ -31,7 +31,7 @@ namespace AstralOath.Client.Tests
         private sealed class Replies : IMailApi
         {
             public readonly List<MailLetter> inbox=new List<MailLetter>(),history=new List<MailLetter>();
-            public int writes; public long version=1;public TaskCompletionSource<MailLetter> readGate;
+            public int writes; public long version=1,flags=70,flagCap=5;public MailReward[] bulkRewards;public TaskCompletionSource<MailLetter> readGate;
             public Replies()
             {
                 for(int i=0;i<5;i++)
@@ -41,7 +41,7 @@ namespace AstralOath.Client.Tests
                     inbox.Add(new MailLetter{deliveryId=i.ToString(),letterType=gm?"gm":"standard",senderName=gm?"GM亚卡":"送货员梅露铃",senderIcon=gm?"npc1010_s":"npc1004_s",title=gift?"继承者，特别的礼物到啦":"继承者！午餐时间的礼物到啦",body="亲爱的继承者，请查收随信送来的礼物。\n<color=red>这是纯文本，不解释为标签。</color>",expiresAt=DateTimeOffset.UtcNow.AddDays(6).ToString("O"),deliveredAt=DateTimeOffset.UtcNow.ToString("O"),outcome="active",bulkEligible=!gm,attachments=new[]{reward},rewards=new[]{reward},presentation=gift?"gmGift":"item",cover=gift?"gm_gift":""});
                 }
             }
-            public MailSummary Summary()=>new MailSummary{version=version,effectiveCount=inbox.Count,capacity=100,serverUtc=DateTimeOffset.UtcNow.ToString("O"),energy=new MailEnergy{balance=2000+(5-inbox.Count)*50,naturalCap=360,revision=version},balances=new MailBalances{revision=version,gold=148608996,crystals=9098}};
+            public MailSummary Summary()=>new MailSummary{version=version,effectiveCount=inbox.Count,capacity=100,serverUtc=DateTimeOffset.UtcNow.ToString("O"),energy=new MailEnergy{balance=2000+(5-inbox.Count)*50,naturalCap=360,revision=version},balances=new MailBalances{revision=version,flags=flags,flagCap=flagCap,gold=148608996,crystals=9098}};
             public Task<MailSummary> SummaryAsync(CancellationToken token)=>Task.FromResult(Summary());
             public Task<MailPage> ListAsync(bool h,string c,CancellationToken token)=>Task.FromResult(new MailPage{items=(h?history:inbox).ToArray(),summary=Summary()});
             public Task<MailLetter> ReadAsync(string id,CancellationToken token)=>readGate?.Task??Task.FromResult(inbox.Concat(history).First(m=>m.deliveryId==id));
@@ -56,7 +56,7 @@ namespace AstralOath.Client.Tests
                 if(!inbox.Any(m=>r.deliveryIds.Contains(m.deliveryId)&&m.bulkEligible))return Task.FromException<MailClaimReceipt>(new MailRequestException(System.Net.HttpStatusCode.Conflict,"no_eligible_mail"));
                 writes++;var selected=inbox.Where(m=>r.deliveryIds.Contains(m.deliveryId)&&m.bulkEligible).ToArray();
                 foreach(var m in selected){inbox.Remove(m);m.outcome="claimed";m.historyAt=DateTimeOffset.UtcNow.ToString("O");history.Insert(0,m);}version++;
-                return Task.FromResult(new MailClaimReceipt{requestId=r.requestId,claimed=selected.Select(m=>m.deliveryId).ToArray(),rewards=new[]{new MailReward{name="行动力",icon="to_stamina",quantity=300}},summary=Summary(),presentation="bundle"});
+                return Task.FromResult(new MailClaimReceipt{requestId=r.requestId,claimed=selected.Select(m=>m.deliveryId).ToArray(),rewards=bulkRewards??new[]{new MailReward{name="行动力",icon="to_stamina",quantity=300}},summary=Summary(),presentation="bundle"});
             }
             public Task WatchAsync(Action<long> changed,CancellationToken token)=>Task.Delay(Timeout.Infinite,token);
             public void Dispose(){}
@@ -119,6 +119,42 @@ namespace AstralOath.Client.Tests
             page.Row("4");yield return new WaitForSecondsRealtime(.20f);page.Click("detailClaim");yield return null;Assert.That(session.Summary.effectiveCount,Is.Zero);Assert.That(page.Get<GameButton>("claimAll").interactable,Is.False);yield return Sequence(page.root,"single-bluebar");yield return Frame(page.root,"energy-empty0",1920,1080);
             page.Click("history");yield return null;Assert.That(api.history.Count,Is.EqualTo(5));page.Row("3");yield return new WaitForSecondsRealtime(.20f);page.Click("detailClaim");Assert.That(api.writes,Is.EqualTo(3));Assert.That(page.Get<GameText>("message").text,Is.EqualTo(MailLabels.Text("already")));yield return Frame(page.root,"history-gm-replay",1920,1080);
         }
+        [UnityTest,Timeout(40000)]
+        public IEnumerator CaptureCurrentMailWalletAndSixRewardSourceLayoutWithoutRealServiceWrites()
+        {
+            var api=new Replies{bulkRewards=new[]{
+                new MailReward{icon="charm_artifact_2",quantity=3},new MailReward{icon="to_covenant",quantity=5},
+                new MailReward{icon="to_stamina",quantity=2},new MailReward{icon="charm_artifact_3",quantity=10},
+                new MailReward{icon="to_crystal",quantity=20},new MailReward{icon="to_gold",quantity=100000}}};
+            using var session=new MailSession(api);using var page=new Page(session);
+            var repository=new DirectoryInfo(Application.dataPath);
+            while(repository!=null&&!global::System.IO.Directory.Exists(Path.Combine(repository.FullName,".git"))&&!global::System.IO.File.Exists(Path.Combine(repository.FullName,".git")))repository=repository.Parent;
+            Assert.That(repository,Is.Not.Null);
+            string folder=Path.Combine(repository.FullName,".artifacts/entry-filter-review/MailBagAfter");
+            const string environment="ASTRAL_MAIL_FOLLOW_CAPTURE";
+            string prior=Environment.GetEnvironmentVariable(environment);Environment.SetEnvironmentVariable(environment,folder);
+            try
+            {
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(page.Get<GameText>("flags").text,Does.Contain("70"));
+                yield return Frame(page.root,"05-mail-flags70",2464,1200,environment);
+                api.flags=3;api.flagCap=7;api.version++;
+                typeof(MailWindowBinder).GetMethod("OnSummary",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(page.binder,new object[]{api.Summary()});
+                Assert.That(page.Get<GameText>("flags").text,Does.Contain("/7"));
+                yield return Frame(page.root,"06-mail-flags3",2464,1200,environment);
+                page.Click("claimAll");page.Click("confirmOk");yield return new WaitForSecondsRealtime(.4f);
+                Assert.That(api.writes,Is.EqualTo(1),"This is one in-memory fixture receipt, not a real backend claim.");
+                var rows=Enumerable.Range(0,6).Select(i=>(RectTransform)page.Get<GameObject>("rewardTile"+i).transform).ToArray();
+                Assert.That(rows.Select(row=>row.anchoredPosition.x).Distinct().Count(),Is.EqualTo(3));
+                Assert.That(rows.Select(row=>row.anchoredPosition.y).Distinct().Count(),Is.EqualTo(2));
+                yield return Frame(page.root,"07-mail-six-rewards",2464,1200,environment);
+                global::System.IO.File.WriteAllText(Path.Combine(folder,"MailCaptureReceipt.json"),
+                    "{\"fixture\":\"in-memory actual MailWindow prefab and Binder\",\"realServiceWrites\":0,\"flagsBefore\":70,\"flagsAfter\":3,\"flagCapAfter\":7,\"rewards\":6,\"columns\":3,\"rows\":2}");
+            }
+            finally{Environment.SetEnvironmentVariable(environment,prior);}
+        }
+
         private static IEnumerator Sequence(GameObject root,string name)
         {
             string folder=Environment.GetEnvironmentVariable("ASTRAL_MAIL_CAPTURE_DIR");if(string.IsNullOrEmpty(folder))yield break;

@@ -313,7 +313,7 @@ namespace AstralOath.Client.BattleScene
 
         public void SetPaused(bool value)
         {
-            if (online != null || IsPaused == value) return;
+            if ((online != null && !online.IsReplay) || IsPaused == value) return;
             IsPaused = value;
             if (value) CloseInspection();
             lastClickedSkill = -1;

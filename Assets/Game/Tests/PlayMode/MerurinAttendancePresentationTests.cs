@@ -31,6 +31,89 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MerurinAttendancePresentationTests
     {
+        [UnityTest,Timeout(60000)]
+        public IEnumerator FirstInactiveCalendarOpenPlaysGreetingAndNewClaimAddsOnlyOneCue()
+        {
+            const string captureVariable="ASTRAL_ATTENDANCE_FOLLOW_CAPTURE";
+            var labels=JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/arena-zh-hans.json"))["rows"]
+                .ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
+            var locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>>{["zh"]=labels},"zh","ja","ja");
+            var root=new GameObject("CalendarFirstOpen",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+            var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=1;
+            var art=AssetDatabase.LoadAssetAtPath<MerurinAttendanceArt>("Assets/Game/Modules/Home/Res/Attendance/MerurinAttendanceArt.asset");
+            var provider=typeof(UiAudioPlayback).GetProperty("AcquireClipLease",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public);
+            var priorLease=(Func<AudioClip,Action>)provider.GetValue(null);
+            int greetings=0,claims=0,releases=0;
+            UiAudioPlayback.AcquireClipLease=clip=>
+            {
+                var old=priorLease?.Invoke(clip);
+                bool greeting=art.courierVoices.Contains(clip),claim=art.claimCues.Contains(clip);
+                if(greeting)greetings++;if(claim)claims++;
+                return ()=>{old?.Invoke();if(greeting||claim)releases++;};
+            };
+            var initial=Object.FindObjectsOfType<UiAudioPlayback>().ToHashSet();
+            var repository=new DirectoryInfo(Application.dataPath);
+            while(repository!=null&&!global::System.IO.Directory.Exists(Path.Combine(repository.FullName,".git"))&&!global::System.IO.File.Exists(Path.Combine(repository.FullName,".git")))repository=repository.Parent;
+            Assert.That(repository,Is.Not.Null);
+            string folder=Path.Combine(repository.FullName,".artifacts/entry-filter-review/PanelAfter");
+            string previousCapture=Environment.GetEnvironmentVariable(captureVariable);Environment.SetEnvironmentVariable(captureVariable,folder);
+            using var lifetime=new BindingScope(CancellationToken.None);BindingScope opening=null;
+            var calendar=new AttendanceCalendar{serviceDay="2026-12-02",canClaim=true,claimedDays=2,consecutiveDays=2,cycle=1,
+                rewards=Enumerable.Range(1,28).Select(day=>new AttendanceReward{day=day,itemId="bookmarks",icon="token_ticket_rare",quantity=10,rarity=3,name="Fixture",description="Fixture"}).ToArray()};
+            try
+            {
+                Assert.That(art.icons.All(icon=>icon),Is.True,"Regenerated source icons must be complete before testing caller audio.");
+                var registry=new UIViewRegistry();registry.Register<HomeWindow>();registry.Register<MerurinAttendance>();var assets=new Prefabs();
+                var home=registry.CreateAsync<HomeWindow>(assets,root.transform,lifetime).GetAwaiter().GetResult();
+                new HomeWindowBinder(home,locale,_=>Task.CompletedTask,_=>Task.CompletedTask,_=>Task.CompletedTask,null).OpenAsync(lifetime).GetAwaiter().GetResult();
+                opening=new BindingScope(lifetime.Token);
+                var first=registry.CreateAsync<MerurinAttendance>(assets,root.transform,opening).GetAwaiter().GetResult();
+                Assert.That(first.Root.activeSelf,Is.False,"The registry's real first open begins inactive.");
+                first.Root.GetComponent<BindingMap>().Require<AudioSource>("audio").mute=true;
+                new MerurinAttendanceBinder().Open(first,calendar,art,locale,opening,()=>{},(_,__,___)=>{},false);
+                Assert.That(greetings,Is.EqualTo(1),"The actual Binder must show the AudioSource owner before playing the first greeting.");
+                Assert.That(claims,Is.Zero,"A view of unclaimed data alone cannot invent a grant cue.");
+                yield return new WaitForSecondsRealtime(.35f);
+                yield return MailPresentationTests.Frame(root,"merurin-unclaimed",2464,1200,captureVariable);
+                opening.Dispose();opening=null;
+                yield return new WaitForSecondsRealtime(UiAudioPlayback.FadeSeconds+.15f);
+                Assert.That(releases,Is.EqualTo(1));
+                calendar.claimedDays=calendar.consecutiveDays=3;calendar.canClaim=false;
+                opening=new BindingScope(lifetime.Token);
+                var claimed=registry.CreateAsync<MerurinAttendance>(assets,root.transform,opening).GetAwaiter().GetResult();
+                claimed.Root.GetComponent<BindingMap>().Require<AudioSource>("audio").mute=true;
+                new MerurinAttendanceBinder().Open(claimed,calendar,art,locale,opening,()=>{},(_,__,___)=>{},true);
+                Assert.That(greetings,Is.EqualTo(2));Assert.That(claims,Is.EqualTo(1));
+                var map=claimed.Root.GetComponent<BindingMap>();var stamp=map.Require<BindingMap>("day3").Require<GameObject>("stamp");
+                float deadline=Time.realtimeSinceStartup+5;
+                while(!stamp.activeSelf&&Time.realtimeSinceStartup<deadline)yield return null;
+                Assert.That(stamp.activeSelf,Is.True);
+                yield return MailPresentationTests.Frame(root,"merurin-claim",2464,1200,captureVariable);
+                var effect=map.Require<MerurinClaimEffect>("claimEffect");
+                deadline=Time.realtimeSinceStartup+10;
+                while(effect.enabled&&Time.realtimeSinceStartup<deadline)yield return null;
+                Assert.That(effect.enabled,Is.False,"The stable claimed-state frame must follow the actual effect completion.");
+                yield return null;yield return null;
+                Assert.That(stamp.activeSelf,Is.True);
+                yield return MailPresentationTests.Frame(root,"merurin-claimed-stable",2464,1200,captureVariable);
+                opening.Dispose();opening=null;
+                yield return new WaitForSecondsRealtime(UiAudioPlayback.FadeSeconds+.15f);
+                Assert.That(releases,Is.EqualTo(3));
+                Assert.That(Object.FindObjectsOfType<UiAudioPlayback>().Where(value=>!initial.Contains(value)),Is.Empty);
+                global::System.IO.File.WriteAllText(Path.Combine(folder,"CalendarReceipt.json"),
+                    "{\"fixture\":\"actual registry and Binder with in-memory calendars\",\"realServiceWrites\":0,\"firstOpenGreeting\":1,\"claimCue\":1,\"released\":3,\"stableClaimedStateCaptured\":true,\"listeningVerified\":false}");
+            }
+            finally
+            {
+                opening?.Dispose();lifetime.Dispose();UiAudioPlayback.AcquireClipLease=priorLease;
+                Environment.SetEnvironmentVariable(captureVariable,previousCapture);
+                foreach(var audio in Object.FindObjectsOfType<UiAudioPlayback>().Where(value=>!initial.Contains(value)))Object.DestroyImmediate(audio.gameObject);
+                Object.DestroyImmediate(root);
+            }
+        }
+
         private sealed class Prefabs : IAssetService
         {
             public Task<T> LoadAsync<T>(string address,BindingScope scope) where T:Object

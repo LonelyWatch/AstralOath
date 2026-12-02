@@ -46,6 +46,8 @@ namespace AstralOath.Client.Bootstrap
             ReleaseVersion = version;
         }
         internal YooAssetService Assets { get; }
+        internal CurrentPresentation Presentation { get; private set; } = new CurrentPresentation("");
+        internal ReplayArchives ReplayArchives { get; private set; }
         internal long? ReleaseVersion { get; }
         internal bool RestartRequired { get; private set; }
         internal string PackageVersion => Assets.PackageVersion;
@@ -99,16 +101,36 @@ namespace AstralOath.Client.Bootstrap
                 throw new StartupContentUnavailableException("另一个客户端仍在检查或安装更新。请等它完成后再重试。", error);
             }
 
+            StartupContent content = null;
             try
             {
-                var content = await OpenVersionedAsync(baseline, storePath, journal, remote, manifest, signature,
+                content = await OpenVersionedAsync(baseline, storePath, journal, remote, manifest, signature,
                     key, lifetime, failedUpdate, approveDownload, downloadProgress);
                 if (content != null && !content.RestartRequired)
                 {
+                    if(!string.IsNullOrEmpty(content.Presentation.ArchiveId))
+                    {
+                        using var replayKey=RSA.Create();
+                        var replaySource=ConfigureSource(replayKey,baseline.requiresDownloadedContent,manifest,signature,key);
+                        string cache=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_CACHE");
+                        if(string.IsNullOrWhiteSpace(cache))
+                            cache=Path.Combine(Application.persistentDataPath,"ReplayCache");
+#if UNITY_STANDALONE_WIN
+                        if(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASTRAL_REPLAY_CACHE")) && Directory.Exists("D:/"))
+                            cache="D:/AstralOathData/ReplayCache";
+#endif
+                        content.ReplayArchives=new ReplayArchives(content.Assets,content.Presentation,storePath,baseline,
+                            replayKey.ExportParameters(false),cache,(int)FoundationProtocol.Version,SchemaVersion,replaySource.Item1);
+                    }
                     content.startupLease = lease;
                     lease = null;
                 }
                 return content;
+            }
+            catch
+            {
+                content?.Dispose();
+                throw;
             }
             finally { lease?.Dispose(); }
 #endif
@@ -311,7 +333,14 @@ namespace AstralOath.Client.Bootstrap
                 using var scope = new BindingScope(token);
                 code = await HotUpdateCodeLoader.PrepareAsync(assets, baseline, scope);
 #endif
-                return new StartupContent(assets, code, journal, release?.Version);
+                var content=new StartupContent(assets, code, journal, release?.Version);
+                if(release!=null && baseline!=null && File.Exists(Path.Combine(release.DirectoryPath,ReplayArchiveCheck.IdentityFile)))
+                {
+                    string id=ReplayArchiveCheck.ReadHint(Path.Combine(release.DirectoryPath,ReplayArchiveCheck.IdentityFile));
+                    var identity=ReplayArchiveCheck.ReadVerified(release,id,baseline,token);
+                    content.Presentation=new CurrentPresentation(identity.ArchiveId);
+                }
+                return content;
             }
             catch
             {
@@ -325,6 +354,7 @@ namespace AstralOath.Client.Bootstrap
             try
             {
                 code?.Dispose();
+                ReplayArchives?.Dispose();
                 Assets.Dispose();
             }
             finally { ReleaseStartupLease(); }

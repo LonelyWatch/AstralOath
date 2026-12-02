@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Client.Home;
 using AstralOath.Client.Shop;
 using UnityEngine;
@@ -35,10 +36,12 @@ namespace AstralOath.Client.FoundationDemo
             shopView = new HomePagePreparation.Resource<ShopWindow>(() => views.CreateAsync<ShopWindow>(assets,parent,lifetime));
             exchangeHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect=false, UseProxy=!endpoint.IsLoopback })
                 { MaxResponseContentBufferSize=512*1024 };
+            if(!string.IsNullOrEmpty(currentPresentation?.ArchiveId))
+                exchangeHttp.DefaultRequestHeaders.Add("X-Astral-Presentation",currentPresentation.ArchiveId);
             lifetime.Add(exchangeHttp.Dispose);
             home.OpenShop = ct => OpenArenaShop(ct,ShowHome);
             directory.OpenTower = OpenTower;
-            directory.OpenRecords = ct => ShowFeatureNoticeAsync(locale.Resolve("tower.record"),SocialLabels.Text("unavailable"),ct);
+            directory.OpenRecords = OpenBattleRecords;
         }
 
         private async Task OpenTower(CancellationToken request)
@@ -75,10 +78,11 @@ namespace AstralOath.Client.FoundationDemo
                     (n,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/selected/"+n,null,ct,HttpMethod.Put),AddSquad,
                     key=>ObserveSocial(key switch {
                         "more"=>OpenMore(scope.Token), "bag"=>OpenInventory(false,scope.Token),
-                        "help"=>ShowFeatureNoticeAsync(locale.Resolve("tower.title"),locale.Resolve("tower.formation_help"),scope.Token),
+                        "help"=>ShowHelpAsync("infounit1_6",scope.Token),
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
+                binder.OpenRecords = OpenBattleRecords;
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
                 return binder.OpenAsync(scope);
@@ -121,7 +125,7 @@ namespace AstralOath.Client.FoundationDemo
                     face(avatarId),face(opponentAvatar));
                 await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
-                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players);
+                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation);
                 returnToTower = true;
                 pending.Complete();
             }

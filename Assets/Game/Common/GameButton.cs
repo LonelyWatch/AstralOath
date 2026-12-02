@@ -154,7 +154,12 @@ namespace AstralOath.Client.Common
         public void Bind(BindingScope owner, Func<CancellationToken, Task> handler) =>
             Bind(owner, handler, retainWhileHidden: false);
 
-        private void Bind(BindingScope owner, Func<CancellationToken, Task> handler, bool retainWhileHidden)
+        // Some asynchronous actions change their own business availability
+        // (for example the last page). Re-evaluate it after the busy guard ends.
+        public void Bind(BindingScope owner, Func<CancellationToken, Task> handler, Func<bool> enabledAfter) =>
+            Bind(owner, handler, retainWhileHidden: false, enabledAfter: enabledAfter);
+
+        private void Bind(BindingScope owner, Func<CancellationToken, Task> handler, bool retainWhileHidden, Func<bool> enabledAfter = null)
         {
             Unbind();
             owner.Token.ThrowIfCancellationRequested();
@@ -181,7 +186,7 @@ namespace AstralOath.Client.Common
                 {
                     busy = false;
                     if (current == binding && button)
-                        button.interactable = wasInteractable;
+                        button.interactable = enabledAfter?.Invoke() ?? wasInteractable;
                 }
             }
 

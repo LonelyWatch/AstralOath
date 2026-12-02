@@ -38,6 +38,7 @@ namespace AstralOath.Client.FoundationDemo
         private readonly SummonApi summon;
         private readonly Uri endpoint;
         private readonly CancellationToken token;
+        private readonly CancellationTokenSource navigationWork;
         private string roomId, activeDraftId;
         private string returnedRoomId, returnedDraftId;
         private bool lostFocus;
@@ -81,7 +82,9 @@ namespace AstralOath.Client.FoundationDemo
                 equipment.InventoryChanged -= firstReads.ApplyEquipment;
                 equipment.InventoryUncertain -= firstReads.ReconcileEquipment;
             });
-            token = lifetime.Token;
+            navigationWork = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            lifetime.Add(navigationWork.Dispose);
+            token = navigationWork.Token;
             Application.focusChanged += OnFocusChanged;
             lifetime.Add(() => Application.focusChanged -= OnFocusChanged);
             windows = new WindowCoordinator(token);
@@ -133,6 +136,9 @@ namespace AstralOath.Client.FoundationDemo
             views.Register<HomeWindow>();
             views.Register<HomeMoreMenu>();
             views.Register<HeroInventory>();
+            views.Register<HelpPanel>();
+            views.Register<BattleRecords>();
+            views.Register<ReplayBar>();
             views.Register<SummonWindow>();
             views.Register<ArenaDirectory>();
             views.Register<ArenaCreateRoom>();
@@ -147,7 +153,10 @@ namespace AstralOath.Client.FoundationDemo
             context.Services.TryGet<GameAccountSession>(out var account);
             if (account == null && TowerBattleVerificationRequested && context.Services.Get<GameServerEndpoint>().Address.IsLoopback)
                 account = ReadTowerVerificationAccount();
-            var api = new ArenaApi(context.Services.Get<GameServerEndpoint>().Address, owner.Token, account);
+            if (account == null && ReplayCheckRequested && context.Services.Get<GameServerEndpoint>().Address.IsLoopback)
+                account = ReadReplayCheckAccount();
+            context.Services.TryGet<CurrentPresentation>(out var presentation);
+            var api = new ArenaApi(context.Services.Get<GameServerEndpoint>().Address, owner.Token, account, null, presentation);
             owner.Add(api.Dispose);
             string name = account?.DisplayName ?? Environment.GetEnvironmentVariable("ASTRAL_ARENA_PLAYER_NAME");
             if (string.IsNullOrWhiteSpace(name))
@@ -178,7 +187,11 @@ namespace AstralOath.Client.FoundationDemo
                 context.ViewRoot, locale, api, inventory, artifacts, equipment, summon, endpoint, name, display);
             navigation.InstallMail(Bearer);
             navigation.InstallSocial(Bearer, account);
+            navigation.currentPresentation=presentation;
             navigation.InstallTowerShop();
+            context.Services.TryGet<IReplayArchives>(out navigation.replayArchives);
+            navigation.InstallReplayLifecycle();
+            context.Services.AddBorrowed<IAppShutdown>(navigation);
             if (MailVerificationRequested) navigation.ConfigureMailVerification(Bearer);
             if (EquipmentPlayerSmoke.EnhancementRequested || EquipmentPlayerSmoke.GrowthRequested)
                 navigation.equipmentSmokeBearer = Bearer;
@@ -307,6 +320,7 @@ namespace AstralOath.Client.FoundationDemo
             await ShowPageWithMail(scope =>
             {
                 var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, art, artifactArt, presentation, featuredLoop, locale, ShowHome, () => chatSession?.Channel ?? 1);
+                binder.OpenHelp=ct=>ShowHelpAsync("infogach_1",ct);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
@@ -339,6 +353,8 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var binder = new HeroInventoryBinder(view, art, locale, firstReads.ReadHeroesAsync, ShowHome,
                     artifactArt, artifacts, firstReads.ReadArtifactsAsync, portraits, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory);
+                helpShortcut=()=>binder.HelpShortcut;
+                scope.Add(()=>helpShortcut=null);
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                 scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
@@ -399,6 +415,12 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task ReturnFromBattleAsync()
         {
+            if (replayStopping || replayLaunch != null && !replayLaunch.IsCompleted) return;
+            if (returnToRecords && !token.IsCancellationRequested)
+            {
+                await OpenBattleRecords(token);
+                return;
+            }
             if (returnToTower && !token.IsCancellationRequested)
             {
                 returnToTower=false;

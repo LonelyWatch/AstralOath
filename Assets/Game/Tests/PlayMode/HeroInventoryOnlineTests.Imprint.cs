@@ -48,6 +48,18 @@ namespace AstralOath.Client.Tests
             level.GetComponent<RectTransform>().GetWorldCorners(corners);
             var prior=corners.ToArray();
             ClickVisibleCenter(page,"growthHeroTab");
+            var zoomFrames=new Dictionary<string,Texture2D>();
+            float zoomStarted=Time.realtimeSinceStartup;
+            try
+            {
+                foreach(int milliseconds in new[]{0,100,200,400})
+                {
+                    while(Time.realtimeSinceStartup-zoomStarted<milliseconds/1000f)yield return null;
+                    yield return Capture("tab-zoom-"+milliseconds,2464,1200,zoomFrames);
+                }
+                foreach(var frame in zoomFrames)System.IO.File.WriteAllBytes(frame.Key,frame.Value.EncodeToPNG());
+            }
+            finally{foreach(var frame in zoomFrames.Values)UnityEngine.Object.Destroy(frame);}
             Canvas.ForceUpdateCanvases();
             Assert.That(progress.gameObject.activeInHierarchy,Is.True);
             Assert.That(progress.text,Is.EqualTo(before));

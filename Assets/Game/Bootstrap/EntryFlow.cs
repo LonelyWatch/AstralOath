@@ -110,12 +110,9 @@ namespace AstralOath.Client.Bootstrap
                             return default;
                         }
 
-                        if (!guestEntry)
-                        {
-                            using var display = new BindingScope(lifetime);
-                            var background = await ReadThemeAsync(content, display);
-                            await screen.WaitForStartAsync(background, lifetime);
-                        }
+                        using var display = new BindingScope(lifetime);
+                        var background = await ReadThemeAsync(content, display);
+                        await screen.WaitForStartAsync(background, lifetime);
                         return (content, session);
                     }
                     catch

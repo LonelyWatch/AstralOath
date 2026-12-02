@@ -235,6 +235,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Common/Res/Prefab/RewardNotice.prefab
+        CollectorGUID: c7b00b448cc93d4448935eda517206ce
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
       - CollectPath: Assets/Game/Common/Res/Prefab/SingleItemReward.prefab
         CollectorGUID: 47c4d496a5068174baae45f7d2a0e784
         CollectorType: 0
@@ -277,6 +285,46 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/Game/Modules/Home/Res/Attendance/MerurinAttendanceArt.asset
         CollectorGUID: 4754ad5d68172264181da1ddf75f127a
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/HelpPanel.prefab
+        CollectorGUID: 31850b716737a604da878762ace8cda3
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Configs/HelpCatalog.json
+        CollectorGUID: 03793d731dd45ea6bf4ce08731d02f35
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab
+        CollectorGUID: fdc2c4f2bbbfc154b874d49cec45e164
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Arena/Configs/BattleRecordText.json
+        CollectorGUID: 6894c3a10b22443d814e93d0a9660e6f
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab
+        CollectorGUID: 78a5eb85496513a4ea18df99f6ed678a
         CollectorType: 0
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackDirectory
@@ -379,6 +427,27 @@ MonoBehaviour:
         AddressRuleName: UiAudioClipAddress
         PackRuleName: PackDirectory
         FilterRuleName: UiAudioClipFilter
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Sounds/Attendance
+        CollectorGUID: 7b5afddbb54e4fe790460df2902e5e4e
+        CollectorType: 0
+        AddressRuleName: UiAudioClipAddress
+        PackRuleName: PackDirectory
+        FilterRuleName: UiAudioClipFilter
+        AssetTags: 
+        UserData: 
+    - GroupName: HelpPages
+      GroupDesc: 
+      AssetTags: 
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/Game/Modules/Home/Res/Help/Pages
+        CollectorGUID: 482eae6668ee43149856cef8470d7ee4
+        CollectorType: 0
+        AddressRuleName: HelpImageRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
   - PackageName: CharacterLab

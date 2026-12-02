@@ -2,6 +2,8 @@ using System.Data;
 using System.Globalization;
 using System.Text.Json;
 using AstralOath.Server.Battle;
+using AstralOath.Server.BattleRecords;
+using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
 using AstralOath.Shared.Battle;
 using MySqlConnector;
@@ -19,6 +21,7 @@ internal sealed partial class ArenaStore
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         var room = await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
         if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
         var draft = await LoadDraft(connection, transaction, id, token);
@@ -69,6 +72,7 @@ internal sealed partial class ArenaStore
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         var room = await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
         var draft = await LoadDraft(connection, transaction, id, token);
         await RequireIdleDraft(connection, transaction, draft, catalog, token);
@@ -138,6 +142,7 @@ internal sealed partial class ArenaStore
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         var room = await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
         var current = await LoadDraft(connection, transaction, id, token);
         if (current?.StartRequestId == key && current.Host.Player.Id == player.Id)
@@ -157,6 +162,7 @@ internal sealed partial class ArenaStore
         var draft = new ArenaDraft
         {
             Id = Guid.NewGuid().ToString("N"), RoomId = id, StartRequestId = key,
+            PresentationArchiveId = catalog.PresentationArchiveId,
             PrebanCount = room.PrebanCount, FirstPick = room.FirstPick, BanProtection = room.BanProtection,
             ContentHash = catalog.ContentHash, BattleRulesVersion = BattlePreviewFactory.RulesVersion,
             Seed = ArenaBattleCatalog.NewSeed(),
@@ -164,7 +170,6 @@ internal sealed partial class ArenaStore
             Host = new ArenaDraftSeat { Player = player }, Guest = new ArenaDraftSeat { Player = opponent }
         };
         draft.ResetDeadline(DateTimeOffset.UtcNow);
-        if (current != null)
         {
             using var remove = Command(connection, transaction, "DELETE FROM arena_room_draft WHERE room_id = @room;", ("@room", id));
             await remove.ExecuteNonQueryAsync(token);
@@ -187,6 +192,7 @@ internal sealed partial class ArenaStore
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         var draft = await LoadDraft(connection, transaction, id, token);
         if (draft is not null)
         {
@@ -205,6 +211,7 @@ internal sealed partial class ArenaStore
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         var draft = await LoadDraft(connection, transaction, id, token) ?? throw new ArenaProblem(404, "draft_not_found");
         _ = draft.SideOf(player);
         await AdvanceExpiredDraft(connection, transaction, draft, catalog, token);
@@ -229,6 +236,7 @@ internal sealed partial class ArenaStore
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         var draft = await LoadDraft(connection, transaction, id, token) ?? throw new ArenaProblem(404, "draft_not_found");
         _ = draft.SideOf(player);
         await AdvanceExpiredDraft(connection, transaction, draft, catalog, token);
@@ -244,8 +252,12 @@ internal sealed partial class ArenaStore
         if (changed)
         {
             if (previousPhase != "battle" && draft.Phase == "battle")
-                SynchronizeClock(draft, catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation).Read(0).Snapshot,
+            {
+                var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation);
+                SynchronizeClock(draft, opening.Read(0).Snapshot,
                     catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);
+            }
             await SaveDraft(connection, transaction, draft, token);
             await AuditRoom(connection, transaction, "arena.draft." + request.Kind, player, id, token);
             if (previousPhase != "battle" && draft.Phase == "battle")
@@ -261,7 +273,7 @@ internal sealed partial class ArenaStore
     {
         await using var connection = await Open(token);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
-        var draft = await RequireBattle(connection, transaction, id, player, token);
+        var draft = await RequireBattle(connection, transaction, id, player, catalog, token);
         using var latest = Command(connection, transaction, """
             SELECT COALESCE(MAX(sequence), 0) FROM arena_battle_command WHERE draft_id = @draft;
             """, ("@draft", draft.Id));
@@ -284,7 +296,7 @@ internal sealed partial class ArenaStore
     {
         await using var connection = await Open(token);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
-        var draft = await RequireBattle(connection, transaction, id, player, token);
+        var draft = await RequireBattle(connection, transaction, id, player, catalog, token);
         if (request.BattleId != draft.Id) throw new ArenaProblem(409, "battle_changed");
         var room = await LoadBattle(connection, transaction, draft, catalog, token);
         BattleSide side = draft.SideOf(player) == "host" ? BattleSide.Ally : BattleSide.Enemy;
@@ -294,9 +306,14 @@ internal sealed partial class ArenaStore
         room = await AdvanceBattleClock(connection, transaction, draft, room, catalog, token);
         // Readiness starts the decision clock. The acting player may submit a validated
         // choice while the other client is still presenting the preceding action.
+        long recordedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var reply = room.Submit(side, request) ?? throw new ArenaProblem(403, "battle_wrong_seat");
         if (reply.Status == BattleCommandStatus.Accepted)
         {
+            await BattleRecordStore.Append(connection, transaction, draft.Id, side, request,
+                draft.BattleClock?.DecisionElapsed(side == BattleSide.Ally, recordedAt) ?? 0,
+                draft.BattleClock?.TotalElapsed(recordedAt) ?? 0, false,
+                new BattlePreviewUpdate(catalog.ContentHash, reply.Snapshot, false, reply.Events), token);
             await StoreBattleCommand(connection, transaction, draft.Id, side, request, token);
             SynchronizeClock(draft, reply.Snapshot, catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             await SaveDraft(connection, transaction, draft, token);
@@ -314,10 +331,11 @@ internal sealed partial class ArenaStore
     }
 
     private async Task<ArenaDraft> RequireBattle(MySqlConnection connection, MySqlTransaction transaction, string id,
-        ArenaPlayer player, CancellationToken token)
+        ArenaPlayer player, ArenaBattleCatalog catalog, CancellationToken token)
     {
         await LockActiveRoom(connection, transaction, id, token);
         await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         var draft = await LoadDraft(connection, transaction, id, token) ?? throw new ArenaProblem(404, "draft_not_found");
         _ = draft.SideOf(player);
         return draft.Phase == "battle" ? draft : throw new ArenaProblem(409, "battle_not_started");
@@ -329,6 +347,7 @@ internal sealed partial class ArenaStore
         if (draft.ContentHash != catalog.ContentHash || draft.BattleRulesVersion != BattlePreviewFactory.RulesVersion)
             throw new ArenaProblem(409, "battle_content_mismatch");
         var room = catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation);
+        await EnsureBattleRecord(connection, transaction, draft, catalog, room, token);
         using var command = Command(connection, transaction, """
             SELECT side, payload FROM arena_battle_command WHERE draft_id = @draft ORDER BY sequence;
             """, ("@draft", draft.Id));
@@ -346,6 +365,20 @@ internal sealed partial class ArenaStore
         return room;
     }
 
+    private static async Task EnsureBattleRecord(MySqlConnection db, MySqlTransaction tx, ArenaDraft draft,
+        ArenaBattleCatalog catalog, BattlePreviewRoom room, CancellationToken ct)
+    {
+        if(await BattleRecordStore.Exists(db,tx,draft.Id,ct))return;
+        using var old = Command(db,tx,"SELECT COUNT(*) FROM arena_battle_command WHERE draft_id=@draft",("@draft",draft.Id));
+        if(Convert.ToInt64(await old.ExecuteScalarAsync(ct))!=0)return;
+        var metadata=BattleRecordStore.Metadata(draft.Seed,catalog.ContentHash,draft.BattleRulesVersion,
+            new RecordSeat(draft.Host.Player.DisplayName,draft.Host.Player.AvatarId),
+            new RecordSeat(draft.Guest.Player.DisplayName,draft.Guest.Player.AvatarId),
+            new{host=draft.Host.Formation,guest=draft.Guest.Formation},draft.PresentationArchiveId);
+        await BattleRecordStore.Begin(db,tx,draft.Id,EntryEndpoints.RealmId,"arena",draft.Host.Player.Id,
+            draft.Guest.Player.Id,metadata,room.Read(0),ct);
+    }
+
     private static async Task RequireIdleDraft(MySqlConnection connection, MySqlTransaction transaction, ArenaDraft? draft,
         ArenaBattleCatalog catalog, CancellationToken token)
     {
@@ -359,7 +392,17 @@ internal sealed partial class ArenaStore
         CancellationToken token)
     {
         using var lookup = Command(connection, transaction, "SELECT state FROM arena_room_draft WHERE room_id = @room;", ("@room", id));
-        return await lookup.ExecuteScalarAsync(token) is string stored ? JsonSerializer.Deserialize<ArenaDraft>(stored) : null;
+        if (await lookup.ExecuteScalarAsync(token) is not string stored) return null;
+        using var json = JsonDocument.Parse(stored);
+        return json.RootElement.TryGetProperty("Id", out _) ? JsonSerializer.Deserialize<ArenaDraft>(stored) : null;
+    }
+
+    private static async Task RequirePresentation(MySqlConnection db, MySqlTransaction tx, string room,
+        string known, CancellationToken ct)
+    {
+        using var read = Command(db, tx, "SELECT JSON_UNQUOTE(JSON_EXTRACT(state,'$.PresentationArchiveId')) FROM arena_room_draft WHERE room_id=@room", ("@room",room));
+        var saved = await read.ExecuteScalarAsync(ct) as string;
+        PresentationGate.RequireClient(known, saved);
     }
 
     private static async Task SaveDraft(MySqlConnection connection, MySqlTransaction transaction, ArenaDraft draft, CancellationToken token)
@@ -374,8 +417,12 @@ internal sealed partial class ArenaStore
     {
         if (draft.AdvanceExpired(catalog, DateTimeOffset.UtcNow) == 0) return;
         if (draft.Phase == "battle")
-            SynchronizeClock(draft, catalog.Start(draft.Id, draft.Seed, draft.Host.Formation, draft.Guest.Formation).Read(0).Snapshot,
+        {
+            var opening=catalog.Start(draft.Id,draft.Seed,draft.Host.Formation,draft.Guest.Formation);
+            SynchronizeClock(draft, opening.Read(0).Snapshot,
                 catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);
+        }
         await SaveDraft(connection, transaction, draft, token);
         await OperationAudit.Record(connection, transaction, draft.Phase == "battle" ? "arena.battle.start_timeout" : "arena.draft.timeout",
             "server", "arena", "arena_room", draft.RoomId, null, token);

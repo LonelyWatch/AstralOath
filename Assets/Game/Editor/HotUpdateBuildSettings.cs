@@ -23,7 +23,7 @@ namespace AstralOath.Editor
         public string baselineId = "";
         [NonSerialized] public string expectedBaselineId;
         public string baselinePath = "";
-        public string appVersion = "0.1.0";
+        public string appVersion = PlayerSettings.bundleVersion;
         public int androidVersionCode = 1;
         public long contentVersion = 1;
         public string outputRoot = ".artifacts/builds";
@@ -36,9 +36,14 @@ namespace AstralOath.Editor
         public bool development;
         public bool developmentHttp;
 
-        internal static HotUpdateBuildSettings LoadLocal() => File.Exists(SettingsPath)
-            ? JsonUtility.FromJson<HotUpdateBuildSettings>(File.ReadAllText(SettingsPath))
-            : new HotUpdateBuildSettings();
+        internal static HotUpdateBuildSettings LoadLocal()
+        {
+            var settings=File.Exists(SettingsPath)
+                ? JsonUtility.FromJson<HotUpdateBuildSettings>(File.ReadAllText(SettingsPath))
+                : new HotUpdateBuildSettings();
+            settings.appVersion=PlayerSettings.bundleVersion;
+            return settings;
+        }
 
         internal static HotUpdateBuildSettings Load()
         {
@@ -66,6 +71,9 @@ namespace AstralOath.Editor
 
         internal void Save()
         {
+            if(!Version.TryParse(appVersion,out _))
+                throw new BuildFailedException("应用版本必须是有效版本号。");
+            PlayerSettings.bundleVersion=appVersion;
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath));
             File.WriteAllText(SettingsPath, JsonUtility.ToJson(this, true));
         }

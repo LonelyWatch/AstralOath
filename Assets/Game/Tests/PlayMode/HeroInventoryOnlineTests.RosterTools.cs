@@ -145,6 +145,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 var page = view.Root.GetComponent<BindingMap>();
                 var tools = page.Require<BindingMap>("rosterTools");
+                var filters = tools.Require<GameObject>("filters").GetComponent<BindingMap>();
                 Assert.That(VisibleStarCount(page), Is.EqualTo(4));
                 Assert.That(page.Require<GameText>("heroSetLabel0").text, Is.EqualTo(locale.Resolve("home.gear.criticalSet")));
                 Assert.That(page.Require<GameText>("heroSetLabel1").text, Is.EqualTo(locale.Resolve("home.gear.criticalSet")));
@@ -153,17 +154,20 @@ namespace AstralOath.Client.Tests
                 ClickRosterControl(page, "rosterFilterButton");
                 Assert.That(tools.Require<GameObject>("filters").activeSelf, Is.True);
                 yield return null;
-                ClickRosterControl(tools, "sort_acquired");
+                ClickRosterControl(filters, "sort_acquired");
                 yield return Capture("hero-roster-filter",1478,720);
                 Assert.That(VisibleStarCount(page), Is.EqualTo(4), "Reordering must preserve the selected copy.");
                 var rows = VisibleRows(page,"rosterScroll");
                 Assert.That(rows.OrderBy(t => -((RectTransform)t.transform).anchoredPosition.y).First().name, Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("new")));
-                ClickRosterControl(tools,"element_ice");
+                var elements=filters.Require<BindingMap>("element").Require<RectTransform>("options");
+                var classes=filters.Require<BindingMap>("class").Require<RectTransform>("options");
+                ClickRosterControl(elements.Find(global::AstralOath.Client.Core.NodeLabel.Path("ice")).GetComponent<BindingMap>(),"button");
                 Assert.That(VisibleRows(page,"rosterScroll").Length, Is.EqualTo(1));
                 Assert.That(page.Require<GameText>("heroSetLabel0").text, Is.EqualTo(locale.Resolve("home.hero_inventory.roster_no_set")));
-                ClickRosterControl(tools,"role_knight");
+                ClickRosterControl(classes.Find(global::AstralOath.Client.Core.NodeLabel.Path("knight")).GetComponent<BindingMap>(),"button");
                 Assert.That(VisibleRows(page,"rosterScroll"), Is.Empty);
-                ClickRosterControl(tools,"reset");
+                ClickRosterControl(elements.Find(global::AstralOath.Client.Core.NodeLabel.Path("all")).GetComponent<BindingMap>(),"button");
+                ClickRosterControl(classes.Find(global::AstralOath.Client.Core.NodeLabel.Path("all")).GetComponent<BindingMap>(),"button");
                 Assert.That(VisibleStarCount(page), Is.EqualTo(4), "Restoring the query restores the originally selected copy.");
                 page.Require<GameButton>("back").onClick.Invoke();
                 yield return Wait(() => !tools.Require<GameObject>("filters").activeSelf,

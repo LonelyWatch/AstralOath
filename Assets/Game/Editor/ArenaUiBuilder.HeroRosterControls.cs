@@ -26,7 +26,7 @@ namespace AstralOath.Editor
             bindings.RemoveAll(entry => entry.Key == "gearSets" || entry.Key.StartsWith("heroSet")
                 || entry.Key == "heroIdentityShade" || entry.Key == "rosterTools" || entry.Key == "rosterFilterButton"
                 || entry.Key == "rosterSearchButton" || entry.Key == "rosterSearchCaption" || entry.Key == "rosterSortCaption" || entry.Key == "search"
-                || entry.Key == "searchHint");
+                || entry.Key == "searchHint" || entry.Key == "rosterPowerIcon");
             foreach (var name in new[] { "No set icon", "No equipment set", "Active equipment sets", "Hero identity shade" })
                 Remove(detail, name);
             foreach (var name in new[] { "Search heroes", "Sorting icon", "Sort caption", "Open search", "Filter roster" })
@@ -62,15 +62,6 @@ namespace AstralOath.Editor
                 stat.fontSharedMaterial = readingInk;
                 stat.color = new Color32(219, 227, 238, 255);
             }
-            foreach (var key in new[] { "roster_manage_equipment", "roster_auto_equip", "roster_remove_all" })
-            {
-                var action = detail.Find(global::AstralOath.Client.Core.NodeLabel.Path(key));
-                var label = action.Find(global::AstralOath.Client.Core.NodeLabel.Path("Action caption")).GetComponent<GameText>();
-                Remove(action, "Caption backing");
-                Place(label.rectTransform, -.13f, .940f, 1.26f, .35f);
-                label.fontSize = 23;
-                label.fontSharedMaterial = readingInk;
-            }
             var inspect = detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Inspect equipment")).GetComponent<Image>();
             inspect.type = Image.Type.Sliced;
             inspect.preserveAspect = false;
@@ -97,39 +88,16 @@ namespace AstralOath.Editor
             Picture((RectTransform)filter.transform, "Filter icon", Art("_sorting2"), .06f, .18f, .22f, .64f, true);
             var caption = Text((RectTransform)filter.transform, "Sort caption", InventoryPrefix + "roster_sort_level", 24,
                 .29f, .03f, .66f, .94f, alignment: TextAlignmentOptions.Center);
+            var power=Picture((RectTransform)filter.transform,"SortPowerIcon",FilterSprite("FilterCombat"),.78f,.15f,.18f,.70f,true);
+            power.enabled=false;
             bindings.Add(("rosterSortCaption", caption));
+            bindings.Add(("rosterPowerIcon",power));
             bindings.Add(("rosterSearchButton", searchButton));
             bindings.Add(("rosterSearchCaption", searchCaption));
             bindings.Add(("rosterFilterButton", filter));
 
             var tools = Area(header, "Roster tools", 0, 0, 1, 1);
             var popup = new List<(string Key, Object Target)>();
-            RectTransform Panel(string key, string title, float x, float w, float height)
-            {
-                var overlay = Area(tools, title, 0, 0, 1, 1);
-                var dismiss = Button(Area(overlay, "Outside", 0, .159f, 1, .841f), null, Color.clear);
-                dismiss.transition = Selectable.Transition.None;
-                var face = Area(overlay, "Panel", x, .161f, w, height);
-                var nativeFrame = Area(face,"Native frame",0,0,1,1);
-                // Both source sprites include a 31–34px shadow outside the visible frame.
-                // Keep that padding outside the content area instead of drawing inputs across the border.
-                nativeFrame.offsetMin = -Vector2.one * 32f * HomeDesignScale;
-                nativeFrame.offsetMax = Vector2.one * 32f * HomeDesignScale;
-                var sourceFrame=Paint(nativeFrame,RosterArt("SourceSearch/filter_main_bg"),Color.white,true,true);
-                sourceFrame.pixelsPerUnitMultiplier=1f/HomeDesignScale;
-                popup.Add((key, overlay.gameObject));
-                popup.Add((key + "Dismiss", dismiss));
-                overlay.gameObject.SetActive(false);
-                return face;
-            }
-            GameButton Choice(RectTransform parent, string key, string label, float x, float y, float w, float h)
-            {
-                var button = Action(parent, key, label, 22, x, y, w, h, out _, CommonArt("_btn_small_black"), Color.white);
-                PressSmallBlack(button);
-                popup.Add((key, button));
-                return button;
-            }
-
             var search = NestedHeroSearch(tools, false);
             popup.Add(("searchPanel",search.gameObject));
             popup.Add(("searchPanelDismiss",search.Require<GameButton>("dismiss")));
@@ -137,42 +105,9 @@ namespace AstralOath.Editor
             popup.Add(("submit",search.Require<GameButton>("submit")));
             bindings.Add(("search",search.Require<TMP_InputField>("input")));
             bindings.Add(("searchHint",search.Require<GameText>("hint")));
-            var options = Panel("filters", "Roster filters", .457f, .459f, .362f);
-            void Mark(GameButton button, string key)
-            {
-                var indicator = Paint(Area((RectTransform)button.transform, "Selected", .10f, .88f, .80f, .045f),
-                    null, new Color32(93, 205, 245, 255));
-                popup.Add((key + "Mark", indicator));
-                indicator.enabled = false;
-            }
-            Text(options, "Heading", "arena.draft.filter.button", 29, .04f, .035f, .30f, .135f);
-            Choice(options, "reset", InventoryPrefix + "roster_filter_reset", .735f, .03f, .22f, .135f);
-
-            Text(options, "Sorting", InventoryPrefix + "roster_sort", 22, .04f, .208f, .16f, .15f, RosterMuted);
-            Mark(Choice(options, "sort_level", "arena.draft.filter.level", .20f, .195f, .225f, .16f), "sort_level");
-            Mark(Choice(options, "sort_acquired", "arena.draft.filter.acquired", .435f, .195f, .225f, .16f), "sort_acquired");
-            var order = Choice(options, "direction", InventoryPrefix + "roster_sort_desc", .67f, .195f, .285f, .16f);
-            popup.Add(("directionLabel", order.GetComponentInChildren<GameText>()));
-            void Row(string group, string title, string[] values, float y)
-            {
-                Text(options, title, "arena.draft.filter." + title, 22, .04f, y, .16f, .17f, RosterMuted);
-                float step = .76f / values.Length;
-                for (int i = 0; i < values.Length; i++)
-                {
-                    string value = values[i];
-                    string key = group + "_" + value;
-                    var button = Button(Area(options, key, .20f + step * i, y, step - .008f, .182f),
-                        CommonArt("_btn_small_black"), Color.white);
-                    PressSmallBlack(button);
-                    popup.Add((key, button));
-                    Sprite sprite = group == "element" ? HeroCardElementArt(value) : HudSprite("cm_icon_role_" +
-                        (value == "thief" ? "assassin" : value == "soul_weaver" ? "manauser" : value));
-                    Picture((RectTransform)button.transform, value, sprite, .18f, .12f, .64f, .76f, true);
-                    Mark(button, key);
-                }
-            }
-            Row("element", "element", new[] { "fire", "ice", "wind", "light", "dark" }, .455f);
-            Row("role", "class", new[] { "knight", "warrior", "mage", "ranger", "thief", "soul_weaver" }, .705f);
+            var sharedFilter = NestedRosterFilter(tools, true);
+            popup.Add(("filters", sharedFilter.gameObject));
+            popup.Add(("filtersDismiss", sharedFilter.Require<GameButton>("close")));
             Bind(tools, popup.ToArray());
             bindings.Add(("rosterTools", tools.GetComponent<BindingMap>()));
         }

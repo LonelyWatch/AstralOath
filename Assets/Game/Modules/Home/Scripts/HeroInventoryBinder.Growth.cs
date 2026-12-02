@@ -30,6 +30,15 @@ namespace AstralOath.Client.Home
 
         bool GrowthOverlayVisible => growth && (Node("page").activeSelf || Node("imprintModal").activeSelf ||
             Node("potionPrelude").activeSelf || Node("result").activeSelf);
+        public string HelpShortcut => !roster ? tab switch
+        {
+            Tab.Equipment=>"infoinve1_3",Tab.Artifacts=>"infoinve1_4",
+            Tab.Materials=>"infoinve1_5",Tab.Tools=>"infoinve1_8",_=>"infoinve1_1"
+        } : section switch
+        {
+            "level"=>"growth_1","promotion"=>"growth_1","awakening"=>"growth_2",
+            "imprint"=>"growth_3","skill"=>"growth_4",_=>"infounit1_2"
+        };
         T G<T>(string key) where T:UnityEngine.Object => growth.Require<T>(key);
         T Inv<T>(string key) where T:UnityEngine.Object => inventoryMap.Require<T>(key);
         GameObject Node(string key)=>G<GameObject>(key);
@@ -210,6 +219,7 @@ namespace AstralOath.Client.Home
             ShowRosterTab(value);
             if (!value) growthTooltip.Hide();
             SetDetail();
+            portrait?.SetOverview(value);
             return Task.CompletedTask;
         }
 

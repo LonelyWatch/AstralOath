@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "sourceBanks": [
+    {
+      "path": "ui1.bank",
+      "sha256": "005c2f5479c9bd7c9557f4fbda6cca0dc5fdfcce3d5b67ffe13a74198f23e804"
+    },
+    {
+      "path": "master.bank",
+      "sha256": "c00f5f04d84c640e27324429ae97f51d45593a98d0239da9bf4b986376f7db97"
+    },
+    {
+      "path": "master.strings.bank",
+      "sha256": "45509040a16b108a5a3090ab300e71cee4876a5fc16140f49411ea12d53cc8e2"
+    },
+    {
+      "path": "voc.event.bank",
+      "sha256": "1f2ddf6409e60b9aabeb19fe3e1267f4abafebece3a189a5d49f32220a9c48dd"
+    },
+    {
+      "path": "ja/voc1.audio_ja.bank",
+      "sha256": "0ce45d4f6ad15836fdc42a4c7644e67aa01ae68f4a15630958c41ecb5c48076b"
+    }
+  ],
+  "clips": [
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/CalendarClaim1.wav",
+      "source": {
+        "bank": "ui1.bank",
+        "sample": "se_ui_calendar_eff",
+        "index": 734,
+        "event": "event:/effect/ui_calendar_eff",
+        "eventGuid": "d99cea60-8b2e-4b90-b54e-a73e36c8b4c1"
+      },
+      "trimFrames": [
+        95088,
+        137443
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "6afeb7d50e2bfef18f03eb5627a4b691ca76204531d30b2bbae1df1c55b59a55",
+      "sha256": "4b56704d9fdff65e7eaf0fc108767c307cea76a25aeb0e53b03f8e8e299a5b30"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/CalendarClaim2.wav",
+      "source": {
+        "bank": "ui1.bank",
+        "sample": "se_ui_calendar_eff",
+        "index": 734,
+        "event": "event:/effect/ui_calendar_eff",
+        "eventGuid": "d99cea60-8b2e-4b90-b54e-a73e36c8b4c1"
+      },
+      "trimFrames": [
+        244674,
+        286823
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "6afeb7d50e2bfef18f03eb5627a4b691ca76204531d30b2bbae1df1c55b59a55",
+      "sha256": "4ff24607bfa05a39cfad55c5fa966795eb6206bb23f79933159d207be4c42ea5"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/CalendarClaim3.wav",
+      "source": {
+        "bank": "ui1.bank",
+        "sample": "se_ui_calendar_eff",
+        "index": 734,
+        "event": "event:/effect/ui_calendar_eff",
+        "eventGuid": "d99cea60-8b2e-4b90-b54e-a73e36c8b4c1"
+      },
+      "trimFrames": [
+        420820,
+        462949
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "6afeb7d50e2bfef18f03eb5627a4b691ca76204531d30b2bbae1df1c55b59a55",
+      "sha256": "a05e4a9c74018a5118a471ebe44ddd26d06bbe6a0088c1c2f823ab74b79fdd69"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/CalendarClaim4.wav",
+      "source": {
+        "bank": "ui1.bank",
+        "sample": "se_ui_calendar_eff",
+        "index": 734,
+        "event": "event:/effect/ui_calendar_eff",
+        "eventGuid": "d99cea60-8b2e-4b90-b54e-a73e36c8b4c1"
+      },
+      "trimFrames": [
+        622802,
+        665021
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "6afeb7d50e2bfef18f03eb5627a4b691ca76204531d30b2bbae1df1c55b59a55",
+      "sha256": "51a7ac683bbfc337b7329e62d56bc52945abbf636cd530ac7ae3ba223f8b7937"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/MerurinVoice1.wav",
+      "source": {
+        "event": "event:/voc/npc/meruring_in_1",
+        "eventGuid": "791c0968-0c9d-4b58-9dae-021011bab5f1",
+        "programmerKey": "meruring_in_1",
+        "locale": "ja",
+        "banks": "voc.event|ja/voc1.audio_ja"
+      },
+      "trimFrames": [
+        23461,
+        170763
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "306678600bdd423f9b35e9d4f01a6e3a5581108ca270720f944fe5ebb51db86e",
+      "sha256": "2fbe6df48383214d8983b2ff11b4d7dae33ed9289d6f86349922527871206553"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/MerurinVoice2.wav",
+      "source": {
+        "event": "event:/voc/npc/meruring_in_2",
+        "eventGuid": "5df88590-afbd-4577-8c57-ebf082375192",
+        "programmerKey": "meruring_in_2",
+        "locale": "ja",
+        "banks": "voc.event|ja/voc1.audio_ja"
+      },
+      "trimFrames": [
+        23978,
+        228549
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "e40352053273e8a47bb3cdf838a8faf3f69a4ffe8a08be0a4ec46b7b3afbbfaa",
+      "sha256": "571627bb42734dd65a0ad118c4c44dcf9b955845152f4acbae13f54bc333f334"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/MerurinVoice3.wav",
+      "source": {
+        "event": "event:/voc/npc/meruring_in_3",
+        "eventGuid": "af8d5ead-3458-4164-b210-fb26d66fd5fa",
+        "programmerKey": "meruring_in_3",
+        "locale": "ja",
+        "banks": "voc.event|ja/voc1.audio_ja"
+      },
+      "trimFrames": [
+        22995,
+        444199
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "32a89c10588b48035fc4013043231f390b32074c3ed25dcc66421a2e427dff79",
+      "sha256": "defae6c2782f64f6a10d408bf4c364bda5e96b94172606829cc158e195ba5339"
+    },
+    {
+      "file": "Assets/Game/Modules/Home/Res/Sounds/Attendance/MerurinVoice4.wav",
+      "source": {
+        "event": "event:/voc/npc/meruring_in_4",
+        "eventGuid": "0d10af92-933d-4673-9946-d635e3071126",
+        "programmerKey": "meruring_in_4",
+        "locale": "ja",
+        "banks": "voc.event|ja/voc1.audio_ja"
+      },
+      "trimFrames": [
+        24027,
+        439499
+      ],
+      "sampleRate": 48000,
+      "channels": 2,
+      "rawCaptureSha256": "bfa3107c1afb57e77d88dbba67e8b1d3bf3f90e37232bfc452e3709cbeac55ac",
+      "sha256": "b0325b150dd509fc7126fb204fbee35801a0aeba3fee9cc262709aae3a6ce18a"
+    }
+  ],
+  "notes": [
+    "Native calendar event probe was silent; named FSB sample734 was independently resolved and decoded.",
+    "Four original cues retained. Video correlation is insufficient to identify an exact Japanese utterance or a fixed claim variant."
+  ]
+}

@@ -5,6 +5,7 @@
 <Compile Include="../../../Assets/Game/Bootstrap/FmodCharacterAudioService.cs" />
 <Compile Include="../../../Assets/Game/Core/BindingScope.cs" />
 <Compile Include="../../../Assets/Game/Common/ICharacterAudioService.cs" />
+<Compile Include="../../../Assets/Game/Common/SourceAssetKey.cs" />
 <Compile Include="../../../Assets/Game/Modules/BattleScene/Scripts/BattleVoice.cs" />
 </ItemGroup>
 </Project>

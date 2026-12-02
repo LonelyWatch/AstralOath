@@ -1,0 +1,34 @@
+# BattleRecords
+
+竞技场爬塔及模拟战的服务端永久记录。开发预览不写公开记录；迁移 `038BattleReplay.sql` 必须先部署。编号BIGINT从1起，最少8位补零，回滚允许间隙，不截断溢出8位的编号。原SourceBattleId唯一，接受的每个操作只写一个磁带帧；持有来源战斗锁，并与权威结算/audit同一事务提交。只有完成记录对查询可见，旧战斗没有采集完整等待时间时不补造回放。
+
+## HTTP与客户端合同
+
+使用既有Arena Bearer会话。全部请求验证当前realm成员；列表/详情/磁带都按realm过滤。公开信息只有双方名字、头像、阵容、战斗及数值，不返回参与者内部ID、账号资料或token。
+
+- `GET /api/battle-records?scope=mine|all&before=<id>&limit=20`：`records` 与 `nextCursor`。默认mine/20，limit为1..50，游标为严格正整数，按编号降序。
+- summary：`id`数字字符串、`number`补零字符串、`mode`为arena/tower、`ally/enemy{name,avatarId}`、`outcome/turns/startedAt/completedAt/contentHash/rulesVersion/replayVersion`。`replayAvailable=false/replayUnavailableReason=presentation_archive_unknown` 表示没有固定历史签名资源身份，只能查看结果；不假称画面可复现。
+- `GET /api/battle-records/{id}`：`record` summary、`initial`、`result`（均既有BattleSnapshot wire）、`seed`数字字符串、`configuration`完整catalog/阵容/装备/技能/神器规则、`presentation{catalogHash,archiveId}`。
+- `GET /api/battle-records/{id}/replay?after=-1&limit=20`：升序`steps`与可空整数`nextCursor`，最后一页null。帧含`index/side/decisionMilliseconds/totalWaitMilliseconds/serverTimeout/command/update`。update沿用BattlePreviewUpdate的snapshot/events/openingSnapshot格式。帧0为开场，包含NPC先动；先载initial，再按事件游标和现有openingSnapshot语义播放各帧。逐页读取，禁止把公开回放作为真实commands重新提交或结算奖励。
+
+模拟战保存双方各自首次ready的服务器毫秒；ready迟于表现兜底也记录，但不延长原决策截止。decisionMilliseconds取当前行动方ready至输入被接受前的等待，总等待覆盖该回合创建至输入时刻；无ready时按权威兜底起点记录。超时帧显式serverTimeout。它是服务端观测，包含网络/处理时差，不伪称测到玩家设备本地点击的精确时刻。
+
+## 冻结与历史边界
+
+事件磁带逐帧完整保存，不沿用运行中2048事件缓存截断。每帧校验事件从上一游标连续到保存snapshot，拒绝reset、缺口、重复和乱序。回放从权威磁带读，不用当前规则重算。完整seed/规则版本/配置及装备快照另存供审计。
+
+部署 `BattleReplay:PresentationArchiveId` 为32位小写签名buildId，两个mode通过ArenaBattleCatalog冻结此值；空值允许查结果但不标可视觉回放。客户端仍须验证自己的可加载签名资源和archiveId/catalogHash匹配；历史发布按build/hash留存。服务端有hash不代表机器已留存原始资源，未匹配时禁止静默换成当前表现。
+
+## 验证
+
+设计与迁移见 [计划](../../../Docs/Plans/ReplayRecords.md)、[ADR](../../../Docs/Architecture/Adr/BattleReplay.md)。本轮未执行主库迁移、生产部署或Player回放，协调者另验。隔离证据保存在 `.artifacts/battle-record-review`，连接文件仅在private ACL目录，不提交。
+
+RulesRedRestored为新接口未实现的编译失败；不是运行测试绿。TimingRed为真实晚ready丢记录1失败；修后18项纯规则/时钟/事件完整性通过。最终完整服务端 **732/732、跳过0**，见FullSql.trx/.log；真实SQL含事务回滚、来源幂等、完成前隐藏、第三方全服查看、realm隔离、分页磁带、重启不变、实际Tower及双人操作/重复请求。前置SDK定位、权限、测试单人阵容和房间清理失败日志保留，不作功能通过。
+
+## 表现身份准入
+
+新真实战斗请求必须携带X-Astral-Presentation，内容为启动已验签ReplayIdentity.archiveId；部署的BattleReplay:PresentationArchiveId必须为实际签名发行32位小写ID。未部署身份503/battle_presentation_unavailable；旧或缺头409/battle_presentation_changed。模拟战房间创建即冻结同字段到arena_room_draft.state，所有推进在房间锁内再次核对，不能在升级时把旧对局重新标成新发行。爬塔重试/读取/提交同样先检查已有record metadata的archiveId，拒绝在扣费前。旧战斗需重开，Leave仍可用。
+
+记录列表/详情/磁带是只读历史接口，不受当前发行准入要求限制；播放历史仍需加载其原签名同母包资源。此头不替代Bearer/session/realm权限。无需新迁移；038结构及旧checksum不变。
+
+本轮独立库真实SQL准入回归26/26，完整.NET/SQL761/761、0跳过；证据.artifacts/battle-record-review/AdmissionRegression.trx及FullAdmission.trx。客户端HTTP纯源码7/7、归档实际pointer与跨源HTTP25/25分别在AdmissionClientVerified.log、ArchiveProofVerified.trx。普通Unity/最终Player、历史包真实渲染和主库迁移另由交付验收，不由这些测试替代。

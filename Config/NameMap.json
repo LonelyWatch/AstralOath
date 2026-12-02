@@ -47047,6 +47047,78 @@
     {
       "From": "docs/reference/battle/help_contents_8_1_image.png",
       "To": "Docs/Reference/Battle/HelpContents81Image.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_att.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetAttack.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_def.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetDefense.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_max_hp.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetHealth.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_cri_dmg.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetDestruction.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_acc.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetHit.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_res.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetResistance.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_vampire.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetLifesteal.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_counter.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetCounter.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_coop.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetUnity.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_immune.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetImmunity.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_rage.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRage.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_penetrate.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetPenetration.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_revenge.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRevenge.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_scar.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetInjury.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_shield.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetProtection.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_torrent.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetTorrent.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_riposte.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRiposte.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/icon_set_revenant.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRevenant.png"
     }
   ],
   "SourceNames": [
@@ -78509,6 +78581,94 @@
     {
       "Name": "ZodiacStar3",
       "Source": "zodiac_star3"
+    },
+    {
+      "Name": "SkillPanelGradient",
+      "Source": "_gradient"
+    },
+    {
+      "Name": "SkillPanelRamp",
+      "Source": "_grow_s_white_2"
+    },
+    {
+      "Name": "SkillPanelEdge",
+      "Source": "line_crevice02"
+    },
+    {
+      "Name": "GrowthHeaderGlow",
+      "Source": "seasonpass_bg_deco"
+    },
+    {
+      "Name": "SetAttack",
+      "Source": "icon_set_att"
+    },
+    {
+      "Name": "SetDefense",
+      "Source": "icon_set_def"
+    },
+    {
+      "Name": "SetHealth",
+      "Source": "icon_set_max_hp"
+    },
+    {
+      "Name": "SetDestruction",
+      "Source": "icon_set_cri_dmg"
+    },
+    {
+      "Name": "SetHit",
+      "Source": "icon_set_acc"
+    },
+    {
+      "Name": "SetResistance",
+      "Source": "icon_set_res"
+    },
+    {
+      "Name": "SetLifesteal",
+      "Source": "icon_set_vampire"
+    },
+    {
+      "Name": "SetCounter",
+      "Source": "icon_set_counter"
+    },
+    {
+      "Name": "SetUnity",
+      "Source": "icon_set_coop"
+    },
+    {
+      "Name": "SetImmunity",
+      "Source": "icon_set_immune"
+    },
+    {
+      "Name": "SetRage",
+      "Source": "icon_set_rage"
+    },
+    {
+      "Name": "SetPenetration",
+      "Source": "icon_set_penetrate"
+    },
+    {
+      "Name": "SetRevenge",
+      "Source": "icon_set_revenge"
+    },
+    {
+      "Name": "SetInjury",
+      "Source": "icon_set_scar"
+    },
+    {
+      "Name": "SetProtection",
+      "Source": "icon_set_shield"
+    },
+    {
+      "Name": "SetTorrent",
+      "Source": "icon_set_torrent"
+    },
+    {
+      "Name": "SetRiposte",
+      "Source": "icon_set_riposte"
+    },
+    {
+      "Name": "SetRevenant",
+      "Source": "icon_set_revenant"
     }
   ],
   "Nodes": [
@@ -82021,12 +82181,20 @@
       "Source": "Effect count plate"
     },
     {
+      "Name": "EffectCounter",
+      "Source": "effect_counter"
+    },
+    {
       "Name": "EffectDescription",
       "Source": "Effect description"
     },
     {
       "Name": "EffectDispel",
       "Source": "effect_dispel"
+    },
+    {
+      "Name": "EffectDualAttack",
+      "Source": "effect_dual_attack"
     },
     {
       "Name": "EffectExtendCd",
@@ -82069,6 +82237,14 @@
       "Source": "Effect name"
     },
     {
+      "Name": "EffectNoCounter",
+      "Source": "effect_no_counter"
+    },
+    {
+      "Name": "EffectNoRevive",
+      "Source": "effect_no_revive"
+    },
+    {
       "Name": "EffectRaise",
       "Source": "effect_raise"
     },
@@ -82077,8 +82253,16 @@
       "Source": "effect_reduce"
     },
     {
+      "Name": "EffectReduceBuff",
+      "Source": "effect_reduce_buff"
+    },
+    {
       "Name": "EffectReduceCd",
       "Source": "effect_reduce_cd"
+    },
+    {
+      "Name": "EffectReduceDebuff",
+      "Source": "effect_reduce_debuff"
     },
     {
       "Name": "EffectRevive",
@@ -85757,12 +85941,112 @@
       "Source": "Native blue gradient"
     },
     {
+      "Name": "NativeBuff08",
+      "Source": "native_buff_08"
+    },
+    {
+      "Name": "NativeBuff17",
+      "Source": "native_buff_17"
+    },
+    {
+      "Name": "NativeBuff20",
+      "Source": "native_buff_20"
+    },
+    {
+      "Name": "NativeBuff21",
+      "Source": "native_buff_21"
+    },
+    {
+      "Name": "NativeBuff22",
+      "Source": "native_buff_22"
+    },
+    {
+      "Name": "NativeBuff23",
+      "Source": "native_buff_23"
+    },
+    {
+      "Name": "NativeBuff27",
+      "Source": "native_buff_27"
+    },
+    {
+      "Name": "NativeBuff28",
+      "Source": "native_buff_28"
+    },
+    {
       "Name": "NativeCardSilhouette",
       "Source": "Native card silhouette"
     },
     {
       "Name": "NativeClass",
       "Source": "Native class"
+    },
+    {
+      "Name": "NativeCommon16",
+      "Source": "native_common_16"
+    },
+    {
+      "Name": "NativeCommon17",
+      "Source": "native_common_17"
+    },
+    {
+      "Name": "NativeCommon18",
+      "Source": "native_common_18"
+    },
+    {
+      "Name": "NativeCommon19",
+      "Source": "native_common_19"
+    },
+    {
+      "Name": "NativeCommon20",
+      "Source": "native_common_20"
+    },
+    {
+      "Name": "NativeCommon21",
+      "Source": "native_common_21"
+    },
+    {
+      "Name": "NativeCommon23",
+      "Source": "native_common_23"
+    },
+    {
+      "Name": "NativeCommon25",
+      "Source": "native_common_25"
+    },
+    {
+      "Name": "NativeCommon26",
+      "Source": "native_common_26"
+    },
+    {
+      "Name": "NativeCommon27",
+      "Source": "native_common_27"
+    },
+    {
+      "Name": "NativeDebuff11",
+      "Source": "native_debuff_11"
+    },
+    {
+      "Name": "NativeDebuff18",
+      "Source": "native_debuff_18"
+    },
+    {
+      "Name": "NativeDebuff19",
+      "Source": "native_debuff_19"
+    },
+    {
+      "Name": "NativeDebuff21",
+      "Source": "native_debuff_21"
+    },
+    {
+      "Name": "NativeDebuff23",
+      "Source": "native_debuff_23"
+    },
+    {
+      "Name": "NativeDebuff26",
+      "Source": "native_debuff_26"
+    },
+    {
+      "Name": "NativeDebuff27",
+      "Source": "native_debuff_27"
     },
     {
       "Name": "NativeDivider",
@@ -90917,6 +91201,10 @@
       "Source": "Stat value effectiveness"
     },
     {
+      "Name": "StaCritiResistaUBD3F",
+      "Source": "status_CriticalResistanceUp"
+    },
+    {
       "Name": "StaSpiritlProtecB73F",
       "Source": "status_SpiritlordProtection"
     },
@@ -91543,6 +91831,10 @@
     {
       "Name": "StatusVampiricTouch",
       "Source": "status_VampiricTouch"
+    },
+    {
+      "Name": "StatusVenom",
+      "Source": "status_Venom"
     },
     {
       "Name": "StatusVigor",

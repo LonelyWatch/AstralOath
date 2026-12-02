@@ -18,6 +18,7 @@ MonoBehaviour:
     heroClass: 
     elementId: 
     zodiac: 
+    filterEffects: []
     growth:
       id: 
       nativeStars: 0
@@ -25,6 +26,7 @@ MonoBehaviour:
       healthCoefficientMilli: 0
       defenseCoefficientMilli: 0
       speedMilli: 0
+    awakeningSteps: []
     skills: []
     imprint:
       id: 
@@ -66,3 +68,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6dc2885c2fd75a7c8046127299c288e0, type: 3}
   - {fileID: 21300000, guid: d083fcc92bad5948866ac4172d7e1686, type: 3}
   - {fileID: 21300000, guid: 5574a56f0a03582c8708cd01280ac73a, type: 3}
+  claimCues:
+  - {fileID: 8300000, guid: 085bef341f714f46a1764020317aef02, type: 3}
+  - {fileID: 8300000, guid: cad111491cf346e6a31ca1d4adcad632, type: 3}
+  - {fileID: 8300000, guid: 7b1231c15af948bf999a9ae20277c273, type: 3}
+  - {fileID: 8300000, guid: f57771fa82aa46a29cfedeeeb85e37f7, type: 3}
+  courierVoices:
+  - {fileID: 8300000, guid: cfd504e5236a4100abf3efd01c35dea3, type: 3}
+  - {fileID: 8300000, guid: 55971231a33d48b5b75195c4274ad905, type: 3}
+  - {fileID: 8300000, guid: badead2a9880432bb1b6940c926a3e21, type: 3}
+  - {fileID: 8300000, guid: 308f4caecd484c9cbfdf0ece6eb9269f, type: 3}
+  voiceLocale: ja
+  claimVolume: 1
+  voiceVolume: 1

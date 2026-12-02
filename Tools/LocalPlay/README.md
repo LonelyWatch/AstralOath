@@ -1,5 +1,13 @@
 # Windows 本机试玩入口
 
+## R60 ArchiveFeed 大文件
+
+只读资源Feed按现有签名合同支持每文件8GiB；manifest仍限1MiB、公开key8KiB、历史ReplayIdentity4KiB。128KiB分块完整核验SHA后，用同一打开句柄发送GET或单Range，HEAD同样先完整验证；保留RSA、签入白名单、严格URL/档案身份、NoReparse与文件变化拒绝。小元数据返回经过SHA核验的不可变字节，不重读未验证内容。
+
+最终`ArchiveFeed.py` SHA256为`8988ca6a1181391fa5ba8728aaddf6883da041aff1395b8ce6d698de1fd92234`。24/24回归见[FeedLargeMetaGreen](../../.artifacts/battle-record-review/FeedLargeMetaGreen.json)；真实新0.2.0母包种子59的1,949,158,572字节bundle由旧Feed拒绝、修后完整SHA通过，见[SeedGreen](../../.artifacts/battle-record-review/FeedLargeSeedGreen.json)。完整256MiB+17 HTTP测试测得Python分配峰1,083,221字节，不含原生分配/OS缓存，也未测RSS与并发峰。测试未运行真实5392、游戏服、DB或Native，不证明原生回放、最终打包或分发。红绿、文件位置及限制见[交付记录](../../Docs/Delivery/ArchiveFeed.md)与[Feed使用合同](R60Trial.md#受信任历史资源只读feed)。
+
+Root的普通冷暖启动与回放前置另有[NativeFullQA准备说明](../../.artifacts/battle-record-review/NativeFullQA.md)，本阶段仅18/18纯测试、未Run。普通title/Home、冷下载和代码60通过不等于全部音验；人工`signInSoundHeard`必须显式bool，暂缺听验如实false，NormalProof标`audioIncomplete`而不阻塞独立回放，全部声音/语音/特效仍由Root实际录音审核。子进程loopback `NO_PROXY`不是QA旁路，不修改父环境；旧NativeFeedQA及controller的SHA/pins保持。
+
 ## R59 兼容热更与服务端同步
 
 R59 已签名归档并激活原 R52 入口，37 条迁移与 73 张表恢复比对通过。实际安装退出、重启养成、胜败及开场战败和普通暖启均已执行，110 个原生签名文件通过校验，暖启业务请求 0。[包身份、启动环境问题和回执](../../Docs/Delivery/R59UiReview.md)。

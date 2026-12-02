@@ -14,7 +14,12 @@ namespace AstralOath.Client.Bootstrap
         internal string PackageVersion { get; private set; }
         private readonly ResourcePackage package;
         private readonly string packageId;
+        private readonly bool ownsRuntime;
+        private readonly YooAssetService runtimeOwner;
+        private readonly TaskCompletionSource<bool> runtimeStopped=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         private bool disposed;
+        private Task cleanup;
+        private AsyncOperationBase initialization;
 
         public YooAssetService(string packageName = PackageName)
         {
@@ -22,9 +27,19 @@ namespace AstralOath.Client.Bootstrap
                 throw new InvalidOperationException("YooAsset already has an owner.");
             if (string.IsNullOrWhiteSpace(packageName)) throw new ArgumentException("Package name is required.", nameof(packageName));
             packageId = packageName;
+            ownsRuntime = true;
+            runtimeOwner=this;
             YooAssets.Initialize();
             package = YooAssets.CreatePackage(packageId);
         }
+
+        private YooAssetService(YooAssetService owner)
+        {
+            if(owner==null||!owner.ownsRuntime||owner.disposed||!YooAssets.Initialized||YooAssets.ContainsPackage("ReplayArchive"))
+                throw new InvalidOperationException("Replay package requires an active owner and no other archive lease.");
+            packageId="ReplayArchive";ownsRuntime=false;runtimeOwner=owner;package=YooAssets.CreatePackage(packageId);
+        }
+        internal static YooAssetService CreateArchive(YooAssetService owner)=>new YooAssetService(owner);
 
         public async Task InitializeAsync(CancellationToken token, string verifiedPackageRoot)
         {
@@ -58,12 +73,13 @@ namespace AstralOath.Client.Bootstrap
 #endif
             }
 
-            await WaitAsync(package.InitializeAsync(parameters), deadline.Token);
+            initialization=package.InitializeAsync(parameters);
+            await WaitAsync(initialization, deadline.Token);
             var version = package.RequestPackageVersionAsync(timeout: 15);
             await WaitAsync(version, deadline.Token);
             await WaitAsync(package.UpdatePackageManifestAsync(version.PackageVersion, 15), deadline.Token);
             PackageVersion = version.PackageVersion;
-            if (packageId == PackageName) UiAudioPlayback.AcquireClipLease = RetainUiClip;
+            if (ownsRuntime && packageId == PackageName) UiAudioPlayback.AcquireClipLease = RetainUiClip;
         }
 
         private Action RetainUiClip(UnityEngine.AudioClip clip)
@@ -87,6 +103,7 @@ namespace AstralOath.Client.Bootstrap
 
         public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
         {
+            if(disposed)throw new ObjectDisposedException(nameof(YooAssetService));
             using var deadline = WithDeadline(scope.Token);
             deadline.Token.ThrowIfCancellationRequested();
             var handle = package.LoadAssetAsync<T>(address);
@@ -114,6 +131,7 @@ namespace AstralOath.Client.Bootstrap
 
         public async Task<ILoadedScene> LoadAdditiveAsync(string address, CancellationToken token)
         {
+            if(disposed)throw new ObjectDisposedException(nameof(YooAssetService));
             using var deadline = WithDeadline(token);
             deadline.Token.ThrowIfCancellationRequested();
             var handle = package.LoadSceneAsync(address, LoadSceneMode.Additive);
@@ -180,9 +198,54 @@ namespace AstralOath.Client.Bootstrap
         {
             if (disposed)
                 return;
+            if(!ownsRuntime)
+            {
+                var task=CloseAsync();
+                _=task.ContinueWith(done=>UnityEngine.Debug.LogException(done.Exception),TaskContinuationOptions.OnlyOnFaulted);
+                return;
+            }
             disposed = true;
             if (packageId == PackageName) UiAudioPlayback.AcquireClipLease = null;
-            YooAssets.Destroy();
+            try{YooAssets.Destroy();}
+            finally{runtimeStopped.TrySetResult(true);}
+        }
+
+        internal Task CloseAsync()
+        {
+            if(ownsRuntime){Dispose();return Task.CompletedTask;}
+            if(cleanup!=null)return cleanup;
+            disposed=true;return cleanup=CloseArchiveAsync();
+        }
+        private async Task CloseArchiveAsync()
+        {
+            if(runtimeOwner.disposed){await runtimeOwner.runtimeStopped.Task.ConfigureAwait(false);return;}
+            if(!YooAssets.Initialized)return;
+            var result=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            AsyncOperationBase operation=null;
+            Action<AsyncOperationBase> initialized=null;
+            Action<AsyncOperationBase> finished=done=>
+            {
+                // Runtime shutdown owns global unloading; complete only after its synchronous unload is finished.
+                if(runtimeOwner.disposed)return;
+                if(done.Status!=EOperationStatus.Succeed)result.TrySetException(new InvalidOperationException(done.Error));
+                else if(!YooAssets.RemovePackage(package))result.TrySetException(new InvalidOperationException("Replay package did not release independently."));
+                else result.TrySetResult(true);
+            };
+            void BeginDestroy()
+            {
+                if(runtimeOwner.disposed)return;
+                operation=package.DestroyAsync();operation.Completed+=finished;
+            }
+            if(initialization!=null&&!initialization.IsDone)
+            {
+                initialized=_=>{initialization.Completed-=initialized;BeginDestroy();};
+                initialization.Completed+=initialized;
+            }
+            else BeginDestroy();
+            var completed=await Task.WhenAny(result.Task,runtimeOwner.runtimeStopped.Task).ConfigureAwait(false);
+            if(initialized!=null)initialization.Completed-=initialized;
+            if(operation!=null)operation.Completed-=finished;
+            if(completed==result.Task)await result.Task.ConfigureAwait(false);
         }
     }
 }

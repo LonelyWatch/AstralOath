@@ -23,7 +23,7 @@ namespace AstralOath.Editor
         private static Sprite FilterSprite(string name) => DraftSprite("Filters/" + name);
         private const string RosterFilterPath = Arena + "Res/Prefab/HeroRosterFilter.prefab";
 
-        private static BindingMap NestedRosterFilter(RectTransform parent, bool formation)
+        private static BindingMap NestedRosterFilter(RectTransform parent, bool formation, bool inlineAbility=false)
         {
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(RosterFilterPath)) Save(BuildRosterFilterPrefab(), RosterFilterPath);
             var instance=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(RosterFilterPath),parent);
@@ -31,20 +31,33 @@ namespace AstralOath.Editor
             if (formation)
             {
                 var panel=map.Require<RectTransform>("panel");
-                Place(panel,.175f,.176f,.77f,.59f);
+                Place(panel,.185f,.176f,.77f,.59f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(panel);
             }
-            foreach (var key in new[] {"attack","defense","health","speed","ability","sets","acquired"})
-            {
-                var item=map.Require<GameObject>("draft."+key);
-                item.SetActive(!formation);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(item);
-            }
-            foreach (var key in new[] {"sort_power","sort_acquired","chooseSet"})
+            var unavailable=map.Require<GameObject>("draft.sets");
+            unavailable.SetActive(!formation);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(unavailable);
+            foreach (var key in new[] {"chooseSet","resetSet"})
             {
                 var item=map.Require<GameButton>(key).gameObject;
                 item.SetActive(formation);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(item);
+            }
+            if(inlineAbility)
+            {
+                var abilities=map.Require<GameObject>("abilityList");
+                Place((RectTransform)abilities.transform,0,0,1,1);
+                abilities.SetActive(true);
+                map.Require<Image>("abilityPlate").enabled=false;
+                map.Require<GameButton>("showAbility").gameObject.SetActive(false);
+                foreach(string key in new[]{"attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"})
+                {
+                    var hidden=map.Require<GameButton>("sort_"+key).gameObject;
+                    hidden.SetActive(false);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(hidden);
+                }
+                foreach(var item in new Object[]{abilities,abilities.transform,map.Require<Image>("abilityPlate"),map.Require<GameButton>("showAbility").gameObject})
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(item);
             }
             instance.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
@@ -68,6 +81,10 @@ namespace AstralOath.Editor
         private static GameObject BuildRosterFilterPrefab()
         {
             var catalog=ReadDraftFilterCatalog();
+            var statusIcons=RosterStatusIcons();
+            var sourceChoices=RosterFilterChoices();
+            var availableEffects=catalog.effects.Select(EffectFilterKey).Where(key=>key!=null).ToHashSet(StringComparer.Ordinal);
+            var sourceEffectKeys=sourceChoices.Select(row=>row.key).ToHashSet(StringComparer.Ordinal);
             var overlay=Root("HeroRosterFilter");
             var outside = Button(Area(overlay, "Dismiss roster filters", 0, 0, 1, 1), null, Color.clear);
             outside.transition = Selectable.Transition.None;
@@ -84,8 +101,13 @@ namespace AstralOath.Editor
             equipment.transform.SetAsLastSibling();
             var chooseSet=FilterButton(Area(panel,"Equipment sets",.020f,.122f,.28f,.098f));
             controls.Add(("chooseSet",chooseSet));
-            var setCaption=FilterText((RectTransform)chooseSet.transform,"Set selection","chooseSet",25,.08f,0,.87f,1);
+            controls.Add(("setBadge",Picture((RectTransform)chooseSet.transform,"All set symbol",Art("icon_menu_all"),.014f,0,.13f,1,true)));
+            var setCaption=FilterText((RectTransform)chooseSet.transform,"Set selection","chooseSet",25,.142f,0,.81f,1);
+            setCaption.color=new Color32(255,255,255,127);setCaption.fontStyle=FontStyles.Normal;
             controls.Add(("setCaption",setCaption));
+            var resetSet=FilterButton(Area(panel,"Reset equipment sets",.255f,.026f,.044f,.078f));
+            Picture((RectTransform)resetSet.transform,"Reset graphic",FilterSprite("icon_menu_reset"),.21f,.19f,.58f,.62f,true);
+            controls.Add(("resetSet",resetSet));
             FilterHeading(panel, "effect", .021f, .266f, .276f);
             var reset = FilterButton(Area(panel, "Reset skill filters", .255f, .257f, .044f, .078f));
             Picture((RectTransform)reset.transform, "Reset graphic", FilterSprite("icon_menu_reset"), .21f, .19f, .58f, .62f, true);
@@ -99,10 +121,13 @@ namespace AstralOath.Editor
                 var row = (RectTransform)button.transform;
                 var badge = Picture(row, "Effect count plate", Art("_btn_small_white"), .035f, .19f, .082f, .62f);
                 badge.type = Image.Type.Sliced;
+                controls.Add(("effectBadge_"+group,badge));
                 controls.Add(("show_" + group, button));
                 controls.Add(("count_" + group, Text(row, "Effect count", null, 19, .034f, .08f, .085f, .84f,
                     new Color32(21, 36, 45, 255), TextAlignmentOptions.Center)));
-                FilterText(row, "Effect name", group, 25, .142f, 0, .79f, 1);
+                var effectName=FilterText(row,"Effect name",group,25,.142f,0,.79f,1,new Color32(255,255,255,127));
+                effectName.fontStyle=FontStyles.Normal;
+                controls.Add(("effectName_"+group,effectName));
             }
 
             BuildAttributeOptions("element", .037f, new[] { "fire", "ice", "wind", "light", "dark" },
@@ -117,56 +142,74 @@ namespace AstralOath.Editor
             var maxMark = FilterCheckbox(maxRow, "hideMax", Color.white);
             controls.Add(("hideMax", max));
             controls.Add(("hideMaxCheck", maxMark));
-            FilterCheckbox(Area(panel, "Lock filter unavailable", .269f, .795f, .226f, .063f), "owned", FilterMuted).enabled = false;
-            FilterCheckbox(Area(panel, "Friendship filter unavailable", .505f, .795f, .225f, .063f), "bond15", FilterMuted).enabled = false;
-            FilterText(panel, "Unavailable account filters", "unavailable", 18, .277f, .867f, .43f, .063f, FilterMuted);
+            DisabledToggle("onlyLocked","Lock filter unavailable","owned",.269f,.795f,.226f);
+            DisabledToggle("hideBond15","Friendship filter unavailable","bond15",.505f,.795f,.225f);
+            DisabledToggle("sameGroup","Unavailable account filters","sameGroup",.028f,.895f,.42f);
 
             var sortDivider = Area(panel, "Sort column divider", .749f, .042f, 0, .917f);
             sortDivider.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 1.5f);
             Paint(sortDivider, null, new Color32(167, 190, 208, 75));
+            var sortArea=Area(panel,"Sort choices",0,0,1,1);
+            controls.Add(("sortOptions",sortArea));
             string[] sort = { "stars", "level", "name", "bond", "imprint", "acquired" };
             for (int index = 0; index < sort.Length; index++)
             {
                 var key = sort[index];
-                float y = .033f + index * .080f;
-                if (index < 3) BuildSort(key, .765f, y, .217f, .075f, 26);
-                else
+                var choice=BuildSort(key,.765f,.033f+index*.108f,.217f,.095f,26,sortArea);
+                if(key is "bond" or "imprint")
                 {
-                    var label=FilterText(panel, "Unavailable sort " + key, key, 24, .773f, y, .21f, .075f, FilterMuted);
-                    if(key=="acquired") controls.Add(("draft.acquired",label.gameObject));
+                    choice.name=global::AstralOath.Client.Core.NodeLabel.Format("Unavailable sort "+key);
+                    choice.interactable=false;
+                    choice.GetComponentInChildren<GameText>().color=FilterMuted;
                 }
             }
-            var abilities=Area(panel,"Attribute sorts",0,0,1,1);
-            FilterHeading(abilities, "ability", .77f, .537f, .20f);
-            controls.Add(("draft.ability",abilities.gameObject));
-            BuildSort("attack", .766f, .635f, .101f, .095f, 22);
-            BuildSort("defense", .876f, .635f, .101f, .095f, 22);
-            BuildSort("health", .766f, .744f, .101f, .095f, 22);
-            BuildSort("speed", .876f, .744f, .101f, .095f, 22);
-            BuildSort("power", .76f,.65f,.236f,.106f,26);
-            BuildSort("acquired",.765f,.433f,.217f,.075f,26);
-            var compact = Button(Area(panel, "Compact roster toggle", .768f, .892f, .206f, .062f), null, Color.clear);
-            controls.Add(("compact", compact));
-            controls.Add(("compactCheck", FilterCheckbox((RectTransform)compact.transform, "compact", Color.white)));
+            var abilityToggle=Button(Area(sortArea,"Ability sort choices",.765f,.681f,.217f,.095f),null,Color.clear);
+            abilityToggle.transition=Selectable.Transition.None;
+            var abilityOn=Picture((RectTransform)abilityToggle.transform,"Selected ability",Art("_btn_small_white"),0,0,1,1);
+            abilityOn.type=Image.Type.Sliced;abilityOn.enabled=false;
+            var abilityCaption=FilterText((RectTransform)abilityToggle.transform,"Ability heading","ability",26,.05f,0,.84f,1);
+            var abilityPower=Picture((RectTransform)abilityToggle.transform,"AbilityPowerIcon",FilterSprite("FilterCombat"),.45f,.12f,.15f,.76f,true);
+            abilityPower.enabled=false;
+            controls.Add(("showAbility",abilityToggle));
+            controls.Add(("abilityOn",abilityOn));controls.Add(("abilityCaption",abilityCaption));
+            controls.Add(("abilityPower",abilityPower));
+            var abilities=Area(sortArea,"Attribute sorts",.747f,-.005f,.283f,1.085f);
+            var abilityPlate=RosterPopupFrame(abilities,"Ability frame");
+            controls.Add(("abilityPlate",abilityPlate));
+            controls.Add(("abilityList",abilities.gameObject));
+            string[] abilityKeys={"power","attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"};
+            for(int i=0;i<abilityKeys.Length;i++)
+                BuildSort(abilityKeys[i],.035f,.028f+i*.1042f,.93f,.1042f,32,abilities);
+            abilities.gameObject.SetActive(false);
+            BuildCompactToggle(panel,controls);
 
-            var effects = Area(panel, "Skill effect choices", .305f, .081f, .432f, .657f);
-            PaintFilterPanel(effects);
+            var effects = Area(panel, "Skill effect choices", .318f, .144f, .372f, .758f);
+            RosterPopupFrame(effects,"Effects frame");
             controls.Add(("effectList", effects.gameObject));
             var effectLabels = catalog.messages.ToDictionary(row => row.key, row => row.zhCn, StringComparer.Ordinal);
             foreach (var group in groups)
             {
                 var effectGroup = Area(effects, "Effect group " + group, 0, 0, 1, 1);
-                FilterHeading(effectGroup, group, .045f, .039f, .90f);
-                var list = Scroll(effectGroup, "Effect list", .036f, .16f, .925f, .78f);
+                var list = Scroll(effectGroup, "Effect list", .022f, .025f, .96f, .97f);
                 var column = list.content.GetComponent<VerticalLayoutGroup>();
                 Object.DestroyImmediate(column);
                 var grid = list.content.gameObject.AddComponent<GridLayoutGroup>();
                 grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-                grid.constraintCount = 3;
-                grid.cellSize = new Vector2(218, 44);
-                grid.spacing = new Vector2(6, 6);
-                BuildFilterChoice(list.content, "all", labels["arena.filter.all"], null, 0, 0, 0, 0);
-                foreach (string key in CollectEffectKeys(catalog, group))
+                grid.constraintCount = group=="general"?2:4;
+                grid.cellSize = group=="general"?new Vector2(300,82.5f):new Vector2(151.5f,84);
+                grid.spacing = Vector2.zero;
+                BuildRosterEffectChoice(list.content,"all",labels["arena.filter.all"],null,group=="general");
+                foreach(var row in sourceChoices.Where(row=>row.group==group).OrderBy(row=>row.order))
+                {
+                    var icon=string.IsNullOrEmpty(row.icon)?null:FilterSprite("Effects/"+row.icon);
+                    BuildRosterEffectChoice(list.content,row.key,labels[row.labelKey],icon,group=="general");
+                    var choice=list.content.GetChild(list.content.childCount-1).GetComponent<BindingMap>();
+                    RosterEffectAvailability(choice,!row.key.StartsWith("native_",StringComparison.Ordinal)&&availableEffects.Contains(row.key));
+                }
+                // Preserve already available project filters absent from this source release after all
+                // native slots, rather than hiding controls used by existing real filtering flows.
+                IEnumerable<string> visible=CollectEffectKeys(catalog,group).Where(key=>!sourceEffectKeys.Contains(key));
+                foreach (string key in visible)
                 {
                     string label;
                     if (key.StartsWith("status_", StringComparison.Ordinal))
@@ -176,60 +219,74 @@ namespace AstralOath.Editor
                             ? translated : status;
                     }
                     else label = labels[FilterLabelPrefix + key];
-                    BuildFilterChoice(list.content, key, label, null, 0, 0, 0, 0);
+                    statusIcons.TryGetValue(key,out var icon);
+                    BuildRosterEffectChoice(list.content,key,label,icon,group=="general");
+                    var choice=list.content.GetChild(list.content.childCount-1).GetComponent<BindingMap>();
+                    RosterEffectAvailability(choice,true);
                 }
                 Bind(effectGroup, ("options", list.content));
                 controls.Add((group, effectGroup.GetComponent<BindingMap>()));
                 effectGroup.gameObject.SetActive(false);
             }
             effects.gameObject.SetActive(false);
-            var sets=Area(panel,"Select equipment sets",.02f,.229f,.28f,.29f);
-            PaintFilterPanel(sets);
-            string[] setKeys={"all","speed","critical"};
-            for(int i=0;i<setKeys.Length;i++)
-            {
-                string key=setKeys[i];
-                var option=FilterButton(Area(sets,"Set "+key,.04f,.05f+i*.303f,.92f,.28f));
-                Text((RectTransform)option.transform,"Label",key=="all"?"arena.filter.all":"home.gear."+key+"Set",
-                    24,.04f,0,.92f,1,alignment:TextAlignmentOptions.Center);
-                controls.Add(("set."+key,option));
-            }
+            var sets=BuildRosterSetChoices(panel,controls);
             controls.Add(("sets",sets.gameObject));
             sets.gameObject.SetActive(false);
             Bind(overlay, controls.ToArray());
             return overlay.gameObject;
 
+            void DisabledToggle(string key,string name,string label,float x,float y,float width)
+            {
+                var button=Button(Area(panel,name,x,y,width,.063f),null,Color.clear);
+                button.interactable=false;
+                FilterCheckbox((RectTransform)button.transform,label,FilterMuted).enabled=false;
+                controls.Add((key,button));
+            }
+
             void BuildAttributeOptions(string key, float y, string[] options, string[] icons)
             {
                 var area = Area(panel, "Filter " + key, .318f, y, .412f, .208f);
-                PaintFilterHeadingShade(area, 0, .085f, .53f, .11f);
-                FilterText(area, "Filter group heading", key, 22, 0, 0, .90f, .37f, new Color32(180, 191, 199, 255));
+                var shade=PaintRosterHeading(area,0,.10f,.53f);
+                var heading=FilterText(area,"Filter group heading",key,24,0,0,.90f,.37f,new Color32(180,180,180,255));
+                PlaceFilterHeading(heading,shade,9);
                 var row = Area(area, "Options", 0, .435f, 1, .54f);
                 const float cell = .135f, gap = .009f;
                 BuildFilterChoice(row, "all", labels["arena.filter.all"], null, 0, 0, cell, 1);
                 for (int i = 0; i < options.Length; i++)
                     BuildFilterChoice(row, options[i], icons == null ? options[i] : null,
-                        icons == null ? HeroBarArt("cm_icon_star") : FilterSprite(icons[i]), (i + 1) * (cell + gap), 0, cell, 1);
+                        icons == null ? FilterSprite("FilterWhiteStar") : FilterSprite(icons[i]), (i + 1) * (cell + gap), 0, cell, 1);
                 Bind(area, ("options", row));
                 controls.Add((key, area.GetComponent<BindingMap>()));
             }
 
-            void BuildSort(string key, float x, float y, float w, float h, int fontSize)
+            GameButton BuildSort(string key, float x, float y, float w, float h, int fontSize,RectTransform host)
             {
-                var row = Area(panel, "Sort " + key, x, y, w, h);
+                var row = Area(host, "Sort " + key, x, y, w, h);
                 string prefix = "sort_" + key;
                 var button = Button(row, null, Color.clear);
-                if(key is "attack" or "defense" or "health" or "speed")
-                    controls.Add(("draft."+key,row.gameObject));
+                button.transition=Selectable.Transition.None;
                 var selected = Picture(row, "Selected", Art("_btn_small_white"), 0, 0, 1, 1);
                 selected.type = Image.Type.Sliced;
+                selected.enabled=false;
                 controls.Add((prefix, button));
                 controls.Add((prefix + "_on", selected));
-                controls.Add((prefix + "_label", FilterText(row, "Sort name", key, fontSize, .05f, 0, .67f, 1)));
-                if(key=="power")
-                    controls.Add(("powerIcon",Picture(row,"Combat power",TowerArt("cm_icon_etcbp"),.32f,.16f,.11f,.68f,true)));
-                controls.Add((prefix + "_up", Picture(row, "Ascending", Art("cm_btn_sorting_up"), .69f, .14f, .25f, .72f, true)));
-                controls.Add((prefix + "_down", Picture(row, "Descending", Art("cm_btn_sorting_down"), .69f, .14f, .25f, .72f, true)));
+                string stat=key switch {"attack"=>"att","defense"=>"def","health"=>"max_hp","speed"=>"speed",
+                    "critChance"=>"cri","critDamage"=>"cri_dmg","effectiveness"=>"acc","resistance"=>"res",_=>null};
+                bool hasIcon=stat!=null || key=="power";
+                string title=key switch {"power"=>"combatPower","attack"=>"attackValue","defense"=>"defenseValue","health"=>"healthValue",_=>key};
+                var name=FilterText(row,"Sort name",title,fontSize,hasIcon ? .21f : .05f,0,hasIcon ? .47f : .67f,1);
+                controls.Add((prefix + "_label",name));
+                if(hasIcon)
+                {
+                    var icon=Picture(row,"Sort attribute icon",stat==null?FilterSprite("FilterCombat"):InventoryArt("Equipment/cm_icon_stat_"+stat),.045f,.16f,.13f,.68f,true);
+                    controls.Add((prefix+"_icon",icon));
+                    if(key=="power")controls.Add(("powerIcon",icon));
+                }
+                var up=Picture(row, "Ascending", Art("cm_btn_sorting_up"), .69f, .14f, .25f, .72f, true);
+                var down=Picture(row, "Descending", Art("cm_btn_sorting_down"), .69f, .14f, .25f, .72f, true);
+                up.enabled=down.enabled=false;
+                controls.Add((prefix + "_up",up));controls.Add((prefix + "_down",down));
+                return button;
             }
         }
 
@@ -260,14 +317,39 @@ namespace AstralOath.Editor
 
         private static void FilterHeading(RectTransform parent, string key, float x, float y, float w)
         {
-            PaintFilterHeadingShade(parent, x, y + .02f, w * .82f, .032f);
-            FilterText(parent, "Filter group heading", key, 22, x + .004f, y, w, .11f, new Color32(180, 191, 199, 255));
+            var shade=PaintRosterHeading(parent,x,y+.024f,w*.82f);
+            var heading=FilterText(parent,"Filter group heading",key,24,x+.004f,y,w,.11f,new Color32(180,180,180,255));
+            PlaceFilterHeading(heading,shade,key=="effect"?12:9);
         }
 
-        private static void PaintFilterHeadingShade(RectTransform parent, float x, float y, float w, float h)
+        // Equipment's separately authored compact filter keeps its existing proportions and ink.
+        private static void PaintFilterHeadingShade(RectTransform parent,float x,float y,float w,float h)
         {
-            Paint(Area(parent, "Heading shade", x, y, w, h), FilterSprite("filter_img_deco"),
+            Paint(Area(parent,"Heading shade",x,y,w,h),FilterSprite("filter_img_deco"),
+                new Color32(255,255,255,25),sliced:true);
+        }
+
+        private static Image PaintRosterHeading(RectTransform parent,float x,float y,float w)
+        {
+            var rect=Area(parent,"Heading shade",x,y,w,0);
+            rect.pivot=new Vector2(.5f,1);
+            rect.sizeDelta=new Vector2(rect.sizeDelta.x,25.5f);
+            rect.anchoredPosition=new Vector2(rect.anchoredPosition.x,0);
+            var image=Paint(rect, FilterSprite("filter_img_deco"),
                 new Color32(255, 255, 255, 25), sliced: true);
+            SourceOverlay.Apply(image);
+            return image;
+        }
+
+        private static void PlaceFilterHeading(GameText heading,Image shade,float above)
+        {
+            var rect=heading.rectTransform;
+            float top=shade.rectTransform.anchorMax.y;
+            rect.anchorMin=new Vector2(rect.anchorMin.x,top);
+            rect.anchorMax=new Vector2(rect.anchorMax.x,top);
+            rect.pivot=new Vector2(rect.pivot.x,.5f);
+            rect.sizeDelta=new Vector2(rect.sizeDelta.x,26.13f);
+            rect.anchoredPosition=new Vector2(rect.anchoredPosition.x,above-12.75f);
         }
 
         private static Image FilterCheckbox(RectTransform row, string key, Color color)
@@ -275,6 +357,39 @@ namespace AstralOath.Editor
             Picture(row, "Checkbox", FilterSprite("easy_setting_checkbg"), .02f, .10f, .093f, .80f, true);
             FilterText(row, "Checkbox label", key, 22, .135f, 0, .85f, 1, color);
             return Picture(row, "Checkmark", CommonArt("cm_checkicon2"), .02f, .10f, .093f, .80f, true);
+        }
+
+        private static void BuildCompactToggle(RectTransform panel,List<(string,Object)> controls)
+        {
+            // filter_toggle_item.csb: 266x62 root. Right/bottom anchored, not a checkbox.
+            var row=Area(panel,"Compact roster toggle",.999f,1,0,0);
+            row.pivot=new Vector2(1,0);row.sizeDelta=new Vector2(399,93);row.anchoredPosition=Vector2.zero;
+            var button=Button(row,null,Color.clear);button.transition=Selectable.Transition.None;
+            controls.Add(("compact",button));
+            Image Source(RectTransform host,string name,Sprite sprite,Vector2 position,Vector2 size,Vector2 pivot,Color color)
+            {
+                var image=Picture(host,name,sprite,0,0,0,0);var rect=image.rectTransform;
+                rect.anchorMin=rect.anchorMax=Vector2.zero;rect.pivot=pivot;
+                rect.sizeDelta=size*1.5f;rect.anchoredPosition=position*1.5f;image.color=color;
+                if(sprite.border!=Vector4.zero){image.type=Image.Type.Sliced;image.pixelsPerUnitMultiplier=2f/3f;}
+                SourceOverlay.Apply(image);return image;
+            }
+            foreach(bool on in new[]{false,true})
+            {
+                var state=Area(row,on?"CompactOn":"CompactOff",0,0,1,1);
+                Source(state,"ToggleBack",FilterSprite("FilterToggle"),new Vector2(181,27),new Vector2(85,40),new Vector2(0,.5f),
+                    on?new Color32(107,193,27,255):new Color32(136,136,136,127));
+                var mark=Source(state,"ToggleMark",FilterSprite(on?"FilterToggleOn":"FilterToggleOff"),
+                    new Vector2(on?272:181,29),Vector2.one*(on?52:40),new Vector2(on?1:0,.5f),Color.white);
+                controls.Add((on?"compactOn":"compactOff",state.gameObject));
+                if(on)controls.Add(("compactCheck",mark));
+                state.gameObject.SetActive(!on);
+            }
+            Source(row,"CompactShade",FilterSprite("filter_img_deco"),new Vector2(0,27),new Vector2(157,17),new Vector2(0,.5f),new Color32(255,255,255,25));
+            var label=FilterText(row,"CompactCaption","compact",27,0,0,0,0,new Color32(166,204,210,255));
+            label.rectTransform.anchorMin=label.rectTransform.anchorMax=Vector2.zero;label.rectTransform.pivot=new Vector2(0,.5f);
+            label.rectTransform.sizeDelta=new Vector2(159,26)*1.5f;label.rectTransform.anchoredPosition=new Vector2(0,33)*1.5f;
+            label.fontStyle=FontStyles.Normal;
         }
 
         private static void BuildFilterChoice(RectTransform group, string key, string name, Sprite icon,
@@ -285,11 +400,14 @@ namespace AstralOath.Editor
             var selection = Picture(choice, "Selected filter state", Art("_btn_small_white"), 0, 0, 1, 1);
             selection.type = Image.Type.Sliced;
             bool numericGrade = icon && name != null;
-            if (icon) Picture(choice, "Filter choice icon", icon, numericGrade ? .10f : .17f, .13f, numericGrade ? .44f : .66f, .74f, true);
+            Image symbol=null;
+            if (icon) symbol=Picture(choice, "Filter choice icon", icon, numericGrade ? .315f : .17f,
+                numericGrade ? .34f : .13f,numericGrade ? .20f : .66f,numericGrade ? .32f : .74f,true);
             var label = Text(choice, "Filter option", null, 23, numericGrade ? .50f : .035f, 0, numericGrade ? .38f : .93f, 1,
                 alignment: TextAlignmentOptions.Center);
             label.text = name ?? "";
-            Bind(choice, ("button", button), ("on", selection), ("label", label));
+            if(numericGrade)Bind(choice,("button",button),("on",selection),("label",label),("icon",symbol));
+            else Bind(choice, ("button", button), ("on", selection), ("label", label));
         }
 
         private static RosterFilterCatalog ReadDraftFilterCatalog() => JsonUtility.FromJson<RosterFilterCatalog>(File.ReadAllText(FilterCatalogPath));
@@ -346,6 +464,8 @@ namespace AstralOath.Editor
             "reduce_readiness" or "reduce_readiness_double" => "effect_reduce",
             "grant_extra_turn" => "effect_extra_turn",
             "revive" => "effect_revive",
+            "dual_attack" => "effect_dual_attack",
+            "counterattack" => "effect_counter",
             "target_health_barrier" or "caster_health_barrier" or "caster_attack_barrier" => "effect_barrier",
             "reduce_cooldown" or "reduce_own_cooldown" or "reduce_third_cooldown" or "reset_cooldown" => "effect_reduce_cd",
             "extend_cooldown" or "max_cooldowns" => "effect_extend_cd",

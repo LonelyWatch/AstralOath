@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "source": "原始资源/img/replay_bar.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayBar.png",
+      "sha256": "74b4fa288ddd860c56b2d9b460f5ae62ecc888d956cf81c65e87e6f4d80f759d",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/icon_menu_replay.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayIcon.png",
+      "sha256": "03c6615bf8fdcd639eb4df4fd22b7ddfa2d0b35d580e2a6f03542d6803bc1d71",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/icon_menu_pause.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/PauseIcon.png",
+      "sha256": "f7804686233d2f7e19c9dcc0e1da8d995635877810f1ded90a0ddf918ebeafc9",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/icon_menu_play_music.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/PlayIcon.png",
+      "sha256": "51422d6ca2c3ba56e9a6cb2b8c6334107f67385cfc22b12829a465b1f8620bba",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/cm_icon_etcarrow2.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayArrow.png",
+      "sha256": "281ca6a7645e0bd58f81124d295a95dd4a28b5a578c4775679ebff8c0bc24bf2",
+      "conversion": "None; original PNG bytes"
+    }
+  ]
+}

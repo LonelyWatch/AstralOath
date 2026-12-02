@@ -19,7 +19,8 @@ namespace AstralOath.Editor
             foreach (string path in new[] { "Assets/Game/Common/Res/Sounds", "Assets/Game/Modules/Summon/Res/Presentation",
                 "Assets/Game/Modules/BattleScene/Res/Sounds/PvpGate",
                 "Assets/Game/Modules/Mail/Res/Sounds",
-                "Assets/Game/Modules/Home/Res/Sounds/EquipmentEnhancement" })
+                "Assets/Game/Modules/Home/Res/Sounds/EquipmentEnhancement",
+                "Assets/Game/Modules/Home/Res/Sounds/Attendance" })
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
                     CollectPath = AssetNamePaths.Resolve(path),

@@ -118,6 +118,11 @@ namespace AstralOath.Client.BattleScene
         public bool AutoStartBattle { get => autoStartBattle; set => autoStartBattle = value; }
         public bool IsPaused => simulation?.IsPaused ?? false;
         public void PauseBattle() => binder?.PauseBattle();
+        internal void InstallReplayControls(GameObject prefab,ReplayBattleSession replay,Func<string,string> label)
+        {
+            if(online?.IsReplay!=true||simulation==null)throw new InvalidOperationException("Read-only playback must be installed before its controls.");
+            new ReplayBarBinder(hud.transform,prefab,replay,label,simulation.SetPaused);
+        }
         public void ResumeBattle() => binder?.ResumeBattle();
         public void RestartBattle() => StartBattle();
         public void SetArtifactCueLookup(Func<string, (string Name, Sprite Icon)> lookup) => artifactCue = lookup;
@@ -266,7 +271,7 @@ namespace AstralOath.Client.BattleScene
             stageTitle.fontSize = 43f;
             stageTitle.fontStyle = FontStyles.Bold;
             stageTitle.alignment = TextAlignmentOptions.Center;
-            stageTitle.text = online.Mode == OnlineBattleMode.Tower ? onlineCopy.arenaMode :
+            stageTitle.text = online.PresentationMode == OnlineBattleMode.Tower ? onlineCopy.arenaMode :
                 "<size=32><color=#D8AD66>" + onlineCopy.arenaMode + "</color></size>\n" + onlineCopy.arenaTitle;
             stageTitle.raycastTarget = false;
         }

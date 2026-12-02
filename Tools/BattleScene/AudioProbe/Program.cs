@@ -130,6 +130,14 @@ static class Program
             Check(description.loadSampleData(), "preload button sample");
             Check(studio.flushSampleLoading(), "finish loading button sample");
             Check(description.createInstance(out var instance), "create button event");
+            Check(description.getParameterDescriptionCount(out var parameterCount), "read event parameters");
+            for (int index = 0; index < parameterCount; index++)
+            {
+                Check(description.getParameterDescriptionByIndex(index, out var parameter), "read event parameter");
+                Console.WriteLine($"Parameter {parameter.name}: default={parameter.defaultvalue} range={parameter.minimum}..{parameter.maximum}");
+            }
+            Check(instance.getVolume(out var volume, out var finalVolume), "read event volume");
+            Console.WriteLine($"Event {eventPath}: volume={volume}, finalVolume={finalVolume}");
             Check(instance.start(), "start button");
             var timer = System.Diagnostics.Stopwatch.StartNew();
             for (int elapsed = 0; elapsed < milliseconds; elapsed = offline ? elapsed + 10 : (int)timer.ElapsedMilliseconds)
@@ -148,6 +156,7 @@ static class Program
         {
             if (args.Length < 2) throw new ArgumentException("AudioProbe <project root> <read-only source sound root> [skill event IDs...]");
             string root = Path.GetFullPath(args[0]);
+            UnityEngine.Resources.ProjectRoot = root;
             string sounds = Path.GetFullPath(args[1]);
             string native = Path.Combine(root, "Assets/ThirdParty/FMOD/Plugins/x86_64/fmodstudioL.dll");
             NativeLibrary.SetDllImportResolver(typeof(FMOD.System).Assembly, (name, assembly, path) =>

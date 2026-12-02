@@ -55,12 +55,18 @@ namespace AstralOath.Editor
             (MailEntryPath, MailEntry.Address),
             (SourceTextVariantsPath, "common/source-text-variants"),
             (FeatureNoticePath, AstralOath.Client.FoundationDemo.FeatureNotice.Address),
+            (RewardNoticePath, AstralOath.Client.Common.RewardNotice.Address),
             (SingleItemRewardPath, SingleItemReward.Address),
             ("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab", AstralOath.Client.PlayerProfile.PlayerProfile.Address),
             (HeroInformationPath, HeroInformation.Address),
             (ArtifactInformationPath, ArtifactInformation.Address),
             (AttendancePath, MerurinAttendance.Address),
             (AttendanceArtPath, MerurinAttendanceArt.Address),
+            (HelpPanelPath, HelpPanel.Address),
+            (HelpCatalogPath, HelpCatalog.Address),
+            (BattleRecordsPath, BattleRecords.Address),
+            (BattleRecordTextPath, BattleRecordLabels.Address),
+            (ReplayBarPath, AstralOath.Client.BattleScene.ReplayBar.Address),
             ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab", AstralOath.Client.ChannelChat.ChannelChat.Address),
             ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab", AstralOath.Client.ChannelChat.ChatEntry.Address),
             (ArenaTowerPath, ArenaTower.Address),
@@ -178,6 +184,7 @@ namespace AstralOath.Editor
                         path == FeaturedSkillAssetPath ? nameof(PackSeparately) : nameof(PackDirectory)
                 });
             UiAudioCollector.Refresh();
+            HelpImageRule.Configure(package);
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
         }

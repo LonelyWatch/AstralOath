@@ -14,6 +14,7 @@ __name_paths.install_modules()
 import json
 import io
 import plistlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -34,6 +35,29 @@ SPRITES = ("icon_menu_heroup", "icon_menu_mura", "icon_menu_awake", "hero_dedi_t
            "_upgrade_num_orange2","upgrade_star","upgrade_halo","upgrade_jewel","upgrade_bar_deco","_cm_arrow_big","cm_icon_stat_coop",
            "hero_dedi_a_d","hero_dedi_a_c","hero_dedi_a_b","hero_dedi_a_a",
            "hero_dedi_a_s","hero_dedi_a_ss","hero_dedi_a_sss")
+
+def growth_backdrop_sources(check):
+    """Keep source filenames as provenance while emitting canonical local assets."""
+    entries = []
+    for source_stem, asset_stem, border in (
+        ("_gradient", "SkillPanelGradient", (0, 0, 0, 0)),
+        ("_grow_s_white_2", "SkillPanelRamp", (36, 6, 141, 6)),
+        ("line_crevice02", "SkillPanelEdge", (0, 0, 0, 0)),
+        ("seasonpass_bg_deco", "GrowthHeaderGlow", (0, 0, 0, 0)),
+    ):
+        source = "img/" + source_stem + ".png"
+        data = read_source(ROOT, source)
+        target = DEST / (asset_stem + ".png")
+        UNCOMPRESSED_UI.add(asset_stem)
+        importer = texture_importer(target, sprite=True)
+        x, y, z, w = border
+        importer = re.sub(r"(?m)^  spriteBorder: .*",
+                          f"  spriteBorder: {{x: {x}, y: {y}, z: {z}, w: {w}}}", importer)
+        write(target, data, check)
+        metadata(target, check, importer)
+        entries.append({"source": source, "asset": __name_paths.read_path(target).relative_to(REPO).as_posix(),
+                        "sha256": digest(data)})
+    return entries
 
 def potion_background_sources(check):
     """The two elixirs share the sky, vignette and tinted layers of unit_max_level_upgrad."""
@@ -75,6 +99,8 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--backdrops-only", action="store_true",
+                        help="Refresh only the original skill-page and header backdrop sprites.")
     parser.add_argument("--result-title-only", action="store_true",
                         help="Refresh just the promotion result effect and its source manifest.")
     args = parser.parse_args()
@@ -95,13 +121,26 @@ if __name__ == "__main__":
             tracked("wnd/"+layout+".csb")
         import_title(tracked, DEST, check)
     manifest_file = DEST / "source-manifest.json"
+    if args.backdrops_only:
+        manifest = json.loads(__name_paths.read_path(manifest_file).read_bytes())
+        for entry in growth_backdrop_sources(check):
+            prior = next((item for item in manifest["images"] if item["source"] == entry["source"]), None)
+            if prior is None:
+                manifest["images"].append(entry)
+            else:
+                prior.update(entry)
+        for layout in ("unit_skill_renewal", "hero_detail_base", "top_bar"):
+            if layout not in manifest["layouts"]:
+                manifest["layouts"].append(layout)
+        write(manifest_file, (json.dumps(manifest, indent=2) + "\n").encode(), check)
+        sys.exit(0)
     if args.result_title_only:
         manifest=json.loads(__name_paths.read_path(manifest_file).read_bytes())
         record_title(manifest)
         write(manifest_file,(json.dumps(manifest,indent=2)+"\n").encode(),check)
         sys.exit(0)
     UNCOMPRESSED_UI.update(SPRITES)
-    sources = potion_background_sources(check)
+    sources = potion_background_sources(check) + growth_backdrop_sources(check)
     for stem in SPRITES:
         path = DEST / (stem + ".png")
         source = "img/" + path.name
@@ -208,7 +247,7 @@ if __name__ == "__main__":
     UNCOMPRESSED_UI.add(skill)
     export(skill+".png",png.getvalue())
     export(skill+".bytes",frames)
-    manifest = {"layouts": ["unit_detail", "unit_level_up", "unit_max_level_upgrad", "unit_skill_renewal",
+    manifest = {"layouts": ["unit_detail", "hero_detail_base", "top_bar", "unit_level_up", "unit_max_level_upgrad", "unit_skill_renewal",
                             "unit_zodiac2_renewal", "unit_upgrade","dlg_promote_levelup"], "images": sources}
     layouts={"signs":[chart(sign,read("zodiac2/wnd_"+stem+".csb")) for sign,stem in SIGNS.items()]}
     layouts_file=DEST/"constellations.json"

@@ -15,7 +15,7 @@
     { "key": "home.growth.imprintTitle", "text": "刻印记忆效果" },
     { "key": "home.growth.imprintIntro", "text": "进行刻印记忆时，献身技能级别将会上升。" },
     { "key": "home.growth.imprintSelect", "text": "选择献身技能" },
-    { "key": "home.growth.imprintSummary", "text": "开放型刻印影响相应位置的队员，自身刻印提升英雄自身的能力值。" },
+    { "key": "home.growth.imprintSummary", "text": "献身技能默认为开放型刻印，通过潜能开发碎片即可解锁自我刻印。" },
     { "key": "home.growth.release", "text": "开放型刻印" },
     { "key": "home.growth.releaseDescription", "text": "配置在该位置的英雄能力值会提升。此效果不适用于自己本身。" },
     { "key": "home.growth.focusDescription", "text": "使自身能力值提升。" },
@@ -72,7 +72,7 @@
     { "key": "tower.team_power", "text": "队伍战斗力" },
     { "key": "tower.power_order", "text": "战斗力 ↓" },
     { "key": "arena.draft.filter.power", "text": "能力值：" },
-    { "key": "arena.draft.filter.chooseSet", "text": "All　点击筛选" },
+    { "key": "arena.draft.filter.chooseSet", "text": "点击筛选" },
     { "key": "tower.power_ascending", "text": "战斗力 ↑" },
     { "key": "tower.rank_format", "text": "Rank.{0}" },
     { "key": "tower.flags", "text": "{0}/5" },
@@ -1008,7 +1008,7 @@
     { "key": "arena.draft.filter.button", "text": "筛选" },
     { "key": "arena.draft.filter.element", "text": "属性" },
     { "key": "arena.draft.filter.class", "text": "职业" },
-    { "key": "arena.draft.filter.rarity", "text": "初始星级" },
+    { "key": "arena.draft.filter.rarity", "text": "级别" },
     { "key": "arena.draft.filter.set", "text": "套装" },
     { "key": "arena.draft.filter.effect", "text": "技能效果" },
     { "key": "arena.draft.filter.enhance", "text": "强化效果" },
@@ -1032,10 +1032,10 @@
     { "key": "arena.draft.filter.health", "text": "生命" },
     { "key": "arena.draft.filter.speed", "text": "速度" },
     { "key": "arena.draft.filter.effect_heal", "text": "恢复生命" },
-    { "key": "arena.draft.filter.effect_cleanse", "text": "解除弱化" },
-    { "key": "arena.draft.filter.effect_dispel", "text": "解除强化" },
-    { "key": "arena.draft.filter.effect_raise", "text": "提高行动条" },
-    { "key": "arena.draft.filter.effect_reduce", "text": "降低行动条" },
+    { "key": "arena.draft.filter.effect_cleanse", "text": "弱化效果解除" },
+    { "key": "arena.draft.filter.effect_dispel", "text": "强化效果解除" },
+    { "key": "arena.draft.filter.effect_raise", "text": "速攻值提升" },
+    { "key": "arena.draft.filter.effect_reduce", "text": "速攻值降低" },
     { "key": "arena.draft.filter.effect_extra_turn", "text": "追加回合" },
     { "key": "arena.draft.filter.effect_revive", "text": "复活" },
     { "key": "arena.draft.filter.effect_barrier", "text": "护盾" },
@@ -1098,6 +1098,8 @@
     { "key": "arena.error.draft_turn", "text": "还未轮到你选择。" },
     { "key": "arena.error.draft_version", "text": "选人状态已更新，请再确认。" },
     { "key": "arena.error.invalid_draft_action", "text": "请检查选择的英雄与站位。" },
+    { "key": "arena.error.battle_presentation_changed", "text": "游戏内容已更新，请退出并重新打开游戏，再创建新的战斗。" },
+    { "key": "arena.error.battle_presentation_unavailable", "text": "战斗内容尚未就绪，请稍后重试。" },
     { "key": "arena.error.battle_content_mismatch", "text": "客户端与服务端的战斗配置版本不一致。" },
     { "key": "home.window.fullscreen", "text": "全屏（F11）" },
     { "key": "home.window.windowed", "text": "窗口（F11）" },
@@ -1430,6 +1432,245 @@
     {"key": "attendance.day", "text": "{0}天"},
     {"key": "attendance.reward", "text": "签到奖励"},
     {"key": "attendance.quantity", "text": "奖励数量：{0:N0}"},
-    {"key": "attendance.retry", "text": "签到信息暂时无法读取，请稍后在活动中重试。"}
+    {"key": "attendance.retry", "text": "签到信息暂时无法读取，请稍后在活动中重试。"},
+    {
+      "key": "arena.draft.filter.sameGroup",
+      "text": "查看相同组合英雄"
+    },
+    {
+      "key": "arena.draft.filter.critChance",
+      "text": "暴击率"
+    },
+    {
+      "key": "arena.draft.filter.critDamage",
+      "text": "暴击伤害"
+    },
+    {
+      "key": "arena.draft.filter.effectiveness",
+      "text": "效果命中"
+    },
+    {
+      "key": "arena.draft.filter.resistance",
+      "text": "效果抗性"
+    },
+    {
+      "key": "arena.draft.filter.combatPower",
+      "text": "战斗力"
+    },
+    {
+      "key": "arena.draft.filter.set.all",
+      "text": "All"
+    },
+    {
+      "key": "arena.draft.filter.set.attack",
+      "text": "攻击套装"
+    },
+    {
+      "key": "arena.draft.filter.set.defense",
+      "text": "防御套装"
+    },
+    {
+      "key": "arena.draft.filter.set.health",
+      "text": "生命值套装"
+    },
+    {
+      "key": "arena.draft.filter.set.speed",
+      "text": "速度套装"
+    },
+    {
+      "key": "arena.draft.filter.set.critical",
+      "text": "暴击套装"
+    },
+    {
+      "key": "arena.draft.filter.set.destruction",
+      "text": "破灭套装"
+    },
+    {
+      "key": "arena.draft.filter.set.hit",
+      "text": "命中套装"
+    },
+    {
+      "key": "arena.draft.filter.set.resistance",
+      "text": "抵抗套装"
+    },
+    {
+      "key": "arena.draft.filter.set.lifesteal",
+      "text": "吸血套装"
+    },
+    {
+      "key": "arena.draft.filter.set.counter",
+      "text": "反击套装"
+    },
+    {
+      "key": "arena.draft.filter.set.unity",
+      "text": "夹攻套装"
+    },
+    {
+      "key": "arena.draft.filter.set.immunity",
+      "text": "免疫套装"
+    },
+    {
+      "key": "arena.draft.filter.set.rage",
+      "text": "愤怒套装"
+    },
+    {
+      "key": "arena.draft.filter.set.penetration",
+      "text": "穿透套装"
+    },
+    {
+      "key": "arena.draft.filter.set.revenge",
+      "text": "复仇套装"
+    },
+    {
+      "key": "arena.draft.filter.set.injury",
+      "text": "伤口套装"
+    },
+    {
+      "key": "arena.draft.filter.set.protection",
+      "text": "守护套装"
+    },
+    {
+      "key": "arena.draft.filter.set.torrent",
+      "text": "激流套装"
+    },
+    {
+      "key": "arena.draft.filter.set.riposte",
+      "text": "回击套装"
+    },
+    {
+      "key": "arena.draft.filter.set.revenant",
+      "text": "逆袭套装"
+    },
+    {
+      "key": "arena.draft.filter.effect_reduce_buff",
+      "text": "强化效果回合减少"
+    },
+    {
+      "key": "arena.draft.filter.effect_reduce_debuff",
+      "text": "弱化效果回合减少"
+    },
+    {
+      "key": "arena.draft.filter.effect_dual_attack",
+      "text": "夹攻"
+    },
+    {
+      "key": "arena.draft.filter.effect_counter",
+      "text": "反击"
+    },
+    {
+      "key": "arena.draft.filter.effect_no_counter",
+      "text": "无法反击"
+    },
+    {
+      "key": "arena.draft.filter.effect_no_revive",
+      "text": "灭亡/无法复活"
+    },
+    {
+      "key": "arena.draft.filter.attackValue",
+      "text": "攻击力"
+    },
+    {
+      "key": "arena.draft.filter.defenseValue",
+      "text": "防御力"
+    },
+    {
+      "key": "arena.draft.filter.healthValue",
+      "text": "生命值"
+    },
+    {"key": "home.gear.review.open", "text": "整理"},
+    {"key": "home.gear.review.title", "text": "推荐整理装备"},
+    {"key": "home.gear.review.notice", "text": "当前实际排序预览；推荐算法尚未实现。"},
+    {"key": "home.gear.review.empty", "text": "无可显示的装备。"},
+    {"key": "home.gear.review.close", "text": "关闭"},
+    {"key": "home.gear.review.refresh", "text": "刷新"},
+    {"key": "home.gear.review.keep", "text": "保留"},
+    {"key": "home.gear.review.remove", "text": "解除配戴"},
+    {"key": "home.gear.review.skip", "text": "出售/萃取/保留装备时省略确认弹窗"},
+    {"key": "home.gear.review.lock", "text": "锁定"},
+    {"key": "home.gear.review.delete", "text": "出售"},
+    {"key": "home.gear.review.extract", "text": "萃取"},
+    {"key": "home.gear.review.unavailable", "text": "—"},
+    {"key": "arena.draft.filter.native.buff_01", "text": "攻击力提升"},
+    {"key": "arena.draft.filter.native.buff_02", "text": "攻击力大幅提升"},
+    {"key": "arena.draft.filter.native.buff_03", "text": "防御力提升"},
+    {"key": "arena.draft.filter.native.buff_04", "text": "速度提升"},
+    {"key": "arena.draft.filter.native.buff_05", "text": "暴击率提升"},
+    {"key": "arena.draft.filter.native.buff_06", "text": "暴击伤害提升"},
+    {"key": "arena.draft.filter.native.buff_07", "text": "效果命中提升"},
+    {"key": "arena.draft.filter.native.buff_08", "text": "效果抗性提升"},
+    {"key": "arena.draft.filter.native.buff_09", "text": "回避提升"},
+    {"key": "arena.draft.filter.native.buff_10", "text": "暴击抗性提升"},
+    {"key": "arena.draft.filter.native.buff_11", "text": "防护罩"},
+    {"key": "arena.draft.filter.native.buff_12", "text": "免疫"},
+    {"key": "arena.draft.filter.native.buff_13", "text": "持续恢复"},
+    {"key": "arena.draft.filter.native.buff_14", "text": "技能伤害无效"},
+    {"key": "arena.draft.filter.native.buff_15", "text": "不死"},
+    {"key": "arena.draft.filter.native.buff_16", "text": "无敌"},
+    {"key": "arena.draft.filter.native.buff_17", "text": "苏醒"},
+    {"key": "arena.draft.filter.native.buff_18", "text": "隐身"},
+    {"key": "arena.draft.filter.native.buff_19", "text": "反击"},
+    {"key": "arena.draft.filter.native.buff_20", "text": "突破弱点"},
+    {"key": "arena.draft.filter.native.buff_21", "text": "速攻"},
+    {"key": "arena.draft.filter.native.buff_22", "text": "吸血"},
+    {"key": "arena.draft.filter.native.buff_23", "text": "命中提升"},
+    {"key": "arena.draft.filter.native.buff_24", "text": "魄力（无法解除）"},
+    {"key": "arena.draft.filter.native.buff_25", "text": "狂气（无法解除）"},
+    {"key": "arena.draft.filter.native.buff_26", "text": "识破（无法解除）"},
+    {"key": "arena.draft.filter.native.buff_27", "text": "不屈（无法解除）"},
+    {"key": "arena.draft.filter.native.buff_28", "text": "淹没（无法解除）"},
+    {"key": "arena.draft.filter.native.debuff_01", "text": "攻击力降低"},
+    {"key": "arena.draft.filter.native.debuff_02", "text": "防御力降低"},
+    {"key": "arena.draft.filter.native.debuff_03", "text": "速度降低"},
+    {"key": "arena.draft.filter.native.debuff_04", "text": "命中降低"},
+    {"key": "arena.draft.filter.native.debuff_05", "text": "晕眩"},
+    {"key": "arena.draft.filter.native.debuff_06", "text": "睡眠"},
+    {"key": "arena.draft.filter.native.debuff_07", "text": "无法恢复"},
+    {"key": "arena.draft.filter.native.debuff_08", "text": "无法强化"},
+    {"key": "arena.draft.filter.native.debuff_09", "text": "沉默"},
+    {"key": "arena.draft.filter.native.debuff_10", "text": "挑衅"},
+    {"key": "arena.draft.filter.native.debuff_11", "text": "指定挑衅"},
+    {"key": "arena.draft.filter.native.debuff_12", "text": "中毒"},
+    {"key": "arena.draft.filter.native.debuff_13", "text": "烧伤"},
+    {"key": "arena.draft.filter.native.debuff_14", "text": "出血"},
+    {"key": "arena.draft.filter.native.debuff_15", "text": "炸弹"},
+    {"key": "arena.draft.filter.native.debuff_16", "text": "标靶"},
+    {"key": "arena.draft.filter.native.debuff_17", "text": "束缚"},
+    {"key": "arena.draft.filter.native.debuff_18", "text": "烙印"},
+    {"key": "arena.draft.filter.native.debuff_19", "text": "封印"},
+    {"key": "arena.draft.filter.native.debuff_20", "text": "拘禁"},
+    {"key": "arena.draft.filter.native.debuff_21", "text": "迷惑"},
+    {"key": "arena.draft.filter.native.debuff_22", "text": "冻伤"},
+    {"key": "arena.draft.filter.native.debuff_23", "text": "恐惧"},
+    {"key": "arena.draft.filter.native.debuff_24", "text": "破裂"},
+    {"key": "arena.draft.filter.native.debuff_25", "text": "剧毒"},
+    {"key": "arena.draft.filter.native.debuff_26", "text": "阻断"},
+    {"key": "arena.draft.filter.native.debuff_27", "text": "诅咒"},
+    {"key": "arena.draft.filter.native.common_01", "text": "强化效果解除"},
+    {"key": "arena.draft.filter.native.common_02", "text": "弱化效果解除"},
+    {"key": "arena.draft.filter.native.common_03", "text": "强化效果回合减少"},
+    {"key": "arena.draft.filter.native.common_04", "text": "弱化效果回合减少"},
+    {"key": "arena.draft.filter.native.common_05", "text": "夹攻"},
+    {"key": "arena.draft.filter.native.common_06", "text": "伤口"},
+    {"key": "arena.draft.filter.native.common_07", "text": "反击"},
+    {"key": "arena.draft.filter.native.common_08", "text": "无法反击"},
+    {"key": "arena.draft.filter.native.common_09", "text": "复活"},
+    {"key": "arena.draft.filter.native.common_10", "text": "灭亡/无法复活"},
+    {"key": "arena.draft.filter.native.common_11", "text": "速攻值提升"},
+    {"key": "arena.draft.filter.native.common_12", "text": "速攻值降低"},
+    {"key": "arena.draft.filter.native.common_13", "text": "额外回合"},
+    {"key": "arena.draft.filter.native.common_14", "text": "我军冷却时间减少"},
+    {"key": "arena.draft.filter.native.common_15", "text": "敌人冷却时间增加"},
+    {"key": "arena.draft.filter.native.common_16", "text": "命中提升"},
+    {"key": "arena.draft.filter.native.common_17", "text": "回避提升"},
+    {"key": "arena.draft.filter.native.common_18", "text": "命中时暴击"},
+    {"key": "arena.draft.filter.native.common_19", "text": "伤害降低"},
+    {"key": "arena.draft.filter.native.common_20", "text": "伤害分配"},
+    {"key": "arena.draft.filter.native.common_21", "text": "无视伤害分配"},
+    {"key": "arena.draft.filter.native.common_22", "text": "所受伤害量上限"},
+    {"key": "arena.draft.filter.native.common_23", "text": "暴击抗性提升"},
+    {"key": "arena.draft.filter.native.common_24", "text": "穿透抗性提升"},
+    {"key": "arena.draft.filter.native.common_25", "text": "减少灵魂"},
+    {"key": "arena.draft.filter.native.common_26", "text": "资源减少"},
+    {"key": "arena.draft.filter.native.common_27", "text": "防护罩转换"}
   ]
 }

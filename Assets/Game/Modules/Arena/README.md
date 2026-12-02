@@ -1,5 +1,9 @@
 # Arena
 
+`BattleRecords`普通View/Binder通过认证GET读取本人/全区20条游标页，详情和回放分开；`StartupNavigation.Records`接目录原预留入口。原 `pvplive_history_item`、`inbattle_replay` 和官方回放帮助图作为依据，原控件最小切图5张；未提交战斗指令或奖励。后端732项副库通过、入口/磁带合同已跑；真实列表及两模式回放截图、历史资源和最终Player待验，见[本轮证据](../../../../Docs/Delivery/EntryUiReview.md)。
+
+HeroRosterFilter保留既有GUID与 `arena/hero-roster-filter` 地址，新增主页主英雄入口共用，能力值改为独立子列表；模拟战与编队分别按其数据能力启用排序。20项原套装选择保留，当前只有Shared实际支持的速度/暴击可用，其余置灰；编队通过Common `AcceptSets`匹配真实生效套装，避免多选变为不筛。未改变战斗套装规则或未实现的锁定/亲密度/刻印数据。来源、失败回执及未完成图形/Player验收见[筛选方案](../../../../Docs/Plans/RosterFilter.md)。
+
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 
 ## 2026-12-01 公共英雄数字与提示修订
@@ -148,3 +152,11 @@ BP 角色目录已覆盖 50 人。随机状态候选分别进入实际增益或�
 模拟战房间列表的条件选择、搜索、创建窗口、密码窗口，以及房间内的规则选择和贴图，使用页面拥有的 `UIPanelBase.Panels`。竞技场与模拟战的英雄筛选复用同一 `RosterFilterControls`，编队搜索复用 `HeroSearchPanel`。
 
 普通竞技场关卡头像和战斗准备页的自有英雄详情传递实例等级、星级与觉醒数。关卡数据来自 `heroStars`、`heroAwakenings`，首通阵容和出阵候选取各自记录。模拟战角色使用模拟战目录配置的星级和觉醒，禁用候选展示英雄基础稀有度。三处英雄宽卡（英雄、模拟战、爬塔编队）的滚动遮暗由公共卡绑定统一处理。[原版宽卡](../../../../.artifacts/r59-avatar/roster-detail.jpg)
+
+英雄、编队、选禁与两药复用的筛选使用同一保存预制GUID。2026-12-02录像88.7/99.872/101.928/102.956/104.8/108.9秒用于能力、套装、蓝红效果、一般效果和选中态复核：局部黑框复用原116px图的44/48九宫格，不改全局Common导入；原外影L32/R36/T31/B37在控件范围外。一般效果两列、蓝红四列，原复选图与绿色选中底共用；没有数据的功能仍禁用。两药内联能力排序继续隐藏独立frame，保留原实例布局覆盖。原图/CSB来源、真实Home测试、修改前后截图和未完成验收见[筛选方案](../../../../Docs/Plans/RosterFilter.md)。源码与原图身份检查不替代实际六态/相邻模式/最终Player验收。
+
+编辑期`Configs/FilterChoices.json`提供原表显式顺序的28强化/27弱化/27一般槽、稳定过滤key、55张原始UI图与82条原中文。`Tools/Arena/ImportFilterList.py --check`核原表、全部PNG/meta和中文；`FilterNodeMap.mjs --check`核Nodes持久映射与派生NodeLabels。未实现机制保原槽并禁用去色，不补造战斗规则；原82之外既有项目过滤追加到其后，保留真实功能。世界HUD已有gamma处理图不变。数据、命名闭包通过后才运行`GenerateRosterFilterViews`同步共享源与所有嵌套实例。
+2026-12-02最终六态眼验进一步发现能力窗的主板未隐藏、Compact穿层、三种效果行缺打开选中态以及标题弱白条过亮/偏位。真实Home用例先执行为AbilityStateRed，1例聚合33项行为/样式失败后才修。生成器保留原filter_img_deco，以原17像素×1.5固定高度、标题上方6/8像素×1.5和原RGB180布局，透明度25复用SourceOverlay；不换图、不改全局导入。新效果行名称/徽章绑定与共享源预制同批生成，HeroRosterFilter.Validate检查这六项。能力选择关闭整个overlay，开窗恢复及两药inline边界由Common控件管理；具体参考、原图版本缺口和新截图证据见筛选方案，修后实际绿测/眼验仍待协调者执行。
+此轮33项修复随后实际7/7（FinalFilterRun3）；独立六态眼验仍发现主行文字白255与CP遗漏，追加FilterInkRed实际9条失败。新增一张原40px cm_icon_etcbattle为`FilterCombat`，独立来源回执由ImportFilterList生成/校验，55效果原图不变。能力列表、主能力行和Home真实toolbar复用它，`abilityPower`纳入View绑定契约；普通Set/三效果文字恢复源alpha127，选中黑255，未实现项继续灰显。该增量尚待新生成/绿测/图片，不能沿用7/7称新包通过。
+Ink/CP经新生成后，在CompactRed中新增对应断言均不失败，最后只剩原灰/绿胶囊、×/圆勾及尺寸/状态4条失败。已最小导入三原PNG并按filter_toggle_item源布局替换旧checkbox，View增加`compactOff`/`compactOn`，业务仍由Common原compact状态驱动。ImportFilterList同时核这3张和CP/55效果图；生成入口不变。最终7项与七图、相邻模式和签名Native仍由协调者执行，见筛选方案中逐次红绿/编译失败记录。
+随后Editor全局FinalUiRun实际10/10，最后截图自检又发现CP冒号/间距并保两轮真实失败；仅Common runtime按实际glyph数据修复，FinalFilterCaption14:52实际Home完整用例1/1通过。FilterCaptionFinal七张最新图片及放大toolbar均已逐张实看，源排版/状态范围冻结；原账号/角色差异和已知版本原图边界不隐去，最终签名包/原生/音效不借用这些通过结论。

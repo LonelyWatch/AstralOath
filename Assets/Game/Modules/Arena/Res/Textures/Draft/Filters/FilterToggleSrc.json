@@ -1,0 +1,43 @@
+{
+  "sourceLayout": "D:\\sevenepic\\原始资源\\wnd\\filter_toggle_item.csb",
+  "layoutSha256": "c8fa1d8436c865a38a7ae36e6025b616cb31c6d08e21544639ecf25345aff453",
+  "sourceRootSize": [
+    266,
+    62
+  ],
+  "offBackgroundRgba": [
+    136,
+    136,
+    136,
+    127
+  ],
+  "onBackgroundRgba": [
+    107,
+    193,
+    27,
+    255
+  ],
+  "icons": [
+    {
+      "source": "D:\\sevenepic\\原始资源\\img\\bg_toggle.png",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggle.png",
+      "sourceSha256": "39bafc322fcb4b86fc293011573f4979a09c9bb6e8d50545e9cd5f16bc4c6bdf",
+      "targetSha256": "39bafc322fcb4b86fc293011573f4979a09c9bb6e8d50545e9cd5f16bc4c6bdf",
+      "bytes": 2934
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\img\\icon_menu_x.png",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggleOff.png",
+      "sourceSha256": "5391f3f737da7ba106de7806030556e06a183ac44c39221380c711ca44c37d99",
+      "targetSha256": "5391f3f737da7ba106de7806030556e06a183ac44c39221380c711ca44c37d99",
+      "bytes": 1009
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\img\\icon_menu_one_select.png",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggleOn.png",
+      "sourceSha256": "d17585c9f19975018221c19de057b98eed148bc5a5c1619fcee389b7d51c2fa0",
+      "targetSha256": "d17585c9f19975018221c19de057b98eed148bc5a5c1619fcee389b7d51c2fa0",
+      "bytes": 776
+    }
+  ]
+}

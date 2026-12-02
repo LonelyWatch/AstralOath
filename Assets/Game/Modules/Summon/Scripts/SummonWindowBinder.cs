@@ -23,6 +23,7 @@ namespace AstralOath.Client.Summon
         private const string Bookmarks = "bookmarks";
         private const string EpicBookmarks = "epic_bookmarks";
         private const string Free = "free";
+        public Func<CancellationToken,Task> OpenHelp { get; set; }
 
         private readonly SummonWindow view;
         private readonly SummonApi api;
@@ -124,7 +125,7 @@ namespace AstralOath.Client.Summon
             Hook("infoNotesTab", _ => ShowRateTab(false));
             Hook("infoRatesTab", _ => ShowRateTab(true));
             Hook("wish", _ => ShowWishes());
-            Hook("help", _ => ShowInfo());
+            Hook("help", ct => OpenHelp?.Invoke(ct)??ShowInfo());
             Hook("storage", OpenStorage);
             Hook("settings", _ => { ShowPanel("settingsPanel"); return Task.CompletedTask; });
             Hook("previewToggle", _ =>

@@ -27,7 +27,7 @@ namespace AstralOath.Client.Arena
 
         internal IEnumerable<TowerHeroDto> OrderOwned(IEnumerable<TowerHeroDto> rows)
         {
-            if(SelectedSet!=null)rows=rows.Where(h=>h.activeSets?.Contains(SelectedSet)==true);
+            rows=rows.Where(h=>AcceptSets(h.activeSets));
             if(Sort=="acquired")return Ascending?rows:rows.Reverse();
             if (Sort == "name")
             {

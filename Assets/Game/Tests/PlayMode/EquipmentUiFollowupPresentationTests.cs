@@ -69,6 +69,20 @@ namespace AstralOath.Client.Tests
         private static object Field(object target, string key) => target.GetType().GetField(key, Hidden).GetValue(target);
         private static void Set(object target, string key, object value) => target.GetType().GetField(key, Hidden).SetValue(target, value);
         private static object Call(object target, string key, params object[] args) => target.GetType().GetMethod(key, Hidden).Invoke(target, args);
+        private static IEnumerator Visible(GameObject root)
+        {
+            float deadline = Time.realtimeSinceStartup + 3;
+            while (Time.realtimeSinceStartup < deadline &&
+                   (!root.activeInHierarchy || root.GetComponentsInParent<CanvasGroup>(true).Any(group => group.alpha < .999f) ||
+                    root.GetComponentsInChildren<CanvasGroup>().Any(group => group.alpha < .999f)))
+                yield return null;
+            Assert.That(root.activeInHierarchy, Is.True, "The production page must be shown before capture.");
+            Assert.That(root.GetComponentsInParent<CanvasGroup>(true).All(group => group.alpha >= .999f), Is.True,
+                "Wait for the actual panel entrance instead of recording its transparent first frame.");
+            Assert.That(root.GetComponentsInChildren<CanvasGroup>().All(group => group.alpha >= .999f), Is.True,
+                "Every visible nested panel must finish its real entrance before capture.");
+            Canvas.ForceUpdateCanvases();
+        }
         private static Sprite Art(string key) => AssetDatabase.LoadAssetAtPath<Sprite>(Home + "Res/Textures/Inventory/Equipment/" + key + ".png");
         private static string Stat(EquipmentStatValue stat) => stat.kind == "attack" ? stat.value.ToString(CultureInfo.InvariantCulture)
             : (stat.value / 100m).ToString("0.##", CultureInfo.InvariantCulture) + "%";
@@ -254,6 +268,7 @@ namespace AstralOath.Client.Tests
                 Root = capture.Instantiate("HeroInventory");
                 // Keep the fixture focused on the production equipment page and its overlays.
                 foreach (Transform child in Root.transform) child.gameObject.SetActive(false);
+                Root.SetActive(true);
                 var map = Root.GetComponent<BindingMap>();
                 Single = map.Require<BindingMap>("gearBrowser").Require<BindingMap>("singleSlot");
                 var hero = new HeroInventoryItem { instanceId = "followup-hero", templateId = "c1001", level = 50, stars = 5 };
@@ -262,13 +277,15 @@ namespace AstralOath.Client.Tests
                 // No request can pass authentication; LoadAsync receives an already available fixture snapshot.
                 api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
                     _ => throw new InvalidOperationException("Network is forbidden in this offline Canvas fixture."), scope.Token);
-                var heroArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(Home + "Configs/HomeHeroArt.asset").heroes.First(row => row.id == "c1001");
+                var homeArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(Home + "Configs/HomeHeroArt.asset");
+                var heroArt = homeArt.heroes.First(row => row.id == "c1001");
                 var type = typeof(HeroInventoryBinder).Assembly.GetType("AstralOath.Client.Home.EquipmentInventoryBinder");
                 binder = Activator.CreateInstance(type, Hidden, null, new object[] { map, new Labels(), api,
                     (Func<CancellationToken, Task<EquipmentInventorySnapshot>>)(_ => Task.FromResult(snapshot)),
                     (Func<HeroInventoryItem[]>)(() => new[] { hero }), (Func<HeroInventoryItem>)(() => hero),
                     (Func<string, string>)(_ => heroArt.name), (Func<HeroInventoryItem, BattleStats>)(_ => new BattleStats(100, 1000, 100, 100)),
-                    (Func<string, (int attack, int health)>)(_ => (0, 0)), (Func<string, Sprite>)(_ => heroArt.portrait), (Action)(() => { }) }, null);
+                    (Func<string, (int attack, int health)>)(_ => (0, 0)), (Func<string, Sprite>)(_ => heroArt.portrait), (Action)(() => { }),
+                    homeArt.star, homeArt.awakenedStar }, null);
                 Call(binder, "Bind", scope);
                 ((Task)Call(binder, "LoadAsync", snapshot, scope.Token)).GetAwaiter().GetResult();
                 Call(binder, "Show", true, "boots");
@@ -299,7 +316,7 @@ namespace AstralOath.Client.Tests
             rect.pivot = panel.pivot; rect.sizeDelta = panel.sizeDelta; rect.anchoredPosition = panel.anchoredPosition;
             rect.SetSiblingIndex(panel.GetSiblingIndex());
             probe.GetComponent<Image>().color = Color.magenta; probe.GetComponent<Image>().raycastTarget = false;
-            yield return null;
+            yield return Visible(panel.gameObject);
             capture.Frame("followup-auto-occlusion-probe");
             // Stay inside the native gold trim and outside the stage button outlines.
             foreach (float x in new[] { .035f, .965f })
@@ -316,7 +333,7 @@ namespace AstralOath.Client.Tests
         {
             using var capture = new Capture();
             using var page = new Enhancement(capture);
-            page.Click("auto"); yield return null;
+            page.Click("auto"); yield return Visible(page.Map.Require<GameObject>("autoPopup"));
             capture.Frame("followup-auto-selected-color");
             var selected = page.Map.Require<Image>("auto3Selected");
             Assert.That(selected.enabled, Is.True);
@@ -376,13 +393,14 @@ namespace AstralOath.Client.Tests
             using var capture = new Capture();
             using (var inventory = new Inventory(capture))
             {
+                yield return Visible(inventory.Single.gameObject);
                 inventory.Compare(); yield return null;
                 foreach (var key in new[] { "currentEnhance", "candidateEnhance", "equip" })
                     Assert.That(inventory.Single.Require<GameButton>(key).gameObject.activeInHierarchy, Is.True);
                 Assert.That(inventory.Single.Require<BindingMap>("current").Require<BindingMap>("card").Require<GameText>("enhancement").text, Is.EqualTo("+3"));
                 Assert.That(inventory.Single.Require<BindingMap>("candidate").Require<BindingMap>("card").Require<GameText>("enhancement").text, Is.EqualTo("+15"));
                 capture.Frame("followup-controls-plus3-plus15");
-                inventory.Worn(); yield return null;
+                inventory.Worn(); yield return Visible(inventory.Single.Require<GameObject>("popup"));
                 var panel = (RectTransform)inventory.Single.Require<GameObject>("popup").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Detail safe area/Equipment details"));
                 Assert.That(panel.rect.size, Is.EqualTo(new Vector2(585, 900)));
                 capture.Frame("followup-detail-wide");
@@ -394,10 +412,11 @@ namespace AstralOath.Client.Tests
             yield return null; capture.Resize(1920); yield return null;
             using (var page = new Enhancement(capture))
             {
+                yield return Visible(page.Root);
                 page.Click("auto"); page.Click("auto3"); yield return null;
                 Assert.That(page.Map.Require<GameText>("cost").text, Is.EqualTo("22,400"));
                 capture.Frame("followup-enhancement-green-cost");
-                page.Click("auto"); page.Click("powderOnly"); yield return null;
+                page.Click("auto"); page.Click("powderOnly"); yield return Visible(page.Map.Require<GameObject>("autoPopup"));
                 Assert.That(page.Map.Require<Image>("powderOnlyCheck").enabled, Is.True);
                 foreach (int stage in new[] { 3, 6, 9, 12, 15 })
                     Assert.That(page.Map.Require<GameButton>("auto" + stage).gameObject.activeInHierarchy, Is.True);

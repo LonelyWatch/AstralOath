@@ -31,6 +31,81 @@ namespace AstralOath.Client.Tests
     {
         [Serializable] private sealed class PotionFixture { public string url, token; }
 
+        [UnityTest, Timeout(100000)]
+        public IEnumerator CaptureCurrentEquipmentArtifactsMaterialsAndToolsWithoutSpending()
+        {
+            string bearer=Environment.GetEnvironmentVariable("ASTRAL_GROWTH_FIXTURE");
+            string artifactBearer=Environment.GetEnvironmentVariable("ASTRAL_ARTIFACT_LAYOUT_FIXTURE");
+            string url=Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_TEST_URL");
+            Uri endpoint=null;
+            if(string.IsNullOrEmpty(bearer)||string.IsNullOrEmpty(artifactBearer)||
+                !Uri.TryCreate(url,UriKind.Absolute,out endpoint)||!endpoint.IsLoopback||endpoint.Port!=7868)
+                Assert.Ignore("Read-only visual review requires this round's explicit isolated loopback7868 fixtures.");
+            Assert.That(artifactBearer,Is.EqualTo(bearer),"All pages must describe the same isolated player.");
+            using var scope=new BindingScope(CancellationToken.None);
+            Task<string> Token(CancellationToken _) => Task.FromResult(bearer);
+            using var heroes=new HeroInventoryApi(endpoint,Token,scope.Token);
+            using var artifacts=new ArtifactInventoryApi(endpoint,Token,scope.Token);
+            using var equipment=new EquipmentInventoryApi(endpoint,Token,scope.Token);
+            var art=AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var beforeEquipment=equipment.FetchAsync(scope.Token);
+            var beforeArtifacts=artifacts.FetchAsync(scope.Token);
+            var beforeBag=heroes.FetchGrowthBagAsync(scope.Token);
+            yield return Wait(()=>beforeEquipment.IsCompleted&&beforeArtifacts.IsCompleted&&beforeBag.IsCompleted,"Read-only baseline did not load.");
+            string EquipmentIds(EquipmentInventorySnapshot value)=>string.Join("|",value.items.Select(row=>row.instanceId).OrderBy(id=>id,StringComparer.Ordinal));
+            string ArtifactIds(ArtifactInventorySnapshot value)=>string.Join("|",value.artifacts.Select(row=>row.instanceId).OrderBy(id=>id,StringComparer.Ordinal));
+            string BagCounts(HeroGrowthBagState value)=>string.Join("|",value.items.Where(row=>row.subcategory!="currency").OrderBy(row=>row.itemId,StringComparer.Ordinal).Select(row=>row.itemId+":"+row.quantity));
+            string originalCapture=Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR");
+            var repository=new DirectoryInfo(Application.dataPath);
+            while(repository!=null&&!Directory.Exists(Path.Combine(repository.FullName,".git"))&&!File.Exists(Path.Combine(repository.FullName,".git")))repository=repository.Parent;
+            Assert.That(repository,Is.Not.Null);
+            string directory=Path.Combine(repository.FullName,".artifacts/entry-filter-review/MailBagAfter");
+            Environment.SetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR",directory);
+            try
+            {
+                var opening=OpenArtifactWindow(false,scope,heroes,artifacts,art,equipment);
+                yield return Wait(()=>opening.IsCompleted,"Current bag window did not open.");
+                var page=opening.GetAwaiter().GetResult();
+                yield return PopulateCaptureWallet(page,endpoint,Token,scope);
+                ClickVisibleCenter(page,"tabEquipment");
+                yield return Wait(()=>!page.Require<BindingMap>("bagGrowth").gameObject.activeInHierarchy&&
+                    page.Require<BindingMap>("gearBrowser").gameObject.activeInHierarchy,"Owned equipment tab did not appear.");
+                yield return new WaitForSecondsRealtime(.35f);
+                yield return Capture("01-equipment-current",2464,1200);
+                ClickVisibleCenter(page,"tabArtifacts");
+                bool emptyArtifacts=beforeArtifacts.GetAwaiter().GetResult().artifacts.Length==0;
+                yield return Wait(()=>page.Require<GameText>("artifactCapacity").gameObject.activeInHierarchy&&
+                    (emptyArtifacts?page.Require<GameObject>("artifactEmptyMessage").activeInHierarchy:VisibleRows(page,"artifactItems").Length>0),
+                    "The actual owned artifact page (including an empty inventory) did not appear.");
+                yield return new WaitForSecondsRealtime(.35f);
+                yield return Capture("02-artifacts-current",2464,1200);
+                var bag=page.Require<BindingMap>("bagGrowth");
+                ClickVisibleCenter(page,"tabMaterials");
+                yield return Wait(()=>bag.gameObject.activeInHierarchy&&bag.Require<GridLayoutGroup>("grid").transform.childCount>0,"Owned materials did not appear.");
+                yield return new WaitForSecondsRealtime(.35f);
+                yield return Capture("03-materials-current",2464,1200);
+                string SpriteName(Image image){var sprite=image?image.sprite:null;return sprite?sprite.name:null;}
+                File.WriteAllText(Path.Combine(directory,"BagIconDiagnostics.json"),Newtonsoft.Json.JsonConvert.SerializeObject(new{
+                    items=beforeBag.GetAwaiter().GetResult().items.Where(row=>row.quantity>0).Select(row=>new{row.itemId,row.icon,row.quantity}),
+                    icons=bag.Require<RectTransform>("icons").Cast<Transform>().Select(node=>new{name=node.name,
+                        sprite=SpriteName(node.GetComponent<Image>())}),
+                    detailSprite=SpriteName(bag.Require<Image>("icon")),detailEnabled=bag.Require<Image>("icon").enabled},Newtonsoft.Json.Formatting.Indented));
+                ClickVisibleCenter(page,"tabTools");
+                yield return Wait(()=>bag.gameObject.activeInHierarchy&&bag.Require<GameButton>("tab.all").gameObject.activeInHierarchy,"Tools tab did not appear.");
+                yield return new WaitForSecondsRealtime(.35f);
+                yield return Capture("04-tools-current",2464,1200);
+                var afterEquipment=equipment.FetchAsync(scope.Token);
+                var afterArtifacts=artifacts.FetchAsync(scope.Token);
+                var afterBag=heroes.FetchGrowthBagAsync(scope.Token);
+                yield return Wait(()=>afterEquipment.IsCompleted&&afterArtifacts.IsCompleted&&afterBag.IsCompleted,"Read-only final state did not load.");
+                Assert.That(EquipmentIds(afterEquipment.GetAwaiter().GetResult()),Is.EqualTo(EquipmentIds(beforeEquipment.GetAwaiter().GetResult())));
+                Assert.That(ArtifactIds(afterArtifacts.GetAwaiter().GetResult()),Is.EqualTo(ArtifactIds(beforeArtifacts.GetAwaiter().GetResult())));
+                Assert.That(BagCounts(afterBag.GetAwaiter().GetResult()),Is.EqualTo(BagCounts(beforeBag.GetAwaiter().GetResult())));
+                File.WriteAllText(Path.Combine(directory,"ReadOnlyReceipt.json"),"{\"readOnly\":true,\"width\":2464,\"height\":1200,\"pages\":4,\"inventoryIdsAndMaterialCountsUnchanged\":true}");
+            }
+            finally { Environment.SetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR",originalCapture); }
+        }
+
         [UnityTest, Timeout(110000)]
         public IEnumerator AccountHeaderFollowsHomeBagAndBothArenaDirectories()
         {

@@ -1,5 +1,11 @@
 # Common UI
 
+`RewardNotice`/`RewardNoticeBinder` 位于HotUI，只接收调用者传入的显示文案、头像、物品数组、数值字符串与可选原SFX；不引用Mail/FoundationDemo，不领取或发放奖励。它复用原 `friend_calculate` 的alpha横板、共用HeroAvatar星级/等级、UGUI物品模板和 `UIPanelBase` 淡变；181.4秒小物品pop仍用ItemTooltip。`ScopedUiAudio.For(scope)` 共用OneShots并将父token取消切回Unity上下文淡退，范围未显式Dispose也不会留下尾音。原21.520帧、源cap、工具和当前待Unity/Player验收边界见 [工具来源](../../../Tools/Attendance/README.md)；不把原片+11展示成项目已实现友情点结算。
+
+`RosterFilterControls`由主页、模拟战、竞技场及两灵药的同源筛选实例消费，继续只接受字符串、筛选数据和回调，不反向依赖业务类型或资源。能力排序使用独立子列表，套装多选提供 `AcceptSets`，原 `SelectedSet` 单选入口保留；`Matches` 可显式传当前等级上限，省略仍为60，主页按实例星级传入30/40/50/60。控件重开保留选择、独立Opening Scope移除监听，点板内不关闭；无对应DTO选项保持可见禁用。两灵药只以内联能力容器作实例布局覆盖，不复制预制。实际红绿与参考边界见[本轮筛选](../../../Docs/Plans/RosterFilter.md)。
+
+源效果槽保留未实现条目，选择/反选同时控制各项原绿色底与check勾；禁用排序只改变原RGB，保持透明点击面alpha和隐藏Image状态。套装空选择使用原All精灵，真实选择后隐藏。Common只消费BindingMap和稳定key，不读取原游戏表或引用业务资源；原82表、专用原图和字体/框尺寸由Arena编辑期生成器提供，名称反查由持久Nodes源表生成。
+
 ## 2026-12-02 通用提示与资源身份
 
 所有提示继续调用 `new GameToastBinder(view).Show(message, ownerScope)`；同一Binder重复Show会取消上一次提示并从头上浮。共同使用原Notice背景、0.25秒上浮/1秒停留/0.5秒原地淡退，使用不随timeScale变化的时间；关闭/销毁及owner取消会复位并释放声音。通用预制自己持有UiBlocked（与原baloon_message PCM相同）的弹出音，调用方不再追加同一Blocked提示音。与按钮自身的点击反馈分开。原片依据、7项通过回执、尚未实际听验及受控/Player界限见[实施记录](../../../Docs/Plans/UiNameRepair.md)。
@@ -132,3 +138,17 @@ FeatureNotice预制新增既有CanvasGroup，普通FoundationDemo Binder负责0.
 三枚技能共用 `HeroSkillButton`。它的强化角标嵌套 `NotificationBadge.prefab`（GUID `fc3dae0edbad437d8f6855644e86ec78`），沿用橙色底和位图数字。调用方用 `SetRank` 传入该角色当前技能阶数，默认与零阶时隐藏。
 
 三处宽英雄列表共用 `FocusedRosterPresentation` 和卡面遮罩 `hero_bg_mask`。按选中位置的连续距离，上一张轻微遮暗、再上一张进一步遮暗，已滑到下方或回收至展开列表的卡片会恢复。可见的英雄星级共用原始金星 `cm_icon_star` 和觉醒星 `cm_icon_star_j`，连续星图前部按实例觉醒阶数着色。宽列表保留卡面原锚点，圆头像按实际星数居中。英雄概览四个成长入口嵌套 `RoundActionButton.prefab`，图标与文字可覆盖，三枚技能嵌套 `HeroSkillButton.prefab`。[原片 01:54](../../../.artifacts/r59-avatar/orig-overview-whole.png)
+
+### 结果横板的共用背景渲染
+
+`Editor/ResultBannerArt.cs`给RewardNotice、邮件获得奖励和英雄成长结果指定同一原PNG：`Res/RewardNotice/RewardBanner.png`（GUID `282efd8e4ee040d0ba513d0fed5bb3f3`），切片0/30/0/30。背景共用ResultBanner.mat（生成GUID `b9433358902c2d84591c9359aa49fe97`）的SourceOverlay专用本地过滤变体；普通深色图和分隔规则线仍用默认SourceOverlay材质GUID `9b78526e42b944eeb5aa7c2106e59474`。共享的是背景渲染函数与资源，不宣称三个业务窗口嵌套同一个完整预制。实例分别保留原580/474/491高；成长结果另按原473高裁剪区域叠alpha242原图，避免用实心色或黑条替代。文字和普通关闭箭头保持各自原材质，不套背景合成。
+
+原21.520秒的场景/心形由真实Home透出，原PNG只有alpha230深蓝渐变。先前清空Canvas截图缺下层场景，现图验用真实HomeWindow，不往横板画入场景图。实际原图、CSB、失败回归与边界见[结果横板复核](../../../Docs/Delivery/ResultBanner.md)；最终生成/GPU绿灯、三入口实际照片及原生包以协调者本轮回执为准。
+
+SourceOverlay现输出预乘能量，使用One/OneMinusSrcAlpha，Gamma分支同样预乘coverage；不改变原alpha或蒙版字段。实际原生尺寸白17/58像素的误差由直通混合73→修后残差4→预乘0，ResultBannerGpuGreen中7/7通过（含原5类黑色脚部/蓝底/深色/两种蒙版GPU）。分数缩放的原预乘过滤和真实Home同底图仍另作验证，不能把原生尺寸0误差扩大为任意底图/缩放完全相同。
+
+原5/3分数缩放曾真实出现74级交界尖峰，专用ResultBanner材质现启用RESULT_BANNER_GAMMA_FILTER局部变体，只为同一原PNG执行四texel原gamma预乘插值，默认素材仍原单采样路径。没有改PNG或import设置，没有生产读屏/RT。SourceTextVariants经四组合真实红后保留原TMP4+bitmap4、默认overlay4、专用overlay4，共3shader/16variants，并沿common/source-text-variants以PackShaderVariants收集；最终Yoo/Native仍需实际开窗验收。成本与非精确合成边界见[结果横板复核](../../../Docs/Delivery/ResultBanner.md)。
+共享`RosterFilterControls`的独立能力菜单按原片先隐藏主筛选的其他分支，保留原菜单锚点与外侧关闭面；选择属性关闭整个overlay，下一次打开先恢复原分支的active及Graphic状态。业务监听仍由开窗BindingScope拥有，隐藏时不重新绑定或修改GameButton基础合同。两药inline能力不进入此模式。三种效果窗打开时只给对应主行保持原白底、黑字和反色All/count徽章，关闭、切组、切到套装或能力时恢复；套装触发键保持原黑底。普通绑定地图提供`effectName_<group>`与`effectBadge_<group>`，Common不引用Arena业务类型或资源路径。
+三效果主行闲置文本使用原白色alpha127，开启时黑色alpha255。共享BindingMap新增`abilityPower`图像，独立主能力行以图标展示CP；可选toolbarPower由页面提供，精灵取共享列表的原CP图，文字尾部按原39设计像素边长排放，非power恢复原文字对齐与隐藏图。资源仍由生成预制/所属业务提供，Common没有新增路径依赖。FilterInkRed记录该增量真实失败，新的生成/图形回归由协调者执行。
+缩小开关使用所属预制提供的`compactOff`/`compactOn`两组原图状态，保留`compactCheck`旧绑定指向开启标志。Common在原点击与每次开窗时同步组active/标志enabled，不新增提交或异步业务；Home实际缩小、关窗重开和恢复由真实页面回归检查。CompactRed记录修前4条实际失败，源PNG/尺寸与源码检查不代替最终图验。
+最终CP排版用新字符串preferred width，ASCII冒号和图标末端+6的源组合关系不受窄toolbar父框钳制；原透明quad可outset，不覆盖冒号。FilterCaptionDiagnostic保留实际负间距，FinalFilterCaption 14:52实际Home完整用例1/1通过，七图及放大图均已实际看；普通scope、开关、其它排序合同未变。这里只是Editor界面/交互证据，不称Native签名包或声画全部通过。

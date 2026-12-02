@@ -55,6 +55,7 @@ namespace AstralOath.Client.Home
             }
             Listen(map.Require<GameButton>("confirm"),()=>close());
             view.Show();
+            BeginAudio(map.Require<AudioSource>("audio"),art,scope,newlyClaimed,new System.Random().Next(),locale.VoiceLocale);
             if (newlyClaimed && claimedItem)
                 effect.Play(claimedItem,map.Require<BindingMap>("day"+data.claimedDays).Require<GameObject>("stamp"));
 
@@ -64,5 +65,22 @@ namespace AstralOath.Client.Home
                 scope.Add(()=>button.onClick.RemoveListener(action));
             }
         }
+
+        internal static UiAudioPlayback.OneShots BeginAudio(AudioSource settings, MerurinAttendanceArt art,
+            BindingScope scope, bool newlyClaimed, int variantIndex, string voiceLocale = "ja")
+        {
+            scope.Token.ThrowIfCancellationRequested();
+            if (!settings || art == null || art.courierVoices == null || art.courierVoices.Length != 4 ||
+                art.claimCues == null || art.claimCues.Length != 4 ||
+                art.courierVoices.Any(clip => !clip) || art.claimCues.Any(clip => !clip))
+                throw new InvalidDataException("The original attendance sound catalog is incomplete.");
+            var playing = ScopedUiAudio.For(scope);
+            int index = (variantIndex & int.MaxValue) % 4;
+            if (string.Equals(voiceLocale,art.voiceLocale,StringComparison.OrdinalIgnoreCase))
+                playing.Play(settings,art.courierVoices[index],art.voiceVolume);
+            if (newlyClaimed) playing.Play(settings,art.claimCues[index],art.claimVolume);
+            return playing;
+        }
+
     }
 }

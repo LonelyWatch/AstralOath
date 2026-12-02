@@ -10,6 +10,13 @@ internal static class ArenaDraftEndpoints
     public static void MapArenaDraft(this RouteGroupBuilder authenticated)
     {
         var room = authenticated.MapGroup("/rooms/{id}");
+        room.AddEndpointFilter(async (context, next) =>
+        {
+            var http = context.HttpContext;
+            var catalog = http.RequestServices.GetRequiredService<ArenaBattleCatalog>();
+            PresentationGate.RequireClient(catalog.PresentationArchiveId, http.Request.Headers[PresentationGate.Header]);
+            return await next(context);
+        });
         room.MapPost("/draft/settings", async (string id, ArenaDraftSettingsRequest request, HttpContext http,
             ArenaStore store, ArenaBattleCatalog catalog, CancellationToken cancellation) =>
         {

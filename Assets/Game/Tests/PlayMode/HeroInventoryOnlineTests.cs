@@ -737,6 +737,14 @@ namespace AstralOath.Client.Tests
             yield return Wait(()=>growth.Require<GameObject>("result").activeInHierarchy,"Level completion did not open.");
             yield return Settled("result");
             Assert.That(growth.Require<GameText>("resultRank").text,Does.Not.Contain("<color=#FFFFFF>"),"Level-up colors both old and new levels orange.");
+            Assert.That(growth.Require<GameObject>("resultLevelArt").activeInHierarchy,Is.True);
+            Assert.That(growth.Require<GameText>("resultRank").gameObject.activeSelf,Is.False);
+            Assert.That(growth.Require<GameText>("resultLevelAfter").text,Does.Match("^[0-9]+$"));
+            var levelDigits=growth.Require<GameText>("resultLevelAfter");
+            levelDigits.ForceMeshUpdate();
+            if(levelDigits.text.Length>1)
+                Assert.That(levelDigits.textInfo.characterInfo[1].origin-levelDigits.textInfo.characterInfo[0].origin,
+                    Is.EqualTo(19*.8f*1.5f).Within(.001f),"Actual result numerals must retain the source19px pitch.");
             yield return Capture("04-level-success",2464,1200);
             ClickVisibleCenter(growth,"closeResult");
             yield return Wait(()=>!growth.Require<GameObject>("result").activeSelf,"Result stayed open.");

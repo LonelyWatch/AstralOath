@@ -51,6 +51,10 @@ namespace AstralOath.Editor
                 "ma_moragora1", "token_crystal", "ma_elemental_2", "token_ticket_special", "sp_artibox_3",
                 "sp_herobox_3", "token_ticket_moon" }.Select(FindRewardIcon).ToArray();
             art.itemBackgrounds = Enumerable.Range(1,5).Select(n => Load<Sprite>(equipment+"_itembg_stuff_"+n+".png")).ToArray();
+            const string audioFolder = Home + "Res/Sounds/Attendance/";
+            art.claimCues = Enumerable.Range(1,4).Select(n => Load<AudioClip>(audioFolder+"CalendarClaim"+n+".wav")).ToArray();
+            art.courierVoices = Enumerable.Range(1,4).Select(n => Load<AudioClip>(audioFolder+"MerurinVoice"+n+".wav")).ToArray();
+            art.voiceLocale = "ja";
             EditorUtility.SetDirty(art);
 
             var day = Root("MerurinAttendanceDay");
@@ -75,6 +79,9 @@ namespace AstralOath.Editor
             Save(day.gameObject,AttendanceDayPath);
 
             var root=Root("MerurinAttendance");
+            var audio = root.gameObject.AddComponent<AudioSource>();
+            audio.playOnAwake = false;
+            audio.spatialBlend = 0;
             Paint(Area(root,"Lobby shade",0,0,1,1),null,Black(1-Mathf.GammaToLinearSpace(.29f)),true);
             var dim=Paint(Area(root,"Source dim",0,0,1,1),Load<Sprite>(Common+"Textures/FeatureNotice/_dim.png"),Color.white,sliced:true);
             dim.pixelsPerUnitMultiplier=1f/HomeDesignScale;
@@ -82,6 +89,7 @@ namespace AstralOath.Editor
             var fit=body.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent; fit.aspectRatio=16f/9f;
             var map=new List<(string Key,Object Target)>();
+            map.Add(("audio",audio));
             // 00:14 holds on the courier's upper body. Her face is one quarter down the
             // screen and her skirt continues behind Confirm, below the lower crop.
             var portrait=Area(body,"Courier",.385f,-.082f,.904f,1.61f).gameObject.AddComponent<RawImage>();
@@ -150,7 +158,7 @@ namespace AstralOath.Editor
         private static Sprite FindRewardIcon(string name)
         {
             if(string.IsNullOrWhiteSpace(name)) return null;
-            var paths=AssetDatabase.FindAssets(name+" t:Sprite",new[]{"Assets/Game"})
+            var paths=AssetDatabase.FindAssets(SourceAssetKey.LabelFor(name)+" t:Sprite",new[]{"Assets/Game"})
                 .Select(AssetDatabase.GUIDToAssetPath).Where(path=>Path.GetFileNameWithoutExtension(AssetNamePaths.OriginalNative(path))==name)
                 .OrderBy(path=>path.StartsWith(AttendanceFolder,System.StringComparison.Ordinal)?0:1)
                 .ThenBy(path=>path,System.StringComparer.Ordinal);

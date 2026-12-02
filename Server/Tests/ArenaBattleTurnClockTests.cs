@@ -63,7 +63,11 @@ public sealed class ArenaBattleTurnClockTests
         Assert.False((bool)Call(clock, "Advance", 30999L)!);
         Assert.True((bool)Call(clock, "Advance", 31000L)!);
         Assert.Equal(61000L, Deadline(clock));
-        Assert.False(Ready(clock, true, 50000));
+        // New replay timing records the first actual ready even after the
+        // fallback opened the decision window; it still cannot extend it.
+        Assert.True(Ready(clock, true, 50000));
+        Assert.Equal(50000L, ClockType.GetProperty("HostReadyAtUnixMilliseconds")!.GetValue(clock));
+        Assert.Equal(61000L, Deadline(clock));
         Assert.False((bool)Call(clock, "IsExpired", 60999L)!);
         Assert.True((bool)Call(clock, "IsExpired", 61000L)!);
     }
@@ -87,7 +91,8 @@ public sealed class ArenaBattleTurnClockTests
         var clock = New();
         Assert.True(Ready(clock, true, 47000));
         Assert.Equal(61000L, Deadline(clock));
-        Assert.False(Ready(clock, false, 60000));
+        Assert.True(Ready(clock, false, 60000));
+        Assert.Equal(60000L, ClockType.GetProperty("GuestReadyAtUnixMilliseconds")!.GetValue(clock));
         Assert.Equal(61000L, Deadline(clock));
     }
 }

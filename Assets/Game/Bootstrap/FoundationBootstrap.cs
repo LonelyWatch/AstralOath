@@ -40,6 +40,12 @@ namespace AstralOath.Client.Bootstrap
             };
         private BindingScope lifetime;
         private IHotUpdateEntry entry;
+        private ServiceRegistry sessionServices;
+        private bool quitting, quitAllowed;
+        private int requestedExitCode;
+        private Task shutdownTask;
+
+        private void Awake() => Application.wantsToQuit += WantsToQuit;
 
         private async void Start()
         {
@@ -52,6 +58,7 @@ namespace AstralOath.Client.Bootstrap
             try
             {
                 var services = new ServiceRegistry(scope.Token);
+                sessionServices = services;
                 scope.Add(services.Dispose);
                 startupStatus.Bind(bootLocale, scope, "foundation.loading");
                 bool recovered = false;
@@ -107,8 +114,10 @@ namespace AstralOath.Client.Bootstrap
                 }
 
                 services.Add(content);
-                services.Add<IAssetService>(content.Assets);
-                services.Add<ISceneAssetService>(content.Assets);
+                services.Add(content.Presentation);
+                if(content.ReplayArchives!=null)services.AddBorrowed<IReplayArchives>(content.ReplayArchives);
+                services.AddBorrowed<IAssetService>(content.Assets);
+                services.AddBorrowed<ISceneAssetService>(content.Assets);
                 services.Add<IConfigService>(new JsonConfigService(content.Assets));
                 services.Add<IAnimationService>(new DotweenAnimations());
                 services.Add(server);
@@ -161,7 +170,7 @@ namespace AstralOath.Client.Bootstrap
             finally { content?.ReleaseStartupLease(); }
         }
 
-        private static IEnumerator CaptureSmokeScreenshot(string destination)
+        private IEnumerator CaptureSmokeScreenshot(string destination)
         {
             float deadline = Time.realtimeSinceStartup + 15;
             while (!SplashScreen.isFinished && Time.realtimeSinceStartup < deadline)
@@ -203,14 +212,61 @@ namespace AstralOath.Client.Bootstrap
 
 
 
+        private bool WantsToQuit()
+        {
+            if (quitAllowed) return true;
+            BeginQuit(requestedExitCode);
+            return false;
+        }
+
+        private void BeginQuit(int exitCode)
+        {
+            if (quitting) return;
+            quitting = true;
+            requestedExitCode = exitCode;
+            shutdownTask = FinishQuitAsync();
+        }
+
+        private async Task FinishQuitAsync()
+        {
+            try
+            {
+                // Keep content and borrowed interfaces alive until the business
+                // has cancelled entry and unloaded every scene using that media.
+                if (viewRoot) viewRoot.gameObject.SetActive(false);
+                if (sessionServices != null && sessionServices.TryGet<IAppShutdown>(out var business))
+                    await business.ShutdownAsync();
+                // A completed synchronous teardown must not re-enter Quit while
+                // the original wantsToQuit callback is still returning false.
+                await Task.Yield();
+                if (!this) return; // The Editor can force-stop without another play frame.
+                Shutdown();
+                quitAllowed = true;
+                QuitPlatform(requestedExitCode);
+            }
+            catch (Exception error)
+            {
+                // Do not destroy content under a scene whose unload failed.
+                // Preserve the error and require an explicit subsequent action.
+                quitting = false;
+                if (viewRoot) viewRoot.gameObject.SetActive(true);
+                Debug.LogException(error);
+            }
+        }
+
         private void OnApplicationQuit() => Shutdown();
-        private void OnDestroy() => Shutdown();
+        private void OnDestroy()
+        {
+            Application.wantsToQuit -= WantsToQuit;
+            Shutdown();
+        }
 
         private void Shutdown()
         {
             var scope = lifetime;
             lifetime = null;
             entry = null;
+            sessionServices = null;
             if (scope == null)
                 return;
 
@@ -221,7 +277,9 @@ namespace AstralOath.Client.Bootstrap
             catch (Exception error) { Debug.LogException(error); }
         }
 
-        private static void Quit(int exitCode)
+        private void Quit(int exitCode) => BeginQuit(exitCode);
+
+        private static void QuitPlatform(int exitCode)
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

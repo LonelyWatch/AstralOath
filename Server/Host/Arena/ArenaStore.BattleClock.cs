@@ -1,6 +1,7 @@
 using System.Data;
 using System.Text.Json;
 using AstralOath.Server.Battle;
+using AstralOath.Server.BattleRecords;
 using AstralOath.Server.Foundation;
 using AstralOath.Shared.Battle;
 using MySqlConnector;
@@ -16,7 +17,7 @@ internal sealed partial class ArenaStore
     {
         await using var connection = await Open(token);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
-        var draft = await RequireBattle(connection, transaction, id, player, token);
+        var draft = await RequireBattle(connection, transaction, id, player, catalog, token);
         if (request.BattleId != draft.Id) throw new ArenaProblem(409, "battle_changed");
         var room = await LoadBattle(connection, transaction, draft, catalog, token);
         room = await AdvanceBattleClock(connection, transaction, draft, room, catalog, token);
@@ -70,6 +71,10 @@ internal sealed partial class ArenaStore
                 var reply = room.SubmitTimeout(side, command);
                 if (reply?.Status != BattleCommandStatus.Accepted)
                     throw new InvalidOperationException("Authoritative timeout action was rejected.");
+                await BattleRecordStore.Append(connection, transaction, draft.Id, side, command,
+                    draft.BattleClock.DecisionElapsed(side == BattleSide.Ally, now),
+                    draft.BattleClock.TotalElapsed(now), true,
+                    new BattlePreviewUpdate(catalog.ContentHash, reply.Snapshot, false, reply.Events), token);
                 await StoreBattleCommand(connection, transaction, draft.Id, side, command, token, serverTimeout: true);
                 await OperationAudit.Record(connection, transaction, "arena.battle.turn_timeout", "server", "arena",
                     "arena_room", draft.RoomId, null, token);

@@ -199,3 +199,5 @@ R58 的 Windows 开发包可以用 `Tools/LocalPlay/TestR54NativeBattle.ps1 -Con
 竞技场打开英雄资料时，通过 `OpenCatalogInformationAsync` 转交选中实例或关卡的等级、星级与觉醒数。频道五星播报点击同一个资料窗，图鉴英雄使用基础星级。
 
 2026-12-02命名迁移构建复验发现YooAsset序列化CollectPath仍为旧文件名，导致真正新母包校验拒绝。`AssBunCollecSett16F1.asset`中的7378条路径仅替换为当前物理名，7416个CollectorGUID、寻址/打包规则、分组及标签不变。`CollectorPathsTests`直接使用原生AssetDatabase核对所有配置路径及GUID，另以12份真实资产验证原有五类虚拟地址；不借路径适配器隐藏未更新的配置。原构建失败和14项中的1项真实红均保留，修后及新母包结果见本轮交付记录。
+
+12月2日入口导航增加共用原帮助、服务端战斗记录与只读回放：按页面传帮助入口，开窗仍由WindowCoordinator和独立BindingScope管理；回放使用当前已验签CurrentPresentation或独立历史档案，离场取消navigationWork后释放场景与资源租约。模拟战和普通竞技场共享记录目录，ReplayCheck开发探针在FoundationEntry优先于旧arena smoke分发，但其旁路不代表普通登录/轻触流程通过。普通启动、真正历史资源冷下载、音画和最终分发须分别留证；本轮源码/Editor/签名种子与未执行项见[入口与回放复核](../../../../Docs/Delivery/EntryUiReview.md)及[回放方案](../../../../Docs/Plans/ReplayRecords.md)。

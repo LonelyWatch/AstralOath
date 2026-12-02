@@ -3509,12 +3509,20 @@
       "Source": "Effect count plate"
     },
     {
+      "Name": "EffectCounter",
+      "Source": "effect_counter"
+    },
+    {
       "Name": "EffectDescription",
       "Source": "Effect description"
     },
     {
       "Name": "EffectDispel",
       "Source": "effect_dispel"
+    },
+    {
+      "Name": "EffectDualAttack",
+      "Source": "effect_dual_attack"
     },
     {
       "Name": "EffectExtendCd",
@@ -3557,6 +3565,14 @@
       "Source": "Effect name"
     },
     {
+      "Name": "EffectNoCounter",
+      "Source": "effect_no_counter"
+    },
+    {
+      "Name": "EffectNoRevive",
+      "Source": "effect_no_revive"
+    },
+    {
       "Name": "EffectRaise",
       "Source": "effect_raise"
     },
@@ -3565,8 +3581,16 @@
       "Source": "effect_reduce"
     },
     {
+      "Name": "EffectReduceBuff",
+      "Source": "effect_reduce_buff"
+    },
+    {
       "Name": "EffectReduceCd",
       "Source": "effect_reduce_cd"
+    },
+    {
+      "Name": "EffectReduceDebuff",
+      "Source": "effect_reduce_debuff"
     },
     {
       "Name": "EffectRevive",
@@ -7245,12 +7269,112 @@
       "Source": "Native blue gradient"
     },
     {
+      "Name": "NativeBuff08",
+      "Source": "native_buff_08"
+    },
+    {
+      "Name": "NativeBuff17",
+      "Source": "native_buff_17"
+    },
+    {
+      "Name": "NativeBuff20",
+      "Source": "native_buff_20"
+    },
+    {
+      "Name": "NativeBuff21",
+      "Source": "native_buff_21"
+    },
+    {
+      "Name": "NativeBuff22",
+      "Source": "native_buff_22"
+    },
+    {
+      "Name": "NativeBuff23",
+      "Source": "native_buff_23"
+    },
+    {
+      "Name": "NativeBuff27",
+      "Source": "native_buff_27"
+    },
+    {
+      "Name": "NativeBuff28",
+      "Source": "native_buff_28"
+    },
+    {
       "Name": "NativeCardSilhouette",
       "Source": "Native card silhouette"
     },
     {
       "Name": "NativeClass",
       "Source": "Native class"
+    },
+    {
+      "Name": "NativeCommon16",
+      "Source": "native_common_16"
+    },
+    {
+      "Name": "NativeCommon17",
+      "Source": "native_common_17"
+    },
+    {
+      "Name": "NativeCommon18",
+      "Source": "native_common_18"
+    },
+    {
+      "Name": "NativeCommon19",
+      "Source": "native_common_19"
+    },
+    {
+      "Name": "NativeCommon20",
+      "Source": "native_common_20"
+    },
+    {
+      "Name": "NativeCommon21",
+      "Source": "native_common_21"
+    },
+    {
+      "Name": "NativeCommon23",
+      "Source": "native_common_23"
+    },
+    {
+      "Name": "NativeCommon25",
+      "Source": "native_common_25"
+    },
+    {
+      "Name": "NativeCommon26",
+      "Source": "native_common_26"
+    },
+    {
+      "Name": "NativeCommon27",
+      "Source": "native_common_27"
+    },
+    {
+      "Name": "NativeDebuff11",
+      "Source": "native_debuff_11"
+    },
+    {
+      "Name": "NativeDebuff18",
+      "Source": "native_debuff_18"
+    },
+    {
+      "Name": "NativeDebuff19",
+      "Source": "native_debuff_19"
+    },
+    {
+      "Name": "NativeDebuff21",
+      "Source": "native_debuff_21"
+    },
+    {
+      "Name": "NativeDebuff23",
+      "Source": "native_debuff_23"
+    },
+    {
+      "Name": "NativeDebuff26",
+      "Source": "native_debuff_26"
+    },
+    {
+      "Name": "NativeDebuff27",
+      "Source": "native_debuff_27"
     },
     {
       "Name": "NativeDivider",
@@ -12405,6 +12529,10 @@
       "Source": "Stat value effectiveness"
     },
     {
+      "Name": "StaCritiResistaUBD3F",
+      "Source": "status_CriticalResistanceUp"
+    },
+    {
       "Name": "StaSpiritlProtecB73F",
       "Source": "status_SpiritlordProtection"
     },
@@ -13031,6 +13159,10 @@
     {
       "Name": "StatusVampiricTouch",
       "Source": "status_VampiricTouch"
+    },
+    {
+      "Name": "StatusVenom",
+      "Source": "status_Venom"
     },
     {
       "Name": "StatusVigor",

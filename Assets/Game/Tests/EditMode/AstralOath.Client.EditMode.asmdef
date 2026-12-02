@@ -12,6 +12,7 @@
     "AstralOath.Client.Bootstrap",
     "AstralOath.Client.Editor",
     "YooAsset.Editor",
+    "YooAsset",
     "AstralOath.Shared",
     "AstralOath.Battle",
     "AstralOath.Client.Skeletons",

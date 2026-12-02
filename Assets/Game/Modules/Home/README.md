@@ -1,12 +1,26 @@
 # Home
 
+装备页新增 `EquipmentReview` 普通View/Binder只读整理预览，按新录像201.6秒的 `inventory_autosel_list_select.csb` 原框、原图与三列详情生成，嵌套同一 ChoicePopup、EquipmentItemCard、EquipmentStatRow 和公共按钮。源框1040×670，原 `renew_popup_bg_alpha` cap为 `(54,54,258,470)`；局部Sprite引用原纹理，不改公共图的meta/GUID。数据直接取装备页当次实际可见顺序的前三件，包含真实主副属性、项目装备评分及当前套装计数；没有装备时显示空态。标题保留原文，额外说明当前为实际排序预览，原推荐模型input encoding未闭合，不能称推荐算法已实现。锁定、解除、出售、萃取、保留、刷新及省略确认全部禁用，只有关闭/外侧dismiss可用；没有新增经济API或本地改库存。页面窗口协调者持有opening scope，返回、页面隐藏和远端库存更新关闭旧预览。
+
+本窗仅补一枚原始萃取图，`Tools/Arena/ImportReviewArt.py --check` 核源字节，保持已有meta且不读取或导入整个外部目录。生成器入口为 `GenerateEquipmentReview`，通过 `GenerateEquipmentInventory` 生成时一并嵌套页面。六项真实PlayMode首轮全红（缺实际预制），修后统一生成、重跑和2464×1200截图待协调者验收；`EmptyFixture` / `MemoryThree` 明确是只读内存UI夹具，三件样例不能当作实际7868零装备账号。源参考、取舍、文件SHA与阶段证据在 `.artifacts/entry-filter-review/EquipmentReview/`；新母包/分发状态仍以[本轮交付](../../../../Docs/Delivery/EntryUiReview.md)为准。
+
+梅露玲签到原音由Art的4个领取cue、4个日语问候及音量/voiceLocale配置，新的领取结果才播放cue，重复打开仅问候；不在音效或动画回调里改变奖励。语音按VoiceLocale独立于中文UI语言选取，当前原bank导入ja，未支持语言不偷用别的语种。播放复用Common `ScopedUiAudio`/OneShots，关闭或父token取消后淡退并释放clip lease。原事件级领取探针曾静音，本轮改用原named FSB样本734核对后提四段，不导入静音结果；GUID/bankSHA/trim范围和实际失败/成功回执见 [签到音源工具](../../../../Tools/Attendance/README.md)。字段峰值与生命周期测试、最后实机试听/包身份由协调者集中回归，不能以音频源波形替代最终听验。
+
+主英雄筛选与模拟战、竞技场编队嵌套同一HeroRosterFilter（GUID `35a816b11720e7641839f3379fefda41`），主页搜索小板独立保留。排序使用玩家持有实例的星级、等级、名称、获得次序和实际装备/神器后的能力；隐藏满级按当前星级上限，套装按已穿装备的生效套装多选。无DTO的亲密度、刻印、锁定和相同组合选项保留原位置但禁用，不能假筛选。缩小画面联动既有密集列表；子窗与监听随独立Scope关闭释放。原录像、9项首轮实测（3过6失败）、20套原图导入及待生成/截图界限见[筛选方案与回归](../../../../Docs/Plans/RosterFilter.md)。
+
+2026-12-02 原版帮助目录使用 `HelpCatalog.json` 保留五张原表的42组、92菜单、373分类、562页及原中文key；一份 `HelpPanel` 由普通View/Binder和共用弹板淡变管理，正文/分类/分组三处独立滚动，前后页按原数据禁用。505张必要原图各自按当前页scope懒加载，不在一个SO静态引用全部图片；缺图、孤儿及缺失旧活动标题如实列在配置issues。右组目录滚动提示复用UGUI Scrollbar与原引擎内嵌圆头/直身像素，Binder在本窗口scope中按unscaled时间短显淡退，关闭解绑，不新增Common/AOT接口；两UI用例已真实红，修后绿灯与实拍待协调者执行。导入器11/11及--check实际通过，来源和版本边界见[滚动提示依据](../../../../Docs/Delivery/HelpScrollbar.md)。导入入口、原片时间段与其它验收见[原版帮助来源与验证](../../../../Docs/Delivery/HelpSource.md)。新增窗口不代表目录里描述的全部玩法已实现。
+
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
+
+装备页管理、自动配戴、全部解除三个圆按钮复用同一 `RoundActionButton`，继承与养成四按钮一致的白字、近黑描边及无阴影 `RoundCaption` 材质；页面只覆盖原图标、文案和当前95×97布局，保留 `gearManage` 及原业务监听。人物脚部渐暗按 `hero_detail_base.csb` 的原 `_grow_s`、204/255透明度和1800×188.71源尺寸绘制，放在detail人物前、两个页签的操作按钮后，避免旧rosterShading被人物覆盖。源CSB、用户差异图和8项直接预制回归见[本轮依据](../../../../.artifacts/hero-ui-followup/EquipmentActionSource.md)；已取得真实红灯，修后统一生成、绿灯和最终包截图由[R60交付记录](../../../../Docs/Delivery/R60UiFollowup.md)维护，不把生成器修改当作画面或Player已通过。
 
 ## 2026-12-01 英雄页、菜单返回与 Editor 启动
 
 本轮源码与参考范围见[实施记录](../../../../Docs/Plans/HeroUiEntryFollowup.md)，动态验证回执、截图和版本身份见 [R60 交付记录](../../../../Docs/Delivery/R60UiFollowup.md)。新母包待构建，本节不代表 Player 已验证或已分发；下文 R59 证据仍只对应其历史版本。
 
 从主页进入英雄界面默认选中第二项装备页。英雄与装备两页签复用同一个名字、属性/职业/星座、等级/上限、经验和刻印信息头，不再各绘制一套不同的等级区。点击刻印只打开浮层并保持当前页签；面板内的点击由面板表面拦截，外侧关闭区才收起浮层。两种药、英雄总览和资料页的技能继续复用 `HeroSkillButton`，按源图透明边分别覆盖可见图标与边框，放大可见图形、收紧间距；长按说明经 `InspectionPanel` 对齐触发技能中心，边缘保留安全区避让。
+
+12 月 2 日技能强化页背景按 `unit_skill_renewal.csb` 的 `_gradient` 黑色渐变、`_grow_s_white_2` 九宫格底图和 `line_crevice02` 边线生成，不再使用纯黑矩形。九宫格保留源 capInsets `(36,6,33,8)`，转换为边距 `(36,6,141,6)`；两图原色/透明度分别为黑色 `76/255` 和 `(8,14,23)`、`153/255`。共享左缘渐暗和 `top_bar.csb` 的顶栏 `seasonpass_bg_deco` 仅在养成实例添加；先创建这些背景层，再创建法阵与人物，人物 mesh 不调暗，脚部 `FootShade` 保留原前景 `204/255`。新增原图由 `Tools/Arena/ImportHeroGrowthArt.py --backdrops-only` 导入，`--check` 校验字节和九宫格边距。三项源层级/几何测试已先红，后续生成、图像和 Player 验证由本轮交付记录分别给出，不能把导入通过当成最终画面通过。
 
 快捷菜单临时停用主页右侧导航组时，竞技场、召唤、商店及同组说明入口以现有 `GameButton.BindBack` 将监听归属于主页作用域。关闭菜单恢复该组后仍可导航；真正离开主页时统一解绑。不能仅检查按钮的 interactable，因为旧逻辑停用组时已经丢失业务监听、重新启用只恢复了点击音。
 
@@ -243,3 +257,18 @@ R52 final-edit.xml 的 RosterPowerIncludesOwnedLevelGearSetAndArtifactExactlyOnc
 03:37 的升星与战斗长按两项图形测试通过。升星 +1.352 秒目标的实际取样为 +1.355 秒，遮罩 alpha 为 0.6479，结果正文为 0.0974。原片与本次实拍的右上白色图标相对初始亮度分别为 0.629 与 0.632，左上返回键为 0.635 与 0.650。+1.731 秒正文已完全显示，右上图标为 0.189，仍高于原片 +1.723 秒的 0.116。[两项验收回执](../../../../.artifacts/r59-potion-review/timeline-and-hold-regression.xml) · [同位置逐帧对照](../../../../.artifacts/r59-potion-review/cue-phase-0337/fixed-glyph-luma.jpg) · [实际采样记录](../../../../.artifacts/r59-potion-review/cue-phase-0337/09-result-times.csv)
 
 12 月 1 日英雄概览按 11 月 30 日录像 01:54 对照了原版莉莉贝及 R58 拉斯的同幅图。使用实际英雄属性、刻印阵型与技能灵魂燃烧字段，等级数字采用原版 `hero_lv` 图片，上限与斜线按原版 `unit_detail.csb` 亮度 191/255 显示。只有服务端返回该实例的成长状态才显示上限。动作圆板和技能按钮嵌套公共预制，尚未实现的代表英雄、收藏、锁定、分享仅显示灰色图标。11 月 30 日录像版本号、播放倍速未核实。[原片](../../../../.artifacts/r59-avatar/orig-overview-whole.png) · [R58](../../../../.artifacts/r59-avatar/r58-overview-whole.png)
+
+## 实际首次开窗音频回归
+
+RewardNoticeLife首次实际注册表开窗先前acquired0：声音在OpenScoped前播放，AudioSource所属root尚inactive而被UiAudioPlayback正确拒绝；已将播放挪到OpenScoped之后。两个关闭入口使用BindBack保留退场时的绑定，scope释放后仍终止尾音。本轮ReplayUiFinal已取得该控件生命周期通过；字段/图形与声音触发不等于原声实际听验。
+
+同类问题在签到真实Binder.Open重新出现：独立BeginAudio的activeSource用例虽然通过，调用者却在view.Show之前播音。新增FirstInactiveCalendarOpenPlaysGreetingAndNewClaimAddsOnlyOneCue直接用真实UIViewRegistry/生成预制/真实Binder，AttendanceOpenRed/PlayMode.xml实际首次问候预期1、实际0，之后才将BeginAudio移到Show之后。该用例输出merurin-unclaimed/merurin-claim两图，用内存calendar display fixture，不写真实服务/不自行发奖，真实clip被mute只验证问候/领取cue次数及scope释放；不得写成已完成听感验收。
+
+修后UiCaptureRound2/PlayMode.xml中该实际首次开窗回归通过，CalendarReceipt记录问候1、新领取cue1、释放3、真实服务写入0。13:54两张新图已实际查看：未领取图可核稳定布局，领取图处于强闪光过程，不能代替特效结束后勾选状态。该联合运行整体50项40过7失败3跳过，其它失败仍由协调者分别处理，不能用本项通过替代总体结果。
+
+14:24新增merurin-claimed-stable实拍已实际查看，领取特效结束后1/2/3日勾选及3/28可见，没有残留光块；仍是同一内存显示夹具、真实写入0、mute而非听验。成长结果背景另改为共用ResultBannerArt原PNG合成，外框491高及内裁473高/alpha242来自dlg_promote_levelup，移除旧Midnight underlay与rim黑矩形。该变化不改英雄数值、结果时序或人物mesh；见[结果横板复核](../../../../Docs/Delivery/ResultBanner.md)，待本轮三入口实图与GPU回归。
+
+17时补实测：技能材料行的金币仍使用已失效的原文件名搜索，`SkillGoldRed`确认为空精灵。生成器改走已有`FindRewardIcon`/`SourceAssetKey`映射并在缺失时失败，最终`FinalGeneratedEdit`36/36、`FinalBannerGpu`20/20包含三技能实拍，金币/胡萝卜均可见。原公共横板分数缩放线条真实红最大74修至2；这些仅为本轮隔离Editor证据，尚未把新包或听感判为通过。
+
+同日晚间重新打开原片与14→17真实隔离升级结果，确认普通比例等级字和水平位置仍不相符。共用结果的升级分支改为原`hero_lv_artiskill`前缀和既有`HeroLevelDigits`：前后各一个GameText，原650/746、.8倍率及箭头位置写入生成器，Binder只控制分组、数值和其它结果分支的显示。先取得LevelArtRed1/1失败，再与奖励字芯及相关合同得到FinalTextEdit21/21；最后实际图和Native必须另外核验，未以结构通过宣称原版一致。原源字段与证据见[结果横板复核](../../../../Docs/Delivery/ResultBanner.md)。
+Home英雄筛选toolbar现通过`rosterPowerIcon`将实际图像传入既有Common可选参数，能力值排序显示原CP图标；其它排序恢复正常标题对齐且隐藏CP。原图与半透明主行字依据、实际红测与待验边界见[筛选方案](../../../../Docs/Plans/RosterFilter.md)，不用独立测试变体替代真实Home嵌套实例。此次仅热更Binder与预制生成，不改稳定AOT接口。

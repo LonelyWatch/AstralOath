@@ -53,6 +53,7 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(highlight.rectTransform);
             var count=sharedItem.Require<GameText>("stat");
             count.font=font;count.fontSharedMaterial=font.material;count.fontStyle=FontStyles.Normal;count.fontSize=27;
+            count.enableWordWrapping=false;count.enableAutoSizing=true;count.fontSizeMax=27;count.fontSizeMin=8;
             PrefabUtility.RecordPrefabInstancePropertyModifications(count);
             var itemArt=sharedItem.Require<RectTransform>("art");
             var roundIcon=Prefab(itemArt,"PlayerAvatar",.009f,.009f,.982f,.982f).GetComponent<BindingMap>();
@@ -94,8 +95,17 @@ namespace AstralOath.Editor
             var art=Area(body,"Growth bag art",0,0,0,0);
             foreach(string stem in new[]{"icon_ma_m8011","icon_ma_m8021","icon_ma_m8031","ma_elemental_1","ma_elemental_3","icon_ma_gradejump_1","icon_ma_awakenjump_1","ma_que006"})
                 Picture(art,stem,InventoryArt("Growth/"+stem),0,0,1,1);
-            foreach(var iconAsset in Load<AstralOath.Client.Home.MerurinAttendanceArt>(AttendanceArtPath).icons)
-                if(iconAsset && !art.Find(SourceAssetKey.Of(iconAsset))) Picture(art,SourceAssetKey.Of(iconAsset),iconAsset,0,0,1,1);
+            foreach(var iconAsset in Load<AstralOath.Client.Home.MerurinAttendanceArt>(AttendanceArtPath).icons??System.Array.Empty<Sprite>())
+                if(iconAsset && !art.Find(global::AstralOath.Client.Core.NodeLabel.Path(SourceAssetKey.Of(iconAsset)))) Picture(art,SourceAssetKey.Of(iconAsset),iconAsset,0,0,1,1);
+            // These wallet IDs are supported by the actual growth-bag contract;
+            // their art must not depend on the optional attendance SO being populated.
+            foreach(string source in new[]{"token_gold","token_crystal","token_ticket_rare","token_ticket_special","token_ticket_moon"})
+            {
+                if(art.Find(global::AstralOath.Client.Core.NodeLabel.Path(source)))continue;
+                var sprite=FindRewardIcon(source);
+                if(!sprite)throw new System.InvalidOperationException("Missing supported inventory source art: "+source);
+                Picture(art,source,sprite,0,0,1,1);
+            }
             for(int i=1;i<=5;i++) keys.Add(("quality"+i,Picture(art,"Grade"+i, InventoryArt("EquipmentEnhancement/_itembg_stuff_"+i),0,0,1,1)));
             foreach(string element in new[]{"fire","ice","wind","dark","light"})
                 keys.Add(("element."+element,Picture(art,element,TowerArt("game_hud_bar_"+element),0,0,1,1)));
@@ -304,7 +314,7 @@ namespace AstralOath.Editor
 
         private static BindingMap PotionFilter(RectTransform overlay, bool awakening)
         {
-            var filter=NestedRosterFilter(overlay,true);
+            var filter=NestedRosterFilter(overlay,true,inlineAbility:true);
             var filterPanel=filter.Require<RectTransform>("panel");
             foreach(var label in filterPanel.GetComponentsInChildren<GameText>(true))
             {
@@ -332,7 +342,7 @@ namespace AstralOath.Editor
             if(awakening) Place(filterPanel,.303f,.224f,.539f,.342f);
             else Place(filterPanel,.073f,.224f,.769f,.50f);
             PrefabUtility.RecordPrefabInstancePropertyModifications(filterPanel);
-            foreach(var key in new[]{"chooseSet","compact","hideMax"})
+            foreach(var key in new[]{"chooseSet","resetSet","compact","hideMax","sameGroup"})
             {
                 var unused=filter.Require<GameButton>(key).gameObject;
                 unused.SetActive(false);PrefabUtility.RecordPrefabInstancePropertyModifications(unused);
@@ -367,8 +377,8 @@ namespace AstralOath.Editor
             var sortRows=new[]{0,1,2,5,6};
             for(int i=0;i<sortKeys.Length;i++)
                 Fit(filter.Require<GameButton>("sort_"+sortKeys[i]).transform,.760f,.031f+sortRows[i]*.126f,.234f,.118f);
-            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unavailable sort bond")),.766f,.413f,.216f,.113f);
-            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unavailable sort imprint")),.766f,.539f,.216f,.113f);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Sort choices/Unavailable sort bond")),.766f,.413f,.216f,.113f);
+            Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Sort choices/Unavailable sort imprint")),.766f,.539f,.216f,.113f);
             Fit(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path("Options divider")),.018f,.83f,.72f,.014f);
             var rarity=filter.Require<BindingMap>("rarity");
             var heading=rarity.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Filter group heading")).GetComponent<GameText>();
@@ -388,7 +398,7 @@ namespace AstralOath.Editor
             Visible(headings[1],false);Visible(shades[1],false);
             foreach(string key in new[]{"resetEffects","show_enhance","show_weaken","show_general"})
                 Visible(filter.Require<GameButton>(key).transform,false);
-            foreach(string node in new[]{"Lock filter unavailable","Unavailable sort bond","Unavailable sort imprint","Options divider"})
+            foreach(string node in new[]{"Lock filter unavailable","Sort choices/Unavailable sort bond","Sort choices/Unavailable sort imprint","Options divider"})
                 Visible(filterPanel.Find(global::AstralOath.Client.Core.NodeLabel.Path(node)),false);
             Fit(filter.Require<BindingMap>("element").transform,.029f,.046f,.612f,.337f);
             Fit(filter.Require<BindingMap>("class").transform,.029f,.434f,.612f,.337f);

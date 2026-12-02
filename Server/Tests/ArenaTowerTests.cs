@@ -124,7 +124,7 @@ public sealed class ArenaTowerTests
         string path = Tower + "/battles/" + room;
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(path)).StatusCode);
         await using var restart = f.Restart();
-        using var client = restart.CreateClient();
+        using var client = restart.CreateBattleClient();
         client.DefaultRequestHeaders.Authorization = player.DefaultRequestHeaders.Authorization;
         var snapshot = (await SocialFixture.Get(client, path)).GetProperty("snapshot");
         Assert.Equal(room, snapshot.GetProperty("battleId").GetString());

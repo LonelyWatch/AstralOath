@@ -16,11 +16,16 @@ internal sealed class ArenaBattleCatalog : IDisposable
     public string ContentHash { get; }
     public int TurnSeconds { get; }
     public int PresentationWaitSeconds { get; }
+    public string PresentationArchiveId { get; }
 
     public ArenaBattleCatalog(IConfiguration? configuration = null)
     {
         TurnSeconds = configuration?.GetValue<int?>("Arena:BattleTurnSeconds") ?? 15;
         PresentationWaitSeconds = configuration?.GetValue<int?>("Arena:BattlePresentationWaitSeconds") ?? 30;
+        PresentationArchiveId = configuration?["BattleReplay:PresentationArchiveId"] ?? "";
+        if(PresentationArchiveId.Length != 0 &&
+            (PresentationArchiveId.Length != 32 || PresentationArchiveId.Any(c => c is not (>= '0' and <= '9') and not (>= 'a' and <= 'f'))))
+            throw new InvalidOperationException("Battle replay presentation archive must be the signed build's 32 lowercase hex identity.");
         if (TurnSeconds is < 5 or > 120 || PresentationWaitSeconds is < 5 or > 120)
             throw new InvalidOperationException("Arena battle clock durations must be between 5 and 120 seconds.");
         (catalog, ContentHash) = ReadEmbeddedCatalog();

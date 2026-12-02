@@ -1,5 +1,7 @@
 # Core
 
+本轮增加不可变 `CurrentPresentation`、只读 `IReplayArchives` / `IReplayArchiveLease` 与 `IAppShutdown`。身份来自当前已验签内容；公共层不读取业务配置、不执行历史业务 DLL。`ServiceRegistry.AddBorrowed` 显式借用启动层拥有的资源服务，避免业务作用域结束时先销毁仍被战斗场景使用的包。正常退出先等待业务清理；强制 Editor Stop 有同步停显与所有权回收路径。失败卸载保留句柄允许重试，不以取消后的待机帧代替卸载成功。真实回归及尚未执行的原生验证见[本轮记录](../../../Docs/Delivery/EntryUiReview.md)。
+
 Core 提供绑定生命周期、资源接口、窗口协调和项目节点名称边界，不引用业务模块。骨骼播放位于独立 Skeletons 程序集；它只通过 Core 的 `NodeLabel` 规范自建层级标签，不改变原版骨骼、动画或图集内部身份。
 
 `NodeLabel.Format/Path/Original` 使用 `Resources/NodeLabels.json` 的持久映射；SubsystemRegistration 清空缓存。相同原名在各生成器和运行时入口产生同一规范名，BindingMap key 不改。动态身份只能格式化后成对比较，不能依赖 Original 反解未知 GUID。原节点、规范节点及 C# View 精确保留表随命名迁移同步，见 [ADR018](../../../Docs/Architecture/Adr/ResourceNaming.md)。

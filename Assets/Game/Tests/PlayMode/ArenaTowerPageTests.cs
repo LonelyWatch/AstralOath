@@ -382,6 +382,12 @@ namespace AstralOath.Client.Tests
                 page.Require<GameButton>("shop").onClick.Invoke();
                 page.Require<GameButton>("record").onClick.Invoke();
                 Assert.That((rooms,shops,notice), Is.EqualTo((1,1,locale.Resolve("tower.record"))));
+                var recordEntry=typeof(ArenaTowerBinder).GetProperty("OpenRecords");
+                Assert.That(recordEntry,Is.Not.Null,"The ordinary arena entry must open the same records page as simulation.");
+                int recordOpens=0;
+                recordEntry.SetValue(binder,(Func<System.Threading.CancellationToken,Task>)(_=>{recordOpens++;return Task.CompletedTask;}));
+                page.Require<GameButton>("record").onClick.Invoke();
+                Assert.That(recordOpens,Is.EqualTo(1));
             }
             finally
             {

@@ -35,6 +35,7 @@ namespace AstralOath.Client.Home
         private RectTransform authoredStage;
         private float sourceHeight, zoomFrom=1f, zoomSeconds, zoomElapsed;
         private Vector2 stageAnchor, sourceOrigin;
+        private float equipmentFrom=1f, equipmentTo=1f, equipmentSeconds, equipmentElapsed;
         private readonly Vector3[] stageCorners=new Vector3[4];
 
         /// <summary>Keep the original layout's source-pixel origin, independently of each hero's mesh bounds.</summary>
@@ -52,8 +53,39 @@ namespace AstralOath.Client.Home
             ApplyStageFrame();
         }
 
+        // Measured from the same hero in the 149.475–149.845s reference transition.
+        // These are project camera units fitted to that visible framing, not CSB camera fields.
+        public void SetOverview(bool value, bool animate=true)
+        {
+            if(!equipment)return;
+            float target=value ? .64f : 1f;
+            if(animate && Mathf.Approximately(equipmentTo,target))return;
+            equipmentFrom=animate ? EquipmentScale : target;
+            equipmentTo=target;
+            equipmentSeconds=animate ? .38f : 0f;
+            equipmentElapsed=0f;
+            ApplyStageFrame();
+        }
+
+        private float EquipmentScale
+        {
+            get
+            {
+                float t=equipmentSeconds<=0 ? 1f : Mathf.Clamp01(equipmentElapsed/equipmentSeconds);
+                return Mathf.Lerp(equipmentFrom,equipmentTo,1f-Mathf.Pow(1f-t,3f));
+            }
+        }
+
         private void ApplyStageFrame()
         {
+            if(equipment && !authoredStage)
+            {
+                if(!camera)return;
+                float size=4.5f*EquipmentScale;
+                camera.orthographicSize=size;
+                camera.transform.localPosition=new Vector3(-.25f,4.5f+(4.5f-size)*.8f,-10f);
+                return;
+            }
             if(!camera || !authoredStage || authoredStage.rect.height<=0 || !output)return;
             output.rectTransform.GetWorldCorners(stageCorners);
             Vector3 lower=authoredStage.InverseTransformPoint(stageCorners[0]);
@@ -174,7 +206,7 @@ namespace AstralOath.Client.Home
         public bool SetVisible(bool active)
         {
             visible = active && player != null;
-            if(!visible){circlePlayer?.EndPromotionSweep();zoomElapsed=zoomSeconds;}
+            if(!visible){circlePlayer?.EndPromotionSweep();zoomElapsed=zoomSeconds;equipmentElapsed=equipmentSeconds;}
             if (stage) stage.SetActive(visible && output && output.gameObject.activeInHierarchy);
             if (output) output.enabled = visible;
             return visible;
@@ -187,6 +219,7 @@ namespace AstralOath.Client.Home
             if (!active || lastFrame == Time.frameCount) return;
             lastFrame = Time.frameCount;
             zoomElapsed=Mathf.Min(zoomSeconds,zoomElapsed+Time.unscaledDeltaTime);
+            equipmentElapsed=Mathf.Min(equipmentSeconds,equipmentElapsed+Time.unscaledDeltaTime);
             ApplyStageFrame();
             if (animated) EnsureTarget();
             player?.Tick(Time.unscaledDeltaTime);

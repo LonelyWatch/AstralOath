@@ -20,6 +20,7 @@ MonoBehaviour:
     zodiac: libra
     filterEffects:
     - effect_dispel
+    - effect_dual_attack
     - status_DefenseUp
     growth:
       id: knight_libra_3
@@ -1160,6 +1161,7 @@ MonoBehaviour:
     zodiac: capricorn
     filterEffects:
     - status_Stun
+    - effect_counter
     - effect_cleanse
     - status_DefenseUp
     - status_Barrier
@@ -5292,6 +5294,7 @@ MonoBehaviour:
     filterEffects:
     - status_SpeedDown
     - effect_reduce
+    - effect_counter
     - status_Stun
     - effect_soul
     growth:
@@ -8857,6 +8860,7 @@ MonoBehaviour:
     - effect_dispel
     - effect_heal
     - effect_reduce_cd
+    - effect_dual_attack
     - effect_raise
     - status_AttackUp
     - effect_cleanse

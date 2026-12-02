@@ -43,7 +43,7 @@
 
 页面取消只结束等待；已dispatch请求由登录token继续。IO/超时/5xx等不确定结果触发一次Uncertain，保留原requestId。Claimed包含完整affectedKinds供登录级库存/钱包校准，页面关闭后仍触发。明确4xx移除已知失败意图且不触发Uncertain。重新开页先RetryPendingAsync，不依赖旧邮件行还可见；账号退出清理全部意图。
 
-mailbox.version、energy.revision和balances.revision分别单调合并；同邮箱版本可接受较高资源revision，新邮箱版本不能倒写旧余额。旧成功回执缺balances或revision为0时不覆盖已有新资源。首次摘要落后已知事件版本直接丢弃；serverUtc只向前更新。金币/天空石/行动力显示真实余额，未实现的PVP旗帜不造固定数字。
+mailbox.version、energy.revision和balances.revision分别单调合并；同邮箱版本可接受较高资源revision，新邮箱版本不能倒写旧余额。旧成功回执缺balances或revision为0时不覆盖已有新资源。首次摘要落后已知事件版本直接丢弃；serverUtc只向前更新。金币/天空石/行动力及PVP旗帜均显示真实摘要余额；旗帜与行动力同时显示服务端上限，不造固定数字。
 
 HTTP20秒、事件心跳失活40秒；事件重连补摘要。NDJSON在累积第4097字符时中断，不先缓存整条无换行消息。迟到列表/正文有版本及tab/read意图generation守卫，切tab取消旧Read；关闭取消网络等待、移除监听/行实例/动画订阅。所有自由标题/正文richText=false，长正文可滚动。固定文案集中MailLabels稳定key，未完成的实现状态不放玩家提示。
 
@@ -104,3 +104,23 @@ HTTP普通响应以`StreamReader`解码后的JSON字符数限为8×1024×1024，
 `MailResponseBoundsTests`在真实Unity JsonUtility和同源MailApi上实际1失败+1通过→2/2通过、0跳过：100封各3000全角空格+5000中文能完整读回；超过8Mi的响应仍提前拒绝。回执`.artifacts/mail-system-review/tests/response-bounds-{red,green}.xml`，调查与纯.NET真实Host DTO/Freeze/Results.Ok测量见`.artifacts/mail-system-review/response-bounds.md`。该工具未启动监听或访问数据库，不替代Native/数据库联调。
 
 邮箱详情、附件提示、批量确认和多件奖励弹板使用统一 `UIPanelBase.Panels`。从主界面打开邮箱时外层窗口容器控制透明度，详情额外保留原本的局部位移。单件领取继续使用专用的奖励演出。
+
+### 2026-12-02 原片邮件复核
+
+依据本轮 Original.mp4 173.3秒邮件列表及177.4秒批领结果的实际原帧（`.artifacts/entry-filter-review/Native`，原作发布日期/可见倍速未确认），列表附件与奖励图标的数量应水平居中，六项批领奖励为三列两行。`PresentRewards`仍只消费同一次权威回执，没有动画发奖或新增网络写入。邮件钱包四项改为嵌套同一个Common `TopBarToken.prefab`，对应摘要flags/flagCap、energy、gold、crystals；窗口内摘要后续更新继续刷新，不沿用造数占位。
+
+三项真实失败用例已由协调者取得，见 `.artifacts/entry-filter-review/MailRedNoticeGreen.xml`：旧附件为BottomRight、奖励六列、缺flags绑定。修复后重新生成 `ArenaUiBuilder.GenerateMail`、联合绿灯与本轮原生截图待协调者执行；此处不把源代码落盘当作视觉/发包通过。`MailUiFollowTests`为真实预制和Binder显示方法的隔离夹具，不是服务端领取或实导航证明。背包四页另有只读隔离7868抓图用例，不消耗材料/道具；实际截图完成后再判断布局缺口。
+
+### 2026-12-02 二次图验：邮件横板尺寸与亮暗
+
+实际看本轮05-mail-flags70、07-mail-six-rewards后，三列本身已正确，但物品可见板偏小、上下行过近、正文/关闭过白、源低alpha双边线在Linear中过亮。新的MailCurrencyRed/EditMode.xml真实14项中8失败（lookup+5币池+2Mail几何/ink），其余6通过后才修。源 msgbox_rewards.csb/expand：96单位物品、100单位行间距、title字体50×.63白描边、正文RGB180；底rule原高10/alpha51、顶rule高12/alpha127，close白字alpha102。静态TextOptions与可见框尺寸分开记录，未将52高的文本框当作50字体本身。
+
+当前6项用144设计尺寸、150行距、159横距；相对纵向位置按177.4实际原帧修正。超过6项保留旧七列小图避免20项溢窗，尚无该数量的同版原片，不声称此分支完全复原。原PNG双边线与两rule复用SourceOverlay处理gamma合成，保留原alpha；body复用RoundCaption，title复用白描边RewardTitle；关闭提示保留原102alpha与独立MailClose SDF preset，FaceColor alpha为1；白色小箭头复用Common原图与普通UI材质。这些近似仍需最终图验，不凭材质字段宣称像素全同。
+
+第一次生成曾因新局部face与既有附件RectTransform同名编译失败（GenerateUiFinal2.log），已改closeFaceColor。这是编译失败，未伪称测试红；生成成功与修后新图由协调者执行。当前MailCaptureReceipt明确本轮六项结果为内存IMailApi显示夹具，真实服务写入0。
+
+13:54新图再次与原片自检发现关闭文字和箭头过暗，MailClosePixels记录相同区域峰值原片约177/117、当前104/31（以RGB最小通道计）。原vertex alpha102未错，额外FaceColor alpha约0.332及白箭头SourceOverlay造成额外压暗。MailCloseRed/EditMode.xml两项已实际失败后才将faceAlpha恢复1、箭头恢复普通UI合成，保留原alpha和其它横板字段；修后重新生成和新图仍由协调者复核。
+
+随后获得横板复核发现Pop与Growth仍有独立背景代码，现三入口共用Editor.ResultBannerArt的原PNG/切片/SourceOverlay。邮件外框同时按msgbox_rewards原top119/720、height474/720，替换旧手调.17/.65；内容与真实权威回执保持。ResultBannerActualRed真实6项合同全红、GPU该项maxRuleError73后才实施；最终材质绿灯和177.4对应新图另由协调者验收，不能仅凭资源GUID相同称整页相符。
+
+最后一次原片177.4与MailBagAfter/07近照复核确认，数量及关闭提示的白色字芯仍偏细。原TextOptions为daum.ttf常规体、RGB26的1px外描边；关闭透明度102已经正确，不能再用提高alpha掩盖。`MailInkTests`读取真实邮件/通用奖励预制的四例已实际全红后，Mail/Pop仅为数量使用新RewardCount材质、为关闭提示保留既有MailClose GUID，令TMP FaceDilate与OutlineWidth同为.18，使居中描边不再侵蚀原白色字芯；正文、标题及共享RoundCaption不改。.18是现有TMP材质空间宽度，未宣称在所有缩放及中文回退字体都精确等于Cocos的1px。原始解析、同坐标裁图及验收边界见`.artifacts/entry-filter-review/MailFontReview/Review.md`；最后生成、绿灯、重新审图与Native仍以本轮交付记录为准。

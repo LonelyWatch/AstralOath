@@ -1,5 +1,7 @@
 # AstralOath.Shared
 
+回放内容增加 `ReplayArchiveInfo` 与 `ReplayArchiveCheck`：身份、同母包约束和归档版本必须与已验签清单绑定，校验后再次读取身份仍须匹配，不能利用替换身份文件绕过签名。归档安装不改变主 `active-release` 指针；失败、取消、离线缓存及跨源重定向的实际验证见[本轮记录](../../Docs/Delivery/EntryUiReview.md)。纯 Battle 继续不依赖 Unity、网络或数据库。
+
 持有英雄的战斗输入包含实例的觉醒步数和各技能已强化等级。创建对局时按参战单位及技能查找强化，双方持有相同英雄时可有不同的加点。三阶技能变化按各英雄的原始效果表分支，露娜的大招击杀在觉醒前后均额外获得 5 点灵魂，三觉单独改变属性判定。[战斗配表](../../Config/Tables/battle_skill_effects.csv)
 
 竞技场建局可向 `BattleCatalogData.CreateOwnedDuel` 传入已保存的己方位置。只布置实际参战角色，并保留阵型中间的空位。省略该参数的既有调用按原顺序入场。战斗指令与回放使用冻结后的阵位。

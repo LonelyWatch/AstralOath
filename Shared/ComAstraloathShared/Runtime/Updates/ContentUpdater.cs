@@ -10,17 +10,19 @@ namespace AstralOath.Shared.Updates
 {
     public sealed class ContentRelease
     {
-        internal ContentRelease(long version, string directoryPath, bool wasActivated = false)
+        internal ContentRelease(long version, string directoryPath, bool wasActivated = false,string manifestHash=null)
         {
             Version = version;
             DirectoryPath = directoryPath;
             WasActivated = wasActivated;
+            ManifestHash=manifestHash;
         }
 
         public long Version { get; }
         public string DirectoryPath { get; }
         // Set only by InstallAsync after a new selection or payload repair is committed.
         public bool WasActivated { get; }
+        internal string ManifestHash { get; }
     }
 
     public readonly struct ContentDownloadProgress
@@ -241,7 +243,7 @@ namespace AstralOath.Shared.Updates
                         }
                         throw;
                     }
-                    release = new ContentRelease(manifest.Version, SafePath(target, "files"));
+                    release = new ContentRelease(manifest.Version, SafePath(target, "files"),manifestHash:Digest(bytes));
                 }
 
                 try
@@ -271,7 +273,7 @@ namespace AstralOath.Shared.Updates
                     throw;
                 }
                 return new ContentRelease(release.Version, release.DirectoryPath,
-                    payloadChanged || pointer.active != manifest.Version);
+                    payloadChanged || pointer.active != manifest.Version,release.ManifestHash);
             }
         }
 
@@ -352,14 +354,15 @@ namespace AstralOath.Shared.Updates
                 throw new ArgumentOutOfRangeException(nameof(version));
             token.ThrowIfCancellationRequested();
             string path = SafePath(SafePath(store, "releases"), VersionName(version));
-            var manifest = ParseVerified(ReadBounded(SafePath(path, "manifest.json"), MaxManifestBytes),
+            byte[] bytes=ReadBounded(SafePath(path,"manifest.json"),MaxManifestBytes);
+            var manifest = ParseVerified(bytes,
                 ReadBounded(SafePath(path, "manifest.sig"), trustedKey.KeySize / 8));
             RequireCompatible(manifest);
             if (manifest.Version != version)
                 throw new InvalidDataException("Installed directory and signed version disagree.");
             string payload = SafePath(path, "files");
             VerifyPayload(payload, manifest, token);
-            return new ContentRelease(version, payload);
+            return new ContentRelease(version, payload,manifestHash:Digest(bytes));
         }
 
         private static void VerifyPayload(string payload, ContentManifest manifest, CancellationToken token)

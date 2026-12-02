@@ -30,3 +30,22 @@ ShaderVariantCollection:
         passType: 0
       - keywords: UNITY_UI_CLIP_RECT
         passType: 0
+  - first: {fileID: 4800000, guid: 80bebcbbc9b54884b29278856ca9710c, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+      - keywords: RESULT_BANNER_GAMMA_FILTER
+        passType: 0
+      - keywords: RESULT_BANNER_GAMMA_FILTER UNITY_UI_ALPHACLIP
+        passType: 0
+      - keywords: RESULT_BANNER_GAMMA_FILTER UNITY_UI_ALPHACLIP UNITY_UI_CLIP_RECT
+        passType: 0
+      - keywords: RESULT_BANNER_GAMMA_FILTER UNITY_UI_CLIP_RECT
+        passType: 0
+      - keywords: UNITY_UI_ALPHACLIP
+        passType: 0
+      - keywords: UNITY_UI_ALPHACLIP UNITY_UI_CLIP_RECT
+        passType: 0
+      - keywords: UNITY_UI_CLIP_RECT
+        passType: 0

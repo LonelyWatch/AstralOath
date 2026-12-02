@@ -1,0 +1,1167 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "path": "D:\\sevenepic\\原始资源\\db\\skill_effectfilter.db",
+      "sha256": "7cd13261c6f3c6f85e39550815568782f6571b2d53fd3b17ade822b538cd59b1"
+    },
+    {
+      "path": "D:\\sevenepic\\原始资源\\db\\skill_effectexplain.db",
+      "sha256": "8ed0e45466ce91bf5ac47013eb7b4af19fa29b4e71c6b464d9e47a1db9a05b0f"
+    }
+  ],
+  "choices": [
+    {
+      "id": "buff_01",
+      "group": "enhance",
+      "order": 1,
+      "key": "status_AttackUp",
+      "icon": "EffectBuff01",
+      "labelKey": "arena.draft.filter.native.buff_01",
+      "text": "攻击力提升",
+      "sourceTextId": "stic_att_up_skeffnm"
+    },
+    {
+      "id": "buff_02",
+      "group": "enhance",
+      "order": 2,
+      "key": "status_GreaterAttackUp",
+      "icon": "EffectBuff02",
+      "labelKey": "arena.draft.filter.native.buff_02",
+      "text": "攻击力大幅提升",
+      "sourceTextId": "stic_att_up2_skeffnm"
+    },
+    {
+      "id": "buff_03",
+      "group": "enhance",
+      "order": 3,
+      "key": "status_DefenseUp",
+      "icon": "EffectBuff03",
+      "labelKey": "arena.draft.filter.native.buff_03",
+      "text": "防御力提升",
+      "sourceTextId": "stic_def_up_skeffnm"
+    },
+    {
+      "id": "buff_04",
+      "group": "enhance",
+      "order": 4,
+      "key": "status_SpeedUp",
+      "icon": "EffectBuff04",
+      "labelKey": "arena.draft.filter.native.buff_04",
+      "text": "速度提升",
+      "sourceTextId": "stic_speed_up_skeffnm"
+    },
+    {
+      "id": "buff_05",
+      "group": "enhance",
+      "order": 5,
+      "key": "status_CriticalChanceUp",
+      "icon": "EffectBuff05",
+      "labelKey": "arena.draft.filter.native.buff_05",
+      "text": "暴击率提升",
+      "sourceTextId": "stic_cri_up_skeffnm"
+    },
+    {
+      "id": "buff_06",
+      "group": "enhance",
+      "order": 6,
+      "key": "status_CriticalDamageUp",
+      "icon": "EffectBuff06",
+      "labelKey": "arena.draft.filter.native.buff_06",
+      "text": "暴击伤害提升",
+      "sourceTextId": "stic_cridmg_up_skeffnm"
+    },
+    {
+      "id": "buff_07",
+      "group": "enhance",
+      "order": 7,
+      "key": "status_EffectivenessUp",
+      "icon": "EffectBuff07",
+      "labelKey": "arena.draft.filter.native.buff_07",
+      "text": "效果命中提升",
+      "sourceTextId": "stic_acc_up_skeffnm"
+    },
+    {
+      "id": "buff_08",
+      "group": "enhance",
+      "order": 8,
+      "key": "native_buff_08",
+      "icon": "EffectBuff08",
+      "labelKey": "arena.draft.filter.native.buff_08",
+      "text": "效果抗性提升",
+      "sourceTextId": "stic_res_inc_skeffnm"
+    },
+    {
+      "id": "buff_09",
+      "group": "enhance",
+      "order": 9,
+      "key": "status_EvasionUp",
+      "icon": "EffectBuff09",
+      "labelKey": "arena.draft.filter.native.buff_09",
+      "text": "回避提升",
+      "sourceTextId": "stic_dodge_up_skeffnm"
+    },
+    {
+      "id": "buff_10",
+      "group": "enhance",
+      "order": 10,
+      "key": "status_CriticalResistanceUp",
+      "icon": "EffectBuff10",
+      "labelKey": "arena.draft.filter.native.buff_10",
+      "text": "暴击抗性提升",
+      "sourceTextId": "stic_crires_up_skeffnm"
+    },
+    {
+      "id": "buff_11",
+      "group": "enhance",
+      "order": 11,
+      "key": "status_Barrier",
+      "icon": "EffectBuff11",
+      "labelKey": "arena.draft.filter.native.buff_11",
+      "text": "防护罩",
+      "sourceTextId": "stic_protect_skeffnm"
+    },
+    {
+      "id": "buff_12",
+      "group": "enhance",
+      "order": 12,
+      "key": "status_Immunity",
+      "icon": "EffectBuff12",
+      "labelKey": "arena.draft.filter.native.buff_12",
+      "text": "免疫",
+      "sourceTextId": "stic_res_up_skeffnm"
+    },
+    {
+      "id": "buff_13",
+      "group": "enhance",
+      "order": 13,
+      "key": "status_ContinuousHealing",
+      "icon": "EffectBuff13",
+      "labelKey": "arena.draft.filter.native.buff_13",
+      "text": "持续恢复",
+      "sourceTextId": "stic_heal_skeffnm"
+    },
+    {
+      "id": "buff_14",
+      "group": "enhance",
+      "order": 14,
+      "key": "status_SkillNullifier",
+      "icon": "EffectBuff14",
+      "labelKey": "arena.draft.filter.native.buff_14",
+      "text": "技能伤害无效",
+      "sourceTextId": "stic_endure_skeffnm"
+    },
+    {
+      "id": "buff_15",
+      "group": "enhance",
+      "order": 15,
+      "key": "status_Immortality",
+      "icon": "EffectBuff15",
+      "labelKey": "arena.draft.filter.native.buff_15",
+      "text": "不死",
+      "sourceTextId": "stic_immortality_skeffnm"
+    },
+    {
+      "id": "buff_16",
+      "group": "enhance",
+      "order": 16,
+      "key": "status_Invincible",
+      "icon": "EffectBuff16",
+      "labelKey": "arena.draft.filter.native.buff_16",
+      "text": "无敌",
+      "sourceTextId": "stic_invincible_skeffnm"
+    },
+    {
+      "id": "buff_17",
+      "group": "enhance",
+      "order": 17,
+      "key": "native_buff_17",
+      "icon": "EffectBuff17",
+      "labelKey": "arena.draft.filter.native.buff_17",
+      "text": "苏醒",
+      "sourceTextId": "stic_revival_skeffnm"
+    },
+    {
+      "id": "buff_18",
+      "group": "enhance",
+      "order": 18,
+      "key": "status_Stealth",
+      "icon": "EffectBuff18",
+      "labelKey": "arena.draft.filter.native.buff_18",
+      "text": "隐身",
+      "sourceTextId": "stic_hide_skeffnm"
+    },
+    {
+      "id": "buff_19",
+      "group": "enhance",
+      "order": 19,
+      "key": "status_Counter",
+      "icon": "EffectBuff19",
+      "labelKey": "arena.draft.filter.native.buff_19",
+      "text": "反击",
+      "sourceTextId": "stic_counter_skeffnm"
+    },
+    {
+      "id": "buff_20",
+      "group": "enhance",
+      "order": 20,
+      "key": "native_buff_20",
+      "icon": "EffectBuff20",
+      "labelKey": "arena.draft.filter.native.buff_20",
+      "text": "突破弱点",
+      "sourceTextId": "stic_weekthrough_skeffnm"
+    },
+    {
+      "id": "buff_21",
+      "group": "enhance",
+      "order": 21,
+      "key": "native_buff_21",
+      "icon": "EffectBuff21",
+      "labelKey": "arena.draft.filter.native.buff_21",
+      "text": "速攻",
+      "sourceTextId": "stic_rush_skeffnm"
+    },
+    {
+      "id": "buff_22",
+      "group": "enhance",
+      "order": 22,
+      "key": "native_buff_22",
+      "icon": "EffectBuff22",
+      "labelKey": "arena.draft.filter.native.buff_22",
+      "text": "吸血",
+      "sourceTextId": "stic_suck_skeffnm"
+    },
+    {
+      "id": "buff_23",
+      "group": "enhance",
+      "order": 23,
+      "key": "native_buff_23",
+      "icon": "EffectBuff23",
+      "labelKey": "arena.draft.filter.native.buff_23",
+      "text": "命中提升",
+      "sourceTextId": "stic_increase_hit_skeffnm"
+    },
+    {
+      "id": "buff_24",
+      "group": "enhance",
+      "order": 24,
+      "key": "status_Vigor",
+      "icon": "EffectBuff24",
+      "labelKey": "arena.draft.filter.native.buff_24",
+      "text": "魄力（无法解除）",
+      "sourceTextId": "stic_haki_skeffnm"
+    },
+    {
+      "id": "buff_25",
+      "group": "enhance",
+      "order": 25,
+      "key": "status_Rage",
+      "icon": "EffectBuff25",
+      "labelKey": "arena.draft.filter.native.buff_25",
+      "text": "狂气（无法解除）",
+      "sourceTextId": "stic_madness_skeffnm"
+    },
+    {
+      "id": "buff_26",
+      "group": "enhance",
+      "order": 26,
+      "key": "status_Perception",
+      "icon": "EffectBuff26",
+      "labelKey": "arena.draft.filter.native.buff_26",
+      "text": "识破（无法解除）",
+      "sourceTextId": "stic_detection_skeffnm"
+    },
+    {
+      "id": "buff_27",
+      "group": "enhance",
+      "order": 27,
+      "key": "native_buff_27",
+      "icon": "EffectBuff27",
+      "labelKey": "arena.draft.filter.native.buff_27",
+      "text": "不屈（无法解除）",
+      "sourceTextId": "stic_indomitable_skeffnm"
+    },
+    {
+      "id": "buff_28",
+      "group": "enhance",
+      "order": 28,
+      "key": "native_buff_28",
+      "icon": "EffectBuff28",
+      "labelKey": "arena.draft.filter.native.buff_28",
+      "text": "淹没（无法解除）",
+      "sourceTextId": "151k_skeffnm"
+    },
+    {
+      "id": "debuff_01",
+      "group": "weaken",
+      "order": 1,
+      "key": "status_AttackDown",
+      "icon": "EffectDebuff01",
+      "labelKey": "arena.draft.filter.native.debuff_01",
+      "text": "攻击力降低",
+      "sourceTextId": "stic_att_dn_skeffnm"
+    },
+    {
+      "id": "debuff_02",
+      "group": "weaken",
+      "order": 2,
+      "key": "status_DefenseDown",
+      "icon": "EffectDebuff02",
+      "labelKey": "arena.draft.filter.native.debuff_02",
+      "text": "防御力降低",
+      "sourceTextId": "stic_def_dn_skeffnm"
+    },
+    {
+      "id": "debuff_03",
+      "group": "weaken",
+      "order": 3,
+      "key": "status_SpeedDown",
+      "icon": "EffectDebuff03",
+      "labelKey": "arena.draft.filter.native.debuff_03",
+      "text": "速度降低",
+      "sourceTextId": "stic_speed_dn_skeffnm"
+    },
+    {
+      "id": "debuff_04",
+      "group": "weaken",
+      "order": 4,
+      "key": "status_HitChanceDown",
+      "icon": "EffectDebuff04",
+      "labelKey": "arena.draft.filter.native.debuff_04",
+      "text": "命中降低",
+      "sourceTextId": "stic_blind_skeffnm"
+    },
+    {
+      "id": "debuff_05",
+      "group": "weaken",
+      "order": 5,
+      "key": "status_Stun",
+      "icon": "EffectDebuff05",
+      "labelKey": "arena.draft.filter.native.debuff_05",
+      "text": "晕眩",
+      "sourceTextId": "stic_stun_skeffnm"
+    },
+    {
+      "id": "debuff_06",
+      "group": "weaken",
+      "order": 6,
+      "key": "status_Sleep",
+      "icon": "EffectDebuff06",
+      "labelKey": "arena.draft.filter.native.debuff_06",
+      "text": "睡眠",
+      "sourceTextId": "stic_sleep_skeffnm"
+    },
+    {
+      "id": "debuff_07",
+      "group": "weaken",
+      "order": 7,
+      "key": "status_Unhealable",
+      "icon": "EffectDebuff07",
+      "labelKey": "arena.draft.filter.native.debuff_07",
+      "text": "无法恢复",
+      "sourceTextId": "stic_heal_impossible_skeffnm"
+    },
+    {
+      "id": "debuff_08",
+      "group": "weaken",
+      "order": 8,
+      "key": "status_Unbuffable",
+      "icon": "EffectDebuff08",
+      "labelKey": "arena.draft.filter.native.debuff_08",
+      "text": "无法强化",
+      "sourceTextId": "stic_buf_impossible_skeffnm"
+    },
+    {
+      "id": "debuff_09",
+      "group": "weaken",
+      "order": 9,
+      "key": "status_Silence",
+      "icon": "EffectDebuff09",
+      "labelKey": "arena.draft.filter.native.debuff_09",
+      "text": "沉默",
+      "sourceTextId": "stic_silence_skeffnm"
+    },
+    {
+      "id": "debuff_10",
+      "group": "weaken",
+      "order": 10,
+      "key": "status_Provoke",
+      "icon": "EffectDebuff10",
+      "labelKey": "arena.draft.filter.native.debuff_10",
+      "text": "挑衅",
+      "sourceTextId": "stic_provoke_skeffnm"
+    },
+    {
+      "id": "debuff_11",
+      "group": "weaken",
+      "order": 11,
+      "key": "native_debuff_11",
+      "icon": "EffectDebuff11",
+      "labelKey": "arena.draft.filter.native.debuff_11",
+      "text": "指定挑衅",
+      "sourceTextId": "stic_provoke_hp_skeffnm"
+    },
+    {
+      "id": "debuff_12",
+      "group": "weaken",
+      "order": 12,
+      "key": "status_Poison",
+      "icon": "EffectDebuff12",
+      "labelKey": "arena.draft.filter.native.debuff_12",
+      "text": "中毒",
+      "sourceTextId": "stic_dot_skeffnm"
+    },
+    {
+      "id": "debuff_13",
+      "group": "weaken",
+      "order": 13,
+      "key": "status_Burn",
+      "icon": "EffectDebuff13",
+      "labelKey": "arena.draft.filter.native.debuff_13",
+      "text": "烧伤",
+      "sourceTextId": "stic_blaze_skeffnm"
+    },
+    {
+      "id": "debuff_14",
+      "group": "weaken",
+      "order": 14,
+      "key": "status_Bleed",
+      "icon": "EffectDebuff14",
+      "labelKey": "arena.draft.filter.native.debuff_14",
+      "text": "出血",
+      "sourceTextId": "stic_blood_skeffnm"
+    },
+    {
+      "id": "debuff_15",
+      "group": "weaken",
+      "order": 15,
+      "key": "status_Bomb",
+      "icon": "EffectDebuff15",
+      "labelKey": "arena.draft.filter.native.debuff_15",
+      "text": "炸弹",
+      "sourceTextId": "stic_bomb_skeffnm"
+    },
+    {
+      "id": "debuff_16",
+      "group": "weaken",
+      "order": 16,
+      "key": "status_Targeted",
+      "icon": "EffectDebuff16",
+      "labelKey": "arena.draft.filter.native.debuff_16",
+      "text": "标靶",
+      "sourceTextId": "stic_sign_skeffnm"
+    },
+    {
+      "id": "debuff_17",
+      "group": "weaken",
+      "order": 17,
+      "key": "status_Restrict",
+      "icon": "EffectDebuff17",
+      "labelKey": "arena.draft.filter.native.debuff_17",
+      "text": "束缚",
+      "sourceTextId": "stic_ab_up_block_skeffnm"
+    },
+    {
+      "id": "debuff_18",
+      "group": "weaken",
+      "order": 18,
+      "key": "native_debuff_18",
+      "icon": "EffectDebuff18",
+      "labelKey": "arena.draft.filter.native.debuff_18",
+      "text": "烙印",
+      "sourceTextId": "stic_stigma_skeffnm"
+    },
+    {
+      "id": "debuff_19",
+      "group": "weaken",
+      "order": 19,
+      "key": "native_debuff_19",
+      "icon": "EffectDebuff19",
+      "labelKey": "arena.draft.filter.native.debuff_19",
+      "text": "封印",
+      "sourceTextId": "stic_dizzy_skeffnm"
+    },
+    {
+      "id": "debuff_20",
+      "group": "weaken",
+      "order": 20,
+      "key": "status_Bind",
+      "icon": "EffectDebuff20",
+      "labelKey": "arena.draft.filter.native.debuff_20",
+      "text": "拘禁",
+      "sourceTextId": "stic_restrict_skeffnm"
+    },
+    {
+      "id": "debuff_21",
+      "group": "weaken",
+      "order": 21,
+      "key": "native_debuff_21",
+      "icon": "EffectDebuff21",
+      "labelKey": "arena.draft.filter.native.debuff_21",
+      "text": "迷惑",
+      "sourceTextId": "stic_deceptive_skeffnm"
+    },
+    {
+      "id": "debuff_22",
+      "group": "weaken",
+      "order": 22,
+      "key": "status_Frostbite",
+      "icon": "EffectDebuff22",
+      "labelKey": "arena.draft.filter.native.debuff_22",
+      "text": "冻伤",
+      "sourceTextId": "stic_freezing_skeffnm"
+    },
+    {
+      "id": "debuff_23",
+      "group": "weaken",
+      "order": 23,
+      "key": "native_debuff_23",
+      "icon": "EffectDebuff23",
+      "labelKey": "arena.draft.filter.native.debuff_23",
+      "text": "恐惧",
+      "sourceTextId": "stic_fear_skeffnm"
+    },
+    {
+      "id": "debuff_24",
+      "group": "weaken",
+      "order": 24,
+      "key": "status_Rupture",
+      "icon": "EffectDebuff24",
+      "labelKey": "arena.draft.filter.native.debuff_24",
+      "text": "破裂",
+      "sourceTextId": "stic_rupture_skeffnm"
+    },
+    {
+      "id": "debuff_25",
+      "group": "weaken",
+      "order": 25,
+      "key": "status_Venom",
+      "icon": "EffectDebuff25",
+      "labelKey": "arena.draft.filter.native.debuff_25",
+      "text": "剧毒",
+      "sourceTextId": "stic_venom_skeffnm"
+    },
+    {
+      "id": "debuff_26",
+      "group": "weaken",
+      "order": 26,
+      "key": "native_debuff_26",
+      "icon": "EffectDebuff26",
+      "labelKey": "arena.draft.filter.native.debuff_26",
+      "text": "阻断",
+      "sourceTextId": "stic_isolation_skeffnm"
+    },
+    {
+      "id": "debuff_27",
+      "group": "weaken",
+      "order": 27,
+      "key": "native_debuff_27",
+      "icon": "EffectDebuff27",
+      "labelKey": "arena.draft.filter.native.debuff_27",
+      "text": "诅咒",
+      "sourceTextId": "stic_curse2_skeffnm"
+    },
+    {
+      "id": "common_01",
+      "group": "general",
+      "order": 1,
+      "key": "effect_dispel",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_01",
+      "text": "强化效果解除",
+      "sourceTextId": "filter_buff_remove_de"
+    },
+    {
+      "id": "common_02",
+      "group": "general",
+      "order": 2,
+      "key": "effect_cleanse",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_02",
+      "text": "弱化效果解除",
+      "sourceTextId": "filter_debuff_remove_de"
+    },
+    {
+      "id": "common_03",
+      "group": "general",
+      "order": 3,
+      "key": "effect_reduce_buff",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_03",
+      "text": "强化效果回合减少",
+      "sourceTextId": "filter_buff_down_de"
+    },
+    {
+      "id": "common_04",
+      "group": "general",
+      "order": 4,
+      "key": "effect_reduce_debuff",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_04",
+      "text": "弱化效果回合减少",
+      "sourceTextId": "filter_debuff_down_de"
+    },
+    {
+      "id": "common_05",
+      "group": "general",
+      "order": 5,
+      "key": "effect_dual_attack",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_05",
+      "text": "夹攻",
+      "sourceTextId": "filter_coop_de"
+    },
+    {
+      "id": "common_06",
+      "group": "general",
+      "order": 6,
+      "key": "effect_injury",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_06",
+      "text": "伤口",
+      "sourceTextId": "filter_dhp_de"
+    },
+    {
+      "id": "common_07",
+      "group": "general",
+      "order": 7,
+      "key": "effect_counter",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_07",
+      "text": "反击",
+      "sourceTextId": "filter_counter_de"
+    },
+    {
+      "id": "common_08",
+      "group": "general",
+      "order": 8,
+      "key": "effect_no_counter",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_08",
+      "text": "无法反击",
+      "sourceTextId": "filter_nocounterattack_de"
+    },
+    {
+      "id": "common_09",
+      "group": "general",
+      "order": 9,
+      "key": "effect_revive",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_09",
+      "text": "复活",
+      "sourceTextId": "filter_revive_de"
+    },
+    {
+      "id": "common_10",
+      "group": "general",
+      "order": 10,
+      "key": "effect_no_revive",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_10",
+      "text": "灭亡/无法复活",
+      "sourceTextId": "filter_reviveblock_de"
+    },
+    {
+      "id": "common_11",
+      "group": "general",
+      "order": 11,
+      "key": "effect_raise",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_11",
+      "text": "速攻值提升",
+      "sourceTextId": "filter_ab_up_de"
+    },
+    {
+      "id": "common_12",
+      "group": "general",
+      "order": 12,
+      "key": "effect_reduce",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_12",
+      "text": "速攻值降低",
+      "sourceTextId": "filter_ab_down_de"
+    },
+    {
+      "id": "common_13",
+      "group": "general",
+      "order": 13,
+      "key": "effect_extra_turn",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_13",
+      "text": "额外回合",
+      "sourceTextId": "filter_add_turn_de"
+    },
+    {
+      "id": "common_14",
+      "group": "general",
+      "order": 14,
+      "key": "effect_reduce_cd",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_14",
+      "text": "我军冷却时间减少",
+      "sourceTextId": "filter_cool_down_de"
+    },
+    {
+      "id": "common_15",
+      "group": "general",
+      "order": 15,
+      "key": "effect_extend_cd",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_15",
+      "text": "敌人冷却时间增加",
+      "sourceTextId": "filter_cool_up_de"
+    },
+    {
+      "id": "common_16",
+      "group": "general",
+      "order": 16,
+      "key": "native_common_16",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_16",
+      "text": "命中提升",
+      "sourceTextId": "filter_con_up_de"
+    },
+    {
+      "id": "common_17",
+      "group": "general",
+      "order": 17,
+      "key": "native_common_17",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_17",
+      "text": "回避提升",
+      "sourceTextId": "filter_dodge_up_de"
+    },
+    {
+      "id": "common_18",
+      "group": "general",
+      "order": 18,
+      "key": "native_common_18",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_18",
+      "text": "命中时暴击",
+      "sourceTextId": "filter_cri_confirmed_de"
+    },
+    {
+      "id": "common_19",
+      "group": "general",
+      "order": 19,
+      "key": "native_common_19",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_19",
+      "text": "伤害降低",
+      "sourceTextId": "filter_dmg_reduce_de"
+    },
+    {
+      "id": "common_20",
+      "group": "general",
+      "order": 20,
+      "key": "native_common_20",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_20",
+      "text": "伤害分配",
+      "sourceTextId": "filter_guard_de"
+    },
+    {
+      "id": "common_21",
+      "group": "general",
+      "order": 21,
+      "key": "native_common_21",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_21",
+      "text": "无视伤害分配",
+      "sourceTextId": "filter_ignore_guard_de"
+    },
+    {
+      "id": "common_22",
+      "group": "general",
+      "order": 22,
+      "key": "status_DamageLimit",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_22",
+      "text": "所受伤害量上限",
+      "sourceTextId": "filter_dmg_limit_de"
+    },
+    {
+      "id": "common_23",
+      "group": "general",
+      "order": 23,
+      "key": "native_common_23",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_23",
+      "text": "暴击抗性提升",
+      "sourceTextId": "filter_cri_res_de"
+    },
+    {
+      "id": "common_24",
+      "group": "general",
+      "order": 24,
+      "key": "status_PenetrationResistanceUp",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_24",
+      "text": "穿透抗性提升",
+      "sourceTextId": "filter_defpen_reduce_de"
+    },
+    {
+      "id": "common_25",
+      "group": "general",
+      "order": 25,
+      "key": "native_common_25",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_25",
+      "text": "减少灵魂",
+      "sourceTextId": "filter_soul_down_de"
+    },
+    {
+      "id": "common_26",
+      "group": "general",
+      "order": 26,
+      "key": "native_common_26",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_26",
+      "text": "资源减少",
+      "sourceTextId": "filter_resource_down_de"
+    },
+    {
+      "id": "common_27",
+      "group": "general",
+      "order": 27,
+      "key": "native_common_27",
+      "icon": "",
+      "labelKey": "arena.draft.filter.native.common_27",
+      "text": "防护罩转换",
+      "sourceTextId": "filter_damage_shield_de"
+    }
+  ],
+  "textures": [
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_att_up.png",
+      "sourceSha256": "183385724a64d4cb38357dc4ff3f2bd380fd76eb26acbf4697d825bce2e6d94b",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff01.png",
+      "bytes": 770
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_att_up2.png",
+      "sourceSha256": "5285aaa36f981e722938569b03b57b7e39036d90353abc432cd95f439c64eb11",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff02.png",
+      "bytes": 865
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_def_up.png",
+      "sourceSha256": "7d050e80adfc516d09c5b25d4eafe95f1cea652cb5f13172779438c33dd73006",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff03.png",
+      "bytes": 917
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_speed_up.png",
+      "sourceSha256": "f8b56b73b8446a37046085a077f2317e96cb44ea59e67124eb6d7754c97056cd",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff04.png",
+      "bytes": 964
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_cri_up.png",
+      "sourceSha256": "310024645c53c5188f15fe49fe55c8f2c0fcf35986818ea43e049fe5172fabdb",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff05.png",
+      "bytes": 934
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_cridmg_up.png",
+      "sourceSha256": "efd401aeeacc52ef6c55fa47091d14fd82b3ec3d2ddf528928c6c4845c6bd92e",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff06.png",
+      "bytes": 999
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_acc_up.png",
+      "sourceSha256": "9de94b80bd3ab7dfce046bbbbdae5aa14f4703c5d8fa173f9ebaf6d6916a086d",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff07.png",
+      "bytes": 1247
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_res_inc.png",
+      "sourceSha256": "e638337e9f9425cfd84f97b709f15a70341ef9d22a7b5aa75209a34758c067ba",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff08.png",
+      "bytes": 1034
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_dodge_up.png",
+      "sourceSha256": "a181e290a80aace43885d8f53954614f906a993d18561b55d7c215a0e434bf14",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff09.png",
+      "bytes": 892
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_crires_up.png",
+      "sourceSha256": "2afc2278e2cfa3cc0988bbe73b9376da89015c6007f8e4b8acada4217d74974f",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff10.png",
+      "bytes": 1286
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_protect.png",
+      "sourceSha256": "6fb47c7cadfd94d7452eb847c22392f2feb8b91a7977d3d0b1f35caa744be95d",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff11.png",
+      "bytes": 770
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_debuf_impossible.png",
+      "sourceSha256": "2624015ebc5d6888940f0d3d9cfdc660db71b84a7befae12fc245a94cc8b21b4",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff12.png",
+      "bytes": 719
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_heal.png",
+      "sourceSha256": "5244fcb1e750662ad849f550990da671217db90af8c059347fe33bbf4e1d4137",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff13.png",
+      "bytes": 607
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_endure.png",
+      "sourceSha256": "95ddaeb3c1124d64073d4d1dccdc11e9441b369238b9f68ccf6734b752d3fd49",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff14.png",
+      "bytes": 999
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_immortality.png",
+      "sourceSha256": "f560ecf2b47c419edb1563b32a315f1817a7cd236d1bc0044182fd4085a0d7d3",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff15.png",
+      "bytes": 973
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_invincible.png",
+      "sourceSha256": "57a00da491c05c5594ce7d46429c1e1bd771190d1363bc7310b68901a64cc958",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff16.png",
+      "bytes": 955
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_bless.png",
+      "sourceSha256": "870a1fdfc3981cc280b5cf8262dc87f6d7fff06a48bb78199cbb947e1dbd5697",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff17.png",
+      "bytes": 947
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_hide.png",
+      "sourceSha256": "4bc17a677db4eb51d95771b0f77e6f386b627bb4bca0128e0381ec0502132c09",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff18.png",
+      "bytes": 891
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_counter.png",
+      "sourceSha256": "88e9df6582949f94cf2b39785728d0864d053cfc811eaeea8ac417a7c7dd0742",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff19.png",
+      "bytes": 735
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_att_inc.png",
+      "sourceSha256": "971bde9a03babc564830f089082724360992a18141388375bd23043cc6e780fd",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff20.png",
+      "bytes": 971
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_rush.png",
+      "sourceSha256": "eab857b45b19faa6a14a6fb858728d1f330e862d9c3079422a96bb70c593b338",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff21.png",
+      "bytes": 1028
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_suck.png",
+      "sourceSha256": "4d2ea736f657f298f8d8df95f199910c28a757d916ec1a3dd2d598da74d1dd71",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff22.png",
+      "bytes": 941
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_increase_hit.png",
+      "sourceSha256": "e7bf6def2e2481aa27b3eb088d9a1ae6540634f6117185a553b37f32f121f57e",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff23.png",
+      "bytes": 922
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_haki.png",
+      "sourceSha256": "6cddc57c5b546d7c492e4b44e9e29bc5dc86d13105b73910cac8ee419d8d4a05",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff24.png",
+      "bytes": 1312
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_madness.png",
+      "sourceSha256": "d36cca02d4f259c5ed66aa1e8300fe87f22db91be1fad7afa7d6350e0ac50d91",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff25.png",
+      "bytes": 1269
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_detection_keep.png",
+      "sourceSha256": "5c83748d4be4d0164d54bfd8bbb0bba7f2fda9d0f5f6117caab71afc742909e8",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff26.png",
+      "bytes": 3351
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_indomitable_keep.png",
+      "sourceSha256": "6179ef4310ceebee792e4038222b961a903b2875590c7558ea549f61a4403b6e",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff27.png",
+      "bytes": 649
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_dmg_fixed_keep.png",
+      "sourceSha256": "14a99e43c9fdb38237f5791bf58328c3c6150148244d2635579b553c1d54f51d",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff28.png",
+      "bytes": 1345
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_att_dn.png",
+      "sourceSha256": "7e0006b1d24851d2f36c76b07490c19793a7edb0df634de14ca8f1a78155943f",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff01.png",
+      "bytes": 665
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_def_dn.png",
+      "sourceSha256": "ead0cc0f80c12f783ad6a5145b4e25349df163f1013f57f2e85321eafd007032",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff02.png",
+      "bytes": 1056
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_speed_dn.png",
+      "sourceSha256": "c6cec069042441bcd7d59219d363907887a1081f68d520c07d8d30ae4cb2c562",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff03.png",
+      "bytes": 556
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_blind.png",
+      "sourceSha256": "116f31b9465cc313c240930d8ac372cd8240df3b32ece819f544a78cf0dee485",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff04.png",
+      "bytes": 881
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_stun.png",
+      "sourceSha256": "56363fd02f0fecb53019d9e8080be404b6a949577c5d1060d044d0ee40058e95",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff05.png",
+      "bytes": 938
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_sleep.png",
+      "sourceSha256": "9a54f151f48524f19e252fcd06e2cae3787571cfc95f6fcd8db6f4a15448ee7f",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff06.png",
+      "bytes": 831
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_heal_impossible.png",
+      "sourceSha256": "4846914a9e934e188c1b1e04512877a6e9d5555af3ec8cc466adf3125f6bbff0",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff07.png",
+      "bytes": 779
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_buf_impossible.png",
+      "sourceSha256": "3195371fa0bdb3dd215d969ce8889b5ae71abb40cf3752dd2c1559abb72b2013",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff08.png",
+      "bytes": 800
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_silence.png",
+      "sourceSha256": "e5e7ef6e7b60e846fcce80929b68d7b945c4e8a34b8305f630f0b4bdd9665af2",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff09.png",
+      "bytes": 265
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_provoke.png",
+      "sourceSha256": "9f56c1b44f3a77b792b42063e4d65776ec3c0a6058004b2f0ff6a9691d269906",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff10.png",
+      "bytes": 889
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_provoke_hp.png",
+      "sourceSha256": "e11c8ffddece5310aa91c304ff3be4c9e6cfc2e9c7d49600ef516dbf28b8edbd",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff11.png",
+      "bytes": 836
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_dot.png",
+      "sourceSha256": "a129b1578bc7225a3ed102366d08a79aef3eabd337d1d9ba63fa29a3adb6cd4e",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff12.png",
+      "bytes": 986
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_blaze.png",
+      "sourceSha256": "459aa754255cc2fd0baa52b5294c5aae45921081dd13af40625f496e76450146",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff13.png",
+      "bytes": 806
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_blood.png",
+      "sourceSha256": "0b9a93bbca9be6d06ba4397e2f429917254345bbc218eb4e605a8bf039c642c4",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff14.png",
+      "bytes": 748
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_bomb.png",
+      "sourceSha256": "eaae4e50698117e0aa871c2b7b88daf3e3b837aee194e07de65434229b6aeb3c",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff15.png",
+      "bytes": 930
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_target.png",
+      "sourceSha256": "1a86a6e12594b91d18f2e4c5b7a5b429c7913b5ec1104cc34ccb9815833ee3b7",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff16.png",
+      "bytes": 1025
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_ab_up_block.png",
+      "sourceSha256": "fba06e7618c40701e8a7923fe0c886db53f825014b026ab7b0ce5ea997054ea9",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff17.png",
+      "bytes": 960
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_stigma.png",
+      "sourceSha256": "03d4c9de7bb6a8bb4a9c68bd4823936edd382cdbbf0266c439bb2f78fba8483d",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff18.png",
+      "bytes": 902
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_dizzy.png",
+      "sourceSha256": "916d5afeed959dc698958f77622dbeaf293267882741002cbc9da45682cf06f3",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff19.png",
+      "bytes": 836
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_restrict.png",
+      "sourceSha256": "5dd9fb0340f5a0c0ee4f3ba1398d5248436137547a11fc1b76146df5141cb74f",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff20.png",
+      "bytes": 883
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_deceptive.png",
+      "sourceSha256": "1b2b0c4fa37c0cdb6616a74af8a9e66c4a5b680d017a78c1946217fab22e48cc",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff21.png",
+      "bytes": 1070
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_freezing.png",
+      "sourceSha256": "6373350b6c83fdfd4566b0c847f074defd9ac4075b5d860bfbf37c22867254e4",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff22.png",
+      "bytes": 1014
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_fear.png",
+      "sourceSha256": "94ffe4d42dd027aef0c7c1a4b5e007be7a479a70baea430113254e05ab6865a3",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff23.png",
+      "bytes": 2725
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_rupture.png",
+      "sourceSha256": "90cd2d47e7f61d7f8e1380a698e3377f975cd61ddc29ca0de487dc9d2471e11e",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff24.png",
+      "bytes": 893
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_venom.png",
+      "sourceSha256": "5466b80e3c86d3488bd1a6f8bd316cceab9511a67c7b4743bbffb7bdc8337fff",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff25.png",
+      "bytes": 1093
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_isolation.png",
+      "sourceSha256": "c0d211f1068611b2aebb957578b6e41721aa4e584041786d94522a6f7847130d",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff26.png",
+      "bytes": 620
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\buff\\stic_curse2.png",
+      "sourceSha256": "c223f911b273f9219dbe58d9d69459072940636c855ff32336a3301f2a212035",
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff27.png",
+      "bytes": 1024
+    }
+  ]
+}

@@ -132,7 +132,7 @@ Set-Content -Path "$packageDir/OutputCache.manifest" -Value 'build-only fixture'
         BundleContents = @(@{ AssetPath = $tmpShader })
     })
 } | ConvertTo-Json -Depth 8 | Set-Content "$packageDir/Foundation_foundation-1.report"
-& ./Tools/Content/Package-Unity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release "$staging/unity-release" -Version 42
+& ./Tools/Content/PackageUnity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release "$staging/unity-release" -Version 42
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/unity-release" -SchemaVersion 2
 $unityManifest = Get-Content -Raw "$staging/unity-release/manifest.json" | ConvertFrom-Json
 if ($unityManifest.schemaVersion -ne 2) { throw 'Foundation UIBaseView content must use schema 2.' }
@@ -156,14 +156,14 @@ try {
 } finally { $rsa.Dispose() }
 Write-Host 'YooAsset package wrapper layout and client public key passed with a report fixture.'
 
-$build = Join-Path $staging 'completed-package'
+$build = Join-Path $staging 'completed-package-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $bundleOutput = Join-Path $build 'bundles/StandaloneWindows64/Foundation/foundation-1'
 $packageAsset = 'Packages/com.astral.fixture/Shaders/Foo.shader'
 $guid = '0123456789abcdef0123456789abcdef'
 $snapshotPath = Join-Path $build "sources/$packageAsset"
 New-Item -ItemType Directory -Path $bundleOutput,(Split-Path $snapshotPath) -Force | Out-Null
 Copy-Item -Path "$packageDir/*" -Destination $bundleOutput
-@{ contentVersion = 1; packageDirectory = 'bundles/StandaloneWindows64/Foundation/foundation-1' } |
+@{ contentVersion = 1; packageDirectory = 'bundles/StandaloneWindows64/Foundation/foundation-1'; replayPackageDirectory = 'bundles/StandaloneWindows64/ReplayArchive/foundation-1'; baselineId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' } |
     ConvertTo-Json | Set-Content -LiteralPath "$build/package.complete.json"
 $reportPath = Join-Path $bundleOutput 'Foundation_foundation-1.report'
 $buildReport = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json -AsHashtable
@@ -180,8 +180,33 @@ Set-Content -LiteralPath "$snapshotPath.meta" -Value @('fileFormatVersion: 2',"g
         metaSha256 = (Get-FileHash -LiteralPath "$snapshotPath.meta").Hash.ToLowerInvariant()
     })
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$build/sources/package-sources.json"
-& ./Tools/Content/Package-Unity.ps1 -BuildOutput $build -Key "$staging/dev/private.key" -Release "$staging/registry-unity-release"
+$replayOutput = Join-Path $build 'bundles/StandaloneWindows64/ReplayArchive/foundation-1'
+New-Item -ItemType Directory -Path $replayOutput | Out-Null
+foreach ($file in Get-ChildItem -LiteralPath $bundleOutput -File) {
+    $targetName = $file.Name.Replace('Foundation','ReplayArchive')
+    Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $replayOutput $targetName)
+}
+$replayReportPath = Join-Path $replayOutput 'ReplayArchive_foundation-1.report'
+$replayReport = Get-Content -LiteralPath $replayReportPath -Raw | ConvertFrom-Json -AsHashtable
+$replayReport.Summary.BuildPackageName = 'ReplayArchive'
+$replayReport.Summary.UniqueBundleName = $true
+$replayReport.BundleInfos[0].BundleName = 'replayarchive_demo.bundle'
+$replayReport | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $replayReportPath
+$replaySources = Get-Content -LiteralPath "$build/sources/package-sources.json" -Raw | ConvertFrom-Json -AsHashtable
+$replaySources.reportSha256 = (Get-FileHash -LiteralPath $replayReportPath).Hash.ToLowerInvariant()
+$replaySources | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$build/sources/ReplaySources.json"
+& ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -Key "$staging/dev/private.key" -Release "$staging/registry-unity-release"
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/registry-unity-release" -SchemaVersion 3
+$identityPath = Join-Path $staging 'registry-unity-release/ReplayIdentity.json'
+if (-not (Test-Path -LiteralPath $identityPath)) { throw 'Signed release is missing its replay identity.' }
+$identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
+if ($identity.archiveId -cne 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' -or $identity.baselineId -cne 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' -or
+    $identity.platform -cne 'StandaloneWindows64' -or $identity.architecture -cne 'x64' -or $identity.presentationContract -ne 1 -or $identity.packageVersion -cne 'foundation-1' -or $identity.presentationPackage -cne 'ReplayArchive') {
+    throw 'Replay identity differs from the completed build and mother package.'
+}
+$signedEntries = (Get-Content -LiteralPath "$staging/registry-unity-release/manifest.json" -Raw | ConvertFrom-Json).files
+if (@($signedEntries | Where-Object { $_.path -ceq 'ReplayIdentity.json' }).Count -ne 1) { throw 'Replay identity is not in the signed payload.' }
+if (@($signedEntries | Where-Object { $_.path -ceq 'yooasset/ReplayArchive/ReplayArchive.version' }).Count -ne 1) { throw 'Independent replay package is not signed.' }
 
 # A separate editor project can contain different bytes at the checkout's identical asset paths.
 $builder = 'Assets/Game/Editor/FoundationBuilder.cs'
@@ -194,7 +219,7 @@ foreach ($project in $mirror,$other) {
         Set-Content -LiteralPath $file -Value "fixture $project/$asset" -NoNewline
     }
 }
-$log = & ./Tools/Content/Package-Unity.ps1 -BuildOutput $build -SourceRoot $mirror -Key "$staging/dev/private.key" -Release "$staging/mirror-release" 6>&1
+$log = & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -SourceRoot $mirror -Key "$staging/dev/private.key" -Release "$staging/mirror-release" 6>&1
 & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release "$staging/mirror-release" -SchemaVersion 3
 $auditLine = @($log | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('Unity build provenance: ') })
 if ($auditLine.Count -ne 1) { throw 'Expected one Unity build provenance record.' }
@@ -218,7 +243,7 @@ Write-Host 'Isolated editor assets, frozen registry inputs, signature and wrong-
 Add-Content -LiteralPath $snapshotPath -Value 'tampered'
 $rejected = $false
 try {
-    & ./Tools/Content/Package-Unity.ps1 -BuildOutput $build -Key "$staging/dev/private.key" -Release "$staging/bad-registry-release"
+    & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -Key "$staging/dev/private.key" -Release "$staging/bad-registry-release"
 } catch { $rejected = $_.Exception.Message -like '*Package source hash mismatch*' }
 if (-not $rejected -or (Test-Path "$staging/bad-registry-release")) { throw 'Tampered Unity registry source was accepted.' }
 
@@ -226,7 +251,7 @@ if (-not $rejected -or (Test-Path "$staging/bad-registry-release")) { throw 'Tam
 Add-Content "$packageDir/Foundation_foundation-1.bytes" 'tampered'
 $rejected = $false
 try {
-    & ./Tools/Content/Package-Unity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release "$staging/bad-unity-release" -Version 43
+    & ./Tools/Content/PackageUnity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release "$staging/bad-unity-release" -Version 43
 } catch { $rejected = $_.Exception.Message -like '*manifest hash*' }
 if (-not $rejected -or (Test-Path "$staging/bad-unity-release")) { throw 'Tampered YooAsset manifest was published.' }
 
@@ -234,6 +259,6 @@ if (-not $rejected -or (Test-Path "$staging/bad-unity-release")) { throw 'Tamper
 Set-Content "$packageDir/Foundation_foundation-1.hash" '00000000' -NoNewline
 $rejected = $false
 try {
-    & ./Tools/Content/Package-Unity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release "$staging/empty-unity-release" -Version 44
+    & ./Tools/Content/PackageUnity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release "$staging/empty-unity-release" -Version 44
 } catch { $rejected = $_.Exception.Message -like '*manifest is empty*' }
 if (-not $rejected -or (Test-Path "$staging/empty-unity-release")) { throw 'Empty YooAsset manifest was published.' }

@@ -8,7 +8,9 @@
     "unit_upgrade",
     "dlg_promote_levelup",
     "unit_up",
-    "dlg_promote_reward_stat"
+    "dlg_promote_reward_stat",
+    "hero_detail_base",
+    "top_bar"
   ],
   "images": [
     {
@@ -444,6 +446,26 @@
     {
       "source": "effect/uieff_msgbox_title.sct",
       "sha256": "8510caed8e9c102378f9bbf755d45d2bc450298fb2b72c8a1b1f268c0cc03d1c"
+    },
+    {
+      "source": "img/_gradient.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/SkillPanelGradient.png",
+      "sha256": "ad6239607a225a4271eda8810d539dd4b5e3be047bee2fa853eadaa46c0b43ec"
+    },
+    {
+      "source": "img/_grow_s_white_2.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/SkillPanelRamp.png",
+      "sha256": "2fcc7b6b7498232008fa422db6c0d027ac75651ccac327a9e8fa3a8b951bab49"
+    },
+    {
+      "source": "img/line_crevice02.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/SkillPanelEdge.png",
+      "sha256": "1d17607de68aaf046d9bb02996aafd39df57a108c308c812845d9184c3f70d29"
+    },
+    {
+      "source": "img/seasonpass_bg_deco.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/GrowthHeaderGlow.png",
+      "sha256": "a5bfe37b19445efa9549457d568c9f02f3606b9b37647f0bcf2b37807c381722"
     }
   ]
 }

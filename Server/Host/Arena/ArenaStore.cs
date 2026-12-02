@@ -2,6 +2,7 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Runtime.CompilerServices;
 using AstralOath.Server.Foundation;
+using AstralOath.Server.Battle;
 using MySqlConnector;
 
 namespace AstralOath.Server.Arena;
@@ -102,7 +103,7 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
     }
 
     public async Task<ArenaRoomState> CreateRoom(ArenaPlayer player, string name, string? password, bool allowChat,
-        string rule, int prebanCount, string firstPick, bool banProtection, CancellationToken token)
+        string rule, int prebanCount, string firstPick, bool banProtection, CancellationToken token, string presentationArchiveId = "")
     {
         var id = Guid.NewGuid().ToString("N");
         var salt = password is null ? null : RandomNumberGenerator.GetBytes(16);
@@ -124,6 +125,11 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
             VALUES (@id, @preban, @first, @protection);
             """, ("@id", id), ("@preban", prebanCount), ("@first", firstPick), ("@protection", banProtection));
         await settings.ExecuteNonQueryAsync(token);
+        PresentationGate.RequireClient(presentationArchiveId, presentationArchiveId);
+        using var presentation = Command(connection, transaction,
+            "INSERT INTO arena_room_draft (room_id,draft_id,state) VALUES (@room,@draft,@state)",
+            ("@room",id),("@draft",id),("@state",System.Text.Json.JsonSerializer.Serialize(new { PresentationArchiveId = presentationArchiveId })));
+        await presentation.ExecuteNonQueryAsync(token);
         await InsertMembership(connection, transaction, id, player.Id, token);
         var room = await LockRoom(connection, transaction, id, token);
         var state = State(room, new[] { player });
@@ -132,12 +138,13 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         return state;
     }
 
-    public async Task<ArenaRoomState> JoinRoom(string id, ArenaPlayer player, string? password, CancellationToken token)
+    public async Task<ArenaRoomState> JoinRoom(string id, ArenaPlayer player, string? password, CancellationToken token, string presentationArchiveId = "")
     {
         await using var connection = await Open(token);
         await SweepPriorRoom(connection, player.Id, id, token);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         var room = await LockActiveRoom(connection, transaction, id, token);
+        await RequirePresentation(connection, transaction, id, presentationArchiveId, token);
         await LockPlayer(connection, transaction, player.Id, token);
         var membership = await FindMembership(connection, transaction, player.Id, token);
         var members = await Members(connection, transaction, id, token);

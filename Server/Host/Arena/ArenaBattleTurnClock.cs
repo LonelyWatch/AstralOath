@@ -15,6 +15,9 @@ internal sealed class ArenaBattleTurnClock
     public int PresentationWaitSeconds { get; set; }
     public bool HostReady { get; set; }
     public bool GuestReady { get; set; }
+    public long CreatedAtUnixMilliseconds { get; set; }
+    public long? HostReadyAtUnixMilliseconds { get; set; }
+    public long? GuestReadyAtUnixMilliseconds { get; set; }
 
     public ArenaBattleTurnClock() { }
 
@@ -24,6 +27,7 @@ internal sealed class ArenaBattleTurnClock
         CommandSequence = commandSequence;
         EventSequence = eventSequence;
         ActorId = actorId;
+        CreatedAtUnixMilliseconds = now;
         DecisionSeconds = decisionSeconds;
         PresentationWaitSeconds = presentationWaitSeconds;
         PresentationDeadlineUnixMilliseconds = checked(now + presentationWaitSeconds * 1000L);
@@ -43,14 +47,24 @@ internal sealed class ArenaBattleTurnClock
     {
         if (!Matches(sequence, events, actor)) return false;
         bool advanced = Advance(now);
-        if (DeadlineUnixMilliseconds.HasValue) return advanced;
-        if (host ? HostReady : GuestReady) return false;
-        if (host) HostReady = true; else GuestReady = true;
-        if (HostReady && GuestReady) DeadlineUnixMilliseconds = checked(now + DecisionSeconds * 1000L);
+        if (host ? HostReady : GuestReady) return advanced;
+        if (host) { HostReady = true; HostReadyAtUnixMilliseconds = now; }
+        else { GuestReady = true; GuestReadyAtUnixMilliseconds = now; }
+        if (!DeadlineUnixMilliseconds.HasValue && HostReady && GuestReady) DeadlineUnixMilliseconds = checked(now + DecisionSeconds * 1000L);
         return true;
     }
 
     public bool IsExpired(long now) => DeadlineUnixMilliseconds.HasValue && now >= DeadlineUnixMilliseconds.Value;
+
+    public long TotalElapsed(long now) => Math.Max(0, now - (CreatedAtUnixMilliseconds > 0
+        ? CreatedAtUnixMilliseconds : PresentationDeadlineUnixMilliseconds - PresentationWaitSeconds * 1000L));
+
+    public long DecisionElapsed(bool host, long now)
+    {
+        long? ready = host ? HostReadyAtUnixMilliseconds : GuestReadyAtUnixMilliseconds;
+        long? fallback = DeadlineUnixMilliseconds - DecisionSeconds * 1000L;
+        return Math.Max(0, now - (ready ?? fallback ?? now));
+    }
 
     public BattleTurnClockView View(long now) => new()
     {

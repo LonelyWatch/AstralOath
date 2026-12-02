@@ -12,6 +12,54 @@ namespace AstralOath.Client.Tests
 {
     public sealed class HotUpdateBuildTests
     {
+        [Test]
+        public void FreshBuildSettingsUseTheProjectsApplicationVersion()
+        {
+            var type=typeof(HotUpdateBuilder).Assembly.GetType("AstralOath.Editor.HotUpdateBuildSettings",true);
+            var settings=Activator.CreateInstance(type,true);
+            Assert.That(type.GetField("appVersion").GetValue(settings),Is.EqualTo(UnityEditor.PlayerSettings.bundleVersion));
+        }
+
+        [Test]
+        public void SavingTheBuildWindowVersionAlsoUpdatesTheProjectVersion()
+        {
+            const string path="UserSettings/AstralOathBuild.json";
+            byte[] prior=File.Exists(path)?File.ReadAllBytes(path):null;
+            string projectVersion=UnityEditor.PlayerSettings.bundleVersion;
+            try
+            {
+                var type=typeof(HotUpdateBuilder).Assembly.GetType("AstralOath.Editor.HotUpdateBuildSettings",true);
+                var settings=Activator.CreateInstance(type,true);
+                type.GetField("appVersion").SetValue(settings,"0.2.71");
+                type.GetMethod("Save",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(settings,null);
+                Assert.That(UnityEditor.PlayerSettings.bundleVersion,Is.EqualTo("0.2.71"));
+            }
+            finally
+            {
+                UnityEditor.PlayerSettings.bundleVersion=projectVersion;
+                if(prior!=null)File.WriteAllBytes(path,prior);else File.Delete(path);
+            }
+        }
+
+        [Test]
+        public void SavedMachineSettingsCannotSilentlyPinAnOldApplicationVersion()
+        {
+            const string path="UserSettings/AstralOathBuild.json";
+            byte[] prior=File.Exists(path)?File.ReadAllBytes(path):null;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path,"{\"appVersion\":\"0.0.1\",\"contentVersion\":60}");
+                var type=typeof(HotUpdateBuilder).Assembly.GetType("AstralOath.Editor.HotUpdateBuildSettings",true);
+                var settings=type.GetMethod("LoadLocal",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).Invoke(null,null);
+                Assert.That(type.GetField("appVersion").GetValue(settings),Is.EqualTo(UnityEditor.PlayerSettings.bundleVersion));
+            }
+            finally
+            {
+                if(prior!=null)File.WriteAllBytes(path,prior);else File.Delete(path);
+            }
+        }
+
         [TestCase("../parent")]
         [TestCase("..")]
         [TestCase("broken version")]

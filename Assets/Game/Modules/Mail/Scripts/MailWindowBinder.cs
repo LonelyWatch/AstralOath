@@ -86,7 +86,7 @@ namespace AstralOath.Client.Mail
             if(Closed || summary==null)return;summaryAt=Time.unscaledTime;
             Get<GameText>("capacity").text=MailLabels.Format("capacity",summary.effectiveCount,summary.capacity);
             if(summary.energy!=null)Get<GameText>("energy").text=MailLabels.Format("energyValue",Number(summary.energy.balance),Number(summary.energy.naturalCap));
-            if(summary.balances!=null){Get<GameText>("gold").text=Number(summary.balances.gold);Get<GameText>("crystals").text=Number(summary.balances.crystals);}
+            if(summary.balances!=null){Get<GameText>("flags").text=MailLabels.Format("energyValue",Number(summary.balances.flags),Number(summary.balances.flagCap));Get<GameText>("gold").text=Number(summary.balances.gold);Get<GameText>("crystals").text=Number(summary.balances.crystals);}
             Get<GameButton>("claimAll").interactable=!history && summary.effectiveCount>0 && !submitting;Get<Image>("allArrow").color=new Color(116f/255,220f/255,0,Get<GameButton>("claimAll").interactable?1:.25f);Get<GameText>("claimAllLabel").color=new Color(1,1,1,Get<GameButton>("claimAll").interactable?1:.4f);
         }
         private void OnInvalidated(long version)
@@ -270,14 +270,14 @@ namespace AstralOath.Client.Mail
             Get<RectTransform>("rewardItems").gameObject.SetActive(!showingCover);
             var cover=Get<Image>("rewardCover");Get<GameObject>("rewardCoverCard").SetActive(showingCover);
             if(showingCover)SetArt(cover,"cover_"+shownReceipt.cover);
-            int count=Math.Min(rewards.Length,20),columns=Math.Min(count,7),rowCount=Math.Max(1,(count+6)/7);
-            float side=count<=7?126f:76f;
+            int count=Math.Min(rewards.Length,20),limit=count<=6?3:7,columns=Math.Min(count,limit),rowCount=Math.Max(1,(count+limit-1)/limit);
+            float side=count<=6?144f:76f,xPitch=count<=6?159f:side*1.24f,yPitch=count<=6?150f:side;
             for(int i=0;i<20;i++)
             {
                 var tile=Get<GameObject>("rewardTile"+i);tile.SetActive(!showingCover&&i<count);
                 if(i>=count)continue;
                 var rt=(RectTransform)tile.transform;rt.anchorMin=rt.anchorMax=rt.pivot=Vector2.one*.5f;rt.sizeDelta=Vector2.one*side;
-                rt.anchoredPosition=new Vector2((i%7-(columns-1)/2f)*side*1.24f,((rowCount-1)/2f-i/7)*side);
+                rt.anchoredPosition=new Vector2((i%limit-(columns-1)/2f)*xPitch,((rowCount-1)/2f-i/limit)*yPitch+(count<=6?10:0));
                 SetArt(Get<Image>("rewardIcon"+i),rewards[i].icon);
                 Get<GameText>("rewardQuantity"+i).text=Number(rewards[i].quantity);
             }
@@ -293,7 +293,7 @@ namespace AstralOath.Client.Mail
         private void Animate()
         {
             if(Closed||!view.Root)return;
-            var panel=Get<RectTransform>("detailPanel");var bounds=((RectTransform)view.Root.transform).rect.size;float fit=Mathf.Min(1f,Mathf.Min(bounds.x*.90f/1440f,bounds.y*.84f/765f));panel.localScale=Vector3.one*fit;Get<RectTransform>("balancesFrame").localScale=Vector3.one*Mathf.Min(1f,Mathf.Max(.5f,(bounds.x-700f)/802.5f));
+            var panel=Get<RectTransform>("detailPanel");var bounds=((RectTransform)view.Root.transform).rect.size;float fit=Mathf.Min(1f,Mathf.Min(bounds.x*.90f/1440f,bounds.y*.84f/765f));panel.localScale=Vector3.one*fit;var balances=Get<RectTransform>("balancesFrame");balances.localScale=Vector3.one*Mathf.Min(1f,Mathf.Max(.5f,(bounds.x-700f)/Mathf.Max(1f,balances.rect.width)));
             effects.Update();
             if(animatedLayer)
             {

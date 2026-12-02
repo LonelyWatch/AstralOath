@@ -67,7 +67,8 @@ namespace AstralOath.Client.FoundationDemo
                     Debug.Log("ASTRAL_ARENA_BATTLE_PRELOAD_OK");
                 }
                 await BattleOnlineLaunch.LoadAsync(assets, scenes, endpoint, fixture.roomId, fixture.battleId,
-                    fixture.contentHash, fixture.bearer, !fixture.guest, deadline.Token, prepared: prepared);
+                    fixture.contentHash, fixture.bearer, !fixture.guest, deadline.Token, prepared: prepared,
+                    presentation: context.Services.TryGet<CurrentPresentation>(out var presentation)?presentation:null);
 
                 var scene = SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath);
                 if (!scene.isLoaded || SceneManager.GetActiveScene() != scene)

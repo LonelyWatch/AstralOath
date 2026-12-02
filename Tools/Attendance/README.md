@@ -1,21 +1,24 @@
-# 梅露铃签到领奖动效
+# 签到原音与奖励横板来源
 
-11 月 29 日原片《Screenrecorder-2026-11-29-11-20-15-386.mp4》约 6.6 秒淡入签到面板，当日方格先发光，再出现大范围的金白闪光、放射线和星粒。约 8 秒可看到已领取的勾。原片未显示客户端发布日期和录制倍速。[领取连续帧](../../.artifacts/attendance-visual/burst.jpg)
-
-`ImportClaimEffect.py` 仅读取外部原包中 `effect/ui_calendar_eff.cfx` 引用的 Spine、页面纹理和粒子文件。原片中光效的原点落在当天奖励图标中心。格框原始宽度由 `icon_g3` 附件的 120 像素和 2.24 倍缩放确定，Unity 按奖励格实际宽度同比缩放各层。
-
-- Spine 通过工程已有的 2.1 运行时按 30 FPS 取样，原始八层使用加法混合。
-- CFX 中粒子延迟 467 毫秒，共有两组半径模式爆发和一组受重力影响的持续发射，使用原包 `particle/zodiac_star1.sct`。采样采用固定随机种子，原录屏每一颗星的随机位置不保证相同。
-- 输出 `ui_calendar_eff.png` 打包原始纹理，`ui_calendar_eff.bytes` 保存每帧四边形、纹理区及颜色。CanvasRenderer 使用通用 SourceAdditive 着色器，独立材质 `MerurinClaimLight` 按日历纸张在显示空间中的亮度换算加色增量。原片 00:07.03 的领奖中心接近白色，边缘保留金色。同一 Unity 渲染帧开关动效可验证当日奖励格的像素亮度差。
-
-安装工程已有的角色资源 Python 环境后，在仓库根目录执行：
+所有外部来源只读，输出只在 D 盘工作区。先初始化 `Tools/ProjectEnvironment.ps1`；工具使用 `.tools/dotnet` 的 .NET 10，原生工具构建缓存统一在 `.artifacts/attendance-audio/Build`，不需要打开 Unity、播放服务端逻辑或启动数据库。
 
 ```powershell
-. .\Tools\ProjectEnvironment.ps1
+. Tools/ProjectEnvironment.ps1
 Initialize-AstralProjectEnvironment -RepositoryRoot (Get-Location).Path
-& .\.tools\character-assets\Scripts\python.exe Tools/Attendance/ImportClaimEffect.py
+.tools/character-assets/Scripts/python.exe Tools/Attendance/ImportAudio.py --capture
+.tools/character-assets/Scripts/python.exe Tools/Attendance/ImportAudio.py --check
+.tools/character-assets/Scripts/python.exe Tests/Attendance/ImportAudioTests.py -v
+.tools/character-assets/Scripts/python.exe Tools/Attendance/ImportNotice.py --check
 ```
 
-然后执行 Unity 编辑器生成入口 `AstralOath.Editor.ArenaUiBuilder.GenerateMerurinAttendancePresentation`。领取、跨日、库存和审计由服务端处理。[配置表](../../Config/Attendance/README.md)
+`ImportAudio.py` 的默认来源为 `D:/sevenepic/原始资源/sound`。领取事件 `event:/effect/ui_calendar_eff` 的事件级离线捕获曾输出静音，不能把这个 WAV 当作成功素材。永久 `BankSample` 小工具严格核对 FSB5 表界、UTF-8 名称、原索引734、FMOD原生 subsound 数量及返回名 `se_ui_calendar_eff`，再解码该原样本；随后只提取四个真实有效 cue 区域，保留10毫秒前沿和20毫秒尾沿。音频包含原效应，不另外响度归一化。
 
-英雄养成结果光的离线导入器 `Tools/Arena/ImportPromotionTitle.py` 复用这里的 `encode_quads` 二进制格式，可显式提供多种粒子纹理、前后层次和轨迹采样函数。原签到调用的默认参数保持原顺序与轨迹；R58 在内存重新编码，现有 PNG 与动画数据均逐字节一致。结果光按原 Spine 3.8 运行库取样，Unity 端仍由同一 Canvas 播放器处理；日历使用默认白色，结果光使用独立实例色，不改共享材质。
+日语语音复用既有 `Tools/Summon/AudioProbe`，四个 `event:/voc/npc/meruring_in_1..4` 分别核对原 GUID，程序音以 `voc.event|ja/voc1.audio_ja` 原 bank 解码，将同一key的 `(zhs)` 程序节点显式指向已选日语样本。原 GUI/DLL 路径、bankSHA、GUID、样本索引、trim帧范围和实际输出SHA在产品 `SourceManifest.json` 保存；没有 bank 随产品导入。影片与这四句的相关性不足以确认当时哪一句，不能称“完全对上原片语音”。
+
+新产品仅包含 Home/Res/Sounds/Attendance 的四个 `CalendarClaim` 和四个 `MerurinVoice` PCM WAV。`--check` 用捕获缓存重新裁切并核查原银行哈希和产品字节；不会再次捕获或改变随机原事件。重新提供 `--capture` 才生成新的原生捕获。缓存丢失时需要重新捕获，不能偷偷用其它提示音补位。
+
+View 不发奖励。`MerurinAttendanceBinder` 只依据调用者已提交的 `newlyClaimed` 状态播放领取cue，重复打开只问候；本轮使用本地独立随机源选择候选，原片并未证明选句策略。语音语言读取 `ILocaleService.VoiceLocale`，不读取中文UI语言；当前导入目录只含 `ja`。范围关闭和父取消都通过共用 `UiAudioPlayback.OneShots` 淡退，取消的异步等待回到 Unity 上下文才操作对象。
+
+`ImportNotice.py` 仅导入 `friend_calculate.csb` 使用的 `renew_popup_bg_2_alpha` 原横板，capInsets为0/30/256/350，对应0/30/0/30边框。21.520秒原片是友情点结果的内容，通用控件仅承载调用方传入的真实显示数据；不新增友情点后台，不默认填入原片+11。181.400秒是已有物品详情pop，继续复用 `ItemTooltipBinder`。旧FeatureNotice的不同框/高度不被这张图覆盖。
+
+实际回执在 `.artifacts/attendance-audio`：导入器初始5项红→5项绿；原生捕获、元数据、WaveformChecks、最终 `--check` 均分别保存。Unity字段/波形/生命周期、最终界面、实际听验及发布包身份由协调者的集中回归和交付报告记录，工具通过不等于这些步骤已经通过。

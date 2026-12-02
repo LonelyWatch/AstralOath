@@ -16,6 +16,7 @@ internal sealed class ArenaDraft
 {
     private static readonly bool[] Snake = [true, false, false, true, true, false, false, true, true, false];
 
+    public string PresentationArchiveId { get; init; } = "";
     public required string Id { get; init; }
     public required string StartRequestId { get; init; }
     public required string RoomId { get; init; }

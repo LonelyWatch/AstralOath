@@ -17,11 +17,18 @@ namespace AstralOath.Client.Core
 
         public void Add<T>(T service) where T : class
         {
+            AddBorrowed(service);
+            if (service is IDisposable resource)
+                lifetime.Add(resource.Dispose);
+        }
+
+        // An explicit owner (e.g. StartupContent) disposes this shared instance
+        // after its asynchronous business teardown. Interface aliases borrow it.
+        public void AddBorrowed<T>(T service) where T : class
+        {
             if (disposed)
                 throw new ObjectDisposedException(nameof(ServiceRegistry));
             services.Add(typeof(T), service ?? throw new ArgumentNullException(nameof(service)));
-            if (service is IDisposable resource)
-                lifetime.Add(resource.Dispose);
         }
 
         public T Get<T>() where T : class

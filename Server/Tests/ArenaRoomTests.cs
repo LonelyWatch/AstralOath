@@ -19,7 +19,7 @@ public sealed class ArenaRoomTests
     {
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, "");
-        using var client = factory.CreateClient();
+        using var client = factory.CreateBattleClient();
         using var unauthenticated = await client.GetAsync(Arena + "/rooms");
         Assert.Equal(HttpStatusCode.Unauthorized, unauthenticated.StatusCode);
         using var invalid = await client.PostAsJsonAsync(Arena + "/sessions", new { displayName = "\u0001", avatarId = "c1001" });
@@ -34,8 +34,8 @@ public sealed class ArenaRoomTests
         await DatabaseMigrator.ApplyAsync(connection, deadline.Token);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
-        using var host = factory.CreateClient();
-        using var guest = factory.CreateClient();
+        using var host = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
         string refreshId = Guid.NewGuid().ToString("N");
         var refresh = new { eventId = refreshId, name = "directory_refresh" };
         using var unauthorized = await guest.PostAsJsonAsync(Arena + "/telemetry", refresh);
@@ -104,8 +104,8 @@ public sealed class ArenaRoomTests
 
         await using (var factory = WithDatabase(source, connection))
         {
-            using var owner = factory.CreateClient();
-            using var guest = factory.CreateClient();
+            using var owner = factory.CreateBattleClient();
+            using var guest = factory.CreateBattleClient();
             string ownerToken = await Authorize(owner, "房主");
             guestToken = await Authorize(guest, "访客");
             Assert.NotEqual(ownerToken, guestToken);
@@ -143,7 +143,7 @@ public sealed class ArenaRoomTests
         }
 
         await using var restarted = WithDatabase(source, connection);
-        using var restored = restarted.CreateClient();
+        using var restored = restarted.CreateBattleClient();
         restored.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", guestToken);
         var persisted = await Get(restored, "/rooms/current");
         Assert.Equal(roomId, persisted.GetProperty("room").GetProperty("id").GetString());
@@ -164,9 +164,9 @@ public sealed class ArenaRoomTests
         await DatabaseMigrator.ApplyAsync(connection, CancellationToken.None);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
-        using var firstHost = factory.CreateClient();
-        using var secondHost = factory.CreateClient();
-        using var guest = factory.CreateClient();
+        using var firstHost = factory.CreateBattleClient();
+        using var secondHost = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
         await Authorize(firstHost, "较早房主");
         await Authorize(secondHost, "较晚房主");
         await Authorize(guest, "排序访客");
@@ -208,8 +208,8 @@ public sealed class ArenaRoomTests
         long stickerId;
         await using (var factory = WithDatabase(source, connection))
         {
-            using var host = factory.CreateClient();
-            using var outsider = factory.CreateClient();
+            using var host = factory.CreateBattleClient();
+            using var outsider = factory.CreateBattleClient();
             hostToken = await Authorize(host, "表情房主");
             await Authorize(outsider, "房间外");
             var room = await Post(host, "/rooms", new { name = "表情测试", allowChat = true, rule = "basic" });
@@ -228,7 +228,7 @@ public sealed class ArenaRoomTests
             stickerId = sent.GetProperty("id").GetInt64();
             using var tooSoon = await host.PostAsJsonAsync(Arena + route, new { text = "限流" });
             Assert.Equal(HttpStatusCode.TooManyRequests, tooSoon.StatusCode);
-            using var secondMember = factory.CreateClient();
+            using var secondMember = factory.CreateBattleClient();
             await Authorize(secondMember, "旧版访客");
             await Post(secondMember, $"/rooms/{roomId}/join", new { });
             var text = await Post(secondMember, route, new { text = "旧文本" });
@@ -239,7 +239,7 @@ public sealed class ArenaRoomTests
         }
 
         await using var restarted = WithDatabase(source, connection);
-        using var restored = restarted.CreateClient();
+        using var restored = restarted.CreateBattleClient();
         restored.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", hostToken);
         var history = (await Get(restored, $"/rooms/{roomId}/messages")).GetProperty("messages").EnumerateArray().ToArray();
         Assert.Equal(new[] { "sticker", "text" }, history.Select(row => row.GetProperty("kind").GetString()).ToArray());
@@ -259,8 +259,8 @@ public sealed class ArenaRoomTests
         await DatabaseMigrator.ApplyAsync(connection, CancellationToken.None);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
-        using var owner = factory.CreateClient();
-        using var guest = factory.CreateClient();
+        using var owner = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
         await Authorize(owner, "断线房主");
         await Authorize(guest, "活跃访客");
         string title = "租约" + Guid.NewGuid().ToString("N")[..8];
@@ -340,7 +340,7 @@ public sealed class ArenaRoomTests
         await DatabaseMigrator.ApplyAsync(connection, CancellationToken.None);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
-        using var owner = factory.CreateClient();
+        using var owner = factory.CreateBattleClient();
         await Authorize(owner, "房主");
 
         using var invalid = await owner.PostAsJsonAsync(Arena + "/rooms",
@@ -367,9 +367,9 @@ public sealed class ArenaRoomTests
         await DatabaseMigrator.ApplyAsync(connection, CancellationToken.None);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
-        using var firstHost = factory.CreateClient();
-        using var secondHost = factory.CreateClient();
-        using var guest = factory.CreateClient();
+        using var firstHost = factory.CreateBattleClient();
+        using var secondHost = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
         await Authorize(firstHost, "房主一");
         await Authorize(secondHost, "房主二");
         await Authorize(guest, "访客");
@@ -408,9 +408,9 @@ public sealed class ArenaRoomTests
         await DatabaseMigrator.ApplyAsync(connection, CancellationToken.None);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = WithDatabase(source, connection);
-        using var host = factory.CreateClient();
-        using var first = factory.CreateClient();
-        using var second = factory.CreateClient();
+        using var host = factory.CreateBattleClient();
+        using var first = factory.CreateBattleClient();
+        using var second = factory.CreateBattleClient();
         await Authorize(host, "容量测试房主");
         await Authorize(first, "访客甲");
         await Authorize(second, "访客乙");
@@ -468,7 +468,7 @@ public sealed class ArenaRoomTests
     private static WebApplicationFactory<Program> WithDatabase(WebApplicationFactory<Program> source, string connection) =>
         source.WithWebHostBuilder(builder => builder.UseEnvironment("Development")
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = connection })));
+                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
 
     private static async Task<string> Authorize(HttpClient client, string name)
     {

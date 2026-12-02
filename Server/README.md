@@ -1,5 +1,9 @@
 # AstralOath.Server
 
+## 战斗记录与回放（源码/副库已验，主库未迁移）
+
+迁移038追加 `battle_record` / `battle_replay_step`，编号从1递增、至少八位补零显示，保存完整权威起始/结束状态、冻结配置及版本、逐次接受的指令/事件和模拟战各座位等待毫秒。结算和记录同事务，重复提交不增加编号或重复奖励；旧战斗缺磁带时不能伪造回放。认证接口提供本人/全区记录、结果及磁带，列表默认20、上限50，用游标分页且不输出内部账号ID。真实副库732/732通过；本机主库仍037，038迁移及实际客户端播放待最后演练。[协议与边界](Host/BattleRecords/README.md)
+
 ## 英雄养成
 
 `GET /api/inventory/growth` 读取账号的物品分类、数量和金币。对 `/api/inventory/heroes/{instanceId}/growth` 发起 GET 可查询所选英雄的经验门槛、升星、六阶觉醒和各级技能价格。POST 接受 `level`、`promote`、`ascend`、`awaken` 或 `skill`，带唯一的 `requestId`。服务端检查归属、库存和条件，在同一事务中记录扣款、英雄状态和审计。背包、签到、邮件和开发 GM 使用同一份材料库存。
@@ -187,3 +191,11 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 ## 第 61–70 名战斗规则
 
 客户端和房间服务使用同一份战斗目录和规则版本 17。迪埃妮至薇薇安的回归通过正式命令核对技能触发顺序、燃魂、强化及神器对实际血量的影响。 [批次记录](../Docs/Delivery/Roster6170.md) · [技能效果复核](../Docs/Delivery/Roste6170EffeAudE8E0.md)
+
+## 战斗记录与签名表现身份
+
+迁移038BattleReplay新增权威战斗事件磁带及全服递增编号（展示至少8位）、当前realm的本人/全服游标分页、结果和只读回放接口，见[模块合同](Host/BattleRecords/README.md)。当前真实模式为竞技场爬塔与双人模拟战，完整快照/命令/等待毫秒/配置和表现身份与结算审计在同事务保存，来源唯一键防重复结算记录。开发预览不进入公开历史。
+
+真实战斗必须使用与部署BattleReplay:PresentationArchiveId一致的X-Astral-Presentation请求头；该值由客户端启动签名身份注入。房间创建时冻结ID，加入/选禁/真实战斗推进在锁内验证；爬塔重试不把旧attempt改标新版本。旧版本409要求重开，未配置503，离房和历史只读保持可用。没有修改既有037/038的结构或校验。
+
+2026-12-02实际验证：只在独立battle_record_<guid>库应用38份迁移与执行SQL；新准入运行先红后绿，完整.NET/SQL761通过、0失败、0跳过，证据.artifacts/battle-record-review/FullAdmission.trx/.log。此结果不代表主库已迁移、Player已打包分发或原生历史资源已验收。

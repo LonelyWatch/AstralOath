@@ -151,6 +151,7 @@ namespace AstralOath.Editor
             Bind(frame,keys.ToArray());
             outer.Add(("gearBrowser",frame.GetComponent<BindingMap>()));
             frame.gameObject.SetActive(false);
+            AttachEquipmentReview(root,outer);
         }
 
         private static void BuildOrdinaryEquipmentBag(RectTransform frame, List<(string Key, Object Target)> keys,
@@ -180,6 +181,12 @@ namespace AstralOath.Editor
             Picture(sort,"Sort icon",BagArt("_sorting2"),.07f,.2f,.18f,.58f,true);
             var sortText = Text(sort,"Item level order",null,24,.27f,0,.70f,1,Color.white,TextAlignmentOptions.Center);
             controls.Add(("sortLabel",sortText));
+            var review=CommonButton(bag,"Styles/Black/ConfirmButton","home.gear.review.open",.902f,87f/720,.078f,41f/720);
+            var reviewLabel=review.GetComponent<BindingMap>().Require<GameText>("label");
+            reviewLabel.fontSize=24;Place(reviewLabel.rectTransform,0,0,1,1);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(reviewLabel);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(reviewLabel.rectTransform);
+            controls.Add(("review",review));
             foreach (var text in new[] {countText,sortText})
             {
                 text.enableAutoSizing = true;

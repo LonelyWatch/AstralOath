@@ -178,9 +178,9 @@ namespace AstralOath.Client.BattleScene
 
         public static Task LoadAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string arenaBearer, bool localIsHost,
-            CancellationToken cancellationToken, BattleOnlinePlayers players = null, Preparation prepared = null) =>
+            CancellationToken cancellationToken, BattleOnlinePlayers players = null, Preparation prepared = null, CurrentPresentation presentation = null) =>
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, arenaBearer, localIsHost,
-                cancellationToken, players, prepared, OnlineBattleMode.MockArena, battleContentHash: null, artifactCueLookup: null);
+                cancellationToken, players, prepared, OnlineBattleMode.MockArena, battleContentHash: null, artifactCueLookup: null, presentation: presentation);
 
         public static Task LoadOwnedTrialAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
@@ -190,14 +190,23 @@ namespace AstralOath.Client.BattleScene
 
         public static Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
-            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players) =>
+            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null) =>
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
-                cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup);
+                cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup, presentation: presentation);
+
+        public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
+            GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
+        {
+            if(replay==null||!controlPrefab||label==null)throw new ArgumentException("Replay requires validated data and owned controls.");
+            return LoadCoreAsync(assets,scenes,new Uri("http://replay.invalid"),replay.BattleId,replay.BattleId,replay.ContentHash,
+                "readonly",true,token,players,null,OnlineBattleMode.Replay,replay.CatalogHash,null,replay,controlPrefab,label);
+        }
 
         private static async Task LoadCoreAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string bearer, bool localIsHost,
             CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, OnlineBattleMode mode, string battleContentHash,
-            Func<string, (string Name, Sprite Icon)> artifactCueLookup)
+            Func<string, (string Name, Sprite Icon)> artifactCueLookup,BattleReplayData replay=null,
+            GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (assets == null || scenes == null)
@@ -215,10 +224,8 @@ namespace AstralOath.Client.BattleScene
             double started = Time.realtimeSinceStartupAsDouble;
             try
             {
-                session = new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash)
-                {
-                    Players = players
-                };
+                session = replay==null?new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash, presentation):BattleOnlineSession.ForReplay(replay);
+                session.Players=players;
                 var opening = session.FetchOpeningAsync(cancellationToken);
                 ObserveFault(opening);
                 var transition = await activePreparation.Assets;
@@ -255,6 +262,7 @@ namespace AstralOath.Client.BattleScene
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
                 staged.Host.PrepareOnline(session, transition, catalog);
+                if(session.IsReplay)staged.Host.InstallReplayControls(replayControls,session.Replay,replayLabel);
                 session = null;
                 if (Debug.isDebugBuild)
                 {
@@ -303,19 +311,59 @@ namespace AstralOath.Client.BattleScene
         {
             if (loading) throw new InvalidOperationException("The battle is still loading.");
             loading = true;
+            var errors = new List<Exception>();
+            bool unloaded = false;
             try
             {
                 var returning = Returning;
                 if (returning != null)
                     foreach (Func<Task> selectDestination in returning.GetInvocationList())
-                        await selectDestination();
+                        try { await selectDestination(); }
+                        catch (Exception error) { errors.Add(error); }
             }
             finally
             {
-                try { await UnloadAsync(); }
+                try { await UnloadAsync(); unloaded = true; }
+                catch (Exception error) { errors.Add(error); }
                 finally { loading = false; }
             }
-            Exited?.Invoke();
+            // Returning can fail independently of unload. Notify every owner only
+            // after successful unload; an unload failure keeps its handle for retry.
+            if (unloaded && Exited != null)
+                foreach (Action released in Exited.GetInvocationList())
+                    try { released(); }
+                    catch (Exception error) { errors.Add(error); }
+            if (errors.Count == 1) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(errors[0]).Throw();
+            if (errors.Count > 1) throw new AggregateException("Battle exit and cleanup failed.", errors);
+        }
+
+        public static async Task ShutdownAsync()
+        {
+            HideSceneForShutdown();
+            double deadline = Time.realtimeSinceStartupAsDouble + 30;
+            while (loading)
+            {
+                if (Time.realtimeSinceStartupAsDouble >= deadline)
+                    throw new TimeoutException("Battle startup did not cancel before application shutdown.");
+                await Task.Yield();
+            }
+            var pending = pendingPreparation;
+            if (pending != null)
+            {
+                pending.Dispose();
+                await pending.Cleanup;
+                if (pendingPreparation == pending) pendingPreparation = null;
+            }
+            if (sceneHandle != null || activePreparation != null || onlineScene.IsValid() && onlineScene.isLoaded)
+                await ExitAsync();
+        }
+
+        public static void RestoreHomeAfterFailedShutdown()
+        {
+            // Keep the failed scene/media handle owned, but make the retained
+            // home UI visible so an explicit close can be retried.
+            foreach (var item in SuspendedHome)
+                if (item) item.enabled = true;
         }
 
         private static void SuspendHome()
@@ -342,27 +390,23 @@ namespace AstralOath.Client.BattleScene
 
         private static async Task UnloadAsync()
         {
-            try
+            if (home.IsValid() && home.isLoaded) SceneManager.SetActiveScene(home);
+            if (sceneHandle != null)
+                await sceneHandle.UnloadAsync();
+            // Never erase a failed native unload's only handle or release its
+            // preparation/assets. A later explicit exit can retry that owner.
+            onlineScene = default;
+            sceneHandle = null;
+            foreach (var item in SuspendedHome)
+                if (item) item.enabled = true;
+            SuspendedHome.Clear();
+            home = default;
+            var preparation = activePreparation;
+            if (preparation != null)
             {
-                if (home.IsValid() && home.isLoaded) SceneManager.SetActiveScene(home);
-                if (sceneHandle != null)
-                    await sceneHandle.UnloadAsync();
-            }
-            finally
-            {
-                onlineScene = default;
-                sceneHandle = null;
-                foreach (var item in SuspendedHome)
-                    if (item) item.enabled = true;
-                SuspendedHome.Clear();
-                home = default;
-                var preparation = activePreparation;
-                activePreparation = null;
-                if (preparation != null)
-                {
-                    preparation.Dispose();
-                    await preparation.Cleanup;
-                }
+                preparation.Dispose();
+                await preparation.Cleanup;
+                if (activePreparation == preparation) activePreparation = null;
             }
         }
     }

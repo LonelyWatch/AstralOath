@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'BuildOutput')][string]$BuildOutput,
     [string]$Key = $env:ASTRAL_SIGNING_KEY,
     [string]$SourceRoot,
+    [ValidateSet('Foundation','ReplayArchive')][string]$PackageName = 'Foundation',
     [Parameter(Mandatory)][string]$Release,
     [Parameter(Mandatory, ParameterSetName = 'Legacy')][long]$Version,
     [int]$ProtocolVersion = 1,
@@ -37,6 +38,7 @@ $repo = (Resolve-Path (Resolve-NamePath -Path (Join-Path $PSScriptRoot '../..'))
 $projectSource = if ($SourceRoot) { (Resolve-Path -LiteralPath (Resolve-NamePath -Path $SourceRoot)).Path } else { $repo }
 if (-not (Get-Item -LiteralPath (Resolve-NamePath -Path $projectSource)).PSIsContainer) { throw 'SourceRoot must be an editor project directory.' }
 $snapshot = $null
+$replayIdentity = $null
 if (-not $Key) { throw 'Provide a signing key via -Key or ASTRAL_SIGNING_KEY.' }
 if ($PSCmdlet.ParameterSetName -eq 'BuildOutput') {
     $output = (Resolve-Path -LiteralPath (Resolve-NamePath -Path $BuildOutput)).Path
@@ -53,12 +55,27 @@ if ($PSCmdlet.ParameterSetName -eq 'BuildOutput') {
     $SchemaVersion = 3
     $Version = $receipt.contentVersion
     $PackageDirectory = Join-Path $output $receipt.packageDirectory
+    if ($PackageName -ceq 'ReplayArchive') {
+        if ($receipt.replayPackageDirectory -isnot [string] -or $receipt.replayPackageDirectory -cnotmatch '\Abundles/(StandaloneWindows64|Android)/ReplayArchive/foundation-[1-9][0-9]*\z') { throw 'Completed build has no independent replay package.' }
+        $PackageDirectory = Join-Path $output $receipt.replayPackageDirectory
+    }
     $snapshot = Join-Path $output 'sources'
+    $buildName = [IO.Path]::GetFileName($output)
+    $buildMatch = [regex]::Match($buildName,'(?:\A|-)([a-f0-9]{32})\z')
+    if (-not $buildMatch.Success -or
+        $receipt.baselineId -isnot [string] -or $receipt.baselineId -cnotmatch '\A[a-f0-9]{32}\z') {
+        throw 'Completed build requires its immutable build ID and mother baseline for replay identity.'
+    }
+    $archiveId = $buildMatch.Groups[1].Value
+    $platform = if ($receipt.packageDirectory.StartsWith('bundles/StandaloneWindows64/',[StringComparison]::Ordinal)) { 'StandaloneWindows64' } else { 'Android' }
+    $replayIdentity = if ($PackageName -ceq 'Foundation') { @{ archiveId = $archiveId; baselineId = $receipt.baselineId; platform = $platform
+        architecture = $(if ($platform -ceq 'Android') { 'ARM64' } else { 'x64' }); presentationContract = 1
+        packageVersion = "foundation-$Version"; presentationPackage = 'ReplayArchive' } } else { $null }
 } elseif ($SchemaVersion -ge 3) {
     throw 'Schema 3 releases require -BuildOutput and a completed HybridCLR build receipt.'
 }
 $package = (Resolve-Path -LiteralPath (Resolve-NamePath -Path $PackageDirectory)).Path
-$prefix = 'yooasset/Foundation/'
+$prefix = "yooasset/$PackageName/"
 $buildSource = 'Assets/Game/Editor/FoundationBuilder.cs'
 
 function Get-PackageFile([string]$Name) {
@@ -87,27 +104,32 @@ function New-Provenance([string]$Name, [string]$Source, [string[]]$Dependencies)
     }
 }
 
-$versionFile = Get-PackageFile 'Foundation.version'
+$versionFile = Get-PackageFile "$PackageName.version"
 if ($versionFile.Length -gt 128) { throw 'YooAsset version marker exceeded its size limit.' }
 $packageVersion = (Get-Content -LiteralPath (Resolve-NamePath -Path $versionFile.FullName) -Raw).Trim()
 if ($packageVersion -cnotmatch '\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\z') { throw 'Invalid YooAsset package version.' }
 if ($snapshot -and $packageVersion -cne "foundation-$Version") { throw 'Build receipt and YooAsset versions disagree.' }
-$manifestName = "Foundation_$packageVersion.bytes"
-$hashName = "Foundation_$packageVersion.hash"
+$manifestName = "${PackageName}_$packageVersion.bytes"
+$hashName = "${PackageName}_$packageVersion.hash"
 $null = Get-PackageFile $manifestName
 $null = Get-PackageFile $hashName
-$reportFile = Get-PackageFile "Foundation_$packageVersion.report"
+$reportFile = Get-PackageFile "${PackageName}_$packageVersion.report"
 if ($reportFile.Length -gt 8MB) { throw 'Foundation build report exceeded its size limit.' }
 $report = Get-Content -LiteralPath (Resolve-NamePath -Path $reportFile.FullName) -Raw | ConvertFrom-Json
-if ($report.Summary.BuildPackageName -cne 'Foundation' -or $report.Summary.BuildPackageVersion -cne $packageVersion -or
+if ($report.Summary.BuildPackageName -cne $PackageName -or $report.Summary.BuildPackageVersion -cne $packageVersion -or
     @($report.BundleInfos).Count -lt 1 -or @($report.BundleInfos).Count -gt 4093) {
     throw 'The build report does not describe this Foundation package.'
+}
+if ($PackageName -ceq 'ReplayArchive' -and
+    ($report.Summary.UniqueBundleName -ne $true -or @($report.BundleInfos | Where-Object { -not $_.BundleName.StartsWith('replayarchive_',[StringComparison]::Ordinal) }).Count -gt 0)) {
+    throw 'Replay archive bundles must use an independent internal namespace.'
 }
 
 $registeredSources = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $packageAssets = @($report.BundleInfos.BundleContents | Where-Object { $_.AssetPath -clike 'Packages/*' })
 if ($packageAssets.Count -gt 0 -and $snapshot) {
-    $index = Resolve-ContentSourceFile $snapshot 'package-sources.json'
+    $indexName = if ($PackageName -ceq 'ReplayArchive') { 'ReplaySources.json' } else { 'package-sources.json' }
+    $index = Resolve-ContentSourceFile $snapshot $indexName
     if ((Get-Item -LiteralPath (Resolve-NamePath -Path $index)).Length -gt 8MB) { throw 'YooAsset package source index exceeded its size limit.' }
     $sources = Get-Content -LiteralPath (Resolve-NamePath -Path $index) -Raw | ConvertFrom-Json -AsHashtable
     if ($sources.reportSha256 -cne (Get-FileHash -LiteralPath (Resolve-NamePath -Path $reportFile.FullName)).Hash.ToLowerInvariant() -or
@@ -145,7 +167,7 @@ foreach ($bundle in $report.BundleInfos) {
     $bundles.Add($bundle.BundleName, $bundle.FileName)
 }
 $entries = @(
-    New-Provenance 'Foundation.version' $buildSource @($hashName, $manifestName)
+    New-Provenance "$PackageName.version" $buildSource @($hashName, $manifestName)
     New-Provenance $hashName $buildSource @()
     New-Provenance $manifestName $buildSource @($bundles.Values)
     foreach ($bundle in $report.BundleInfos) {
@@ -225,6 +247,29 @@ public static class AstralOathYooCrc32
     throw 'YooAsset manifest hash marker is invalid.'
 }
 if ($actualHash -cne $expectedHash) { throw 'YooAsset manifest hash does not match the staged binary.' }
+
+if ($null -ne $replayIdentity) {
+    $childRelease = Join-Path $work 'ReplayPayload'
+    $childLog = @(& $PSCommandPath -BuildOutput $output -PackageName ReplayArchive -Key $Key -SourceRoot $projectSource -Release $childRelease -ProtocolVersion $ProtocolVersion -SchemaVersion 3 6>&1)
+    $childAuditLine = @($childLog | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('Unity build provenance: ',[StringComparison]::Ordinal) })
+    if ($childAuditLine.Count -ne 1) { throw 'Missing independent replay package provenance.' }
+    $childAudit = Get-Content -LiteralPath $childAuditLine[0].Substring('Unity build provenance: '.Length) -Raw | ConvertFrom-Json -AsHashtable
+    foreach ($entry in $childAudit.files) {
+        if (-not $entry.path.StartsWith('yooasset/ReplayArchive/',[StringComparison]::Ordinal)) { throw 'Replay package provenance escaped its namespace.' }
+        $target = Join-Path $payload $entry.path
+        [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path (Split-Path $target) -Write))
+        [IO.File]::Copy((Resolve-NamePath -Path (Join-Path $childRelease $entry.path)),(Resolve-NamePath -Path $target -Write))
+        $entries += $entry
+    }
+    $identityPath = Join-Path $payload 'ReplayIdentity.json'
+    $replayIdentity | ConvertTo-Json -Depth 4 -Compress | Set-Content -LiteralPath (Resolve-NamePath -Path $identityPath -Write) -Encoding utf8NoBOM -NoNewline
+    $identityEntry = New-Provenance 'ReplayIdentity.json' $buildSource @('Foundation.version')
+    $identityEntry.path = 'ReplayIdentity.json'
+    $identityEntry.dependencies += 'yooasset/ReplayArchive/ReplayArchive.version'
+    $identityEntry.generatedBy = 'Tools/Content/PackageUnity.ps1'
+    $identityEntry.generatorSha256 = (Get-FileHash -LiteralPath $PSCommandPath).Hash.ToLowerInvariant()
+    $entries += $identityEntry
+}
 
 $provenance = Join-Path $work 'provenance.json'
 @{ files = $entries } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Resolve-NamePath -Path $provenance -Write) -Encoding utf8

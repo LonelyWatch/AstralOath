@@ -1,6 +1,16 @@
 # 热更与强更构建
 
-2026-12-02 英雄等级数字重构改变了 Common/AOT 的 HeroLevelBadge、HeroRosterCard 与 NotificationBadge 方法/预制绑定合同，必须新母包。计划目标 Windows 0.1.29 / R60，当前尚待构建和原生实测，不能以 R52/0.1.28 母包兼容热更分发。数字材质使用独立 SourceBitmapNumber 的 UI/Default 原 Pass，SVC 显式保留四种裁切变体；新母包验收同时检查单文本、描边、蒙版与真实签名来源。[本轮记录](../Delivery/R60UiFollowup.md)
+## 应用版本与内容版本
+
+应用版本以 `ProjectSettings/ProjectSettings.asset` 的 `bundleVersion` 为编辑入口。构建窗口默认和本机设置加载均取该值，窗口保存应用版本同步写回；CLI 的 `-AppVersion` 可显式覆盖单次构建。标题页读取实际 `Application.version`，服务端最低版本与签名母包身份使用同一个实际版本，不能只改显示文案。R号独立表示签名内容迭代，兼容母包的资源更新不必重建程序；新增系统阶段要评估应用功能版本。本轮按用户追加要求候选升为 **0.2.0 / R60**，旧R59/App0.1.28保留历史身份。
+
+本轮真实历史链使用新0.2.0最小母包种子内容59与同baseline的最终Hot60。种子不等于旧R59母包，两次buildId、源码快照及签名分别保留。双来源包装逐项验证Hot元数据来自该母包完整stripped AOT集合，并保留母包/当前四份原始proof，不改目录或ID冒充历史。
+
+回放离线包即使 `BuildinFileCopyOption=None`，YooAsset仍要求非空内置根；参数将该未使用路径固定在自身 `.artifacts/rb/<平台>/<baseline>/OutputCache/Embedded`。`ReplayBuildRed`复现ErrorCode114后修至真实验证器通过，不将此单元通过当作完整bundle/Player构建成功。
+
+本轮战斗回放增加 Core 启动/退出接口及 Bootstrap 可信归档提供器，因此需要新 AOT 母包。每次内容构建同时生成 `Foundation` 与 `ReplayArchive` 两个 Yoo 包；后者开启唯一 Bundle 名，内部 CAB 标识带独立前缀，避免与当前包共存时冲突。`PackageUnity.ps1` 在同一签名清单中收集两包和派生 `ReplayIdentity.json`，历史地址为可信源同源 `/archives/<buildId>/`。本机 `ArchiveFeed.py` 只服务经过验签和哈希闭包检查的归档。签名、缓存、实际加载、退出卸载及包分发是独立验收，当前最终包仍待验证；[工具与恢复演练](../../Tools/LocalPlay/R60Trial.md)、[本轮证据](../Delivery/EntryUiReview.md)。
+
+2026-12-02 英雄等级数字重构改变了 Common/AOT 的 HeroLevelBadge、HeroRosterCard 与 NotificationBadge 方法/预制绑定合同，必须新母包。计划目标按用户追加要求为 Windows 0.2.0 / R60，当前原生实测与最终内容仍在验收，不能以 R52/0.1.28 母包兼容热更分发。数字材质使用独立 SourceBitmapNumber 的 UI/Default 原 Pass，SVC 显式保留四种裁切变体；新母包验收同时检查单文本、描边、蒙版与真实签名来源。[本轮记录](../Delivery/R60UiFollowup.md)
 
 签名的 `SourceRoot` 必须是实际参与 Unity 构建的工程。`HotUpdateBuildSettings.Sign` 自动传入 `Application.dataPath` 的父目录；`Package-Unity.ps1` 和 `Release.ps1` 共同以它核查 Assets/Config 来源，Generated 和 registry 包仍读取该构建的冻结快照。单独恢复签名须显式传 `-SourceRoot <实际工程>`，不传时保留主仓库默认以兼容原调用。不能用工具所在主工作区的脏字体/素材哈希替代隔离编辑器的来源。`Tests/Content/ReleaseSmoke.ps1` 实际签名并验签两份不同来源夹具，另验证跨工程审计被拒绝。
 

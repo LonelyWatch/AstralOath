@@ -22,6 +22,12 @@ internal static class TowerEndpoints
                 var player = await auth.Authenticate(http.Request.Headers.Authorization.ToString(), http.RequestAborted);
                 if (player == null) return Error(401, "unauthorized");
                 http.Items[typeof(ArenaPlayer)] = player;
+                if (http.Request.Path.Value!.Contains("/battles/", StringComparison.Ordinal) ||
+                    http.Request.Path.Value.EndsWith("/challenge", StringComparison.Ordinal))
+                {
+                    var catalog = http.RequestServices.GetRequiredService<ArenaBattleCatalog>();
+                    PresentationGate.RequireClient(catalog.PresentationArchiveId, http.Request.Headers[PresentationGate.Header]);
+                }
                 return await next(ctx);
             }
             catch (EntryProblem p) { return Error(p.Status, p.Code); }

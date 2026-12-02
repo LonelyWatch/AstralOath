@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {"key":"record.title","text":"战斗记录"},
+    {"key":"record.mine","text":"我的战斗"},
+    {"key":"record.all","text":"全服战斗"},
+    {"key":"record.previous","text":"上一页"},
+    {"key":"record.next","text":"下一页"},
+    {"key":"record.number","text":"编号 {0}"},
+    {"key":"record.summary","text":"{0} · {1}回合 · {2}"},
+    {"key":"record.tower","text":"竞技场"},
+    {"key":"record.arena","text":"模拟战"},
+    {"key":"record.result","text":"战斗结果"},
+    {"key":"record.replay","text":"回放"},
+    {"key":"record.loading","text":"正在读取战斗记录…"},
+    {"key":"record.empty","text":"暂无已结算的战斗记录"},
+    {"key":"record.error","text":"读取失败，请重试。"},
+    {"key":"record.page","text":"第 {0} 页"},
+    {"key":"record.detailTitle","text":"{0} · {1}"},
+    {"key":"record.allyWin","text":"甲方胜利"},
+    {"key":"record.enemyWin","text":"乙方胜利"},
+    {"key":"record.draw","text":"平局"},
+    {"key":"record.contribution","text":"伤害 {0:N0}   恢复 {1:N0}   击杀 {2}"},
+    {"key":"record.replay.timing","text":"按原对局等待时间播放。"},
+    {"key":"record.replay.archiveMismatch","text":"未加载本场对应的历史资源，当前仅可查看结果。"},
+    {"key":"record.replay.invalid","text":"战斗记录不完整，已停止回放。"},
+    {"key":"record.replay.progress","text":"回放 {0} · 第 {1} 回合 · {2}/{3}"},
+    {"key":"record.pause","text":"暂停"},
+    {"key":"record.resume","text":"继续"},
+    {"key":"record.waitSpeed","text":"等待 ×{0}"},
+    {"key":"record.exit","text":"退出回放"},
+    {"key":"record.close","text":"关闭"}
+  ]
+}

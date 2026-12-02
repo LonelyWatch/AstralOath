@@ -1,0 +1,193 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Arena;
+using AstralOath.Client.BattleScene;
+using AstralOath.Client.Core;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace AstralOath.Client.FoundationDemo
+{
+    internal sealed partial class StartupNavigation : IAppShutdown
+    {
+        CurrentPresentation currentPresentation;
+        IReplayArchives replayArchives;
+        IReplayArchiveLease replayLease;
+        BindingScope replayScope;
+        Task replayLaunch=Task.CompletedTask, replayCleanup=Task.CompletedTask, appShutdown;
+        bool returnToRecords, replayStopping, replayInstalled;
+
+        void InstallReplayLifecycle()
+        {
+            if(replayInstalled)return;
+            replayInstalled=true;
+            BattleOnlineLaunch.Exited+=ReplayExited;
+            lifetime.Add(()=>BattleOnlineLaunch.Exited-=ReplayExited);
+            // BindingScope cancels before releasing any asset callbacks. This is
+            // the synchronous fallback for forced Editor stop, not normal quit.
+            var cancelled=lifetime.Token.Register(()=>
+            {
+                replayStopping=true;
+                BattleOnlineLaunch.HideSceneForShutdown();
+                ObserveReplayCleanup(ReleaseReplayAsync());
+            });
+            lifetime.Add(cancelled.Dispose);
+        }
+
+        async Task OpenBattleRecords(CancellationToken request)
+        {
+            await (replayCleanup??Task.CompletedTask);
+            request.ThrowIfCancellationRequested();
+            if(replayStopping)throw new OperationCanceledException(token);
+            var bearer=await socialBearer(request);
+            var art=await towerArt.Get();
+            request.ThrowIfCancellationRequested();
+            Sprite Face(string id)=>art.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
+            string Name(string id)=>art.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Name??id;
+            await ShowPageWithMail(async scope=>
+            {
+                var page=await views.CreateAsync<BattleRecords>(assets,parent,scope);
+                var labels=await BattleRecordLabels.LoadAsync(assets,scope,locale.TextLocale,locale.VoiceLocale);
+                var client=new BattleRecordApi(endpoint,bearer);scope.Add(client.Dispose);
+                bool Available(string id)=>!string.IsNullOrEmpty(id)&&(id==currentPresentation?.ArchiveId||replayArchives?.CanOpen(id)==true);
+                var binder=new BattleRecordsBinder(page,client,labels,Face,Name,ReturnToDirectory,
+                    (detail,tape,ct)=>PlayBattleRecord(detail,tape,labels,ct),Available);
+                await binder.OpenAsync(scope);
+            });
+        }
+
+        async Task PlayBattleRecord(JObject detail,string tape,ILocaleService labels,CancellationToken request)
+        {
+            await (replayCleanup??Task.CompletedTask);
+            request.ThrowIfCancellationRequested();
+            if(replayStopping)throw new OperationCanceledException(token);
+            if(BattleOnlineLaunch.IsActive||replayLaunch!=null&&!replayLaunch.IsCompleted)return;
+            replayLaunch=LaunchReplayAsync(detail,tape,labels,request);
+            await replayLaunch;
+        }
+
+        async Task LaunchReplayAsync(JObject detail,string tape,ILocaleService labels,CancellationToken request)
+        {
+            using var launching=CancellationTokenSource.CreateLinkedTokenSource(request,token);
+            IReplayArchiveLease lease=null;BindingScope owner=null;
+            CancellationTokenSource mediaWork=null;
+            var errors=new List<Exception>();bool transferred=false,sceneAttempted=false;
+            // Cancel preparation without releasing handles still borrowed by an
+            // in-flight scene. Actual disposal follows the completed unload.
+            using var pageClosed=request.Register(()=>{if(!transferred)mediaWork?.Cancel();});
+            try
+            {
+                launching.Token.ThrowIfCancellationRequested();
+                string id=(string)detail["presentation"]?["archiveId"];
+                IAssetService media=assets;ISceneAssetService sceneMedia=scenes;
+                if(id!=currentPresentation?.ArchiveId)
+                {
+                    if(replayArchives==null)throw new InvalidOperationException("record.replay.archiveMismatch");
+                    lease=await replayArchives.OpenAsync(id,launching.Token);
+                    media=lease.Assets;sceneMedia=lease.Scenes;
+                }
+                launching.Token.ThrowIfCancellationRequested();
+                var data=BattleReplayData.Parse(detail.ToString(),tape,lease?.ArchiveId??currentPresentation.ArchiveId);
+                mediaWork=CancellationTokenSource.CreateLinkedTokenSource(token);
+                owner=new BindingScope(mediaWork.Token);
+                owner.Add(mediaWork.Dispose);
+                launching.Token.ThrowIfCancellationRequested();
+                var controls=await assets.LoadAsync<GameObject>(ReplayBar.Address,owner);
+                var portraits=await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,owner);
+                Sprite Face(string id)=>portraits.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
+                var record=detail["record"];
+                string ally=(string)record["ally"]?["avatarId"],enemy=(string)record["enemy"]?["avatarId"];
+                var players=new BattleOnlinePlayers((string)record["ally"]?["name"],(string)record["enemy"]?["name"],ally,enemy,Face(ally),Face(enemy));
+                launching.Token.ThrowIfCancellationRequested();sceneAttempted=true;
+                await BattleOnlineLaunch.LoadReplayAsync(media,sceneMedia,data,controls,labels.Resolve,launching.Token,players);
+                launching.Token.ThrowIfCancellationRequested();
+                replayLease=lease;lease=null;replayScope=owner;owner=null;returnToRecords=true;transferred=true;
+            }
+            catch(Exception error){errors.Add(error);}
+            if(!transferred)
+            {
+                bool unloaded=true;
+                if(sceneAttempted&&BattleOnlineLaunch.IsActive)
+                {
+                    try{await BattleOnlineLaunch.ExitAsync();}
+                    catch(Exception error){errors.Add(error);unloaded=!BattleOnlineLaunch.IsActive;}
+                }
+                if(unloaded)
+                {
+                    try{owner?.Dispose();}catch(Exception error){errors.Add(error);}
+                    if(lease!=null)try{await lease.CloseAsync();}catch(Exception error){errors.Add(error);}
+                }
+                else
+                {
+                    // Failed native unload retains its only media owner for an
+                    // explicit shutdown/retry; never close the still-used archive.
+                    replayScope=owner;replayLease=lease;
+                }
+            }
+            ThrowReplayErrors(errors);
+        }
+
+        void ReplayExited()
+        {
+            returnToRecords=false;
+            ObserveReplayCleanup(ReleaseReplayAsync());
+        }
+
+        Task ReleaseReplayAsync()
+        {
+            var scope=replayScope;replayScope=null;var lease=replayLease;replayLease=null;
+            if(scope==null&&lease==null)return replayCleanup??Task.CompletedTask;
+            return replayCleanup=CloseReplayAsync(replayCleanup??Task.CompletedTask,scope,lease);
+        }
+
+        static async Task CloseReplayAsync(Task prior,BindingScope scope,IReplayArchiveLease lease)
+        {
+            var errors=new List<Exception>();
+            try{await prior;}catch(Exception error){errors.Add(error);}
+            try{scope?.Dispose();}catch(Exception error){errors.Add(error);}
+            if(lease!=null)try{await lease.CloseAsync().ConfigureAwait(false);}catch(Exception error){errors.Add(error);}
+            ThrowReplayErrors(errors);
+        }
+
+        static void ObserveReplayCleanup(Task cleanup)=>_=cleanup.ContinueWith(
+            failed=>Debug.LogException(failed.Exception),CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,TaskScheduler.Default);
+
+        public Task ShutdownAsync()
+        {
+            if(appShutdown==null||appShutdown.IsFaulted||appShutdown.IsCanceled)
+                appShutdown=ShutdownReplayAsync();
+            return appShutdown;
+        }
+
+        async Task ShutdownReplayAsync()
+        {
+            replayStopping=true;returnToRecords=false;
+            var errors=new List<Exception>();
+            try{navigationWork?.Cancel();}catch(Exception error){errors.Add(error);}
+            BattleOnlineLaunch.HideSceneForShutdown();
+            var launch=replayLaunch;
+            if(launch!=null&&!launch.IsCompleted)
+            {
+                try{await launch;}
+                catch(OperationCanceledException) when(replayStopping){}
+                catch(Exception error){errors.Add(error);}
+            }
+            bool unloaded=false;
+            try{await BattleOnlineLaunch.ShutdownAsync();unloaded=true;}
+            catch(Exception error){errors.Add(error);}
+            if(unloaded)try{await ReleaseReplayAsync();}catch(Exception error){errors.Add(error);}
+            else BattleOnlineLaunch.RestoreHomeAfterFailedShutdown();
+            ThrowReplayErrors(errors);
+        }
+
+        static void ThrowReplayErrors(List<Exception> errors)
+        {
+            if(errors.Count==1)System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(errors[0]).Throw();
+            if(errors.Count>1)throw new AggregateException("Replay shutdown failed; transition and cleanup errors are retained.",errors);
+        }
+    }
+}

@@ -482,6 +482,11 @@ namespace AstralOath.Client.Home
             string previousRank=prefix+from;
             if(action!="level") previousRank="<color=#FFFFFF>"+previousRank+"</color>";
             Caption("resultRank",previousRank+"  ›  "+prefix+to);
+            bool levelResult=action=="level";
+            Node("resultLevelArt").SetActive(levelResult);
+            G<GameText>("resultRank").gameObject.SetActive(!levelResult);
+            Caption("resultLevelBefore",from.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Caption("resultLevelAfter",to.ToString(System.Globalization.CultureInfo.InvariantCulture));
             bool showRankGain=action!="level" && to>from;
             var rankArrow=G<Image>("resultRankArrow");
             rankArrow.color=gainColor;

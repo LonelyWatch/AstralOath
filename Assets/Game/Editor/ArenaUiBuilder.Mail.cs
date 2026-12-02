@@ -69,10 +69,16 @@ namespace AstralOath.Editor
             var header=Area(root,"Header",0,0,1,.092f);
             Link("back",SharedHeaderBack(header));Label("title",header,.067f,0,.24f,1,36).text=MailLabels.Text("title");
             DrawNativeTopBarIcons(root);
-            var balances=Area(header,"Authoritative balances",0,0,0,0);balances.anchorMin=balances.anchorMax=new Vector2(1,.5f);balances.pivot=new Vector2(1,.5f);balances.anchoredPosition=new Vector2(-457.5f,0);balances.sizeDelta=new Vector2(802.5f,99);Link("balancesFrame",balances);
-            Image("energyIcon",balances,"to_stamina",0,.14f,.055f,.72f);Label("energy",balances,.063f,0,.22f,1,27);
-            Image("goldIcon",balances,"to_gold",.31f,.14f,.06f,.72f);Label("gold",balances,.375f,0,.31f,1,27);
-            Image("crystalsIcon",balances,"to_crystal",.715f,.14f,.055f,.72f);Label("crystals",balances,.777f,0,.22f,1,27);
+            var balances=Area(header,"Authoritative balances",0,0,0,0);balances.anchorMin=balances.anchorMax=new Vector2(1,.5f);balances.pivot=new Vector2(1,.5f);balances.anchoredPosition=new Vector2(-457.5f,0);balances.sizeDelta=new Vector2(0,99);Link("balancesFrame",balances);
+            var walletLayout=balances.gameObject.AddComponent<HorizontalLayoutGroup>();walletLayout.childAlignment=TextAnchor.MiddleRight;walletLayout.childControlWidth=walletLayout.childControlHeight=true;walletLayout.childForceExpandWidth=walletLayout.childForceExpandHeight=false;walletLayout.spacing=4f*HomeDesignScale;
+            balances.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;
+            foreach(var (key,sprite) in new[]{("flags",TowerArt("token_pvpkey")),("energy",MailArt("to_stamina")),("gold",MailArt("to_gold")),("crystals",MailArt("to_crystal"))})
+            {
+                var token=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(HeaderTokenPrefab),balances);token.name=global::AstralOath.Client.Core.NodeLabel.Format(key);
+                var bindings=token.GetComponent<BindingMap>();bindings.Require<Image>("icon").sprite=sprite;bindings.Require<GameObject>("plus").SetActive(true);
+                var value=bindings.Require<GameText>("value");value.fontSize=30;value.margin=new Vector4(0,6.5f,0,0);value.richText=key=="flags"||key=="energy";
+                Link(key+"Icon",bindings.Require<Image>("icon"));Link(key,value);RecordInventoryButton(token);
+            }
             Paint(Area(root,"Header rule",0,.092f,1,.002f),null,new Color(1,1,1,.17f));
             var tab=Area(root,"Tabs",0,.104f,.074f,.87f);
             Image("inboxSelected",tab,"_tap_select_blue",0,0,1,.11f,false);
@@ -101,7 +107,7 @@ namespace AstralOath.Editor
             Picture(row,"Timer",MailArt("cm_icon_etctime_b"),.631f,.46f,.017f,.29f,true);
             var item=Area(row,"Attachment",.758f,.105f,.068f,.79f);Paint(item,MailArt("_itembg_stuff_1"),Color.white);
             var itemButton=Button(Area(item,"Inspect",0,0,1,1),null,Color.clear);R("attachment",itemButton);
-            R("icon",Picture(item,"Icon",null,0,0,1,1,true));R("quantity",Text(item,"Quantity",null,28,0,.73f,1,.30f,Color.white,TextAlignmentOptions.BottomRight));
+            R("icon",Picture(item,"Icon",null,0,0,1,1,true));R("quantity",Text(item,"Quantity",null,28,0,.73f,1,.30f,Color.white,TextAlignmentOptions.Bottom));
             var actionRect=Area(row,"Action",.842f,.27f,.145f,.48f);var action=Button(actionRect,MailArt("_btn_green_r"),Color.white);PressSprites(action,MailArt("_btn_green_r"),MailArt("_btn_green_r_p"));((Image)action.targetGraphic).pixelsPerUnitMultiplier=1f/1.5f;
             R("action",action);R("actionLabel",Text(actionRect,"Label",null,30,0,0,1,1,Color.white,TextAlignmentOptions.Center));
             Bind(row,fields.ToArray());Link("row",row.gameObject);row.gameObject.SetActive(false);
@@ -134,20 +140,37 @@ namespace AstralOath.Editor
             var confirmLabel=confirmation.Require<GameText>("confirmLabel");confirmLabel.text=MailLabels.Text("confirm");Link("confirmOkLabel",confirmLabel);
             RecordInventoryButton(confirmation.gameObject);
             var reward=(RectTransform)Layer("reward").transform;
+            var rewardDim=reward.GetComponent<Image>();rewardDim.color=new Color32(0,0,0,127);SourceOverlay.Apply(rewardDim);
             var rewardButton=Button(Area(reward,"Dismiss rewards",0,0,1,1),null,Color.clear);Link("rewardClose",rewardButton);
-            var rewardPanel=Area(reward,"Reward",0,.17f,1,.65f);var rewardSurface=Paint(rewardPanel,MailArt("renew_popup_bg_2_alpha"),Color.white,false,true);rewardSurface.pixelsPerUnitMultiplier=1f/1.5f;
-            Label("rewardTitle",rewardPanel,.12f,.035f,.76f,.12f,43,TextAlignmentOptions.Center).text=MailLabels.Text("rewardTitle");
-            var titleRule=Picture(rewardPanel,"Title rule",MailArt("_bar_23"),.285f,.165f,.43f,.015f);titleRule.type=UnityEngine.UI.Image.Type.Sliced;titleRule.pixelsPerUnitMultiplier=1f/1.5f;titleRule.color=new Color(1,1,1,.45f);
-            Label("rewardBody",rewardPanel,.15f,.24f,.70f,.08f,28,TextAlignmentOptions.Center);
+            var rewardPanel=Area(reward,"Reward",0,119f/720f,1,474f/720f);
+            var rewardSurface=Paint(rewardPanel,null,Color.white,false,true);ResultBannerArt.Apply(rewardSurface);
+            var titleInk=FontOutlinePreset(Common+"Materials/RewardTitle.mat",font,Color.white,.18f);
+            var rewardTitle=Label("rewardTitle",rewardPanel,.12f,.035f,.76f,.12f,50*.63f*1.5f,TextAlignmentOptions.Center);
+            rewardTitle.fontSharedMaterial=titleInk;rewardTitle.text=MailLabels.Text("rewardTitle");
+            void RewardRule(Image image,float height,byte opacity)
+            {
+                var rect=image.rectTransform;float middle=(rect.anchorMin.y+rect.anchorMax.y)*.5f;
+                rect.anchorMin=new Vector2(rect.anchorMin.x,middle);rect.anchorMax=new Vector2(rect.anchorMax.x,middle);rect.sizeDelta=new Vector2(0,height);
+                ResultBannerArt.Rule(image,opacity);
+            }
+            var titleRule=Picture(rewardPanel,"Title rule",MailArt("_bar_23"),.285f,.165f,.43f,.015f);RewardRule(titleRule,12*1.5f,127);
+            var bodyInk=Load<Material>(Common+"Materials/RoundCaption.mat");
+            var countInk=RewardTextInk("RewardCount");
+            var rewardBody=Label("rewardBody",rewardPanel,.15f,.24f,.70f,.08f,24*.76f*1.5f,TextAlignmentOptions.Center);
+            rewardBody.color=new Color32(180,180,180,255);rewardBody.fontSharedMaterial=bodyInk;
             var rewards=Area(rewardPanel,"Items",.22f,.43f,.56f,.25f);Link("rewardItems",rewards);
             for(int i=0;i<20;i++)
-            {var tile=Area(rewards,"Reward "+i,0,0,.105f,1);Link("rewardTile"+i,tile.gameObject);Paint(tile,MailArt("_itembg_stuff_1"),Color.white);Link("rewardIcon"+i,Picture(tile,"Icon",null,0,0,1,1,true));var rewardCount=Label("rewardQuantity"+i,tile,0,.70f,1,.36f,29,TextAlignmentOptions.BottomRight);rewardCount.enableAutoSizing=true;rewardCount.fontSizeMin=16;rewardCount.fontSizeMax=29;rewardCount.enableWordWrapping=false;}
+            {var tile=Area(rewards,"Reward "+i,0,0,.105f,1);Link("rewardTile"+i,tile.gameObject);Paint(tile,MailArt("_itembg_stuff_1"),Color.white);Link("rewardIcon"+i,Picture(tile,"Icon",null,0,0,1,1,true));var rewardCount=Label("rewardQuantity"+i,tile,0,.70f,1,.36f,29,TextAlignmentOptions.Bottom);rewardCount.fontSharedMaterial=countInk;rewardCount.enableAutoSizing=true;rewardCount.fontSizeMin=16;rewardCount.fontSizeMax=29;rewardCount.enableWordWrapping=false;}
             var coverCard=Area(rewardPanel,"Illustration card",0,0,0,0);coverCard.anchorMin=coverCard.anchorMax=coverCard.pivot=new Vector2(.5f,.471f);coverCard.sizeDelta=new Vector2(337.5f,222);Link("rewardCoverCard",coverCard.gameObject);
             var coverMask=Area(coverCard,"Original illustration viewport",4f/225,12.5f/148,217f/225,123f/148);coverMask.gameObject.AddComponent<RectMask2D>();
             var coverImage=Picture(coverMask,"Cover",MailArt("cover_gm_gift"),0,0,1,1);Link("rewardCover",coverImage);var coverFit=coverImage.gameObject.AddComponent<AspectRatioFitter>();coverFit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;coverFit.aspectRatio=2400f/1080f;coverImage.rectTransform.localScale=Vector3.one*1.1f;
             Picture(coverCard,"Original card frame",MailArt("_frame_s"),0,0,1,1);
-            var closeRule=Picture(rewardPanel,"Close rule",MailArt("_bar_2"),.28f,.80f,.44f,.012f);closeRule.type=UnityEngine.UI.Image.Type.Sliced;closeRule.pixelsPerUnitMultiplier=1f/1.5f;closeRule.color=new Color(1,1,1,.38f);
-            Label("rewardCloseLabel",rewardPanel,.25f,.85f,.5f,.08f,28,TextAlignmentOptions.Center).text=MailLabels.Text("clickClose");
+            var closeRule=Picture(rewardPanel,"Close rule",MailArt("_bar_2"),.2835f,.792f,.433f,.012f);RewardRule(closeRule,10*1.5f,51);
+            var closeInk=RewardTextInk("MailClose");
+            var closeLabel=Label("rewardCloseLabel",rewardPanel,.25f,.8275f,.5f,.08f,24*.83f*1.5f,TextAlignmentOptions.Center);
+            closeLabel.text=MailLabels.Text("clickClose");closeLabel.color=new Color32(255,255,255,102);closeLabel.fontSharedMaterial=closeInk;
+            var closeArrow=Picture(rewardPanel,"Close arrow",Load<Sprite>(Common+"Textures/FeatureNotice/cm_icon_etcarrow.png"),.5f,.925f,0,0,true);
+            closeArrow.rectTransform.sizeDelta=new Vector2(22.5f,15)*1.5f;closeArrow.color=new Color32(255,255,255,102);
             var fxTitle=Area(reward,"Original title flash",0,.068f,1,.333f).gameObject.AddComponent<RawImage>();fxTitle.texture=Load<Texture2D>(MailRes+"Textures/RewardTitleFrames.png");fxTitle.material=Load<Material>(Common+"Materials/UiTouchPulse.mat");fxTitle.raycastTarget=false;fxTitle.enabled=false;Link("effectTitle",fxTitle);
             var fxParticles=Area(reward,"Original reward particles",0,0,1,1);Link("effectParticles",fxParticles);
             int particleIndex=0;

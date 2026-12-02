@@ -58,8 +58,10 @@ namespace AstralOath.Client.Arena
         [Serializable, Preserve] private sealed class PrebanSettings { public int prebanCount; }
         [Serializable, Preserve] private sealed class FirstPickSettings { public string firstPick; }
         [Serializable, Preserve] private sealed class ProtectionSettings { public bool banProtection; }
+        internal CurrentPresentation Presentation { get; }
         internal Uri Endpoint => endpoint;
         internal string Bearer => session?.token;
+        private readonly string presentationArchiveId;
         private readonly Uri endpoint;
         private readonly HttpClient http;
         private readonly CancellationToken lifetime;
@@ -69,12 +71,14 @@ namespace AstralOath.Client.Arena
         private int pendingOperations;
         private int disposed;
         public ArenaApi(Uri endpoint, CancellationToken lifetime, GameAccountSession account = null)
-            : this(endpoint, lifetime, account, null) { }
+            : this(endpoint, lifetime, account, null, null) { }
 
-        public ArenaApi(Uri endpoint, CancellationToken lifetime, GameAccountSession account, HttpMessageHandler transport)
+        public ArenaApi(Uri endpoint, CancellationToken lifetime, GameAccountSession account, HttpMessageHandler transport, CurrentPresentation presentation = null)
         {
             this.endpoint = endpoint ?? throw new ArgumentNullException(nameof(endpoint));
             this.lifetime = lifetime;
+            Presentation = presentation;
+            presentationArchiveId = presentation?.ArchiveId ?? "";
             http = new HttpClient(transport ?? new HttpClientHandler { AllowAutoRedirect = false, UseProxy = !endpoint.IsLoopback })
             {
                 MaxResponseContentBufferSize = 2 * 1024 * 1024
@@ -266,6 +270,7 @@ namespace AstralOath.Client.Arena
             if (data != null)
                 request.Content = new StringContent(JsonUtility.ToJson(data), Encoding.UTF8, "application/json");
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
+            if (presentationArchiveId.Length != 0) request.Headers.TryAddWithoutValidation("X-Astral-Presentation", presentationArchiveId);
             var requestSession = session;
             if (requestSession != null)
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", requestSession.token);

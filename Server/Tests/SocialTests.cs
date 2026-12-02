@@ -15,7 +15,7 @@ public sealed class SocialProfileTests
     public async Task ProfilesUseStableIdentityAndRealInventoryWithoutGrantingOtherPlayers()
     {
         await using var f = await SocialFixture.Create();
-        using var anonymous = f.Factory.CreateClient();
+        using var anonymous = f.Factory.CreateBattleClient();
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/profile/me")).StatusCode);
         var (first, id) = await f.Guest(); using var a = first;
         var (second, other) = await f.Guest(); using var b = second;
@@ -60,7 +60,7 @@ public sealed class SocialProfileTests
         Assert.Equal(HttpStatusCode.Conflict,stale.StatusCode);
         Assert.Equal(2L,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation LIKE 'profile.%'",id));
         Assert.Equal(0L,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND (CONVERT(subject_id USING utf8mb4) LIKE '%问候%' OR CONVERT(operation USING utf8mb4) LIKE '%问候%')",id));
-        await using var restarted=f.Restart(); using var returned=restarted.CreateClient();returned.DefaultRequestHeaders.Authorization=a.DefaultRequestHeaders.Authorization;
+        await using var restarted=f.Restart(); using var returned=restarted.CreateBattleClient();returned.DefaultRequestHeaders.Authorization=a.DefaultRequestHeaders.Authorization;
         Assert.Equal(secret,(await SocialFixture.Get(returned,"/api/profile/me")).GetProperty("greeting").GetString());
     }
 
@@ -75,7 +75,7 @@ public sealed class SocialProfileTests
         string name="N"+SocialFixture.Id()[..8].Replace('0','a').Replace('1','b').Replace('2','c').Replace('3','d').Replace('4','e').Replace('5','f').Replace('6','g').Replace('7','h').Replace('8','i').Replace('9','j');
         var writes=await Task.WhenAll(new[]{a,b}.Select(c=>c.PostAsJsonAsync("/api/profile/me/actions",new{requestId=SocialFixture.Id(),expectedVersion=0,kind="nickname",nickname=name})));
         Assert.Single(writes,x=>x.StatusCode==HttpStatusCode.OK);Assert.Single(writes,x=>x.StatusCode==HttpStatusCode.Conflict);
-        using var create=f.Factory.CreateClient();using var collision=await create.PostAsJsonAsync("/api/arena/sessions",new{displayName=name});
+        using var create=f.Factory.CreateBattleClient();using var collision=await create.PostAsJsonAsync("/api/arena/sessions",new{displayName=name});
         Assert.Equal(HttpStatusCode.Conflict,collision.StatusCode);
         using var invalid=await a.PostAsJsonAsync("/api/profile/nickname/check",new{nickname="has space"});
         Assert.Equal(HttpStatusCode.BadRequest,invalid.StatusCode);
@@ -98,7 +98,7 @@ public sealed class SocialChannelTests
         var other=await SocialFixture.Get(b,"/api/chat/channels/9138/messages");Assert.DoesNotContain(other.GetProperty("messages").EnumerateArray(),m=>m.GetProperty("player").GetProperty("id").GetString()==id);
         using var wrong=await a.PostAsJsonAsync("/api/chat/channels/9138/messages",input);Assert.Equal(HttpStatusCode.Conflict,wrong.StatusCode);
         using var bad=await a.GetAsync("/api/chat/channels/10000/messages");Assert.Equal(HttpStatusCode.BadRequest,bad.StatusCode);
-        await using var restarted=f.Restart();using var r=restarted.CreateClient();r.DefaultRequestHeaders.Authorization=a.DefaultRequestHeaders.Authorization;
+        await using var restarted=f.Restart();using var r=restarted.CreateBattleClient();r.DefaultRequestHeaders.Authorization=a.DefaultRequestHeaders.Authorization;
         Assert.Equal(sent.GetProperty("id").GetString(),(await SocialFixture.Post(r,"/api/chat/channels/9137/messages",input)).GetProperty("id").GetString());
         Assert.Equal(1L,await f.Count("SELECT COUNT(*) FROM channel_chat_message WHERE player_id=@p",id));
         Assert.Equal(1L,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='chat.message.send'",id));
@@ -141,11 +141,11 @@ internal sealed class SocialFixture : IAsyncDisposable
     private readonly string connection;
     private readonly List<string> players=[];
     private SocialFixture(string connection){this.connection=connection;Factory=Restart();}
-    internal WebApplicationFactory<Program> Restart()=>new WebApplicationFactory<Program>().WithWebHostBuilder(b=>b.UseEnvironment("Development").ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"ConnectionStrings:MySql",connection},{"Entry:AllowLegacyArenaGuests","true"}})));
+    internal WebApplicationFactory<Program> Restart()=>new WebApplicationFactory<Program>().WithWebHostBuilder(b=>b.UseEnvironment("Development").ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(new Dictionary<string,string?>{{"BattleReplay:PresentationArchiveId",PresentationFixture.Archive},{"ConnectionStrings:MySql",connection},{"Entry:AllowLegacyArenaGuests","true"}})));
     internal static async Task<SocialFixture> Create(){string c=Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;using var d=new CancellationTokenSource(TimeSpan.FromSeconds(30));await DatabaseMigrator.ApplyAsync(c,d.Token);return new(c);}
     internal static string Id()=>Guid.NewGuid().ToString("N");
     internal static string Name()=>"N"+string.Concat(Id()[..8].Select(c=>(char)('a'+Convert.ToInt32(c.ToString(),16))));
-    internal async Task<(HttpClient,string)> Guest(string? name=null){var c=Factory.CreateClient();var j=await Post(c,"/api/arena/sessions",new{displayName=name??"social"+Id()[..10]});string id=j.GetProperty("player").GetProperty("id").GetString()!;players.Add(id);c.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",j.GetProperty("token").GetString());return(c,id);}
+    internal async Task<(HttpClient,string)> Guest(string? name=null){var c=Factory.CreateBattleClient();var j=await Post(c,"/api/arena/sessions",new{displayName=name??"social"+Id()[..10]});string id=j.GetProperty("player").GetProperty("id").GetString()!;players.Add(id);c.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",j.GetProperty("token").GetString());return(c,id);}
     internal void Track(string player)=>players.Add(player);
     internal static async Task<JsonElement> Get(HttpClient c,string path){using var r=await c.GetAsync(path);Assert.Equal(HttpStatusCode.OK,r.StatusCode);Assert.True(r.Headers.CacheControl?.NoStore);return await r.Content.ReadFromJsonAsync<JsonElement>();}
     internal static async Task<JsonElement> Post(HttpClient c,string path,object input){using var r=await c.PostAsJsonAsync(path,input);Assert.Equal(HttpStatusCode.OK,r.StatusCode);return await r.Content.ReadFromJsonAsync<JsonElement>();}

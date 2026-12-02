@@ -23,9 +23,9 @@ public sealed class ArenaChatWaitTests
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = source.WithWebHostBuilder(builder => builder.UseEnvironment("Development")
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = connection })));
-        using var owner = factory.CreateClient();
-        using var guest = factory.CreateClient();
+                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+        using var owner = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
         await Authorize(owner, "推送房主", token);
         var created = await Post(owner, "/rooms", new { name = "房间实时验证", allowChat = true, rule = "basic" }, token);
         string room = "/rooms/" + created.GetProperty("room").GetProperty("id").GetString();
@@ -113,10 +113,10 @@ public sealed class ArenaChatWaitTests
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = source.WithWebHostBuilder(builder => builder.UseEnvironment("Development")
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = connection })));
-        using var owner = factory.CreateClient();
-        using var guest = factory.CreateClient();
-        using var outsider = factory.CreateClient();
+                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+        using var owner = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
+        using var outsider = factory.CreateBattleClient();
         await Authorize(owner, "聊天房主", token);
         await Authorize(guest, "聊天访客", token);
         await Authorize(outsider, "未入场观众", token);

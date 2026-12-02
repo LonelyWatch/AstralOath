@@ -1,0 +1,245 @@
+{
+  "sourceLayout": "wnd/sorting_filter_equip_set.csb",
+  "icons": [
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_att.png",
+      "sourceSha256": "707b81fb09c286f92c5b429c84b2b34827d5f7d8fe9f50774ee1d7ff4bb978c7",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetAttack.png",
+      "targetSha256": "707b81fb09c286f92c5b429c84b2b34827d5f7d8fe9f50774ee1d7ff4bb978c7",
+      "reused": false,
+      "metaSha256": "e5142b1370649d02c04575d49ba68d7909a1a5383ec7c59ad2f110c577fca3fc"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_def.png",
+      "sourceSha256": "a085f26a528b57049bdab46918a1c5ce0c863909c77aec11be4f450120007583",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetDefense.png",
+      "targetSha256": "a085f26a528b57049bdab46918a1c5ce0c863909c77aec11be4f450120007583",
+      "reused": false,
+      "metaSha256": "eddc78e6559c8ec622927c36a084891b5f0754bfd92144f9fc6f66e4a5a4d124"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_max_hp.png",
+      "sourceSha256": "049dd30df8d791d77fea26d30d3cfe921cde18f7389e7e29543f13dfefb25591",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetHealth.png",
+      "targetSha256": "049dd30df8d791d77fea26d30d3cfe921cde18f7389e7e29543f13dfefb25591",
+      "reused": false,
+      "metaSha256": "379c8f69602a522201a19b99a93b54ab1bbc03b9fd26339c179aa4f720c6ca62"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_speed.png",
+      "sourceSha256": "0f2a17962b7e53cb214f89a15c2f12867c98c28765c96f8b48657363f91ac26b",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/IconSetSpeed.png",
+      "targetSha256": "0f2a17962b7e53cb214f89a15c2f12867c98c28765c96f8b48657363f91ac26b",
+      "reused": true,
+      "metaSha256": "c8b923e7ccb48f1afe09bb44abab4140a9f18e7f884c0f4a8c90119a62efb4f2"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_cri.png",
+      "sourceSha256": "0bc5747d70cd93b6953f99e17a454440a8888d691246a3bdbc2f47bbe279fcee",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/IconSetCri.png",
+      "targetSha256": "0bc5747d70cd93b6953f99e17a454440a8888d691246a3bdbc2f47bbe279fcee",
+      "reused": true,
+      "metaSha256": "ea1f7aeb8045c6cdefee20d4d1047fe8567b8f59204210702770945e4109387d"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_cri_dmg.png",
+      "sourceSha256": "cd8296e843bcb81340a6f173d24146d0ae8df5cf0ec878ef9a27b4803e1b1d87",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetDestruction.png",
+      "targetSha256": "cd8296e843bcb81340a6f173d24146d0ae8df5cf0ec878ef9a27b4803e1b1d87",
+      "reused": false,
+      "metaSha256": "59e309d70a6192fded60f1ef3fff865703459d6f3c1a675c1f787640bd9a21ff"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_acc.png",
+      "sourceSha256": "748f0fc1309989140c7b1806370ea2041ab87a26394a9d2cc8dd4c671c7cfaa3",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetHit.png",
+      "targetSha256": "748f0fc1309989140c7b1806370ea2041ab87a26394a9d2cc8dd4c671c7cfaa3",
+      "reused": false,
+      "metaSha256": "06c7954eea24ec10acb6a588674c76600ff34edfef5099bbeae5b5fd5666fd58"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_res.png",
+      "sourceSha256": "867029c1092381bc02fd53fafa3725817374139d52ef73402e530d854de7c0f0",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetResistance.png",
+      "targetSha256": "867029c1092381bc02fd53fafa3725817374139d52ef73402e530d854de7c0f0",
+      "reused": false,
+      "metaSha256": "5b1abeb4d76dd7c89483b4372594536d2198cd5eab3f564ea8b32a09bee80f4f"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_vampire.png",
+      "sourceSha256": "5e43c8c01de9bce3d5e656f015fe0551ecc3154667fd4733badb6167d748e7f1",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetLifesteal.png",
+      "targetSha256": "5e43c8c01de9bce3d5e656f015fe0551ecc3154667fd4733badb6167d748e7f1",
+      "reused": false,
+      "metaSha256": "8f36e26ead425b50e16e930d99d56e851b907450df3dead1f4e29168242fe884"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_counter.png",
+      "sourceSha256": "c6b91b0b23729945eeb9045dc9f16bba6652cee7d70911b90560ecbec264ac6e",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetCounter.png",
+      "targetSha256": "c6b91b0b23729945eeb9045dc9f16bba6652cee7d70911b90560ecbec264ac6e",
+      "reused": false,
+      "metaSha256": "d8d6341b801d7e8da9ba170781176977374620296091310c84332bfa8b3bd9da"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_coop.png",
+      "sourceSha256": "6e91def3edaa0b22e010b222669a4e49340122c259a2cc1640b1ad51cb1527b6",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetUnity.png",
+      "targetSha256": "6e91def3edaa0b22e010b222669a4e49340122c259a2cc1640b1ad51cb1527b6",
+      "reused": false,
+      "metaSha256": "2ff927241d6225a6506f5659db457026f4bce5ab87c4f5d225b06b71b8448817"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_immune.png",
+      "sourceSha256": "d894e5e144cad74bff4ade6a2d8504913bb90460f3abec7f9fd69d4cdb3fc309",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetImmunity.png",
+      "targetSha256": "d894e5e144cad74bff4ade6a2d8504913bb90460f3abec7f9fd69d4cdb3fc309",
+      "reused": false,
+      "metaSha256": "b3c6a15e39ab0bc0b0f683605c8abbf9be720d2745bb0cfb53109d2df9875ec4"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_rage.png",
+      "sourceSha256": "5a7e50a86de661bb622fb532d33b8f5139bbe66d69024383f8687c44605df3b8",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRage.png",
+      "targetSha256": "5a7e50a86de661bb622fb532d33b8f5139bbe66d69024383f8687c44605df3b8",
+      "reused": false,
+      "metaSha256": "13677f9963e71015b1b81cf3e9cf71ba88bc4ad108fe38ec3499554b2c205feb"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_penetrate.png",
+      "sourceSha256": "6259125632f564367cdcf53379843412de04e3260cee18f4d97fbdbc41517efa",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetPenetration.png",
+      "targetSha256": "6259125632f564367cdcf53379843412de04e3260cee18f4d97fbdbc41517efa",
+      "reused": false,
+      "metaSha256": "819fffc579c14dd4a3e91698d5722cf7a28a9bfd39cf47d89fc078a2f5c1a36d"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_revenge.png",
+      "sourceSha256": "ad7d3596e0feb48ba37aee0ceb68a1d17fd6f7acb67412dc15b96dabbd116dfb",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRevenge.png",
+      "targetSha256": "ad7d3596e0feb48ba37aee0ceb68a1d17fd6f7acb67412dc15b96dabbd116dfb",
+      "reused": false,
+      "metaSha256": "ee0a4cf329d7e5f22906548838af866aa2e55a85dae9ce914844cacf8ac0d444"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_scar.png",
+      "sourceSha256": "4fd227b1a6053a262a7fa1bbc0562f3296e67af08d5034682cc397d44494e41d",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetInjury.png",
+      "targetSha256": "4fd227b1a6053a262a7fa1bbc0562f3296e67af08d5034682cc397d44494e41d",
+      "reused": false,
+      "metaSha256": "05f96a5724645f559dc66bdaaee46d5e3f5b7823481c32cb65ce8b3434333586"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_shield.png",
+      "sourceSha256": "812ae832e2e5e8c9bb45b518ab83799468631f7063a89b554653bb605cef7d21",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetProtection.png",
+      "targetSha256": "812ae832e2e5e8c9bb45b518ab83799468631f7063a89b554653bb605cef7d21",
+      "reused": false,
+      "metaSha256": "90e63dcf18fe73143b8107a4e83ab635ab55958514e31c53ed50660683afcafa"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_torrent.png",
+      "sourceSha256": "3414d48a37871faba5c22d7ac44e07c03950914ffe3bccb0be1724cdb82fa3f8",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetTorrent.png",
+      "targetSha256": "3414d48a37871faba5c22d7ac44e07c03950914ffe3bccb0be1724cdb82fa3f8",
+      "reused": false,
+      "metaSha256": "99ff455a1447978f579f0878b98c7ac4fb955f235615365f91948c01c57e6485"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_riposte.png",
+      "sourceSha256": "56163cce905fcebacd4b8445ffb19eea40737e3c000677d1dee87c1ce586ecd3",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRiposte.png",
+      "targetSha256": "56163cce905fcebacd4b8445ffb19eea40737e3c000677d1dee87c1ce586ecd3",
+      "reused": false,
+      "metaSha256": "1e9a3ee20bc9ba917d7eafcada1bf6de9b6441144713c3f011e33d9f80a7b592"
+    },
+    {
+      "source": "D:\\sevenepic\\原始资源\\item\\icon_set_revenant.png",
+      "sourceSha256": "34b0c2c9d46d14613dd9dbb72538976f96ce2dc90e9235a6e2d8a621a1d4d51c",
+      "size": [
+        44,
+        44
+      ],
+      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRevenant.png",
+      "targetSha256": "34b0c2c9d46d14613dd9dbb72538976f96ce2dc90e9235a6e2d8a621a1d4d51c",
+      "reused": false,
+      "metaSha256": "98f24e8111884d583274deaebf6d2be2f31cce02369d87855d41f6f8d9472bb7"
+    }
+  ]
+}

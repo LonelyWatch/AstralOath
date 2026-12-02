@@ -1,6 +1,61 @@
 # R60 英雄交互、编辑器入口与单文本数字
 
-当前为实施与验收记录，尚未完成签名打包和原生安装验证。R59 历史报告和已分发内容不覆盖；新报告将区分 Editor、Player 与实际分发版本。
+2026-12-02：11 个主状态与两处共享徽章已按图像 SHA 完成**限定区域验收**；最终 Windows 新母包已构建并签名，实际分发、安装切换与该包 Player 验收仍待。本报告不称全画面与原版完全一致，不把 Editor 图形测试当作实机交付。
+
+[原片／修前／修后交互对照](R60UiFollowup.html)保留并排、滑动叠图与原图入口。[通用提示的原片、修后八帧及音源](../../.artifacts/toast-review/report.html)和[本轮主页菜单](../../.artifacts/home-menu-followup/report.html)分别验收，R59 历史图与版本不覆盖。
+
+## 最终构建与实际分发边界
+
+- 产品源 `e4ec2c0803052c2b39222599de12d6e9ac038cdf`，Unity 2022.3.62f3、Windows x64／IL2CPP、app **0.1.29**、签名内容 **60**。包含停止 Play 前解绑相机 RT 的追加修复。
+- 新母包 `.artifacts/b60-complete/Win64/player-v60-44e6372f5edb4a0bb1bddc2707612963`；签名内容 `.artifacts/releases/player-v60-44e6372f5edb4a0bb1bddc2707612963`；baselineId **66ea2f3a74c5496d8bc088984e847690**。[母包身份](../../.artifacts/b60-complete/Win64/player-v60-44e6372f5edb4a0bb1bddc2707612963/player-baseline.json)、[内容身份](../../.artifacts/b60-complete/Win64/player-v60-44e6372f5edb4a0bb1bddc2707612963/package.complete.json)与[签名清单](../../.artifacts/releases/player-v60-44e6372f5edb4a0bb1bddc2707612963/manifest.json)实际存在并对应。
+- [最终 Windows 构建回执](../../.artifacts/hero-ui-followup/BuildFinalR60.log)退出 **0**，完成同批集成签名。[服务端独立 Release 发布](../../.artifacts/hero-ui-followup/ServerPublish.log)到 `.artifacts/hero-ui-followup/ServerPublish`，不据此声称原服务或玩家库已切换。
+- Common／Bootstrap 的 AOT 合同改变，必须新母包，不能作为兼容 R52／0.1.28 的业务热更。旧 `5e81b0c7…`／baseline `79c8a32f…` 虽已签，但不含追加 RT 修复，从未分发，仅为演练候选。
+- 新包真实 Prepare 首次将 Unity 合法原生路径 `AstralOath_Data/Resources/unity default resources` 误判为非法路径，[失败日志](../../.artifacts/hero-ui-followup/PackFinalR60.log)保留。工具修复与回归进行中；这与 Native 编译、签名是否成功分开记录。实际安装、切换、Player 及分发尚未取得通过回执。
+
+## 当前原版对照与已知差异
+
+原片为用户 11 月 30 日提供的录屏，实际录制日、发布日期和额外变速未确认。`01:43` 刻印说明、`01:54` 成长入口、`03:14` 技能强化等均实际查看。原片莉莉贝等角色与项目拉斯等账号不同，等级、星数、技能与钱包数量分别记录，不做整图像素相等结论。
+
+当前 11 项覆盖两个英雄页入口、刻印两入口与内部点击、三技能长按和三技能强化选择，另补真实关卡／布阵两处共享徽章。8 张图取 `CaptionUi`，3 张刻印图沿用展示代码未改的 `MigratedUi`，不把旧图称新采集；徽章取 `BadgePages`。每项均有修前、实际看图观察、当前 SHA 与限定结论；[协调者决策](../../.artifacts/hero-ui-followup/review-decisions.json)绑定原图 SHA，换图不继承批准。
+
+源 `unit_detail.csb` 四个圆按钮标题均开启近黑描边，ARGB `[255,26,26,26]`、宽度 1，阴影关闭、daum 24／缩放约 0.74，详见 [源字段](../../.artifacts/hero-ui-followup/CaptionSource.json)。独立 RoundCaption 材质已修白色字缘；成长四标题实际复核，装备三标题与白衣重合的低对比没有冒列为已还原范围。
+
+当前保留的差异：钱包夹具部分数量为横线；刻印说明行文与原片潜能开发说明不同，下面完整滚动区未有最终 Player 图；法阵未取得逐帧同相位对照；音频没有人工听验回传。它们不是都能归为账号差异，也不因测试通过而消失。
+
+## 追加实际验证及失败历史
+
+- `numeric-edit-verified.xml` **55/55**、`ui-verified.xml` **29/29**；迁移后 `MigratedUi.xml` **6/6**，`CaptionUiVerified.xml` **2/2**，真实关卡／布阵 `BadgePagesFinal.xml` **5/5**。旧捕获恢复、已删 tens binding 与淡出即时断言失败保留，不冒充用户行为真红，不重复相加测试数。
+- 普通 Editor 经实际 Ctrl+P 看见登录→加载→Home 自动签到：[完整图](../../.artifacts/hero-ui-followup/EditorFinalHome.png)、[流程](../../.artifacts/hero-ui-followup/EditorFlow.json)。没有 smoke、强制账号或跳过登录；单帧只证明该时刻，前序步骤由流程记录。该图拍于 RT 修复前，不是 Player、远程签名下载或修后停止无错的证明。
+- Stop Play 暴露相机仍引用待释放 RT。`PortraitTargetRed.xml` **2 项均失败**；只解绑自有 camera.targetTexture 后再释放，`PortraitTargetGreen.xml` **2/2**，提交 **e4ec2c08**。不外推覆盖所有带法阵的 EditMode 嵌套清理，该未覆盖边界另见 [SourceReview](../../.artifacts/hero-ui-followup/SourceReview.md)。
+- 首构建发现真实 YooAsset `CollectPath` 漏迁移：扫描 **7,416 条**，`CollectorRed.xml` **14 总／13 过／1 失败**、**14,607 条**双向路径错误。仅应用 **7,378 条 CollectPath** 映射，其余字段及 GUID 保留，`CollectorGreen.xml` **14/14**，提交 **fb6fb835**。直接原生 AssetDatabase 检查不借兼容映射遮蔽。
+- 二轮母包签名曾因 StrictMode 读取缺失可选 PreservedPaths 失败，修工具后旧候选签名成功；包含 RT 修复的新包另重新编译、签名通过。失败完整日志及最终成功回执在 HTML 分阶段列出，不抹掉失败。
+- 通用 Toast 父 CTS 取消但 owner 未 Dispose 曾停在屏上：独立真红后仅在 `active == display` 时 Hide，防旧任务关闭新提示。阶段 **8 过／1 可选跳过**，随后 `FinalGreen.xml` **9/9**。`ParentCancelCapture` 新八帧为真实 Camera 普通播放，并非途中取消录像；旧八帧保留。
+
+Toast 原片实际为“问候语无修正的内容。”，没有拍到成功“已保存”；受控入口固定文字不冒充原作保存成功。实际已看原片时间序列与修后八帧，原音轨／BaloonMessage／采用 UiBlocked 并列可播放。PCM 同源不等于听感，本模型未实际听辨；人工试听、音量、叠声和最终 Player 真保存仍待。
+
+## 关键文件及复验入口
+
+以下是关键编辑入口，完整批量重命名路径另见 [FinalNameMap](../../.artifacts/naming-audit/FinalNameMap.json)；不能把精选列表当完整提交清单。生成资产同时核对生成器和实际 GUID，已有 meta 不重建。
+
+- [UISkeletonPortrait.cs:62](D:/UnityProjects/AstralOath/Assets/Game/Bootstrap/UISkeletonPortrait.cs:62)：释放相机及 RT。
+- [InspectionPanel.cs:81](D:/UnityProjects/AstralOath/Assets/Game/Common/HotUI/InspectionPanel.cs:81)：技能说明中心及关联卡。
+- [HeroAvatar.cs:43](D:/UnityProjects/AstralOath/Assets/Game/Editor/ArenaUiBuilder.HeroAvatar.cs:43)、[NumberFonts.cs:38](D:/UnityProjects/AstralOath/Assets/Game/Editor/ArenaUiBuilder.NumberFonts.cs:38)：共享徽章及源艺术数字字体。
+- [GrowthOverview.cs:21](D:/UnityProjects/AstralOath/Assets/Game/Editor/ArenaUiBuilder.GrowthOverview.cs:21)、[HeroBagLayout.cs:111](D:/UnityProjects/AstralOath/Assets/Game/Editor/ArenaUiBuilder.HeroBagLayout.cs:111)：独立近黑字缘、分类预制原位保存。
+- [GameToastBinder.cs:8](D:/UnityProjects/AstralOath/Assets/Game/Common/GameToastBinder.cs:8)、[SourceAssetKey.cs:8](D:/UnityProjects/AstralOath/Assets/Game/Common/SourceAssetKey.cs:8)、[NodeLabel.cs:11](D:/UnityProjects/AstralOath/Assets/Game/Core/NodeLabel.cs:11)：提示生命周期与资源／节点身份。
+- [CollectorPathsTests.cs:11](D:/UnityProjects/AstralOath/Assets/Game/Tests/EditMode/CollectorPathsTests.cs:11)、[PortraitTargetTests.cs](D:/UnityProjects/AstralOath/Assets/Game/Tests/PlayMode/PortraitTargetTests.cs)：真实路径及释放回归。
+
+重新生成必须显式保留协调者结论：
+
+```powershell
+.tools/character-assets/Scripts/python.exe .artifacts/hero-ui-followup/report.py --decisions .artifacts/hero-ui-followup/review-decisions.json --copy-to Docs/Delivery/R60UiFollowup.html
+node .artifacts/hero-ui-followup/CheckReports.mjs
+```
+
+仍待：真实 Prepare 工具修复／重跑；最终 Player 安装、退出重开与目标交互实拍；实际切换／分发身份；音效人工听验和法阵同相位连续对照。取得新证据后再更新，不将实机缺口写成泛称“后续优化”。
+
+## 实施阶段历史记录
+
+以下保留原实施阶段的回执及当时边界；出现“待构建”“待补”时，当前状态以上文实际身份与结果为准，历史失败不删除。
 
 ## 用户可见行为与依据
 

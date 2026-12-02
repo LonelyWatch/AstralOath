@@ -108,7 +108,7 @@ internal static class ArenaEndpoints
             return Results.Ok(new { rooms = await store.Directory(visibility, sort, direction, query, cancellation) });
         });
         authenticated.MapPost("/rooms", async (ArenaCreateRoomRequest request, HttpContext http, ArenaStore store,
-            CancellationToken cancellation) =>
+            ArenaBattleCatalog catalog, CancellationToken cancellation) =>
         {
             string name = Normalize(request.Name, 28, "invalid_room");
             string? password = string.IsNullOrEmpty(request.Password) ? null : request.Password;
@@ -119,7 +119,8 @@ internal static class ArenaEndpoints
             if (prebanCount is < 0 or > 3 || firstPick is not ("host" or "guest"))
                 throw new ArenaProblem(400, "invalid_room");
             return Results.Ok(await store.CreateRoom(Player(http), name, password, request.AllowChat, request.Rule,
-                prebanCount, firstPick, request.BanProtection ?? true, cancellation));
+                prebanCount, firstPick, request.BanProtection ?? true, cancellation,
+                PresentationGate.RequireClient(catalog.PresentationArchiveId, http.Request.Headers[PresentationGate.Header])));
         });
         authenticated.MapGet("/rooms/current", async (HttpContext http, ArenaStore store, CancellationToken cancellation) =>
         {
@@ -129,11 +130,12 @@ internal static class ArenaEndpoints
         authenticated.MapGet("/rooms/{id}", async (string id, HttpContext http, ArenaStore store, CancellationToken cancellation) =>
             Results.Ok(await store.ReadRoom(RoomId(id), Player(http), cancellation)));
         authenticated.MapPost("/rooms/{id}/join", async (string id, ArenaJoinRequest? request, HttpContext http, ArenaStore store,
-            CancellationToken cancellation) =>
+            ArenaBattleCatalog catalog, CancellationToken cancellation) =>
         {
             var password = request?.Password;
             if (!string.IsNullOrEmpty(password) && !IsPin(password)) throw new ArenaProblem(403, "incorrect_password");
-            return Results.Ok(await store.JoinRoom(RoomId(id), Player(http), password, cancellation));
+            return Results.Ok(await store.JoinRoom(RoomId(id), Player(http), password, cancellation,
+                PresentationGate.RequireClient(catalog.PresentationArchiveId, http.Request.Headers[PresentationGate.Header])));
         }).RequireRateLimiting(JoinLimit);
         authenticated.MapPost("/rooms/{id}/leave", async (string id, HttpContext http, ArenaStore store, CancellationToken cancellation) =>
         {

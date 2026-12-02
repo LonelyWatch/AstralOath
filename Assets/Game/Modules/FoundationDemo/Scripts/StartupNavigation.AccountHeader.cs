@@ -40,10 +40,8 @@ namespace AstralOath.Client.FoundationDemo
                     more.FeedbackSound=GameUiFeedback.Sound.Silent;
                     more.BindBack(scope,()=>OpenMore(scope.Token));
                     bell.BindBack(scope,()=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token));
-                    var guide=page==AccountHeaderPage.WorldArena?"world":page==AccountHeaderPage.Tower?"tower":
-                        page==AccountHeaderPage.Bag?"bag":"hero";
                     header.Require<GameButton>("help").BindBack(scope,()=>
-                        ShowFeatureNoticeAsync(locale.Resolve("account.header.help"),locale.Resolve("account.header.help."+guide),scope.Token));
+                        ShowHelpAsync(helpShortcut?.Invoke()??HeaderHelp(page),scope.Token));
                 }
             }
             if (mailSession == null || headers.Length==0) return;

@@ -42,6 +42,7 @@ namespace AstralOath.Client.Arena
         private Func<Task> closeRename;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,int,int,int,CancellationToken,Task> ShowHero { get; set; }
+        public Func<CancellationToken,Task> OpenRecords { get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
@@ -77,7 +78,11 @@ namespace AstralOath.Client.Arena
             view.Button("back").BindBack(scope, () => closeRename?.Invoke() ?? closeTeam?.Invoke()
                 ?? (windows.TryCloseOverlay() ? Task.CompletedTask : home()));
             view.Button("simulation").Bind(scope, _ => simulation());
-            view.Button("record").Bind(scope, _ => { notice(locale.Resolve("tower.record")); return Task.CompletedTask; });
+            view.Button("record").Bind(scope, ct =>
+            {
+                if(OpenRecords!=null)return OpenRecords(ct);
+                notice(locale.Resolve("tower.record"));return Task.CompletedTask;
+            });
             view.Button("shop").Bind(scope, _ => shop());
             var challenge = view.Button("challenge");
             challenge.Bind(scope, _ => { if (selected?.unlocked == true && !starting) OpenTeam(selected, true); return Task.CompletedTask; });

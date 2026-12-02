@@ -291,7 +291,7 @@ namespace AstralOath.Client.Arena
                 var identities = new BattleOnlinePlayers(own.displayName, opponent.displayName, own.avatarId, opponent.avatarId,
                     GetArt(own.avatarId)?.Face, GetArt(opponent.avatarId)?.Face);
                 await BattleOnlineLaunch.LoadAsync(assets, scenes, api.Endpoint, match.roomId, match.battleId, match.contentHash,
-                    api.Bearer, match.IsHost, token, identities, prepared);
+                    api.Bearer, match.IsHost, token, identities, prepared, api.Presentation);
                 loadedBattle = match.battleId;
                 if (!token.IsCancellationRequested) view.Hide();
             }

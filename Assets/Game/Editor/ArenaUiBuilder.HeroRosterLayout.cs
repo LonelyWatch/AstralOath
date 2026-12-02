@@ -49,9 +49,6 @@ namespace AstralOath.Editor
             backdropAspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             backdropAspect.aspectRatio = starField.sprite.rect.width / starField.sprite.rect.height;
             var shading = Area(roster, "Hero detail shading", 0, 0, 1, 1);
-            var bottomVignette = Picture(shading, "Bottom vignette", Art("_grow_s"), 0, .74f, 1f, .26f);
-            bottomVignette.rectTransform.localScale = new Vector3(1, -1, 1);
-            bottomVignette.color = Black(.71f);
             composition = Area(roster, "Hero composition", 0, 0, 1, 1);
             var header = Area(roster, "Hero header composition", 0, 0, 1, 1);
             Paint(Area(header, "Hero header shade", 0, 0, 1, .092f), null, Black(.18f));
@@ -70,6 +67,18 @@ namespace AstralOath.Editor
             var detailPortrait = portraitRoot.gameObject.AddComponent<RawImage>();
             detailPortrait.raycastTarget = false;
             detailPortrait.enabled = false;
+
+            // hero_detail_base.csb puts this raw gradient in front of the portrait,
+            // while both tabs' controls remain above it. Source scale is (90,-1.67).
+            var footer = Picture(detail, "Hero footer fade", Art("_grow_s"), 0, 0, 0, 0);
+            var footerRect = footer.rectTransform;
+            footerRect.anchorMin = footerRect.anchorMax = new Vector2(.5f, 0);
+            footerRect.pivot = new Vector2(.5f, .5f);
+            footerRect.sizeDelta = new Vector2(20f * 90f, 113f * 1.67f) * HomeDesignScale;
+            footerRect.anchoredPosition = new Vector2(0, 113f * 1.67f * .5f) * HomeDesignScale;
+            footerRect.localScale = new Vector3(1, -1, 1);
+            footer.color = new Color32(255, 255, 255, 204);
+            SourceOverlay.Apply(footer);
 
             BuildHeroDetailRail(detail);
             var bindings = BuildHeroEquipmentSlots(detail);
@@ -162,6 +171,7 @@ namespace AstralOath.Editor
 
         private static List<(string Key, Object Target)> BuildHeroEquipmentSlots(RectTransform detail)
         {
+            BuildRoundActionButton();
             var bindings = new List<(string Key, Object Target)>();
             var equipment = Area(detail, "Hero equipment slots", 0, 0, 1, 1);
             string[] equipmentTypes = { "weapon", "helm", "armor", "neck", "ring", "boots" };
@@ -192,13 +202,22 @@ namespace AstralOath.Editor
             for (int index = 0; index < actions.Length; index++)
             {
                 float x = .424f + index * .071f;
-                var action = Picture(detail, actions[index].Item2, RosterArt("_btn_blue_r"), x, .811f, .065f, .134f, true);
-                PlaceHeroControl(action.rectTransform, x + .0325f, 89f / 720f, 95, 97);
-                string icon = actions[index].Item1;
-                Picture(action.rectTransform, "Action icon", index == 0 ? InventoryArt(icon) : RosterArt(icon),
-                    14.5f / 95f, 13.5f / 97f, 65f / 95f, 65f / 97f, true);
-                Text(action.rectTransform, "Action caption", InventoryPrefix + actions[index].Item2, 22, -.16f, .99f,
-                    1.32f, .32f, alignment: TextAlignmentOptions.Center);
+                var action = Prefab(detail, "RoundActionButton", x, .811f, .065f, .134f);
+                action.name = global::AstralOath.Client.Core.NodeLabel.Format(actions[index].Item2);
+                PlaceHeroControl(action, x + .0325f, 89f / 720f, 95, 97);
+                var map = action.GetComponent<BindingMap>();
+                var button = map.Require<GameButton>("button");
+                button.transition = Selectable.Transition.None;
+                var plate = (Image)button.targetGraphic;
+                plate.sprite = RosterArt("_btn_blue_r");
+                var icon = map.Require<Image>("icon");
+                icon.sprite = index == 0 ? InventoryArt(actions[index].Item1) : RosterArt(actions[index].Item1);
+                icon.enabled = true;
+                Place(icon.rectTransform, 14.5f / 95f, 13.5f / 97f, 65f / 95f, 65f / 97f);
+                var caption = map.Require<GameText>("caption");
+                caption.text = labels[InventoryPrefix + actions[index].Item2];
+                foreach (var component in new Object[] { action.gameObject, button, plate, icon, icon.rectTransform, caption })
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(component);
             }
             var inspect = Picture(detail, "Inspect equipment", CommonArt("_btn_small_black"), .651f, .831f, .043f, .077f, true);
             PlaceHeroControl(inspect.rectTransform, .6725f, 91f / 720f, 60, 60);

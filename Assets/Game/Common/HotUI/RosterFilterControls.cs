@@ -15,23 +15,33 @@ namespace AstralOath.Client.Common
         private UIPanelBase.Panels panels;
         private const string LabelPrefix = "arena.draft.filter.";
         private readonly string[] sortKeys;
+        private readonly string defaultSort;
         private readonly GameButton toggle;
         private readonly GameText caption;
         private readonly Image toolbarPower;
+        private readonly TMPro.TextAlignmentOptions toolbarAlignment;
         private readonly ILocaleService locale;
         private readonly WindowCoordinator windows;
         private readonly Action refreshRoster;
         private readonly BindingMap panel;
+        private readonly List<(GameObject target,bool active)> abilityHidden = new List<(GameObject,bool)>();
+        private readonly List<(Graphic target,bool enabled)> abilityGraphics = new List<(Graphic,bool)>();
+        private readonly Dictionary<string,Sprite> effectPlates = new Dictionary<string,Sprite>(StringComparer.Ordinal);
         private readonly Dictionary<string, HashSet<string>> selections = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         public string Sort => sort;
         public bool Ascending => ascending;
-        public string SelectedSet => equippedSet;
+        public string SelectedSet => equippedSets.Count == 1 ? equippedSets.First() : null;
+        public IReadOnlyCollection<string> SelectedSets => equippedSets;
         private string sort;
         private bool ascending, hideMax;
-        private string equippedSet;
+        private readonly HashSet<string> equippedSets = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> enabledSets;
+        private static readonly string[] SetKeys = { "attack", "defense", "health", "speed", "critical", "destruction", "hit", "resistance",
+            "lifesteal", "counter", "unity", "immunity", "rage", "penetration", "revenge", "injury", "protection", "torrent", "riposte", "revenant" };
 
         public RosterFilterControls(BindingMap panel, GameButton toggle, GameText caption, ILocaleService locale,
-            WindowCoordinator windows, Action refreshRoster, string overlay, string defaultSort, string[] sortKeys, Image toolbarPower=null)
+            WindowCoordinator windows, Action refreshRoster, string overlay, string defaultSort, string[] sortKeys, Image toolbarPower=null,
+            string[] enabledSets=null)
         {
             this.panel=panel;
             this.toggle=toggle;
@@ -41,7 +51,11 @@ namespace AstralOath.Client.Common
             this.refreshRoster=refreshRoster;
             this.overlay=overlay;
             this.sortKeys=sortKeys;
+            this.defaultSort=defaultSort;
             this.toolbarPower=toolbarPower;
+            if(toolbarPower)toolbarPower.sprite=panel.Require<Image>("powerIcon").sprite;
+            toolbarAlignment=caption.alignment;
+            this.enabledSets=new HashSet<string>(enabledSets ?? new[]{"speed","critical"},StringComparer.Ordinal);
             sort=defaultSort;
         }
 
@@ -55,17 +69,48 @@ namespace AstralOath.Client.Common
                 return Task.CompletedTask;
             });
             DrawToolbar();
+            locale.TextChanged += DrawToolbar;
+            scope.Add(() => locale.TextChanged -= DrawToolbar);
         }
 
         public bool Compact { get; private set; }
+
+        public void SetCompact(bool value) => Compact = value;
+
+        public void Reset()
+        {
+            selections.Clear();equippedSets.Clear();hideMax=false;Compact=false;
+            sort=defaultSort;ascending=false;
+            DrawToolbar();
+        }
 
         public void Close() => windows.CloseOverlay(overlay);
 
         private void Open(BindingScope scope)
         {
+            RestoreAbilityMain();
             panel.transform.SetAsLastSibling();
             panels.OpenScoped(panel.gameObject, scope);
             var options = new UIPanelBase.Panels(scope.Token);
+            foreach(string group in new[]{"enhance","weaken","general"})
+                if(!effectPlates.ContainsKey(group))effectPlates.Add(group,panel.Require<GameButton>("show_"+group).image.sprite);
+            void PaintEffectTrigger(string active)
+            {
+                if(!panel)return;
+                var white=panel.Require<Image>("sort_stars_on").sprite;
+                foreach(string group in new[]{"enhance","weaken","general"})
+                {
+                    bool selected=group==active;
+                    var button=panel.Require<GameButton>("show_"+group);
+                    button.image.sprite=selected?white:effectPlates[group];
+                    button.image.overrideSprite=null;
+                    panel.Require<GameText>("effectName_"+group).color=selected?Color.black:NativeIdleInk;
+                    panel.Require<Image>("effectBadge_"+group).color=selected?Color.black:Color.white;
+                    panel.Require<GameText>("count_"+group).color=selected?Color.white:new Color32(21,36,45,255);
+                }
+            }
+            PaintEffectTrigger(null);
+            scope.Add(()=>PaintEffectTrigger(null));
             Listen(scope, panel.Require<GameButton>("close"), Close);
             Listen(scope, panel.Require<GameButton>("resetEffects"), () =>
             {
@@ -82,6 +127,7 @@ namespace AstralOath.Client.Common
                 foreach (var item in Options(groupMap))
                 {
                     string key = AstralOath.Client.Core.NodeLabel.Original(item.gameObject.name);
+                    if(!item.Require<GameButton>("button").interactable)continue;
                     Listen(scope, item.Require<GameButton>("button"), () =>
                     {
                         if (key == "all") selections.Remove(group);
@@ -99,26 +145,58 @@ namespace AstralOath.Client.Common
             var effectList = panel.Require<GameObject>("effectList");
             var setList=panel.Require<GameObject>("sets");
             setList.SetActive(false);
+            var abilityList=panel.Require<GameObject>("abilityList");
+            var abilityToggle=panel.Require<GameButton>("showAbility");
+            bool inlineAbility=!abilityToggle.gameObject.activeSelf && abilityList.activeSelf;
+            if(!inlineAbility) abilityList.SetActive(false);
+            Listen(scope,abilityToggle,()=>
+            {
+                _ = options.SetVisibleAsync(effectList,false);
+                _ = options.SetVisibleAsync(setList,false);
+                PaintEffectTrigger(null);
+                bool visible=!options.IsOpen(abilityList);
+                if(visible&&!inlineAbility)HideMainForAbility(abilityList.transform);
+                else RestoreAbilityMain();
+                _ = options.SetVisibleAsync(abilityList,visible);
+            });
+            void DrawSet()
+            {
+                panel.Require<GameText>("setCaption").text=equippedSets.Count==0?locale.Resolve(LabelPrefix+"chooseSet"):
+                    string.Join(", ",equippedSets.Select(key=>locale.Resolve(LabelPrefix+"set."+key)));
+                panel.Require<Image>("setBadge").enabled=equippedSets.Count==0;
+                panel.Require<Image>("setAllSelected").enabled=equippedSets.Count==0;
+                foreach(string key in new[]{"all"}.Concat(SetKeys))
+                    panel.Require<Image>("setCheck."+key).enabled=key=="all"?equippedSets.Count==0:equippedSets.Contains(key);
+            }
+            DrawSet();
+            Listen(scope,panel.Require<GameButton>("resetSet"),()=>{equippedSets.Clear();DrawSet();Refresh();});
             if(panel.Require<GameButton>("chooseSet").gameObject.activeSelf)
             {
-                Listen(scope,panel.Require<GameButton>("chooseSet"),()=>{_ = options.SetVisibleAsync(effectList,false); _ = options.SetVisibleAsync(setList,!options.IsOpen(setList));});
-                foreach(string key in new[]{"all","speed","critical"})
-                    Listen(scope,panel.Require<GameButton>("set."+key),()=>
+                Listen(scope,panel.Require<GameButton>("chooseSet"),()=>{PaintEffectTrigger(null);_ = options.SetVisibleAsync(effectList,false);if(!inlineAbility)_ = options.SetVisibleAsync(abilityList,false); _ = options.SetVisibleAsync(setList,!options.IsOpen(setList));});
+                foreach(string key in new[]{"all"}.Concat(SetKeys))
+                {
+                    var button=panel.Require<GameButton>("set."+key);
+                    button.interactable=key=="all" || enabledSets.Contains(key);
+                    if(!button.interactable)continue;
+                    Listen(scope,button,()=>
                     {
-                        equippedSet=key=="all"?null:key;
-                        panel.Require<GameText>("setCaption").text=locale.Resolve(equippedSet==null?LabelPrefix+"chooseSet":"home.gear."+key+"Set");
-                        _ = options.SetVisibleAsync(setList,false);
+                        if(key=="all")equippedSets.Clear();
+                        else if(!equippedSets.Add(key))equippedSets.Remove(key);
+                        DrawSet();
                         Refresh();
                     });
+                }
             }
             foreach (var group in new[] { "enhance", "weaken", "general" })
             {
                 Listen(scope, panel.Require<GameButton>("show_" + group), () =>
                 {
                     _ = options.SetVisibleAsync(setList,false);
+                    if(!inlineAbility)_ = options.SetVisibleAsync(abilityList,false);
                     bool alreadyOpen = options.IsOpen(effectList) && panel.Require<BindingMap>(group).gameObject.activeSelf;
                     foreach (var item in new[] { "enhance", "weaken", "general" })
                         panel.Require<BindingMap>(item).gameObject.SetActive(item == group);
+                    PaintEffectTrigger(alreadyOpen?null:group);
                     _ = options.SetVisibleAsync(effectList,!alreadyOpen);
                 });
             }
@@ -131,32 +209,88 @@ namespace AstralOath.Client.Common
             });
             panel.Require<Image>("hideMaxCheck").enabled = hideMax;
             var compactCheck = panel.Require<Image>("compactCheck");
-            compactCheck.enabled = Compact;
+            void PaintCompact()
+            {
+                compactCheck.enabled=Compact;
+                panel.Require<GameObject>("compactOff").SetActive(!Compact);
+                panel.Require<GameObject>("compactOn").SetActive(Compact);
+            }
+            PaintCompact();
             Listen(scope, panel.Require<GameButton>("compact"), () =>
             {
                 Compact = !Compact;
-                compactCheck.enabled = Compact;
+                PaintCompact();
                 Refresh();
             });
+            var supported=sortKeys.Select(key=>panel.Require<GameButton>("sort_"+key)).ToHashSet();
+            foreach(var button in panel.Require<RectTransform>("sortOptions").GetComponentsInChildren<GameButton>(true))
+            {
+                if(button==abilityToggle)continue;
+                button.interactable=supported.Contains(button);
+                var label=button.GetComponentInChildren<GameText>(true);
+                if(label && !button.interactable)label.color=new Color32(126,149,166,255);
+                if(!button.interactable)
+                    foreach(var image in button.GetComponentsInChildren<Image>(true))
+                    {
+                        var ink=image.color;
+                        image.color=new Color(126f/255f,149f/255f,166f/255f,ink.a);
+                    }
+            }
             foreach (var key in sortKeys)
             {
                 Listen(scope, panel.Require<GameButton>("sort_" + key), () =>
                 {
                     ascending = key == sort ? !ascending : key == "name";
                     sort = key;
+                    bool closeAbility=!inlineAbility&&options.IsOpen(abilityList);
+                    if(!inlineAbility&&!closeAbility)_ = options.SetVisibleAsync(abilityList,false);
                     DrawSort();
                     Refresh();
+                    if(closeAbility)Close();
                 });
             }
             DrawSort();
         }
 
-        public bool Matches(string element, string role, int level, int stars, string[] effects)
+        private void HideMainForAbility(Transform ability)
         {
-            return (!hideMax || level < 60) && Accept("element",element) && Accept("class",role) &&
+            RestoreAbilityMain();
+            // Keep the saved popup anchors and the root's outside-dismiss surface.
+            // Only branches outside its ancestry disappear; inline potion sorting never enters here.
+            var branch=ability;
+            for(var ancestor=branch.parent;ancestor&&ancestor!=panel.transform;ancestor=ancestor.parent)
+            {
+                foreach(Transform sibling in ancestor)
+                {
+                    if(sibling==branch)continue;
+                    abilityHidden.Add((sibling.gameObject,sibling.gameObject.activeSelf));
+                    sibling.gameObject.SetActive(false);
+                }
+                if(ancestor.TryGetComponent<Graphic>(out var graphic))
+                {
+                    abilityGraphics.Add((graphic,graphic.enabled));
+                    graphic.enabled=false;
+                }
+                branch=ancestor;
+            }
+        }
+
+        private void RestoreAbilityMain()
+        {
+            foreach(var item in abilityHidden)if(item.target)item.target.SetActive(item.active);
+            foreach(var item in abilityGraphics)if(item.target)item.target.enabled=item.enabled;
+            abilityHidden.Clear();abilityGraphics.Clear();
+        }
+
+        public bool Matches(string element, string role, int level, int stars, string[] effects, int levelCap=60)
+        {
+            return (!hideMax || level < levelCap) && Accept("element",element) && Accept("class",role) &&
                 Accept("rarity", stars.ToString(System.Globalization.CultureInfo.InvariantCulture)) &&
                 AcceptEffect("enhance",effects) && AcceptEffect("weaken",effects) && AcceptEffect("general",effects);
         }
+
+        public bool AcceptSets(IEnumerable<string> activeSets) => equippedSets.Count==0 ||
+            activeSets!=null && equippedSets.Overlaps(activeSets);
 
         private bool Accept(string group, string value) => !selections.TryGetValue(group, out var set) || set.Count == 0 || set.Contains(value);
         private bool AcceptEffect(string group, string[] values) => !selections.TryGetValue(group, out var set) || set.Count == 0 ||
@@ -178,7 +312,11 @@ namespace AstralOath.Client.Common
                 var label = item.Require<GameText>("label");
                 bool active = key == "all" ? chosen.Count == 0 : chosen.Contains(key);
                 item.Require<Image>("on").enabled = active;
-                label.color = active ? new Color32(25, 34, 43, 255) : Color.white;
+                bool effect=group is "enhance" or "weaken" or "general";
+                if(effect)item.Require<Image>("check").enabled=active;
+                label.color = !item.Require<GameButton>("button").interactable?new Color32(126,149,166,255):
+                    active&&!effect ? new Color32(25, 34, 43, 255) : Color.white;
+                if(group=="rarity"&&key!="all")item.Require<Image>("icon").color=label.color;
             }
             if (group is "enhance" or "weaken" or "general")
             {
@@ -192,25 +330,55 @@ namespace AstralOath.Client.Common
 
         private void DrawToolbar()
         {
-            caption.text = locale.Resolve(LabelPrefix + sort);
-            caption.color = selections.Values.Any(items => items.Count > 0) || hideMax ? Mist : Color.white;
+            caption.text = sort=="power"?locale.Resolve(LabelPrefix+"ability")+":":locale.Resolve(LabelPrefix + sort);
+            caption.color = selections.Values.Any(items => items.Count > 0) || hideMax || equippedSets.Count>0 ? Mist : Color.white;
             if (toolbarPower)
             {
                 toolbarPower.enabled = sort=="power";
                 toolbarPower.color = caption.color;
+                caption.alignment=sort=="power"?TMPro.TextAlignmentOptions.MidlineLeft:toolbarAlignment;
+                if(toolbarPower.enabled)PlaceCaptionIcon(caption,toolbarPower);
             }
         }
 
         private static readonly Color Mist = new Color32(130, 210, 255, 255);
+        private static readonly Color NativeIdleInk = new Color32(255,255,255,127);
+
+        private static void PlaceCaptionIcon(GameText label,Image icon)
+        {
+            // filter_sorting.csb icon_cp: 40 source pixels at scale .65, design scale 1.5.
+            const float side=39,gap=6;
+            var rect=icon.rectTransform;var parent=(RectTransform)rect.parent;
+            // Open can run before the inactive label has generated its new mesh. Measure the
+            // requested string instead of relying on the previous frame's textBounds.
+            float width=label.GetPreferredValues(label.text,float.PositiveInfinity,float.PositiveInfinity).x;
+            var end=parent.InverseTransformPoint(label.transform.TransformPoint(new Vector3(label.rectTransform.rect.xMin+label.margin.x+width,label.rectTransform.rect.center.y,0)));
+            rect.anchorMin=rect.anchorMax=new Vector2(.5f,.5f);rect.pivot=new Vector2(.5f,.5f);
+            rect.sizeDelta=new Vector2(side,side);
+            // Native icon_cp is a caption-following graphic, not clipped content. Clamping
+            // its transparent quad inside the narrow toolbar moves it over the colon.
+            rect.anchoredPosition=new Vector2(end.x+gap+side*.5f,end.y);
+        }
 
         private void DrawSort()
         {
+            var abilityKeys=new[]{"power","attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"};
+            bool ability=abilityKeys.Contains(sort);
+            panel.Require<Image>("abilityOn").enabled=ability;
+            var abilityCaption=panel.Require<GameText>("abilityCaption");
+            abilityCaption.text=locale.Resolve(LabelPrefix+"ability")+(ability?":"+(sort=="power"?"":" "+locale.Resolve(LabelPrefix+sort)):"");
+            abilityCaption.color=ability?new Color32(25,34,43,255):NativeIdleInk;
+            var abilityPower=panel.Require<Image>("abilityPower");
+            abilityPower.enabled=sort=="power";abilityPower.color=abilityCaption.color;
+            if(abilityPower.enabled)PlaceCaptionIcon(abilityCaption,abilityPower);
             foreach (var key in sortKeys)
             {
                 bool active = key == sort;
                 panel.Require<Image>("sort_" + key + "_on").enabled = active;
-                panel.Require<GameText>("sort_" + key + "_label").color = active ? new Color32(25, 34, 43, 255) : Color.white;
+                panel.Require<GameText>("sort_" + key + "_label").color = active ? new Color32(25, 34, 43, 255) :
+                    abilityKeys.Contains(key)?Color.white:NativeIdleInk;
                 if(key=="power") panel.Require<Image>("powerIcon").color=active?new Color32(25,34,43,255):Color.white;
+                if(abilityKeys.Contains(key))panel.Require<Image>("sort_"+key+"_icon").color=active?new Color32(25,34,43,255):Color.white;
                 panel.Require<Image>("sort_" + key + "_down").enabled = active && !ascending;
                 panel.Require<Image>("sort_" + key + "_up").enabled = active && ascending;
             }

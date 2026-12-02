@@ -1,4 +1,5 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace AstralOath.Editor
         private const string SourceTextVariantsPath = Common + "Materials/SourceTextVariants.shadervariants";
 
         // Materials live outside Yoo's shared shader bundle. Retain the actual
-        // UI outline and bitmap clip combinations instead of relying on scene usage.
+        // UI outline, bitmap and original-backdrop clip combinations instead of relying on scene usage.
         // ArenaUiBuilder collects this as common/source-text-variants with PackShaderVariants.
         // BindingMap intentionally accepts only GameObject/Component targets, not asset references.
         private static ShaderVariantCollection SourceTextVariants()
@@ -46,6 +47,21 @@ namespace AstralOath.Editor
             })
                 if (!collection.Add(new ShaderVariantCollection.ShaderVariant(bitmap, PassType.Normal, keywords)))
                     throw new InvalidDataException("Could not retain a required source bitmap UI variant.");
+            var overlay=Load<Shader>(Common+"Materials/SourceOverlay.shader");
+            foreach(bool originalFilter in new[]{false,true})
+                foreach(var clipping in new[]
+                {
+                    new string[0],
+                    new[]{"UNITY_UI_CLIP_RECT"},
+                    new[]{"UNITY_UI_ALPHACLIP"},
+                    new[]{"UNITY_UI_CLIP_RECT","UNITY_UI_ALPHACLIP"}
+                })
+                {
+                    var keywords=new List<string>(clipping);
+                    if(originalFilter)keywords.Add("RESULT_BANNER_GAMMA_FILTER");
+                    if(!collection.Add(new ShaderVariantCollection.ShaderVariant(overlay,PassType.Normal,keywords.ToArray())))
+                        throw new InvalidDataException("Could not retain a required source backdrop UI variant.");
+                }
             EditorUtility.SetDirty(collection);
             AssetDatabase.SaveAssetIfDirty(collection);
             return collection;

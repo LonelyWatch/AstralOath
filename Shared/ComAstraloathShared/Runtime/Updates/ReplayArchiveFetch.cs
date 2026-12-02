@@ -1,0 +1,109 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace AstralOath.Shared.Updates
+{
+    // URLs come only from the boot-pinned origin. Battle records supply an opaque build ID.
+    public sealed class ReplayArchiveFetch:IDisposable
+    {
+        private readonly string store;
+        private readonly Uri origin;
+        private readonly RSA key;
+        private readonly PlayerBaseline baseline;
+        private readonly HttpClient http;
+        private readonly int protocol,schema;
+        private readonly CancellationTokenSource lifetime=new CancellationTokenSource();
+        private readonly SemaphoreSlim serial=new SemaphoreSlim(1,1);
+        private bool disposed;
+
+        public ReplayArchiveFetch(string archiveStore,Uri trustedManifestSource,RSA trustedKey,PlayerBaseline baseline,
+            bool allowDevelopmentLoopback=false,int protocolVersion=1,int schemaVersion=3)
+        {
+            if(trustedManifestSource==null||!trustedManifestSource.IsAbsoluteUri||!string.IsNullOrEmpty(trustedManifestSource.UserInfo)||
+                !(trustedManifestSource.Scheme==Uri.UriSchemeHttps||allowDevelopmentLoopback&&trustedManifestSource.Scheme==Uri.UriSchemeHttp&&trustedManifestSource.IsLoopback))
+                throw new InvalidDataException("Replay archives require the boot-pinned HTTPS origin.");
+            key=trustedKey??throw new ArgumentNullException(nameof(trustedKey));
+            if(key.KeySize<2048||baseline==null)throw new ArgumentException("Replay trust context is incomplete.");
+            this.baseline=new PlayerBaseline{baselineId=baseline.baselineId,platform=baseline.platform,architecture=baseline.architecture};
+            protocol=protocolVersion;schema=schemaVersion;store=Path.GetFullPath(archiveStore);
+            origin=new Uri(trustedManifestSource.GetLeftPart(UriPartial.Authority)+"/");
+            http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=!origin.IsLoopback}){Timeout=TimeSpan.FromSeconds(20)};
+        }
+
+        public async Task<ReplayArchiveInfo> GetAsync(string archiveId,CancellationToken token)
+        {
+            ReplayArchiveCheck.RequireId(archiveId);if(disposed)throw new ObjectDisposedException(nameof(ReplayArchiveFetch));
+            using(var deadline=CancellationTokenSource.CreateLinkedTokenSource(token,lifetime.Token))
+            {
+                deadline.CancelAfter(TimeSpan.FromMinutes(30));token=deadline.Token;
+                await serial.WaitAsync(token).ConfigureAwait(false);
+                try
+                {
+                    RejectAncestors(store);Directory.CreateDirectory(store);
+                    using(var lease=await LockAsync(Path.Combine(store,archiveId+".lock"),token).ConfigureAwait(false))
+                    {
+                        string target=Path.Combine(store,archiveId);
+                        var cached=ReadCached(target,archiveId,token);if(cached!=null)return cached;
+                        string pending=Path.Combine(store,"Pending");RejectAncestors(pending);Directory.CreateDirectory(pending);
+                        string staged=Path.GetFullPath(Path.Combine(pending,Guid.NewGuid().ToString("N")));
+                        try
+                        {
+                            Directory.CreateDirectory(staged);
+                            var updater=new ContentUpdater(staged,http,key,protocol,schema);
+                            string prefix="archives/"+archiveId+"/";
+                            var installed=await updater.InstallAsync(new Uri(origin,prefix+"manifest.json"),new Uri(origin,prefix+"manifest.sig"),token,
+                                (candidate,ct)=>{ReplayArchiveCheck.ReadVerified(candidate,archiveId,baseline,ct);return Task.CompletedTask;}).ConfigureAwait(false);
+                            if(installed==null)throw new InvalidDataException("Replay archive did not install.");
+                            var verified=ReplayArchiveCheck.ReadVerified(installed,archiveId,baseline,token);
+                            token.ThrowIfCancellationRequested();
+                            if(Directory.Exists(target))
+                            {
+                                RejectAncestors(target);string quarantine=Path.Combine(store,"Quarantine");RejectAncestors(quarantine);Directory.CreateDirectory(quarantine);
+                                Directory.Move(target,Path.Combine(quarantine,Guid.NewGuid().ToString("N")));
+                            }
+                            Directory.Move(staged,target);
+                            return new ReplayArchiveInfo(verified.ArchiveId,verified.PackageVersion,
+                                Path.Combine(target,"releases",installed.Version.ToString(CultureInfo.InvariantCulture),"files","yooasset",ReplayArchiveInfo.PackageName),verified.ManifestHash);
+                        }
+                        finally{RemoveStaged(staged,pending);}
+                    }
+                }
+                finally{serial.Release();}
+            }
+        }
+
+        private ReplayArchiveInfo ReadCached(string path,string id,CancellationToken token)
+        {
+            if(!Directory.Exists(path))return null;RejectAncestors(path);ContentRelease release;
+            try{release=new ContentUpdater(path,http,key,protocol,schema).GetActiveRelease(token);}
+            catch(IOException){return null;}
+            // A valid archive for another mother is incompatible, not a reason to redownload silently.
+            return release==null?null:ReplayArchiveCheck.ReadVerified(release,id,baseline,token);
+        }
+        private static async Task<FileStream> LockAsync(string path,CancellationToken token)
+        {
+            while(true)
+            {
+                token.ThrowIfCancellationRequested();RejectAncestors(path);
+                try{return new FileStream(path,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
+                catch(IOException){await Task.Delay(100,token).ConfigureAwait(false);}
+            }
+        }
+        private static void RemoveStaged(string path,string parent)
+        {
+            if(Path.GetDirectoryName(Path.GetFullPath(path))!=Path.GetFullPath(parent)||!Guid.TryParseExact(Path.GetFileName(path),"N",out _))throw new InvalidDataException("Archive cleanup escaped its staging scope.");
+            if(Directory.Exists(path)){RejectAncestors(path);Directory.Delete(path,true);}
+        }
+        private static void RejectAncestors(string path)
+        {
+            for(string p=Path.GetFullPath(path);!string.IsNullOrEmpty(p);p=Path.GetDirectoryName(p))
+                if((Directory.Exists(p)||File.Exists(p))&&(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Linked archive store is not allowed.");
+        }
+        public void Dispose(){if(disposed)return;disposed=true;lifetime.Cancel();http.Dispose();}
+    }
+}

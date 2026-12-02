@@ -67,6 +67,7 @@ namespace AstralOath.Editor
         {
             public string profileId, packageName, entryAssembly, entryType;
             public string packageDirectory;
+            public string replayPackageDirectory;
             public string baselineId;
             public long contentVersion;
         }
@@ -639,12 +640,14 @@ namespace AstralOath.Editor
                     throw new BuildFailedException(result.ErrorInfo);
                 if (profile == CharacterLabBuildProfile.Foundation)
                     ArchivePackageSources(result.OutputPackageDirectory, packageVersion, Path.Combine(output, "sources"));
+                string replayDirectory=foundation?ReplayArchiveBuild.Build(bundleRoot,target,packageVersion,output,player.baselineId):null;
                 Debug.Log("ASTRAL_YOOASSET_PACKAGE " + result.OutputPackageDirectory);
                 return new PackageReceipt
                 {
                     profileId = profile.Id, packageName = profile.PackageName,
                     entryAssembly = config.entryAssembly, entryType = config.entryType,
                     packageDirectory = Path.GetRelativePath(output, result.OutputPackageDirectory).Replace('\\', '/'),
+                    replayPackageDirectory = replayDirectory,
                     baselineId = player.baselineId,
                     contentVersion = contentVersion
                 };
@@ -709,9 +712,9 @@ namespace AstralOath.Editor
             public string metaSha256;
         }
 
-        private static void ArchivePackageSources(string packageDirectory, string packageVersion, string snapshot)
+        internal static void ArchivePackageSources(string packageDirectory, string packageVersion, string snapshot,string packageName="Foundation",string indexName="package-sources.json")
         {
-            string reportPath = Path.Combine(packageDirectory, $"Foundation_{packageVersion}.report");
+            string reportPath = Path.Combine(packageDirectory, $"{packageName}_{packageVersion}.report");
             var report = BuildReport.Deserialize(File.ReadAllText(reportPath));
             var sources = new List<PackageSourceFile>();
             var packageAssets = report.BundleInfos.SelectMany(bundle => bundle.BundleContents)
@@ -739,8 +742,17 @@ namespace AstralOath.Editor
                     throw new BuildFailedException($"包资源的 .meta GUID 与构建报告不一致：{asset.AssetPath}");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                File.Copy(original, destination);
-                File.Copy(original + ".meta", destination + ".meta");
+                if(File.Exists(destination))
+                {
+                    if(HotUpdateBuildInputs.Hash(original)!=HotUpdateBuildInputs.Hash(destination)||
+                        HotUpdateBuildInputs.Hash(original+".meta")!=HotUpdateBuildInputs.Hash(destination+".meta"))
+                        throw new BuildFailedException("回放资源和主包使用了不同的冻结包来源："+asset.AssetPath);
+                }
+                else
+                {
+                    File.Copy(original, destination);
+                    File.Copy(original + ".meta", destination + ".meta");
+                }
                 sources.Add(new PackageSourceFile
                 {
                     path = asset.AssetPath,
@@ -750,7 +762,7 @@ namespace AstralOath.Editor
                 });
             }
 
-            WriteJson(Path.Combine(snapshot, "package-sources.json"), new PackageSourceArchive
+            WriteJson(Path.Combine(snapshot, indexName), new PackageSourceArchive
             {
                 reportSha256 = HotUpdateBuildInputs.Hash(reportPath),
                 files = sources.ToArray()

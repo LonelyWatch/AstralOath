@@ -31459,6 +31459,94 @@
     {
       "Name": "ZodiacStar3",
       "Source": "zodiac_star3"
+    },
+    {
+      "Name": "SkillPanelGradient",
+      "Source": "_gradient"
+    },
+    {
+      "Name": "SkillPanelRamp",
+      "Source": "_grow_s_white_2"
+    },
+    {
+      "Name": "SkillPanelEdge",
+      "Source": "line_crevice02"
+    },
+    {
+      "Name": "GrowthHeaderGlow",
+      "Source": "seasonpass_bg_deco"
+    },
+    {
+      "Name": "SetAttack",
+      "Source": "icon_set_att"
+    },
+    {
+      "Name": "SetDefense",
+      "Source": "icon_set_def"
+    },
+    {
+      "Name": "SetHealth",
+      "Source": "icon_set_max_hp"
+    },
+    {
+      "Name": "SetDestruction",
+      "Source": "icon_set_cri_dmg"
+    },
+    {
+      "Name": "SetHit",
+      "Source": "icon_set_acc"
+    },
+    {
+      "Name": "SetResistance",
+      "Source": "icon_set_res"
+    },
+    {
+      "Name": "SetLifesteal",
+      "Source": "icon_set_vampire"
+    },
+    {
+      "Name": "SetCounter",
+      "Source": "icon_set_counter"
+    },
+    {
+      "Name": "SetUnity",
+      "Source": "icon_set_coop"
+    },
+    {
+      "Name": "SetImmunity",
+      "Source": "icon_set_immune"
+    },
+    {
+      "Name": "SetRage",
+      "Source": "icon_set_rage"
+    },
+    {
+      "Name": "SetPenetration",
+      "Source": "icon_set_penetrate"
+    },
+    {
+      "Name": "SetRevenge",
+      "Source": "icon_set_revenge"
+    },
+    {
+      "Name": "SetInjury",
+      "Source": "icon_set_scar"
+    },
+    {
+      "Name": "SetProtection",
+      "Source": "icon_set_shield"
+    },
+    {
+      "Name": "SetTorrent",
+      "Source": "icon_set_torrent"
+    },
+    {
+      "Name": "SetRiposte",
+      "Source": "icon_set_riposte"
+    },
+    {
+      "Name": "SetRevenant",
+      "Source": "icon_set_revenant"
     }
   ]
 }

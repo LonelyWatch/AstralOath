@@ -124,6 +124,7 @@ namespace AstralOath.Client.Home
             Listen(Get<GameButton>("confirm"), () => { if (!busy && targetId != null) _ = SubmitAsync(scope.Token); });
             BindSingleSlot(scope);
             BindEquipmentEnhancement(scope);
+            BindEquipmentReview(scope);
             BindManagementFilters(scope);
             api.RemoteInventoryChanged += OnRemoteInventory;
             scope.Add(() =>
@@ -142,6 +143,7 @@ namespace AstralOath.Client.Home
             if (snapshot != null && incoming.version <= snapshot.version) return;
             AcceptSnapshot(incoming);
             CloseEquipmentEnhancement();
+            CloseEquipmentReview();
             loadFailed = false;
             changed();
             if (busy || !ui.gameObject.activeInHierarchy) return;
@@ -260,9 +262,10 @@ namespace AstralOath.Client.Home
             Refresh();
         }
 
-        internal void Hide() { CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
+        internal void Hide() { CloseEquipmentReview(); CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
         internal bool Back()
         {
+            if (CloseEquipmentReview()) return true;
             if (CloseEquipmentEnhancement()) return true;
             if (!ui.gameObject.activeInHierarchy) return false;
             if (panels.IsOpen(Get<GameObject>("dialog"))) { if (!busy) CloseDialog(); return true; }
@@ -348,6 +351,7 @@ namespace AstralOath.Client.Home
                 bagPane.Require<GameText>("sortLabel").text = L("sortItemLevel") + (orderByLevelAscending ? " ↑" : " ↓");
             }
             var visible = filtered.ToArray();
+            SetEquipmentReviewItems(visible);
             selected = visible.FirstOrDefault(row => row.instanceId == selected?.instanceId) ?? (picker ? null : visible.FirstOrDefault());
             Clear(cards);
             itemCards.Clear();

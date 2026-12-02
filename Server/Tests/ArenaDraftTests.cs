@@ -20,9 +20,9 @@ public sealed class ArenaDraftTests
         await DatabaseMigrator.ApplyAsync(connection, ct);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = Configure(source, connection);
-        using var host = factory.CreateClient();
-        using var guest = factory.CreateClient();
-        using var spectator = factory.CreateClient();
+        using var host = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
+        using var spectator = factory.CreateBattleClient();
         await Login(host, "测试主办");
         await Login(guest, "测试对手");
         await Login(spectator, "测试观众");
@@ -162,7 +162,7 @@ public sealed class ArenaDraftTests
             Assert.Equal(0, accepted.GetProperty("status").GetInt32());
 
             await using var restart = Configure(source, connection);
-            using var resumed = restart.CreateClient();
+            using var resumed = restart.CreateBattleClient();
             resumed.DefaultRequestHeaders.Authorization = (hostTurn ? host : guest).DefaultRequestHeaders.Authorization;
             var snapshot = (await Read(resumed, battlePath)).GetProperty("snapshot");
             Assert.Equal(1UL, snapshot.GetProperty("lastCommandSequence").GetUInt64());
@@ -246,9 +246,9 @@ public sealed class ArenaDraftTests
         await DatabaseMigrator.ApplyAsync(connection, ct);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = Configure(source, connection);
-        using var host = factory.CreateClient();
-        using var guest = factory.CreateClient();
-        using var outsider = factory.CreateClient();
+        using var host = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
+        using var outsider = factory.CreateBattleClient();
 
         await Login(host, "设置房主");
         await Login(guest, "设置对手");
@@ -357,7 +357,7 @@ public sealed class ArenaDraftTests
 
     private static WebApplicationFactory<Program> Configure(WebApplicationFactory<Program> factory, string connection) =>
         factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development").ConfigureAppConfiguration((_, config) =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = connection })));
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
     private static string Api(string route) => "/api/arena/" + route;
     private static int Version(JsonElement snapshot) => snapshot.GetProperty("version").GetInt32();
     private static string? Phase(JsonElement snapshot) => snapshot.GetProperty("phase").GetString();

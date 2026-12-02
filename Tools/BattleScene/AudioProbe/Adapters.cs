@@ -16,6 +16,20 @@ namespace UnityEngine
             new JsonSerializerOptions { IncludeFields = true });
     }
     public static class Debug { public static void LogWarning(string value) => Console.WriteLine(value); }
+    public enum RuntimeInitializeLoadType { SubsystemRegistration }
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute
+    {
+        public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType type) { }
+    }
+    public static class Resources
+    {
+        public static string ProjectRoot;
+        public static T Load<T>(string address) where T : Object => address == "SourceKeys"
+            ? new TextAsset(File.ReadAllBytes(Path.Combine(ProjectRoot,
+                "Assets/Game/Common/Resources/SourceKeys.json")), address) as T : null;
+        public static void UnloadAsset(Object asset) { }
+    }
 }
 namespace UnityEngine.Scripting { [AttributeUsage(AttributeTargets.Class)] public sealed class PreserveAttribute : Attribute {} }
 namespace AOT { [AttributeUsage(AttributeTargets.Method)] public sealed class MonoPInvokeCallbackAttribute : Attribute { public MonoPInvokeCallbackAttribute(Type type) {} } }

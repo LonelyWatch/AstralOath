@@ -5,10 +5,11 @@ param(
     [Parameter(Mandatory)][ValidateSet('Prepare','Verify','Archive')][string]$Action,
     [Parameter(Mandatory)][string]$Repository,
     [Parameter(Mandatory)][string]$BuildRoot,
+    [string]$ContentBuildRoot,
     [Parameter(Mandatory)][string]$SignedRelease,
     [Parameter(Mandatory)][string]$BackendPublish,
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{32}$')][string]$BaselineId,
-    [string]$TrialRoot,[string]$ArchivePath
+    [string]$TrialRoot,[string]$ArchivePath,[string]$OldCompatibilityProof
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'TrialCoreR60.ps1')
@@ -22,51 +23,34 @@ $build=(Resolve-Path -LiteralPath $BuildRoot).Path
 $signed=(Resolve-Path -LiteralPath $SignedRelease).Path
 $publish=(Resolve-Path -LiteralPath $BackendPublish).Path
 foreach($sourceRoot in @($build,$signed,$publish)){Assert-R60NoReparse $sourceRoot}
-if((Split-Path -Leaf $build) -cnotmatch '^player-v60-([0-9a-f]{32})$'){throw 'Use the actual completed full-player v60 build directory, not a hot build or R52 client.'}
-$buildId=$Matches[1]
-$package=Read-R60Json (Join-Path $build 'package.complete.json')
-$archive=Read-R60Json (Join-Path $build 'baseline.complete.json')
-$baseline=Read-R60Json (Join-Path $build 'player-baseline.json')
+$inputs=Get-R60BuildInputs $build $ContentBuildRoot $BaselineId
+$build=$inputs.MotherRoot;$content=$inputs.ContentRoot;$buildId=$inputs.BuildId
+$package=$inputs.ContentPackage;$archive=$inputs.Archive;$baseline=$inputs.Player
 $old=Read-R60Json (Join-Path $repo '.artifacts/windows-r59/local/trial-identity.json')
-if($package.packageName -cne 'Foundation' -or $package.contentVersion -ne 60 -or $package.baselineId -cne $BaselineId -or
-   $package.packageDirectory -cne 'bundles/StandaloneWindows64/Foundation/foundation-60' -or
-   $archive.packageName -cne 'Foundation' -or $archive.variant -cne 'Win64' -or !$archive.development -or $archive.contentVersion -ne 60 -or
-   $archive.player.baselineId -cne $BaselineId -or $archive.player.appVersion -cne $baseline.appVersion -or
-   $archive.player.platform -cne $baseline.platform -or $archive.player.architecture -cne $baseline.architecture -or
-   $archive.player.requiresDownloadedContent -ne $baseline.requiresDownloadedContent -or $archive.player.contentVersion -ne $baseline.contentVersion -or
-   $baseline.baselineId -cne $BaselineId -or $old.baselineId -ceq $BaselineId -or
-   $baseline.appVersion -cne '0.1.29' -or $baseline.platform -cne 'StandaloneWindows64' -or $baseline.architecture -cne 'x64' -or
-   !$baseline.requiresDownloadedContent -or $baseline.contentVersion -ne 0 -or $old.version -ne 59){throw 'New mother, completed receipts, platform or source R59 identity mismatch.'}
-
-$snapshot=Join-Path $build 'sources/Assets/Game/HotUpdate/Generated'
-$code=Read-R60Json (Join-Path $snapshot 'manifest.json')
-if($code.baselineId -cne $BaselineId -or $code.platform -cne $baseline.platform -or $code.architecture -cne $baseline.architecture -or
-   $code.entryAssembly -cne $package.entryAssembly -or $code.entryType -cne $package.entryType){throw 'Code snapshot belongs to another baseline or entry.'}
-foreach($kind in @('hot','aot')) {
-    $rows=if($kind -ceq 'hot'){@($code.assemblies)}else{@($code.aotMetadata)}
-    foreach($row in $rows) {
-        if($row.name -cnotmatch '^[A-Za-z0-9_.-]+$' -or $row.sha256 -cnotmatch '^[0-9a-f]{64}$'){throw 'Invalid code archive member.'}
-        $file=Join-Path $snapshot ($kind+'/'+$row.name+'.bytes')
-        if((Get-Item -LiteralPath $file).Length -ne $row.size -or (Get-R60Hash $file) -cne $row.sha256){throw 'Code source snapshot hash mismatch.'}
-    }
-}
-foreach($row in @($archive.strippedAssemblies)+@($archive.metadataAssemblies)) {
-    if($row.name -cnotmatch '^[A-Za-z0-9_.-]+$'){throw 'Invalid AOT archive member.'}
-    $file=Join-Path $build ('stripped-aot/'+$row.name+'.dll')
-    if((Get-Item -LiteralPath $file).Length -ne $row.size -or (Get-R60Hash $file) -cne $row.sha256){throw 'New mother stripped-AOT archive mismatch.'}
-}
+$expectedJournal=@(Get-R60ExpectedJournal $repo)
+$originalTables=@(Get-R60OriginalTables $repo)
+if(!$OldCompatibilityProof){$OldCompatibilityProof=Join-Path $repo '.artifacts/hero-ui-followup/R60SchemaReview/OldCompatibility.json'}
+Assert-R60OldCompatibility (Read-R60Json $OldCompatibilityProof) $old.backendSha256 $expectedJournal
+if($old.baselineId -ceq $BaselineId -or $old.version -ne 59){throw 'The actual new mother must differ from the distributed R59 baseline.'}
+$snapshot=$inputs.Snapshot
 $manifest=Assert-R60Release $signed $build
-$sourcePackage=Join-Path $build $package.packageDirectory
+Assert-R60PresentationIdentity $signed $buildId $BaselineId
+$sourcePackage=Join-Path $content $package.packageDirectory
+$replayPackage=Join-Path $content $package.replayPackageDirectory
 foreach($row in $manifest.files) {
-    $leaf=$row.path.Substring('yooasset/Foundation/'.Length)
-    $source=Join-Path $sourcePackage $leaf
-    if((Get-Item -LiteralPath $source).Length -ne $row.size -or (Get-R60Hash $source) -cne $row.sha256){throw 'Signed resource differs from the same completed v60 build.'}
+    # Identity is generated by the signer from the frozen build receipt and has
+    # just been checked against those exact values; it has no build-output file.
+    if($row.path -ceq 'ReplayIdentity.json'){continue}
+    if($row.path.StartsWith('yooasset/Foundation/',[StringComparison]::Ordinal)){$source=Join-Path $sourcePackage $row.path.Substring('yooasset/Foundation/'.Length)}
+    elseif($row.path.StartsWith('yooasset/ReplayArchive/',[StringComparison]::Ordinal)){$source=Join-Path $replayPackage $row.path.Substring('yooasset/ReplayArchive/'.Length)}
+    else{throw 'Unknown signed payload namespace.'}
+    if((Get-Item -LiteralPath $source).Length -ne $row.size -or (Get-R60Hash $source) -cne $row.sha256){throw 'Signed resource differs from the same completed current v60 content build.'}
 }
 
 $runtimeNames=@('AstralOath.exe','GameAssembly.dll','UnityCrashHandler64.exe','UnityPlayer.dll','baselib.dll','player-baseline.json','AstralOath_Data')
 if(Test-Path -LiteralPath (Join-Path $build 'WinPixEventRuntime.dll')){$runtimeNames+='WinPixEventRuntime.dll'}
 foreach($top in Get-ChildItem -LiteralPath $build -Force) {
-    $nonShipping=if($top.PSIsContainer){$top.Name -cin @('bundles','sources','stripped-aot','embedded') -or $top.Name.EndsWith('_BackUpThisFolder_ButDontShipItWithYourGame',[StringComparison]::Ordinal)}else{$top.Name -cin @('package.complete.json','baseline.complete.json') -or $top.Extension -ceq '.pdb'}
+    $nonShipping=if($top.PSIsContainer){$top.Name -cin @('bundles','sources','stripped-aot','embedded','AstralOath_BurstDebugInformation_DoNotShip') -or $top.Name.EndsWith('_BackUpThisFolder_ButDontShipItWithYourGame',[StringComparison]::Ordinal)}else{$top.Name -cin @('package.complete.json','baseline.complete.json') -or $top.Extension -ceq '.pdb'}
     if($top.Name -cnotin $runtimeNames -and !$nonShipping){throw "Unclassified new mother root member: $($top.Name). Review the runtime layout before packing."}
 }
 $clientRows=@(foreach($required in $runtimeNames) {
@@ -96,11 +80,14 @@ if($Action -eq 'Prepare') {
         @{path='manifest.sig';size=(Get-Item (Join-Path $signed 'manifest.sig')).Length;sha256=Get-R60Hash (Join-Path $signed 'manifest.sig')})+@($manifest.files)
     Copy-R60Files $signed (Join-Path $stage 'release') $releaseRows
     [void][IO.Directory]::CreateDirectory((Join-Path $stage 'local/proofs'))
-    foreach($name in @('baseline.complete.json','package.complete.json')){[IO.File]::Copy((Join-Path $build $name),(Join-Path $stage ('local/proofs/'+$name)))}
-    [IO.File]::Copy((Join-Path $snapshot 'manifest.json'),(Join-Path $stage 'local/proofs/code-manifest.json'))
+    Write-R60BuildProofs $stage $inputs
+    [IO.File]::Copy($OldCompatibilityProof,(Join-Path $stage 'local/proofs/OldCompatibility.json'))
     foreach($pair in @(@('TrialCoreR60.ps1','TrialCoreR60.ps1'),@('StartTrialR60.ps1','Start-R60IsolatedTrial.ps1'),@('EntryTrialR60.ps1','EntryTrialR60.ps1'))) {
         [IO.File]::Copy((Join-Path $PSScriptRoot $pair[0]),(Join-Path $stage ('local/'+$pair[1])))
     }
+    [IO.File]::Copy((Join-Path $PSScriptRoot 'ArchiveFeed.py'),(Join-Path $stage 'local/ArchiveFeed.py'))
+    $feedTrust=Get-R60Trust (Join-Path $stage 'client')
+    Write-R60Json (Join-Path $stage 'local/FeedTrust.json') ([ordered]@{modulus=$feedTrust.modulus;exponent=$feedTrust.exponent})
     $cmd=@'
 @echo off
 setlocal
@@ -114,16 +101,19 @@ if errorlevel 1 (
 exit /b 0
 '@
     [IO.File]::WriteAllText((Join-Path $stage '独立试玩.cmd'),$cmd,[Text.UTF8Encoding]::new($false))
-    [IO.File]::WriteAllText((Join-Path $stage 'local/试玩说明.md'),"R60 / 0.1.29; baseline $BaselineId; build $buildId.`nUse the existing main player database via 7852 and signed feed 5392. Workspace toolchain/R38 existing-engine helpers are prerequisites. No database is included in this archive.`n",[Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path $stage 'local/试玩说明.md'),"R60 / 0.2.0; baseline $BaselineId; build $buildId.`nUse the existing main player database via 7852 and signed feed 5392. Workspace toolchain/R38 existing-engine helpers are prerequisites. No database is included in this archive.`n",[Text.UTF8Encoding]::new($false))
     $dependencies=@(foreach($logical in @('Tools/Naming/NonCsRewrite.ps1','Tools/ProjectEnvironment.ps1','Tools/LocalPlay/LocalUpgrade.Process.ps1','Tools/LocalPlay/R53Upgrade.Data.ps1','Tools/LocalPlay/MySqlProcessIdentity.ps1',
         '.artifacts/windows-r38/server/Cutover.Common.ps1','.artifacts/windows-r38/server/Runtime.Common.ps1','.artifacts/windows-r38/server/DetachedHostLauncher.cs','.artifacts/windows-r38/server/cutover-manifest.json','.artifacts/windows-r38/server/development.json',
         '.tools/dotnet/dotnet.exe','.tools/python/cpython-3.12.12-windows-x86_64-none/python.exe')) {
         $physical=Resolve-NamePath -Path (Join-Path $repo $logical)
         @{path=$logical;sha256=Get-R60Hash $physical}
     })
-    $pin=[ordered]@{formatVersion=2;version=60;appVersion='0.1.29';baselineId=$BaselineId;buildId=$buildId;realmId='undying-memory';gameUrl='http://127.0.0.1:7852';feedUrl='http://127.0.0.1:5392';
+    $pin=[ordered]@{formatVersion=4;version=60;sourceSchemaVersion=37;schemaVersion=38;expectedJournal=$expectedJournal;originalTables=$originalTables;appVersion='0.2.0';baselineId=$BaselineId;buildId=$buildId;
+        motherBuildId=$inputs.MotherBuildId;motherContentVersion=$inputs.MotherContentVersion;separateContentBuild=$inputs.SeparateContentBuild;
+        realmId='undying-memory';gameUrl='http://127.0.0.1:7852';feedUrl='http://127.0.0.1:5392';
         backendSha256=Get-R60Hash (Join-Path $stage 'backend/AstralOath.Server.dll');sharedSha256=Get-R60Hash (Join-Path $stage 'backend/AstralOath.Shared.dll');battleSha256=Get-R60Hash (Join-Path $stage 'backend/AstralOath.Battle.dll');
-        manifestSha256=Get-R60Hash (Join-Path $stage 'release/manifest.json');signatureSha256=Get-R60Hash (Join-Path $stage 'release/manifest.sig');dependencies=$dependencies;files=@(Get-R60Tree $stage)}
+        manifestSha256=Get-R60Hash (Join-Path $stage 'release/manifest.json');signatureSha256=Get-R60Hash (Join-Path $stage 'release/manifest.sig');
+        feedScriptSha256=Get-R60Hash (Join-Path $stage 'local/ArchiveFeed.py');feedTrustSha256=Get-R60Hash (Join-Path $stage 'local/FeedTrust.json');dependencies=$dependencies;files=@(Get-R60Tree $stage)}
     $pin | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $stage 'local/trial-identity.json') -Encoding utf8
     $null=Assert-R60Package $stage $repo
     [IO.Directory]::Move($stage,$trial)

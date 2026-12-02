@@ -1,5 +1,7 @@
 # BattleScene
 
+新增只读 `BattleReplayData` / `ReplayBattleSession` / `ReplayClock` 和 `ReplayBar`。磁带严格检查保存版本、事件序列、首尾状态与资源档案ID，按服务端记录等待播放；暂停与显式等待快进不改变权威数据、不发送实战command或奖励请求。实际Editor合同通过，历史资源独立包、真实双模式整场/音画与Player仍待核验，不能称已交付。[本轮状态](../../../../Docs/Delivery/EntryUiReview.md)
+
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 
 ## 2026-12-01 HUD 等级与通用技能提示

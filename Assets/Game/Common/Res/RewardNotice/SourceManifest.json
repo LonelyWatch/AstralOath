@@ -1,0 +1,17 @@
+{
+  "source": "img/renew_popup_bg_2_alpha.png",
+  "sourceSha256": "5a6f560c1e9ca90bc466fa88b11ae1e4fc140e3da678e31fb2aef481186e8c20",
+  "layout": "wnd/friend_calculate.csb",
+  "capInsets": [
+    0,
+    30,
+    256,
+    350
+  ],
+  "border": [
+    0,
+    30,
+    0,
+    30
+  ]
+}

@@ -190,6 +190,7 @@ namespace AstralOath.Editor
             Cover(page,"Night sky",RosterArt("base_unit_blue"));
             var bg=page.GetComponentInChildren<Image>();
             bg.raycastTarget=true;
+            BuildGrowthSourceVignettes(page);
             rows.Add(("page",page.gameObject));
             void Obj(string key,RectTransform rect)=>rows.Add((key,rect.gameObject));
             GameText Label(RectTransform parent,string key,float x,float y,float w,float h,float size,
@@ -230,22 +231,13 @@ namespace AstralOath.Editor
                 -260f/1280f,1f-188.71f/720f,1800f/1280f,188.71f/720f);
             footShade.rectTransform.localScale=new Vector3(1,-1,1);
             footShade.color=new Color(1,1,1,204f/255f);
+            SourceOverlay.Apply(footShade);
             var level=Area(page,"Level and promotion",0,.09f,1,.91f);
             Obj("training",level);
             rows.Add(("trainingControls",level.gameObject.AddComponent<CanvasGroup>()));
             // At half-resolution the footage is 1232 x 600. Keep both stat columns anchored
             // to the left edge at every aspect ratio, sharing the CSB's 720-unit height.
             var statPanel=BagArea(level,"Growth comparison",0,0,380,655);
-            // The shared hero-detail stage keeps this source vignette beneath the unit_up
-            // controls (hero_detail_base/_grow_s: center X=136, 20x37.25 by 113x3.53).
-            var sideVignette=Picture(statPanel,"Training left vignette",RosterArt("SourceShadows/_grow_s"),0,0,0,0);
-            var shadeRect=sideVignette.rectTransform;
-            shadeRect.anchorMin=shadeRect.anchorMax=new Vector2(0,.50f);
-            shadeRect.pivot=new Vector2(.5f,.5f);
-            shadeRect.sizeDelta=new Vector2(745f,399f)*BagDesignScale;
-            shadeRect.anchoredPosition=new Vector2(136f*BagDesignScale,0);
-            shadeRect.localRotation=Quaternion.Euler(0,0,90);
-            sideVignette.color=new Color(1f,1f,1f,.54f);
             var increaseArt=InventoryArt("Equipment/Management/cm_icon_etcarrow");
             var orange=new Color32(255,141,15,255);
             var statInk=new Color32(181,183,186,255);
@@ -418,7 +410,24 @@ namespace AstralOath.Editor
             skillColumn.anchorMin=new Vector2(1,0);
             skillColumn.anchorMax=Vector2.one;
             skillColumn.sizeDelta=new Vector2(skillColumn.sizeDelta.x,0);
-            Paint(Area(skillColumn,"Skill description backing",.224f,0,.776f,1),null,Black(.75f));
+            // unit_skill_renewal RIGHT sits 30 units inside the viewport's right edge.
+            // Keep the source ramps behind the controls; their alpha is painted artwork.
+            const float sourceColumnWidth=518.4f;
+            Image SkillBacking(string name,string sprite,float x,float width,float height,Color32 tint)
+            {
+                var image=Picture(skillColumn,name,GrowthArt(sprite),
+                    (sourceColumnWidth+x)/sourceColumnWidth,1-height/655f,width/sourceColumnWidth,height/655f);
+                image.color=tint;
+                return image;
+            }
+            var skillGradient=SkillBacking("SkillGradient","SkillPanelGradient",-403,450,654,new Color32(0,0,0,76));
+            SourceOverlay.Apply(skillGradient);
+            var skillBacking=SkillBacking("SkillBackdrop","SkillPanelRamp",-403,400,655,new Color32(8,14,23,153));
+            SourceOverlay.Apply(skillBacking);
+            skillBacking.type=Image.Type.Sliced;
+            skillBacking.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            var skillEdge=SkillBacking("SkillEdge","SkillPanelEdge",-404,1,655,new Color32(255,255,255,127));
+            skillEdge.rectTransform.localScale=new Vector3(-1,1,1);
 
             BuildHeroSkillButton();
             const string hudArt="Assets/Game/Modules/BattleScene/Res/Textures/Hud/";
@@ -471,7 +480,8 @@ namespace AstralOath.Editor
             rows.Add(("skillDetails",details));
             Picture((RectTransform)details.transform,"Switch",GrowthArt("change_icon"),.17f,.21f,.66f,.56f,true)
                 .color=new Color32(184,183,184,255);
-            var skillGold=AssetDatabase.FindAssets("token_gold t:Sprite").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Sprite>).FirstOrDefault();
+            var skillGold=FindRewardIcon("token_gold");
+            if(!skillGold)throw new System.InvalidOperationException("Missing original skill cost gold icon.");
             for(int i=0;i<7;i++)
             {
                 var cost=Area(skillColumn,"Enhancement cost "+(i+1),.248f,.19f+i*.08f,.74f,.076f);
@@ -570,22 +580,16 @@ namespace AstralOath.Editor
             rows.Add(("closeResult",dismiss));
             const float stripHeight=491f/720f;
             const float stripTop=(1f-stripHeight)*.5f;
-            Paint(Area(result,"Midnight underlay",0,stripTop,1,stripHeight),null,new Color32(9,18,31,244));
-            var strip=Paint(Area(result,"Result strip",0,stripTop,1,stripHeight),
-                Art("Draft/renew_popup_bg_2_alpha"),Color.white,false,true);
-            strip.pixelsPerUnitMultiplier=1f/1.5f;
-            // Only the outer eight texels contain the translucent white rules.
-            // In a Linear canvas they composite much brighter than the source. Keep the blue body at full strength.
-            foreach (bool topEdge in new[]{true,false})
-            {
-                var edge=Area(strip.rectTransform,topEdge?"Upper rim tone":"Lower rim tone",0,0,1,0);
-                edge.anchorMin=new Vector2(0,topEdge?1:0);
-                edge.anchorMax=new Vector2(1,topEdge?1:0);
-                edge.pivot=new Vector2(.5f,topEdge?1:0);
-                edge.sizeDelta=new Vector2(0,9f*1.5f);
-                edge.anchoredPosition=Vector2.zero;
-                Paint(edge,null,new Color(0,0,0,PlayerSettings.colorSpace==ColorSpace.Linear?.816f:0));
-            }
+            var strip=Paint(Area(result,"Result strip",0,stripTop,1,stripHeight),null,Color.white,false,true);
+            ResultBannerArt.Apply(strip);
+            // dlg_promote_levelup/content/clipping_deco: the second original
+            // 491-unit banner (alpha242, shifted down1) is clipped to y9..482.
+            var inset=Area(strip.rectTransform,"SourceInset",0,9f/491f,1,473f/491f);
+            inset.gameObject.AddComponent<RectMask2D>();
+            var inner=Paint(Area(inset,"InsetBanner",0,0,1,1),null,Color.white,false,true);
+            inner.rectTransform.offsetMin=new Vector2(0,-10*ResultBannerArt.SourceScale);
+            inner.rectTransform.offsetMax=new Vector2(0,8*ResultBannerArt.SourceScale);
+            ResultBannerArt.Apply(inner,242);
             var deco=Picture(result,"Portrait stars",GrowthArt("dlg_promote_deco1"),.0f,.18f,.32f,.65f);
             deco.color=new Color32(255,255,255,125);
             var corner=Picture(result,"Bottom stars",GrowthArt("renew_glow_quick_deco_2"),.58f,.51f,.405f,.30f);
@@ -612,6 +616,23 @@ namespace AstralOath.Editor
             resultRank.richText=true;
             resultRank.fontStyle=FontStyles.Bold;
             resultRank.characterSpacing=-4;
+            // dlg_promote_levelup/n_bonus_stat0: retain the original .8 scale,
+            // two 43x30 prefix sprites and one bitmap text per level. A single
+            // proportional "Lv.14 > Lv.17" label shifts both source positions.
+            var levelArt=Area(result,"ResultLevelArt",0,0,1,1);
+            Obj("resultLevelArt",levelArt);
+            const float levelTop=296.5f/720f;
+            foreach(var entry in new[]{("resultLevelBefore",650f),("resultLevelAfter",746f)})
+            {
+                Picture(levelArt,entry.Item1+"Tag",InventoryArt("Catalog/hero_lv_artiskill"),
+                    entry.Item2/1280f,levelTop,43*.8f/1280f,24f/720f,true);
+                BitmapNumeralLabel(Label(levelArt,entry.Item1,(entry.Item2+43*.8f)/1280f,
+                    levelTop,64f/1280f,24f/720f,36,TextAlignmentOptions.MidlineLeft,Color.white),HeroLevelBitmapDigits(),10);
+            }
+            Picture(levelArt,"ResultLevelArrow",Art("cm_icon_etcarrow2"),
+                (731f-15*.51f*.5f)/1280f,(720f-412.5f-24*.51f*.5f)/720f,
+                15*.51f/1280f,24*.51f/720f,true).color=new Color32(255,120,0,255);
+            levelArt.gameObject.SetActive(false);
             var gainColor=new Color32(197,143,66,255);
             var gainSprite=RosterArt("cm_icon_etccompu");
             Icon(result,"resultRankArrow",.630f,.412f,.009f,.025f,gainSprite);
@@ -697,6 +718,38 @@ namespace AstralOath.Editor
             outer.Add(("growth",host.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);result.gameObject.SetActive(false);modal.gameObject.SetActive(false);
         }
+        private static void BuildGrowthSourceVignettes(RectTransform page)
+        {
+            // These are background layers. The portrait, circle and original feet-only
+            // foreground are created afterwards, so actor mesh brightness stays native.
+            var backdrop=Area(page,"SourceVignettes",0,0,1,1);
+            RectTransform NativeStage(string name,bool right)
+            {
+                var stage=Area(backdrop,name,0,0,1,1);
+                stage.anchorMin=new Vector2(right?1:0,0);
+                stage.anchorMax=new Vector2(right?1:0,1);
+                stage.pivot=new Vector2(right?1:0,.5f);
+                stage.sizeDelta=new Vector2(1280*HomeDesignScale,0);
+                var fit=stage.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;
+                fit.aspectRatio=1280f/720f;
+                return stage;
+            }
+            // hero_detail_base/_grow_s: size20x113, scale(37.25,-3.53), rotation90.
+            var left=Picture(NativeStage("LeftNativeStage",false),"LeftSourceShade",Art("_grow_s"),
+                (135.997f-745f*.5f)/1280f,(360f-398.89f*.5f)/720f,745f/1280f,398.89f/720f);
+            left.rectTransform.localScale=new Vector3(1,-1,1);
+            left.rectTransform.localRotation=Quaternion.Euler(0,0,-90);
+            left.color=new Color32(255,255,255,178);
+            SourceOverlay.Apply(left);
+            // top_bar/glow_r: top-right overhang280, scale(-1.8,1.5), alpha191.
+            var header=Picture(NativeStage("HeaderNativeStage",true),"GrowthHeaderGlow",GrowthArt("GrowthHeaderGlow"),
+                192f/1280f,-.63f/720f,1368f/1280f,120f/720f);
+            header.rectTransform.localScale=new Vector3(-1,1,1);
+            header.color=new Color32(19,27,40,191);
+            SourceOverlay.Apply(header);
+        }
+
         private static Material SourceBackdropMaterial()
         {
             const string path="Assets/Game/Common/Res/Materials/SourceBackdrop.mat";

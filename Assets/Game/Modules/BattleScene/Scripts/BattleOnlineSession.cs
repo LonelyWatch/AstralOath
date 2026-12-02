@@ -11,13 +11,14 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Shared.Battle;
+using AstralOath.Client.Core;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace AstralOath.Client.BattleScene
 {
-    internal enum OnlineBattleMode { MockArena, Tower, ArtifactTrial }
+    internal enum OnlineBattleMode { MockArena, Tower, ArtifactTrial, Replay }
 
     internal sealed class BattleOnlineSession : IDisposable
     {
@@ -39,8 +40,12 @@ namespace AstralOath.Client.BattleScene
         private readonly Uri url;
         private readonly HttpClient http;
         private readonly string battleId, contentHash, battleContentHash, bearer;
+        private readonly string presentationArchiveId;
         private readonly bool localIsHost;
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
+        private ReplayBattleSession replay;
+        internal bool IsReplay => replay != null;
+        internal ReplayBattleSession Replay => replay;
         private Dictionary<string, BattleCatalogData.HeroRow> heroes;
         private Task<Update> request;
         private Update openingActions;
@@ -59,17 +64,23 @@ namespace AstralOath.Client.BattleScene
         internal BattleTurnClockView Clock { get; private set; }
         internal double ClockElapsed => Math.Max(0d, Time.realtimeSinceStartupAsDouble - clockSampleTime);
         internal OnlineBattleMode Mode { get; }
-        internal bool CanSubmit => Healthy && !Terminated && !Submitting && openingActions == null && Snapshot?.Outcome == BattleOutcome.InProgress &&
+        internal OnlineBattleMode PresentationMode=>IsReplay?(replay.Data.IsTower?OnlineBattleMode.Tower:OnlineBattleMode.MockArena):Mode;
+        internal bool CanSubmit => !IsReplay && Healthy && !Terminated && !Submitting && openingActions == null && Snapshot?.Outcome == BattleOutcome.InProgress &&
             Snapshot.GetUnit(Snapshot.CurrentActorId)?.Slot.Side == BattleSide.Ally;
 
         internal BattleOnlineSession(Uri endpoint, string roomId, string battleId, string contentHash,
             string bearer, bool localIsHost, OnlineBattleMode mode, string battleContentHash)
+            : this(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash, null) { }
+
+        internal BattleOnlineSession(Uri endpoint, string roomId, string battleId, string contentHash,
+            string bearer, bool localIsHost, OnlineBattleMode mode, string battleContentHash, CurrentPresentation presentation)
         {
             if (endpoint == null || !endpoint.IsAbsoluteUri) throw new ArgumentException("Invalid battle endpoint.");
             if (string.IsNullOrWhiteSpace(roomId) || string.IsNullOrWhiteSpace(battleId) ||
                 string.IsNullOrWhiteSpace(contentHash) || string.IsNullOrWhiteSpace(bearer))
                 throw new ArgumentException("Battle invitation is incomplete.");
             Mode = mode;
+            presentationArchiveId = presentation?.ArchiveId ?? "";
             this.battleContentHash = battleContentHash ?? contentHash;
             string room = Uri.EscapeDataString(roomId);
             string route = mode switch
@@ -77,6 +88,7 @@ namespace AstralOath.Client.BattleScene
                 OnlineBattleMode.MockArena => "/api/arena/rooms/" + room + "/battle",
                 OnlineBattleMode.Tower => "/api/arena/tower/battles/" + room,
                 OnlineBattleMode.ArtifactTrial => "/api/battle-preview/rooms/" + room,
+                OnlineBattleMode.Replay => "/readonly-replay",
                 _ => throw new ArgumentOutOfRangeException(nameof(mode))
             };
             url = new Uri(endpoint, route);
@@ -87,8 +99,13 @@ namespace AstralOath.Client.BattleScene
             http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = !endpoint.IsLoopback });
         }
 
+        internal static BattleOnlineSession ForReplay(BattleReplayData data)=>new BattleOnlineSession(
+            new Uri("http://replay.invalid"),data.BattleId,data.BattleId,data.ContentHash,"readonly",true,OnlineBattleMode.Replay,data.CatalogHash)
+            {replay=new ReplayBattleSession(data)};
+
         internal async Task<(JObject Payload, double SentAt, double ReceivedAt)> FetchOpeningAsync(CancellationToken token)
         {
+            if(IsReplay){token.ThrowIfCancellationRequested();return ((JObject)replay.Data.Frames[0]["update"],0,0);}
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
             return await FetchResponseAsync(null, 0, cancellation.Token);
         }
@@ -101,6 +118,13 @@ namespace AstralOath.Client.BattleScene
             if (!string.Equals(localHash, battleContentHash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Client and server battle data differ.");
             heroes = catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
+            if(IsReplay)
+            {
+                Snapshot=ReadSnapshot((JObject)replay.Data.Detail["initial"]);
+                OpeningArtifactEvents=((JArray)replay.Data.Frames[0]["update"]["events"]).OfType<JObject>().Select(ReadEvent)
+                    .Where(e=>e.Sequence<=Snapshot.LastEventSequence&&e.Kind==BattleFlowEventKind.ArtifactTriggered).ToArray();
+                return;
+            }
             var update = Decode(response, null, 0, false);
             if (Mode == OnlineBattleMode.Tower && !update.Reset && response.Payload["openingSnapshot"] is JObject initial)
             {
@@ -146,6 +170,20 @@ namespace AstralOath.Client.BattleScene
         internal Update Tick(bool canPoll, bool canReady = true)
         {
             if (disposed || Terminated) return null;
+            if(IsReplay)
+            {
+                try
+                {
+                    var payload=replay.Tick(Time.unscaledDeltaTime,canPoll,canReady);
+                    if(payload==null)return null;
+                    var update=Read(payload,true,Snapshot.LastEventSequence);
+                    if(update.Reset)throw new InvalidDataException("Invalid replay event tape.");
+                    Snapshot=update.Snapshot;
+                    return update;
+                }
+                catch(Exception error)when(error is InvalidDataException or JsonException or ArgumentException or InvalidOperationException)
+                {Healthy=false;Terminated=true;replay.Fail();return null;}
+            }
             if (openingActions != null)
             {
                 if (!canPoll) return null;
@@ -240,6 +278,7 @@ namespace AstralOath.Client.BattleScene
             if (command != null)
                 request.Content = new StringContent(command.ToString(Formatting.None), Encoding.UTF8, "application/json");
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
+            if (presentationArchiveId.Length != 0) request.Headers.TryAddWithoutValidation("X-Astral-Presentation", presentationArchiveId);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
 
             double sentAt = Time.realtimeSinceStartupAsDouble;
@@ -259,11 +298,13 @@ namespace AstralOath.Client.BattleScene
                     catch (JsonException) { }
                     if (!ready && command != null && (string)conflict?["code"] == "battle_presentation_pending")
                         throw new PresentationPendingException();
-                    if ((string)conflict?["code"] is "battle_content_mismatch" or "battle_changed")
+                    if ((string)conflict?["code"] is "battle_content_mismatch" or "battle_changed" or "battle_presentation_changed")
                         throw new InvalidDataException("The battle version changed.");
                     if ((string)conflict?["code"] == "battle_not_started")
                         throw new InvalidDataException("The battle was cancelled or the seated player's lease expired.");
                 }
+                if (response.StatusCode == HttpStatusCode.ServiceUnavailable && json.Contains("battle_presentation_unavailable"))
+                    throw new InvalidDataException("No signed battle presentation is deployed.");
                 if (!response.IsSuccessStatusCode)
                     throw new IOException("Battle service did not respond.");
                 double receivedAt = Time.realtimeSinceStartupAsDouble;
@@ -301,8 +342,9 @@ namespace AstralOath.Client.BattleScene
 
         private BattleSnapshot ReadSnapshot(JObject state)
         {
+            uint expectedRules=IsReplay?(uint)replay.Data.Detail["initial"]["rulesVersion"]:BattlePreviewFactory.RulesVersion;
             if (state == null || (string)state["battleId"] != battleId ||
-                (uint?)state["rulesVersion"] != BattlePreviewFactory.RulesVersion)
+                (uint?)state["rulesVersion"] != expectedRules)
                 throw new InvalidDataException("Battle identity or rules version changed.");
             if (state["units"] is not JArray rows || rows.Count < 2 || rows.Count > 8 ||
                 (Mode == OnlineBattleMode.MockArena && rows.Count != 8))
@@ -321,7 +363,7 @@ namespace AstralOath.Client.BattleScene
             var actor = (string)state["currentActorId"];
             if (outcome == BattleOutcome.InProgress && !units.Any(unit => unit.InstanceId == actor && unit.IsAlive))
                 throw new InvalidDataException("The current battle actor is unavailable.");
-            return BattlePresentationWire.Snapshot(battleId, BattlePreviewFactory.RulesVersion,
+            return BattlePresentationWire.Snapshot(battleId, expectedRules,
                 (ulong)state["lastCommandSequence"], (ulong)state["lastEventSequence"], (int)state["turnNumber"], actor, outcome,
                 (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units);
         }
@@ -429,6 +471,7 @@ namespace AstralOath.Client.BattleScene
             if (disposed) return;
             disposed = true;
             lifetime.Cancel();
+            replay?.Dispose();
             http.Dispose();
             lifetime.Dispose();
             Observe(request);

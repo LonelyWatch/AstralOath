@@ -1,5 +1,5 @@
 #requires -Version 7.4
-# R60 unchanged-schema local cutover; recovery and failure fixtures are documented in R60Trial.md.
+# R60 rehearsed schema37-to38 local cutover; recovery and failure fixtures are documented in R60Trial.md.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Preflight','Activate','Rollback')][string]$Mode,
@@ -26,12 +26,12 @@ foreach($path in @($entry,$recovery,$saved,$targetSaved,$stateFile)){Assert-R60N
 if($Mode -eq 'Rollback') {
     if(!(Get-Acl -LiteralPath $recovery).AreAccessRulesProtected){throw 'Recovery state directory is not protected.'}
     $state=Read-R60Json $stateFile
-    if($state.formatVersion -ne 2 -or $state.version -ne 60 -or $state.sourceVersion -ne 59){throw 'Unsupported or missing private R60 cutover state.'}
+    if($state.formatVersion -ne 3 -or $state.version -ne 60 -or $state.sourceVersion -ne 59){throw 'Unsupported or missing private R60 cutover state.'}
     $newPin=$state.target
-    if($newPin.version -ne 60 -or $newPin.appVersion -cne '0.1.29' -or $newPin.baselineId -cnotmatch '^[0-9a-f]{32}$' -or
+    if($state.schemaVersion -ne 38 -or $state.sourceSchemaVersion -ne 37 -or $newPin.schemaVersion -ne 38 -or $newPin.sourceSchemaVersion -ne 37 -or $newPin.version -ne 60 -or $newPin.appVersion -cne '0.2.0' -or $newPin.baselineId -cnotmatch '^[0-9a-f]{32}$' -or
        $newPin.buildId -cnotmatch '^[0-9a-f]{32}$' -or $newPin.realmId -cne 'undying-memory' -or
        $newPin.gameUrl -cne 'http://127.0.0.1:7852' -or $newPin.feedUrl -cne 'http://127.0.0.1:5392'){throw 'Private target metadata is invalid.'}
-    foreach($name in @('backendSha256','sharedSha256','battleSha256','manifestSha256','signatureSha256')){if($newPin.$name -cnotmatch '^[0-9a-f]{64}$'){throw 'Private target hashes are invalid.'}}
+    foreach($name in @('backendSha256','sharedSha256','battleSha256','manifestSha256','signatureSha256','feedScriptSha256','feedTrustSha256')){if($newPin.$name -cnotmatch '^[0-9a-f]{64}$'){throw 'Private target hashes are invalid.'}}
 } else {$newPin=Assert-R60Package $newRoot $repo}
 if($oldPin.version -ne 59 -or [version]$oldPin.appVersion -ge [version]$newPin.appVersion -or $oldPin.baselineId -ceq $newPin.baselineId){throw 'R60 must be a new application mother, following R59.'}
 
@@ -61,17 +61,6 @@ function Assert-R59Online {
 function Assert-R60NoClients {
     if(@(Get-Process -Name AstralOath -ErrorAction SilentlyContinue).Count){throw 'Close all game clients normally before changing admission, services or entry.'}
 }
-function Assert-R60Journal([string[]]$Rows) {
-    $scripts=@(Get-NameChildItem -LiteralPath (Resolve-NamePath -Path (Join-Path $repo 'Server/Host/Foundation/Migrations')) -Filter '*.sql' -File | Sort-Object Name)
-    # The reused R59 backup/rehearsal helper supports this precise source schema.
-    # Any future schema addition is a separate migration design, not an unchecked R60 branch.
-    if($Rows.Count -ne 37 -or $scripts.Count -ne 37){throw 'R60 draft requires the unchanged, verified R59 037 schema.'}
-    for($i=0;$i -lt $scripts.Count;$i++) {
-        $text=[IO.File]::ReadAllText($scripts[$i].FullName).Replace("`r`n","`n")
-        $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text)))
-        if($Rows[$i] -cne "$($scripts[$i].Name)`t$hash"){throw 'Migration source or live checksum changed.'}
-    }
-}
 function New-R60PrivateDirectory {
     $null=Assert-R60Artifacts $repo $recovery
     [void][IO.Directory]::CreateDirectory($recovery)
@@ -100,8 +89,13 @@ try {
             (Get-R60Hash $targetSaved) -cne $state.newEntryHash -or (Get-R60Hash $entry) -cne $state.newEntryHash){throw 'Rollback requires the exact private source/target entry backups and active target.'}
         $rollbackRecords=@(Get-R60RollbackRecords $newRoot $newPin $state.processes $repo)
     }
+    Assert-R60SchemaJournal @($newPin.expectedJournal) @($newPin.expectedJournal) 38
+    if($Mode -ne 'Rollback'){
+        Assert-R60SchemaJournal @(Get-R60ExpectedJournal $repo) @($newPin.expectedJournal) 38
+        Assert-R60SchemaJournal @(Get-R60Journal $repo 'astraloath_uid_20261128') @($newPin.expectedJournal) 37
+    }
     if($Mode -eq 'Preflight') {
-        Write-Output "R60 file/signature/baseline and source process preflight passed. No service/DB/entry/cache change performed. baseline=$($newPin.baselineId), build=$($newPin.buildId)."
+        Write-Output "R60 file/signature/baseline, actual old-DLL proof, source process and exact schema37 journal preflight passed. No service/DB/entry/cache change performed. baseline=$($newPin.baselineId), build=$($newPin.buildId)."
         return
     }
     New-R60PrivateDirectory
@@ -110,20 +104,20 @@ try {
     . (Resolve-NamePath -Path (Join-Path $repo 'Tools/LocalPlay/R53Upgrade.Data.ps1'))
     $upgradeEvidence=Join-Path $repo '.artifacts/arena-r60';$upgradePrivate=$recovery
     $upgradeDll=Join-Path $newRoot 'backend/AstralOath.Server.dll'
-    $journalQuery='SELECT version,HEX(checksum) FROM foundation_migrations ORDER BY version'
     if($Mode -eq 'Rollback') {
         $fenced=$true;$targetStarting=$true
         $targetHost=@($rollbackRecords|Where-Object port -EQ 7852)[0]
         $targetFeed=@($rollbackRecords|Where-Object port -EQ 5392)[0]
         Stop-R60OwnedProcess $targetHost
-        $before=Get-R53Progress $upgradeDb -IncludeAttendance
-        $journal=@(Invoke-R53Sql $upgradeDb $journalQuery);Assert-R60Journal $journal
+        $before=Get-R60Progress $repo $upgradeDb
+        Assert-R60TableNames $before @($newPin.originalTables) 38
+        $journal=@(Get-R60Journal $repo $upgradeDb);Assert-R60SchemaJournal $journal @($newPin.expectedJournal) 38
         Stop-R60OwnedProcess $targetFeed
         Set-UpgradeEntry $saved $entry;$entryChanged=$true
         & (Join-Path $oldRoot 'local/Start-R59IsolatedTrial.ps1') -Repository $repo -TrialRoot $oldRoot -ServicesOnly
         Assert-R59Online
-        Assert-R60Journal @(Invoke-R53Sql $upgradeDb $journalQuery)
-        Test-R53Progress $before (Get-R53Progress $upgradeDb -IncludeAttendance)
+        Assert-R60SchemaJournal @(Get-R60Journal $repo $upgradeDb) @($newPin.expectedJournal) 38
+        Test-R60SchemaProgress $before (Get-R60Progress $repo $upgradeDb)
         $state.status='rolledBack';Write-R60Json $stateFile $state
         $fenced=$false
         Write-Output 'R59 service and original external entry restored; current player data preserved; neither baseline cache was rewritten.'
@@ -135,42 +129,66 @@ try {
     [IO.File]::Copy($entry,$saved,$false)
     [IO.File]::Copy($redirect,$targetSaved,$false)
     if((Get-R60Hash $saved) -cne $ExpectedEntryHash.ToLowerInvariant()){throw 'Entry recovery copy differs.'}
+    $targetMeta=$newPin|Select-Object version,appVersion,sourceSchemaVersion,schemaVersion,expectedJournal,originalTables,baselineId,buildId,realmId,gameUrl,feedUrl,backendSha256,sharedSha256,battleSha256,manifestSha256,signatureSha256,feedScriptSha256,feedTrustSha256
+    $state=[ordered]@{formatVersion=3;status='preparing';phase='sourceValidated';utc=[DateTime]::UtcNow.ToString('o');version=60;
+        sourceVersion=59;sourceSchemaVersion=37;schemaVersion=38;appVersion=$newPin.appVersion;baselineId=$newPin.baselineId;buildId=$newPin.buildId;
+        target=$targetMeta;processes=@();sourceEntryHash=$ExpectedEntryHash.ToLowerInvariant();newEntryHash=Get-R60Hash $redirect;
+        encryptedBackup=$null;backupDigest=$null;backupReceipt='BackupState.json';restoreSchema=$null;progress=$null;mainMigrateInvoked=$false;oldCacheTouched=$false}
+    Write-R60Json $stateFile $state
     Stop-UpgradeProcess 7852 $oldRoot;$fenced=$true
-    $journal=@(Invoke-R53Sql $upgradeDb $journalQuery);Assert-R60Journal $journal
-    $before=Get-R53Progress $upgradeDb -IncludeAttendance
-    # Label denotes the fenced SOURCE R59, satisfying the established restore helper allowlist.
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $upgradeDb) @($newPin.expectedJournal) 37
+    $before=Get-R60Progress $repo $upgradeDb
+    Assert-R60TableNames $before @($newPin.originalTables) 37
+    $state.progress=$before;$state.phase='sourceFenced';Write-R60Json $stateFile $state
+    # Full DPAPI source backup is a recovery artifact, NEVER an automatic main restore.
     $backup=Backup-R53Existing 'r59-fenced' 37
+    Write-R60Json (Join-Path $recovery $state.backupReceipt) @{formatVersion=1;sourceVersion=59;sourceSchemaVersion=37;
+        sourceJournal=@($newPin.expectedJournal|Select-Object -First 37);originalTables=@($newPin.originalTables);
+        encryptedFile=$backup.onlineBackup;plaintextSha256=$backup.plaintextSha256;utc=[DateTime]::UtcNow.ToString('o')}
+    $state.encryptedBackup=$backup.onlineBackup;$state.backupDigest=$backup.plaintextSha256;$state.phase='sourceBackedUp';Write-R60Json $stateFile $state
     $restored=Restore-R53Rehearsal $backup
-    Test-R53Progress $before (Get-R53Progress $restored -IncludeAttendance)
+    $state.restoreSchema=$restored;$state.phase='rehearsalRestored';Write-R60Json $stateFile $state
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $restored) @($newPin.expectedJournal) 37
+    Test-R60SchemaProgress $before (Get-R60Progress $repo $restored)
     Invoke-R53Migration $restored
-    Assert-R60Journal @(Invoke-R53Sql $restored $journalQuery)
-    Test-R53Progress $before (Get-R53Progress $restored -IncludeAttendance)
-    Assert-R60Journal @(Invoke-R53Sql $upgradeDb $journalQuery)
-    Test-R53Progress $before (Get-R53Progress $upgradeDb -IncludeAttendance)
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $restored) @($newPin.expectedJournal) 38
+    $rehearsed=Get-R60Progress $repo $restored
+    Test-R60SchemaProgress $before $rehearsed -RequireReplayEmpty
+    # The shipped proof establishes an old-DLL normal query on schema38. Also
+    # execute that exact old migrator on this fresh full backup and require noop.
+    $targetDll=$upgradeDll
+    try{$upgradeDll=Join-Path $oldRoot 'backend/AstralOath.Server.dll';Invoke-R53Migration $restored}finally{$upgradeDll=$targetDll}
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $restored) @($newPin.expectedJournal) 38
+    Test-R60SchemaProgress $rehearsed (Get-R60Progress $repo $restored) -RequireReplayEmpty
+    $state.phase='rehearsalVerified';Write-R60Json $stateFile $state
+    # Re-read the fenced main immediately before its ONLY migration invocation.
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $upgradeDb) @($newPin.expectedJournal) 37
+    Test-R60SchemaProgress $before (Get-R60Progress $repo $upgradeDb)
+    $state.mainMigrateInvoked=$true;$state.phase='mainMigrationStarted';Write-R60Json $stateFile $state
+    Invoke-R53Migration $upgradeDb
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $upgradeDb) @($newPin.expectedJournal) 38
+    Test-R60SchemaProgress $before (Get-R60Progress $repo $upgradeDb) -RequireReplayEmpty
+    $state.phase='mainMigrationVerified';Write-R60Json $stateFile $state
     Stop-UpgradeProcess 5392 $oldRoot
     $targetStarting=$true
     $online=Start-R60Services $newRoot $newPin $repo
-    Assert-R60Journal @(Invoke-R53Sql $upgradeDb $journalQuery)
-    Test-R53Progress $before (Get-R53Progress $upgradeDb -IncludeAttendance)
+    Assert-R60SchemaJournal @(Get-R60Journal $repo $upgradeDb) @($newPin.expectedJournal) 38
+    Test-R60SchemaProgress $before (Get-R60Progress $repo $upgradeDb) -RequireReplayEmpty
     Set-UpgradeEntry $redirect $entry;$entryChanged=$true
     if((Get-R60Hash $entry) -cne (Get-R60Hash $redirect)){throw 'External entry publication differs.'}
     $null=Test-R60Online $newRoot $newPin $repo
-    $records=@(Get-R60ServiceRecords $newRoot $newPin $repo)
-    $targetMeta=$newPin|Select-Object version,appVersion,baselineId,buildId,realmId,gameUrl,feedUrl,backendSha256,sharedSha256,battleSha256,manifestSha256,signatureSha256
-    $state=[ordered]@{formatVersion=2;status='active';utc=[DateTime]::UtcNow.ToString('o');version=60;appVersion=$newPin.appVersion;baselineId=$newPin.baselineId;buildId=$newPin.buildId;
-        target=$targetMeta;processes=$records;
-        sourceVersion=59;sourceEntryHash=$ExpectedEntryHash.ToLowerInvariant();newEntryHash=Get-R60Hash $redirect;
-        hostPid=$online.hostPid;feedPid=$online.feedPid;backendSha256=$newPin.backendSha256;sharedSha256=$newPin.sharedSha256;battleSha256=$newPin.battleSha256;
-        encryptedBackup=$backup.onlineBackup;backupDigest=$backup.plaintextSha256;restoreSchema=$restored;progress=$before;schemaUnchanged=$true;
-        mainMigrateInvoked=$false;oldCacheTouched=$false}
-    Write-R60Json $stateFile $state
+    $state.processes=@(Get-R60ServiceRecords $newRoot $newPin $repo)
+    $state.status='active';$state.phase='targetPublished';Write-R60Json $stateFile $state
     $fenced=$false
-    Write-Output 'R60 active at 7852/5392 and the existing R52 entry; main progress/journal unchanged; old mother/cache immutable.'
+    Write-Output 'R60 active at 7852/5392 and the existing R52 entry; schema38 verified, all original73 tables unchanged, new replay tables empty at cutover; old mother/cache immutable.'
+
 } catch {
     $errors=[Collections.Generic.List[Exception]]::new();$errors.Add($_.Exception)
     if($fenced -and $Mode -eq 'Activate') {
-        if($targetStarting){foreach($port in @(7852,5392)){try{Stop-UpgradeProcess $port $newRoot}catch{$errors.Add($_.Exception)}}}
-        try {if($entryChanged){Set-UpgradeEntry $saved $entry}; & (Join-Path $oldRoot 'local/Start-R59IsolatedTrial.ps1') -Repository $repo -TrialRoot $oldRoot -ServicesOnly;Assert-R59Online} catch {$errors.Add($_.Exception)}
+        if($targetStarting){foreach($port in @(7852,5392)){try{Stop-R60Process $port $newRoot $newPin $repo}catch{$errors.Add($_.Exception)}}}
+        $sourceRestored=$false
+        try {if($entryChanged){Set-UpgradeEntry $saved $entry}; & (Join-Path $oldRoot 'local/Start-R59IsolatedTrial.ps1') -Repository $repo -TrialRoot $oldRoot -ServicesOnly;Assert-R59Online;$sourceRestored=$true} catch {$errors.Add($_.Exception)}
+        try{if($state){$state.status=if($sourceRestored){'failedSourceRestored'}else{'failedRecovery'};Write-R60Json $stateFile $state}}catch{$errors.Add($_.Exception)}
     }
     if($fenced -and $Mode -eq 'Rollback') {
         # Source startup may have bound only one port before failing. Preserve

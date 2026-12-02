@@ -20,8 +20,8 @@ public sealed class ArenaBattleClockIntegrationTests
         await DatabaseMigrator.ApplyAsync(connection, ct);
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = Configure(source, connection);
-        using var host = factory.CreateClient();
-        using var guest = factory.CreateClient();
+        using var host = factory.CreateBattleClient();
+        using var guest = factory.CreateBattleClient();
         foreach (var client in new[] { host, guest })
         {
             var identity = await Send(client, "sessions", new { displayName = "回合计时测试" });
@@ -81,7 +81,7 @@ public sealed class ArenaBattleClockIntegrationTests
             Assert.Equal(expires, (await Send(host, battle + "/ready", Ready(snapshot))).GetProperty("clock").GetProperty("deadlineUnixMilliseconds").GetInt64());
 
             await using var restarted = Configure(source, connection);
-            using var resumed = restarted.CreateClient();
+            using var resumed = restarted.CreateBattleClient();
             resumed.DefaultRequestHeaders.Authorization = host.DefaultRequestHeaders.Authorization;
             Assert.Equal(expires, (await Read(resumed, battle)).GetProperty("clock").GetProperty("deadlineUnixMilliseconds").GetInt64());
 
@@ -169,7 +169,7 @@ public sealed class ArenaBattleClockIntegrationTests
     }
     private static WebApplicationFactory<Program> Configure(WebApplicationFactory<Program> source, string connection) =>
         source.WithWebHostBuilder(builder => builder.UseEnvironment("Development").ConfigureAppConfiguration((_, config) =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = connection })));
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
     private static string Key() => Guid.NewGuid().ToString("N");
     private static string Api(string route) => "/api/arena/" + route;
 }

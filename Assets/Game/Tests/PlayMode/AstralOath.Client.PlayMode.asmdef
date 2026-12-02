@@ -8,6 +8,7 @@
     "AstralOath.Client.PlayerProfile",
     "AstralOath.Client.Mail",
     "AstralOath.Battle",
+    "AstralOath.Shared",
     "AstralOath.Client.BattleScene",
     "AstralOath.Client.Arena",
     "AstralOath.Client.Home",

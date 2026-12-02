@@ -14,12 +14,12 @@ if(@($modes | Where-Object {$_}).Count -gt 1){throw 'Choose only one startup mod
 if(!$TrialRoot){$TrialRoot=Join-Path $repo '.artifacts/windows-r60'}
 $trial=(Resolve-Path -LiteralPath $TrialRoot).Path
 $pin=Assert-R60Package $trial $repo
-if($ValidateOnly){Write-Output 'R60 complete file inventory, baseline and embedded-key signature verified; online services not checked.';return}
+if($ValidateOnly){Write-Output 'R60 / app0.2.0 format4 inventory, mother/current content, signed payload and real old-DLL/schema38 compatibility proof verified; live schema/services not checked.';return}
 $mutex=[Threading.Mutex]::new($false,'Local\AstralOath-IsolatedTrial-7852-5392');$held=$false
 try {
     try{$held=$mutex.WaitOne(30000)}catch [Threading.AbandonedMutexException]{$held=$true}
     if(!$held){throw 'Another trial launcher owns the cutover lock.'}
-    if($VerifyOnly){$null=Test-R60Online $trial $pin $repo;Write-Output 'R60 files AND pinned live services verified.';return}
+    if($VerifyOnly){$null=Test-R60Online $trial $pin $repo;Write-Output 'R60 files, pinned live services/configuration AND exact schema38 journal verified.';return}
     $null=Start-R60Services $trial $pin $repo
     if($ServicesOnly){return}
     $client=Join-Path $trial 'client/AstralOath.exe'

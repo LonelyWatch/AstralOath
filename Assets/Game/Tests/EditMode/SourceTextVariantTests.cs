@@ -11,6 +11,19 @@ namespace AstralOath.Client.Tests
 {
     public sealed class SourceTextVariantTests
     {
+        [TestCase(false,false),TestCase(true,false),TestCase(false,true),TestCase(true,true)]
+        public void ResultBannerAndDefaultOverlayKeepEveryUiClipCombination(bool rectangle,bool alpha)
+        {
+            const string common="Assets/Game/Common/Res/";
+            var variants=AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(common+"Materials/SourceTextVariants.shadervariants");
+            var shader=AssetDatabase.LoadAssetAtPath<Shader>(common+"Materials/SourceOverlay.shader");
+            Assert.That(variants,Is.Not.Null);Assert.That(shader,Is.Not.Null);
+            var clipping=new[]{rectangle?"UNITY_UI_CLIP_RECT":null,alpha?"UNITY_UI_ALPHACLIP":null}.Where(value=>value!=null).ToArray();
+            foreach(var keywords in new[]{clipping,clipping.Concat(new[]{"RESULT_BANNER_GAMMA_FILTER"}).ToArray()})
+                Assert.That(variants.Contains(new ShaderVariantCollection.ShaderVariant(shader,PassType.Normal,keywords)),Is.True,
+                    "Explicitly retain both default and original-gamma banner variants: "+string.Join(" ",keywords));
+        }
+
         [Test]
         public void SourceCaptionsAndBitmapNumbersExplicitlyCollectTheirUiVariants()
         {
@@ -19,8 +32,8 @@ namespace AstralOath.Client.Tests
             var variants = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(variantsPath);
             Assert.That(variants, Is.Not.Null);
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader");
-            Assert.That(variants.shaderCount, Is.EqualTo(2));
-            Assert.That(variants.variantCount, Is.EqualTo(8));
+            Assert.That(variants.shaderCount, Is.EqualTo(3));
+            Assert.That(variants.variantCount, Is.EqualTo(16));
             foreach (var keywords in new[]
             {
                 new[] { "OUTLINE_ON" },

@@ -43,6 +43,7 @@ namespace AstralOath.Client.Tests
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(Find<Image>("Title background").sprite), Is.EqualTo("26_halloween_bg"));
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
             Assert.That(Find<GameText>("Client version").text, Does.Contain("App:" + Application.version));
+            yield return CaptureReady("login-ready");
             Find<Button>("Tap to start").onClick.Invoke();
             yield return Wait(() => Find<BindingMap>("HomeWindow"), "Home did not load after tapping.");
         }
@@ -61,15 +62,28 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator TestLoginOpensHomeWhenAccountRoutesAreUnavailable()
+        public IEnumerator TestLoginWaitsForStartWhenAccountRoutesAreUnavailable()
         {
             Boot("", requireAccount: false, hasVersionRoute: false);
-            yield return ClickTestLoginAndWaitFor(() => Find<BindingMap>("HomeWindow"));
-
-            Assert.That(Find<BindingMap>("HomeWindow"), Is.Not.Null);
+            yield return ClickTestLoginAndWaitFor(() => Find<Button>("Tap to start"));
             AssertNoAccountOrRealmFlow();
-            Assert.That(Find<Button>("Tap to start"), Is.Null);
             Assert.That(server.VersionChecks, Is.EqualTo(1));
+            var hint = Find<GameText>("Start prompt");
+            Assert.That(hint, Is.Not.Null);
+            Assert.That(hint.text, Is.EqualTo("轻触画面开始"));
+            float initialAlpha = hint.alpha;
+            float until = Time.realtimeSinceStartup + .35f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                Assert.That(Find<BindingMap>("HomeWindow"), Is.Null,
+                    "Completing login must not enter Home without the player's start gesture.");
+                yield return null;
+            }
+            Assert.That(hint.alpha, Is.Not.EqualTo(initialAlpha).Within(.01f),
+                "The ready prompt must animate while waiting for the player's gesture.");
+            yield return CaptureReady("guest-ready");
+            Find<Button>("Tap to start").onClick.Invoke();
+            yield return Wait(() => Find<BindingMap>("HomeWindow"), "Home did not load after tapping.");
         }
 
         [UnityTest, Timeout(60000)]
@@ -143,6 +157,12 @@ namespace AstralOath.Client.Tests
         private T Find<T>(string name) where T : Component =>
             scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<T>())
                 .FirstOrDefault(item => item.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || item.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
+
+        private IEnumerator CaptureReady(string name)
+        {
+            var canvas=Find<Button>("Tap to start").GetComponentInParent<Canvas>().rootCanvas;
+            yield return MailPresentationTests.Frame(canvas.gameObject,name,2464,1200,"ASTRAL_ENTRY_CAPTURE_DIR");
+        }
 
         private static IEnumerator Wait(Func<bool> condition, string message)
         {
