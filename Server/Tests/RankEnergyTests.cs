@@ -89,6 +89,48 @@ public sealed class RankEnergyTests
     }
 
     [MySqlFact]
+    public async Task RestartSettlesDowntimeFromSavedClockAndPreservesPartialIntervals()
+    {
+        foreach (var (starting, downtime, expected) in new[]
+        {
+            (75, 180, 75),
+            (75, 10_830, 120),
+            (148, 10_830, 150),
+            (761, 10_830, 761)
+        })
+        {
+            await using var fixture = await SocialFixture.Create();
+            var (client, player) = await fixture.Guest();
+            await SetEnergy(client, starting);
+            var authorization = client.DefaultRequestHeaders.Authorization;
+            client.Dispose();
+            await fixture.Factory.DisposeAsync();
+
+            await using var db = new MySqlConnection(Database);
+            await db.OpenAsync();
+            using var anchor = new MySqlCommand(
+                "SELECT recovery_at FROM player_energy_clock WHERE player_id=@player AND realm_id='undying-memory'", db);
+            anchor.Parameters.AddWithValue("@player", player);
+            if (starting < 150) await BackdateRecovery(db, player, downtime);
+            object? saved = await anchor.ExecuteScalarAsync();
+
+            await using var restarted = fixture.Restart();
+            using var returned = restarted.CreateBattleClient();
+            returned.DefaultRequestHeaders.Authorization = authorization;
+            var snapshots = await Task.WhenAll(Energy(returned), Energy(returned));
+            Assert.All(snapshots, energy => Assert.Equal(expected, Balance(energy)));
+            Assert.Equal(Revision(snapshots[0]), Revision(snapshots[1]));
+            Assert.Equal(expected, Balance(await Energy(returned)));
+
+            object? after = await anchor.ExecuteScalarAsync();
+            if (expected >= 150)
+                Assert.Equal(DBNull.Value, after);
+            else
+                Assert.Equal(Assert.IsType<DateTime>(saved).AddSeconds(downtime / 240 * 240), after);
+        }
+    }
+
+    [MySqlFact]
     public async Task NaturalRecoveryStopsAtCapButMailCanOverflowAndGmRestartsTheClock()
     {
         await using var fixture = await SocialFixture.Create();

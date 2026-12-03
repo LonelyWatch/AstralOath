@@ -10,6 +10,8 @@ Host 读取 MySQL 的 `player_rank_rule` 和 `player_rank_level_config`。迁移
 - 每跨一级增加该新等级的体力上限点数，允许超过自然上限。默认新号直接升到 Rank 5 时为 **761／161**。满体力停表，消耗到上限以下时重新计时。
 - 用有权限的运营账号在同一 SQL 事务提交相关行。下一次请求读取新配置。Rank 须连续、经验严格递增、自然上限单调不减。门槛重算只改变当前 Rank 和自然上限。只改上限且余额始终低于新旧上限时，保留已过的回复时间。改回复间隔或回量时先补齐旧规则应计的周期，再按新规则继续计时。
 
+回复起点持久化在 `player_energy_clock.recovery_at`，每次体力结算读取 MySQL 的 `UTC_TIMESTAMP(6)`。关闭游戏 Host 或持久化数据库后重新启动，下一次查询体力会按已保存起点补齐停服期间经过的完整回复周期，未满一个周期的余时继续保留。满体力或溢出体力暂停自然回复。例如 75／150 停服 3 小时后为 120／150，148／150 则补至 150，761／150 保持 761。对应实现见 [RankEnergy.cs](../../Server/Host/Entry/RankEnergy.cs)。
+
 ```sql
 START TRANSACTION;
 UPDATE player_rank_rule SET recovery_seconds = 240, recovery_amount = 1 WHERE id = 1;
@@ -22,6 +24,8 @@ COMMIT;
 本机以 `ASTRALOATH_MYSQL_TEST` 指向独立 MySQL 8.4.13 库运行 `dotnet test Server/Tests`。旧源码 `95e6cda3` 的新号回归实得 0，预期 75，修后 `.artifacts/RankEnergyQa/Green.trx` 为 5/5。复审追加上限热改保留剩余时间和大额竞技场经验两项回归，`.artifacts/RankEnergyDb/CapEditRed.trx` 实际 2 败。修后并行全量 817 过 1 败，失败项为公开 UID 回填外键冲突。新建空库并关闭 xUnit 测试集合并发后，`.artifacts/RankEnergyDb/ServerSerial.trx` 为 818/818，零跳过。覆盖回复边界与并发、GM 清空恢复、邮件溢出、在线调表、真实竞技场跨级、末指令重试和 Rank 70 后累计经验。另在隔离库核对 038→039 的老账号迁移、超上限余额和重复执行。验收使用行为与数据，截图、音效和特效不适用。主库未迁移，原生客户端尚未连到这版 Host。
 
 满体力修正在独立 MySQL 中复现原 039 行为。默认新号实得 75，预期 150。将 Rank 1 上限在线调为 35 时，原版项目 Host 返回 500。升级 040 后验证默认 150、重复读取、热改后新号 35、既有余额保留及跨级余额 761，专项 9/9、相邻回归 68/68，均无跳过。回执见 `.artifacts/RankEnergyFull/Red.trx`、`HotCapRed.trx`、`Green.trx` 和 `Adjacent.trx`。在同一隔离库再执行 040 成功，旧 039 迁移文件保持原样。
+
+2026-12-03 追加停服结算核对。`RankEnergyTests.RestartSettlesDowntimeFromSavedClockAndPreservesPartialIntervals` 销毁旧 Host，在停止阶段将数据库保存的回复起点前移以模拟 180 秒和 10,830 秒，再创建新 Host 并发查询。核对了不足周期、45 点回复、到顶暂停、溢出余额、余时保留及重读幂等。独立 MySQL 8.4 的账号体力测试 9/9 通过、0 跳过，回执位于 `.artifacts/EnergyRestart/RankEnergy.trx`。本次为已有实现的行为回归，未长时间停服等待、未重启数据库进程，未切换现用试玩服务。
 
 阈值取自本机原版资源 `db/acc_rank.db` 的 `accum_exp`，源文件 SHA-256 为 `76b5bcb6b8bd340ba151634e9f7c62ed7333093b71a6de4bf5113f5eb5945734`。项目将首级门槛定为 0，采用表中 Rank 2 至 70 的累计值。原版 4 月更新说明记载了高等级经验调整和后续灵魂等级。项目本阶段只开放普通账号等级。[原更新公告镜像](https://epic7db.com/news/42-thu-update-content)
 
