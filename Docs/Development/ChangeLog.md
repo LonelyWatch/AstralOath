@@ -1,5 +1,9 @@
 # 变更与交接日志
 
+## 2026-12-03 国际服账号等级经验核对
+
+按 `pack-15-r4262` 原版通用表重读 90 行，记录 Rank 1–70 累计门槛及相邻等级差值。Rank 2–70 与项目配置逐项一致，原表 Rank 1 为 400，项目起点为 0。Rank 70 的 70,500,000 与 4 月更新公告一致。原版建号时的初始经验未实机确认。本次仅补充来源、数据与验证记录。详见[账号 Rank 经验](../../Config/PlayerRank/README.md#第七史诗国际服-rank-170)。
+
 ## 2026-12-02 新筛选资源的实际导入配置封版
 
 源码aa81提交后，1509份Main/镜像输入检查发现91处差异：10 README及其缺失meta1、78张新PNG的TextureImporter语义、两Shared普通脚本meta GUID。按逐项SHA白名单将13项Main→镜像、78新PNG meta镜像→Main，保留全部Main GUID，用户原1496份meta及两字体/场景均不动。78图采用已实际截图回归的schema13、wrapU/V0（Repeat）、compression1/max2048/平台override配置，不冒称纯格式修订或改成未测无损配置。
