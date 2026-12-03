@@ -1,10 +1,28 @@
-# 账号等级与竞技场经验
+# 账号等级、体力与竞技场经验
 
-`Arena.json` 是服务端计算账号 Rank 的配置入口。数组按等级排列，下标 0 表示进入 Rank 1 的累计经验。新账号从 0 经验开始，达到 900 升到 Rank 2，达到 70,500,000 封顶 Rank 70。编队头顶的两位数表示英雄等级，和账号 Rank 分开计算。
+## 运行配置
+
+Host 读取 MySQL 的 `player_rank_rule` 和 `player_rank_level_config`。迁移 [039RankEnergy.sql](../../Server/Host/Foundation/Migrations/039RankEnergy.sql) 提供首版数据。`Arena.json` 保留调研与旧经验门槛的基线快照。玩家的 Rank 由累计总经验和当前数据库阈值计算，达到最高 Rank 后继续累计经验。种子门槛从 Rank 1 的 0 开始，达到 900 为 Rank 2，70,500,000 为 Rank 70。
+
+- `player_rank_rule` 的 `id=1` 行控制新账号起始体力、回复间隔、每周期回量、保险上限及竞技场胜利和首胜经验系数。默认 **起始 75、每 240 秒回 1 点、保险上限 10 亿**。
+- `player_rank_level_config` 每行配置 Rank、累计经验阈值和自然体力上限。表最后一行决定最高 Rank。默认 Rank 1–4 上限 150，之后 Rank 5／10／15／20／25／30／35／40／45／50／55／60／65／70 的上限依次为 **161／172／183／194／205／216／228／240／252／264／276／288／300／312**。
+- 每跨一级增加该新等级的体力上限点数，允许超过自然上限。新号 75 体力直接从 Rank 1 升至 Rank 5 时，余额为 **686**，自然上限为 **161**。满体力停表，消耗到上限以下时重新计时。
+- 用有权限的运营账号在同一 SQL 事务提交相关行。下一次请求读取新配置。Rank 须连续、经验严格递增、自然上限单调不减。门槛重算只改变当前 Rank 和自然上限。只改上限且余额始终低于新旧上限时，保留已过的回复时间。改回复间隔或回量时先补齐旧规则应计的周期，再按新规则继续计时。
+
+```sql
+START TRANSACTION;
+UPDATE player_rank_rule SET recovery_seconds = 240, recovery_amount = 1 WHERE id = 1;
+UPDATE player_rank_level_config SET energy_cap = 161 WHERE `rank` BETWEEN 5 AND 9;
+COMMIT;
+```
+
+原版基础值取自国际服通用包 `pack-15-r4262`。只读重解 `db/item_token.db` 的 `to_stamina` 行确认 `charge_type=time`、`min=4,add=1`，文件 SHA-256 为 `cf6c95f38d2aa6eabce5e0b25277a83cc7afc7810349706498a301f8e5c302b6`。基础上限来自 `db/acc_rank.db` 的 `max_st`。起始 75 来自 `db/minimal_system_static.db` 的 `acc_init_token/to_stamina`，文件 SHA-256 为 `30aafc1463360544b2d30ee7029051cd284c48fedb73fc84d399354`。原版 360 总上限包含声望加成。返还整个新等级上限是本项目规则。[原版调整公告存档](https://epic7db.com/news/828-thu-update-content) · [基础上限与回复参照](https://epic7tools.dev/guides/energy/)
+
+本机以 `ASTRALOATH_MYSQL_TEST` 指向独立 MySQL 8.4.13 库运行 `dotnet test Server/Tests`。旧源码 `95e6cda3` 的新号回归实得 0，预期 75，修后 `.artifacts/RankEnergyQa/Green.trx` 为 5/5。复审追加上限热改保留剩余时间和大额竞技场经验两项回归，`.artifacts/RankEnergyDb/CapEditRed.trx` 实际 2 败。修后并行全量 817 过 1 败，失败项为公开 UID 回填外键冲突。新建空库并关闭 xUnit 测试集合并发后，`.artifacts/RankEnergyDb/ServerSerial.trx` 为 818/818，零跳过。覆盖回复边界与并发、GM 清空恢复、邮件溢出、在线调表、真实竞技场跨级、末指令重试和 Rank 70 后累计经验。另在隔离库核对 038→039 的老账号迁移、超上限余额和重复执行。验收使用行为与数据，截图、音效和特效不适用。主库未迁移，原生客户端尚未连到这版 Host。
 
 阈值取自本机原版资源 `db/acc_rank.db` 的 `accum_exp`，源文件 SHA-256 为 `76b5bcb6b8bd340ba151634e9f7c62ed7333093b71a6de4bf5113f5eb5945734`。项目将首级门槛定为 0，采用表中 Rank 2 至 70 的累计值。原版 4 月更新说明记载了高等级经验调整和后续灵魂等级。项目本阶段只开放普通账号等级。[原更新公告镜像](https://epic7db.com/news/42-thu-update-content)
 
-每次竞技场胜利获得 `victoryBase + stage × victoryPerStage`，首通追加 `firstClearBase + stage² × firstClearStageSquared`。这是本项目为百关设计的奖励曲线。按当前配置，第 1 关首胜给 1,100，重打胜利给 400。失败给 0，经验与首通、连胜、奖励在同一数据库事务结算。
+每次竞技场胜利获得 `victory_base + stage × victory_per_stage`，首通追加 `first_clear_base + stage² × first_clear_stage_squared`。按种子配置，第 1 关首胜给 1,100，重打胜利给 400。失败给 0，经验、返体、首通、连胜和奖励在同一数据库事务结算。
 
 ## 第七史诗国际服 Rank 1–70
 

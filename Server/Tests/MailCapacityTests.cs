@@ -70,8 +70,9 @@ public sealed class MailCapacityTests
         var removed = new MailStore(Database, MailCatalogTests.Catalog(source));
         string second = await MailTransactionTests.Send(http, "standard", default);
         var claim = new MailClaimAllInput(Id(), [first]);
+        int startingEnergy = (await removed.ReadSummary(player, default)).Energy.Balance;
         var result = await removed.ClaimAll(player, claim, default);
-        Assert.Equal(15, result.Summary.Energy.Balance);
+        Assert.Equal(startingEnergy + 15, result.Summary.Energy.Balance);
         Assert.Equal(1, result.Summary.EffectiveCount);
         Assert.Equal([second], (await store.ReadPage(player, false, null, 100, default)).Items.Select(x => x.DeliveryId));
         await Exec("UPDATE mail_delivery SET expires_at=UTC_TIMESTAMP(6)-INTERVAL 1 DAY WHERE delivery_id=@id;", ("@id", first));

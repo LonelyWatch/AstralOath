@@ -22,9 +22,9 @@ internal sealed class MailCatalog
     {
         this.rewards = rewards;
         config = JsonSerializer.Deserialize<MailConfiguration>(source, Json) ?? throw new InvalidDataException("Invalid mail catalog.");
-        if (config.Energy == null || config.Senders is not { Length: > 0 and <= 100 } || config.Senders.Any(x => x == null) || config.Resources == null || config.Resources.Any(x => x == null) || config.Bundles == null || config.Bundles.Any(x => x == null) || config.Templates == null || config.Templates.Any(x => x == null) || config.LetterTypes == null || config.LetterTypes.Any(x => x == null))
+        if (config.Senders is not { Length: > 0 and <= 100 } || config.Senders.Any(x => x == null) || config.Resources == null || config.Resources.Any(x => x == null) || config.Bundles == null || config.Bundles.Any(x => x == null) || config.Templates == null || config.Templates.Any(x => x == null) || config.LetterTypes == null || config.LetterTypes.Any(x => x == null))
             throw new InvalidDataException("Invalid mail catalog fields.");
-        if (config.SchemaVersion != 1 || config.RulesVersion < 1 || config.Energy.InitialBalance != 0 || config.Energy.NaturalCap < 1 || config.Energy.NaturalCap > config.Energy.AbsoluteCap || config.Energy.AbsoluteCap != 1_000_000_000 || config.LetterTypes.Length != 2 || !config.LetterTypes.Any(x => x.Id == "standard" && x.BulkEligible) || !config.LetterTypes.Any(x => x.Id == "gm" && !x.BulkEligible))
+        if (config.SchemaVersion != 1 || config.RulesVersion < 1 || config.LetterTypes.Length != 2 || !config.LetterTypes.Any(x => x.Id == "standard" && x.BulkEligible) || !config.LetterTypes.Any(x => x.Id == "gm" && !x.BulkEligible))
             throw new InvalidDataException("Invalid mail rules.");
         if (config.Senders.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 64 || x.Name.Any(char.IsControl) || !PresentationId(x.Icon)) || config.Resources.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 120 || !PresentationId(x.Icon)) || config.Bundles.Any(x => x.Attachments == null || x.Attachments.Any(x => x == null) || !PresentationId(x.Icon) || (!string.IsNullOrEmpty(x.Cover) && !PresentationId(x.Cover))))
             throw new InvalidDataException("Invalid mail presentation.");
@@ -53,8 +53,6 @@ internal sealed class MailCatalog
             throw new InvalidDataException("Invalid mail references or rewards.");
         }
     }
-
-    internal MailEnergyRule Energy => config.Energy;
 
     internal object SafeCatalog() => new
     {
@@ -148,8 +146,7 @@ internal sealed class MailCatalog
     private static bool PresentationId(string? id) => id != null && Regex.IsMatch(id, "^[A-Za-z0-9_.-]{1,64}$");
 }
 
-internal sealed record MailConfiguration(int SchemaVersion, int RulesVersion, MailEnergyRule Energy, MailLetterType[] LetterTypes, MailSender[] Senders, MailResource[] Resources, MailBundle[] Bundles, MailTemplate[] Templates);
-internal sealed record MailEnergyRule(int InitialBalance, int NaturalCap, int AbsoluteCap);
+internal sealed record MailConfiguration(int SchemaVersion, int RulesVersion, MailLetterType[] LetterTypes, MailSender[] Senders, MailResource[] Resources, MailBundle[] Bundles, MailTemplate[] Templates);
 internal sealed record MailLetterType(string Id, bool BulkEligible);
 internal sealed record MailSender(string Id, string Name, string Icon);
 internal sealed record MailResource(string Kind, string Key, string Name, string Icon);

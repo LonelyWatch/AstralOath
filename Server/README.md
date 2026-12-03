@@ -1,5 +1,11 @@
 # AstralOath.Server
 
+## 账号等级与体力
+
+迁移 039 新增账号等级规则表、逐级表和体力时钟，保存已有 `experience` 与 `energy`。Rank 按累计经验和实时配置推导，达到最高 Rank 后仍累计总经验。新号首次结算发 75 体力。自然回复每 240 秒 1 点，账号上限在 Rank 1–70 随表从 150 增至 312。跨级按每个新等级的上限逐级返体，竞技场结算、账本和审计同事务。
+
+原有 `/api/mail/summary`、竞技场关卡列表和玩家资料字段沿用。运营提交数据库配表后，下次业务请求使用新规则。启用新 Host 前在目标库按序迁移。玩法服 7852 和现有分发包仍沿用原版本。[参数、数据来源与操作](../Config/PlayerRank/README.md#运行配置)
+
 ## 战斗记录与回放（源码/副库已验，主库未迁移）
 
 迁移038追加 `battle_record` / `battle_replay_step`，编号从1递增、至少八位补零显示，保存完整权威起始/结束状态、冻结配置及版本、逐次接受的指令/事件和模拟战各座位等待毫秒。结算和记录同事务，重复提交不增加编号或重复奖励；旧战斗缺磁带时不能伪造回放。认证接口提供本人/全区记录、结果及磁带，列表默认20、上限50，用游标分页且不输出内部账号ID。真实副库732/732通过；本机主库仍037，038迁移及实际客户端播放待最后演练。[协议与边界](Host/BattleRecords/README.md)
@@ -32,7 +38,7 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 
 玩家 `/api/mail/catalog`、`summary`、`inbox?cursor=&limit=`、`history?cursor=&limit=`、`{deliveryId}`、POST `claim`/`claim-all` 和NDJSON `events` 均使用Arena Bearer与固定已选区服。列表默认50，最大100；稳定游标由服务端生成。单领请求 `{requestId,deliveryId}`；批领 `{requestId,deliveryIds}` 固定最多100封快照，GM始终略过。每封多附件原子；批领仅对已领/过期/GM及受控容量或安全上限失败跳过，不吞数据库异常。无可领取返回409 `no_eligible_mail`。成功回执包含claimed/skipped、合并rewards、affectedKinds、summary及表现标识；同请求重试回原回执，同ID改参数409，同封换ID也不能再发奖。
 
-`summary.energy` 返回真实balance、naturalCap=360、absoluteCap=10亿及独立`revision`；`summary.balances`为`{revision,gold,crystals}`，crystals读取实际skystones钱包，不伪造未实现的PVP旗帜。两处revision同值，在同一个owner锁内读取持久材料流水与钱包流水总条数；GM设置或其他资源写入不必增长mailbox.version，实际余额改变会追加真实流水并增长资源revision。初始化/迁移前既有余额视为首次快照基线，此后按不裁剪的账本单调增长，不能直接删除/改写流水；未来归档须先迁移保留单调版本，不能裁剪后继续用Count。旧成功原回执缺字段时energy.revision为0、balances可为空，客户端不得覆盖更高资源版本，另重读summary。energy初始0，邮件可超过自然恢复上限，GM资源页设置同一个账本；本轮没有自然恢复或关卡消费。奖励的冻结规格和内部operation由服务器产生，材料流水先建operation并合并同类，装备一封内统一source_index，钱包/实例来源为 `mail-<deliveryId>`。
+`summary.energy` 返回体力余额、按当前 Rank 配表计算的自然上限、保险上限及独立 `revision`。体力版本基于资源流水版本，再加上自然或保险上限切换产生的版本增量。`summary.balances` 继续使用现有资源流水版本，水晶读实际 skystones 钱包。材料、时钟和钱包在同一账号锁下读写，资源变动独立于邮件版本。旧成功回执仍按原值重放，客户端可重读摘要。邮件可超过自然上限，GM 和竞技场商店使用同一体力账本。奖励规格在投递时冻结，同类材料合并入账，装备一封内使用统一 `source_index`，钱包和实例来源为 `mail-<deliveryId>`。
 
 开发自发仅在Development+回环listener注册 `/api/development/gm/mail/preview` 与`send`。前者接受模板、普通/GM、标题正文、发件人与附件/天数覆盖，后者仅 `{requestId,previewId}`；额外收件、区服、scope或其他未知字段400。身份只从当前Bearer取；正式或非回环Host404。发信只产生邮件，收信才发奖励。服务端运营只用本机 `mail preview/confirm/status/retry` 和 [中文Mail.ps1](Ops/Mail.ps1)，没有运营HTTP；IDs/白名单/显式全区恰选一项，黑名单只做减法，整区冻结已进区注册玩家。确认最多一批，断进程后worker续投，满箱只允许原批重试且不延到期。区服名册由选服同事务维护，迁移从曾进区注册账号回填；游客仅可自发，不混入全区名册。
 

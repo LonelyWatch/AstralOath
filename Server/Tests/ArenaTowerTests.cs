@@ -160,7 +160,9 @@ public sealed class ArenaTowerTests
         var state = await SocialFixture.Get(player, Tower);
         Assert.Equal(2,state.GetProperty("winStreak").GetInt32());
         Assert.Equal(3,state.GetProperty("flags").GetInt32());
-        var accountRules=AstralOath.Server.Entry.PlayerRank.Rules;
+        await using var rankDb = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await rankDb.OpenAsync();
+        var accountRules = await AstralOath.Server.Entry.PlayerRank.Read(rankDb, null, default);
         var xp=accountRules.VictoryExperience(1,true)+accountRules.VictoryExperience(1,false);
         Assert.Equal(xp,await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p",playerId));
         Assert.Equal(accountRules.Level(xp),state.GetProperty("playerRank").GetInt32());

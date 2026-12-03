@@ -66,10 +66,11 @@ public sealed class MailBoundaryTests
         Assert.Equal(0, await Scalar("SELECT COALESCE(SUM(balance),0) FROM inventory_artifact_material WHERE player_id=@player AND material_id='gold';", player));
         var energy = await store.PreviewSelf(player, Draft(new MailAttachmentInput("energy", "energy", 50)), default);
         var second = await store.SendSelf(player, new(NewId(), energy.PreviewId), default);
+        int startingEnergy = (await store.ReadSummary(player, default)).Energy.Balance;
         var result = await store.ClaimAll(player, new(NewId(), [first.DeliveryId, second.DeliveryId]), default);
         Assert.Equal([second.DeliveryId], result.Claimed);
         Assert.Equal("hero_inventory_full", Assert.Single(result.Skipped).Reason);
-        Assert.Equal(50, result.Summary.Energy.Balance);
+        Assert.Equal(startingEnergy + 50, result.Summary.Energy.Balance);
         await Exec("UPDATE inventory_capacity SET capacity=1000 WHERE player_id=@player;", ("@player", player));
         await store.Claim(player, new(NewId(), first.DeliveryId), default);
         Assert.Equal(777, await Scalar("SELECT balance FROM inventory_artifact_material WHERE player_id=@player AND material_id='gold';", player));
@@ -85,13 +86,14 @@ public sealed class MailBoundaryTests
         var store = new MailStore(Database, MailCatalog.Load());
         var p = await store.PreviewSelf(player, Draft(new MailAttachmentInput("energy", "energy", 50)), default);
         var sent = await store.SendSelf(player, new(NewId(), p.PreviewId), default);
+        int startingEnergy = (await store.ReadSummary(player, default)).Energy.Balance;
         await Exec("UPDATE mail_delivery SET expires_at=UTC_TIMESTAMP(6) WHERE delivery_id=@id;", ("@id", sent.DeliveryId));
         var error = await Assert.ThrowsAsync<EntryProblem>(() => store.Claim(player, new(NewId(), sent.DeliveryId), default));
         Assert.Equal("mail_expired", error.Code);
         Assert.Equal(1, await Scalar("SELECT COUNT(*) FROM mail_delivery WHERE player_id=@player AND outcome='expired';", player));
         var history = await store.ReadPage(player, true, null, 100, default);
         Assert.Single(history.Items);
-        Assert.Equal(0, history.Summary.Energy.Balance);
+        Assert.Equal(startingEnergy, history.Summary.Energy.Balance);
         await Exec("UPDATE mail_delivery SET history_at=UTC_TIMESTAMP(6)-INTERVAL 91 DAY WHERE delivery_id=@id;", ("@id", sent.DeliveryId));
         Assert.Empty((await store.ReadPage(player, true, null, 100, default)).Items);
     }

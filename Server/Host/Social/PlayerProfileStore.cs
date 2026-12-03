@@ -93,7 +93,7 @@ internal sealed class PlayerProfileStore(string? connectionString)
         await using(var r=await q.ExecuteReaderAsync(ct))
             if(await r.ReadAsync(ct))hero=new(r.GetString(0),r.GetString(1),r.GetInt32(2),r.GetInt32(3));
         bool self=viewer==target;
-        var rules=PlayerRank.Rules;
+        var rules=await PlayerRank.Read(db,tx,ct);
         int level=rules.Level(experience);
         var rank=new AccountRank(true,level,experience,rules.ExperienceAtRank[level-1],
             rules.ExperienceAtRank[Math.Min(level,rules.ExperienceAtRank.Length-1)]);

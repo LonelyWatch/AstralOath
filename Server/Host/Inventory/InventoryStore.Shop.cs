@@ -23,6 +23,7 @@ internal sealed partial class InventoryStore
         await LockInventoryOwner(db, tx, player, ct);
         if (!await PlayerNicknameRegistry.InRealm(db,player,ct,tx)) throw new EntryProblem(403,"invalid_realm");
         await EnsureStarters(db,tx,player,ct);
+        var energy = await RankEnergy.Read(db, tx, player, ct);
         var now = DateTimeOffset.UtcNow;
         if (buy != null)
         {
@@ -40,11 +41,17 @@ internal sealed partial class InventoryStore
                 using var debit = Command(db,tx,"UPDATE arena_tower_wallet SET balance=balance-@cost WHERE player_id=@player AND realm_id=@realm AND currency_id='conquest_point' AND balance>=@cost",player);
                 debit.Parameters.AddWithValue("@cost",offer.Price);
                 if (await debit.ExecuteNonQueryAsync(ct) != 1) throw new EntryProblem(409,"insufficient_conquest");
-                var materials = await ReadMaterialBalances(db,tx,player,ct);
-                if ((long)materials.GetValueOrDefault(offer.Material)+offer.Quantity > 1_000_000_000) throw new EntryProblem(409,"resource_overflow");
+                if (offer.Material != "energy")
+                {
+                    var materials = await ReadMaterialBalances(db,tx,player,ct);
+                    if ((long)materials.GetValueOrDefault(offer.Material)+offer.Quantity > 1_000_000_000) throw new EntryProblem(409,"resource_overflow");
+                }
                 string operation = Guid.NewGuid().ToString("N");
                 await BeginOperation(db,tx,player,operation,SHA256.HashData(Encoding.UTF8.GetBytes("shop/arena/"+id)),ct);
-                await PostMaterial(db,tx,player,operation,offer.Material,offer.Quantity,ct);
+                if (offer.Material == "energy")
+                    await energy.Change(offer.Quantity, operation, ct);
+                else
+                    await PostMaterial(db,tx,player,operation,offer.Material,offer.Quantity,ct);
                 using var record = Command(db,tx,"INSERT INTO shop_exchange (player_id,realm_id,request_id,shop_id,offer_id,period_key,price,material_id,quantity) VALUES (@player,@realm,@id,'arena',@offer,@period,@cost,@material,@quantity)",player);
                 record.Parameters.AddWithValue("@id",id);
                 record.Parameters.AddWithValue("@offer",offer.Id);
@@ -59,6 +66,7 @@ internal sealed partial class InventoryStore
         using var wallet = Command(db,tx,"SELECT balance FROM arena_tower_wallet WHERE player_id=@player AND realm_id=@realm AND currency_id='conquest_point'",player);
         long balance = Convert.ToInt64(await wallet.ExecuteScalarAsync(ct));
         var owned = await ReadMaterialBalances(db,tx,player,ct);
+        owned["energy"] = energy.Balance;
         var offers = new List<ShopLine>();
         foreach (var row in ShopCatalog.Arena)
         {

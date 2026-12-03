@@ -59,6 +59,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         await using var db = await Open(owner, ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
         int highest = await Highest(db, tx, owner, ct);
+        var rank = await PlayerRank.Read(db, tx, ct);
         using var q = Sql(db,tx,owner,"""
             SELECT p.display_name,COALESCE(r.experience,0),COALESCE(t.win_streak,0),
                 COALESCE(LEAST(5,t.flags+GREATEST(0,TIMESTAMPDIFF(HOUR,t.flag_clock,UTC_TIMESTAMP(6)))),5),
@@ -72,7 +73,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             """);
         await using var row = await q.ExecuteReaderAsync(ct);
         if(!await row.ReadAsync(ct)) throw new EntryProblem(401,"unauthorized");
-        var result = new { playerName=row.GetString(0),playerRank=PlayerRank.Rules.Level(row.GetInt64(1)),opponentRank=70,
+        var result = new { playerName=row.GetString(0),playerRank=rank.Level(row.GetInt64(1)),opponentRank=rank.ExperienceAtRank.Length,
             winStreak=row.GetInt32(2),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
             highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, highest + 1), rankId = tower.Rank(highest),
             stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), heroAwakenings = s.Defenders.Select(d => d.Awakenings), s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= highest + 1 }) };
@@ -202,11 +203,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         using var streak = Sql(db,tx,owner,"UPDATE arena_tower_player SET win_streak=IF(@won,win_streak+1,0) WHERE "+Owner,("@won",won));
         await streak.ExecuteNonQueryAsync(ct);
         if (!won) return;
-        using var xp = Sql(db,tx,owner,"""
-            INSERT INTO player_rank_progress VALUES(@player,@realm,@xp)
-            ON DUPLICATE KEY UPDATE experience=LEAST(@cap,experience+@xp)
-            """,("@xp",PlayerRank.Rules.VictoryExperience(a.Stage.Stage,first)),("@cap",PlayerRank.Rules.Maximum));
-        await xp.ExecuteNonQueryAsync(ct);
+        await RankEnergy.AwardArena(db, tx, owner, a.Id, a.Stage.Stage, first, ct);
         if (!first) return;
         using var clear = Sql(db, tx, owner, """
             INSERT INTO arena_tower_clear(player_id,realm_id,stage,first_battle_id,credited_points,cleared_at)

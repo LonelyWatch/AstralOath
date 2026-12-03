@@ -109,6 +109,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
             expiry = r.IsDBNull(2) ? null : DateTime.SpecifyKind(r.GetDateTime(2), DateTimeKind.Utc);
         }
 
+        var energy = await RankEnergy.Read(db, tx, player, ct);
         // Count committed, owner-scoped receipts in the same snapshot as their balances. A retried
         // purchase, flag spend or first clear reuses its receipt. Passive flag recovery uses server time.
         using var resources = OwnerSql(db, tx, player, """
@@ -118,7 +119,6 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
                 + (SELECT COUNT(*) FROM arena_tower_battle WHERE realm_id=@realm AND player_id=@player)
                 + (SELECT COUNT(*) FROM arena_tower_clear WHERE realm_id=@realm AND player_id=@player)
                 + (SELECT COUNT(*) FROM shop_exchange WHERE realm_id=@realm AND player_id=@player),
-              COALESCE((SELECT balance FROM inventory_artifact_material WHERE realm_id=@realm AND player_id=@player AND material_id='energy'),0),
               COALESCE((SELECT balance FROM inventory_artifact_material WHERE realm_id=@realm AND player_id=@player AND material_id='gold'),0),
               COALESCE((SELECT skystones FROM summon_wallet_materials WHERE realm_id=@realm AND player_id=@player),0),
               COALESCE((SELECT LEAST(5,flags+GREATEST(0,TIMESTAMPDIFF(HOUR,flag_clock,UTC_TIMESTAMP(6))))
@@ -129,8 +129,8 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         await resourceRows.ReadAsync(ct);
         long resourceRevision = resourceRows.GetInt64(0);
         return new(EntryEndpoints.RealmId, player, version, count, 100, now, expiry,
-            new(resourceRows.GetInt32(1), catalog.Energy.NaturalCap, catalog.Energy.AbsoluteCap, resourceRevision),
-            new(resourceRevision, resourceRows.GetInt64(2), resourceRows.GetInt64(3), resourceRows.GetInt32(4), 5, resourceRows.GetInt64(5)));
+            new(energy.Balance, energy.NaturalCap, energy.AbsoluteCap, checked(resourceRevision + energy.Revision)),
+            new(resourceRevision, resourceRows.GetInt64(1), resourceRows.GetInt64(2), resourceRows.GetInt32(3), 5, resourceRows.GetInt64(4)));
     }
 
     internal Task<MailSummary> ReadSummary(string player, CancellationToken ct) => Transaction(player, (db, tx, now) => Summary(db, tx, player, now, ct), ct);

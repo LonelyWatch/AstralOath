@@ -12,7 +12,6 @@
     <ProjectReference Include="../../Shared/ComAstraloathShared/Runtime/Battle/AstralOath.Battle.csproj" />
     <EmbeddedResource Include="Foundation/Migrations/*.sql" />
     <EmbeddedResource Include="../../Config/ArenaTower/Catalog.json" LogicalName="AstralOath.ArenaTower" />
-    <EmbeddedResource Include="../../Config/PlayerRank/Arena.json" LogicalName="AstralOath.PlayerRank" />
     <EmbeddedResource Include="../../Config/Mail/Catalog.json" LogicalName="AstralOath.MailCatalog" />
     <EmbeddedResource Include="../../Config/Shop/Arena.json" LogicalName="AstralOath.ArenaShop" />
     <EmbeddedResource Include="Inventory/TrainingEquipment.json" LogicalName="AstralOath.TrainingEquipment" />

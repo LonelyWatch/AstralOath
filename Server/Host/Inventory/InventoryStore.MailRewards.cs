@@ -14,8 +14,13 @@ internal sealed partial class InventoryStore
         await EnsureStarters(connection, tx, player, ct);
         var items = MailCatalog.Merge(rewards);
         await summon.CheckMailRewards(connection, tx, player, items, ct);
+        var materials = items.Where(x => x.Kind == "material" && x.Key != "energy").ToArray();
+        int energyQuantity = items.Where(x => (x.Kind is "material" or "energy") && x.Key == "energy").Sum(x => x.Quantity);
+        var energy = energyQuantity > 0 ? await RankEnergy.Read(connection, tx, player, ct) : null;
+        if (energy != null && energy.Balance + (long)energyQuantity > energy.AbsoluteCap)
+            throw new EntryProblem(409, "resource_overflow");
         var balances = await ReadMaterialBalances(connection, tx, player, ct);
-        foreach (var item in items.Where(x => x.Kind is "material" or "energy"))
+        foreach (var item in materials)
             if (balances.GetValueOrDefault(item.Key) + (long)item.Quantity > 1_000_000_000)
                 throw new EntryProblem(409, "resource_overflow");
         var equipment = items.Where(x => x.Kind == "equipment").SelectMany(x => Enumerable.Repeat(x.Equipment ?? throw new InvalidDataException("Missing frozen equipment."), x.Quantity)).ToArray();
@@ -34,7 +39,9 @@ internal sealed partial class InventoryStore
 
         string operation = Guid.NewGuid().ToString("N");
         await BeginOperation(connection, tx, player, operation, SHA256.HashData(Encoding.UTF8.GetBytes(source)), ct);
-        foreach (var item in items.Where(x => x.Kind is "material" or "energy"))
+        if (energy != null)
+            await energy.Change(energyQuantity, operation, ct);
+        foreach (var item in materials)
             await PostMaterial(connection, tx, player, operation, item.Key, item.Quantity, ct);
         await summon.PostMailRewards(connection, tx, player, items, operation, source, ct);
         if (equipment.Length > 0)

@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "rulesVersion": 1,
-  "energy": { "initialBalance": 0, "naturalCap": 360, "absoluteCap": 1000000000 },
   "letterTypes": [{"id":"standard","bulkEligible":true},{"id":"gm","bulkEligible":false}],
   "senders": [{"id":"gm_yufine","name":"GM亚卡","icon":"npc1010_s"},{"id":"courier","name":"送货员","icon":"npc1004_s"}],
   "resources": [

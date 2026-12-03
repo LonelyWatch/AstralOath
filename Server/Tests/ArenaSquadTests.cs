@@ -1,15 +1,20 @@
 using System.Net;
 using System.Net.Http.Json;
+using AstralOath.Server.Entry;
+using MySqlConnector;
 using Xunit;
 
 public sealed class ArenaSquadTests
 {
     private const string Path = "/api/arena/tower/squads";
 
-    [Fact]
-    public void RankBoundariesIncludeExactThresholdAndCap()
+    [MySqlFact]
+    public async Task RankBoundariesIncludeExactThresholdAndCap()
     {
-        var rank=AstralOath.Server.Entry.PlayerRank.Rules;
+        await using var fixture = await SocialFixture.Create();
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        var rank = await PlayerRank.Read(db, null, default);
         Assert.Equal(1,rank.Level(0));
         for(int level=2;level<=70;level++)
         {
@@ -18,6 +23,30 @@ public sealed class ArenaSquadTests
             Assert.Equal(level,rank.Level(threshold));
         }
         Assert.Equal(70,rank.Level(long.MaxValue));
+        Assert.Equal(150, rank.NaturalEnergyCap(4));
+        Assert.Equal(161, rank.NaturalEnergyCap(5));
+        Assert.Equal(312, rank.NaturalEnergyCap(70));
+        Assert.Equal(461L, rank.RankEnergyGrant(2, 5));
+    }
+
+    [MySqlFact]
+    public async Task RankLimitFollowsTheConfiguredLevelRows()
+    {
+        await using var fixture = await SocialFixture.Create();
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        await using var tx = await db.BeginTransactionAsync();
+        using var addRank = new MySqlCommand("""
+            INSERT INTO player_rank_level_config (`rank`, experience, energy_cap) VALUES (71, 77000000, 320)
+            """, db, tx);
+        await addRank.ExecuteNonQueryAsync();
+
+        var rank = await PlayerRank.Read(db, tx, default);
+        Assert.Equal(77_000_000L, rank.Maximum);
+        Assert.Equal(71, rank.Level(long.MaxValue));
+        Assert.Equal(320, rank.NaturalEnergyCap(71));
+        Assert.Equal(632L, rank.RankEnergyGrant(69, 71));
+        await tx.RollbackAsync();
     }
 
     [MySqlFact]

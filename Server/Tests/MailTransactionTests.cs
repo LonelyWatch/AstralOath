@@ -21,8 +21,9 @@ public sealed class MailTransactionTests
         await Login(a, ct);
         await Login(b, ct);
         var before = await a.GetFromJsonAsync<JsonElement>("/api/mail/summary", ct);
+        int startingEnergy = before.GetProperty("energy").GetProperty("balance").GetInt32();
         var first = await Send(a, "standard", ct, new[] { new { kind = "energy", key = "energy", quantity = 400 }, new { kind = "energy", key = "energy", quantity = 5 } });
-        Assert.Equal(0, (await a.GetFromJsonAsync<JsonElement>("/api/mail/summary", ct)).GetProperty("energy").GetProperty("balance").GetInt32());
+        Assert.Equal(startingEnergy, (await a.GetFromJsonAsync<JsonElement>("/api/mail/summary", ct)).GetProperty("energy").GetProperty("balance").GetInt32());
         Assert.Equal(HttpStatusCode.NotFound, (await b.GetAsync("/api/mail/" + first, ct)).StatusCode);
         string rid = Guid.NewGuid().ToString("N");
         var claim = new
@@ -35,7 +36,7 @@ public sealed class MailTransactionTests
         string original = await reply.Content.ReadAsStringAsync(ct);
         using var retry = await a.PostAsJsonAsync("/api/mail/claim", claim, ct);
         Assert.Equal(original, await retry.Content.ReadAsStringAsync(ct));
-        Assert.Equal(405, (await a.GetFromJsonAsync<JsonElement>("/api/mail/summary", ct)).GetProperty("energy").GetProperty("balance").GetInt32());
+        Assert.Equal(startingEnergy + 405, (await a.GetFromJsonAsync<JsonElement>("/api/mail/summary", ct)).GetProperty("energy").GetProperty("balance").GetInt32());
         Assert.Equal(HttpStatusCode.Conflict, (await a.PostAsJsonAsync("/api/mail/claim", new { requestId = rid, deliveryId = Guid.NewGuid().ToString("N") }, ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await a.PostAsJsonAsync("/api/mail/claim", claim with { requestId = Guid.NewGuid().ToString("N") }, ct)).StatusCode);
         var ids = new List<string>();

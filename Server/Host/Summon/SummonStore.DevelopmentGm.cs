@@ -61,6 +61,7 @@ internal sealed partial class SummonStore
         await InventoryStore.LockInventoryOwner(connection, tx, player, ct);
         await InventoryStore.EnsureStarters(connection, tx, player, ct);
         await InventoryStore.GrantDevelopmentMaterialsOnce(connection, tx, player, ct);
+        var energy = await RankEnergy.Read(connection, tx, player, ct);
         var wallet = await ReadWallet(connection, tx, player, ct);
         var materials = await InventoryStore.ReadMaterialBalances(connection, tx, player, ct);
         var resources = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -77,6 +78,7 @@ internal sealed partial class SummonStore
                 if (!GmWalletColumns.ContainsKey(key)) resources[key] = materials.GetValueOrDefault(key);
             }
         foreach (string key in GmMaterials) resources[key] = materials.GetValueOrDefault(key);
+        resources["energy"] = energy.Balance;
         if (input?.Action == "set" && !resources.ContainsKey(input.Key!))
             throw new EntryProblem(400, "invalid_gm_action");
         if (input != null)
@@ -91,10 +93,14 @@ internal sealed partial class SummonStore
                 string key = input.Key!;
                 if (input.Action == "set")
                 {
+                    if (key == "energy" && input.Value > energy.AbsoluteCap)
+                        throw new EntryProblem(409, "resource_overflow");
                     int delta = input.Value - resources[key];
                     if (delta != 0)
                     {
-                        if (GmWalletColumns.TryGetValue(key, out var column))
+                        if (key == "energy")
+                            await energy.Change(delta, request!, ct);
+                        else if (GmWalletColumns.TryGetValue(key, out var column))
                             await SetGmCurrency(connection, tx, player, request!, column, input.Value, delta, ct);
                         else await InventoryStore.PostMaterial(connection, tx, player, request!, key, delta, ct);
                     }
