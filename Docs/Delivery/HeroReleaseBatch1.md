@@ -91,3 +91,5 @@ Tools/CheckFoundation.ps1 完整退出0，回执为NextBatch/FoundationPinned.lo
 有效失败回执分为SourceSemanticsRed（4失败）、SourceTailRed（5失败）、ReactionOwnerWindowRed（1失败2通过）和LoopOwnerRed（3失败）。此前ReactionOwnerRed三项全绿，是一次1秒跨过尾段截止而未观察到旧Tick的无效覆盖，已换为7.9→8.0秒窗口并取得真实0.1秒误推进。独立参考rig逐顶点、分段时钟、显式上限、STOP、取消与替换断言保留。旧Fire动作、原图hit缺失及布局tint诊断与本次修复分开记录，未宣称全部既有演出达到逐帧还原。
 
 最终演出专项SourceFinalGreen.xml共89/89通过，零跳过，覆盖原两fixture全部旧例与新增源语义、所有权和时长上限。SourceReview.md对冻结后五份源码记录SHA并完成只读复审，未发现待修的确定缺陷。冻结源码的最终十人30图复验TenHeroesAccepted.xml已1/1通过，逐图回放/收尾断言全部通过。FinalSourceVisual.jpg已实际查看。
+
+最终日志仍有65条唯一诊断，均在本轮前一版回放基线出现，类别为Fire动作7、布局9、混色6、源事件fallback25、MOVE重建15、缺省相机1、未确认anchor1、隔离Unity音频不可用1。它们是现有演出解释器的保真边界，不能称为已经逐帧还原；明细、图ID和五份源码SHA见NextBatch/FinalSourceReceipt.json。Unity图形用例实际提交十次权威S1命令，其余30图由演出播放器逐图验证；并未实机逐人穷举所有S2/S3权威交互，也未完成Native Player或扬声器试听。
