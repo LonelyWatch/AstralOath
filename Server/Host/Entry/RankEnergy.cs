@@ -78,8 +78,8 @@ internal sealed class RankEnergy
         var energy = new RankEnergy(db, tx, player, now, rules, saved ?? initial, balance, experience, ledgerReady);
         if (saved is null)
         {
-            if (!hasBalance && rules.InitialEnergy > 0)
-                await energy.PostSystemCredit(rules.InitialEnergy, "initial", ct);
+            if (!hasBalance)
+                await energy.PostSystemCredit(rules.NaturalEnergyCap(1), "initial", ct);
             energy.clock = initial with
             {
                 RecoveryAt = energy.Balance < cap ? (created < now ? created : now) : null

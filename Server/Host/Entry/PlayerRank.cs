@@ -12,7 +12,6 @@ internal sealed class PlayerRank
 
     internal long[] ExperienceAtRank { get; private set; } = [];
     internal long Maximum => ExperienceAtRank[^1];
-    internal int InitialEnergy { get; private init; }
     internal int EnergyIntervalSeconds { get; private init; }
     internal int EnergyPerInterval { get; private init; }
     internal int AbsoluteEnergyCap { get; private init; }
@@ -45,7 +44,7 @@ internal sealed class PlayerRank
     {
         // One statement reads the rule and every boundary from the same database snapshot.
         using var query = new MySqlCommand("""
-            SELECT rule.initial_energy, rule.recovery_seconds, rule.recovery_amount, rule.absolute_energy_cap,
+            SELECT rule.recovery_seconds, rule.recovery_amount, rule.absolute_energy_cap,
                    rule.victory_base, rule.victory_per_stage, rule.first_clear_base, rule.first_clear_stage_squared,
                    level_config.`rank`, level_config.experience, level_config.energy_cap
             FROM player_rank_rule rule
@@ -58,16 +57,15 @@ internal sealed class PlayerRank
 
         var rules = new PlayerRank
         {
-            InitialEnergy = row.GetInt32(0),
-            EnergyIntervalSeconds = row.GetInt32(1),
-            EnergyPerInterval = row.GetInt32(2),
-            AbsoluteEnergyCap = row.GetInt32(3),
-            VictoryBase = row.GetInt32(4),
-            VictoryPerStage = row.GetInt32(5),
-            FirstClearBase = row.GetInt32(6),
-            FirstClearStageSquared = row.GetInt32(7)
+            EnergyIntervalSeconds = row.GetInt32(0),
+            EnergyPerInterval = row.GetInt32(1),
+            AbsoluteEnergyCap = row.GetInt32(2),
+            VictoryBase = row.GetInt32(3),
+            VictoryPerStage = row.GetInt32(4),
+            FirstClearBase = row.GetInt32(5),
+            FirstClearStageSquared = row.GetInt32(6)
         };
-        if (rules.InitialEnergy < 0 || rules.EnergyIntervalSeconds <= 0 ||
+        if (rules.EnergyIntervalSeconds <= 0 ||
             rules.AbsoluteEnergyCap is <= 0 or > EnergySafetyLimit ||
             rules.EnergyPerInterval <= 0 || rules.EnergyPerInterval > rules.AbsoluteEnergyCap ||
             rules.VictoryBase <= 0 || rules.VictoryPerStage < 0 ||
@@ -80,9 +78,9 @@ internal sealed class PlayerRank
         int previousCap = 0;
         do
         {
-            int level = row.GetInt32(8);
-            ulong threshold = row.GetUInt64(9);
-            int cap = row.GetInt32(10);
+            int level = row.GetInt32(7);
+            ulong threshold = row.GetUInt64(8);
+            int cap = row.GetInt32(9);
             if (level > MaximumConfiguredRank || level != thresholds.Count + 1 || threshold > long.MaxValue ||
                 (level == 1 ? threshold != 0 : (long)threshold <= previousExperience) ||
                 cap <= 0 || cap < previousCap || cap > rules.AbsoluteEnergyCap)
@@ -94,7 +92,6 @@ internal sealed class PlayerRank
             caps.Add(previousCap);
         } while (await row.ReadAsync(ct));
 
-        if (rules.InitialEnergy > caps[0]) throw InvalidRules();
         rules.ExperienceAtRank = thresholds.ToArray();
         rules.energyCaps = caps.ToArray();
         return rules;

@@ -2,11 +2,12 @@
 
 ## 运行配置
 
-Host 读取 MySQL 的 `player_rank_rule` 和 `player_rank_level_config`。迁移 [039RankEnergy.sql](../../Server/Host/Foundation/Migrations/039RankEnergy.sql) 提供首版数据。`Arena.json` 保留调研与旧经验门槛的基线快照。玩家的 Rank 由累计总经验和当前数据库阈值计算，达到最高 Rank 后继续累计经验。种子门槛从 Rank 1 的 0 开始，达到 900 为 Rank 2，70,500,000 为 Rank 70。
+Host 读取 MySQL 的 `player_rank_rule` 和 `player_rank_level_config`。迁移 [039RankEnergy.sql](../../Server/Host/Foundation/Migrations/039RankEnergy.sql) 提供首版数据，[040FullEnergy.sql](../../Server/Host/Foundation/Migrations/040FullEnergy.sql) 移除独立的起始体力字段。`Arena.json` 保留调研与旧经验门槛的基线快照。Rank 由累计总经验和当前数据库阈值计算，达到最高 Rank 后继续累计经验。种子门槛从 Rank 1 的 0 开始，达到 900 为 Rank 2，70,500,000 为 Rank 70。
 
-- `player_rank_rule` 的 `id=1` 行控制新账号起始体力、回复间隔、每周期回量、保险上限及竞技场胜利和首胜经验系数。默认 **起始 75、每 240 秒回 1 点、保险上限 10 亿**。
+- `player_rank_rule` 的 `id=1` 行控制回复间隔、每周期回量、保险上限及竞技场胜利和首胜经验系数。默认 **每 240 秒回 1 点、保险上限 10 亿**。
 - `player_rank_level_config` 每行配置 Rank、累计经验阈值和自然体力上限。表最后一行决定最高 Rank。默认 Rank 1–4 上限 150，之后 Rank 5／10／15／20／25／30／35／40／45／50／55／60／65／70 的上限依次为 **161／172／183／194／205／216／228／240／252／264／276／288／300／312**。
-- 每跨一级增加该新等级的体力上限点数，允许超过自然上限。新号 75 体力直接从 Rank 1 升至 Rank 5 时，余额为 **686**，自然上限为 **161**。满体力停表，消耗到上限以下时重新计时。
+- 新号首次结算时按当前 Rank 1 上限领取满体力，种子值为 **150／150**。热更 Rank 1 上限后，随后首次结算的新号按新上限开始，已有账号从原余额计算自然回复。
+- 每跨一级增加该新等级的体力上限点数，允许超过自然上限。默认新号直接升到 Rank 5 时为 **761／161**。满体力停表，消耗到上限以下时重新计时。
 - 用有权限的运营账号在同一 SQL 事务提交相关行。下一次请求读取新配置。Rank 须连续、经验严格递增、自然上限单调不减。门槛重算只改变当前 Rank 和自然上限。只改上限且余额始终低于新旧上限时，保留已过的回复时间。改回复间隔或回量时先补齐旧规则应计的周期，再按新规则继续计时。
 
 ```sql
@@ -16,9 +17,11 @@ UPDATE player_rank_level_config SET energy_cap = 161 WHERE `rank` BETWEEN 5 AND 
 COMMIT;
 ```
 
-原版基础值取自国际服通用包 `pack-15-r4262`。只读重解 `db/item_token.db` 的 `to_stamina` 行确认 `charge_type=time`、`min=4,add=1`，文件 SHA-256 为 `cf6c95f38d2aa6eabce5e0b25277a83cc7afc7810349706498a301f8e5c302b6`。基础上限来自 `db/acc_rank.db` 的 `max_st`。起始 75 来自 `db/minimal_system_static.db` 的 `acc_init_token/to_stamina`，文件 SHA-256 为 `30aafc1463360544b2d30ee7029051cd284c48fedb73fc84d399354`。原版 360 总上限包含声望加成。返还整个新等级上限是本项目规则。[原版调整公告存档](https://epic7db.com/news/828-thu-update-content) · [基础上限与回复参照](https://epic7tools.dev/guides/energy/)
+原版基础值取自国际服通用包 `pack-15-r4262`。只读重解 `db/item_token.db` 的 `to_stamina` 行确认 `charge_type=time`、`min=4,add=1`，文件 SHA-256 为 `cf6c95f38d2aa6eabce5e0b25277a83cc7afc7810349706498a301f8e5c302b6`。基础上限来自 `db/acc_rank.db` 的 `max_st`。原版起始 75 来自 `db/minimal_system_static.db` 的 `acc_init_token/to_stamina`，文件 SHA-256 为 `30aafc1463360544b2d30ee7029051cd284c48fedb73fc84d399354`。原版 360 总上限包含声望加成。满体力开局和返还整个新等级上限采用本项目规则。[原版调整公告存档](https://epic7db.com/news/828-thu-update-content) · [基础上限与回复参照](https://epic7tools.dev/guides/energy/)
 
 本机以 `ASTRALOATH_MYSQL_TEST` 指向独立 MySQL 8.4.13 库运行 `dotnet test Server/Tests`。旧源码 `95e6cda3` 的新号回归实得 0，预期 75，修后 `.artifacts/RankEnergyQa/Green.trx` 为 5/5。复审追加上限热改保留剩余时间和大额竞技场经验两项回归，`.artifacts/RankEnergyDb/CapEditRed.trx` 实际 2 败。修后并行全量 817 过 1 败，失败项为公开 UID 回填外键冲突。新建空库并关闭 xUnit 测试集合并发后，`.artifacts/RankEnergyDb/ServerSerial.trx` 为 818/818，零跳过。覆盖回复边界与并发、GM 清空恢复、邮件溢出、在线调表、真实竞技场跨级、末指令重试和 Rank 70 后累计经验。另在隔离库核对 038→039 的老账号迁移、超上限余额和重复执行。验收使用行为与数据，截图、音效和特效不适用。主库未迁移，原生客户端尚未连到这版 Host。
+
+满体力修正在独立 MySQL 中复现原 039 行为。默认新号实得 75，预期 150。将 Rank 1 上限在线调为 35 时，原版项目 Host 返回 500。升级 040 后验证默认 150、重复读取、热改后新号 35、既有余额保留及跨级余额 761，专项 9/9、相邻回归 68/68，均无跳过。回执见 `.artifacts/RankEnergyFull/Red.trx`、`HotCapRed.trx`、`Green.trx` 和 `Adjacent.trx`。在同一隔离库再执行 040 成功，旧 039 迁移文件保持原样。
 
 阈值取自本机原版资源 `db/acc_rank.db` 的 `accum_exp`，源文件 SHA-256 为 `76b5bcb6b8bd340ba151634e9f7c62ed7333093b71a6de4bf5113f5eb5945734`。项目将首级门槛定为 0，采用表中 Rank 2 至 70 的累计值。原版 4 月更新说明记载了高等级经验调整和后续灵魂等级。项目本阶段只开放普通账号等级。[原更新公告镜像](https://epic7db.com/news/42-thu-update-content)
 

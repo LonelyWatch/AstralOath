@@ -14,17 +14,54 @@ public sealed class RankEnergyTests
     private static string Database => Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
 
     [MySqlFact]
-    public async Task NewAccountExposesConfiguredStartingEnergyAndRankOneCap()
+    public async Task NewAccountStartsAtRankOneCapAndRetriedReadsDoNotGrantAgain()
     {
         await using var fixture = await SocialFixture.Create();
-        var (account, _) = await fixture.Guest();
+        var (account, player) = await fixture.Guest();
         using var client = account;
+        await using var db = new MySqlConnection(Database);
+        await db.OpenAsync();
 
         var energy = await Energy(client);
 
-        Assert.Equal(75, energy.GetProperty("balance").GetInt32());
+        Assert.Equal(150, Balance(energy));
         Assert.Equal(150, energy.GetProperty("naturalCap").GetInt32());
         Assert.Equal(1_000_000_000, energy.GetProperty("absoluteCap").GetInt32());
+        Assert.True(await RecoveryPaused(db, player));
+        var retry = await Energy(client);
+        Assert.Equal(150, Balance(retry));
+        Assert.Equal(Revision(energy), Revision(retry));
+    }
+
+    [MySqlFact]
+    public async Task LiveRankOneCapSetsNewStartingEnergyAndPreservesExistingBalance()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (existingAccount, _) = await fixture.Guest();
+        using var existing = existingAccount;
+        await using var db = new MySqlConnection(Database);
+        await db.OpenAsync();
+        var initial = await Energy(existing);
+        int formerCap = initial.GetProperty("naturalCap").GetInt32();
+
+        try
+        {
+            await Execute(db, "UPDATE player_rank_level_config SET energy_cap=35 WHERE `rank`=1");
+            var (newAccount, player) = await fixture.Guest();
+            using var newcomer = newAccount;
+            var after = await Energy(newcomer);
+            Assert.Equal(35, after.GetProperty("naturalCap").GetInt32());
+            Assert.Equal(35, Balance(after));
+            Assert.True(await RecoveryPaused(db, player));
+
+            var existingAfter = await Energy(existing);
+            Assert.Equal(35, existingAfter.GetProperty("naturalCap").GetInt32());
+            Assert.Equal(Balance(initial), Balance(existingAfter));
+        }
+        finally
+        {
+            await Execute(db, "UPDATE player_rank_level_config SET energy_cap=@cap WHERE `rank`=1", ("@cap", formerCap));
+        }
     }
 
     [MySqlFact]
@@ -35,6 +72,7 @@ public sealed class RankEnergyTests
         using var client = account;
         await using var db = new MySqlConnection(Database);
         await db.OpenAsync();
+        await SetEnergy(client, 75);
         var initial = await Energy(client);
 
         await BackdateRecovery(db, player, 180);
@@ -88,6 +126,7 @@ public sealed class RankEnergyTests
         using var client = account;
         await using var db = new MySqlConnection(Database);
         await db.OpenAsync();
+        await SetEnergy(client, 75);
         var initial = await Energy(client);
         var oldInterval = await ReadNumber(db, "SELECT recovery_seconds FROM player_rank_rule WHERE id=1");
         var oldCap = initial.GetProperty("naturalCap").GetInt32();
@@ -120,6 +159,7 @@ public sealed class RankEnergyTests
         using var client = account;
         await using var db = new MySqlConnection(Database);
         await db.OpenAsync();
+        await SetEnergy(client, 75);
         var initial = await Energy(client);
         int oldCap = initial.GetProperty("naturalCap").GetInt32();
         await BackdateRecovery(db, player, 180);
@@ -167,7 +207,7 @@ public sealed class RankEnergyTests
         var heroIds = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
         await Execute(db, "UPDATE inventory_hero SET stars=6,level=60 WHERE player_id=@player", ("@player", player));
         var oldVictoryBase = await ReadNumber(db, "SELECT victory_base FROM player_rank_rule WHERE id=1");
-        Assert.Equal(75, Balance(await Energy(client)));
+        Assert.Equal(150, Balance(await Energy(client)));
 
         try
         {
@@ -178,7 +218,7 @@ public sealed class RankEnergyTests
             Assert.Equal(3800, rankFive.GetProperty("experience").GetInt64());
             var crossing = await Energy(client);
             Assert.Equal(161, crossing.GetProperty("naturalCap").GetInt32());
-            Assert.Equal(75 + 150 * 3 + 161, Balance(crossing));
+            Assert.Equal(150 + 150 * 3 + 161, Balance(crossing));
             Assert.True(await RecoveryPaused(db, player));
 
             await Execute(db, "UPDATE player_rank_level_config SET experience=3801 WHERE `rank`=5");
