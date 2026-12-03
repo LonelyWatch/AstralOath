@@ -59,7 +59,12 @@ internal sealed partial class SummonStore
             """);
         await using var read = await query.ExecuteReaderAsync(ct);
         while (await read.ReadAsync(ct))
-            items.Add(new SummonStorageItem(read.GetString(0), read.GetString(1), read.GetInt32(2), read.GetString(3)));
+        {
+            string kind = read.GetString(0);
+            string template = read.GetString(1);
+            if (kind != "hero" || HeroLaunchPolicy.Current.Allows(template))
+                items.Add(new SummonStorageItem(kind, template, read.GetInt32(2), read.GetString(3)));
+        }
         return items.ToArray();
     }
 

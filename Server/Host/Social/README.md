@@ -1,5 +1,7 @@
 # 玩家资料与公共频道
 
+玩家资料的代表英雄从当前可开放的库存中选择，旧头像仍使用保存的资料设置。[英雄开放分界](../../../Config/HeroRelease/README.md)
+
 `AstralOath.Server.Social` 经 `AddSocial` / `MapSocial` 接入Host；`PlayerProfileStore`、`ChannelChatStore` 分别拥有资料及聊天/偏好事务。`ChannelChatEvents` 是DI拥有、容量1合并失效通知的进程内集合，不存正文。鉴权复用Arena Bearer，区服由服务器固定为 `undying-memory`，拒绝明确属于其他realm的身份；无任何realm/库存记录的旧访客兼容为本区访客。未来多区需扩展会话授权，不接受任意realm参数。
 
 ## 前置迁移与身份兼容

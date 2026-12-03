@@ -61,7 +61,7 @@ internal sealed class ArenaDraft
         if (!string.Equals(catalog.ContentHash, ContentHash, StringComparison.Ordinal))
             throw new ArenaProblem(409, "battle_content_mismatch");
         if (request.Sequence <= PreviewSequence) return false;
-        if (request.HeroId is { } hero && (!catalog.Contains(hero) || !CanPick(hero)))
+        if (request.HeroId is { } hero && (!catalog.IsSelectable(hero) || !CanPick(hero)))
             throw new ArenaProblem(409, "draft_hero_unavailable");
         PreviewHeroId = request.HeroId;
         PreviewSequence = request.Sequence;
@@ -96,6 +96,8 @@ internal sealed class ArenaDraft
         {
             case "preban":
                 Require(heroes.Length == PrebanCount);
+                if (heroes.Any(hero => !catalog.IsSelectable(hero)))
+                    throw new ArenaProblem(409, "draft_hero_unavailable");
                 own.Prebans = heroes;
                 own.Submitted = true;
                 break;
@@ -103,7 +105,7 @@ internal sealed class ArenaDraft
                 if (body.Version != Version || side != ActiveSide)
                     throw new ArenaProblem(409, "draft_turn");
                 Require(heroes.Length == 1);
-                if (!CanPick(heroes[0]))
+                if (!catalog.IsSelectable(heroes[0]) || !CanPick(heroes[0]))
                     throw new ArenaProblem(409, "draft_hero_unavailable");
                 own.Picks.Add(heroes[0]);
                 break;

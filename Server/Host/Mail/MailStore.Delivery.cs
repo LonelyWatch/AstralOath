@@ -63,6 +63,7 @@ internal sealed partial class MailStore
             {
                 if (p.Expiry <= now)
                     throw new EntryProblem(409, "mail_preview_expired");
+                MailCatalog.RequireAvailable(p.Mail);
                 batch = NewId();
                 await CreateBatch(db, tx, preview, batch, expires, now, ct);
                 delivered = await Deliver(db, tx, player, batch, p.Mail, expires, now, ct);
@@ -153,6 +154,7 @@ internal sealed partial class MailStore
                     throw new EntryProblem(409, "mail_empty_recipients");
                 if (p.Expiry <= now)
                     throw new EntryProblem(409, "mail_preview_expired");
+                MailCatalog.RequireAvailable(p.Mail);
                 batch = NewId();
                 await CreateBatch(db, tx, previewId, batch, now.AddDays(p.Mail.ExpiresInDays), now, ct);
                 await OperationAudit.Record(db, tx, "mail.batch.confirm", "mail_operator", operatorId, "mail_batch", batch, null, ct);

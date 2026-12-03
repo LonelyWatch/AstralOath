@@ -57,8 +57,9 @@ internal sealed partial class TowerStore
             if (await rows.ReadAsync(ct)) (count,selected) = (rows.GetInt32(0),rows.GetInt32(1));
         var squads = Enumerable.Range(1,count).Select(i => new TowerSquad(i,"默认队伍"+i,["","","",""])).ToArray();
         using var query = Sql(db,tx,owner,"""
-            SELECT s.number,s.name,m.slot,m.instance_id FROM arena_tower_squad s
+            SELECT s.number,s.name,m.slot,m.instance_id,h.template_id FROM arena_tower_squad s
             LEFT JOIN arena_tower_squad_member m USING(player_id,realm_id,number)
+            LEFT JOIN inventory_hero h ON h.instance_id=m.instance_id AND h.player_id=s.player_id AND h.realm_id=s.realm_id
             WHERE s.player_id=@player AND s.realm_id=@realm
             """);
         await using var reader = await query.ExecuteReaderAsync(ct);
@@ -66,7 +67,8 @@ internal sealed partial class TowerStore
         {
             int index = reader.GetInt32(0)-1;
             squads[index] = squads[index] with { Name = reader.GetString(1) };
-            if (!reader.IsDBNull(2)) squads[index].HeroInstanceIds[reader.GetInt32(2)-1] = reader.GetString(3);
+            if (!reader.IsDBNull(4) && HeroLaunchPolicy.Current.Allows(reader.GetString(4)))
+                squads[index].HeroInstanceIds[reader.GetInt32(2)-1] = reader.GetString(3);
         }
         return new(selected,squads);
     }
@@ -113,7 +115,12 @@ internal sealed partial class TowerStore
         else
         {
             var ids = edit.HeroInstanceIds.Where(s=>s.Length!=0).ToArray();
-            if (ids.Length>0) await inventory.ReadLockedFormation(db,tx,owner,ids,ct);
+            if (ids.Length > 0)
+            {
+                var heroes = await inventory.ReadLockedFormation(db, tx, owner, ids, ct);
+                if (heroes.Any(hero => !HeroLaunchPolicy.Current.Allows(hero.HeroId)))
+                    throw new EntryProblem(409, "hero_not_available");
+            }
             using var upsert = Sql(db,tx,owner,"""
                 INSERT INTO arena_tower_squad VALUES(@player,@realm,@n,@name) ON DUPLICATE KEY UPDATE name=@name
                 """,("@n",number),("@name",name));

@@ -32,6 +32,8 @@ internal static class OwnedBattleTrialEndpoints
                 var player = await sessions.Authenticate(http.Request.Headers.Authorization.ToString(), cancellation);
                 if (player is null) return Problem(StatusCodes.Status401Unauthorized, "unauthorized");
                 var formation = await inventory.ReadTrialFormation(player.Id, request.HeroInstanceIds ?? [], cancellation);
+                if (formation.Any(hero => !HeroLaunchPolicy.Current.Allows(hero.HeroId)))
+                    return Problem(StatusCodes.Status409Conflict, "hero_not_available");
                 return rooms.TryCreate((id, seed) => BattlePreviewFactory.CreateOwned(id, seed, catalog, formation),
                     automaticEnemy: true, out var invitation, matchHash)
                     ? Results.Ok(invitation)

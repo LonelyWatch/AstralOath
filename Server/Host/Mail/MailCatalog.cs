@@ -11,6 +11,8 @@ internal sealed class MailCatalog
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly MailConfiguration config;
     private readonly SummonCatalog rewards;
+    private readonly MailBundle[] availableBundles;
+    private readonly MailTemplate[] availableTemplates;
     internal static MailCatalog Load() => new(ReadEmbedded(), SummonCatalog.Load(ArtifactCatalogReader.Load()));
     private static string ReadEmbedded()
     {
@@ -41,14 +43,14 @@ internal sealed class MailCatalog
                 throw new InvalidDataException("Invalid mail IDs.");
         try
         {
-            foreach (var bundle in config.Bundles)
-                FreezeAttachment(new("bundle", bundle.Id, 1), new HashSet<string>(), 0);
+            availableBundles = config.Bundles.Where(bundle => CanIssue(
+                Flatten(FreezeAttachment(new("bundle", bundle.Id, 1), new HashSet<string>(), 0)))).ToArray();
             foreach (var resource in config.Resources)
                 FreezeAttachment(new(resource.Kind, resource.Key, 1), new HashSet<string>(), 0);
-            foreach (var template in config.Templates)
-                Freeze(new(TemplateId: template.Id));
+            availableTemplates = config.Templates.Where(template =>
+                CanIssue(FreezeCore(new(TemplateId: template.Id)).Rewards)).ToArray();
         }
-        catch (EntryProblem)
+        catch (Exception error) when (error is EntryProblem or OverflowException)
         {
             throw new InvalidDataException("Invalid mail references or rewards.");
         }
@@ -59,9 +61,10 @@ internal sealed class MailCatalog
         config.RulesVersion,
         config.LetterTypes,
         config.Senders,
-        resources = config.Resources.Select(x => new { x.Kind, x.Key, x.Name, x.Icon, maxQuantity = IsInstance(x.Kind) ? 10 : 1_000_000 }),
-        config.Bundles,
-        config.Templates,
+        resources = config.Resources.Where(x => CanIssue(x.Kind, x.Key))
+            .Select(x => new { x.Kind, x.Key, x.Name, x.Icon, maxQuantity = IsInstance(x.Kind) ? 10 : 1_000_000 }),
+        bundles = availableBundles,
+        templates = availableTemplates,
         limits = new
         {
             maxAttachments = 20,
@@ -75,7 +78,9 @@ internal sealed class MailCatalog
     {
         try
         {
-            return FreezeCore(input);
+            var frozen = FreezeCore(input);
+            RequireAvailable(frozen);
+            return frozen;
         }
         catch (OverflowException)
         {
@@ -141,6 +146,13 @@ internal sealed class MailCatalog
 
     internal static MailReward[] Merge(IEnumerable<MailReward> source) => source.GroupBy(x => (x.Kind, x.Key)).Select(g => g.First()with { Quantity = checked(g.Sum(x => x.Quantity)) }).OrderBy(x => x.Kind).ThenBy(x => x.Key).ToArray();
     private static IEnumerable<MailReward> Flatten(MailReward value) => value.Kind == "bundle" ? value.Children.SelectMany(Flatten) : [value];
+    private static bool CanIssue(IEnumerable<MailReward> rewards) => rewards.All(x => CanIssue(x.Kind, x.Key));
+    private static bool CanIssue(string kind, string key) => kind != "hero" || HeroLaunchPolicy.Current.Allows(key);
+    internal static void RequireAvailable(MailFrozen mail)
+    {
+        if (!CanIssue(mail.Rewards)) throw Invalid();
+    }
+
     private static bool IsInstance(string kind) => kind is "hero" or "artifact" or "equipment";
     private static EntryProblem Invalid() => new(400, "invalid_mail_spec");
     private static bool PresentationId(string? id) => id != null && Regex.IsMatch(id, "^[A-Za-z0-9_.-]{1,64}$");

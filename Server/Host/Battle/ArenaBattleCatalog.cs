@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using AstralOath.Server.Entry;
 using AstralOath.Shared.Battle;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -30,7 +31,7 @@ internal sealed class ArenaBattleCatalog : IDisposable
             throw new InvalidOperationException("Arena battle clock durations must be between 5 and 120 seconds.");
         (catalog, ContentHash) = ReadEmbeddedCatalog();
         heroes = new HashSet<string>(catalog.heroes.Select(row => row.id), StringComparer.Ordinal);
-        EligibleHeroIds = heroes.Order(StringComparer.Ordinal).ToArray();
+        EligibleHeroIds = heroes.Where(HeroLaunchPolicy.Current.Allows).Order(StringComparer.Ordinal).ToArray();
 
         ai = new BattleAiPolicy(catalog);
     }
@@ -49,6 +50,7 @@ internal sealed class ArenaBattleCatalog : IDisposable
     internal BattleCatalogData GrowthCatalog => catalog;
     public string[] EligibleHeroIds { get; }
     public bool Contains(string? id) => id != null && heroes.Contains(id);
+    internal bool IsSelectable(string? id) => Contains(id) && HeroLaunchPolicy.Current.Allows(id);
     internal string? HeroClassFor(string id) => Array.Find(catalog.heroes, row => row.id == id)?.heroClass;
     public BattleAiChoice? ChooseTimeoutAction(BattleSnapshot snapshot) => ai.ChooseAction(snapshot);
     public static ulong NewSeed() => BinaryPrimitives.ReadUInt64LittleEndian(RandomNumberGenerator.GetBytes(sizeof(ulong)));

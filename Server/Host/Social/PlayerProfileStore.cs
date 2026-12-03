@@ -88,10 +88,18 @@ internal sealed class PlayerProfileStore(string? connectionString)
         ProfileHero? hero=null;
         using(var q=Sql(db,tx,"""
             SELECT instance_id,template_id,level,stars FROM inventory_hero WHERE player_id=@p AND realm_id=@r
-            ORDER BY (template_id=@avatar) DESC,acquisition_order LIMIT 1
+            ORDER BY (template_id=@avatar) DESC,acquisition_order
             """,("@p",target),("@r",Realm),("@avatar",avatar)))
         await using(var r=await q.ExecuteReaderAsync(ct))
-            if(await r.ReadAsync(ct))hero=new(r.GetString(0),r.GetString(1),r.GetInt32(2),r.GetInt32(3));
+        {
+            while (await r.ReadAsync(ct))
+            {
+                string template = r.GetString(1);
+                if (!HeroLaunchPolicy.Current.Allows(template)) continue;
+                hero = new(r.GetString(0), template, r.GetInt32(2), r.GetInt32(3));
+                break;
+            }
+        }
         bool self=viewer==target;
         var rules=await PlayerRank.Read(db,tx,ct);
         int level=rules.Level(experience);

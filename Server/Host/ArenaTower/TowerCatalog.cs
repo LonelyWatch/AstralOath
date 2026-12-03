@@ -77,12 +77,16 @@ internal sealed class TowerCatalog
             throw new InvalidDataException($"Invalid formation at stage {row.Stage}.");
         var defenders = row.Defenders.Select(d =>
         {
-            if (!nativeStars.TryGetValue(d.HeroId, out int native) || d.Stars < native || d.Stars > 6 ||
+            string heroId = HeroLaunchPolicy.Current.TowerDefender(d.HeroId);
+            if (!nativeStars.TryGetValue(d.HeroId, out int native) || !nativeStars.TryGetValue(heroId, out int replacementStars) ||
+                d.Stars < Math.Max(native, replacementStars) || d.Stars > 6 ||
                 row.Level > d.Stars * 10 || d.Awakenings < 0 || d.Awakenings > d.Stars ||
                 !builds.TryGetValue(d.BuildId, out var gear))
                 throw new InvalidDataException($"Invalid defender at stage {row.Stage}, slot {d.Slot}.");
-            return new TowerDefender(d.HeroId, d.Stars, d.Awakenings, gear);
+            return new TowerDefender(heroId, d.Stars, d.Awakenings, gear);
         }).ToArray();
+        if (defenders.Select(d => d.HeroId).Distinct().Count() != defenders.Length)
+            throw new InvalidDataException($"Repeated available defender at stage {row.Stage}.");
         return new TowerStage(row.Stage, row.Level, row.Reward, defenders);
     }
 

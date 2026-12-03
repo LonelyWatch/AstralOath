@@ -106,7 +106,8 @@ internal sealed partial class InventoryStore
         {
             q.Parameters.AddWithValue("@id", instance);
             await using var r = await q.ExecuteReaderAsync(ct);
-            if (!await r.ReadAsync(ct)) throw new EntryProblem(404, "hero_not_found");
+            if (!await r.ReadAsync(ct) || !HeroLaunchPolicy.Current.Allows(r.GetString(0)))
+                throw new EntryProblem(404, "hero_not_found");
             heroId = r.GetString(0); level = r.GetInt32(1); stars = r.GetInt32(2);
             xp = r.GetInt32(3); awakenings = r.GetInt32(4);
         }

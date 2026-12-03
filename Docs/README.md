@@ -26,6 +26,7 @@
 - 新系统/模块：[通用规范](Development/ProjectStandards.md)、目标模块 README、[AI 开发流程](Development/AiWorkflow.md)。
 - UI：[UIBaseView / Binder / 控件](Development/UiBinder.md)、[控件决策](Architecture/Adr/N009UiControls.md)。
 - 账号和英雄背包：[录像、数据模型与验收](Plans/HeroInventory.md)、[服务端接口与迁移](../Server/README.md)。
+- 更新英雄或调整开放分界：[国际服推出顺序、缺失名单及更新方式](../Config/HeroRelease/README.md)。
 - 游戏内邮件：[玩家收件、开发 GM 自发、服务端名单与整区投递的设计](Plans/GameMail.md)。
 - 普通装备：[背包、单槽配戴和管理页的原版画面与时间点](Development/EquipmentUiReference.md)、[原作六部位、强化与套装规则及项目实施方案](Plans/EquipmentSystem.md)、[11 月 25 日普通强化、角标与验收方案](Plans/EquipmentEnhancement.md)。
 - 当前本机试玩为 R59 / Windows 0.1.28，原 R52 入口已升级且玩家进度保留。新包、四版本视觉对照、实测及剩余差异见 [R59 记录](Delivery/R59UiReview.md)，入口 `.artifacts/windows-r52/独立试玩.cmd`。11 月 28 日 R48 的召唤构图和当时免回归范围见[历史记录](Delivery/SummonRevealLayout.md)。

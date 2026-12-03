@@ -41,7 +41,8 @@ internal sealed partial class InventoryStore(string? connectionString, ArtifactC
         if (heroes.Count > capacity)
             throw new EntryProblem(503, "inventory_unavailable");
         await transaction.CommitAsync(cancellation);
-        return new HeroInventory(capacity, heroes.Count, heroes);
+        var visible = heroes.Where(hero => HeroLaunchPolicy.Current.Allows(hero.TemplateId)).ToArray();
+        return new HeroInventory(capacity, visible.Length, visible);
     }
 
     internal static async Task<int> EnsureStarters(MySqlConnection connection, MySqlTransaction transaction,

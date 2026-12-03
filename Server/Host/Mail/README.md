@@ -10,6 +10,8 @@
 
 ## 本机运营命令
 
+新投递的英雄奖励用[国际服开放分界](../../../Config/HeroRelease/README.md)验证直接奖励、礼包和模板。已投递邮件仍按冻结的奖励规格领取。
+
 `Mail.ps1` 调用同一已发布 Host 的 `mail` 命令，在 listener / TLS 初始化前退出，不新增运营 HTTP 接口。必须用 `-ServerDll` 明确选择目标环境；连接串从目标 Host 目录的标准配置或环境变量 `ConnectionStrings__MySql` 读取，不放进命令行。工具自动使用本机 Windows SID 作为审计操作者，其他操作系统使用本机用户名的受限长度 SHA-256 标识。操作系统账号和配置文件 ACL 是运营入口边界。
 
 ```powershell

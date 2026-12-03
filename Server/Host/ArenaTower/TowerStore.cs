@@ -124,6 +124,8 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         {
             if (stage > await Highest(db, tx, owner, ct) + 1) throw new EntryProblem(409, "tower_stage_locked");
             var owned = await inventory.ReadLockedFormation(db, tx, owner, ids, ct);
+            if (owned.Any(hero => !HeroLaunchPolicy.Current.Allows(hero.HeroId)))
+                throw new EntryProblem(409, "hero_not_available");
             await EnsureTowerPlayer(db,tx,owner,ct);
             await SpendFlag(db,tx,owner,ct);
             var team = owned.Select((h, i) => TowerHero.Freeze(ids[i], slots[i].slot, h)).ToArray();

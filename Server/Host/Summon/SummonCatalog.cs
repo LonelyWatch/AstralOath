@@ -35,10 +35,11 @@ internal sealed class SummonCatalog
             ?? throw new InvalidDataException("Missing hero catalog.");
         HeroGrades = heroCatalog.Heroes.ToDictionary(hero => hero.Id, hero => hero.BaseStars, StringComparer.Ordinal);
         ArtifactGrades = artifacts.Templates.ToDictionary(item => item.Id, item => item.Stars, StringComparer.Ordinal);
-        var eligible = heroCatalog.Heroes.Where(hero => config.Heroes.Contains(hero.Id, StringComparer.Ordinal)).ToArray();
-        if (eligible.Length != config.Heroes.Length)
+        var configuredHeroes = heroCatalog.Heroes.Where(hero => config.Heroes.Contains(hero.Id, StringComparer.Ordinal)).ToArray();
+        if (configuredHeroes.Length != config.Heroes.Length)
             throw new InvalidDataException("An eligible summon hero is missing from the battle catalog.");
-        candidates = eligible.Select(hero => new SummonCandidate("hero", hero.Id, hero.BaseStars, hero.Element is "light" or "dark"))
+        candidates = configuredHeroes.Where(hero => HeroLaunchPolicy.Current.Allows(hero.Id))
+            .Select(hero => new SummonCandidate("hero", hero.Id, hero.BaseStars, hero.Element is "light" or "dark"))
             .Concat(artifacts.Templates.Where(item => item.CanSummon)
                 .Select(item => new SummonCandidate("artifact", item.Id, item.Stars, false)))
             .OrderBy(item => item.TemplateId, StringComparer.Ordinal).ToArray();
@@ -54,9 +55,11 @@ internal sealed class SummonCatalog
         {
             if (string.IsNullOrWhiteSpace(banner.Id) || banner.BookmarksPerDraw <= 0 || banner.PityMisses < 0 ||
                 banner.PityMisses > 0 && string.IsNullOrWhiteSpace(banner.FeaturedHero) ||
+                !string.IsNullOrWhiteSpace(banner.FeaturedHero) && !HeroGrades.ContainsKey(banner.FeaturedHero) ||
                 banner.StartUtc is { } start && banner.EndUtc is { } end && start >= end)
                 throw new InvalidDataException("Invalid summon banner: " + banner.Id);
-            _ = Entries(banner, DefaultWishlist());
+            if (FeaturedHeroAvailable(banner))
+                _ = Entries(banner, DefaultWishlist());
         }
     }
 
@@ -68,7 +71,11 @@ internal sealed class SummonCatalog
     internal string[] WishArtifactCandidates { get; }
 
     internal SummonBanner[] Active(DateTimeOffset now) => config.Banners
-        .Where(x => (x.StartUtc == null || x.StartUtc <= now) && (x.EndUtc == null || now < x.EndUtc)).ToArray();
+        .Where(x => FeaturedHeroAvailable(x) &&
+            (x.StartUtc == null || x.StartUtc <= now) && (x.EndUtc == null || now < x.EndUtc)).ToArray();
+
+    private static bool FeaturedHeroAvailable(SummonBanner banner) =>
+        string.IsNullOrWhiteSpace(banner.FeaturedHero) || HeroLaunchPolicy.Current.Allows(banner.FeaturedHero);
 
     internal DateTimeOffset LastReset(DateTimeOffset now)
     {

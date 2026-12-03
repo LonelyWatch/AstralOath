@@ -91,6 +91,8 @@ internal sealed partial class SummonStore
             if (!await InventoryStore.BeginOperation(connection, tx, player, request!, digest, ct))
             {
                 string key = input.Key!;
+                if (input.Action == "hero" && !HeroLaunchPolicy.Current.Allows(key))
+                    throw new EntryProblem(400, "invalid_gm_action");
                 if (input.Action == "set")
                 {
                     if (key == "energy" && input.Value > energy.AbsoluteCap)
@@ -124,7 +126,8 @@ internal sealed partial class SummonStore
         }
         await tx.CommitAsync(ct);
         return new DevelopmentGmState(player, EntryEndpoints.RealmId, resources.Select(pair => new DevelopmentGmResource(pair.Key, pair.Value)).ToArray(),
-            catalog.HeroGrades.Keys.Order(StringComparer.Ordinal).ToArray(), catalog.ArtifactGrades.Keys.Order(StringComparer.Ordinal).ToArray(),
+            catalog.HeroGrades.Keys.Where(HeroLaunchPolicy.Current.Allows).Order(StringComparer.Ordinal).ToArray(),
+            catalog.ArtifactGrades.Keys.Order(StringComparer.Ordinal).ToArray(),
             InventoryStore.DevelopmentEquipmentIds, DevelopmentEquipmentForge.Rules);
     }
 
