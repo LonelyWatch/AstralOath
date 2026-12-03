@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -8,7 +9,7 @@ using YooAsset;
 
 namespace AstralOath.Client.Bootstrap
 {
-    public sealed class YooAssetService : IAssetService, ISceneAssetService, IDisposable
+    public sealed class YooAssetService : IAssetService, ISceneAssetService, IAssetCleanup, IDisposable
     {
         public const string PackageName = "Foundation";
         internal string PackageVersion { get; private set; }
@@ -17,6 +18,15 @@ namespace AstralOath.Client.Bootstrap
         private readonly bool ownsRuntime;
         private readonly YooAssetService runtimeOwner;
         private readonly TaskCompletionSource<bool> runtimeStopped=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource<bool> closing = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly HashSet<Task> cancelledLoads = new HashSet<Task>();
+        private readonly Dictionary<ILoadedScene, Task> sceneRollbacks = new Dictionary<ILoadedScene, Task>();
+        private Task resourceCleanup;
+        private AsyncOperationBase packageUnload;
+#if UNITY_EDITOR
+        private bool editorSimulate;
+        private UnityEngine.AsyncOperation resourceUnload;
+#endif
         private bool disposed;
         private Task cleanup;
         private AsyncOperationBase initialization;
@@ -73,6 +83,9 @@ namespace AstralOath.Client.Bootstrap
 #endif
             }
 
+#if UNITY_EDITOR
+            editorSimulate = parameters is EditorSimulateModeParameters;
+#endif
             initialization=package.InitializeAsync(parameters);
             await WaitAsync(initialization, deadline.Token);
             var version = package.RequestPackageVersionAsync(timeout: 15);
@@ -106,6 +119,7 @@ namespace AstralOath.Client.Bootstrap
             if(disposed)throw new ObjectDisposedException(nameof(YooAssetService));
             using var deadline = WithDeadline(scope.Token);
             deadline.Token.ThrowIfCancellationRequested();
+            await WaitForCleanupAsync(deadline.Token);
             var handle = package.LoadAssetAsync<T>(address);
             try
             {
@@ -124,9 +138,100 @@ namespace AstralOath.Client.Bootstrap
             catch
             {
                 if (handle.IsValid)
+                {
+                    // Releasing during IsLoading cannot unload the bundle yet. Keep
+                    // the SDK completion task, rather than a released/invalid handle.
+                    Task completion = handle.IsDone ? null : handle.Task;
                     handle.Release();
+                    if (completion != null && cancelledLoads.Add(completion))
+                        _ = DrainCancelledLoadAsync(completion);
+                }
                 throw;
             }
+        }
+
+        private async Task DrainCancelledLoadAsync(Task completion)
+        {
+            try
+            {
+                // The caller's twenty-second deadline has ended. The native load
+                // itself is not cancellable; its completion or this owner's close
+                // now owns cleanup, without keeping a caller BindingScope alive.
+                if (await Task.WhenAny(completion, closing.Task, runtimeOwner.closing.Task) != completion || disposed || runtimeOwner.disposed)
+                    return;
+                await completion;
+                if (disposed || runtimeOwner.disposed) return;
+                using var deadline = WithDeadline(CancellationToken.None);
+                await WaitAsync(package.UnloadUnusedAssetsAsync(), deadline.Token);
+            }
+            catch (Exception error)
+            {
+                if (!disposed && !runtimeOwner.disposed) UnityEngine.Debug.LogException(error);
+            }
+            finally { cancelledLoads.Remove(completion); }
+        }
+
+        public Task CleanupAsync()
+        {
+            if (resourceCleanup != null && !resourceCleanup.IsCompleted) return resourceCleanup;
+            if (disposed || runtimeOwner.disposed) return Task.CompletedTask;
+            return resourceCleanup = CleanupResourcesAsync();
+        }
+
+        private async Task CleanupResourcesAsync()
+        {
+            // Give scope-cancelled LoadAsync continuations one main-thread pump
+            // to register their late loads before examining this owner's set.
+            await Task.Yield();
+            using var deadline = WithDeadline(CancellationToken.None);
+            while (sceneRollbacks.Count != 0)
+            {
+                if (disposed || runtimeOwner.disposed) return;
+                using var pending = sceneRollbacks.Keys.GetEnumerator();
+                pending.MoveNext();
+                await RollbackSceneAsync(pending.Current);
+            }
+            while (cancelledLoads.Count != 0)
+            {
+                if (disposed || runtimeOwner.disposed) return;
+                deadline.Token.ThrowIfCancellationRequested();
+                await Task.Yield();
+            }
+            if (disposed || runtimeOwner.disposed) return;
+            // Retain a timed-out operation so an explicit retry joins it.
+            if (packageUnload == null) packageUnload = package.UnloadUnusedAssetsAsync();
+            try { await WaitAsync(packageUnload, deadline.Token); }
+            catch (Exception) when (disposed || runtimeOwner.disposed)
+            { packageUnload = null; return; } // Destroy owns this package; no native unused has started.
+            packageUnload = null;
+            if (disposed || runtimeOwner.disposed) return;
+#if UNITY_EDITOR
+            // Editor Offline/ReplayArchive uses real bundles, not AssetDatabase.
+            if (editorSimulate)
+            {
+                if (resourceUnload == null) resourceUnload = UnityEngine.Resources.UnloadUnusedAssets();
+                // Native unused is not cancellable. Retain it and do not report
+                // completion, admit a new scene, or start another pass early.
+                while (!resourceUnload.isDone) await Task.Yield();
+                resourceUnload = null;
+            }
+#endif
+        }
+
+        private async Task WaitForCleanupAsync(CancellationToken token)
+        {
+            if (disposed || runtimeOwner.disposed) throw new ObjectDisposedException(nameof(YooAssetService));
+            var pending = resourceCleanup;
+            if (pending == null) return;
+            while (!pending.IsCompleted)
+            {
+                token.ThrowIfCancellationRequested();
+                if (disposed || runtimeOwner.disposed) throw new ObjectDisposedException(nameof(YooAssetService));
+                await Task.Yield();
+            }
+            await pending;
+            token.ThrowIfCancellationRequested();
+            if (disposed || runtimeOwner.disposed) throw new ObjectDisposedException(nameof(YooAssetService));
         }
 
         public async Task<ILoadedScene> LoadAdditiveAsync(string address, CancellationToken token)
@@ -134,6 +239,12 @@ namespace AstralOath.Client.Bootstrap
             if(disposed)throw new ObjectDisposedException(nameof(YooAssetService));
             using var deadline = WithDeadline(token);
             deadline.Token.ThrowIfCancellationRequested();
+            await WaitForCleanupAsync(deadline.Token);
+            if (sceneRollbacks.Count != 0)
+            {
+                _ = CleanupAsync();
+                await WaitForCleanupAsync(deadline.Token);
+            }
             var handle = package.LoadSceneAsync(address, LoadSceneMode.Additive);
             // Unity cannot cancel a scene load in flight. Finish it before rolling back.
             while (handle.IsValid && !handle.IsDone)
@@ -150,10 +261,36 @@ namespace AstralOath.Client.Bootstrap
             var loaded = new LoadedScene(handle);
             if (deadline.IsCancellationRequested)
             {
-                await loaded.UnloadAsync();
+                await RollbackSceneAsync(loaded);
                 deadline.Token.ThrowIfCancellationRequested();
             }
             return loaded;
+        }
+
+        private Task RollbackSceneAsync(ILoadedScene loaded)
+        {
+            if (sceneRollbacks.TryGetValue(loaded, out var pending) && !pending.IsCompleted) return pending;
+            var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            // Register before invoking native work, including synchronous failure.
+            sceneRollbacks[loaded] = completion.Task;
+            _ = FinishRollbackAsync(loaded, completion);
+            return completion.Task;
+        }
+
+        private async Task FinishRollbackAsync(ILoadedScene loaded, TaskCompletionSource<bool> completion)
+        {
+            try
+            {
+                await loaded.UnloadAsync();
+                sceneRollbacks.Remove(loaded);
+                completion.TrySetResult(true);
+            }
+            catch (Exception error)
+            {
+                // The caller never received this scene lease. Retain it until an
+                // explicit cleanup retry succeeds; never run unused passes first.
+                completion.TrySetException(error);
+            }
         }
 
         private sealed class LoadedScene : ILoadedScene
@@ -205,6 +342,7 @@ namespace AstralOath.Client.Bootstrap
                 return;
             }
             disposed = true;
+            closing.TrySetResult(true);
             if (packageId == PackageName) UiAudioPlayback.AcquireClipLease = null;
             try{YooAssets.Destroy();}
             finally{runtimeStopped.TrySetResult(true);}
@@ -214,7 +352,7 @@ namespace AstralOath.Client.Bootstrap
         {
             if(ownsRuntime){Dispose();return Task.CompletedTask;}
             if(cleanup!=null)return cleanup;
-            disposed=true;return cleanup=CloseArchiveAsync();
+            disposed=true;closing.TrySetResult(true);return cleanup=CloseArchiveAsync();
         }
         private async Task CloseArchiveAsync()
         {

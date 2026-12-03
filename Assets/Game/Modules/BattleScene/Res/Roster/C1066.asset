@@ -1,0 +1,571 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1066
+  m_EditorClassIdentifier:
+  heroId: c1066
+  label: "露娜"
+  skin: default
+  model:
+    source: characterlab/source/model/lunabianca.scsp
+    document: {fileID: 4900000, guid: 39f7f515ce16dc041b55cec72e065f83, type: 3}
+    atlas: {fileID: 4900000, guid: 8bf038cad9faced43acbbe73d5a217c2, type: 3}
+    pageNames:
+    - lunabianca.sct
+    pages:
+    - {fileID: 2800000, guid: 1347adaa10029114797805140c8549b3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 42d06798894ed384f9f113bff5eeb592, type: 3}
+  - {fileID: 4900000, guid: bc7d49197b3333b46a6702a22a19fa88, type: 3}
+  - {fileID: 4900000, guid: 96146262dc8af6a499476555684f72a8, type: 3}
+  - {fileID: 4900000, guid: 4675d53895d608a47a1781b9e0ebab61, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_weak_lf.scsp
+    document: {fileID: 4900000, guid: 41fc949063144e44b951c8263ff69bc3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lunabianca_skill_01_cm1.scsp
+    document: {fileID: 4900000, guid: 1043ae881ba225c48930e0f6c0982e44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lunabianca_skill_01_cm2.scsp
+    document: {fileID: 4900000, guid: eb940edd9e96d2e40b694d211a96e5b0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lunabianca_skill_01_cm3.scsp
+    document: {fileID: 4900000, guid: 94749e0ff48e0124c98ec0b9fe02a8e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lunabianca_skill_03_finalcm.scsp
+    document: {fileID: 4900000, guid: 2e9e1a35e2aa1e148a47e590fc3382c6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lunabianca_skill_03_jumpcm.scsp
+    document: {fileID: 4900000, guid: 18afc90ba376a1744b23579b27454da9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lunabianca_skill_03_spearshotcm.scsp
+    document: {fileID: 4900000, guid: bd661cbad8ec2d848b95ec7c77717100, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1066_3.webp
+    document: {fileID: 4900000, guid: 896e9670a14a8be4ca2f1449f1e2e408, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: e8c59a9104bf4f944ad58cb4bf24a0c2, type: 3}
+    - {fileID: 2800000, guid: 35e94fc91d96c1b44b78854a22a52dd1, type: 3}
+    - {fileID: 2800000, guid: 73daaa46297bc944cb032d8c99835a1c, type: 3}
+    - {fileID: 2800000, guid: e1a4db319fffc3e44842ab67db0a4619, type: 3}
+    - {fileID: 2800000, guid: 96d4ffe7f31984d4e9da76c2d2890566, type: 3}
+    - {fileID: 2800000, guid: e0862b25660602040a697b5878c459d2, type: 3}
+    - {fileID: 2800000, guid: 0f504633a286b81488234fc8659d1b9e, type: 3}
+    - {fileID: 2800000, guid: 6eb2fb2c2ea264240948051934ed41ab, type: 3}
+    - {fileID: 2800000, guid: a54b67fd011fffa40954e8c83dfc1d69, type: 3}
+    - {fileID: 2800000, guid: 377a71ac0474b1349844a6d7295be8d5, type: 3}
+    - {fileID: 2800000, guid: 2dc1128b81b5b7a47ba71f2812d2e6b5, type: 3}
+    - {fileID: 2800000, guid: 03f2bd7aa73dd304ab1b483c03d7d806, type: 3}
+    - {fileID: 2800000, guid: a3dab9c4f01be0c409c9dfbace735b9e, type: 3}
+    - {fileID: 2800000, guid: 845f08c65aae4e149b587b435a9de580, type: 3}
+    - {fileID: 2800000, guid: 718fd06adb76baa489619e0960af0fbb, type: 3}
+    - {fileID: 2800000, guid: 51bd03972b273ba4e960eeb33aa21eb0, type: 3}
+    - {fileID: 2800000, guid: 35b1c1cf10203414890660acfc3506cc, type: 3}
+    - {fileID: 2800000, guid: 70a3273b170be114996c0aef15c1420e, type: 3}
+    - {fileID: 2800000, guid: 7f85fbfac9de70b4887c5b389c71ca62, type: 3}
+    - {fileID: 2800000, guid: ae1ebab29ccc53847bafa305232a294f, type: 3}
+    - {fileID: 2800000, guid: 19e2ed9aeb4d9e24cb5a03e395ea9af2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_blue_cr_pati.particle
+    document: {fileID: 4900000, guid: 32697f5a171fa0d48842a1c272bbdadd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_blue_critical.cfx
+    document: {fileID: 4900000, guid: b27098b54cc7cb14a9baabe1f279dabe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_blue_nm_pati.particle
+    document: {fileID: 4900000, guid: d52faf36cdee5c644a7d41a65dd7a40c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_blue_normal.cfx
+    document: {fileID: 4900000, guid: 786b5e71f6481bf4198557541abfb58d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_1.cfx
+    document: {fileID: 4900000, guid: e51fda8a817bbab4588a517a94a59457, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_1b.scsp
+    document: {fileID: 4900000, guid: a29e072a3a211cb438498e18f7bf4898, type: 3}
+    atlas: {fileID: 4900000, guid: 6a80a2cb9413058478fd40ed9e2420fd, type: 3}
+    pageNames:
+    - lunabianca_skill_01_1b.sct
+    pages:
+    - {fileID: 2800000, guid: 3c4e0a5585848e040ba084f1d5b47cd2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_01_1f.scsp
+    document: {fileID: 4900000, guid: 32c2e778431265940acf52ce96f6d379, type: 3}
+    atlas: {fileID: 4900000, guid: e60b790a23dd8b34c83cbbc0050f3d73, type: 3}
+    pageNames:
+    - lunabianca_skill_01_1f.sct
+    pages:
+    - {fileID: 2800000, guid: 9d0b01153591e0b42810f21ae7d653fe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_01_2.cfx
+    document: {fileID: 4900000, guid: fceb1871cd9ea0447b4ba7015d7133d6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_2b.scsp
+    document: {fileID: 4900000, guid: 98fe40c5c698ed2489b3043ed25bfb08, type: 3}
+    atlas: {fileID: 4900000, guid: 8e3804a41656d684aa919602e78fe836, type: 3}
+    pageNames:
+    - lunabianca_skill_01_2b.sct
+    pages:
+    - {fileID: 2800000, guid: 4d52c782985848447a93f4a4bd888387, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_01_2f.scsp
+    document: {fileID: 4900000, guid: 6b0c83d63c56940459991185ca16603b, type: 3}
+    atlas: {fileID: 4900000, guid: a8423fde31247cb48bee85bf9fbf9cf6, type: 3}
+    pageNames:
+    - lunabianca_skill_01_2f.sct
+    pages:
+    - {fileID: 2800000, guid: 6d8a868d767a5364aa8f318f6f4180ca, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_01_3.cfx
+    document: {fileID: 4900000, guid: 7c5d846f91f8d654e8d07dca64a071e9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_3_pati1.particle
+    document: {fileID: 4900000, guid: 72343d13007c72e4ba93f9c8aaeb4c34, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_3b.scsp
+    document: {fileID: 4900000, guid: 880617940c0d0314e965292adb5fa05e, type: 3}
+    atlas: {fileID: 4900000, guid: 555a241c42259634192fae94f29f7c20, type: 3}
+    pageNames:
+    - lunabianca_skill_01_3b.sct
+    pages:
+    - {fileID: 2800000, guid: 8dee202349ceb154d8d6e12db6316fb2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_01_3f.scsp
+    document: {fileID: 4900000, guid: ad040a442718bf046922df73f176010c, type: 3}
+    atlas: {fileID: 4900000, guid: 16cdcb64b19c6b842a14767573ee6380, type: 3}
+    pageNames:
+    - lunabianca_skill_01_3f.sct
+    pages:
+    - {fileID: 2800000, guid: c8ccfd16f71b2d240a19482e64ea1c6c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_01_ray_pati1.particle
+    document: {fileID: 4900000, guid: 35eb6b2ada8962045b6160ba4ee1335b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_ray_pati2.particle
+    document: {fileID: 4900000, guid: fb9b8bbba2ae3514ca120363b299603e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_01_ray_pati3.particle
+    document: {fileID: 4900000, guid: 5b4c40acb5c74564a8a57e91b80423a3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_1b.scsp
+    document: {fileID: 4900000, guid: a05be55508e30f443bfb9e01595f7b12, type: 3}
+    atlas: {fileID: 4900000, guid: cf5eef094069ef449922f3443a7e429c, type: 3}
+    pageNames:
+    - lunabianca_skill_03_1b.sct
+    pages:
+    - {fileID: 2800000, guid: c6bd73d13020e7e43b89cad89b98b055, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_1f.scsp
+    document: {fileID: 4900000, guid: d3c326433b54e17429534171f8ccf055, type: 3}
+    atlas: {fileID: 4900000, guid: a14e52db9c86b3448acc6ff3e81e6d3d, type: 3}
+    pageNames:
+    - lunabianca_skill_03_1f.sct
+    pages:
+    - {fileID: 2800000, guid: 775b2b6e3468d084c9ec5115b19d95c3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_cloudscroll_b.scsp
+    document: {fileID: 4900000, guid: bee5bec6300f5bf44b3bbf84c5bedc62, type: 3}
+    atlas: {fileID: 4900000, guid: c713431b48013d649b8afa498b396127, type: 3}
+    pageNames:
+    - lunabianca_skill_03_cloudscroll_b.sct
+    pages:
+    - {fileID: 2800000, guid: 755a0bc2a6ee35c439e43daa1aa02958, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_cloudscroll_f.scsp
+    document: {fileID: 4900000, guid: 6b10b422f49cd884d9d571e5f16ed014, type: 3}
+    atlas: {fileID: 4900000, guid: e66e311d2d604844b8e784e0260a52dc, type: 3}
+    pageNames:
+    - lunabianca_skill_03_cloudscroll_f.sct
+    pages:
+    - {fileID: 2800000, guid: db2d402123455af4ab1b346b1dbd6363, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_final_boom.scsp
+    document: {fileID: 4900000, guid: b107348cd25607c468c59d65cbfc0a58, type: 3}
+    atlas: {fileID: 4900000, guid: 884b271e273a94b44a130d6d4af2dc4d, type: 3}
+    pageNames:
+    - lunabianca_skill_03_final_boom.sct
+    pages:
+    - {fileID: 2800000, guid: 96ba5c49d972b59439aced81696cbb45, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_final_sceff.scsp
+    document: {fileID: 4900000, guid: 5af54ce87ec69cf44add15d5b0e00563, type: 3}
+    atlas: {fileID: 4900000, guid: 5df9ab6b8d8133e4892ed6e58ff50c37, type: 3}
+    pageNames:
+    - lunabianca_skill_03_final_sceff.sct
+    pages:
+    - {fileID: 2800000, guid: 4d2ec782eb91b5a4d9c4c50dc7fd20e5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_finalbg.scsp
+    document: {fileID: 4900000, guid: 072b7cf3d49d0d24a98fb0e2d2768b44, type: 3}
+    atlas: {fileID: 4900000, guid: 6c2daf0be76d53442b1fb2b0aee50039, type: 3}
+    pageNames:
+    - lunabianca_skill_03_finalbg.sct
+    pages:
+    - {fileID: 2800000, guid: 5eded1a120f00fa40b0afcf346c55b74, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_finalstage.cfx
+    document: {fileID: 4900000, guid: 5a0c23f015c50784a83b339bfbe758b4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_jump.cfx
+    document: {fileID: 4900000, guid: 6526a628267ea2f49aa16ac150fed54e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_jumpskid.cfx
+    document: {fileID: 4900000, guid: b8273cb2959ac824cb4c100b751fd0e0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_jumpskid.scsp
+    document: {fileID: 4900000, guid: 0cab98742d4a5a441939357375a7de70, type: 3}
+    atlas: {fileID: 4900000, guid: 9b51aa8427f27ad4291ff0bd1d0d020a, type: 3}
+    pageNames:
+    - lunabianca_skill_03_jumpskid.sct
+    pages:
+    - {fileID: 2800000, guid: eb2cf143709c6f647919a62a496071d8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: 401c922c9a4b9f0469a13f695ac8bd0a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_sceff.cfx
+    document: {fileID: 4900000, guid: c7566343e184a924a8038b5d4535d4cd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_screenhookup.scsp
+    document: {fileID: 4900000, guid: 27b8cf416ed1e13479d0ef5ed94e7401, type: 3}
+    atlas: {fileID: 4900000, guid: cd901eb858168d84787ed497e30b37e2, type: 3}
+    pageNames:
+    - lunabianca_skill_03_screenhookup.sct
+    pages:
+    - {fileID: 2800000, guid: 9dced904908314b43b394197cfddedbf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_sky.cfx
+    document: {fileID: 4900000, guid: 5b9ad618e6befd3439c6ba3e160d7c69, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_spearshot.cfx
+    document: {fileID: 4900000, guid: 607ab521b5d42a84ebaa12a54c6af35e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_spearshot.scsp
+    document: {fileID: 4900000, guid: f265b66e7b9bfbe4fa8914e5d74793fe, type: 3}
+    atlas: {fileID: 4900000, guid: 1aabc929c3544a54ea8c7b4850295d84, type: 3}
+    pageNames:
+    - lunabianca_skill_03_spearshot.sct
+    pages:
+    - {fileID: 2800000, guid: f7759f5785997f34abacd0a75636a5ff, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_spearthrow.cfx
+    document: {fileID: 4900000, guid: 7eefb1bd168aa7640b983b7c4047abd6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lunabianca_skill_03_spearthrow.scsp
+    document: {fileID: 4900000, guid: a23e16024e2a9be4c9f1b8a71dda3fae, type: 3}
+    atlas: {fileID: 4900000, guid: fbc695c17a66bf04486206f3b5b27e7e, type: 3}
+    pageNames:
+    - lunabianca_skill_03_spearthrow.sct
+    pages:
+    - {fileID: 2800000, guid: 527ac72af1fccaf46aeb33b0c3071596, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_spearthrow_bg.scsp
+    document: {fileID: 4900000, guid: c5f7492c9438db84bb6870cb6d01925d, type: 3}
+    atlas: {fileID: 4900000, guid: 77e76a17cdeebf8479063bf6aaf78f34, type: 3}
+    pageNames:
+    - lunabianca_skill_03_spearthrow_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 3dd7102ddfdc559429d2acf9babd844c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lunabianca_skill_03_sunlight.scsp
+    document: {fileID: 4900000, guid: c01a30215c8db3848b4a44c157ce9763, type: 3}
+    atlas: {fileID: 4900000, guid: 7c8c7012882b87f4099f4dea9ec006c6, type: 3}
+    pageNames:
+    - lunabianca_skill_03_sunlight.sct
+    pages:
+    - {fileID: 2800000, guid: 8af01bf6df02b4c46b1d3b994f3bb192, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/lunabianca.timeline
+    document: {fileID: 4900000, guid: 942b5da8e94a9134aae0a198018b4263, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/lunabianca_skill_03_node.scsp
+    document: {fileID: 4900000, guid: 4315e94bffb27ec4b846600dd570b698, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 1e8d849692c55c26b0c5d2f8734dbec4, type: 3}
+  - {fileID: 21300000, guid: 2a0f9e7c46ba577cbdaa7cfc34299722, type: 3}
+  - {fileID: 21300000, guid: 76e4dd7f32095b8e8338e2fc42d13bbb, type: 3}
+  - {fileID: 21300000, guid: b54246074e6653cba976ebdc99f069c3, type: 3}
+  - {fileID: 21300000, guid: 732afa06f81c5ee389e439cc59e01134, type: 3}

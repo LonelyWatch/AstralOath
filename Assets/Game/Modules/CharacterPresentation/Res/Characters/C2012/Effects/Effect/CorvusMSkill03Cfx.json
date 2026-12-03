@@ -1,0 +1,220 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "corvus_m_sk3eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "corvus_m_sk3eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "corvus_m_skill_03_pati",
+      "x": "50",
+      "y": "0",
+      "delay": "470",
+      "format": "particle",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ken_sk3nbg",
+      "scale": "1.5",
+      "delay": "8200",
+      "format": "particle",
+      "timeScale": 0.5
+    },
+    {
+      "source": "ken_sk3nbg",
+      "scale": "1",
+      "delay": "4521",
+      "format": "particle",
+      "timeScale": 1.5
+    },
+    {
+      "source": "ken_sk3nbg",
+      "scale": "1",
+      "delay": "5748",
+      "format": "particle",
+      "timeScale": 1.5
+    },
+    {
+      "source": "ken_sk3nbg",
+      "scale": "1",
+      "delay": "6000",
+      "format": "particle",
+      "timeScale": 1.5
+    },
+    {
+      "source": "ken_sk3nbg",
+      "scale": "1",
+      "delay": "6500",
+      "format": "particle",
+      "timeScale": 1.5
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "600",
+      "y": "800",
+      "rotate": "0~360",
+      "delay": "5600",
+      "repeat": "10;0~250",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "640",
+      "y": "800",
+      "rotate": "0~360",
+      "delay": "6630",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "700",
+      "y": "900",
+      "rotate": "0~360",
+      "delay": "5600",
+      "repeat": "2;0~10",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "520",
+      "y": "550",
+      "rotate": "0~360",
+      "delay": "5750",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "570",
+      "y": "1000",
+      "rotate": "0~360",
+      "delay": "7300",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "600",
+      "y": "1000",
+      "rotate": "0~360",
+      "delay": "7125",
+      "repeat": "3;0~100",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "550",
+      "y": "1100",
+      "rotate": "0~360",
+      "delay": "5500",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "700",
+      "y": "990",
+      "rotate": "0~360",
+      "delay": "5775",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "640",
+      "y": "1200",
+      "scale": "0.9~1.1",
+      "rotate": "0~360",
+      "delay": "5850",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "640",
+      "y": "910",
+      "rotate": "0~360",
+      "delay": "6100",
+      "repeat": "5;0~500",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "550",
+      "y": "1000",
+      "rotate": "0~360",
+      "delay": "6000",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "630",
+      "y": "920",
+      "rotate": "0~360",
+      "delay": "6300",
+      "repeat": "5;0~500",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "630",
+      "y": "900",
+      "rotate": "0~360",
+      "delay": "7600",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "700",
+      "y": "950",
+      "rotate": "0~360",
+      "delay": "7500",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "700",
+      "y": "900",
+      "rotate": "0~360",
+      "delay": "7700",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "510",
+      "y": "1000",
+      "rotate": "0~360",
+      "delay": "7800",
+      "format": "spine"
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "500",
+      "y": "970",
+      "scale": "0.9~1.1",
+      "rotate": "0~360",
+      "delay": "7750",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation1",
+      "x": "550",
+      "y": "990",
+      "rotate": "0~360",
+      "delay": "5600",
+      "repeat": "5;0~500",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "x": "630",
+      "y": "940",
+      "rotate": "0~360",
+      "delay": "6500",
+      "format": "spine"
+    }
+  ]
+}

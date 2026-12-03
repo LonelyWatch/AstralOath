@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
 using AstralOath.Shared.Battle;
 using Newtonsoft.Json;
@@ -63,6 +64,7 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] private Texture2D[] particleTextures;
         [SerializeField] private TextAsset battleCatalog;
         [SerializeField] private TMP_FontAsset battleDamageFont;
+        [SerializeField] private TextAsset rosterIndex;
         [SerializeField] private TextAsset[] battleGraphs;
         [SerializeField] private TextAsset skillTimelineOverrides;
         [SerializeField] private Sprite[] battleSprites;
@@ -101,6 +103,12 @@ namespace AstralOath.Client.BattleScene
         [SerializeField, HideInInspector] private string[] enemyHeroIds;
         [SerializeField, HideInInspector] private HeroModel[] heroModels;
         private BattleHudBinder binder;
+        private BattleRosterAssets rosterAssets;
+        private IAssetService rosterProvider;
+        private BindingScope previewOwner;
+        private Task previewTask;
+        private bool previewFailed;
+        private readonly HashSet<BattlePreviewActor> rosterActors = new HashSet<BattlePreviewActor>();
         private BattleSimulationPreview simulation;
         private Func<string, (string Name, Sprite Icon)> artifactCue;
         private BattleOnlineSession online;
@@ -116,6 +124,8 @@ namespace AstralOath.Client.BattleScene
         private static readonly ProfilerMarker FrameMarker = new ProfilerMarker("Astral.Battle.Frame");
 
         public bool AutoStartBattle { get => autoStartBattle; set => autoStartBattle = value; }
+        private void OnEnable() => BattleOnlineLaunch.EnableSceneInput(gameObject.scene);
+
         public bool IsPaused => simulation?.IsPaused ?? false;
         public void PauseBattle() => binder?.PauseBattle();
         internal void InstallReplayControls(GameObject prefab,ReplayBattleSession replay,Func<string,string> label)
@@ -137,16 +147,71 @@ namespace AstralOath.Client.BattleScene
 
         public void StartBattle()
         {
-            using var sample = StartMarker.Auto();
             if (online != null) return;
+            if (previewTask != null && !previewTask.IsCompleted) return;
+            if (BattleOnlineLaunch.IsStaging(gameObject.scene)) throw new InvalidOperationException("Online staging requires an explicitly bound battle provider.");
+            IAssetService provider = rosterProvider;
+#if UNITY_EDITOR
+            provider ??= new BattlePreviewAssets(rosterIndex);
+#endif
+            if (provider == null)
+            {
+                previewFailed = true;
+                throw new InvalidOperationException("Offline Player preview requires StartPreviewAsync with its package provider.");
+            }
+            previewTask = StartPreviewAsync(provider, CancellationToken.None);
+            _ = ObservePreviewAsync(previewTask);
+        }
+
+        private async Task ObservePreviewAsync(Task pending)
+        {
+            try { await pending; }
+            catch (OperationCanceledException) when (rosterAssets == null || rosterAssets.Token.IsCancellationRequested || previewOwner?.Token.IsCancellationRequested == true) { }
+            catch (Exception error) { previewFailed = true; Debug.LogException(error, this); }
+        }
+
+        public void BindRosterAssets(IAssetService assets, BindingScope lifetime)
+        {
+            if (rosterAssets != null) throw new InvalidOperationException("Battle roster provider is already bound.");
+            rosterAssets = new BattleRosterAssets(assets, rosterIndex, lifetime);
+            rosterProvider = assets;
+        }
+
+        public Task StartPreviewAsync(IAssetService assets, CancellationToken token)
+        {
+            if (previewTask != null && !previewTask.IsCompleted) throw new InvalidOperationException("The battle preview is already preparing.");
+            return previewTask = StartPreviewCoreAsync(assets, token);
+        }
+
+        private async Task StartPreviewCoreAsync(IAssetService assets, CancellationToken token)
+        {
+            if (online != null || BattleOnlineLaunch.IsStaging(gameObject.scene)) throw new InvalidOperationException("Cannot run an offline preview in an online battle.");
             if (!Application.isPlaying || !hud || !hud.isActiveAndEnabled || !battleCatalog)
                 throw new InvalidOperationException("Open the battle scene in Play mode before starting.");
+            if (rosterAssets == null)
+            {
+                previewOwner = new BindingScope(token);
+                BindRosterAssets(assets, previewOwner);
+            }
+            else if (!ReferenceEquals(assets, rosterProvider)) throw new InvalidOperationException("The battle preview provider cannot change during a scene lease.");
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token, RequireRoster().Token);
+            token = cancellation.Token;
             var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(battleCatalog.text);
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var allyActors = GetTeamActors(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), DefaultAllyHeroIds.Count);
             var enemyActors = GetTeamActors(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), DefaultEnemyHeroIds.Count);
+            foreach (var actor in allyActors.Concat(enemyActors)) rosterActors.Add(actor);
             var allies = SelectHeroes(allyActors, allyHeroIds, DefaultAllyHeroIds);
             var enemies = SelectHeroes(enemyActors, enemyHeroIds, DefaultEnemyHeroIds);
+            if (simulation != null)
+            {
+                ClearBinding();
+                foreach (var actor in allyActors.Concat(enemyActors)) actor.ReleaseRosterModel();
+            }
+            await rosterAssets.SelectAsync(allies.Concat(enemies), token);
+            token.ThrowIfCancellationRequested();
+            ReadRoster(allies.Concat(enemies));
+            using var sample = StartMarker.Auto();
             var nextMatch = BattlePreviewFactory.Create("local", 271828UL, catalog, allyHeroIds: allies, enemyHeroIds: enemies);
             InstallBattle(catalog, allyActors, enemyActors, allies, enemies, nextMatch);
         }
@@ -160,7 +225,24 @@ namespace AstralOath.Client.BattleScene
         }
 
         internal Task WarmOnlineModelsAsync(IEnumerable<string> heroIds, CancellationToken token) =>
-            Task.WhenAll(QueueOnlineModels(heroIds, ReadHeroModels(), token).Values);
+            RequireRoster().PrepareAsync(heroIds, token);
+
+        private BattleRosterAssets RequireRoster() => rosterAssets ??
+            throw new InvalidOperationException("Bind the current or archived battle provider before preparing the roster.");
+
+        private void ReadRoster(IEnumerable<string> ids)
+        {
+            heroModels = ids.Distinct(StringComparer.Ordinal).Select(id =>
+            {
+                var pack = RequireRoster().GetHero(id);
+                return new HeroModel { id = id, label = pack.label, skin = pack.skin, skeleton = pack.model,
+                    forms = (pack.forms ?? Array.Empty<ModelForm>()).Select(form => new ModelForm
+                    { status = form.status, skin = form.skin, graphs = form.graphs, skeleton = form.skeleton }).ToArray() };
+            }).ToArray();
+            battleGraphs = rosterAssets.Graphs;
+            battleSprites = rosterAssets.Sprites;
+            skillAssets = rosterAssets.SkillAssets;
+        }
 
         private Dictionary<string, Task<BattlePreviewActor.SharedSource>> QueueOnlineModels(
             IEnumerable<string> heroIds, IReadOnlyDictionary<string, HeroModel> models, CancellationToken token)
@@ -193,6 +275,11 @@ namespace AstralOath.Client.BattleScene
 
         internal async Task ConfigureOnlineRosterAsync(BattleSnapshot snapshot, CancellationToken token)
         {
+            var ids = snapshot.Units.Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
+            await RequireRoster().SelectAsync(ids, token);
+            token.ThrowIfCancellationRequested();
+            ReadRoster(ids);
+            preparedModels.Clear();
             var models = ReadHeroModels();
             var requested = QueueOnlineModels(snapshot.Units.Select(unit => unit.DefinitionId), models, token);
             await Task.WhenAll(requested.Values);
@@ -203,6 +290,7 @@ namespace AstralOath.Client.BattleScene
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), snapshot, BattleSide.Ally);
             var enemies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), snapshot, BattleSide.Enemy);
+            foreach (var actor in allies.Actors.Concat(enemies.Actors)) rosterActors.Add(actor);
             ApplyTeam(ResolveTeam(allies.Actors, allies.Heroes, models), loaded);
             ApplyTeam(ResolveTeam(enemies.Actors, enemies.Heroes, models), loaded);
         }
@@ -398,7 +486,7 @@ namespace AstralOath.Client.BattleScene
         private void Update()
         {
             UpdateBinding();
-            if (autoStartBattle && simulation == null && binder != null && battleCatalog)
+            if (autoStartBattle && simulation == null && binder != null && battleCatalog && previewTask == null && !previewFailed)
                 StartBattle();
         }
 
@@ -442,12 +530,29 @@ namespace AstralOath.Client.BattleScene
 
         private void OnDisable()
         {
-            arrival?.Dispose();
+            var errors = new List<Exception>();
+            void Cleanup(Action action) { try { action(); } catch (Exception error) { errors.Add(error); } }
+            Cleanup(() => arrival?.Dispose());
             arrival = null;
-            ReleaseEntryUnitStatus();
-            ClearBinding();
-            online?.Dispose();
+            Cleanup(ReleaseEntryUnitStatus);
+            Cleanup(ClearBinding);
+            Cleanup(() => online?.Dispose());
             online = null;
+            // Actors may be roots in another scene hierarchy. Explicitly drop their players/forms
+            // before releasing any Yoo handles, rather than relying on root destruction order.
+            foreach (var actor in rosterActors) if (actor) Cleanup(actor.ReleaseRosterModel);
+            rosterActors.Clear();
+            Cleanup(() => previewOwner?.Dispose());
+            previewOwner = null;
+            Cleanup(() => rosterAssets?.Dispose());
+            rosterAssets = null;
+            rosterProvider = null;
+            heroModels = Array.Empty<HeroModel>(); battleGraphs = Array.Empty<TextAsset>();
+            skillAssets = Array.Empty<BattleSkillPresentationAsset>(); battleSprites = Array.Empty<Sprite>();
+            preparedModels.Clear();
+            previewTask = null;
+            previewFailed = false;
+            if (errors.Count > 0) throw new AggregateException("Battle presentation cleanup failed.", errors);
         }
 
         private void ClearBinding()

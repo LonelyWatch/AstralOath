@@ -1,0 +1,368 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1071
+  m_EditorClassIdentifier:
+  heroId: c1071
+  label: "维尔萝娜"
+  skin: default
+  model:
+    source: characterlab/source/model/bellona.scsp
+    document: {fileID: 4900000, guid: 98e8dd999f4508a4d86cace1c145125d, type: 3}
+    atlas: {fileID: 4900000, guid: 6d3df949311b5b04281ad27e7ea81c3a, type: 3}
+    pageNames:
+    - bellona.sct
+    pages:
+    - {fileID: 2800000, guid: 2eb814be13cef76468fc3adcec102729, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 544197df44268c143ad8b0a7e54bdc88, type: 3}
+  - {fileID: 4900000, guid: eb665a16355dbb54bb155392bc385575, type: 3}
+  - {fileID: 4900000, guid: b45f84aa03852d4498cc5b13cb30e0b5, type: 3}
+  skillAssets:
+  - source: camera/bellona_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 9e56d4da7a1968d44a29154f7c3f4a97, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/bellona_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: 20330f819a1c2b648918d2a16cd90498, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/bellona_sk3eff_cm.scsp
+    document: {fileID: 4900000, guid: 8e245f1f982c90740af4c9dfb5b5cb8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1071_3.webp
+    document: {fileID: 4900000, guid: fb147b33aff072a42b7d85a5a2293121, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 7433a94d95a387a46b1ee7e4244e0050, type: 3}
+    - {fileID: 2800000, guid: 1f6c203a3a3d0844ca26e79fb40d7e16, type: 3}
+    - {fileID: 2800000, guid: ecdc9256fb0c2eb43872ec73ca399d56, type: 3}
+    - {fileID: 2800000, guid: 0ae68f9ae84d1724bb006dbd1c8769cc, type: 3}
+    - {fileID: 2800000, guid: 26c8d75732a895542a02f9ebb225a763, type: 3}
+    - {fileID: 2800000, guid: 734327786e440bf429b15ee3300930e0, type: 3}
+    - {fileID: 2800000, guid: 1304613a5814a4d43ad0165e61cecabf, type: 3}
+    - {fileID: 2800000, guid: 237070ba2022e2f4d82979b36e3d14e8, type: 3}
+    - {fileID: 2800000, guid: 7457d486ecc3bfa4f97d05b39abdb0e9, type: 3}
+    - {fileID: 2800000, guid: 8ab7d2de622be634db8c080c6e4650de, type: 3}
+    - {fileID: 2800000, guid: e0fab3d6b2368da419973ed83ed9aad3, type: 3}
+    - {fileID: 2800000, guid: e15ec7d43cc2b7249ac204d1459b8517, type: 3}
+    - {fileID: 2800000, guid: 08ec83627772b6b4b82df6d03c0292ed, type: 3}
+    - {fileID: 2800000, guid: d558d3c2086bfc24fb1b6edd72b8c216, type: 3}
+    - {fileID: 2800000, guid: 4c0b2d74615da5a4dbb3360ba66ded74, type: 3}
+    - {fileID: 2800000, guid: 76346778bb157b14bad8ec8e646f5067, type: 3}
+    - {fileID: 2800000, guid: 8cbcb10a50a784e47a4d43c75d41b485, type: 3}
+    - {fileID: 2800000, guid: 49dfed0a0e25da249b9d737ed0b87eab, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 85d1bd548c7107749a963f4b34755c82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_bidle_ready_eff.scsp
+    document: {fileID: 4900000, guid: f7f51dece2c1aca4cb37013a5d1545ad, type: 3}
+    atlas: {fileID: 4900000, guid: 19f7b037da0dad94b810d3bf11ce5b44, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: 4bdc69145d2caf9408ae386b36a28cbb, type: 3}
+    atlas: {fileID: 4900000, guid: fe6f7916da4245945bcfe73a4708820c, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk1eff_f.scsp
+    document: {fileID: 4900000, guid: d9d09031494e9364ab391279d8b91267, type: 3}
+    atlas: {fileID: 4900000, guid: 5441bdd4ccf95944bbdd5a9e8c128e08, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk1eff_target_b.scsp
+    document: {fileID: 4900000, guid: 7740bb518a646f442a74445cdb1de84a, type: 3}
+    atlas: {fileID: 4900000, guid: 8aba38da8d18f6d41b5722c284838086, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk1eff_target_f.scsp
+    document: {fileID: 4900000, guid: f686cc45d640e424ba93994a175610cc, type: 3}
+    atlas: {fileID: 4900000, guid: f906e74f327b483488535a976d1bfa74, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk2eff_self_b.scsp
+    document: {fileID: 4900000, guid: 4d8dce397b81c4e48a2fa4b925e44128, type: 3}
+    atlas: {fileID: 4900000, guid: d09cd54158984be4eb8a9201d6638eaa, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk2eff_self_f.scsp
+    document: {fileID: 4900000, guid: 0a9be63c1a2bc6745b8254c011eb4331, type: 3}
+    atlas: {fileID: 4900000, guid: 794f9306623424c4d8f7925cd517f406, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk2eff_target_b.scsp
+    document: {fileID: 4900000, guid: d744ebd7dda71754fafaea1959727f90, type: 3}
+    atlas: {fileID: 4900000, guid: a32432d5b9b09aa498eadbe095c73bf2, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk2eff_target_f.scsp
+    document: {fileID: 4900000, guid: 7eb0cf3192257f541b9e59729a292d50, type: 3}
+    atlas: {fileID: 4900000, guid: a2ef9435d04f8134cb52bb2d423cc51a, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk3_1eff_target.scsp
+    document: {fileID: 4900000, guid: 04979ced76b11d74bb95dc637e18529d, type: 3}
+    atlas: {fileID: 4900000, guid: d6313e5157eb4074faae5b299f326091, type: 3}
+    pageNames:
+    - bellona_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 7e452b147921d6645bd39a430b5b4d3c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk3_2eff_target_b.scsp
+    document: {fileID: 4900000, guid: eaa3640c7cbc90f47907ea1a1c5bdca8, type: 3}
+    atlas: {fileID: 4900000, guid: 1ea18a808a7e1a0458c9f66b6d85e6a4, type: 3}
+    pageNames:
+    - bellona_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 7e452b147921d6645bd39a430b5b4d3c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk3_2eff_target_f.scsp
+    document: {fileID: 4900000, guid: b3e34ea3fe0ce7443acdf9f05cdb08e6, type: 3}
+    atlas: {fileID: 4900000, guid: c9f9139cb670f4e428cef203d4abbea0, type: 3}
+    pageNames:
+    - bellona_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 7e452b147921d6645bd39a430b5b4d3c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk3_pati1.particle
+    document: {fileID: 4900000, guid: d0c72e2bbbef6494ea6647546d378505, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_sk3eff_self_b.scsp
+    document: {fileID: 4900000, guid: f74e1539110d4c449885b494c74d2f8e, type: 3}
+    atlas: {fileID: 4900000, guid: f9fb8076cb1455f4e8d183d1f36fa2e7, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_sk3eff_self_f.scsp
+    document: {fileID: 4900000, guid: a54fd2cdc3ec5c64f98a5b3badae1f3e, type: 3}
+    atlas: {fileID: 4900000, guid: d137321e956a2404f90e2c5a5759d8e5, type: 3}
+    pageNames:
+    - bellona_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: a89c2b76e7e8c484191a8262d1143683, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bellona_skill_01_self.cfx
+    document: {fileID: 4900000, guid: 32d6f56f3a84a2c4d987c7241e123821, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_skill_01_target.cfx
+    document: {fileID: 4900000, guid: c86724ce7a1c6854c98d9c7aea89a251, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_skill_02_self.cfx
+    document: {fileID: 4900000, guid: ad9488fba21c17549a7eafcd32166581, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_skill_02_target.cfx
+    document: {fileID: 4900000, guid: 3d734760535c8f248961608eaecf4247, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_skill_03_01_target.cfx
+    document: {fileID: 4900000, guid: fe180226c5ff9d74396017a9411beee0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_skill_03_02_target.cfx
+    document: {fileID: 4900000, guid: c967a51fd3825344aba14fcad14f4847, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bellona_skill_03_self.cfx
+    document: {fileID: 4900000, guid: 7ca8976d5b95cb34b861cf11ad93adcc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/bellona.timeline
+    document: {fileID: 4900000, guid: ddfe3ac4e9faacd4ca43b66f0c196f91, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: eba742f6b3b05eaab76043a01ccc52b8, type: 3}
+  - {fileID: 21300000, guid: eac2007f074b58339bfd94589c45be4a, type: 3}
+  - {fileID: 21300000, guid: f5cbe72b7131545782e9d8a951ee1381, type: 3}
+  - {fileID: 21300000, guid: c622dbecfcb05d1183ecb10a9fe02d80, type: 3}
+  - {fileID: 21300000, guid: 490d146967035c9683dcd7c982c76174, type: 3}

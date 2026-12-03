@@ -1,0 +1,34 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "rose_m_skill_03",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "rose_m_skill_03_pati1",
+      "x": "301",
+      "y": "208",
+      "delay": "167",
+      "format": "particle",
+      "globalZ": 1.2
+    },
+    {
+      "source": "rose_m_skill_03_pati2",
+      "x": "1800",
+      "y": "300",
+      "delay": "600",
+      "format": "particle"
+    },
+    {
+      "source": "rose_m_skill_03_pati3",
+      "x": "301",
+      "y": "208",
+      "scale": "2.0,1.0",
+      "delay": "500",
+      "format": "particle",
+      "globalZ": 0.8
+    }
+  ]
+}

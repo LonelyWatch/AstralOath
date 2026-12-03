@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ruell_m_sk3_2eff_f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ruell_m_sk3_2eff_f.atlas",
+  "pages": [
+    {
+      "name": "ruell_m_skill03.sct",
+      "address": "characterlab/source/effect/ruell_m_skill03.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

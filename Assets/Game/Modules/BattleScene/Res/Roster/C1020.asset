@@ -1,0 +1,515 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1020
+  m_EditorClassIdentifier:
+  heroId: c1020
+  label: "修里"
+  skin: default
+  model:
+    source: characterlab/source/model/schuri.scsp
+    document: {fileID: 4900000, guid: 137d667b2549bd649b14f2228bb490cb, type: 3}
+    atlas: {fileID: 4900000, guid: 5b83db22d4be8f64498da6cf50ed2aad, type: 3}
+    pageNames:
+    - schuri.sct
+    pages:
+    - {fileID: 2800000, guid: ed1f7c67a62484a47bd766a5aad685fc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 3bd757993185ae444818c368a22dce8c, type: 3}
+  - {fileID: 4900000, guid: 373ae914a3148b14f998d6666dbfa3b4, type: 3}
+  - {fileID: 4900000, guid: 62d84935177941b459f30b08328ae010, type: 3}
+  skillAssets:
+  - source: camera/schuri_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: a3718aa5460059242863861111597bd2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/schuri_skill_02_cm.scsp
+    document: {fileID: 4900000, guid: 61d0fd19190b4ec45943b28fa3d28270, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/schuri_skill_03_guncrack_camera1.scsp
+    document: {fileID: 4900000, guid: e862ab483991bf64ca042bc265d2a433, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/schuri_skill_03_guncrack_camera2.scsp
+    document: {fileID: 4900000, guid: 04991680cb1f248419965e325364c508, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/schuri_skill_03_handgun_camera.scsp
+    document: {fileID: 4900000, guid: fd749ef295bb02c4cab9c3e2e58fb7a0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/schuri_skill_03_snipe_camera.scsp
+    document: {fileID: 4900000, guid: e695df0916bc2f74d8a0a813dc88976c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1020_3.webp
+    document: {fileID: 4900000, guid: e319427b680ca6148a8d378f004b693c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 09ed577657743e54394405955bf09b5b, type: 3}
+    - {fileID: 2800000, guid: f6a02505eacc1f942a2d4f7a095f8348, type: 3}
+    - {fileID: 2800000, guid: f46c468e69e8e584d876bc0bafdb8e64, type: 3}
+    - {fileID: 2800000, guid: e9c64395da0229b4ab1f8cbf7bf364c0, type: 3}
+    - {fileID: 2800000, guid: 816cbaab4e7ac4a4e96f4c611c295613, type: 3}
+    - {fileID: 2800000, guid: 8ef046ef9b23f6e4fb581b023879e2d4, type: 3}
+    - {fileID: 2800000, guid: 4241472f1a33f614b96399aa06a6a76b, type: 3}
+    - {fileID: 2800000, guid: 4265489cabde69b4db22dfe16fc6e10c, type: 3}
+    - {fileID: 2800000, guid: 8223a1c686c93644da676135b3224260, type: 3}
+    - {fileID: 2800000, guid: 31eb3dfc17ce8a84ba541565593fb791, type: 3}
+    - {fileID: 2800000, guid: 27b001f9c52139145981a27dcd1b53f5, type: 3}
+    - {fileID: 2800000, guid: bf99cc37576d79b479cbce7b6a0163c9, type: 3}
+    - {fileID: 2800000, guid: 815784a187b7c9340a83efdbfc5e4a71, type: 3}
+    - {fileID: 2800000, guid: f8673596b1b06034f9b215075ab97c25, type: 3}
+    - {fileID: 2800000, guid: 977a2661cfcff334c9926e6a787a9d6b, type: 3}
+    - {fileID: 2800000, guid: de264ab71e6d1f8429f68bfa5a1ba385, type: 3}
+    - {fileID: 2800000, guid: 4b1e58d1048c4984b85f8b9b6cb22b40, type: 3}
+    - {fileID: 2800000, guid: 372e28e2f48b1684aaf047ff0fd26989, type: 3}
+    - {fileID: 2800000, guid: 4a0861004cb3f4245856c5d40e728df5, type: 3}
+    - {fileID: 2800000, guid: d3afc27c75850a841bea155b06e9eebd, type: 3}
+    - {fileID: 2800000, guid: 8ad565a8d30dd8a4e875b9a4636cb513, type: 3}
+    - {fileID: 2800000, guid: 0fd4618c087be7140931ac5792f7fe09, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill3_handgun.scsp
+    document: {fileID: 4900000, guid: cf941f8a709e77d4299fe9f5de135045, type: 3}
+    atlas: {fileID: 4900000, guid: 72a69aa5a13e76645b7281a2ce06de52, type: 3}
+    pageNames:
+    - schuri_skill3_handgun.sct
+    pages:
+    - {fileID: 2800000, guid: 7c82a03b4bb5be746bac1f5f67d8f972, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill3_snip.scsp
+    document: {fileID: 4900000, guid: 46dcdbbf4a7fb794c8e770ca531ec7e3, type: 3}
+    atlas: {fileID: 4900000, guid: 95f4592464bc6094aafaeec455413348, type: 3}
+    pageNames:
+    - schuri_skill3_snip.sct
+    pages:
+    - {fileID: 2800000, guid: 6aa766d0c510b484b9ef3d0d1bc78b7a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_01.cfx
+    document: {fileID: 4900000, guid: f724f8b6dec56d74fb4da2b2e160539f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_01.scsp
+    document: {fileID: 4900000, guid: b1e12ea879b97944e9655fab148fc028, type: 3}
+    atlas: {fileID: 4900000, guid: be3e3152d60ef0f46adf7c60fd004b78, type: 3}
+    pageNames:
+    - schuri_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0ed777cb360e65e478290b607d8f6dce, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: 03a58470c1b51e345ad3bbc3cc549772, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_01_pati2.particle
+    document: {fileID: 4900000, guid: dabc6a688a1c02e4980df59775bbe0f2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_02.cfx
+    document: {fileID: 4900000, guid: 0e3c954fd11551241a0630676e45147c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_02.scsp
+    document: {fileID: 4900000, guid: bc31f93282ffef446b99f553ab61e49d, type: 3}
+    atlas: {fileID: 4900000, guid: b3b905eba41b5444bb314a54679bfe4d, type: 3}
+    pageNames:
+    - schuri_skill_02.sct
+    pages:
+    - {fileID: 2800000, guid: 76befbe41cd16184a8be6ce8c5d79501, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_02_pati.particle
+    document: {fileID: 4900000, guid: a377b585e29764d49bc50cd2c952dc25, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_crack_pati1.particle
+    document: {fileID: 4900000, guid: 0d2f68bfde25f674781ef7396add2cf1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_crack_pati2.particle
+    document: {fileID: 4900000, guid: 61918827c5af2054195f7af70e2a1399, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_final_pati1.particle
+    document: {fileID: 4900000, guid: b0e8e9618d6449a4c85b8d32bc1d35c1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_glass_pati1.particle
+    document: {fileID: 4900000, guid: 426063cf50c1d0447b217144425ae411, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_guncrack_back.scsp
+    document: {fileID: 4900000, guid: b019b8713a741c24089ef0d73431deff, type: 3}
+    atlas: {fileID: 4900000, guid: de2f234447867bb4bb85e9fd9cdf8e39, type: 3}
+    pageNames:
+    - schuri_skill_03_guncrack_back.sct
+    pages:
+    - {fileID: 2800000, guid: 198fe65ba45484046aac91b204be783a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_03_guncrack_front.scsp
+    document: {fileID: 4900000, guid: 1d4b982666fd8bc4d8494f55a1e1691b, type: 3}
+    atlas: {fileID: 4900000, guid: 26efe1be675e3d744b1aabce9e444646, type: 3}
+    pageNames:
+    - schuri_skill_03_guncrack_front.sct
+    pages:
+    - {fileID: 2800000, guid: 1c722bc01ac84b046abc6596f6b5b6a5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_03_guncrack_glass.scsp
+    document: {fileID: 4900000, guid: d5567154eda13c64da12f7eb64533147, type: 3}
+    atlas: {fileID: 4900000, guid: d9f6b77e0f368b142831457e822cfcce, type: 3}
+    pageNames:
+    - schuri_skill_03_guncrack_glass.sct
+    pages:
+    - {fileID: 2800000, guid: 915c5539f7f48db4fba631ecbdd25019, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_03_guncrack_one.cfx
+    document: {fileID: 4900000, guid: 2d3e5e22d2a2b6a44886284a37147fe8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_guncrack_sec.cfx
+    document: {fileID: 4900000, guid: 8a80601c10d7fce4fa33927cef657526, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_guncrack_shines.scsp
+    document: {fileID: 4900000, guid: 8563409f7bbb0f647b0879ef282fac46, type: 3}
+    atlas: {fileID: 4900000, guid: e93401330259e0446ab71449b320dcec, type: 3}
+    pageNames:
+    - schuri_skill_03_guncrack_shines.sct
+    pages:
+    - {fileID: 2800000, guid: fc7863ced3c7ac4498f2a27cd776c7f2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/schuri_skill_03_handgun.cfx
+    document: {fileID: 4900000, guid: 2620d9191454ee04c98942f745bd9217, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_handgun_pati1.particle
+    document: {fileID: 4900000, guid: 6d4538ddc779448478361e135eb73d82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_handgun_pati2.particle
+    document: {fileID: 4900000, guid: 997a4ac04a521f44887f301721cd217c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_snipe.cfx
+    document: {fileID: 4900000, guid: e52ad94953525a649b8b3d5922f05c81, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/schuri_skill_03_snipe_pati1.particle
+    document: {fileID: 4900000, guid: fd5553dd8c3642c498cfa9ef2319937a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/schuri.timeline
+    document: {fileID: 4900000, guid: 3494c28e1e02a3141b0aecca1d0bc396, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/blur_ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3673b9f369b293745ab8c3c6accf1542, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/blur_ticle_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b1167ac18f108db4fa80767ce8d6c5c9, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/blur_ticle_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3735dfcd136d3324e926df2b6971992c, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/glass_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e337a4ad269fd3941913bd366d52fb41, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/glass_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b89b96ef069006643b63c12e8eefd791, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/glass_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f5496f0d3da53f54cba6462a49f19c0b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/glass_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 31b8846e212de014680eff009b57e00a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: c48a5f0a227157e29fee559517522a61, type: 3}
+  - {fileID: 21300000, guid: 1c1784564a9458a2b07aa7dde8b7fbea, type: 3}
+  - {fileID: 21300000, guid: c526a765d47151fe940ccf6614a9def6, type: 3}
+  - {fileID: 21300000, guid: d96dfcd8fe0c56ce9a641cacbffaa680, type: 3}
+  - {fileID: 21300000, guid: 10bf3f43d4f85343b12e96a92ec5f972, type: 3}

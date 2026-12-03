@@ -9,3 +9,7 @@ Core 提供绑定生命周期、资源接口、窗口协调和项目节点名称
 本轮 NodeLabel 26项、来源桥接集中59项已通过；真实运行时两张表和项目路径表另有完整数据校验，物理迁移及最终 Player 状态见 [实施记录](../../../Docs/Plans/UiNameRepair.md)。
 
 2026-12-02稳定启动层UISkeletonPortrait在释放自有RT前先清除自有stage内匹配的Camera.targetTexture（包括inactive），随后禁用/销毁stage并释放RT。此修复来自普通Editor登录到主页后停止Play的实际错误，PortraitTargetTests覆盖正常OnDisable、直接Release及重复调用。属于AOT，旧母包签名成功不能承载该修复，须重编新母包再验。
+
+## 国际服缺失英雄首批十人接入
+
+本批随角色加载接入可选IAssetCleanup接口，由具体资源提供者持有收尾任务。调用者取消等待不丢弃底层清理，加载、卸载和资源释放按同一所有权串行。接口属于AOT，分发需新母包。见[接入记录](../../../Docs/Delivery/HeroReleaseBatch1.md)。

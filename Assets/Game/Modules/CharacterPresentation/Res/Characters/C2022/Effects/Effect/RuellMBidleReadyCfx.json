@@ -1,0 +1,12 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ruell_m_bidle_eff",
+      "ani": "b_idle_ready,b_idle",
+      "z": "10",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

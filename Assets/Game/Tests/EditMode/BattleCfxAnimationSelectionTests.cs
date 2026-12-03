@@ -47,6 +47,98 @@ namespace AstralOath.Tests
                 "The source fifth primitive selects animation2, not the shorter animation clip.");
         }
 
+        [TestCase("aming_skill_02")]
+        [TestCase("aming_skill_02_ground")]
+        [TestCase("aming_skill_02_circle")]
+        public void CrimsonArminStanceRecognizesItsAuthoredIntroLoopEnd(string source)
+        {
+            const string prefix = "Assets/Game/Modules/CharacterPresentation/Res/Characters/c2008/";
+            var cfx = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Effects/effect/aming_skill_02.cfx.json").text);
+            var part = cfx["primitive"].OfType<JObject>().Single(row => (string)row["source"] == source);
+            Assert.That((string)part["ani"], Is.EqualTo("intro,loop,end"));
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Animations/effect/" + source + ".spine.json");
+            Assert.That(JObject.Parse(json.text)["animations"].Children<JProperty>().Select(row => row.Name),
+                Is.EquivalentTo(new[] { "intro", "loop", "end" }));
+            var atlas = AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Atlas/effect/" + source + ".atlas.txt");
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(prefix + "Textures/effect/" + source + ".png");
+            Create(source, json, atlas, texture, source + ".sct", importScale: .01f);
+            // Native start/idle/stop entries select phases; this must be recognized before any bounded preview can render it.
+            Assert.That(Duration(part), Is.GreaterThan(.6665f), "The native three-phase primitive must not be discarded as an unknown animation.");
+            var graph = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Configs/stagept/c_aming_m_skill_02.graph.json").text);
+            var effect = graph["source"]["entities"].OfType<JObject>().Single(node => (string)node["etty"] == "EFFECT");
+            var stop = graph["source"]["entities"].OfType<JObject>().Single(node => (string)node["etty"] == "STOP");
+            Assert.That((string)stop["targetId"], Is.EqualTo((string)effect["id"]));
+            var instance = (JObject)part.DeepClone(); instance["$effectId"] = (string)effect["id"];
+            Spawn(instance);
+            var referenceObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Three phase reference"));
+            referenceObject.transform.SetParent(root.transform, false);
+            using var reference = new SkeletonPlayerFactory().Create(new SkeletonPlayerSource(json.text, atlas.text,
+                new Dictionary<string, Texture2D> { [source + ".sct"] = texture }, false, .01f), referenceObject.transform);
+            reference.Play("intro", false);
+            At(.3f, .3f);
+            reference.Play("loop", true);
+            At(.4f, .7f - .6666f);
+            At(.2f, .2f);
+            Assert.That(part["lifeTime"], Is.Null, "This native loop has no authored finite lifetime.");
+            At(7f, 7f);
+            Assert.That(float.IsFinite((float)runtime.GetProperty("FullDuration", Private).GetValue(playback)), Is.True,
+                "An externally stopped loop must not put Infinity into the complete presentation budget.");
+            // A source stop transition is external to the start graph. Do not invent its occurrence from the loop duration.
+            runtime.GetMethod("StopEffects", Private).Invoke(playback, new object[] { stop });
+            reference.Play("end", false);
+            At(.25f, .25f);
+            runtime.GetMethods(Private).Single(method => method.Name == "EndAction" && method.GetParameters().Length == 2)
+                .Invoke(playback, new object[] { false, true });
+            Assert.That((bool)group, Is.True, "A stopped finite end clip may finish while the next action takes control.");
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .251f });
+            Assert.That(!group, Is.True, "The end clip releases the CFX at its own half-second completion.");
+            Assert.That(((System.Collections.IDictionary)runtime.GetField("effectStops", Private).GetValue(playback)).Count,
+                Is.Zero, "No source stop subscription can survive its visual.");
+            group = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Held CFX cancellation"));
+            group.transform.SetParent(root.transform, false);
+            runtime.GetMethod("SpawnSpine", Private).Invoke(playback,
+                new object[] { source, instance, group.transform, 1f, 55, 1f, (Action)(() => { }), true });
+            runtime.GetMethods(Private).Single(method => method.Name == "EndAction" && method.GetParameters().Length == 2)
+                .Invoke(playback, new object[] { false, true });
+            Assert.That(!group, Is.True, "A held loop is owned by the action and cannot survive it as an infinite afterglow.");
+            Assert.That(((System.Collections.IDictionary)runtime.GetField("effectStops", Private).GetValue(playback)).Count, Is.Zero);
+
+            void At(float stageDelta, float localDelta)
+            {
+                runtime.GetMethod("Tick").Invoke(playback, new object[] { stageDelta });
+                reference.Tick(localDelta);
+                Assert.That((bool)group, Is.True, "The source loop remains alive until its explicit stop or owner cancellation, including after one loop cycle.");
+                var actual = group.GetComponentInChildren<MeshFilter>().sharedMesh.vertices;
+                var expected = reference.Root.GetComponent<MeshFilter>().sharedMesh.vertices;
+                Assert.That(actual.Length, Is.EqualTo(expected.Length));
+                Assert.That(actual, Is.Not.Empty, "Every native phase must have visible geometry.");
+                for (int index = 0; index < actual.Length; index++)
+                    Assert.That(Vector3.Distance(actual[index], expected[index]), Is.LessThan(.0002f), "Native phase vertex " + index);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CrimsonArminExplicitLifetimeRemainsAnUpperBoundEvenWhenStopped(bool stop)
+        {
+            const string prefix = "Assets/Game/Modules/CharacterPresentation/Res/Characters/c2008/";
+            const string source = "aming_skill_02";
+            var cfx = JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Effects/effect/aming_skill_02.cfx.json").text);
+            var part = (JObject)cfx["primitive"][0].DeepClone();
+            part["lifeTime"] = 1100; part["$effectId"] = "$eff01";
+            Create(source, AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Animations/effect/" + source + ".spine.json"),
+                AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Atlas/effect/" + source + ".atlas.txt"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>(prefix + "Textures/effect/" + source + ".png"), source + ".sct", importScale: .01f);
+            Assert.That(Duration(part), Is.EqualTo(1.1f).Within(.0001f));
+            Spawn(part);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .9f });
+            if (stop) runtime.GetMethod("StopEffects", Private).Invoke(playback,
+                new object[] { new JObject { ["targetId"] = "$eff01" } });
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .201f });
+            Assert.That(!group, Is.True, "The authored finite lifetime takes precedence over the loop and stop-end phase.");
+            Assert.That(((System.Collections.IDictionary)runtime.GetField("effectStops", Private).GetValue(playback)).Count, Is.Zero);
+        }
+
         [TestCase("2.1.25")]
         [TestCase("3.8.99")]
         public void ExplicitAnimationControlsPoseAndLifetime(string version)

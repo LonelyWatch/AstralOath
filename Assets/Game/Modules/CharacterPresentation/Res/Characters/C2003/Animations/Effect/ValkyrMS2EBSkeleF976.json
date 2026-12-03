@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/valkyrieM_sk2_eff_B.scsp/json",
+  "atlasAddress": "characterlab/source/effect/valkyrieM_sk2_eff_B.atlas",
+  "pages": [
+    {
+      "name": "valkyrieM_sk2_eff_B.sct",
+      "address": "characterlab/source/effect/valkyrieM_sk2_eff_B.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

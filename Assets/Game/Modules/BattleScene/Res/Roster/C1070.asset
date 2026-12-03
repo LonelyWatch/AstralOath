@@ -1,0 +1,656 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1070
+  m_EditorClassIdentifier:
+  heroId: c1070
+  label: "克劳乌"
+  skin: default
+  model:
+    source: characterlab/source/model/krau.scsp
+    document: {fileID: 4900000, guid: 9e5c2dcd7c046cd4ab4b4281b402c338, type: 3}
+    atlas: {fileID: 4900000, guid: c730bb5a1a2868340ac9316fc7af4e6c, type: 3}
+    pageNames:
+    - krau.sct
+    pages:
+    - {fileID: 2800000, guid: 088debc134517a14bb9030e476f521c4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: ac19afb750d27994b8773734edfe9cd9, type: 3}
+  - {fileID: 4900000, guid: c733c3571784fdd41820d9af72875906, type: 3}
+  - {fileID: 4900000, guid: 804fb1325e5f298479a81ac4495f12b6, type: 3}
+  - {fileID: 4900000, guid: e9fce702d16ca8048a5040a61d483d23, type: 3}
+  skillAssets:
+  - source: camera/krau_sk1cm.scsp
+    document: {fileID: 4900000, guid: 245c45ad704c59e40a1220f388f607ea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/krau_sk2cm.scsp
+    document: {fileID: 4900000, guid: e11406dbdae027b49b8a8bff5457bce4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/krau_sk3_2_cm.scsp
+    document: {fileID: 4900000, guid: 7007c23a59e2b05449c03b729f95c6a6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/krau_sk3_3_cm.scsp
+    document: {fileID: 4900000, guid: 9c06731838268554492e67f2b4019524, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/krau_sk3_5_cm.scsp
+    document: {fileID: 4900000, guid: 662cf848ccb072b498722b7a0c99566f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1070_3_1.webp
+    document: {fileID: 4900000, guid: d3f20de4523a3ab42b9363fad71762b8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 3a1b171ebef27b2418c0c5cb2e12a9e0, type: 3}
+    - {fileID: 2800000, guid: ca1d2866dd32f1949bc81cb3a8e8ba50, type: 3}
+    - {fileID: 2800000, guid: 984e26b16147afd4695e88d3eee5bba3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c1070_3_2.webp
+    document: {fileID: 4900000, guid: e45656d965e2ff2438aadabdadcb1f00, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 8c5c3e80598f4bf428447b636a9117f1, type: 3}
+    - {fileID: 2800000, guid: a29ec7338283a3a4f95f6e3c63c72910, type: 3}
+    - {fileID: 2800000, guid: 9237623f2e036d146bcd765badbc765c, type: 3}
+    - {fileID: 2800000, guid: 6ae2f10859b86ea468a98988c87e30b6, type: 3}
+    - {fileID: 2800000, guid: 45f69e0761db5d549a8649a3e4b94b38, type: 3}
+    - {fileID: 2800000, guid: d76d6a8b6ebc562418d5289f84c0b084, type: 3}
+    - {fileID: 2800000, guid: 8b23d127bbb46d747ae6862db03e1db9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c1070_3_3.webp
+    document: {fileID: 4900000, guid: 26d579a7b4b9235448496ae9dcede39e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: f58163422d8ebbb4780d4020b4f9459f, type: 3}
+    - {fileID: 2800000, guid: 6c81623c87626e149961bb200da13f8b, type: 3}
+    - {fileID: 2800000, guid: 2331e298694b9ea4b9e6d853230c81b6, type: 3}
+    - {fileID: 2800000, guid: 69a0f08b28dd4f14f8e19e2ecc6ef5a4, type: 3}
+    - {fileID: 2800000, guid: 9c62a5f7fdbd5e44783c6863b840ae60, type: 3}
+    - {fileID: 2800000, guid: 8a89345863e77bd46b29816df1685411, type: 3}
+    - {fileID: 2800000, guid: 99594d20de4ee754692bd8d5b2061254, type: 3}
+    - {fileID: 2800000, guid: 02315a936cb088d44911b54250247da6, type: 3}
+    - {fileID: 2800000, guid: 09151de32c980a54b9b92db471b4ff46, type: 3}
+    - {fileID: 2800000, guid: 6a30948e9d390a343af4ccef8c7a2984, type: 3}
+    - {fileID: 2800000, guid: 7b29d1a45acab274b9b5a816977eb7b3, type: 3}
+    - {fileID: 2800000, guid: 5852c347737a8a3449af5cf40362970c, type: 3}
+    - {fileID: 2800000, guid: 1596a37d27300774697faa83d2187625, type: 3}
+    - {fileID: 2800000, guid: 0d3d2d7cdffbd124a9f644e91f56da81, type: 3}
+    - {fileID: 2800000, guid: 378041ab534e11447bda7d254e0c0e8d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_m_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: c464b3b2e0a8b7e498c39fadeaaa5c60, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_b_idle_eff.scsp
+    document: {fileID: 4900000, guid: 81441c65f84790d40b0ed152571539ca, type: 3}
+    atlas: {fileID: 4900000, guid: dd4832c2b7305454f9483e8e02ca2505, type: 3}
+    pageNames:
+    - krau_b_ilde_ready-skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: d7d4ff71a734b4146832e774529e2200, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 6a67250caa9e6ae4d942dceed57a6206, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_b_idle_ready_pati1.particle
+    document: {fileID: 4900000, guid: 45a80a3e266d04d439556f28a1452f70, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_ex_01_pati1.particle
+    document: {fileID: 4900000, guid: cd6381b91908ce543a7ef3c5a9f63459, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: 349695512c8af8548865322e90b25279, type: 3}
+    atlas: {fileID: 4900000, guid: f60074e9bc9aaf84ebcf227b796ef577, type: 3}
+    pageNames:
+    - krau_b_ilde_ready-skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: d7d4ff71a734b4146832e774529e2200, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk1eff_f.scsp
+    document: {fileID: 4900000, guid: 3dff97db92a17df42be787d4ba7dc64b, type: 3}
+    atlas: {fileID: 4900000, guid: ced405df075750c498d21a0b4b5363c6, type: 3}
+    pageNames:
+    - krau_b_ilde_ready-skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: d7d4ff71a734b4146832e774529e2200, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk2_eff_b.scsp
+    document: {fileID: 4900000, guid: 7d337fcddfd275b4da0fa343c492bea8, type: 3}
+    atlas: {fileID: 4900000, guid: e5a97c58d0af17f4daaa064f623e43c8, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk2eff_f.scsp
+    document: {fileID: 4900000, guid: 9afff914d9cf04b44b72b189e8e330af, type: 3}
+    atlas: {fileID: 4900000, guid: 4a04c66115a9aef4ab6037882744473e, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk2eff_slide_b.scsp
+    document: {fileID: 4900000, guid: 880c6aa08b26da14b9b1bb99e93704d4, type: 3}
+    atlas: {fileID: 4900000, guid: f03a87541a0ddf544a035ecd73bb5bdf, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk2eff_slide_f.scsp
+    document: {fileID: 4900000, guid: 89f0c363780a9c140978f506523ee406, type: 3}
+    atlas: {fileID: 4900000, guid: ac11158f5618bc649bbb8445ce2fa705, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: 00f3fa66a9e289544a19665ab3dfcc6f, type: 3}
+    atlas: {fileID: 4900000, guid: 38137ee935aa680499dfa81aa787922a, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 3bee98af3d25ccb48a28adcea900e313, type: 3}
+    atlas: {fileID: 4900000, guid: 9d3fdc0a0d7e88a4d8ec4288021790e0, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 9b6fcba5f8871594c984edb389491bc9, type: 3}
+    atlas: {fileID: 4900000, guid: 6b8b188f5ffcb0c47b2bb5390a486941, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: b2a03bda5b4b22644aa77fb7523b7cd0, type: 3}
+    atlas: {fileID: 4900000, guid: 4d06d980eced47f4fa5f646786970137, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_3eff_b.scsp
+    document: {fileID: 4900000, guid: 4fd3493e77dc0f945ae31064ed6eba24, type: 3}
+    atlas: {fileID: 4900000, guid: cee4f8bbdd3ef0c419cdf9c9027a12c1, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_3eff_f.scsp
+    document: {fileID: 4900000, guid: 8904ffb487df3c44a885e499fae878a3, type: 3}
+    atlas: {fileID: 4900000, guid: 6b614e06544513b4c8e36d7602af013c, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_4eff_b.scsp
+    document: {fileID: 4900000, guid: 57f01bba5bd10f841bd796635d225982, type: 3}
+    atlas: {fileID: 4900000, guid: 851f14b856b5b3040a30c09166c8a096, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_4eff_f.scsp
+    document: {fileID: 4900000, guid: f76298c6dac12134ea903072cf2ba616, type: 3}
+    atlas: {fileID: 4900000, guid: ed6d90171ca9b0c4eb80d62776d24444, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_5eff_b.scsp
+    document: {fileID: 4900000, guid: 78f7e525c5e0ea74181e9374fe256473, type: 3}
+    atlas: {fileID: 4900000, guid: 705db132210dc2c44aac0632af8007a9, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_5eff_f.scsp
+    document: {fileID: 4900000, guid: bbce43cb4c03f4c498af74c31be828e6, type: 3}
+    atlas: {fileID: 4900000, guid: d4591561ab4d3354ebb1d6653d1bc738, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk3_5eff_f2.scsp
+    document: {fileID: 4900000, guid: 31a81dfdb764347408d77a5ad671b49d, type: 3}
+    atlas: {fileID: 4900000, guid: 192b5962846081e45b541026aa4c6ca6, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_skill_01.cfx
+    document: {fileID: 4900000, guid: f8797a05a7330fe4e8ed7f04c3548017, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: 550ee70b9e8757f409fa342de702fd2b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_02.cfx
+    document: {fileID: 4900000, guid: 59b2ed500e01edb4d8b4ee8d845f5c44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: 40662f79dad3de54e9d290cc6686c0a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_02_slade.cfx
+    document: {fileID: 4900000, guid: 86aacaf7a66bafa4882424d61b719770, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_01.cfx
+    document: {fileID: 4900000, guid: b1268260d29832d4aba264b37fc28739, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_02.cfx
+    document: {fileID: 4900000, guid: bd3559e918d86fe468109711c3ba1fe1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_02_pati.particle
+    document: {fileID: 4900000, guid: 4bcd969ce0c9a0c4b907dbc877eb9c64, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_03.cfx
+    document: {fileID: 4900000, guid: 71ad2c28c2414a0438ad27bf1f2264c3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_04.cfx
+    document: {fileID: 4900000, guid: 261fe8b400c42dd438d42c48344d4911, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_04_pati.cfx
+    document: {fileID: 4900000, guid: 8a1af0f4ae1ca0a418069378ddb3fdea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_04_pati1.particle
+    document: {fileID: 4900000, guid: 732600fff9ee2cc4295b50dfeefa31b4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_05.cfx
+    document: {fileID: 4900000, guid: 1ed075bca3715b343a696a04f0c19af8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_05_pati.cfx
+    document: {fileID: 4900000, guid: 144af99be5bd47a408c80ecfc3c13b78, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_05_pati2.particle
+    document: {fileID: 4900000, guid: 052c95ef61bf65349b58f0289c740d42, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_05_wing.cfx
+    document: {fileID: 4900000, guid: 1a8cbf483191ff649b44bf854e60373b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/krau_skill_03_pati.particle
+    document: {fileID: 4900000, guid: 76868357fa415f549852c16a5d35564b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/krau.timeline
+    document: {fileID: 4900000, guid: 6702dc9b5755497499fe4b96a64166ae, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/add_sk4_4_2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f543d9e2cbc8613429ffbb13b6db7294, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/blur_ticle_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b1167ac18f108db4fa80767ce8d6c5c9, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/krau_skill_02_node.scsp
+    document: {fileID: 4900000, guid: c346af6fd7247df4980e97369fa1af7c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 711f4ca1c59d5efd9ac753f32f0847aa, type: 3}
+  - {fileID: 21300000, guid: f5fa3bea37c559f6ba989cd58d555e40, type: 3}
+  - {fileID: 21300000, guid: 34b3542583d7583da111eb7d06622257, type: 3}
+  - {fileID: 21300000, guid: 58e3c73f1df25946b9594db74c9aeff4, type: 3}
+  - {fileID: 21300000, guid: 2655a33c59f15fdbb1c26b52d373ce76, type: 3}

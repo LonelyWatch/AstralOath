@@ -25,6 +25,8 @@ namespace AstralOath.Client.BattleScene.Editor
         private static TMP_FontAsset font;
         private static TMP_FontAsset healthFont;
 
+        public static void InstallRosterAssets() => BattleRosterBuild.Generate();
+
         [MenuItem("Tools/战斗场景/打开场景")]
         public static void OpenScene()
         {
@@ -113,6 +115,7 @@ namespace AstralOath.Client.BattleScene.Editor
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new IOException("Unable to save " + ScenePath);
             AssetDatabase.SaveAssets();
+            InstallRosterAssets();
             Debug.Log("ASTRAL_BATTLE_SCENE_READY");
         }
 

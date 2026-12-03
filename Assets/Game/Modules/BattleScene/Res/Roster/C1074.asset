@@ -1,0 +1,436 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1074
+  m_EditorClassIdentifier:
+  heroId: c1074
+  label: "菲奥雷托"
+  skin: default
+  model:
+    source: characterlab/source/model/violetto.scsp
+    document: {fileID: 4900000, guid: 025411e3933f71743895807b1e26d396, type: 3}
+    atlas: {fileID: 4900000, guid: fb29c656956e66b41b0d984e79e99303, type: 3}
+    pageNames:
+    - violetto.sct
+    pages:
+    - {fileID: 2800000, guid: 9ef3e270a40ffaa4fbb9a18cc034d086, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 3968235d6297530448cb1bb352247457, type: 3}
+  - {fileID: 4900000, guid: 652e5e8fd05b40b41bc0d7e696b829d8, type: 3}
+  - {fileID: 4900000, guid: 412f259923940044fbd9743b55f7fe28, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_dn.scsp
+    document: {fileID: 4900000, guid: 71ae4c6831765da428ee8f23a671a5d7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_up.scsp
+    document: {fileID: 4900000, guid: b1e56d69a2992884da99eaa33033c213, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/violetto_eff_skill_1_camera.scsp
+    document: {fileID: 4900000, guid: e77469af48fa7944d8d7cc630185ad25, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/violetto_eff_skill_3_1_camera.scsp
+    document: {fileID: 4900000, guid: d83b3e7699cd102449c4372188667b0b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/violetto_skill3_cm2.scsp
+    document: {fileID: 4900000, guid: 95d1e19e3b5e41548872273d8ad61a81, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1074_3.webp
+    document: {fileID: 4900000, guid: 25f084232eccf7d4db41a0d9aa9649df, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: d9ebd1a972059b44a836133152c2fd90, type: 3}
+    - {fileID: 2800000, guid: 12bb938004b906b4592c2b224a24db2e, type: 3}
+    - {fileID: 2800000, guid: 4a756d13d384c21499239858620c4f72, type: 3}
+    - {fileID: 2800000, guid: 6ac598d5a2ed9ca40bf7f142e1e0b30d, type: 3}
+    - {fileID: 2800000, guid: 5d46227dfc92dfa4b8c13881b9d69038, type: 3}
+    - {fileID: 2800000, guid: c18ba4c716d3ee24b81b757e04cbe60c, type: 3}
+    - {fileID: 2800000, guid: d34ef5f6c2f011f4c9f41134e0c69c4c, type: 3}
+    - {fileID: 2800000, guid: 76f9d46f161b40145968de91370fa305, type: 3}
+    - {fileID: 2800000, guid: 1bcacfb6324747f4aaf89ac97185c80e, type: 3}
+    - {fileID: 2800000, guid: 1daaecd852db40445a2a004e4b20f836, type: 3}
+    - {fileID: 2800000, guid: a780665831f2da34491a5060f0968484, type: 3}
+    - {fileID: 2800000, guid: 258b40b32f7a45a4cb3b8a4c34befb9b, type: 3}
+    - {fileID: 2800000, guid: 2616bf0a39e1f9540a0c7f67b7d3dbd9, type: 3}
+    - {fileID: 2800000, guid: 28c4703c4cf10cf4c86c0d4d532e6756, type: 3}
+    - {fileID: 2800000, guid: 8ea18b68def919148bfa2f0b3f8550c7, type: 3}
+    - {fileID: 2800000, guid: 1d205baf2735cd147beb06f267512b7f, type: 3}
+    - {fileID: 2800000, guid: 3540a8eaa469c7340afef62cc1469d50, type: 3}
+    - {fileID: 2800000, guid: 64b4e707eb996c64a841adec85cac448, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violeto_b_idle_ready_pati.particle
+    document: {fileID: 4900000, guid: f57b3a4de88a9a24186097b314a71d91, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violeto_skill3_2_pati.particle
+    document: {fileID: 4900000, guid: 263b6fd55719f594b97b6e8a42a70c12, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_b_idle.cfx
+    document: {fileID: 4900000, guid: c2c7199fe2a6bbe48ab43555d4e5a270, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_b_idle_bf.cfx
+    document: {fileID: 4900000, guid: 2bb84566040630a468befd00c5c68174, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_eff_b_idle.scsp
+    document: {fileID: 4900000, guid: 13cd8aa23ed348c4e9009fff48be1e4e, type: 3}
+    atlas: {fileID: 4900000, guid: 65e7a99d8630d7e46aaf4e1f30c86da8, type: 3}
+    pageNames:
+    - violetto_eff_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: ed8f20b2ebc44a24a8f10b08d37a672a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_b_idle_bf.scsp
+    document: {fileID: 4900000, guid: 353c4abd8a201d846a7cd9962ce92e24, type: 3}
+    atlas: {fileID: 4900000, guid: c82631e4cbb3e8e41a5a0a3b14c8e4ec, type: 3}
+    pageNames:
+    - violetto_eff_b_idle_bf.sct
+    pages:
+    - {fileID: 2800000, guid: 6e493b58abcee5b4ea72d9506ad399d0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_1.scsp
+    document: {fileID: 4900000, guid: 52dbd113f91b318408c867e031d377d5, type: 3}
+    atlas: {fileID: 4900000, guid: 0122d8b60b3f65540a3aea4c90b8edfb, type: 3}
+    pageNames:
+    - violetto_eff_skill_1.sct
+    pages:
+    - {fileID: 2800000, guid: 05c768e14fa106e44bfa10e04c8cb5f6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_1_bf.scsp
+    document: {fileID: 4900000, guid: 3fafafa3268e08a4f8650a4d39262ec5, type: 3}
+    atlas: {fileID: 4900000, guid: 884d83fd01c2e8f47aa66c3c9ff306f7, type: 3}
+    pageNames:
+    - violetto_eff_skill_1_bf.sct
+    pages:
+    - {fileID: 2800000, guid: f6d13de9c885012478f68d2cdad9f5e3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_2.scsp
+    document: {fileID: 4900000, guid: 082ff901193f0d643b1214055b88c066, type: 3}
+    atlas: {fileID: 4900000, guid: bc00754465f674e4c8f3a2c00475a8b0, type: 3}
+    pageNames:
+    - violetto_eff_skill_2.sct
+    pages:
+    - {fileID: 2800000, guid: cd9fc894248cf8d4a8d814b399f8b95b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_3_1.scsp
+    document: {fileID: 4900000, guid: ff68710c247d1824abdae5a00f788df8, type: 3}
+    atlas: {fileID: 4900000, guid: 0589371e5a93a03458b0f5bf2daf3179, type: 3}
+    pageNames:
+    - violetto_eff_skill_3_1.sct
+    pages:
+    - {fileID: 2800000, guid: ae94eab41aaf7d54a913a8ee67edd79c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_3_1_shadow.scsp
+    document: {fileID: 4900000, guid: e5092a74ce5b0c94184aab40ba680b1c, type: 3}
+    atlas: {fileID: 4900000, guid: df81b15cf7c983b44947b21972fe092c, type: 3}
+    pageNames:
+    - violetto_eff_skill_3_1_shadow.sct
+    pages:
+    - {fileID: 2800000, guid: 966ced5189d3e9541a8c36311c7411ef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_3_2.scsp
+    document: {fileID: 4900000, guid: e5cd84cba4a764a40b9eeb17f633fbfc, type: 3}
+    atlas: {fileID: 4900000, guid: 0e7b4f4b807216248bbfb76b44b672d2, type: 3}
+    pageNames:
+    - violetto_eff_skill_3_2.sct
+    pages:
+    - {fileID: 2800000, guid: a51f3d1de3a7f664eab501153801aec3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_3_2_back.scsp
+    document: {fileID: 4900000, guid: 90a3494476242064fbce52db02ff6aa5, type: 3}
+    atlas: {fileID: 4900000, guid: c1dc0c746f9b44847b55abbb15ffcea2, type: 3}
+    pageNames:
+    - violetto_eff_skill_3_2_back.sct
+    pages:
+    - {fileID: 2800000, guid: 0d03ffe2a24c8e64bad5d065ac740580, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_3_2_target.scsp
+    document: {fileID: 4900000, guid: 196edfef9dc531c42bba05f16aa9b0ab, type: 3}
+    atlas: {fileID: 4900000, guid: 31ad5966c6a3d964ca4e9a4daa20bc29, type: 3}
+    pageNames:
+    - violetto_eff_skill_3_2_target.sct
+    pages:
+    - {fileID: 2800000, guid: 0bd2f68f4282b114faaae9aa03449f84, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_eff_skill_3_bf.scsp
+    document: {fileID: 4900000, guid: f635a2328d83f1b4a98386bb97969698, type: 3}
+    atlas: {fileID: 4900000, guid: 9b0c929d0699d98418f071796d5767c8, type: 3}
+    pageNames:
+    - violetto_eff_skill_3_bf.sct
+    pages:
+    - {fileID: 2800000, guid: 1b4a03ccd963ae24da653661262c3c80, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_skill3_bg.scsp
+    document: {fileID: 4900000, guid: 0b06e0b12b67d96478efe5efd4776ca6, type: 3}
+    atlas: {fileID: 4900000, guid: ec16607fe2e270a488e1d7efcf6eca66, type: 3}
+    pageNames:
+    - violetto_skill3_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 3d47c830da14ae646b7913ef9d4a51db, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/violetto_skill_03_bg.cfx
+    document: {fileID: 4900000, guid: e17056fadff43a34e9c28d81251bc3a8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_03_target.cfx
+    document: {fileID: 4900000, guid: 1c3c1126daf801e49a2cc7f1c596e00d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_03_target_pati1.particle
+    document: {fileID: 4900000, guid: 01b46e647b9f7f2479726e92a1de2f82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_1.cfx
+    document: {fileID: 4900000, guid: 2c50ec47a5a8aaa4e9dcd81974b61023, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_1_bf.cfx
+    document: {fileID: 4900000, guid: a9d4df33779b57543b2da3c20bd437c1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_2.cfx
+    document: {fileID: 4900000, guid: 48bfb0a1d9e9dd14fb147e4c06fff126, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_3_1.cfx
+    document: {fileID: 4900000, guid: 3a2735f8b35db2342a4e865a41f77504, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/violetto_skill_3_2.cfx
+    document: {fileID: 4900000, guid: 960cd993100181d4d8acb6e7c1851d1f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/violetto.timeline
+    document: {fileID: 4900000, guid: c6fd088f5c6fb7e4280911cdf2bd89ef, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/bf_1_2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 4d506bbd151352e488b660239d3c146a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/dunkel_eff_aura_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f520258eb73458a4c9c80963d8ee912a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/dunkel_eff_aura_10.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ee36e87c5845e974fac3ae800b4f304e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/violetto_eff_skill_3_3_target_node.scsp
+    document: {fileID: 4900000, guid: 355472d931f03874181949e4133f023b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: f0ef468cf6db50debc5dea4af2f7d950, type: 3}
+  - {fileID: 21300000, guid: ca58db6b17bc5927b506558f62f551b8, type: 3}
+  - {fileID: 21300000, guid: 76f3093c2c2b5210892ec651ad445bd0, type: 3}
+  - {fileID: 21300000, guid: 6efeaccedce65dc78535c66ad3e5c010, type: 3}
+  - {fileID: 21300000, guid: fc61d5df7fc4586d9363f5fe876b2c7f, type: 3}

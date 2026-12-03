@@ -1,7 +1,7 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^c1[0-9]{3}$')][string]$HeroId,
+    [Parameter(Mandatory)][ValidatePattern('^c[0-9]{4}$')][string]$HeroId,
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z][A-Za-z0-9]+Tests$')][string]$AuthorityFixture,
     [ValidatePattern('^Unity[A-Za-z0-9_-]*$')][string]$ProjectName = 'UnityBattleScene'
 )

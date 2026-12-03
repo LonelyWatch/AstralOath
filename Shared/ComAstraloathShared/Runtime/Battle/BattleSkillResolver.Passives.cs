@@ -91,8 +91,9 @@ namespace AstralOath.Shared.Battle
                 {
                     foreach (var passive in Passives(target))
                     foreach (var effect in passive.Effects)
-                        if (effect.phase == "turn_start" && effect.operation == "apply_status" && ConditionMet(effect, target, target, false))
-                            ApplyStatus(target, target, ParseStatus(effect.status), effect.turns, effect.value);
+                        if (effect.phase == "turn_start" && effect.operation != "cleanse" && ConditionMet(effect, target, target, false,
+                            fullResource: target.Source.Resource != null && target.ResourceAmount >= target.Source.Resource.Maximum))
+                            ApplyEffect(target, target, passive.Row, effect, owner.ModifiersFor(target, passive), false, BattleHitKind.None, null, false);
                     StartArtifactTurn(target);
                 }
                 return Changes;
@@ -155,7 +156,7 @@ namespace AstralOath.Shared.Battle
             }
 
             private void ResolveAttackedPassives(Unit attacker, Unit[] targets, HashSet<string> attacked,
-                HashSet<string> criticallyHit)
+                HashSet<string> criticallyHit, Dictionary<string, BattleHitKind> hits)
             {
                 foreach (var target in targets)
                 {
@@ -164,6 +165,19 @@ namespace AstralOath.Shared.Battle
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != "on_attacked" || !ConditionMet(effect, target, target, false)) continue;
+                        if (effect.operation == "cooldown_on_attacked" || effect.operation == "cooldown_on_critical")
+                        {
+                            if (effect.operation == "cooldown_on_critical" && criticallyHit?.Contains(target.Id) != true) continue;
+                            if (Roll(random, effect.chanceBp + owner.ModifiersFor(target, passive).PassiveStatBp))
+                                ReduceAllCooldowns(target, effect.value);
+                            continue;
+                        }
+                        if (effect.operation == "readiness_on_evasion")
+                        {
+                            if (hits.GetValueOrDefault(target.Id) == BattleHitKind.Miss)
+                                ChangeReadiness(target, target, effect.value + owner.ModifiersFor(target, passive).PassiveStatBp);
+                            continue;
+                        }
                         if (effect.operation == "cleanse_once_on_critical")
                         {
                             if (criticallyHit?.Contains(target.Id) == true &&
@@ -331,7 +345,7 @@ namespace AstralOath.Shared.Battle
                 {
                     if (effect.phase != "damage_guard" || effect.operation != "damage_reduction" ||
                         (effect.recipient == "self" && ally != recipient)) continue;
-                    if (ConditionMet(effect, ally, recipient, allTargets)) highest = Math.Max(highest, effect.value);
+                    if (ConditionMet(effect, ally, recipient, allTargets)) highest = Math.Max(highest, effect.value + owner.ModifiersFor(ally, passive).PassiveStatBp);
                 }
                 return Math.Min(highest, Basis);
             }
@@ -385,6 +399,7 @@ namespace AstralOath.Shared.Battle
                     "caster_not_idol" => !caster.Has(BattleStatusKind.Idol),
                     "caster_invincible" => caster.Has(BattleStatusKind.Invincible),
                     "caster_invincible_awakened" => caster.Has(BattleStatusKind.Invincible) && caster.Source.Awakenings >= 3,
+                    "unawakened_kill" => defeatedTarget && caster.Source.Awakenings < 3,
                     "awakened_kill" => defeatedTarget && caster.Source.Awakenings >= 3,
                     "soul_burn" => soulBurn,
                     "no_soul_burn" => !soulBurn,
@@ -403,6 +418,8 @@ namespace AstralOath.Shared.Battle
                     "recipient_buffed" => HasBuff(recipient),
                     "recipient_debuffed_after_skill_awakening" => caster.Source.Awakenings >= 3 &&
                         recipient.Statuses.Any(status => IsHarmful(status.Kind)),
+                    "recipient_health_above_half" => 2L * recipient.Health > recipient.MaximumHealth,
+                    "recipient_is_hero" => recipient.Source.IsHero,
                     "recipient_health_at_most_half" => 2L * recipient.Health <= recipient.MaximumHealth,
                     "target_hit_critical" => targetHit == BattleHitKind.Critical,
                     "attack_critical" => attackCritical,

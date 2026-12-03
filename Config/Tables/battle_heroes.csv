@@ -69,3 +69,13 @@
 ,c1086,character.kawana.name,fire,thief,pisces,thief_pisces_4,4,60,6,6,standard,957,4653,515,123,2700,15000,1800,0,none,0,0,0,0,0
 ,c1087,character.furious.name,ice,ranger,leo,ranger_leo_4,4,60,6,6,standard,1068,5650,536,110,2300,15000,0,0,none,0,0,0,0,0
 ,c1088,character.vivian.name,wind,mage,sagittarius,mage_sagittarius_5,5,60,6,6,standard,1228,4370,662,119,2700,15000,0,0,none,0,0,0,0,0
+,c2022,character.ruell_m.name,wind,soul_weaver,cancer,soul_weaver_cancer_5,5,60,6,6,standard,621,6034,775,100,1500,15000,0,0,none,0,0,0,0,0
+,c2003,character.rose_m.name,dark,knight,gemini,knight_gemini_4,4,60,6,6,standard,889,5784,610,107,2700,15000,0,0,none,0,0,0,0,0
+,c2004,character.silk_m.name,light,ranger,capricorn,ranger_capricorn_4,4,60,6,6,standard,930,5380,564,112,1500,15000,3000,0,none,0,0,0,0,0
+,c2005,character.mercedes_m.name,dark,mage,scorpio,mage_scorpio_4,4,60,6,6,standard,1187,4491,627,101,2700,16000,0,0,none,0,0,0,0,0
+,c2006,character.kise_m.name,light,warrior,sagittarius,warrior_sagittarius_5,5,60,6,6,standard,1177,5542,553,119,2700,15000,0,0,none,0,0,0,0,0
+,c2007,character.wildred_m.name,dark,thief,leo,thief_leo_5,5,60,6,6,standard,1283,5138,522,116,2300,15000,0,0,focus,5,0,0,0,0
+,c2008,character.arming_m.name,light,knight,libra,knight_libra_4,4,60,6,6,standard,821,6266,703,97,1500,15000,0,1200,none,0,0,0,0,0
+,c2011,character.karin_m.name,dark,thief,scorpio,thief_scorpio_4,4,60,6,6,standard,1138,5871,462,111,2300,15000,0,0,none,0,0,0,0,0
+,c2012,character.corvus_m.name,dark,warrior,capricorn,warrior_capricorn_5,5,60,6,6,standard,966,7323,657,102,1500,15000,0,0,none,0,0,0,0,0
+,c2013,character.kartua_m.name,dark,warrior,scorpio,warrior_scorpio_4,4,60,6,6,standard,1119,6091,594,100,1500,15000,0,0,none,0,0,0,0,0

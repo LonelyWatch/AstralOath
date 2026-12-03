@@ -1,0 +1,350 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1018
+  m_EditorClassIdentifier:
+  heroId: c1018
+  label: "埃德勒"
+  skin: default
+  model:
+    source: characterlab/source/model/aither.scsp
+    document: {fileID: 4900000, guid: 2c013f600314f2548b2d67cdbb3955d1, type: 3}
+    atlas: {fileID: 4900000, guid: 757fa238f0e2be144832f6c5fa21754a, type: 3}
+    pageNames:
+    - aither.sct
+    pages:
+    - {fileID: 2800000, guid: 36fe3a1000218e743835e9a28f35fb36, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 4ad70b94cc391ed4997167a9af6b9a39, type: 3}
+  - {fileID: 4900000, guid: 87b1f4bc8eacba54aa991bed9b4a04a5, type: 3}
+  - {fileID: 4900000, guid: 6695a3515028d9645b1712ac4daeffd3, type: 3}
+  skillAssets:
+  - source: camera/i_terre_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: 6fd92884f37225342a533cc3edc4e1e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/i_terre_skill_03_cm.scsp
+    document: {fileID: 4900000, guid: f3322abd13308e247b24f80aae59f697, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1018_3.webp
+    document: {fileID: 4900000, guid: b8c38f3dec05bbf47aa8cd0d6bf3e2f4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 0415df992e1f12242a908abb839bab31, type: 3}
+    - {fileID: 2800000, guid: 605ff6d9cbe8b7e4697179a254d68489, type: 3}
+    - {fileID: 2800000, guid: ee7259c1d0f31b74688b1143a62b3d2c, type: 3}
+    - {fileID: 2800000, guid: fc4d0b7a2ad88b14f9fa774dcf0085a6, type: 3}
+    - {fileID: 2800000, guid: 60466893ae3355e48bfbff0dad9f8647, type: 3}
+    - {fileID: 2800000, guid: 18ea3fc3666b0154584f341b74b14d11, type: 3}
+    - {fileID: 2800000, guid: e2d82e50e11fdd944be6b94d7de377a7, type: 3}
+    - {fileID: 2800000, guid: 130077ec70b4e834db136fc8d6673259, type: 3}
+    - {fileID: 2800000, guid: 3b4a6e27e9c1a6a4fa051815bfd3ac3b, type: 3}
+    - {fileID: 2800000, guid: 39d3cc713e23b9344803602b039f57e1, type: 3}
+    - {fileID: 2800000, guid: 61af716a95afebf4ea2e1f9f74e96973, type: 3}
+    - {fileID: 2800000, guid: 2e541408f5b39c549887fb8551fae240, type: 3}
+    - {fileID: 2800000, guid: 94a36477f40920848be046ccbfe48119, type: 3}
+    - {fileID: 2800000, guid: befd87420384ffa44b1405a8f16d31d5, type: 3}
+    - {fileID: 2800000, guid: c8f110c37f4e54446b565fcc9c2ae1d3, type: 3}
+    - {fileID: 2800000, guid: 0f8f3db34f8ac394fb2b06fe4ea84885, type: 3}
+    - {fileID: 2800000, guid: 93e190393eab0c74d950a75edc942e62, type: 3}
+    - {fileID: 2800000, guid: 332df6081bda2d444ad6f7da2a82426b, type: 3}
+    - {fileID: 2800000, guid: 55964d2d32cde934aa9f2deb88b2fdfb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_ball_pati.particle
+    document: {fileID: 4900000, guid: 50fd7591899a6864c80d63a6e75aa52a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_bidle_eff.cfx
+    document: {fileID: 4900000, guid: 3c5c6b3cecae13d4aa59a13302cb15e8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_bidle_eff.scsp
+    document: {fileID: 4900000, guid: ddf8f7eeac6fd6848a9aab17ff08dca0, type: 3}
+    atlas: {fileID: 4900000, guid: 68fea9439410ac440976af6d90b9b916, type: 3}
+    pageNames:
+    - i_terre_bidle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: a40977159b2a67345a4d0d451374e7fd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_01_ball.cfx
+    document: {fileID: 4900000, guid: 570258941d0b2e744b1d371f2d838f1f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_01_ball.scsp
+    document: {fileID: 4900000, guid: b28e89d08b175084bb0751650d5dd411, type: 3}
+    atlas: {fileID: 4900000, guid: 71d88cb25985c7a48a6176f83e275ef7, type: 3}
+    pageNames:
+    - i_terre_skill_01_ball.sct
+    pages:
+    - {fileID: 2800000, guid: 55fa139be915bb9488584a4d834a2765, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_01_burst.cfx
+    document: {fileID: 4900000, guid: 9bf2fae3ddd5e434ba239c17a6cca85d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_01_burst.scsp
+    document: {fileID: 4900000, guid: 5af06246fa79f0d4093a3db324f3a00f, type: 3}
+    atlas: {fileID: 4900000, guid: 28c4e2b411a8db04196d5057fedcf63b, type: 3}
+    pageNames:
+    - i_terre_skill_01_burst.sct
+    pages:
+    - {fileID: 2800000, guid: a463daebac5c52f4489643de56afba83, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_01_pati2.particle
+    document: {fileID: 4900000, guid: 40e35d241ccb3844c86a84ea591b6024, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_01_shot.cfx
+    document: {fileID: 4900000, guid: df7500b64cfc1d9449ff6254145556a0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_01_shot.scsp
+    document: {fileID: 4900000, guid: ebd05d4e691cd6447b908c371097c1d3, type: 3}
+    atlas: {fileID: 4900000, guid: a06a6722ce873cf4a911f59598da090d, type: 3}
+    pageNames:
+    - i_terre_skill_01_shot.sct
+    pages:
+    - {fileID: 2800000, guid: b64c00c30af9afb458f7d89cebc17d82, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_01_shot_pati1.particle
+    document: {fileID: 4900000, guid: a1de089913ebf7e45af29813a72ddd86, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_01_shot_pati2.particle
+    document: {fileID: 4900000, guid: 39ff496f8898d234ea7e0be4ea833e53, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_02.cfx
+    document: {fileID: 4900000, guid: 10728af139d5f3043b95929bf43e1a76, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_02.scsp
+    document: {fileID: 4900000, guid: 9b8369383e30e744183a4ad3f37b2273, type: 3}
+    atlas: {fileID: 4900000, guid: fd92d9fe56d8e104bb4c69b3e848a84b, type: 3}
+    pageNames:
+    - i_terre_skill_02.sct
+    pages:
+    - {fileID: 2800000, guid: f1644bf85f109154fae45a06d00c122e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_02_sub.scsp
+    document: {fileID: 4900000, guid: 5830725601652ca438cb7ad1d952c506, type: 3}
+    atlas: {fileID: 4900000, guid: cabcbab56d8736b48937cfda6bbeeee1, type: 3}
+    pageNames:
+    - i_terre_skill_02_sub.sct
+    pages:
+    - {fileID: 2800000, guid: ffcdec8440403214ab8003a67241d17f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_03.cfx
+    document: {fileID: 4900000, guid: b07b20dc54c9410439cf68f4078d8e8e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_03.scsp
+    document: {fileID: 4900000, guid: 63ce5832f37cc314c9f21c6ac069706d, type: 3}
+    atlas: {fileID: 4900000, guid: cb723665f356d6d48bbca8c3ffe2f8ba, type: 3}
+    pageNames:
+    - i_terre_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 83da49d76da064d4db3a0aca21ec7101, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_03_02.scsp
+    document: {fileID: 4900000, guid: 8f1de724d6c68cf4fa00189494db744b, type: 3}
+    atlas: {fileID: 4900000, guid: bc9b97a1e375ca84ab1067004d046b41, type: 3}
+    pageNames:
+    - i_terre_skill_03_02.sct
+    pages:
+    - {fileID: 2800000, guid: 2742a6a1e1fccc04c9c44624f4a286a2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/i_terre_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: 6d608aa2627b6d245b3b21a7c6e2c652, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_first_pati.particle
+    document: {fileID: 4900000, guid: 0f89dbd2ff994254a9aaae9df408dc2b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/i_terre_skill_first_tale.scsp
+    document: {fileID: 4900000, guid: bfd505092cf50a049ae01eed1b2bdc79, type: 3}
+    atlas: {fileID: 4900000, guid: bee525b9ed66053488d8663a3fab8df9, type: 3}
+    pageNames:
+    - i_terre_skill_first_tale.sct
+    pages:
+    - {fileID: 2800000, guid: 2eb7415983a03f4479dad1f52aedeb7d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/iterre_bidle_pati.particle
+    document: {fileID: 4900000, guid: bd2c1943466bf66499b09f2545e5c872, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/aither.timeline
+    document: {fileID: 4900000, guid: a4a3fb97c9da8b94bbffef999bfac4a0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: ea95a3bbf7ee5172a8454204759642c5, type: 3}
+  - {fileID: 21300000, guid: 6f9fb2edc5955a639a03daa1038575a6, type: 3}
+  - {fileID: 21300000, guid: 5b64141b9c545962b3cc366c188fb1e5, type: 3}
+  - {fileID: 21300000, guid: 28d7996ec6635b70a683084dc51c8c36, type: 3}
+  - {fileID: 21300000, guid: 2286363045d65ea7a622eae835d0e28d, type: 3}

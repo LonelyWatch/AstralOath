@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/kise_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/kise_m.atlas",
+  "pages": [
+    {
+      "name": "kise_m.sct",
+      "address": "characterlab/source/model/kise_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

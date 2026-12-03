@@ -2,18 +2,18 @@
 
 ## 维护入口
 
-当前战斗目录包含 70 名普通形态英雄，按已接入批次排列。初始配置采用 **Lv60、六星、六觉醒、技能 +0**，不叠加装备、神器、刻印、专属装备、转职和剧情强化。角色的初始星级与这一面板档位分别保存。此档位用作验收锚点。任意合法等级、星级和觉醒档由共享公式计算，详细口径与证据见[等级面板与战斗单位](BattleGrowth.md)。
+当前战斗目录包含 80 名普通形态英雄，按已接入批次排列。初始配置采用 **Lv60、六星、六觉醒、技能 +0**，不叠加装备、神器、刻印、专属装备、转职和剧情强化。角色的初始星级与这一面板档位分别保存。此档位用作验收锚点。任意合法等级、星级和觉醒档由共享公式计算，详细口径与证据见[等级面板与战斗单位](BattleGrowth.md)。
 
 - `Config/Tables/battle_heroes.csv` 管理英雄的身份、属性、职业、星座、成长模板引用、验收面板和个人资源。名称键复用 CharacterLab 源表。
 - `Config/Tables/battle_growth_presets.csv` 维护可复用的成长系数，`battle_awakening_steps.csv` 按英雄记录各阶觉醒增量。
-- `Config/Tables/battle_skills.csv` 管理 210 个技能槽的目标类型、冷却、魂力、魂燃、个人资源获取／消耗与参考系数。技能 ID 为 `角色ID.s槽位`。`presentationId` 与本地导入的 STG 对应，`iconAsset` 为 Unity 源资源路径。
+- `Config/Tables/battle_skills.csv` 管理 240 个技能槽的目标类型、冷却、魂力、魂燃、个人资源获取／消耗与参考系数。技能 ID 为 `角色ID.s槽位`。`presentationId` 与本地导入的 STG 对应，`iconAsset` 为 Unity 源资源路径。
 - `Config/Tables/battle_skill_effects.csv` 定义有序技能行为与阶段，供共享规则内核执行。见[战斗第三步](BattleExecution.md)。
-- `Config/Tables/battle_skill_enhancements.csv` 管理 1,046 段已接入的技能强化的战斗属性增量。正的 `cooldown_turns` 表示减少的回合数；强化材料与费用属于成长系统。
+- `Config/Tables/battle_skill_enhancements.csv` 管理 1,196 段已接入的技能强化的战斗属性增量。正的 `cooldown_turns` 表示减少的回合数；强化材料与费用属于成长系统。
 - `Config/Tables/battle_messages.csv` 保存同版本官方简中技能、燃魂和状态说明。导入工具校验本机原始来源，生成快照供界面读取。战斗逻辑应消费经核实的类型和参数，技能说明供人阅读。
 
-`Bp` 后缀使用万分比，10000 表示 100%。例如攻击倍率 0.9 写 9000，暴伤 150% 写 15000。技能 `powerBp` 是独立的技能系数；伤害公式中的全局常数、结算顺序、命中、抗性、取整与伤害修正另行验证。CSV 中可空倍率明确写 `null`。锁定版本的 Luban 会把空 CSV 数值单元格读作 0，导表拒绝把 0 当成一个已填写系数。安洁莉卡 S2/S3 的攻击倍率与 Power 不适用。
+`Bp` 后缀使用万分比，10000 表示 100%。例如攻击倍率 0.9 写 9000，暴伤 150% 写 15000。技能 `powerBp` 是独立的技能系数；伤害公式中的全局常数、结算顺序、命中、抗性、取整与伤害修正另行验证。CSV 中可空倍率明确写 `null`。锁定版本的 Luban 会把空 CSV 数值单元格读作 0，伤害技能必须在源 CSV 显式填写攻击倍率和 Power，空白不能代替已填写系数。纯生命或防御缩放允许显式填写攻击倍率 0；不适用的可空倍率仍写 null。安洁莉卡 S2/S3 的攻击倍率与 Power 不适用。
 
-在仓库根运行 `& ./.tools/powershell/pwsh.exe -NoProfile -File Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`。客户端快照写入 `Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json`，包含 60 英雄、49 成长模板、360 觉醒节点、180 技能槽（162 个可手动施放）、647 条技能效果、896 条技能强化和 685 条文案（含复用角色名等项目键）。同次生成 `.artifacts/config/json`、`bin` 与 `csharp`；C# 访问器已在 .NET 中逐字段读回二进制。客户端快照和 .NET 产物都由同一批 CSV 生成。试玩场景和开发服务使用同一份生成快照。正式发布时绑定所使用的内容版本。请勿手改生成文件。
+在仓库根运行 `& ./.tools/powershell/pwsh.exe -NoProfile -File Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`。客户端快照写入 `Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json`，包含 80 英雄、56 成长模板、480 觉醒节点、240 技能槽、852 条技能效果、1196 条技能强化和 874 条文案。同次生成 `.artifacts/config/json`、`bin` 与 `csharp`；C# 访问器已在 .NET 中逐字段读回二进制。客户端快照和 .NET 产物都由同一批 CSV 生成。试玩场景和开发服务使用同一份生成快照。正式发布时绑定所使用的内容版本。请勿手改生成文件。
 
 ## 十人目录扩充（2026-11-13）
 
@@ -81,3 +81,7 @@ Smilegate 公布的角色索引确认了 `c1001`、`c1005`、`c1062` 三个 ID�
 ## 第 61–70 名英雄
 
 固定原版第 61–70 名对应 30 个技能槽、29 张演出图。按源技能的有效指针和执行概率核对追加与装备专用分支。杰诺 S2 使用被动状态表的强化序列，薇薇安击杀后的两段各有独立倍率。 [本批数据与来源](../Delivery/Roster6170.md)
+
+## 国际服缺失英雄首批十人
+
+本批按用户确认名单增加戴丝蒂娜及九名月光英雄。死亡后立即自复活仍保留已发生的击杀，同一次群攻使用首段命中前的减伤和防御光环快照，失血加速按实际速度的万分比换算。规则版本18，逐项依据与失败回归见[接入记录](../Delivery/HeroReleaseBatch1.md)。

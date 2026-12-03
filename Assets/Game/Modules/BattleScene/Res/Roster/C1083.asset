@@ -1,0 +1,292 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1083
+  m_EditorClassIdentifier:
+  heroId: c1083
+  label: "杰诺"
+  skin: default
+  model:
+    source: characterlab/source/model/zeno.scsp
+    document: {fileID: 4900000, guid: 35a36b203102ee14b840ec8300c4efb6, type: 3}
+    atlas: {fileID: 4900000, guid: d198a1a946bc14a4cb4684a99a4cfe36, type: 3}
+    pageNames:
+    - zeno.sct
+    pages:
+    - {fileID: 2800000, guid: 47eaad368d9696647949ced503c62cf1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: a84426c92cb889541a9f2ac22843c72f, type: 3}
+  - {fileID: 4900000, guid: 9113ed8200edcbe408a81a1c2e78bdff, type: 3}
+  skillAssets:
+  - source: camera/zeno_cm_sk1.scsp
+    document: {fileID: 4900000, guid: fa8dba085b2d3fb428704e1d66454c14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/zeno_cm_sk3.scsp
+    document: {fileID: 4900000, guid: d1cee90c35a8ccc48b5565fcb5898bd3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1083_3.webp
+    document: {fileID: 4900000, guid: f495fc9fb785c6c4cb4c4b95d4f8d583, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 2fc9d827f2357de43b6c341d6bdc8cd1, type: 3}
+    - {fileID: 2800000, guid: 1938448103d5ba440a05b8e1682e273d, type: 3}
+    - {fileID: 2800000, guid: 4c4b005dfadc46841aec2faaaf075401, type: 3}
+    - {fileID: 2800000, guid: b24bc8435d250f049b3e6117acbffa97, type: 3}
+    - {fileID: 2800000, guid: 6a09f904138b257438454dbdaa8a46f2, type: 3}
+    - {fileID: 2800000, guid: 05bd0b7844e835b418b1b58580a01971, type: 3}
+    - {fileID: 2800000, guid: e67a2ac5f0124b1439ec0ddfa3c78887, type: 3}
+    - {fileID: 2800000, guid: 67a530b80ed03774494c69a6dd512fd4, type: 3}
+    - {fileID: 2800000, guid: c45a28049b75dcd4b98f8462af1a6e3b, type: 3}
+    - {fileID: 2800000, guid: ec6181bcfa0867a49bdd6d7b189c0faf, type: 3}
+    - {fileID: 2800000, guid: 51660170b98f9304eb2d56af6e28e032, type: 3}
+    - {fileID: 2800000, guid: 74e6bfc56bc48d84f8bd3047a974c0c2, type: 3}
+    - {fileID: 2800000, guid: c758cab6324595b4694f9ca1c6d17ec2, type: 3}
+    - {fileID: 2800000, guid: 4955697c5af85084c8682fb7fe8fe64d, type: 3}
+    - {fileID: 2800000, guid: d2aa6dc733462314bbc30740b65526fb, type: 3}
+    - {fileID: 2800000, guid: ef613f59294a3ae4ab07ec0c33957674, type: 3}
+    - {fileID: 2800000, guid: f5f8bbd4d73a9de43887ec1fcef4155e, type: 3}
+    - {fileID: 2800000, guid: 92063cb4a0e8969409467fa5d15ff769, type: 3}
+    - {fileID: 2800000, guid: f1a22e1d77b783141ab523964f40d402, type: 3}
+    - {fileID: 2800000, guid: 2488144ef2b18a84b998dafb88e61ce5, type: 3}
+    - {fileID: 2800000, guid: faa5d09970d1c014ba82668c44ef3f2e, type: 3}
+    - {fileID: 2800000, guid: a22dcb2aaff7c7a40b1aa12708e3be18, type: 3}
+    - {fileID: 2800000, guid: f35c88e568ee8ae449633b97d27fd88b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zeno_sk1_self.cfx
+    document: {fileID: 4900000, guid: 8e37df3c437bbbf4cbcd953af3826263, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zeno_sk1_self_b.scsp
+    document: {fileID: 4900000, guid: 223b7c88909c715419d2dd683e81e335, type: 3}
+    atlas: {fileID: 4900000, guid: 2c9892589bd1d4049a28724f50595463, type: 3}
+    pageNames:
+    - zeno_sk1_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7568d38a3018dd942a98e9d7605cb216, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk1_self_f.scsp
+    document: {fileID: 4900000, guid: dd865907f5b7b174f89a90a4120f2883, type: 3}
+    atlas: {fileID: 4900000, guid: af79014221bc6944ab5f73ba2a62046b, type: 3}
+    pageNames:
+    - zeno_sk1_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: 1380a08a87519f7419878fb9d9556ec1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk1_target.cfx
+    document: {fileID: 4900000, guid: 5cfed965d3300d84b91469177efa11a0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zeno_sk1_target_b.scsp
+    document: {fileID: 4900000, guid: c00ff29ba8b4add4897d42a0603afc57, type: 3}
+    atlas: {fileID: 4900000, guid: 45145bb770cff7d4da161b124598bdbf, type: 3}
+    pageNames:
+    - zeno_sk1_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 45facf9fc4e4a03428972def753c1e23, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk1_target_f.scsp
+    document: {fileID: 4900000, guid: 86bf3f4e4c2c77e49954b88794168bb6, type: 3}
+    atlas: {fileID: 4900000, guid: 4520a96010245a546b3aeed42206c126, type: 3}
+    pageNames:
+    - zeno_sk1_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 9ca545276f8e4454fb47e86efd49c608, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk3.cfx
+    document: {fileID: 4900000, guid: b8e3bd46b474b2f499cf12c6fcf6c334, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zeno_sk3_1_b.scsp
+    document: {fileID: 4900000, guid: 397e4ff9c985b6741ad7d233b2bf00a9, type: 3}
+    atlas: {fileID: 4900000, guid: 80cbdd36262c82f4b9774e3c31839fd1, type: 3}
+    pageNames:
+    - zeno_sk3_1_b.sct
+    pages:
+    - {fileID: 2800000, guid: 38eb1750888be97408b7fc1649d63d2a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk3_1_f.scsp
+    document: {fileID: 4900000, guid: 1d7d1b9b2c0584e408c8b33db7eb01e0, type: 3}
+    atlas: {fileID: 4900000, guid: b24d3a00c38f88a48ab8d016003e6019, type: 3}
+    pageNames:
+    - zeno_sk3_1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 4da522299dcf960418d22b838c20dbaf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk3_2_b.scsp
+    document: {fileID: 4900000, guid: a88afb8e6cae5d14792b5a4faa00b8e7, type: 3}
+    atlas: {fileID: 4900000, guid: 3167a42b8c29eb44a926cec063c80b08, type: 3}
+    pageNames:
+    - zeno_sk3_2_b.sct
+    pages:
+    - {fileID: 2800000, guid: 1b7de3fe99c7a074fb6908dcf05ce326, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk3_2_f.scsp
+    document: {fileID: 4900000, guid: 599fb4352b1c42242b08456cb5dd5e97, type: 3}
+    atlas: {fileID: 4900000, guid: b71fa2a9320c5c34385f61ff9f428abf, type: 3}
+    pageNames:
+    - zeno_sk3_2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 976a2be78491bb349bec1a042fae3f33, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk3_2_f2.scsp
+    document: {fileID: 4900000, guid: b8146e7c15ee56e4894d73ef1b654742, type: 3}
+    atlas: {fileID: 4900000, guid: 34a7f8a3bcdba8642b1007d3fc99625a, type: 3}
+    pageNames:
+    - zeno_sk3_2_f2.sct
+    pages:
+    - {fileID: 2800000, guid: aa23cc9da88e4ba4cb00abab28d039f8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zeno_sk3_f2.cfx
+    document: {fileID: 4900000, guid: 192b12d0ee2fa5d4486398bd7dc6f8c0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/zeno_sk3_node.scsp
+    document: {fileID: 4900000, guid: 37c8216a7c8671a4f99bc3ff77a12608, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 57a1bcc579af50eb87b8d6ca5293a06b, type: 3}
+  - {fileID: 21300000, guid: e3af7d3c19bb57c8be591f0f9794c23e, type: 3}
+  - {fileID: 21300000, guid: 21512397d12b525baba2b321c956ce97, type: 3}
+  - {fileID: 21300000, guid: 41af6d9e9c885d249f9eb5b2ac06ab2b, type: 3}
+  - {fileID: 21300000, guid: 09814d08166b5df28ee46469af63d7f0, type: 3}

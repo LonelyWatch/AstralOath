@@ -1,0 +1,701 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1022
+  m_EditorClassIdentifier:
+  heroId: c1022
+  label: "光之瑞儿"
+  skin: default
+  model:
+    source: characterlab/source/model/ruell.scsp
+    document: {fileID: 4900000, guid: 29001777f195b9e499007062fd8c4d62, type: 3}
+    atlas: {fileID: 4900000, guid: 328c1684ab163794083d22611513ed1a, type: 3}
+    pageNames:
+    - ruell.sct
+    pages:
+    - {fileID: 2800000, guid: fbd30bdde6a60774381ca608e883cb3d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 89e6d42d1138eba48b9829fbc995ba6d, type: 3}
+  - {fileID: 4900000, guid: 8e3cc638230136040bc489d9214f3afe, type: 3}
+  - {fileID: 4900000, guid: 0caf585b6fadc96478d4d84160954387, type: 3}
+  - {fileID: 4900000, guid: 73d101c8009eb904f9aaf4606441c746, type: 3}
+  skillAssets:
+  - source: camera/ruell_skill_01_camera1.scsp
+    document: {fileID: 4900000, guid: d00ede60cd56a6a48a1fdaff3f332ab7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ruell_skill_01_camera1_l.scsp
+    document: {fileID: 4900000, guid: 1e99688cb06b34c43a9cb6c92cb80951, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ruell_skill_01_camera2.scsp
+    document: {fileID: 4900000, guid: a1a1485bf19fd5147997079a68be099e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ruell_skill_01_camera2_l.scsp
+    document: {fileID: 4900000, guid: 388b62776a53dde46bfaa7f0cab16f04, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ruell_skill_02_camera.scsp
+    document: {fileID: 4900000, guid: b4bc73ff86548f24686e3eec6b0f1231, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ruell_skill_03_camera1.scsp
+    document: {fileID: 4900000, guid: fc57c4dbb0e92424687f80dca9a213db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ruell_skill_03_camera2.scsp
+    document: {fileID: 4900000, guid: e5ca92bcc1ac27741a848d19c1f10788, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1022_3.webp
+    document: {fileID: 4900000, guid: d08e46dcee5b27941a11eaf987bf2caf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 0fc6ea47b6ba5fc4c8f3463cd689c196, type: 3}
+    - {fileID: 2800000, guid: 22b36c3e838491444925f6e5fb43041c, type: 3}
+    - {fileID: 2800000, guid: af679c368b2cbda4d86b8a8635966981, type: 3}
+    - {fileID: 2800000, guid: 439b8de1c94d5d940af5aa975b1753ef, type: 3}
+    - {fileID: 2800000, guid: 4f29b1db0359db24284dc08c44724fc6, type: 3}
+    - {fileID: 2800000, guid: 81abe203dc61d924684a5598de08f2dd, type: 3}
+    - {fileID: 2800000, guid: 825ee45c69061574ea0b99eb1529556d, type: 3}
+    - {fileID: 2800000, guid: 136d0b8b5a2568741a67884954910b61, type: 3}
+    - {fileID: 2800000, guid: c3e2617deede7324da75723a3d21f7f1, type: 3}
+    - {fileID: 2800000, guid: 1cf5d198c3a5e494c9a6306f8a3d8508, type: 3}
+    - {fileID: 2800000, guid: 94e247e056cb3b4459677098cc9d8af3, type: 3}
+    - {fileID: 2800000, guid: 3b982fc504a50ee48a898c826536936e, type: 3}
+    - {fileID: 2800000, guid: cc1ae0923ffc453439831cb200b7ca2c, type: 3}
+    - {fileID: 2800000, guid: 02b7135bceead77429a1146fe1745c8b, type: 3}
+    - {fileID: 2800000, guid: 33bcadc2e6568614ea4e47fc004ab276, type: 3}
+    - {fileID: 2800000, guid: ac07971a9790123408871bc2da75d837, type: 3}
+    - {fileID: 2800000, guid: 06d6eda8ed7bcef44bd1d6fc1381e533, type: 3}
+    - {fileID: 2800000, guid: 312b085e499304346b1b7e4c7452080f, type: 3}
+    - {fileID: 2800000, guid: a283212b54d628841af2fda13a288161, type: 3}
+    - {fileID: 2800000, guid: 8a3bcfe1f72eeed4ab7ebcc7512482dc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_explosion_fire_missile.scsp
+    document: {fileID: 4900000, guid: d8677375cc68e7b43bb3cf5452bbb210, type: 3}
+    atlas: {fileID: 4900000, guid: 14cfa8d0573bae849a649e906bec2257, type: 3}
+    pageNames:
+    - eff_explosion_fire_missile.sct
+    pages:
+    - {fileID: 2800000, guid: 14306be63494d594ba23a14dc9d69a49, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/healer_skill_03_hit.scsp
+    document: {fileID: 4900000, guid: bee83145ea124ad45addd47eeaef0a6f, type: 3}
+    atlas: {fileID: 4900000, guid: e91a50e2b94669143ae6cf47a686a9bd, type: 3}
+    pageNames:
+    - healer_skill_03_hit.sct
+    pages:
+    - {fileID: 2800000, guid: be0fe40f1b7ed2f4eb893155915de6f4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_heal_pati.particle
+    document: {fileID: 4900000, guid: 801257d8f841a8c4b97460a7cffb5274, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_light_heal_01.cfx
+    document: {fileID: 4900000, guid: fc9036224fee41b46ac2390165b8c0e9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_bidle_eff.scsp
+    document: {fileID: 4900000, guid: 4d90e0013cff85b41a6000118a54fdf8, type: 3}
+    atlas: {fileID: 4900000, guid: a5241dd1df1a3974eb3b080916a2174b, type: 3}
+    pageNames:
+    - ruell_bidle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 4d70e2fc32e53164da38399aa0474992, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_bidle_ready.cfx
+    document: {fileID: 4900000, guid: 295dbd5ab7029864ba020afd99f693d3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_bidle_switch.cfx
+    document: {fileID: 4900000, guid: 5f38bd060071c5a4c8d8a6a9664c235b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skeff_sk3_target.cfx
+    document: {fileID: 4900000, guid: bcb967a529d22bc48b70de9bf74f2d53, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skeff_sk3_target.scsp
+    document: {fileID: 4900000, guid: dba9c7426c0240642a59758c96f87a5f, type: 3}
+    atlas: {fileID: 4900000, guid: 33d6b716876ba224ab3c897ff0d26b6a, type: 3}
+    pageNames:
+    - ruell_skeff_sk3_target.sct
+    pages:
+    - {fileID: 2800000, guid: 5cc4514d54968f944bf3ce8755164bc0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_01.scsp
+    document: {fileID: 4900000, guid: ed677481dd6ae714a86f65204d4809c6, type: 3}
+    atlas: {fileID: 4900000, guid: f09f2b94fdf4d2b4586e6c993b8ffec5, type: 3}
+    pageNames:
+    - ruell_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 07d189b244cee9343b59cf94c711551a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_01_hit.cfx
+    document: {fileID: 4900000, guid: 6979fd7991cdf0f42b5d657d4039556c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_hit.scsp
+    document: {fileID: 4900000, guid: 364fba8747c486047be08dad1d090d1a, type: 3}
+    atlas: {fileID: 4900000, guid: 3b3149a03e546614581f3d5f852d3cbf, type: 3}
+    pageNames:
+    - ruell_skill_01_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 0dccb314d252f334e9699c76e1ae0f74, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_01_hit_light.cfx
+    document: {fileID: 4900000, guid: c17c7e0bbc462c945987917abd3671ba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_hit_light_pati1.particle
+    document: {fileID: 4900000, guid: ba732eb9ae0a9684f8713007dad31cc1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_hit_pati1.particle
+    document: {fileID: 4900000, guid: 6629d58b79df3d84d9e506cc9912fc3a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_hit_pati2.particle
+    document: {fileID: 4900000, guid: df32138c40bdb324385fe36ad8f37910, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_hit_pati3.particle
+    document: {fileID: 4900000, guid: 422c2a6f6239efd408c59173a672c110, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_hit_pati4.particle
+    document: {fileID: 4900000, guid: dc53813a5d3327947877c4f32d9950e5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_light.scsp
+    document: {fileID: 4900000, guid: a32e35e6df5c8e942bdf3cf670f814ed, type: 3}
+    atlas: {fileID: 4900000, guid: 06a990de562bcfe4dafa552ba20495a6, type: 3}
+    pageNames:
+    - ruell_skill_01_light.sct
+    pages:
+    - {fileID: 2800000, guid: 71cd43b2ccaedb34db70b72a1b2123fa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_01_shot.cfx
+    document: {fileID: 4900000, guid: 01c8797b1c5e9e546a5590119498e193, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_shot_light.cfx
+    document: {fileID: 4900000, guid: 69e9ae0ccdc03294a8d001d6c69ddd0e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_shot_light_pati1.particle
+    document: {fileID: 4900000, guid: 1f2851761a7a1a746b16c291786122c2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_shot_pati1.particle
+    document: {fileID: 4900000, guid: da3a28c60e7861e42a096969a98a512f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_shot_pati2.particle
+    document: {fileID: 4900000, guid: f6f0e045cc0b1bc48901ecb0c7b6514f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_shot_pati3.particle
+    document: {fileID: 4900000, guid: 9cf4102e700f0a348b587625378285fa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_01_shot_pati4.particle
+    document: {fileID: 4900000, guid: 93a2c6bf5e54c864f857c96a89bd30e3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_02.cfx
+    document: {fileID: 4900000, guid: c5585a65ec0c25d4e85eb577e9810434, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_02_back.scsp
+    document: {fileID: 4900000, guid: 8ff26abc86044824585d432eee5b3255, type: 3}
+    atlas: {fileID: 4900000, guid: 1670b3c6d9263ad43b11c7189037ce37, type: 3}
+    pageNames:
+    - ruell_skill_02_back.sct
+    pages:
+    - {fileID: 2800000, guid: e7d66cf3690467947ad14f086f6fd915, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_02_circle.scsp
+    document: {fileID: 4900000, guid: 449a78c4f7b92474c9bd8c1051f68b48, type: 3}
+    atlas: {fileID: 4900000, guid: 7df6ec142a4cb584caf427e4bcb6cc8e, type: 3}
+    pageNames:
+    - ruell_skill_02_circle.sct
+    pages:
+    - {fileID: 2800000, guid: 482516a0e69dc154e844d23193bbafaa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_02_front.scsp
+    document: {fileID: 4900000, guid: 7f0420a8b8de7bd4a80f8d8340ab13a2, type: 3}
+    atlas: {fileID: 4900000, guid: 3c1e907bfba371445ba34b038dc77975, type: 3}
+    pageNames:
+    - ruell_skill_02_front.sct
+    pages:
+    - {fileID: 2800000, guid: 4321ffae166ebf14f95f3e971edfae16, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: 6b95ba5bfed6bd840b363a55b0a6831f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_02_pati2.particle
+    document: {fileID: 4900000, guid: 1d97a60b911dfbe47aa611fe2ef7a1f2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_02_pati3.particle
+    document: {fileID: 4900000, guid: 06b9073893c3e7d439cfa83eaaf02f3b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_circle.scsp
+    document: {fileID: 4900000, guid: 1199d012e3ba31847b35bb1a168b7c7c, type: 3}
+    atlas: {fileID: 4900000, guid: b565c42cf37b00b41aba59a5c3bc9b40, type: 3}
+    pageNames:
+    - ruell_skill_03_circle.sct
+    pages:
+    - {fileID: 2800000, guid: 548da41960a0ddd42b2aecdc166b8812, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_03_final.cfx
+    document: {fileID: 4900000, guid: a595b6cd5a168174a844e78b21c306a8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finaleff.scsp
+    document: {fileID: 4900000, guid: 476d1d726b7f6344b929f430016dc9a3, type: 3}
+    atlas: {fileID: 4900000, guid: e9063e75517d05145b6936a7ce83a92d, type: 3}
+    pageNames:
+    - ruell_skill_03_finaleff.sct
+    pages:
+    - {fileID: 2800000, guid: d4d638e9271437a4d84defde63689afd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_03_finish_pati1.particle
+    document: {fileID: 4900000, guid: 1ce5271ebea74684d8250249e2980447, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finish_pati2.particle
+    document: {fileID: 4900000, guid: 9d4af0709de587d4faad4be5feeacbe7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finish_pati3.particle
+    document: {fileID: 4900000, guid: 386b45d5970206246a7a8bd77339095f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finish_pati4.particle
+    document: {fileID: 4900000, guid: 22e8e0eede444464c9c9211f82ed2b7f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finish_pati5.particle
+    document: {fileID: 4900000, guid: aa62e44617204994b93cc0d5bee94cb7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finish_pati6.particle
+    document: {fileID: 4900000, guid: 885d8c8a0e1d4bd46a5ab7746d9c5b18, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_finish_pati7.particle
+    document: {fileID: 4900000, guid: 58eae77bc4885b643b112b06dbab436d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_intro.cfx
+    document: {fileID: 4900000, guid: 80f89e81baa499f42b78670bf9df1325, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_intro.scsp
+    document: {fileID: 4900000, guid: 4fd6f42469bda684d84b42bba70cffe7, type: 3}
+    atlas: {fileID: 4900000, guid: 5439b4c67bd1a634e8baf54eab8313e1, type: 3}
+    pageNames:
+    - ruell_skill_03_intro.sct
+    pages:
+    - {fileID: 2800000, guid: 92b7fb536f8bac8448af59d70fcbea02, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_03_intro_pati1.particle
+    document: {fileID: 4900000, guid: 259db6d9e3d404a41b0dfeb4acc6adf5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_intro_pati2.particle
+    document: {fileID: 4900000, guid: 89a994aefe0e8564f90832042a06920e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ruell_skill_03_obj.scsp
+    document: {fileID: 4900000, guid: a3c0b35dc4ab5cc418de6443536909a9, type: 3}
+    atlas: {fileID: 4900000, guid: a13d0e0a352094f4984d9e64c5035176, type: 3}
+    pageNames:
+    - ruell_skill_03_obj.sct
+    pages:
+    - {fileID: 2800000, guid: 2aa67dc08dbb5f44ea1c6bbb40fb96e9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_03_spirit_back.scsp
+    document: {fileID: 4900000, guid: b79ceddfa66fd144a8187bf0b088d4b3, type: 3}
+    atlas: {fileID: 4900000, guid: a02079fd45440294fb47577285e87118, type: 3}
+    pageNames:
+    - ruell_skill_03_spirit_back.sct
+    pages:
+    - {fileID: 2800000, guid: 467f623388cce6548aef367150971252, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_03_spirit_front.scsp
+    document: {fileID: 4900000, guid: 3c0bc325ca875d54ba2c81aca1ff06bb, type: 3}
+    atlas: {fileID: 4900000, guid: 463610808b7d4b14caf72bc54679eed1, type: 3}
+    pageNames:
+    - ruell_skill_03_spirit_front.sct
+    pages:
+    - {fileID: 2800000, guid: eed9f23e4b39607428c24ae8f769aba0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ruell_skill_03_whiteout.scsp
+    document: {fileID: 4900000, guid: 9ca98c917e1cbc8428fc1cfe11b274e9, type: 3}
+    atlas: {fileID: 4900000, guid: 591b4fda543a61b44988a22299e5aaef, type: 3}
+    pageNames:
+    - ruell_skill_03_whiteout.sct
+    pages:
+    - {fileID: 2800000, guid: dd8326e3ae2b16b459a74c6498e92ddc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/ruell.timeline
+    document: {fileID: 4900000, guid: 4bbc3b95d2b9e9a44b80f38d64dc8a9f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 39c1177d53c09a743a2ac69875adbd20, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 772d7d90acab5a7a99ac4a32ed5b3702, type: 3}
+  - {fileID: 21300000, guid: e66b29529a7554aca37c274a3be7db97, type: 3}
+  - {fileID: 21300000, guid: 0971335e58b85ea1ac86b3cd42dfe0da, type: 3}
+  - {fileID: 21300000, guid: 6f13e409f45f59afa73bf5e5b9c9d8c3, type: 3}
+  - {fileID: 21300000, guid: 3af817f59e6f536682897677d6c80eb8, type: 3}

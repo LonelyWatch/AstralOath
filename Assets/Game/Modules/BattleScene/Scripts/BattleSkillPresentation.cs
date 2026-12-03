@@ -42,6 +42,7 @@ namespace AstralOath.Client.BattleScene
         private readonly List<(float At, Action Run)> pending = new List<(float, Action)>();
         private readonly List<(float Until, Action<float> Tick, Action Dispose, bool Afterglow)> active =
             new List<(float, Action<float>, Action, bool)>();
+        private readonly Dictionary<string, List<Action>> effectStops = new Dictionary<string, List<Action>>(StringComparer.Ordinal);
         private HashSet<string> diagnostics => cache.Diagnostics;
         private readonly SkeletonPlayerFactory skeletonFactory = new SkeletonPlayerFactory();
         private readonly System.Random cosmeticRandom = new System.Random(137);
@@ -341,7 +342,7 @@ namespace AstralOath.Client.BattleScene
                                      Number(previous.Node, "globalZ", -1f) > 0f && Number(previous.Node, "duration", -1f) < 0f &&
                                      previous.Node["id"] != null && (string)previous.Node["id"] == (string)node["targetId"]))
                             actionEnd = Mathf.Max(actionEnd, at + Seconds(cover.Node, "fadeOut"));
-                        Schedule(at, () => { StopTargetLayer(node); cinematic.Play(node); });
+                        Schedule(at, () => { StopEffects(node); StopTargetLayer(node); cinematic.Play(node); });
                         break;
                     case "MOVE":
                         Schedule(at, () => PlayMove(node, primary, recipients, cue.Duration));
@@ -666,7 +667,8 @@ namespace AstralOath.Client.BattleScene
         }
 
         private static bool UsesIntroLoop(JObject part, BattleSkeletonMetadata skeleton) =>
-            (string)part["ani"] == "intro,loop" && skeleton.Duration("intro") > 0f && skeleton.Duration("loop") > 0f;
+            ((string)part["ani"] == "intro,loop" || (string)part["ani"] == "intro,loop,end" && skeleton.Duration("end") > 0f) &&
+            skeleton.Duration("intro") > 0f && skeleton.Duration("loop") > 0f;
 
         private bool HasSpineAction(string key, BattleSkeletonMetadata skeleton, string name)
         {
@@ -815,6 +817,15 @@ namespace AstralOath.Client.BattleScene
                 else visual.Tick(delta);
             }
 
+        }
+
+        private void TrackVisual((float Until, Action<float> Tick, Action Dispose, bool Afterglow) visual)
+        {
+            active.Add(visual);
+            // HIT and model callbacks can create tails beyond the statically planned graph range.
+            // Keep their full lifetime without delaying the source choreography handoff.
+            // A held NODE_ANI pose is released by EndAction rather than a finite timer.
+            if (float.IsFinite(visual.Until)) FullDuration = Mathf.Max(FullDuration, visual.Until);
         }
 
         private void Schedule(float at, Action run)
@@ -1002,7 +1013,8 @@ namespace AstralOath.Client.BattleScene
             if (fullSky && camera) scale *= Mathf.Max(1f, camera.aspect / (16f / 9f));
             if ((int?)node["location"] == 5 && SharesCasterMotion(node, source)) primary = caster;
             Cfx(source, primary, targets, location, scale, offset, false,
-                anchorName: anchorName, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork);
+                anchorName: anchorName, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork,
+                effectId: (string)node["id"]);
         }
 
         private bool SharesCasterMotion(JObject effect, string source)
@@ -1048,7 +1060,7 @@ namespace AstralOath.Client.BattleScene
             effectObject.position = anchor + new Vector3(offset.x * side, offset.y) * SourcePixel;
             effectObject.localScale = Vector3.one * Number(node, "scale", 1f);
             string source = (string)node["source"];
-            active.Add((time + EffectDuration(source), _ => { }, () =>
+            TrackVisual((time + EffectDuration(source), _ => { }, () =>
             {
                 if (effectObject) DestroyVisual(effectObject.gameObject);
             }, false));
@@ -1074,7 +1086,7 @@ namespace AstralOath.Client.BattleScene
                         else effectObject.localPosition = value;
                     }
                     if (duration > 0f)
-                        active.Add((from + duration, _ => Set(Mathf.Clamp01((time - from) / duration)), () => Set(1f), false));
+                        TrackVisual((from + duration, _ => Set(Mathf.Clamp01((time - from) / duration)), () => Set(1f), false));
                     else Set(1f);
                 });
             }
@@ -1084,7 +1096,7 @@ namespace AstralOath.Client.BattleScene
         private void Cfx(string source, BattlePreviewActor primary, BattlePreviewActor[] targets, int? location,
             float scale, Vector2 offset, bool hit, Vector2 spread = default, string anchorName = null,
             bool modelTimeline = false, bool disableAutoFlipX = false, bool fixedArtwork = false,
-            Transform effectObject = null)
+            Transform effectObject = null, string effectId = null)
         {
             string key = source.StartsWith(EffectPath, StringComparison.Ordinal) ? source : EffectPath + source;
             if (!key.EndsWith(".cfx", StringComparison.Ordinal)) key += ".cfx";
@@ -1104,6 +1116,7 @@ namespace AstralOath.Client.BattleScene
                 float side = caster.FacingDirection;
                 foreach (var part in parts)
                 {
+                    if (!string.IsNullOrEmpty(effectId)) part["$effectId"] = effectId;
                     float depth = Number(part, "globalZ", 1f);
                     // Keep source layers ordered around the actors, below the full-screen flash and HUD.
                     int order = depth < 0f ? -10 + Array.IndexOf(behind, depth) : 65 + Array.IndexOf(inFront, depth);
@@ -1174,6 +1187,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     var part = ReadPrimitive(raw);
                     if (part == null) continue;
+                    if (!string.IsNullOrEmpty(effectId)) part["$effectId"] = effectId;
                     float side = caster.FacingDirection;
                     Schedule(time + Seconds(part, "delay"),
                         () => Spawn(key, part, position, anchor, scale, offset + variation, side, follow,
@@ -1351,10 +1365,11 @@ namespace AstralOath.Client.BattleScene
                 player.Play(animation, false);
                 Action releaseContact = BindShotArtwork(key, source, player);
                 float lifetime = PrimitiveDuration(part);
+                bool ending = false;
                 if (UsesIntroLoop(part, metadata) && metadata.Duration("intro") / speed < lifetime)
                     Schedule(time + metadata.Duration("intro") / speed, () =>
                     {
-                        if (player.Root) player.Play("loop", true);
+                        if (player.Root && !ending) player.Play("loop", true);
                     });
                 foreach (var action in (part["actions"] as JArray ?? new JArray()).OfType<JObject>())
                 {
@@ -1365,17 +1380,48 @@ namespace AstralOath.Client.BattleScene
                         if (player.Root) player.Play(name, false);
                     });
                 }
-                active.Add((time + lifetime, delta =>
+                string effectId = (string)part["$effectId"];
+                bool hasLifetime = UpperNumber(part, "lifeTime", -1f) >= 0f;
+                float expiresAt = time + lifetime;
+                bool holdForStop = !hasLifetime && !string.IsNullOrEmpty(effectId) && (int?)part["loop"] == 1 &&
+                    (string)part["ani"] == "intro,loop,end";
+                Action stop = null;
+                Action dispose = () =>
+                {
+                    if (stop != null && effectStops.TryGetValue(effectId, out var subscriptions))
+                    {
+                        subscriptions.Remove(stop);
+                        if (subscriptions.Count == 0) effectStops.Remove(effectId);
+                    }
+                    releaseContact?.Invoke();
+                    player.Dispose();
+                    if (group) DestroyVisual(group.gameObject);
+                };
+                TrackVisual((holdForStop ? float.PositiveInfinity : expiresAt, delta =>
                 {
                     follow();
                     player.Tick(delta * speed);
                     updateOpacity?.Invoke();
-                }, () =>
+                }, dispose, !holdForStop && allowAfterglow));
+                if (!string.IsNullOrEmpty(effectId) && (string)part["ani"] == "intro,loop,end" && UsesIntroLoop(part, metadata))
                 {
-                    releaseContact?.Invoke();
-                    player.Dispose();
-                    if (group) DestroyVisual(group.gameObject);
-                }, allowAfterglow));
+                    stop = () =>
+                    {
+                        if (ending || !player.Root) return;
+                        ending = true;
+                        player.Play("end", false);
+                        float until = time + metadata.Duration("end") / speed;
+                        if (hasLifetime) until = Mathf.Min(until, expiresAt);
+                        int index = active.FindIndex(item => item.Dispose == dispose);
+                        if (index < 0) return;
+                        var visual = active[index];
+                        active[index] = (until, visual.Tick, visual.Dispose, true);
+                        FullDuration = Mathf.Max(FullDuration, until);
+                    };
+                    if (!effectStops.TryGetValue(effectId, out var registered))
+                        effectStops.Add(effectId, registered = new List<Action>());
+                    registered.Add(stop);
+                }
             }
             catch
             {
@@ -1424,7 +1470,7 @@ namespace AstralOath.Client.BattleScene
             var particles = new BattleHudParticles(assets[key].document, textures, group, Vector2.zero, size * SourcePixel, order);
             particles.Play();
             var updateOpacity = PrimitiveOpacity(part, particles.SetOpacity);
-            active.Add((time + PrimitiveDuration(part), delta =>
+            TrackVisual((time + PrimitiveDuration(part), delta =>
             {
                 follow();
                 particles.Tick(delta * speed);
@@ -1469,6 +1515,14 @@ namespace AstralOath.Client.BattleScene
             if (diagnostics.Add(message)) Debug.LogWarning(message);
         }
 
+        private void StopEffects(JObject node)
+        {
+            string id = (string)node["targetId"];
+            if (id == null || !effectStops.TryGetValue(id, out var stops)) return;
+            effectStops.Remove(id);
+            foreach (var stop in stops) stop();
+        }
+
         private void EndAction() => EndAction(false);
 
         private void EndAction(bool preserveHandoff, bool preserveAfterglow = false)
@@ -1496,6 +1550,7 @@ namespace AstralOath.Client.BattleScene
                 visual.Dispose();
                 active.RemoveAt(index);
             }
+            effectStops.Clear();
         }
 
         private static void DestroyVisual(Object value)

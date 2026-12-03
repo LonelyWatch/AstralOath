@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1029
+  m_EditorClassIdentifier:
+  heroId: c1029
+  label: "雷欧"
+  skin: default
+  model:
+    source: characterlab/source/model/leo.scsp
+    document: {fileID: 4900000, guid: b0b05e3d2f37f6044ac8e17ffdd2e50c, type: 3}
+    atlas: {fileID: 4900000, guid: 000e954d06333224fb78023ee5d70e8b, type: 3}
+    pageNames:
+    - leo.sct
+    pages:
+    - {fileID: 2800000, guid: dad423c360e47df4e917ed20c21afa48, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 97a4180bd2f0a7146bdce6053c2dd528, type: 3}
+  - {fileID: 4900000, guid: c947f24567323d84f9fe70fa4dd43fb7, type: 3}
+  - {fileID: 4900000, guid: 310ba1d6280a4844eb4ce2fbb63257ff, type: 3}
+  skillAssets:
+  - source: camera/cm_explosion_fire_missile.scsp
+    document: {fileID: 4900000, guid: 1f296ab905e12d248af27ab65eec9ace, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cm_reo_sk3.scsp
+    document: {fileID: 4900000, guid: 0e51edba4d16c5f4eb6adbb3a8f4e60d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/leo_cm_shot1.scsp
+    document: {fileID: 4900000, guid: 3f5e0b8df70fe0e448cc8ad496982c79, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1029_3.webp
+    document: {fileID: 4900000, guid: 488f64ae4f2506a47a24cdc7494eeae3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: bff557eccb6999d4a9af4ee2434805bf, type: 3}
+    - {fileID: 2800000, guid: 30b24754ee9a19b489dee379ce0eb637, type: 3}
+    - {fileID: 2800000, guid: 968c9f0fef8d0574580d5dac30d14e7c, type: 3}
+    - {fileID: 2800000, guid: 0ca5683f61e3c9748800aa1e6ae5221c, type: 3}
+    - {fileID: 2800000, guid: e73c948ee4b1b5946954fd65eb005ece, type: 3}
+    - {fileID: 2800000, guid: 7363fcbdc7a44864a9f1d12e6bbcc227, type: 3}
+    - {fileID: 2800000, guid: 7872d6ce615f61045a16bc08b16b3ce7, type: 3}
+    - {fileID: 2800000, guid: 45001eefdd666de4b9b049a260382fe9, type: 3}
+    - {fileID: 2800000, guid: 32b03c14a894ff944a62648f4181670e, type: 3}
+    - {fileID: 2800000, guid: 449844ec1b6b8274ab30151056b259f6, type: 3}
+    - {fileID: 2800000, guid: e9f5045064e199a4cad2b0506926b6db, type: 3}
+    - {fileID: 2800000, guid: f35bbdd137694f64dbc507e34491ee27, type: 3}
+    - {fileID: 2800000, guid: 4d1ca94c4e5888e48a83c9407192c70a, type: 3}
+    - {fileID: 2800000, guid: 4c03e158e97d23446b00ee8443f135af, type: 3}
+    - {fileID: 2800000, guid: 1796f6ad78ad2b847be36fc17f8951ee, type: 3}
+    - {fileID: 2800000, guid: 2c44232635e491748b0c51ba49540669, type: 3}
+    - {fileID: 2800000, guid: 2aba4bc8089b42f43a82f8d2713a6201, type: 3}
+    - {fileID: 2800000, guid: 2295aa342e43ac44eba55a7890e09a9a, type: 3}
+    - {fileID: 2800000, guid: b05bfa65f5288ac488d2bb870ea94053, type: 3}
+    - {fileID: 2800000, guid: 6d49bd71a6b934848978996b26237198, type: 3}
+    - {fileID: 2800000, guid: e433818547a11ff4f8f0a58562e9f2aa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_explosion_fire_ground2.scsp
+    document: {fileID: 4900000, guid: 8ae79801641c4584f8bef3721dfe10e5, type: 3}
+    atlas: {fileID: 4900000, guid: f36903f64c20df24a84a6638fd67204d, type: 3}
+    pageNames:
+    - eff_explosion_fire_ground2.sct
+    pages:
+    - {fileID: 2800000, guid: 02e4b640fbadec544b3bbef927a73fd2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_explosion_fire_medium.scsp
+    document: {fileID: 4900000, guid: ae42db97c2c3bc64785ecd25a420c055, type: 3}
+    atlas: {fileID: 4900000, guid: 1e9ed07f50921b840937e0c472fdcb98, type: 3}
+    pageNames:
+    - eff_explosion_fire_medium.sct
+    pages:
+    - {fileID: 2800000, guid: ef3ea882c9428fc449845588a1436098, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_explosion_fire_missile.scsp
+    document: {fileID: 4900000, guid: d8677375cc68e7b43bb3cf5452bbb210, type: 3}
+    atlas: {fileID: 4900000, guid: 14cfa8d0573bae849a649e906bec2257, type: 3}
+    pageNames:
+    - eff_explosion_fire_missile.sct
+    pages:
+    - {fileID: 2800000, guid: 14306be63494d594ba23a14dc9d69a49, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_explosion_fire_small.scsp
+    document: {fileID: 4900000, guid: 9b3d4c41cf0c02e40a18782a621b7a22, type: 3}
+    atlas: {fileID: 4900000, guid: ae653f1ce43370e4f8a5230032735d16, type: 3}
+    pageNames:
+    - eff_explosion_fire_small.sct
+    pages:
+    - {fileID: 2800000, guid: 27e4feb27e20ed2428abc4db125d877d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_fire.scsp
+    document: {fileID: 4900000, guid: 0fff73c86672f5c4d9243fc0d5509dcb, type: 3}
+    atlas: {fileID: 4900000, guid: 4f59d85f18a94744ab103830e8884f4d, type: 3}
+    pageNames:
+    - eff_magic_fire.sct
+    pages:
+    - {fileID: 2800000, guid: 65d64f38ad19ae641b482fff642e9ee6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/leo_sk3_star.cfx
+    document: {fileID: 4900000, guid: c294327cc7df8c74d9856d21a0f1be14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/leo_sk3_star.scsp
+    document: {fileID: 4900000, guid: 98ac14f2724a33842b2fe8ecd4368494, type: 3}
+    atlas: {fileID: 4900000, guid: 9d01ae1e1fe5989468194742e466b336, type: 3}
+    pageNames:
+    - leo_sk3_star.sct
+    pages:
+    - {fileID: 2800000, guid: b16a62e6d423b9a498d1871b79ec6d80, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/reo_sk_01.cfx
+    document: {fileID: 4900000, guid: 389702a917c2f6f488d8444f59a4dc44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/reo_sk_02.cfx
+    document: {fileID: 4900000, guid: ff3491199e10e6c47b85cf995306aec0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/reo_sk_03.cfx
+    document: {fileID: 4900000, guid: 4be283a5f246ead49adfde30fc099f14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/leo.timeline
+    document: {fileID: 4900000, guid: ebb212c5354243245a91f8c198c8ea3e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: aa72444f0d2a54b0ad9ff83cc603f47c, type: 3}
+  - {fileID: 21300000, guid: 041826ac6c475fd28ce6278bbcb7ba64, type: 3}
+  - {fileID: 21300000, guid: ca6f235920dc5017b6c7aaa17b5eb7e9, type: 3}
+  - {fileID: 21300000, guid: e39f568af99c5b69a2fa19482c0eaf2b, type: 3}
+  - {fileID: 21300000, guid: 79bb02e8e9ad504a8fea7214d32b6551, type: 3}

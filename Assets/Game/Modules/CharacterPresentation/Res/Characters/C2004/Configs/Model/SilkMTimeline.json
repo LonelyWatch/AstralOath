@@ -1,0 +1,26 @@
+{
+  "timeline": {
+    "default": {
+      "skill2": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": []
+      },
+      "run": {
+        "duration": 0,
+        "frames": []
+      },
+      "rise": {
+        "duration": 0,
+        "frames": []
+      }
+    }
+  }
+}

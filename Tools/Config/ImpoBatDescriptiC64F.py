@@ -34,6 +34,7 @@ STATUS_TEXT_IDS = {
     "stic_endure_1": "stic_endure",
     "stic_debuf_impossible": "stic_res_up",
     "stic_spiritlord_keep": "stic_spiritlord",
+    "stic_spirit_keep": "stic_spirit",
     "stic_showtime_aura": "stic_showtime",
     "stic_manafield_keep": "stic_manafield",
     "stic_detection_keep": "stic_detection",
@@ -107,6 +108,7 @@ def build_source(export, release, manifest_sha256):
         selected = upgraded if awakened else base
         prefix = f"battle.skill.{skill['id']}"
         add(skill["nameKey"], selected["name"], selected["id"])
+        entries[skill["nameKey"]]["sourceIcon"] = selected["sk_icon"]
         add(skill["descriptionKey"], selected["sk_description"], selected["id"], selected)
         if awakened:
             add(prefix + ".unawakened.description", base["sk_description"], base_id, base)
@@ -151,7 +153,7 @@ def build_source(export, release, manifest_sha256):
         add(key, variant["name"], variant["id"])
 
     for status in read_json(STATUS_ASSETS)["statuses"]:
-        texture_id = Path(status["asset"]).stem
+        texture_id = __name_paths.source_name(Path(status["asset"]).stem)
         text_id = STATUS_TEXT_IDS.get(texture_id, texture_id)
         prefix = "battle.status." + status["kind"].lower()
         add(prefix + ".name", text_id + "_skeffnm", texture_id)

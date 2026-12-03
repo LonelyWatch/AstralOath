@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "karin_m_skeff_sk3_2_f",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "karin_m_skeff_sk3_2_b",
+      "format": "spine",
+      "globalZ": -0.9
+    },
+    {
+      "source": "karin_m_skeff_sk3_2_ff",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

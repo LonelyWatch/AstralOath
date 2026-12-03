@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ruell_m_sk3_1eff",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "ruell_m_skill_03_staff_pati",
+      "x": "400",
+      "y": "400",
+      "z": "-10",
+      "delay": "500",
+      "format": "particle"
+    }
+  ]
+}

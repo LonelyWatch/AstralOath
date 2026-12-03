@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools" / "CharacterAssets"))
-import import_characters as importer
+import ImportCharacters as importer
 
 class JapaneseBankSelectionTests(unittest.TestCase):
     def test_existing_roster_order_is_identical(self):

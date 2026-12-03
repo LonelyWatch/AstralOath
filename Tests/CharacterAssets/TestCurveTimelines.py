@@ -1,8 +1,8 @@
 """E7 v2 sentinel curves and float Bezier target indices (independent wire fixtures)."""
 import math, struct, unittest
 from unittest.mock import patch
-from test_conversion import fixture_v2
-import convert
+from TestConversion import fixture_v2
+import Convert as convert
 
 def translate(block, count=3):
     frames=[value for i in range(count) for value in (i*.5,i*10.,0.)]

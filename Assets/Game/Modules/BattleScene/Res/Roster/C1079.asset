@@ -1,0 +1,425 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1079
+  m_EditorClassIdentifier:
+  heroId: c1079
+  label: "洁若米亚"
+  skin: default
+  model:
+    source: characterlab/source/model/chermia.scsp
+    document: {fileID: 4900000, guid: 858a45ec94266b14389b87113d05e50a, type: 3}
+    atlas: {fileID: 4900000, guid: 0d20733c97c8a3943bae0af1d61154e1, type: 3}
+    pageNames:
+    - chermia.sct
+    pages:
+    - {fileID: 2800000, guid: 4073a657b9fa6a145b5d61166be4b97e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 97e86babe0f70cc46b422b8e9534ec3e, type: 3}
+  - {fileID: 4900000, guid: a0da89b5139e5b947a26a74222c17060, type: 3}
+  - {fileID: 4900000, guid: 0ed98f459b2faad4db22b478d89d66dc, type: 3}
+  skillAssets:
+  - source: camera/chermia_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 8a34e5c36b531744fb349537cdb5fb50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/chermia_cm_sk3_1.scsp
+    document: {fileID: 4900000, guid: 3c82cacc99d4b604ea045f5d93a7ffec, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/chermia_cm_sk3_2.scsp
+    document: {fileID: 4900000, guid: dee5a74208baf284a82639adb9ca4a1b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1079_3.webp
+    document: {fileID: 4900000, guid: b22f84013efe4ab45931b2ba33d1dd4e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: c2933e474c627be4eb6c0fcfdde184b9, type: 3}
+    - {fileID: 2800000, guid: 8646fe5a849e8b248887c6aa5499df6b, type: 3}
+    - {fileID: 2800000, guid: 76950e2e406a62c4bbed88e916fc1824, type: 3}
+    - {fileID: 2800000, guid: 75d4da2f69f9801479e60d992e84fa15, type: 3}
+    - {fileID: 2800000, guid: 412908950a3c0154da0d142b3da3ea54, type: 3}
+    - {fileID: 2800000, guid: 5a4bd1dddf9b40140a1c84f679b39c1a, type: 3}
+    - {fileID: 2800000, guid: c47a1842a1bb1c147a986a2e1bb2d92b, type: 3}
+    - {fileID: 2800000, guid: 536b2e928e592eb4991e5822dcfa777b, type: 3}
+    - {fileID: 2800000, guid: 5e2181b98fc48214ca4b2862a2488bfa, type: 3}
+    - {fileID: 2800000, guid: 811bcc8e732e0c54c9b6bf754006d56c, type: 3}
+    - {fileID: 2800000, guid: ad555fa289e510d449a84e6af5165129, type: 3}
+    - {fileID: 2800000, guid: e3b2739868fe9604896ef86e3eb40fa4, type: 3}
+    - {fileID: 2800000, guid: 388d156e0db76e44ea7073b91e6a3551, type: 3}
+    - {fileID: 2800000, guid: 5c1fca4ceedb19a47ae2ccb57af5e17f, type: 3}
+    - {fileID: 2800000, guid: f5202ae7c8e6f1346b4e02600a5b022e, type: 3}
+    - {fileID: 2800000, guid: 463d775d8a55bb949bd811072084c2a0, type: 3}
+    - {fileID: 2800000, guid: 399ac89e2d2f11245bf208304dfb6bd1, type: 3}
+    - {fileID: 2800000, guid: 750ab268d77d67b4eb4ee900ef6b0677, type: 3}
+    - {fileID: 2800000, guid: e0e25f6523d74bc4cacc825c42984bbc, type: 3}
+    - {fileID: 2800000, guid: 53fc11a8719dcdd46ad09a8d877d1c80, type: 3}
+    - {fileID: 2800000, guid: bc7bd508c1a2ff247b7244abf99470df, type: 3}
+    - {fileID: 2800000, guid: 45d91e2d46f2951419917e6b53581a77, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_bi_loop_pati1.particle
+    document: {fileID: 4900000, guid: 99e0cdd75e9ebe54bbf6aa2aae70c24d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_bi_ready_pati1.particle
+    document: {fileID: 4900000, guid: bb7f9d333d92cd04c966dd0aaadd96e1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_sk3_self.cfx
+    document: {fileID: 4900000, guid: ba3f2e2914bd4b340bd831ced96ddbc7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_sk3_self_ready.cfx
+    document: {fileID: 4900000, guid: 972ab906dfa27b748a46d5c2d7f816fc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_sk3_target.cfx
+    document: {fileID: 4900000, guid: 1dda5c1fe3450f04a8155ecb40b10cf1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_bi_loop.cfx
+    document: {fileID: 4900000, guid: 3e6db36f70597c04794472fb03b1977f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_bi_loop.scsp
+    document: {fileID: 4900000, guid: f42fdbf4c740c4b439723b9c22270906, type: 3}
+    atlas: {fileID: 4900000, guid: c9eddfb0957c529409e8620a2bcd5889, type: 3}
+    pageNames:
+    - chermia_skeff_bi_loop.sct
+    pages:
+    - {fileID: 2800000, guid: 3b203abdefd0163429eb7099bf7bf3ec, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_bi_ready.cfx
+    document: {fileID: 4900000, guid: f569b0fd1c1352847bb9187b94d782ce, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_bi_ready.scsp
+    document: {fileID: 4900000, guid: 7c2a0f55fd01dc944ba988165d46ca57, type: 3}
+    atlas: {fileID: 4900000, guid: 063dac2425a8b074c8468db7fbfd2d9f, type: 3}
+    pageNames:
+    - chermia_skeff_bi_ready.sct
+    pages:
+    - {fileID: 2800000, guid: bc071ce4572b69d48848992b30f27b9a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_sk1_attach.cfx
+    document: {fileID: 4900000, guid: 7ea3af1fcaa79b944b0672d21c5ec9eb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk1_attach.scsp
+    document: {fileID: 4900000, guid: 2bef6b5f2b0542647a1ccd54128618c3, type: 3}
+    atlas: {fileID: 4900000, guid: 7bfebbe64df557b4ba612352c501f4c2, type: 3}
+    pageNames:
+    - chermia_skeff_sk1_attach.sct
+    pages:
+    - {fileID: 2800000, guid: 4014036af8aac6140bea87342089cbfb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_sk1_notattach.cfx
+    document: {fileID: 4900000, guid: fcfbb450866ada84b8b5904b470deea6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk1_notattach.scsp
+    document: {fileID: 4900000, guid: ce7c6a6e2497eec40a9895d3174e15ad, type: 3}
+    atlas: {fileID: 4900000, guid: 5a703470dbc3cdc46a845a676f5b9c49, type: 3}
+    pageNames:
+    - chermia_skeff_sk1_notattach.sct
+    pages:
+    - {fileID: 2800000, guid: ad24246607e7d5447bbc994bb424e96e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_sk1_pati1.particle
+    document: {fileID: 4900000, guid: b906edde4d1b9494fb5ddb0fd73b46bb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk1_target_pati1.particle
+    document: {fileID: 4900000, guid: 035ffe4e66d311f468edd8e7e01cd9db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk2.cfx
+    document: {fileID: 4900000, guid: 762f40a98b207dc4687aba5b793a793d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk2.scsp
+    document: {fileID: 4900000, guid: 81b50ef4730764b4cb290d35f2478523, type: 3}
+    atlas: {fileID: 4900000, guid: d34d2c1983a9a8945ae5e23636203b6f, type: 3}
+    pageNames:
+    - chermia_skeff_sk2.sct
+    pages:
+    - {fileID: 2800000, guid: fc86117917d91214a823d0755d636038, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_sk2_pati1.particle
+    document: {fileID: 4900000, guid: 17ca11eed3a2cbb46b89b9ad01da4355, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk2_pati2.particle
+    document: {fileID: 4900000, guid: 0dd1360d82f48e344a08bc65edfef40b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk3_hookup.cfx
+    document: {fileID: 4900000, guid: 86da0a94f1b043d4caab7c4a03c849b3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk3_pati1.particle
+    document: {fileID: 4900000, guid: 90eefb44e4d95ac40a0d744996ee5ef7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk3_pati2.particle
+    document: {fileID: 4900000, guid: ed30b91b1555f9641896efd2686125da, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chermia_skeff_sk3_ready.scsp
+    document: {fileID: 4900000, guid: f6c54b657f12356429ff479df79f251a, type: 3}
+    atlas: {fileID: 4900000, guid: 9485b95788073f646bccb0a917161b5f, type: 3}
+    pageNames:
+    - chermia_skeff_sk3_ready.sct
+    pages:
+    - {fileID: 2800000, guid: 204e5ab8cb4152342ac46d0e02cb01d1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_sk3_self.scsp
+    document: {fileID: 4900000, guid: eeaf650dabf22ad478342d1583519e1f, type: 3}
+    atlas: {fileID: 4900000, guid: f9972f29cb16ab547aff467e264a63cc, type: 3}
+    pageNames:
+    - chermia_skeff_sk3_self.sct
+    pages:
+    - {fileID: 2800000, guid: be342023d34ebad4cb390bc0a8cad10a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chermia_skeff_sk3_target.scsp
+    document: {fileID: 4900000, guid: 5251f8486ccb4ac4f82d75f50ca64b71, type: 3}
+    atlas: {fileID: 4900000, guid: 1410843c70fd9e9479a0ae9b5f842edc, type: 3}
+    pageNames:
+    - chermia_skeff_sk3_target.sct
+    pages:
+    - {fileID: 2800000, guid: 9fe11df33dc733441b83ceac14375a22, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/serilla_skill_03_target.cfx
+    document: {fileID: 4900000, guid: 4baba7054c2b87449b5ce6cceb1c7a1b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/serilla_skill_03_target.scsp
+    document: {fileID: 4900000, guid: 68ecafd2b063d0642a2d29c5b7393e78, type: 3}
+    atlas: {fileID: 4900000, guid: 12daaef06eade574fa85353709d5fae9, type: 3}
+    pageNames:
+    - serilla_skill_03_target.sct
+    pages:
+    - {fileID: 2800000, guid: fec38944e3bb07c419b4b405f22f1e80, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/serilla_skill_03_target_pati1.particle
+    document: {fileID: 4900000, guid: 79a5fa7bd47c1824fb83fc1363b54ecb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/chermia.timeline
+    document: {fileID: 4900000, guid: 0228161f71810ab45bfc6940438d3355, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 5467da1be0b154cc9556b34f00727621, type: 3}
+  - {fileID: 21300000, guid: 86382884f0275488aae0478dc493bf62, type: 3}
+  - {fileID: 21300000, guid: b4362905d3a9568ca4f48f4431d7b6a4, type: 3}
+  - {fileID: 21300000, guid: 15065b7c53665df3ac394dc61302986f, type: 3}
+  - {fileID: 21300000, guid: 9e8f8ee4cfe15621a4d091ddecd4b5f1, type: 3}

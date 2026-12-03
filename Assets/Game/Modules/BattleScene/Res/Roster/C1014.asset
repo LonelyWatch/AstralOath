@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1014
+  m_EditorClassIdentifier:
+  heroId: c1014
+  label: "席德"
+  skin: default
+  model:
+    source: characterlab/source/model/cedars.scsp
+    document: {fileID: 4900000, guid: a06437e35795daf4881acf833657076a, type: 3}
+    atlas: {fileID: 4900000, guid: 54973e5c48ca5b04094e4993cd4c9f65, type: 3}
+    pageNames:
+    - cedars.sct
+    pages:
+    - {fileID: 2800000, guid: 87d1692c817f1d24198c6db2693f6c67, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: a829af548e36dd846b72ea281f19cd19, type: 3}
+  - {fileID: 4900000, guid: b540d0f82c926f54eae105e2707ca5d5, type: 3}
+  - {fileID: 4900000, guid: 0716b7188d347de46914176eae7d6833, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cedars_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: a74a493e1282b5948b472321c3d8c1c7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cedars_skill_02_cm.scsp
+    document: {fileID: 4900000, guid: 20d9bd3ad8e45614a831119d0144301e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cedars_skill_03_cm.scsp
+    document: {fileID: 4900000, guid: 49324b3090ce56146a3e616fb844a108, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1014_3.webp
+    document: {fileID: 4900000, guid: 9da0e39477e162444a8e21307d8bada4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 6f7e42c2b2dd05d44b645311e1be805c, type: 3}
+    - {fileID: 2800000, guid: a1780062019e7ee4b89b6bdc89d7c631, type: 3}
+    - {fileID: 2800000, guid: 6b8e16c276bf9844590e40443a68fd25, type: 3}
+    - {fileID: 2800000, guid: 472d0955e8435e742973276585ffee9a, type: 3}
+    - {fileID: 2800000, guid: a9ba6222539f2ae46860b13a0fe1b569, type: 3}
+    - {fileID: 2800000, guid: 739dc7c644b82f04b8d71e06a9115eed, type: 3}
+    - {fileID: 2800000, guid: 6a4cd184ab82a6744a42871d38c41541, type: 3}
+    - {fileID: 2800000, guid: 9ba80d1a576a7f840bcc4e12b7b7287e, type: 3}
+    - {fileID: 2800000, guid: 7c703e70a1b6cd246bced44baa01cea2, type: 3}
+    - {fileID: 2800000, guid: 1114853500847604db69e38f3e5ae60f, type: 3}
+    - {fileID: 2800000, guid: 559419199c6b0aa42b6f65bb54263b81, type: 3}
+    - {fileID: 2800000, guid: 1d12df279b76ccf49865bd9841e6823e, type: 3}
+    - {fileID: 2800000, guid: ef10a9d4e9d31d34f8f826209f7b196f, type: 3}
+    - {fileID: 2800000, guid: 272a8a32bdaa5cb459b1b7465c6c1699, type: 3}
+    - {fileID: 2800000, guid: 7785f591826c37d4f87598e823659426, type: 3}
+    - {fileID: 2800000, guid: 988fb0b07be47f74fb9272be783472b2, type: 3}
+    - {fileID: 2800000, guid: b41b5f4fe4a473f43a0d11011b3dd649, type: 3}
+    - {fileID: 2800000, guid: c5893d01ddf757446bee10a0b5e1570c, type: 3}
+    - {fileID: 2800000, guid: 1e4b8f2a93d320746885fb801031282d, type: 3}
+    - {fileID: 2800000, guid: ba0af8152ebbbb14b8315489ee7af9ff, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cedars_skeff_sk3_slash.cfx
+    document: {fileID: 4900000, guid: c42f464df501c37459765b8e394c5f14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cedars_skeff_sk3_slash.scsp
+    document: {fileID: 4900000, guid: 79975b212c834bd4088bdd851589902b, type: 3}
+    atlas: {fileID: 4900000, guid: 242f94a429233464aa05711917120aa8, type: 3}
+    pageNames:
+    - cedars_skeff_sk3_slash.sct
+    pages:
+    - {fileID: 2800000, guid: 78ca8ff475ab94a4e95f19b5bf5b1b9a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: a5ee58b6f2e25701bc4ef8cb01d50482, type: 3}
+  - {fileID: 21300000, guid: 8b2fd15036d55caaacf9a0171ee7dc45, type: 3}
+  - {fileID: 21300000, guid: efd0a94f79e155a7b34148b50cdfe600, type: 3}
+  - {fileID: 21300000, guid: b87a22ca002658ff8e4f90fc523462bf, type: 3}
+  - {fileID: 21300000, guid: 91fff6086e0a5974835e0ff0ea0705bd, type: 3}
+  - {fileID: 21300000, guid: bc23bcb05cfb5202bde46dc48cfd3c56, type: 3}

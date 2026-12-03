@@ -1,7 +1,7 @@
 import sys, unittest, struct, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools" / "CharacterAssets"))
-import convert
+import Convert as convert
 
 class ConversionTests(unittest.TestCase):
     def test_rejects_truncated_scsp(self):

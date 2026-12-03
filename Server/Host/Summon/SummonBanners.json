@@ -8,7 +8,9 @@
     "c1001", "c1002", "c1003", "c1004", "c1005", "c1006", "c1007", "c1008",
     "c1009", "c1010", "c1011", "c1012", "c1013", "c1014", "c1015", "c1016",
     "c1017", "c1018", "c1019", "c1020", "c1021", "c1022", "c1023", "c1024",
-    "c1027", "c1028", "c1029", "c1031", "c1062"
+    "c1027", "c1028", "c1029", "c1031", "c1062",
+    "c2022", "c2003", "c2004", "c2005", "c2006", "c2007", "c2008", "c2011",
+    "c2012", "c2013"
   ],
   "banners": [
     {
@@ -21,7 +23,8 @@
       "pityMisses": 0,
       "groups": [
         { "kind": "hero", "stars": 3, "selection": "elemental", "basisPoints": 4535 },
-        { "kind": "hero", "stars": 4, "selection": "elemental", "basisPoints": 500 },
+        { "kind": "hero", "stars": 4, "selection": "elemental", "basisPoints": 450 },
+        { "kind": "hero", "stars": 4, "selection": "moonlight", "basisPoints": 50 },
         { "kind": "hero", "stars": 5, "selection": "wish", "basisPoints": 125 },
         { "kind": "hero", "stars": 5, "selection": "moonlight", "basisPoints": 15 },
         { "kind": "artifact", "stars": 3, "selection": "all", "basisPoints": 4000 },

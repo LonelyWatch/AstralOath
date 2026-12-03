@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'Tools' / 'CharacterAssets'))
-import import_characters as importer
+import ImportCharacters as importer
 
 
 class ImportCurvePolicyTests(unittest.TestCase):
@@ -14,7 +14,8 @@ class ImportCurvePolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             path = importer.RES / 'Characters/c1005/Animations/model/mercedes.spine.json'
-            output = root / path
+            importer._name_paths.configure_project(root)
+            output = importer._name_paths.write_path(root / path)
             output.parent.mkdir(parents=True)
             output.write_bytes(b'{}')
             manifest = {'entries': [{'address': 'characterlab/source/model/mercedes.scsp/json',

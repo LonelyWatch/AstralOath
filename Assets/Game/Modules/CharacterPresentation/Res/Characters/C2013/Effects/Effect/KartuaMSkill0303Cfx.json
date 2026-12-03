@@ -1,0 +1,93 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kartua_m_sk3eff",
+      "ani": "3_3_f",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "561"
+        },
+        {
+          "action": "Fire",
+          "delay": "660"
+        },
+        {
+          "action": "Fire",
+          "delay": "759"
+        },
+        {
+          "action": "Fire",
+          "delay": "957"
+        },
+        {
+          "action": "Fire",
+          "delay": "1056"
+        },
+        {
+          "action": "Fire",
+          "delay": "1155"
+        },
+        {
+          "action": "Fire",
+          "delay": "1782"
+        }
+      ]
+    },
+    {
+      "source": "kartua_m_sk3eff",
+      "ani": "3_3_b",
+      "z": "-1",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "kartua_m_skill_03_pati1",
+      "x": "-500",
+      "y": "300",
+      "rotate": "-60",
+      "delay": "1782",
+      "format": "particle"
+    },
+    {
+      "source": "kartua_m_skill_03_pati1",
+      "x": "500",
+      "y": "300",
+      "scale": "1",
+      "rotate": "60",
+      "delay": "1782",
+      "format": "particle"
+    },
+    {
+      "source": "karua_m_skill_03_pati2",
+      "y": "-100",
+      "delay": "1500",
+      "format": "particle"
+    },
+    {
+      "source": "demon_tanker_fire_skill_01_pati",
+      "rotate": "-45",
+      "delay": "1782",
+      "format": "particle"
+    },
+    {
+      "source": "demon_tanker_fire_skill_01_pati",
+      "rotate": "-135",
+      "delay": "1782",
+      "format": "particle"
+    },
+    {
+      "source": "ken_sk3nbg",
+      "delay": "1782",
+      "format": "particle"
+    },
+    {
+      "source": "ken_sk3nbg",
+      "delay": "0",
+      "format": "particle"
+    }
+  ]
+}

@@ -152,3 +152,7 @@ SourceOverlay现输出预乘能量，使用One/OneMinusSrcAlpha，Gamma分支同
 三效果主行闲置文本使用原白色alpha127，开启时黑色alpha255。共享BindingMap新增`abilityPower`图像，独立主能力行以图标展示CP；可选toolbarPower由页面提供，精灵取共享列表的原CP图，文字尾部按原39设计像素边长排放，非power恢复原文字对齐与隐藏图。资源仍由生成预制/所属业务提供，Common没有新增路径依赖。FilterInkRed记录该增量真实失败，新的生成/图形回归由协调者执行。
 缩小开关使用所属预制提供的`compactOff`/`compactOn`两组原图状态，保留`compactCheck`旧绑定指向开启标志。Common在原点击与每次开窗时同步组active/标志enabled，不新增提交或异步业务；Home实际缩小、关窗重开和恢复由真实页面回归检查。CompactRed记录修前4条实际失败，源PNG/尺寸与源码检查不代替最终图验。
 最终CP排版用新字符串preferred width，ASCII冒号和图标末端+6的源组合关系不受窄toolbar父框钳制；原透明quad可outset，不覆盖冒号。FilterCaptionDiagnostic保留实际负间距，FinalFilterCaption 14:52实际Home完整用例1/1通过，七图及放大图均已实际看；普通scope、开关、其它排序合同未变。这里只是Editor界面/交互证据，不称Native签名包或声画全部通过。
+
+## 国际服缺失英雄首批十人接入
+
+SourceKeys追加本批新资源的原身份映射，供Pascal物理文件名还原技能、图标与纹理源名。SourceKeys属于Resources内置数据，分发前须核查母包边界，Editor通过不表示已分发。见[接入记录](../../../Docs/Delivery/HeroReleaseBatch1.md)。

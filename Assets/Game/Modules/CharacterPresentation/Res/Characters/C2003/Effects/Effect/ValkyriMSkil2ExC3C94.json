@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "valkyrieM_sk2_expl_F",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "valkyrieM_sk2_expl_B",
+      "z": "-30",
+      "format": "spine"
+    },
+    {
+      "source": "valkyrieM_sk2_ground",
+      "z": "-30",
+      "format": "spine",
+      "globalZ": -0.9
+    }
+  ]
+}

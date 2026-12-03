@@ -508,6 +508,8 @@ namespace AstralOath.Client.BattleScene
             return 0f;
         }
 
+        internal object SourceReactionOwner => sourceReaction;
+
         internal Action HoldSourceReaction(string animation)
         {
             var instance = player;
@@ -640,6 +642,13 @@ namespace AstralOath.Client.BattleScene
                 presentationPauseCount = 0;
                 presentationControlCount = 0;
             }
+        }
+
+        internal void ReleaseRosterModel()
+        {
+            OnDisable();
+            skeleton = null; atlas = null; page = null; pageName = null;
+            forms = Array.Empty<BattleHudPreview.ModelForm>(); baseForm = null; warmedSource = null;
         }
 
         private void ReleasePlayer()

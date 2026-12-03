@@ -1,0 +1,41 @@
+
+valkyrieM_sk2_ground.sct
+size: 890,120
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+crack
+  rotate: false
+  xy: 2, 2
+  size: 248, 116
+  orig: 248, 116
+  offset: 0, 0
+  index: -1
+crack_light
+  rotate: false
+  xy: 474, 2
+  size: 170, 85
+  orig: 170, 85
+  offset: 0, 0
+  index: -1
+light1
+  rotate: true
+  xy: 252, 2
+  size: 112, 111
+  orig: 112, 111
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 365, 2
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 474, 89
+  size: 414, 28
+  orig: 414, 28
+  offset: 0, 0
+  index: -1

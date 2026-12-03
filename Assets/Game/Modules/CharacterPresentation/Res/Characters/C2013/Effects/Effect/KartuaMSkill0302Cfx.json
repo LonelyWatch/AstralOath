@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kartua_m_sk3eff",
+      "ani": "3_2_f",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "198"
+        }
+      ]
+    },
+    {
+      "source": "kartua_m_sk3eff",
+      "ani": "3_2_b",
+      "z": "-1",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

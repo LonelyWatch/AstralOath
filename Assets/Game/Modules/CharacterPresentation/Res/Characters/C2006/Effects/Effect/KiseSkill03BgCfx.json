@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kise_skill_03_globalglow",
+      "y": "0",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": 0.9
+    },
+    {
+      "source": "kise_skill_03_bg",
+      "y": "0",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": -0.9
+    }
+  ]
+}

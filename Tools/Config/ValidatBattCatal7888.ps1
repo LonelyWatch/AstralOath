@@ -64,6 +64,10 @@ function Export-BattleCatalog {
     $enhancements = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battleskillenhancements.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
     $messages = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battlemessages.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
 
+    $skillSource = Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo 'Config/BattleText/original-zhs.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
+    # The pinned Luban turns blank nullable numeric CSV cells into zero. Keep source presence separate from a legitimate explicit zero.
+    $sourceSkillRows = @(([IO.File]::ReadAllText((Resolve-NamePath -Path (Join-Path $Repo 'Config/Tables/battle_skills.csv'))) -replace '\A##,', 'note,') | ConvertFrom-Csv)
+
     if ($heroes.Count -eq 0) { throw 'Battle catalog requires at least one hero.' }
     foreach ($message in $messages) {
         if ($message.key -cnotmatch '\Abattle\.[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\z' -or
@@ -74,7 +78,7 @@ function Export-BattleCatalog {
 
     $beneficialStatuses = @('AttackUp','DefenseUp','Immunity','Barrier','Counter','SpeedUp','EvasionUp','CriticalResistanceUp','Stealth','Indomitable',
         'GreaterSpeedUp','CriticalDamageUp','EffectivenessUp','Invincible','CriticalChanceUp','ContinuousHealing',
-        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp')
+        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing')
     $harmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown','Unhealable','Silence','Provoke','Poison','Burn','Bleed',
         'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture')
     $validStatuses = @('none') + $beneficialStatuses + $harmfulStatuses
@@ -131,13 +135,8 @@ function Export-BattleCatalog {
                 throw "Battle skill presentation does not match the imported graph for $key."
             }
             $iconDir = 'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills'
-            $iconNumber = $slot
-            if ($skill.presentationId -cmatch '_skill_0([1-3])$') {
-                $iconNumber = [int]$Matches[1]
-            }
-            $iconNames = @("sk_${id}_$iconNumber.png")
-            if ($skill.target -ceq 'passive') { $iconNames += "pa_${id}_$slot.png" }
-            if ($skill.iconAsset -cnotin @($iconNames | ForEach-Object { "$iconDir/$_" }) -or
+            $sourceIcon = [string]$skillSource.entries.PSObject.Properties[$skill.nameKey].Value.sourceIcon
+            if ($sourceIcon -cnotmatch '\A[a-z0-9_]+\z' -or $skill.iconAsset -cne "$iconDir/$sourceIcon.png" -or
                 -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.iconAsset)) -PathType Leaf)) {
                 throw "Battle skill icon does not match the imported asset for $key."
             }
@@ -202,13 +201,20 @@ function Export-BattleCatalog {
                 ($burn -ceq 'increase_damage_no_dual' -and ($null -eq $skill.burnAttackRateBp -or $skill.slot -ne 1))) {
                 throw "Battle skill soul burn is invalid for $key."
             }
+            $hasDamageEffect = @($effects | Where-Object { $_.skillId -ceq $key -and $_.operation -ceq 'damage' }).Count -gt 0
+            $coefficientSource = @($sourceSkillRows | Where-Object id -CEQ $key)
+            if ($hasDamageEffect -and ($null -eq $skill.attackRateBp -or $null -eq $skill.powerBp -or
+                $coefficientSource.Count -ne 1 -or [string]::IsNullOrWhiteSpace($coefficientSource[0].attackRateBp) -or
+                [string]::IsNullOrWhiteSpace($coefficientSource[0].powerBp))) {
+                throw "Battle skill coefficient attackRateBp and powerBp are required for $key."
+            }
             foreach ($property in @('attackRateBp','powerBp','casterHealthDamageBp','casterHealthHealBp','casterHealthBarrierBp','burnAttackRateBp',
                 'casterDefenseBarrierBp','casterAttackBarrierBp','casterDefenseDamageBp','casterSpeedDamagePpm','burnSpeedDamagePpm',
                 'casterHealthRatioDamageBp','damageAgainstBuffBp','defensePenetrationBp','stealthPenetrationBp','highestDefensePenetrationBp',
                 'speedUpAttackRateBp','speedUpPowerBp')) {
                 $coefficient = $skill.$property
                 $limit = if ($property.EndsWith('PenetrationBp', [StringComparison]::OrdinalIgnoreCase)) { 10000 } else { 100000 }
-                if ($null -ne $coefficient -and ($coefficient -lt 1 -or $coefficient -gt $limit)) {
+                if ($null -ne $coefficient -and (($coefficient -lt 1 -and -not ($property -ceq 'attackRateBp' -and $coefficient -eq 0 -and ($skill.casterHealthDamageBp -gt 0 -or $skill.casterDefenseDamageBp -gt 0))) -or $coefficient -gt $limit)) {
                     throw "Battle skill coefficient $property is invalid for $key."
                 }
             }
@@ -228,16 +234,16 @@ function Export-BattleCatalog {
         $triggersAttack = @($program | Where-Object phase -CEQ 'after_ally_attack').Count -gt 0
         $guardsAlly = @($program | Where-Object phase -CEQ 'after_ally_damaged').Count -gt 0
         if ($program.Count -eq 0 -or ($passive -and
-            ($skill.soulGain -ne 0 -or $skill.soulBurnCost -ne 0 -or ($skill.cooldownTurns -gt 0 -and -not $triggersAttack -and -not $guardsAlly -and -not @($program | Where-Object phase -CEQ 'after_enemy_skill').Count -and -not @($program | Where-Object phase -CEQ 'on_lethal_damage').Count)))) {
+            ($skill.soulGain -ne 0 -or $skill.soulBurnCost -ne 0 -or ($skill.cooldownTurns -gt 0 -and -not $triggersAttack -and -not $guardsAlly -and -not @($program | Where-Object phase -CEQ 'after_enemy_skill').Count -and -not @($program | Where-Object phase -CEQ 'on_lethal_damage').Count -and -not @($program | Where-Object phase -CEQ 'on_defeated').Count)))) {
             throw "Battle skill effect program or passive activation is invalid for $($skill.id)."
         }
         $activeStages = @('before_attack','impact','after_hit','after_attack','after_ally_skill','battle_start','after_enemy_defeated')
         $passiveOperations = @{
-            turn_start = @('cleanse','apply_status')
-            passive = @('enemy_evasion_reduction','passive_critical_chance','passive_critical_resistance','passive_attack','passive_defense')
+            turn_start = @('cleanse','apply_status','reset_cooldown')
+            passive = @('passive_evasion','ally_evasion','missing_health_stats','enemy_evasion_reduction','passive_critical_chance','passive_critical_resistance','passive_attack','passive_defense')
             after_enemy_skill = @('trigger','cleanse','apply_status','reset_cooldown')
             impact = @('damage_bonus')
-            on_attacked = @('cleanse','readiness','readiness_bonus','counterattack','cleanse_once_on_critical')
+            on_attacked = @('cleanse','readiness','readiness_bonus','counterattack','cleanse_once_on_critical','cooldown_on_attacked','cooldown_on_critical','readiness_on_evasion')
             damage_guard = @('damage_reduction','attack_damage_limit','immobilize_immunity')
             after_ally_attack = @('trigger','damage','apply_status','readiness','target_missing_health_damage_bonus')
             after_ally_damaged = @('trigger','awakened_cooldown_reduction','target_health_barrier','apply_status','cleanse','cleanse_all','readiness')
@@ -245,12 +251,13 @@ function Export-BattleCatalog {
             after_caster_critical = @('apply_status','random_buff','random_buff_option','readiness')
             after_caster_kill = @('trigger','apply_status','damage','grant_soul')
             on_lethal_damage = @('life_floor','life_floor_once','apply_status','reset_cooldown','heal_target_health')
+            on_defeated = @('self_revive','resource_gain','readiness_fixed')
             battle_start = @('apply_status','opening_attack_from_health')
             turn_end = @('apply_status')
         }
         $activeOperations = @('damage','heal','lifesteal','injury','heal_target_health','target_health_barrier','dispel','cleanse','cleanse_all','apply_status','readiness','reduce_readiness','reduce_readiness_double','transfer_debuff',
             'extend_cooldown','reduce_cooldown','reset_cooldown','grant_extra_turn','dual_attack','repeat_if_status','damage_bonus','damage_bonus_per_debuff','critical_damage_bonus','defense_penetration','attack_rate_bonus','defense_rate_bonus','health_rate_bonus','burn_health_rate_bonus','burn_healing_rate_bonus','elemental_advantage',
-            'target_health_rate_bonus','resource_gain','resource_spend_all','ignore_resistance','presentation_from_slot','trigger_skill',
+            'target_health_rate_bonus','resource_gain','resource_spend_all','ignore_resistance_on_critical','ignore_resistance','presentation_from_slot','trigger_skill',
             'trigger_skill_no_soul','triggered_attack_rate_override','reduce_own_cooldown','revive','extend_buffs','cooldown_immune',
             'dispel_all','burn_effect_chance_bonus','attack_rate_override','caster_missing_health_damage_bonus',
             'damage_bonus_per_missing_target','readiness_fixed','highest_health_penetration','suppress_counter',
@@ -263,7 +270,7 @@ function Export-BattleCatalog {
             'grant_soul','full_resource_damage_bonus','ready_evasion_counter','fixed_damage','caster_health_barrier',
             'damage_bonus_per_status','extend_debuffs','readiness_per_target_status','weighted_attack','aoe_if_status',
             'reduce_third_cooldown','opening_max_cooldown','ignore_damage_share','random_dual_attack_if_third_cooling',
-            'stack_attack','caster_attack_barrier','trigger_readiness','attacker_scaled_damage','repeat_on_kill')
+            'stack_attack','caster_attack_barrier','trigger_readiness','attacker_scaled_damage','repeat_on_kill','level_barrier','spend_current_health')
         $lastPhase = 0
         $hasDamage = $false
         for ($index = 0; $index -lt $program.Count; $index++) {
@@ -309,17 +316,17 @@ function Export-BattleCatalog {
                 ($effect.phase -ceq 'battle_start' -or $phase -ge $lastPhase) -and $operation -cin $activeOperations -and (-not $isModifier -or $effect.phase -ceq 'impact')
             }
             if ($effect.order -ne $order -or $effect.id -cne "$($skill.id).$order" -or -not $validPhase -or
-                $effect.recipient -cnotin @('targets','self','allies','other_allies','target_and_lowest_ally','highest_attack_other_ally','two_debuffed_allies','lowest_health_ally') -or
+                $effect.recipient -cnotin @('targets','self','allies','other_allies','target_and_lowest_ally','highest_attack_other_ally','two_debuffed_allies','lowest_health_ally','dead_allies') -or
                 ($usesStatus -ne ($effect.status -cne 'none')) -or
                 $effect.status -cnotin $validStatuses -or
-                $effect.condition -cnotin @('none','recipient_lower_attack','recipient_above_thirty_percent','recipient_low_thirty_awakened','recipient_low_thirty_unawakened','recipient_fire','caster_health_below_half','caster_health_at_least_half',
+                $effect.condition -cnotin @('none','recipient_health_above_half','recipient_is_hero','recipient_lower_attack','recipient_above_thirty_percent','recipient_low_thirty_awakened','recipient_low_thirty_unawakened','recipient_fire','caster_health_below_half','caster_health_at_least_half',
                     'caster_health_above_half','caster_health_at_most_half','unawakened_above_half_health','awakened_or_at_most_half_health','caster_has_resource','caster_buffed','recipient_buffed','recipient_debuffed_after_skill_awakening','recipient_health_at_most_half','single_target_attack',
                     'target_hit_critical','attack_critical','attack_critical_after_skill_awakening','caster_indomitable',
                     'ally_suffered_critical','back_row_immobilized','other_ally_attacked_below_thirty_percent',
                     'caster_not_indomitable','caster_skill_awakened','caster_skill_not_awakened','target_readiness_drained','caster_health_below_three_quarters',
                     'caster_speed_buffed','caster_speed_buffed_after_skill_awakening','defeated_target','enemy_debuffed','resource_full','resource_not_full','resource_full_after_awakening',
                     'caster_buffed_non_dual','caster_buffed_non_dual_burn','caster_at_least_three_buffs','caster_fewer_than_three_buffs',
-                    'recipient_bleeding','caster_enraged','recipient_magic_nail','caster_has_vigor','recipient_bound','self_attacked_at_half','self_attacked_debuffed','enemy_has_frostbite','recipient_not_elite_or_boss','awakened_recipient_debuffed','ally_poisoned','awakened_kill','caster_idol','caster_not_idol','caster_invincible','caster_invincible_awakened','soul_burn','no_soul_burn','basic_or_ultimate_kill') -or
+                    'recipient_bleeding','caster_enraged','recipient_magic_nail','caster_has_vigor','recipient_bound','self_attacked_at_half','self_attacked_debuffed','enemy_has_frostbite','recipient_not_elite_or_boss','awakened_recipient_debuffed','ally_poisoned','awakened_kill','unawakened_kill','caster_idol','caster_not_idol','caster_invincible','caster_invincible_awakened','soul_burn','no_soul_burn','basic_or_ultimate_kill') -or
                 $effect.chanceBonusStatus -cnotin @('none','AttackDown') -or
                 (($effect.chanceBonusStatus -ceq 'none') -ne ($effect.chanceBonusBp -eq 0)) -or
                 ($operation -cin @('cleanse','dispel','reduce_readiness','reduce_readiness_double','transfer_debuff','extend_cooldown') -and $effect.value -le 0) -or
@@ -328,7 +335,7 @@ function Export-BattleCatalog {
                     ($effect.phase -cne 'after_hit' -or $effect.recipient -cne 'targets')) -or
                 ($effect.condition -ceq 'target_readiness_drained' -and
                     ($effect.phase -cne 'after_hit' -or $effect.recipient -cne 'targets')) -or
-                (($effect.turns -gt 0) -ne ($operation -cin @('apply_status','target_health_barrier','random_buff_option','random_status_option','weighted_attack','caster_health_barrier','readiness_per_target_status','stack_attack','caster_attack_barrier','trigger_readiness','repeat_on_kill') -or $usesResourceThreshold)) -or
+                (($effect.turns -gt 0) -ne ($operation -cin @('apply_status','target_health_barrier','random_buff_option','random_status_option','weighted_attack','caster_health_barrier','readiness_per_target_status','stack_attack','caster_attack_barrier','trigger_readiness','repeat_on_kill','level_barrier') -or $usesResourceThreshold)) -or
                 ($effect.phase -ceq 'after_hit' -and -not $hasDamage) -or
                 ($operation -ceq 'damage' -and ($null -eq $skill.attackRateBp -or $null -eq $skill.powerBp)) -or
                 ($operation -ceq 'heal' -and $null -eq $skill.casterHealthHealBp) -or
@@ -371,7 +378,7 @@ function Export-BattleCatalog {
                     $effect.recipient -cnotin @('self','targets','allies','other_allies') -or $effect.value -lt 1 -or $effect.value -gt 99 -or $effect.chanceBp -ne 10000)) -or
                 ($operation -ceq 'grant_extra_turn' -and ($effect.phase -cne 'after_attack' -or
                     $effect.recipient -cne 'self' -or $effect.value -ne 0 -or $effect.chanceBp -ne 10000)) -or
-                ($operation -ceq 'reset_cooldown' -and ($effect.phase -cnotin @('after_attack','on_lethal_damage','after_enemy_skill') -or
+                ($operation -ceq 'reset_cooldown' -and ($effect.phase -cnotin @('after_attack','on_lethal_damage','after_enemy_skill','turn_start') -or
                     $effect.recipient -cne 'self' -or $effect.chanceBp -ne 10000 -or
                     @($skills | Where-Object { $_.heroId -ceq $skill.heroId -and $_.slot -eq $effect.value -and
                         ($_.id -cne $skill.id -or $effect.condition -cin @('defeated_target','resource_full_after_awakening')) -and $_.cooldownTurns -gt 0 }).Count -ne 1)) -or
@@ -380,7 +387,7 @@ function Export-BattleCatalog {
                     $effect.value -le 0 -or $effect.condition -cnotin @('none','enemy_debuffed'))) -or
                 ($effect.condition -ceq 'enemy_debuffed' -and $effect.phase -cne 'after_ally_skill') -or
                 ($effect.condition -ceq 'defeated_target' -and
-                    ($operation -cnotin @('grant_extra_turn','reset_cooldown','extend_buffs','kill_splash','grant_soul') -or -not $hasDamage)) -or
+                    ($operation -cnotin @('grant_extra_turn','reset_cooldown','extend_buffs','kill_splash','grant_soul','readiness_fixed') -or -not $hasDamage)) -or
                 ($effect.status -ceq 'Poison' -and $effect.value -ne 500) -or
                 ($effect.condition -ceq 'caster_speed_buffed' -and
                     ($effect.phase -cne 'after_hit' -or -not $skill.speedUpPresentationId)) -or

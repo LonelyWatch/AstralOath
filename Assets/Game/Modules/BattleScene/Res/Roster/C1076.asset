@@ -1,0 +1,548 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1076
+  m_EditorClassIdentifier:
+  heroId: c1076
+  label: "迪埃妮"
+  skin: default
+  model:
+    source: characterlab/source/model/diene.scsp
+    document: {fileID: 4900000, guid: e7499116045e4544889f71c8bad35532, type: 3}
+    atlas: {fileID: 4900000, guid: 946ffe74f3d808e4fb2fa014cebc06be, type: 3}
+    pageNames:
+    - diene.sct
+    pages:
+    - {fileID: 2800000, guid: e5f1bf49bf0be49438b81fefb4c21e86, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 3cda265998398e042ac047c74b04f2be, type: 3}
+  - {fileID: 4900000, guid: 8df25afcf72ea914c82642b06bce926d, type: 3}
+  - {fileID: 4900000, guid: e3d4f457142023b41bbe534957ca3696, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_lf.scsp
+    document: {fileID: 4900000, guid: 41fc949063144e44b951c8263ff69bc3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1076_3.webp
+    document: {fileID: 4900000, guid: b2d7573bc34afb74cbe2b444362113d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 70f1d5a013464f748980b468377cbd0c, type: 3}
+    - {fileID: 2800000, guid: 8eedcfce3c2006449854c484d003bbd8, type: 3}
+    - {fileID: 2800000, guid: 72741eb860643e94485ef826f599997c, type: 3}
+    - {fileID: 2800000, guid: b311695f1615e154dbc78a0fc4455b66, type: 3}
+    - {fileID: 2800000, guid: dc04a5ecf1bd89d4c87fe424f12b5741, type: 3}
+    - {fileID: 2800000, guid: bcc94e31544cb4a4cb23cd0bd748b4d3, type: 3}
+    - {fileID: 2800000, guid: 585507acdb48ccc48a0af3ac544c309f, type: 3}
+    - {fileID: 2800000, guid: 17f24c347c9ab8f44a346fe9d1e7188a, type: 3}
+    - {fileID: 2800000, guid: ba0318953a0bea54ba82db8e24b2a445, type: 3}
+    - {fileID: 2800000, guid: 539e0e3af466f6f4aa5b718111239d54, type: 3}
+    - {fileID: 2800000, guid: cc907d84612ba854cabb194e32410beb, type: 3}
+    - {fileID: 2800000, guid: 84bd9c3881d054840a785f73eeed00ce, type: 3}
+    - {fileID: 2800000, guid: 5b7242542f76a82489507188d5adabae, type: 3}
+    - {fileID: 2800000, guid: 00e3eed954d9c86448299879461b313f, type: 3}
+    - {fileID: 2800000, guid: d4ca35a6fe6d91243882eb032f2e838a, type: 3}
+    - {fileID: 2800000, guid: b7cf23c11ad9b194798659064340e4e2, type: 3}
+    - {fileID: 2800000, guid: dae828edad8031940a1672e48f6eb803, type: 3}
+    - {fileID: 2800000, guid: bd77418fd3280ad4580390e87b558f37, type: 3}
+    - {fileID: 2800000, guid: ef7ed1edc4bd16740b9f31a3f960f357, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_b_idle_eff.cfx
+    document: {fileID: 4900000, guid: 28db410f361dacd42838e6740fe79dcc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_idle_eff.cfx
+    document: {fileID: 4900000, guid: c9e8ef6004fb8d4499712fce44006e8d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skeff_bi.scsp
+    document: {fileID: 4900000, guid: 3c5cbe9379535a847adc63cdc8a41d9d, type: 3}
+    atlas: {fileID: 4900000, guid: 7b62fdcb9efa2a646a33c98d3a4c8677, type: 3}
+    pageNames:
+    - diene_skeff_bi.sct
+    pages:
+    - {fileID: 2800000, guid: 5a051b135524cfd4f8c819d276a02090, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_biready.scsp
+    document: {fileID: 4900000, guid: 586d46756a563334d986ebbb6c30cb7b, type: 3}
+    atlas: {fileID: 4900000, guid: 76e1d503d99e3ef4eba101a83a9f8d92, type: 3}
+    pageNames:
+    - diene_skeff_biready.sct
+    pages:
+    - {fileID: 2800000, guid: bdf557fb3a870fb4888b257578c18fcc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_idle_b.scsp
+    document: {fileID: 4900000, guid: 669574017a7b7b44185a6ef700e3e3af, type: 3}
+    atlas: {fileID: 4900000, guid: b754b89f8cb864f4296aea966b60f71a, type: 3}
+    pageNames:
+    - diene_skeff_idle_b.sct
+    pages:
+    - {fileID: 2800000, guid: 68d07c5dc2458324a9ae6dedb05faf6e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_idle_f.scsp
+    document: {fileID: 4900000, guid: dc0eb540b97121e4ba8d6992863fbb2f, type: 3}
+    atlas: {fileID: 4900000, guid: 4f95abc4597d4ce49b76c1bc0dfaaf9d, type: 3}
+    pageNames:
+    - diene_skeff_idle_f.sct
+    pages:
+    - {fileID: 2800000, guid: a7951860fc59a264e9931d72efa7a35e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk1_self1.scsp
+    document: {fileID: 4900000, guid: e1a9105b5cb2b6144a58c6b0bfdfa14f, type: 3}
+    atlas: {fileID: 4900000, guid: fbbf54a3bc4be0041bded748376a4ff6, type: 3}
+    pageNames:
+    - diene_skeff_sk1_self1.sct
+    pages:
+    - {fileID: 2800000, guid: 220f8c5eab3f18e458ecfacc27adaee6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk1_self2.scsp
+    document: {fileID: 4900000, guid: 3688a71ca3e494e4d92c6bb85e474d08, type: 3}
+    atlas: {fileID: 4900000, guid: 6085d578f4415744caef7f6278a0e050, type: 3}
+    pageNames:
+    - diene_skeff_sk1_self2.sct
+    pages:
+    - {fileID: 2800000, guid: 7748a392a38d90c4e8002231ec99bff7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk1_target_b.scsp
+    document: {fileID: 4900000, guid: 1b918c1d18cd45040bfad2ce4d692308, type: 3}
+    atlas: {fileID: 4900000, guid: 14c9c3748170cdb44ab4e0c658c70db8, type: 3}
+    pageNames:
+    - diene_skeff_sk1_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: cd2d07ff5a8c3c643a583d3e7559f29a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk1_target_f.scsp
+    document: {fileID: 4900000, guid: 7bc790474047e7d4c97c138e8a8b4c4a, type: 3}
+    atlas: {fileID: 4900000, guid: 65eab6b54ccc3324f81c0fc598ff891c, type: 3}
+    pageNames:
+    - diene_skeff_sk1_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 78429be0272015546ba57473da326b32, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk2_bg2.scsp
+    document: {fileID: 4900000, guid: 432fc58b102637543a4bb18894c68f95, type: 3}
+    atlas: {fileID: 4900000, guid: 0539bcf6bfa465f4088e914df7cc2399, type: 3}
+    pageNames:
+    - diene_skeff_sk2_bg2.sct
+    pages:
+    - {fileID: 2800000, guid: c369a1a154080e544a55b4ec70087809, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk2_orbis.scsp
+    document: {fileID: 4900000, guid: 54e876bff0fa47149b81dcf5ccb8f63d, type: 3}
+    atlas: {fileID: 4900000, guid: 6f33f77c9a50fdf4490c53545b93cce1, type: 3}
+    pageNames:
+    - diene_skeff_sk2_orbis.sct
+    pages:
+    - {fileID: 2800000, guid: 55e54d26ca491c24d9518ae702514b7d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk2_self.scsp
+    document: {fileID: 4900000, guid: 8e675e192ed860d4dad789c4634cc31d, type: 3}
+    atlas: {fileID: 4900000, guid: 75154dc89bccfcb42b8d85c0967523d5, type: 3}
+    pageNames:
+    - diene_skeff_sk2_self.sct
+    pages:
+    - {fileID: 2800000, guid: 0f9c18b8c0ee04b4080149963be341d6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3.cfx
+    document: {fileID: 4900000, guid: bf4e4fd923f67724794e7c5ca7f26fc8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skeff_sk3_1.scsp
+    document: {fileID: 4900000, guid: bcfdf73fdadb19541a81543d08ed88d2, type: 3}
+    atlas: {fileID: 4900000, guid: 4d7b6424f70116f468a868b05b11f5f8, type: 3}
+    pageNames:
+    - diene_skeff_sk3_1.sct
+    pages:
+    - {fileID: 2800000, guid: b86a0c52a9be1c140ae8406f2ba8ecdb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3_2.scsp
+    document: {fileID: 4900000, guid: 58d5cc8929e24384c96bc9ed3746f3b7, type: 3}
+    atlas: {fileID: 4900000, guid: b4c7fe1ff1123d9418ea2e64ec9dc9d8, type: 3}
+    pageNames:
+    - diene_skeff_sk3_2.sct
+    pages:
+    - {fileID: 2800000, guid: 3d083747e68064b4895f062dd4a3ead1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3_3.scsp
+    document: {fileID: 4900000, guid: 4185e1e2d40bb844ab0b225ed05fde7a, type: 3}
+    atlas: {fileID: 4900000, guid: 1cce2481c0e5c9a42af6571145f871c9, type: 3}
+    pageNames:
+    - diene_skeff_sk3_3.sct
+    pages:
+    - {fileID: 2800000, guid: 304490430a5af23469709c4349f0381b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3_angel.scsp
+    document: {fileID: 4900000, guid: 2ee5d90ebff02e842ba1ff7966fc30ba, type: 3}
+    atlas: {fileID: 4900000, guid: 4db523cd998f2a84f861134826551391, type: 3}
+    pageNames:
+    - diene_skeff_sk3_angel.sct
+    pages:
+    - {fileID: 2800000, guid: f65eca2c48323ea46843a944036b7fd0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3_bfangel.scsp
+    document: {fileID: 4900000, guid: aca05ee2e44935145b34aceb8e245f05, type: 3}
+    atlas: {fileID: 4900000, guid: c5bbee8fc23b1d44395b852756df0674, type: 3}
+    pageNames:
+    - diene_skeff_sk3_bfangel.sct
+    pages:
+    - {fileID: 2800000, guid: 71e29437b05a7004da2bbf967b9ce361, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3_bg.scsp
+    document: {fileID: 4900000, guid: 41a00967750742049975f89666cfb0b0, type: 3}
+    atlas: {fileID: 4900000, guid: 0b9c16cd56678c747a2b7bafc7717ba1, type: 3}
+    pageNames:
+    - diene_skeff_sk3_bg.sct
+    pages:
+    - {fileID: 2800000, guid: b6b5158e01180a94d92f8eba404d43da, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skeff_sk3_wingf.scsp
+    document: {fileID: 4900000, guid: 8896832f21f009e469319fc8ed44cc53, type: 3}
+    atlas: {fileID: 4900000, guid: e5902b27f39744541ac9a862c4ec75c2, type: 3}
+    pageNames:
+    - diene_skeff_sk3_wingf.sct
+    pages:
+    - {fileID: 2800000, guid: bc530fe700de16e4cb82286c4ebeb5e0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/diene_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: 2ef8018875a5d2f4897fcde02359ad9c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_01_self.cfx
+    document: {fileID: 4900000, guid: 5132d006e428b3d488d82a901b0c6f31, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_01_target.cfx
+    document: {fileID: 4900000, guid: d7bb3df7964591947b79685e5650ef16, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02.cfx
+    document: {fileID: 4900000, guid: 18bdaf0880f87844e8a707557c0e8ea2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02_hookup.cfx
+    document: {fileID: 4900000, guid: 708e0402fa6e84d42884af6f1855acaa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: 3c4d60671b5941342a01cea0925fde5a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02_pati2.particle
+    document: {fileID: 4900000, guid: 48fe4b260ba0de942831853ab430c24a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02_pati3.particle
+    document: {fileID: 4900000, guid: cb6fdf6063542b24c82c5deee567cc75, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02_pati4.particle
+    document: {fileID: 4900000, guid: fa7346813cbd80d4d912880c15c89c49, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_02_self.cfx
+    document: {fileID: 4900000, guid: 8edc2d4cf3c434545bf932650030c3b8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_03_hookup.cfx
+    document: {fileID: 4900000, guid: b868639451b853d489d3e6f5c4396394, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_03_hookup_pati.particle
+    document: {fileID: 4900000, guid: 284552183d154ed4fb8c2e84c722cab2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: bc30c6a2fbfbcb1499f66754ea60b466, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/diene_skill_03_wing_pati1.particle
+    document: {fileID: 4900000, guid: 3e8324602aae4e94aa9e44d32b9ba179, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/diene.timeline
+    document: {fileID: 4900000, guid: 4eaabb7d736fdf44b8ae6db3622727b6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/diene_pati1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b330469bb4c7bbd4a80be69d88488cbb, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/diene_pati2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: cf7cf303fa3acae4bba50ae46ec9d3ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/diene_pati3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b2fc4525fe75a18428c09551215c6c8d, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e42112fe9a7aa364b80601c41eac7ec7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 7b8e30b446fc54e49ffde6ca4a597222, type: 3}
+  - {fileID: 21300000, guid: 53cc84d9119c5391914ee268a2fa8f61, type: 3}
+  - {fileID: 21300000, guid: f291a77463025948926a800810e9fdaa, type: 3}
+  - {fileID: 21300000, guid: e15892fea29d5f5d8779d2c5c639d8fe, type: 3}
+  - {fileID: 21300000, guid: fa4069c517bb557eb38310b385bf3a17, type: 3}

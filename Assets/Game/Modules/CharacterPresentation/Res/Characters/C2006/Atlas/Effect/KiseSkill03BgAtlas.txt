@@ -1,0 +1,48 @@
+
+kise_skill_03_bg.sct
+size: 403,943
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 136
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+kise_skill_03_bg1
+  rotate: true
+  xy: 2, 307
+  size: 634, 368
+  orig: 634, 368
+  offset: 0, 0
+  index: -1
+planet
+  rotate: false
+  xy: 135, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+planet_glow
+  rotate: false
+  xy: 2, 2
+  size: 131, 131
+  orig: 131, 131
+  offset: 0, 0
+  index: -1
+sun
+  rotate: false
+  xy: 269, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+sun_glow
+  rotate: false
+  xy: 167, 136
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,76 @@
+
+valkyrieM_sk2_expl_B.sct
+size: 479,229
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_small_4
+  rotate: false
+  xy: 2, 186
+  size: 61, 28
+  orig: 61, 28
+  offset: 0, 0
+  index: -1
+cloud_small_5
+  rotate: true
+  xy: 354, 173
+  size: 25, 17
+  orig: 25, 17
+  offset: 0, 0
+  index: -1
+cloud_small_6
+  rotate: true
+  xy: 326, 173
+  size: 54, 26
+  orig: 54, 26
+  offset: 0, 0
+  index: -1
+energybolt_01
+  rotate: false
+  xy: 2, 2
+  size: 258, 182
+  orig: 258, 182
+  offset: 0, 0
+  index: -1
+energybolt_02
+  rotate: false
+  xy: 262, 2
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_03
+  rotate: false
+  xy: 262, 100
+  size: 111, 71
+  orig: 111, 71
+  offset: 0, 0
+  index: -1
+energybolt_04
+  rotate: false
+  xy: 397, 2
+  size: 80, 69
+  orig: 80, 69
+  offset: 0, 0
+  index: -1
+energybolt_07
+  rotate: false
+  xy: 375, 125
+  size: 95, 92
+  orig: 95, 92
+  offset: 0, 0
+  index: -1
+energybolt_08
+  rotate: false
+  xy: 262, 173
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+energybolt_09
+  rotate: false
+  xy: 397, 73
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1

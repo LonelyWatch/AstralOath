@@ -1,0 +1,756 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1067
+  m_EditorClassIdentifier:
+  heroId: c1067
+  label: "塔玛林尔"
+  skin: default
+  model:
+    source: characterlab/source/model/tamarinne.scsp
+    document: {fileID: 4900000, guid: e0dc3338af5610e4285c68c1e78f16e0, type: 3}
+    atlas: {fileID: 4900000, guid: 85bec4adab1bd6f4a9c285e367adc5fd, type: 3}
+    pageNames:
+    - tamarinne.sct
+    pages:
+    - {fileID: 2800000, guid: 8646c6a06048b4546868feec1e10b8b2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms:
+  - status: Idol
+    skin: default
+    graphs:
+    - c_tamarinne_skill_01_1
+    - c_tamarinne_skill_02_2
+    skeleton:
+      source: characterlab/source/model/tamarinne_t.scsp
+      document: {fileID: 4900000, guid: 7166f989fa729a441a76ba884efe6892, type: 3}
+      atlas: {fileID: 4900000, guid: c43be0d0a96dd9e4b96ea05f4d842d75, type: 3}
+      pageNames:
+      - tamarinne_t.sct
+      pages:
+      - {fileID: 2800000, guid: 43c9264fae6b29c4aa5b5081c7d8c9eb, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+  graphs:
+  - {fileID: 4900000, guid: 3cbd8675168b9bb4f903983670ad13dc, type: 3}
+  - {fileID: 4900000, guid: eb045cde989de854dbfb8780115d74f3, type: 3}
+  - {fileID: 4900000, guid: 1dee1221d914dd741aedc77100e290e1, type: 3}
+  - {fileID: 4900000, guid: fd06ff9b0aa3a2d48a99d44701135541, type: 3}
+  - {fileID: 4900000, guid: de73b60f9f3a8bb4297188b9b44ff308, type: 3}
+  skillAssets:
+  - source: camera/tamarinne_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 033da970b285eb241865d65e2d643b9a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/tamarinne_t_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: e80f9701194662b4cb27617e3e0ab768, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1067_3.webp
+    document: {fileID: 4900000, guid: abe98e68bc591204da5a9f1ff0f58147, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 78637d3467ed70e479d3f3ad3bc9df6b, type: 3}
+    - {fileID: 2800000, guid: 7b669e61c126a81488c84c87a28ed464, type: 3}
+    - {fileID: 2800000, guid: 465ca668139cbbf408fdfbbd79956d86, type: 3}
+    - {fileID: 2800000, guid: 50b976186dd76d448a3051a69b1a226b, type: 3}
+    - {fileID: 2800000, guid: f9acd2cad6cd845489ad430762687482, type: 3}
+    - {fileID: 2800000, guid: ab1d1ea352e7c744cad3769537dae15c, type: 3}
+    - {fileID: 2800000, guid: 4ba4b0119753c444684b490118a025fc, type: 3}
+    - {fileID: 2800000, guid: 1db483dcfd2dc2f4588a44cdcac0b38a, type: 3}
+    - {fileID: 2800000, guid: 828ed3f09f02e5646a42586afd4bd420, type: 3}
+    - {fileID: 2800000, guid: d6f0ef88017ed2a44a5a391b5be7ff1b, type: 3}
+    - {fileID: 2800000, guid: 8a475d8fcb35c3249b7c6a5a89c6bd80, type: 3}
+    - {fileID: 2800000, guid: fb3f8542405b7494f85febb39e41699a, type: 3}
+    - {fileID: 2800000, guid: 2b1d77be21fd2ce4a9d4fe421ef5c313, type: 3}
+    - {fileID: 2800000, guid: 7e0ee260343d35349afe870c563dfe8a, type: 3}
+    - {fileID: 2800000, guid: 25a0820b77a32f34bb3ecaa9704fa13c, type: 3}
+    - {fileID: 2800000, guid: cadab2a35d662a6438ad0df3a20834a1, type: 3}
+    - {fileID: 2800000, guid: 83da06d8ff442fc4390215ee9745b252, type: 3}
+    - {fileID: 2800000, guid: d3372cf3b12a4804b845824cdd5e52de, type: 3}
+    - {fileID: 2800000, guid: 237eaaeb9cda31544982107ebb21f934, type: 3}
+    - {fileID: 2800000, guid: 3782e479605c5eb42a658e7855c28105, type: 3}
+    - {fileID: 2800000, guid: 44963f4fc840bb543a9d733fb3bab888, type: 3}
+    - {fileID: 2800000, guid: 6b437f9bc67b98c429db1a70810e42ad, type: 3}
+    - {fileID: 2800000, guid: 152c9e52e6d5f0644aa3e359a1dbad3a, type: 3}
+    - {fileID: 2800000, guid: 07ad7a3afa3a5b34aa89e55f13df724c, type: 3}
+    - {fileID: 2800000, guid: 3f9e521b16c61524f8da0c3668519c23, type: 3}
+    - {fileID: 2800000, guid: 69367cd45bdd09b4d8dca32bccfae8c5, type: 3}
+    - {fileID: 2800000, guid: 702e5088c03b5944983ac5f65cf293c9, type: 3}
+    - {fileID: 2800000, guid: a3fe63be1b8d1d3438609de27873da85, type: 3}
+    - {fileID: 2800000, guid: 5ea59af71927fc14789fb37aaaef8377, type: 3}
+    - {fileID: 2800000, guid: b468642a83b160846a0aa11e451f6443, type: 3}
+    - {fileID: 2800000, guid: 6be99977dd8c7fa4fa394a8b7aee7f17, type: 3}
+    - {fileID: 2800000, guid: 804fde27e7ca9984b9039529364d5fdc, type: 3}
+    - {fileID: 2800000, guid: af66807f7aaa07640bc35f05b10c44db, type: 3}
+    - {fileID: 2800000, guid: af6bfe78856a96a40a5608d2b16e5042, type: 3}
+    - {fileID: 2800000, guid: c5c2cdc0dabf21140ab40a64d7c12a6c, type: 3}
+    - {fileID: 2800000, guid: 41a568e9ddeda9e4fa875829966ed8e6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_sk1eff_self.scsp
+    document: {fileID: 4900000, guid: b48ec66d86ca7014b9053b78f44729f8, type: 3}
+    atlas: {fileID: 4900000, guid: 6f74eb9b39194d145b0607dca0bbc27f, type: 3}
+    pageNames:
+    - tamarinne_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 12d8f341c335caf4fbae034de7035e23, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk1eff_target_b.scsp
+    document: {fileID: 4900000, guid: 7fe6c9d96dd24fe44b001bbe841767d0, type: 3}
+    atlas: {fileID: 4900000, guid: aa1c11c097ac8164d96b765b5b7734f6, type: 3}
+    pageNames:
+    - tamarinne_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 12d8f341c335caf4fbae034de7035e23, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk1eff_target_f.scsp
+    document: {fileID: 4900000, guid: 162bf00d3751fab43b991efa7f02233a, type: 3}
+    atlas: {fileID: 4900000, guid: 9f1be189ce04d5f49a6f7d739d47980e, type: 3}
+    pageNames:
+    - tamarinne_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 12d8f341c335caf4fbae034de7035e23, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk2eff_b.scsp
+    document: {fileID: 4900000, guid: 2f10185a0bb825849873413d40227870, type: 3}
+    atlas: {fileID: 4900000, guid: b079412faf38a0847b22cfcd8676076b, type: 3}
+    pageNames:
+    - tamarinne_sk2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: a5c2534c1312df04eb1ef23d9bb59270, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk2eff_f.scsp
+    document: {fileID: 4900000, guid: 310299ef76cad4444b1f634ea5dff5b7, type: 3}
+    atlas: {fileID: 4900000, guid: cc76cc516b692d84382d8f20e8ea5f1d, type: 3}
+    pageNames:
+    - tamarinne_sk2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: c871e236f2afc7b4abb78e58b1643879, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk3eff_b.scsp
+    document: {fileID: 4900000, guid: 7b423593c379d1144bedba6561fd21fb, type: 3}
+    atlas: {fileID: 4900000, guid: c003732711d2dc2428e595c9a066e5b5, type: 3}
+    pageNames:
+    - tamarinne_sk3eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 6b1149a76df2bd142a26b22e0d741974, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk3eff_f1.scsp
+    document: {fileID: 4900000, guid: 01ac9aef815e6484e996711b1b0fde57, type: 3}
+    atlas: {fileID: 4900000, guid: d01977abb828e6f44a16855fc80fe212, type: 3}
+    pageNames:
+    - tamarinne_sk3eff_f1.sct
+    pages:
+    - {fileID: 2800000, guid: c440b2ea2229ce14bbfd33e795cdc419, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk3eff_f2.scsp
+    document: {fileID: 4900000, guid: 6264f2575cacb9c41b3823a378af1f5c, type: 3}
+    atlas: {fileID: 4900000, guid: 80c9e08afee8501438559ff872ee219a, type: 3}
+    pageNames:
+    - tamarinne_sk3eff_f2.sct
+    pages:
+    - {fileID: 2800000, guid: c25285200eec5d542b623724c01b015d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_sk3eff_f3.scsp
+    document: {fileID: 4900000, guid: 2100cbba75e5a784681bf9ce38f620d0, type: 3}
+    atlas: {fileID: 4900000, guid: 2b692db0c51398a4d95f9bd0ef57dcea, type: 3}
+    pageNames:
+    - tamarinne_sk3eff_f3.sct
+    pages:
+    - {fileID: 2800000, guid: 0debbdf1ad3776649b0ad0162fc0defe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: eb594b86ca6291544a92324ab13f054b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_01_self.cfx
+    document: {fileID: 4900000, guid: 0c6f23abed8fd0c4aafe42b6865caf22, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_01_target.cfx
+    document: {fileID: 4900000, guid: b357b92d725796c45a79eb93686105bf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_02.cfx
+    document: {fileID: 4900000, guid: 3f4f662b50ef70244b18497dba6d895a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_02_final.cfx
+    document: {fileID: 4900000, guid: fad548468af2ff94a82b64ee62b8e785, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: 9c8d43ce008e0e74c93d55e6e2fb81a3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_02_target.cfx
+    document: {fileID: 4900000, guid: ae2d43d2fdcf8d444aa48b882edf3c57, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_02_target_pati.particle
+    document: {fileID: 4900000, guid: 19467e85bd68c584cb9111e0d9118abb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_01.cfx
+    document: {fileID: 4900000, guid: c56d5549179fcb34392e7aa8d1b0ace2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 39d98f9718162694aaf53b4d77b699ea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_03.cfx
+    document: {fileID: 4900000, guid: 54afa6951ebc9cc47bbb0a2ddced005a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 687501db9639d4b4e950623e13de7a27, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: 8e4d2df446e32174ab7cf56d25439edb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_pati2.particle
+    document: {fileID: 4900000, guid: 5557e8c0566195d4a852d55b1c09275c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_skill_03_pati3.particle
+    document: {fileID: 4900000, guid: fd0a181075c06b0429820d9dc0550200, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_sk1eff_self_b.scsp
+    document: {fileID: 4900000, guid: 8f19ffe62e7d2e141bac28800e614f6d, type: 3}
+    atlas: {fileID: 4900000, guid: 4b8491fb8fccdd843bea4e161811180d, type: 3}
+    pageNames:
+    - tamarinne_t_sk1eff_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: fbba095afd5db5f408db5fc8fc29f678, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_sk1eff_target_b.scsp
+    document: {fileID: 4900000, guid: 1e5396f4e464fd940943109521e07f0e, type: 3}
+    atlas: {fileID: 4900000, guid: ceaafe15aaa4fd249883d77797840cf5, type: 3}
+    pageNames:
+    - tamarinne_t_sk1eff_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7b1f7f6e9ee9d0c44aaa301cced4b2b2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_sk1eff_target_b2.scsp
+    document: {fileID: 4900000, guid: dc0eba86059119c48a6237e29587c58d, type: 3}
+    atlas: {fileID: 4900000, guid: 79c44bcd5d499d947a9798f218585674, type: 3}
+    pageNames:
+    - tamarinne_t_sk1eff_target_b2.sct
+    pages:
+    - {fileID: 2800000, guid: 1ff1383b5cafd2240b74fe9105dd34db, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_sk1eff_target_b3.scsp
+    document: {fileID: 4900000, guid: 2c5d06671f751d941b394000e0c1872f, type: 3}
+    atlas: {fileID: 4900000, guid: a19a3875d28d1e44182ba64469a4f31e, type: 3}
+    pageNames:
+    - tamarinne_t_sk1eff_target_b3.sct
+    pages:
+    - {fileID: 2800000, guid: b9045852debe04941a7127e97ef56dc7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_sk1eff_target_f.scsp
+    document: {fileID: 4900000, guid: 99d61297ada2884439496eab8870ded1, type: 3}
+    atlas: {fileID: 4900000, guid: 07b5ebbaeb352094daa801a5f119e30c, type: 3}
+    pageNames:
+    - tamarinne_t_sk1eff_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 1223f671015c3bf4f84d5380ed6b0849, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_sk1eff_target_f2.scsp
+    document: {fileID: 4900000, guid: 81ccc4f4160bf1e468437915efee9664, type: 3}
+    atlas: {fileID: 4900000, guid: 0d239d391469c1f4fa59ddc19dd66dd4, type: 3}
+    pageNames:
+    - tamarinne_t_sk1eff_target_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 6152dc68fa347214f988d18f60068274, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: 5b291845503439843b407cee900c54d1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_01_self.cfx
+    document: {fileID: 4900000, guid: 8b9fc8eac176a56449f15eddcda4cf76, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_01_target.cfx
+    document: {fileID: 4900000, guid: 61bb0a386a3cee248bd6dc67da92bccc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02.cfx
+    document: {fileID: 4900000, guid: f21c151b751868c458c227a393e58e3c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_bg1.scsp
+    document: {fileID: 4900000, guid: 9af185000eba3604b90824c69da47e52, type: 3}
+    atlas: {fileID: 4900000, guid: 663644583968ac743bb49c8e72394198, type: 3}
+    pageNames:
+    - tamarinne_t_skill_02_bg1.sct
+    pages:
+    - {fileID: 2800000, guid: b58dfbab8f85cf748be40ec131955cd1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_skill_02_bg2_back.scsp
+    document: {fileID: 4900000, guid: 1eab30ef74156994aa12be90d0d7badb, type: 3}
+    atlas: {fileID: 4900000, guid: 93bb8982dd8d29541b881756cb739658, type: 3}
+    pageNames:
+    - tamarinne_t_skill_02_bg2_back.sct
+    pages:
+    - {fileID: 2800000, guid: 0f97e44d9a48ddf4fb3c2d6fac4afd38, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_skill_02_bg2_burst_node.scsp
+    document: {fileID: 4900000, guid: 2dee4eb5682652140895b20627e9ba95, type: 3}
+    atlas: {fileID: 4900000, guid: e9dd9a60f8341e948b1b07f24f13448b, type: 3}
+    pageNames:
+    - tamarinne_t_skill_02_bg2_burst_node.sct
+    pages:
+    - {fileID: 2800000, guid: 6628a156a8c516c4e854c6af7c2649be, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_skill_02_bg2_front.scsp
+    document: {fileID: 4900000, guid: bf88b95815189d74fb0cb7d887608429, type: 3}
+    atlas: {fileID: 4900000, guid: 338fa83408890ee4d8880c9f4d7db75e, type: 3}
+    pageNames:
+    - tamarinne_t_skill_02_bg2_front.sct
+    pages:
+    - {fileID: 2800000, guid: 8431ef259b32e044696580f57f0b9bfa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_skill_02_btfly_pati1.particle
+    document: {fileID: 4900000, guid: b66093ad682557747963f74503e8675c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_btfly_pati2.particle
+    document: {fileID: 4900000, guid: 534f56ff629a94c4783732fd456b9561, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_burst_pati1.particle
+    document: {fileID: 4900000, guid: aff7783878a2cba4c9208d837795246d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_hookup.cfx
+    document: {fileID: 4900000, guid: 3d3504fe5e094234ea23989790b11813, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_hookup_pati1.particle
+    document: {fileID: 4900000, guid: 70ddf69b09182d8469542dec23cdb4fa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_intro_pati1.particle
+    document: {fileID: 4900000, guid: 9e8ef627bd8062244a0ac96f64be4c36, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tamarinne_t_skill_02_introbot.scsp
+    document: {fileID: 4900000, guid: 822f6e19c570428439953acbe4555f16, type: 3}
+    atlas: {fileID: 4900000, guid: 765cb68aaa27c7444b8304925e01de9e, type: 3}
+    pageNames:
+    - tamarinne_t_skill_02_introbot.sct
+    pages:
+    - {fileID: 2800000, guid: 6b945a05d00d00047b2a341a4109781a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_t_skill_02_topeff.scsp
+    document: {fileID: 4900000, guid: 9763f711ed2f3fe43ba40f9eed0e6200, type: 3}
+    atlas: {fileID: 4900000, guid: ff7e5ccd2fa51c14fb67ae26374953eb, type: 3}
+    pageNames:
+    - tamarinne_t_skill_02_topeff.sct
+    pages:
+    - {fileID: 2800000, guid: 4b0198c5107931342bd7a1f05097888d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tamarinne_trans.cfx
+    document: {fileID: 4900000, guid: 0a74dc0819127694f8ab637d3d226b10, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/tamarinne.timeline
+    document: {fileID: 4900000, guid: f24b16e2deb0c4343b868c479e5fa744, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/tamarinne_t.scsp
+    document: {fileID: 4900000, guid: 7166f989fa729a441a76ba884efe6892, type: 3}
+    atlas: {fileID: 4900000, guid: c43be0d0a96dd9e4b96ea05f4d842d75, type: 3}
+    pageNames:
+    - tamarinne_t.sct
+    pages:
+    - {fileID: 2800000, guid: 43c9264fae6b29c4aa5b5081c7d8c9eb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/tamarinne_t.timeline
+    document: {fileID: 4900000, guid: 84a28e46eda8e5444bd06b9ae8e2e940, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/Comet.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5b478d148e4b93d47862a2d644ade2f4, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/add_sk4_4_2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f543d9e2cbc8613429ffbb13b6db7294, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/diene_pati3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b2fc4525fe75a18428c09551215c6c8d, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ice_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 8a4df933f6b5dc742a4838488cc2621b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 59de90ecd704c3f43b3a04e5909aea55, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/tamarinne_t_skill_02_node.scsp
+    document: {fileID: 4900000, guid: c2bfe42c9f411714fad074e51c1d0dce, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 4816a8024a225ef78d1f2736ce161888, type: 3}
+  - {fileID: 21300000, guid: 972799ecb8855781a123e6297611f8b2, type: 3}
+  - {fileID: 21300000, guid: 63451eea263d542c9f710db5ee8f8e63, type: 3}
+  - {fileID: 21300000, guid: 09a4ce7de48c5153b40cba4bb9e1436b, type: 3}
+  - {fileID: 21300000, guid: e87e8444030558208a263357e6721a41, type: 3}
+  - {fileID: 21300000, guid: 6165eaf52d7d5ff68ed538137d022999, type: 3}
+  - {fileID: 21300000, guid: a458e17c267a5509b12d9d96cded3453, type: 3}

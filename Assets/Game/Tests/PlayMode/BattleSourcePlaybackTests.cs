@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
@@ -132,20 +133,13 @@ namespace AstralOath.Client.Tests
         public IEnumerator AddedHeroesCanEnterBattleAndPlayAllSourceGraphs()
         {
             var roots = default(GameObject[]);
-            yield return LoadBattle(value => roots = value);
+            yield return LoadBattle(value => roots = value, retainRoster: true);
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var catalog = JsonUtility.FromJson<BattleCatalogData>(HostField<TextAsset>(host, "battleCatalog").text);
             var separateLegacyFixture = new HashSet<string>(StringComparer.Ordinal) { "c1001", "c1005", "c1062" };
             string[] added = catalog.heroes.Select(hero => hero.id)
                 .Where(id => !separateLegacyFixture.Contains(id)).ToArray();
             Assert.That(added, Does.Contain("c1010"));
-            var cutinsByGraph = graphs.Select(graph => JObject.Parse(graph.text))
-                .ToDictionary(graph => (string)graph["id"], graph => graph["assets"]
-                    .Where(asset => (string)asset["type"] == "cutin").Select(asset => (string)asset["source"]).ToArray());
-            var expectedPresentations = catalog.skills.SelectMany(skill => new[] { skill.presentationId, skill.speedUpPresentationId,
-                skill.burnPresentationId, skill.counterPresentationId, skill.alternatePresentationId })
-                .Where(id => !string.IsNullOrEmpty(id)).Distinct(StringComparer.Ordinal);
-            Assert.That(cutinsByGraph.Keys, Is.EquivalentTo(expectedPresentations));
             string requested = Environment.GetEnvironmentVariable("ASTRAL_BATTLE_HERO_ID");
             if (!string.IsNullOrWhiteSpace(requested))
             {
@@ -158,10 +152,29 @@ namespace AstralOath.Client.Tests
             var map = HostField<BindingMap>(host, "hud");
             typeof(BattleHudPreview).GetField("enemyHeroIds", PrivateInstance).SetValue(host, BattleScenePreviewTests.SlowEnemyIds());
             host.enabled = true;
+            var opening = HostField<Task>(host, "previewTask");
+            if (opening != null) yield return AwaitPreparedPreview(opening, "opening roster");
             foreach (string id in added)
             {
+                playback?.Dispose();
+                playback = null;
                 selection.SetValue(host, Enumerable.Repeat(id, 4).ToArray());
                 host.StartBattle();
+                yield return AwaitPreparedPreview(HostField<Task>(host, "previewTask"), id);
+                graphs = HostField<TextAsset[]>(host, "battleGraphs");
+                assets = HostField<BattleSkillPresentationAsset[]>(host, "skillAssets");
+                Assert.That(assets, Is.Not.Empty, id + " must load its selected roster resources.");
+                var cutinsByGraph = graphs.Select(graph => JObject.Parse(graph.text))
+                    .ToDictionary(graph => (string)graph["id"], graph => graph["assets"]
+                        .Where(asset => (string)asset["type"] == "cutin").Select(asset => (string)asset["source"]).ToArray());
+                var selectedIds = BattleScenePreviewTests.SlowEnemyIds().Append(id).ToHashSet(StringComparer.Ordinal);
+                var expectedPresentations = catalog.skills.Where(row => selectedIds.Contains(row.heroId))
+                    .SelectMany(row => new[] { row.presentationId, row.speedUpPresentationId,
+                        row.burnPresentationId, row.counterPresentationId, row.alternatePresentationId })
+                    .Where(graph => !string.IsNullOrEmpty(graph)).Distinct(StringComparer.Ordinal).ToArray();
+                Assert.That(expectedPresentations, Is.SubsetOf(cutinsByGraph.Keys),
+                    id + " must load every source graph for this encounter, including conditional branches.");
+                yield return AwaitPlayerSkillInput(host, map, id + " opening turn");
                 Assert.That(host.SimulationSnapshot.Units.Where(unit => unit.Slot.Side == BattleSide.Ally)
                     .Select(unit => unit.DefinitionId), Is.All.EqualTo(id));
                 var actor = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
@@ -174,8 +187,8 @@ namespace AstralOath.Client.Tests
                     Assert.That(ultimate.resourceCost, Is.EqualTo(80));
                     Assert.That(map.Require<GameButton>("skill3").interactable, Is.False);
                 }
-                var skill = catalog.skills.Single(row => row.heroId == id && row.slot == 2);
-                Assert.That(map.Require<GameButton>("skill2").interactable, Is.EqualTo(skill.target != "passive"));
+                var secondSlot = catalog.skills.Single(row => row.heroId == id && row.slot == 2);
+                Assert.That(map.Require<GameButton>("skill2").interactable, Is.EqualTo(secondSlot.target != "passive"));
                 var basic = catalog.skills.Single(row => row.heroId == id && row.slot == 1);
                 if (id == "c1067")
                 {
@@ -216,17 +229,23 @@ namespace AstralOath.Client.Tests
                     Assert.That(host.StartedSkillVoices, Is.GreaterThan(0), "Ravi's selected voice bank must play in battle.");
                 }
 #endif
-            }
-            host.enabled = false;
-            yield return null;
-
-            var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
-            var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
-            var front = allies[0];
-            foreach (string id in added)
-            {
-                typeof(BattleHudPreview).GetMethod("ConfigureActorModel", PrivateInstance).Invoke(host, new object[] { front, id });
-                yield return null; // Finish deferred disposal of the prior skeleton before taking a renderer baseline.
+                yield return AwaitPlayerSkillInput(host, map, id + " S1 completion");
+                var priorEffects = units.Cast<Transform>()
+                    .Where(child => child.name == global::AstralOath.Client.Core.NodeLabel.Format("Battle Skill Effects")).ToArray();
+                float tailDeadline = Time.realtimeSinceStartup + 30f;
+                while (priorEffects.Any(root => root && root.childCount > 0) && Time.realtimeSinceStartup < tailDeadline)
+                    yield return null;
+                Assert.That(priorEffects.All(root => !root || root.childCount == 0), Is.True,
+                    id + " authoritative S1 must release its source afterglow before direct playback.");
+                // Preserve the encounter's resource lease while manually advancing the source graphs.
+                // Disabling the host releases its selected packs and the actors' model players.
+                var simulation = HostField<object>(host, "simulation");
+                simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
+                var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
+                var enemies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>();
+                foreach (var body in allies.Concat(enemies)) body.SetPaused(false);
+                var front = allies[0];
+                yield return null;
                 var renderer = front.GetComponentInChildren<MeshRenderer>();
                 Assert.That(renderer && renderer.enabled && renderer.GetComponent<MeshFilter>().sharedMesh.vertexCount > 0, Is.True, id);
                 foreach (var skill in catalog.skills.Where(row => row.heroId == id))
@@ -781,7 +800,26 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        private IEnumerator LoadBattle(Action<GameObject[]> loaded)
+        private static IEnumerator AwaitPreparedPreview(Task pending, string context)
+        {
+            Assert.That(pending, Is.Not.Null, context + " did not start asynchronous roster preparation.");
+            float deadline = Time.realtimeSinceStartup + 40f;
+            while (!pending.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(pending.IsCompleted, Is.True, context + " roster preparation timed out.");
+            pending.GetAwaiter().GetResult();
+        }
+
+        private static IEnumerator AwaitPlayerSkillInput(BattleHudPreview host, BindingMap map, string context)
+        {
+            float deadline = Time.realtimeSinceStartup + 45f;
+            while (!map.Require<GameButton>("skill1").IsInteractable() && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(map.Require<GameButton>("skill1").IsInteractable(), Is.True,
+                context + " did not reach a playable turn after the complete action.");
+            Assert.That(host.IsPlayingSkill, Is.False, context);
+        }
+
+        private IEnumerator LoadBattle(Action<GameObject[]> loaded, bool retainRoster = false)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 Assert.Ignore("The source playback sweep requires a graphics device.");
@@ -793,7 +831,7 @@ namespace AstralOath.Client.Tests
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             host.AutoStartBattle = false;
-            host.enabled = false; // Isolate direct source playback from the automatically started match.
+            if (!retainRoster) host.enabled = false; // Selected-roster sweeps retain the scene-owned model lease.
             yield return null;
             graphs = HostField<TextAsset[]>(host, "battleGraphs");
             assets = HostField<BattleSkillPresentationAsset[]>(host, "skillAssets");
@@ -851,7 +889,7 @@ namespace AstralOath.Client.Tests
             if (expectedCutins?.Length > 0) capturePhases |= Phase.Cutin;
             playback ??= (IDisposable)Activator.CreateInstance(PresentationType,
                 new object[] { units, graphs, assets, camera, setCinematicVisible, background });
-            var effects = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects"));
+            var effects = (Transform)PresentationType.GetField("root", PrivateInstance).GetValue(playback);
             var stage = PresentationType.GetField("cinematic", PrivateInstance).GetValue(playback);
             var requestedSize = stage.GetType().GetField("requestedSize", PrivateInstance);
             var cutinRemaining = stage.GetType().GetProperty("CutinRemainingSeconds");
@@ -870,6 +908,7 @@ namespace AstralOath.Client.Tests
                     id + " must start with the model that owns its skill animation.");
             }
             float fullDuration = (float)PresentationType.GetProperty("FullDuration", PrivateInstance).GetValue(playback);
+            float playbackEnd = fullDuration;
             Assert.That(float.IsFinite(timing.Duration) && timing.Duration > 0f && timing.Duration < ActionTimeout, Is.True, sample);
             Assert.That(timing.Impact, Is.InRange(0f, timing.Duration), sample);
             if (id == "c_aming_skill_03")
@@ -1086,8 +1125,19 @@ namespace AstralOath.Client.Tests
                     delta = Mathf.Min(delta, referenceTimes[referenceIndex] - elapsed);
                 Tick.Invoke(playback, new object[] { delta });
                 elapsed = (float)PresentationType.GetProperty("StageTime").GetValue(playback);
+                playbackEnd = (float)PresentationType.GetProperty("FullDuration", PrivateInstance).GetValue(playback);
+                Assert.That(float.IsFinite(playbackEnd) && playbackEnd > 0f && playbackEnd < ActionTimeout, Is.True,
+                    sample + " produced an invalid full presentation duration at source " + elapsed);
+                foreach (object visual in (IEnumerable)PresentationType.GetField("active", PrivateInstance).GetValue(playback))
+                {
+                    float until = (float)visual.GetType().GetField("Item1").GetValue(visual);
+                    // Authored disable_restore poses are held until EndAction and checked by the zero-residue assertions.
+                    if (float.IsPositiveInfinity(until)) continue;
+                    Assert.That(until, Is.LessThanOrEqualTo(playbackEnd + .0001f),
+                        sample + " registered an effect beyond FullDuration at source " + elapsed);
+                }
             }
-            while (elapsed < fullDuration + 0.05f);
+            while (elapsed < playbackEnd + 0.05f);
 
             if (cameraTrace != null) File.WriteAllLines(Path.Combine(captureDirectory, sample + "-camera.csv"), cameraTrace);
             if (id == "c_kise_skill_03")
@@ -1111,7 +1161,19 @@ namespace AstralOath.Client.Tests
             if (captureTarget && interruptAt == Phase.None && (sample.EndsWith("-s3", StringComparison.Ordinal) || expectedCutins?.Length > 0))
                 File.WriteAllBytes(Path.Combine(captureDirectory, sample + "-restored.png"), RenderFrame(stage, null, visualTargets).Composite);
             Assert.That(cinematicVisible, Is.False, sample + " left the gameplay HUD hidden");
-            Assert.That(!effects || effects.childCount == 0, Is.True, sample + " left effect objects in the scene");
+            string remainingEffects = effects
+                ? string.Join(" | ", effects.Cast<Transform>().Select(child => child.name + " [" + child.childCount + " children]"))
+                : "<released root>";
+            string activeEffects = playback == null ? "<disposed>" : string.Join(" | ",
+                ((IEnumerable)PresentationType.GetField("active", PrivateInstance).GetValue(playback)).Cast<object>()
+                    .Select(item => "Until=" + item.GetType().GetField("Item1").GetValue(item) +
+                        ", Afterglow=" + item.GetType().GetField("Item4").GetValue(item)));
+            object currentStageTime = playback == null ? null : PresentationType.GetProperty("StageTime").GetValue(playback);
+            object currentFullDuration = playback == null ? null : PresentationType.GetProperty("FullDuration", PrivateInstance).GetValue(playback);
+            Assert.That(!effects || effects.childCount == 0, Is.True,
+                sample + " left effect objects in the scene. Remaining=" + remainingEffects +
+                "; StageTime=" + currentStageTime + "; FullDuration=" + currentFullDuration +
+                "; StartFullDuration=" + fullDuration + "; active=" + activeEffects);
             Assert.That(visualMeshes.All(mesh => !mesh), Is.True, sample + " leaked a transient mesh");
             Assert.That(visualTargets.All(texture => !texture), Is.True, sample + " leaked a post-effect render target");
 

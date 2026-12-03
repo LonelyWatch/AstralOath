@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/mercedes_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/mercedes_m.atlas",
+  "pages": [
+    {
+      "name": "mercedes_m.sct",
+      "address": "characterlab/source/model/mercedes_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

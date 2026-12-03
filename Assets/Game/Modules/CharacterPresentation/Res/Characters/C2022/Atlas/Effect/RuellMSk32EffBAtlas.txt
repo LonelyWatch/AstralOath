@@ -1,0 +1,202 @@
+
+ruell_m_sk3_2eff_b.sct
+size: 1151,487
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_2
+  rotate: false
+  xy: 519, 99
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 519, 209
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 519, 305
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+bf_1_1
+  rotate: false
+  xy: 1045, 227
+  size: 66, 69
+  orig: 66, 69
+  offset: 0, 0
+  index: -1
+bf_1_2
+  rotate: true
+  xy: 966, 328
+  size: 63, 77
+  orig: 63, 77
+  offset: 0, 0
+  index: -1
+bf_trail_1
+  rotate: false
+  xy: 878, 458
+  size: 40, 27
+  orig: 40, 27
+  offset: 0, 0
+  index: -1
+bf_trail_2
+  rotate: true
+  xy: 461, 436
+  size: 38, 52
+  orig: 38, 52
+  offset: 0, 0
+  index: -1
+bf_trail_3
+  rotate: true
+  xy: 967, 393
+  size: 67, 72
+  orig: 67, 72
+  offset: 0, 0
+  index: -1
+bf_trail_4
+  rotate: true
+  xy: 867, 328
+  size: 67, 97
+  orig: 67, 97
+  offset: 0, 0
+  index: -1
+bf_trail_5
+  rotate: true
+  xy: 878, 397
+  size: 59, 87
+  orig: 59, 87
+  offset: 0, 0
+  index: -1
+bf_trail_6
+  rotate: true
+  xy: 920, 458
+  size: 20, 43
+  orig: 20, 43
+  offset: 0, 0
+  index: -1
+bfp_1
+  rotate: false
+  xy: 1038, 77
+  size: 73, 148
+  orig: 73, 148
+  offset: 0, 0
+  index: -1
+bg_b
+  rotate: false
+  xy: 2, 2
+  size: 515, 238
+  orig: 515, 238
+  offset: 0, 0
+  index: -1
+bg_f1
+  rotate: false
+  xy: 2, 242
+  size: 515, 95
+  orig: 515, 95
+  offset: 0, 0
+  index: -1
+bg_f2
+  rotate: false
+  xy: 519, 2
+  size: 515, 95
+  orig: 515, 95
+  offset: 0, 0
+  index: -1
+bg_f3
+  rotate: false
+  xy: 2, 339
+  size: 515, 95
+  orig: 515, 95
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 867, 99
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+grass_1
+  rotate: false
+  xy: 519, 399
+  size: 191, 76
+  orig: 191, 76
+  offset: 0, 0
+  index: -1
+grass_2
+  rotate: false
+  xy: 712, 399
+  size: 164, 76
+  orig: 164, 76
+  offset: 0, 0
+  index: -1
+grass_3
+  rotate: false
+  xy: 867, 270
+  size: 176, 56
+  orig: 176, 56
+  offset: 0, 0
+  index: -1
+grass_4
+  rotate: false
+  xy: 2, 436
+  size: 164, 49
+  orig: 164, 49
+  offset: 0, 0
+  index: -1
+leaf_1
+  rotate: true
+  xy: 1036, 2
+  size: 73, 106
+  orig: 73, 106
+  offset: 0, 0
+  index: -1
+leaf_2
+  rotate: true
+  xy: 168, 436
+  size: 39, 117
+  orig: 39, 117
+  offset: 0, 0
+  index: -1
+light_tr
+  rotate: true
+  xy: 1045, 373
+  size: 59, 63
+  orig: 59, 63
+  offset: 0, 0
+  index: -1
+petal_1
+  rotate: true
+  xy: 287, 436
+  size: 47, 85
+  orig: 47, 85
+  offset: 0, 0
+  index: -1
+petal_2
+  rotate: false
+  xy: 1045, 298
+  size: 51, 73
+  orig: 51, 73
+  offset: 0, 0
+  index: -1
+petal_3
+  rotate: true
+  xy: 374, 436
+  size: 47, 85
+  orig: 47, 85
+  offset: 0, 0
+  index: -1
+petal_4
+  rotate: false
+  xy: 1098, 298
+  size: 51, 73
+  orig: 51, 73
+  offset: 0, 0
+  index: -1

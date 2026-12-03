@@ -1,0 +1,438 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1086
+  m_EditorClassIdentifier:
+  heroId: c1086
+  label: "卡瓦娜"
+  skin: default
+  model:
+    source: characterlab/source/model/kawana.scsp
+    document: {fileID: 4900000, guid: f0b68eeffc613ad4f9b3fe05cd5e599f, type: 3}
+    atlas: {fileID: 4900000, guid: 6a8322e8f1a513f44b458a22dca595fb, type: 3}
+    pageNames:
+    - kawana.sct
+    pages:
+    - {fileID: 2800000, guid: 5be6294891b8f7242842a9a1cdd6ae8c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 57a71a24ec5f9214ca47fcb1c6fd1397, type: 3}
+  - {fileID: 4900000, guid: e100a70db412c224bb0cb739664c8838, type: 3}
+  - {fileID: 4900000, guid: e507b38d7ae38d845bda26466f09111a, type: 3}
+  skillAssets:
+  - source: camera/kawana_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 9f1dd94500fef524485940d450b98f14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kawana_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: ed41f1f451d30fd4cb6a09260128b98a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kawana_sk3_1eff_cm.scsp
+    document: {fileID: 4900000, guid: bf0fe03de55462748a52e98a6af246dc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kawana_sk3_2eff_cm.scsp
+    document: {fileID: 4900000, guid: c4b09616ad11c6343914b586b41c9dc6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1086_3.webp
+    document: {fileID: 4900000, guid: 4cb4a778482447d44863d0fc17adfa63, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 03de8a5c646035e4c9f8f1d23aca6683, type: 3}
+    - {fileID: 2800000, guid: 759d2d1fa111fb64497d0128254b5f58, type: 3}
+    - {fileID: 2800000, guid: d49054f5fdaabe44a9fa42a22edba672, type: 3}
+    - {fileID: 2800000, guid: 314bb7dfad8cc3045a6f2d7842220b68, type: 3}
+    - {fileID: 2800000, guid: f2969dc7967dbf44f8c549407ca80af7, type: 3}
+    - {fileID: 2800000, guid: 8c9b83585332e2b44b723fca68f9442b, type: 3}
+    - {fileID: 2800000, guid: e5122a43dcf85ab4e9628e910b6ebdf4, type: 3}
+    - {fileID: 2800000, guid: eb5b683ca0466ca479274c9429ee800d, type: 3}
+    - {fileID: 2800000, guid: 1eda1229066d7d441ae4065a2c1eec48, type: 3}
+    - {fileID: 2800000, guid: 16796e93de70f574dbf1a5c06f22b67a, type: 3}
+    - {fileID: 2800000, guid: 90c75d2081edab64ab41546d13050784, type: 3}
+    - {fileID: 2800000, guid: 48dc9c895b820ac4a823d06d7c8a49de, type: 3}
+    - {fileID: 2800000, guid: 6ad1704b45023a94fafe2505810447f0, type: 3}
+    - {fileID: 2800000, guid: 0f6876e95393021419743dc4108de162, type: 3}
+    - {fileID: 2800000, guid: 07d3b639a72c09d4e809caff731726e6, type: 3}
+    - {fileID: 2800000, guid: fb23b5a9b8c3f1f40b7bc961af1f2948, type: 3}
+    - {fileID: 2800000, guid: d3d2e2bc56d8d20498c51191c97d8b71, type: 3}
+    - {fileID: 2800000, guid: 4c778a0069be961439d5585240c2ddc3, type: 3}
+    - {fileID: 2800000, guid: d53b21653c07abe41a87831ab36795a6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: a2c7692133db621478707dbf6c7e3216, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_b_idle_readyeff.scsp
+    document: {fileID: 4900000, guid: a8edc9a14cb34e54d8ee500e5f1b3ac2, type: 3}
+    atlas: {fileID: 4900000, guid: d0328d431cdcce445b4d365cd7f7c328, type: 3}
+    pageNames:
+    - kawana_b_idle_readyeff.sct
+    pages:
+    - {fileID: 2800000, guid: bf321c3deefc8e24dbebe827df7f5efc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: 10d0958e2e2fb7e4eb0d0df483abea1e, type: 3}
+    atlas: {fileID: 4900000, guid: cdc35e062231b7c4f9d361fcc5b66174, type: 3}
+    pageNames:
+    - kawana_sk1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 76a4143e47c073d4b8b3f241c213f1fd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk1eff_b2.scsp
+    document: {fileID: 4900000, guid: 08f03b5f37169cc408fe6cdfe5ef2c6e, type: 3}
+    atlas: {fileID: 4900000, guid: 742cccbecb299694591aeb1a42f66c07, type: 3}
+    pageNames:
+    - kawana_sk1eff_b2.sct
+    pages:
+    - {fileID: 2800000, guid: d330546d6ad4219409e6327517aa663e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk1eff_f.scsp
+    document: {fileID: 4900000, guid: 27baa1ca585849c41929b328dea77862, type: 3}
+    atlas: {fileID: 4900000, guid: f90345a154fe51948a3dc8cf2faeb0f3, type: 3}
+    pageNames:
+    - kawana_sk1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: b25fd83c17974b34083bb6d595674033, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk2eff_self_b.scsp
+    document: {fileID: 4900000, guid: b4535add72a062549a2ca4946fcc3b53, type: 3}
+    atlas: {fileID: 4900000, guid: 9028b38a5daf8744baa600a6b62cf82d, type: 3}
+    pageNames:
+    - kawana_sk2eff_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7dcedfccffffbe04c98443e00669d4c0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk2eff_self_f.scsp
+    document: {fileID: 4900000, guid: a8de1905e07065e4f8cac082c46b6009, type: 3}
+    atlas: {fileID: 4900000, guid: e05321edd90ccef418ceb9903d911c3a, type: 3}
+    pageNames:
+    - kawana_sk2eff_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: 7c5794b9474af5e4d992682d2fa72963, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk2eff_target_b.scsp
+    document: {fileID: 4900000, guid: c677e9058ca12584c979743775de0672, type: 3}
+    atlas: {fileID: 4900000, guid: e26c624f61e11f74f816ddd5214e2dd9, type: 3}
+    pageNames:
+    - kawana_sk2eff_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: d61c33eec57f8884088629550f67a2b3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk2eff_target_b2.scsp
+    document: {fileID: 4900000, guid: 3919fc585708d10428f94a12de129a1f, type: 3}
+    atlas: {fileID: 4900000, guid: e4a825e3820f083428bb746b918328c4, type: 3}
+    pageNames:
+    - kawana_sk2eff_target_b2.sct
+    pages:
+    - {fileID: 2800000, guid: 36a61ab47b53da44f84a512c5da45e43, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk2eff_target_f.scsp
+    document: {fileID: 4900000, guid: a0d6f77a099e80d44b6d8f7d21804d9e, type: 3}
+    atlas: {fileID: 4900000, guid: 6b012761884f005438fc833e57881dbe, type: 3}
+    pageNames:
+    - kawana_sk2eff_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: da1a2349c94577f4e8914e5ea52ff30f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk2eff_target_f2.scsp
+    document: {fileID: 4900000, guid: 9daa3f04b51005845b64bbf960dcf3f5, type: 3}
+    atlas: {fileID: 4900000, guid: 555c47aff1c9b5744a9c16d2b5c30cdc, type: 3}
+    pageNames:
+    - kawana_sk2eff_target_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 3f7aa073f7987f345b8e5be63a62801e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk3_1eff_self_b.scsp
+    document: {fileID: 4900000, guid: 867fb7930f265ad48abea37e31eea1c4, type: 3}
+    atlas: {fileID: 4900000, guid: 869926d2701884e4fad3ada16e6d09ed, type: 3}
+    pageNames:
+    - kawana_sk3_1eff_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 9db2cf190a902c54eafe7fe08338ed35, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk3_1eff_self_f.scsp
+    document: {fileID: 4900000, guid: 761699e8ef09bfa45802663340ed752a, type: 3}
+    atlas: {fileID: 4900000, guid: 392e6527a6f9b2843b609e0d5687a201, type: 3}
+    pageNames:
+    - kawana_sk3_1eff_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: 39c38689d3d26844a8d789f97f4de877, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk3_2eff_self_b.scsp
+    document: {fileID: 4900000, guid: 68aab67b4cb056d4593618484cef81cb, type: 3}
+    atlas: {fileID: 4900000, guid: de9724f9e53bccd4fa00086c535845de, type: 3}
+    pageNames:
+    - kawana_sk3_2eff_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 2f69680d4e98c5e4cbc1855b573b988c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk3_2eff_self_f.scsp
+    document: {fileID: 4900000, guid: 4f6a4c4dcbd8d7a4991d768f96bd4f37, type: 3}
+    atlas: {fileID: 4900000, guid: 686ecf149aed9214695cf4e3516a8e4c, type: 3}
+    pageNames:
+    - kawana_sk3_2eff_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: 0bec13f92eac2f94bab4971ed512f938, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk3eff_target_b.scsp
+    document: {fileID: 4900000, guid: f913fda66448229419675247f5729cd3, type: 3}
+    atlas: {fileID: 4900000, guid: c726d27e0b9319541933aaf885e93904, type: 3}
+    pageNames:
+    - kawana_sk3eff_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: f67973dc016185243a83c569d33b8fc0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_sk3eff_target_f.scsp
+    document: {fileID: 4900000, guid: a8be7cb075333954d88bc09a5b473015, type: 3}
+    atlas: {fileID: 4900000, guid: 9bf1b723fc7348640bea4fa8e2ba3101, type: 3}
+    pageNames:
+    - kawana_sk3eff_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 1fb0ea5548135ef49bcf7bc90a14dceb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kawana_skill_01.cfx
+    document: {fileID: 4900000, guid: 23313a7ff009f3747bb77eb14ce888ff, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_skill_02_self.cfx
+    document: {fileID: 4900000, guid: 6175ba69b8a880344b5cb17155aa52e0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_skill_02_target.cfx
+    document: {fileID: 4900000, guid: 526ad1008966e81498c2a066b9f352c9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_skill_03_01.cfx
+    document: {fileID: 4900000, guid: d391c84f9ceec514b9a6e3dcd905ba62, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 3881c5947a49ecc4f9000149357b2d90, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_skill_03_pati.particle
+    document: {fileID: 4900000, guid: 177f7dddb0c75504ba3edea85ae6f205, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kawana_skill_03_target.cfx
+    document: {fileID: 4900000, guid: 2895b437da026ab4e8ece69d17760053, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/kawana.timeline
+    document: {fileID: 4900000, guid: 8bc3018b12a40eb4facd91b8e2122038, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 2b781d06d19156e990d5366785955f49, type: 3}
+  - {fileID: 21300000, guid: 1d48ee2cc6bc538cb490fa584ce534e9, type: 3}
+  - {fileID: 21300000, guid: 3a8781c271f85269b8b52a0a5af94e71, type: 3}
+  - {fileID: 21300000, guid: e95c9bb734095ac693783069866d6b34, type: 3}
+  - {fileID: 21300000, guid: 02ca1423e4765ed48fec0803244ca6df, type: 3}

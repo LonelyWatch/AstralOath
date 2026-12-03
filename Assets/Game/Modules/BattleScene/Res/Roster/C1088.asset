@@ -1,0 +1,650 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1088
+  m_EditorClassIdentifier:
+  heroId: c1088
+  label: "薇薇安"
+  skin: default
+  model:
+    source: characterlab/source/model/vivian.scsp
+    document: {fileID: 4900000, guid: 8529d35e1b172da4ca8b578015068b30, type: 3}
+    atlas: {fileID: 4900000, guid: 54fb3913c28269d4d89a9a9c4c1d27bc, type: 3}
+    pageNames:
+    - vivian.sct
+    pages:
+    - {fileID: 2800000, guid: b97434c320e02104d80f6c7ab036f9b0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e982b63b54f53074294951085bd67590, type: 3}
+  - {fileID: 4900000, guid: 555769214753a97408926aaeed5c9bb7, type: 3}
+  - {fileID: 4900000, guid: 22ba6d652e9203243842c5b35bad7053, type: 3}
+  skillAssets:
+  - source: camera/vivian_cm_sk1.scsp
+    document: {fileID: 4900000, guid: bbc78c0514e0c6346b45c70fde7edcea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/vivian_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 5c6a2aefa3bc703499e72de048e7c550, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/vivian_cm_sk3.scsp
+    document: {fileID: 4900000, guid: d955e05b5688bc44a9aa9b26a5559a16, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1088_3.webp
+    document: {fileID: 4900000, guid: de7023c59ea14b5458ba36a79dd2bfa0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 4adefe5c763480a4ca3910be7bef2281, type: 3}
+    - {fileID: 2800000, guid: 8caec873e3b524f408ffa5aba9d2d44b, type: 3}
+    - {fileID: 2800000, guid: b9d966b8c870e4942bbcdb343444bffa, type: 3}
+    - {fileID: 2800000, guid: 49551e47478c8934eb781888cd0017dc, type: 3}
+    - {fileID: 2800000, guid: 194578f64ae72114ca678ad0055a32b5, type: 3}
+    - {fileID: 2800000, guid: afa6c834659d91641b5f655b6bcdd356, type: 3}
+    - {fileID: 2800000, guid: 5c8969e60dc95e444aac7c66ab679add, type: 3}
+    - {fileID: 2800000, guid: 00af6fa5d162e454184319924e14bc6e, type: 3}
+    - {fileID: 2800000, guid: edd352ab96c5b6041a8fa03609a5f451, type: 3}
+    - {fileID: 2800000, guid: b8f063ded2129c54b834b524e462e1b9, type: 3}
+    - {fileID: 2800000, guid: 0bec471ec66cd564888bdaf394f6c159, type: 3}
+    - {fileID: 2800000, guid: 95b9d396c3df2b64a8936d865c87929a, type: 3}
+    - {fileID: 2800000, guid: 7028bfe9f1989ed419ce4212f251a0e0, type: 3}
+    - {fileID: 2800000, guid: 230c54bbcea273345a0d9552a2f4e5df, type: 3}
+    - {fileID: 2800000, guid: 13c8a632e5a30024c98092e816e5521b, type: 3}
+    - {fileID: 2800000, guid: e3911d973add4f34a8176496e7984479, type: 3}
+    - {fileID: 2800000, guid: c93bfa995140d084e8423872a1cf02e2, type: 3}
+    - {fileID: 2800000, guid: 72af3e6b86413754da9baf07cd451c13, type: 3}
+    - {fileID: 2800000, guid: a25d83ad82ba90d4b84fef68e9a016df, type: 3}
+    - {fileID: 2800000, guid: 71f7cd8e9f0cc8a489667179ef6bf75e, type: 3}
+    - {fileID: 2800000, guid: 8d42ddb6e1bc8f64da6d09b5b4ca28fe, type: 3}
+    - {fileID: 2800000, guid: 535c02fddc6a27f47ae13b08506e00d1, type: 3}
+    - {fileID: 2800000, guid: 5baf5d53075a6fa43835315169b05efd, type: 3}
+    - {fileID: 2800000, guid: 24ed57b4ff8bbe941b5a369c795e3877, type: 3}
+    - {fileID: 2800000, guid: ef12279155be4d54c9065e73cd9f4265, type: 3}
+    - {fileID: 2800000, guid: b1001936f1a64c243b0c167da81cf813, type: 3}
+    - {fileID: 2800000, guid: 15893e089ab6d954dbb01014652c8f07, type: 3}
+    - {fileID: 2800000, guid: 31664c10231d8004f997f723402285ff, type: 3}
+    - {fileID: 2800000, guid: eb712273b390b314d8409ba565d05b00, type: 3}
+    - {fileID: 2800000, guid: 93cff1bfa52c96a4bae8c70366878934, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_bi.cfx
+    document: {fileID: 4900000, guid: 3df2d6eb398468b498090b27ba934792, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_br.cfx
+    document: {fileID: 4900000, guid: c96c04d98a82d2341bc6fbefca0f2be7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_pat_sk2.particle
+    document: {fileID: 4900000, guid: ae53124e7345a3148927a60287dec199, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_pat_sk3.particle
+    document: {fileID: 4900000, guid: 8fc914c8a386c4f448d1e595f3c7bc93, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk1_self.cfx
+    document: {fileID: 4900000, guid: 38b005dc4f06d6a4786649e47ac6297f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk1_target.cfx
+    document: {fileID: 4900000, guid: 81de273919d3be94586c41e3e3b1e814, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk2_self.cfx
+    document: {fileID: 4900000, guid: db0ff297bf0090f4cbc086ec64911350, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk2_target.cfx
+    document: {fileID: 4900000, guid: 2b42f53def25160498a147e39e8e1e06, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk3_ph2.cfx
+    document: {fileID: 4900000, guid: 5c94ae75cf770b44eafce300fffd3bbb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk3_ph3.cfx
+    document: {fileID: 4900000, guid: f3d01cedb0bc4114f85bc6ef86995b0b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_sk3_self.cfx
+    document: {fileID: 4900000, guid: 727a978dcd4f7a646925fe4cce307812, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/vivian_skeff_bi.scsp
+    document: {fileID: 4900000, guid: 89bf3ecc8717a744caf4aee13fd89606, type: 3}
+    atlas: {fileID: 4900000, guid: e314317fd55575f45a39a4ec5db5ec90, type: 3}
+    pageNames:
+    - vivian_skeff_bi.sct
+    pages:
+    - {fileID: 2800000, guid: 1ae5bee332c45b64cbe86c1b9fc7a4d9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_br.scsp
+    document: {fileID: 4900000, guid: 4fa48e4f05536cb47a00f2a518c3b954, type: 3}
+    atlas: {fileID: 4900000, guid: a53be560f84c04a48a070313e5f880db, type: 3}
+    pageNames:
+    - vivian_skeff_br.sct
+    pages:
+    - {fileID: 2800000, guid: 5af5e73ae185a4d4489a71351be30b45, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_1_1.scsp
+    document: {fileID: 4900000, guid: 69cc7c330220c344da5e560c15d555c4, type: 3}
+    atlas: {fileID: 4900000, guid: 8a41014f33296204a93df8045124cba8, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_1_1.sct
+    pages:
+    - {fileID: 2800000, guid: 010893aee54b79148a6e4a4c1024afe2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_1_2_1_1.scsp
+    document: {fileID: 4900000, guid: db48a209be989cb4c89695297c8b4f74, type: 3}
+    atlas: {fileID: 4900000, guid: f85e018315601b04b913875f4d9c4d9b, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_1_2_1_1.sct
+    pages:
+    - {fileID: 2800000, guid: 2ec146bbe1b86b745b43da1327c6b5cf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_1_2_1_2.scsp
+    document: {fileID: 4900000, guid: 5240e1303666011439136f2bc9d00526, type: 3}
+    atlas: {fileID: 4900000, guid: 8445f904852ae174b8c844d466fc63da, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_1_2_1_2.sct
+    pages:
+    - {fileID: 2800000, guid: eb642979f118eaf4388e6a7b3302171f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_1_2_2.scsp
+    document: {fileID: 4900000, guid: 36b59cd68c9e3eb4193aacba313ac9f6, type: 3}
+    atlas: {fileID: 4900000, guid: 00b91826e77b7db4ca376d4be539f0d0, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_1_2_2.sct
+    pages:
+    - {fileID: 2800000, guid: 4ee0a5676cc54be43ba6b36bfaf6804d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_2.scsp
+    document: {fileID: 4900000, guid: c563912aa69caf140ad0f6a14a22f140, type: 3}
+    atlas: {fileID: 4900000, guid: b628576d5d6317142b79b0df91b6c71f, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_2.sct
+    pages:
+    - {fileID: 2800000, guid: 9975085ddad71a2418a500f8b0936278, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_3.scsp
+    document: {fileID: 4900000, guid: 0257b9e74f7e15146bf1d7ec5309233e, type: 3}
+    atlas: {fileID: 4900000, guid: 5a3504fc210d8264fa56ab71db1d1515, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_3.sct
+    pages:
+    - {fileID: 2800000, guid: 959cacad86cafb5449c238eea8afc6a9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: 3ed9df00a69198640ae33df5c7a2f066, type: 3}
+    atlas: {fileID: 4900000, guid: ac232ba8a13f2ff4a8e7a96c12568f7d, type: 3}
+    pageNames:
+    - vivian_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 03460b70cac971e458901cb614b97383, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_b.scsp
+    document: {fileID: 4900000, guid: d1b10e07f09001142bc72551b5ed5a2f, type: 3}
+    atlas: {fileID: 4900000, guid: 1691885dc3be660469fb1ff8a561f9b5, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_b.sct
+    pages:
+    - {fileID: 2800000, guid: dc5415813b3a93c468b65d283c9a782f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_1_1.scsp
+    document: {fileID: 4900000, guid: e02ce24fa105d1b47a5a5d8878fe4698, type: 3}
+    atlas: {fileID: 4900000, guid: d4c65316fbf9dae42995f1597eff037f, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_1_1.sct
+    pages:
+    - {fileID: 2800000, guid: f0c83c980bd25cf40975c53438ebbe9f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_1_2.scsp
+    document: {fileID: 4900000, guid: 2fb939231c38dfb4eaa1b05b80032e72, type: 3}
+    atlas: {fileID: 4900000, guid: d7156473fbd951c4c9652a307a595902, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_1_2.sct
+    pages:
+    - {fileID: 2800000, guid: 5a958a0f7bd0aae439f3974a4770137e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_2.scsp
+    document: {fileID: 4900000, guid: b49698aea5f72474e85c7d9d29d0e791, type: 3}
+    atlas: {fileID: 4900000, guid: 28caf5846914f6f47ac491ee9c3a13af, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_2.sct
+    pages:
+    - {fileID: 2800000, guid: ed26648cec67aeb47847d674f4474fcc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_3_1.scsp
+    document: {fileID: 4900000, guid: 0fe68e180ae617240b9c766563251f22, type: 3}
+    atlas: {fileID: 4900000, guid: 69bf64c85768a7b42a3945ed46ab6347, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_3_1.sct
+    pages:
+    - {fileID: 2800000, guid: 9a7e86447f413c145b7aca248f9a6107, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_3_2_1.scsp
+    document: {fileID: 4900000, guid: b646b8e963e923d489a7c218b300689c, type: 3}
+    atlas: {fileID: 4900000, guid: 8bb0a9ed56c34cd4aa1d7c486725b654, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_3_2_1.sct
+    pages:
+    - {fileID: 2800000, guid: fb79d7f799bbc7741929e1ec36ea4015, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_3_2_2.scsp
+    document: {fileID: 4900000, guid: ae4a37684a41f724ab0a28b46fcedd7a, type: 3}
+    atlas: {fileID: 4900000, guid: eb3991bd4d723fe4bb202aba38389d99, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_3_2_2.sct
+    pages:
+    - {fileID: 2800000, guid: 82c783ab1ce46cf41bd8395d3824904b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_1_f_3_3.scsp
+    document: {fileID: 4900000, guid: b67c05fec45def54b9f7120b3c2edcb1, type: 3}
+    atlas: {fileID: 4900000, guid: 848b65238ef8e9b4a829681bf69424dd, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_1_f_3_3.sct
+    pages:
+    - {fileID: 2800000, guid: 9bcc00c7251c08a418da6a642d0f70d1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_2_b.scsp
+    document: {fileID: 4900000, guid: 306b6f43531fd464fabd9e643281dcb6, type: 3}
+    atlas: {fileID: 4900000, guid: 089f8e8e9411dc04990aa64b0098ce15, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_2_b.sct
+    pages:
+    - {fileID: 2800000, guid: 3173133c647d51846a6587154cd28938, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_2_f_1_1.scsp
+    document: {fileID: 4900000, guid: 8b8ab600be3b78b48ba962f51f7a5759, type: 3}
+    atlas: {fileID: 4900000, guid: 8c6ac1f61b72e1c4b8b98a834b329159, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_2_f_1_1.sct
+    pages:
+    - {fileID: 2800000, guid: 5aebfcded3c9b3c4780baae7765c4ed6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_2_f_1_2.scsp
+    document: {fileID: 4900000, guid: 3f1394ed3f9dcc54dbf807ac1c3cf43f, type: 3}
+    atlas: {fileID: 4900000, guid: b9fe9c07a22a9ed47a9e10dfa022b045, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_2_f_1_2.sct
+    pages:
+    - {fileID: 2800000, guid: e91ca174ff6fcbd43a534e44667312f2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_2_f_2.scsp
+    document: {fileID: 4900000, guid: 9a8319989b1da8d458b6eea085673747, type: 3}
+    atlas: {fileID: 4900000, guid: 7352aed496e8162408868f122faa1991, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_2_f_2.sct
+    pages:
+    - {fileID: 2800000, guid: 0d18e5fb21a9f424480dd176a7d116a7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_2_m_1.scsp
+    document: {fileID: 4900000, guid: a087d90896e1f5c458575a6d09d0cab5, type: 3}
+    atlas: {fileID: 4900000, guid: 82a6c8fee874eed418cf8f73bb3995c0, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_2_m_1.sct
+    pages:
+    - {fileID: 2800000, guid: 07440160f9223ce4d8591d4fb9e779d2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_2_m_2.scsp
+    document: {fileID: 4900000, guid: 7969374f4c88974479b80b858c48b157, type: 3}
+    atlas: {fileID: 4900000, guid: 2985261429dbe8a4087b101d401e99e3, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_2_m_2.sct
+    pages:
+    - {fileID: 2800000, guid: 3fcdc863d2696954690ecc8353ff2116, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_mask.scsp
+    document: {fileID: 4900000, guid: 98a0948eacb345f48b9558cf02f91af3, type: 3}
+    atlas: {fileID: 4900000, guid: 2b78fbe21777dd44b9963843b90bfa11, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_mask.sct
+    pages:
+    - {fileID: 2800000, guid: 0c679628f8866eb409af6ba53aad9776, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk2_self.scsp
+    document: {fileID: 4900000, guid: 749923ecc8d1da643927d95e78e46a93, type: 3}
+    atlas: {fileID: 4900000, guid: ee20584c395f7ad42a242fdd168e625c, type: 3}
+    pageNames:
+    - vivian_skeff_sk2_self.sct
+    pages:
+    - {fileID: 2800000, guid: f3cd2ceb8e9bd0e4d8034dde318073a1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk3_ph2_1.scsp
+    document: {fileID: 4900000, guid: b88ae67fae321de409127fb8ba3a4c86, type: 3}
+    atlas: {fileID: 4900000, guid: 7cf378e6c01e83041b7e9c68f7a01afd, type: 3}
+    pageNames:
+    - vivian_skeff_sk3_ph2_1.sct
+    pages:
+    - {fileID: 2800000, guid: 0ebb1fed31a3cee43b1cb601d72d5b42, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk3_ph2_2.scsp
+    document: {fileID: 4900000, guid: 975a98c73909d5c44927f66bded03ed5, type: 3}
+    atlas: {fileID: 4900000, guid: 20e58cdea13e8e944b368ecbccb839c8, type: 3}
+    pageNames:
+    - vivian_skeff_sk3_ph2_2.sct
+    pages:
+    - {fileID: 2800000, guid: 9fe9119c1524edc4084acc4ece61fc90, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk3_ph3_b.scsp
+    document: {fileID: 4900000, guid: 7baac13940ce00d458429df7f3dcf9e8, type: 3}
+    atlas: {fileID: 4900000, guid: 1deb91aac642c4743b04dbbdf952d8a6, type: 3}
+    pageNames:
+    - vivian_skeff_sk3_ph3_b.sct
+    pages:
+    - {fileID: 2800000, guid: 8e07be2c507f77345a80e40886e4c924, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk3_ph3_f_1.scsp
+    document: {fileID: 4900000, guid: fe5067cea2a3c8b4884c0e786c8bf5e1, type: 3}
+    atlas: {fileID: 4900000, guid: 7bae9fc2cb9a6bd48b88b6984c656019, type: 3}
+    pageNames:
+    - vivian_skeff_sk3_ph3_f_1.sct
+    pages:
+    - {fileID: 2800000, guid: d25890fb4202739439199d467c24eac5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk3_ph3_f_2.scsp
+    document: {fileID: 4900000, guid: 98094ce147df9004a9144f1f445d1419, type: 3}
+    atlas: {fileID: 4900000, guid: cb5c923c4ad2e32458f66bfedd8a7007, type: 3}
+    pageNames:
+    - vivian_skeff_sk3_ph3_f_2.sct
+    pages:
+    - {fileID: 2800000, guid: 7e1d29e9becbc7c4e8f5d1cc464bf677, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/vivian_skeff_sk3_self.scsp
+    document: {fileID: 4900000, guid: 94226e92644d9854093f307def251ff5, type: 3}
+    atlas: {fileID: 4900000, guid: e2e6a9622b7be4c4288ab5d75222f9f0, type: 3}
+    pageNames:
+    - vivian_skeff_sk3_self.sct
+    pages:
+    - {fileID: 2800000, guid: 1803204fb78277640bd785489218d75c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/vivian.timeline
+    document: {fileID: 4900000, guid: 8cacccaa8c1b15c42b24e7883dbf9077, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/crystal_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 9fafcbdda98f72943b850c7cd96f1e0b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 59de90ecd704c3f43b3a04e5909aea55, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 2fbceb23f90d56c8914436ad24d89b24, type: 3}
+  - {fileID: 21300000, guid: 6261376b5b4859eb89cd5a9ce3173dc8, type: 3}
+  - {fileID: 21300000, guid: bcb035be244c5bedbb40233d24382d15, type: 3}
+  - {fileID: 21300000, guid: 1b871ff146945a9b86bbaa0e5e3b10d9, type: 3}
+  - {fileID: 21300000, guid: cc27624ad10251a5a92ddf41adc036ec, type: 3}

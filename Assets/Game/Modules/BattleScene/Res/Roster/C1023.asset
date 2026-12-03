@@ -1,0 +1,492 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1023
+  m_EditorClassIdentifier:
+  heroId: c1023
+  label: "凯隆"
+  skin: default
+  model:
+    source: characterlab/source/model/kylon.scsp
+    document: {fileID: 4900000, guid: 947b17b7a81cbd74599630b880ca1b32, type: 3}
+    atlas: {fileID: 4900000, guid: d88d5d2326668ca43ba0eb3b5556ec87, type: 3}
+    pageNames:
+    - kylon.sct
+    pages:
+    - {fileID: 2800000, guid: 3e102699f9329a541bf7203b0e7180b8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e1d16a7d49d7eca4eb5cf6cbdc505ea3, type: 3}
+  - {fileID: 4900000, guid: 9cb7fff0b5dde5b4caa8f1365698063d, type: 3}
+  - {fileID: 4900000, guid: 5d7b1f57cb09a2549927cf3953e2b916, type: 3}
+  skillAssets:
+  - source: camera/kylon_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 9db5aa568ea109d49b4f6b56dd5e49e2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kylon_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: 7e54fa726bc2aa8419e5aed0571e6278, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kylon_sk3eff_cm.scsp
+    document: {fileID: 4900000, guid: 323f438c0f9f8ac429d855ec4aeabffe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1023_3.webp
+    document: {fileID: 4900000, guid: b3b43db61c3f21c46b2e3b84a1a7ef20, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: b2094b606a341b645ae50968e4447b88, type: 3}
+    - {fileID: 2800000, guid: e687f0573d10bf84c9ae304f470d3050, type: 3}
+    - {fileID: 2800000, guid: 4bce68a3a0877ca40bad6ba19a7b1e1f, type: 3}
+    - {fileID: 2800000, guid: b44180789f41d714b9948c59b9f7fe65, type: 3}
+    - {fileID: 2800000, guid: cd2cc829676c4b248979ee5088b00be6, type: 3}
+    - {fileID: 2800000, guid: 853b310f8b1ef0b4dad80f561e0ed36f, type: 3}
+    - {fileID: 2800000, guid: c080ee29f2905604aa1c9805bf821f3e, type: 3}
+    - {fileID: 2800000, guid: adef1d79cae7825448bd9aa2a0ff7146, type: 3}
+    - {fileID: 2800000, guid: 0f7b414c7755958469cf44bb94422a72, type: 3}
+    - {fileID: 2800000, guid: c7236cceb52347e4ea0000c717afa1d8, type: 3}
+    - {fileID: 2800000, guid: 572ed95b2272b3e41bdfc1f9f135f170, type: 3}
+    - {fileID: 2800000, guid: ccca12225ccf2a24da0d39b58c58949e, type: 3}
+    - {fileID: 2800000, guid: 3db8efe875e30b04dbdfb9411d05aed4, type: 3}
+    - {fileID: 2800000, guid: d4edccaea5025f842be2e500fdbe2b22, type: 3}
+    - {fileID: 2800000, guid: 4106b2c60c9551a40a4a711ec39a3b59, type: 3}
+    - {fileID: 2800000, guid: b54d2447a8dd79a468d718a8fcb5daba, type: 3}
+    - {fileID: 2800000, guid: eea43538e0b8ecb4ba0d180e9c3304cb, type: 3}
+    - {fileID: 2800000, guid: 3e3061d74206cfd4da933c69d9f895f6, type: 3}
+    - {fileID: 2800000, guid: 8cd1b1ca04372984ab85cd5681d75cb8, type: 3}
+    - {fileID: 2800000, guid: dca7b2780c772e347a9e88a3f4c4cde8, type: 3}
+    - {fileID: 2800000, guid: bde5865011d71304485dc274751b677e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_b_idle.cfx
+    document: {fileID: 4900000, guid: 26b9232eaff90034196b4188295dd85a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_b_idle_eff_b.scsp
+    document: {fileID: 4900000, guid: 85b7082c72fdf494a845e284b85fbc64, type: 3}
+    atlas: {fileID: 4900000, guid: 4187a01ff798d6140921a656b2b221cb, type: 3}
+    pageNames:
+    - kylon_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 3c5ad4b7f34c82d478700aa3c13e264c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_b_idle_eff_f.scsp
+    document: {fileID: 4900000, guid: 92d0a8efabe808045a1b18b04b90f388, type: 3}
+    atlas: {fileID: 4900000, guid: 8999663bb682cf242a8e707d25e62a55, type: 3}
+    pageNames:
+    - kylon_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 3c5ad4b7f34c82d478700aa3c13e264c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 10ecd2eae10cf2b468636f25102aa110, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_hit.cfx
+    document: {fileID: 4900000, guid: e86fb121bab13f94c877ab40e7558159, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_idle.cfx
+    document: {fileID: 4900000, guid: 8c45f3e29dbbb7846aeafa2976135ce5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_idle.particle
+    document: {fileID: 4900000, guid: 3f92a15fc8e3c354c8f7541dd2697c65, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_sk1eff_attach_self_b.scsp
+    document: {fileID: 4900000, guid: d07ad7c6f33566747b745565dd940d48, type: 3}
+    atlas: {fileID: 4900000, guid: b35e3bc83d4de464e880c8409e5a6c85, type: 3}
+    pageNames:
+    - kylon_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 3c5ad4b7f34c82d478700aa3c13e264c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk1eff_attach_self_f.scsp
+    document: {fileID: 4900000, guid: 73d66e1bc3011b24e9abccbf43a3fd02, type: 3}
+    atlas: {fileID: 4900000, guid: b7591e8424afc8c469a4bdeb0d6e6aaf, type: 3}
+    pageNames:
+    - kylon_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 3c5ad4b7f34c82d478700aa3c13e264c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk1eff_target_b.scsp
+    document: {fileID: 4900000, guid: 4ef96ac379c8b5b478e873c51970f691, type: 3}
+    atlas: {fileID: 4900000, guid: d0471d5a0e105034fb9c8f4d5a827884, type: 3}
+    pageNames:
+    - kylon_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 9ddbf69dfd83db34f95a13e8fe0b0ba8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk1eff_target_f.scsp
+    document: {fileID: 4900000, guid: cc8be672f26f52e47b60893f594a787a, type: 3}
+    atlas: {fileID: 4900000, guid: 66ba1e10f75d8a44b8b8f6b9de389b97, type: 3}
+    pageNames:
+    - kylon_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 9ddbf69dfd83db34f95a13e8fe0b0ba8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk1eff_unit_self_f.scsp
+    document: {fileID: 4900000, guid: 23c3486fa51e33343a44b9e814bb81a9, type: 3}
+    atlas: {fileID: 4900000, guid: 6b950eed60bdc5142b584a834f4b15e7, type: 3}
+    pageNames:
+    - kylon_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 3c5ad4b7f34c82d478700aa3c13e264c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk2eff_b.scsp
+    document: {fileID: 4900000, guid: 8d4d572e6ed036f4b880db6574f8f756, type: 3}
+    atlas: {fileID: 4900000, guid: a5c182f1d437cc44bbdcbcb19ae56e8c, type: 3}
+    pageNames:
+    - kylon_skill_02.sct
+    pages:
+    - {fileID: 2800000, guid: 44c980533f958a344acf6c07c8f444b4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk2eff_b2.scsp
+    document: {fileID: 4900000, guid: 5d4e5095545c0f54aa518ed93535bbc4, type: 3}
+    atlas: {fileID: 4900000, guid: 67fd802529b6e0c4680d4646cee72196, type: 3}
+    pageNames:
+    - kylon_skill_02.sct
+    pages:
+    - {fileID: 2800000, guid: 44c980533f958a344acf6c07c8f444b4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk2eff_bg.scsp
+    document: {fileID: 4900000, guid: 69278d995732060439c477fff49748c9, type: 3}
+    atlas: {fileID: 4900000, guid: 4031ade2cc1bf0c47ac3deb1c5874f11, type: 3}
+    pageNames:
+    - kylon_sk2eff_bg.sct
+    pages:
+    - {fileID: 2800000, guid: eaa1718149023794ab8ec108165e6182, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk2eff_f.scsp
+    document: {fileID: 4900000, guid: 5de93ef5aeb5d0c488af1cbcc930997c, type: 3}
+    atlas: {fileID: 4900000, guid: f30c33786d1f82e419192f2ee209ce79, type: 3}
+    pageNames:
+    - kylon_skill_02.sct
+    pages:
+    - {fileID: 2800000, guid: 44c980533f958a344acf6c07c8f444b4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk2eff_final.scsp
+    document: {fileID: 4900000, guid: a707653b753c74747aea4e661a365c27, type: 3}
+    atlas: {fileID: 4900000, guid: 5ff056285d2684f4b9383234efd40c5b, type: 3}
+    pageNames:
+    - kylon_sk2eff_final.sct
+    pages:
+    - {fileID: 2800000, guid: ed54b3f4ae7d2854ab3f4a3bc7e374d5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: e7cc53148f2d92c48a72d084567f340c, type: 3}
+    atlas: {fileID: 4900000, guid: d295a8ed08b29014b8065ac9adcd4d66, type: 3}
+    pageNames:
+    - kylon_skill_03_01.sct
+    pages:
+    - {fileID: 2800000, guid: d7dfe94e4addfef4aa62efd2a082819f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 85a7dd72cb40c004f8aa1b3e02134756, type: 3}
+    atlas: {fileID: 4900000, guid: 5baf5c8f1ed4f7844adeccd4ed59a711, type: 3}
+    pageNames:
+    - kylon_skill_03_01.sct
+    pages:
+    - {fileID: 2800000, guid: d7dfe94e4addfef4aa62efd2a082819f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 8e0a2610bd09bea47bc3b7e76d28ec3f, type: 3}
+    atlas: {fileID: 4900000, guid: 3223089e0fab21842b3170d68ad2e90f, type: 3}
+    pageNames:
+    - kylon_skill_03_02.sct
+    pages:
+    - {fileID: 2800000, guid: c6742547b62b0a743871f1654a480ced, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: 6a3bd5b776e15cb408cdf353b1344940, type: 3}
+    atlas: {fileID: 4900000, guid: e3dc0cfcaa625a443bdd487af33789a6, type: 3}
+    pageNames:
+    - kylon_skill_03_02.sct
+    pages:
+    - {fileID: 2800000, guid: c6742547b62b0a743871f1654a480ced, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_sk3_2eff_target.scsp
+    document: {fileID: 4900000, guid: 01f9e6582c7154c4095de744fe9a3daa, type: 3}
+    atlas: {fileID: 4900000, guid: 357f2e86d518d2e49a78370363be4774, type: 3}
+    pageNames:
+    - kylon_skill_03_02.sct
+    pages:
+    - {fileID: 2800000, guid: c6742547b62b0a743871f1654a480ced, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kylon_skill_01_attach_self.cfx
+    document: {fileID: 4900000, guid: 1c529f63627bac243966d90bdf9f170a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_01_target.cfx
+    document: {fileID: 4900000, guid: 1632734c6954b084ba45a6ca742661df, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_01_unit_self.cfx
+    document: {fileID: 4900000, guid: 6b77e379c8399504fb46a09a9c6f1ff8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_02.cfx
+    document: {fileID: 4900000, guid: b266b09a0547aef46aba6c0138a55b96, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_02_final.cfx
+    document: {fileID: 4900000, guid: a1c662f42e8c316478a36b45d009ec88, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: 1435c8e5e1d991f48930b742867e2bf3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_02_pati2.particle
+    document: {fileID: 4900000, guid: eeaa8cb851481204f992adbf27492416, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_02_pati3.particle
+    document: {fileID: 4900000, guid: 694cc18dafc9f3e4a8667b55fee20faa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_03_01.cfx
+    document: {fileID: 4900000, guid: 92c220f78c1701546a1deb9e82b5a7e5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_03_02_self.cfx
+    document: {fileID: 4900000, guid: 6df3adf6d26fe9949bdc77820137b3ca, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_03_02_target.cfx
+    document: {fileID: 4900000, guid: c26317a803eecf248af69548a9d65fc5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_03_hookup.cfx
+    document: {fileID: 4900000, guid: d406263c5535ac347be03f9e759fdada, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kylon_skill_03_hookup_pati1.particle
+    document: {fileID: 4900000, guid: 8ed709f28ee57b946a69c46417fc2d44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/kylon.timeline
+    document: {fileID: 4900000, guid: 728fb66d390de0a48a7617e06961a424, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/kylon_sk3eff_node.scsp
+    document: {fileID: 4900000, guid: ea745984859ce3849be07df286274617, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 81767517551454d7818b30b73d313c3d, type: 3}
+  - {fileID: 21300000, guid: 336643e815495990a5c287ec92bb6f1b, type: 3}
+  - {fileID: 21300000, guid: ddefe4d8d5d7571090651f3486d4f544, type: 3}
+  - {fileID: 21300000, guid: b4e8efb2fcc15f309d507d76cef76643, type: 3}
+  - {fileID: 21300000, guid: e4bc80d884945b2391b50ab81938eb6a, type: 3}

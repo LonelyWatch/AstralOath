@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using UnityEngine;
@@ -34,7 +35,8 @@ namespace AstralOath.Client.BattleScene
             if (mappings == null) throw new InvalidOperationException("Missing battle status icon mappings.");
             foreach (var mapping in mappings)
             {
-                if (!Enum.TryParse(mapping.kind, out BattleStatusKind kind) || !sprites.TryGetValue(mapping.asset, out var icon) ||
+                string source = SourceAssetKey.Resolve(Path.GetFileNameWithoutExtension(mapping.asset)) + Path.GetExtension(mapping.asset);
+                if (!Enum.TryParse(mapping.kind, out BattleStatusKind kind) || !sprites.TryGetValue(source, out var icon) ||
                     (mapping.group != "Buff" && mapping.group != "Debuff" && mapping.group != "Unique"))
                     throw new InvalidOperationException("Invalid battle status icon mapping: " + mapping.kind);
                 entries.Add(kind, new Entry(icon, mapping.group == "Buff"));

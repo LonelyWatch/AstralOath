@@ -11,612 +11,623 @@
     {
       "kind": "AttackUp",
       "group": "Buff",
-      "asset": "stic_att_up.png"
+      "asset": "SticAttUp.png"
     },
     {
       "kind": "DefenseUp",
       "group": "Buff",
-      "asset": "stic_def_up.png"
+      "asset": "SticDefUp.png"
     },
     {
       "kind": "Immunity",
       "group": "Buff",
-      "asset": "stic_debuf_impossible.png"
+      "asset": "SticDebufImpossible.png"
     },
     {
       "kind": "Barrier",
       "group": "Buff",
-      "asset": "stic_protect.png"
+      "asset": "SticProtect.png"
     },
     {
       "kind": "Stun",
       "group": "Debuff",
-      "asset": "stic_stun.png"
+      "asset": "SticStun.png"
     },
     {
       "kind": "Counter",
       "group": "Buff",
-      "asset": "stic_counter.png"
+      "asset": "SticCounter.png"
     },
     {
       "kind": "SpeedUp",
       "group": "Buff",
-      "asset": "stic_speed_up.png"
+      "asset": "SticSpeedUp.png"
     },
     {
       "kind": "SpeedDown",
       "group": "Debuff",
-      "asset": "stic_speed_dn.png"
+      "asset": "SticSpeedDn.png"
     },
     {
       "kind": "AttackDown",
       "group": "Debuff",
-      "asset": "stic_att_dn.png"
+      "asset": "SticAttDn.png"
     },
     {
       "kind": "DefenseDown",
       "group": "Debuff",
-      "asset": "stic_def_dn.png"
+      "asset": "SticDefDn.png"
     },
     {
       "kind": "Unhealable",
       "group": "Debuff",
-      "asset": "stic_heal_impossible.png"
+      "asset": "SticHealImpossible.png"
     },
     {
       "kind": "Silence",
       "group": "Debuff",
-      "asset": "stic_silence.png"
+      "asset": "SticSilence.png"
     },
     {
       "kind": "EvasionUp",
       "group": "Buff",
-      "asset": "stic_dodge_up.png"
+      "asset": "SticDodgeUp.png"
     },
     {
       "kind": "CriticalResistanceUp",
       "group": "Buff",
-      "asset": "stic_crires_up.png"
+      "asset": "SticCriresUp.png"
     },
     {
       "kind": "Stealth",
       "group": "Buff",
-      "asset": "stic_hide.png"
+      "asset": "SticHide.png"
     },
     {
       "kind": "Provoke",
       "group": "Debuff",
-      "asset": "stic_provoke.png"
+      "asset": "SticProvoke.png"
     },
     {
       "kind": "Indomitable",
       "group": "Buff",
-      "asset": "stic_indomitable.png"
+      "asset": "SticIndomitable.png"
     },
     {
       "kind": "GreaterSpeedUp",
       "group": "Buff",
-      "asset": "stic_speed_up2.png"
+      "asset": "SticSpeedUp2.png"
     },
     {
       "kind": "CriticalDamageUp",
       "group": "Buff",
-      "asset": "stic_cridmg_up.png"
+      "asset": "SticCridmgUp.png"
     },
     {
       "kind": "EffectivenessUp",
       "group": "Buff",
-      "asset": "stic_acc_up.png"
+      "asset": "SticAccUp.png"
     },
     {
       "kind": "Poison",
       "group": "Debuff",
-      "asset": "stic_dot.png"
+      "asset": "SticDot.png"
     },
     {
       "kind": "Invincible",
       "group": "Buff",
-      "asset": "stic_invincible.png"
+      "asset": "SticInvincible.png"
     },
     {
       "kind": "CriticalChanceUp",
       "group": "Buff",
-      "asset": "stic_cri_up.png"
+      "asset": "SticCriUp.png"
     },
     {
       "kind": "ContinuousHealing",
       "group": "Buff",
-      "asset": "stic_heal.png"
+      "asset": "SticHeal.png"
     },
     {
       "kind": "Burn",
       "group": "Debuff",
-      "asset": "stic_blaze.png"
+      "asset": "SticBlaze.png"
     },
     {
       "kind": "Bleed",
       "group": "Debuff",
-      "asset": "stic_blood.png"
+      "asset": "SticBlood.png"
     },
     {
       "kind": "Immortality",
       "group": "Buff",
-      "asset": "stic_immortality.png"
+      "asset": "SticImmortality.png"
     },
     {
       "kind": "HitChanceDown",
       "group": "Debuff",
-      "asset": "stic_blind.png"
+      "asset": "SticBlind.png"
     },
     {
       "kind": "GreaterAttackUp",
       "group": "Buff",
-      "asset": "stic_att_up2.png"
+      "asset": "SticAttUp2.png"
     },
     {
       "kind": "Unbuffable",
       "group": "Debuff",
-      "asset": "stic_buf_impossible.png"
+      "asset": "SticBufImpossible.png"
     },
     {
       "kind": "DamageLimit",
       "group": "Buff",
-      "asset": "stic_dmg_limit.png"
+      "asset": "SticDmgLimit.png"
     },
     {
       "kind": "SpiritlordProtection",
       "group": "Buff",
-      "asset": "stic_spiritlord_keep.png"
+      "asset": "SticSpiritlordKeep.png"
     },
     {
       "kind": "Rage",
       "group": "Buff",
-      "asset": "stic_madness.png"
+      "asset": "SticMadness.png"
     },
     {
       "kind": "Targeted",
       "group": "Debuff",
-      "asset": "stic_target.png"
+      "asset": "SticTarget.png"
     },
     {
       "kind": "Reflect",
       "group": "Buff",
-      "asset": "stic_reflect.png"
+      "asset": "SticReflect.png"
     },
     {
       "kind": "Bomb",
       "group": "Debuff",
-      "asset": "stic_bomb.png"
+      "asset": "SticBomb.png"
     },
     {
       "kind": "VampiricTouch",
       "group": "Debuff",
-      "asset": "stic_vampire.png"
+      "asset": "SticVampire.png"
     },
     {
       "kind": "MagicNail",
       "group": "Debuff",
-      "asset": "stic_nail.png"
+      "asset": "SticNail.png"
     },
     {
       "kind": "Sleep",
       "group": "Debuff",
-      "asset": "stic_sleep.png"
+      "asset": "SticSleep.png"
     },
     {
       "kind": "Restrict",
       "group": "Debuff",
-      "asset": "stic_ab_up_block.png"
+      "asset": "SticAbUpBlock.png"
     },
     {
       "kind": "Bind",
       "group": "Debuff",
-      "asset": "stic_restrict.png"
+      "asset": "SticRestrict.png"
     },
     {
       "kind": "SkillNullifier",
       "group": "Buff",
-      "asset": "stic_endure_1.png"
+      "asset": "SticEndure1.png"
     },
     {
       "kind": "Vigor",
       "group": "Buff",
-      "asset": "stic_haki.png"
+      "asset": "SticHaki.png"
     },
     {
       "kind": "Idol",
       "group": "Buff",
-      "asset": "stic_showtime_aura.png"
+      "asset": "SticShowtimeAura.png"
     },
     {
       "kind": "Venom",
       "group": "Debuff",
-      "asset": "stic_venom.png"
+      "asset": "SticVenom.png"
     },
     {
       "kind": "Perception",
       "group": "Buff",
-      "asset": "stic_detection_keep.png"
+      "asset": "SticDetectionKeep.png"
     },
     {
       "kind": "MagicBarrier",
       "group": "Buff",
-      "asset": "stic_manafield_keep.png"
+      "asset": "SticManafieldKeep.png"
     },
     {
       "kind": "Frostbite",
       "group": "Debuff",
-      "asset": "stic_freezing.png"
+      "asset": "SticFreezing.png"
     },
     {
       "kind": "Rupture",
       "group": "Debuff",
-      "asset": "stic_rupture.png"
+      "asset": "SticRupture.png"
     },
     {
       "kind": "PenetrationResistanceUp",
       "group": "Buff",
-      "asset": "stic_penres_up.png"
+      "asset": "SticPenresUp.png"
+    },
+    {
+      "kind": "SpiritBlessing",
+      "group": "Buff",
+      "asset": "SticSpiritKeep.png"
     }
   ],
   "files": [
     {
       "source": "原始资源/buff/stic_att_up.png",
-      "asset": "stic_att_up.png",
+      "asset": "SticAttUp.png",
       "sourceSha256": "183385724a64d4cb38357dc4ff3f2bd380fd76eb26acbf4697d825bce2e6d94b",
       "assetSha256": "9b26cb19f97dac1db4c8e66d3c2dcad657b52e6e9141274802317691b39ae6f3"
     },
     {
       "source": "原始资源/buff/stic_def_up.png",
-      "asset": "stic_def_up.png",
+      "asset": "SticDefUp.png",
       "sourceSha256": "7d050e80adfc516d09c5b25d4eafe95f1cea652cb5f13172779438c33dd73006",
       "assetSha256": "bace8ba2e683cbca16f828a1f3e6742753eedcd7f4bdaa8d6488d82b5e1bbe1d"
     },
     {
       "source": "原始资源/buff/stic_debuf_impossible.png",
-      "asset": "stic_debuf_impossible.png",
+      "asset": "SticDebufImpossible.png",
       "sourceSha256": "2624015ebc5d6888940f0d3d9cfdc660db71b84a7befae12fc245a94cc8b21b4",
       "assetSha256": "a6572972ddcc3538f5274e9cdfcca3ad4d7742e8e7ef7a73c68bf9a80d9bf1cf"
     },
     {
       "source": "原始资源/buff/stic_protect.png",
-      "asset": "stic_protect.png",
+      "asset": "SticProtect.png",
       "sourceSha256": "6fb47c7cadfd94d7452eb847c22392f2feb8b91a7977d3d0b1f35caa744be95d",
       "assetSha256": "c74ee4e95c78b4b494d306bcd6139dca44492f127a32d23226f3f8ed3e3786d0"
     },
     {
       "source": "原始资源/buff/stic_stun.png",
-      "asset": "stic_stun.png",
+      "asset": "SticStun.png",
       "sourceSha256": "56363fd02f0fecb53019d9e8080be404b6a949577c5d1060d044d0ee40058e95",
       "assetSha256": "60db213fe202bb169b89db4ddd7ce1cf1b77f39b3b6f3b7b88378687017ea535"
     },
     {
       "source": "原始资源/buff/stic_counter.png",
-      "asset": "stic_counter.png",
+      "asset": "SticCounter.png",
       "sourceSha256": "88e9df6582949f94cf2b39785728d0864d053cfc811eaeea8ac417a7c7dd0742",
       "assetSha256": "235b701c4e22e732b90815d17768092ade26c0b7a4e59aaa5fe0b3a33531d29a"
     },
     {
       "source": "原始资源/buff/stic_speed_up.png",
-      "asset": "stic_speed_up.png",
+      "asset": "SticSpeedUp.png",
       "sourceSha256": "f8b56b73b8446a37046085a077f2317e96cb44ea59e67124eb6d7754c97056cd",
       "assetSha256": "fe97f1cf077376ecdf4ea0ddbc088d7f93a1ef43437820603b1b99f70fa1c590"
     },
     {
       "source": "原始资源/buff/stic_speed_dn.png",
-      "asset": "stic_speed_dn.png",
+      "asset": "SticSpeedDn.png",
       "sourceSha256": "c6cec069042441bcd7d59219d363907887a1081f68d520c07d8d30ae4cb2c562",
       "assetSha256": "4e1fd67fb26cf8c304ffd01aff83315e9c138c072606916feb1dd1550e345c40"
     },
     {
       "source": "原始资源/buff/stic_att_dn.png",
-      "asset": "stic_att_dn.png",
+      "asset": "SticAttDn.png",
       "sourceSha256": "7e0006b1d24851d2f36c76b07490c19793a7edb0df634de14ca8f1a78155943f",
       "assetSha256": "54d32b2d68d23257b0b21b6b41551a9da6cf024ee27c2277fa4013076e4bd0be"
     },
     {
       "source": "原始资源/buff/stic_def_dn.png",
-      "asset": "stic_def_dn.png",
+      "asset": "SticDefDn.png",
       "sourceSha256": "ead0cc0f80c12f783ad6a5145b4e25349df163f1013f57f2e85321eafd007032",
       "assetSha256": "b3fb2aab95c10151c838bf61d3e339a5e12027b971a881005768e0863c90c4ae"
     },
     {
       "source": "原始资源/buff/stic_heal_impossible.png",
-      "asset": "stic_heal_impossible.png",
+      "asset": "SticHealImpossible.png",
       "sourceSha256": "4846914a9e934e188c1b1e04512877a6e9d5555af3ec8cc466adf3125f6bbff0",
       "assetSha256": "3691e3d359726bb5556c5500fe0ae26821f2c1d87159ad59b55cfc086d3f86da"
     },
     {
       "source": "原始资源/buff/stic_silence.png",
-      "asset": "stic_silence.png",
+      "asset": "SticSilence.png",
       "sourceSha256": "e5e7ef6e7b60e846fcce80929b68d7b945c4e8a34b8305f630f0b4bdd9665af2",
       "assetSha256": "ee2e2f90796dac17fb067f77fe4609587350f5adaf8e568e7762160e2f9b1f54"
     },
     {
       "source": "原始资源/buff/stic_dodge_up.png",
-      "asset": "stic_dodge_up.png",
+      "asset": "SticDodgeUp.png",
       "sourceSha256": "a181e290a80aace43885d8f53954614f906a993d18561b55d7c215a0e434bf14",
       "assetSha256": "e4a114891e9a308fd825924158b42cb337336e3176c0656043e570a7b8f8d658"
     },
     {
       "source": "原始资源/buff/stic_crires_up.png",
-      "asset": "stic_crires_up.png",
+      "asset": "SticCriresUp.png",
       "sourceSha256": "2afc2278e2cfa3cc0988bbe73b9376da89015c6007f8e4b8acada4217d74974f",
       "assetSha256": "4e937f84f7d7587589c2d20bb5bc982f98ee768942e581dcf0c988b1eb845d10"
     },
     {
       "source": "原始资源/buff/stic_hide.png",
-      "asset": "stic_hide.png",
+      "asset": "SticHide.png",
       "sourceSha256": "4bc17a677db4eb51d95771b0f77e6f386b627bb4bca0128e0381ec0502132c09",
       "assetSha256": "058a9f5f76f4fc25fd202704cb3fba2977514c921046e5a06f8a43c760ca7087"
     },
     {
       "source": "原始资源/buff/stic_provoke.png",
-      "asset": "stic_provoke.png",
+      "asset": "SticProvoke.png",
       "sourceSha256": "9f56c1b44f3a77b792b42063e4d65776ec3c0a6058004b2f0ff6a9691d269906",
       "assetSha256": "5c4d0e963fc96e244e148697ba2d1fc7ba3ec6b9d223ee4987d02a4c69c1b26d"
     },
     {
       "source": "原始资源/buff/stic_indomitable.png",
-      "asset": "stic_indomitable.png",
+      "asset": "SticIndomitable.png",
       "sourceSha256": "9a48d04e346e29d2032cf5742f4a27abfc41308d60f9a4ed8b3b6c486746cc33",
       "assetSha256": "dd4136e367c9ebb45af8b1788c43eef87f875a9358def9a8ef0825c26332b440"
     },
     {
       "source": "原始资源/buff/stic_speed_up2.png",
-      "asset": "stic_speed_up2.png",
+      "asset": "SticSpeedUp2.png",
       "sourceSha256": "9c258409f0b717dc244acd2a8cd90e3150c329d5cd6782c137da8753f0d2df61",
       "assetSha256": "31881228111408afde9d6535143929b6fce6464f851ebde526384bc2cd79937f"
     },
     {
       "source": "原始资源/buff/stic_cridmg_up.png",
-      "asset": "stic_cridmg_up.png",
+      "asset": "SticCridmgUp.png",
       "sourceSha256": "efd401aeeacc52ef6c55fa47091d14fd82b3ec3d2ddf528928c6c4845c6bd92e",
       "assetSha256": "f7f39241e2218c59d44edbcc1712fd67788401b4dec78136e0c081b95ced05dc"
     },
     {
       "source": "原始资源/buff/stic_acc_up.png",
-      "asset": "stic_acc_up.png",
+      "asset": "SticAccUp.png",
       "sourceSha256": "9de94b80bd3ab7dfce046bbbbdae5aa14f4703c5d8fa173f9ebaf6d6916a086d",
       "assetSha256": "796d9eeaeba79250489c32d732e75886adb804a7d753ac37c1fc4d9387bfb1cd"
     },
     {
       "source": "原始资源/buff/stic_dot.png",
-      "asset": "stic_dot.png",
+      "asset": "SticDot.png",
       "sourceSha256": "a129b1578bc7225a3ed102366d08a79aef3eabd337d1d9ba63fa29a3adb6cd4e",
       "assetSha256": "a5b5020020d9528e6f35bb9e409945f9c144e42f96cd8918515a3c9ba100f877"
     },
     {
       "source": "原始资源/buff/stic_invincible.png",
-      "asset": "stic_invincible.png",
+      "asset": "SticInvincible.png",
       "sourceSha256": "57a00da491c05c5594ce7d46429c1e1bd771190d1363bc7310b68901a64cc958",
       "assetSha256": "fee77bea53bfad3704bcc9d93bb4d3aabadc54fb4f7bdb46545c648553ae6899"
     },
     {
       "source": "原始资源/buff/stic_cri_up.png",
-      "asset": "stic_cri_up.png",
+      "asset": "SticCriUp.png",
       "sourceSha256": "310024645c53c5188f15fe49fe55c8f2c0fcf35986818ea43e049fe5172fabdb",
       "assetSha256": "15af362b695ad5067ed80b77e7ff3de3f51983938c627d79b85de7e983b18377"
     },
     {
       "source": "原始资源/buff/stic_heal.png",
-      "asset": "stic_heal.png",
+      "asset": "SticHeal.png",
       "sourceSha256": "5244fcb1e750662ad849f550990da671217db90af8c059347fe33bbf4e1d4137",
       "assetSha256": "f3b6f801c557fa77f436b27f2c52e7bd42e5208c34c13d763007f95bf65e32d6"
     },
     {
       "source": "原始资源/buff/stic_blaze.png",
-      "asset": "stic_blaze.png",
+      "asset": "SticBlaze.png",
       "sourceSha256": "459aa754255cc2fd0baa52b5294c5aae45921081dd13af40625f496e76450146",
       "assetSha256": "ad7a60cea43b154e8f654994bb7892174395fdc0c7e161fa98fb2186e70135a3"
     },
     {
       "source": "原始资源/buff/stic_blood.png",
-      "asset": "stic_blood.png",
+      "asset": "SticBlood.png",
       "sourceSha256": "0b9a93bbca9be6d06ba4397e2f429917254345bbc218eb4e605a8bf039c642c4",
       "assetSha256": "7db54c132288929afc02b64694c4d13c025f96617fd82dfff995fd09adc634c1"
     },
     {
       "source": "原始资源/buff/stic_immortality.png",
-      "asset": "stic_immortality.png",
+      "asset": "SticImmortality.png",
       "sourceSha256": "f560ecf2b47c419edb1563b32a315f1817a7cd236d1bc0044182fd4085a0d7d3",
       "assetSha256": "a469ef078b5e8007a152fea56b52be5db23e4c63c48c9f605fc3237187eef335"
     },
     {
       "source": "原始资源/buff/stic_blind.png",
-      "asset": "stic_blind.png",
+      "asset": "SticBlind.png",
       "sourceSha256": "116f31b9465cc313c240930d8ac372cd8240df3b32ece819f544a78cf0dee485",
       "assetSha256": "37e73798df884193137cb5b0ce2d0091ada4933330c4b14978f18d72256a8a3f"
     },
     {
       "source": "原始资源/buff/stic_att_up2.png",
-      "asset": "stic_att_up2.png",
+      "asset": "SticAttUp2.png",
       "sourceSha256": "5285aaa36f981e722938569b03b57b7e39036d90353abc432cd95f439c64eb11",
       "assetSha256": "b01a2cd4c42e934da3f256290d3f13e58bdb8f70f096cbab417ebbd038114169"
     },
     {
       "source": "原始资源/buff/stic_buf_impossible.png",
-      "asset": "stic_buf_impossible.png",
+      "asset": "SticBufImpossible.png",
       "sourceSha256": "3195371fa0bdb3dd215d969ce8889b5ae71abb40cf3752dd2c1559abb72b2013",
       "assetSha256": "f0c68bed2d419262c7e253a8c071b74c7b0504da80f12c8ae19149f9676d4323"
     },
     {
       "source": "原始资源/buff/stic_dmg_limit.png",
-      "asset": "stic_dmg_limit.png",
+      "asset": "SticDmgLimit.png",
       "sourceSha256": "69318ade507110561c7279dfc55e64fd6e86a0b1c63f4b982eb7fb4279e1902c",
       "assetSha256": "9f415ecd068a5ea374e3a245e0b832d4b34e4083e1b279417a045596933c311c"
     },
     {
       "source": "原始资源/buff/stic_spiritlord_keep.png",
-      "asset": "stic_spiritlord_keep.png",
+      "asset": "SticSpiritlordKeep.png",
       "sourceSha256": "a88fffb152b3c96ea566c8071de9e6c888dc982ee6f31e4579a5f0bc22281a1f",
       "assetSha256": "724413f0666793eac3d9b95c90ca54a5a159bcad00ec860cc670f9d4fb3b8757"
     },
     {
       "source": "原始资源/buff/stic_madness.png",
-      "asset": "stic_madness.png",
+      "asset": "SticMadness.png",
       "sourceSha256": "d36cca02d4f259c5ed66aa1e8300fe87f22db91be1fad7afa7d6350e0ac50d91",
       "assetSha256": "f3fdb87644574d75459e96317056a8448541df633282e5b01cbc1f667456c6c6"
     },
     {
       "source": "原始资源/buff/stic_target.png",
-      "asset": "stic_target.png",
+      "asset": "SticTarget.png",
       "sourceSha256": "1a86a6e12594b91d18f2e4c5b7a5b429c7913b5ec1104cc34ccb9815833ee3b7",
       "assetSha256": "9b93702ab917cd29a73f6b928551a538e703300d23bfa6b6b7d9a1a50bde6ea8"
     },
     {
       "source": "原始资源/buff/stic_reflect.png",
-      "asset": "stic_reflect.png",
+      "asset": "SticReflect.png",
       "sourceSha256": "b2ee56a4c70aa4ee80ffa210f025650d36e285cf422950bb66c6044c3fbde08c",
       "assetSha256": "0a49e81f76591f2f4b21ca21b3c4acaf761ee54a39946850ea0ade8afb4ef659"
     },
     {
       "source": "原始资源/buff/stic_bomb.png",
-      "asset": "stic_bomb.png",
+      "asset": "SticBomb.png",
       "sourceSha256": "eaae4e50698117e0aa871c2b7b88daf3e3b837aee194e07de65434229b6aeb3c",
       "assetSha256": "123c13007382d3e83bdd6c8b2fbe8dd522dbdd74222cb010ac5486baf8fc96d6"
     },
     {
       "source": "原始资源/buff/stic_vampire.png",
-      "asset": "stic_vampire.png",
+      "asset": "SticVampire.png",
       "sourceSha256": "a78d2a4429a348f2f9e7d92e0487ac8dfc90e24e687bf75e5b5e62759b4a6c14",
       "assetSha256": "e78c5bc0e286d9bf3035d94832471ec379d4356e3760ac10da3a69e8fba37c5a"
     },
     {
       "source": "原始资源/buff/stic_nail.png",
-      "asset": "stic_nail.png",
+      "asset": "SticNail.png",
       "sourceSha256": "c1fbbd1e95bbb3119f05184371252e4cd30ce084d104a6665c24db10e4b412d5",
       "assetSha256": "d3f07974a592b071fba68cee7414dea128acf8bbb173579da7e8cac20d5e582c"
     },
     {
       "source": "原始资源/buff/stic_sleep.png",
-      "asset": "stic_sleep.png",
+      "asset": "SticSleep.png",
       "sourceSha256": "9a54f151f48524f19e252fcd06e2cae3787571cfc95f6fcd8db6f4a15448ee7f",
       "assetSha256": "e62b545987afd41b3deb860c9bba4765b1eb95326d89cb42825f6889fdbc501e"
     },
     {
       "source": "原始资源/buff/stic_ab_up_block.png",
-      "asset": "stic_ab_up_block.png",
+      "asset": "SticAbUpBlock.png",
       "sourceSha256": "fba06e7618c40701e8a7923fe0c886db53f825014b026ab7b0ce5ea997054ea9",
       "assetSha256": "1c4ef905dae0799d7c514c41771d51a7bcd0a3e1663fc23d943199676683f4d5"
     },
     {
       "source": "原始资源/buff/stic_restrict.png",
-      "asset": "stic_restrict.png",
+      "asset": "SticRestrict.png",
       "sourceSha256": "5dd9fb0340f5a0c0ee4f3ba1398d5248436137547a11fc1b76146df5141cb74f",
       "assetSha256": "3e626883e161b3afc73709884f8aab7dfc5cab96950eacd790f69514a13d5fb3"
     },
     {
       "source": "原始资源/buff/stic_endure_1.png",
-      "asset": "stic_endure_1.png",
+      "asset": "SticEndure1.png",
       "sourceSha256": "f5da3bea1b1ac06e654f16dc30431cc13b622f987be01852d2dfe1d43db2d683",
       "assetSha256": "5ddd2c8f79ae3b9742e88996597193a702b37a3c675028535c20b053448276a6"
     },
     {
       "source": "原始资源/buff/stic_haki.png",
-      "asset": "stic_haki.png",
+      "asset": "SticHaki.png",
       "sourceSha256": "6cddc57c5b546d7c492e4b44e9e29bc5dc86d13105b73910cac8ee419d8d4a05",
       "assetSha256": "cb79b71447c8ef284093ac5c620046b4652fc3242a73ecb0bdcb466d122ad7e8"
     },
     {
       "source": "原始资源/buff/stic_showtime_aura.png",
-      "asset": "stic_showtime_aura.png",
+      "asset": "SticShowtimeAura.png",
       "sourceSha256": "ac973568f4fa5afe042e9b38447c707c159b5766a4bc68d73a74e6ed9421cb4a",
       "assetSha256": "57035d6d062733ee2d13a7cd684c3e7750ceae0a904eeb3068ae66f234e31257"
     },
     {
       "source": "原始资源/buff/stic_venom.png",
-      "asset": "stic_venom.png",
+      "asset": "SticVenom.png",
       "sourceSha256": "5466b80e3c86d3488bd1a6f8bd316cceab9511a67c7b4743bbffb7bdc8337fff",
       "assetSha256": "f8b821a413ad9c92f861073c8b8d71f5111692024dcb90cc72752f322941cd42"
     },
     {
       "source": "原始资源/buff/stic_detection_keep.png",
-      "asset": "stic_detection_keep.png",
+      "asset": "SticDetectionKeep.png",
       "sourceSha256": "5c83748d4be4d0164d54bfd8bbb0bba7f2fda9d0f5f6117caab71afc742909e8",
       "assetSha256": "2d4ad4ae511515472d651e40f9a4944d587b6e0448079e3a2ac00f36655761ad"
     },
     {
       "source": "原始资源/buff/stic_manafield_keep.png",
-      "asset": "stic_manafield_keep.png",
+      "asset": "SticManafieldKeep.png",
       "sourceSha256": "6a3e84c7e4349b4acd5ef796ba7e9e418addec0cb4e9f4cc75a220dcf1d0bafb",
       "assetSha256": "e57df56f22f027c1a915268dad1268d0e5af7184db802ef36139ee9661a33077"
     },
     {
       "source": "原始资源/buff/stic_freezing.png",
-      "asset": "stic_freezing.png",
+      "asset": "SticFreezing.png",
       "sourceSha256": "6373350b6c83fdfd4566b0c847f074defd9ac4075b5d860bfbf37c22867254e4",
       "assetSha256": "adbcb8800ac104fb2da2fd1846123d189510eff4caae63fd78633a5d296f3f33"
     },
     {
       "source": "原始资源/buff/stic_rupture.png",
-      "asset": "stic_rupture.png",
+      "asset": "SticRupture.png",
       "sourceSha256": "90cd2d47e7f61d7f8e1380a698e3377f975cd61ddc29ca0de487dc9d2471e11e",
       "assetSha256": "9b3e2211f29c40c3a647a62be7250f60d62cafadb3a099fd3072ff6b06906e9c"
     },
     {
       "source": "原始资源/buff/stic_penres_up.png",
-      "asset": "stic_penres_up.png",
+      "asset": "SticPenresUp.png",
       "sourceSha256": "138ffa5904343684ba6064613713e808f474891551320a1a58c4369042b8f131",
       "assetSha256": "0fb4a78d9faf990f40129ed5b4128d04eed980450321aec774bd52ae169c4f86"
     },
     {
+      "source": "原始资源/buff/stic_spirit_keep.png",
+      "asset": "SticSpiritKeep.png",
+      "sourceSha256": "82308aacfddd8b05f6837f0fb6321c94b784c6bf4592e951b34fe8acd0f48a19",
+      "assetSha256": "53733ce31f506da455806a6a703ec6ae37dedd9b7212575fd68ec7e762ede00a"
+    },
+    {
       "source": "原始资源/img/itxt_num0.png",
-      "asset": "itxt_num0.png",
+      "asset": "ItxtNum0.png",
       "sourceSha256": "b3237b0e195ea5218be4819256b4b25b52de8b29daaf07284aa09edbd08e65af",
       "assetSha256": "b3237b0e195ea5218be4819256b4b25b52de8b29daaf07284aa09edbd08e65af"
     },
     {
       "source": "原始资源/img/itxt_num1.png",
-      "asset": "itxt_num1.png",
+      "asset": "ItxtNum1.png",
       "sourceSha256": "7d46703ede70c30cc91b96684a8688b84d7bb8a2b605b740ba649e14668ef908",
       "assetSha256": "7d46703ede70c30cc91b96684a8688b84d7bb8a2b605b740ba649e14668ef908"
     },
     {
       "source": "原始资源/img/itxt_num2.png",
-      "asset": "itxt_num2.png",
+      "asset": "ItxtNum2.png",
       "sourceSha256": "9a31eff6c969d3d49dec14a558ea952a338749399c957ec59b2e45d59323c6ea",
       "assetSha256": "9a31eff6c969d3d49dec14a558ea952a338749399c957ec59b2e45d59323c6ea"
     },
     {
       "source": "原始资源/img/itxt_num3.png",
-      "asset": "itxt_num3.png",
+      "asset": "ItxtNum3.png",
       "sourceSha256": "44ef98ed4ad421e0b89d8059263bc1322e2414ac5c1e91ba27e17e72ea2d7b6b",
       "assetSha256": "44ef98ed4ad421e0b89d8059263bc1322e2414ac5c1e91ba27e17e72ea2d7b6b"
     },
     {
       "source": "原始资源/img/itxt_num4.png",
-      "asset": "itxt_num4.png",
+      "asset": "ItxtNum4.png",
       "sourceSha256": "df219893335c598796b52e00de629566582d227b94a942e492537e04e6fd8865",
       "assetSha256": "df219893335c598796b52e00de629566582d227b94a942e492537e04e6fd8865"
     },
     {
       "source": "原始资源/img/itxt_num5.png",
-      "asset": "itxt_num5.png",
+      "asset": "ItxtNum5.png",
       "sourceSha256": "a3ae315ddf6424cc2ecfc079ce3375fb236200619e7ccf03c8f184d94e9ea734",
       "assetSha256": "a3ae315ddf6424cc2ecfc079ce3375fb236200619e7ccf03c8f184d94e9ea734"
     },
     {
       "source": "原始资源/img/itxt_num6.png",
-      "asset": "itxt_num6.png",
+      "asset": "ItxtNum6.png",
       "sourceSha256": "f3ea64c8159ae3f16e464ee17a59dbb76cbba0e31add8ee89d8251e5149572a5",
       "assetSha256": "f3ea64c8159ae3f16e464ee17a59dbb76cbba0e31add8ee89d8251e5149572a5"
     },
     {
       "source": "原始资源/img/itxt_num7.png",
-      "asset": "itxt_num7.png",
+      "asset": "ItxtNum7.png",
       "sourceSha256": "b20a10809ca2718a5488c2e8b4414ae4d1deeb0d88077c5622e99285ad46b152",
       "assetSha256": "b20a10809ca2718a5488c2e8b4414ae4d1deeb0d88077c5622e99285ad46b152"
     },
     {
       "source": "原始资源/img/itxt_num8.png",
-      "asset": "itxt_num8.png",
+      "asset": "ItxtNum8.png",
       "sourceSha256": "1376a2efbee4175cfefc0f8388ed82c87f55e1d7297d979bc2c97f6dc57ea80b",
       "assetSha256": "1376a2efbee4175cfefc0f8388ed82c87f55e1d7297d979bc2c97f6dc57ea80b"
     },
     {
       "source": "原始资源/img/itxt_num9.png",
-      "asset": "itxt_num9.png",
+      "asset": "ItxtNum9.png",
       "sourceSha256": "9110c044f40690cc473f9d005ec9a26022febf59e54e7f36c742d6f6dcd22782",
       "assetSha256": "9110c044f40690cc473f9d005ec9a26022febf59e54e7f36c742d6f6dcd22782"
     }

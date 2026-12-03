@@ -1,0 +1,28 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ruell_m_sk3_2eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ruell_m_sk3_2eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ruell_m_skill_03_pati1",
+      "z": "-20",
+      "delay": "1033",
+      "format": "particle",
+      "lifeTime": "400"
+    },
+    {
+      "source": "ruell_m_skill_03_pati2",
+      "z": "20",
+      "delay": "2000",
+      "format": "particle"
+    }
+  ]
+}

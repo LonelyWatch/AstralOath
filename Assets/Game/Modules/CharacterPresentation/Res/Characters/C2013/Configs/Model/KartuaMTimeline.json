@@ -1,0 +1,19 @@
+{
+  "timeline": {
+    "default": {
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "kartua_skill_01",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

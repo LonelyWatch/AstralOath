@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kise_skill_03_1",
+      "ani": "animation2",
+      "format": "spine",
+      "globalZ": 0.1
+    }
+  ]
+}

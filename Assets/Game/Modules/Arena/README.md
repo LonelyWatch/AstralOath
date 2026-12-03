@@ -162,3 +162,7 @@ Ink/CP经新生成后，在CompactRed中新增对应断言均不失败，最后�
 随后Editor全局FinalUiRun实际10/10，最后截图自检又发现CP冒号/间距并保两轮真实失败；仅Common runtime按实际glyph数据修复，FinalFilterCaption14:52实际Home完整用例1/1通过。FilterCaptionFinal七张最新图片及放大toolbar均已逐张实看，源排版/状态范围冻结；原账号/角色差异和已知版本原图边界不隐去，最终签名包/原生/音效不借用这些通过结论。
 
 封版时对1509份已提交输入逐字节检查，发现78张本轮新增筛选PNG的稀疏meta与镜像已测试的实际TextureImporter不同，不能将其归为换行噪声。保持PNG字节与主工程GUID，采用镜像已实测的schema13、wrapU/V=0（Unity2022实际枚举Repeat）、Default/Standalone/Android compression1、平台max2048及对应override；本批未设置ImportOverride。范围仅aa81本轮新增78份meta，不改用户原1496份meta、字体或场景。两份Shared普通C#脚本的镜像临时GUID则反向对齐主工程，已核无序列化引用；README同步不参与资源画面。逐项前后SHA及实际语义在`.artifacts/battle-record-review/FreezeMetaReview.json`、执行回执`FreezeReconciled.json`，最终源码/镜像freeze须再次通过，未据此声称Hot60已构建。
+
+## 国际服缺失英雄首批十人接入
+
+模拟战目录补齐这十名英雄的原头像、模型及技能信息，当前战斗源80人，分界前可用77人。背包与发放沿用同一开放边界，配置分界保持c1112。见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。

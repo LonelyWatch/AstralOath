@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools/BattleScene"))
 sys.path.insert(0, str(ROOT / "Tools/CharacterAssets"))
+import NamePaths as name_paths
 class ActionFeedbackImportTests(unittest.TestCase):
     def importer(self):
         path = ROOT / "Tools/BattleScene/ImportActionFeedback.py"
@@ -24,19 +25,19 @@ class ActionFeedbackImportTests(unittest.TestCase):
             "stse_speed_up", "stse_evade", "stse_immortality", "stse_defense_reflect", "stse_critup",
         )
         reviewed = [f"effect/{name}.cfx" for name in names]
-        manifest = json.loads((module.OUTPUT / "source.json").read_text(encoding="utf-8"))
+        manifest = json.loads(name_paths.read_path(module.OUTPUT / "source.json").read_text(encoding="utf-8"))
         self.assertCountEqual(module.ROOTS, reviewed)
         self.assertCountEqual(manifest["roots"], reviewed)
 
     def test_native_particle_gradients_keep_premultiplied_white_and_green(self):
         from PIL import Image
         module = self.importer()
-        manifest = json.loads((module.OUTPUT / "source.json").read_text(encoding="utf-8"))
+        manifest = json.loads(name_paths.read_path(module.OUTPUT / "source.json").read_text(encoding="utf-8"))
         textures = [row for row in manifest["files"] if row["source"].startswith("原始资源/particle/")]
         names = ("aura_02", "aura_03", "aura_04", "cross_02", "flash", "heal_cross_01", "pati_01", "ticle_02")
         self.assertCountEqual([row["source"] for row in textures], [f"原始资源/particle/{name}.sct" for name in names])
         for row in textures:
-            with self.subTest(source=row["source"]), Image.open(module.OUTPUT / row["asset"]) as image:
+            with self.subTest(source=row["source"]), Image.open(name_paths.read_path(module.OUTPUT / row["asset"])) as image:
                 rgba = image.convert("RGBA")
                 samples = [pixel for pixel in rgba.getdata() if 5 < pixel[3] < 250]
                 self.assertGreater(len(samples), 100)
@@ -52,16 +53,18 @@ class ActionFeedbackImportTests(unittest.TestCase):
         module = self.importer()
         source = Path("D:/sevenepic/原始资源")
         self.assertTrue(source.is_dir(), "Read-only original resource evidence is required")
-        payloads = module.collect(source, roots=module.ROOTS)
+        payloads = {name_paths.logical_asset_path(module.OUTPUT, path): data
+                    for path, data in module.collect(source, roots=module.ROOTS).items()}
         manifest = json.loads(payloads["source.json"])
         for row in manifest["files"]:
             with self.subTest(source=row["source"]):
                 original = source / row["source"].split("/", 1)[1]
                 self.assertEqual(row["sourceSha256"], hashlib.sha256(original.read_bytes()).hexdigest())
-                self.assertEqual(row["assetSha256"], hashlib.sha256(payloads[row["asset"]]).hexdigest())
-                self.assertTrue(all(path in payloads for path in row["dependencies"]))
-                self.assertEqual((module.OUTPUT / row["asset"]).read_bytes(), payloads[row["asset"]])
-                if original.suffix == ".atlas": self.assertEqual(payloads[row["asset"]], original.read_bytes())
+                asset = name_paths.logical_asset_path(module.OUTPUT, row["asset"])
+                self.assertEqual(row["assetSha256"], hashlib.sha256(payloads[asset]).hexdigest())
+                self.assertTrue(all(name_paths.logical_asset_path(module.OUTPUT, path) in payloads for path in row["dependencies"]))
+                self.assertEqual(name_paths.read_path(module.OUTPUT / row["asset"]).read_bytes(), payloads[asset])
+                if original.suffix == ".atlas": self.assertEqual(payloads[asset], original.read_bytes())
         addturn = json.loads(payloads["stse_addturn.cfx.json"])["primitive"]
         self.assertEqual(addturn[0]["source"], "stse_addturn_renew")
         self.assertEqual(int(addturn[1]["delay"]), 167)

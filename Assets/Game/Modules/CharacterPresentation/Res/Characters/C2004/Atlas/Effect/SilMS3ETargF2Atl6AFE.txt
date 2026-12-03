@@ -1,0 +1,13 @@
+
+silk_m_sk3eff_target_f2.sct
+size: 28,44
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+qsm
+  rotate: false
+  xy: 2, 2
+  size: 24, 40
+  orig: 24, 40
+  offset: 0, 0
+  index: -1

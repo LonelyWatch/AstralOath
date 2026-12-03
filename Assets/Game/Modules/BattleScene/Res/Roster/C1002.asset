@@ -1,0 +1,496 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1002
+  m_EditorClassIdentifier:
+  heroId: c1002
+  label: "赛西莉亚"
+  skin: default
+  model:
+    source: characterlab/source/model/cecilia.scsp
+    document: {fileID: 4900000, guid: af3ea90ff19f9d74985a9ceebf4c8db4, type: 3}
+    atlas: {fileID: 4900000, guid: 9956e51eaf4f42347be44d1b43a0b722, type: 3}
+    pageNames:
+    - cecilia.sct
+    pages:
+    - {fileID: 2800000, guid: 648afb8a4d3a673418c96d20a2324276, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 24b23ce5e9715e94f849c0c2de0bf729, type: 3}
+  - {fileID: 4900000, guid: d259ae03cae95204a9a1bee5fbc9ce77, type: 3}
+  - {fileID: 4900000, guid: af40c8aa4c70d304b81115937afb0548, type: 3}
+  skillAssets:
+  - source: camera/cecilia_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: ce46b566798534946b93f73e66ebbb3e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cecilia_skill_02_new_cm.scsp
+    document: {fileID: 4900000, guid: aca051ec0fd65284f8f954e61c632e6b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cecilia_skill_03_cm.scsp
+    document: {fileID: 4900000, guid: f5b297f1f5bdd3c4c93210849bfb552d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1002_3.webp
+    document: {fileID: 4900000, guid: d0ae0943a5d1f9c48a8587ea31c47dd3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: dff04ca5bd3541547818a3d6834bfb78, type: 3}
+    - {fileID: 2800000, guid: 0bafeca751dc96247adbc0e725991db0, type: 3}
+    - {fileID: 2800000, guid: 0f6f352f98029e545a942abb34f5e3d7, type: 3}
+    - {fileID: 2800000, guid: 95da0e328c4f5ba4780664afa3d73de8, type: 3}
+    - {fileID: 2800000, guid: a49d344c29bbdad4d824143aa79130a2, type: 3}
+    - {fileID: 2800000, guid: b0cd6571d16f91d4aae27603f7340961, type: 3}
+    - {fileID: 2800000, guid: f405df250ba77ea4bb08b36041d3d8c2, type: 3}
+    - {fileID: 2800000, guid: d4ba71a0f9324b7408e62b16e5e1c263, type: 3}
+    - {fileID: 2800000, guid: 442dac8d0e909104fafd268b906c931c, type: 3}
+    - {fileID: 2800000, guid: 83f202e55584f9247a6f63de3bb765c3, type: 3}
+    - {fileID: 2800000, guid: 07509f7cd80b6ee44ae54a002c762a6c, type: 3}
+    - {fileID: 2800000, guid: 07d62e486dc07f741981385ad1fb88ad, type: 3}
+    - {fileID: 2800000, guid: fa82c71d9e86a9248b8e9d752d846da9, type: 3}
+    - {fileID: 2800000, guid: 000c555d0bc5a3a468fa285d671bb682, type: 3}
+    - {fileID: 2800000, guid: a2541338ca63c0e46859754ba48ad586, type: 3}
+    - {fileID: 2800000, guid: a52ecc829be980d428e5bdc2e3a07ec6, type: 3}
+    - {fileID: 2800000, guid: f23617dfdad0f8d4fa9cbb6654052e48, type: 3}
+    - {fileID: 2800000, guid: b33603f9840d96e4b9d2c4869c2cb38c, type: 3}
+    - {fileID: 2800000, guid: 4b8e5a8703419884f928f33e22f01983, type: 3}
+    - {fileID: 2800000, guid: 0aa4567f034997d45b7ac05857ab569f, type: 3}
+    - {fileID: 2800000, guid: 1eb837dfc01571e4488f2b05ee2d6999, type: 3}
+    - {fileID: 2800000, guid: c33a3ca6a7151fc408fddb9baf272a06, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skeff_sk1.cfx
+    document: {fileID: 4900000, guid: f993067126e4ba74fa992509b9494d86, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skeff_sk1.scsp
+    document: {fileID: 4900000, guid: eb645921f6cd91c459dfb177fabc2a56, type: 3}
+    atlas: {fileID: 4900000, guid: c706d12c2467c0a4f94ac74d2c13e5e2, type: 3}
+    pageNames:
+    - cecilia_skeff_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 12e843166bd8b754aa13051d45f73c63, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skeff_sk1_2.scsp
+    document: {fileID: 4900000, guid: dbfe71b13748c5c45b39b9b58a4788b7, type: 3}
+    atlas: {fileID: 4900000, guid: cd78cc5ae5dd4314dbe0a605c5843d55, type: 3}
+    pageNames:
+    - cecilia_skeff_sk1_2.sct
+    pages:
+    - {fileID: 2800000, guid: c2cb3bfda96da514994a5cb1a71cec04, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_02_eff.cfx
+    document: {fileID: 4900000, guid: f89b661b75251c040abae063bb892fc9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_02_eff.scsp
+    document: {fileID: 4900000, guid: f8e1950cb5edd814ba20ba6621b9a0d1, type: 3}
+    atlas: {fileID: 4900000, guid: 037d3651e5537294eb20f1875f82d6cc, type: 3}
+    pageNames:
+    - cecilia_skill_02_eff.sct
+    pages:
+    - {fileID: 2800000, guid: e7da82bacd5876846a0cb91d16e27d60, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_02_eff_pati.particle
+    document: {fileID: 4900000, guid: 539411efdfd95104a9721053cb3384f9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_02_eff_pati2.particle
+    document: {fileID: 4900000, guid: c1bbe6ff141a28f4592e3695a5dd3501, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_02_new.scsp
+    document: {fileID: 4900000, guid: 1dc825fa65a40bb468549087f544cdcc, type: 3}
+    atlas: {fileID: 4900000, guid: 70d69c8f84422384c9419cae06991f7f, type: 3}
+    pageNames:
+    - cecilia_skill_02_new.sct
+    pages:
+    - {fileID: 2800000, guid: 8190a5e7a6535394facc9528d388e329, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_02_new_01.cfx
+    document: {fileID: 4900000, guid: 6c593df2a1e5ce84699d498d5b7e8911, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_02_new_crack.scsp
+    document: {fileID: 4900000, guid: 4a055dbf531350b468c0a6f03f799a18, type: 3}
+    atlas: {fileID: 4900000, guid: 6c5f638164b1dac46a953b7191bb78cd, type: 3}
+    pageNames:
+    - cecilia_skill_02_new.sct
+    pages:
+    - {fileID: 2800000, guid: 8190a5e7a6535394facc9528d388e329, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_02_new_pati1.particle
+    document: {fileID: 4900000, guid: bb9128fb0fbb9894ca5ff9047e84dbc0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_02_skyglow.cfx
+    document: {fileID: 4900000, guid: 6049b960807e4b84a9fa08cd23e9ae39, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_02_skyglow.scsp
+    document: {fileID: 4900000, guid: 70f38e90e1568d34b87408c42565a31b, type: 3}
+    atlas: {fileID: 4900000, guid: 90126f6fcbb4e764987c5df32e246810, type: 3}
+    pageNames:
+    - cecilia_skill_02_skyglow.sct
+    pages:
+    - {fileID: 2800000, guid: 8153fcff8ce8c3744b7333884d6f8b91, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_02_skyglow_pati.particle
+    document: {fileID: 4900000, guid: 8c900076e4fc41149873721fc82b3277, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_botaura_back.scsp
+    document: {fileID: 4900000, guid: 572fc3610e278564da460abe54d32aaf, type: 3}
+    atlas: {fileID: 4900000, guid: 11c15ed7302d7e34ba2bdbeaab28b24c, type: 3}
+    pageNames:
+    - cecilia_skill_03_botaura_back.sct
+    pages:
+    - {fileID: 2800000, guid: e12cf18ff14d3b843a70bdefe6778b50, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_03_botaura_front.scsp
+    document: {fileID: 4900000, guid: b1f6d390dfbe2144faff2b18a6e05387, type: 3}
+    atlas: {fileID: 4900000, guid: 6182a64b8a0061e4c815692b8f197ff2, type: 3}
+    pageNames:
+    - cecilia_skill_03_botaura_front.sct
+    pages:
+    - {fileID: 2800000, guid: 978a6618df52de6408acef612669c54c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_03_flashbang.scsp
+    document: {fileID: 4900000, guid: edb12fb163ccaeb46962d0bc8c3aa2ed, type: 3}
+    atlas: {fileID: 4900000, guid: 42c00a5879f46a041879770d853fe296, type: 3}
+    pageNames:
+    - cecilia_skill_03_flashbang.sct
+    pages:
+    - {fileID: 2800000, guid: 113e32816b76ce844a07981686b351a3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_03_lanceaura1.scsp
+    document: {fileID: 4900000, guid: a014f993d7d1d0e4fa5d46630cfaf984, type: 3}
+    atlas: {fileID: 4900000, guid: e03bfa42c4c0bb6429dd1d3ecee42d61, type: 3}
+    pageNames:
+    - cecilia_skill_03_lanceaura1.sct
+    pages:
+    - {fileID: 2800000, guid: 6272c6a49ab4b5147985009f032081b4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_03_lanceaura2.scsp
+    document: {fileID: 4900000, guid: 970ae2434d432eb449d244d8be738f7c, type: 3}
+    atlas: {fileID: 4900000, guid: b1795c87270030f438b9b8a8d3fb96f0, type: 3}
+    pageNames:
+    - cecilia_skill_03_lanceaura2.sct
+    pages:
+    - {fileID: 2800000, guid: a7e1752e68d758f42b8155dbd8cc726f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cecilia_skill_03_new_botaura.cfx
+    document: {fileID: 4900000, guid: 56f0603e830253e49989a99fd6d56257, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_new_lance1.cfx
+    document: {fileID: 4900000, guid: 6a4f95363fb79dc4cb7b95e5907089c1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_new_lance2.cfx
+    document: {fileID: 4900000, guid: 9f4c8f513bef04b40a5b7db8d9457fb9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_renew_pati1.particle
+    document: {fileID: 4900000, guid: 936d9f9d03050444ea4e2df06cdc52cb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_renew_pati2.particle
+    document: {fileID: 4900000, guid: 696f2e71ff5b25a4c910fe8140b28e49, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_renewal_flashbang.cfx
+    document: {fileID: 4900000, guid: f082ea81d2738d04fa8b646b2726dcfe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cecilia_skill_03_renewal_pati.cfx
+    document: {fileID: 4900000, guid: df84dce8972a77a44ac5ee089c912651, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/cecilia.timeline
+    document: {fileID: 4900000, guid: 1c3b942c848ab7442b0335fd04f38c53, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: bd8d55da84f256bebc707bb71a832c9a, type: 3}
+  - {fileID: 21300000, guid: db6d56634b345b469663dc4e3a6adf5f, type: 3}
+  - {fileID: 21300000, guid: c9149fd622ba5c96b17e9b97b51f0f63, type: 3}
+  - {fileID: 21300000, guid: 2d5dca1c8bba597c965f8857ffc8da9b, type: 3}
+  - {fileID: 21300000, guid: 11baebe6e0d1567b89e066ae056e4170, type: 3}

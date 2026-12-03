@@ -185,6 +185,7 @@ namespace AstralOath.Editor
                 });
             UiAudioCollector.Refresh();
             HelpImageRule.Configure(package);
+            BattleRosterCollect.Configure(package);
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
         }

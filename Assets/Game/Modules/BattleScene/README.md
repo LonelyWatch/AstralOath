@@ -301,3 +301,7 @@ BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部�
 战斗内按住技能和状态图标复用热更 `InspectionPanel`，继续使用通用技能说明与关联效果预制。抬手或移出时开始淡出并禁用提示交互；长按释放不会触发施放。
 
 12 月 1 日复查 MVP 徽记。原版 `result_stat_item.csb` 的 `n_mvp/_small_white` 是 84×49、缩放 0.49 的九切图片，纹理为 `_btn_small_white.png`，与项目 PNG 的 SHA-256 完全相同。R58 的整图拉伸使角部接近椭圆，现使用原有 `BattleResultColumn.prefab` 的 Sliced Image。标签位置取原坐标（−1，+1），九切模式及倍率由 `BattleResultTests` 检查。[05:04.5 原版与 R58 原尺寸局部](../../../../.artifacts/r59-avatar/mvp/from-original-and-r58.png)
+
+## 国际服缺失英雄首批十人接入
+
+本批接入10名英雄，战斗目录80人、240技能槽，资源按实际入场队伍加载。规则版本18，HealthSpent单独同步当前生命，不触发伤害数字或受击。精灵祝福使用原版图标。群体攻击的同次减伤和防御光环按受击前快照结算。逐人依据与验证见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。

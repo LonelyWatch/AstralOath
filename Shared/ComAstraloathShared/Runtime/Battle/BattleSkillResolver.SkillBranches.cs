@@ -35,6 +35,9 @@ namespace AstralOath.Shared.Battle
                         case "passive_defense": unit.LowHealthDefense += bonus; break;
                         case "passive_critical_chance": unit.PassiveCriticalChance += bonus; break;
                         case "passive_critical_resistance": unit.PassiveCriticalResistance += bonus; break;
+                        case "passive_evasion": unit.PassiveEvasion = Math.Max(unit.PassiveEvasion, stat.value); break;
+                        case "ally_evasion": unit.AllyEvasion = Math.Max(unit.AllyEvasion, stat.value); break;
+                        case "missing_health_stats": unit.MissingHealthStats = Math.Max(unit.MissingHealthStats, bonus); break;
                         case "enemy_evasion_reduction": unit.EnemyEvasionReduction = Math.Max(unit.EnemyEvasionReduction, bonus); break;
                     }
                 }

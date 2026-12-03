@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kartua_m_sk3eff",
+      "ani": "3_1_f",
+      "z": "1",
+      "format": "spine"
+    },
+    {
+      "source": "kartua_m_sk3eff",
+      "ani": "3_1_b",
+      "z": "-1",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

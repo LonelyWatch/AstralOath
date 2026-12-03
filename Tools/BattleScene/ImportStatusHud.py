@@ -77,6 +77,7 @@ STATUSES = (
     ("Frostbite", "Debuff", "stic_freezing"),
     ("Rupture", "Debuff", "stic_rupture"),
     ("PenetrationResistanceUp", "Buff", "stic_penres_up"),
+    ("SpiritBlessing", "Buff", "stic_spirit_keep"),
 )
 
 

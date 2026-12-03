@@ -1,0 +1,31 @@
+{
+  "timeline": {
+    "default": {
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "time": 567,
+            "func": "effect",
+            "param": {
+              "source": "corvus_skill_01",
+              "location": 5,
+              "locationBone": "shadow",
+              "x": 360,
+              "y": 218,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": []
+      }
+    }
+  }
+}

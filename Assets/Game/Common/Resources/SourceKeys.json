@@ -217,8 +217,20 @@
       "Source": "alki_glasses_001"
     },
     {
+      "Name": "AlkiPati5Particle",
+      "Source": "alki_pati5.particle"
+    },
+    {
       "Name": "AmSk02PilP1Parti737A",
       "Source": "aming_skill_02_pillar_pati1.particle"
+    },
+    {
+      "Name": "AmiMSki03P1Parti986A",
+      "Source": "aming_m_skill_03_pati1.particle"
+    },
+    {
+      "Name": "AmiMSki03P2PartiAAC1",
+      "Source": "aming_m_skill_03_pati2.particle"
     },
     {
       "Name": "AmiSheReaPaPartiCA5C",
@@ -235,6 +247,14 @@
     {
       "Name": "AmiShieReaSkelet807E",
       "Source": "aming_shield_ready.skeleton"
+    },
+    {
+      "Name": "AmiSki02CirSkele4C03",
+      "Source": "aming_skill_02_circle.skeleton"
+    },
+    {
+      "Name": "AmiSki02GroSkeleD0FB",
+      "Source": "aming_skill_02_ground.skeleton"
     },
     {
       "Name": "AmiSki02NCSkeletD7F0",
@@ -281,6 +301,22 @@
       "Source": "aming_skill1_pati1.particle"
     },
     {
+      "Name": "AminMS3EF2SkeletC82E",
+      "Source": "aming_m_sk3eff_f2.skeleton"
+    },
+    {
+      "Name": "AminMS3EfBSkelet527F",
+      "Source": "aming_m_sk3eff_b.skeleton"
+    },
+    {
+      "Name": "AminMS3EfCSkeletBE7D",
+      "Source": "aming_m_sk3eff_cm.skeleton"
+    },
+    {
+      "Name": "AminMS3EfFSkelet5465",
+      "Source": "aming_m_sk3eff_f.skeleton"
+    },
+    {
       "Name": "AminShieReaBaAtl36CD",
       "Source": "aming_shield_ready_back.atlas"
     },
@@ -299,6 +335,22 @@
     {
       "Name": "AminSki01CSkelet7E12",
       "Source": "aming_skill_01_cm.skeleton"
+    },
+    {
+      "Name": "AminSki02CircAtl255E",
+      "Source": "aming_skill_02_circle.atlas"
+    },
+    {
+      "Name": "AminSki02CircSpi8B2D",
+      "Source": "aming_skill_02_circle.spine"
+    },
+    {
+      "Name": "AminSki02GrouAtl26F4",
+      "Source": "aming_skill_02_ground.atlas"
+    },
+    {
+      "Name": "AminSki02GrouSpi9F1F",
+      "Source": "aming_skill_02_ground.spine"
     },
     {
       "Name": "AminSki02NSkelet8AA3",
@@ -349,6 +401,50 @@
       "Source": "aming_skill_03_shield.cfx"
     },
     {
+      "Name": "AmingMSk3EffB",
+      "Source": "aming_m_sk3eff_b"
+    },
+    {
+      "Name": "AmingMSk3EffBAtlas",
+      "Source": "aming_m_sk3eff_b.atlas"
+    },
+    {
+      "Name": "AmingMSk3EffBSpine",
+      "Source": "aming_m_sk3eff_b.spine"
+    },
+    {
+      "Name": "AmingMSk3EffCmSpine",
+      "Source": "aming_m_sk3eff_cm.spine"
+    },
+    {
+      "Name": "AmingMSk3EffF",
+      "Source": "aming_m_sk3eff_f"
+    },
+    {
+      "Name": "AmingMSk3EffF2",
+      "Source": "aming_m_sk3eff_f2"
+    },
+    {
+      "Name": "AmingMSk3EffF2Atlas",
+      "Source": "aming_m_sk3eff_f2.atlas"
+    },
+    {
+      "Name": "AmingMSk3EffF2Spine",
+      "Source": "aming_m_sk3eff_f2.spine"
+    },
+    {
+      "Name": "AmingMSk3EffFAtlas",
+      "Source": "aming_m_sk3eff_f.atlas"
+    },
+    {
+      "Name": "AmingMSk3EffFSpine",
+      "Source": "aming_m_sk3eff_f.spine"
+    },
+    {
+      "Name": "AmingMSkill03Cfx",
+      "Source": "aming_m_skill_03.cfx"
+    },
+    {
       "Name": "AmingShieldReady",
       "Source": "aming_shield_ready"
     },
@@ -385,6 +481,26 @@
       "Source": "aming_skill_01.spine"
     },
     {
+      "Name": "AmingSkill02",
+      "Source": "aming_skill_02"
+    },
+    {
+      "Name": "AmingSkill02Atlas",
+      "Source": "aming_skill_02.atlas"
+    },
+    {
+      "Name": "AmingSkill02Cfx",
+      "Source": "aming_skill_02.cfx"
+    },
+    {
+      "Name": "AmingSkill02Circle",
+      "Source": "aming_skill_02_circle"
+    },
+    {
+      "Name": "AmingSkill02Ground",
+      "Source": "aming_skill_02_ground"
+    },
+    {
       "Name": "AmingSkill02New",
       "Source": "aming_skill_02_new"
     },
@@ -403,6 +519,14 @@
     {
       "Name": "AmingSkill02Pillar",
       "Source": "aming_skill_02_pillar"
+    },
+    {
+      "Name": "AmingSkill02Skeleton",
+      "Source": "aming_skill_02.skeleton"
+    },
+    {
+      "Name": "AmingSkill02Spine",
+      "Source": "aming_skill_02.spine"
     },
     {
       "Name": "AmingSkill03",
@@ -883,6 +1007,26 @@
     {
       "Name": "ArmingAtlas",
       "Source": "arming.atlas"
+    },
+    {
+      "Name": "ArmingM",
+      "Source": "arming_m"
+    },
+    {
+      "Name": "ArmingMAtlas",
+      "Source": "arming_m.atlas"
+    },
+    {
+      "Name": "ArmingMSkeleton",
+      "Source": "arming_m.skeleton"
+    },
+    {
+      "Name": "ArmingMSpine",
+      "Source": "arming_m.spine"
+    },
+    {
+      "Name": "ArmingMTimeline",
+      "Source": "arming_m.timeline"
     },
     {
       "Name": "ArmingSkeleton",
@@ -4477,8 +4621,288 @@
       "Source": "c2001_blank_001"
     },
     {
+      "Name": "C2003",
+      "Source": "c2003"
+    },
+    {
+      "Name": "C2003Atlas",
+      "Source": "c2003.atlas"
+    },
+    {
+      "Name": "C2003L",
+      "Source": "c2003_l"
+    },
+    {
+      "Name": "C2003S",
+      "Source": "c2003_s"
+    },
+    {
+      "Name": "C2003Skeleton",
+      "Source": "c2003.skeleton"
+    },
+    {
+      "Name": "C2003Spine",
+      "Source": "c2003.spine"
+    },
+    {
+      "Name": "C2003Su",
+      "Source": "c2003_su"
+    },
+    {
+      "Name": "C2004",
+      "Source": "c2004"
+    },
+    {
+      "Name": "C2004Atlas",
+      "Source": "c2004.atlas"
+    },
+    {
+      "Name": "C2004L",
+      "Source": "c2004_l"
+    },
+    {
+      "Name": "C2004S",
+      "Source": "c2004_s"
+    },
+    {
+      "Name": "C2004Skeleton",
+      "Source": "c2004.skeleton"
+    },
+    {
+      "Name": "C2004Spine",
+      "Source": "c2004.spine"
+    },
+    {
+      "Name": "C2004Su",
+      "Source": "c2004_su"
+    },
+    {
+      "Name": "C2005",
+      "Source": "c2005"
+    },
+    {
+      "Name": "C2005Atlas",
+      "Source": "c2005.atlas"
+    },
+    {
+      "Name": "C2005L",
+      "Source": "c2005_l"
+    },
+    {
+      "Name": "C2005S",
+      "Source": "c2005_s"
+    },
+    {
+      "Name": "C2005Skeleton",
+      "Source": "c2005.skeleton"
+    },
+    {
+      "Name": "C2005Spine",
+      "Source": "c2005.spine"
+    },
+    {
+      "Name": "C2005Su",
+      "Source": "c2005_su"
+    },
+    {
+      "Name": "C2006",
+      "Source": "c2006"
+    },
+    {
+      "Name": "C2006Atlas",
+      "Source": "c2006.atlas"
+    },
+    {
+      "Name": "C2006L",
+      "Source": "c2006_l"
+    },
+    {
+      "Name": "C2006S",
+      "Source": "c2006_s"
+    },
+    {
+      "Name": "C2006Skeleton",
+      "Source": "c2006.skeleton"
+    },
+    {
+      "Name": "C2006Spine",
+      "Source": "c2006.spine"
+    },
+    {
+      "Name": "C2006Su",
+      "Source": "c2006_su"
+    },
+    {
+      "Name": "C2007",
+      "Source": "c2007"
+    },
+    {
+      "Name": "C2007Atlas",
+      "Source": "c2007.atlas"
+    },
+    {
+      "Name": "C2007L",
+      "Source": "c2007_l"
+    },
+    {
+      "Name": "C2007S",
+      "Source": "c2007_s"
+    },
+    {
+      "Name": "C2007Skeleton",
+      "Source": "c2007.skeleton"
+    },
+    {
+      "Name": "C2007Spine",
+      "Source": "c2007.spine"
+    },
+    {
+      "Name": "C2007Su",
+      "Source": "c2007_su"
+    },
+    {
+      "Name": "C2008",
+      "Source": "c2008"
+    },
+    {
+      "Name": "C2008Atlas",
+      "Source": "c2008.atlas"
+    },
+    {
+      "Name": "C2008L",
+      "Source": "c2008_l"
+    },
+    {
+      "Name": "C2008S",
+      "Source": "c2008_s"
+    },
+    {
+      "Name": "C2008Skeleton",
+      "Source": "c2008.skeleton"
+    },
+    {
+      "Name": "C2008Spine",
+      "Source": "c2008.spine"
+    },
+    {
+      "Name": "C2008Su",
+      "Source": "c2008_su"
+    },
+    {
+      "Name": "C2011",
+      "Source": "c2011"
+    },
+    {
+      "Name": "C2011Atlas",
+      "Source": "c2011.atlas"
+    },
+    {
+      "Name": "C2011L",
+      "Source": "c2011_l"
+    },
+    {
+      "Name": "C2011S",
+      "Source": "c2011_s"
+    },
+    {
+      "Name": "C2011Skeleton",
+      "Source": "c2011.skeleton"
+    },
+    {
+      "Name": "C2011Spine",
+      "Source": "c2011.spine"
+    },
+    {
+      "Name": "C2011Su",
+      "Source": "c2011_su"
+    },
+    {
+      "Name": "C2012",
+      "Source": "c2012"
+    },
+    {
+      "Name": "C2012Atlas",
+      "Source": "c2012.atlas"
+    },
+    {
+      "Name": "C2012L",
+      "Source": "c2012_l"
+    },
+    {
+      "Name": "C2012S",
+      "Source": "c2012_s"
+    },
+    {
+      "Name": "C2012Skeleton",
+      "Source": "c2012.skeleton"
+    },
+    {
+      "Name": "C2012Spine",
+      "Source": "c2012.spine"
+    },
+    {
+      "Name": "C2012Su",
+      "Source": "c2012_su"
+    },
+    {
+      "Name": "C2013",
+      "Source": "c2013"
+    },
+    {
+      "Name": "C2013Atlas",
+      "Source": "c2013.atlas"
+    },
+    {
+      "Name": "C2013L",
+      "Source": "c2013_l"
+    },
+    {
+      "Name": "C2013S",
+      "Source": "c2013_s"
+    },
+    {
+      "Name": "C2013Skeleton",
+      "Source": "c2013.skeleton"
+    },
+    {
+      "Name": "C2013Spine",
+      "Source": "c2013.spine"
+    },
+    {
+      "Name": "C2013Su",
+      "Source": "c2013_su"
+    },
+    {
       "Name": "C2014Clan001",
       "Source": "c2014_clan_001"
+    },
+    {
+      "Name": "C2022",
+      "Source": "c2022"
+    },
+    {
+      "Name": "C2022Atlas",
+      "Source": "c2022.atlas"
+    },
+    {
+      "Name": "C2022L",
+      "Source": "c2022_l"
+    },
+    {
+      "Name": "C2022S",
+      "Source": "c2022_s"
+    },
+    {
+      "Name": "C2022Skeleton",
+      "Source": "c2022.skeleton"
+    },
+    {
+      "Name": "C2022Spine",
+      "Source": "c2022.spine"
+    },
+    {
+      "Name": "C2022Su",
+      "Source": "c2022_su"
     },
     {
       "Name": "C2033Angry001",
@@ -4633,6 +5057,18 @@
       "Source": "c_acha_skill_03.graph"
     },
     {
+      "Name": "CAmingMSkill01Graph",
+      "Source": "c_aming_m_skill_01.graph"
+    },
+    {
+      "Name": "CAmingMSkill02Graph",
+      "Source": "c_aming_m_skill_02.graph"
+    },
+    {
+      "Name": "CAmingMSkill03Graph",
+      "Source": "c_aming_m_skill_03.graph"
+    },
+    {
       "Name": "CAmingSkill01Graph",
       "Source": "c_aming_skill_01.graph"
     },
@@ -4703,6 +5139,18 @@
     {
       "Name": "CBellonaSkill03Graph",
       "Source": "c_bellona_skill_03.graph"
+    },
+    {
+      "Name": "CCartujMSki01Gra58E8",
+      "Source": "c_cartuja_m_skill_01.graph"
+    },
+    {
+      "Name": "CCartujMSki02Gra6D6D",
+      "Source": "c_cartuja_m_skill_02.graph"
+    },
+    {
+      "Name": "CCartujMSki03Gra0229",
+      "Source": "c_cartuja_m_skill_03.graph"
     },
     {
       "Name": "CCartujaSkill01Graph",
@@ -4825,6 +5273,10 @@
       "Source": "c_collie_skill_03.graph"
     },
     {
+      "Name": "CCorvusMSkill03Graph",
+      "Source": "c_corvus_m_skill_03.graph"
+    },
+    {
       "Name": "CCorvusSkill01Graph",
       "Source": "c_corvus_skill_01.graph"
     },
@@ -4835,6 +5287,10 @@
     {
       "Name": "CCorvusSkill03Graph",
       "Source": "c_corvus_skill_03.graph"
+    },
+    {
+      "Name": "CCorvusSkillM01Graph",
+      "Source": "c_corvus_skill_m_01.graph"
     },
     {
       "Name": "CCrozetSkill01Graph",
@@ -4997,6 +5453,18 @@
       "Source": "c_jerato_skill_03.graph"
     },
     {
+      "Name": "CKarinMSkill01Graph",
+      "Source": "c_karin_m_skill_01.graph"
+    },
+    {
+      "Name": "CKarinMSkill02Graph",
+      "Source": "c_karin_m_skill_02.graph"
+    },
+    {
+      "Name": "CKarinMSkill03Graph",
+      "Source": "c_karin_m_skill_03.graph"
+    },
+    {
       "Name": "CKarinSkill01Graph",
       "Source": "c_karin_skill_01.graph"
     },
@@ -5059,6 +5527,18 @@
     {
       "Name": "CKenSkill03Graph",
       "Source": "c_ken_skill_03.graph"
+    },
+    {
+      "Name": "CKiseMSkill01Graph",
+      "Source": "c_kise_m_skill_01.graph"
+    },
+    {
+      "Name": "CKiseMSkill02Graph",
+      "Source": "c_kise_m_skill_02.graph"
+    },
+    {
+      "Name": "CKiseMSkill03Graph",
+      "Source": "c_kise_m_skill_03.graph"
     },
     {
       "Name": "CKiseSkill01Graph",
@@ -5197,6 +5677,18 @@
       "Source": "c_maya_skill_03.graph"
     },
     {
+      "Name": "CMercedMSki01Gra1209",
+      "Source": "c_mercedes_m_skill_01.graph"
+    },
+    {
+      "Name": "CMercedMSki02Gra897F",
+      "Source": "c_mercedes_m_skill_02.graph"
+    },
+    {
+      "Name": "CMercedMSki03Gra651A",
+      "Source": "c_mercedes_m_skill_03.graph"
+    },
+    {
       "Name": "CMercedeSki01GraEE52",
       "Source": "c_mercedes_skill_01.graph"
     },
@@ -5281,6 +5773,18 @@
       "Source": "c_roman_skill_03.graph"
     },
     {
+      "Name": "CRoseMSkill01Graph",
+      "Source": "c_rose_m_skill_01.graph"
+    },
+    {
+      "Name": "CRoseMSkill02Graph",
+      "Source": "c_rose_m_skill_02.graph"
+    },
+    {
+      "Name": "CRoseMSkill03Graph",
+      "Source": "c_rose_m_skill_03.graph"
+    },
+    {
       "Name": "CRoseSkill01Graph",
       "Source": "c_rose_skill_01.graph"
     },
@@ -5291,6 +5795,22 @@
     {
       "Name": "CRoseSkill03Graph",
       "Source": "c_rose_skill_03.graph"
+    },
+    {
+      "Name": "CRuellMSkill012Graph",
+      "Source": "c_ruell_m_skill_01_2.graph"
+    },
+    {
+      "Name": "CRuellMSkill01Graph",
+      "Source": "c_ruell_m_skill_01.graph"
+    },
+    {
+      "Name": "CRuellMSkill02Graph",
+      "Source": "c_ruell_m_skill_02.graph"
+    },
+    {
+      "Name": "CRuellMSkill03Graph",
+      "Source": "c_ruell_m_skill_03.graph"
     },
     {
       "Name": "CRuellSkill012Graph",
@@ -5367,6 +5887,18 @@
     {
       "Name": "CSerillaSkill03Graph",
       "Source": "c_serilla_skill_03.graph"
+    },
+    {
+      "Name": "CSilkMSkill01Graph",
+      "Source": "c_silk_m_skill_01.graph"
+    },
+    {
+      "Name": "CSilkMSkill02Graph",
+      "Source": "c_silk_m_skill_02.graph"
+    },
+    {
+      "Name": "CSilkMSkill03Graph",
+      "Source": "c_silk_m_skill_03.graph"
     },
     {
       "Name": "CSilkSkill01Graph",
@@ -5471,6 +6003,18 @@
     {
       "Name": "CVivianSkill03Graph",
       "Source": "c_vivian_skill_03.graph"
+    },
+    {
+      "Name": "CWilderMSki01GraA88C",
+      "Source": "c_wilderd_m_skill_01.graph"
+    },
+    {
+      "Name": "CWilderMSki02Gra8062",
+      "Source": "c_wilderd_m_skill_02.graph"
+    },
+    {
+      "Name": "CWilderMSki03GraF1FF",
+      "Source": "c_wilderd_m_skill_03.graph"
     },
     {
       "Name": "CWilderdSkill01Graph",
@@ -6211,6 +6755,10 @@
     {
       "Name": "Charge01Cfx",
       "Source": "charge_01.cfx"
+    },
+    {
+      "Name": "Charge01FastCfx",
+      "Source": "charge_01_fast.cfx"
     },
     {
       "Name": "Charge01PatiParticle",
@@ -8113,6 +8661,10 @@
       "Source": "corvus_skill_03_burst_smoke.skeleton"
     },
     {
+      "Name": "CorvMSki03PParti3949",
+      "Source": "corvus_m_skill_03_pati.particle"
+    },
+    {
       "Name": "CorvSk03BFiSkele2C74",
       "Source": "corvus_skill_03_bk_first.skeleton"
     },
@@ -8173,6 +8725,34 @@
       "Source": "corvus_skill_03_pati1.particle"
     },
     {
+      "Name": "CorvuMS1ECSkelet7CDF",
+      "Source": "corvus_m_sk1eff_cm.skeleton"
+    },
+    {
+      "Name": "CorvuMS3EBSkelet6C4F",
+      "Source": "corvus_m_sk3eff_b.skeleton"
+    },
+    {
+      "Name": "CorvuMS3EFSkeletFC21",
+      "Source": "corvus_m_sk3eff_f.skeleton"
+    },
+    {
+      "Name": "CorvuMS3EHSkelet2839",
+      "Source": "corvus_m_sk3eff_hit.skeleton"
+    },
+    {
+      "Name": "CorvuMS3EfHiAtla771D",
+      "Source": "corvus_m_sk3eff_hit.atlas"
+    },
+    {
+      "Name": "CorvuMS3EfHiSpinDD47",
+      "Source": "corvus_m_sk3eff_hit.spine"
+    },
+    {
+      "Name": "CorvuMS3NoSkeletDC93",
+      "Source": "corvus_m_sk3_node.skeleton"
+    },
+    {
       "Name": "CorvuS1EfCSkelet28DD",
       "Source": "corvus_sk1eff_cm.skeleton"
     },
@@ -8191,6 +8771,78 @@
     {
       "Name": "CorvusAtlas",
       "Source": "corvus.atlas"
+    },
+    {
+      "Name": "CorvusM",
+      "Source": "corvus_m"
+    },
+    {
+      "Name": "CorvusMAtlas",
+      "Source": "corvus_m.atlas"
+    },
+    {
+      "Name": "CorvusMSk1EffCmSpine",
+      "Source": "corvus_m_sk1eff_cm.spine"
+    },
+    {
+      "Name": "CorvusMSk3CmSkeleton",
+      "Source": "corvus_m_sk3cm.skeleton"
+    },
+    {
+      "Name": "CorvusMSk3CmSpine",
+      "Source": "corvus_m_sk3cm.spine"
+    },
+    {
+      "Name": "CorvusMSk3EffB",
+      "Source": "corvus_m_sk3eff_b"
+    },
+    {
+      "Name": "CorvusMSk3EffBAtlas",
+      "Source": "corvus_m_sk3eff_b.atlas"
+    },
+    {
+      "Name": "CorvusMSk3EffBSpine",
+      "Source": "corvus_m_sk3eff_b.spine"
+    },
+    {
+      "Name": "CorvusMSk3EffF",
+      "Source": "corvus_m_sk3eff_f"
+    },
+    {
+      "Name": "CorvusMSk3EffFAtlas",
+      "Source": "corvus_m_sk3eff_f.atlas"
+    },
+    {
+      "Name": "CorvusMSk3EffFSpine",
+      "Source": "corvus_m_sk3eff_f.spine"
+    },
+    {
+      "Name": "CorvusMSk3EffHit",
+      "Source": "corvus_m_sk3eff_hit"
+    },
+    {
+      "Name": "CorvusMSk3NodeSpine",
+      "Source": "corvus_m_sk3_node.spine"
+    },
+    {
+      "Name": "CorvusMSkeleton",
+      "Source": "corvus_m.skeleton"
+    },
+    {
+      "Name": "CorvusMSkill03Cfx",
+      "Source": "corvus_m_skill_03.cfx"
+    },
+    {
+      "Name": "CorvusMSkill03HitCfx",
+      "Source": "corvus_m_skill_03_hit.cfx"
+    },
+    {
+      "Name": "CorvusMSpine",
+      "Source": "corvus_m.spine"
+    },
+    {
+      "Name": "CorvusMTimeline",
+      "Source": "corvus_m.timeline"
     },
     {
       "Name": "CorvusSk1EffCmSpine",
@@ -8433,6 +9085,18 @@
       "Source": "damage.fnt"
     },
     {
+      "Name": "DarkBoom1Particle",
+      "Source": "dark_boom_1.particle"
+    },
+    {
+      "Name": "DarkBoom2Particle",
+      "Source": "dark_boom_2.particle"
+    },
+    {
+      "Name": "DarkCicleParticle",
+      "Source": "dark_cicle.particle"
+    },
+    {
       "Name": "DarkfiJPa1Partic0520",
       "Source": "darkfire_jun_pati1.particle"
     },
@@ -8455,6 +9119,10 @@
     {
       "Name": "Dblast3Spine",
       "Source": "dblast3.spine"
+    },
+    {
+      "Name": "DeTanFSk01PParti28B7",
+      "Source": "demon_tanker_fire_skill_01_pati.particle"
     },
     {
       "Name": "DeathEff01Cfx",
@@ -11549,6 +12217,10 @@
       "Source": "_grow_white"
     },
     {
+      "Name": "GrowthHeaderGlow",
+      "Source": "seasonpass_bg_deco"
+    },
+    {
       "Name": "HIcSelePa1Partic63C9",
       "Source": "hud_icon_select_pati1.particle"
     },
@@ -14037,6 +14709,30 @@
       "Source": "kise_m_skill_03_screeneff.skeleton"
     },
     {
+      "Name": "KSk03GlobalgSkelFE02",
+      "Source": "kise_skill_03_globalglow.skeleton"
+    },
+    {
+      "Name": "KarMSkeS31SkeletAAE5",
+      "Source": "karin_m_skeff_sk3_1.skeleton"
+    },
+    {
+      "Name": "KarMSkeS32BSkele3974",
+      "Source": "karin_m_skeff_sk3_2_b.skeleton"
+    },
+    {
+      "Name": "KarMSkeS32FSkele4944",
+      "Source": "karin_m_skeff_sk3_2_ff.skeleton"
+    },
+    {
+      "Name": "KarMSkeS32FSkeleED2B",
+      "Source": "karin_m_skeff_sk3_2_f.skeleton"
+    },
+    {
+      "Name": "KarMSki03P2Parti241C",
+      "Source": "karua_m_skill_03_pati2.particle"
+    },
+    {
       "Name": "KarSkeS31BSkelet92F6",
       "Source": "karin_skeff_sk3_1_b.skeleton"
     },
@@ -14051,6 +14747,30 @@
     {
       "Name": "KarSkeS32FSkeletD403",
       "Source": "karin_skeff_sk3_2_f.skeleton"
+    },
+    {
+      "Name": "KariMSkefS32BAtl5394",
+      "Source": "karin_m_skeff_sk3_2_b.atlas"
+    },
+    {
+      "Name": "KariMSkefS32BSpiD962",
+      "Source": "karin_m_skeff_sk3_2_b.spine"
+    },
+    {
+      "Name": "KariMSkefS32FAtlC820",
+      "Source": "karin_m_skeff_sk3_2_ff.atlas"
+    },
+    {
+      "Name": "KariMSkefS32FAtlDD9C",
+      "Source": "karin_m_skeff_sk3_2_f.atlas"
+    },
+    {
+      "Name": "KariMSkefS32FSpi570B",
+      "Source": "karin_m_skeff_sk3_2_ff.spine"
+    },
+    {
+      "Name": "KariMSkefS32FSpiC761",
+      "Source": "karin_m_skeff_sk3_2_f.spine"
     },
     {
       "Name": "KariS2CameSkelet7269",
@@ -14091,6 +14811,62 @@
     {
       "Name": "KarinCmSk1Spine",
       "Source": "karin_cm_sk1.spine"
+    },
+    {
+      "Name": "KarinM",
+      "Source": "karin_m"
+    },
+    {
+      "Name": "KarinMAtlas",
+      "Source": "karin_m.atlas"
+    },
+    {
+      "Name": "KarinMCmSkeleton",
+      "Source": "karin_m_cm.skeleton"
+    },
+    {
+      "Name": "KarinMCmSpine",
+      "Source": "karin_m_cm.spine"
+    },
+    {
+      "Name": "KarinMSkeffSk31",
+      "Source": "karin_m_skeff_sk3_1"
+    },
+    {
+      "Name": "KarinMSkeffSk31Atlas",
+      "Source": "karin_m_skeff_sk3_1.atlas"
+    },
+    {
+      "Name": "KarinMSkeffSk31Cfx",
+      "Source": "karin_m_skeff_sk3_1.cfx"
+    },
+    {
+      "Name": "KarinMSkeffSk31Spine",
+      "Source": "karin_m_skeff_sk3_1.spine"
+    },
+    {
+      "Name": "KarinMSkeffSk32B",
+      "Source": "karin_m_skeff_sk3_2_b"
+    },
+    {
+      "Name": "KarinMSkeffSk32Cfx",
+      "Source": "karin_m_skeff_sk3_2.cfx"
+    },
+    {
+      "Name": "KarinMSkeffSk32F",
+      "Source": "karin_m_skeff_sk3_2_f"
+    },
+    {
+      "Name": "KarinMSkeffSk32Ff",
+      "Source": "karin_m_skeff_sk3_2_ff"
+    },
+    {
+      "Name": "KarinMSkeleton",
+      "Source": "karin_m.skeleton"
+    },
+    {
+      "Name": "KarinMSpine",
+      "Source": "karin_m.spine"
     },
     {
       "Name": "KarinSk1EffCfx",
@@ -14233,6 +15009,22 @@
       "Source": "kartua_skill3_pillar.skeleton"
     },
     {
+      "Name": "KartuMS31CSkelet8BD9",
+      "Source": "kartua_m_sk3_1cm.skeleton"
+    },
+    {
+      "Name": "KartuMS32CSkelet1F9D",
+      "Source": "kartua_m_sk3_2cm.skeleton"
+    },
+    {
+      "Name": "KartuMS3EfSkelet9C44",
+      "Source": "kartua_m_sk3eff.skeleton"
+    },
+    {
+      "Name": "KartuMSki0302PaC31B9",
+      "Source": "kartua_m_skill_03_02_pati.cfx"
+    },
+    {
       "Name": "KartuSki3CentAtlE0B5",
       "Source": "kartua_skill3_center.atlas"
     },
@@ -14287,6 +15079,58 @@
     {
       "Name": "KartuaEffSk1Spine",
       "Source": "kartua_eff_sk1.spine"
+    },
+    {
+      "Name": "KartuaM",
+      "Source": "kartua_m"
+    },
+    {
+      "Name": "KartuaMAtlas",
+      "Source": "kartua_m.atlas"
+    },
+    {
+      "Name": "KartuaMSk31CmSpine",
+      "Source": "kartua_m_sk3_1cm.spine"
+    },
+    {
+      "Name": "KartuaMSk32CmSpine",
+      "Source": "kartua_m_sk3_2cm.spine"
+    },
+    {
+      "Name": "KartuaMSk3Eff",
+      "Source": "kartua_m_sk3eff"
+    },
+    {
+      "Name": "KartuaMSk3EffAtlas",
+      "Source": "kartua_m_sk3eff.atlas"
+    },
+    {
+      "Name": "KartuaMSk3EffSpine",
+      "Source": "kartua_m_sk3eff.spine"
+    },
+    {
+      "Name": "KartuaMSkeleton",
+      "Source": "kartua_m.skeleton"
+    },
+    {
+      "Name": "KartuaMSkill0301Cfx",
+      "Source": "kartua_m_skill_03_01.cfx"
+    },
+    {
+      "Name": "KartuaMSkill0302Cfx",
+      "Source": "kartua_m_skill_03_02.cfx"
+    },
+    {
+      "Name": "KartuaMSkill0303Cfx",
+      "Source": "kartua_m_skill_03_03.cfx"
+    },
+    {
+      "Name": "KartuaMSpine",
+      "Source": "kartua_m.spine"
+    },
+    {
+      "Name": "KartuaMTimeline",
+      "Source": "kartua_m.timeline"
     },
     {
       "Name": "KartuaSk2B",
@@ -15725,6 +16569,22 @@
       "Source": "kise_skill_02_pati2.particle"
     },
     {
+      "Name": "KiSki03GlobalgAt6A71",
+      "Source": "kise_skill_03_globalglow.atlas"
+    },
+    {
+      "Name": "KiSki03GlobalgSpFE18",
+      "Source": "kise_skill_03_globalglow.spine"
+    },
+    {
+      "Name": "KiSki03Pa1Partic5C13",
+      "Source": "kise_skill_03_pati1.particle"
+    },
+    {
+      "Name": "KiSki03Pa2ParticE4A0",
+      "Source": "kise_skill_03_pati2.particle"
+    },
+    {
       "Name": "KisMSki030SkeletC42D",
       "Source": "kise_m_skill_03_0.skeleton"
     },
@@ -15785,12 +16645,24 @@
       "Source": "kise_skill_02_back.skeleton"
     },
     {
+      "Name": "KisSki03Globalgl2547",
+      "Source": "kise_skill_03_globalglow"
+    },
+    {
       "Name": "KisSkil01CSkelet1002",
       "Source": "kise_skill_01_cm.skeleton"
     },
     {
       "Name": "KisSkil02CSkelet452C",
       "Source": "kise_skill_02_cm.skeleton"
+    },
+    {
+      "Name": "KisSkil03BSkelet9C40",
+      "Source": "kise_skill_03_bg.skeleton"
+    },
+    {
+      "Name": "KisSkil03CSkelet5E24",
+      "Source": "kise_skill_03_cm.skeleton"
     },
     {
       "Name": "Kise",
@@ -15819,6 +16691,18 @@
     {
       "Name": "KiseBackportSpine",
       "Source": "kise_backport.spine"
+    },
+    {
+      "Name": "KiseM",
+      "Source": "kise_m"
+    },
+    {
+      "Name": "KiseMAtlas",
+      "Source": "kise_m.atlas"
+    },
+    {
+      "Name": "KiseMSkeleton",
+      "Source": "kise_m.skeleton"
     },
     {
       "Name": "KiseMSkill030",
@@ -15867,6 +16751,14 @@
     {
       "Name": "KiseMSkill03SpaceCfx",
       "Source": "kise_m_skill_03_space.cfx"
+    },
+    {
+      "Name": "KiseMSpine",
+      "Source": "kise_m.spine"
+    },
+    {
+      "Name": "KiseMTimeline",
+      "Source": "kise_m.timeline"
     },
     {
       "Name": "KiseSkeleton",
@@ -15931,6 +16823,66 @@
     {
       "Name": "KiseSkill02Spine",
       "Source": "kise_skill_02.spine"
+    },
+    {
+      "Name": "KiseSkill031",
+      "Source": "kise_skill_03_1"
+    },
+    {
+      "Name": "KiseSkill031Atlas",
+      "Source": "kise_skill_03_1.atlas"
+    },
+    {
+      "Name": "KiseSkill031Cfx",
+      "Source": "kise_skill_03_1.cfx"
+    },
+    {
+      "Name": "KiseSkill031Skeleton",
+      "Source": "kise_skill_03_1.skeleton"
+    },
+    {
+      "Name": "KiseSkill031Spine",
+      "Source": "kise_skill_03_1.spine"
+    },
+    {
+      "Name": "KiseSkill032",
+      "Source": "kise_skill_03_2"
+    },
+    {
+      "Name": "KiseSkill032Atlas",
+      "Source": "kise_skill_03_2.atlas"
+    },
+    {
+      "Name": "KiseSkill032Cfx",
+      "Source": "kise_skill_03_2.cfx"
+    },
+    {
+      "Name": "KiseSkill032Skeleton",
+      "Source": "kise_skill_03_2.skeleton"
+    },
+    {
+      "Name": "KiseSkill032Spine",
+      "Source": "kise_skill_03_2.spine"
+    },
+    {
+      "Name": "KiseSkill03Bg",
+      "Source": "kise_skill_03_bg"
+    },
+    {
+      "Name": "KiseSkill03BgAtlas",
+      "Source": "kise_skill_03_bg.atlas"
+    },
+    {
+      "Name": "KiseSkill03BgCfx",
+      "Source": "kise_skill_03_bg.cfx"
+    },
+    {
+      "Name": "KiseSkill03BgSpine",
+      "Source": "kise_skill_03_bg.spine"
+    },
+    {
+      "Name": "KiseSkill03CmSpine",
+      "Source": "kise_skill_03_cm.spine"
     },
     {
       "Name": "KiseSpine",
@@ -18817,6 +19769,14 @@
       "Source": "memory_imprint_bg3"
     },
     {
+      "Name": "MerMSkeffShared",
+      "Source": "mer_m_skeff_shared"
+    },
+    {
+      "Name": "MerMSkeffSharedAtlas",
+      "Source": "mer_m_skeff_shared.atlas"
+    },
+    {
       "Name": "MercSS1MagicSkel3CA5",
       "Source": "mercedes_skeff_sk1_magicring.skeleton"
     },
@@ -18833,12 +19793,88 @@
       "Source": "mercedes_skeff_sk1_magicring.spine"
     },
     {
+      "Name": "MercedMES31Skele09A8",
+      "Source": "mercedes_m_eff_sk3_1.skeleton"
+    },
+    {
+      "Name": "MercedMES32Skele43F2",
+      "Source": "mercedes_m_eff_sk3_2.skeleton"
+    },
+    {
+      "Name": "MercedMES33Skele5E84",
+      "Source": "mercedes_m_eff_sk3_3.skeleton"
+    },
+    {
+      "Name": "MercedMES34Skele5345",
+      "Source": "mercedes_m_eff_sk3_4.skeleton"
+    },
+    {
+      "Name": "MercedMES35Skele14CC",
+      "Source": "mercedes_m_eff_sk3_5.skeleton"
+    },
+    {
+      "Name": "MercedMES36Skele06A3",
+      "Source": "mercedes_m_eff_sk3_6.skeleton"
+    },
+    {
+      "Name": "MercedMES3SkeletAD6F",
+      "Source": "mercedes_m_eff_sk3.skeleton"
+    },
+    {
       "Name": "MercedSkS1MagicrBB75",
       "Source": "mercedes_skeff_sk1_magicring"
     },
     {
       "Name": "MercedeCS1SkeletD8A4",
       "Source": "mercedes_cm_sk1.skeleton"
+    },
+    {
+      "Name": "MercedeMEfS31AtlCFA0",
+      "Source": "mercedes_m_eff_sk3_1.atlas"
+    },
+    {
+      "Name": "MercedeMEfS31SpiAA45",
+      "Source": "mercedes_m_eff_sk3_1.spine"
+    },
+    {
+      "Name": "MercedeMEfS32AtlBAD5",
+      "Source": "mercedes_m_eff_sk3_2.atlas"
+    },
+    {
+      "Name": "MercedeMEfS32Spi6F7B",
+      "Source": "mercedes_m_eff_sk3_2.spine"
+    },
+    {
+      "Name": "MercedeMEfS33AtlF667",
+      "Source": "mercedes_m_eff_sk3_3.atlas"
+    },
+    {
+      "Name": "MercedeMEfS33SpiC850",
+      "Source": "mercedes_m_eff_sk3_3.spine"
+    },
+    {
+      "Name": "MercedeMEfS34Atl9E27",
+      "Source": "mercedes_m_eff_sk3_4.atlas"
+    },
+    {
+      "Name": "MercedeMEfS34SpiAA15",
+      "Source": "mercedes_m_eff_sk3_4.spine"
+    },
+    {
+      "Name": "MercedeMEfS35Atl2ED6",
+      "Source": "mercedes_m_eff_sk3_5.atlas"
+    },
+    {
+      "Name": "MercedeMEfS35Spi9D18",
+      "Source": "mercedes_m_eff_sk3_5.spine"
+    },
+    {
+      "Name": "MercedeMEfS36Atl42D3",
+      "Source": "mercedes_m_eff_sk3_6.atlas"
+    },
+    {
+      "Name": "MercedeMEfS36Spi6B9A",
+      "Source": "mercedes_m_eff_sk3_6.spine"
     },
     {
       "Name": "Mercedes",
@@ -18851,6 +19887,46 @@
     {
       "Name": "MercedesCmSk1Spine",
       "Source": "mercedes_cm_sk1.spine"
+    },
+    {
+      "Name": "MercedesM",
+      "Source": "mercedes_m"
+    },
+    {
+      "Name": "MercedesMAtlas",
+      "Source": "mercedes_m.atlas"
+    },
+    {
+      "Name": "MercedesMCmSkeleton",
+      "Source": "mercedes_m_cm.skeleton"
+    },
+    {
+      "Name": "MercedesMCmSpine",
+      "Source": "mercedes_m_cm.spine"
+    },
+    {
+      "Name": "MercedesMEffSk3",
+      "Source": "mercedes_m_eff_sk3"
+    },
+    {
+      "Name": "MercedesMEffSk3Atlas",
+      "Source": "mercedes_m_eff_sk3.atlas"
+    },
+    {
+      "Name": "MercedesMEffSk3Spine",
+      "Source": "mercedes_m_eff_sk3.spine"
+    },
+    {
+      "Name": "MercedesMSkeffSk3Cfx",
+      "Source": "mercedes_m_skeff_sk3.cfx"
+    },
+    {
+      "Name": "MercedesMSkeleton",
+      "Source": "mercedes_m.skeleton"
+    },
+    {
+      "Name": "MercedesMSpine",
+      "Source": "mercedes_m.spine"
     },
     {
       "Name": "MercedesSkeleton",
@@ -20077,6 +21153,10 @@
       "Source": "orb_04"
     },
     {
+      "Name": "Pa20082",
+      "Source": "pa_2008_2"
+    },
+    {
       "Name": "PaC10042",
       "Source": "pa_c1004_2"
     },
@@ -20127,6 +21207,22 @@
     {
       "Name": "PaC10422",
       "Source": "pa_c1042_2"
+    },
+    {
+      "Name": "PaC20072",
+      "Source": "pa_c2007_2"
+    },
+    {
+      "Name": "PaC20112",
+      "Source": "pa_c2011_2"
+    },
+    {
+      "Name": "PaC20122",
+      "Source": "pa_c2012_2"
+    },
+    {
+      "Name": "PaC20132",
+      "Source": "pa_c2013_2"
     },
     {
       "Name": "PantaBg",
@@ -21545,6 +22641,26 @@
       "Source": "ring.spine"
     },
     {
+      "Name": "RoMSki03MotSkele01DA",
+      "Source": "rose_m_skill_03_motion.skeleton"
+    },
+    {
+      "Name": "RoMSki03Pa1Parti169D",
+      "Source": "rose_m_skill_03_pati1.particle"
+    },
+    {
+      "Name": "RoMSki03Pa2Parti0678",
+      "Source": "rose_m_skill_03_pati2.particle"
+    },
+    {
+      "Name": "RoMSki03Pa3Parti0392",
+      "Source": "rose_m_skill_03_pati3.particle"
+    },
+    {
+      "Name": "RoMSki03Pa4Parti9566",
+      "Source": "rose_m_skill_03_pati4.particle"
+    },
+    {
       "Name": "RoSki02Pa1Partic9376",
       "Source": "rose_skill_02_pati1.particle"
     },
@@ -21761,6 +22877,22 @@
       "Source": "room_protection_frame"
     },
     {
+      "Name": "RosMSki03CSkeletDBF9",
+      "Source": "rose_m_skill_03_cm.skeleton"
+    },
+    {
+      "Name": "RosMSki03MotiAtlE383",
+      "Source": "rose_m_skill_03_motion.atlas"
+    },
+    {
+      "Name": "RosMSki03MotiSpi9348",
+      "Source": "rose_m_skill_03_motion.spine"
+    },
+    {
+      "Name": "RosMSkil03MotioCCC72",
+      "Source": "rose_m_skill_03_motion.cfx"
+    },
+    {
       "Name": "RosSkeS3UFSkelet9D81",
       "Source": "rose_skeff_sk3up_f.skeleton"
     },
@@ -21819,6 +22951,54 @@
     {
       "Name": "RoseCmSk1Spine",
       "Source": "rose_cm_sk1.spine"
+    },
+    {
+      "Name": "RoseM",
+      "Source": "rose_m"
+    },
+    {
+      "Name": "RoseMAtlas",
+      "Source": "rose_m.atlas"
+    },
+    {
+      "Name": "RoseMSkeleton",
+      "Source": "rose_m.skeleton"
+    },
+    {
+      "Name": "RoseMSkill03",
+      "Source": "rose_m_skill_03"
+    },
+    {
+      "Name": "RoseMSkill03Atlas",
+      "Source": "rose_m_skill_03.atlas"
+    },
+    {
+      "Name": "RoseMSkill03Cfx",
+      "Source": "rose_m_skill_03.cfx"
+    },
+    {
+      "Name": "RoseMSkill03CmSpine",
+      "Source": "rose_m_skill_03_cm.spine"
+    },
+    {
+      "Name": "RoseMSkill03Motion",
+      "Source": "rose_m_skill_03_motion"
+    },
+    {
+      "Name": "RoseMSkill03Skeleton",
+      "Source": "rose_m_skill_03.skeleton"
+    },
+    {
+      "Name": "RoseMSkill03Spine",
+      "Source": "rose_m_skill_03.spine"
+    },
+    {
+      "Name": "RoseMSpine",
+      "Source": "rose_m.spine"
+    },
+    {
+      "Name": "RoseMTimeline",
+      "Source": "rose_m.timeline"
     },
     {
       "Name": "RoseSkeffSk3Cfx",
@@ -21951,6 +23131,30 @@
     {
       "Name": "RuSk03WhiteSkele3DEF",
       "Source": "ruell_skill_03_whiteout.skeleton"
+    },
+    {
+      "Name": "RueMSk03StPParti47E7",
+      "Source": "ruell_m_skill_03_staff_pati.particle"
+    },
+    {
+      "Name": "RueMSki02FrSkeleAF0B",
+      "Source": "ruell_m_skill_02_front.skeleton"
+    },
+    {
+      "Name": "RueMSki0302FinPCAEA7",
+      "Source": "ruell_m_skill_03_02_final_pati.cfx"
+    },
+    {
+      "Name": "RueMSki03P1Parti618A",
+      "Source": "ruell_m_skill_03_pati1.particle"
+    },
+    {
+      "Name": "RueMSki03P2Parti9562",
+      "Source": "ruell_m_skill_03_pati2.particle"
+    },
+    {
+      "Name": "RueMSki03P3PartiCDEE",
+      "Source": "ruell_m_skill_03_pati3.particle"
     },
     {
       "Name": "RueSk01Cam1Skele93EA",
@@ -22117,6 +23321,34 @@
       "Source": "ruell_bidle_eff.skeleton"
     },
     {
+      "Name": "RuelMBidlESkelet325E",
+      "Source": "ruell_m_bidle_eff.skeleton"
+    },
+    {
+      "Name": "RuelMS31EfSkelet72CB",
+      "Source": "ruell_m_sk3_1eff.skeleton"
+    },
+    {
+      "Name": "RuelMS32EBSkelet8187",
+      "Source": "ruell_m_sk3_2eff_b.skeleton"
+    },
+    {
+      "Name": "RuelMS32EFSkelet3A06",
+      "Source": "ruell_m_sk3_2eff_f.skeleton"
+    },
+    {
+      "Name": "RuelMSki01Skelet4D74",
+      "Source": "ruell_m_skill_01.skeleton"
+    },
+    {
+      "Name": "RuelMSki02FroAtl4781",
+      "Source": "ruell_m_skill_02_front.atlas"
+    },
+    {
+      "Name": "RuelMSki02FroSpi267F",
+      "Source": "ruell_m_skill_02_front.spine"
+    },
+    {
       "Name": "RuelSkeS3TargAtl5FA5",
       "Source": "ruell_skeff_sk3_target.atlas"
     },
@@ -22231,6 +23463,98 @@
     {
       "Name": "RuellBidleSwitchCfx",
       "Source": "ruell_bidle_switch.cfx"
+    },
+    {
+      "Name": "RuellM",
+      "Source": "ruell_m"
+    },
+    {
+      "Name": "RuellMAtlas",
+      "Source": "ruell_m.atlas"
+    },
+    {
+      "Name": "RuellMBidleEffAtlas",
+      "Source": "ruell_m_bidle_eff.atlas"
+    },
+    {
+      "Name": "RuellMBidleEffSpine",
+      "Source": "ruell_m_bidle_eff.spine"
+    },
+    {
+      "Name": "RuellMBidleReadyCfx",
+      "Source": "ruell_m_bidle_ready.cfx"
+    },
+    {
+      "Name": "RuellMSk31EffAtlas",
+      "Source": "ruell_m_sk3_1eff.atlas"
+    },
+    {
+      "Name": "RuellMSk31EffSpine",
+      "Source": "ruell_m_sk3_1eff.spine"
+    },
+    {
+      "Name": "RuellMSk32EffB",
+      "Source": "ruell_m_sk3_2eff_b"
+    },
+    {
+      "Name": "RuellMSk32EffBAtlas",
+      "Source": "ruell_m_sk3_2eff_b.atlas"
+    },
+    {
+      "Name": "RuellMSk32EffBSpine",
+      "Source": "ruell_m_sk3_2eff_b.spine"
+    },
+    {
+      "Name": "RuellMSk32EffFAtlas",
+      "Source": "ruell_m_sk3_2eff_f.atlas"
+    },
+    {
+      "Name": "RuellMSk32EffFSpine",
+      "Source": "ruell_m_sk3_2eff_f.spine"
+    },
+    {
+      "Name": "RuellMSkeleton",
+      "Source": "ruell_m.skeleton"
+    },
+    {
+      "Name": "RuellMSkill01Atlas",
+      "Source": "ruell_m_skill_01.atlas"
+    },
+    {
+      "Name": "RuellMSkill01ShotCfx",
+      "Source": "ruell_m_skill_01_shot.cfx"
+    },
+    {
+      "Name": "RuellMSkill01Spine",
+      "Source": "ruell_m_skill_01.spine"
+    },
+    {
+      "Name": "RuellMSkill02Cfx",
+      "Source": "ruell_m_skill_02.cfx"
+    },
+    {
+      "Name": "RuellMSkill03",
+      "Source": "ruell_m_skill03"
+    },
+    {
+      "Name": "RuellMSkill0301Cfx",
+      "Source": "ruell_m_skill_03_01.cfx"
+    },
+    {
+      "Name": "RuellMSkill0302Cfx",
+      "Source": "ruell_m_skill_03_02.cfx"
+    },
+    {
+      "Name": "RuellMSkill03Atlas",
+      "Source": "ruell_m_skill03.atlas"
+    },
+    {
+      "Name": "RuellMSpine",
+      "Source": "ruell_m.spine"
+    },
+    {
+      "Name": "RuellMTimeline",
+      "Source": "ruell_m.timeline"
     },
     {
       "Name": "RuellSkeffSk3Target",
@@ -24353,6 +25677,78 @@
       "Source": "serilla.timeline"
     },
     {
+      "Name": "SetAttack",
+      "Source": "icon_set_att"
+    },
+    {
+      "Name": "SetCounter",
+      "Source": "icon_set_counter"
+    },
+    {
+      "Name": "SetDefense",
+      "Source": "icon_set_def"
+    },
+    {
+      "Name": "SetDestruction",
+      "Source": "icon_set_cri_dmg"
+    },
+    {
+      "Name": "SetHealth",
+      "Source": "icon_set_max_hp"
+    },
+    {
+      "Name": "SetHit",
+      "Source": "icon_set_acc"
+    },
+    {
+      "Name": "SetImmunity",
+      "Source": "icon_set_immune"
+    },
+    {
+      "Name": "SetInjury",
+      "Source": "icon_set_scar"
+    },
+    {
+      "Name": "SetLifesteal",
+      "Source": "icon_set_vampire"
+    },
+    {
+      "Name": "SetPenetration",
+      "Source": "icon_set_penetrate"
+    },
+    {
+      "Name": "SetProtection",
+      "Source": "icon_set_shield"
+    },
+    {
+      "Name": "SetRage",
+      "Source": "icon_set_rage"
+    },
+    {
+      "Name": "SetResistance",
+      "Source": "icon_set_res"
+    },
+    {
+      "Name": "SetRevenant",
+      "Source": "icon_set_revenant"
+    },
+    {
+      "Name": "SetRevenge",
+      "Source": "icon_set_revenge"
+    },
+    {
+      "Name": "SetRiposte",
+      "Source": "icon_set_riposte"
+    },
+    {
+      "Name": "SetTorrent",
+      "Source": "icon_set_torrent"
+    },
+    {
+      "Name": "SetUnity",
+      "Source": "icon_set_coop"
+    },
+    {
       "Name": "SezGaieS1EfCSpin47E2",
       "Source": "Sez_Gaien_sk1eff_cm.spine"
     },
@@ -24521,6 +25917,82 @@
       "Source": "shop_product_stamina_b"
     },
     {
+      "Name": "SiMBluepa1Partic4D09",
+      "Source": "silk_m_bluepati1.particle"
+    },
+    {
+      "Name": "SiMBluepa2ParticA3D8",
+      "Source": "silk_m_bluepati2.particle"
+    },
+    {
+      "Name": "SiMS3ETarF2SkeleE90F",
+      "Source": "silk_m_sk3eff_target_f2.skeleton"
+    },
+    {
+      "Name": "SiMS3ETargBSkele9B44",
+      "Source": "silk_m_sk3eff_target_b.skeleton"
+    },
+    {
+      "Name": "SiMS3ETargFSkele35E0",
+      "Source": "silk_m_sk3eff_target_f.skeleton"
+    },
+    {
+      "Name": "SilMS3ESeBSkelet4C2B",
+      "Source": "silk_m_sk3eff_self_b.skeleton"
+    },
+    {
+      "Name": "SilMS3ESeFSkelet5732",
+      "Source": "silk_m_sk3eff_self_f.skeleton"
+    },
+    {
+      "Name": "SilMS3ETargF2Atl6AFE",
+      "Source": "silk_m_sk3eff_target_f2.atlas"
+    },
+    {
+      "Name": "SilMS3ETargF2SpiE6C9",
+      "Source": "silk_m_sk3eff_target_f2.spine"
+    },
+    {
+      "Name": "SilMS3EfSelBAtlaCEC9",
+      "Source": "silk_m_sk3eff_self_b.atlas"
+    },
+    {
+      "Name": "SilMS3EfSelBSpin9CCC",
+      "Source": "silk_m_sk3eff_self_b.spine"
+    },
+    {
+      "Name": "SilMS3EfSelFAtlaC802",
+      "Source": "silk_m_sk3eff_self_f.atlas"
+    },
+    {
+      "Name": "SilMS3EfSelFSpin4235",
+      "Source": "silk_m_sk3eff_self_f.spine"
+    },
+    {
+      "Name": "SilMS3EfTargBAtlEB0F",
+      "Source": "silk_m_sk3eff_target_b.atlas"
+    },
+    {
+      "Name": "SilMS3EfTargBSpi19EB",
+      "Source": "silk_m_sk3eff_target_b.spine"
+    },
+    {
+      "Name": "SilMS3EfTargFAtlB7DC",
+      "Source": "silk_m_sk3eff_target_f.atlas"
+    },
+    {
+      "Name": "SilMS3EfTargFSpiAB2A",
+      "Source": "silk_m_sk3eff_target_f.spine"
+    },
+    {
+      "Name": "SilMSki03Targ02CA5CD",
+      "Source": "silk_m_skill_03_target_02.cfx"
+    },
+    {
+      "Name": "SilMSkil03TargeC57DE",
+      "Source": "silk_m_skill_03_target.cfx"
+    },
+    {
       "Name": "SilSki01EBSkelet52A5",
       "Source": "silk_skill_01_eff_b.skeleton"
     },
@@ -24555,6 +26027,42 @@
     {
       "Name": "SilkCmShotSpine",
       "Source": "silk_cm_shot.spine"
+    },
+    {
+      "Name": "SilkM",
+      "Source": "silk_m"
+    },
+    {
+      "Name": "SilkMAtlas",
+      "Source": "silk_m.atlas"
+    },
+    {
+      "Name": "SilkMSk3EffTargetF2",
+      "Source": "silk_m_sk3eff_target_f2"
+    },
+    {
+      "Name": "SilkMSkeleton",
+      "Source": "silk_m.skeleton"
+    },
+    {
+      "Name": "SilkMSkill03",
+      "Source": "silk_m_skill_03"
+    },
+    {
+      "Name": "SilkMSkill03Atlas",
+      "Source": "silk_m_skill_03.atlas"
+    },
+    {
+      "Name": "SilkMSkill03SelfCfx",
+      "Source": "silk_m_skill_03_self.cfx"
+    },
+    {
+      "Name": "SilkMSpine",
+      "Source": "silk_m.spine"
+    },
+    {
+      "Name": "SilkMTimeline",
+      "Source": "silk_m.timeline"
     },
     {
       "Name": "SilkSkeleton",
@@ -25717,6 +27225,146 @@
       "Source": "sk_c1088_3.cutin"
     },
     {
+      "Name": "SkC20031",
+      "Source": "sk_c2003_1"
+    },
+    {
+      "Name": "SkC20032",
+      "Source": "sk_c2003_2"
+    },
+    {
+      "Name": "SkC20033",
+      "Source": "sk_c2003_3"
+    },
+    {
+      "Name": "SkC20033Cutin",
+      "Source": "sk_c2003_3.cutin"
+    },
+    {
+      "Name": "SkC20041",
+      "Source": "sk_c2004_1"
+    },
+    {
+      "Name": "SkC20042",
+      "Source": "sk_c2004_2"
+    },
+    {
+      "Name": "SkC20043",
+      "Source": "sk_c2004_3"
+    },
+    {
+      "Name": "SkC20043Cutin",
+      "Source": "sk_c2004_3.cutin"
+    },
+    {
+      "Name": "SkC20051",
+      "Source": "sk_c2005_1"
+    },
+    {
+      "Name": "SkC20052",
+      "Source": "sk_c2005_2"
+    },
+    {
+      "Name": "SkC20053",
+      "Source": "sk_c2005_3"
+    },
+    {
+      "Name": "SkC20053Cutin",
+      "Source": "sk_c2005_3.cutin"
+    },
+    {
+      "Name": "SkC20061",
+      "Source": "sk_c2006_1"
+    },
+    {
+      "Name": "SkC20062",
+      "Source": "sk_c2006_2"
+    },
+    {
+      "Name": "SkC20063",
+      "Source": "sk_c2006_3"
+    },
+    {
+      "Name": "SkC20063Cutin",
+      "Source": "sk_c2006_3.cutin"
+    },
+    {
+      "Name": "SkC20071",
+      "Source": "sk_c2007_1"
+    },
+    {
+      "Name": "SkC20073",
+      "Source": "sk_c2007_3"
+    },
+    {
+      "Name": "SkC20073Cutin",
+      "Source": "sk_c2007_3.cutin"
+    },
+    {
+      "Name": "SkC20081",
+      "Source": "sk_c2008_1"
+    },
+    {
+      "Name": "SkC20083",
+      "Source": "sk_c2008_3"
+    },
+    {
+      "Name": "SkC20083Cutin",
+      "Source": "sk_c2008_3.cutin"
+    },
+    {
+      "Name": "SkC20111",
+      "Source": "sk_c2011_1"
+    },
+    {
+      "Name": "SkC20113",
+      "Source": "sk_c2011_3"
+    },
+    {
+      "Name": "SkC20113Cutin",
+      "Source": "sk_c2011_3.cutin"
+    },
+    {
+      "Name": "SkC20121",
+      "Source": "sk_c2012_1"
+    },
+    {
+      "Name": "SkC20123",
+      "Source": "sk_c2012_3"
+    },
+    {
+      "Name": "SkC20123Cutin",
+      "Source": "sk_c2012_3.cutin"
+    },
+    {
+      "Name": "SkC20131",
+      "Source": "sk_c2013_1"
+    },
+    {
+      "Name": "SkC20133",
+      "Source": "sk_c2013_3"
+    },
+    {
+      "Name": "SkC20133Cutin",
+      "Source": "sk_c2013_3.cutin"
+    },
+    {
+      "Name": "SkC20221",
+      "Source": "sk_c2022_1"
+    },
+    {
+      "Name": "SkC20222",
+      "Source": "sk_c2022_2"
+    },
+    {
+      "Name": "SkC20223",
+      "Source": "sk_c2022_3"
+    },
+    {
+      "Name": "SkC20223Cutin",
+      "Source": "sk_c2022_3.cutin"
+    },
+    {
       "Name": "SkiTimeliOverrid12FE",
       "Source": "skill-timeline-overrides"
     },
@@ -25731,6 +27379,18 @@
     {
       "Name": "SkillBomb01CmSpine",
       "Source": "skill_bomb_01_cm.spine"
+    },
+    {
+      "Name": "SkillPanelEdge",
+      "Source": "line_crevice02"
+    },
+    {
+      "Name": "SkillPanelGradient",
+      "Source": "_gradient"
+    },
+    {
+      "Name": "SkillPanelRamp",
+      "Source": "_grow_s_white_2"
     },
     {
       "Name": "SkillupBg",
@@ -26131,6 +27791,10 @@
     {
       "Name": "SticSpeedUp2",
       "Source": "stic_speed_up2"
+    },
+    {
+      "Name": "SticSpiritKeep",
+      "Source": "stic_spirit_keep"
     },
     {
       "Name": "SticSpiritlordKeep",
@@ -28877,6 +30541,38 @@
       "Source": "upi_skeff_sk3_swordback"
     },
     {
+      "Name": "ValkyMS2GroSkele1993",
+      "Source": "valkyrieM_sk2_ground.skeleton"
+    },
+    {
+      "Name": "ValkyrMS2CSkelet6899",
+      "Source": "valkyrieM_sk2_cm.skeleton"
+    },
+    {
+      "Name": "ValkyrMS2EBSkele5D13",
+      "Source": "valkyrieM_sk2_expl_B.skeleton"
+    },
+    {
+      "Name": "ValkyrMS2EBSkeleF976",
+      "Source": "valkyrieM_sk2_eff_B.skeleton"
+    },
+    {
+      "Name": "ValkyrMS2EFSkele48EE",
+      "Source": "valkyrieM_sk2_expl_F.skeleton"
+    },
+    {
+      "Name": "ValkyrMS2EFSkele5D5A",
+      "Source": "valkyrieM_sk2_eff_F.skeleton"
+    },
+    {
+      "Name": "ValkyrMS2GrouAtl0003",
+      "Source": "valkyrieM_sk2_ground.atlas"
+    },
+    {
+      "Name": "ValkyrMS2GrouSpiDFE9",
+      "Source": "valkyrieM_sk2_ground.spine"
+    },
+    {
       "Name": "ValkyrS3EBaSkele1875",
       "Source": "valkyrie_sk3eff_back.skeleton"
     },
@@ -28897,6 +30593,42 @@
       "Source": "valkyrie_sk3_pati3.particle"
     },
     {
+      "Name": "ValkyriMS2EfBAtl1152",
+      "Source": "valkyrieM_sk2_eff_B.atlas"
+    },
+    {
+      "Name": "ValkyriMS2EfBSpiB718",
+      "Source": "valkyrieM_sk2_eff_B.spine"
+    },
+    {
+      "Name": "ValkyriMS2EfFAtlFE3B",
+      "Source": "valkyrieM_sk2_eff_F.atlas"
+    },
+    {
+      "Name": "ValkyriMS2EfFSpi1098",
+      "Source": "valkyrieM_sk2_eff_F.spine"
+    },
+    {
+      "Name": "ValkyriMS2ExBAtl0515",
+      "Source": "valkyrieM_sk2_expl_B.atlas"
+    },
+    {
+      "Name": "ValkyriMS2ExBSpi36E7",
+      "Source": "valkyrieM_sk2_expl_B.spine"
+    },
+    {
+      "Name": "ValkyriMS2ExFAtlD512",
+      "Source": "valkyrieM_sk2_expl_F.atlas"
+    },
+    {
+      "Name": "ValkyriMS2ExFSpiE46E",
+      "Source": "valkyrieM_sk2_expl_F.spine"
+    },
+    {
+      "Name": "ValkyriMSkil2ExC3C94",
+      "Source": "valkyrieM_skill2_expl.cfx"
+    },
+    {
       "Name": "ValkyriS3EFroAtl7C1B",
       "Source": "valkyrie_sk3eff_front.atlas"
     },
@@ -28911,6 +30643,38 @@
     {
       "Name": "ValkyriS3EfBaSpiDC51",
       "Source": "valkyrie_sk3eff_back.spine"
+    },
+    {
+      "Name": "ValkyrieMSk2CmSpine",
+      "Source": "valkyrieM_sk2_cm.spine"
+    },
+    {
+      "Name": "ValkyrieMSk2EffB",
+      "Source": "valkyrieM_sk2_eff_B"
+    },
+    {
+      "Name": "ValkyrieMSk2EffF",
+      "Source": "valkyrieM_sk2_eff_F"
+    },
+    {
+      "Name": "ValkyrieMSk2ExplB",
+      "Source": "valkyrieM_sk2_expl_B"
+    },
+    {
+      "Name": "ValkyrieMSk2ExplF",
+      "Source": "valkyrieM_sk2_expl_F"
+    },
+    {
+      "Name": "ValkyrieMSk2Ground",
+      "Source": "valkyrieM_sk2_ground"
+    },
+    {
+      "Name": "ValkyrieMSkill2BCfx",
+      "Source": "valkyrieM_skill2_B.cfx"
+    },
+    {
+      "Name": "ValkyrieMSkill2FCfx",
+      "Source": "valkyrieM_skill2_F.cfx"
     },
     {
       "Name": "ValkyrieSk2Cfx",
@@ -29821,6 +31585,10 @@
       "Source": "voc1.audio_ja.bank"
     },
     {
+      "Name": "Voc2AudioJaBank",
+      "Source": "voc2.audio_ja.bank"
+    },
+    {
       "Name": "Voc3AudioJaBank",
       "Source": "voc3.audio_ja.bank"
     },
@@ -29985,6 +31753,26 @@
       "Source": "wildred_swordineff.skeleton"
     },
     {
+      "Name": "WildrMSkS31Skele0FF9",
+      "Source": "wildred_m_skeff_sk3_1.skeleton"
+    },
+    {
+      "Name": "WildrMSkS32Skele59BD",
+      "Source": "wildred_m_skeff_sk3_2.skeleton"
+    },
+    {
+      "Name": "WildrMSkS33Skele7FBD",
+      "Source": "wildred_m_skeff_sk3_3.skeleton"
+    },
+    {
+      "Name": "WildrMSkS3BSkeleCC17",
+      "Source": "wildred_m_skeff_sk3_bg.skeleton"
+    },
+    {
+      "Name": "WildrMSkeS3TargC75F2",
+      "Source": "wildred_m_skeff_sk3_target.cfx"
+    },
+    {
       "Name": "WildrS1TargSkeleAAF2",
       "Source": "wildred_sk1_target.skeleton"
     },
@@ -30015,6 +31803,46 @@
     {
       "Name": "WildrSwordineSpiD16D",
       "Source": "wildred_swordineff.spine"
+    },
+    {
+      "Name": "WildreMCS3Skelet8FA7",
+      "Source": "wildred_m_cm_sk3.skeleton"
+    },
+    {
+      "Name": "WildreMSkeS31AtlB9D9",
+      "Source": "wildred_m_skeff_sk3_1.atlas"
+    },
+    {
+      "Name": "WildreMSkeS31SpiF7D7",
+      "Source": "wildred_m_skeff_sk3_1.spine"
+    },
+    {
+      "Name": "WildreMSkeS32AtlE4B0",
+      "Source": "wildred_m_skeff_sk3_2.atlas"
+    },
+    {
+      "Name": "WildreMSkeS32Spi8EB1",
+      "Source": "wildred_m_skeff_sk3_2.spine"
+    },
+    {
+      "Name": "WildreMSkeS33AtlACBA",
+      "Source": "wildred_m_skeff_sk3_3.atlas"
+    },
+    {
+      "Name": "WildreMSkeS33Spi7744",
+      "Source": "wildred_m_skeff_sk3_3.spine"
+    },
+    {
+      "Name": "WildreMSkeS3BAtl5F4C",
+      "Source": "wildred_m_skeff_sk3_bg.atlas"
+    },
+    {
+      "Name": "WildreMSkeS3BSpi6441",
+      "Source": "wildred_m_skeff_sk3_bg.spine"
+    },
+    {
+      "Name": "WildreMSkefS3SeCB01B",
+      "Source": "wildred_m_skeff_sk3_self.cfx"
     },
     {
       "Name": "WildreS1EfTargeC80C4",
@@ -30079,6 +31907,42 @@
     {
       "Name": "WildredCmSk1Spine",
       "Source": "wildred_cm_sk1.spine"
+    },
+    {
+      "Name": "WildredM",
+      "Source": "wildred_m"
+    },
+    {
+      "Name": "WildredMAtlas",
+      "Source": "wildred_m.atlas"
+    },
+    {
+      "Name": "WildredMCmSk3Spine",
+      "Source": "wildred_m_cm_sk3.spine"
+    },
+    {
+      "Name": "WildredMSkeffSk31",
+      "Source": "wildred_m_skeff_sk3_1"
+    },
+    {
+      "Name": "WildredMSkeffSk32",
+      "Source": "wildred_m_skeff_sk3_2"
+    },
+    {
+      "Name": "WildredMSkeffSk33",
+      "Source": "wildred_m_skeff_sk3_3"
+    },
+    {
+      "Name": "WildredMSkeffSk3Bg",
+      "Source": "wildred_m_skeff_sk3_bg"
+    },
+    {
+      "Name": "WildredMSkeleton",
+      "Source": "wildred_m.skeleton"
+    },
+    {
+      "Name": "WildredMSpine",
+      "Source": "wildred_m.spine"
     },
     {
       "Name": "WildredSk1EffSelfCfx",
@@ -31459,94 +33323,6 @@
     {
       "Name": "ZodiacStar3",
       "Source": "zodiac_star3"
-    },
-    {
-      "Name": "SkillPanelGradient",
-      "Source": "_gradient"
-    },
-    {
-      "Name": "SkillPanelRamp",
-      "Source": "_grow_s_white_2"
-    },
-    {
-      "Name": "SkillPanelEdge",
-      "Source": "line_crevice02"
-    },
-    {
-      "Name": "GrowthHeaderGlow",
-      "Source": "seasonpass_bg_deco"
-    },
-    {
-      "Name": "SetAttack",
-      "Source": "icon_set_att"
-    },
-    {
-      "Name": "SetDefense",
-      "Source": "icon_set_def"
-    },
-    {
-      "Name": "SetHealth",
-      "Source": "icon_set_max_hp"
-    },
-    {
-      "Name": "SetDestruction",
-      "Source": "icon_set_cri_dmg"
-    },
-    {
-      "Name": "SetHit",
-      "Source": "icon_set_acc"
-    },
-    {
-      "Name": "SetResistance",
-      "Source": "icon_set_res"
-    },
-    {
-      "Name": "SetLifesteal",
-      "Source": "icon_set_vampire"
-    },
-    {
-      "Name": "SetCounter",
-      "Source": "icon_set_counter"
-    },
-    {
-      "Name": "SetUnity",
-      "Source": "icon_set_coop"
-    },
-    {
-      "Name": "SetImmunity",
-      "Source": "icon_set_immune"
-    },
-    {
-      "Name": "SetRage",
-      "Source": "icon_set_rage"
-    },
-    {
-      "Name": "SetPenetration",
-      "Source": "icon_set_penetrate"
-    },
-    {
-      "Name": "SetRevenge",
-      "Source": "icon_set_revenge"
-    },
-    {
-      "Name": "SetInjury",
-      "Source": "icon_set_scar"
-    },
-    {
-      "Name": "SetProtection",
-      "Source": "icon_set_shield"
-    },
-    {
-      "Name": "SetTorrent",
-      "Source": "icon_set_torrent"
-    },
-    {
-      "Name": "SetRiposte",
-      "Source": "icon_set_riposte"
-    },
-    {
-      "Name": "SetRevenant",
-      "Source": "icon_set_revenant"
     }
   ]
 }

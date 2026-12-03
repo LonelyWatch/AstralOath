@@ -1,0 +1,197 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1065
+  m_EditorClassIdentifier:
+  heroId: c1065
+  label: "苏琳"
+  skin: default
+  model:
+    source: characterlab/source/model/surin.scsp
+    document: {fileID: 4900000, guid: 70626cf0c5ffe1646a8737227a3459eb, type: 3}
+    atlas: {fileID: 4900000, guid: 98b3162236e6cf541906faab50d07735, type: 3}
+    pageNames:
+    - surin.sct
+    pages:
+    - {fileID: 2800000, guid: 4420915f462c84e4faa0efdd75629f52, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: f1813c390fe173449a951d1662d8f57a, type: 3}
+  - {fileID: 4900000, guid: ddd1ee706983d5e459d500f7e52875e2, type: 3}
+  - {fileID: 4900000, guid: 60305cf0d8592a54faa0dedc8af324d1, type: 3}
+  skillAssets:
+  - source: camera/surin_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 3e561c7ad0f7b03448514ccef45fd0b5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/surin_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 57a896cb67f89e343aceb32800546749, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/surin_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 76612ad382cb7444d87a23ee4d126e68, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1065_3.webp
+    document: {fileID: 4900000, guid: a42ad27bbf31b714b9cd234af1367cbf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 2c96b8aecb5664347b2d7dc60d433a44, type: 3}
+    - {fileID: 2800000, guid: a6b96c26678044242aaaa2a84397fd7a, type: 3}
+    - {fileID: 2800000, guid: 32cdb57f248417648a5c832f3c7f1155, type: 3}
+    - {fileID: 2800000, guid: 23ace2c1cba94a644aea6bddbcfb9886, type: 3}
+    - {fileID: 2800000, guid: 689a58ca916721947ab0db6698c6dcd4, type: 3}
+    - {fileID: 2800000, guid: 226a854165b7c874e9d2e32d51cdaf8d, type: 3}
+    - {fileID: 2800000, guid: 13c7801e19051894c92b9feb2d32177b, type: 3}
+    - {fileID: 2800000, guid: 6b95ed470ea37054183dc8f268290f66, type: 3}
+    - {fileID: 2800000, guid: 9933d460215251146b65c9a17b739b80, type: 3}
+    - {fileID: 2800000, guid: 1e0bcf7b542c5cd4ebbf7b1ed9fced51, type: 3}
+    - {fileID: 2800000, guid: dbc676e00fa97704987cb2830188c01d, type: 3}
+    - {fileID: 2800000, guid: 52026369231eee9478fd2d74aab07a04, type: 3}
+    - {fileID: 2800000, guid: 2a14a00df38dc8549af96dff14633d77, type: 3}
+    - {fileID: 2800000, guid: b3b86ec7d6b80d442a40cf522bf39ecb, type: 3}
+    - {fileID: 2800000, guid: 1d760c7a79faa8a4aaf722edbf84847b, type: 3}
+    - {fileID: 2800000, guid: 7c90eb0cfa59c58488d96fff3f7386a7, type: 3}
+    - {fileID: 2800000, guid: 10c7eb0f977a2c24ab6394d4b1a74856, type: 3}
+    - {fileID: 2800000, guid: 35e718fb3d1eb8945a9993d6cddf76e5, type: 3}
+    - {fileID: 2800000, guid: 4dbf96539a5f9b844aef24fa346b4bd5, type: 3}
+    - {fileID: 2800000, guid: 0c608574f5e953549ad31ab274f93a36, type: 3}
+    - {fileID: 2800000, guid: ff1de23aae93e8d4baf95bb0512ba07f, type: 3}
+    - {fileID: 2800000, guid: 89cb618a91b1c474b999f3bf0b7fa53c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/surin_eff_sk1.cfx
+    document: {fileID: 4900000, guid: ea0b589e6c4179c47a5eade9170244f3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/surin_eff_sk2.cfx
+    document: {fileID: 4900000, guid: adaf8b666949ed94fae55e4207e9e422, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/surin_eff_sk3.cfx
+    document: {fileID: 4900000, guid: cb600d7004a7b5e4186cd757e445f4d0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/surin_sk1.scsp
+    document: {fileID: 4900000, guid: 4c0a55c47d4f9a547a9c3648b94a6979, type: 3}
+    atlas: {fileID: 4900000, guid: 66982dfdce81fac4f91c6a5837c6fd68, type: 3}
+    pageNames:
+    - surin_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 0f1985ebf583d7f419e8579fae0b9940, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/surin_sk2.scsp
+    document: {fileID: 4900000, guid: 49d5d8cd88b53c444a29048c515e857d, type: 3}
+    atlas: {fileID: 4900000, guid: 757dfd0035861d640b3b4aa460f24829, type: 3}
+    pageNames:
+    - surin_sk2.sct
+    pages:
+    - {fileID: 2800000, guid: b4376109087e3fe459a528b936273e27, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/surin_sk3.scsp
+    document: {fileID: 4900000, guid: f5ca95774a5a86d4589bfbbd4feab73c, type: 3}
+    atlas: {fileID: 4900000, guid: 1bec3a7440066244b846919ce9d8d559, type: 3}
+    pageNames:
+    - surin_sk3.sct
+    pages:
+    - {fileID: 2800000, guid: ab0f7aabad670c44381e7b6e20c7729d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/surin_sk2_node.scsp
+    document: {fileID: 4900000, guid: 391ff076f37184349bf61310dda4d303, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 70906a6dfdb05a928ca5b14771c66841, type: 3}
+  - {fileID: 21300000, guid: b7ee697335f750e7a3adfb6ecc30d0bc, type: 3}
+  - {fileID: 21300000, guid: e1971a300450574c8eda6107346996e4, type: 3}
+  - {fileID: 21300000, guid: 3613f8f4b4b75ef6b7371e61a822aea8, type: 3}
+  - {fileID: 21300000, guid: 81c2c9ff9be7526daa4c452d2a144c10, type: 3}

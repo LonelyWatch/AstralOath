@@ -1,0 +1,337 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1043
+  m_EditorClassIdentifier:
+  heroId: c1043
+  label: "洛曼"
+  skin: default
+  model:
+    source: characterlab/source/model/roman.scsp
+    document: {fileID: 4900000, guid: bac20851c861582469ee5c61d117a537, type: 3}
+    atlas: {fileID: 4900000, guid: fdfc4d2ba0fe05448995de46c8dcfbc5, type: 3}
+    pageNames:
+    - roman.sct
+    pages:
+    - {fileID: 2800000, guid: c0e36aaaf29f24846ab164f76e273b93, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: b6b3aa152735d914c99e3b0ecaadd04a, type: 3}
+  - {fileID: 4900000, guid: d70889fd39ee7b74ebd89d4435c85b1c, type: 3}
+  - {fileID: 4900000, guid: 05a934f260e54d74cae60b54b0b51539, type: 3}
+  skillAssets:
+  - source: camera/roman_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: f9ed5584215ffe5478a57ef21625c64d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/roman_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: 6e21d97d19a96c7408640dbb1cc7acd1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/roman_sk3eff_cm.scsp
+    document: {fileID: 4900000, guid: f925e8ead68cfed42a401472a42cedd6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1043_3.webp
+    document: {fileID: 4900000, guid: ae78dd9b3f4926c46b16a27f4c9d793d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: fde37d3b0c11dd04590b6e80ff24ac03, type: 3}
+    - {fileID: 2800000, guid: 15b5349bb2e71014e81b3437cefa56cc, type: 3}
+    - {fileID: 2800000, guid: 2dfdd049433e91a44bb4085c8944b509, type: 3}
+    - {fileID: 2800000, guid: 88c89e36dfd12c54b9623d62d0c1afd7, type: 3}
+    - {fileID: 2800000, guid: 1d42f82612ab5e84b86d59e41c2fc1fa, type: 3}
+    - {fileID: 2800000, guid: cbcbf55ad1482bf449c12c4fcab8bcc0, type: 3}
+    - {fileID: 2800000, guid: 71c4d9ef518ef4d40a2337bdff34f0e6, type: 3}
+    - {fileID: 2800000, guid: 539cc24a642083f4884a7558e5688994, type: 3}
+    - {fileID: 2800000, guid: ce767497a09d94e40b2eb64eebfa901d, type: 3}
+    - {fileID: 2800000, guid: faa8a618b1d2dc940994773f12b3ba1b, type: 3}
+    - {fileID: 2800000, guid: f00205e21b50ff24684703957edfd292, type: 3}
+    - {fileID: 2800000, guid: 08f14b4c2d8f5b5459f90cfe7d85024a, type: 3}
+    - {fileID: 2800000, guid: 44bf0979c771e7545a0db87e16a24a5a, type: 3}
+    - {fileID: 2800000, guid: 82f4ebf38dbec494c8ffc350ce639a88, type: 3}
+    - {fileID: 2800000, guid: dbcc808f4da0c56469ce25ec9f10ad6b, type: 3}
+    - {fileID: 2800000, guid: 1555fd84156accf47a2739d99e9cc2bc, type: 3}
+    - {fileID: 2800000, guid: b5c453a6f7f81ce4e8c809f79b629c49, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_dark_01_pati4.particle
+    document: {fileID: 4900000, guid: 4e4d1cf2c55a7784586096dabe1a882a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_sk1eff.scsp
+    document: {fileID: 4900000, guid: ff66a764aade1ef439e6d62e080a4044, type: 3}
+    atlas: {fileID: 4900000, guid: 0072ff8310949c94892cc35492d10dbc, type: 3}
+    pageNames:
+    - roman_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: fc6f0528a3944ef41b478b4f06dd295d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_sk2eff_b.scsp
+    document: {fileID: 4900000, guid: cd3d178c5b8b6454b9697efc47e10e1d, type: 3}
+    atlas: {fileID: 4900000, guid: 19296551caea01a469650cb935abc583, type: 3}
+    pageNames:
+    - roman_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: fc6f0528a3944ef41b478b4f06dd295d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_sk2eff_f.scsp
+    document: {fileID: 4900000, guid: ffe71c3e102ffe946bdfd25aee740a4e, type: 3}
+    atlas: {fileID: 4900000, guid: c6368cd016fba8e4f80e5d89eec6cf99, type: 3}
+    pageNames:
+    - roman_skill_0102.sct
+    pages:
+    - {fileID: 2800000, guid: fc6f0528a3944ef41b478b4f06dd295d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_sk3eff_mc.scsp
+    document: {fileID: 4900000, guid: 292cc37d016f6d0499ca6e3faa456e73, type: 3}
+    atlas: {fileID: 4900000, guid: 47ac7eb588eda584ebafdf92a4922021, type: 3}
+    pageNames:
+    - roman_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 678470af65f87e949b99c587379bce93, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_sk3eff_self.scsp
+    document: {fileID: 4900000, guid: 1a18d1f6786ff3f44a7c1f302e0fe1f4, type: 3}
+    atlas: {fileID: 4900000, guid: 32ddc6d45cee57844a3febfcebf4c4d9, type: 3}
+    pageNames:
+    - roman_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 678470af65f87e949b99c587379bce93, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_sk3eff_target_b.scsp
+    document: {fileID: 4900000, guid: 48b0da2d6d7f99b4982bbc7e3da94dbb, type: 3}
+    atlas: {fileID: 4900000, guid: e47c715f0e4196742a01076d10fa698f, type: 3}
+    pageNames:
+    - roman_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 678470af65f87e949b99c587379bce93, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_sk3eff_target_f.scsp
+    document: {fileID: 4900000, guid: 7a28ed95ee9bb5644a1a78f1430f72fc, type: 3}
+    atlas: {fileID: 4900000, guid: eac9fb71ece3b6f4681c4c0bcc47d25e, type: 3}
+    pageNames:
+    - roman_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 678470af65f87e949b99c587379bce93, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roman_skill_01.cfx
+    document: {fileID: 4900000, guid: 6366b6682de112f40865a26c5c414fad, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_02.cfx
+    document: {fileID: 4900000, guid: 3e9426532ab96a242b44f7b7ac54f004, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_03_mc_1.cfx
+    document: {fileID: 4900000, guid: 16380463999c4b04b83ccbdf1d94cc52, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_03_mc_2.cfx
+    document: {fileID: 4900000, guid: 29c735e2a495bec4c993fcbc6ee594dd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_03_mc_3.cfx
+    document: {fileID: 4900000, guid: b12d99feeb9aa9d409d5c66e49f67ef4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_03_mc_4.cfx
+    document: {fileID: 4900000, guid: 4fafcba95456b3a4cb6ad06c079ae0fa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_03_self.cfx
+    document: {fileID: 4900000, guid: ece08b2376602054aa7d62bfe99462e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roman_skill_03_target.cfx
+    document: {fileID: 4900000, guid: 788e589fb94ac8948b45107463f27029, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/roman.timeline
+    document: {fileID: 4900000, guid: 17999b2c355714f478f5ac535cbd057e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: f5f5e4b9dad055ab9f0e5a08927306dc, type: 3}
+  - {fileID: 21300000, guid: 9498d2225b9b57b5b477473b653b97bd, type: 3}
+  - {fileID: 21300000, guid: ccf6000d88b154f5b94b7acc974fe532, type: 3}
+  - {fileID: 21300000, guid: e0181f09effd5d26a0f69d084aefc3be, type: 3}
+  - {fileID: 21300000, guid: 960f878dcecc5749ab2ca5a99d80fe10, type: 3}

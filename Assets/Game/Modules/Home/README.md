@@ -272,3 +272,7 @@ RewardNoticeLife首次实际注册表开窗先前acquired0：声音在OpenScoped
 
 同日晚间重新打开原片与14→17真实隔离升级结果，确认普通比例等级字和水平位置仍不相符。共用结果的升级分支改为原`hero_lv_artiskill`前缀和既有`HeroLevelDigits`：前后各一个GameText，原650/746、.8倍率及箭头位置写入生成器，Binder只控制分组、数值和其它结果分支的显示。先取得LevelArtRed1/1失败，再与奖励字芯及相关合同得到FinalTextEdit21/21；最后实际图和Native必须另外核验，未以结构通过宣称原版一致。原源字段与证据见[结果横板复核](../../../../Docs/Delivery/ResultBanner.md)。
 Home英雄筛选toolbar现通过`rosterPowerIcon`将实际图像传入既有Common可选参数，能力值排序显示原CP图标；其它排序恢复正常标题对齐且隐藏CP。原图与半透明主行字依据、实际红测与待验边界见[筛选方案](../../../../Docs/Plans/RosterFilter.md)，不用独立测试变体替代真实Home嵌套实例。此次仅热更Binder与预制生成，不改稳定AOT接口。
+
+## 国际服缺失英雄首批十人接入
+
+英雄展示目录新增十人，并从固定原表生成刻印。养成配置通过041迁移追加150项强化费用和60阶觉醒，032原种子固定为初始70人。实际入库与源依据见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。

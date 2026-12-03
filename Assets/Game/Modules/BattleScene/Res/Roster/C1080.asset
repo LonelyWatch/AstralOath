@@ -1,0 +1,376 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1080
+  m_EditorClassIdentifier:
+  heroId: c1080
+  label: "帕贝尔"
+  skin: default
+  model:
+    source: characterlab/source/model/pavel.scsp
+    document: {fileID: 4900000, guid: 330b3c20010a1fc49962702c70ed2e48, type: 3}
+    atlas: {fileID: 4900000, guid: be9edb315f729b24a8ea6edc7acadc37, type: 3}
+    pageNames:
+    - pavel.sct
+    pages:
+    - {fileID: 2800000, guid: e98ade5631c12f8489e76c7098af2a14, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: a6491f6d124f92045ac255b2847ee91f, type: 3}
+  - {fileID: 4900000, guid: 68ba013807fb1af41a9b247fbe86ce9e, type: 3}
+  - {fileID: 4900000, guid: 075b404d18959ad48a0e3d0116703524, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_power_up.scsp
+    document: {fileID: 4900000, guid: 4372c1f858dbba14ab53db57ef015cba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_dn.scsp
+    document: {fileID: 4900000, guid: 71ae4c6831765da428ee8f23a671a5d7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/pavel_sk1_cm.scsp
+    document: {fileID: 4900000, guid: 17c1353639dd7d645ac23e65f8e716b7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/pavel_sk2_cm.scsp
+    document: {fileID: 4900000, guid: 81f06890fbf171e4f91aae480a9f1f34, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/pavel_sk3_cm.scsp
+    document: {fileID: 4900000, guid: cf99949362584574ab8c0161c4ecce30, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1080_3.webp
+    document: {fileID: 4900000, guid: 242a493b2257bbd418f1eb5b32980b27, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: a17aa200af09adc43bb4e37626eeb853, type: 3}
+    - {fileID: 2800000, guid: c80651f4e5885204c9bce36765b938d6, type: 3}
+    - {fileID: 2800000, guid: a4dcfaf0d55408d4aa4bb8fa1d38bd8f, type: 3}
+    - {fileID: 2800000, guid: 18da4257077511f4ea5bd18577045687, type: 3}
+    - {fileID: 2800000, guid: ff19efe031e020142bad17e77402903d, type: 3}
+    - {fileID: 2800000, guid: e69a557583d4aa4489a5869c5605aca1, type: 3}
+    - {fileID: 2800000, guid: ede905e329a65974e834b5e14423f61e, type: 3}
+    - {fileID: 2800000, guid: ba21a49a3f22cd24489c5d669d608668, type: 3}
+    - {fileID: 2800000, guid: 31cf513f97cf4bb48978c06a2a8f5936, type: 3}
+    - {fileID: 2800000, guid: 4952da6f8b21e5040be3ac1ae37f4867, type: 3}
+    - {fileID: 2800000, guid: f4ea66efab54e084a9b1252360d27d98, type: 3}
+    - {fileID: 2800000, guid: 49cd5ecd90f91db43ab63057d32b0664, type: 3}
+    - {fileID: 2800000, guid: 938b4fb12d7bb1b499ee1f6dd60a69d6, type: 3}
+    - {fileID: 2800000, guid: c2b4aee726eb14e41891844598be84ce, type: 3}
+    - {fileID: 2800000, guid: 6bf940db8a789554daa8275146c23f24, type: 3}
+    - {fileID: 2800000, guid: b6401aefb61708b40b37ffe62bb068c3, type: 3}
+    - {fileID: 2800000, guid: cd822552b372ebd41b125d89c4c0330b, type: 3}
+    - {fileID: 2800000, guid: d1e5400828168774eacff0412fcdd6c0, type: 3}
+    - {fileID: 2800000, guid: 2ab723800f27fe146992e941993d0968, type: 3}
+    - {fileID: 2800000, guid: 439de49419b8a2b4f958efa4fa5ede91, type: 3}
+    - {fileID: 2800000, guid: b75e509f5e2a10943bf2eeed6c7213bd, type: 3}
+    - {fileID: 2800000, guid: d7e0b41131530ad48bcedc990795de48, type: 3}
+    - {fileID: 2800000, guid: 7bd29e4cd33aaa548ba6a20c82270110, type: 3}
+    - {fileID: 2800000, guid: 19dd4e86e4e56f0428b9e83092c553db, type: 3}
+    - {fileID: 2800000, guid: 4207b63145a73aa4bb5296417314cf8d, type: 3}
+    - {fileID: 2800000, guid: 549c1cd40068c984c8c5f64d5d247f82, type: 3}
+    - {fileID: 2800000, guid: 1e828c962b8b91e4da71189b560b238b, type: 3}
+    - {fileID: 2800000, guid: b83ac2924a229524ea62ec8c20e6d9d8, type: 3}
+    - {fileID: 2800000, guid: 81b6aaf5eea30904998328ad90771014, type: 3}
+    - {fileID: 2800000, guid: 43490564c8851d543b92b6f1597501e4, type: 3}
+    - {fileID: 2800000, guid: d907b17ee779a8e429729417d94b878a, type: 3}
+    - {fileID: 2800000, guid: 74f3682b48d3f3e429090c15a427ed3e, type: 3}
+    - {fileID: 2800000, guid: 003c8e4b30f7b7940afa58b77868ce80, type: 3}
+    - {fileID: 2800000, guid: 19db9a972f6e2de4ea50f4aec221154f, type: 3}
+    - {fileID: 2800000, guid: 2235d26226a073442a44660484e8c17f, type: 3}
+    - {fileID: 2800000, guid: 1cc32ecc6b0b1a043b2084b20933d2e9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 5a1acc5a0e95045438f859f94a723615, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_b_idle_ready.scsp
+    document: {fileID: 4900000, guid: 32909f2ce1029694a94443de43d90e75, type: 3}
+    atlas: {fileID: 4900000, guid: 3a9d9b9a356237d4fa7f248ab278a2af, type: 3}
+    pageNames:
+    - pavel_b_idle_ready.sct
+    pages:
+    - {fileID: 2800000, guid: 01070ef2d24166f4ea391798e9de4c8f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk1.cfx
+    document: {fileID: 4900000, guid: a077cd6d94e74564fab38d42813f4cdc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_sk1_back.scsp
+    document: {fileID: 4900000, guid: 3565fa2a492c558478b5742ddee84da2, type: 3}
+    atlas: {fileID: 4900000, guid: 166965350aeb63443aef463175f6a787, type: 3}
+    pageNames:
+    - pavel_sk1_back.sct
+    pages:
+    - {fileID: 2800000, guid: 3bfa6f62bcd72464098ada5b517bcef6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk1_front.scsp
+    document: {fileID: 4900000, guid: 4c15e16541d7fc34fb15137e7c0b3655, type: 3}
+    atlas: {fileID: 4900000, guid: e9a756b13fed0894a9c5f0a9c4f9cf46, type: 3}
+    pageNames:
+    - pavel_sk1_front.sct
+    pages:
+    - {fileID: 2800000, guid: 1310fc428aef90e4e960e4f66809da7f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk2.cfx
+    document: {fileID: 4900000, guid: 1e73aaa15bc17ae4490bf19aa74d38e9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_sk2.scsp
+    document: {fileID: 4900000, guid: c861c8a0c287c7f459d66a6242ac920b, type: 3}
+    atlas: {fileID: 4900000, guid: 9a39475c739b88a469bce6eb9d2f3891, type: 3}
+    pageNames:
+    - pavel_sk2.sct
+    pages:
+    - {fileID: 2800000, guid: 12ec6d4fe32c997408e0607a85a9e1a0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk3-1.scsp
+    document: {fileID: 4900000, guid: 0a54df6b90ffae54288a13d5fa11223b, type: 3}
+    atlas: {fileID: 4900000, guid: e69418fadeadf024e9075fdb90c802b2, type: 3}
+    pageNames:
+    - pavel_sk3-1.sct
+    pages:
+    - {fileID: 2800000, guid: c78be005b06f97b44919e6d7b2f37d8d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk3-2.cfx
+    document: {fileID: 4900000, guid: 768786859118cdb4bbbc0c9b3cefab45, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_sk3-2.scsp
+    document: {fileID: 4900000, guid: cd82b4d57618be943b10348de86da9d0, type: 3}
+    atlas: {fileID: 4900000, guid: ac79bc99f87206c41a69fe18ba3dec56, type: 3}
+    pageNames:
+    - pavel_sk3-2.sct
+    pages:
+    - {fileID: 2800000, guid: 3b65bb9e74a165742a54979c87ea8653, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk3-2_b_glow.scsp
+    document: {fileID: 4900000, guid: c0a16cb58c134334695c34ebe1f72b0e, type: 3}
+    atlas: {fileID: 4900000, guid: 93d620c16f44bbe4c98cbdc35530194a, type: 3}
+    pageNames:
+    - pavel_sk3-2_b_glow.sct
+    pages:
+    - {fileID: 2800000, guid: 10ac81cb28614df4c9e101b866a19990, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk3-2_f_glow.scsp
+    document: {fileID: 4900000, guid: 16f4daa2a8199724e87cf02e40a8e56e, type: 3}
+    atlas: {fileID: 4900000, guid: 6cd78cab0fbd1524ba6399c99cd1ec18, type: 3}
+    pageNames:
+    - pavel_sk3-2_f_glow.sct
+    pages:
+    - {fileID: 2800000, guid: 92550e4c278004949b6e0f251a2f8834, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk3-3.scsp
+    document: {fileID: 4900000, guid: 7a302e6df99061243b2f0bc376f5d63e, type: 3}
+    atlas: {fileID: 4900000, guid: d141046d36d06b44ba5012bdcff67896, type: 3}
+    pageNames:
+    - pavel_sk3-3.sct
+    pages:
+    - {fileID: 2800000, guid: 59dd172b47cc8784f8df2912e67098dc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/pavel_sk3_1.cfx
+    document: {fileID: 4900000, guid: cc1e5049496d3d24f987e8d58faa78b2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_sk3_after.cfx
+    document: {fileID: 4900000, guid: c097fbe14b7ea2640848d536b07665e6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/pavel_sk3_after.particle
+    document: {fileID: 4900000, guid: cdaa08f0753756349a7de86a107f3006, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/pavel.timeline
+    document: {fileID: 4900000, guid: b28148bb7a7b6da40a8f809edcf1a64a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/pavel_sk3-1_node.scsp
+    document: {fileID: 4900000, guid: c70068fc67cf6c145890fccc26ee5a28, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/pavel_sk3_target_node_ani.scsp
+    document: {fileID: 4900000, guid: bc75eb4987e63724bbb198f235f0b70d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: bdfb9b98894c5aa099909424d11c4362, type: 3}
+  - {fileID: 21300000, guid: 0bb8f7bc7d825cb291da84e69019cb36, type: 3}
+  - {fileID: 21300000, guid: 120cbc9b082b54c5a259564855f1d08a, type: 3}
+  - {fileID: 21300000, guid: ac92dfd3e5815c9b88be12782e27d3a9, type: 3}
+  - {fileID: 21300000, guid: eeb19496bf0e52dda60a13d48142ce04, type: 3}

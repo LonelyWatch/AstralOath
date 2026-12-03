@@ -1,0 +1,323 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1033
+  m_EditorClassIdentifier:
+  heroId: c1033
+  label: "可丽"
+  skin: default
+  model:
+    source: characterlab/source/model/collie.scsp
+    document: {fileID: 4900000, guid: 16ed10506daad9642a4aaad604299dc2, type: 3}
+    atlas: {fileID: 4900000, guid: 191afe3eb03132f4dba3eee5aa446f1f, type: 3}
+    pageNames:
+    - collie.sct
+    pages:
+    - {fileID: 2800000, guid: 3c4d86db2b7eeb342acbaf3c24078fcc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 34994d0a38b839948810d9b3a96e3b17, type: 3}
+  - {fileID: 4900000, guid: 1d2647cf1b8f38a41a7b93263e6c822e, type: 3}
+  - {fileID: 4900000, guid: 7d66087a724c05e4ea307acc786a7b0b, type: 3}
+  skillAssets:
+  - source: camera/coile_sk3_boom_cm.scsp
+    document: {fileID: 4900000, guid: dfd75b173a738ba4b9c642eafd5dc801, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/collie_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 35584b99fb6cd284f91ee256c0ef694a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/collie_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 1d2e28fc16d317d4fbcbd070cdb73056, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/collie_cm_sk3_1.scsp
+    document: {fileID: 4900000, guid: 89afebf5d368a3649adbcaa20855c6d3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/skill_bomb_01_cm.scsp
+    document: {fileID: 4900000, guid: 04c773de68889e34f9281007a067dda8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1033_3.webp
+    document: {fileID: 4900000, guid: 310be24f974865844bddc22e48861dad, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 402943374ef5a3e4db0a821dd4a8f735, type: 3}
+    - {fileID: 2800000, guid: b6512b06ea4b7814ea4ddffb21903cc7, type: 3}
+    - {fileID: 2800000, guid: bb615f4b6e263a74681a81ded40a92e0, type: 3}
+    - {fileID: 2800000, guid: a0a740dd99c38074f8f23cf7aeb2ae34, type: 3}
+    - {fileID: 2800000, guid: 7c62233cb5299574182d7d17b0eff695, type: 3}
+    - {fileID: 2800000, guid: f8da961fddd9a7f45b5f2d0f51c3737f, type: 3}
+    - {fileID: 2800000, guid: 20bb24182722ed74baa256f2e1748a2b, type: 3}
+    - {fileID: 2800000, guid: 60777635ef9b65d4e975cfdde9975166, type: 3}
+    - {fileID: 2800000, guid: 92a8c146242e6824ba0c573015cc4afd, type: 3}
+    - {fileID: 2800000, guid: 6383f37c8017f2f43b3efef1c702ee69, type: 3}
+    - {fileID: 2800000, guid: 792d47ad59192a84eb1e503fd4b4752d, type: 3}
+    - {fileID: 2800000, guid: 3a8100114fd24fc4fa40b9d26a2dc396, type: 3}
+    - {fileID: 2800000, guid: f93b8a8b0cf4be3499cd8e64aac7571f, type: 3}
+    - {fileID: 2800000, guid: 24150a094c8accf4e953553b863dff23, type: 3}
+    - {fileID: 2800000, guid: cac805e45832f984da0cfe34153c8ea9, type: 3}
+    - {fileID: 2800000, guid: 14abf38440cc6ec4191d5010da720b45, type: 3}
+    - {fileID: 2800000, guid: 3a8a24db3a3fa58448d85b044c0a314a, type: 3}
+    - {fileID: 2800000, guid: 287d07a8e251e5a42abed266aba75330, type: 3}
+    - {fileID: 2800000, guid: d8aab6494d9ac434596d6728f1b04ec5, type: 3}
+    - {fileID: 2800000, guid: c5bfa7f0ba1b6e448952ebaad4f9011a, type: 3}
+    - {fileID: 2800000, guid: a95a7b6c4e2838d41a630bfc21024785, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bomb_ani_01.scsp
+    document: {fileID: 4900000, guid: 6cc480faeb199f34cb0e167d1f46b118, type: 3}
+    atlas: {fileID: 4900000, guid: b474b049e54ad564eaa6fb14b2a4267f, type: 3}
+    pageNames:
+    - bomb_ani_01.sct
+    pages:
+    - {fileID: 2800000, guid: 8ae1923fb677ada499d570a2de671c1a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/colie_sk3_bigboom.cfx
+    document: {fileID: 4900000, guid: 4ba304b4f8e3ec44384bc10224bab78f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/colie_sk3_boom_b.scsp
+    document: {fileID: 4900000, guid: 9ac517999bb576242a70fe771ab94958, type: 3}
+    atlas: {fileID: 4900000, guid: 75caf39fa600beb49a8acbb22225c4ec, type: 3}
+    pageNames:
+    - colie_sk3_boom_b.sct
+    pages:
+    - {fileID: 2800000, guid: df25851e56f5db74899fa2c87001b973, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/colie_sk3_boom_f.scsp
+    document: {fileID: 4900000, guid: c5b764775123d994d9721bad8756fb6c, type: 3}
+    atlas: {fileID: 4900000, guid: 687f0615471090c46b0a02f36139721e, type: 3}
+    pageNames:
+    - colie_sk3_boom_f.sct
+    pages:
+    - {fileID: 2800000, guid: 355ec241937fcf04daa43b89f897f7dc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cross_slash_01.cfx
+    document: {fileID: 4900000, guid: c7b7cc43002641143ab963845b987bf0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cross_slash_01.scsp
+    document: {fileID: 4900000, guid: 2901c33ad0cf4054184e4c6c6c5b692b, type: 3}
+    atlas: {fileID: 4900000, guid: db0e19d6884e07643a3b5fe6763cda93, type: 3}
+    pageNames:
+    - cross_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: ec737a6f74892314e82431676cc513d8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_fire.scsp
+    document: {fileID: 4900000, guid: 0fff73c86672f5c4d9243fc0d5509dcb, type: 3}
+    atlas: {fileID: 4900000, guid: 4f59d85f18a94744ab103830e8884f4d, type: 3}
+    pageNames:
+    - eff_magic_fire.sct
+    pages:
+    - {fileID: 2800000, guid: 65d64f38ad19ae641b482fff642e9ee6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_fire1_pati.particle
+    document: {fileID: 4900000, guid: 28250e444f64b4a488a929829ba34efe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_fire1_pati2.particle
+    document: {fileID: 4900000, guid: 20a1ec7cfa8801d45a39b825470fa1bb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_fire_crack.scsp
+    document: {fileID: 4900000, guid: f1edb2e7cd60fa348905304a5c19aae6, type: 3}
+    atlas: {fileID: 4900000, guid: 71336047808b64846aa3e9b51812f3df, type: 3}
+    pageNames:
+    - eff_magic_fire_crack.sct
+    pages:
+    - {fileID: 2800000, guid: bd23912a54de2724c90dcbab5c97002b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/skill_bomb_01.cfx
+    document: {fileID: 4900000, guid: 46e364a432c19c74eb4fb7386410734e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/collie.timeline
+    document: {fileID: 4900000, guid: d73bf8ae6e9d2854fb3c21cd05898fd7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 366a31df16af5d59950f23d8670d7d35, type: 3}
+  - {fileID: 21300000, guid: 7f8c4d2b83225c6c8d7398d205d36018, type: 3}
+  - {fileID: 21300000, guid: 1bef42ef77495c4a81ef90d2ceb1807d, type: 3}
+  - {fileID: 21300000, guid: 8b1d98280145509bb9a03c58bcf3eb7f, type: 3}
+  - {fileID: 21300000, guid: f9388e722c235a5ea2fb2578a6084434, type: 3}

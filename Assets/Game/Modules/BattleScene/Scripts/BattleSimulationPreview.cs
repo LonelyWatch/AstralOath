@@ -912,6 +912,9 @@ namespace AstralOath.Client.BattleScene
                         if (item.Amount > 0) view.ShowEffectWord(EffectWordLabel("battle.feedback.injury"));
                     });
                     break;
+                case BattleFlowEventKind.HealthSpent:
+                    views[item.TargetId].SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
+                    break;
                 case BattleFlowEventKind.Healing:
                     ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () => ShowHealing(item));
                     break;

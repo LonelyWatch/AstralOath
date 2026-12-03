@@ -1,0 +1,34 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "corvus_m_sk3eff_hit",
+      "z": "1",
+      "rotate": "0~360",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire"
+        }
+      ]
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation1",
+      "rotate": "0~360",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation1",
+      "rotate": "0~360",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation1",
+      "rotate": "0~360",
+      "format": "spine"
+    }
+  ]
+}

@@ -128,6 +128,7 @@ namespace AstralOath.Shared.Battle
                     return change.Status.HasValue && change.Turns > 0 && change.Turns <= 60;
                 case BattleFlowEventKind.CooldownChanged: return target.Unit.Form.SkillIds.Contains(change.SkillId);
                 case BattleFlowEventKind.ResourceChanged: return target.Resource != null;
+                case BattleFlowEventKind.HealthSpent: return source == target && change.Amount >= 0;
                 case BattleFlowEventKind.InjuryApplied: return target.Unit.Definition is HeroDefinition && change.Amount > 0;
                 case BattleFlowEventKind.OpeningAttackBonusApplied: return source == target && change.Amount > 0;
                 case BattleFlowEventKind.ArtifactStateChanged:
@@ -207,6 +208,11 @@ namespace AstralOath.Shared.Battle
                     unit.InjuryAmount += injury;
                     unit.Health = Math.Min(unit.Health, unit.MaximumHealth);
                     Emit(events, change.Kind, source, target, injury, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
+                    break;
+                case BattleFlowEventKind.HealthSpent:
+                    int spent = Math.Min(Math.Max(0, unit.Health - 1), change.Amount);
+                    unit.Health -= spent;
+                    Emit(events, change.Kind, source, target, spent, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
                     break;
                 case BattleFlowEventKind.OpeningAttackBonusApplied:
                     unit.OpeningAttackBonus = (int)Math.Min(int.MaxValue, (long)unit.OpeningAttackBonus + change.Amount);
@@ -432,7 +438,7 @@ namespace AstralOath.Shared.Battle
                     long ticks = long.MaxValue;
                     foreach (var unit in living)
                     {
-                        long speed = unit.Speed;
+                        long speed = Speed(unit);
                         if (speed > 0) ticks = Math.Min(ticks, (Ready - unit.Readiness + speed - 1) / speed);
                     }
                     if (ticks == long.MaxValue)
@@ -441,7 +447,7 @@ namespace AstralOath.Shared.Battle
                         return;
                     }
                     foreach (var unit in living)
-                        unit.Readiness = (int)Math.Min(1000000L, unit.Readiness + ticks * unit.Speed);
+                        unit.Readiness = (int)Math.Min(1000000L, unit.Readiness + ticks * Speed(unit));
                 }
                 actor = granted ?? living.OrderByDescending(unit => unit.Readiness).First();
                 turn++;
@@ -509,6 +515,9 @@ namespace AstralOath.Shared.Battle
                 origin, statusKind, status, side, result, hitKind, rejection, useSoulBurn, remainingHealth, maximumHealth,
                 immortalityPreventedLethalDamage, cooldownReduction));
         }
+
+        private long Speed(State unit) => unit.Speed +
+            (resolver is IBattleSpeedResolver stats ? stats.SpeedBonus(unit.Unit, unit.Health, unit.MaximumHealth) : 0);
 
         private sealed class State
         {

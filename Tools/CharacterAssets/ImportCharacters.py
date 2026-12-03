@@ -8,16 +8,16 @@ import importlib.util as __names_import
 import pathlib as __names_pathlib
 import sys as __names_sys
 __names_file = (__names_pathlib.Path(__file__).resolve().parent / 'NamePaths.py').resolve()
-__name_paths = __names_sys.modules.get('astraloath_name_paths')
-if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve() != __names_file:
+_name_paths = __names_sys.modules.get('astraloath_name_paths')
+if _name_paths is None or __names_pathlib.Path(_name_paths.__file__).resolve() != __names_file:
     __names_spec = __names_import.spec_from_file_location('astraloath_name_paths', __names_file)
-    __name_paths = __names_import.module_from_spec(__names_spec)
-    __names_sys.modules['astraloath_name_paths'] = __name_paths
-    __names_spec.loader.exec_module(__name_paths)
-__name_paths.install_modules()
+    _name_paths = __names_import.module_from_spec(__names_spec)
+    __names_sys.modules['astraloath_name_paths'] = _name_paths
+    __names_spec.loader.exec_module(_name_paths)
+_name_paths.install_modules()
 import argparse
 from collections import Counter,defaultdict
-import hashlib,json,plistlib,re,shutil
+import hashlib,io,json,plistlib,re,shutil
 from pathlib import Path,PurePosixPath
 from PIL import Image
 from Convert import convert_scsp,convert_sct,decode_scsp
@@ -93,16 +93,28 @@ CHARACTERS={
     "c1086":("kawana","卡瓦娜"),
     "c1087":("furious","尤贝乌斯"),
     "c1088":("vivian","薇薇安"),
+    "c2003":("rose_m","暗影萝季"),
+    "c2004":("silk_m","流浪者席可"),
+    "c2005":("mercedes_m","外太空的玫勒赛德丝"),
+    "c2006":("kise_m","审判者绮世"),
+    "c2007":("wildred_m","执行官维德瑞"),
+    "c2008":("arming_m","红焰亚敏"),
+    "c2011":("karin_m","血剑卡琳"),
+    "c2012":("corvus_m","黑暗的科尔布思"),
+    "c2013":("kartua_m","杀手卡尔图哈"),
+    "c2022":("ruell_m","戴丝蒂娜"),
 }
 # Keep source identifiers verbatim even where the model and STG stems differ.
-SKILL_STEMS={"c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill"}
-SKILL_VARIANTS={("c1055",2):"c_jenua_skill_03", ("c1055",3):"c_jenua_skill_02",
+SKILL_STEMS={"c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill", "c2007":"c_wilderd_m_skill", "c2008":"c_aming_m_skill", "c2013":"c_cartuja_m_skill"}
+SKILL_VARIANTS={("c2012",1):"c_corvus_skill_m_01", ("c2012",2):None,
+                ("c1055",2):"c_jenua_skill_03", ("c1055",3):"c_jenua_skill_02",
                 ("c1066",1):"c_lunabianca_skill_01_1", ("c1066",2):None, ("c1083",2):None,
                 ("c1047",1):"c_ken_skill_01_02",
                 ("c1009",3):"c_charlotte_skill_03_05",
                 **{("c1014",index):f"c_cedars_skill_{index:02}_new" for index in range(1,4)}}
 # Retain the three primary slots first; each additional graph names its own action.
 EXTRA_SKILL_GRAPHS = {
+    "c2022": {"c_ruell_m_skill_01_2": "battle.inspect.burn_header"},
     "c1066": {"c_lunabianca_skill_01_2": "character.lunabianca.medium", "c_lunabianca_skill_01_3": "character.lunabianca.strong"},
     "c1067": {"c_tamarinne_skill_01_1": "character.tamarinne.idol1", "c_tamarinne_skill_02_2": "character.tamarinne.idol2"},
     "c1070": {"c_krau_skill_03_2": "battle.inspect.burn_header"},
@@ -117,6 +129,7 @@ STATUS_FORMS = {"c1067": {"Idol": ("tamarinne_t", ("c_tamarinne_skill_01_1","c_t
 GRAPH_ANIMATION_INDEX = {"stagept/c_iterre_skill_01.stg": 1}
 # Base STG omits this cue; the base skeleton marker and skin STG corroborate its timing.
 ANIMATION_CUTINS={
+    "stagept/c_kise_m_skill_03.stg": ("model/kise_m.scsp", "skill3_2", "cutin", "sk_c2006_3"),
     "stagept/c_rose_skill_03.stg": ("model/rose.scsp", "skill3", "cutin", "sk_c1003_3"),
     "stagept/c_silk_skill_03.stg": ("model/silk.scsp", "skill3", "cutin", "sk_c1004_3"),
     "stagept/c_mercedes_skill_03.stg": ("model/mercedes.scsp", "skill3", "cutin", "sk_c1005_3"),
@@ -155,6 +168,7 @@ BANKS = (
 )
 DEFAULT_JAPANESE_BANK = "sound/ja/voc1.audio_ja.bank"
 JAPANESE_BANK_BY_CHARACTER = {
+    **{cid: "sound/ja/voc2.audio_ja.bank" for cid in ("c2022", "c2011", "c2012", "c2013")},
     "c1076": "sound/ja/voc3.audio_ja.bank",
     "c1079": "sound/ja/voc3.audio_ja.bank",
     "c1080": "sound/ja/voc3.audio_ja.bank",
@@ -204,7 +218,7 @@ def address(source): return "characterlab/source/"+source
 
 def resolve_atlas(root,source,seen=()):
     if source in seen:raise ValueError("Atlas alias cycle")
-    text=__name_paths.read_path(safe_source(root,source)).read_text(encoding="utf-8-sig").strip()
+    text=_name_paths.read_path(safe_source(root,source)).read_text(encoding="utf-8-sig").strip()
     if "\n" not in text and text.endswith(".atlas"):
         if "/" in text or "\\" in text or ":" in text:raise ValueError("Unsafe atlas alias")
         target=str(PurePosixPath(source).parent/text)
@@ -215,7 +229,7 @@ def resolve_atlas(root,source,seen=()):
 def atlas_pages(root,source):
     source=resolve_atlas(root,source)
     path=safe_source(root,source)
-    lines=__name_paths.read_path(path).read_text(encoding="utf-8-sig").splitlines()
+    lines=_name_paths.read_path(path).read_text(encoding="utf-8-sig").splitlines()
     names=[]
     for index,line in enumerate(lines):
         if line and not line[0].isspace() and ":" not in line and (index==0 or not lines[index-1].strip()):
@@ -226,14 +240,14 @@ def atlas_pages(root,source):
         if "/" in name or "\\" in name or ":" in name or name in (".",".."):
             raise ValueError(f"Unsafe atlas page name: {name}")
         relative=(PurePosixPath(source).parent/name).as_posix()
-        if not __name_paths.read_path(safe_source(root,relative)).is_file():raise FileNotFoundError(f"Atlas page missing: {source} -> {name}")
+        if not _name_paths.read_path(safe_source(root,relative)).is_file():raise FileNotFoundError(f"Atlas page missing: {source} -> {name}")
         resolved=relative
         pages.append({"name":name,"source":resolved})
     return pages
 
 
 def load_white_pma_regions(root, sources):
-    atlas_rules = json.loads(__name_paths.read_path(WHITE_PMA_REGIONS).read_text(encoding="utf-8"))
+    atlas_rules = json.loads(_name_paths.read_path(WHITE_PMA_REGIONS).read_text(encoding="utf-8"))
     result = {}
     for atlas, region_names in atlas_rules.items():
         if atlas not in sources:
@@ -242,7 +256,7 @@ def load_white_pma_regions(root, sources):
         if len(pages) != 1:
             raise ValueError(f"White PMA restoration requires one atlas page: {atlas}")
         regions = {}
-        lines = __name_paths.read_path(safe_source(root, atlas)).read_text(encoding="utf-8-sig").splitlines()
+        lines = _name_paths.read_path(safe_source(root, atlas)).read_text(encoding="utf-8-sig").splitlines()
         for name in region_names:
             indices = [index for index, line in enumerate(lines) if line == name]
             if len(indices) != 1:
@@ -292,7 +306,7 @@ def output_owner_path(source,owners,existing_owners=None):
 
 
 def load_structure(path):
-    data=__name_paths.read_path(path).read_bytes()
+    data=_name_paths.read_path(path).read_bytes()
     return plistlib.loads(data) if data.lstrip().startswith(b"<?xml") else json.loads(data.decode("utf-8-sig"))
 
 
@@ -322,7 +336,7 @@ class Closure:
         model,animation,event,clip=spec
         if not any(node.get("etty")=="ANI" and node.get("ani")==animation for node in entities):
             raise ValueError(f"Missing cut-in animation node: {source}/{animation}")
-        skeleton,_=decode_scsp(__name_paths.read_path(safe_source(self.root,model)).read_bytes())
+        skeleton,_=decode_scsp(_name_paths.read_path(safe_source(self.root,model)).read_bytes())
         frames=skeleton["animations"].get(animation,{}).get("events",[])
         if not any(frame.get("name")==event for frame in frames):
             raise ValueError(f"Missing cut-in animation marker: {model}/{animation}/{event}")
@@ -338,13 +352,13 @@ class Closure:
 
     def direct(self,source):
         path=safe_source(self.root,source)
-        if not __name_paths.read_path(path).is_file():raise FileNotFoundError(f"Missing dependency: {source}")
+        if not _name_paths.read_path(path).is_file():raise FileNotFoundError(f"Missing dependency: {source}")
         suffix=path.suffix.lower()
         if suffix not in EXTENSIONS:raise ValueError(f"Dependency type outside allowlist: {source}")
         deps=set()
         if suffix==".scsp":
             atlas=str(PurePosixPath(source).with_suffix(".atlas"))
-            if __name_paths.read_path(safe_source(self.root,atlas)).is_file() and __name_paths.read_path(safe_source(self.root,atlas)).stat().st_size>0:deps.add(atlas)
+            if _name_paths.read_path(safe_source(self.root,atlas)).is_file() and _name_paths.read_path(safe_source(self.root,atlas)).stat().st_size>0:deps.add(atlas)
             elif not source.startswith(("camera/","spani/")):raise FileNotFoundError(f"Skeleton atlas missing: {source}")
         elif suffix==".atlas":
             resolved=resolve_atlas(self.root,source)
@@ -360,7 +374,7 @@ class Closure:
                         model=entity["model_id"]
                         deps.add(self.resolve(model,"model",".scsp"))
                         timeline=self.resolve(model,"model",".timeline")
-                        if __name_paths.read_path(safe_source(self.root,timeline)).is_file():deps.add(timeline)
+                        if _name_paths.read_path(safe_source(self.root,timeline)).is_file():deps.add(timeline)
                     if kind=="SHAKE" and name:deps.add(self.resolve(name,"camera",".scsp"))
                     elif kind=="NODE_ANI" and name:deps.add(self.resolve(name,"spani",".scsp"))
                     elif name:deps.add(self.resolve(name,"effect",".cfx"))
@@ -390,10 +404,10 @@ class Closure:
                                 continue
                             if function!="effect":continue
                             effect=self.resolve(name,"effect",".cfx")
-                            if not __name_paths.read_path(safe_source(self.root,effect)).is_file():
+                            if not _name_paths.read_path(safe_source(self.root,effect)).is_file():
                                 if animations is None:
                                     model=safe_source(self.root,str(PurePosixPath(source).with_suffix(".scsp")))
-                                    animations=decode_scsp(__name_paths.read_path(model).read_bytes())[0]["animations"]
+                                    animations=decode_scsp(_name_paths.read_path(model).read_bytes())[0]["animations"]
                                 if clip not in animations:
                                     diagnostic={"severity":"info","source":source,
                                         "code":"unused-timeline-dependency-missing",
@@ -422,7 +436,7 @@ class Closure:
             roots=[f"model/{hero}.scsp",f"portrait/{cid}.scsp"]
             roots += [f"stagept/{skill}.stg" for skill in presentation_ids(cid)]
             timeline=f"model/{hero}.timeline"
-            if __name_paths.read_path(safe_source(self.root,timeline)).is_file():roots.append(timeline)
+            if _name_paths.read_path(safe_source(self.root,timeline)).is_file():roots.append(timeline)
             else:self.diagnostics.append({"severity":"info","source":timeline,"code":"timeline-not-provided","message":"Source uses STG and skeleton events independently."})
             if include_banks:roots+=selected_banks([cid])
             for source in roots:self.include(source,cid)
@@ -431,15 +445,15 @@ class Closure:
 
 def hash_file(path):
     digest=hashlib.sha256()
-    with __name_paths.read_path(path).open("rb") as stream:
+    with _name_paths.read_path(path).open("rb") as stream:
         for chunk in iter(lambda:stream.read(1024*1024),b""):digest.update(chunk)
     return digest.hexdigest()
 
 
 def json_write(path,data):
-    __name_paths.write_path(path.parent).mkdir(parents=True,exist_ok=True)
+    _name_paths.write_path(path.parent).mkdir(parents=True,exist_ok=True)
     text=json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
-    if not __name_paths.read_path(path).exists() or __name_paths.read_path(path).read_text(encoding="utf-8")!=text:__name_paths.write_path(path).write_text(text,encoding="utf-8")
+    if not _name_paths.read_path(path).exists() or _name_paths.read_path(path).read_text(encoding="utf-8")!=text:_name_paths.write_path(path).write_text(text,encoding="utf-8")
 
 
 def apply_graph_animation_index(source, graph):
@@ -453,14 +467,14 @@ def apply_graph_animation_index(source, graph):
 
 
 def import_assets(source_root,project,ids,include_banks=True):
-    characters=select_characters(ids);project=Path(project).resolve();__name_paths.configure_project(project);closure=Closure(source_root).build(characters,include_banks)
+    characters=select_characters(ids);project=Path(project).resolve();_name_paths.configure_project(project);closure=Closure(source_root).build(characters,include_banks)
     entries=[];conversion_reports={};source_hashes={}
     # Expanding the roster can make an existing dependency shared. Keep its Unity
     # path/address (and GUID) until an explicit migration is performed.
     existing_owners={}
-    if (__name_paths.read_path(project/MANIFEST)).is_file():
-        for item in json.loads((__name_paths.read_path(project/MANIFEST)).read_text(encoding="utf-8"))["entries"]:
-            parts=Path(__name_paths.original_path(project/item["path"])).relative_to(project/RES).parts
+    if (_name_paths.read_path(project/MANIFEST)).is_file():
+        for item in json.loads((_name_paths.read_path(project/MANIFEST)).read_text(encoding="utf-8"))["entries"]:
+            parts=Path(_name_paths.original_path(project/item["path"])).relative_to(project/RES).parts
             if parts[0]=="Shared":
                 owner=Path("Shared")
             elif len(parts)>2 and parts[0]=="Characters" and parts[1] in CHARACTERS:
@@ -473,7 +487,7 @@ def import_assets(source_root,project,ids,include_banks=True):
     def entry(source,relative,asset_address,kind,deps,conversion):
         if source not in source_hashes:source_hashes[source]=hash_file(safe_source(closure.root,source))
         source_hash=source_hashes[source]
-        entries.append({"source":source,"sourceSha256":source_hash,"path":__name_paths.project_path(project/relative),"address":asset_address,"type":kind,"dependencies":deps,"outputSha256":hash_file(project/relative),"conversion":conversion})
+        entries.append({"source":source,"sourceSha256":source_hash,"path":_name_paths.project_path(project/relative),"address":asset_address,"type":kind,"dependencies":deps,"outputSha256":hash_file(project/relative),"conversion":conversion})
     white_pma = load_white_pma_regions(closure.root, closure.dependencies)
     for source in sorted(closure.dependencies):
         source_path=safe_source(closure.root,source);relative=output_owner_path(source,closure.owners,existing_owners);suffix=source_path.suffix.lower()
@@ -494,8 +508,8 @@ def import_assets(source_root,project,ids,include_banks=True):
             relative=relative.with_suffix(".skeleton.json");json_write(project/relative,descriptor);deps=[address(source)+"/json"]+deps+[address(p["source"]) for p in pages]
             report.update(spineVersion=summary["spineVersion"],animationCount=summary["animationCount"])
         elif suffix==".atlas":
-            relative=relative.with_suffix(".atlas.txt");__name_paths.write_path((project/relative).parent).mkdir(parents=True,exist_ok=True)
-            resolved=resolve_atlas(closure.root,source);shutil.copyfile(__name_paths.read_path(safe_source(closure.root,resolved)),__name_paths.write_path(project/relative))
+            relative=relative.with_suffix(".atlas.txt");_name_paths.write_path((project/relative).parent).mkdir(parents=True,exist_ok=True)
+            resolved=resolve_atlas(closure.root,source);shutil.copyfile(_name_paths.read_path(safe_source(closure.root,resolved)),_name_paths.write_path(project/relative))
             if resolved!=source:report["resolvedAtlas"]=resolved
         elif suffix in (".sct",".sct2"):
             relative=relative.with_suffix(".png");report.update(convert_sct(source_path,project/relative,white_pma_regions=white_pma.get(source)))
@@ -517,14 +531,19 @@ def import_assets(source_root,project,ids,include_banks=True):
             json_write(project/relative,graph)
         elif suffix==".webp":
             frames=[]
-            with Image.open(__name_paths.read_path(source_path)) as image:
+            with Image.open(_name_paths.read_path(source_path)) as image:
                 width,height=image.size
                 for i in range(image.n_frames):
                     image.seek(i);frame_relative=relative.parent/(relative.stem+"_frames")/f"{i:04}.png"
-                    frame_path=project/frame_relative;__name_paths.write_path(frame_path.parent).mkdir(parents=True,exist_ok=True)
+                    frame_path=project/frame_relative;_name_paths.write_path(frame_path.parent).mkdir(parents=True,exist_ok=True)
                     # Pillow returns the fully composited frame at seek(), including
                     # the WebP blend/dispose semantics and exact millisecond duration.
-                    image.convert("RGBA").save(__name_paths.write_path(frame_path),format="PNG")
+                    encoded = io.BytesIO()
+                    image.convert("RGBA").save(encoded, format="PNG")
+                    frame_bytes = encoded.getvalue()
+                    target = _name_paths.write_path(frame_path)
+                    if not target.is_file() or target.read_bytes() != frame_bytes:
+                        target.write_bytes(frame_bytes)
                     frame_address=address(source)+f"/frame/{i:04}";duration=image.info.get("duration")
                     if duration is None or duration<=0:raise ValueError(f"Invalid WebP duration {source} frame {i}")
                     frames.append({"address":frame_address,"durationSeconds":duration/1000})
@@ -533,8 +552,8 @@ def import_assets(source_root,project,ids,include_banks=True):
             report.update(frameCount=len(frames),durationSeconds=sum(f["durationSeconds"] for f in frames))
         else:
             if suffix==".bank":relative=relative.with_suffix(".bank.bytes")
-            __name_paths.write_path((project/relative).parent).mkdir(parents=True,exist_ok=True)
-            if not (__name_paths.read_path(project/relative)).exists() or hash_file(source_path)!=hash_file(project/relative):shutil.copyfile(__name_paths.read_path(source_path),__name_paths.write_path(project/relative))
+            _name_paths.write_path((project/relative).parent).mkdir(parents=True,exist_ok=True)
+            if not (_name_paths.read_path(project/relative)).exists() or hash_file(source_path)!=hash_file(project/relative):shutil.copyfile(_name_paths.read_path(source_path),_name_paths.write_path(project/relative))
             report={"status":"copied"}
         entry(source,relative,address(source),asset_type(source),deps,report)
         print(f"Imported {source}",flush=True)
@@ -632,15 +651,15 @@ def build_catalog(closure,characters,include_banks):
     voice_tables = {}
     for bank in sorted({japanese_bank(cid) for cid in characters}):
         table = safe_source(closure.root, str(PurePosixPath(bank).with_suffix(".yml")))
-        voice_tables[bank] = (table, voice_keys(__name_paths.read_path(table).read_text(encoding="utf-8-sig")))
+        voice_tables[bank] = (table, voice_keys(_name_paths.read_path(table).read_text(encoding="utf-8-sig")))
     loaded_keys = {key for _, keys in voice_tables.values() for key in keys}
-    event_text=__name_paths.read_path(safe_source(closure.root,"sound/voc.event.yml")).read_text(encoding="utf-8-sig")
+    event_text=_name_paths.read_path(safe_source(closure.root,"sound/voc.event.yml")).read_text(encoding="utf-8-sig")
     voice_events={}
     audio=audio_events(event_text)
     for event,keys in audio.items():
         for key in keys:voice_events.setdefault(key,event)
     for name in ("sfx1","gerneal"):
-        document=__name_paths.read_path(safe_source(closure.root,f"sound/{name}.yml")).read_text(encoding="utf-8-sig")
+        document=_name_paths.read_path(safe_source(closure.root,f"sound/{name}.yml")).read_text(encoding="utf-8-sig")
         for event,keys in audio_events(document).items():
             audio.setdefault(event,[]).extend(keys)
     records=[]
@@ -685,16 +704,16 @@ def build_catalog(closure,characters,include_banks):
         if forms:records[-1]["statusForms"]=forms
     source_events = {}
     if include_banks and JAPANESE_PROGRAMMER_ALIASES.keys() & used_events:
-        source_events = audio_events(__name_paths.read_path(safe_source(closure.root,"sound/@master.yml")).read_text(encoding="utf-8-sig"))
+        source_events = audio_events(_name_paths.read_path(safe_source(closure.root,"sound/@master.yml")).read_text(encoding="utf-8-sig"))
     aliases = verified_japanese_aliases(used_events, audio, loaded_keys, source_events) if include_banks else {}
     requested = {(event, canonical_programmer_key(key))
         for event in used_events for key in audio.get(event,()) if key.startswith("voc_")}
     missing = {key for event, key in requested if aliases.get((event, key), key) not in loaded_keys}
     if missing and include_banks:
         loaded_tables = {table for table, _ in voice_tables.values()}
-        for table in sorted(__name_paths.logical_glob(next(iter(loaded_tables)).parent, "*.audio_ja.yml", False)):
+        for table in sorted(_name_paths.logical_glob(next(iter(loaded_tables)).parent, "*.audio_ja.yml", False)):
             if table in loaded_tables:continue
-            unloaded=missing & voice_keys(__name_paths.read_path(table).read_text(encoding="utf-8-sig"))
+            unloaded=missing & voice_keys(_name_paths.read_path(table).read_text(encoding="utf-8-sig"))
             if unloaded:
                 raise ValueError(f"Japanese programmer keys require bank {table.name}: {', '.join(sorted(unloaded))}")
     catalog = {"schemaVersion":1,"characters":records,"sharedBanks":[address(p) for p in selected_banks(characters)] if include_banks else [],
@@ -707,7 +726,7 @@ def build_catalog(closure,characters,include_banks):
 
 
 def verify_manifest(project,manifest,source_root=None):
-    project=Path(project).resolve();__name_paths.configure_project(project);addresses=set();source_hashes={}
+    project=Path(project).resolve();_name_paths.configure_project(project);addresses=set();source_hashes={}
     for item in manifest["entries"]:
         if item["address"] in addresses:raise ValueError("Duplicate asset address "+item["address"])
         addresses.add(item["address"])
@@ -715,8 +734,8 @@ def verify_manifest(project,manifest,source_root=None):
         if item.get("type")=="spine-json" and conversion.get("spineVersion")=="2.1.27":
             if conversion.get("curveSemantics")!="scsp-v2-sentinel/1" or not isinstance(conversion.get("curveTimelines"),dict):
                 raise ValueError("Missing SCSP v2 curve audit; reimport source: "+item["path"])
-        output=__name_paths.read_path(project/item["path"]).resolve()
-        if not output.is_relative_to(__name_paths.read_path(project/RES).resolve()):raise ValueError("Manifest output outside Res")
+        output=_name_paths.read_path(project/item["path"]).resolve()
+        if not output.is_relative_to(_name_paths.read_path(project/RES).resolve()):raise ValueError("Manifest output outside Res")
         if hash_file(output)!=item["outputSha256"]:raise ValueError("Output hash mismatch: "+item["path"])
         if source_root:
             if item["source"] not in source_hashes:source_hashes[item["source"]]=hash_file(safe_source(Path(source_root),item["source"]))
@@ -731,9 +750,9 @@ if __name__=="__main__":
     parser.add_argument("--source",type=Path,default=Path("D:/sevenepic/原始资源"));parser.add_argument("--project",type=Path,default=Path(__file__).resolve().parents[2])
     parser.add_argument("--characters",nargs="+",default=list(CHARACTERS));parser.add_argument("--closure-only",action="store_true");parser.add_argument("--no-banks",action="store_true");parser.add_argument("--verify",action="store_true")
     args=parser.parse_args()
-    __name_paths.configure_project(args.project)
+    _name_paths.configure_project(args.project)
     if args.verify:
-        verify_manifest(args.project,json.loads((__name_paths.read_path(args.project/MANIFEST)).read_text(encoding="utf-8")),args.source);print("Manifest verified")
+        verify_manifest(args.project,json.loads((_name_paths.read_path(args.project/MANIFEST)).read_text(encoding="utf-8")),args.source);print("Manifest verified")
     elif args.closure_only:
         closure=Closure(args.source).build(select_characters(args.characters),not args.no_banks)
         print(json.dumps({"assets":len(closure.dependencies),"shared":sum(len(v)>1 for v in closure.owners.values()),"types":dict(Counter(PurePosixPath(p).suffix for p in closure.dependencies)),"sources":sorted(closure.dependencies),"diagnostics":closure.diagnostics},ensure_ascii=False,indent=2))

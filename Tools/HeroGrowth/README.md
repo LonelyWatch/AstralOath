@@ -8,7 +8,7 @@
 
 [034 迁移](../../Server/Host/Foundation/Migrations/034_hero_growth_limits.sql) 建立 `hero_growth_star_limit_config(stars,level_cap)`。一至六星初值依次为 15、20、30、40、50、60。读取养成页面和执行强化均使用当前表值，六档须齐全且递增，任何等级不得超过共享模拟可表达的 60 级。调低上限后，已有英雄保留已取得等级，满足新上限即可升星。
 
-用 `python Tools/HeroGrowth/BuildSeed.py` 重新生成 032，`--check` 检查 032 与数据来源一致。工具的 [观测记录](GrowthObservations.json) 用于复现 SQL，不参与游戏运行。可用 `--import-pages <缓存目录>` 从保存的 `leveling.html` 和按英雄 ID 命名的 70 份英雄页重新提取。战斗英雄、技能和觉醒步数取自 [战斗表](../../Config/Tables)。
+用 `python Tools/HeroGrowth/BuildSeed.py` 重新生成 032，`--check` 检查 032 与数据来源一致。工具的 [观测记录](GrowthObservations.json) 用于复现 SQL，不参与游戏运行。`seedHeroIds` 固定 032 原有的 70 名英雄，新增角色通过追加迁移写入，默认检查继续针对已应用的 032。可用 `--import-pages <缓存目录>` 从保存的 `leveling.html` 和按英雄 ID 命名的 70 份英雄页重新提取。战斗英雄、技能和觉醒步数取自 [战斗表](../../Config/Tables)。
 
 ## 规则与来源
 
@@ -16,3 +16,28 @@
 - 二升三用 2 朵下级花和 10,000 金币，三升四用 12 朵下级花和 20,000 金币，四升五用 16 朵上级花和 40,000 金币，五升六用 20 朵最上级花和 150,000 金币。三个物品依次为 `ma_elemental_1/2/3`。[晋升表](https://epic7tools.dev/tools/leveling/)
 - 各英雄的三个技能分别对照其公开技能页。现有 70 英雄包括 1,046 个已实装的升级步骤。保留每级金币和四、五星的魔罗戈拉数量。原作三星用雌蕊圣叶，项目按每 500 雌蕊圣叶折合 1 个魔罗戈拉并向上取整；每级仅消耗金币和同签到共用的 `ma_moragora1`。本次未对席可 S2 写入升级费用，公开资料列四组费用但各行重复完整被动文案，现行战斗强化表也没有相应四项。以上数字来自已保存的逐英雄公开页，未将未解码的原包 `skill_upgrade.db` 作为已核证数据。[席可](https://epic7tools.dev/heroes/silk/) · [拉斯](https://epic7tools.dev/heroes/ras/)
 - 六阶觉醒共 420 项。每位英雄第三阶的技能与效果取自已导出的原始简体中文文本，源技能 ID 以 `u` 结尾。资源来源是项目只读 `pack-15-r4262`。飞翔的灵药 `ma_gradejump_1` 直接升六星并保留等级，觉醒的灵药 `ma_awakenjump_1` 将符合六阶条件的英雄觉醒到六阶，两者目标值都为 6。基础属性取自热更觉醒表。[觉醒属性](../../Config/Tables/battle_awakening_steps.csv) · [文本索引](../../Config/BattleText/OriginalZhs.json)
+
+## 英雄详情的刻印资料
+
+`ImportHeroImprints.py` 从固定只读来源 `D:/sevenepic/原始资源` 读取 `character_player.db` 和 `devotion_skill.db`。角色的 `devotion_skill_slot` 决定阵位，`devotion_skill` 与 `devotion_skill_self` 分别引用团队释放和自身集中，按 `eff_grade_d` 至 `eff_grade_sss` 输出各阶数值。零值阶级隐藏，百分比使用 Decimal 保留原精度，未知属性和无效阵位拒绝生成。
+
+导出名单与 `Config/Tables/battle_heroes.csv` 一致，输出 `Assets/Game/Modules/Home/Configs/HeroCatalogImprints.json`，供通用英雄资料生成器读取。新增英雄时先补权威表，再运行以下命令，保留已有资源的 `.meta`。
+
+```powershell
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/HeroGrowth/ImportHeroImprints.py
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/HeroGrowth/ImportHeroImprints.py --check
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tests/CharacterAssets/TestHeroImprints.py
+```
+
+本批国际服时间线十人接入后共 80 条刻印资料，原有 70 条逐字段与固定源一致并保留。该文件提供详情显示资料，战斗效果继续由共享权威规则和正式配置结算。
+
+## 英雄批次的追加养成配置
+
+国际服时间线首批十人由 [041HeroReleaseGrowth.sql](../../Server/Host/Foundation/Migrations/041HeroReleaseGrowth.sql) 追加 150 项技能强化费用和 60 个觉醒步骤。本次已直接解码固定 r4262 的 `db/skill_upgrade.db`，四星与五星各 1–7 段的14组费用曲线逐级与既有观测值完全一致，源哈希和摘录保存在本批 `GrowthCostSource.json`。生成复用 `BuildSeed.py` 的星级、强化步数费用曲线与觉醒技能文案，只写明确批次的英雄；SQL 重跑保留已有配置值，原 032 字节保持。
+
+```powershell
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/HeroGrowth/BuildSeed.py --hero-batch .artifacts/HeroRelease/NextTen.json --output Server/Host/Foundation/Migrations/041HeroReleaseGrowth.sql
+& ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/HeroGrowth/BuildSeed.py --hero-batch .artifacts/HeroRelease/NextTen.json --output Server/Host/Foundation/Migrations/041HeroReleaseGrowth.sql --check
+```
+
+独立 MySQL 33582 的失败用例显示新英雄觉醒配置为零行。应用 041 后，`HeroReleaseGrowthTests` 两项通过，实际为十名英雄升级技能并升至六阶觉醒，重复执行种子时全部已有养成行逐值保持。此次没有切换现用试玩 Host 或玩家库。

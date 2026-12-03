@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/aming_skill_02_ground.scsp/json",
+  "atlasAddress": "characterlab/source/effect/aming_skill_02_ground.atlas",
+  "pages": [
+    {
+      "name": "aming_skill_02_ground.sct",
+      "address": "characterlab/source/effect/aming_skill_02_ground.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

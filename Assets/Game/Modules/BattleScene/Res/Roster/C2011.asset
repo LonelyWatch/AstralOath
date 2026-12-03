@@ -1,0 +1,271 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2011
+  m_EditorClassIdentifier:
+  heroId: c2011
+  label: "血剑卡琳"
+  skin: default
+  model:
+    source: characterlab/source/model/karin_m.scsp
+    document: {fileID: 4900000, guid: 26ba50a0929f2714cb39626851c1586c, type: 3}
+    atlas: {fileID: 4900000, guid: 366393436d67cfc4db955c87d222a24f, type: 3}
+    pageNames:
+    - karin_m.sct
+    pages:
+    - {fileID: 2800000, guid: 9a9739a749ca3524894b5e728256e47b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e1f1bd02367272c48a4262058ca9d95c, type: 3}
+  - {fileID: 4900000, guid: 3cd9fcff666b093419184548f16d0715, type: 3}
+  - {fileID: 4900000, guid: a351f6469bfd53540b9c0b71ac420904, type: 3}
+  skillAssets:
+  - source: camera/karin_cm_sk1.scsp
+    document: {fileID: 4900000, guid: bb990ce96ddeff741a2fd4546370d0e5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/karin_m_cm.scsp
+    document: {fileID: 4900000, guid: 769c01be671f7e643928868b5f3d56a9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2011_3.webp
+    document: {fileID: 4900000, guid: 43d908a5b98daee4eb07eb82a3f860c7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 404438ddbd027c449bf88d8fa2769cff, type: 3}
+    - {fileID: 2800000, guid: b1a2827d33714de4ab6831ca0dabcdc8, type: 3}
+    - {fileID: 2800000, guid: a49080ddb68c105409408f44dc00fd3b, type: 3}
+    - {fileID: 2800000, guid: 37581520d98ad5b4e9db9e097a079015, type: 3}
+    - {fileID: 2800000, guid: e9912222989c8e84586e1575c9a2b9a6, type: 3}
+    - {fileID: 2800000, guid: 8adabeba8d0ae274780a64648b9513a1, type: 3}
+    - {fileID: 2800000, guid: 212322dc6cba5764dbd034f441a696a5, type: 3}
+    - {fileID: 2800000, guid: ce9bf60ae3960f84fa8876d5dc7f2a9a, type: 3}
+    - {fileID: 2800000, guid: 8280621859e496747bfd5310b1258298, type: 3}
+    - {fileID: 2800000, guid: cb54d540a106e6b42af5d6a2f90e4f4c, type: 3}
+    - {fileID: 2800000, guid: ce2c453fb8c00e441b44167e54d7c512, type: 3}
+    - {fileID: 2800000, guid: f72915add38610a489da3a52d139d53f, type: 3}
+    - {fileID: 2800000, guid: 09f1987e50cd83a47b75297bb3693d3b, type: 3}
+    - {fileID: 2800000, guid: 52a4cdee68ed0f842bcabfed3d336915, type: 3}
+    - {fileID: 2800000, guid: c948be725c7659e48ab2290a0c635a36, type: 3}
+    - {fileID: 2800000, guid: 3ad9a7b828f2add4b9fc647db3e7f754, type: 3}
+    - {fileID: 2800000, guid: eebf1efddbdf60544b40512f417e5422, type: 3}
+    - {fileID: 2800000, guid: 73bfb8ed5f1d61244b710de031dbba50, type: 3}
+    - {fileID: 2800000, guid: 3e2fda3bea8984c439398d31fc225c56, type: 3}
+    - {fileID: 2800000, guid: fb108947123e5784dbba1473e504378c, type: 3}
+    - {fileID: 2800000, guid: b34acaac2eff01848b7c352c368c6998, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/karin_m_skeff_sk3_1.cfx
+    document: {fileID: 4900000, guid: cfa5b838102845c4ea641264182fdb89, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/karin_m_skeff_sk3_1.scsp
+    document: {fileID: 4900000, guid: 5151c36bea430e243bea8685ddf4d3fb, type: 3}
+    atlas: {fileID: 4900000, guid: 7afc3d87dc82ea749a2eda47baf278e0, type: 3}
+    pageNames:
+    - karin_m_skeff_sk3_1.sct
+    pages:
+    - {fileID: 2800000, guid: 1e76de306fb90db4d9334a4df0b338bb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_m_skeff_sk3_2.cfx
+    document: {fileID: 4900000, guid: 075b640062bb77a498bb9238bdbc1dc1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/karin_m_skeff_sk3_2_b.scsp
+    document: {fileID: 4900000, guid: ae1e74452be47eb498b83fe711f68a42, type: 3}
+    atlas: {fileID: 4900000, guid: 3776774985dd0de4f81d3de5ca0bfb0b, type: 3}
+    pageNames:
+    - karin_m_skeff_sk3_2_b.sct
+    pages:
+    - {fileID: 2800000, guid: c7a92dbef05d06440b0b92e9ed6600ae, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_m_skeff_sk3_2_f.scsp
+    document: {fileID: 4900000, guid: 82e26d6fca342354fa0cbbcfb2776567, type: 3}
+    atlas: {fileID: 4900000, guid: fad0c1b9bbe12524d96d46a4c3ae567b, type: 3}
+    pageNames:
+    - karin_m_skeff_sk3_2_f.sct
+    pages:
+    - {fileID: 2800000, guid: b3cd7d718d4fe0a4dbde55b712d842dd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_m_skeff_sk3_2_ff.scsp
+    document: {fileID: 4900000, guid: f5d58ae45994f4e4f8cc20bbbd124c6a, type: 3}
+    atlas: {fileID: 4900000, guid: 8ee89ca38716882488d8f36908f85876, type: 3}
+    pageNames:
+    - karin_m_skeff_sk3_2_ff.sct
+    pages:
+    - {fileID: 2800000, guid: 829917cb930d2e6449938364464d7e5d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_sk1_eff.cfx
+    document: {fileID: 4900000, guid: 203bf5b11192a094588832904c037b88, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/karin_sk2_eff.cfx
+    document: {fileID: 4900000, guid: f39599b808ad96f4a8326ff667335297, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/karin_skeff_sk1_b.scsp
+    document: {fileID: 4900000, guid: 5fa3e49b71176af4d98c90815c27d31a, type: 3}
+    atlas: {fileID: 4900000, guid: 12f6e01c2f0e4134897e24e569a46a1b, type: 3}
+    pageNames:
+    - karin_skeff_sk1_b.sct
+    pages:
+    - {fileID: 2800000, guid: d1c10ffde986bdc449007507fadd7323, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_skeff_sk1_f.scsp
+    document: {fileID: 4900000, guid: 92f4bad509db3e9439a5d6e4dd9a7d2b, type: 3}
+    atlas: {fileID: 4900000, guid: 273b67e536701504ebd9ce5ee76e1f07, type: 3}
+    pageNames:
+    - karin_skeff_sk1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 6d597821b5b94e048ade9d5a82f7b6d0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_skeff_sk2_b.scsp
+    document: {fileID: 4900000, guid: 24245bee95ba8914682180346479a603, type: 3}
+    atlas: {fileID: 4900000, guid: e475996788abf8e4896bde99fbe96ada, type: 3}
+    pageNames:
+    - karin_skeff_sk2_b.sct
+    pages:
+    - {fileID: 2800000, guid: aa14d1801cf6e8746ac263dc4a6bc5a1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/karin_skeff_sk2_f.scsp
+    document: {fileID: 4900000, guid: d37017cbb0b31d24d8db71d53be53070, type: 3}
+    atlas: {fileID: 4900000, guid: f51577b21aa64834781ebdc896033ba8, type: 3}
+    pageNames:
+    - karin_skeff_sk2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 641ebea3a6fe69b429ca3fad90d6cdcd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 7bfa8abb3a205c329b777120b41d17c2, type: 3}
+  - {fileID: 21300000, guid: 79779dc5b3d257f695b317c4c96a6932, type: 3}
+  - {fileID: 21300000, guid: 9f7b7e0ef6915ddd8063773b7b21548b, type: 3}
+  - {fileID: 21300000, guid: c98de16894335ed1b4f73d93fb159a64, type: 3}
+  - {fileID: 21300000, guid: 4593cecff3af58de9c3e868273b1c617, type: 3}

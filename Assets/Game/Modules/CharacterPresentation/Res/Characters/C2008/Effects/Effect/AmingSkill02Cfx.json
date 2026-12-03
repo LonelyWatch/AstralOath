@@ -1,0 +1,31 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "aming_skill_02",
+      "ani": "intro,loop,end",
+      "z": "1",
+      "scale": "1.2",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "aming_skill_02_ground",
+      "ani": "intro,loop,end",
+      "z": "-1",
+      "scale": "1.2",
+      "format": "spine",
+      "globalZ": -0.1,
+      "loop": 1
+    },
+    {
+      "source": "aming_skill_02_circle",
+      "ani": "intro,loop,end",
+      "y": "-20",
+      "scale": "1.2,0.42",
+      "format": "spine",
+      "globalZ": -0.2,
+      "loop": 1
+    }
+  ]
+}

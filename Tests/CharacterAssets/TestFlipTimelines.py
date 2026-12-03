@@ -4,8 +4,8 @@ spine-c/include/spine/Animation.h (spTimelineType, spFlipTimeline).
 """
 import math, struct, unittest
 from unittest.mock import patch
-from test_conversion import fixture_v2
-import convert
+from TestConversion import fixture_v2
+import Convert as convert
 
 def flip(kind, frames=((0.,0.),(.25,1.),(1.,0.)), bone=0, axis=None, count=None):
     values=[v for frame in frames for v in frame]

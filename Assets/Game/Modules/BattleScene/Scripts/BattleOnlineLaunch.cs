@@ -19,6 +19,7 @@ namespace AstralOath.Client.BattleScene
         private static Scene onlineScene, home;
         private static ILoadedScene sceneHandle;
         private static Preparation pendingPreparation, activePreparation;
+        private static IAssetCleanup pendingAssetCleanup;
 
         public static event Func<Task> Returning;
         public static event Action Exited;
@@ -31,12 +32,13 @@ namespace AstralOath.Client.BattleScene
             home = default;
             sceneHandle = null;
             pendingPreparation = activePreparation = null;
+            pendingAssetCleanup = null;
             SuspendedHome.Clear();
             Returning = null;
             Exited = null;
         }
 
-        public static bool IsActive => loading || onlineScene.IsValid() && onlineScene.isLoaded;
+        public static bool IsActive => loading || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded;
 
         // The additive scene owns UI outside the startup canvas. TMP must disable its
         // submeshes while the application's asset scope still owns their materials.
@@ -49,6 +51,18 @@ namespace AstralOath.Client.BattleScene
 
         internal static bool IsStaging(Scene scene) => stagingScene && scene.path == ScenePath;
 
+        // The serialized battle input starts disabled: sceneLoaded is too late to
+        // prevent EventSystem.OnEnable while the home page still owns input.
+        internal static void EnableSceneInput(Scene scene)
+        {
+            if (!scene.IsValid() || IsStaging(scene)) return;
+            var current = EventSystem.current;
+            if (current && current.isActiveAndEnabled && current.gameObject.scene != scene) return;
+            var input = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<EventSystem>(true)).SingleOrDefault();
+            if (input) input.enabled = true;
+        }
+
         public static Preparation BeginPreload(IAssetService assets, ISceneAssetService scenes, CancellationToken token)
         {
             if (assets == null || scenes == null || token.IsCancellationRequested || IsActive ||
@@ -60,9 +74,11 @@ namespace AstralOath.Client.BattleScene
         public sealed class Preparation : IDisposable
         {
             private readonly BindingScope scope;
-            private readonly Task<StagedScene> scene;
+            private Task<StagedScene> scene;
+            private ILoadedScene retainedScene;
             private bool sceneTaken, disposed;
-            internal Task<BattleOnlineTransitionAssets> Assets { get; }
+            internal Task<BattleOnlineTransitionAssets> Assets { get; private set; }
+            internal IAssetCleanup AssetCleanup { get; }
             internal Task Cleanup { get; private set; } = Task.CompletedTask;
             internal bool IsDisposed => disposed;
             internal double SceneLoadSeconds { get; private set; }
@@ -70,13 +86,14 @@ namespace AstralOath.Client.BattleScene
             internal Preparation(IAssetService assets, ISceneAssetService scenes, CancellationToken token)
             {
                 scope = new BindingScope(token);
+                AssetCleanup = assets as IAssetCleanup;
                 Assets = BattleOnlineTransitionAssets.LoadAsync(assets, scope);
-                scene = StageSceneAsync(scenes);
+                scene = StageSceneAsync(assets, scenes);
                 ObserveFault(Assets);
                 ObserveFault(scene);
             }
 
-            private async Task<StagedScene> StageSceneAsync(ISceneAssetService scenes)
+            private async Task<StagedScene> StageSceneAsync(IAssetService assets, ISceneAssetService scenes)
             {
                 double started = Time.realtimeSinceStartupAsDouble;
                 BattleHudPreview host = null;
@@ -98,11 +115,13 @@ namespace AstralOath.Client.BattleScene
                 try
                 {
                     var handle = await scenes.LoadAdditiveAsync(SceneAddress, scope.Token);
+                    retainedScene = handle;
+                    scope.Token.ThrowIfCancellationRequested();
                     if (!host)
                     {
-                        await handle.UnloadAsync();
                         throw new InvalidOperationException("The battle scene has no active battle host.");
                     }
+                    host.BindRosterAssets(assets, scope);
                     SceneLoadSeconds = Time.realtimeSinceStartupAsDouble - started;
                     return new StagedScene(handle, host, activeRoots);
                 }
@@ -129,32 +148,63 @@ namespace AstralOath.Client.BattleScene
 
             internal async Task<StagedScene> TakeSceneAsync()
             {
+                if (disposed) throw new ObjectDisposedException(nameof(Preparation));
                 var staged = await scene;
+                if (disposed) throw new ObjectDisposedException(nameof(Preparation));
+                scope.Token.ThrowIfCancellationRequested();
                 sceneTaken = true;
+                retainedScene = null;
                 return staged;
             }
 
-            internal bool IsSceneReady => scene.IsCompleted;
+            internal bool IsSceneReady => scene != null && scene.IsCompleted;
 
             public void Dispose()
             {
-                if (disposed) return;
+                if (disposed)
+                {
+                    if (retainedScene != null && Cleanup.IsCompleted)
+                    {
+                        Cleanup = DiscardAsync();
+                        ObserveFault(Cleanup);
+                    }
+                    return;
+                }
                 disposed = true;
                 try { scope.Dispose(); }
-                finally { Cleanup = DiscardAsync(); }
+                finally { Cleanup = DiscardAsync(); ObserveFault(Cleanup); }
             }
 
             private async Task DiscardAsync()
             {
                 try
                 {
-                    StagedScene staged;
-                    try { staged = await scene; }
-                    catch (Exception) when (scene.IsCanceled || scene.IsFaulted) { return; }
-                    if (!sceneTaken) await staged.Handle.UnloadAsync();
+                    try { await scene; }
+                    catch (Exception) when (scene.IsCanceled || scene.IsFaulted) { }
+                    if (!sceneTaken && retainedScene != null)
+                    {
+                        await retainedScene.UnloadAsync();
+                        retainedScene = null;
+                    }
                 }
-                catch (Exception error) { Debug.LogException(error); }
-                finally { if (pendingPreparation == this) pendingPreparation = null; }
+                finally
+                {
+                    if (retainedScene == null)
+                    {
+                        // A disposed Preparation must not keep completed task
+                        // results (transition art or staged host) rooted.
+                        Assets = null;
+                        scene = null;
+                        if (pendingPreparation == this) pendingPreparation = null;
+                    }
+                }
+                if (!sceneTaken && retainedScene == null && AssetCleanup != null)
+                {
+                    pendingAssetCleanup = AssetCleanup;
+                    // An active failed launch still owns its gate until the
+                    // outer finally. That owner performs the final pass there.
+                    if (activePreparation != this) await FinishAssetCleanupAsync();
+                }
             }
         }
 
@@ -221,6 +271,7 @@ namespace AstralOath.Client.BattleScene
             pendingPreparation = null;
             BattleOnlineSession session = null;
             BattleOnlineGate gate = null;
+            BattleOnlineTransitionAssets transition = null;
             double started = Time.realtimeSinceStartupAsDouble;
             try
             {
@@ -228,7 +279,7 @@ namespace AstralOath.Client.BattleScene
                 session.Players=players;
                 var opening = session.FetchOpeningAsync(cancellationToken);
                 ObserveFault(opening);
-                var transition = await activePreparation.Assets;
+                transition = await activePreparation.Assets;
                 gate = new BattleOnlineGate(transition);
                 await gate.CloseAsync(cancellationToken);
                 double closed = Time.realtimeSinceStartupAsDouble;
@@ -293,13 +344,19 @@ namespace AstralOath.Client.BattleScene
             catch
             {
                 session?.Dispose();
-                await UnloadAsync();
+                await UnloadAsync(false);
                 throw;
             }
             finally
             {
-                gate?.Dispose();
-                loading = false;
+                try
+                {
+                    gate?.Dispose();
+                    gate = null;
+                    transition = null;
+                    await FinishAssetCleanupAsync();
+                }
+                finally { loading = false; }
             }
         }
 
@@ -354,7 +411,7 @@ namespace AstralOath.Client.BattleScene
                 await pending.Cleanup;
                 if (pendingPreparation == pending) pendingPreparation = null;
             }
-            if (sceneHandle != null || activePreparation != null || onlineScene.IsValid() && onlineScene.isLoaded)
+            if (sceneHandle != null || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded)
                 await ExitAsync();
         }
 
@@ -388,7 +445,7 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        private static async Task UnloadAsync()
+        private static async Task UnloadAsync(bool finishAssets = true)
         {
             if (home.IsValid() && home.isLoaded) SceneManager.SetActiveScene(home);
             if (sceneHandle != null)
@@ -407,7 +464,20 @@ namespace AstralOath.Client.BattleScene
                 preparation.Dispose();
                 await preparation.Cleanup;
                 if (activePreparation == preparation) activePreparation = null;
+                pendingAssetCleanup = preparation.AssetCleanup;
             }
+            preparation = null;
+            if (finishAssets) await FinishAssetCleanupAsync();
+        }
+
+        private static async Task FinishAssetCleanupAsync()
+        {
+            var owner = pendingAssetCleanup;
+            if (owner == null) return;
+            // Keep this owner as the entry gate and explicit retry target if
+            // cleanup fails. It must not clear a failed scene unload's handle.
+            await owner.CleanupAsync();
+            if (ReferenceEquals(pendingAssetCleanup, owner)) pendingAssetCleanup = null;
         }
     }
 }

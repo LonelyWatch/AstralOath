@@ -1,0 +1,111 @@
+
+wildred_m_skeff_sk3_1.sct
+size: 825,237
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+energy_blast_beam_05
+  rotate: false
+  xy: 2, 2
+  size: 448, 198
+  orig: 448, 198
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 452, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_71
+  rotate: false
+  xy: 567, 173
+  size: 92, 57
+  orig: 92, 57
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_72
+  rotate: true
+  xy: 761, 156
+  size: 79, 59
+  orig: 79, 59
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_73
+  rotate: true
+  xy: 765, 2
+  size: 65, 58
+  orig: 65, 58
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_74
+  rotate: false
+  xy: 717, 98
+  size: 61, 56
+  orig: 61, 56
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_81
+  rotate: true
+  xy: 780, 69
+  size: 84, 38
+  orig: 84, 38
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_82
+  rotate: false
+  xy: 623, 116
+  size: 92, 38
+  orig: 92, 38
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_83
+  rotate: false
+  xy: 2, 202
+  size: 84, 33
+  orig: 84, 33
+  offset: 0, 0
+  index: -1
+lightning/energy_blast_lightning_84
+  rotate: false
+  xy: 291, 202
+  size: 72, 32
+  orig: 72, 32
+  offset: 0, 0
+  index: -1
+lightning/thunder_spark_t1_01
+  rotate: false
+  xy: 693, 2
+  size: 70, 94
+  orig: 70, 94
+  offset: 0, 0
+  index: -1
+lightning/thunder_spark_t1_02
+  rotate: true
+  xy: 661, 156
+  size: 75, 98
+  orig: 75, 98
+  offset: 0, 0
+  index: -1
+lightning/thunder_spark_t1_03
+  rotate: false
+  xy: 623, 2
+  size: 68, 112
+  orig: 68, 112
+  offset: 0, 0
+  index: -1
+lightning/thunder_spark_t1_04
+  rotate: true
+  xy: 452, 173
+  size: 62, 113
+  orig: 62, 113
+  offset: 0, 0
+  index: -1
+screen_ray
+  rotate: true
+  xy: 88, 202
+  size: 12, 201
+  orig: 12, 201
+  offset: 0, 0
+  index: -1

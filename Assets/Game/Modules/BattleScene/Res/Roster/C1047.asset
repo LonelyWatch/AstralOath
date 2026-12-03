@@ -1,0 +1,470 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1047
+  m_EditorClassIdentifier:
+  heroId: c1047
+  label: "肯恩"
+  skin: default
+  model:
+    source: characterlab/source/model/ken.scsp
+    document: {fileID: 4900000, guid: 5ee6357ae48d45b43b33379902cab41b, type: 3}
+    atlas: {fileID: 4900000, guid: 00d1ca5bad1559c4a9fb2a44088a92a3, type: 3}
+    pageNames:
+    - ken.sct
+    pages:
+    - {fileID: 2800000, guid: 924472b2eeb97b64a9a05459e579df3a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 80bc5705e50502d4ab4157cbeff3a279, type: 3}
+  - {fileID: 4900000, guid: c60da0742b122844fb84b166d10666d1, type: 3}
+  - {fileID: 4900000, guid: 891b3ba633ad4b340b580cbd6b86c58b, type: 3}
+  - {fileID: 4900000, guid: 6bc71daff35b56646b069a4e3a5885f3, type: 3}
+  skillAssets:
+  - source: camera/ken_sk1_1eff_cm.scsp
+    document: {fileID: 4900000, guid: 06f16dd2cc9220b4c893da0b3997f42e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ken_sk1_2eff_cm.scsp
+    document: {fileID: 4900000, guid: d1f9be87d4015b94db8ce5a4ce42a1d8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ken_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: 95f66d91008252e48b41a6895d004ea8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1047_3.webp
+    document: {fileID: 4900000, guid: 62d33f1efbd2bfd4587537182f136f7d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 0375b7907d4e5a14698b900c14a61dfd, type: 3}
+    - {fileID: 2800000, guid: c6bb224f6ef12494796e0bef3f3a539a, type: 3}
+    - {fileID: 2800000, guid: c2cc56d3fb1152d40a9a4066ed2c0142, type: 3}
+    - {fileID: 2800000, guid: f26c81355aba38b4b9640bf9b7bbfd0e, type: 3}
+    - {fileID: 2800000, guid: 351a6d7b137b3c24ebde70e6159f7f05, type: 3}
+    - {fileID: 2800000, guid: b6f88581a98d68948834281c1dd0f955, type: 3}
+    - {fileID: 2800000, guid: f333a381a014eb8488bb458a524680ee, type: 3}
+    - {fileID: 2800000, guid: 72e4b5b8ef16bb646a478b777b1b483e, type: 3}
+    - {fileID: 2800000, guid: f0a2bc1f0b76cfa4e9ac31e1245f867a, type: 3}
+    - {fileID: 2800000, guid: 6152902102c895f48a8a7bc8b1a1da2d, type: 3}
+    - {fileID: 2800000, guid: 144870f0b3249fd439e3bc2dffd0b309, type: 3}
+    - {fileID: 2800000, guid: 0f5756b02c3c5564ea475cefdd766ad8, type: 3}
+    - {fileID: 2800000, guid: 33720352ab924454f890d6364c72afd6, type: 3}
+    - {fileID: 2800000, guid: bf7abcd214d08b444bb03464332af88e, type: 3}
+    - {fileID: 2800000, guid: 34366c708a6cee149bee29748f1b2b8e, type: 3}
+    - {fileID: 2800000, guid: 5c8c4647c53262f4bb708d127edcf19e, type: 3}
+    - {fileID: 2800000, guid: 111aec87a7b0c2449adccac7942c02d7, type: 3}
+    - {fileID: 2800000, guid: 50c44b61639d6804c8bb6f910ade31ec, type: 3}
+    - {fileID: 2800000, guid: 847dec787a3446c4fa078fb369de51c3, type: 3}
+    - {fileID: 2800000, guid: 16e410e631bf25344a6eb733817015cd, type: 3}
+    - {fileID: 2800000, guid: fb869c1969effba4ab7b9700f057c667, type: 3}
+    - {fileID: 2800000, guid: 5b9f8d06a88ce3a4c9a8f4b151d02833, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_b_idle.cfx
+    document: {fileID: 4900000, guid: 2424ecde67e8a8e4db698ab0e0bb2457, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_b_idle_eff_b.scsp
+    document: {fileID: 4900000, guid: 7e86f075908c2a64dbbca7b491a06c38, type: 3}
+    atlas: {fileID: 4900000, guid: f1a134f63572236458aa1732b857f493, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_b_idle_eff_f.scsp
+    document: {fileID: 4900000, guid: 65056e382c70cdd4f90797b9d4cc24ef, type: 3}
+    atlas: {fileID: 4900000, guid: b91337d63c9571f4f9c56ac18a971aa5, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_hiteff.scsp
+    document: {fileID: 4900000, guid: eef4baad92c915e458092a1257764b13, type: 3}
+    atlas: {fileID: 4900000, guid: 24a8f6153d30e574bb9c303379a168ff, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_hiteff_l_f.cfx
+    document: {fileID: 4900000, guid: 473db19449ebde94f8d725b5475412f6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_hiteff_r.cfx
+    document: {fileID: 4900000, guid: ff4b792dd9408ae47837ad7275c01388, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_hiteff_r_f.cfx
+    document: {fileID: 4900000, guid: 955083fc722e18142968d32293c5e1e1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_nbg_b.scsp
+    document: {fileID: 4900000, guid: 3439a880863dbc74390ceb361ba39296, type: 3}
+    atlas: {fileID: 4900000, guid: 489efe938cad27f4e9328af111046c72, type: 3}
+    pageNames:
+    - ken_nbgeff.sct
+    pages:
+    - {fileID: 2800000, guid: 4d0b51ebcb1b3784cb2dfa882a82f0e6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_nbg_f.scsp
+    document: {fileID: 4900000, guid: add7ac4ae9236dc41b9d41fab1ca3fb6, type: 3}
+    atlas: {fileID: 4900000, guid: 4edef1cfacbdaf24f9c0ffad1fefda2c, type: 3}
+    pageNames:
+    - ken_nbgeff.sct
+    pages:
+    - {fileID: 2800000, guid: 4d0b51ebcb1b3784cb2dfa882a82f0e6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_nbg_tx.scsp
+    document: {fileID: 4900000, guid: 3f7fc4fc29deda14badbdc779b2f2497, type: 3}
+    atlas: {fileID: 4900000, guid: 8340ded4b009a984081cbc2cb066ddfc, type: 3}
+    pageNames:
+    - ken_nbgeff.sct
+    pages:
+    - {fileID: 2800000, guid: 4d0b51ebcb1b3784cb2dfa882a82f0e6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: 57d0ee55337dd744b9ba4f34c106e8a2, type: 3}
+    atlas: {fileID: 4900000, guid: 2fc0626bd1a13784ba2948024ed26a6c, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk1eff_f.scsp
+    document: {fileID: 4900000, guid: 18be314a82431ab44afedd743faf10d5, type: 3}
+    atlas: {fileID: 4900000, guid: 9020e4c4527a8b44c8330649c6eec90e, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk2eff.scsp
+    document: {fileID: 4900000, guid: b73b2d171f255bd41852fd5a80ec8080, type: 3}
+    atlas: {fileID: 4900000, guid: cace489395687d74fa6c97a40a39b9ae, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: e83a792bf49af56489a93ab319240839, type: 3}
+    atlas: {fileID: 4900000, guid: 713f2f03b77c37f4f8ed05f55e56a7a7, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: 998627562555f534a841084baa5e8782, type: 3}
+    atlas: {fileID: 4900000, guid: fae5f844cd9af2e4499324ecd958331a, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk3eff_b.scsp
+    document: {fileID: 4900000, guid: 2bc8e8309cf680a4c979ca53a24573e3, type: 3}
+    atlas: {fileID: 4900000, guid: b34b06b99a7a8e84e979b8acd01ed04d, type: 3}
+    pageNames:
+    - ken_sk3eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 1723f030bb8a07e408c1ef7d2c0bbe36, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk3eff_f.scsp
+    document: {fileID: 4900000, guid: e1b7f084c30a7cf418774d38a4fdbda1, type: 3}
+    atlas: {fileID: 4900000, guid: 96d976d67570ea844b70d48e9b084918, type: 3}
+    pageNames:
+    - ken_sk3eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: abf475a7b665bc642a0c22a815c1908e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ken_sk3nbg.particle
+    document: {fileID: 4900000, guid: 249d183429202654ca69da8d0bd2b9e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_01_01.cfx
+    document: {fileID: 4900000, guid: 6ab86ea961bc29648a4eafd61c0bc9c8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_02.cfx
+    document: {fileID: 4900000, guid: 7a154a81cc29cbd44ad2e023f31b96e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_03_01.cfx
+    document: {fileID: 4900000, guid: 17414af413830624c95c2cde64993894, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 4095413c1f08a894ea438bf3e57dcbc4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_03_03.cfx
+    document: {fileID: 4900000, guid: fb99a9269694a004fa2ea7370cf3f42c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_03_04.cfx
+    document: {fileID: 4900000, guid: 168e3f7d25882314a8246c2fcdc90852, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_03_bg.cfx
+    document: {fileID: 4900000, guid: 77385cbaff9355c4fab739c8a557c4a5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_skill_03_tx.cfx
+    document: {fileID: 4900000, guid: 59e6eb1152385464dbcf4c41b8d0e192, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_wave_l1.cfx
+    document: {fileID: 4900000, guid: 8ca868a9fd5419443bfb4e15eb5be717, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_wave_l1_f.cfx
+    document: {fileID: 4900000, guid: 9459586239302654cbb3dfa46aaf0b30, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_wave_l1_rote_f.cfx
+    document: {fileID: 4900000, guid: aea31e492a388294a84c90034f9b1652, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_wave_l2_rote_f.cfx
+    document: {fileID: 4900000, guid: 62947c10fb6c86441a7da3d3c0a5c9f9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_wave_r.cfx
+    document: {fileID: 4900000, guid: 3b19cb1b7bfadb54598b6c368d440cd1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_wave_r_f.cfx
+    document: {fileID: 4900000, guid: dc0aa439ac2a6704c9d916976ff495fb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/ken.timeline
+    document: {fileID: 4900000, guid: 410ef39ec61fe1541a3d6ee7f773a0e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/ken_skill_02_node.scsp
+    document: {fileID: 4900000, guid: b8a8e6e606c44774dacbdf15bbb3950c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/ken_skill_03_node.scsp
+    document: {fileID: 4900000, guid: 8012e086dfb441644b9a097d2c8bc521, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 4e0fc61b5d6b509da4e5ca4afa8248e6, type: 3}
+  - {fileID: 21300000, guid: 02e22f10eafb5b648da4052bb4990243, type: 3}
+  - {fileID: 21300000, guid: 954f37b656be53f78f2e71de866995ec, type: 3}
+  - {fileID: 21300000, guid: bd81fe7aa16e5c2caa2469adc9eb47ee, type: 3}
+  - {fileID: 21300000, guid: 8bc4feaa9ec656399a34de78cbd6ebee, type: 3}

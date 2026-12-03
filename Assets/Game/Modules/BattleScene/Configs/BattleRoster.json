@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "sharedAddress": "battle/roster/shared",
+  "sharedPath": "Assets/Game/Modules/BattleScene/Res/Roster/Shared.asset",
+  "heroes": [
+    {
+      "id": "c1001",
+      "address": "battle/roster/c1001",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1001.asset"
+    },
+    {
+      "id": "c1002",
+      "address": "battle/roster/c1002",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1002.asset"
+    },
+    {
+      "id": "c1003",
+      "address": "battle/roster/c1003",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1003.asset"
+    },
+    {
+      "id": "c1004",
+      "address": "battle/roster/c1004",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1004.asset"
+    },
+    {
+      "id": "c1005",
+      "address": "battle/roster/c1005",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1005.asset"
+    },
+    {
+      "id": "c1006",
+      "address": "battle/roster/c1006",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1006.asset"
+    },
+    {
+      "id": "c1007",
+      "address": "battle/roster/c1007",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1007.asset"
+    },
+    {
+      "id": "c1008",
+      "address": "battle/roster/c1008",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1008.asset"
+    },
+    {
+      "id": "c1009",
+      "address": "battle/roster/c1009",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1009.asset"
+    },
+    {
+      "id": "c1010",
+      "address": "battle/roster/c1010",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1010.asset"
+    },
+    {
+      "id": "c1011",
+      "address": "battle/roster/c1011",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1011.asset"
+    },
+    {
+      "id": "c1012",
+      "address": "battle/roster/c1012",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1012.asset"
+    },
+    {
+      "id": "c1013",
+      "address": "battle/roster/c1013",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1013.asset"
+    },
+    {
+      "id": "c1014",
+      "address": "battle/roster/c1014",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1014.asset"
+    },
+    {
+      "id": "c1015",
+      "address": "battle/roster/c1015",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1015.asset"
+    },
+    {
+      "id": "c1016",
+      "address": "battle/roster/c1016",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1016.asset"
+    },
+    {
+      "id": "c1017",
+      "address": "battle/roster/c1017",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1017.asset"
+    },
+    {
+      "id": "c1018",
+      "address": "battle/roster/c1018",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1018.asset"
+    },
+    {
+      "id": "c1019",
+      "address": "battle/roster/c1019",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1019.asset"
+    },
+    {
+      "id": "c1020",
+      "address": "battle/roster/c1020",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1020.asset"
+    },
+    {
+      "id": "c1021",
+      "address": "battle/roster/c1021",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1021.asset"
+    },
+    {
+      "id": "c1022",
+      "address": "battle/roster/c1022",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1022.asset"
+    },
+    {
+      "id": "c1023",
+      "address": "battle/roster/c1023",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1023.asset"
+    },
+    {
+      "id": "c1024",
+      "address": "battle/roster/c1024",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1024.asset"
+    },
+    {
+      "id": "c1027",
+      "address": "battle/roster/c1027",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1027.asset"
+    },
+    {
+      "id": "c1028",
+      "address": "battle/roster/c1028",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1028.asset"
+    },
+    {
+      "id": "c1029",
+      "address": "battle/roster/c1029",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1029.asset"
+    },
+    {
+      "id": "c1030",
+      "address": "battle/roster/c1030",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1030.asset"
+    },
+    {
+      "id": "c1031",
+      "address": "battle/roster/c1031",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1031.asset"
+    },
+    {
+      "id": "c1032",
+      "address": "battle/roster/c1032",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1032.asset"
+    },
+    {
+      "id": "c1033",
+      "address": "battle/roster/c1033",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1033.asset"
+    },
+    {
+      "id": "c1034",
+      "address": "battle/roster/c1034",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1034.asset"
+    },
+    {
+      "id": "c1035",
+      "address": "battle/roster/c1035",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1035.asset"
+    },
+    {
+      "id": "c1036",
+      "address": "battle/roster/c1036",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1036.asset"
+    },
+    {
+      "id": "c1037",
+      "address": "battle/roster/c1037",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1037.asset"
+    },
+    {
+      "id": "c1038",
+      "address": "battle/roster/c1038",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1038.asset"
+    },
+    {
+      "id": "c1039",
+      "address": "battle/roster/c1039",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1039.asset"
+    },
+    {
+      "id": "c1040",
+      "address": "battle/roster/c1040",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1040.asset"
+    },
+    {
+      "id": "c1042",
+      "address": "battle/roster/c1042",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1042.asset"
+    },
+    {
+      "id": "c1043",
+      "address": "battle/roster/c1043",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1043.asset"
+    },
+    {
+      "id": "c1044",
+      "address": "battle/roster/c1044",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1044.asset"
+    },
+    {
+      "id": "c1046",
+      "address": "battle/roster/c1046",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1046.asset"
+    },
+    {
+      "id": "c1047",
+      "address": "battle/roster/c1047",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1047.asset"
+    },
+    {
+      "id": "c1048",
+      "address": "battle/roster/c1048",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1048.asset"
+    },
+    {
+      "id": "c1049",
+      "address": "battle/roster/c1049",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1049.asset"
+    },
+    {
+      "id": "c1050",
+      "address": "battle/roster/c1050",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1050.asset"
+    },
+    {
+      "id": "c1053",
+      "address": "battle/roster/c1053",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1053.asset"
+    },
+    {
+      "id": "c1054",
+      "address": "battle/roster/c1054",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1054.asset"
+    },
+    {
+      "id": "c1055",
+      "address": "battle/roster/c1055",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1055.asset"
+    },
+    {
+      "id": "c1060",
+      "address": "battle/roster/c1060",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1060.asset"
+    },
+    {
+      "id": "c1062",
+      "address": "battle/roster/c1062",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1062.asset"
+    },
+    {
+      "id": "c1065",
+      "address": "battle/roster/c1065",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1065.asset"
+    },
+    {
+      "id": "c1066",
+      "address": "battle/roster/c1066",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1066.asset"
+    },
+    {
+      "id": "c1067",
+      "address": "battle/roster/c1067",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1067.asset"
+    },
+    {
+      "id": "c1069",
+      "address": "battle/roster/c1069",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1069.asset"
+    },
+    {
+      "id": "c1070",
+      "address": "battle/roster/c1070",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1070.asset"
+    },
+    {
+      "id": "c1071",
+      "address": "battle/roster/c1071",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1071.asset"
+    },
+    {
+      "id": "c1072",
+      "address": "battle/roster/c1072",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1072.asset"
+    },
+    {
+      "id": "c1073",
+      "address": "battle/roster/c1073",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1073.asset"
+    },
+    {
+      "id": "c1074",
+      "address": "battle/roster/c1074",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1074.asset"
+    },
+    {
+      "id": "c1076",
+      "address": "battle/roster/c1076",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1076.asset"
+    },
+    {
+      "id": "c1079",
+      "address": "battle/roster/c1079",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1079.asset"
+    },
+    {
+      "id": "c1080",
+      "address": "battle/roster/c1080",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1080.asset"
+    },
+    {
+      "id": "c1081",
+      "address": "battle/roster/c1081",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1081.asset"
+    },
+    {
+      "id": "c1082",
+      "address": "battle/roster/c1082",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1082.asset"
+    },
+    {
+      "id": "c1083",
+      "address": "battle/roster/c1083",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1083.asset"
+    },
+    {
+      "id": "c1085",
+      "address": "battle/roster/c1085",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1085.asset"
+    },
+    {
+      "id": "c1086",
+      "address": "battle/roster/c1086",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1086.asset"
+    },
+    {
+      "id": "c1087",
+      "address": "battle/roster/c1087",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1087.asset"
+    },
+    {
+      "id": "c1088",
+      "address": "battle/roster/c1088",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C1088.asset"
+    },
+    {
+      "id": "c2003",
+      "address": "battle/roster/c2003",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2003.asset"
+    },
+    {
+      "id": "c2004",
+      "address": "battle/roster/c2004",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2004.asset"
+    },
+    {
+      "id": "c2005",
+      "address": "battle/roster/c2005",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2005.asset"
+    },
+    {
+      "id": "c2006",
+      "address": "battle/roster/c2006",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2006.asset"
+    },
+    {
+      "id": "c2007",
+      "address": "battle/roster/c2007",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2007.asset"
+    },
+    {
+      "id": "c2008",
+      "address": "battle/roster/c2008",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2008.asset"
+    },
+    {
+      "id": "c2011",
+      "address": "battle/roster/c2011",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2011.asset"
+    },
+    {
+      "id": "c2012",
+      "address": "battle/roster/c2012",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2012.asset"
+    },
+    {
+      "id": "c2013",
+      "address": "battle/roster/c2013",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2013.asset"
+    },
+    {
+      "id": "c2022",
+      "address": "battle/roster/c2022",
+      "path": "Assets/Game/Modules/BattleScene/Res/Roster/C2022.asset"
+    }
+  ]
+}

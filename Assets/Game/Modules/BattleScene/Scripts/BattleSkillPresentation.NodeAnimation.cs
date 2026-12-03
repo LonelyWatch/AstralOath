@@ -18,7 +18,7 @@ namespace AstralOath.Client.BattleScene
             public readonly Quaternion Rotation;
             public readonly Vector3 Scale;
             public Action ReleaseReaction;
-            public Action<float> AdvanceReaction;
+            public bool IndependentReaction;
 
             public NodeActorBinding(Transform body, NodeActorBinding previous)
             {
@@ -151,7 +151,7 @@ namespace AstralOath.Client.BattleScene
                 formation[index] = actors[index].transform.position - center;
             }
             UpdatePose(0f);
-            active.Add((holdPose ? float.PositiveInfinity : until, UpdatePose, Release, false));
+            TrackVisual((holdPose ? float.PositiveInfinity : until, UpdatePose, Release, false));
 
             void ScheduleReactionTracks(BattlePreviewActor actor, NodeActorBinding binding, JArray frames)
             {
@@ -165,8 +165,8 @@ namespace AstralOath.Client.BattleScene
                     }
                     string clip = fields[1];
                     float duration = actor.GetBattleAnimationDuration(clip);
-                    bool firstFlyingPass = fields[2] == "0" && clip == "flying" && duration > 0f;
-                    if (fields[2] != "1" && !(fields[2] == "0" && duration == 0f) && !firstFlyingPass)
+                    bool firstPass = fields[2] == "0" && duration > 0f;
+                    if (fields[2] != "1" && !(fields[2] == "0" && duration == 0f) && !firstPass)
                     {
                         WarnSource($"Unmapped NODE_ANI timeline entry '{entry}'.");
                         continue;
@@ -176,29 +176,45 @@ namespace AstralOath.Client.BattleScene
                         if (!Owns(binding) || actor.IsDefeatPoseActive) return;
                         var previous = binding.ReleaseReaction;
                         binding.ReleaseReaction = actor.HoldSourceReaction(clip);
-                        binding.AdvanceReaction = null;
+                        binding.IndependentReaction = false;
                         previous?.Invoke();
                         if (binding.ReleaseReaction == null)
                             WarnSource($"NODE_ANI reaction '{clip}' is absent on '{actor.name}'.");
-                        else if (firstFlyingPass)
+                        else if (firstPass)
                         {
-                            // The cue names a moving pose. Only its first pass is established for flag 0.
+                            // Flag 0 plays the authored clip once, whether it is flying, attacked or knock_down.
                             var releasePose = binding.ReleaseReaction;
+                            object reactionOwner = actor.SourceReactionOwner;
                             actor.BeginPresentationControl();
-                            binding.AdvanceReaction = actor.AdvancePresentation;
-                            Action release = () =>
+                            bool playing = true;
+                            Action release = null;
+                            release = () =>
                             {
-                                actor.EndPresentationControl();
-                                releasePose();
+                                if (!playing) return;
+                                playing = false;
+                                if (actor)
+                                {
+                                    actor.EndPresentationControl();
+                                    releasePose();
+                                }
+                                if (binding.ReleaseReaction != release) return;
+                                binding.IndependentReaction = false;
+                                binding.ReleaseReaction = null;
                             };
                             binding.ReleaseReaction = release;
-                            Schedule(time + duration, () =>
+                            binding.IndependentReaction = true;
+                            // Matrix ownership ends with the displacement rig. A target clip keeps its
+                            // own finite clock, but cancellation of this presentation still releases it.
+                            TrackVisual((time + duration, delta =>
                             {
-                                if (!Owns(binding) || binding.ReleaseReaction != release) return;
-                                binding.AdvanceReaction = null;
-                                binding.ReleaseReaction = null;
-                                release();
-                            });
+                                if (!playing) return;
+                                if (!actor || actor.IsDefeatPoseActive || actor.SourceReactionOwner != reactionOwner)
+                                {
+                                    release();
+                                    return;
+                                }
+                                actor.AdvancePresentation(delta);
+                            }, release, true));
                         }
                     });
                 }
@@ -215,7 +231,6 @@ namespace AstralOath.Client.BattleScene
                 {
                     var binding = bindings[index];
                     if (!Owns(binding)) continue;
-                    binding.AdvanceReaction?.Invoke(delta);
                     var parent = binding.Body.parent;
                     Vector3 origin = parent.TransformPoint(binding.Position);
                     Vector3 relative = formation[index];
@@ -250,7 +265,7 @@ namespace AstralOath.Client.BattleScene
                     {
                         nodeActorBindings.Remove(binding.Body);
                         binding.Restore();
-                        binding.ReleaseReaction?.Invoke();
+                        if (!binding.IndependentReaction) binding.ReleaseReaction?.Invoke();
                     }
                 }
             }

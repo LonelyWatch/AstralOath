@@ -1,0 +1,153 @@
+
+aming_m_sk3eff_b.sct
+size: 1197,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: true
+  xy: 193, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: true
+  xy: 306, 2
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: true
+  xy: 416, 2
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 417
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+b_wave_1_1
+  rotate: false
+  xy: 855, 316
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 972, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 1026, 302
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+di_wind_2_1
+  rotate: true
+  xy: 2, 2
+  size: 413, 189
+  orig: 413, 189
+  offset: 0, 0
+  index: -1
+di_wind_2_2
+  rotate: true
+  xy: 512, 2
+  size: 316, 188
+  orig: 316, 188
+  offset: 0, 0
+  index: -1
+di_wind_2_3
+  rotate: false
+  xy: 474, 348
+  size: 171, 161
+  orig: 171, 161
+  offset: 0, 0
+  index: -1
+di_wind_2_4
+  rotate: false
+  xy: 920, 173
+  size: 106, 127
+  orig: 106, 127
+  offset: 0, 0
+  index: -1
+di_wind_2_5
+  rotate: true
+  xy: 1028, 173
+  size: 106, 82
+  orig: 106, 82
+  offset: 0, 0
+  index: -1
+di_wind_3_1
+  rotate: true
+  xy: 702, 2
+  size: 242, 97
+  orig: 242, 97
+  offset: 0, 0
+  index: -1
+di_wind_3_2
+  rotate: false
+  xy: 262, 350
+  size: 210, 48
+  orig: 210, 48
+  offset: 0, 0
+  index: -1
+di_wind_3_3
+  rotate: false
+  xy: 702, 246
+  size: 91, 42
+  orig: 91, 42
+  offset: 0, 0
+  index: -1
+eff_atkline
+  rotate: false
+  xy: 702, 290
+  size: 86, 27
+  orig: 86, 27
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 801, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+k_dust_1
+  rotate: true
+  xy: 801, 173
+  size: 141, 117
+  orig: 141, 117
+  offset: 0, 0
+  index: -1
+shield_p_3
+  rotate: false
+  xy: 193, 350
+  size: 67, 62
+  orig: 67, 62
+  offset: 0, 0
+  index: -1
+shield_rb_b
+  rotate: false
+  xy: 647, 320
+  size: 206, 178
+  orig: 206, 178
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 350, 400
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

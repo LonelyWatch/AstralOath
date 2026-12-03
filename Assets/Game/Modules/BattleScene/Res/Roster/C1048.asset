@@ -1,0 +1,292 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1048
+  m_EditorClassIdentifier:
+  heroId: c1048
+  label: "雅拉敏塔"
+  skin: default
+  model:
+    source: characterlab/source/model/araminta.scsp
+    document: {fileID: 4900000, guid: 6e71a846ab31d504890b7612f9272e8f, type: 3}
+    atlas: {fileID: 4900000, guid: 895a1fe5682861041af88737d535870c, type: 3}
+    pageNames:
+    - araminta.sct
+    pages:
+    - {fileID: 2800000, guid: 1409e2a77bd406043873d65ec5a40173, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e86112c8dba69d34dac6106b48c37b18, type: 3}
+  - {fileID: 4900000, guid: 82170c75c8e006c4fb0a4cf3ac69ac60, type: 3}
+  - {fileID: 4900000, guid: 00235f53560908c4f879de82fd062c7b, type: 3}
+  skillAssets:
+  - source: camera/arameenta_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 739b6e000862062469516ec7643cb5d2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/arameenta_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 4acb2a7f213651c4ea6de1302b37901b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/arameenta_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 0e509df8490f9a34eb93b5cf34c38a82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1048_3.webp
+    document: {fileID: 4900000, guid: 4e4360b93baf3124ca24b79ea9ac3a99, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: b391fa5a60c3e6d42bd05a6c5b9de8dd, type: 3}
+    - {fileID: 2800000, guid: f029f884e8db6974cbe7bda562c4c5fc, type: 3}
+    - {fileID: 2800000, guid: 2a91a710a7bb5334da207ac3c11baaac, type: 3}
+    - {fileID: 2800000, guid: 621fc21aa023386428c26a995270bbcb, type: 3}
+    - {fileID: 2800000, guid: f5304a36f397ed543bff3ee629c0bb6c, type: 3}
+    - {fileID: 2800000, guid: c91eef40c9f69634ca7288dee9751278, type: 3}
+    - {fileID: 2800000, guid: 49b000bc8ad8d7e4aac8b8c3615bf0f1, type: 3}
+    - {fileID: 2800000, guid: 016924ef426c6544fb1aec6664fa619f, type: 3}
+    - {fileID: 2800000, guid: b1593577ef4366640b0c64b1333f8199, type: 3}
+    - {fileID: 2800000, guid: 49fce35e9dddf9642bebd0b36f5a4734, type: 3}
+    - {fileID: 2800000, guid: 52a7a6b8b48f05e41ac3e2f339be4109, type: 3}
+    - {fileID: 2800000, guid: 2b9e46d21e9424e44adef71de7c6166a, type: 3}
+    - {fileID: 2800000, guid: bc321320841826c419c49ed7026082ff, type: 3}
+    - {fileID: 2800000, guid: a967831bcb674a34fb31208b502ad9fd, type: 3}
+    - {fileID: 2800000, guid: defeb682579699e4ebfe0620042b0a9a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_selfeff_sk1.cfx
+    document: {fileID: 4900000, guid: aa4e83b195863774a9e26d67188980d0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_selfeff_sk2.cfx
+    document: {fileID: 4900000, guid: d5234123a7aefc24d9deebb3b5cc5e6d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_selfeff_sk3.cfx
+    document: {fileID: 4900000, guid: 2c38e5b0571a786488abce39b6e607f2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_sk1.cfx
+    document: {fileID: 4900000, guid: f05db6051822d654395f156fc63202b9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_sk1.scsp
+    document: {fileID: 4900000, guid: 40572132246f35345aa1015346e52069, type: 3}
+    atlas: {fileID: 4900000, guid: 3ef575d03f14267408b06e3c2f374030, type: 3}
+    pageNames:
+    - arameenta_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: b9411b2ce731a774494db1b17a66119e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_sk2.cfx
+    document: {fileID: 4900000, guid: 60d7ed09978e5e64ca233448e8c17ab6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_sk2_b.scsp
+    document: {fileID: 4900000, guid: 0a6d7a1c4b9cdca43b5470786bec7f87, type: 3}
+    atlas: {fileID: 4900000, guid: 0e1ac52c350caf34c98aec9b3e271a66, type: 3}
+    pageNames:
+    - arameenta_sk2_b.sct
+    pages:
+    - {fileID: 2800000, guid: 0c061efe836eb8f4d9762d3283327cd7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_sk2_f.scsp
+    document: {fileID: 4900000, guid: 471a63d534227034b8e2fe1996f08af8, type: 3}
+    atlas: {fileID: 4900000, guid: 76501763d067a204da9cb59b12fb0341, type: 3}
+    pageNames:
+    - arameenta_sk2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 16572176866b68249a718707aec79123, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_sk3.cfx
+    document: {fileID: 4900000, guid: e6b7bf6c96be4634da6808b34e91e6e8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/arameenta_sk3_b.scsp
+    document: {fileID: 4900000, guid: 130f5f7a50c542843aa66a57e3c61a6a, type: 3}
+    atlas: {fileID: 4900000, guid: ff59f641c534ae14ca80f971817795d9, type: 3}
+    pageNames:
+    - arameenta_sk3_b.sct
+    pages:
+    - {fileID: 2800000, guid: aa3c6db25faf05540859226dc0c14ccd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_sk3_f.scsp
+    document: {fileID: 4900000, guid: 688a4bb9fc80cce4cab6373074159ab8, type: 3}
+    atlas: {fileID: 4900000, guid: fa6f3940c8cbc8845a486087b3dfe355, type: 3}
+    pageNames:
+    - arameenta_sk3_f.sct
+    pages:
+    - {fileID: 2800000, guid: 0b5fffdb4839e524cbd8f17a1d548741, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_sk3_m.scsp
+    document: {fileID: 4900000, guid: 91c1d39756c5ef5468a53ff2332833de, type: 3}
+    atlas: {fileID: 4900000, guid: 4c3630cba9d012a42baa25a83b181aa4, type: 3}
+    pageNames:
+    - arameenta_sk3_m.sct
+    pages:
+    - {fileID: 2800000, guid: f8ce27a421e12bc40a1807e3e5330681, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_skself_sk1.scsp
+    document: {fileID: 4900000, guid: 1479a02a67d2dc245add6263ce9942ce, type: 3}
+    atlas: {fileID: 4900000, guid: 482e0dbe538ca1246a58594c705375c6, type: 3}
+    pageNames:
+    - arameenta_skself_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 31ac8459c1088464eafb31d354152ca7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_skself_sk2.scsp
+    document: {fileID: 4900000, guid: d38dc82c25517a744b0206a3076b3883, type: 3}
+    atlas: {fileID: 4900000, guid: af7df20f463ebbe418570eb3da4aab06, type: 3}
+    pageNames:
+    - arameenta_skself_sk2.sct
+    pages:
+    - {fileID: 2800000, guid: 9d7d6e58f808d2d4aa8f4be792004186, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/arameenta_skself_sk3.scsp
+    document: {fileID: 4900000, guid: e5365672164401a4bab620b81e50e385, type: 3}
+    atlas: {fileID: 4900000, guid: 17492b50989be124685d3d87bb8031d3, type: 3}
+    pageNames:
+    - arameenta_skself_sk3.sct
+    pages:
+    - {fileID: 2800000, guid: 592a4e6cbc3d20945ab875f89590bdb1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/araminta.timeline
+    document: {fileID: 4900000, guid: c369ccc15370b824da2f77e697000dcb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 5d3200eb5e0e5a1eb75ab1a0ce5b28fa, type: 3}
+  - {fileID: 21300000, guid: 6358b862208d5e6e9679df9bfb4929e8, type: 3}
+  - {fileID: 21300000, guid: 797db3a52c0258c0b156902bb2f8b9ef, type: 3}
+  - {fileID: 21300000, guid: 087c4506457c5e8998f5df5987784ccb, type: 3}
+  - {fileID: 21300000, guid: 1fa897a38a335a7b838b0432158b4ed4, type: 3}

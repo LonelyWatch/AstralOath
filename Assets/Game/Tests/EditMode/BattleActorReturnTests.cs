@@ -407,6 +407,73 @@ namespace AstralOath.Client.Tests
         }
 
         [TestCase("complete")]
+        [TestCase("cancel")]
+        [TestCase("replace")]
+        public void DarkCorvusPlaysEveryAuthoredNonLoopingReactionAtItsSourceCue(string mode)
+        {
+            const string directory = "Assets/Game/Modules/CharacterPresentation/Res/Characters/c2012/";
+            var graph = JObject.Parse(File.ReadAllText(directory + "Configs/stagept/c_corvus_m_skill_03.graph.json"));
+            var node = graph["source"]["entities"].OfType<JObject>().Single(row => (int)row["guid"] == 10);
+            var reactions = node["timeline"].Values<string>().Select(entry => entry.Split(','))
+                .Where(fields => fields[2] == "0").ToArray();
+            Assert.That(reactions.Select(fields => fields[0]), Is.EqualTo(new[]
+                { "1260", "1580", "1881", "2170", "2440", "2700", "2900", "3134", "3300", "4100", "7783" }));
+            var source = ReadModel("ras");
+            var actor = Create(source.json, source.atlas, source.page);
+            var player = Player(actor);
+            EnterBattleIdle(actor, player);
+            var body = player.Root.transform;
+            var bodyHome = body.localPosition;
+            var reference = Player(Create(source.json, source.atlas, source.page));
+            var assetType = ActorType.Assembly.GetType("AstralOath.Client.BattleScene.BattleSkillPresentationAsset", true);
+            var asset = Activator.CreateInstance(assetType);
+            var rig = new TextAsset(File.ReadAllText(directory + "Animations/spani/corvus_m_sk3_node.spine.json"));
+            assets.Add(rig);
+            assetType.GetField("document").SetValue(asset, rig);
+            assetType.GetField("source").SetValue(asset, "spani/" + (string)node["source"]);
+            assetType.GetField("scale").SetValue(asset, .01f);
+            var sources = Array.CreateInstance(assetType, 1); sources.SetValue(asset, 0);
+            var type = ActorType.Assembly.GetType("AstralOath.Client.BattleScene.BattleSkillPresentation", true);
+            using var playback = (IDisposable)Activator.CreateInstance(type, root.transform,
+                Array.Empty<TextAsset>(), sources, null, null, null);
+            var targets = Array.CreateInstance(ActorType, 1); targets.SetValue(actor, 0);
+            type.GetMethod("PlayNodeAnimation", Private).Invoke(playback, new object[] { node, 0f, targets });
+            float previous = 0f;
+            foreach (string[] fields in reactions)
+            {
+                float at = float.Parse(fields[0], System.Globalization.CultureInfo.InvariantCulture) / 1000f + .02f;
+                type.GetMethod("Tick").Invoke(playback, new object[] { at - previous });
+                previous = at;
+                string clip = fields[1];
+                Assert.That(player.CurrentAnimation, Is.EqualTo(clip), "Source NODE_ANI reaction at " + at);
+                reference.Play(clip, false); reference.Tick(.02f);
+                Assert.That(player.Time, Is.EqualTo(reference.Time).Within(.001f));
+                Assert.That(player.Root.GetComponent<MeshFilter>().sharedMesh.vertices,
+                    Is.EqualTo(reference.Root.GetComponent<MeshFilter>().sharedMesh.vertices), "The reaction must advance its actual rig, not hold its first frame.");
+            }
+            type.GetMethod("Tick").Invoke(playback, new object[] { 7.9f - previous });
+            Assert.That(body.localPosition, Is.EqualTo(bodyHome), "The completed displacement rig restores its own body transform.");
+            Assert.That(player.CurrentAnimation, Is.EqualTo("knock_down"), "The target reaction has its own source clock beyond the 7.8666s displacement track.");
+            Assert.That(player.Time, Is.EqualTo(7.9f - 7.783f).Within(.001f));
+            if (mode != "complete")
+            {
+                if (mode == "cancel") playback.Dispose();
+                actor.GetType().GetMethod("PlayBattleAnimation").Invoke(actor, new object[] { "skill1" });
+                type.GetMethod("Tick").Invoke(playback, new object[] { .1f });
+                Assert.That(player.CurrentAnimation, Is.EqualTo("skill1"), "An old tail must never replace a newer actor animation after cancellation.");
+                Assert.That(player.Time, Is.Zero, "An old tail must not advance the new owner's animation clock.");
+                playback.Dispose();
+            }
+            else
+            {
+                type.GetMethod("Tick").Invoke(playback, new object[] { .56f });
+                Assert.That(player.CurrentAnimation, Is.EqualTo("b_idle"), "The non-looping knock_down returns control at its own finite end.");
+                playback.Dispose();
+            }
+            Assert.That(type.GetMethod("OwnsNodeAnimationPose", Private).Invoke(playback, new object[] { actor }), Is.False);
+        }
+
+        [TestCase("complete")]
         [TestCase("interrupt")]
         [TestCase("replacement")]
         [TestCase("unmapped")]
@@ -443,10 +510,10 @@ namespace AstralOath.Client.Tests
             if (mode == "replacement") ((JArray)node["timeline"]).Add("220,attacked_damage,1");
             if (mode == "unmapped")
             {
-                node["timeline"] = new JArray("0,attacked,0");
+                node["timeline"] = new JArray("0,attacked,2");
                 type.GetField("currentPresentationId", Private).SetValue(playback, (string)graph["id"]);
                 UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
-                    "c_zeno_skill_03: Unmapped NODE_ANI timeline entry '0,attacked,0'.");
+                    "c_zeno_skill_03: Unmapped NODE_ANI timeline entry '0,attacked,2'.");
             }
             type.GetMethod("PlayNodeAnimation", Private).Invoke(playback, new object[] { node, 0f, targets });
             void Tick(float delta) => type.GetMethod("Tick").Invoke(playback, new object[] { delta });

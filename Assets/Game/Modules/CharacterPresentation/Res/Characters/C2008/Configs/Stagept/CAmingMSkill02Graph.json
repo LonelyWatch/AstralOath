@@ -1,0 +1,360 @@
+{
+  "id": "c_aming_m_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "stop": 5,
+      "idle": 8,
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2_1",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "ani": "skill2_2",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "source": "aming_skill_02",
+        "x": 72.0,
+        "scale": 1.0,
+        "location": 11,
+        "id": "$eff01",
+        "guid": 4,
+        "etty": "EFFECT"
+      },
+      {
+        "state": "stop",
+        "guid": 5,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2_3",
+        "guid": 6,
+        "etty": "ANI"
+      },
+      {
+        "guid": 7,
+        "etty": "IDLE"
+      },
+      {
+        "state": "idle",
+        "guid": 8,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2_2",
+        "guid": 9,
+        "etty": "ANI"
+      },
+      {
+        "targetId": "$eff01",
+        "guid": 10,
+        "etty": "STOP"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 10,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/aming_skill_01_cm.scsp",
+      "address": "characterlab/source/camera/aming_skill_01_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "camera/aming_skill_03_cm.scsp",
+      "address": "characterlab/source/camera/aming_skill_03_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/achates_wing2.particle",
+      "address": "characterlab/source/effect/achates_wing2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_sheld_ready_pati.particle",
+      "address": "characterlab/source/effect/aming_sheld_ready_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_shield_ready.atlas",
+      "address": "characterlab/source/effect/aming_shield_ready.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_shield_ready.cfx",
+      "address": "characterlab/source/effect/aming_shield_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/aming_shield_ready.scsp",
+      "address": "characterlab/source/effect/aming_shield_ready.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_shield_ready.sct",
+      "address": "characterlab/source/effect/aming_shield_ready.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_shield_ready_back.atlas",
+      "address": "characterlab/source/effect/aming_shield_ready_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_shield_ready_back.scsp",
+      "address": "characterlab/source/effect/aming_shield_ready_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_shield_ready_back.sct",
+      "address": "characterlab/source/effect/aming_shield_ready_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_shield_ready_pati2.particle",
+      "address": "characterlab/source/effect/aming_shield_ready_pati2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_skill1_pati1.particle",
+      "address": "characterlab/source/effect/aming_skill1_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_skill_01.atlas",
+      "address": "characterlab/source/effect/aming_skill_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_01.cfx",
+      "address": "characterlab/source/effect/aming_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/aming_skill_01.scsp",
+      "address": "characterlab/source/effect/aming_skill_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_01.sct",
+      "address": "characterlab/source/effect/aming_skill_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_02.atlas",
+      "address": "characterlab/source/effect/aming_skill_02.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_02.cfx",
+      "address": "characterlab/source/effect/aming_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/aming_skill_02.scsp",
+      "address": "characterlab/source/effect/aming_skill_02.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_02.sct",
+      "address": "characterlab/source/effect/aming_skill_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_02_circle.atlas",
+      "address": "characterlab/source/effect/aming_skill_02_circle.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_02_circle.scsp",
+      "address": "characterlab/source/effect/aming_skill_02_circle.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_02_circle.sct",
+      "address": "characterlab/source/effect/aming_skill_02_circle.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_02_ground.atlas",
+      "address": "characterlab/source/effect/aming_skill_02_ground.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_02_ground.scsp",
+      "address": "characterlab/source/effect/aming_skill_02_ground.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_02_ground.sct",
+      "address": "characterlab/source/effect/aming_skill_02_ground.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_03.atlas",
+      "address": "characterlab/source/effect/aming_skill_03.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_03.scsp",
+      "address": "characterlab/source/effect/aming_skill_03.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_03.sct",
+      "address": "characterlab/source/effect/aming_skill_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_03_back.atlas",
+      "address": "characterlab/source/effect/aming_skill_03_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_03_back.cfx",
+      "address": "characterlab/source/effect/aming_skill_03_back.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/aming_skill_03_back.scsp",
+      "address": "characterlab/source/effect/aming_skill_03_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_03_back.sct",
+      "address": "characterlab/source/effect/aming_skill_03_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_03_end.particle",
+      "address": "characterlab/source/effect/aming_skill_03_end.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_skill_03_front.atlas",
+      "address": "characterlab/source/effect/aming_skill_03_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/aming_skill_03_front.cfx",
+      "address": "characterlab/source/effect/aming_skill_03_front.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/aming_skill_03_front.scsp",
+      "address": "characterlab/source/effect/aming_skill_03_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/aming_skill_03_front.sct",
+      "address": "characterlab/source/effect/aming_skill_03_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/aming_skill_03_patis.particle",
+      "address": "characterlab/source/effect/aming_skill_03_patis.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_skill_03_secon.particle",
+      "address": "characterlab/source/effect/aming_skill_03_secon.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_skill_03_shield.cfx",
+      "address": "characterlab/source/effect/aming_skill_03_shield.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/aming_skill_03_start.particle",
+      "address": "characterlab/source/effect/aming_skill_03_start.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/aming_skill_03_trans.particle",
+      "address": "characterlab/source/effect/aming_skill_03_trans.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/arming_m.timeline",
+      "address": "characterlab/source/model/arming_m.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/orb_02.sct",
+      "address": "characterlab/source/particle/orb_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/tri_pati_01.sct",
+      "address": "characterlab/source/particle/tri_pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/zodiac_star1.sct",
+      "address": "characterlab/source/particle/zodiac_star1.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

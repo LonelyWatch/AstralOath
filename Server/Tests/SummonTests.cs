@@ -186,7 +186,7 @@ public sealed class SummonTests
             Assert.Equal(100m, changed.GetProperty("entries").EnumerateArray().Sum(x => x.GetProperty("probability").GetDecimal()));
             Assert.Equal(heroes, changed.GetProperty("entries").EnumerateArray()
                 .Where(x => x.GetProperty("stars").GetInt32() == 5 && x.GetProperty("kind").GetString() == "hero" &&
-                    x.GetProperty("templateId").GetString() != "c1022")
+                    choices.Contains(x.GetProperty("templateId").GetString()))
                 .Select(x => x.GetProperty("templateId").GetString()));
             using var expired = await client.PostAsJsonAsync("/api/summon/draw", new { requestId = Guid.NewGuid().ToString("N"),
                 bannerId = "covenant", revision = originalRevision, count = 1, payment = "bookmarks" }, ct);

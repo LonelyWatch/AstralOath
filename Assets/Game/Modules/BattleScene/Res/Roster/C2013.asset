@@ -1,0 +1,296 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2013
+  m_EditorClassIdentifier:
+  heroId: c2013
+  label: "杀手卡尔图哈"
+  skin: default
+  model:
+    source: characterlab/source/model/kartua_m.scsp
+    document: {fileID: 4900000, guid: 61b151e18ae2a274998d852d9cb220a9, type: 3}
+    atlas: {fileID: 4900000, guid: 6df9f6e84fe5d854ea4ff3ad44d8ebc4, type: 3}
+    pageNames:
+    - kartua_m.sct
+    pages:
+    - {fileID: 2800000, guid: cf0bdef10f1c34b4ea89732f2f810383, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 5bf8cfc8e82cb374d9add009ad5e9db7, type: 3}
+  - {fileID: 4900000, guid: 6e1168a33741321408b216297339b13e, type: 3}
+  - {fileID: 4900000, guid: ab50ec7ddb5e7d949bd0f123a0bc2323, type: 3}
+  skillAssets:
+  - source: camera/kartua_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 7d4a2c67993fa2642a8f9be4068f32fc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kartua_m_sk3_1cm.scsp
+    document: {fileID: 4900000, guid: 3cc5fe03a78a8bf478495f249a326751, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kartua_m_sk3_2cm.scsp
+    document: {fileID: 4900000, guid: f7c377adc5bb9e543987ee8b2d1e3410, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kartua_sk2_cm.scsp
+    document: {fileID: 4900000, guid: 96a6fd8cc561df74ead0017073ad90b0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2013_3.webp
+    document: {fileID: 4900000, guid: 63ea41e9d32b3e64bb47cfcdb5cf5652, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 9bff1f820476e8946af808cc60386ee5, type: 3}
+    - {fileID: 2800000, guid: 0c4de04b6bef0424c8990b60dd76a4ef, type: 3}
+    - {fileID: 2800000, guid: 659516ee18a900b48a1568c3d2a5ed46, type: 3}
+    - {fileID: 2800000, guid: 06df929d3545c30459f62a84db6dffae, type: 3}
+    - {fileID: 2800000, guid: ee0b98b1334ac754e9020996a03ae99b, type: 3}
+    - {fileID: 2800000, guid: 43b9390c055986341a7aaa3e72833f9c, type: 3}
+    - {fileID: 2800000, guid: c4cf2f793be02a248bb27e9a4c2bd996, type: 3}
+    - {fileID: 2800000, guid: ba02fc5054613df45ae67f93cf0887c8, type: 3}
+    - {fileID: 2800000, guid: 7783f93061b92a34393e594b2e398c09, type: 3}
+    - {fileID: 2800000, guid: bba3f597e5bd9d64d8f913d22c1fa97c, type: 3}
+    - {fileID: 2800000, guid: cb3f12106f13f044a81f5dbacd9db9fd, type: 3}
+    - {fileID: 2800000, guid: 511db1950626fbe47970d675a6f35ef4, type: 3}
+    - {fileID: 2800000, guid: 84d36d0e64f0e1a499f4b3071cc112ba, type: 3}
+    - {fileID: 2800000, guid: 4cbdcdc7797e3474ab23decd98685357, type: 3}
+    - {fileID: 2800000, guid: 4c98b771632f1cf4691cacf86594ba1f, type: 3}
+    - {fileID: 2800000, guid: 1c7b46bcac9929c4092fbd1bf500d01c, type: 3}
+    - {fileID: 2800000, guid: 9fb7d54afd03f1845a797543232109eb, type: 3}
+    - {fileID: 2800000, guid: 0800883b8d8418e49b99c1584ed39e0d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/demon_tanker_fire_skill_01_pati.particle
+    document: {fileID: 4900000, guid: 8c888c3bd48a13045b618dcdf150382a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_eff_sk1.scsp
+    document: {fileID: 4900000, guid: 41eb12e9aefa2724ca90c4fbe0ce6f32, type: 3}
+    atlas: {fileID: 4900000, guid: f49700a54c115a2429550003c6f4b7c6, type: 3}
+    pageNames:
+    - kartua_eff_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 6a6e9514d3ec2cf4081fc2bac44567c1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kartua_m_sk3eff.scsp
+    document: {fileID: 4900000, guid: ecfe2014d0511504398397515395ce60, type: 3}
+    atlas: {fileID: 4900000, guid: c44d5e7d9496b9847ae4ed77bdc6422f, type: 3}
+    pageNames:
+    - kartua_m_sk3eff.sct
+    pages:
+    - {fileID: 2800000, guid: 4179d019d992de64fb933d0d436bea5f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kartua_m_skill_03_01.cfx
+    document: {fileID: 4900000, guid: f43493bd9b3c8e74d8108b27cb6dd9dc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_m_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 8e24b0e92333fbb4a9c8fc0ab072e036, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_m_skill_03_02_pati.cfx
+    document: {fileID: 4900000, guid: 98f0356425834cb47a7ede8e8482cce0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_m_skill_03_03.cfx
+    document: {fileID: 4900000, guid: f8638518892505149bbb260d46b70e87, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_m_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: c464b3b2e0a8b7e498c39fadeaaa5c60, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_sk2.cfx
+    document: {fileID: 4900000, guid: 1454c24466a94494cab035cb68db5212, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kartua_sk2_b.scsp
+    document: {fileID: 4900000, guid: 6aeb5746a5ea536449e2a1d8bfe137ff, type: 3}
+    atlas: {fileID: 4900000, guid: 60c583e380cc59f4b8e430b0392266f1, type: 3}
+    pageNames:
+    - kartua_sk2_b.sct
+    pages:
+    - {fileID: 2800000, guid: e0b30da2530ee4941ad3fb367ced699f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kartua_sk2_f.scsp
+    document: {fileID: 4900000, guid: 398d7f4cf9990c544b2974b9a80ac5fb, type: 3}
+    atlas: {fileID: 4900000, guid: f09d88a7458dde4409b3d7ae506f95f2, type: 3}
+    pageNames:
+    - kartua_sk2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 240c97c0a364d9d4c9fd17d40aaf26f5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kartua_sk2_m.scsp
+    document: {fileID: 4900000, guid: 01bcca8770560164190147620295427c, type: 3}
+    atlas: {fileID: 4900000, guid: 81a67a0f1bc2f6a44925f97166133b11, type: 3}
+    pageNames:
+    - kartua_sk2_m.sct
+    pages:
+    - {fileID: 2800000, guid: 1d39f0ac057fb584eb22def02e467fe3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kartua_skill_01.cfx
+    document: {fileID: 4900000, guid: 23765876c225a4a45aeb452b16da2cfd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/karua_m_skill_03_pati2.particle
+    document: {fileID: 4900000, guid: 7ed4640f7b8d49641ae6101f1df262ef, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_sk3nbg.particle
+    document: {fileID: 4900000, guid: 249d183429202654ca69da8d0bd2b9e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/kartua_m.timeline
+    document: {fileID: 4900000, guid: b153695e179c7fa4595a3a0859d75463, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: d4333157453c54bd849a6ff67a7f2a02, type: 3}
+  - {fileID: 21300000, guid: 3d185bac75a95cf1b415f37f5a9de870, type: 3}
+  - {fileID: 21300000, guid: 40d1959819da50838613d9c3ddf0e701, type: 3}
+  - {fileID: 21300000, guid: 3c8a32a81bc65281a9d5de05f6c4cd4f, type: 3}
+  - {fileID: 21300000, guid: a303b7e0171653eda164d18ff08ce85b, type: 3}

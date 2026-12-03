@@ -165,7 +165,7 @@ class NamePaths:
             owner = relative[:-5] if relative.endswith(".meta") else relative
             parts = owner.split("/")
             basename = Path(parts[-1]).stem
-            if not re.fullmatch(r"[A-Z][A-Za-z0-9]{0,19}", basename) or any(not re.fullmatch(r"[A-Z][A-Za-z0-9]{0,19}", part) and part not in _SPECIAL for part in parts[:-1]):
+            if not re.fullmatch(r"[A-Z][A-Za-z0-9]{0,19}", basename) or any(not re.fullmatch(r"[A-Z][A-Za-z0-9]{0,19}", part) and part not in _SPECIAL and "/".join(parts[:index + 1]) not in self.preserved for index, part in enumerate(parts[:-1])):
                 raise ValueError("Unmapped noncanonical project output; extend the persistent NameMap first: " + relative)
         return result
 

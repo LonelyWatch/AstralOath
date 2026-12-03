@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1035
+  m_EditorClassIdentifier:
+  heroId: c1035
+  label: "法济斯"
+  skin: default
+  model:
+    source: characterlab/source/model/fuzzies.scsp
+    document: {fileID: 4900000, guid: 2b9bfa0eb3b608e419742e249e3a268c, type: 3}
+    atlas: {fileID: 4900000, guid: cb6db8f8265caed4ca49fe93d44c0d42, type: 3}
+    pageNames:
+    - fuzzies.sct
+    pages:
+    - {fileID: 2800000, guid: dd757ea632e27fd449b6f0ba580f42aa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: c8997ee08b2401c4a8f13152c5a5eec0, type: 3}
+  - {fileID: 4900000, guid: 32eba382e301c8f4ea163bb754079f71, type: 3}
+  - {fileID: 4900000, guid: 639510371ceddaf459ea79522e8031ad, type: 3}
+  - {fileID: 4900000, guid: 17304a7912e74964dbd44b5969560cfd, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_up.scsp
+    document: {fileID: 4900000, guid: 4372c1f858dbba14ab53db57ef015cba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/fuzzies_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: ff5b095416d6b8b43ba1785ae3cdc511, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/fuzzies_skill_02_cm.scsp
+    document: {fileID: 4900000, guid: 6fe3c224e4072164d8fb17063b33c848, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/fuzzies_skill_03_cm.scsp
+    document: {fileID: 4900000, guid: 3f0d7b6687d5d484a8301a199fd73eda, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1035_3.webp
+    document: {fileID: 4900000, guid: ecc70d4a09d8b9446af0fd80e1a5e0b9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: bb7a90f16a436954f9f9813297dffbe6, type: 3}
+    - {fileID: 2800000, guid: d1da54f8a6d503e42b1d3fa8f762ea91, type: 3}
+    - {fileID: 2800000, guid: 84d3aae302612044080e643c774447e6, type: 3}
+    - {fileID: 2800000, guid: a9a90e8ccc729774c8970bd3037a8cea, type: 3}
+    - {fileID: 2800000, guid: 2affb30581212e84fb98f6c07c47d325, type: 3}
+    - {fileID: 2800000, guid: 9a3ec68c0c3f7c544be42a0fd802ce37, type: 3}
+    - {fileID: 2800000, guid: a4098911442558840b4238d2bb907571, type: 3}
+    - {fileID: 2800000, guid: 84f4ceda125c12c4d829b84581ed682d, type: 3}
+    - {fileID: 2800000, guid: 25404046daf50a345833f5dc61589ea6, type: 3}
+    - {fileID: 2800000, guid: 80c42915058cfe64489fc86d68a2eb90, type: 3}
+    - {fileID: 2800000, guid: 7a254df5dc7a08e439d9052845d9a26d, type: 3}
+    - {fileID: 2800000, guid: 50728027f17b34244a74e085f5a000ca, type: 3}
+    - {fileID: 2800000, guid: 2d7409b8a1eb71249b6639603456a2ab, type: 3}
+    - {fileID: 2800000, guid: 1518b35394bc62049ad6786502b7a7f3, type: 3}
+    - {fileID: 2800000, guid: 1444948a0b0d60445940d34713924c3e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fuzzies_skill_02.cfx
+    document: {fileID: 4900000, guid: bd0e9f4d6b19dc1478614aef181f9616, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fuzzies_skill_02.scsp
+    document: {fileID: 4900000, guid: fd178ced8c814b241ad283d2b4c334f9, type: 3}
+    atlas: {fileID: 4900000, guid: 7cde908ce53b079428edf38e48378fe5, type: 3}
+    pageNames:
+    - fuzzies_skills.sct
+    pages:
+    - {fileID: 2800000, guid: 4d55d460ada626c4fb915cd9b30eacc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fuzzies_skill_03.cfx
+    document: {fileID: 4900000, guid: 3e8f6508fe4330b43a0260c9160828f6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fuzzies_skill_03_back.scsp
+    document: {fileID: 4900000, guid: abadc7856a0dd9c438ed049ebc0d2681, type: 3}
+    atlas: {fileID: 4900000, guid: e553e298be766f74c8997641e5d5b011, type: 3}
+    pageNames:
+    - fuzzies_skills.sct
+    pages:
+    - {fileID: 2800000, guid: 4d55d460ada626c4fb915cd9b30eacc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fuzzies_skill_03_center.scsp
+    document: {fileID: 4900000, guid: 427bf7c26c768d14c9da96d9868b9958, type: 3}
+    atlas: {fileID: 4900000, guid: 993c756ce0840fc4d84bae07ce21b9c6, type: 3}
+    pageNames:
+    - fuzzies_skills.sct
+    pages:
+    - {fileID: 2800000, guid: 4d55d460ada626c4fb915cd9b30eacc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fuzzies_skill_03_front.scsp
+    document: {fileID: 4900000, guid: bd5b263bbcf789e44a1dd936f734cb1e, type: 3}
+    atlas: {fileID: 4900000, guid: 23e67e7108a78444496114323022cf0b, type: 3}
+    pageNames:
+    - fuzzies_skills.sct
+    pages:
+    - {fileID: 2800000, guid: 4d55d460ada626c4fb915cd9b30eacc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fuzzies_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: 510bc04cf1489584ab022237cae0b9c3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/fuzzies.timeline
+    document: {fileID: 4900000, guid: 56742bddc4cb471468aac6e93c02f78e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/dust_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 7137b5f5033c34e4c90c09f65ea20c2b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/stone_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: af82b1c5881b4e54ca31f5b1d81a4015, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/stone_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ecd267f8d36732f4596b046bcee46c3c, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: f6d4e9203df95b3288ace52dd52c2b23, type: 3}
+  - {fileID: 21300000, guid: 8a74d00607b85138a050277e6a25588d, type: 3}
+  - {fileID: 21300000, guid: 6b819f9694e95329aa4b3e62bfe37f08, type: 3}
+  - {fileID: 21300000, guid: b6e86c78371457bc87e8612e82edf843, type: 3}
+  - {fileID: 21300000, guid: 88162dbefdd2550896ecfddb040cde89, type: 3}

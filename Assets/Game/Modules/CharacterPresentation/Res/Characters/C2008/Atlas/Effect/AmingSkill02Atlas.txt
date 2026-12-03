@@ -1,0 +1,69 @@
+
+aming_skill_02.sct
+size: 989,629
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+barrier
+  rotate: false
+  xy: 507, 2
+  size: 315, 315
+  orig: 315, 315
+  offset: 0, 0
+  index: -1
+barrier_f
+  rotate: false
+  xy: 188, 2
+  size: 317, 317
+  orig: 317, 317
+  offset: 0, 0
+  index: -1
+barrier_f_g1
+  rotate: false
+  xy: 523, 319
+  size: 308, 308
+  orig: 308, 308
+  offset: 0, 0
+  index: -1
+barrier_f_g2
+  rotate: false
+  xy: 215, 321
+  size: 306, 306
+  orig: 306, 306
+  offset: 0, 0
+  index: -1
+barrier_glow
+  rotate: true
+  xy: 2, 365
+  size: 221, 211
+  orig: 221, 211
+  offset: 0, 0
+  index: -1
+barrier_highlight
+  rotate: false
+  xy: 824, 263
+  size: 90, 48
+  orig: 90, 48
+  offset: 0, 0
+  index: -1
+barrier_wave
+  rotate: true
+  xy: 2, 2
+  size: 361, 184
+  orig: 361, 184
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 824, 2
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 824, 167
+  size: 94, 94
+  orig: 94, 94
+  offset: 0, 0
+  index: -1

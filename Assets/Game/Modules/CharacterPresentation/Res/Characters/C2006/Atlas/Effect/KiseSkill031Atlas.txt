@@ -1,0 +1,34 @@
+
+kise_skill_03_1.sct
+size: 170,474
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 62
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+scythe_shine
+  rotate: false
+  xy: 2, 358
+  size: 159, 114
+  orig: 159, 114
+  offset: 0, 0
+  index: -1
+shine_dust
+  rotate: false
+  xy: 2, 227
+  size: 163, 129
+  orig: 163, 129
+  offset: 0, 0
+  index: -1
+shine_ray
+  rotate: true
+  xy: 2, 2
+  size: 58, 166
+  orig: 58, 166
+  offset: 0, 0
+  index: -1

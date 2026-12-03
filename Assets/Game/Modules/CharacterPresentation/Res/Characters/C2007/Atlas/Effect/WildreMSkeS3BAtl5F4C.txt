@@ -1,0 +1,55 @@
+
+wildred_m_skeff_sk3_bg.sct
+size: 865,328
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg&filter/bg
+  rotate: false
+  xy: 399, 2
+  size: 244, 119
+  orig: 244, 119
+  offset: 0, 0
+  index: -1
+bg&filter/bg_wr
+  rotate: false
+  xy: 375, 160
+  size: 488, 166
+  orig: 488, 166
+  offset: 0, 0
+  index: -1
+center_smoke
+  rotate: false
+  xy: 645, 2
+  size: 211, 156
+  orig: 211, 156
+  offset: 0, 0
+  index: -1
+ex_2_1
+  rotate: true
+  xy: 173, 114
+  size: 178, 200
+  orig: 178, 200
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 63
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: false
+  xy: 271, 2
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+water_pillar_bg
+  rotate: true
+  xy: 2, 2
+  size: 59, 267
+  orig: 59, 267
+  offset: 0, 0
+  index: -1

@@ -7,3 +7,7 @@
 正常退出经 `IAppShutdown` 先卸载战斗场景、解除页面绑定，再释放启动层资源；失败卸载保留资源允许重试。Editor 强停有同步停显和 `RuntimeStopped` 回收路径，不等待已经停止的 Unity 帧。
 
 最终原生包仍待验收，不能用隔离回归替代分发证明。文件位置、真实失败及修后记录见[本轮验收](../../../Docs/Delivery/EntryUiReview.md)；构建边界见[热更规范](../../../Docs/Development/HotUpdate.md)。
+
+## 国际服缺失英雄首批十人接入
+
+YooAssetService按当前provider持有资源收尾、取消中的迟到加载和失败场景回滚，加载入口等待同一收尾任务。战斗按Core可选接口使用清理能力。属于AOT，须随新母包分发。见[接入记录](../../../Docs/Delivery/HeroReleaseBatch1.md)。

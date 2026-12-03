@@ -1,0 +1,291 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1039
+  m_EditorClassIdentifier:
+  heroId: c1039
+  label: "海斯特"
+  skin: default
+  model:
+    source: characterlab/source/model/haste.scsp
+    document: {fileID: 4900000, guid: 6838f545ec3e988448f761f3615a0333, type: 3}
+    atlas: {fileID: 4900000, guid: b64db6515c14e9643b1b2eb8ea740556, type: 3}
+    pageNames:
+    - haste.sct
+    pages:
+    - {fileID: 2800000, guid: 634f5bdc51162614c86c6b788d5a07b0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 3dc4c6a93f304c3419767916adcbd734, type: 3}
+  - {fileID: 4900000, guid: 80852e23e44e9ac41be169ed55f4cefd, type: 3}
+  - {fileID: 4900000, guid: 74b3ae61d85f2184e8f94472c370debd, type: 3}
+  skillAssets:
+  - source: camera/haste_sk1cm.scsp
+    document: {fileID: 4900000, guid: 0081e84fedffe9c47a7ebd2d040abd3a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/haste_sk2cm.scsp
+    document: {fileID: 4900000, guid: b175513d1886c9c45abbf74d84af0d26, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/haste_sk3_1cm.scsp
+    document: {fileID: 4900000, guid: 82ed2ce8d981f914c9517317bffa37bd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/haste_sk3_2cm.scsp
+    document: {fileID: 4900000, guid: 3470c6a2142094c49b5f682d7e05bf02, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1039_3.webp
+    document: {fileID: 4900000, guid: 28303a9e2a7be7f47abd7a447be737ca, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 0e75237e9b5b646438265f13b78c7f7d, type: 3}
+    - {fileID: 2800000, guid: 0c7319fd90c6da445a9297380b869372, type: 3}
+    - {fileID: 2800000, guid: fee4ea156fc97804c9bc853e636d5288, type: 3}
+    - {fileID: 2800000, guid: dd32dc589c7e5b04eb0d698f5480b1f6, type: 3}
+    - {fileID: 2800000, guid: e32069581926ad64896a980096a2005c, type: 3}
+    - {fileID: 2800000, guid: 1b9eb737e323d124198d967a1e10154c, type: 3}
+    - {fileID: 2800000, guid: 68951e93b708a234291d9a8f573f0760, type: 3}
+    - {fileID: 2800000, guid: c8c22a6b4c7c8a846bc608821bd6602b, type: 3}
+    - {fileID: 2800000, guid: b8dad1e1257b6b948900c8ef445a1f9c, type: 3}
+    - {fileID: 2800000, guid: a1056aa87ed439448881a6acfb73ec2e, type: 3}
+    - {fileID: 2800000, guid: 5d15c50042a481a42a7707f13d7142fc, type: 3}
+    - {fileID: 2800000, guid: 2e097671d6376a9429cf9726caec584d, type: 3}
+    - {fileID: 2800000, guid: cc82afb0912e05f4cbdba5752c4acc50, type: 3}
+    - {fileID: 2800000, guid: d02249e2a098ab04aab8d51f6f5cf2f2, type: 3}
+    - {fileID: 2800000, guid: 8940c8a03d8074346beb0c52e7afa526, type: 3}
+    - {fileID: 2800000, guid: 8fba572eda3a5af41b251dba20c94c5d, type: 3}
+    - {fileID: 2800000, guid: 827b84d0e2551b447bdc9b0f67027ddc, type: 3}
+    - {fileID: 2800000, guid: 7fef23d2d6cfe6348a189cae2ff72a6f, type: 3}
+    - {fileID: 2800000, guid: ad978949343deef4895760deba53b006, type: 3}
+    - {fileID: 2800000, guid: c5c9c0a5454869d49a9a1451c2728986, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: de7af2c83f94fb54a892b2428cb9e6cd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_b_idle_ready_eff.scsp
+    document: {fileID: 4900000, guid: cb95fbb3adb6a1343a1c4afff4beaa65, type: 3}
+    atlas: {fileID: 4900000, guid: bdfea3e30a0eb204fa47905f33963263, type: 3}
+    pageNames:
+    - haste_b_idle_ready_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 330b99b2401858e409b90392af179b74, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/haste_hit.cfx
+    document: {fileID: 4900000, guid: 4f8733553d9e4114298e329b8117ab83, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_sk1eff.scsp
+    document: {fileID: 4900000, guid: 2433208735e6a69418be089fcc2fabb4, type: 3}
+    atlas: {fileID: 4900000, guid: 14a751ed23d5feb43be86e3ca6d7411f, type: 3}
+    pageNames:
+    - haste_skill_0103.sct
+    pages:
+    - {fileID: 2800000, guid: 544b30d39beb4784298bc4a679651836, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/haste_sk2eff_target.scsp
+    document: {fileID: 4900000, guid: 357e0b60374fb57469fdb83104cd0c79, type: 3}
+    atlas: {fileID: 4900000, guid: 46bc7549a0675ce4fb091523b86cbe65, type: 3}
+    pageNames:
+    - haste_sk2eff_target.sct
+    pages:
+    - {fileID: 2800000, guid: a6a6f63c5e1f5404ab6802dc71f45c48, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/haste_sk3eff_self.scsp
+    document: {fileID: 4900000, guid: a33ae48b21c53f64f883195a867056b7, type: 3}
+    atlas: {fileID: 4900000, guid: 4a82a7d041057044095a548b213263dc, type: 3}
+    pageNames:
+    - haste_skill_0103.sct
+    pages:
+    - {fileID: 2800000, guid: 544b30d39beb4784298bc4a679651836, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/haste_sk3eff_target.scsp
+    document: {fileID: 4900000, guid: 41d4adcccd480fa489797b603440fe82, type: 3}
+    atlas: {fileID: 4900000, guid: 699c1114bd9618a46aec01e3ed81b047, type: 3}
+    pageNames:
+    - haste_skill_0103.sct
+    pages:
+    - {fileID: 2800000, guid: 544b30d39beb4784298bc4a679651836, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/haste_sk3pati.particle
+    document: {fileID: 4900000, guid: 823d330c3501d3e4481fd607d5fd50be, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_skill_01.cfx
+    document: {fileID: 4900000, guid: b21a4ef111543974188ee1b7f2aca949, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_skill_02.cfx
+    document: {fileID: 4900000, guid: 547f20bdeb161044297b774c00085010, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_skill_03_01_target.cfx
+    document: {fileID: 4900000, guid: 09072424cd4d13443ac7e5b8333c5e8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_skill_03_02_target.cfx
+    document: {fileID: 4900000, guid: 99a1833069c4fd140bae741fa13b034a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/haste_skill_03_self.cfx
+    document: {fileID: 4900000, guid: f8a42040b214f9b43b9e243396199d2b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hiteff_dark.scsp
+    document: {fileID: 4900000, guid: c5682aa15b32c5e4d99e030c5d7eb191, type: 3}
+    atlas: {fileID: 4900000, guid: 32e0538bcd3439d4c8563015426cfc03, type: 3}
+    pageNames:
+    - hiteff_dark.sct
+    pages:
+    - {fileID: 2800000, guid: f1a96bb48dd37694db2d877ac3f06617, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/haste.timeline
+    document: {fileID: 4900000, guid: 922fc2849efdec24c80d937fcc4750cc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: d99c08cd93c65dd9a4c03cbe9e269ada, type: 3}
+  - {fileID: 21300000, guid: b96f2dfc60ed5cb8a9ea4a0ff997a5a4, type: 3}
+  - {fileID: 21300000, guid: f2369476884e5e1ba909817d94836dfb, type: 3}
+  - {fileID: 21300000, guid: 0277e6dac6275ac28a8ce5bfef36593a, type: 3}
+  - {fileID: 21300000, guid: 0039e9a71e5c5bca9048a7467266d4c9, type: 3}

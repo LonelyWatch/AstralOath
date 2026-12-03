@@ -1,0 +1,319 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1012
+  m_EditorClassIdentifier:
+  heroId: c1012
+  label: "科尔布思"
+  skin: default
+  model:
+    source: characterlab/source/model/corvus.scsp
+    document: {fileID: 4900000, guid: 1de91a10fb8ec0840ad8e791b8950ef3, type: 3}
+    atlas: {fileID: 4900000, guid: f4e4feed351d0aa45ad3d4ac3e695b19, type: 3}
+    pageNames:
+    - corvus.sct
+    pages:
+    - {fileID: 2800000, guid: ecc29c75603d4eb4291534d3fe14df40, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: d691b3cc50a3a8e43b572790ffe58653, type: 3}
+  - {fileID: 4900000, guid: 4e6b062f2f60a88478899b478e4e93ef, type: 3}
+  - {fileID: 4900000, guid: 6e4709e032794c54d92bb8f3a63aa7f7, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_power_up.scsp
+    document: {fileID: 4900000, guid: 4372c1f858dbba14ab53db57ef015cba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/corvus_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 1ded2479910a89d4b8a0568ccf46f05d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1012_3.webp
+    document: {fileID: 4900000, guid: 3b200e1a465d0904891c5fab9463b819, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 7d0c316a4f8b4cf43a6328127a04e314, type: 3}
+    - {fileID: 2800000, guid: d041688913307f845833affc796e18e4, type: 3}
+    - {fileID: 2800000, guid: 9cf2678e4bb69414a9590d077b27cc36, type: 3}
+    - {fileID: 2800000, guid: d144e9e00d6fb9d4290223b7911975cd, type: 3}
+    - {fileID: 2800000, guid: 66249884d48e56d4b909979d074e6de5, type: 3}
+    - {fileID: 2800000, guid: b6c42325a1df374448d19a7b3cbdd435, type: 3}
+    - {fileID: 2800000, guid: 7190ef2de21152f47a6fcb99020af9ac, type: 3}
+    - {fileID: 2800000, guid: c593e32307638e74598d71082a941bea, type: 3}
+    - {fileID: 2800000, guid: 340bd30a44c036546884a10eebbab07b, type: 3}
+    - {fileID: 2800000, guid: 91f2711909209f84faa7ff2a0481a31d, type: 3}
+    - {fileID: 2800000, guid: 24bb5a1dfe2081e43a7e9195a316c560, type: 3}
+    - {fileID: 2800000, guid: 4ecb5f844540f624cb271e6ee81cf697, type: 3}
+    - {fileID: 2800000, guid: 4ad03111d76828e49b57eeab780e9276, type: 3}
+    - {fileID: 2800000, guid: c0546d41553a17647bc64eb0316f452d, type: 3}
+    - {fileID: 2800000, guid: 70f35fe4be6692b4bba6ddf31c057470, type: 3}
+    - {fileID: 2800000, guid: b69a82ddaa7d89f4fa0df0423cbfe810, type: 3}
+    - {fileID: 2800000, guid: d893d490808c3ce44921ee6cebefcfb7, type: 3}
+    - {fileID: 2800000, guid: 6745f4924babe644ea1fd86aaff7c4fe, type: 3}
+    - {fileID: 2800000, guid: 204eac3e2f67fa649a0a568229b755a7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/corvus_skill_01.cfx
+    document: {fileID: 4900000, guid: 62ae1a37d8b6ca34cba630df441aa2b2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/corvus_skill_01.scsp
+    document: {fileID: 4900000, guid: c430be0a2162dc94290d59c8ce0c91eb, type: 3}
+    atlas: {fileID: 4900000, guid: c8bcd989aa5be8748b910463baf289ae, type: 3}
+    pageNames:
+    - corvus_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: ee4866f83f79ab54a96f28966c3f96e9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_01_pati.particle
+    document: {fileID: 4900000, guid: 5860157402a88db428e1624280672e32, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/corvus_skill_02.cfx
+    document: {fileID: 4900000, guid: 7d597d68b2113214589e679baa5eceea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/corvus_skill_02_b.scsp
+    document: {fileID: 4900000, guid: 474b7f795f511ca4c909a2bc77571a39, type: 3}
+    atlas: {fileID: 4900000, guid: 0121a9f6434e52440a4fbf0706672d20, type: 3}
+    pageNames:
+    - corvus_skill_02_b.sct
+    pages:
+    - {fileID: 2800000, guid: a5e2a2e6037d0e945bfb22540626f9cd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_02_f.scsp
+    document: {fileID: 4900000, guid: a7c5fbe5dab67a64da0260dbf3d73db4, type: 3}
+    atlas: {fileID: 4900000, guid: 239f87832e08d4948943ae6ba72f9adc, type: 3}
+    pageNames:
+    - corvus_skill_02_f.sct
+    pages:
+    - {fileID: 2800000, guid: 2127d3791759bc04b88a60eb3997ba67, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_03_bk_first.scsp
+    document: {fileID: 4900000, guid: 0f6a73a29408ea6449cdd1ebbac9d2d8, type: 3}
+    atlas: {fileID: 4900000, guid: 66027046579f637469b58f467828bae8, type: 3}
+    pageNames:
+    - corvus_skill_03_bk_first.sct
+    pages:
+    - {fileID: 2800000, guid: 638ad57c93dd37d4a99dc68bdb692190, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_03_burst_smoke.scsp
+    document: {fileID: 4900000, guid: 96290c34d2d4793409e57ee7a9527ae8, type: 3}
+    atlas: {fileID: 4900000, guid: cccb68f62844c1246acb9d054414d434, type: 3}
+    pageNames:
+    - corvus_skill_03_burst_smoke.sct
+    pages:
+    - {fileID: 2800000, guid: 720fc4c65c186d34ca1f5c60c1155414, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_03_fr_first.scsp
+    document: {fileID: 4900000, guid: f36a7d4c846c97e418da937624cc3ad1, type: 3}
+    atlas: {fileID: 4900000, guid: 595c122735995b5498a36dd2840e067c, type: 3}
+    pageNames:
+    - corvus_skill_03_fr_first.sct
+    pages:
+    - {fileID: 2800000, guid: 18932192a2af1b048a4284b36c2f03b9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_03_ground.scsp
+    document: {fileID: 4900000, guid: 5e24960b5e4b3a84b865a0071f0ed27f, type: 3}
+    atlas: {fileID: 4900000, guid: 06cf1ee86864eb047b2582a4a370c542, type: 3}
+    pageNames:
+    - corvus_skill_03_ground.sct
+    pages:
+    - {fileID: 2800000, guid: 6c732e23f16f625439ba486fcbc44e69, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/corvus_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: 1ef711a6fce6b1a41b30f04ee6879be8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/crovus_skill_03.cfx
+    document: {fileID: 4900000, guid: c9886c540a4553041b33e34d8c091983, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fuzzies_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: 510bc04cf1489584ab022237cae0b9c3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/corvus.timeline
+    document: {fileID: 4900000, guid: 4076d3922ee013f45b461acd7baa798a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/dust_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 7137b5f5033c34e4c90c09f65ea20c2b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/stone_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: af82b1c5881b4e54ca31f5b1d81a4015, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/stone_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ecd267f8d36732f4596b046bcee46c3c, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 5cefe1e75b125d0d8e2aa50c8733bcf7, type: 3}
+  - {fileID: 21300000, guid: f896c3fc39ee55a1ac1243a27f68017e, type: 3}
+  - {fileID: 21300000, guid: 1ce523dcc0215665a3f2655e97b9c33a, type: 3}
+  - {fileID: 21300000, guid: 2ff4ae2d06db5e5d8cfebf7ad017feef, type: 3}
+  - {fileID: 21300000, guid: 1fcdfee00a5c50b9a4732be28a0c6f9b, type: 3}

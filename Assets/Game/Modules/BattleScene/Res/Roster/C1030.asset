@@ -1,0 +1,959 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1030
+  m_EditorClassIdentifier:
+  heroId: c1030
+  label: "尤娜"
+  skin: default
+  model:
+    source: characterlab/source/model/yuna.scsp
+    document: {fileID: 4900000, guid: bcc791543dbe51c48b09995dc209d1c5, type: 3}
+    atlas: {fileID: 4900000, guid: 2c252197031ca2c41890e5de9b586266, type: 3}
+    pageNames:
+    - yuna.sct
+    pages:
+    - {fileID: 2800000, guid: 06bdd24b038f56b47b18013ae2a9482b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 2270e7d3f6b00834a9b5b9f7f0021b06, type: 3}
+  - {fileID: 4900000, guid: dc0a1c0a280cc7f45adc830a320fb956, type: 3}
+  - {fileID: 4900000, guid: 98e2a678f9668134684df8745a48e452, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/yuna_skill_01_camera.scsp
+    document: {fileID: 4900000, guid: a5c9a0b1a9e5af34ea3c9a90c4fd8154, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/yuna_skill_02_camera.scsp
+    document: {fileID: 4900000, guid: ec84ebb0fa22f3f438d812678c3a7b09, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/yuna_skill_03_beam_camera.scsp
+    document: {fileID: 4900000, guid: 3e2e3af05cd507142b8f238f6fc4e59c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/yuna_skill_03_boost_camera.scsp
+    document: {fileID: 4900000, guid: fd30a9cc489edfc4e8525201f8ae4c29, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/yuna_skill_03_final_camera.scsp
+    document: {fileID: 4900000, guid: ef29b7db64eb9f04cbe4eb29c0751d11, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/yuna_skill_03_shot_camera.scsp
+    document: {fileID: 4900000, guid: 136436faad762614f864249767035cbd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1030_3.webp
+    document: {fileID: 4900000, guid: aa33684de126a7942a466a47b2bba8b0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 0643143922a338042a01ebaa9dd61788, type: 3}
+    - {fileID: 2800000, guid: d9d745af6f8fbe84d8b8f5c0b226d068, type: 3}
+    - {fileID: 2800000, guid: c9602a3d6f27f57458de251c48e0c45f, type: 3}
+    - {fileID: 2800000, guid: fa91f445a96eb804e966ce2586fa123b, type: 3}
+    - {fileID: 2800000, guid: 6b96757dea9e2ff478cfe8435cea5e3b, type: 3}
+    - {fileID: 2800000, guid: a89647e3457685245afb5a92b8f3feb3, type: 3}
+    - {fileID: 2800000, guid: 110a028ce1f559649974db1ec98c298c, type: 3}
+    - {fileID: 2800000, guid: 629ff23f86c207143944e7ef5e4f284c, type: 3}
+    - {fileID: 2800000, guid: 11d17c31e34556e40aa50085c1d0a07f, type: 3}
+    - {fileID: 2800000, guid: 5ab7ba27852629345b5324f4bfdb99b3, type: 3}
+    - {fileID: 2800000, guid: 65f031aa985139c44aa81e9957622516, type: 3}
+    - {fileID: 2800000, guid: 4b8237a709cc8f242a145d068b8c546e, type: 3}
+    - {fileID: 2800000, guid: 05ea0153571cd3141bd042fe64956f3b, type: 3}
+    - {fileID: 2800000, guid: ef44f01a856f7394782974384599e9c7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ken_hiteff.scsp
+    document: {fileID: 4900000, guid: eef4baad92c915e458092a1257764b13, type: 3}
+    atlas: {fileID: 4900000, guid: 24a8f6153d30e574bb9c303379a168ff, type: 3}
+    pageNames:
+    - ken_sk1_2_b_idle_hit.sct
+    pages:
+    - {fileID: 2800000, guid: 743b8a7a3ee074b42aecdea1a006136f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_bidle_eff.cfx
+    document: {fileID: 4900000, guid: 6e7a7ecfddcf7474399c59f32eeb5b71, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_bidle_eff.scsp
+    document: {fileID: 4900000, guid: 124e57a24fc4c2b4ab05b258e7ce3b21, type: 3}
+    atlas: {fileID: 4900000, guid: ad82cd42f1175a74c9d8651f45c8511d, type: 3}
+    pageNames:
+    - yuna_bidle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 5b9af596a6fc878488f590a692b20f33, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_bidle_pati1.particle
+    document: {fileID: 4900000, guid: 72c0d2fef19db5740970f54a525a2020, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_bidle_pati2.particle
+    document: {fileID: 4900000, guid: 38da5c9995faec747b136c0ec1101407, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_bidle_pati3.particle
+    document: {fileID: 4900000, guid: a9341abfe6729204c924810b99286c14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_bidle_pati4.particle
+    document: {fileID: 4900000, guid: b449f10fa6234364ebf26a288100bbd2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_bidle_pati5.particle
+    document: {fileID: 4900000, guid: d160c987986238e469f9c19a345871c0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_bidle_switch.scsp
+    document: {fileID: 4900000, guid: 92ba70fec0c1c3143883f43084d5009c, type: 3}
+    atlas: {fileID: 4900000, guid: 045abc07943c30240960a19fd3b5bf11, type: 3}
+    pageNames:
+    - yuna_bidle_switch.sct
+    pages:
+    - {fileID: 2800000, guid: 938674cf12a49d141ae55191a699886e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_bidle_switch_eff.cfx
+    document: {fileID: 4900000, guid: 163c3c8574c07d64c8ed2dbc69c690ef, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_fusion_bg.scsp
+    document: {fileID: 4900000, guid: 088f1be78619e0745bff26a4f4ed96ca, type: 3}
+    atlas: {fileID: 4900000, guid: c85064c1d1d9ece4696d39fb24e9cb68, type: 3}
+    pageNames:
+    - yuna_fusion_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 1fae379ac5fb7f14cb245e8df4e94fc5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_boom1.cfx
+    document: {fileID: 4900000, guid: 0793873920e117547bb0c77924496300, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_boom1.scsp
+    document: {fileID: 4900000, guid: 6c71bb09d13a3ee4bbfc9993a939c47f, type: 3}
+    atlas: {fileID: 4900000, guid: efe8a388aa7490942b94f333ab096b80, type: 3}
+    pageNames:
+    - yuna_skill_01_boom1.sct
+    pages:
+    - {fileID: 2800000, guid: 53eb51afc9d70f34b9ee065a7afe8cb1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_boom2.cfx
+    document: {fileID: 4900000, guid: 7e8b846899a2b0a408aad65def003848, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_boom2.scsp
+    document: {fileID: 4900000, guid: 66ca706b1fc13a14d943a2eb64e16013, type: 3}
+    atlas: {fileID: 4900000, guid: 567b58de2d8cefb44bf1893030b78f09, type: 3}
+    pageNames:
+    - yuna_skill_01_boom2.sct
+    pages:
+    - {fileID: 2800000, guid: 70ea0d807a6adfb4d8cc952af8494120, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_boom3.cfx
+    document: {fileID: 4900000, guid: 755887057db960245ae5d276296239b0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_boom3.scsp
+    document: {fileID: 4900000, guid: 22225b702c688ce469bfeb54b17ab449, type: 3}
+    atlas: {fileID: 4900000, guid: 8a0a7f342d5c9014790cdbb844988160, type: 3}
+    pageNames:
+    - yuna_skill_01_boom3.sct
+    pages:
+    - {fileID: 2800000, guid: 88123ff49b175454d9fe33c30ef3dde8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_boom4.cfx
+    document: {fileID: 4900000, guid: 788b4dd43d1c3b9429f8523e589afb3a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_boom4.scsp
+    document: {fileID: 4900000, guid: a5aa96dd4afaf5e4d82aae68923068f7, type: 3}
+    atlas: {fileID: 4900000, guid: 23c156e22d557a54eac17a58301b4d04, type: 3}
+    pageNames:
+    - yuna_skill_01_boom4.sct
+    pages:
+    - {fileID: 2800000, guid: e8e309088b8904842a8b68a51cfc518f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_boom_pati1.particle
+    document: {fileID: 4900000, guid: 280602645b6d6584fb7dcae085604479, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_circle_b.scsp
+    document: {fileID: 4900000, guid: 0b01196b693ec26469a4c1c5d6f10d68, type: 3}
+    atlas: {fileID: 4900000, guid: 0d9ebcbbc0017f34db992e9b0602d045, type: 3}
+    pageNames:
+    - yuna_skill_01_circle_b.sct
+    pages:
+    - {fileID: 2800000, guid: 07a5368e9c0fb154eafe0cf2e1102168, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_circle_f.scsp
+    document: {fileID: 4900000, guid: 0594c3d3c10f612408716e958b6659b7, type: 3}
+    atlas: {fileID: 4900000, guid: ab3d006d9ab74e14cadb1fc492fce608, type: 3}
+    pageNames:
+    - yuna_skill_01_circle_f.sct
+    pages:
+    - {fileID: 2800000, guid: b529968a1385356478e162066a5b100f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_doldol.cfx
+    document: {fileID: 4900000, guid: 2cc669d97e897e04fa3b5529f11807d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_doldol.scsp
+    document: {fileID: 4900000, guid: 072e56be4f0e5c74fa68d2349e5e4856, type: 3}
+    atlas: {fileID: 4900000, guid: 1512ea274fccc1640a54401529771864, type: 3}
+    pageNames:
+    - yuna_skill_01_doldol.sct
+    pages:
+    - {fileID: 2800000, guid: 3fbc992fb805df14393fb0d9b1dd7edb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_doldol_pati1.particle
+    document: {fileID: 4900000, guid: f44127537e0eb4f4aa4a3295f95fe3ce, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_holo.cfx
+    document: {fileID: 4900000, guid: 3f1715fc75942ba45a6604530623b99f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_holo.scsp
+    document: {fileID: 4900000, guid: dcc6ee290650cae4ea795500ebaa9779, type: 3}
+    atlas: {fileID: 4900000, guid: f71844a3f662a484db26e880e5947110, type: 3}
+    pageNames:
+    - yuna_skill_01_holo.sct
+    pages:
+    - {fileID: 2800000, guid: eef42e5b39387ab4b946d02d760ef391, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_holo_pati1.particle
+    document: {fileID: 4900000, guid: d03735c89ec09c74390ccd185e80bdda, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_holo_pati2.particle
+    document: {fileID: 4900000, guid: 24938feebc676a54887dc8e442ecae65, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_holo_pati3.particle
+    document: {fileID: 4900000, guid: 0e24b43c03c30544698cfe53d66ebbdb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_holo_target.scsp
+    document: {fileID: 4900000, guid: 56631d9396d4c1c43ae5350978a8f64f, type: 3}
+    atlas: {fileID: 4900000, guid: 7efd99fa71110714393d314c58e1a883, type: 3}
+    pageNames:
+    - yuna_skill_01_holo_target.sct
+    pages:
+    - {fileID: 2800000, guid: 95826878674a5e7478396d952ca0a7ef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_01_motion.cfx
+    document: {fileID: 4900000, guid: dc4baa600309c2d449da80cb61f1801f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_01_motion_pati1.particle
+    document: {fileID: 4900000, guid: 5600b19957e41d54abedcfb73d6082cf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_buff.cfx
+    document: {fileID: 4900000, guid: 66aebf1f818228040925cad3d9ec76c2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_buff.scsp
+    document: {fileID: 4900000, guid: 1fb51f9b5ec1f3e4a9cabd646e449b66, type: 3}
+    atlas: {fileID: 4900000, guid: 1f3e2658ffbee11478c727ed37d6559e, type: 3}
+    pageNames:
+    - yuna_skill_02_buff.sct
+    pages:
+    - {fileID: 2800000, guid: 033768237b849c4489d2a504e80a7cbd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_02_buff_pati1.particle
+    document: {fileID: 4900000, guid: 3e4d06b88071a41488eeb1d94b93c5a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_buff_pati2.particle
+    document: {fileID: 4900000, guid: 4e12bdcaa0f153f40b564ec945634d07, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_holo.cfx
+    document: {fileID: 4900000, guid: 86d198478f478af4ebec61358e14a625, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_holo.scsp
+    document: {fileID: 4900000, guid: 2d78b3e66554b5246ac7b80ac6e42420, type: 3}
+    atlas: {fileID: 4900000, guid: 110dd55c30c9f6f469daebc902006d03, type: 3}
+    pageNames:
+    - yuna_skill_02_holo.sct
+    pages:
+    - {fileID: 2800000, guid: b4a0ad77958a0c742b21487c26fda92a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_02_holo_circle1.scsp
+    document: {fileID: 4900000, guid: 17df7d09c0199184bb71ae2e7b84ab37, type: 3}
+    atlas: {fileID: 4900000, guid: 7fbd5398bf7250c41a7ba2bfa3056c2a, type: 3}
+    pageNames:
+    - yuna_skill_02_holo_circle1.sct
+    pages:
+    - {fileID: 2800000, guid: 160940af6f3e89d43b44ce8a58389c97, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_02_holo_pati1.particle
+    document: {fileID: 4900000, guid: 34542ea6c9026b54c8c0de7b0cf4f653, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_holo_pati2.particle
+    document: {fileID: 4900000, guid: 44a2f68946c0978479cb88fcd372fec6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_holo_pati3.particle
+    document: {fileID: 4900000, guid: d7de95fb61f0ef34fa6c5fde90d25c71, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_motion.cfx
+    document: {fileID: 4900000, guid: 06f980f311b058c4b9d87d5c0bdd8835, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_motion.scsp
+    document: {fileID: 4900000, guid: ab27944d981435043a714db9994d7c5c, type: 3}
+    atlas: {fileID: 4900000, guid: 6babae2e5d4c9d34aa43e964c48d38f2, type: 3}
+    pageNames:
+    - yuna_skill_02_motion.sct
+    pages:
+    - {fileID: 2800000, guid: 47a5f2c11f049ce4f8830b3d938a03c3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_02_motion_pati1.particle
+    document: {fileID: 4900000, guid: f8db2a07390cf5442907dd7cdcc59332, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_motion_pati2.particle
+    document: {fileID: 4900000, guid: d35cc82c12a79d5498c97c7199ff9355, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_sate.cfx
+    document: {fileID: 4900000, guid: da57651770f8983459cb7133db4023d6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_sate.scsp
+    document: {fileID: 4900000, guid: cb9952db33de30f4a9131c31a466609d, type: 3}
+    atlas: {fileID: 4900000, guid: 196dfc6d4188fd142b715ebddae0b35a, type: 3}
+    pageNames:
+    - yuna_skill_02_sate.sct
+    pages:
+    - {fileID: 2800000, guid: 182e39fbc7ed717499f02e3a9a9dd2f1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_02_sate_pati1.particle
+    document: {fileID: 4900000, guid: 219480054f8f7244aba4bac19a6f6034, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_sate_pati2.particle
+    document: {fileID: 4900000, guid: 88dc02a89287f9d4a85c4fb66c36aede, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_sate_pati3.particle
+    document: {fileID: 4900000, guid: 9e11293229849f54cbfcf8dd7af9bb83, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_02_sate_pati4.particle
+    document: {fileID: 4900000, guid: e66d68bb30434f7469f2d9d5771fdeaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_beam.cfx
+    document: {fileID: 4900000, guid: 27ec1c406e5010244ac25e022a7ffc04, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_beam.scsp
+    document: {fileID: 4900000, guid: e275ef8caa973334db9b89ceea6b8948, type: 3}
+    atlas: {fileID: 4900000, guid: 8ba470d2c505c2742bb667790c52f077, type: 3}
+    pageNames:
+    - yuna_skill_03_beam.sct
+    pages:
+    - {fileID: 2800000, guid: 2a6dc2ea08c8e6842986bdd4d688742b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_beam_final.scsp
+    document: {fileID: 4900000, guid: fd51a9bbda2454e45a9ebf34d0215afe, type: 3}
+    atlas: {fileID: 4900000, guid: 95244432d841ade4ea3a086165efd0ac, type: 3}
+    pageNames:
+    - yuna_skill_03_beam_final.sct
+    pages:
+    - {fileID: 2800000, guid: bd15a883954f8c14f899e74ab278e126, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_boost.cfx
+    document: {fileID: 4900000, guid: eadd7fb2bd328a8438e814baa63cf00a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_boost.scsp
+    document: {fileID: 4900000, guid: 2405161f53cf80c43b68318ca8cb9b84, type: 3}
+    atlas: {fileID: 4900000, guid: 956fc331ad550e540ae5e4dba00552e9, type: 3}
+    pageNames:
+    - yuna_skill_03_boost.sct
+    pages:
+    - {fileID: 2800000, guid: aa1c02ef4d88ec242a44edd7b054b27c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_boost_pati1.particle
+    document: {fileID: 4900000, guid: dcde4fb4e4569414fb5b8bab83a79575, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_dark.scsp
+    document: {fileID: 4900000, guid: ee640761af02daa4ebd5af2ab5e808d4, type: 3}
+    atlas: {fileID: 4900000, guid: b44cdbf7a453a064f9d9f4f23c444149, type: 3}
+    pageNames:
+    - yuna_skill_03_dark.sct
+    pages:
+    - {fileID: 2800000, guid: f372d14667d5d724e91a8ce21ea61afc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_final.cfx
+    document: {fileID: 4900000, guid: d1b8431e958924446a7613f482a0958c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_final_boom.scsp
+    document: {fileID: 4900000, guid: 819e7139d2232964186cda6a6e9f8b38, type: 3}
+    atlas: {fileID: 4900000, guid: 00b1cd50146d39e4694d1cd8a51cc9a0, type: 3}
+    pageNames:
+    - yuna_skill_03_final_boom.sct
+    pages:
+    - {fileID: 2800000, guid: 30845979b703c0b40a05d001514251fe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_final_pati1.particle
+    document: {fileID: 4900000, guid: f98ab6c0059490041a5e584580725e74, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_fusion.cfx
+    document: {fileID: 4900000, guid: 79735b555e5807f4981d2c4a4b951c5e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_fusion.scsp
+    document: {fileID: 4900000, guid: 4b255cc414d0b6048b006cd1d431d6e8, type: 3}
+    atlas: {fileID: 4900000, guid: c76a73057169aa54c825d6417f76bfca, type: 3}
+    pageNames:
+    - yuna_skill_03_fusion.sct
+    pages:
+    - {fileID: 2800000, guid: 4361de135a2c7c94c80e8d11872ee9c2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_sate.cfx
+    document: {fileID: 4900000, guid: 422ee8b589c3871498419748e7e5e1a5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_sate_pati1.particle
+    document: {fileID: 4900000, guid: 9eb865bf7feed4f4db9347a8838e55c5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_shot.cfx
+    document: {fileID: 4900000, guid: c1ce96d4a6043314599afac3a9e9f72f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_shot.scsp
+    document: {fileID: 4900000, guid: 29096a5dbc56f4c4498d0b4e03c54631, type: 3}
+    atlas: {fileID: 4900000, guid: bf0a21c3e56269b4db0c2d5e5592a881, type: 3}
+    pageNames:
+    - yuna_skill_03_shot.sct
+    pages:
+    - {fileID: 2800000, guid: 15aac80a0796697428da7b597735f164, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_shot_backsmoke.scsp
+    document: {fileID: 4900000, guid: 59788510ff0de5e4b9bc6a4b1de00224, type: 3}
+    atlas: {fileID: 4900000, guid: 4d03477847b12134f8307b373b55b5ff, type: 3}
+    pageNames:
+    - yuna_skill_03_shot_backsmoke.sct
+    pages:
+    - {fileID: 2800000, guid: 6424401f501bc674293a2f55a1712b32, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_shot_in_pati.particle
+    document: {fileID: 4900000, guid: b75ecbd34ff95ba4b83dee892f31c692, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_shot_pati1.particle
+    document: {fileID: 4900000, guid: 012ccc494c374d24eb909a2e0955f9b6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yuna_skill_03_space_bg.scsp
+    document: {fileID: 4900000, guid: ae7c0d3969da8ec4aba291fd016ed017, type: 3}
+    atlas: {fileID: 4900000, guid: ee456330d56f85c42a7d4a601a68c5d7, type: 3}
+    pageNames:
+    - yuna_skill_03_space_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 38667c6b173587f4eb1043f6bb048bb4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_skill_03_space_sate.scsp
+    document: {fileID: 4900000, guid: 3c0fb832aa598b648afde33980354e82, type: 3}
+    atlas: {fileID: 4900000, guid: 0da7f2ac4522bd14ba7a1d34f929ebba, type: 3}
+    pageNames:
+    - yuna_skill_03_space_sate.sct
+    pages:
+    - {fileID: 2800000, guid: 9a6081183c50d2f43955451cfea01fdb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/yuna_switch_pati1.particle
+    document: {fileID: 4900000, guid: 2e9f06f0f6753ac4eb5d9831df010656, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/yuna.timeline
+    document: {fileID: 4900000, guid: 642ae999c2bf13d4b8fcdef1e1d0b7c2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_sq_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ea4a1b22dd8d4e9409532b838e9abf35, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_sq_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 158b17c94a866164bb803e80ca20b2c7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3c15c34ddf0c7fb4a89e0c60be589aef, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 5f7797cae3cc559d834b9927960e44f0, type: 3}
+  - {fileID: 21300000, guid: 37a07b46f3c95585a12748ec1d75afc5, type: 3}
+  - {fileID: 21300000, guid: 1779c3ba118d5e4084c26f40c9bee093, type: 3}
+  - {fileID: 21300000, guid: afcd4d6318a25f86bf8b53d194dac1e1, type: 3}
+  - {fileID: 21300000, guid: da9c90708a9d5d1d8641c697e871b249, type: 3}

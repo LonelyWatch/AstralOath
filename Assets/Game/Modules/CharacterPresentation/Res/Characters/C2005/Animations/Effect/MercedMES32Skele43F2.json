@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/mercedes_m_eff_sk3_2.scsp/json",
+  "atlasAddress": "characterlab/source/effect/mercedes_m_eff_sk3_2.atlas",
+  "pages": [
+    {
+      "name": "mer_m_skeff_shared.sct",
+      "address": "characterlab/source/effect/mer_m_skeff_shared.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

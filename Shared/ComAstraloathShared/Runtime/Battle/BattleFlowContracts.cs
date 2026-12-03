@@ -17,13 +17,13 @@ namespace AstralOath.Shared.Battle
         CriticalChanceUp, ContinuousHealing, Burn, Bleed, Immortality, HitChanceDown,
         GreaterAttackUp, Unbuffable, DamageLimit, SpiritlordProtection, Rage, Targeted, Reflect, Bomb, VampiricTouch,
         MagicNail, Sleep, Restrict, Bind, SkillNullifier, Vigor, Idol, Venom, Perception, MagicBarrier,
-        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth
+        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing
     }
     public enum BattleFlowEventKind
     {
         BattleStarted, TurnStarted, Action, Damage, Healing, ReadinessChanged,
         StatusApplied, StatusRemoved, CooldownChanged, SoulChanged, BarrierAbsorbed,
-        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed
+        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent
     }
     internal enum ArtifactCounter { Stack, Cooldown, DelayedTurn }
 
@@ -317,6 +317,11 @@ namespace AstralOath.Shared.Battle
             out BattleActionResolution resolution);
     }
 
+    internal interface IBattleSpeedResolver
+    {
+        long SpeedBonus(BattleUnit unit, int currentHealth, int maximumHealth);
+    }
+
     internal interface IBattleLifecycleResolver
     {
         IReadOnlyList<BattleChange> BattleStart(BattleSnapshot snapshot, BattleRandom random);
@@ -419,6 +424,9 @@ namespace AstralOath.Shared.Battle
             new BattleChange(BattleFlowEventKind.ResourceChanged, source, target, delta);
         internal static BattleChange Injury(string source, string target, int amount) =>
             new BattleChange(BattleFlowEventKind.InjuryApplied, source, target, amount);
+        internal static BattleChange SpendHealth(string actor, int amount) =>
+            new BattleChange(BattleFlowEventKind.HealthSpent, actor, actor, amount);
+
         internal static BattleChange OpeningAttackBonus(string actor, int amount) =>
             new BattleChange(BattleFlowEventKind.OpeningAttackBonusApplied, actor, actor, amount);
         internal static BattleChange MarkTurnEffect(string actor, string effectId) =>

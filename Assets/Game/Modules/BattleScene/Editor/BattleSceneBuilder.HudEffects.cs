@@ -46,6 +46,7 @@ namespace AstralOath.Client.BattleScene.Editor
             if (!EditorSceneManager.SaveScene(scene))
                 throw new IOException("Unable to save " + ScenePath);
             AssetDatabase.SaveAssets();
+            InstallRosterAssets();
             ValidateHud();
             Debug.Log("ASTRAL_BATTLE_HUD_EFFECTS_READY");
         }
@@ -53,16 +54,7 @@ namespace AstralOath.Client.BattleScene.Editor
         [MenuItem("Tools/战斗场景/更新角色资源引用")]
         public static void InstallHeroRoster()
         {
-            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            ImportSprites(HudTextures + "Faces");
-            ImportSprites(HudTextures + "Skills");
-            var scene = EditorSceneManager.OpenScene(ScenePath);
-            var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>(true))
-                .Single(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
-            ConfigureHudScene(hud, rosterOnly: true);
-            BattleUnitPresentationAssets.RefreshStatusArt();
-            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Unable to save " + ScenePath);
+            InstallRosterAssets();
             Debug.Log("ASTRAL_BATTLE_ROSTER_READY");
         }
 
@@ -166,100 +158,37 @@ namespace AstralOath.Client.BattleScene.Editor
                 preview = canvas.gameObject.AddComponent<BattleHudPreview>();
 
             var properties = new SerializedObject(preview);
-            var catalog = Asset<TextAsset>(Module + "/Configs/battle-catalog.json");
+            SetObject("rosterIndex", Asset<TextAsset>(global::AstralOath.Editor.BattleRosterCollect.IndexPath));
+            SetObject("battleCatalog", Asset<TextAsset>(Module + "/Configs/battle-catalog.json"));
             var audio = Asset<TextAsset>("Assets/Game/Modules/CharacterLab/Configs/catalog.json");
-            var battle = JObject.Parse(catalog.text);
-            var lab = JObject.Parse(audio.text);
-            var paths = BattleSkillPresentationAssets.AddressMap();
-            var characters = lab["characters"].ToDictionary(row => (string)row["id"], StringComparer.Ordinal);
-            var heroes = battle["heroes"].OrderBy(row => (string)row["id"], StringComparer.Ordinal).ToArray();
-            var heroIds = heroes.Select(row => (string)row["id"]).ToHashSet(StringComparer.Ordinal);
-            var rows = properties.FindProperty("heroModels");
-            var models = new Dictionary<string, SerializedProperty>(StringComparer.Ordinal);
-            rows.arraySize = heroes.Length;
-            for (int i = 0; i < heroes.Length; i++)
-            {
-                string id = (string)heroes[i]["id"];
-                var character = characters[id];
-                var row = rows.GetArrayElementAtIndex(i);
-                row.FindPropertyRelative("id").stringValue = id;
-                var label = id switch
-                {
-                    "c1001" => "Ras",
-                    "c1062" => "Angelica",
-                    "c1005" => "Mercedes",
-                    _ => (string)character["name"]
-                };
-                row.FindPropertyRelative("label").stringValue = label;
-                row.FindPropertyRelative("skin").stringValue = (string)character["battleSkin"];
-                BattleSkillPresentationAssets.SetSkeleton(row.FindPropertyRelative("skeleton"), (string)character["battleSkeletonAddress"], paths);
-                var formRows = (character["statusForms"] as JArray ?? new JArray()).ToArray();
-                var forms = row.FindPropertyRelative("forms");
-                forms.arraySize = formRows.Length;
-                for (int index = 0; index < formRows.Length; index++)
-                {
-                    var definition = formRows[index];
-                    var form = forms.GetArrayElementAtIndex(index);
-                    string modelAddress = (string)definition["modelAddress"];
-                    form.FindPropertyRelative("status").stringValue = (string)definition["status"];
-                    form.FindPropertyRelative("skin").stringValue = (string)definition["skin"];
-                    BattleSkillPresentationAssets.SetSkeleton(form.FindPropertyRelative("skeleton"), modelAddress, paths);
-                    var graphIdsForForm = character["skills"].Where(skill => (string)skill["modelAddress"] == modelAddress)
-                        .Select(skill => (string)skill["id"]).ToArray();
-                    var formGraphs = form.FindPropertyRelative("graphs");
-                    formGraphs.arraySize = graphIdsForForm.Length;
-                    for (int graphIndex = 0; graphIndex < graphIdsForForm.Length; graphIndex++)
-                        formGraphs.GetArrayElementAtIndex(graphIndex).stringValue = graphIdsForForm[graphIndex];
-                }
-                models.Add(id, row);
-            }
-            if (!rosterOnly) ConfigureAuthoredTeams(hud, properties, GetBattleActorPrefab(), models);
-            var graphs = characters.Values.Where(row => heroIds.Contains((string)row["id"]))
-                .SelectMany(row => row["skills"]).Select(row => (string)row["graphAddress"])
-                .Distinct(StringComparer.Ordinal).OrderBy(address => address, StringComparer.Ordinal)
-                .Select(address => BattleSkillPresentationAssets.Load<TextAsset>(address, paths)).ToArray();
-            var graphIds = graphs.Select(graph => (string)JObject.Parse(graph.text)["id"]).ToHashSet(StringComparer.Ordinal);
-            var skills = battle["skills"].Where(row => heroIds.Contains((string)row["heroId"])).ToArray();
-            foreach (var skill in skills)
-            {
-                if ((string)skill["target"] != "passive" && !graphIds.Contains((string)skill["presentationId"]))
-                    throw new InvalidOperationException("Missing original battle graph for " + skill["id"]);
-                foreach (string alternate in new[] { (string)skill["speedUpPresentationId"], (string)skill["burnPresentationId"],
-                    (string)skill["counterPresentationId"], (string)skill["alternatePresentationId"] })
-                    if (!string.IsNullOrWhiteSpace(alternate) && !graphIds.Contains(alternate))
-                        throw new InvalidOperationException("Missing alternate battle graph for " + skill["id"]);
-            }
-
-            SetObject("battleCatalog", catalog);
             SetObject("audioCatalog", audio);
-            SetObject("impactBank", null); // Current catalog includes the shared impact/effect bank.
-            SetArray("audioBanks", lab["sharedBanks"].Values<string>()
+            SetObject("impactBank", null);
+            var paths = BattleSkillPresentationAssets.AddressMap();
+            SetArray("audioBanks", JObject.Parse(audio.text)["sharedBanks"].Values<string>()
                 .Select(address => BattleSkillPresentationAssets.Load<TextAsset>(address, paths)).ToArray());
-            SetArray("battleGraphs", graphs);
             SetObject("skillTimelineOverrides", Asset<TextAsset>(SkillTimelineOverrides.AssetPath));
-            BattleSkillPresentationAssets.Collect(properties.FindProperty("skillAssets"), graphs);
-            BattleActionFeedbackAssets.AppendTo(properties.FindProperty("skillAssets"));
-            var classIcons = heroes.Select(row => (string)row["heroClass"]).Distinct(StringComparer.Ordinal)
-                .Select(role => "cm_icon_role_" + (role == "soul_weaver" ? "manauser" : role == "thief" ? "assassin" : role));
-            var elementIcons = heroes.Select(row => "cm_icon_prom" + (string)row["element"]).Distinct(StringComparer.Ordinal);
-            var markerElements = new[] { "fire", "ice", "wind", "light", "dark" }
-                .Select(element => "game_hud_bar_" + element);
-            SetArray("battleSprites", skills.SelectMany(row => new[] { (string)row["iconAsset"], (string)row["speedUpIconAsset"], (string)row["alternateIconAsset"] })
-                .Where(path => !string.IsNullOrEmpty(path)).Distinct(StringComparer.Ordinal)
-                .Select(path => Asset<Sprite>(HudTextures + "Skills/" + Path.GetFileName(path)))
-                .Concat(heroes.SelectMany(row => new[] { Asset<Sprite>(HudTextures + $"Faces/{row["id"]}_su.png"),
-                    Asset<Sprite>(HudTextures + $"Faces/{row["id"]}_s.png") }))
-                .Concat(classIcons.Concat(elementIcons).Concat(markerElements).Concat(new[] { "_hero_s_bg_ally", "_hero_s_bg_enemy", "_hero_s_frame_ally",
-                    "_hero_s_frame_enemy", "cm_hero_circool1", "game_hud_arrow", "game_hud_target1", "game_hud_target2", "game_hud_soul_dot", "Faces/pet_slime1_n_grade1_1_s" })
-                    .Distinct(StringComparer.Ordinal).Select(name => Asset<Sprite>(HudTextures + name + ".png")))
-                .Concat(Enumerable.Range(1, 4).Select(number => Asset<Sprite>(HudTextures + $"itxt_num{number}_b.png")))
-                .Append(Asset<Sprite>("Assets/Game/Modules/BattleScene/Res/Effects/TurnEntry/focus.png"))
-                .Concat(BattleTurnHudAssets.Sprites()).Concat(BattleDamageFeedbackAssets.Sprites()).Distinct().ToArray());
-            if (rosterOnly)
-            {
-                properties.ApplyModifiedPropertiesWithoutUndo();
-                return;
-            }
+            properties.FindProperty("heroModels").arraySize = 0;
+            SetArray("battleGraphs", Array.Empty<Object>());
+            properties.FindProperty("skillAssets").arraySize = 0;
+            SetArray("battleSprites", Array.Empty<Object>());
+            if (rosterOnly) { properties.ApplyModifiedPropertiesWithoutUndo(); return; }
+
+            // New layouts get generic ID-only actors. Existing authored instances and their
+            // transforms/formation parameters are retained; source handles are installed at runtime.
+            var units = canvas.gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+            foreach (var team in new[] { ("Allies", false, BattleHudPreview.DefaultAllyHeroIds), ("Enemies", true, BattleHudPreview.DefaultEnemyHeroIds) })
+                for (int slotIndex = 0; slotIndex < Slots.Length; slotIndex++)
+                {
+                    var slot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(team.Item1)).GetChild(slotIndex);
+                    if (slot.GetComponentInChildren<BattlePreviewActor>(true)) continue;
+                    var instance = (GameObject)PrefabUtility.InstantiatePrefab(GetBattleActorPrefab(), slot);
+                    instance.transform.localScale = Vector3.one * Slots[slotIndex].Scale;
+                    var options = new SerializedObject(instance.GetComponent<BattlePreviewActor>());
+                    options.FindProperty("heroId").stringValue = team.Item3[slotIndex];
+                    options.FindProperty("faceLeft").boolValue = team.Item2;
+                    options.FindProperty("drawOrder").intValue = ActorDrawOrder(Slots[slotIndex].Y);
+                    options.ApplyModifiedPropertiesWithoutUndo();
+                }
 
             SetObject("hud", hud);
             SetObject("inspectionPrefab", Asset<GameObject>("Assets/Game/Common/Res/Prefab/InfoPanel.prefab"));
@@ -297,8 +226,18 @@ namespace AstralOath.Client.BattleScene.Editor
             properties.ApplyModifiedPropertiesWithoutUndo();
 
             var scene = canvas.gameObject.scene;
-            if (!scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<EventSystem>(true)))
-                _ = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Event System"), typeof(EventSystem), typeof(StandaloneInputModule));
+            var input = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<EventSystem>(true)).SingleOrDefault();
+            if (!input)
+            {
+                var owner = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Event System"));
+                owner.SetActive(false);
+                input = owner.AddComponent<EventSystem>();
+                owner.AddComponent<StandaloneInputModule>();
+                input.enabled = false;
+                owner.SetActive(true);
+            }
+            input.enabled = false;
 
             void SetObject(string field, Object value) => properties.FindProperty(field).objectReferenceValue = value;
 

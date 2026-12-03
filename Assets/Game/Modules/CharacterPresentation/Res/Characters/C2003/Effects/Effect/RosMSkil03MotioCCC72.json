@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "rose_m_skill_03_motion",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "rose_m_skill_03_pati4",
+      "x": "-38",
+      "y": "674",
+      "delay": "500",
+      "format": "particle",
+      "globalZ": 1.2,
+      "lifeTime": "400"
+    }
+  ]
+}

@@ -1,0 +1,574 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1055
+  m_EditorClassIdentifier:
+  heroId: c1055
+  label: "济纽亚"
+  skin: default
+  model:
+    source: characterlab/source/model/jenua.scsp
+    document: {fileID: 4900000, guid: fd88f83d524253e4da1b4f3a7e99ce5e, type: 3}
+    atlas: {fileID: 4900000, guid: 2e0b761d490545644a22583e6be48681, type: 3}
+    pageNames:
+    - jenua.sct
+    pages:
+    - {fileID: 2800000, guid: be8b5fab747a15546a4ae12812088ed4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 65745ce5a04dc3247be48db88929253e, type: 3}
+  - {fileID: 4900000, guid: caeaf8af5fc0cee488208d72a2562c80, type: 3}
+  - {fileID: 4900000, guid: 287de3278acae9f459c572b1a2bb1992, type: 3}
+  skillAssets:
+  - source: camera/jenua_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 6752a2af397d37d4db788394699dd31f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/jenua_cm_sk3_p3.scsp
+    document: {fileID: 4900000, guid: deb735e6b540cac4a9943b86593ba522, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/landy_m_cm_sk3_final.scsp
+    document: {fileID: 4900000, guid: c5bc7943372745a468c274d9636282c5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1055_3.webp
+    document: {fileID: 4900000, guid: 03f802b2d95a5fb4196ac64d64f0a650, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 8d6cab60ee8abe542bee03242bba6502, type: 3}
+    - {fileID: 2800000, guid: 6b0a439aef713dd4a962559483b5de24, type: 3}
+    - {fileID: 2800000, guid: 48f3592fa4c370148a76ddfc94d40fb8, type: 3}
+    - {fileID: 2800000, guid: b624cfa2ac7d67845a1c3fa32b55edb4, type: 3}
+    - {fileID: 2800000, guid: f2a4f8a382b03f94188de8652dbf4c14, type: 3}
+    - {fileID: 2800000, guid: 489c51b9c3e90c740a5d44ae0e519c38, type: 3}
+    - {fileID: 2800000, guid: 28735d4b4092482448739cf446fc15d1, type: 3}
+    - {fileID: 2800000, guid: 1b92870444c870243b203b2336a35814, type: 3}
+    - {fileID: 2800000, guid: dfc0f24aa9b8a944b81d52efe5187f3c, type: 3}
+    - {fileID: 2800000, guid: 83867af3e90b3334f933db3a95c1eae4, type: 3}
+    - {fileID: 2800000, guid: 8770de00169f07b43a60820986068848, type: 3}
+    - {fileID: 2800000, guid: a7b4acb18ee8bbd46b3b3a26c304064d, type: 3}
+    - {fileID: 2800000, guid: ec474875dff10624da7c0c85b400d7f3, type: 3}
+    - {fileID: 2800000, guid: 40a3821c16c25d54fad4b0680365c318, type: 3}
+    - {fileID: 2800000, guid: a1ae4bb042a3e8c40a6deaa6bea9d29d, type: 3}
+    - {fileID: 2800000, guid: 061b117edb1f8064782782bf798e2aa1, type: 3}
+    - {fileID: 2800000, guid: 35a3cbcfad773294baf4b905d362edbd, type: 3}
+    - {fileID: 2800000, guid: fdfcd6634697e0c44bd664307d2e8141, type: 3}
+    - {fileID: 2800000, guid: a33c80944eadeb145b77f91e1b6508cd, type: 3}
+    - {fileID: 2800000, guid: 80b0e60dbce7d044fbf44f8a5abc0bb5, type: 3}
+    - {fileID: 2800000, guid: 02f89e82470067943bddb255cf93231f, type: 3}
+    - {fileID: 2800000, guid: d2b58df5cf790f14fbadeb7f3ee7bfcf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_sk2.particle
+    document: {fileID: 4900000, guid: 142e29ada3f95f54fb4ace48fe808ed4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: d84ddbac32f7adf4d9a12988d43ac0fb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_b_idle_ready.scsp
+    document: {fileID: 4900000, guid: ea39d1227bb16fa4882b5360174e2715, type: 3}
+    atlas: {fileID: 4900000, guid: da241c546823d454f8d25f9a0488d0e5, type: 3}
+    pageNames:
+    - jenua_skeff_b_idle_ready.sct
+    pages:
+    - {fileID: 2800000, guid: f78c018be22e7c447a31cc4d75563a17, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk1.scsp
+    document: {fileID: 4900000, guid: eb1132df1d6fc1b4fbb19889d06d1b2c, type: 3}
+    atlas: {fileID: 4900000, guid: 0229c4d43d4a3064f8397dbc5c9c58b6, type: 3}
+    pageNames:
+    - jenua_skeff_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 798deeb18cdc7a647995545cddcacbd4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk1_self_attact.cfx
+    document: {fileID: 4900000, guid: eb58339b765ec4b4ea91a90eed335bf5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk1_self_unit.cfx
+    document: {fileID: 4900000, guid: b99584359d0a1aa4b946d583669c86d3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk2_1.cfx
+    document: {fileID: 4900000, guid: a86c99b4c21ae6847a6fa28fda69216f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk2_1_b.scsp
+    document: {fileID: 4900000, guid: 0461b21fa337ce34abc3d37f96062390, type: 3}
+    atlas: {fileID: 4900000, guid: f5b43f1c1de174841aebe770a736d2d4, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_1_b.sct
+    pages:
+    - {fileID: 2800000, guid: ae0f8f93674188748922a9cfa1d13162, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_1_b2_1.scsp
+    document: {fileID: 4900000, guid: 1614f3eacfc16054bb1f6cbf549331a6, type: 3}
+    atlas: {fileID: 4900000, guid: 2acd6fcd66b2b4144b245f0dc1dcbbad, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_1_b2_1.sct
+    pages:
+    - {fileID: 2800000, guid: be3e2c1f792009b44b844b6d2e5dbc4d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_1_b2_2.scsp
+    document: {fileID: 4900000, guid: a17b43999623b244ba0af72758cc3634, type: 3}
+    atlas: {fileID: 4900000, guid: 04b07de18a2863d4caecf146497605a6, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_1_b2_2.sct
+    pages:
+    - {fileID: 2800000, guid: 85b1b8916a79eab47b40712f49703d13, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_1_b3.scsp
+    document: {fileID: 4900000, guid: 3acb656c7da363644a360a760e1263b5, type: 3}
+    atlas: {fileID: 4900000, guid: 0a9618e5e2153b044afc04dff6846092, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_1_b3.sct
+    pages:
+    - {fileID: 2800000, guid: f6fd754fbd65bc949910aa99a2f38cca, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_1_f.scsp
+    document: {fileID: 4900000, guid: 43791b2be46c2d549a3912056ab30093, type: 3}
+    atlas: {fileID: 4900000, guid: 2f91d42e214460d46a6c6f18503677a1, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 74a3e1677d51ec94697cef6874882bee, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_1_f2.scsp
+    document: {fileID: 4900000, guid: 5fe70eba8545ac540a487f6c69562e2b, type: 3}
+    atlas: {fileID: 4900000, guid: dc1b4c2ae1ec6f04a82bd5f451b68fc4, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_1_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 7437a61fbf673fe4bb9c9832a82833ac, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_2.cfx
+    document: {fileID: 4900000, guid: 6ab3a98b936870b4f8ac1c7073f856d7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk2_2_f.scsp
+    document: {fileID: 4900000, guid: 5f2b363a2866ece4fa7e81b1da177812, type: 3}
+    atlas: {fileID: 4900000, guid: 24cebe4a007a32e4da0f2df2155a3a46, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 05dccbbf65fa05343ab8bb51d9213556, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_2_f2.scsp
+    document: {fileID: 4900000, guid: 6abe4905dd1c43b4c958cd5702898f9b, type: 3}
+    atlas: {fileID: 4900000, guid: e425188a0c3c92146904dc2484583116, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_2_f2.sct
+    pages:
+    - {fileID: 2800000, guid: f0b7762a0d4e77b408a99a9b6fe3b851, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_2_floor.scsp
+    document: {fileID: 4900000, guid: b62d02aa811fdbd4a95578501acddf4a, type: 3}
+    atlas: {fileID: 4900000, guid: 149d31ea9312de846a8d226cee8c3a67, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_2_floor.sct
+    pages:
+    - {fileID: 2800000, guid: ad35802afae02184aba9d620a0978022, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_2_self.scsp
+    document: {fileID: 4900000, guid: f3edbd3843c75624abcbe5ea747414d2, type: 3}
+    atlas: {fileID: 4900000, guid: 0ef9f65c70beebc429ac720e9c6f6c5b, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_2_self.sct
+    pages:
+    - {fileID: 2800000, guid: 2a557a9b50fb4b643b2b664d77f34509, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_2_shadow2.scsp
+    document: {fileID: 4900000, guid: 006a2179223fc324ca54cde640012359, type: 3}
+    atlas: {fileID: 4900000, guid: a9d5b88bcd0ad7746aae0b27bd40eebb, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_2_shadow2.sct
+    pages:
+    - {fileID: 2800000, guid: 6f2094c612df3cc4c9253f16e35c1ec4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_2_shadow_self.scsp
+    document: {fileID: 4900000, guid: 9a1297bf5ad4b764a989239f95fb0a26, type: 3}
+    atlas: {fileID: 4900000, guid: e016dfb896693f749a390d115e7629be, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_2_shadow_self.sct
+    pages:
+    - {fileID: 2800000, guid: 0342c58f66298fb4aab1ae3135e2e384, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk2_final.cfx
+    document: {fileID: 4900000, guid: d529f0f1fc94bff4cac119a322ee04b5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk2_final.scsp
+    document: {fileID: 4900000, guid: 670e84fac4983944697288cea16c3067, type: 3}
+    atlas: {fileID: 4900000, guid: 943b31cba7f78884c9901bf1caf6c0ca, type: 3}
+    pageNames:
+    - jenua_skeff_sk2_final.sct
+    pages:
+    - {fileID: 2800000, guid: ca0640f02b1ef5240a86ff36279fa74d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_1.cfx
+    document: {fileID: 4900000, guid: ad6e4fc996d05bf45add76f10b8ad70b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk3_2.cfx
+    document: {fileID: 4900000, guid: d6f35e31bfd4c054fbdd06b1f17d3517, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk3_final.cfx
+    document: {fileID: 4900000, guid: 68bf2fdc2544ba643acde78a148d6175, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk3_final.scsp
+    document: {fileID: 4900000, guid: c835d38fce40b484aa966a0dcf25e7ca, type: 3}
+    atlas: {fileID: 4900000, guid: 8150d0b36a16af3459870fc16a5acd91, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_final.sct
+    pages:
+    - {fileID: 2800000, guid: 483e92932505b0249911b1f9f34c5ab1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_final_particle.particle
+    document: {fileID: 4900000, guid: 14f94fd0b36495147b1597632ddcbf18, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/jenua_skeff_sk3_p1_b.scsp
+    document: {fileID: 4900000, guid: b5c395b264e66804ba32694cc3371143, type: 3}
+    atlas: {fileID: 4900000, guid: 2501b17364179a24e9e50f5c804aeeeb, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p1_b.sct
+    pages:
+    - {fileID: 2800000, guid: 6d54f8afeab572e409b1f38ecdc524e3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p1_f.scsp
+    document: {fileID: 4900000, guid: e56d2481ed0699e4b81b4ef456add98d, type: 3}
+    atlas: {fileID: 4900000, guid: 4bcded35b54a5a943824a2b0835ada4d, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 7b0e21eedaaddd54398e92d0cde294c6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p2_b.scsp
+    document: {fileID: 4900000, guid: 4b6a89389648573489c24f5609f8c0a9, type: 3}
+    atlas: {fileID: 4900000, guid: 3f029f98dc315914c9844c67db9efe30, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p2_b.sct
+    pages:
+    - {fileID: 2800000, guid: 2c9f2f91097c92f4bbb756fd944a7a92, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p2_f.scsp
+    document: {fileID: 4900000, guid: 18c5c952ccc60eb42a8268d2b47abdbe, type: 3}
+    atlas: {fileID: 4900000, guid: 3fe63f23ce903b64e9610c1e9c908a84, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 5fffd4a8f5e679b46ac7539946e1df48, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p2_f_2_01.scsp
+    document: {fileID: 4900000, guid: 4eddd7966b15f924ea9d3ad79cb5e6c1, type: 3}
+    atlas: {fileID: 4900000, guid: c9ed3ba36cd914d419bdd4aaa51724fc, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p2_f_2_01.sct
+    pages:
+    - {fileID: 2800000, guid: d0980b86cfc887d4791e642f3249faf9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p2_f_2_02.scsp
+    document: {fileID: 4900000, guid: 0464fc129e5bd7643880506bf1238071, type: 3}
+    atlas: {fileID: 4900000, guid: 8335bfea0e3fea04d98e771baca43947, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p2_f_2_02.sct
+    pages:
+    - {fileID: 2800000, guid: aa6c7e136805fb84289487976a180bfe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p2_illu.scsp
+    document: {fileID: 4900000, guid: a5cbfcc2c5aad02408e0faed4c3b1c21, type: 3}
+    atlas: {fileID: 4900000, guid: 27788f037d4ad69489709d298bd8d26a, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p2_illu.sct
+    pages:
+    - {fileID: 2800000, guid: a9b1f015dabf0c64e8f513b56ebe5156, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p3_b.scsp
+    document: {fileID: 4900000, guid: 699da7b0ea9fbd542ad327c47edfb63d, type: 3}
+    atlas: {fileID: 4900000, guid: 2e12bee5859d53e4e8706e156f4605fb, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p3_b.sct
+    pages:
+    - {fileID: 2800000, guid: 1d05b4520588dd547818620941011890, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/jenua_skeff_sk3_p3_f.scsp
+    document: {fileID: 4900000, guid: 07b3f9791b4d90b49a5e551eda390249, type: 3}
+    atlas: {fileID: 4900000, guid: 65b4beca4b4ac294b86f4f8b550dba65, type: 3}
+    pageNames:
+    - jenua_skeff_sk3_p3_f.sct
+    pages:
+    - {fileID: 2800000, guid: 58e3ae429f466904faf616d8fe2b6541, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/jenua.timeline
+    document: {fileID: 4900000, guid: 0a0625a7da5b64d42bdeb501e0df49b8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/fire_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 158a4a7cf4757a849b63c2ae11510560, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/soft_smoke.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 96d266d83741bcd44a68f2e31e71231a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/jenua_node_sk2_1_self.scsp
+    document: {fileID: 4900000, guid: 061bea467664f214fa2a886199e54203, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/jenua_node_sk3_self_3_1.scsp
+    document: {fileID: 4900000, guid: 7823636d53190cf40aa5e6549953cab4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/jenua_node_sk3_self_3_2.scsp
+    document: {fileID: 4900000, guid: 76308a5a55ceef7459cb28d3340e9f78, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 64128c61811b503ebf6e3c768ff49fce, type: 3}
+  - {fileID: 21300000, guid: 09b52dc0b4e55d3ebebb029ae08eaa9c, type: 3}
+  - {fileID: 21300000, guid: fefae208bff051808f64ada82e604046, type: 3}
+  - {fileID: 21300000, guid: 34ca6a8744545e5483d00ca8e1d9f028, type: 3}
+  - {fileID: 21300000, guid: 0e8432db030c50febdcc177573af5e91, type: 3}

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Tools" / "CharacterAssets"))
-import import_characters as importer
+import ImportCharacters as importer
 
 
 class JapaneseProgrammerAliasesTests(unittest.TestCase):

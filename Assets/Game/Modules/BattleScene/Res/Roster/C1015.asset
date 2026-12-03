@@ -1,0 +1,466 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1015
+  m_EditorClassIdentifier:
+  heroId: c1015
+  label: "巴尔＆塞尚"
+  skin: default
+  model:
+    source: characterlab/source/model/baal_sezan.scsp
+    document: {fileID: 4900000, guid: a7180da1f1550014fae78c36c5c5e268, type: 3}
+    atlas: {fileID: 4900000, guid: f21d1fb22d7b74f4b8ba6b1d6aacbd3d, type: 3}
+    pageNames:
+    - baal_sezan.sct
+    pages:
+    - {fileID: 2800000, guid: 5a35f85f37557ed4f86bdc2d3673e8cc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 9efb3cbcbe870bc49831839dd59712a2, type: 3}
+  - {fileID: 4900000, guid: d81023038d7fd774db33fbcf4bf5927d, type: 3}
+  - {fileID: 4900000, guid: b2e3e7832eacec843a123c12ad1557cd, type: 3}
+  skillAssets:
+  - source: camera/baalcezanne_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 10b1f26d043c6b049af35145247a354f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/baalcezanne_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 4d53a862710a9de449771c8681d646eb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/baalcezanne_skill3_cm.scsp
+    document: {fileID: 4900000, guid: b7cdd108ad1cd58438ae42e5b8b029ac, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1015_3.webp
+    document: {fileID: 4900000, guid: e8677a392fef7c54db9cb782c7977614, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: bac0f790d3d881b4096cc5be57db8eef, type: 3}
+    - {fileID: 2800000, guid: 554a92dbe27f7604aa1adf95b42161d9, type: 3}
+    - {fileID: 2800000, guid: 8292b7237194d83428c6750e56b552cb, type: 3}
+    - {fileID: 2800000, guid: 6802641c0a601574aade03aff2033c0a, type: 3}
+    - {fileID: 2800000, guid: 5d3177da67f49624484238397bb5b895, type: 3}
+    - {fileID: 2800000, guid: e9593c892208d2f4299fbc463d11a41e, type: 3}
+    - {fileID: 2800000, guid: 18e1e38b405164c4c8bc4e8bc512b186, type: 3}
+    - {fileID: 2800000, guid: e89b1e9a3e973614186fd1f93d7b9b60, type: 3}
+    - {fileID: 2800000, guid: 6250a06c66fc9e74b89c3f3869f4dc9e, type: 3}
+    - {fileID: 2800000, guid: 4e97ef18949ca5345a92f2c7662e5e47, type: 3}
+    - {fileID: 2800000, guid: 042e4ebc879cf0f44a53e365f0736e9f, type: 3}
+    - {fileID: 2800000, guid: 48ef2467a3dc1c44c91dcc27590774d5, type: 3}
+    - {fileID: 2800000, guid: f34f71c38e2753541b6d798256581f61, type: 3}
+    - {fileID: 2800000, guid: 21d640af0f4f1a24ca9fea70b2b05600, type: 3}
+    - {fileID: 2800000, guid: 5594f980d65106f4781b589c9ba6e436, type: 3}
+    - {fileID: 2800000, guid: 562c002dc0d48114caaf1db162d76c7e, type: 3}
+    - {fileID: 2800000, guid: 68371ae81a4f4d4488935180f2961858, type: 3}
+    - {fileID: 2800000, guid: b74ecee7eb3810c43a081f7f6d98a2b2, type: 3}
+    - {fileID: 2800000, guid: 2b824a0be5632564a8275c62ef784a9c, type: 3}
+    - {fileID: 2800000, guid: 2d049b4d1a0538447af52797b7ba4a49, type: 3}
+    - {fileID: 2800000, guid: f1ec6597455a34e43a2a702a01ff6ac0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baal_sezan_eff_casting.cfx
+    document: {fileID: 4900000, guid: f726c8103c2eadd40ba4d5399078676a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baal_sezan_eff_casting.scsp
+    document: {fileID: 4900000, guid: bc7826f317342d341a5edc5ca32d287d, type: 3}
+    atlas: {fileID: 4900000, guid: 78d64bd9ad7f5c14aaf91a163147752c, type: 3}
+    pageNames:
+    - baal_sezan_eff_casting.sct
+    pages:
+    - {fileID: 2800000, guid: e2e5eeb301a641a4abebf90690db47ee, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baal_sezan_eff_casting2.cfx
+    document: {fileID: 4900000, guid: c25795fd8b7055d4faf9ca651a327534, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baal_sezan_eff_casting3.cfx
+    document: {fileID: 4900000, guid: a967f59cde256eb44a114024072cacff, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baal_sezan_eff_casting3.scsp
+    document: {fileID: 4900000, guid: 49703bc14e47f62458612d551f93fead, type: 3}
+    atlas: {fileID: 4900000, guid: 319278fb59bd4c344aa6470a8004c2b9, type: 3}
+    pageNames:
+    - baal_sezan_eff_casting3.sct
+    pages:
+    - {fileID: 2800000, guid: 00a0bfdef8874674eb2677f26b21c062, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baal_sezan_eff_casting3_b.cfx
+    document: {fileID: 4900000, guid: 0c181431ec48cd645903a972658aedfe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baal_sezan_eff_casting3_b.scsp
+    document: {fileID: 4900000, guid: b7a2a979ed3164541b72b722d7f18eb5, type: 3}
+    atlas: {fileID: 4900000, guid: 603e737f4d9994d41b6839bbfeaa7408, type: 3}
+    pageNames:
+    - baal_sezan_eff_casting3_b.sct
+    pages:
+    - {fileID: 2800000, guid: edd5551b4f8c55c4cae64188682e2658, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baal_sezan_eff_casting3_b2.scsp
+    document: {fileID: 4900000, guid: 6ba75349e3ff7e14ea7afbb12cb387b1, type: 3}
+    atlas: {fileID: 4900000, guid: da894e55f1c1f5b45ba7c39cb580c918, type: 3}
+    pageNames:
+    - baal_sezan_eff_casting3_b2.sct
+    pages:
+    - {fileID: 2800000, guid: f008a25c2927cb7458843e1538312c0f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baal_sezan_eff_casting_b.cfx
+    document: {fileID: 4900000, guid: e4939fcc239725b4692fca5cc8d8b191, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baal_sezan_eff_casting_b.scsp
+    document: {fileID: 4900000, guid: b401c1d8ff5e78442b05a5087b6570fe, type: 3}
+    atlas: {fileID: 4900000, guid: 670bdb7fc43f1114b9babdcb543c221b, type: 3}
+    pageNames:
+    - baal_sezan_eff_casting_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7b632e95db0025648846efef1122e66f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baal_sezan_eff_casting_b2.scsp
+    document: {fileID: 4900000, guid: 1e5abdcc28c9eda4292038b029f6636e, type: 3}
+    atlas: {fileID: 4900000, guid: 57f24964ff81aac4c8685e5b988d7177, type: 3}
+    pageNames:
+    - baal_sezan_eff_casting_b2.sct
+    pages:
+    - {fileID: 2800000, guid: fd7f9f2cd174ade4bb213c35f2a17ed1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baalcezanne_skill1.cfx
+    document: {fileID: 4900000, guid: 194f7eda0ac732c49ac72a96d9531bf3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baalcezanne_skill1.scsp
+    document: {fileID: 4900000, guid: 1f1dcca1369ad1843a41663dd360197b, type: 3}
+    atlas: {fileID: 4900000, guid: 645874aa6961aea498cbe579346fca34, type: 3}
+    pageNames:
+    - baalcezanne_skill1.sct
+    pages:
+    - {fileID: 2800000, guid: b1fbc76641d7bae408f293aa94b086df, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baalcezanne_skill2.cfx
+    document: {fileID: 4900000, guid: 1a1721b78d178bc469777efbdb1f907b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baalcezanne_skill2_b.scsp
+    document: {fileID: 4900000, guid: 60ea0700c2efda54a84cbf6a7a6b77f6, type: 3}
+    atlas: {fileID: 4900000, guid: 3ab9250cef33fe34e913f45827a33562, type: 3}
+    pageNames:
+    - baalcezanne_skill2_b.sct
+    pages:
+    - {fileID: 2800000, guid: a09941eaea143ed48a2b2c97db775b2f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baalcezanne_skill2_f.scsp
+    document: {fileID: 4900000, guid: 1f283fd8d9c2e9843bb17895f01583f6, type: 3}
+    atlas: {fileID: 4900000, guid: 9053d2f64871e5445adc8aa650af86ea, type: 3}
+    pageNames:
+    - baalcezanne_skill2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 86b8991e752aa494eaa3d6188f3f7bf2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baalcezanne_skill3_b.cfx
+    document: {fileID: 4900000, guid: cc6f06d1f70e26146b16486692344331, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baalcezanne_skill3_b.scsp
+    document: {fileID: 4900000, guid: a5d88801cd3077e4687721e517cd8991, type: 3}
+    atlas: {fileID: 4900000, guid: 343b20865c41edc40b70f248fcdc87b6, type: 3}
+    pageNames:
+    - baalcezanne_skill3_b.sct
+    pages:
+    - {fileID: 2800000, guid: 6ae8f515cbc0adf4dae5207716c4435c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baalcezanne_skill3_burst1.particle
+    document: {fileID: 4900000, guid: 32064323aa4ff814aa2cabfa08888f16, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baalcezanne_skill3_end.particle
+    document: {fileID: 4900000, guid: 2f29495658f38e245b0202fa58ad3610, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baalcezanne_skill3_f.scsp
+    document: {fileID: 4900000, guid: d444562a86ddece4082f02ddfc9c4f2d, type: 3}
+    atlas: {fileID: 4900000, guid: e20adbf220c04034a8c4f96f75034490, type: 3}
+    pageNames:
+    - baalcezanne_skill3_f.sct
+    pages:
+    - {fileID: 2800000, guid: 59eb2ac44db27d54a9a7875ab0de3717, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baalcezanne_skill3_ground.cfx
+    document: {fileID: 4900000, guid: b2774f8f7d0c24e46baea6a6a7e45433, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baalcezanne_skill3_ground.scsp
+    document: {fileID: 4900000, guid: 98e263000f74908418a183dfd26a58fe, type: 3}
+    atlas: {fileID: 4900000, guid: 2c39c9b7bd1c3ec41a816b6e5c53e8d7, type: 3}
+    pageNames:
+    - baalcezanne_skill3_ground.sct
+    pages:
+    - {fileID: 2800000, guid: 83e9515d79070be4aa2833c4be36b671, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lightningspark_01.particle
+    document: {fileID: 4900000, guid: 08019146ede2f684b9c85d743a3f30d9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lightningspark_02.particle
+    document: {fileID: 4900000, guid: dcbc2b604434f164e914ad5109a3de37, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/rose_01.particle
+    document: {fileID: 4900000, guid: 55585929b2013f74a89034267a71e5fb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/rose_02.particle
+    document: {fileID: 4900000, guid: bd31aa1ec86a93e4b887703b35439226, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/rose_7.particle
+    document: {fileID: 4900000, guid: d00ae2faf602eba4aab8abd6580fa92a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/rose_casting.particle
+    document: {fileID: 4900000, guid: 848ca20d8288b4346b34be38a36200f8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/rose_casting_2.particle
+    document: {fileID: 4900000, guid: b746f3409a3f44f4789a173b3ab99adc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/baal_sezan.timeline
+    document: {fileID: 4900000, guid: c8bd58704ad0465409c1df86864c3334, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/rose_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ca5f7f6fecb2891478765d1a1d1bdd48, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/rose_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 57bcd24f6df7db047aff5fa1aeb4d600, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 6d3029522cbd551d973fde5730926378, type: 3}
+  - {fileID: 21300000, guid: d115882bdfb05dd7b1edbf41ca1defcf, type: 3}
+  - {fileID: 21300000, guid: de88ebd8a7245bfbadf61d1210754c61, type: 3}
+  - {fileID: 21300000, guid: 3f5b71ef5d5059c5bbcc558a73bd5104, type: 3}
+  - {fileID: 21300000, guid: e1ab9ba896ab53ffa75cf53830eab883, type: 3}

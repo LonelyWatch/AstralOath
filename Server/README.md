@@ -209,3 +209,7 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 真实战斗必须使用与部署BattleReplay:PresentationArchiveId一致的X-Astral-Presentation请求头；该值由客户端启动签名身份注入。房间创建时冻结ID，加入/选禁/真实战斗推进在锁内验证；爬塔重试不把旧attempt改标新版本。旧版本409要求重开，未配置503，离房和历史只读保持可用。没有修改既有037/038的结构或校验。
 
 2026-12-02实际验证：只在独立battle_record_<guid>库应用38份迁移与执行SQL；新准入运行先红后绿，完整.NET/SQL761通过、0失败、0跳过，证据.artifacts/battle-record-review/FullAdmission.trx/.log。此结果不代表主库已迁移、Player已打包分发或原生历史资源已验收。
+
+## 国际服缺失英雄首批十人接入
+
+新增041HeroReleaseGrowth，按固定源给本批十人追加强化费用及觉醒配置。召唤白名单新增十人，四星普通/月光分别4.5%/0.5%，比例来自原版游戏内概率页。独立测试库验收不修改当前玩家库。见[接入记录](../Docs/Delivery/HeroReleaseBatch1.md)。

@@ -1,0 +1,34 @@
+
+karin_m_skeff_sk3_1.sct
+size: 504,473
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 302
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_flare_line
+  rotate: false
+  xy: 264, 242
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1
+light_flare_rainbow
+  rotate: false
+  xy: 2, 2
+  size: 260, 298
+  orig: 260, 298
+  offset: 0, 0
+  index: -1
+star_light2
+  rotate: false
+  xy: 264, 2
+  size: 238, 238
+  orig: 238, 238
+  offset: 0, 0
+  index: -1

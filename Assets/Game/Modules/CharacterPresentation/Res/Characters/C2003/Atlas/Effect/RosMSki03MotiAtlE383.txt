@@ -1,0 +1,97 @@
+
+rose_m_skill_03_motion.sct
+size: 644,508
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_sphear_g
+  rotate: false
+  xy: 479, 149
+  size: 119, 119
+  orig: 119, 119
+  offset: 0, 0
+  index: -1
+circle_scan
+  rotate: false
+  xy: 2, 2
+  size: 304, 304
+  orig: 304, 304
+  offset: 0, 0
+  index: -1
+di_wind_2_1
+  rotate: false
+  xy: 2, 308
+  size: 372, 170
+  orig: 372, 170
+  offset: 0, 0
+  index: -1
+di_wind_2_2
+  rotate: true
+  xy: 308, 2
+  size: 284, 169
+  orig: 284, 169
+  offset: 0, 0
+  index: -1
+di_wind_2_3
+  rotate: false
+  xy: 479, 2
+  size: 154, 145
+  orig: 154, 145
+  offset: 0, 0
+  index: -1
+di_wind_2_4
+  rotate: false
+  xy: 530, 270
+  size: 96, 115
+  orig: 96, 115
+  offset: 0, 0
+  index: -1
+di_wind_2_5
+  rotate: true
+  xy: 568, 387
+  size: 96, 74
+  orig: 96, 74
+  offset: 0, 0
+  index: -1
+di_wind_3_3
+  rotate: true
+  xy: 600, 149
+  size: 82, 38
+  orig: 82, 38
+  offset: 0, 0
+  index: -1
+di_wind_3_4
+  rotate: false
+  xy: 376, 442
+  size: 46, 36
+  orig: 46, 36
+  offset: 0, 0
+  index: -1
+di_wind_3_5
+  rotate: true
+  xy: 530, 387
+  size: 27, 29
+  orig: 27, 29
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 376, 288
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 480
+  size: 380, 26
+  orig: 380, 26
+  offset: 0, 0
+  index: -1
+sword_glow
+  rotate: true
+  xy: 424, 442
+  size: 50, 142
+  orig: 50, 142
+  offset: 0, 0
+  index: -1

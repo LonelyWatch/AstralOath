@@ -1,0 +1,28 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "silk_m_sk3eff_target_b",
+      "z": "-1",
+      "format": "spine"
+    },
+    {
+      "source": "silk_m_sk3eff_target_f",
+      "z": "1",
+      "format": "spine"
+    },
+    {
+      "source": "silk_m_bluepati1",
+      "y": "200",
+      "delay": "3330",
+      "format": "particle"
+    },
+    {
+      "source": "silk_m_bluepati2",
+      "y": "200",
+      "delay": "3330",
+      "format": "particle",
+      "lifeTime": "1200"
+    }
+  ]
+}

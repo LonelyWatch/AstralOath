@@ -1,0 +1,391 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1021
+  m_EditorClassIdentifier:
+  heroId: c1021
+  label: "汀果"
+  skin: default
+  model:
+    source: characterlab/source/model/dinggo.scsp
+    document: {fileID: 4900000, guid: 236e29a863548de44844375bd273d7c9, type: 3}
+    atlas: {fileID: 4900000, guid: 64114806f808e5a4498c11956bf48be8, type: 3}
+    pageNames:
+    - dinggo.sct
+    pages:
+    - {fileID: 2800000, guid: 4de95605cc375b6498745d76cb85cd59, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 102a3feb39a8cdf45aa831dc03f32a36, type: 3}
+  - {fileID: 4900000, guid: 48d2ba3bbbbeb74468e9ef0394d44cb2, type: 3}
+  - {fileID: 4900000, guid: 06cc259057b40864e84f3e6e5f3de12d, type: 3}
+  skillAssets:
+  - source: camera/dinggo_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 4571b72e7b6a5634c95ae6d56fad0193, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dingo_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 03d05f4ef0f4a7448bd949b9c34eed5c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dingo_cm_sk3.scsp
+    document: {fileID: 4900000, guid: b61d009c93a77db4cb0d5dee8870c9a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1021_3.webp
+    document: {fileID: 4900000, guid: d42ec481970e60c449d2a07718271010, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: bbd6e3b4d0bda6b4c90f2d7712e8a728, type: 3}
+    - {fileID: 2800000, guid: d47dadf6a8372a748b3506c6f8d79098, type: 3}
+    - {fileID: 2800000, guid: 19ab377712f308f42aa369bae07c9131, type: 3}
+    - {fileID: 2800000, guid: 28a5dbd31d7945b48bb546872e9eeb7d, type: 3}
+    - {fileID: 2800000, guid: 750a83606945b3c4993efa660b911241, type: 3}
+    - {fileID: 2800000, guid: 0dc164512778006409053dfa67227afd, type: 3}
+    - {fileID: 2800000, guid: 060b3f21201c3034a971ee8883bd35d0, type: 3}
+    - {fileID: 2800000, guid: ca1d5c90652ce9045ba3bbbafd04b7d3, type: 3}
+    - {fileID: 2800000, guid: 00f89fb9a88157c4484dbd4ae2f2a0ed, type: 3}
+    - {fileID: 2800000, guid: c25cee4adea268a46ae400d604fc7947, type: 3}
+    - {fileID: 2800000, guid: 449431df8165f7e46a90f96fe6de663e, type: 3}
+    - {fileID: 2800000, guid: 2b5530d9f25da014faa7566b36c202c5, type: 3}
+    - {fileID: 2800000, guid: 447cad4a162c26b46ae61ebf3f4d4e45, type: 3}
+    - {fileID: 2800000, guid: a8b036fda1ee4374e87cd07e2b15acfa, type: 3}
+    - {fileID: 2800000, guid: 3d9beba4e4c8d7c4fb17f4681b608b0d, type: 3}
+    - {fileID: 2800000, guid: fd170775f8208064f8874086b0f0a566, type: 3}
+    - {fileID: 2800000, guid: 61dd42e6c32ff5149a970f2957f6ec2e, type: 3}
+    - {fileID: 2800000, guid: 6910b97cc5e27cf4cba2552ad8f1a3a9, type: 3}
+    - {fileID: 2800000, guid: a81367d172e21804ab4a25958029d163, type: 3}
+    - {fileID: 2800000, guid: a01362efbc31ed244ba27407948d1c56, type: 3}
+    - {fileID: 2800000, guid: e25e1053d784bd44b89ee857c661e7f8, type: 3}
+    - {fileID: 2800000, guid: 287775e78b958f5479984c2854b861e9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/blazepati.particle
+    document: {fileID: 4900000, guid: 677a7b53ddf13d24482a9c4904410aee, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_eff_battleready.scsp
+    document: {fileID: 4900000, guid: 75f1d9062e74d724d94a3e6b6b7e0ce4, type: 3}
+    atlas: {fileID: 4900000, guid: 7242cd541d9600c489bbbd9222673c38, type: 3}
+    pageNames:
+    - dingo_eff_battleready.sct
+    pages:
+    - {fileID: 2800000, guid: b2f6a653844621f4686d4e481bdcd89f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_br.cfx
+    document: {fileID: 4900000, guid: 00301d96392c58a41b3aaeb5978e4914, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_eff_sk2_exp.cfx
+    document: {fileID: 4900000, guid: d679b1de2533c204cb3abe1a8541c6be, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_eff_sk2_exp_b.scsp
+    document: {fileID: 4900000, guid: b204ad416d977714b884cc361a8b7ad3, type: 3}
+    atlas: {fileID: 4900000, guid: b313be4d063b13248a0fe79cd7c2603d, type: 3}
+    pageNames:
+    - dingo_eff_sk2_exp_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7105a9cd9a55d2341b1141ffe5e9943d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk2_exp_f.scsp
+    document: {fileID: 4900000, guid: 056aa74f69d746e429083790eb3fe64d, type: 3}
+    atlas: {fileID: 4900000, guid: 5bec1aaa95eac3b40b7fbeafd4c9209d, type: 3}
+    pageNames:
+    - dingo_eff_sk2_exp_f.sct
+    pages:
+    - {fileID: 2800000, guid: 2288122a9eda7544ab58038c13a4149b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk2_self.cfx
+    document: {fileID: 4900000, guid: f212809b4ed0f9e448c0874b0f948795, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_eff_sk2_self.scsp
+    document: {fileID: 4900000, guid: b9f219cc43090fb48b85a88f99620e19, type: 3}
+    atlas: {fileID: 4900000, guid: 2fb2cb6c4eff70d4e8877581a179e1af, type: 3}
+    pageNames:
+    - dingo_eff_sk2_self.sct
+    pages:
+    - {fileID: 2800000, guid: 03e2e28f822ddda4e945f58284d2b4b9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk3.cfx
+    document: {fileID: 4900000, guid: 76eb7e2195e5202479097738b934cdfb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_eff_sk3_p1_b.scsp
+    document: {fileID: 4900000, guid: 6554f60576bab8d4ebf3df8ed4a0e1e5, type: 3}
+    atlas: {fileID: 4900000, guid: ffe944a8aff058245b36779e3a3c88f5, type: 3}
+    pageNames:
+    - dingo_eff_sk3_p1_b.sct
+    pages:
+    - {fileID: 2800000, guid: 151ce6ff05afcf44cb8de4fd04cd5b7c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk3_p1_f.scsp
+    document: {fileID: 4900000, guid: bcb91aa57b30f564a91bad225669e296, type: 3}
+    atlas: {fileID: 4900000, guid: 37ee285cf9fd4ba49b7bb8a88f914fc6, type: 3}
+    pageNames:
+    - dingo_eff_sk3_p1_f.sct
+    pages:
+    - {fileID: 2800000, guid: d308d2b0741360940b8624bb48f65301, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk3_p2.scsp
+    document: {fileID: 4900000, guid: bc4d312e09ef28340b3277183ea87431, type: 3}
+    atlas: {fileID: 4900000, guid: adec18159b5b5ff4390d731ae4f8a29f, type: 3}
+    pageNames:
+    - dingo_eff_sk3_p2.sct
+    pages:
+    - {fileID: 2800000, guid: 94fa1209e2826c544a14f599a793dabd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk3_p3.scsp
+    document: {fileID: 4900000, guid: f25f8099b34dd7c48a4ea7d1efbb11d8, type: 3}
+    atlas: {fileID: 4900000, guid: 486cc2edc3cfe2b4188552580ace3a04, type: 3}
+    pageNames:
+    - dingo_eff_sk3_p3.sct
+    pages:
+    - {fileID: 2800000, guid: f00bd87f2c5c1b347a4034e8a5eff1d9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dingo_eff_sk3_target.cfx
+    document: {fileID: 4900000, guid: 5a895aae28c146241be5eafd49aa9816, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_eff_sparkling.cfx
+    document: {fileID: 4900000, guid: d3ec6c678533adc4f80d8ab2ff72db4e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_sk2_pati.particle
+    document: {fileID: 4900000, guid: daf5002cce18c5e45b3b5af5752b68fb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_sk3_target_pati1.particle
+    document: {fileID: 4900000, guid: 6046df796d9a33544945341ae3c30bba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dingo_sk3_target_pati2.particle
+    document: {fileID: 4900000, guid: a69e95b6b6f81ca4c940756cb938b5e6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sparkling_entire.particle
+    document: {fileID: 4900000, guid: d3f9bb34b5bf6a2488e22a8ac59a3c35, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/whiteout.scsp
+    document: {fileID: 4900000, guid: 12f68e1886fc3a74b800076b82a46e8d, type: 3}
+    atlas: {fileID: 4900000, guid: 3269627acad00fc40858a3de01b6cdfc, type: 3}
+    pageNames:
+    - whiteout.sct
+    pages:
+    - {fileID: 2800000, guid: 347e208746b5101479bdb48087e7283e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/dinggo.timeline
+    document: {fileID: 4900000, guid: a2aca7bf70672c542b37a0daddcd9b67, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 6fcfa1517a455174a782de6c2b2ae11b, type: 3}
+  - {fileID: 21300000, guid: 07a999fc944f5413b592f14120b4773b, type: 3}
+  - {fileID: 21300000, guid: f760fe062df755eda6d5c2f166136ca2, type: 3}
+  - {fileID: 21300000, guid: 282d129bb1a05fb9a929b7d65fe184b6, type: 3}
+  - {fileID: 21300000, guid: c109ca7f1d6952e08e81df7d08065a03, type: 3}

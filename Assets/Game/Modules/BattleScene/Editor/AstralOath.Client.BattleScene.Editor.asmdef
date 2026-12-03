@@ -6,6 +6,7 @@
     "AstralOath.Client.Core",
     "AstralOath.Client.BattleScene",
     "AstralOath.Client.Common",
+    "YooAsset.Editor",
     "UnityEngine.UI",
     "Unity.TextMeshPro"
   ],

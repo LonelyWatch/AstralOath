@@ -1,0 +1,316 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1049
+  m_EditorClassIdentifier:
+  heroId: c1049
+  label: "克萝爱"
+  skin: default
+  model:
+    source: characterlab/source/model/chloe.scsp
+    document: {fileID: 4900000, guid: 62a2bf57ea109f343a82d13796a99a2e, type: 3}
+    atlas: {fileID: 4900000, guid: 3da8e9a49b77de24a897d8b5ed7f31f3, type: 3}
+    pageNames:
+    - chloe.sct
+    pages:
+    - {fileID: 2800000, guid: 5dd078a21833d6d4f8e796bca574b152, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 5ed5f79e2d55ce8499b86b225356acf6, type: 3}
+  - {fileID: 4900000, guid: db95727bbb15d0d4189f19d34a0d2f8f, type: 3}
+  - {fileID: 4900000, guid: 25f842c81a6ebc44ea464fc73f11cf08, type: 3}
+  skillAssets:
+  - source: camera/chloe_camera_sk1.scsp
+    document: {fileID: 4900000, guid: 035a29ee3ae03d94e8127ccae660653f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/chloe_camera_sk2.scsp
+    document: {fileID: 4900000, guid: ac21ad9e9bfdad54581fd56c29be6a11, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/chloe_camera_sk3_1.scsp
+    document: {fileID: 4900000, guid: 26d019006d2e15540bea7215d9c49c54, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/chloe_camera_sk3_3.scsp
+    document: {fileID: 4900000, guid: 6fead4feef856ac48a442288d20f121f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1049_3_1.webp
+    document: {fileID: 4900000, guid: 9cad5518935987c42a28ab1535ff0d6c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: b4e54ec2ced45b64a97779441bb6c388, type: 3}
+    - {fileID: 2800000, guid: 42f1f0a5b4046bb4c9430cd05d1f48ad, type: 3}
+    - {fileID: 2800000, guid: e6d38cfc456e5254ba9c1c44f6279f13, type: 3}
+    - {fileID: 2800000, guid: 81a7c6ef27efe5e4a98f2a568c389720, type: 3}
+    - {fileID: 2800000, guid: eb6a6f298d8ad5b4cb7dfe976697ff52, type: 3}
+    - {fileID: 2800000, guid: 1cd870e6de7228c4594df705618d0cda, type: 3}
+    - {fileID: 2800000, guid: 1950677287bc5f54e8e16b3c2e297a79, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c1049_3_2.webp
+    document: {fileID: 4900000, guid: 4aa3a411f94cb7a4abf0f4815b5d5caf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 83329a1b462700c4b93bc2c55a2f6081, type: 3}
+    - {fileID: 2800000, guid: 8ab92b7705d347b4e9b51bb48ab1f63f, type: 3}
+    - {fileID: 2800000, guid: 638e529054492944ba5afa0cb265881a, type: 3}
+    - {fileID: 2800000, guid: 008f48daaed16e749a5587ab5f2ff287, type: 3}
+    - {fileID: 2800000, guid: b4ef48cc97f48e6408e8afdca5479f14, type: 3}
+    - {fileID: 2800000, guid: 672d9289337427940b723a6d9611760c, type: 3}
+    - {fileID: 2800000, guid: 38c2a7feba901d3479462221b8403b9c, type: 3}
+    - {fileID: 2800000, guid: bac88db9c439c5d408d4de30b1f13b59, type: 3}
+    - {fileID: 2800000, guid: a6d7be8bd254f734b93e7b26ac46997a, type: 3}
+    - {fileID: 2800000, guid: 537b5987351e380468097765b5a1bb37, type: 3}
+    - {fileID: 2800000, guid: 6e47b03be17ae2f40816d300bad84427, type: 3}
+    - {fileID: 2800000, guid: d5393bf3b14e40f43beee8578a8ada9a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_eff_sk1_b.scsp
+    document: {fileID: 4900000, guid: 81e5d4c6e6db1a343bd6678b0609ac1f, type: 3}
+    atlas: {fileID: 4900000, guid: fee80561f4e449048951c08ccc7334ed, type: 3}
+    pageNames:
+    - chloe_eff_sk1_b.sct
+    pages:
+    - {fileID: 2800000, guid: 0a105aa86566b364fbc5ca092d27b379, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk1_f.scsp
+    document: {fileID: 4900000, guid: 086f07424dffdff44bd59b10ca3cc594, type: 3}
+    atlas: {fileID: 4900000, guid: 375b205fa8180db41a214773861d0c20, type: 3}
+    pageNames:
+    - chloe_eff_sk1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 29897617d132cb04f81eb9ee54ae7341, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk2_b.scsp
+    document: {fileID: 4900000, guid: dcdfede9171af3641b9005c5e7a1adcf, type: 3}
+    atlas: {fileID: 4900000, guid: 42e5bbda35eea544ca86180e05537b71, type: 3}
+    pageNames:
+    - chloe_eff_sk2_b.sct
+    pages:
+    - {fileID: 2800000, guid: ac1b9983db690e74782012d363b66479, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk2_f.scsp
+    document: {fileID: 4900000, guid: 8ae57b29333fabb4e8098ef289035884, type: 3}
+    atlas: {fileID: 4900000, guid: ced3abad257403e41a3d3721dd028f0e, type: 3}
+    pageNames:
+    - chloe_eff_sk2_f.sct
+    pages:
+    - {fileID: 2800000, guid: f26afefd39114d345a7375ca46a036d2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk3_1_b.scsp
+    document: {fileID: 4900000, guid: 616dad643feb41b4185513bc5fbdb1bd, type: 3}
+    atlas: {fileID: 4900000, guid: 2594e388aaadf10459baac5a59474883, type: 3}
+    pageNames:
+    - chloe_eff_sk3_1_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7c8788a75a4f1ad40be0cd4ee81c5930, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk3_1_f.scsp
+    document: {fileID: 4900000, guid: e5f1fb9b71c0bff47a64ebed2708f1d8, type: 3}
+    atlas: {fileID: 4900000, guid: 0bf27489b47133446ad0dda94dc9c334, type: 3}
+    pageNames:
+    - chloe_eff_sk3_1_f.sct
+    pages:
+    - {fileID: 2800000, guid: f6561c0056fc09d4082f3b12a0980891, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk3_2.scsp
+    document: {fileID: 4900000, guid: e304955ebc40ea84299dcaf0004ce6ae, type: 3}
+    atlas: {fileID: 4900000, guid: a7377af0cab7a43488a39f90f4d9db16, type: 3}
+    pageNames:
+    - chloe_eff_sk3_2.sct
+    pages:
+    - {fileID: 2800000, guid: 7405f7d443790b840ae883d764fec88a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk3_3_b.scsp
+    document: {fileID: 4900000, guid: 741c731479c9e184bb3fcd9b3b19eef0, type: 3}
+    atlas: {fileID: 4900000, guid: 01b55d1301340a749b20dc8221aa79db, type: 3}
+    pageNames:
+    - chloe_eff_sk3_3_b.sct
+    pages:
+    - {fileID: 2800000, guid: 5953acb62650d5d428ee04a6f7fd57c5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_eff_sk3_3_f.scsp
+    document: {fileID: 4900000, guid: 6e45359259390424bb3c74d011d73c04, type: 3}
+    atlas: {fileID: 4900000, guid: 3e865d69db1d9c5458d49a59ab4e335d, type: 3}
+    pageNames:
+    - chloe_eff_sk3_3_f.sct
+    pages:
+    - {fileID: 2800000, guid: 6d4d64f11f4c6434f9020e4318c9078f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_sk1_eff.cfx
+    document: {fileID: 4900000, guid: 15a2dd768f7c56149996ecff471fcaf8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_sk2_eff.cfx
+    document: {fileID: 4900000, guid: 868b21a7cca5711408ef6108083597ed, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_sk2_eff_b.cfx
+    document: {fileID: 4900000, guid: 0b7a403f7001cb043a62125d5ecfaf5c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_sk3_bg.cfx
+    document: {fileID: 4900000, guid: 20a842522bbc5f847b061b8e15396817, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_sk3_bg.scsp
+    document: {fileID: 4900000, guid: 0af0016e3a11b174a8b355bb59ae5604, type: 3}
+    atlas: {fileID: 4900000, guid: bb638d4750581bb49be8ba9e8726d44f, type: 3}
+    pageNames:
+    - chloe_sk3_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 493373ba2eb631a48bd4deeb3fec7caf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/chloe_sk3_eff1.cfx
+    document: {fileID: 4900000, guid: a56ddca5a34931249802382134d01c97, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_sk3_eff2.cfx
+    document: {fileID: 4900000, guid: 2e9bcf5e34a0f3a45a19168848820242, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/chloe_sk3_eff3.cfx
+    document: {fileID: 4900000, guid: 7343691f6d89d294fae353d58c2e20ef, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: bae7a60f170e5756ae4a70bbd686828c, type: 3}
+  - {fileID: 21300000, guid: cba15e39467e5b9eacd8ce4863359d81, type: 3}
+  - {fileID: 21300000, guid: 9663d7da9e6258099d7f64fa9ad60c67, type: 3}
+  - {fileID: 21300000, guid: ea80cd1dcd3b5876ab593ac189e7743b, type: 3}
+  - {fileID: 21300000, guid: b6c60b0e8c5757338a21214adad9413e, type: 3}

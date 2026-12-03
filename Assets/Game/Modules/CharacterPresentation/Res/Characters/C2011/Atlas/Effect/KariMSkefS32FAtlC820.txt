@@ -1,0 +1,55 @@
+
+karin_m_skeff_sk3_2_ff.sct
+size: 431,249
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg&filter/white
+  rotate: false
+  xy: 349, 225
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 242, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shockwave_3_1
+  rotate: true
+  xy: 242, 173
+  size: 69, 105
+  orig: 69, 105
+  offset: 0, 0
+  index: -1
+shockwave_3_5
+  rotate: false
+  xy: 389, 173
+  size: 40, 49
+  orig: 40, 49
+  offset: 0, 0
+  index: -1
+shockwave_3_6
+  rotate: false
+  xy: 349, 173
+  size: 38, 50
+  orig: 38, 50
+  offset: 0, 0
+  index: -1
+shockwave_3_7
+  rotate: true
+  xy: 389, 224
+  size: 23, 27
+  orig: 23, 27
+  offset: 0, 0
+  index: -1
+star_light2
+  rotate: false
+  xy: 2, 2
+  size: 238, 238
+  orig: 238, 238
+  offset: 0, 0
+  index: -1

@@ -2,7 +2,7 @@ import json, tempfile, unittest, sys
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"Tools"/"CharacterAssets"))
-import import_characters as importer
+import ImportCharacters as importer
 
 class ImportBoundaryTests(unittest.TestCase):
     def test_four_base_ults_play_the_cut_at_the_body_marker(self):
@@ -14,8 +14,8 @@ class ImportBoundaryTests(unittest.TestCase):
             with self.subTest(hero=hero):
                 root = project / importer.RES / "Characters" / hero
                 graph_id = importer.primary_graphs(hero)[3]
-                graph = json.loads((root / "Configs/stagept" / (graph_id + ".graph.json")).read_text("utf-8"))
-                skeleton = json.loads((root / "Animations/model" / (model + ".spine.json")).read_text("utf-8"))
+                graph = json.loads(importer._name_paths.read_path(root / "Configs/stagept" / (graph_id + ".graph.json")).read_text("utf-8"))
+                skeleton = json.loads(importer._name_paths.read_path(root / "Animations/model" / (model + ".spine.json")).read_text("utf-8"))
                 events = skeleton["animations"]["skill3"]["events"]
                 self.assertAlmostEqual(next(e["time"] for e in events if e["name"] == "cutin"), expected_time, places=4)
                 additions = graph.get("additions", {})
@@ -26,17 +26,17 @@ class ImportBoundaryTests(unittest.TestCase):
                 clip = "sk_" + hero + "_3"
                 self.assertEqual(nodes[1]["args"], clip)
                 self.assertIn("cut/fhd/" + clip + ".webp", [a["source"] for a in graph["assets"]])
-                movie = json.loads((root / "Effects/cut/fhd" / (clip + ".cutin.json")).read_text("utf-8"))
+                movie = json.loads(importer._name_paths.read_path(root / "Effects/cut/fhd" / (clip + ".cutin.json")).read_text("utf-8"))
                 self.assertGreater(len(movie["frames"]), 1)
                 for index, frame in enumerate(movie["frames"]):
                     self.assertGreater(frame["durationSeconds"], 0)
-                    self.assertTrue((root / "Effects/cut/fhd" / (clip + "_frames") / f"{index:04}.png").is_file())
+                    self.assertTrue(importer._name_paths.read_path(root / "Effects/cut/fhd" / (clip + "_frames") / f"{index:04}.png").is_file())
 
     def test_character_allowlist_rejects_expansion(self):
         with self.assertRaises(ValueError): importer.select_characters(["c9999"])
         self.assertEqual(len(importer.select_characters(["c1001"])),1)
     def test_base_roster_uses_exact_graph_roots_in_id_order(self):
-        self.assertEqual(list(importer.CHARACTERS), [f"c{i}" for i in (*range(1001, 1025), *range(1027, 1041), 1042, 1043, 1044, *range(1046, 1051), 1053, 1054, 1055, 1060, 1062, 1065, 1066, 1067, *range(1069, 1075), 1076, *range(1079, 1084), *range(1085, 1089))])
+        self.assertEqual(list(importer.CHARACTERS), [f"c{i}" for i in (*range(1001, 1025), *range(1027, 1041), 1042, 1043, 1044, *range(1046, 1051), 1053, 1054, 1055, 1060, 1062, 1065, 1066, 1067, *range(1069, 1075), 1076, *range(1079, 1084), *range(1085, 1089), 2003, 2004, 2005, 2006, 2007, 2008, 2011, 2012, 2013, 2022)])
         self.assertEqual(importer.skill_ids("c1007"), [f"c_wilderd_skill_{i:02}" for i in range(1, 4)])
         self.assertEqual(importer.skill_ids("c1009")[-1], "c_charlotte_skill_03_05")
         self.assertEqual(importer.skill_ids("c1010"), [f"c_jerato_skill_{i:02}" for i in range(1, 4)])

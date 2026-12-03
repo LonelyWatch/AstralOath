@@ -1,0 +1,97 @@
+
+corvus_m_sk3eff_hit.sct
+size: 344,458
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_wave_1_1
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 2, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 173, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ken_hit_1
+  rotate: false
+  xy: 173, 344
+  size: 40, 107
+  orig: 40, 107
+  offset: 0, 0
+  index: -1
+ken_hit_2
+  rotate: false
+  xy: 2, 344
+  size: 111, 112
+  orig: 111, 112
+  offset: 0, 0
+  index: -1
+ken_hit_3
+  rotate: false
+  xy: 257, 344
+  size: 84, 32
+  orig: 84, 32
+  offset: 0, 0
+  index: -1
+ken_hit_4
+  rotate: false
+  xy: 269, 413
+  size: 31, 34
+  orig: 31, 34
+  offset: 0, 0
+  index: -1
+ken_hit_5
+  rotate: false
+  xy: 115, 427
+  size: 40, 20
+  orig: 40, 20
+  offset: 0, 0
+  index: -1
+ken_hit_r_2
+  rotate: true
+  xy: 215, 344
+  size: 79, 40
+  orig: 79, 40
+  offset: 0, 0
+  index: -1
+ken_hit_r_3
+  rotate: true
+  xy: 257, 378
+  size: 33, 72
+  orig: 33, 72
+  offset: 0, 0
+  index: -1
+ken_hit_r_4
+  rotate: true
+  xy: 115, 344
+  size: 81, 56
+  orig: 81, 56
+  offset: 0, 0
+  index: -1
+ken_hit_r_5
+  rotate: false
+  xy: 215, 425
+  size: 52, 31
+  orig: 52, 31
+  offset: 0, 0
+  index: -1

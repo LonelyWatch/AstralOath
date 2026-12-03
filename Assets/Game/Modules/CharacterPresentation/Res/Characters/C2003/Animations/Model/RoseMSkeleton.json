@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/rose_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/rose_m.atlas",
+  "pages": [
+    {
+      "name": "rose_m.sct",
+      "address": "characterlab/source/model/rose_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}
