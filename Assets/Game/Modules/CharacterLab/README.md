@@ -81,3 +81,8 @@ CFX 的 scale/rotate 等字段包含 "~" 范围时，当前不会推测抽样分
 ## 第二批十人实验室接入
 
 实验室目录扩为90人，本批编号81–90与旧80记录保持。真实两段Spine CFX、pending分段时钟和STG STOP/取消生命周期有专项回归；单clip loop和第二attached particle的完整语义仍未据此验收。最终相关EditMode62/62通过，技能直接源图播放与实际控制器命令分别记账；音频NOSOUND不是人工试听。
+
+
+## 2026-12-04 第三批十人接入（Rules20）
+
+普通形态由90扩为100人。首五人按原表使用fire/ice/wind/light/dark战斗skin；已有meta/GUID保留。主技能栏仍三槽，内部追击与保留的被动取证图不变成可手动选择的主动技能。 采用、提交和发布状态及完整证据见[第三批记录](../../../../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。

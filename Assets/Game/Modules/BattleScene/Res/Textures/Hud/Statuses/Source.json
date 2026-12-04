@@ -273,6 +273,11 @@
       "group": "Buff",
       "asset": "SticIllusionAura.png",
       "hideTurns": true
+    },
+    {
+      "kind": "Escort",
+      "group": "Buff",
+      "asset": "SticGuard.png"
     }
   ],
   "files": [
@@ -593,6 +598,12 @@
       "asset": "SticIllusionAura.png",
       "sourceSha256": "3cc9a210c5a03d4d7cf87f16b4e0338c3df4eaca876e0c653878ad8e64bdbc04",
       "assetSha256": "dc663d41bd472145e3f337c7dbb02c15bcc47d6929211a80aad0121fd3dfdcfa"
+    },
+    {
+      "source": "原始资源/buff/stic_guard.png",
+      "asset": "SticGuard.png",
+      "sourceSha256": "65e95cad6eabb962a5dcc7d5841e6a7ce97f6d60dd5083fe0a5a7dbc7ce4eaab",
+      "assetSha256": "f851f9ee1618a1507e8bd16af17d5e48eb95b629096923b36f065ea742fe722f"
     },
     {
       "source": "原始资源/img/itxt_num0.png",

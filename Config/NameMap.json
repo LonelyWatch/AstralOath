@@ -53959,6 +53959,1950 @@
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c2050_l.png",
       "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2050L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/camera/onehanded_a_sk7cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Camera/OnehandAS7CSkeleA688.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/camera/onehanded_a_sk7cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Camera/OnehandedASk7CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/effect/onehanded_add_eff_sk4.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Effect/OnehandAES4SkeleAEDA.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/effect/onehanded_add_eff_sk4.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Effect/OnehandeAdES4Spi8DFF.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/effect/onehanded_b_fire_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Effect/OnehandBFiESkeleAB75.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/effect/onehanded_b_fire_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Effect/OnehandeBFirESpi3365.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/model/onehanded_fire.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Model/OnehandeFiSkeletD7F0.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/model/onehanded_fire.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Model/OnehandedFireSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/portrait/c3001.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Portrait/C3001Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Animations/portrait/c3001.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Animations/Portrait/C3001Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/effect/onehanded_add_eff_sk4.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Effect/OnehandeAdES4AtlCB61.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/effect/onehanded_b_fire_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Effect/OnehandeBFirEAtl1747.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/model/onehanded_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Model/OnehandedFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Atlas/portrait/c3001.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Atlas/Portrait/C3001Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Configs/stagept/c_onehanded_fire_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Configs/Stagept/COnehandFiSk01GrBE34.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Configs/stagept/c_onehanded_fire_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Configs/Stagept/COnehandFiSk03Gr55BB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Effects/effect/onehanded_add_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Effects/Effect/OnehandeAdSki04C7544.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Effects/effect/onehanded_b_fire_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Effects/Effect/OnehandBFiSki02C8F76.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Effects/effect/onehanded_b_fire_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Effects/Effect/OnehandBFiSki04CFFB6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures/effect/onehanded_add_eff_sk4.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures/Effect/OnehandedAddEffSk4.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures/model/onehanded_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures/Model/OnehandedFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3001/Textures/portrait/c3001.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Textures/Portrait/C3001.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/camera/onehanded_a_sk4cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Camera/OnehandAS4CSkele6572.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/camera/onehanded_a_sk4cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Camera/OnehandedASk4CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/effect/onehanded_b_ice_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Effect/OnehandBIESkelet39BC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/effect/onehanded_b_ice_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Effect/OnehandeBIcEfSpiF4F1.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/model/onehanded_ice.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Model/OnehandedIceSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/model/onehanded_ice.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Model/OnehandedIceSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/portrait/c3002.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Portrait/C3002Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Animations/portrait/c3002.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Animations/Portrait/C3002Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas/effect/onehanded_b_ice_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas/Effect/OnehandeBIcEfAtlEE6D.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas/model/onehanded_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas/Model/OnehandedIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Atlas/portrait/c3002.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Atlas/Portrait/C3002Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Configs/stagept/c_onehanded_ice_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Configs/Stagept/COnehandISki01Gr9CF9.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Configs/stagept/c_onehanded_ice_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Configs/Stagept/COnehandISki02Gr600E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Configs/stagept/c_onehanded_ice_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Configs/Stagept/COnehandISki03Gr619A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Effects/effect/onehanded_b_water_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Effects/Effect/OnehandBWatSk01C0174.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Effects/effect/onehanded_b_water_skill_03.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Effects/Effect/OnehandBWatSk03C1D33.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Effects/effect/onehanded_b_water_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Effects/Effect/OnehandBWatSk04C3D3C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Textures/model/onehanded_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Textures/Model/OnehandedIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3002/Textures/portrait/c3002.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Textures/Portrait/C3002.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/camera/onehanded_a_sk6cm_s.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Camera/OnehanAS6CSSkele25AA.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/camera/onehanded_a_sk6cm_s.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Camera/OnehandeAS6CSSpi2D04.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/effect/onehanded_a_dark_sk5.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Effect/OnehandADS5SkeleA5C0.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/effect/onehanded_a_dark_sk5.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Effect/OnehandeADaS5Spi1CA8.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/effect/onehanded_a_wind_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Effect/OnehandAWiESkele430B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/effect/onehanded_a_wind_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Effect/OnehandeAWinESpiC25F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/model/onehanded_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Model/OnehandeWiSkeletD12E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/model/onehanded_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Model/OnehandedWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/portrait/c3003.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Portrait/C3003Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Animations/portrait/c3003.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Animations/Portrait/C3003Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/effect/onehanded_a_dark_sk5.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Effect/OnehandeADaS5Atl9FE5.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/effect/onehanded_a_wind_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Effect/OnehandeAWinEAtlC0AB.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/model/onehanded_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Model/OnehandedWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Atlas/portrait/c3003.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Atlas/Portrait/C3003Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Configs/stagept/c_onehanded_wind_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Configs/Stagept/COnehandWiSk01GrB8F6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Configs/stagept/c_onehanded_wind_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Configs/Stagept/COnehandWiSk03GrEAFB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Effects/effect/blue_wide_pati.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Effects/Effect/BlueWidePatiParticle.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Effects/effect/onehanded_a_wind_skill_06.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Effects/Effect/OnehandAWiSki06C7851.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Effects/effect/onehanded_eff_skill_05.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Effects/Effect/OnehandeEfSki05C6322.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures/effect/onehanded_a_dark_sk5.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures/Effect/OnehandedADarkSk5.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures/model/onehanded_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures/Model/OnehandedWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3003/Textures/portrait/c3003.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Textures/Portrait/C3003.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/camera/onehanded_a_sk6cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Camera/OnehandAS6CSkele8B5D.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/camera/onehanded_a_sk6cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Camera/OnehandedASk6CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/effect/onehanded_a_light_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Effect/OnehandALiESkele7786.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/effect/onehanded_a_light_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Effect/OnehandeALigESpi2E08.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/model/onehanded_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Model/OnehandLigSkelet1DF7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/model/onehanded_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Model/OnehandedLightSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/portrait/c3004.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Portrait/C3004Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Animations/portrait/c3004.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Animations/Portrait/C3004Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas/effect/onehanded_a_light_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas/Effect/OnehandeALigEAtl929B.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas/model/onehanded_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas/Model/OnehandedLightAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Atlas/portrait/c3004.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Atlas/Portrait/C3004Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Configs/stagept/c_onehanded_light_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Configs/Stagept/COnehandLiSk01Gr98FC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Configs/stagept/c_onehanded_light_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Configs/Stagept/COnehandLiSk02Gr652F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Effects/effect/onehanded_a_light_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Effects/Effect/OnehandALigSk01CD3EB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Effects/effect/onehanded_a_light_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Effects/Effect/OnehandALigSk02CD18A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Effects/effect/onehanded_a_light_skill_06.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Effects/Effect/OnehandALigSk06C8A89.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Textures/model/onehanded_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Textures/Model/OnehandedLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3004/Textures/portrait/c3004.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Textures/Portrait/C3004.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/camera/onehanded_a_sk2cm_s.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Camera/OnehanAS2CSSkele6D5A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/camera/onehanded_a_sk2cm_s.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Camera/OnehandeAS2CSSpi8052.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/effect/onehanded_a_dark_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Effect/OnehandADaESkele898A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/effect/onehanded_a_dark_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Effect/OnehandeADarESpi1823.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/effect/onehanded_add_eff_sk2.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Effect/OnehandAES2Skele9BB3.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/effect/onehanded_add_eff_sk2.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Effect/OnehandeAdES2Spi4F83.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/model/onehanded_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Model/OnehandeDaSkeletEBE7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/model/onehanded_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Model/OnehandedDarkSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/portrait/c3005.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Portrait/C3005Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Animations/portrait/c3005.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Animations/Portrait/C3005Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/effect/onehanded_a_dark_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Effect/OnehandeADarEAtl7A1A.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/effect/onehanded_add_eff_sk2.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Effect/OnehandeAdES2AtlF4C4.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/model/onehanded_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Model/OnehandedDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Atlas/portrait/c3005.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Atlas/Portrait/C3005Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Configs/stagept/c_onehanded_dark_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Configs/Stagept/COnehandDaSk01Gr8148.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Configs/stagept/c_onehanded_dark_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Configs/Stagept/COnehandDaSk02GrC2C4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect/dust_cla_2.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect/DustCla2Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect/onehanded_a_dark_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect/OnehandADaSki01C1ABE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect/onehanded_a_dark_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect/OnehandADaSki02C63C7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect/onehanded_a_dark_skill_03.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect/OnehandADaSki03CB3D4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect/onehanded_a_dark_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect/OnehandADaSki04CB953.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Effects/effect/onehanded_add_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Effects/Effect/OnehandeAdSki02CC4EA.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures/effect/onehanded_add_eff_sk2.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures/Effect/OnehandedAddEffSk2.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures/model/onehanded_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures/Model/OnehandedDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3005/Textures/portrait/c3005.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Textures/Portrait/C3005.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/camera/twohanded_fire_sk1cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Camera/TwohandFS1CSkele4086.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/camera/twohanded_fire_sk1cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Camera/TwohandeFiS1CSpiEF71.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/model/doublesword_fire.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Model/DoubleswoFiSkele6B56.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/model/doublesword_fire.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Model/DoubleswordFireSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/portrait/c3011.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Portrait/C3011Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Animations/portrait/c3011.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Animations/Portrait/C3011Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Atlas/model/doublesword_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Atlas/Model/DoubleswordFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Atlas/portrait/c3011.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Atlas/Portrait/C3011Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Configs/model/doublesword_fire.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Configs/Model/DoubleswoFiTimelFD71.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Configs/stagept/c_doublesword_fire_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Configs/Stagept/CDoubleswFSk01Gr5DE6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Configs/stagept/c_doublesword_fire_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Configs/Stagept/CDoubleswFSk02GrCF53.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Effects/effect/twohanded_fire_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Effects/Effect/TwohandeFiSki01C16DF.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Textures/model/doublesword_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Textures/Model/DoubleswordFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3011/Textures/portrait/c3011.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Textures/Portrait/C3011.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/camera/twohanded_fire_sk3cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Camera/TwohandFS3CSkeleAFC7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/camera/twohanded_fire_sk3cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Camera/TwohandeFiS3CSpi7A6C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/camera/twohanded_ice_sk2cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Camera/TwohandIS2CSkele0071.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/camera/twohanded_ice_sk2cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Camera/TwohandeIcS2CSpi893B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/model/doublesword_ice.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Model/DoubleswoISkelet71DA.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/model/doublesword_ice.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Model/DoubleswordIceSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/portrait/c3012.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Portrait/C3012Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Animations/portrait/c3012.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Animations/Portrait/C3012Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Atlas/model/doublesword_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Atlas/Model/DoubleswordIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Atlas/portrait/c3012.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Atlas/Portrait/C3012Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs/model/doublesword_ice.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs/Model/DoubleswoITimeli6C74.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs/stagept/c_doublesword_ice_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs/Stagept/CDoubleswISk01Gr92DE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs/stagept/c_doublesword_ice_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs/Stagept/CDoubleswISk02GrC73E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Configs/stagept/c_doublesword_ice_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Configs/Stagept/CDoubleswISk03GrD8B4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Effects/effect/twohanded_ice_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Effects/Effect/TwohandeIcSki02C71E5.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Textures/model/doublesword_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Textures/Model/DoubleswordIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3012/Textures/portrait/c3012.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Textures/Portrait/C3012.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations/model/doublesword_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations/Model/DoubleswoWiSkele8337.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations/model/doublesword_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations/Model/DoubleswordWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations/portrait/c3013.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations/Portrait/C3013Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Animations/portrait/c3013.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Animations/Portrait/C3013Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Atlas/model/doublesword_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Atlas/Model/DoubleswordWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Atlas/portrait/c3013.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Atlas/Portrait/C3013Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs/model/doublesword_wind.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs/Model/DoubleswoWiTimelDB73.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs/stagept/c_doublesword_wind_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs/Stagept/CDoubleswWSk01Gr2FE6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs/stagept/c_doublesword_wind_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs/Stagept/CDoubleswWSk02GrEAAC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Configs/stagept/c_doublesword_wind_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Configs/Stagept/CDoubleswWSk03Gr96DB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Effects/effect/twohanded_wind_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Effects/Effect/TwohandeWiSki01C7F1E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Textures/model/doublesword_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Textures/Model/DoubleswordWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3013/Textures/portrait/c3013.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Textures/Portrait/C3013.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/camera/twohanded_light_sk1cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Camera/TwohanLiS1CSkeleDBA5.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/camera/twohanded_light_sk1cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Camera/TwohandLigS1CSpi4B3F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/camera/twohanded_light_sk2cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Camera/TwohanLiS2CSkeleD8D8.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/camera/twohanded_light_sk2cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Camera/TwohandLigS2CSpi9F57.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/effect/twohanded_sk2.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Effect/TwohandedSk2Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/effect/twohanded_sk2.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Effect/TwohandedSk2Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/model/doublesword_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Model/DoubleswoLiSkeleEC39.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/model/doublesword_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Model/DoublesworLigSpi83F6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/portrait/c3014.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Portrait/C3014Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Animations/portrait/c3014.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Animations/Portrait/C3014Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas/effect/twohanded_sk2.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas/Effect/TwohandedSk2Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas/model/doublesword_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas/Model/DoublesworLigAtlAFE3.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Atlas/portrait/c3014.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Atlas/Portrait/C3014Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Configs/model/doublesword_light.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Configs/Model/DoubleswoLiTimelF907.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Configs/stagept/c_doublesword_light_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Configs/Stagept/CDoubleswLiSk01G2DF7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Configs/stagept/c_doublesword_light_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Configs/Stagept/CDoubleswLiSk02G2351.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Effects/effect/twohanded_light_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Effects/Effect/TwohandLigSki01C05F5.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Effects/effect/twohanded_light_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Effects/Effect/TwohandLigSki02C9DD5.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Textures/model/doublesword_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Textures/Model/DoubleswordLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3014/Textures/portrait/c3014.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Textures/Portrait/C3014.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations/model/doublesword_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations/Model/DoubleswoDaSkele746D.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations/model/doublesword_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations/Model/DoubleswordDarkSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations/portrait/c3015.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations/Portrait/C3015Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Animations/portrait/c3015.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Animations/Portrait/C3015Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Atlas/model/doublesword_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Atlas/Model/DoubleswordDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Atlas/portrait/c3015.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Atlas/Portrait/C3015Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs/model/doublesword_dark.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs/Model/DoubleswoDaTimelEBD5.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs/stagept/c_doublesword_dark_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs/Stagept/CDoubleswDSk01Gr0A35.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs/stagept/c_doublesword_dark_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs/Stagept/CDoubleswDSk02GrFC8F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Configs/stagept/c_doublesword_dark_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Configs/Stagept/CDoubleswDSk03Gr143C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Textures/model/doublesword_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Textures/Model/DoubleswordDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3015/Textures/portrait/c3015.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Textures/Portrait/C3015.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk1cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandAS1CSkeleC833.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk1cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandedASk1CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk2cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandAS2CSkeleEED2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk2cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandedASk2CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk3cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandAS3CSkeleC6E7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk3cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandedASk3CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk4cm_s.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehanAS4CSSkele7081.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/onehanded_a_sk4cm_s.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/OnehandeAS4CSSpi2DA6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/twohanded_ice_sk1cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/TwohandIS1CSkeleAC32.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/twohanded_ice_sk1cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/TwohandeIcS1CSpiBA69.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/twohanded_wind_sk3cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/TwohandWS3CSkele6B8B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/twohanded_wind_sk3cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/TwohandeWiS3CSpiF2DA.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/charge_03.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Charge03Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/charge_03.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Charge03Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/dust_cla_1_b.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/DustCla1BSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/dust_cla_1_b.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/DustCla1BSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/dust_cla_1_f.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/DustCla1FSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/dust_cla_1_f.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/DustCla1FSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/onehanded_add_eff_sk1.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/OnehandAES1SkeleD75D.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/onehanded_add_eff_sk1.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/OnehandeAdES1Spi9CF3.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/onehanded_add_sk3eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/OnehandAS3ESkeleE9D6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/onehanded_add_sk3eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/OnehandeAdS3ESpi9027.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_add_sk3.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandAS3SkeletDD5B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_add_sk3.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedAddSk3Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_addsk1.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandAdd1SkeleB75D.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_addsk1.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedAddsk1Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk1.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk1Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk1.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk1Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk3.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk3Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk3.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk3Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk4.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk4Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk4.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk4Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk5.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk5Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk5.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk5Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk6_1.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandS61SkeletFE56.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk6_1.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk61Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk6_2.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandS62SkeletCC2A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/twohanded_sk6_2.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/TwohandedSk62Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/charge_03.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Charge03Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/dust_cla_1_b.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/DustCla1BAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/dust_cla_1_f.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/DustCla1FAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/onehanded_a_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/OnehandedADarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/onehanded_add_eff_sk1.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/OnehandeAdES1AtlFFB5.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/onehanded_add_sk3eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/OnehandeAdS3EAtl390F.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/onehanded_b.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/OnehandedBAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_123.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Twohanded123Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_456.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Twohanded456Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_add_sk3.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedAddSk3Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_addsk1.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedAddsk1Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_sk1.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedSk1Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_sk3.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedSk3Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_sk4.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedSk4Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_sk5.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedSk5Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_sk6_1.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedSk61Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/twohanded_sk6_2.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/TwohandedSk62Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/cast_fire_01_pati.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/CasFir01PaParticD250.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/charge_03.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Charge03Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/dust_cla_1.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/DustCla1Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/onehanded_add_skill01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/OnehandeAdSki01C5A9A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/onehanded_add_skill03_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/OnehandASki0302C1D20.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/twohanded_add_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/TwohandeAdSki01C58E7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/twohanded_add_skill_03.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/TwohandeAdSki03C7401.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/twohanded_ice_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/TwohandeIcSki01C3EAE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/twohanded_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/TwohandedSkill04Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/twohanded_skill_05.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/TwohandedSkill05Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/twohanded_skill_06.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/TwohandedSkill06Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/yellow_splash.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/YellowSplashParticle.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/charge_03.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Charge03.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/onehanded_a_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/OnehandedADark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/onehanded_add_eff_sk1.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/OnehandedAddEffSk1.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/onehanded_add_sk3eff.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/OnehandedAddSk3Eff.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/onehanded_b.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/OnehandedB.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/twohanded_123.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Twohanded123.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/twohanded_456.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Twohanded456.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/twohanded_add_sk3.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/TwohandedAddSk3.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/twohanded_addsk1.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/TwohandedAddsk1.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/stic_guard.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticGuard.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3001_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3001S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3001_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3001Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3002_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3002S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3002_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3002Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3003_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3003S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3003_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3003Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3004_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3004S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3004_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3004Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3005_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3005S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3005_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3005Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3011_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3011S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3011_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3011Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3012_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3012S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3012_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3012Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3013_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3013S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3013_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3013Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3014_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3014S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3014_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3014Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3015_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3015S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3015_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3015Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0011F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0026_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0026F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0012F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0011I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0019I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0012I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0011W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0019W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0012W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0011L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0026_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0026L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0012L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0011D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0026_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0026D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0012D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0015F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0019F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0016F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0015I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0016I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0020_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0020I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0015W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0016W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0027_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0027W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0015L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0019L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0016L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0015D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0019D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0016D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3001_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3001L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3002_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3002L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3003_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3003L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3004_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3004L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3005_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3005L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3011_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3011L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3012_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3012L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3013_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3013L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3014_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3014L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3015_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3015L.png"
     }
   ],
   "SourceNames": [
@@ -89137,6 +91081,1282 @@
     {
       "Name": "C2050L",
       "Source": "c2050_l"
+    },
+    {
+      "Name": "BlueWidePatiParticle",
+      "Source": "blue_wide_pati.particle"
+    },
+    {
+      "Name": "C3001",
+      "Source": "c3001"
+    },
+    {
+      "Name": "C3001Atlas",
+      "Source": "c3001.atlas"
+    },
+    {
+      "Name": "C3001Skeleton",
+      "Source": "c3001.skeleton"
+    },
+    {
+      "Name": "C3001Spine",
+      "Source": "c3001.spine"
+    },
+    {
+      "Name": "C3002",
+      "Source": "c3002"
+    },
+    {
+      "Name": "C3002Atlas",
+      "Source": "c3002.atlas"
+    },
+    {
+      "Name": "C3002Skeleton",
+      "Source": "c3002.skeleton"
+    },
+    {
+      "Name": "C3002Spine",
+      "Source": "c3002.spine"
+    },
+    {
+      "Name": "C3003",
+      "Source": "c3003"
+    },
+    {
+      "Name": "C3003Atlas",
+      "Source": "c3003.atlas"
+    },
+    {
+      "Name": "C3003Skeleton",
+      "Source": "c3003.skeleton"
+    },
+    {
+      "Name": "C3003Spine",
+      "Source": "c3003.spine"
+    },
+    {
+      "Name": "C3004",
+      "Source": "c3004"
+    },
+    {
+      "Name": "C3004Atlas",
+      "Source": "c3004.atlas"
+    },
+    {
+      "Name": "C3004Skeleton",
+      "Source": "c3004.skeleton"
+    },
+    {
+      "Name": "C3004Spine",
+      "Source": "c3004.spine"
+    },
+    {
+      "Name": "C3005",
+      "Source": "c3005"
+    },
+    {
+      "Name": "C3005Atlas",
+      "Source": "c3005.atlas"
+    },
+    {
+      "Name": "C3005Skeleton",
+      "Source": "c3005.skeleton"
+    },
+    {
+      "Name": "C3005Spine",
+      "Source": "c3005.spine"
+    },
+    {
+      "Name": "C3011",
+      "Source": "c3011"
+    },
+    {
+      "Name": "C3011Atlas",
+      "Source": "c3011.atlas"
+    },
+    {
+      "Name": "C3011Skeleton",
+      "Source": "c3011.skeleton"
+    },
+    {
+      "Name": "C3011Spine",
+      "Source": "c3011.spine"
+    },
+    {
+      "Name": "C3012",
+      "Source": "c3012"
+    },
+    {
+      "Name": "C3012Atlas",
+      "Source": "c3012.atlas"
+    },
+    {
+      "Name": "C3012Skeleton",
+      "Source": "c3012.skeleton"
+    },
+    {
+      "Name": "C3012Spine",
+      "Source": "c3012.spine"
+    },
+    {
+      "Name": "C3013",
+      "Source": "c3013"
+    },
+    {
+      "Name": "C3013Atlas",
+      "Source": "c3013.atlas"
+    },
+    {
+      "Name": "C3013Skeleton",
+      "Source": "c3013.skeleton"
+    },
+    {
+      "Name": "C3013Spine",
+      "Source": "c3013.spine"
+    },
+    {
+      "Name": "C3014",
+      "Source": "c3014"
+    },
+    {
+      "Name": "C3014Atlas",
+      "Source": "c3014.atlas"
+    },
+    {
+      "Name": "C3014Skeleton",
+      "Source": "c3014.skeleton"
+    },
+    {
+      "Name": "C3014Spine",
+      "Source": "c3014.spine"
+    },
+    {
+      "Name": "C3015",
+      "Source": "c3015"
+    },
+    {
+      "Name": "C3015Atlas",
+      "Source": "c3015.atlas"
+    },
+    {
+      "Name": "C3015Skeleton",
+      "Source": "c3015.skeleton"
+    },
+    {
+      "Name": "C3015Spine",
+      "Source": "c3015.spine"
+    },
+    {
+      "Name": "CDoubleswDSk01Gr0A35",
+      "Source": "c_doublesword_dark_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswDSk02GrFC8F",
+      "Source": "c_doublesword_dark_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswDSk03Gr143C",
+      "Source": "c_doublesword_dark_skill_03.graph"
+    },
+    {
+      "Name": "CDoubleswFSk01Gr5DE6",
+      "Source": "c_doublesword_fire_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswFSk02GrCF53",
+      "Source": "c_doublesword_fire_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswISk01Gr92DE",
+      "Source": "c_doublesword_ice_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswISk02GrC73E",
+      "Source": "c_doublesword_ice_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswISk03GrD8B4",
+      "Source": "c_doublesword_ice_skill_03.graph"
+    },
+    {
+      "Name": "CDoubleswLiSk01G2DF7",
+      "Source": "c_doublesword_light_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswLiSk02G2351",
+      "Source": "c_doublesword_light_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswWSk01Gr2FE6",
+      "Source": "c_doublesword_wind_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswWSk02GrEAAC",
+      "Source": "c_doublesword_wind_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswWSk03Gr96DB",
+      "Source": "c_doublesword_wind_skill_03.graph"
+    },
+    {
+      "Name": "COnehandDaSk01Gr8148",
+      "Source": "c_onehanded_dark_skill_01.graph"
+    },
+    {
+      "Name": "COnehandDaSk02GrC2C4",
+      "Source": "c_onehanded_dark_skill_02.graph"
+    },
+    {
+      "Name": "COnehandFiSk01GrBE34",
+      "Source": "c_onehanded_fire_skill_01.graph"
+    },
+    {
+      "Name": "COnehandFiSk03Gr55BB",
+      "Source": "c_onehanded_fire_skill_03.graph"
+    },
+    {
+      "Name": "COnehandISki01Gr9CF9",
+      "Source": "c_onehanded_ice_skill_01.graph"
+    },
+    {
+      "Name": "COnehandISki02Gr600E",
+      "Source": "c_onehanded_ice_skill_02.graph"
+    },
+    {
+      "Name": "COnehandISki03Gr619A",
+      "Source": "c_onehanded_ice_skill_03.graph"
+    },
+    {
+      "Name": "COnehandLiSk01Gr98FC",
+      "Source": "c_onehanded_light_skill_01.graph"
+    },
+    {
+      "Name": "COnehandLiSk02Gr652F",
+      "Source": "c_onehanded_light_skill_02.graph"
+    },
+    {
+      "Name": "COnehandWiSk01GrB8F6",
+      "Source": "c_onehanded_wind_skill_01.graph"
+    },
+    {
+      "Name": "COnehandWiSk03GrEAFB",
+      "Source": "c_onehanded_wind_skill_03.graph"
+    },
+    {
+      "Name": "CasFir01PaParticD250",
+      "Source": "cast_fire_01_pati.particle"
+    },
+    {
+      "Name": "Charge03",
+      "Source": "charge_03"
+    },
+    {
+      "Name": "Charge03Atlas",
+      "Source": "charge_03.atlas"
+    },
+    {
+      "Name": "Charge03Cfx",
+      "Source": "charge_03.cfx"
+    },
+    {
+      "Name": "Charge03Skeleton",
+      "Source": "charge_03.skeleton"
+    },
+    {
+      "Name": "Charge03Spine",
+      "Source": "charge_03.spine"
+    },
+    {
+      "Name": "DoubleswordDark",
+      "Source": "doublesword_dark"
+    },
+    {
+      "Name": "DoubleswordDarkAtlas",
+      "Source": "doublesword_dark.atlas"
+    },
+    {
+      "Name": "DoubleswoDaSkele746D",
+      "Source": "doublesword_dark.skeleton"
+    },
+    {
+      "Name": "DoubleswordDarkSpine",
+      "Source": "doublesword_dark.spine"
+    },
+    {
+      "Name": "DoubleswoDaTimelEBD5",
+      "Source": "doublesword_dark.timeline"
+    },
+    {
+      "Name": "DoubleswordFire",
+      "Source": "doublesword_fire"
+    },
+    {
+      "Name": "DoubleswordFireAtlas",
+      "Source": "doublesword_fire.atlas"
+    },
+    {
+      "Name": "DoubleswoFiSkele6B56",
+      "Source": "doublesword_fire.skeleton"
+    },
+    {
+      "Name": "DoubleswordFireSpine",
+      "Source": "doublesword_fire.spine"
+    },
+    {
+      "Name": "DoubleswoFiTimelFD71",
+      "Source": "doublesword_fire.timeline"
+    },
+    {
+      "Name": "DoubleswordIce",
+      "Source": "doublesword_ice"
+    },
+    {
+      "Name": "DoubleswordIceAtlas",
+      "Source": "doublesword_ice.atlas"
+    },
+    {
+      "Name": "DoubleswoISkelet71DA",
+      "Source": "doublesword_ice.skeleton"
+    },
+    {
+      "Name": "DoubleswordIceSpine",
+      "Source": "doublesword_ice.spine"
+    },
+    {
+      "Name": "DoubleswoITimeli6C74",
+      "Source": "doublesword_ice.timeline"
+    },
+    {
+      "Name": "DoubleswordLight",
+      "Source": "doublesword_light"
+    },
+    {
+      "Name": "DoublesworLigAtlAFE3",
+      "Source": "doublesword_light.atlas"
+    },
+    {
+      "Name": "DoubleswoLiSkeleEC39",
+      "Source": "doublesword_light.skeleton"
+    },
+    {
+      "Name": "DoublesworLigSpi83F6",
+      "Source": "doublesword_light.spine"
+    },
+    {
+      "Name": "DoubleswoLiTimelF907",
+      "Source": "doublesword_light.timeline"
+    },
+    {
+      "Name": "DoubleswordWind",
+      "Source": "doublesword_wind"
+    },
+    {
+      "Name": "DoubleswordWindAtlas",
+      "Source": "doublesword_wind.atlas"
+    },
+    {
+      "Name": "DoubleswoWiSkele8337",
+      "Source": "doublesword_wind.skeleton"
+    },
+    {
+      "Name": "DoubleswordWindSpine",
+      "Source": "doublesword_wind.spine"
+    },
+    {
+      "Name": "DoubleswoWiTimelDB73",
+      "Source": "doublesword_wind.timeline"
+    },
+    {
+      "Name": "DustCla1Cfx",
+      "Source": "dust_cla_1.cfx"
+    },
+    {
+      "Name": "DustCla1BAtlas",
+      "Source": "dust_cla_1_b.atlas"
+    },
+    {
+      "Name": "DustCla1BSkeleton",
+      "Source": "dust_cla_1_b.skeleton"
+    },
+    {
+      "Name": "DustCla1BSpine",
+      "Source": "dust_cla_1_b.spine"
+    },
+    {
+      "Name": "DustCla1FAtlas",
+      "Source": "dust_cla_1_f.atlas"
+    },
+    {
+      "Name": "DustCla1FSkeleton",
+      "Source": "dust_cla_1_f.skeleton"
+    },
+    {
+      "Name": "DustCla1FSpine",
+      "Source": "dust_cla_1_f.spine"
+    },
+    {
+      "Name": "DustCla2Cfx",
+      "Source": "dust_cla_2.cfx"
+    },
+    {
+      "Name": "OnehandedADark",
+      "Source": "onehanded_a_dark"
+    },
+    {
+      "Name": "OnehandedADarkAtlas",
+      "Source": "onehanded_a_dark.atlas"
+    },
+    {
+      "Name": "OnehandeADarEAtl7A1A",
+      "Source": "onehanded_a_dark_eff.atlas"
+    },
+    {
+      "Name": "OnehandADaESkele898A",
+      "Source": "onehanded_a_dark_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeADarESpi1823",
+      "Source": "onehanded_a_dark_eff.spine"
+    },
+    {
+      "Name": "OnehandedADarkSk5",
+      "Source": "onehanded_a_dark_sk5"
+    },
+    {
+      "Name": "OnehandeADaS5Atl9FE5",
+      "Source": "onehanded_a_dark_sk5.atlas"
+    },
+    {
+      "Name": "OnehandADS5SkeleA5C0",
+      "Source": "onehanded_a_dark_sk5.skeleton"
+    },
+    {
+      "Name": "OnehandeADaS5Spi1CA8",
+      "Source": "onehanded_a_dark_sk5.spine"
+    },
+    {
+      "Name": "OnehandADaSki01C1ABE",
+      "Source": "onehanded_a_dark_skill_01.cfx"
+    },
+    {
+      "Name": "OnehandADaSki02C63C7",
+      "Source": "onehanded_a_dark_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandADaSki03CB3D4",
+      "Source": "onehanded_a_dark_skill_03.cfx"
+    },
+    {
+      "Name": "OnehandADaSki04CB953",
+      "Source": "onehanded_a_dark_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandeALigEAtl929B",
+      "Source": "onehanded_a_light_eff.atlas"
+    },
+    {
+      "Name": "OnehandALiESkele7786",
+      "Source": "onehanded_a_light_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeALigESpi2E08",
+      "Source": "onehanded_a_light_eff.spine"
+    },
+    {
+      "Name": "OnehandALigSk01CD3EB",
+      "Source": "onehanded_a_light_skill_01.cfx"
+    },
+    {
+      "Name": "OnehandALigSk02CD18A",
+      "Source": "onehanded_a_light_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandALigSk06C8A89",
+      "Source": "onehanded_a_light_skill_06.cfx"
+    },
+    {
+      "Name": "OnehandAS1CSkeleC833",
+      "Source": "onehanded_a_sk1cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk1CmSpine",
+      "Source": "onehanded_a_sk1cm.spine"
+    },
+    {
+      "Name": "OnehandAS2CSkeleEED2",
+      "Source": "onehanded_a_sk2cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk2CmSpine",
+      "Source": "onehanded_a_sk2cm.spine"
+    },
+    {
+      "Name": "OnehanAS2CSSkele6D5A",
+      "Source": "onehanded_a_sk2cm_s.skeleton"
+    },
+    {
+      "Name": "OnehandeAS2CSSpi8052",
+      "Source": "onehanded_a_sk2cm_s.spine"
+    },
+    {
+      "Name": "OnehandAS3CSkeleC6E7",
+      "Source": "onehanded_a_sk3cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk3CmSpine",
+      "Source": "onehanded_a_sk3cm.spine"
+    },
+    {
+      "Name": "OnehandAS4CSkele6572",
+      "Source": "onehanded_a_sk4cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk4CmSpine",
+      "Source": "onehanded_a_sk4cm.spine"
+    },
+    {
+      "Name": "OnehanAS4CSSkele7081",
+      "Source": "onehanded_a_sk4cm_s.skeleton"
+    },
+    {
+      "Name": "OnehandeAS4CSSpi2DA6",
+      "Source": "onehanded_a_sk4cm_s.spine"
+    },
+    {
+      "Name": "OnehandAS6CSkele8B5D",
+      "Source": "onehanded_a_sk6cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk6CmSpine",
+      "Source": "onehanded_a_sk6cm.spine"
+    },
+    {
+      "Name": "OnehanAS6CSSkele25AA",
+      "Source": "onehanded_a_sk6cm_s.skeleton"
+    },
+    {
+      "Name": "OnehandeAS6CSSpi2D04",
+      "Source": "onehanded_a_sk6cm_s.spine"
+    },
+    {
+      "Name": "OnehandAS7CSkeleA688",
+      "Source": "onehanded_a_sk7cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk7CmSpine",
+      "Source": "onehanded_a_sk7cm.spine"
+    },
+    {
+      "Name": "OnehandeAWinEAtlC0AB",
+      "Source": "onehanded_a_wind_eff.atlas"
+    },
+    {
+      "Name": "OnehandAWiESkele430B",
+      "Source": "onehanded_a_wind_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeAWinESpiC25F",
+      "Source": "onehanded_a_wind_eff.spine"
+    },
+    {
+      "Name": "OnehandAWiSki06C7851",
+      "Source": "onehanded_a_wind_skill_06.cfx"
+    },
+    {
+      "Name": "OnehandedAddEffSk1",
+      "Source": "onehanded_add_eff_sk1"
+    },
+    {
+      "Name": "OnehandeAdES1AtlFFB5",
+      "Source": "onehanded_add_eff_sk1.atlas"
+    },
+    {
+      "Name": "OnehandAES1SkeleD75D",
+      "Source": "onehanded_add_eff_sk1.skeleton"
+    },
+    {
+      "Name": "OnehandeAdES1Spi9CF3",
+      "Source": "onehanded_add_eff_sk1.spine"
+    },
+    {
+      "Name": "OnehandedAddEffSk2",
+      "Source": "onehanded_add_eff_sk2"
+    },
+    {
+      "Name": "OnehandeAdES2AtlF4C4",
+      "Source": "onehanded_add_eff_sk2.atlas"
+    },
+    {
+      "Name": "OnehandAES2Skele9BB3",
+      "Source": "onehanded_add_eff_sk2.skeleton"
+    },
+    {
+      "Name": "OnehandeAdES2Spi4F83",
+      "Source": "onehanded_add_eff_sk2.spine"
+    },
+    {
+      "Name": "OnehandedAddEffSk4",
+      "Source": "onehanded_add_eff_sk4"
+    },
+    {
+      "Name": "OnehandeAdES4AtlCB61",
+      "Source": "onehanded_add_eff_sk4.atlas"
+    },
+    {
+      "Name": "OnehandAES4SkeleAEDA",
+      "Source": "onehanded_add_eff_sk4.skeleton"
+    },
+    {
+      "Name": "OnehandeAdES4Spi8DFF",
+      "Source": "onehanded_add_eff_sk4.spine"
+    },
+    {
+      "Name": "OnehandedAddSk3Eff",
+      "Source": "onehanded_add_sk3eff"
+    },
+    {
+      "Name": "OnehandeAdS3EAtl390F",
+      "Source": "onehanded_add_sk3eff.atlas"
+    },
+    {
+      "Name": "OnehandAS3ESkeleE9D6",
+      "Source": "onehanded_add_sk3eff.skeleton"
+    },
+    {
+      "Name": "OnehandeAdS3ESpi9027",
+      "Source": "onehanded_add_sk3eff.spine"
+    },
+    {
+      "Name": "OnehandeAdSki01C5A9A",
+      "Source": "onehanded_add_skill01.cfx"
+    },
+    {
+      "Name": "OnehandASki0302C1D20",
+      "Source": "onehanded_add_skill03_02.cfx"
+    },
+    {
+      "Name": "OnehandeAdSki02CC4EA",
+      "Source": "onehanded_add_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandeAdSki04C7544",
+      "Source": "onehanded_add_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandedB",
+      "Source": "onehanded_b"
+    },
+    {
+      "Name": "OnehandedBAtlas",
+      "Source": "onehanded_b.atlas"
+    },
+    {
+      "Name": "OnehandeBFirEAtl1747",
+      "Source": "onehanded_b_fire_eff.atlas"
+    },
+    {
+      "Name": "OnehandBFiESkeleAB75",
+      "Source": "onehanded_b_fire_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeBFirESpi3365",
+      "Source": "onehanded_b_fire_eff.spine"
+    },
+    {
+      "Name": "OnehandBFiSki02C8F76",
+      "Source": "onehanded_b_fire_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandBFiSki04CFFB6",
+      "Source": "onehanded_b_fire_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandeBIcEfAtlEE6D",
+      "Source": "onehanded_b_ice_eff.atlas"
+    },
+    {
+      "Name": "OnehandBIESkelet39BC",
+      "Source": "onehanded_b_ice_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeBIcEfSpiF4F1",
+      "Source": "onehanded_b_ice_eff.spine"
+    },
+    {
+      "Name": "OnehandBWatSk01C0174",
+      "Source": "onehanded_b_water_skill_01.cfx"
+    },
+    {
+      "Name": "OnehandBWatSk03C1D33",
+      "Source": "onehanded_b_water_skill_03.cfx"
+    },
+    {
+      "Name": "OnehandBWatSk04C3D3C",
+      "Source": "onehanded_b_water_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandedDark",
+      "Source": "onehanded_dark"
+    },
+    {
+      "Name": "OnehandedDarkAtlas",
+      "Source": "onehanded_dark.atlas"
+    },
+    {
+      "Name": "OnehandeDaSkeletEBE7",
+      "Source": "onehanded_dark.skeleton"
+    },
+    {
+      "Name": "OnehandedDarkSpine",
+      "Source": "onehanded_dark.spine"
+    },
+    {
+      "Name": "OnehandeEfSki05C6322",
+      "Source": "onehanded_eff_skill_05.cfx"
+    },
+    {
+      "Name": "OnehandedFire",
+      "Source": "onehanded_fire"
+    },
+    {
+      "Name": "OnehandedFireAtlas",
+      "Source": "onehanded_fire.atlas"
+    },
+    {
+      "Name": "OnehandeFiSkeletD7F0",
+      "Source": "onehanded_fire.skeleton"
+    },
+    {
+      "Name": "OnehandedFireSpine",
+      "Source": "onehanded_fire.spine"
+    },
+    {
+      "Name": "OnehandedIce",
+      "Source": "onehanded_ice"
+    },
+    {
+      "Name": "OnehandedIceAtlas",
+      "Source": "onehanded_ice.atlas"
+    },
+    {
+      "Name": "OnehandedIceSkeleton",
+      "Source": "onehanded_ice.skeleton"
+    },
+    {
+      "Name": "OnehandedIceSpine",
+      "Source": "onehanded_ice.spine"
+    },
+    {
+      "Name": "OnehandedLight",
+      "Source": "onehanded_light"
+    },
+    {
+      "Name": "OnehandedLightAtlas",
+      "Source": "onehanded_light.atlas"
+    },
+    {
+      "Name": "OnehandLigSkelet1DF7",
+      "Source": "onehanded_light.skeleton"
+    },
+    {
+      "Name": "OnehandedLightSpine",
+      "Source": "onehanded_light.spine"
+    },
+    {
+      "Name": "OnehandedWind",
+      "Source": "onehanded_wind"
+    },
+    {
+      "Name": "OnehandedWindAtlas",
+      "Source": "onehanded_wind.atlas"
+    },
+    {
+      "Name": "OnehandeWiSkeletD12E",
+      "Source": "onehanded_wind.skeleton"
+    },
+    {
+      "Name": "OnehandedWindSpine",
+      "Source": "onehanded_wind.spine"
+    },
+    {
+      "Name": "Twohanded123",
+      "Source": "twohanded_123"
+    },
+    {
+      "Name": "Twohanded123Atlas",
+      "Source": "twohanded_123.atlas"
+    },
+    {
+      "Name": "Twohanded456",
+      "Source": "twohanded_456"
+    },
+    {
+      "Name": "Twohanded456Atlas",
+      "Source": "twohanded_456.atlas"
+    },
+    {
+      "Name": "TwohandedAddSk3",
+      "Source": "twohanded_add_sk3"
+    },
+    {
+      "Name": "TwohandedAddSk3Atlas",
+      "Source": "twohanded_add_sk3.atlas"
+    },
+    {
+      "Name": "TwohandAS3SkeletDD5B",
+      "Source": "twohanded_add_sk3.skeleton"
+    },
+    {
+      "Name": "TwohandedAddSk3Spine",
+      "Source": "twohanded_add_sk3.spine"
+    },
+    {
+      "Name": "TwohandeAdSki01C58E7",
+      "Source": "twohanded_add_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandeAdSki03C7401",
+      "Source": "twohanded_add_skill_03.cfx"
+    },
+    {
+      "Name": "TwohandedAddsk1",
+      "Source": "twohanded_addsk1"
+    },
+    {
+      "Name": "TwohandedAddsk1Atlas",
+      "Source": "twohanded_addsk1.atlas"
+    },
+    {
+      "Name": "TwohandAdd1SkeleB75D",
+      "Source": "twohanded_addsk1.skeleton"
+    },
+    {
+      "Name": "TwohandedAddsk1Spine",
+      "Source": "twohanded_addsk1.spine"
+    },
+    {
+      "Name": "TwohandFS1CSkele4086",
+      "Source": "twohanded_fire_sk1cm.skeleton"
+    },
+    {
+      "Name": "TwohandeFiS1CSpiEF71",
+      "Source": "twohanded_fire_sk1cm.spine"
+    },
+    {
+      "Name": "TwohandFS3CSkeleAFC7",
+      "Source": "twohanded_fire_sk3cm.skeleton"
+    },
+    {
+      "Name": "TwohandeFiS3CSpi7A6C",
+      "Source": "twohanded_fire_sk3cm.spine"
+    },
+    {
+      "Name": "TwohandeFiSki01C16DF",
+      "Source": "twohanded_fire_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandIS1CSkeleAC32",
+      "Source": "twohanded_ice_sk1cm.skeleton"
+    },
+    {
+      "Name": "TwohandeIcS1CSpiBA69",
+      "Source": "twohanded_ice_sk1cm.spine"
+    },
+    {
+      "Name": "TwohandIS2CSkele0071",
+      "Source": "twohanded_ice_sk2cm.skeleton"
+    },
+    {
+      "Name": "TwohandeIcS2CSpi893B",
+      "Source": "twohanded_ice_sk2cm.spine"
+    },
+    {
+      "Name": "TwohandeIcSki01C3EAE",
+      "Source": "twohanded_ice_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandeIcSki02C71E5",
+      "Source": "twohanded_ice_skill_02.cfx"
+    },
+    {
+      "Name": "TwohanLiS1CSkeleDBA5",
+      "Source": "twohanded_light_sk1cm.skeleton"
+    },
+    {
+      "Name": "TwohandLigS1CSpi4B3F",
+      "Source": "twohanded_light_sk1cm.spine"
+    },
+    {
+      "Name": "TwohanLiS2CSkeleD8D8",
+      "Source": "twohanded_light_sk2cm.skeleton"
+    },
+    {
+      "Name": "TwohandLigS2CSpi9F57",
+      "Source": "twohanded_light_sk2cm.spine"
+    },
+    {
+      "Name": "TwohandLigSki01C05F5",
+      "Source": "twohanded_light_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandLigSki02C9DD5",
+      "Source": "twohanded_light_skill_02.cfx"
+    },
+    {
+      "Name": "TwohandedSk1Atlas",
+      "Source": "twohanded_sk1.atlas"
+    },
+    {
+      "Name": "TwohandedSk1Skeleton",
+      "Source": "twohanded_sk1.skeleton"
+    },
+    {
+      "Name": "TwohandedSk1Spine",
+      "Source": "twohanded_sk1.spine"
+    },
+    {
+      "Name": "TwohandedSk2Atlas",
+      "Source": "twohanded_sk2.atlas"
+    },
+    {
+      "Name": "TwohandedSk2Skeleton",
+      "Source": "twohanded_sk2.skeleton"
+    },
+    {
+      "Name": "TwohandedSk2Spine",
+      "Source": "twohanded_sk2.spine"
+    },
+    {
+      "Name": "TwohandedSk3Atlas",
+      "Source": "twohanded_sk3.atlas"
+    },
+    {
+      "Name": "TwohandedSk3Skeleton",
+      "Source": "twohanded_sk3.skeleton"
+    },
+    {
+      "Name": "TwohandedSk3Spine",
+      "Source": "twohanded_sk3.spine"
+    },
+    {
+      "Name": "TwohandedSk4Atlas",
+      "Source": "twohanded_sk4.atlas"
+    },
+    {
+      "Name": "TwohandedSk4Skeleton",
+      "Source": "twohanded_sk4.skeleton"
+    },
+    {
+      "Name": "TwohandedSk4Spine",
+      "Source": "twohanded_sk4.spine"
+    },
+    {
+      "Name": "TwohandedSk5Atlas",
+      "Source": "twohanded_sk5.atlas"
+    },
+    {
+      "Name": "TwohandedSk5Skeleton",
+      "Source": "twohanded_sk5.skeleton"
+    },
+    {
+      "Name": "TwohandedSk5Spine",
+      "Source": "twohanded_sk5.spine"
+    },
+    {
+      "Name": "TwohandedSk61Atlas",
+      "Source": "twohanded_sk6_1.atlas"
+    },
+    {
+      "Name": "TwohandS61SkeletFE56",
+      "Source": "twohanded_sk6_1.skeleton"
+    },
+    {
+      "Name": "TwohandedSk61Spine",
+      "Source": "twohanded_sk6_1.spine"
+    },
+    {
+      "Name": "TwohandedSk62Atlas",
+      "Source": "twohanded_sk6_2.atlas"
+    },
+    {
+      "Name": "TwohandS62SkeletCC2A",
+      "Source": "twohanded_sk6_2.skeleton"
+    },
+    {
+      "Name": "TwohandedSk62Spine",
+      "Source": "twohanded_sk6_2.spine"
+    },
+    {
+      "Name": "TwohandedSkill04Cfx",
+      "Source": "twohanded_skill_04.cfx"
+    },
+    {
+      "Name": "TwohandedSkill05Cfx",
+      "Source": "twohanded_skill_05.cfx"
+    },
+    {
+      "Name": "TwohandedSkill06Cfx",
+      "Source": "twohanded_skill_06.cfx"
+    },
+    {
+      "Name": "TwohandWS3CSkele6B8B",
+      "Source": "twohanded_wind_sk3cm.skeleton"
+    },
+    {
+      "Name": "TwohandeWiS3CSpiF2DA",
+      "Source": "twohanded_wind_sk3cm.spine"
+    },
+    {
+      "Name": "TwohandeWiSki01C7F1E",
+      "Source": "twohanded_wind_skill_01.cfx"
+    },
+    {
+      "Name": "YellowSplashParticle",
+      "Source": "yellow_splash.particle"
+    },
+    {
+      "Name": "SticGuard",
+      "Source": "stic_guard"
+    },
+    {
+      "Name": "C3001S",
+      "Source": "c3001_s"
+    },
+    {
+      "Name": "C3001Su",
+      "Source": "c3001_su"
+    },
+    {
+      "Name": "C3002S",
+      "Source": "c3002_s"
+    },
+    {
+      "Name": "C3002Su",
+      "Source": "c3002_su"
+    },
+    {
+      "Name": "C3003S",
+      "Source": "c3003_s"
+    },
+    {
+      "Name": "C3003Su",
+      "Source": "c3003_su"
+    },
+    {
+      "Name": "C3004S",
+      "Source": "c3004_s"
+    },
+    {
+      "Name": "C3004Su",
+      "Source": "c3004_su"
+    },
+    {
+      "Name": "C3005S",
+      "Source": "c3005_s"
+    },
+    {
+      "Name": "C3005Su",
+      "Source": "c3005_su"
+    },
+    {
+      "Name": "C3011S",
+      "Source": "c3011_s"
+    },
+    {
+      "Name": "C3011Su",
+      "Source": "c3011_su"
+    },
+    {
+      "Name": "C3012S",
+      "Source": "c3012_s"
+    },
+    {
+      "Name": "C3012Su",
+      "Source": "c3012_su"
+    },
+    {
+      "Name": "C3013S",
+      "Source": "c3013_s"
+    },
+    {
+      "Name": "C3013Su",
+      "Source": "c3013_su"
+    },
+    {
+      "Name": "C3014S",
+      "Source": "c3014_s"
+    },
+    {
+      "Name": "C3014Su",
+      "Source": "c3014_su"
+    },
+    {
+      "Name": "C3015S",
+      "Source": "c3015_s"
+    },
+    {
+      "Name": "C3015Su",
+      "Source": "c3015_su"
+    },
+    {
+      "Name": "SkM0011F",
+      "Source": "sk_m0011_f"
+    },
+    {
+      "Name": "PaM0026F",
+      "Source": "pa_m0026_f"
+    },
+    {
+      "Name": "SkM0012F",
+      "Source": "sk_m0012_f"
+    },
+    {
+      "Name": "SkM0011I",
+      "Source": "sk_m0011_i"
+    },
+    {
+      "Name": "PaM0019I",
+      "Source": "pa_m0019_i"
+    },
+    {
+      "Name": "SkM0012I",
+      "Source": "sk_m0012_i"
+    },
+    {
+      "Name": "SkM0011W",
+      "Source": "sk_m0011_w"
+    },
+    {
+      "Name": "PaM0019W",
+      "Source": "pa_m0019_w"
+    },
+    {
+      "Name": "SkM0012W",
+      "Source": "sk_m0012_w"
+    },
+    {
+      "Name": "SkM0011L",
+      "Source": "sk_m0011_l"
+    },
+    {
+      "Name": "PaM0026L",
+      "Source": "pa_m0026_l"
+    },
+    {
+      "Name": "SkM0012L",
+      "Source": "sk_m0012_l"
+    },
+    {
+      "Name": "SkM0011D",
+      "Source": "sk_m0011_d"
+    },
+    {
+      "Name": "PaM0026D",
+      "Source": "pa_m0026_d"
+    },
+    {
+      "Name": "SkM0012D",
+      "Source": "sk_m0012_d"
+    },
+    {
+      "Name": "SkM0015F",
+      "Source": "sk_m0015_f"
+    },
+    {
+      "Name": "PaM0019F",
+      "Source": "pa_m0019_f"
+    },
+    {
+      "Name": "SkM0016F",
+      "Source": "sk_m0016_f"
+    },
+    {
+      "Name": "SkM0015I",
+      "Source": "sk_m0015_i"
+    },
+    {
+      "Name": "SkM0016I",
+      "Source": "sk_m0016_i"
+    },
+    {
+      "Name": "SkM0020I",
+      "Source": "sk_m0020_i"
+    },
+    {
+      "Name": "SkM0015W",
+      "Source": "sk_m0015_w"
+    },
+    {
+      "Name": "SkM0016W",
+      "Source": "sk_m0016_w"
+    },
+    {
+      "Name": "SkM0027W",
+      "Source": "sk_m0027_w"
+    },
+    {
+      "Name": "SkM0015L",
+      "Source": "sk_m0015_l"
+    },
+    {
+      "Name": "PaM0019L",
+      "Source": "pa_m0019_l"
+    },
+    {
+      "Name": "SkM0016L",
+      "Source": "sk_m0016_l"
+    },
+    {
+      "Name": "SkM0015D",
+      "Source": "sk_m0015_d"
+    },
+    {
+      "Name": "PaM0019D",
+      "Source": "pa_m0019_d"
+    },
+    {
+      "Name": "SkM0016D",
+      "Source": "sk_m0016_d"
+    },
+    {
+      "Name": "C3001L",
+      "Source": "c3001_l"
+    },
+    {
+      "Name": "C3002L",
+      "Source": "c3002_l"
+    },
+    {
+      "Name": "C3003L",
+      "Source": "c3003_l"
+    },
+    {
+      "Name": "C3004L",
+      "Source": "c3004_l"
+    },
+    {
+      "Name": "C3005L",
+      "Source": "c3005_l"
+    },
+    {
+      "Name": "C3011L",
+      "Source": "c3011_l"
+    },
+    {
+      "Name": "C3012L",
+      "Source": "c3012_l"
+    },
+    {
+      "Name": "C3013L",
+      "Source": "c3013_l"
+    },
+    {
+      "Name": "C3014L",
+      "Source": "c3014_l"
+    },
+    {
+      "Name": "C3015L",
+      "Source": "c3015_l"
     }
   ],
   "Nodes": [

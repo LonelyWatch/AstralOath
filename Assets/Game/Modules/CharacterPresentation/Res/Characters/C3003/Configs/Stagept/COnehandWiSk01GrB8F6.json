@@ -1,0 +1,296 @@
+{
+  "id": "c_onehanded_wind_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      16
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.4904214,0.9270833,1,1",
+        "guid": 2,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 3,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "source": "onehanded_a_wind_skill_06.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 4,
+        "etty": "EFFECT"
+      },
+      {
+        "ver": 2,
+        "power": 100,
+        "location": 16,
+        "style": 2,
+        "x": 40.0,
+        "z": 100,
+        "guid": 5,
+        "etty": "MOVE"
+      },
+      {
+        "location": 12,
+        "curve": "0.4099617,0.9236111,0.8467433,0.9652778",
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill6",
+        "guid": 7,
+        "etty": "ANI"
+      },
+      {
+        "ani": "jump_back",
+        "guid": 8,
+        "etty": "ANI"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 9,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "scale": "1.45",
+        "curve": "0.1954023,0.548611,1,1",
+        "time": 100,
+        "guid": 10,
+        "etty": "ZOOM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 11,
+        "etty": "MOVE"
+      },
+      {
+        "guid": 12,
+        "etty": "IDLE"
+      },
+      {
+        "time": 200,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "onehanded_a_sk6cm_s",
+        "guid": 15,
+        "etty": "SHAKE"
+      },
+      {
+        "ani": "skill6",
+        "name": "hit",
+        "handled": true,
+        "guid": 16,
+        "etty": "ONEVENT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 17,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 3,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 17,
+        "delay": 900,
+        "when": 1,
+        "Desc": "900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/onehanded_a_sk6cm_s.scsp",
+      "address": "characterlab/source/camera/onehanded_a_sk6cm_s.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.atlas",
+      "address": "characterlab/source/effect/hit_new_slash_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_slash_01.scsp",
+      "address": "characterlab/source/effect/hit_new_slash_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.sct",
+      "address": "characterlab/source/effect/hit_new_slash_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_slash_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_slash_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_slash_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_slash_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/onehanded_a_dark.atlas",
+      "address": "characterlab/source/effect/onehanded_a_dark.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/onehanded_a_dark.sct",
+      "address": "characterlab/source/effect/onehanded_a_dark.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/onehanded_a_wind_eff.atlas",
+      "address": "characterlab/source/effect/onehanded_a_wind_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/onehanded_a_wind_eff.scsp",
+      "address": "characterlab/source/effect/onehanded_a_wind_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/onehanded_a_wind_skill_06.cfx",
+      "address": "characterlab/source/effect/onehanded_a_wind_skill_06.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

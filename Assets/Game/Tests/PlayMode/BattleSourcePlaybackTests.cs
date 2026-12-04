@@ -208,7 +208,7 @@ namespace AstralOath.Client.Tests
                 {
                     Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("activePortrait").sprite), Is.EqualTo(id + "_su"));
                     var battleSprites = HostField<Sprite[]>(host, "battleSprites");
-                    foreach (var equipped in catalog.skills.Where(row => row.heroId == id))
+                    foreach (var equipped in catalog.skills.Where(row => row.heroId == id && !row.hidden))
                     {
                         var button = map.Require<GameButton>("skill" + equipped.slot);
                         var expected = Path.GetFileNameWithoutExtension(equipped.iconAsset);
@@ -546,6 +546,132 @@ namespace AstralOath.Client.Tests
                     if (step % 12 == 0) yield return null;
                 }
                 Assert.That(rendered, Is.True, sample + " must play through the real match queue");
+            }
+        }
+
+        [UnityTest]
+        [Timeout(240000)]
+        public IEnumerator Batch03OriginalBattleSkinsProduceVisibleBodies()
+        {
+            GameObject[] roots = null;
+            yield return LoadBattle(value => roots = value, retainRoster: true);
+            var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var map = HostField<BindingMap>(host, "hud");
+            host.enabled = true;
+            var failures = new List<string>();
+            foreach (string id in new[] { "c3001", "c3002", "c3003", "c3004", "c3005", "c3011", "c3012", "c3013", "c3014", "c3015" })
+            {
+                typeof(BattleHudPreview).GetField("allyHeroIds", PrivateInstance).SetValue(host, Enumerable.Repeat(id, 4).ToArray());
+                typeof(BattleHudPreview).GetField("enemyHeroIds", PrivateInstance).SetValue(host, BattleScenePreviewTests.SlowEnemyIds());
+                host.StartBattle();
+                yield return AwaitPreparedPreview(HostField<Task>(host, "previewTask"), id + " visible body");
+                yield return AwaitPlayerSkillInput(host, map, id + " visible body turn");
+                var simulation = HostField<object>(host, "simulation");
+                simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
+                var actor = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>().First();
+                actor.SetPaused(true);
+                var body = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", PrivateInstance).GetValue(actor);
+                var mesh = body.GetComponent<MeshFilter>().sharedMesh;
+                int vertices = mesh ? mesh.vertexCount : 0;
+                var target = RenderTexture.GetTemporary(640, 360, 24);
+                var image = new Texture2D(640, 360, TextureFormat.RGB24, false);
+                var oldTarget = camera.targetTexture;
+                var oldActive = RenderTexture.active;
+                float oldAspect = camera.aspect;
+                bool bodyEnabled = body.enabled;
+                int changed = 0;
+                try
+                {
+                    camera.targetTexture = target;
+                    camera.aspect = 640f / 360f;
+                    Canvas.ForceUpdateCanvases();
+                    Color32[] ReadPixels()
+                    {
+                        camera.Render();
+                        RenderTexture.active = target;
+                        image.ReadPixels(new Rect(0, 0, 640, 360), 0, 0);
+                        image.Apply(false, false);
+                        return image.GetPixels32();
+                    }
+                    var visible = ReadPixels();
+                    body.enabled = false;
+                    var hidden = ReadPixels();
+                    for (int index = 0; index < visible.Length; index++)
+                        if (Math.Abs(visible[index].r - hidden[index].r) + Math.Abs(visible[index].g - hidden[index].g) +
+                            Math.Abs(visible[index].b - hidden[index].b) > 12) changed++;
+                }
+                finally
+                {
+                    body.enabled = bodyEnabled;
+                    camera.targetTexture = oldTarget;
+                    camera.aspect = oldAspect;
+                    RenderTexture.active = oldActive;
+                    RenderTexture.ReleaseTemporary(target);
+                    UnityEngine.Object.DestroyImmediate(image);
+                }
+                TestContext.WriteLine(id + " bodyVertices=" + vertices + " changedBodyPixels=" + changed);
+                // A default skin with only global_base_shadow renders one quad and must not pass as a character body.
+                if (vertices <= 4 || changed <= 16) failures.Add(id + " vertices=" + vertices + " changedPixels=" + changed);
+            }
+            Assert.That(failures, Is.Empty, "Every approved source skin must contribute real visible body pixels, beyond its shadow quad: " + string.Join("; ", failures));
+        }
+
+        [UnityTest]
+        [Timeout(240000)]
+        public IEnumerator Batch03HiddenFollowUpsDispatchThroughRealMatchAndRosterLease()
+        {
+            GameObject[] roots = null;
+            yield return LoadBattle(value => roots = value, retainRoster: true);
+            var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var map = HostField<BindingMap>(host, "hud");
+            host.enabled = true;
+            foreach (var sample in new[] {
+                (Hero: "c3012", Enemies: BattleScenePreviewTests.SlowEnemyIds(), Graph: "c_doublesword_ice_skill_02"),
+                (Hero: "c3015", Enemies: Enumerable.Repeat("c1079", 4).ToArray(), Graph: "c_doublesword_dark_skill_02") })
+            {
+                typeof(BattleHudPreview).GetField("allyHeroIds", PrivateInstance).SetValue(host, Enumerable.Repeat(sample.Hero, 4).ToArray());
+                typeof(BattleHudPreview).GetField("enemyHeroIds", PrivateInstance).SetValue(host, sample.Enemies);
+                host.StartBattle();
+                yield return AwaitPreparedPreview(HostField<Task>(host, "previewTask"), sample.Hero + " hidden follow-up roster");
+                var simulation = HostField<object>(host, "simulation");
+                var type = simulation.GetType();
+                var queue = (Queue<BattleFlowEvent>)type.GetField("playback", PrivateInstance).GetValue(simulation);
+                var canAct = type.GetProperty("CanAct", PrivateInstance);
+                var tick = type.GetMethod("Tick");
+                BattleFlowEvent accepted = null;
+                bool rendered = false;
+                for (int step = 0; step < 12000 && !rendered; step++)
+                {
+                    var snapshot = host.SimulationSnapshot;
+                    if (snapshot.Outcome != BattleOutcome.InProgress && queue.Count == 0 && accepted == null) break;
+                    if ((bool)canAct.GetValue(simulation))
+                    {
+                        var target = snapshot.Units.Where(unit => unit.IsAlive && unit.Slot.Side == BattleSide.Enemy)
+                            .OrderByDescending(unit => unit.CurrentHealth).First();
+                        map.Require<GameButton>("skill1").onClick.Invoke();
+                        Assert.That(host.TrySelectBattleTarget(target.InstanceId), Is.True, sample.Hero + " ordinary S1 input");
+                    }
+                    accepted ??= queue.FirstOrDefault(item => item.Kind == BattleFlowEventKind.Action &&
+                        item.SkillId == sample.Hero + ".s4" && item.Origin == BattleActionOrigin.ExtraAttack);
+                    tick.Invoke(simulation, new object[] { .1f });
+                    if (accepted != null && !queue.Contains(accepted))
+                    {
+                        var stage = type.GetField("skillPresentation", PrivateInstance).GetValue(simulation);
+                        string currentGraph = (string)PresentationType.GetField("currentPresentationId", PrivateInstance).GetValue(stage);
+                        if (currentGraph == sample.Graph)
+                        {
+                            Assert.That(accepted.PresentationId, Is.EqualTo(sample.Graph));
+                            Assert.That(accepted.SkillId, Is.EqualTo(sample.Hero + ".s4"));
+                            Assert.That(HostField<TextAsset[]>(host, "battleGraphs").Any(graph =>
+                                (string)JObject.Parse(graph.text)["id"] == sample.Graph), Is.True,
+                                "The encounter lease must include the internally-triggered graph before playback.");
+                            TestContext.WriteLine(sample.Hero + " authoritative hidden extra accepted and presented: " + accepted.PresentationId);
+                            rendered = true;
+                        }
+                    }
+                    if (step % 12 == 0) yield return null;
+                }
+                Assert.That(rendered, Is.True, sample.Hero + " must trigger and dispatch hidden S4 through real accepted events, not direct graph playback.");
             }
         }
 

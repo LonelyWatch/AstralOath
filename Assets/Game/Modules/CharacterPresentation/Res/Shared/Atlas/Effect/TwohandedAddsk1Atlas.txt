@@ -1,0 +1,41 @@
+
+twohanded_addsk1.sct
+size: 252,229
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+addsk1_1_1
+  rotate: false
+  xy: 193, 2
+  size: 57, 128
+  orig: 57, 128
+  offset: 0, 0
+  index: -1
+addsk1_2_1
+  rotate: false
+  xy: 2, 2
+  size: 66, 173
+  orig: 66, 173
+  offset: 0, 0
+  index: -1
+addsk1_2_2
+  rotate: false
+  xy: 70, 2
+  size: 64, 173
+  orig: 64, 173
+  offset: 0, 0
+  index: -1
+addsk1_2_3
+  rotate: false
+  xy: 136, 2
+  size: 55, 173
+  orig: 55, 173
+  offset: 0, 0
+  index: -1
+addsk1_2_4
+  rotate: true
+  xy: 2, 177
+  size: 50, 172
+  orig: 50, 172
+  offset: 0, 0
+  index: -1

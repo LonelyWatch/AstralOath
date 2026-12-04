@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "twohanded_sk3",
+      "ani": "fire",
+      "z": "20",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "230"
+        }
+      ]
+    }
+  ]
+}

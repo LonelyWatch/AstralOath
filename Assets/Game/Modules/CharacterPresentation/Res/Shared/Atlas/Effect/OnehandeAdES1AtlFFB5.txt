@@ -1,0 +1,48 @@
+
+onehanded_add_eff_sk1.sct
+size: 212,253
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_1_2
+  rotate: true
+  xy: 73, 37
+  size: 36, 77
+  orig: 36, 77
+  offset: 0, 0
+  index: -1
+add_wind_1
+  rotate: false
+  xy: 73, 75
+  size: 63, 141
+  orig: 63, 141
+  offset: 0, 0
+  index: -1
+add_wind_2
+  rotate: false
+  xy: 152, 37
+  size: 58, 140
+  orig: 58, 140
+  offset: 0, 0
+  index: -1
+add_wind_3
+  rotate: true
+  xy: 73, 2
+  size: 33, 137
+  orig: 33, 137
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 138, 179
+  size: 58, 58
+  orig: 58, 58
+  offset: 0, 0
+  index: -1
+pinlight
+  rotate: false
+  xy: 2, 2
+  size: 69, 249
+  orig: 69, 249
+  offset: 0, 0
+  index: -1

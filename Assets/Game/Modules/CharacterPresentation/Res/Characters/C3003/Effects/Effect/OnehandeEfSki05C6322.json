@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_a_dark_sk5",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1020"
+        }
+      ]
+    },
+    {
+      "source": "blue_wide_pati",
+      "x": "100",
+      "y": "230",
+      "rotate": "-30",
+      "delay": "430",
+      "format": "particle",
+      "attach": "root"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/onehanded_a_light_eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/onehanded_a_light_eff.atlas",
+  "pages": [
+    {
+      "name": "onehanded_a_dark.sct",
+      "address": "characterlab/source/effect/onehanded_a_dark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

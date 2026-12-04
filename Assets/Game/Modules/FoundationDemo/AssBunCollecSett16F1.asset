@@ -1183,6 +1183,86 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3001.asset
+        CollectorGUID: 10bb7189f7a3b1b4aaa85ebe7aa4e184
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3002.asset
+        CollectorGUID: 3766eaab1b5b77048805a809afd000b5
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3003.asset
+        CollectorGUID: 3f7f96b639ddd0642ab78715de1ee780
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3004.asset
+        CollectorGUID: b0f26fd8d076efb49b3f88ac8df9e181
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3005.asset
+        CollectorGUID: 0f3b385ec39b3b34a8f73ea5c1c1c14c
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3011.asset
+        CollectorGUID: 0ecdc623a99258b4ebeea5937cc4c8c4
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3012.asset
+        CollectorGUID: b1d4cce2d47d60d43a940e8c542c092f
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3013.asset
+        CollectorGUID: 18b0493e387439b47add0fe9e08715c9
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3014.asset
+        CollectorGUID: 36d0b86eca35cf2438902f93ed0366a9
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3015.asset
+        CollectorGUID: ce985561c8fba0c4c94fd1b99b6e2b02
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
       - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/Shared.asset
         CollectorGUID: 6b1eba620ecd93f4aa223d1754af8fd5
         CollectorType: 0

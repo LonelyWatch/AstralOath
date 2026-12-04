@@ -369,3 +369,8 @@ PMA/scale 初始化明确为：Skeleton 原 descriptor、ActionFeedback 原 true
 ## 第二批十人客户端与权威边界
 
 HealthBalanced作为绝对HP快照同步，不产生普通治疗/伤害反馈；两处支援目标收集包含该事件，实际Present→Begin以目标实例ID回归。客户端12/12含4个血量/目标用例和8个Dual时序用例；旧Dual夹具改为实际载入Mercedes的显式阵容，时序/图标断言保留。Phantom可选hideTurns只影响头顶两数字槽和详情文本。最终Rules19有图形PlayMode25/25、EditMode62/62分账通过；原片采样、CFX默认位置/曲线和音频未接通提示仍见交付边界，不称全对局逐帧还原。
+
+
+## 2026-12-04 第三批十人接入（Rules20）
+
+已验证十人真实S1、24个播放行/23张可达源图、真实隐藏追击及十人GPU实体；五个原onehanded模型使用原battleSkin，避免只显示阴影。Escort增益复用原防御闪光；旧烧魂失败为测试命名谓词假阴性，仅修测试身份匹配，尾迹和清理断言不变。 采用、提交和发布状态及完整证据见[第三批记录](../../../../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。

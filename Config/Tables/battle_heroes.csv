@@ -89,3 +89,13 @@
 ,c2037,character.dominiel_m.name,dark,mage,scorpio,mage_scorpio_4,4,60,6,6,standard,1187,4491,627,101,2700,16000,0,0,none,0,0,0,0,0
 ,c2047,character.ken_m.name,dark,warrior,leo,warrior_leo_5,5,60,6,6,standard,1359,5542,585,105,2300,15000,0,0,none,0,0,0,0,0
 ,c2050,character.tenebria_m.name,dark,mage,gemini,mage_gemini_5,5,60,6,6,standard,1197,4572,683,106,1500,15000,3000,0,none,0,0,0,0,0
+,c3001,character.onehanded_fire.name,fire,knight,leo,knight_leo_3,3,60,6,6,standard,963,5138,606,95,2300,15000,0,0,none,0,0,0,0,0
+,c3002,character.onehanded_ice.name,ice,knight,scorpio,knight_scorpio_3,3,60,6,6,standard,842,6463,617,90,1500,15000,0,0,none,0,0,0,0,0
+,c3003,character.onehanded_wind.name,wind,knight,aries,knight_aries_3,3,60,6,6,standard,703,5914,596,105,1500,15000,1800,0,none,0,0,0,0,0
+,c3004,character.onehanded_light.name,light,knight,libra,knight_libra_3,3,60,6,6,standard,758,5826,672,95,1500,15000,0,1200,none,0,0,0,0,0
+,c3005,character.onehanded_dark.name,dark,knight,cancer,knight_cancer_3,3,60,6,6,standard,685,6403,703,91,1500,15000,0,0,none,0,0,0,0,0
+,c3011,character.doublesword_fire.name,fire,thief,pisces,thief_pisces_3,3,60,6,6,standard,848,4289,494,117,2700,15000,1800,0,none,0,0,0,0,0
+,c3012,character.doublesword_ice.name,ice,thief,leo,thief_leo_3,3,60,6,6,standard,1081,4572,494,111,2300,15000,0,0,none,0,0,0,0,0
+,c3013,character.doublesword_wind.name,wind,thief,leo,thief_leo_3,3,60,6,6,standard,1081,4572,494,111,2300,15000,0,0,none,0,0,0,0,0
+,c3014,character.doublesword_light.name,light,thief,pisces,thief_pisces_3_81,3,60,6,6,standard,885,4410,501,120,2700,15000,1800,0,none,0,0,0,0,0
+,c3015,character.doublesword_dark.name,dark,thief,scorpio,thief_scorpio_3,3,60,6,6,standard,1039,5517,452,108,2300,15000,0,0,none,0,0,0,0,0

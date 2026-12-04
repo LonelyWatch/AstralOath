@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/doublesword_wind.scsp/json",
+  "atlasAddress": "characterlab/source/model/doublesword_wind.atlas",
+  "pages": [
+    {
+      "name": "doublesword_wind.sct",
+      "address": "characterlab/source/model/doublesword_wind.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

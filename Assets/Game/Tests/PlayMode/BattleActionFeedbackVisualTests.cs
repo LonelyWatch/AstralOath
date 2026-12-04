@@ -116,8 +116,10 @@ namespace AstralOath.Client.Tests
                     "The authored avatar loop lasts until the action chain settles.");
                 yield return Capture("fixture-soul-burn-" + sideName.ToLowerInvariant() + "-loop");
                 Call(onlineHud, "FinishSoulBurn"); Call(onlineHud, "Tick", .2f);
+                // All five authored emitters are was_pati; fallback normalization is intentionally not reversible.
+                // Match their actual canonical identity while still requiring a live nonempty particle mesh.
                 Assert.That(anchor.GetComponentsInChildren<MeshFilter>().Any(m =>
-                    global::AstralOath.Client.Core.NodeLabel.Original(m.gameObject.name).StartsWith("HUD particle ", StringComparison.Ordinal) && m.sharedMesh.vertexCount > 0), Is.True,
+                    m.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format("HUD particle was_pati") && m.sharedMesh.vertexCount > 0), Is.True,
                     "Native particles remain visible after the short Spine fade.");
                 yield return Capture("fixture-soul-burn-" + sideName.ToLowerInvariant() + "-drain");
                 Call(onlineHud, "Tick", 2f);
@@ -212,6 +214,50 @@ namespace AstralOath.Client.Tests
                 Assert.That(Call(recipient, "TryGetPresentationAnchor", args), Is.True);
                 Assert.That(Vector3.Distance(effect.position, (Vector3)args[1]), Is.LessThan(.001f));
             }
+        }
+
+        [UnityTest]
+        public IEnumerator EscortGainUsesNativeDefenseFlashAtTopAndReleasesIt()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var roots = scene.GetRootGameObjects();
+            var host = roots.Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            Call(Field(host, "simulation"), "SetPaused", true);
+            var assets = (BattleSkillPresentationAsset[])Field(host, "skillAssets");
+            var source = assets.SingleOrDefault(a => a.source == "effect/stse_defense_up.cfx");
+            Assert.That(source, Is.Not.Null, "The actual scene must already provide the source-140 gain CFX closure.");
+            Assert.That(source.document, Is.Not.Null);
+            feedback = Create("BattleActionFeedback", assets, null, null);
+            var actor = roots.SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>())
+                .First(x => global::AstralOath.Client.Core.NodeLabel.Original(x.name).StartsWith("Ras ", StringComparison.Ordinal));
+            var gain = Event(900, BattleFlowEventKind.StatusApplied, BattleActionOrigin.Passive, false,
+                status: BattleStatusKind.Escort, statusTurns: 1, statusStrength: 4000);
+            Call(feedback, "PresentStatusGain", gain, actor);
+            var effect = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_defense_up"));
+            Assert.That(effect, Is.Not.Null, "Real Escort StatusApplied must start source cs_player/140 stse_defense_up at top.");
+            Call(feedback, "Tick", .18f);
+            Assert.That(effect.gameObject.activeInHierarchy, Is.True);
+            Assert.That(effect.GetComponentsInChildren<MeshFilter>().Sum(m => m.sharedMesh ? m.sharedMesh.vertexCount : 0),
+                Is.GreaterThan(0), "The real native effect must produce geometry, not only a cue identifier.");
+            object[] anchor = { "top", Vector3.zero };
+            Assert.That(Call(actor, "TryGetPresentationAnchor", anchor), Is.True);
+            Assert.That(Vector3.Distance(effect.position, (Vector3)anchor[1]), Is.LessThan(.001f));
+
+            Call(feedback, "Tick", 4f);
+            Assert.That(effect.gameObject.activeSelf, Is.False, "The finite gain CFX must expire independently of the skill.");
+            Call(feedback, "PresentStatusGain", gain, actor);
+            Assert.That(effect.gameObject.activeSelf, Is.False, "Replaying the same status event must not restart the gain effect.");
+            Call(feedback, "PresentStatusGain", Event(901, BattleFlowEventKind.StatusApplied,
+                BattleActionOrigin.Passive, false, status: BattleStatusKind.Escort, statusTurns: 1, statusStrength: 4000), actor);
+            Assert.That(effect.gameObject.activeSelf, Is.True);
+            Call(feedback, "Clear", 901UL);
+            Assert.That(effect.gameObject.activeSelf, Is.False);
+            ((IDisposable)feedback).Dispose();
+            feedback = null;
+            yield return null;
+            Assert.That(effect == null, Is.True, "Disposing the presentation owner must release the native effect object.");
         }
 
         private static float SoulBurnAtlasRadius(Transform anchor, Rect region)
@@ -395,14 +441,14 @@ namespace AstralOath.Client.Tests
             }
         }
         private static BattleFlowEvent Event(ulong sequence, BattleFlowEventKind kind, BattleActionOrigin origin, bool burn,
-            int amount = 0, BattleStatusKind? status = null)
+            int amount = 0, BattleStatusKind? status = null, int statusTurns = 2, int statusStrength = 10)
         {
             var ctor = typeof(BattleFlowEvent).GetConstructors(Instance).Single();
             var values = ctor.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : p.ParameterType == typeof(ulong) ? (object)sequence : p.ParameterType == typeof(int) ? 1 : (object)kind).ToArray();
             var named = new Dictionary<string, object> { ["sequence"] = sequence, ["kind"] = kind, ["sourceId"] = "ally-1", ["targetId"] = "ally-1", ["origin"] = origin, ["useSoulBurn"] = burn };
             named["amount"] = amount;
             if (status.HasValue)
-                named["status"] = Activator.CreateInstance(typeof(BattleStatusSnapshot), Instance, null, new object[] { status.Value, 2, 10 }, null);
+                named["status"] = Activator.CreateInstance(typeof(BattleStatusSnapshot), Instance, null, new object[] { status.Value, statusTurns, statusStrength }, null);
             foreach (var p in ctor.GetParameters()) if (named.TryGetValue(p.Name, out var value)) values[p.Position] = value;
             return (BattleFlowEvent)ctor.Invoke(values);
         }

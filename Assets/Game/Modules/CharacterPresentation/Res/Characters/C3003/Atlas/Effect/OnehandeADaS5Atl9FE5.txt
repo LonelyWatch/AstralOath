@@ -1,0 +1,132 @@
+
+onehanded_a_dark_sk5.sct
+size: 502,997
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 115
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 2, 319
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 225
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 103, 887
+  size: 58, 58
+  orig: 58, 58
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_1
+  rotate: false
+  xy: 341, 708
+  size: 159, 141
+  orig: 159, 141
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_1ad
+  rotate: true
+  xy: 347, 538
+  size: 168, 149
+  orig: 168, 149
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_2
+  rotate: false
+  xy: 336, 851
+  size: 163, 143
+  orig: 163, 143
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_2ad
+  rotate: true
+  xy: 348, 365
+  size: 171, 151
+  orig: 171, 151
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_3
+  rotate: true
+  xy: 187, 780
+  size: 174, 147
+  orig: 174, 147
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_3ad
+  rotate: false
+  xy: 2, 730
+  size: 183, 155
+  orig: 183, 155
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_4
+  rotate: true
+  xy: 350, 2
+  size: 180, 149
+  orig: 180, 149
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_4ad
+  rotate: false
+  xy: 2, 415
+  size: 188, 156
+  orig: 188, 156
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_5
+  rotate: true
+  xy: 350, 184
+  size: 179, 149
+  orig: 179, 149
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_5ad
+  rotate: false
+  xy: 2, 573
+  size: 187, 155
+  orig: 187, 155
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_6
+  rotate: true
+  xy: 191, 600
+  size: 178, 148
+  orig: 178, 148
+  offset: 0, 0
+  index: -1
+eff_sk2_adlight_1_6ad
+  rotate: true
+  xy: 192, 415
+  size: 183, 153
+  orig: 183, 153
+  offset: 0, 0
+  index: -1
+eff_smoke
+  rotate: false
+  xy: 2, 887
+  size: 99, 108
+  orig: 99, 108
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,41 @@
+
+charge_03.sct
+size: 237,715
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beam_01
+  rotate: false
+  xy: 2, 462
+  size: 197, 104
+  orig: 197, 104
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 149, 568
+  size: 86, 86
+  orig: 86, 86
+  offset: 0, 0
+  index: -1
+ring_01
+  rotate: false
+  xy: 2, 2
+  size: 228, 228
+  orig: 228, 228
+  offset: 0, 0
+  index: -1
+ring_02
+  rotate: false
+  xy: 2, 232
+  size: 228, 228
+  orig: 228, 228
+  offset: 0, 0
+  index: -1
+ring_flash
+  rotate: false
+  xy: 2, 568
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1

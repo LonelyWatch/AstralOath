@@ -191,7 +191,7 @@ namespace AstralOath.Editor
                     awakeningSteps = source.awakeningSteps.Where(step => step.heroId == hero.id).OrderBy(step => step.rank).ToArray(),
                     imprint = imprints[hero.id],
                     imprintFormation = InventoryArt("Catalog/hero_dedi_p_" + imprints[hero.id].direction),
-                    skills = source.skills.Where(skill => skill.heroId == hero.id).OrderBy(skill => skill.slot)
+                    skills = source.skills.Where(skill => skill.heroId == hero.id && !skill.hidden).OrderBy(skill => skill.slot)
                         .Select(BuildSkill).ToArray(),
                     modelSkeleton = Load<TextAsset>(portrait + "Animations/model/" + model + ".spine.json"),
                     modelAtlas = Load<TextAsset>(portrait + "Atlas/model/" + model + ".atlas.txt"),

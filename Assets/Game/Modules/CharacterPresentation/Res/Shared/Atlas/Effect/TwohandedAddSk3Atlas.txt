@@ -1,0 +1,41 @@
+
+twohanded_add_sk3.sct
+size: 218,1038
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+addsk3_1_1
+  rotate: false
+  xy: 2, 2
+  size: 214, 209
+  orig: 214, 209
+  offset: 0, 0
+  index: -1
+addsk3_1_2
+  rotate: false
+  xy: 2, 213
+  size: 214, 205
+  orig: 214, 205
+  offset: 0, 0
+  index: -1
+addsk3_1_3
+  rotate: false
+  xy: 2, 420
+  size: 214, 205
+  orig: 214, 205
+  offset: 0, 0
+  index: -1
+addsk3_1_4
+  rotate: false
+  xy: 2, 627
+  size: 213, 204
+  orig: 213, 204
+  offset: 0, 0
+  index: -1
+addsk3_1_5
+  rotate: false
+  xy: 2, 833
+  size: 207, 203
+  orig: 207, 203
+  offset: 0, 0
+  index: -1

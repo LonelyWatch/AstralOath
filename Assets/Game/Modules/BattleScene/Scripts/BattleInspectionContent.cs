@@ -64,7 +64,10 @@ namespace AstralOath.Client.BattleScene
                     shownDual = true;
                     yield return (Label("battle.inspect.dual_attack.name"), Label("battle.inspect.dual_attack.description"), null);
                 }
-                if (effect.operation == "apply_status" && Enum.TryParse(effect.status, out BattleStatusKind kind) && shown.Add(kind))
+                if ((effect.operation == "apply_status" || effect.operation == "attacked_status_proc" ||
+                    effect.operation == "defense_every_hits") &&
+                    Enum.TryParse(effect.status, out BattleStatusKind kind) &&
+                    BattleStatusArt.IsDisplayed(kind) && shown.Add(kind))
                 {
                     string title = StatusName(kind);
                     if (!string.IsNullOrEmpty(title)) yield return (title, StatusDescription(kind), kind);

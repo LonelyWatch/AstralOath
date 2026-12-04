@@ -1,0 +1,97 @@
+
+onehanded_add_eff_sk4.sct
+size: 430,490
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_1_2
+  rotate: true
+  xy: 189, 423
+  size: 36, 77
+  orig: 36, 77
+  offset: 0, 0
+  index: -1
+add_4_1
+  rotate: false
+  xy: 165, 2
+  size: 162, 182
+  orig: 162, 182
+  offset: 0, 0
+  index: -1
+add_4_2
+  rotate: false
+  xy: 360, 135
+  size: 68, 175
+  orig: 68, 175
+  offset: 0, 0
+  index: -1
+add_4_2_1
+  rotate: true
+  xy: 302, 443
+  size: 39, 43
+  orig: 39, 43
+  offset: 0, 0
+  index: -1
+add_4_2_2
+  rotate: false
+  xy: 347, 443
+  size: 37, 36
+  orig: 37, 36
+  offset: 0, 0
+  index: -1
+add_4_2_3
+  rotate: false
+  xy: 268, 423
+  size: 32, 36
+  orig: 32, 36
+  offset: 0, 0
+  index: -1
+add_4_3_1
+  rotate: false
+  xy: 189, 289
+  size: 112, 132
+  orig: 112, 132
+  offset: 0, 0
+  index: -1
+add_4_3_2
+  rotate: false
+  xy: 329, 2
+  size: 99, 131
+  orig: 99, 131
+  offset: 0, 0
+  index: -1
+add_4_3_3
+  rotate: false
+  xy: 303, 312
+  size: 93, 129
+  orig: 93, 129
+  offset: 0, 0
+  index: -1
+add_sk3obk_1_1
+  rotate: false
+  xy: 2, 2
+  size: 161, 185
+  orig: 161, 185
+  offset: 0, 0
+  index: -1
+add_sk3obk_1_2
+  rotate: true
+  xy: 2, 360
+  size: 128, 185
+  orig: 128, 185
+  offset: 0, 0
+  index: -1
+add_sk3obk_1_3
+  rotate: true
+  xy: 173, 186
+  size: 101, 185
+  orig: 101, 185
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 2, 189
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

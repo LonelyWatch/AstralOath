@@ -113,13 +113,19 @@ try {
     $heroTable = Join-Path $work 'Config/Tables/battle_heroes.csv'
     $heroRows = @(Read-LubanRows $heroTable)
     $changedHeroId = $heroRows[0].id
-    $changedSpeed = [int]$heroRows[0].speed + 1
-    $heroRows[0].speed = [string]$changedSpeed
+    $changedGrowthPresetId = $heroRows[0].growthPresetId
+    $changedHeroes = @($heroRows | Where-Object growthPresetId -CEQ $changedGrowthPresetId)
+    $originalHeroSpeeds = @{}
+    foreach ($fixtureHero in $changedHeroes) {
+        $originalHeroSpeeds[$fixtureHero.id] = [int]$fixtureHero.speed
+        $fixtureHero.speed = [string]($originalHeroSpeeds[$fixtureHero.id] + 1)
+    }
+    $changedSpeed = $originalHeroSpeeds[$changedHeroId] + 1
     Write-LubanRows $heroTable $heroRows
     $validHeroes = Get-Content -LiteralPath (Resolve-NamePath -Path $heroTable) -Raw -Encoding utf8
     $presetTable = Join-Path $work 'Config/Tables/battle_growth_presets.csv'
     $presetRows = @(Read-LubanRows $presetTable)
-    $changedPreset = @($presetRows | Where-Object id -CEQ $heroRows[0].growthPresetId)
+    $changedPreset = @($presetRows | Where-Object id -CEQ $changedGrowthPresetId)
     if ($changedPreset.Count -ne 1) { throw 'The battle fixture needs one matching growth preset.' }
     $changedPreset[0].speedMilli = [string]([int]$changedPreset[0].speedMilli + 1000)
     Write-LubanRows $presetTable $presetRows
@@ -154,6 +160,13 @@ function global:tar { throw 'System tar is unavailable: LZMA codec is unsupporte
     if ($battle.schemaVersion -ne 2 -or
         @($battle.heroes | Where-Object id -CEQ $changedHeroId)[0].speed -ne $changedSpeed) {
         throw 'The BattleScene snapshot did not pick up the edited hero source row.'
+    }
+    foreach ($fixtureHero in $changedHeroes) {
+        $snapshotHero = @($battle.heroes | Where-Object id -CEQ $fixtureHero.id)
+        if ($snapshotHero.Count -ne 1 -or
+            [int]$snapshotHero[0].speed -ne ($originalHeroSpeeds[$fixtureHero.id] + 1)) {
+            throw "The BattleScene snapshot did not pick up the shared growth preset edit for $($fixtureHero.id)."
+        }
     }
     foreach ($table in @(
         @{ Group = 'heroes'; File = 'battle_battleheroes.json' },

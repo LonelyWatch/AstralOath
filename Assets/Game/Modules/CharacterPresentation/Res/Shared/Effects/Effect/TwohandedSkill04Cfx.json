@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "twohanded_sk4",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "630"
+        }
+      ]
+    },
+    {
+      "source": "yellow_splash",
+      "y": "550",
+      "scale": "1.3",
+      "delay": "620",
+      "format": "particle",
+      "attach": "root"
+    }
+  ]
+}

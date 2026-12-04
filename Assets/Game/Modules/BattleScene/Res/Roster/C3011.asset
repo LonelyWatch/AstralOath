@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3011
+  m_EditorClassIdentifier:
+  heroId: c3011
+  label: "茱迪丝"
+  skin: default
+  model:
+    source: characterlab/source/model/doublesword_fire.scsp
+    document: {fileID: 4900000, guid: 00b70ea693bce7e438ed2b219429af44, type: 3}
+    atlas: {fileID: 4900000, guid: b5f5ca914e473e2458ae8e99511e0b00, type: 3}
+    pageNames:
+    - doublesword_fire.sct
+    pages:
+    - {fileID: 2800000, guid: f22a9724b9cb29042ab8ec9bdba73536, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 87ac0dc9b558cb6419347e7ee31c0a0e, type: 3}
+  - {fileID: 4900000, guid: 3f52bd56f6b994f4ea0e308995f48b35, type: 3}
+  skillAssets:
+  - source: camera/twohanded_fire_sk1cm.scsp
+    document: {fileID: 4900000, guid: ca07b603e26195949ab8c92641f87250, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_add_sk3.scsp
+    document: {fileID: 4900000, guid: 657fb465b2c82174b8a9d38e4c25ee83, type: 3}
+    atlas: {fileID: 4900000, guid: 20ced467b227856479d0daf8f62a6c5c, type: 3}
+    pageNames:
+    - twohanded_add_sk3.sct
+    pages:
+    - {fileID: 2800000, guid: ac6d6fa51fa13ce46a854eeeab42334b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/twohanded_add_skill_03.cfx
+    document: {fileID: 4900000, guid: a54b3c5649467934894ac33732781769, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_fire_skill_01.cfx
+    document: {fileID: 4900000, guid: 1cde7281d7b0b494ea42db3198521eb2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_sk3.scsp
+    document: {fileID: 4900000, guid: ce1209050d79dab44871b51b7075166b, type: 3}
+    atlas: {fileID: 4900000, guid: 801b8f983f0d4ff48a95824842374a30, type: 3}
+    pageNames:
+    - twohanded_123.sct
+    pages:
+    - {fileID: 2800000, guid: d1013653e9fc1634c99847c107a7c829, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/twohanded_sk4.scsp
+    document: {fileID: 4900000, guid: 9c897acdabc156b4995b0bc7c1d0fe5f, type: 3}
+    atlas: {fileID: 4900000, guid: f2f9df619d00ef046bf1d705c751c11e, type: 3}
+    pageNames:
+    - twohanded_456.sct
+    pages:
+    - {fileID: 2800000, guid: e031e688a2bd17c4291374489f77fbbd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/twohanded_skill_04.cfx
+    document: {fileID: 4900000, guid: 575a3ff4009575c46b7ae3dec933db3a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yellow_splash.particle
+    document: {fileID: 4900000, guid: d6650a1f41c489246840f509b2d09cfa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/doublesword_fire.timeline
+    document: {fileID: 4900000, guid: 59ff5377e0cc47a42b015acc1a241c21, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 191a0ee7827d5ecca02a675f40ee55ec, type: 3}
+  - {fileID: 21300000, guid: 01c0475baa8d5c12b5cc9e91f33c0737, type: 3}
+  - {fileID: 21300000, guid: af71f5adb74f5574bc83e9738161d436, type: 3}
+  - {fileID: 21300000, guid: b0de9dbe46d451a490fccbf33decc5d4, type: 3}
+  - {fileID: 21300000, guid: 48e91053156c58db8fdeb8fdfb2c89bf, type: 3}

@@ -394,3 +394,8 @@ HomeHeroArt与刻印目录扩为90人，旧80英雄块和其他UI字段保持。
 
 
 2026-12-04 英雄页的隐藏 `HeroRosterCard` 模板由原父节点上的 `RosterTemplateLayout` 维护暂存尺寸，真实卡片继续使用原 `FocusedRosterScroll` 布局；与其它入口合计的默认根闭包实际 2/2 通过，70/260/36 项节点比较最大差 0.000244 px。基线已在合法 Hero31/Core4 修改后的完整 Main 重采：旧版本零父资源预览与当前固定设计缓存存在 949 px 祖先差异，旧失败保留，没有回退正确的实时布局，也没有豁免任何保存字段或角点；证据见 `.artifacts/control-root-anchor/FinalDependency/AncestorChain.json` 与 `ActualAuditCurrent.json`。
+
+
+## 2026-12-04 第三批十人接入（Rules20）
+
+背包养成查询只公开三技能；内部c3012.s4/c3015.s4不显示独立强化/费用，正式接口和拒绝路径已有真实数据库回归。默认1000英雄容量、同名多实例及原初始英雄政策均不变。 采用、提交和发布状态及完整证据见[第三批记录](../../../../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。

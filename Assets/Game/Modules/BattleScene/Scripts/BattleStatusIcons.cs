@@ -49,7 +49,8 @@ namespace AstralOath.Client.BattleScene
 
         // pa_c1082_3 has cs_type=hidden and owns only Luluca's permanent stat increment.
         internal static bool IsDisplayed(BattleStatusKind kind) => kind != BattleStatusKind.AttackGrowth &&
-            kind != BattleStatusKind.CriticalCharge && kind != BattleStatusKind.DeathGrowth;
+            kind != BattleStatusKind.CriticalCharge && kind != BattleStatusKind.DeathGrowth &&
+            kind != BattleStatusKind.DefenseGrowth && kind != BattleStatusKind.GuardHitCount;
 
         public void Validate()
         {

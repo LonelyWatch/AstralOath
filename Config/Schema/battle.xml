@@ -57,7 +57,7 @@
   <bean name="SkillRow">
     <var name="id" type="string"/>
     <var name="heroId" type="string#ref=battle.BattleHeroes"/>
-    <var name="slot" type="int#range=[1,3]"/>
+    <var name="slot" type="int#range=[1,4]"/>
     <var name="nameKey" type="string#ref=battle.BattleMessages"/>
     <var name="descriptionKey" type="string#ref=battle.BattleMessages"/>
     <var name="presentationId" type="string"/>
@@ -103,6 +103,7 @@
     <var name="alternateNameKey" type="string"/>
     <var name="alternateDescriptionKey" type="string"/>
     <var name="alternateIconAsset" type="string"/>
+    <var name="hidden" type="bool"/>
   </bean>
 
   <bean name="SkillEffectRow">

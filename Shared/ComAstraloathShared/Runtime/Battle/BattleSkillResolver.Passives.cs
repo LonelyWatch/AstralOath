@@ -199,6 +199,9 @@ namespace AstralOath.Shared.Battle
                             continue;
                         }
 
+                        // These counted defenses were queued by the logical attack and already flushed at its boundary.
+                        if (effect.operation == "defense_on_attacked" || effect.operation == "defense_every_hits" ||
+                            effect.operation == "attacked_status_proc") continue;
                         if (effect.operation == "counterattack" || effect.operation == "readiness_bonus") continue;
                         if (effect.operation == "readiness")
                             modifiers.ReadinessBp += SkillModifier(passive, "readiness_bonus", target, target, false);
@@ -434,6 +437,7 @@ namespace AstralOath.Shared.Battle
                     "recipient_health_at_most_half" => 2L * recipient.Health <= recipient.MaximumHealth,
                     "target_hit_critical" => targetHit == BattleHitKind.Critical,
                     "attack_critical" => attackCritical,
+                    "attack_critical_unawakened" => attackCritical && caster.Source.Awakenings < 3,
                     "attack_critical_after_skill_awakening" => attackCritical && caster.Source.Awakenings >= 3,
                     "single_target_attack" => !allTargets,
                     _ => throw new InvalidOperationException($"Unknown skill condition '{effect.condition}'.")

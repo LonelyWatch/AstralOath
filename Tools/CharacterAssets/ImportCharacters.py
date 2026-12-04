@@ -113,10 +113,23 @@ CHARACTERS={
     "c2037":("dominiel_m","挑战者多米妮尔"),
     "c2047":("ken_m","武斗家肯恩"),
     "c2050":("tenebria_m","幻影的泰妮布里雅"),
+    'c3001':('onehanded_fire','屠杀部队员'),
+    'c3002':('onehanded_ice','塔拉诺尔王宫士兵'),
+    'c3003':('onehanded_wind','可露莉'),
+    'c3004':('onehanded_light','雅洛薇'),
+    'c3005':('onehanded_dark','费莉丝'),
+    'c3011':('doublesword_fire','茱迪丝'),
+    'c3012':('doublesword_ice','雅莉莎'),
+    'c3013':('doublesword_wind','鲁兹德'),
+    'c3014':('doublesword_light','米勒莎'),
+    'c3015':('doublesword_dark','史宾'),
 }
 # Keep source identifiers verbatim even where the model and STG stems differ.
 SKILL_STEMS={"c2017":"c_acha_m_skill","c2018":"c_iterre_m_skill","c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill", "c2007":"c_wilderd_m_skill", "c2008":"c_aming_m_skill", "c2013":"c_cartuja_m_skill"}
-SKILL_VARIANTS={("c2033",2):None,("c2037",2):None,("c2050",2):None,
+SKILL_VARIANTS={**{(cid,2):None for cid in ("c3001","c3002","c3003","c3004","c3005","c3011","c3014","c3015")},
+                **{(cid,3):f"c_{CHARACTERS[cid][0]}_skill_02" for cid in ("c3004","c3005","c3011","c3014")},
+                ("c3013",2):"c_doublesword_wind_skill_03",("c3013",3):"c_doublesword_wind_skill_02",
+                ("c2033",2):None,("c2037",2):None,("c2050",2):None,
                 ("c2047",1):"c_ken_m_skill_01_01",("c2012",1):"c_corvus_skill_m_01", ("c2012",2):None,
                 ("c1055",2):"c_jenua_skill_03", ("c1055",3):"c_jenua_skill_02",
                 ("c1066",1):"c_lunabianca_skill_01_1", ("c1066",2):None, ("c1083",2):None,
@@ -125,6 +138,8 @@ SKILL_VARIANTS={("c2033",2):None,("c2037",2):None,("c2050",2):None,
                 **{("c1014",index):f"c_cedars_skill_{index:02}_new" for index in range(1,4)}}
 # Retain the three primary slots first; each additional graph names its own action.
 EXTRA_SKILL_GRAPHS = {
+    "c3002": {"c_onehanded_ice_skill_02": "character.onehanded_ice.passive_source"},
+    "c3015": {"c_doublesword_dark_skill_02": "character.doublesword_dark.followup"},
     "c2022": {"c_ruell_m_skill_01_2": "battle.inspect.burn_header"},
     "c1066": {"c_lunabianca_skill_01_2": "character.lunabianca.medium", "c_lunabianca_skill_01_3": "character.lunabianca.strong"},
     "c1067": {"c_tamarinne_skill_01_1": "character.tamarinne.idol1", "c_tamarinne_skill_02_2": "character.tamarinne.idol2"},
@@ -179,6 +194,7 @@ BANKS = (
 )
 DEFAULT_JAPANESE_BANK = "sound/ja/voc1.audio_ja.bank"
 JAPANESE_BANK_BY_CHARACTER = {
+    **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3001","c3002","c3003","c3004","c3005","c3011","c3012","c3013","c3014","c3015")},
     "c2017": "sound/ja/voc2.audio_ja.bank",
     "c2018": "sound/ja/voc2.audio_ja.bank",
     "c2020": "sound/ja/voc2.audio_ja.bank",

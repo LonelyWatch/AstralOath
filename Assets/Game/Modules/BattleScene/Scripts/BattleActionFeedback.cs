@@ -57,7 +57,7 @@ namespace AstralOath.Client.BattleScene
             {
                 BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp => ("stse_attackpower_up", "top"),
                 BattleStatusKind.DefenseUp or BattleStatusKind.CriticalResistanceUp or BattleStatusKind.EffectivenessUp
-                    or BattleStatusKind.SkillNullifier => ("stse_defense_up", "top"),
+                    or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort => ("stse_defense_up", "top"),
                 BattleStatusKind.SpeedUp or BattleStatusKind.GreaterSpeedUp => ("stse_speed_up", "top"),
                 BattleStatusKind.Immunity => ("stse_immune_weak", "top"),
                 BattleStatusKind.Counter => ("stse_counter", "top"),

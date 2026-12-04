@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dust_cla_1_b",
+      "x": "-200",
+      "y": "30",
+      "z": "-10",
+      "scale": "0.7,1",
+      "format": "spine",
+      "timeScale": 1.1
+    },
+    {
+      "source": "dust_cla_1_f",
+      "x": "-200",
+      "y": "30",
+      "z": "10",
+      "scale": "0.7,1",
+      "format": "spine",
+      "timeScale": 1.1
+    }
+  ]
+}

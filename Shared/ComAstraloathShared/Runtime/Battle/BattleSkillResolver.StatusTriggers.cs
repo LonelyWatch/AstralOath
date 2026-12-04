@@ -36,11 +36,14 @@ namespace AstralOath.Shared.Battle
             }
 
             private void TriggerSkillOnOwnTurn(Unit actor, Unit selected,
-                BattleCatalogData.EffectRow effect, bool multiTargetAttack, bool soulBurn)
+                BattleCatalogData.EffectRow effect, bool multiTargetAttack, bool soulBurn,
+                bool attackCritical, BattleActionOrigin origin)
             {
                 if (actor.Id != activeActorId || !CanReact(actor) ||
-                    !ConditionMet(effect, actor, actor, multiTargetAttack, soulBurn: soulBurn) ||
-                    !actor.TriggeredTurnEffects.Add(effect.id)) return;
+                    origin == BattleActionOrigin.Counter || origin == BattleActionOrigin.DualAttack ||
+                    !ConditionMet(effect, actor, actor, multiTargetAttack, attackCritical: attackCritical, soulBurn: soulBurn) ||
+                    actor.TriggeredTurnEffects.Contains(effect.id) || !Roll(random, effect.chanceBp)) return;
+                actor.TriggeredTurnEffects.Add(effect.id);
                 Changes.Add(BattleChange.MarkTurnEffect(actor.Id, effect.id));
                 TriggerSkill(actor, effect, selected);
             }

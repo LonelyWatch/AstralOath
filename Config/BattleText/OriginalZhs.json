@@ -5557,6 +5557,686 @@
       "text": "丢掷噩梦结晶攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果。消灭时，使剩余全体敌人速攻值降低50%。",
       "displaySha256": "70a1de723360ef721bbc04c22fbe72b6d076b60c4cf9ad98fd3f3e0a2150a8ed"
     },
+    "battle.skill.c3001.s1.description": {
+      "sourceId": "sk_c3001_1",
+      "textId": "sk_c3001_1_de",
+      "text": "用刀刃下击目标，各有<#FF9900>{per(sk_add_rate1)}%</>的几率解除2次强化效果，每次1个。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3001_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "fb7c70008594ad7c43687875c1f179f884480a10a17ede48dbee5f7acb2aa073"
+    },
+    "battle.skill.c3001.s1.name": {
+      "sourceId": "sk_c3001_1",
+      "textId": "sk_c3001_1_sknm",
+      "text": "强击",
+      "sourceIcon": "sk_m0011_f",
+      "displaySha256": "9a2c48a4ced9f2a0fda0030a7a3bccdfad03bc2a108d9cbb63ab216664431496"
+    },
+    "battle.skill.c3001.s2.description": {
+      "sourceId": "sk_c3001_2",
+      "textId": "sk_c3001_2_de",
+      "text": "单次所受伤害量上限为最大生命值的<#FF9900>{per(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3001_2.cs_refer",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "4eeb94bb7ba8114f8b6040717d5f6f374bda2da4aa14bec3bc1c0315244e891d"
+    },
+    "battle.skill.c3001.s2.name": {
+      "sourceId": "sk_c3001_2",
+      "textId": "sk_c3001_2_sknm",
+      "text": "屠杀部队的装备",
+      "sourceIcon": "pa_m0026_f",
+      "displaySha256": "785a03dec1e4ad216aa314a47d051b73aee1b22b842d4d743da19ce67981e24a"
+    },
+    "battle.skill.c3001.s3.burn.description": {
+      "sourceId": "sk_c3001_3us",
+      "textId": "sk_c3001_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3001.s3.description": {
+      "sourceId": "sk_c3001_3u",
+      "textId": "sk_c3001_3u_de",
+      "text": "疯狂劈砍攻击目标。根据自身损失的生命值等比提升伤害量，将部分伤害量作为生命值恢复。",
+      "displaySha256": "79ecc7e2229d68f47d45eab7550ac297d70ec4e97bb1aa0708032a4d86472880"
+    },
+    "battle.skill.c3001.s3.name": {
+      "sourceId": "sk_c3001_3u",
+      "textId": "sk_c3001_3u_sknm",
+      "text": "乱砍",
+      "sourceIcon": "sk_m0012_f",
+      "displaySha256": "79beb72b2ad1c927401add2d3dd9e649af813fa5e2a1b11e6e35d7efab2e099e"
+    },
+    "battle.skill.c3001.s3.unawakened.description": {
+      "sourceId": "sk_c3001_3",
+      "textId": "sk_c3001_3_de",
+      "text": "疯狂劈砍攻击目标。根据自身损失的生命值等比提升伤害量。",
+      "displaySha256": "a690678b935c91fcd7f84f1a9007e20f53695a5509861331432f64ec9490c974"
+    },
+    "battle.skill.c3002.s1.description": {
+      "sourceId": "sk_c3002_1",
+      "textId": "sk_c3002_1_de",
+      "text": "用剑砍击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>挑衅</>。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3002_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "d78382002143c72713ac186fd1f4df23d59b87781150500465cc8c091229cb55"
+    },
+    "battle.skill.c3002.s1.name": {
+      "sourceId": "sk_c3002_1",
+      "textId": "sk_c3002_1_sknm",
+      "text": "王国剑术",
+      "sourceIcon": "sk_m0011_i",
+      "displaySha256": "e42783a4f43c8f7ce836d8359b97c26712d327e8cdeaee4e822da9a31d273e49"
+    },
+    "battle.skill.c3002.s2.description": {
+      "sourceId": "sk_c3002_2",
+      "textId": "sk_c3002_2_de",
+      "text": "受到暴击时，将伤害量的<#FF9900>{per(ps_refer)}%</>反射给攻击者。反射的伤害量上限为自身最大生命值。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3002_2.cs_refer",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "4e077024c01db516dfaa1b2b753d8d028f12da7027be979776b794f1507d9fe6"
+    },
+    "battle.skill.c3002.s2.name": {
+      "sourceId": "sk_c3002_2",
+      "textId": "sk_c3002_2_sknm",
+      "text": "反射盾牌",
+      "sourceIcon": "pa_m0019_i",
+      "displaySha256": "b123d946fc107e48f6f9501436fa5c5ff4510800539c8bcf4655cd567d26dfae"
+    },
+    "battle.skill.c3002.s3.burn.description": {
+      "sourceId": "sk_c3002_3us",
+      "textId": "sk_c3002_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3002.s3.description": {
+      "sourceId": "sk_c3002_3u",
+      "textId": "sk_c3002_3u_de",
+      "text": "跃向敌人进行攻击后，解除所有强化效果，恢复相当于伤害量的生命值。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "a71dd2fec9041297e5786a564f0362aacbdaf3cb046e817b4739cdfc45c31199"
+    },
+    "battle.skill.c3002.s3.name": {
+      "sourceId": "sk_c3002_3u",
+      "textId": "sk_c3002_3u_sknm",
+      "text": "一击",
+      "sourceIcon": "sk_m0012_i",
+      "displaySha256": "9defaa63d623a9afa8ab05532903f310532273110a9c0932f12fdc1fe10c6021"
+    },
+    "battle.skill.c3002.s3.unawakened.description": {
+      "sourceId": "sk_c3002_3",
+      "textId": "sk_c3002_3_de",
+      "text": "跃向敌人进行攻击后，解除所有强化效果，根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "fe5753612115d4ae860288759ac2d9cb5544779b392b2cba33101f6304c3a730"
+    },
+    "battle.skill.c3003.s1.description": {
+      "sourceId": "sk_c3003_1",
+      "textId": "sk_c3003_1_de",
+      "text": "向目标劈砍攻击，自身速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。根据自身防御力等比提升伤害量。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3003_1.sk_eff_value1",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "671dcb55126f67ff59430e571c7c6738e57bd3ba5b64396c268ae787e1f6c20b"
+    },
+    "battle.skill.c3003.s1.name": {
+      "sourceId": "sk_c3003_1",
+      "textId": "sk_c3003_1_sknm",
+      "text": "轻盈跳跃",
+      "sourceIcon": "sk_m0011_w",
+      "displaySha256": "00e5d948d4d545ac6a1e4fdbd54baeb0060696552c5e3bb94192e042362cea7b"
+    },
+    "battle.skill.c3003.s2.description": {
+      "sourceId": "sk_c3003_2",
+      "textId": "sk_c3003_2_de",
+      "text": "每回合开始时，生命值恢复<#FF9900>{per_s(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3003_2.cs_refer",
+          "value": "0.05"
+        }
+      },
+      "displaySha256": "578e3c1e3a95daeeb87bca734f2fbaf5d2cd56da1a47b05ca482eba3e0bb852a"
+    },
+    "battle.skill.c3003.s2.name": {
+      "sourceId": "sk_c3003_2",
+      "textId": "sk_c3003_2_sknm",
+      "text": "魔法抵抗体质",
+      "sourceIcon": "pa_m0019_w",
+      "displaySha256": "810430eeab480b8ae6145ba78541dfda3cabae3699c41e2bed758cf52938c551"
+    },
+    "battle.skill.c3003.s3.burn.description": {
+      "sourceId": "sk_c3003_3us",
+      "textId": "sk_c3003_3us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3003.s3.description": {
+      "sourceId": "sk_c3003_3u",
+      "textId": "sk_c3003_3u_de",
+      "text": "有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内<#FFFFFF>挑衅</>敌人目标，造成<#FFFFFF>防御力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3003_3u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "ab92a576f1f37668ea43c6a64cc2a1a1b5cbf983fd8854824b9af916113c7966"
+    },
+    "battle.skill.c3003.s3.name": {
+      "sourceId": "sk_c3003_3u",
+      "textId": "sk_c3003_3u_sknm",
+      "text": "虚脱",
+      "sourceIcon": "sk_m0012_w",
+      "displaySha256": "9734aee9a7758f8a734ec935a0099c0fe812a1aca57ae01297a78c99a0ef202a"
+    },
+    "battle.skill.c3003.s3.unawakened.description": {
+      "sourceId": "sk_c3003_3",
+      "textId": "sk_c3003_3_de",
+      "text": "有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内<#FFFFFF>挑衅</>敌人目标。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3003_3.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "bfe1f7b6a54d2e5d7abc5e5098d77cfe3c3be635967ea47842f240a005574276"
+    },
+    "battle.skill.c3004.s1.burn.description": {
+      "sourceId": "sk_c3004_1s",
+      "textId": "sk_c3004_1s_de",
+      "text": "效果发生率提升为100%。",
+      "displaySha256": "baa9cdd5a86f332381442e0b7dc021d989b1c1e5e0c3d3ec3ca17c8752de464c"
+    },
+    "battle.skill.c3004.s1.description": {
+      "sourceId": "sk_c3004_1",
+      "textId": "sk_c3004_1_de",
+      "text": "用剑和盾牌攻击敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率解除2次强化效果，每次1个。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3004_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "b7b8c5c474f2186046b1a260ec82ddd358e97f9ff180e30378b2ceafe93a0bb9"
+    },
+    "battle.skill.c3004.s1.name": {
+      "sourceId": "sk_c3004_1",
+      "textId": "sk_c3004_1_sknm",
+      "text": "盾牌推击",
+      "sourceIcon": "sk_m0011_l",
+      "displaySha256": "1eff263b13d4a7b033ca3420ad0c3c1f5587c8eb7d573726bc28e403321db959"
+    },
+    "battle.skill.c3004.s2.description": {
+      "sourceId": "sk_c3004_2",
+      "textId": "sk_c3004_2_de",
+      "text": "战斗开始时和自身回合结束时，使自身在1回合内获得<#FFFFFF>护卫</>效果。\\n除自身外的我军人员受到单一攻击后，使自身速攻值提升<#FF9900>{per(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3004_2.cs_refer",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "adce73b59f43c91b8d741ec41e38f2b2cf4da9edb7807c8dca3208f9d2eb40ad"
+    },
+    "battle.skill.c3004.s2.name": {
+      "sourceId": "sk_c3004_2",
+      "textId": "sk_c3004_2_sknm",
+      "text": "护卫",
+      "sourceIcon": "pa_m0026_l",
+      "displaySha256": "c0e78908630cde0af3aee6ad4724316b2e320093913ff54615fbe771b6bfed79"
+    },
+    "battle.skill.c3004.s3.description": {
+      "sourceId": "sk_c3004_3u",
+      "textId": "sk_c3004_3u_de",
+      "text": "攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果，使全体我军人员在2回合内获得<#FFFFFF>防护罩</>、<#FFFFFF>防御力提升</>效果。根据自身最大生命值等比提升伤害量和防护罩强度。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3004_3u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "ee719563a689e88432787e8083b66707bdbae5ec3235f5e7bebd9842a03c0582"
+    },
+    "battle.skill.c3004.s3.name": {
+      "sourceId": "sk_c3004_3u",
+      "textId": "sk_c3004_3u_sknm",
+      "text": "保持防御架势",
+      "sourceIcon": "sk_m0012_l",
+      "displaySha256": "ab08dcd542cdca4a7b2c8a7a3161a24492a9b88711e924e65c09544f893c9c01"
+    },
+    "battle.skill.c3004.s3.unawakened.description": {
+      "sourceId": "sk_c3004_3",
+      "textId": "sk_c3004_3_de",
+      "text": "攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果，使全体我军人员在2回合内获得<#FFFFFF>防御力提升</>效果。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3004_3.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "39db9681fe8fac2c63420ad1fd50aabc5c055a89ae1f41a247c49101f478d4c6"
+    },
+    "battle.skill.c3005.s1.description": {
+      "sourceId": "sk_c3005_1",
+      "textId": "sk_c3005_1_de",
+      "text": "攻击敌人目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内<#FFFFFF>挑衅</>对方。根据自身防御力等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3005_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "d9c1f4f8b44ce406790bb22a40b94545785aab7b8cd3c7dbe40b92db669a0ecb"
+    },
+    "battle.skill.c3005.s1.name": {
+      "sourceId": "sk_c3005_1",
+      "textId": "sk_c3005_1_sknm",
+      "text": "弱化一击",
+      "sourceIcon": "sk_m0011_d",
+      "displaySha256": "3a6ed74a0df4e3e3d4d79570279df96b1fe99e997f44602870a0d6edef534294"
+    },
+    "battle.skill.c3005.s2.description": {
+      "sourceId": "sk_c3005_2",
+      "textId": "sk_c3005_2_de",
+      "text": "受到攻击的同时，使自身防御力提升，每当受到4次攻击的同时，使全体我军人员在2回合内获得<#FFFFFF>防御力提升</>效果。自身防御力提升效果最多可叠加3次。",
+      "displaySha256": "f70db0dd22eec8c3b0629d286662fcd7759b23abdaee9346eb6914ec2344accc"
+    },
+    "battle.skill.c3005.s2.name": {
+      "sourceId": "sk_c3005_2",
+      "textId": "sk_c3005_2_sknm",
+      "text": "意志",
+      "sourceIcon": "pa_m0026_d",
+      "displaySha256": "497da8a40b63248877795b608460ea8b429cbb806628acdc355ed560db9990f5"
+    },
+    "battle.skill.c3005.s3.burn.description": {
+      "sourceId": "sk_c3005_3us",
+      "textId": "sk_c3005_3us_de",
+      "text": "该技能冷却时间减少2回合。",
+      "displaySha256": "18d8abc4c1a5b963d29e3b6fbffe3846c70273cc25922d663cccf50058d6d73c"
+    },
+    "battle.skill.c3005.s3.description": {
+      "sourceId": "sk_c3005_3u",
+      "textId": "sk_c3005_3u_de",
+      "text": "攻击目标后，在1回合内<#FFFFFF>挑衅</>对方，使全体我军人员在2回合内获得<#FFFFFF>防护罩</>。根据自身防御力等比提升伤害量及防护罩强度。",
+      "displaySha256": "5007cd6d7a73467882c1926dc86ab4b92a4c3e8c2d4b2f5bf1b9de83c712a4ee"
+    },
+    "battle.skill.c3005.s3.name": {
+      "sourceId": "sk_c3005_3u",
+      "textId": "sk_c3005_3u_sknm",
+      "text": "保持架势",
+      "sourceIcon": "sk_m0012_d",
+      "displaySha256": "b31e161d29afca49d58f6820f2f3888f372f1ad1ffdfba3b2e853af576964c02"
+    },
+    "battle.skill.c3005.s3.unawakened.description": {
+      "sourceId": "sk_c3005_3",
+      "textId": "sk_c3005_3_de",
+      "text": "攻击目标后，在1回合内<#FFFFFF>挑衅</>对方，使自己在2回合内获得<#FFFFFF>防护罩</>。根据自身防御力等比提升伤害量及防护罩强度。",
+      "displaySha256": "addc2184ede9af06c952573493c37c870177d513929ef822740b3c9ca615d652"
+    },
+    "battle.skill.c3011.s1.description": {
+      "sourceId": "sk_c3011_1",
+      "textId": "sk_c3011_1_de",
+      "text": "用双剑上击敌人。自己处于<#FFFFFF>隐身</>状态时，有<#FF9900>{per(sk_add_rate1)}%</>的几率使目标在1回合内<#FFFFFF>晕眩</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3011_1.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "f57bfda34f14b4e416c510a40c205f177662ea2e18a1d9aa8caacc823b8b0841"
+    },
+    "battle.skill.c3011.s1.name": {
+      "sourceId": "sk_c3011_1",
+      "textId": "sk_c3011_1_sknm",
+      "text": "弱点攻击",
+      "sourceIcon": "sk_m0015_f",
+      "displaySha256": "3c03ee435c431c2744179a1cdafb2e50a6e75cdb4fae6ce94b2a029c64e1a043"
+    },
+    "battle.skill.c3011.s2.description": {
+      "sourceId": "sk_c3011_2",
+      "textId": "sk_c3011_2_de",
+      "text": "受到攻击的同时，有<#FF9900>{per(ps_refer)}%</>的几率使自身在1回合内获得<#FFFFFF>隐身</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3011_2.cs_refer",
+          "value": "0.7"
+        }
+      },
+      "displaySha256": "d2c35a1eedd0668ebe08c4516e9547dd19f34a37da324753188e8b4114294019"
+    },
+    "battle.skill.c3011.s2.name": {
+      "sourceId": "sk_c3011_2",
+      "textId": "sk_c3011_2_sknm",
+      "text": "紧急回避",
+      "sourceIcon": "pa_m0019_f",
+      "displaySha256": "f3afca5f837f3a754f94a1cf07c8ba8f275a7e83f902061d173ff3fc0826c991"
+    },
+    "battle.skill.c3011.s3.burn.description": {
+      "sourceId": "sk_c3011_3us",
+      "textId": "sk_c3011_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3011.s3.description": {
+      "sourceId": "sk_c3011_3u",
+      "textId": "sk_c3011_3u_de",
+      "text": "使全体我军人员速攻值提升<#FF9900>{per(sk_eff_value1)}%</>，使自身在1回合内获得<#FFFFFF>隐身</>效果。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3011_3u.sk_eff_value1",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "451065b2e293ddbc334d6c26aa9aeeeec2ec14f3ee8aaba6c5af0d8310e3b12a"
+    },
+    "battle.skill.c3011.s3.name": {
+      "sourceId": "sk_c3011_3u",
+      "textId": "sk_c3011_3u_sknm",
+      "text": "加速纹章",
+      "sourceIcon": "sk_m0016_f",
+      "displaySha256": "167a03fee38d3ca89424431d335e8591baf72665cbf6e6d9bd1583593f1a3469"
+    },
+    "battle.skill.c3011.s3.unawakened.description": {
+      "sourceId": "sk_c3011_3",
+      "textId": "sk_c3011_3_de",
+      "text": "使全体我军人员速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3011_3.sk_eff_value1",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "3037da4562a4b981d00b0842426024d46385d38a02a72086badc0a52188115e2"
+    },
+    "battle.skill.c3012.s1.description": {
+      "sourceId": "sk_c3012_1u",
+      "textId": "sk_c3012_1u_de",
+      "text": "用双剑砍击敌人。暴击时，额外使用电光石火。电光石火仅能在自身回合发动1次。\\n电光石火（<#4DA7FF>获得灵魂1点</>）：用双剑快速攻击敌人。",
+      "displaySha256": "8f3b720f6cd24627c1ed59e2b56646c53738ca343f5662a56b46eb54d35124e3"
+    },
+    "battle.skill.c3012.s1.name": {
+      "sourceId": "sk_c3012_1u",
+      "textId": "sk_c3012_1u_sknm",
+      "text": "砍倒",
+      "sourceIcon": "sk_m0015_i",
+      "displaySha256": "6ee95edda59c7ba87dc5ce12fddd49fe2269304fd13c3e46c73a47e3218e5890"
+    },
+    "battle.skill.c3012.s1.unawakened.description": {
+      "sourceId": "sk_c3012_1",
+      "textId": "sk_c3012_1_de",
+      "text": "用双剑砍击敌人。暴击时，有50%的几率额外使用电光石火。电光石火仅能在自身回合发动1次。\\n电光石火（<#4DA7FF>获得灵魂1点</>）：用双剑快速攻击敌人。",
+      "displaySha256": "ca855133033e29e2187de7360622854e53e67141e4530db156a77d510e6db072"
+    },
+    "battle.skill.c3012.s2.burn.description": {
+      "sourceId": "sk_c3012_2s",
+      "textId": "sk_c3012_2s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3012.s2.description": {
+      "sourceId": "sk_c3012_2",
+      "textId": "sk_c3012_2_de",
+      "text": "用冰冷刀刃攻击敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成2个<#FFFFFF>中毒</>效果，并使自身速攻值提升30%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3012_2.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "31c9c4303d5c0e6645ebee5ddbaeefbf3acc05ef2246fd3a9961db4c1a0b5f29"
+    },
+    "battle.skill.c3012.s2.name": {
+      "sourceId": "sk_c3012_2",
+      "textId": "sk_c3012_2_sknm",
+      "text": "冰冷刀刃",
+      "sourceIcon": "sk_m0016_i",
+      "displaySha256": "582b24d136cd5d5826925c947401f88a2ce2bf7ca503f4c3c2697657f212d7a2"
+    },
+    "battle.skill.c3012.s3.description": {
+      "sourceId": "sk_c3012_3",
+      "textId": "sk_c3012_3_de",
+      "text": "连续攻击目标。根据目标的弱化效果数等比提升伤害量。",
+      "displaySha256": "4ddae72430682c04bbb1621e16bb70b0be330a5c0af8c83565e704b98d7092bd"
+    },
+    "battle.skill.c3012.s3.name": {
+      "sourceId": "sk_c3012_3",
+      "textId": "sk_c3012_3_sknm",
+      "text": "压制一击",
+      "sourceIcon": "sk_m0020_i",
+      "displaySha256": "7d459bb1c855bf507c49ec65f908e4999c6d2f4ee9422336111eabc4ae55dbd8"
+    },
+    "battle.skill.c3012.s4.description": {
+      "sourceId": "sk_c3012_4",
+      "textId": "sk_c3012_4_de",
+      "text": "用冰冷刀刃攻击敌人。",
+      "displaySha256": "8ee5d63d7be6bf93330078717182edb5481008c4ac0e84022316d11e13b2b0ba"
+    },
+    "battle.skill.c3012.s4.name": {
+      "sourceId": "sk_c3012_4",
+      "textId": "sk_c3012_4_sknm",
+      "text": "电光石火",
+      "sourceIcon": "sk_m0015_i",
+      "displaySha256": "66eff75328faa7cd994df0e731fc23c71617065a59b32f118462eb0d5454fdfc"
+    },
+    "battle.skill.c3013.s1.description": {
+      "sourceId": "sk_c3013_1",
+      "textId": "sk_c3013_1_de",
+      "text": "用双剑砍击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>速度降低</>效果。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3013_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "3a014fe2f9f794f118a8a2d8455bc78399aec61e8d659f4d191905b9698d7a4f"
+    },
+    "battle.skill.c3013.s1.name": {
+      "sourceId": "sk_c3013_1",
+      "textId": "sk_c3013_1_sknm",
+      "text": "出血一击",
+      "sourceIcon": "sk_m0015_w",
+      "displaySha256": "8e785c0493ef6f018bde0308d07f8314dc582a11b86639c4db135911a41e3ab7"
+    },
+    "battle.skill.c3013.s2.burn.description": {
+      "sourceId": "sk_c3013_2s",
+      "textId": "sk_c3013_2s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3013.s2.description": {
+      "sourceId": "sk_c3013_2",
+      "textId": "sk_c3013_2_de",
+      "text": "产生剑气，攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>攻击力降低</>。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3013_2.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "e2cd88646b23ee1d59566c45b921000ad4d39dac7afee4793808a160908afd5c"
+    },
+    "battle.skill.c3013.s2.name": {
+      "sourceId": "sk_c3013_2",
+      "textId": "sk_c3013_2_sknm",
+      "text": "破风斩击",
+      "sourceIcon": "sk_m0016_w",
+      "displaySha256": "6f6ab08ea3d67ab86b966bb1a8269148927c81dae3342a0fbae798fa6bbf94de"
+    },
+    "battle.skill.c3013.s3.description": {
+      "sourceId": "sk_c3013_3u",
+      "textId": "sk_c3013_3u_de",
+      "text": "端正姿势，使全体我军人员速攻值提升<#FF9900>{per(sk_eff_value1)}%</>，在3回合内获得<#FFFFFF>速度提升</>效果。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3013_3u.sk_eff_value1",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "317e66318b8608947ea3a659d3fbf6e470f977b13e488c8ea30c470c3de94b21"
+    },
+    "battle.skill.c3013.s3.name": {
+      "sourceId": "sk_c3013_3u",
+      "textId": "sk_c3013_3u_sknm",
+      "text": "感应",
+      "sourceIcon": "sk_m0027_w",
+      "displaySha256": "2497b57b0dbf8858e9385ab85e246a9427e0aa5fa7070c21d23451c94a53a93e"
+    },
+    "battle.skill.c3013.s3.unawakened.description": {
+      "sourceId": "sk_c3013_3",
+      "textId": "sk_c3013_3_de",
+      "text": "端正姿势，使全体我军人员速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3013_3.sk_eff_value1",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "614756554ad04ed905fa9a6c4c70fa001aa5e0f7e5985a20f6e4476f9e37c409"
+    },
+    "battle.skill.c3014.s1.description": {
+      "sourceId": "sk_c3014_1",
+      "textId": "sk_c3014_1_de",
+      "text": "用双剑攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>速度降低</>。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3014_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "7e355d0f4dbf729854e2f5632bed3614cdd3f6303daa382e12bc3134de26af53"
+    },
+    "battle.skill.c3014.s1.name": {
+      "sourceId": "sk_c3014_1",
+      "textId": "sk_c3014_1_sknm",
+      "text": "双刃砍击",
+      "sourceIcon": "sk_m0015_l",
+      "displaySha256": "85490ae0bd740c07cd8a5fb02456a7fb5f3cc31c3e21d23f4257a6fa878585b6"
+    },
+    "battle.skill.c3014.s2.description": {
+      "sourceId": "sk_c3014_2",
+      "textId": "sk_c3014_2_de",
+      "text": "回避提升<#FF9900>{per(ps_refer)}%</>。回避时，受到攻击的同时，使自身冷却时间减少1回合，在2回合内获得<#FFFFFF>速度提升</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3014_2.cs_refer",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "6b52ed3bb87aa851adaebc7a00148b01017c5bb2c533fdb764eca8296d930e21"
+    },
+    "battle.skill.c3014.s2.name": {
+      "sourceId": "sk_c3014_2",
+      "textId": "sk_c3014_2_sknm",
+      "text": "打歪",
+      "sourceIcon": "pa_m0019_l",
+      "displaySha256": "47dcd2fa05228edb35bdcbd496ffe3b2c97deb4d9cf69dfb500dc361422a5c10"
+    },
+    "battle.skill.c3014.s3.burn.description": {
+      "sourceId": "sk_c3014_3us",
+      "textId": "sk_c3014_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3014.s3.description": {
+      "sourceId": "sk_c3014_3u",
+      "textId": "sk_c3014_3u_de",
+      "text": "奇袭目标，在2回合内造成<#FFFFFF>沉默</>效果。根据自身速度等比提升伤害量。",
+      "displaySha256": "e306715b40d21bb807f8b6d34429a4a0d453e44f3610002f3cede0e656edc8c5"
+    },
+    "battle.skill.c3014.s3.name": {
+      "sourceId": "sk_c3014_3u",
+      "textId": "sk_c3014_3u_sknm",
+      "text": "急袭",
+      "sourceIcon": "sk_m0016_l",
+      "displaySha256": "7845790734205b2aa34531e5878e9bef497b14d18ccb3fba7d027c3734a0bed6"
+    },
+    "battle.skill.c3014.s3.unawakened.description": {
+      "sourceId": "sk_c3014_3",
+      "textId": "sk_c3014_3_de",
+      "text": "奇袭攻击目标，在1回合内造成<#FFFFFF>沉默</>效果。根据自身速度等比提升伤害量。",
+      "displaySha256": "8e437ea23920942cbc90bdafe6edbca880bb2814734c3878b9d5317d399d5b53"
+    },
+    "battle.skill.c3015.s1.description": {
+      "sourceId": "sk_c3015_1",
+      "textId": "sk_c3015_1_de",
+      "text": "用双剑攻击目标。若自身生命值在50%以下，则额外使用抵抗一击。抵抗一击仅能在自身回合发动1次。\\n抵抗一击（<#4DA7FF>获得灵魂1点</>）：用双剑连续攻击敌人。根据自身损失的生命值等比提升伤害量。",
+      "displaySha256": "e4a5336fc05ab5773cf80ecbb0b5e131f2bda0b9e89aa8c4c51baedb6f35a4e2"
+    },
+    "battle.skill.c3015.s1.name": {
+      "sourceId": "sk_c3015_1",
+      "textId": "sk_c3015_1_sknm",
+      "text": "邪恶一击",
+      "sourceIcon": "sk_m0015_d",
+      "displaySha256": "71236ea5eeb9efb7e38753b9054d961bfb38c11f0ee74c03237ac1eac9637ca9"
+    },
+    "battle.skill.c3015.s2.description": {
+      "sourceId": "sk_c3015_2",
+      "textId": "sk_c3015_2_de",
+      "text": "若受到致命伤害，则在1回合内获得<#FFFFFF>不死</>、在2回合内获得<#FFFFFF>攻击力提升</>效果。",
+      "displaySha256": "a8f1e1ebc90b5f3d6f064dbc0f9987ccdb932e7de1c092663ae24340c660c8c8"
+    },
+    "battle.skill.c3015.s2.name": {
+      "sourceId": "sk_c3015_2",
+      "textId": "sk_c3015_2_sknm",
+      "text": "潜力",
+      "sourceIcon": "pa_m0019_d",
+      "displaySha256": "3b84c6d3fe51b83fcc8a7baac13f029b022106095611f31fca61cbb6b0ec804a"
+    },
+    "battle.skill.c3015.s3.burn.description": {
+      "sourceId": "sk_c3015_3us",
+      "textId": "sk_c3015_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3015.s3.description": {
+      "sourceId": "sk_c3015_3u",
+      "textId": "sk_c3015_3u_de",
+      "text": "用强力一击攻击全体敌人。根据自身损失的生命值等比提升伤害量。",
+      "displaySha256": "5014cb4b625aa810ea15c2202494522556363df96bea887cdbb367d9d81ffcc7"
+    },
+    "battle.skill.c3015.s3.name": {
+      "sourceId": "sk_c3015_3u",
+      "textId": "sk_c3015_3u_sknm",
+      "text": "宣告死刑",
+      "sourceIcon": "sk_m0016_d",
+      "displaySha256": "286bfce5e1bdeb22734fd59a1fb67099f303cecdca942ece75d18410880f6b43"
+    },
+    "battle.skill.c3015.s3.unawakened.description": {
+      "sourceId": "sk_c3015_3",
+      "textId": "sk_c3015_3_de",
+      "text": "消耗自身当前生命值的15%，用强力一击攻击全体敌人。根据自身损失的生命值等比提升伤害量。",
+      "displaySha256": "68ca975e81594cefe29d03168822f38bf35466da732007089be1fc532e855bf3"
+    },
+    "battle.skill.c3015.s4.description": {
+      "sourceId": "sk_c3015_4",
+      "textId": "sk_c3015_4_de",
+      "text": "额外连击",
+      "displaySha256": "495712bb5aaa9138660f6cc199f1e6f52df5f3f11d9403af8a5167c2ef40f7c9"
+    },
+    "battle.skill.c3015.s4.name": {
+      "sourceId": "sk_c3015_4",
+      "textId": "sk_c3015_4_sknm",
+      "text": "抵抗一击",
+      "sourceIcon": "sk_m0015_d",
+      "displaySha256": "605297518c097fd7cfeee4649577c58c0140cc610e04d5efe818bff471ff2bd3"
+    },
     "battle.status.attackdown.description": {
       "sourceId": "stic_att_dn",
       "textId": "stic_att_dn_de",
@@ -5748,6 +6428,18 @@
       "textId": "stic_acc_up_skeffnm",
       "text": "效果命中提升",
       "displaySha256": "7dd502f0874929cd2794f9cd9f1dad354d0f803b63f62ce3958adc7b5b46b71f"
+    },
+    "battle.status.escort.description": {
+      "sourceId": "stic_guard",
+      "textId": "stic_guard_de",
+      "text": "代为承受目标所受部分伤害量。伤害分配效果重复时，以最强效果为准。",
+      "displaySha256": "e23d121327850a17ea9a0c8cfba47aec9c67b34cefa7a88972c433e04a8a4e72"
+    },
+    "battle.status.escort.name": {
+      "sourceId": "stic_guard",
+      "textId": "stic_guard_skeffnm",
+      "text": "伤害分配",
+      "displaySha256": "121eb141b560a7d8c1ff06fbbfaa716915d98420e27154674a6e82d2ca1d2cbd"
     },
     "battle.status.evasionup.description": {
       "sourceId": "stic_dodge_up",

@@ -12,7 +12,9 @@
     "c2022", "c2003", "c2004", "c2005", "c2006", "c2007", "c2008", "c2011",
     "c2012", "c2013",
     "c2017", "c2018", "c2020", "c2031", "c2032", "c2033", "c2035", "c2037",
-    "c2047", "c2050"
+    "c2047", "c2050",
+    "c3001", "c3002", "c3003", "c3004", "c3005",
+    "c3011", "c3012", "c3013", "c3014", "c3015"
   ],
   "banners": [
     {
@@ -24,7 +26,8 @@
       "usesWishlist": true,
       "pityMisses": 0,
       "groups": [
-        { "kind": "hero", "stars": 3, "selection": "elemental", "basisPoints": 4535 },
+        { "kind": "hero", "stars": 3, "selection": "elemental", "basisPoints": 4100 },
+        { "kind": "hero", "stars": 3, "selection": "moonlight", "basisPoints": 435 },
         { "kind": "hero", "stars": 4, "selection": "elemental", "basisPoints": 450 },
         { "kind": "hero", "stars": 4, "selection": "moonlight", "basisPoints": 50 },
         { "kind": "hero", "stars": 5, "selection": "wish", "basisPoints": 125 },

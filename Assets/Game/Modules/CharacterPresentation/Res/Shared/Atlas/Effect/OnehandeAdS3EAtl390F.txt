@@ -1,0 +1,48 @@
+
+onehanded_add_sk3eff.sct
+size: 189,695
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_1_1
+  rotate: true
+  xy: 2, 569
+  size: 124, 129
+  orig: 124, 129
+  offset: 0, 0
+  index: -1
+add_1_2
+  rotate: false
+  xy: 133, 569
+  size: 36, 77
+  orig: 36, 77
+  offset: 0, 0
+  index: -1
+add_sk3obk_1_1
+  rotate: true
+  xy: 2, 2
+  size: 161, 185
+  orig: 161, 185
+  offset: 0, 0
+  index: -1
+add_sk3obk_1_2
+  rotate: true
+  xy: 2, 165
+  size: 128, 185
+  orig: 128, 185
+  offset: 0, 0
+  index: -1
+add_sk3obk_1_3
+  rotate: true
+  xy: 2, 295
+  size: 101, 185
+  orig: 101, 185
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 2, 398
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

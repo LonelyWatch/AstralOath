@@ -1,0 +1,59 @@
+{
+  "timeline": {
+    "default": {
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "twohanded_ice_skill_01",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "twohanded_ice_skill_02",
+              "location": 5,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "param": {}
+          }
+        ]
+      }
+    },
+    "ice": {
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "twohanded_ice_skill_02",
+              "location": 5,
+              "locationBone": "root",
+              "x": -5,
+              "y": -5,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

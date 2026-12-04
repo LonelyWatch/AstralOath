@@ -43,3 +43,8 @@
 ## 第二批十人接入状态
 
 按固定Timeline完成第二批十人目录后，主目录为90人；ReleaseQueue同源生成的Missing显示至佛里蒂丝c1112含本人剩余117名，后截止3名保持hidden。顺序仍由固定Timeline/order_key决定，主线计数只在受限采用及逐批远端核验后推进。规则19、数据库与图形验证范围见HeroReleaseBatch2；B03普通形态录像路径/时段已向用户询问，未检索到不等于不存在。
+
+
+## 第三批十人接入状态
+
+固定时间线第三批c3001–c3005、c3011–c3015接入后源码目录100人，分界前已配置97人；至佛里蒂丝c1112含本人仍缺107人，后截止3名保持hidden。Missing由同源ReleaseQueue离线生成，下一批为c3021–c3025与c3031–c3035。Rules20、043、三公开槽与隐藏追击、原skin修复和验收边界见[第三批记录](../../Docs/Delivery/HeroReleaseBatch3.md)。原表character.skin非空时须逐行写入battleSkin，空值沿default；不可统一猜default。未打包或切换试玩。

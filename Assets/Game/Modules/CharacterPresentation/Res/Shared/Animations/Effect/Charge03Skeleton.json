@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/charge_03.scsp/json",
+  "atlasAddress": "characterlab/source/effect/charge_03.atlas",
+  "pages": [
+    {
+      "name": "charge_03.sct",
+      "address": "characterlab/source/effect/charge_03.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

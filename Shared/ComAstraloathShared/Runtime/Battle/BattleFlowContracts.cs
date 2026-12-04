@@ -17,7 +17,7 @@ namespace AstralOath.Shared.Battle
         CriticalChanceUp, ContinuousHealing, Burn, Bleed, Immortality, HitChanceDown,
         GreaterAttackUp, Unbuffable, DamageLimit, SpiritlordProtection, Rage, Targeted, Reflect, Bomb, VampiricTouch,
         MagicNail, Sleep, Restrict, Bind, SkillNullifier, Vigor, Idol, Venom, Perception, MagicBarrier,
-        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth
+        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount
     }
     public enum BattleFlowEventKind
     {

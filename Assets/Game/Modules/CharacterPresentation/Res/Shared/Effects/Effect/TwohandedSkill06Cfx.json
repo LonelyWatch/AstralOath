@@ -1,0 +1,45 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "twohanded_sk6_1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "66"
+        },
+        {
+          "action": "Fire",
+          "delay": "660"
+        },
+        {
+          "action": "Fire",
+          "delay": "1518"
+        }
+      ]
+    },
+    {
+      "source": "twohanded_sk6_2",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "330"
+        },
+        {
+          "action": "Fire",
+          "delay": "528"
+        },
+        {
+          "action": "Fire",
+          "delay": "792"
+        },
+        {
+          "action": "Fire",
+          "delay": "990"
+        }
+      ]
+    }
+  ]
+}

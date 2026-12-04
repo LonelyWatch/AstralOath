@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/doublesword_fire.scsp/json",
+  "atlasAddress": "characterlab/source/model/doublesword_fire.atlas",
+  "pages": [
+    {
+      "name": "doublesword_fire.sct",
+      "address": "characterlab/source/model/doublesword_fire.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

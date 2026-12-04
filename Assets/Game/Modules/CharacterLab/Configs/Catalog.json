@@ -19600,6 +19600,1746 @@
       ],
       "battleSkin": "default",
       "portraitSkin": "normal"
+    },
+    {
+      "id": "c3001",
+      "name": "屠杀部队员",
+      "displayNameKey": "character.onehanded_fire.name",
+      "battleSkeletonAddress": "characterlab/source/model/onehanded_fire.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3001.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3001_answer_1",
+          "audioTableKey": "voc_c3001_answer_1",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3001_answer_1"
+        },
+        {
+          "id": "voc_c3001_answer_2",
+          "audioTableKey": "voc_c3001_answer_2",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3001_answer_2"
+        },
+        {
+          "id": "voc_c3001_call_1",
+          "audioTableKey": "voc_c3001_call_1",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3001_call_1"
+        },
+        {
+          "id": "voc_c3001_call_2",
+          "audioTableKey": "voc_c3001_call_2",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3001_call_2"
+        },
+        {
+          "id": "voc_c3001_dead_1",
+          "audioTableKey": "voc_c3001_dead_1",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3001_dead_1"
+        },
+        {
+          "id": "voc_c3001_dead_2",
+          "audioTableKey": "voc_c3001_dead_2",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3001_dead_2"
+        },
+        {
+          "id": "voc_c3001_defeat",
+          "audioTableKey": "voc_c3001_defeat",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3001_defeat"
+        },
+        {
+          "id": "voc_c3001_dmg_1",
+          "audioTableKey": "voc_c3001_dmg_1",
+          "eventPath": "event:/voc/character/onehanded_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3001_dmg_1"
+        },
+        {
+          "id": "voc_c3001_dmg_2",
+          "audioTableKey": "voc_c3001_dmg_2",
+          "eventPath": "event:/voc/character/onehanded_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3001_dmg_2"
+        },
+        {
+          "id": "voc_c3001_get",
+          "audioTableKey": "voc_c3001_get",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/get",
+          "displayNameKey": "character.voice.voc_c3001_get"
+        },
+        {
+          "id": "voc_c3001_idle_1",
+          "audioTableKey": "voc_c3001_idle_1",
+          "eventPath": "event:/voc/character/onehanded_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3001_idle_1"
+        },
+        {
+          "id": "voc_c3001_idle_2",
+          "audioTableKey": "voc_c3001_idle_2",
+          "eventPath": "event:/voc/character/onehanded_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3001_idle_2"
+        },
+        {
+          "id": "voc_c3001_lv_1",
+          "audioTableKey": "voc_c3001_lv_1",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3001_lv_1"
+        },
+        {
+          "id": "voc_c3001_sk1_1",
+          "audioTableKey": "voc_c3001_sk1_1",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3001_sk1_1"
+        },
+        {
+          "id": "voc_c3001_sk1_2",
+          "audioTableKey": "voc_c3001_sk1_2",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3001_sk1_2"
+        },
+        {
+          "id": "voc_c3001_sk1_3",
+          "audioTableKey": "voc_c3001_sk1_3",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3001_sk1_3"
+        },
+        {
+          "id": "voc_c3001_sk1_4",
+          "audioTableKey": "voc_c3001_sk1_4",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3001_sk1_4"
+        },
+        {
+          "id": "voc_c3001_sk3_1",
+          "audioTableKey": "voc_c3001_sk3_1",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3001_sk3_1"
+        },
+        {
+          "id": "voc_c3001_sk3_2",
+          "audioTableKey": "voc_c3001_sk3_2",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3001_sk3_2"
+        },
+        {
+          "id": "voc_c3001_sk3_3",
+          "audioTableKey": "voc_c3001_sk3_3",
+          "eventPath": "event:/voc/skill/c_onehanded_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3001_sk3_3"
+        },
+        {
+          "id": "voc_c3001_utterance_1",
+          "audioTableKey": "voc_c3001_utterance_1",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3001_utterance_1"
+        },
+        {
+          "id": "voc_c3001_utterance_2",
+          "audioTableKey": "voc_c3001_utterance_2",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3001_utterance_2"
+        },
+        {
+          "id": "voc_c3001_win_1",
+          "audioTableKey": "voc_c3001_win_1",
+          "eventPath": "event:/voc/character/onehanded_fire/evt/win",
+          "displayNameKey": "character.voice.voc_c3001_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_onehanded_fire_skill_01",
+          "displayNameKey": "character.onehanded_fire.skill1",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_fire_skill_01.stg",
+          "eventPath": "event:/skill/c_onehanded_fire_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_fire_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_onehanded_fire_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_onehanded_fire_skill_01_a"
+        },
+        {
+          "id": "c_onehanded_fire_skill_03",
+          "displayNameKey": "character.onehanded_fire.skill3",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_fire_skill_03.stg",
+          "eventPath": "event:/skill/c_onehanded_fire_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_fire_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "fire",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3002",
+      "name": "塔拉诺尔王宫士兵",
+      "displayNameKey": "character.onehanded_ice.name",
+      "battleSkeletonAddress": "characterlab/source/model/onehanded_ice.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3002.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3002_answer_1",
+          "audioTableKey": "voc_c3002_answer_1",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3002_answer_1"
+        },
+        {
+          "id": "voc_c3002_answer_2",
+          "audioTableKey": "voc_c3002_answer_2",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3002_answer_2"
+        },
+        {
+          "id": "voc_c3002_call_1",
+          "audioTableKey": "voc_c3002_call_1",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3002_call_1"
+        },
+        {
+          "id": "voc_c3002_call_2",
+          "audioTableKey": "voc_c3002_call_2",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3002_call_2"
+        },
+        {
+          "id": "voc_c3002_dead_1",
+          "audioTableKey": "voc_c3002_dead_1",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3002_dead_1"
+        },
+        {
+          "id": "voc_c3002_dead_2",
+          "audioTableKey": "voc_c3002_dead_2",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3002_dead_2"
+        },
+        {
+          "id": "voc_c3002_dead_3",
+          "audioTableKey": "voc_c3002_dead_3",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3002_dead_3"
+        },
+        {
+          "id": "voc_c3002_defeat",
+          "audioTableKey": "voc_c3002_defeat",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3002_defeat"
+        },
+        {
+          "id": "voc_c3002_dmg_1",
+          "audioTableKey": "voc_c3002_dmg_1",
+          "eventPath": "event:/voc/character/onehanded_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3002_dmg_1"
+        },
+        {
+          "id": "voc_c3002_dmg_2",
+          "audioTableKey": "voc_c3002_dmg_2",
+          "eventPath": "event:/voc/character/onehanded_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3002_dmg_2"
+        },
+        {
+          "id": "voc_c3002_dmg_3",
+          "audioTableKey": "voc_c3002_dmg_3",
+          "eventPath": "event:/voc/character/onehanded_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3002_dmg_3"
+        },
+        {
+          "id": "voc_c3002_get_1",
+          "audioTableKey": "voc_c3002_get_1",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/get",
+          "displayNameKey": "character.voice.voc_c3002_get_1"
+        },
+        {
+          "id": "voc_c3002_idle_1",
+          "audioTableKey": "voc_c3002_idle_1",
+          "eventPath": "event:/voc/character/onehanded_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3002_idle_1"
+        },
+        {
+          "id": "voc_c3002_idle_2",
+          "audioTableKey": "voc_c3002_idle_2",
+          "eventPath": "event:/voc/character/onehanded_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3002_idle_2"
+        },
+        {
+          "id": "voc_c3002_lv_1",
+          "audioTableKey": "voc_c3002_lv_1",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3002_lv_1"
+        },
+        {
+          "id": "voc_c3002_sk1_1",
+          "audioTableKey": "voc_c3002_sk1_1",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3002_sk1_1"
+        },
+        {
+          "id": "voc_c3002_sk1_2",
+          "audioTableKey": "voc_c3002_sk1_2",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3002_sk1_2"
+        },
+        {
+          "id": "voc_c3002_sk1_3",
+          "audioTableKey": "voc_c3002_sk1_3",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3002_sk1_3"
+        },
+        {
+          "id": "voc_c3002_sk2_1",
+          "audioTableKey": "voc_c3002_sk2_1",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_02",
+          "displayNameKey": "character.voice.voc_c3002_sk2_1"
+        },
+        {
+          "id": "voc_c3002_sk3_1",
+          "audioTableKey": "voc_c3002_sk3_1",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3002_sk3_1"
+        },
+        {
+          "id": "voc_c3002_sk3_2",
+          "audioTableKey": "voc_c3002_sk3_2",
+          "eventPath": "event:/voc/skill/c_onehanded_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3002_sk3_2"
+        },
+        {
+          "id": "voc_c3002_utterance_1",
+          "audioTableKey": "voc_c3002_utterance_1",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3002_utterance_1"
+        },
+        {
+          "id": "voc_c3002_utterance_2",
+          "audioTableKey": "voc_c3002_utterance_2",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3002_utterance_2"
+        },
+        {
+          "id": "voc_c3002_win_1",
+          "audioTableKey": "voc_c3002_win_1",
+          "eventPath": "event:/voc/character/onehanded_ice/evt/win",
+          "displayNameKey": "character.voice.voc_c3002_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_onehanded_ice_skill_01",
+          "displayNameKey": "character.onehanded_ice.skill1",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_ice_skill_01.stg",
+          "eventPath": "event:/skill/c_onehanded_ice_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_ice_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_onehanded_ice_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_onehanded_ice_skill_01_a"
+        },
+        {
+          "id": "c_onehanded_ice_skill_03",
+          "displayNameKey": "character.onehanded_ice.skill3",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_ice_skill_03.stg",
+          "eventPath": "event:/skill/c_onehanded_ice_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_ice_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_onehanded_ice_skill_02",
+          "displayNameKey": "character.onehanded_ice.passive_source",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_ice_skill_02.stg",
+          "eventPath": "event:/skill/c_onehanded_ice_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_ice_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "ice",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3003",
+      "name": "可露莉",
+      "displayNameKey": "character.onehanded_wind.name",
+      "battleSkeletonAddress": "characterlab/source/model/onehanded_wind.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3003.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3003_answer_1",
+          "audioTableKey": "voc_c3003_answer_1",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3003_answer_1"
+        },
+        {
+          "id": "voc_c3003_answer_2",
+          "audioTableKey": "voc_c3003_answer_2",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3003_answer_2"
+        },
+        {
+          "id": "voc_c3003_attacked_1",
+          "audioTableKey": "voc_c3003_attacked_1",
+          "eventPath": "event:/voc/character/onehanded_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3003_attacked_1"
+        },
+        {
+          "id": "voc_c3003_attacked_2",
+          "audioTableKey": "voc_c3003_attacked_2",
+          "eventPath": "event:/voc/character/onehanded_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3003_attacked_2"
+        },
+        {
+          "id": "voc_c3003_attacked_3",
+          "audioTableKey": "voc_c3003_attacked_3",
+          "eventPath": "event:/voc/character/onehanded_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3003_attacked_3"
+        },
+        {
+          "id": "voc_c3003_call_1",
+          "audioTableKey": "voc_c3003_call_1",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3003_call_1"
+        },
+        {
+          "id": "voc_c3003_call_2",
+          "audioTableKey": "voc_c3003_call_2",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3003_call_2"
+        },
+        {
+          "id": "voc_c3003_dead_1",
+          "audioTableKey": "voc_c3003_dead_1",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3003_dead_1"
+        },
+        {
+          "id": "voc_c3003_dead_2",
+          "audioTableKey": "voc_c3003_dead_2",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3003_dead_2"
+        },
+        {
+          "id": "voc_c3003_get_1",
+          "audioTableKey": "voc_c3003_get_1",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/get",
+          "displayNameKey": "character.voice.voc_c3003_get_1"
+        },
+        {
+          "id": "voc_c3003_idle_1",
+          "audioTableKey": "voc_c3003_idle_1",
+          "eventPath": "event:/voc/character/onehanded_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3003_idle_1"
+        },
+        {
+          "id": "voc_c3003_idle_2",
+          "audioTableKey": "voc_c3003_idle_2",
+          "eventPath": "event:/voc/character/onehanded_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3003_idle_2"
+        },
+        {
+          "id": "voc_c3003_idle_3",
+          "audioTableKey": "voc_c3003_idle_3",
+          "eventPath": "event:/voc/character/onehanded_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3003_idle_3"
+        },
+        {
+          "id": "voc_c3003_lose_1",
+          "audioTableKey": "voc_c3003_lose_1",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3003_lose_1"
+        },
+        {
+          "id": "voc_c3003_lvup_1",
+          "audioTableKey": "voc_c3003_lvup_1",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3003_lvup_1"
+        },
+        {
+          "id": "voc_c3003_skill1_1",
+          "audioTableKey": "voc_c3003_skill1_1",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3003_skill1_1"
+        },
+        {
+          "id": "voc_c3003_skill1_2",
+          "audioTableKey": "voc_c3003_skill1_2",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3003_skill1_2"
+        },
+        {
+          "id": "voc_c3003_skill1_3",
+          "audioTableKey": "voc_c3003_skill1_3",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3003_skill1_3"
+        },
+        {
+          "id": "voc_c3003_skill3_1",
+          "audioTableKey": "voc_c3003_skill3_1",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3003_skill3_1"
+        },
+        {
+          "id": "voc_c3003_skill3_2",
+          "audioTableKey": "voc_c3003_skill3_2",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3003_skill3_2"
+        },
+        {
+          "id": "voc_c3003_skill3_3",
+          "audioTableKey": "voc_c3003_skill3_3",
+          "eventPath": "event:/voc/skill/c_onehanded_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3003_skill3_3"
+        },
+        {
+          "id": "voc_c3003_utterance_1",
+          "audioTableKey": "voc_c3003_utterance_1",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3003_utterance_1"
+        },
+        {
+          "id": "voc_c3003_utterance_2",
+          "audioTableKey": "voc_c3003_utterance_2",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3003_utterance_2"
+        },
+        {
+          "id": "voc_c3003_win_1",
+          "audioTableKey": "voc_c3003_win_1",
+          "eventPath": "event:/voc/character/onehanded_wind/evt/win",
+          "displayNameKey": "character.voice.voc_c3003_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_onehanded_wind_skill_01",
+          "displayNameKey": "character.onehanded_wind.skill1",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_wind_skill_01.stg",
+          "eventPath": "event:/skill/c_onehanded_wind_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_wind_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_onehanded_wind_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_onehanded_wind_skill_01_a"
+        },
+        {
+          "id": "c_onehanded_wind_skill_03",
+          "displayNameKey": "character.onehanded_wind.skill3",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_wind_skill_03.stg",
+          "eventPath": "event:/skill/c_onehanded_wind_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_wind_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "wind",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3004",
+      "name": "雅洛薇",
+      "displayNameKey": "character.onehanded_light.name",
+      "battleSkeletonAddress": "characterlab/source/model/onehanded_light.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3004.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3004_answer_1",
+          "audioTableKey": "voc_c3004_answer_1",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3004_answer_1"
+        },
+        {
+          "id": "voc_c3004_answer_2",
+          "audioTableKey": "voc_c3004_answer_2",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3004_answer_2"
+        },
+        {
+          "id": "voc_c3004_attacked_1",
+          "audioTableKey": "voc_c3004_attacked_1",
+          "eventPath": "event:/voc/character/onehanded_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3004_attacked_1"
+        },
+        {
+          "id": "voc_c3004_attacked_2",
+          "audioTableKey": "voc_c3004_attacked_2",
+          "eventPath": "event:/voc/character/onehanded_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3004_attacked_2"
+        },
+        {
+          "id": "voc_c3004_attacked_3",
+          "audioTableKey": "voc_c3004_attacked_3",
+          "eventPath": "event:/voc/character/onehanded_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3004_attacked_3"
+        },
+        {
+          "id": "voc_c3004_call_1",
+          "audioTableKey": "voc_c3004_call_1",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3004_call_1"
+        },
+        {
+          "id": "voc_c3004_call_2",
+          "audioTableKey": "voc_c3004_call_2",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3004_call_2"
+        },
+        {
+          "id": "voc_c3004_dead_1",
+          "audioTableKey": "voc_c3004_dead_1",
+          "eventPath": "event:/voc/character/onehanded_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3004_dead_1"
+        },
+        {
+          "id": "voc_c3004_dead_2",
+          "audioTableKey": "voc_c3004_dead_2",
+          "eventPath": "event:/voc/character/onehanded_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3004_dead_2"
+        },
+        {
+          "id": "voc_c3004_get_1",
+          "audioTableKey": "voc_c3004_get_1",
+          "eventPath": "event:/voc/character/onehanded_light/evt/get",
+          "displayNameKey": "character.voice.voc_c3004_get_1"
+        },
+        {
+          "id": "voc_c3004_idle_1",
+          "audioTableKey": "voc_c3004_idle_1",
+          "eventPath": "event:/voc/character/onehanded_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3004_idle_1"
+        },
+        {
+          "id": "voc_c3004_idle_2",
+          "audioTableKey": "voc_c3004_idle_2",
+          "eventPath": "event:/voc/character/onehanded_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3004_idle_2"
+        },
+        {
+          "id": "voc_c3004_lose_1",
+          "audioTableKey": "voc_c3004_lose_1",
+          "eventPath": "event:/voc/character/onehanded_light/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3004_lose_1"
+        },
+        {
+          "id": "voc_c3004_lvup_1",
+          "audioTableKey": "voc_c3004_lvup_1",
+          "eventPath": "event:/voc/character/onehanded_light/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3004_lvup_1"
+        },
+        {
+          "id": "voc_c3004_skill1_1",
+          "audioTableKey": "voc_c3004_skill1_1",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3004_skill1_1"
+        },
+        {
+          "id": "voc_c3004_skill1_2",
+          "audioTableKey": "voc_c3004_skill1_2",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3004_skill1_2"
+        },
+        {
+          "id": "voc_c3004_skill1_3",
+          "audioTableKey": "voc_c3004_skill1_3",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3004_skill1_3"
+        },
+        {
+          "id": "voc_c3004_skill3_1",
+          "audioTableKey": "voc_c3004_skill3_1",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3004_skill3_1"
+        },
+        {
+          "id": "voc_c3004_skill3_2",
+          "audioTableKey": "voc_c3004_skill3_2",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3004_skill3_2"
+        },
+        {
+          "id": "voc_c3004_skill3_3",
+          "audioTableKey": "voc_c3004_skill3_3",
+          "eventPath": "event:/voc/skill/c_onehanded_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3004_skill3_3"
+        },
+        {
+          "id": "voc_c3004_utterance_1",
+          "audioTableKey": "voc_c3004_utterance_1",
+          "eventPath": "event:/voc/character/onehanded_light/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3004_utterance_1"
+        },
+        {
+          "id": "voc_c3004_utterance_2",
+          "audioTableKey": "voc_c3004_utterance_2",
+          "eventPath": "event:/voc/character/onehanded_light/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3004_utterance_2"
+        },
+        {
+          "id": "voc_c3004_win_1",
+          "audioTableKey": "voc_c3004_win_1",
+          "eventPath": "event:/voc/character/onehanded_light/evt/win",
+          "displayNameKey": "character.voice.voc_c3004_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_onehanded_light_skill_01",
+          "displayNameKey": "character.onehanded_light.skill1",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_light_skill_01.stg",
+          "eventPath": "event:/skill/c_onehanded_light_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_light_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_onehanded_light_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_onehanded_light_skill_01_a"
+        },
+        {
+          "id": "c_onehanded_light_skill_02",
+          "displayNameKey": "character.onehanded_light.skill3",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_light_skill_02.stg",
+          "eventPath": "event:/skill/c_onehanded_light_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_light_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "light",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3005",
+      "name": "费莉丝",
+      "displayNameKey": "character.onehanded_dark.name",
+      "battleSkeletonAddress": "characterlab/source/model/onehanded_dark.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3005.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3005_answer_1",
+          "audioTableKey": "voc_c3005_answer_1",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3005_answer_1"
+        },
+        {
+          "id": "voc_c3005_answer_2",
+          "audioTableKey": "voc_c3005_answer_2",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3005_answer_2"
+        },
+        {
+          "id": "voc_c3005_call_1",
+          "audioTableKey": "voc_c3005_call_1",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3005_call_1"
+        },
+        {
+          "id": "voc_c3005_call_2",
+          "audioTableKey": "voc_c3005_call_2",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3005_call_2"
+        },
+        {
+          "id": "voc_c3005_dead_1",
+          "audioTableKey": "voc_c3005_dead_1",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3005_dead_1"
+        },
+        {
+          "id": "voc_c3005_dead_2",
+          "audioTableKey": "voc_c3005_dead_2",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3005_dead_2"
+        },
+        {
+          "id": "voc_c3005_defeat",
+          "audioTableKey": "voc_c3005_defeat",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3005_defeat"
+        },
+        {
+          "id": "voc_c3005_dmg_1",
+          "audioTableKey": "voc_c3005_dmg_1",
+          "eventPath": "event:/voc/character/onehanded_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3005_dmg_1"
+        },
+        {
+          "id": "voc_c3005_dmg_2",
+          "audioTableKey": "voc_c3005_dmg_2",
+          "eventPath": "event:/voc/character/onehanded_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3005_dmg_2"
+        },
+        {
+          "id": "voc_c3005_dmg_3",
+          "audioTableKey": "voc_c3005_dmg_3",
+          "eventPath": "event:/voc/character/onehanded_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3005_dmg_3"
+        },
+        {
+          "id": "voc_c3005_get",
+          "audioTableKey": "voc_c3005_get",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/get",
+          "displayNameKey": "character.voice.voc_c3005_get"
+        },
+        {
+          "id": "voc_c3005_idle_1",
+          "audioTableKey": "voc_c3005_idle_1",
+          "eventPath": "event:/voc/character/onehanded_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3005_idle_1"
+        },
+        {
+          "id": "voc_c3005_idle_2",
+          "audioTableKey": "voc_c3005_idle_2",
+          "eventPath": "event:/voc/character/onehanded_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3005_idle_2"
+        },
+        {
+          "id": "voc_c3005_lv_1",
+          "audioTableKey": "voc_c3005_lv_1",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3005_lv_1"
+        },
+        {
+          "id": "voc_c3005_sk1_1",
+          "audioTableKey": "voc_c3005_sk1_1",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3005_sk1_1"
+        },
+        {
+          "id": "voc_c3005_sk1_2",
+          "audioTableKey": "voc_c3005_sk1_2",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3005_sk1_2"
+        },
+        {
+          "id": "voc_c3005_sk1_3",
+          "audioTableKey": "voc_c3005_sk1_3",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3005_sk1_3"
+        },
+        {
+          "id": "voc_c3005_sk3_1",
+          "audioTableKey": "voc_c3005_sk3_1",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_02",
+          "displayNameKey": "character.voice.voc_c3005_sk3_1"
+        },
+        {
+          "id": "voc_c3005_sk3_2",
+          "audioTableKey": "voc_c3005_sk3_2",
+          "eventPath": "event:/voc/skill/c_onehanded_dark_skill_02",
+          "displayNameKey": "character.voice.voc_c3005_sk3_2"
+        },
+        {
+          "id": "voc_c3005_utterance_1",
+          "audioTableKey": "voc_c3005_utterance_1",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3005_utterance_1"
+        },
+        {
+          "id": "voc_c3005_utterance_2",
+          "audioTableKey": "voc_c3005_utterance_2",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3005_utterance_2"
+        },
+        {
+          "id": "voc_c3005_win_1",
+          "audioTableKey": "voc_c3005_win_1",
+          "eventPath": "event:/voc/character/onehanded_dark/evt/win",
+          "displayNameKey": "character.voice.voc_c3005_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_onehanded_dark_skill_01",
+          "displayNameKey": "character.onehanded_dark.skill1",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_dark_skill_01.stg",
+          "eventPath": "event:/skill/c_onehanded_dark_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_dark_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_onehanded_dark_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_onehanded_dark_skill_01_a"
+        },
+        {
+          "id": "c_onehanded_dark_skill_02",
+          "displayNameKey": "character.onehanded_dark.skill3",
+          "graphAddress": "characterlab/source/stagept/c_onehanded_dark_skill_02.stg",
+          "eventPath": "event:/skill/c_onehanded_dark_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_onehanded_dark_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "dark",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3011",
+      "name": "茱迪丝",
+      "displayNameKey": "character.doublesword_fire.name",
+      "battleSkeletonAddress": "characterlab/source/model/doublesword_fire.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3011.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/doublesword_fire.timeline",
+      "voices": [
+        {
+          "id": "voc_c3011_answer_1",
+          "audioTableKey": "voc_c3011_answer_1",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3011_answer_1"
+        },
+        {
+          "id": "voc_c3011_answer_2",
+          "audioTableKey": "voc_c3011_answer_2",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3011_answer_2"
+        },
+        {
+          "id": "voc_c3011_attacked_1",
+          "audioTableKey": "voc_c3011_attacked_1",
+          "eventPath": "event:/voc/character/doublesword_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3011_attacked_1"
+        },
+        {
+          "id": "voc_c3011_attacked_2",
+          "audioTableKey": "voc_c3011_attacked_2",
+          "eventPath": "event:/voc/character/doublesword_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3011_attacked_2"
+        },
+        {
+          "id": "voc_c3011_attacked_3",
+          "audioTableKey": "voc_c3011_attacked_3",
+          "eventPath": "event:/voc/character/doublesword_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3011_attacked_3"
+        },
+        {
+          "id": "voc_c3011_call_1",
+          "audioTableKey": "voc_c3011_call_1",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3011_call_1"
+        },
+        {
+          "id": "voc_c3011_call_2",
+          "audioTableKey": "voc_c3011_call_2",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3011_call_2"
+        },
+        {
+          "id": "voc_c3011_dead_1",
+          "audioTableKey": "voc_c3011_dead_1",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3011_dead_1"
+        },
+        {
+          "id": "voc_c3011_dead_2",
+          "audioTableKey": "voc_c3011_dead_2",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3011_dead_2"
+        },
+        {
+          "id": "voc_c3011_get_1",
+          "audioTableKey": "voc_c3011_get_1",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/get",
+          "displayNameKey": "character.voice.voc_c3011_get_1"
+        },
+        {
+          "id": "voc_c3011_idle_1",
+          "audioTableKey": "voc_c3011_idle_1",
+          "eventPath": "event:/voc/character/doublesword_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3011_idle_1"
+        },
+        {
+          "id": "voc_c3011_idle_2",
+          "audioTableKey": "voc_c3011_idle_2",
+          "eventPath": "event:/voc/character/doublesword_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3011_idle_2"
+        },
+        {
+          "id": "voc_c3011_lose_1",
+          "audioTableKey": "voc_c3011_lose_1",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3011_lose_1"
+        },
+        {
+          "id": "voc_c3011_lvup_1",
+          "audioTableKey": "voc_c3011_lvup_1",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3011_lvup_1"
+        },
+        {
+          "id": "voc_c3011_skill1_1",
+          "audioTableKey": "voc_c3011_skill1_1",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3011_skill1_1"
+        },
+        {
+          "id": "voc_c3011_skill1_2",
+          "audioTableKey": "voc_c3011_skill1_2",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3011_skill1_2"
+        },
+        {
+          "id": "voc_c3011_skill1_3",
+          "audioTableKey": "voc_c3011_skill1_3",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3011_skill1_3"
+        },
+        {
+          "id": "voc_c3011_skill3_1",
+          "audioTableKey": "voc_c3011_skill3_1",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_02",
+          "displayNameKey": "character.voice.voc_c3011_skill3_1"
+        },
+        {
+          "id": "voc_c3011_skill3_2",
+          "audioTableKey": "voc_c3011_skill3_2",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_02",
+          "displayNameKey": "character.voice.voc_c3011_skill3_2"
+        },
+        {
+          "id": "voc_c3011_skill3_3",
+          "audioTableKey": "voc_c3011_skill3_3",
+          "eventPath": "event:/voc/skill/c_doublesword_fire_skill_02",
+          "displayNameKey": "character.voice.voc_c3011_skill3_3"
+        },
+        {
+          "id": "voc_c3011_utterance_1",
+          "audioTableKey": "voc_c3011_utterance_1",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3011_utterance_1"
+        },
+        {
+          "id": "voc_c3011_utterance_2",
+          "audioTableKey": "voc_c3011_utterance_2",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3011_utterance_2"
+        },
+        {
+          "id": "voc_c3011_win_1",
+          "audioTableKey": "voc_c3011_win_1",
+          "eventPath": "event:/voc/character/doublesword_fire/evt/win",
+          "displayNameKey": "character.voice.voc_c3011_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_doublesword_fire_skill_01",
+          "displayNameKey": "character.doublesword_fire.skill1",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_fire_skill_01.stg",
+          "eventPath": "event:/skill/c_doublesword_fire_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_fire_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_doublesword_fire_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_doublesword_fire_skill_01_a"
+        },
+        {
+          "id": "c_doublesword_fire_skill_02",
+          "displayNameKey": "character.doublesword_fire.skill3",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_fire_skill_02.stg",
+          "eventPath": "event:/skill/c_doublesword_fire_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_fire_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "default",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3012",
+      "name": "雅莉莎",
+      "displayNameKey": "character.doublesword_ice.name",
+      "battleSkeletonAddress": "characterlab/source/model/doublesword_ice.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3012.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/doublesword_ice.timeline",
+      "voices": [
+        {
+          "id": "voc_c3012_answer_1",
+          "audioTableKey": "voc_c3012_answer_1",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3012_answer_1"
+        },
+        {
+          "id": "voc_c3012_answer_2",
+          "audioTableKey": "voc_c3012_answer_2",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3012_answer_2"
+        },
+        {
+          "id": "voc_c3012_attacked_1",
+          "audioTableKey": "voc_c3012_attacked_1",
+          "eventPath": "event:/voc/character/doublesword_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3012_attacked_1"
+        },
+        {
+          "id": "voc_c3012_attacked_2",
+          "audioTableKey": "voc_c3012_attacked_2",
+          "eventPath": "event:/voc/character/doublesword_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3012_attacked_2"
+        },
+        {
+          "id": "voc_c3012_attacked_3",
+          "audioTableKey": "voc_c3012_attacked_3",
+          "eventPath": "event:/voc/character/doublesword_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3012_attacked_3"
+        },
+        {
+          "id": "voc_c3012_call_1",
+          "audioTableKey": "voc_c3012_call_1",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3012_call_1"
+        },
+        {
+          "id": "voc_c3012_call_2",
+          "audioTableKey": "voc_c3012_call_2",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3012_call_2"
+        },
+        {
+          "id": "voc_c3012_dead_1",
+          "audioTableKey": "voc_c3012_dead_1",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3012_dead_1"
+        },
+        {
+          "id": "voc_c3012_dead_2",
+          "audioTableKey": "voc_c3012_dead_2",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3012_dead_2"
+        },
+        {
+          "id": "voc_c3012_get_1",
+          "audioTableKey": "voc_c3012_get_1",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/get",
+          "displayNameKey": "character.voice.voc_c3012_get_1"
+        },
+        {
+          "id": "voc_c3012_idle_1",
+          "audioTableKey": "voc_c3012_idle_1",
+          "eventPath": "event:/voc/character/doublesword_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3012_idle_1"
+        },
+        {
+          "id": "voc_c3012_idle_2",
+          "audioTableKey": "voc_c3012_idle_2",
+          "eventPath": "event:/voc/character/doublesword_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3012_idle_2"
+        },
+        {
+          "id": "voc_c3012_lose_1",
+          "audioTableKey": "voc_c3012_lose_1",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3012_lose_1"
+        },
+        {
+          "id": "voc_c3012_lvup_1",
+          "audioTableKey": "voc_c3012_lvup_1",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3012_lvup_1"
+        },
+        {
+          "id": "voc_c3012_skill1_1",
+          "audioTableKey": "voc_c3012_skill1_1",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3012_skill1_1"
+        },
+        {
+          "id": "voc_c3012_skill1_2",
+          "audioTableKey": "voc_c3012_skill1_2",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3012_skill1_2"
+        },
+        {
+          "id": "voc_c3012_skill1_3",
+          "audioTableKey": "voc_c3012_skill1_3",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3012_skill1_3"
+        },
+        {
+          "id": "voc_c3012_skill3_1",
+          "audioTableKey": "voc_c3012_skill3_1",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3012_skill3_1"
+        },
+        {
+          "id": "voc_c3012_skill3_2",
+          "audioTableKey": "voc_c3012_skill3_2",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3012_skill3_2"
+        },
+        {
+          "id": "voc_c3012_skill3_3",
+          "audioTableKey": "voc_c3012_skill3_3",
+          "eventPath": "event:/voc/skill/c_doublesword_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3012_skill3_3"
+        },
+        {
+          "id": "voc_c3012_utterance_1",
+          "audioTableKey": "voc_c3012_utterance_1",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3012_utterance_1"
+        },
+        {
+          "id": "voc_c3012_utterance_2",
+          "audioTableKey": "voc_c3012_utterance_2",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3012_utterance_2"
+        },
+        {
+          "id": "voc_c3012_win_1",
+          "audioTableKey": "voc_c3012_win_1",
+          "eventPath": "event:/voc/character/doublesword_ice/evt/win",
+          "displayNameKey": "character.voice.voc_c3012_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_doublesword_ice_skill_01",
+          "displayNameKey": "character.doublesword_ice.skill1",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_ice_skill_01.stg",
+          "eventPath": "event:/skill/c_doublesword_ice_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_ice_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_doublesword_ice_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_doublesword_ice_skill_01_a"
+        },
+        {
+          "id": "c_doublesword_ice_skill_02",
+          "displayNameKey": "character.doublesword_ice.skill2",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_ice_skill_02.stg",
+          "eventPath": "event:/skill/c_doublesword_ice_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_ice_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_doublesword_ice_skill_03",
+          "displayNameKey": "character.doublesword_ice.skill3",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_ice_skill_03.stg",
+          "eventPath": "event:/skill/c_doublesword_ice_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_ice_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "default",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3013",
+      "name": "鲁兹德",
+      "displayNameKey": "character.doublesword_wind.name",
+      "battleSkeletonAddress": "characterlab/source/model/doublesword_wind.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3013.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/doublesword_wind.timeline",
+      "voices": [
+        {
+          "id": "voc_c3013_answer_1",
+          "audioTableKey": "voc_c3013_answer_1",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3013_answer_1"
+        },
+        {
+          "id": "voc_c3013_answer_2",
+          "audioTableKey": "voc_c3013_answer_2",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3013_answer_2"
+        },
+        {
+          "id": "voc_c3013_attacked_1",
+          "audioTableKey": "voc_c3013_attacked_1",
+          "eventPath": "event:/voc/character/doublesword_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3013_attacked_1"
+        },
+        {
+          "id": "voc_c3013_attacked_2",
+          "audioTableKey": "voc_c3013_attacked_2",
+          "eventPath": "event:/voc/character/doublesword_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3013_attacked_2"
+        },
+        {
+          "id": "voc_c3013_attacked_3",
+          "audioTableKey": "voc_c3013_attacked_3",
+          "eventPath": "event:/voc/character/doublesword_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3013_attacked_3"
+        },
+        {
+          "id": "voc_c3013_call_1",
+          "audioTableKey": "voc_c3013_call_1",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3013_call_1"
+        },
+        {
+          "id": "voc_c3013_call_2",
+          "audioTableKey": "voc_c3013_call_2",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3013_call_2"
+        },
+        {
+          "id": "voc_c3013_dead_1",
+          "audioTableKey": "voc_c3013_dead_1",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3013_dead_1"
+        },
+        {
+          "id": "voc_c3013_dead_2",
+          "audioTableKey": "voc_c3013_dead_2",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3013_dead_2"
+        },
+        {
+          "id": "voc_c3013_get_1",
+          "audioTableKey": "voc_c3013_get_1",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/get",
+          "displayNameKey": "character.voice.voc_c3013_get_1"
+        },
+        {
+          "id": "voc_c3013_idle_1",
+          "audioTableKey": "voc_c3013_idle_1",
+          "eventPath": "event:/voc/character/doublesword_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3013_idle_1"
+        },
+        {
+          "id": "voc_c3013_idle_2",
+          "audioTableKey": "voc_c3013_idle_2",
+          "eventPath": "event:/voc/character/doublesword_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3013_idle_2"
+        },
+        {
+          "id": "voc_c3013_lose_1",
+          "audioTableKey": "voc_c3013_lose_1",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3013_lose_1"
+        },
+        {
+          "id": "voc_c3013_lvup_1",
+          "audioTableKey": "voc_c3013_lvup_1",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3013_lvup_1"
+        },
+        {
+          "id": "voc_c3013_skill1_1",
+          "audioTableKey": "voc_c3013_skill1_1",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3013_skill1_1"
+        },
+        {
+          "id": "voc_c3013_skill1_2",
+          "audioTableKey": "voc_c3013_skill1_2",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3013_skill1_2"
+        },
+        {
+          "id": "voc_c3013_skill2_1",
+          "audioTableKey": "voc_c3013_skill2_1",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_02",
+          "displayNameKey": "character.voice.voc_c3013_skill2_1"
+        },
+        {
+          "id": "voc_c3013_skill2_2",
+          "audioTableKey": "voc_c3013_skill2_2",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_02",
+          "displayNameKey": "character.voice.voc_c3013_skill2_2"
+        },
+        {
+          "id": "voc_c3013_skill2_3",
+          "audioTableKey": "voc_c3013_skill2_3",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_02",
+          "displayNameKey": "character.voice.voc_c3013_skill2_3"
+        },
+        {
+          "id": "voc_c3013_skill3_1",
+          "audioTableKey": "voc_c3013_skill3_1",
+          "eventPath": "event:/voc/skill/c_doublesword_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3013_skill3_1"
+        },
+        {
+          "id": "voc_c3013_utterance_1",
+          "audioTableKey": "voc_c3013_utterance_1",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3013_utterance_1"
+        },
+        {
+          "id": "voc_c3013_utterance_2",
+          "audioTableKey": "voc_c3013_utterance_2",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3013_utterance_2"
+        },
+        {
+          "id": "voc_c3013_win_1",
+          "audioTableKey": "voc_c3013_win_1",
+          "eventPath": "event:/voc/character/doublesword_wind/evt/win",
+          "displayNameKey": "character.voice.voc_c3013_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_doublesword_wind_skill_01",
+          "displayNameKey": "character.doublesword_wind.skill1",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_wind_skill_01.stg",
+          "eventPath": "event:/skill/c_doublesword_wind_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_wind_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_doublesword_wind_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_doublesword_wind_skill_01_a"
+        },
+        {
+          "id": "c_doublesword_wind_skill_03",
+          "displayNameKey": "character.doublesword_wind.skill2",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_wind_skill_03.stg",
+          "eventPath": "event:/skill/c_doublesword_wind_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_wind_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_doublesword_wind_skill_02",
+          "displayNameKey": "character.doublesword_wind.skill3",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_wind_skill_02.stg",
+          "eventPath": "event:/skill/c_doublesword_wind_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_wind_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "default",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3014",
+      "name": "米勒莎",
+      "displayNameKey": "character.doublesword_light.name",
+      "battleSkeletonAddress": "characterlab/source/model/doublesword_light.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3014.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/doublesword_light.timeline",
+      "voices": [
+        {
+          "id": "voc_c3014_answer_1",
+          "audioTableKey": "voc_c3014_answer_1",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3014_answer_1"
+        },
+        {
+          "id": "voc_c3014_answer_2",
+          "audioTableKey": "voc_c3014_answer_2",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3014_answer_2"
+        },
+        {
+          "id": "voc_c3014_attacked_1",
+          "audioTableKey": "voc_c3014_attacked_1",
+          "eventPath": "event:/voc/character/doublesword_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3014_attacked_1"
+        },
+        {
+          "id": "voc_c3014_attacked_2",
+          "audioTableKey": "voc_c3014_attacked_2",
+          "eventPath": "event:/voc/character/doublesword_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3014_attacked_2"
+        },
+        {
+          "id": "voc_c3014_attacked_3",
+          "audioTableKey": "voc_c3014_attacked_3",
+          "eventPath": "event:/voc/character/doublesword_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3014_attacked_3"
+        },
+        {
+          "id": "voc_c3014_call_1",
+          "audioTableKey": "voc_c3014_call_1",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3014_call_1"
+        },
+        {
+          "id": "voc_c3014_call_2",
+          "audioTableKey": "voc_c3014_call_2",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3014_call_2"
+        },
+        {
+          "id": "voc_c3014_dead_1",
+          "audioTableKey": "voc_c3014_dead_1",
+          "eventPath": "event:/voc/character/doublesword_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3014_dead_1"
+        },
+        {
+          "id": "voc_c3014_dead_2",
+          "audioTableKey": "voc_c3014_dead_2",
+          "eventPath": "event:/voc/character/doublesword_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3014_dead_2"
+        },
+        {
+          "id": "voc_c3014_get_1",
+          "audioTableKey": "voc_c3014_get_1",
+          "eventPath": "event:/voc/character/doublesword_light/evt/get",
+          "displayNameKey": "character.voice.voc_c3014_get_1"
+        },
+        {
+          "id": "voc_c3014_idle_1",
+          "audioTableKey": "voc_c3014_idle_1",
+          "eventPath": "event:/voc/character/doublesword_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3014_idle_1"
+        },
+        {
+          "id": "voc_c3014_idle_2",
+          "audioTableKey": "voc_c3014_idle_2",
+          "eventPath": "event:/voc/character/doublesword_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3014_idle_2"
+        },
+        {
+          "id": "voc_c3014_lose_1",
+          "audioTableKey": "voc_c3014_lose_1",
+          "eventPath": "event:/voc/character/doublesword_light/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3014_lose_1"
+        },
+        {
+          "id": "voc_c3014_lvup_1",
+          "audioTableKey": "voc_c3014_lvup_1",
+          "eventPath": "event:/voc/character/doublesword_light/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3014_lvup_1"
+        },
+        {
+          "id": "voc_c3014_skill1_1",
+          "audioTableKey": "voc_c3014_skill1_1",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3014_skill1_1"
+        },
+        {
+          "id": "voc_c3014_skill1_2",
+          "audioTableKey": "voc_c3014_skill1_2",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3014_skill1_2"
+        },
+        {
+          "id": "voc_c3014_skill3_1",
+          "audioTableKey": "voc_c3014_skill3_1",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3014_skill3_1"
+        },
+        {
+          "id": "voc_c3014_skill3_2",
+          "audioTableKey": "voc_c3014_skill3_2",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3014_skill3_2"
+        },
+        {
+          "id": "voc_c3014_skill3_3",
+          "audioTableKey": "voc_c3014_skill3_3",
+          "eventPath": "event:/voc/skill/c_doublesword_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3014_skill3_3"
+        },
+        {
+          "id": "voc_c3014_utterance_1",
+          "audioTableKey": "voc_c3014_utterance_1",
+          "eventPath": "event:/voc/character/doublesword_light/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3014_utterance_1"
+        },
+        {
+          "id": "voc_c3014_utterance_2",
+          "audioTableKey": "voc_c3014_utterance_2",
+          "eventPath": "event:/voc/character/doublesword_light/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3014_utterance_2"
+        },
+        {
+          "id": "voc_c3014_win_1",
+          "audioTableKey": "voc_c3014_win_1",
+          "eventPath": "event:/voc/character/doublesword_light/evt/win",
+          "displayNameKey": "character.voice.voc_c3014_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_doublesword_light_skill_01",
+          "displayNameKey": "character.doublesword_light.skill1",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_light_skill_01.stg",
+          "eventPath": "event:/skill/c_doublesword_light_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_light_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_doublesword_light_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_doublesword_light_skill_01_a"
+        },
+        {
+          "id": "c_doublesword_light_skill_02",
+          "displayNameKey": "character.doublesword_light.skill3",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_light_skill_02.stg",
+          "eventPath": "event:/skill/c_doublesword_light_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_light_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "default",
+      "portraitSkin": "normal"
+    },
+    {
+      "id": "c3015",
+      "name": "史宾",
+      "displayNameKey": "character.doublesword_dark.name",
+      "battleSkeletonAddress": "characterlab/source/model/doublesword_dark.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3015.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/doublesword_dark.timeline",
+      "voices": [
+        {
+          "id": "voc_c3015_answer_1",
+          "audioTableKey": "voc_c3015_answer_1",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3015_answer_1"
+        },
+        {
+          "id": "voc_c3015_answer_2",
+          "audioTableKey": "voc_c3015_answer_2",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3015_answer_2"
+        },
+        {
+          "id": "voc_c3015_call_1",
+          "audioTableKey": "voc_c3015_call_1",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3015_call_1"
+        },
+        {
+          "id": "voc_c3015_call_2",
+          "audioTableKey": "voc_c3015_call_2",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3015_call_2"
+        },
+        {
+          "id": "voc_c3015_dead_1",
+          "audioTableKey": "voc_c3015_dead_1",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3015_dead_1"
+        },
+        {
+          "id": "voc_c3015_dead_2",
+          "audioTableKey": "voc_c3015_dead_2",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3015_dead_2"
+        },
+        {
+          "id": "voc_c3015_dead_3",
+          "audioTableKey": "voc_c3015_dead_3",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3015_dead_3"
+        },
+        {
+          "id": "voc_c3015_defeat",
+          "audioTableKey": "voc_c3015_defeat",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3015_defeat"
+        },
+        {
+          "id": "voc_c3015_dmg_1",
+          "audioTableKey": "voc_c3015_dmg_1",
+          "eventPath": "event:/voc/character/doublesword_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3015_dmg_1"
+        },
+        {
+          "id": "voc_c3015_dmg_2",
+          "audioTableKey": "voc_c3015_dmg_2",
+          "eventPath": "event:/voc/character/doublesword_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3015_dmg_2"
+        },
+        {
+          "id": "voc_c3015_dmg_3",
+          "audioTableKey": "voc_c3015_dmg_3",
+          "eventPath": "event:/voc/character/doublesword_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3015_dmg_3"
+        },
+        {
+          "id": "voc_c3015_get_1",
+          "audioTableKey": "voc_c3015_get_1",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/get",
+          "displayNameKey": "character.voice.voc_c3015_get_1"
+        },
+        {
+          "id": "voc_c3015_idle_1",
+          "audioTableKey": "voc_c3015_idle_1",
+          "eventPath": "event:/voc/character/doublesword_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3015_idle_1"
+        },
+        {
+          "id": "voc_c3015_idle_2",
+          "audioTableKey": "voc_c3015_idle_2",
+          "eventPath": "event:/voc/character/doublesword_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3015_idle_2"
+        },
+        {
+          "id": "voc_c3015_lv_1",
+          "audioTableKey": "voc_c3015_lv_1",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3015_lv_1"
+        },
+        {
+          "id": "voc_c3015_sk1_1",
+          "audioTableKey": "voc_c3015_sk1_1",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3015_sk1_1"
+        },
+        {
+          "id": "voc_c3015_sk1_2",
+          "audioTableKey": "voc_c3015_sk1_2",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3015_sk1_2"
+        },
+        {
+          "id": "voc_c3015_sk3_1",
+          "audioTableKey": "voc_c3015_sk3_1",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_03",
+          "displayNameKey": "character.voice.voc_c3015_sk3_1"
+        },
+        {
+          "id": "voc_c3015_sk3_2",
+          "audioTableKey": "voc_c3015_sk3_2",
+          "eventPath": "event:/voc/skill/c_doublesword_dark_skill_03",
+          "displayNameKey": "character.voice.voc_c3015_sk3_2"
+        },
+        {
+          "id": "voc_c3015_utterance_1",
+          "audioTableKey": "voc_c3015_utterance_1",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3015_utterance_1"
+        },
+        {
+          "id": "voc_c3015_utterance_2",
+          "audioTableKey": "voc_c3015_utterance_2",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3015_utterance_2"
+        },
+        {
+          "id": "voc_c3015_win_1",
+          "audioTableKey": "voc_c3015_win_1",
+          "eventPath": "event:/voc/character/doublesword_dark/evt/win",
+          "displayNameKey": "character.voice.voc_c3015_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_doublesword_dark_skill_01",
+          "displayNameKey": "character.doublesword_dark.skill1",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_dark_skill_01.stg",
+          "eventPath": "event:/skill/c_doublesword_dark_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_dark_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_doublesword_dark_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_doublesword_dark_skill_01_a"
+        },
+        {
+          "id": "c_doublesword_dark_skill_03",
+          "displayNameKey": "character.doublesword_dark.skill3",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_dark_skill_03.stg",
+          "eventPath": "event:/skill/c_doublesword_dark_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_doublesword_dark_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_doublesword_dark_skill_02",
+          "displayNameKey": "character.doublesword_dark.followup",
+          "graphAddress": "characterlab/source/stagept/c_doublesword_dark_skill_02.stg",
+          "eventPath": "",
+          "voiceEventPath": "",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "default",
+      "portraitSkin": "normal"
     }
   ],
   "sharedBanks": [

@@ -213,3 +213,8 @@ BattleRoster 收集器按轻索引、共用资源及80份角色包分别收集�
 ## 第二批独立英雄包收集依赖
 
 本批YooAsset收集器只追加10份BattleRoster独立英雄包条目，沿用BattleRosterRule与PackSeparately，原7506条collector保持。该设置资产物理归FoundationDemo，因此文档门禁要求本README同批更新；这只是角色分包依赖，不更改演示UI。
+
+
+## 2026-12-04 第三批十人接入（Rules20）
+
+开发入口随100人目录消费同源Rules20。公开Form/命令保持三槽，内部隐藏技能不应出现在手动指令候选；不存在通过动画回调结算战斗的新增入口。现用服务与客户端未因本批验证切换。 采用、提交和发布状态及完整证据见[第三批记录](../../../../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。

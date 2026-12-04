@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_add_sk3eff",
+      "ani": "skill3_2",
+      "z": "1",
+      "format": "spine"
+    }
+  ]
+}

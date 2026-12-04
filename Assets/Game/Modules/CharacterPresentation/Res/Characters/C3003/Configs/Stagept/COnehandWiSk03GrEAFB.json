@@ -1,0 +1,314 @@
+{
+  "id": "c_onehanded_wind_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      16
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0,0.5972221,1,1",
+        "time": 300,
+        "guid": 2,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "onehanded_eff_skill_05.cfx",
+        "x": -5.0,
+        "scale": 1.0,
+        "location": 1,
+        "guid": 3,
+        "etty": "EFFECT"
+      },
+      {
+        "location": 41,
+        "x": -100.0,
+        "y": -20.0,
+        "curve": "0,0.5555555,1,1",
+        "time": 300,
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill5",
+        "guid": 5,
+        "etty": "ANI"
+      },
+      {
+        "guid": 6,
+        "etty": "IDLE"
+      },
+      {
+        "time": 200,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 300,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 50,
+        "fadeOut": 200,
+        "id": "2",
+        "guid": 9,
+        "etty": "DARK"
+      },
+      {
+        "source": "charge_03.cfx",
+        "y": 100.0,
+        "scale": 1.5,
+        "location": 5,
+        "guid": 10,
+        "etty": "EFFECT"
+      },
+      {
+        "targetId": "1",
+        "guid": 11,
+        "etty": "STOP"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeOut": 200,
+        "id": "3",
+        "guid": 12,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "3",
+        "guid": 13,
+        "etty": "STOP"
+      },
+      {
+        "blend_target": 55,
+        "color": "0,0,0,255",
+        "duration": -1,
+        "fadeIn": 50,
+        "fadeOut": 50,
+        "id": "1",
+        "guid": 14,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "3",
+        "guid": 15,
+        "etty": "STOP"
+      },
+      {
+        "ani": "skill5",
+        "name": "hit",
+        "handled": true,
+        "guid": 16,
+        "etty": "ONEVENT"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 17,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 5,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 17,
+        "delay": 1020,
+        "when": 1,
+        "Desc": "1020",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/blue_wide_pati.particle",
+      "address": "characterlab/source/effect/blue_wide_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/cast_fire_01_pati.particle",
+      "address": "characterlab/source/effect/cast_fire_01_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/charge_03.atlas",
+      "address": "characterlab/source/effect/charge_03.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/charge_03.cfx",
+      "address": "characterlab/source/effect/charge_03.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/charge_03.scsp",
+      "address": "characterlab/source/effect/charge_03.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/charge_03.sct",
+      "address": "characterlab/source/effect/charge_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/onehanded_a_dark_sk5.atlas",
+      "address": "characterlab/source/effect/onehanded_a_dark_sk5.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/onehanded_a_dark_sk5.scsp",
+      "address": "characterlab/source/effect/onehanded_a_dark_sk5.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/onehanded_a_dark_sk5.sct",
+      "address": "characterlab/source/effect/onehanded_a_dark_sk5.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/onehanded_eff_skill_05.cfx",
+      "address": "characterlab/source/effect/onehanded_eff_skill_05.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "particle/flash.sct",
+      "address": "characterlab/source/particle/flash.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

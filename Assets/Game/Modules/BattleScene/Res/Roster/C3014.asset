@@ -1,0 +1,185 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3014
+  m_EditorClassIdentifier:
+  heroId: c3014
+  label: "米勒莎"
+  skin: default
+  model:
+    source: characterlab/source/model/doublesword_light.scsp
+    document: {fileID: 4900000, guid: 4b32d3a34b3986e4eacf50dfd16e5c4b, type: 3}
+    atlas: {fileID: 4900000, guid: 52c013941d04d524aa3188730521c26e, type: 3}
+    pageNames:
+    - doublesword_light.sct
+    pages:
+    - {fileID: 2800000, guid: 3560c43e973c2764e8bb2810218000c2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 1cff6438ce7899c498666528eb42a1a1, type: 3}
+  - {fileID: 4900000, guid: 4569386f2d7145b43b13a4d002a32b1b, type: 3}
+  skillAssets:
+  - source: camera/twohanded_light_sk1cm.scsp
+    document: {fileID: 4900000, guid: 33588f3585242cf469080b59fc18fd4a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/twohanded_light_sk2cm.scsp
+    document: {fileID: 4900000, guid: 44afb15f3add1db45a7cef7ddb405942, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cast_fire_01_pati.particle
+    document: {fileID: 4900000, guid: 2b559e8e504abff4aa78461e5c932ce1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.cfx
+    document: {fileID: 4900000, guid: e4f46311266d0a341b0cdef8248ac031, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.scsp
+    document: {fileID: 4900000, guid: b49dad2626d71de418e31e29cdc11258, type: 3}
+    atlas: {fileID: 4900000, guid: c66bdd84d9da7e7428f786d42da93642, type: 3}
+    pageNames:
+    - charge_03.sct
+    pages:
+    - {fileID: 2800000, guid: 6eb374cadfbcf8446941d298d3fc8184, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_add_sk3.scsp
+    document: {fileID: 4900000, guid: 657fb465b2c82174b8a9d38e4c25ee83, type: 3}
+    atlas: {fileID: 4900000, guid: 20ced467b227856479d0daf8f62a6c5c, type: 3}
+    pageNames:
+    - twohanded_add_sk3.sct
+    pages:
+    - {fileID: 2800000, guid: ac6d6fa51fa13ce46a854eeeab42334b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/twohanded_add_skill_03.cfx
+    document: {fileID: 4900000, guid: a54b3c5649467934894ac33732781769, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_light_skill_01.cfx
+    document: {fileID: 4900000, guid: 07ec10dc5067de04ea46694c6b185bf3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_light_skill_02.cfx
+    document: {fileID: 4900000, guid: 9e5989de0b4dd3d40ad6dae6f04d9e30, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/twohanded_sk2.scsp
+    document: {fileID: 4900000, guid: 2e833f2143eb8cb4b8b141620f3efcd6, type: 3}
+    atlas: {fileID: 4900000, guid: 4a2990f2e9b540643abd0cfca032db01, type: 3}
+    pageNames:
+    - twohanded_123.sct
+    pages:
+    - {fileID: 2800000, guid: d1013653e9fc1634c99847c107a7c829, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/twohanded_sk3.scsp
+    document: {fileID: 4900000, guid: ce1209050d79dab44871b51b7075166b, type: 3}
+    atlas: {fileID: 4900000, guid: 801b8f983f0d4ff48a95824842374a30, type: 3}
+    pageNames:
+    - twohanded_123.sct
+    pages:
+    - {fileID: 2800000, guid: d1013653e9fc1634c99847c107a7c829, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/doublesword_light.timeline
+    document: {fileID: 4900000, guid: 5272bc34b75f9e441a2fc3693dfb3332, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: e1cfd8f63b56519da5a83b0c4c07df1c, type: 3}
+  - {fileID: 21300000, guid: 332cd376e75b5f7797d51b1b6274f225, type: 3}
+  - {fileID: 21300000, guid: aa0877d5934a5b5cba2b28675474e7b4, type: 3}
+  - {fileID: 21300000, guid: 2fb1f3ea0ab953a08605e44a85a30605, type: 3}
+  - {fileID: 21300000, guid: 5b65fdbb26905c4e8572b46fbaed9a12, type: 3}

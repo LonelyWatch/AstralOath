@@ -130,7 +130,7 @@ internal sealed partial class InventoryStore
             await using var r = await q.ExecuteReaderAsync(ct);
             if (await r.ReadAsync(ct)) promotion = new(r.GetString(0), r.GetInt32(1), r.GetInt32(2));
         }
-        var skillIds = catalog.skills.Where(s => s.heroId == heroId).OrderBy(s => s.slot).Select(s => s.id).ToArray();
+        var skillIds = catalog.skills.Where(s => s.heroId == heroId && !s.hidden).OrderBy(s => s.slot).Select(s => s.id).ToArray();
         var costs = new List<(string Skill, int Current, GrowthSkillStep Price, string Material)>();
         using (var q = new MySqlCommand("""
             SELECT c.skill_id, COALESCE(s.skill_rank,0), c.step,c.gold_cost,c.mola_count,c.material_id

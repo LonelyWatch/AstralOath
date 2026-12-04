@@ -11,8 +11,13 @@ namespace AstralOath.Shared.Battle
         public string Id { get; }
         public string PresentationId { get; }
         public IReadOnlyList<string> SkillIds { get; }
+        internal IReadOnlyList<string> HiddenSkillIds { get; }
 
         public BattleUnitForm(string id, string presentationId, IEnumerable<string> skillIds)
+            : this(id, presentationId, skillIds, null) { }
+
+        internal BattleUnitForm(string id, string presentationId, IEnumerable<string> skillIds,
+            IEnumerable<string> hiddenSkillIds)
         {
             Id = BattleUnitDefinition.RequireKey(id, nameof(id));
             PresentationId = BattleUnitDefinition.RequireKey(presentationId, nameof(presentationId));
@@ -22,7 +27,12 @@ namespace AstralOath.Shared.Battle
             string[] ids = skillIds.ToArray();
             if (ids.Any(string.IsNullOrWhiteSpace) || ids.Distinct(StringComparer.Ordinal).Count() != ids.Length)
                 throw new ArgumentException("Skill IDs in a form must be nonempty and unique.", nameof(skillIds));
+            string[] hidden = hiddenSkillIds?.ToArray() ?? Array.Empty<string>();
+            if (hidden.Any(string.IsNullOrWhiteSpace) || hidden.Distinct(StringComparer.Ordinal).Count() != hidden.Length ||
+                ids.Intersect(hidden, StringComparer.Ordinal).Any())
+                throw new ArgumentException("Hidden skill IDs must be nonempty, unique and separate from public skills.", nameof(hiddenSkillIds));
             SkillIds = Array.AsReadOnly(ids);
+            HiddenSkillIds = Array.AsReadOnly(hidden);
         }
     }
 

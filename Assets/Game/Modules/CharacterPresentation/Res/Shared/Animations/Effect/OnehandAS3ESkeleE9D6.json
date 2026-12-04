@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/onehanded_add_sk3eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/onehanded_add_sk3eff.atlas",
+  "pages": [
+    {
+      "name": "onehanded_add_sk3eff.sct",
+      "address": "characterlab/source/effect/onehanded_add_sk3eff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

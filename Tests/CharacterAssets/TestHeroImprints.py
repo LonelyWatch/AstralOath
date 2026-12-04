@@ -6,6 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools/HeroGrowth"))
 from ImportHeroImprints import build_hero, rank_text
+import ImportHeroImprints as imprint_import
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 class HeroImprintTests(unittest.TestCase):
@@ -32,6 +35,31 @@ class HeroImprintTests(unittest.TestCase):
         for formation in ("1;1", "0;2", "2;5", ""):
             with self.subTest(formation=formation), self.assertRaisesRegex(ValueError, "formation"):
                 build_hero({"id": "c2022", "devotion_skill_slot": formation}, {})
+
+
+    def source_fixture(self, base, grade3):
+        tables = {"character_player.db": base, "character_player_grade3.db": grade3,
+                  "devotion_skill.db": [{"id": "team"}]}
+        return SimpleNamespace(derive_key=lambda path: b"fixed-key",
+                               read_table=lambda path, key: tables[path.name])
+
+    def test_source_rows_merges_native_grade3_without_changing_existing_hero(self):
+        existing = {"id": "c2022", "devotion_skill_slot": "1;3"}
+        grade3 = {"id": "c3001", "devotion_skill_slot": "2;4"}
+        with patch.dict(sys.modules, {"ImportHelp": self.source_fixture([existing], [grade3])}):
+            heroes, skills = imprint_import.source_rows(Path("fixed-source"))
+        self.assertEqual(heroes, {"c2022": existing, "c3001": grade3})
+        self.assertEqual(skills, {"team": {"id": "team"}})
+
+    def test_source_rows_rejects_duplicate_across_native_character_families(self):
+        with patch.dict(sys.modules, {"ImportHelp": self.source_fixture([{"id": "c3001"}], [{"id": "c3001"}])}):
+            with self.assertRaisesRegex(ValueError, "Duplicate.*hero"):
+                imprint_import.source_rows(Path("fixed-source"))
+
+    def test_source_rows_rejects_duplicate_within_native_character_family(self):
+        with patch.dict(sys.modules, {"ImportHelp": self.source_fixture([{"id": "c2022"}, {"id": "c2022"}], [])}):
+            with self.assertRaisesRegex(ValueError, "Duplicate.*hero"):
+                imprint_import.source_rows(Path("fixed-source"))
 
 
 if __name__ == "__main__":

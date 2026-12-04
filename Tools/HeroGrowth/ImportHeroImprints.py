@@ -53,9 +53,15 @@ def source_rows(root):
     from ImportHelp import derive_key, read_table
     database = root / "db"
     key = derive_key(database / "equip_stat.db")
-    heroes = read_table(database / "character_player.db", key)
+    heroes = {}
+    for filename in ("character_player.db", "character_player_grade3.db"):
+        for row in read_table(database / filename, key):
+            identifier = row["id"]
+            if identifier in heroes:
+                raise ValueError(f"Duplicate source hero id {identifier}")
+            heroes[identifier] = row
     skills = read_table(database / "devotion_skill.db", key)
-    return {row["id"]: row for row in heroes}, {row["id"]: row for row in skills}
+    return heroes, {row["id"]: row for row in skills}
 
 
 def main():

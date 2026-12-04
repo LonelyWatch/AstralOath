@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/onehanded_wind.scsp/json",
+  "atlasAddress": "characterlab/source/model/onehanded_wind.atlas",
+  "pages": [
+    {
+      "name": "onehanded_wind.sct",
+      "address": "characterlab/source/model/onehanded_wind.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

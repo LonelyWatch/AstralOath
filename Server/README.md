@@ -217,3 +217,8 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 ## 第二批十人最终私有验证
 
 本批Shared以RulesVersion 19同源编译，新增042成长种子及十人召唤资格。最终新建隔离MySQL hero_release_b02_final完成定向16/16、完整Server.Tests984/984，均0失败/跳过；两集合不相加。自有实例关闭、临时凭据清理，现用试玩未切换。旧476为规则18历史快照，正式采用、Host发布与远端SHA另行记录。
+
+
+## 2026-12-04 第三批十人接入（Rules20）
+
+最终Rules20在新33586隔离库定向23/23、全Server1140/1140通过，零跳过；10份Shared、runtimeCatalog和111份测试源前后指纹稳定。成长043只追加本批，公开成长API过滤内部S4；本轮不部署、不切换现用Host。 采用、提交和发布状态及完整证据见[第三批记录](../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。

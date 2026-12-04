@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "charge_03",
+      "z": "1",
+      "scale": "2.2",
+      "format": "spine"
+    },
+    {
+      "source": "cast_fire_01_pati",
+      "z": "2",
+      "scale": "0.67",
+      "delay": "50",
+      "format": "particle"
+    }
+  ]
+}

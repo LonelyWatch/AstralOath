@@ -73,6 +73,7 @@ namespace AstralOath.Shared.Battle
                 casterSpeedDamagePpm, burnSpeedDamagePpm, casterHealthRatioDamageBp, damageAgainstBuffBp,
                 defensePenetrationBp, stealthPenetrationBp, highestDefensePenetrationBp;
             public bool alwaysCritical, aoeWhenBuffed, aoeOutsideTurn;
+            public bool hidden;
             public string burnPresentationId;
             public string counterPresentationId;
             public string alternatePresentationStatus;
@@ -138,7 +139,7 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 19;
+        public const uint RulesVersion = 20;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 
@@ -228,7 +229,8 @@ namespace AstralOath.Shared.Battle
                             step.healthPercentBp, step.defensePercentBp, step.speedFlat, step.critChanceBp,
                             step.critDamageBp, step.effectivenessBp, step.effectResistanceBp));
                     var form = new BattleUnitForm(row.variant, row.id,
-                        data.skills.Where(skill => skill.heroId == row.id).OrderBy(skill => skill.slot).Select(skill => skill.id));
+                        data.skills.Where(skill => skill.heroId == row.id && !skill.hidden).OrderBy(skill => skill.slot).Select(skill => skill.id),
+                        data.skills.Where(skill => skill.heroId == row.id && skill.hidden).OrderBy(skill => skill.slot).Select(skill => skill.id));
                     hero = new HeroDefinition(row.id, row.nameKey, ReadElement(row.element),
                         row.heroClass, row.zodiac, form, preset, steps, row.GetResourceDefinition());
                     definitions.Add(id, hero);

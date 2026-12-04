@@ -40,9 +40,13 @@ namespace AstralOath.Client.Tests
                 .CreateDelegate(typeof(Func<BattleStatusKind, bool>));
             Assert.That(isDisplayed(BattleStatusKind.AttackGrowth), Is.False,
                 "Luluca's permanent attack increase is a hidden passive.");
+            var otherHiddenKinds = new[] { BattleStatusKind.CriticalCharge, BattleStatusKind.DeathGrowth,
+                BattleStatusKind.DefenseGrowth, BattleStatusKind.GuardHitCount };
+            foreach (var kind in otherHiddenKinds)
+                Assert.That(isDisplayed(kind), Is.False, kind + " is an intrinsic passive state, not a public status icon.");
             foreach (BattleStatusKind kind in Enum.GetValues(typeof(BattleStatusKind)))
             {
-                if (kind == BattleStatusKind.AttackGrowth) continue;
+                if (kind == BattleStatusKind.AttackGrowth || otherHiddenKinds.Contains(kind)) continue;
                 Assert.That(isDisplayed(kind), Is.True, kind.ToString());
                 Assert.That(Read("StatusName", kind), Does.Match("[\\u4e00-\\u9fff]"), kind.ToString());
                 Assert.That(Read("StatusDescription", kind), Does.Match("[\\u4e00-\\u9fff]"), kind.ToString());
@@ -80,6 +84,75 @@ namespace AstralOath.Client.Tests
                 "若存在其他我军人员，则不会被敌人指定为技能目标。受到全体攻击时，获得伤害降低效果，受到攻击造成的伤害时解除。"));
             Assert.That(Auxiliary("c1001.s2").Description, Is.EqualTo(
                 "其他我军人员以基本技能发动攻击时，若自己处于可行动的状态下，也会使用基本技能攻击相同的目标。\n反击时不会触发。"));
+        }
+
+        [TestCase("c3011.s2", BattleStatusKind.Stealth, "隐身")]
+        [TestCase("c3005.s2", BattleStatusKind.DefenseUp, "防御力提升")]
+        public void Batch03PassivePublicBuffHasItsOriginalExplanationCard(
+            string skillId, BattleStatusKind expectedStatus, string expectedTitle)
+        {
+            var catalog = Batch03FormalCatalog();
+            var skill = catalog.skills.Single(row => row.id == skillId);
+            Assert.That(skill.target, Is.EqualTo("passive"), "Use the actual exported passive, not a synthetic apply-status skill.");
+            Assert.That(skill.hidden, Is.False);
+            var related = Batch03Related(catalog, skillId).ToArray();
+            Assert.That(related.Select(card => card.Status), Is.EqualTo(new BattleStatusKind?[] { expectedStatus }),
+                "The public buff promised by the original skill copy needs one status explanation card; internal counters are not cards.");
+            Assert.That(related[0].Title, Is.EqualTo(expectedTitle));
+            string expectedDescription = expectedStatus == BattleStatusKind.Stealth
+                ? "若存在其他我军人员，则不会被敌人指定为技能目标。受到全体攻击时，获得伤害降低效果，受到攻击造成的伤害时解除。"
+                : "防御力提升60%。";
+            Assert.That(related[0].Description, Is.EqualTo(expectedDescription),
+                "Use the original public status explanation, not the passive proc rate, threshold or hidden defense-stack text.");
+        }
+
+        [Test]
+        public void Batch03AllSkillExplanationCardsKeepIntrinsicCountersHidden()
+        {
+            var catalog = Batch03FormalCatalog();
+            foreach (var skill in catalog.skills)
+            {
+                var states = Batch03Related(catalog, skill.id).Select(card => card.Status).ToArray();
+                Assert.That(states.Any(kind => kind == BattleStatusKind.DefenseGrowth), Is.False, skill.id);
+                Assert.That(states.Any(kind => kind == BattleStatusKind.GuardHitCount), Is.False, skill.id);
+            }
+        }
+
+        [Test]
+        public void Batch03CatalogKeepsExistingDirectStatusAndDualAttackExplanationCards()
+        {
+            var catalog = Batch03FormalCatalog();
+            Assert.That(Batch03Related(catalog, "c1001.s1"), Is.Empty);
+            var dual = Batch03Related(catalog, "c1001.s2").Single();
+            Assert.That(dual.Status, Is.Null);
+            Assert.That(dual.Title, Is.EqualTo("夹攻"));
+            Assert.That(dual.Description, Is.EqualTo(
+                "其他我军人员以基本技能发动攻击时，若自己处于可行动的状态下，也会使用基本技能攻击相同的目标。\n反击时不会触发。"));
+            var direct = Batch03Related(catalog, "c1001.s3").Single();
+            Assert.That(direct.Status, Is.EqualTo(BattleStatusKind.DefenseUp));
+            Assert.That(direct.Title, Is.EqualTo("防御力提升"));
+            Assert.That(direct.Description, Is.EqualTo("防御力提升60%。"));
+            Assert.That(Batch03Related(catalog, "c1024.s3").Select(card => card.Title),
+                Is.EqualTo(new[] { "无法强化", "防御力降低" }), "Preserve original effect-card order and deduplication.");
+        }
+
+        private static BattleCatalogData Batch03FormalCatalog()
+        {
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            Assert.That(catalog.heroes.Length, Is.EqualTo(100), "Precondition: load the real formal100 catalog through NameFiles.");
+            Assert.That(catalog.skills.Length, Is.EqualTo(302), "Precondition:300 public skills plus the two reachable internal follow-ups.");
+            Assert.That(catalog.skills.Count(skill => skill.hidden), Is.EqualTo(2));
+            return catalog;
+        }
+
+        private static IEnumerable<(string Title, string Description, BattleStatusKind? Status)>
+            Batch03Related(BattleCatalogData catalog, string skillId)
+        {
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
+            var content = Activator.CreateInstance(type, catalog);
+            var skill = catalog.skills.Single(row => row.id == skillId);
+            return (IEnumerable<(string, string, BattleStatusKind?)>)type.GetMethod("SkillAuxiliaryEffects")
+                .Invoke(content, new object[] { skill });
         }
     }
 }

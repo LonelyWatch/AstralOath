@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_a_dark_eff",
+      "ani": "animation",
+      "format": "spine"
+    }
+  ]
+}

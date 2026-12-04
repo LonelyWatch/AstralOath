@@ -239,7 +239,8 @@ namespace AstralOath.Client.BattleScene
             foreach (var state in Snapshot.Units)
             {
                 var actorView = views[state.InstanceId].Actor;
-                foreach (string skillId in state.Form.SkillIds)
+                foreach (string skillId in state.Form.SkillIds.Concat(skills.Values
+                    .Where(row => row.hidden && row.heroId == state.DefinitionId).Select(row => row.id)).Distinct(StringComparer.Ordinal))
                 {
                     skills.TryGetValue(skillId, out var row);
                     skillPresentation.Prepare(actorView, row?.presentationId ?? skillId);

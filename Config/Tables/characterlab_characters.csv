@@ -89,3 +89,13 @@
 ,c2037,character.dominiel_m.name,88,default,normal
 ,c2047,character.ken_m.name,89,default,normal
 ,c2050,character.tenebria_m.name,90,default,normal
+,c3001,character.onehanded_fire.name,91,fire,normal
+,c3002,character.onehanded_ice.name,92,ice,normal
+,c3003,character.onehanded_wind.name,93,wind,normal
+,c3004,character.onehanded_light.name,94,light,normal
+,c3005,character.onehanded_dark.name,95,dark,normal
+,c3011,character.doublesword_fire.name,96,default,normal
+,c3012,character.doublesword_ice.name,97,default,normal
+,c3013,character.doublesword_wind.name,98,default,normal
+,c3014,character.doublesword_light.name,99,default,normal
+,c3015,character.doublesword_dark.name,100,default,normal

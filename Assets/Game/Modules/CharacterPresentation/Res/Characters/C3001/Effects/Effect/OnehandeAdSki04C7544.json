@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_add_eff_sk4",
+      "z": "1",
+      "format": "spine"
+    },
+    {
+      "source": "onehanded_add_eff_sk4",
+      "ani": "animation2",
+      "z": "-1",
+      "format": "spine"
+    }
+  ]
+}

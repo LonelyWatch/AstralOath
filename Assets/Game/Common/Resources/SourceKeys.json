@@ -35175,6 +35175,1282 @@
     {
       "Name": "ZodiacStar3",
       "Source": "zodiac_star3"
+    },
+    {
+      "Name": "BlueWidePatiParticle",
+      "Source": "blue_wide_pati.particle"
+    },
+    {
+      "Name": "C3001",
+      "Source": "c3001"
+    },
+    {
+      "Name": "C3001Atlas",
+      "Source": "c3001.atlas"
+    },
+    {
+      "Name": "C3001Skeleton",
+      "Source": "c3001.skeleton"
+    },
+    {
+      "Name": "C3001Spine",
+      "Source": "c3001.spine"
+    },
+    {
+      "Name": "C3002",
+      "Source": "c3002"
+    },
+    {
+      "Name": "C3002Atlas",
+      "Source": "c3002.atlas"
+    },
+    {
+      "Name": "C3002Skeleton",
+      "Source": "c3002.skeleton"
+    },
+    {
+      "Name": "C3002Spine",
+      "Source": "c3002.spine"
+    },
+    {
+      "Name": "C3003",
+      "Source": "c3003"
+    },
+    {
+      "Name": "C3003Atlas",
+      "Source": "c3003.atlas"
+    },
+    {
+      "Name": "C3003Skeleton",
+      "Source": "c3003.skeleton"
+    },
+    {
+      "Name": "C3003Spine",
+      "Source": "c3003.spine"
+    },
+    {
+      "Name": "C3004",
+      "Source": "c3004"
+    },
+    {
+      "Name": "C3004Atlas",
+      "Source": "c3004.atlas"
+    },
+    {
+      "Name": "C3004Skeleton",
+      "Source": "c3004.skeleton"
+    },
+    {
+      "Name": "C3004Spine",
+      "Source": "c3004.spine"
+    },
+    {
+      "Name": "C3005",
+      "Source": "c3005"
+    },
+    {
+      "Name": "C3005Atlas",
+      "Source": "c3005.atlas"
+    },
+    {
+      "Name": "C3005Skeleton",
+      "Source": "c3005.skeleton"
+    },
+    {
+      "Name": "C3005Spine",
+      "Source": "c3005.spine"
+    },
+    {
+      "Name": "C3011",
+      "Source": "c3011"
+    },
+    {
+      "Name": "C3011Atlas",
+      "Source": "c3011.atlas"
+    },
+    {
+      "Name": "C3011Skeleton",
+      "Source": "c3011.skeleton"
+    },
+    {
+      "Name": "C3011Spine",
+      "Source": "c3011.spine"
+    },
+    {
+      "Name": "C3012",
+      "Source": "c3012"
+    },
+    {
+      "Name": "C3012Atlas",
+      "Source": "c3012.atlas"
+    },
+    {
+      "Name": "C3012Skeleton",
+      "Source": "c3012.skeleton"
+    },
+    {
+      "Name": "C3012Spine",
+      "Source": "c3012.spine"
+    },
+    {
+      "Name": "C3013",
+      "Source": "c3013"
+    },
+    {
+      "Name": "C3013Atlas",
+      "Source": "c3013.atlas"
+    },
+    {
+      "Name": "C3013Skeleton",
+      "Source": "c3013.skeleton"
+    },
+    {
+      "Name": "C3013Spine",
+      "Source": "c3013.spine"
+    },
+    {
+      "Name": "C3014",
+      "Source": "c3014"
+    },
+    {
+      "Name": "C3014Atlas",
+      "Source": "c3014.atlas"
+    },
+    {
+      "Name": "C3014Skeleton",
+      "Source": "c3014.skeleton"
+    },
+    {
+      "Name": "C3014Spine",
+      "Source": "c3014.spine"
+    },
+    {
+      "Name": "C3015",
+      "Source": "c3015"
+    },
+    {
+      "Name": "C3015Atlas",
+      "Source": "c3015.atlas"
+    },
+    {
+      "Name": "C3015Skeleton",
+      "Source": "c3015.skeleton"
+    },
+    {
+      "Name": "C3015Spine",
+      "Source": "c3015.spine"
+    },
+    {
+      "Name": "CDoubleswDSk01Gr0A35",
+      "Source": "c_doublesword_dark_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswDSk02GrFC8F",
+      "Source": "c_doublesword_dark_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswDSk03Gr143C",
+      "Source": "c_doublesword_dark_skill_03.graph"
+    },
+    {
+      "Name": "CDoubleswFSk01Gr5DE6",
+      "Source": "c_doublesword_fire_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswFSk02GrCF53",
+      "Source": "c_doublesword_fire_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswISk01Gr92DE",
+      "Source": "c_doublesword_ice_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswISk02GrC73E",
+      "Source": "c_doublesword_ice_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswISk03GrD8B4",
+      "Source": "c_doublesword_ice_skill_03.graph"
+    },
+    {
+      "Name": "CDoubleswLiSk01G2DF7",
+      "Source": "c_doublesword_light_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswLiSk02G2351",
+      "Source": "c_doublesword_light_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswWSk01Gr2FE6",
+      "Source": "c_doublesword_wind_skill_01.graph"
+    },
+    {
+      "Name": "CDoubleswWSk02GrEAAC",
+      "Source": "c_doublesword_wind_skill_02.graph"
+    },
+    {
+      "Name": "CDoubleswWSk03Gr96DB",
+      "Source": "c_doublesword_wind_skill_03.graph"
+    },
+    {
+      "Name": "COnehandDaSk01Gr8148",
+      "Source": "c_onehanded_dark_skill_01.graph"
+    },
+    {
+      "Name": "COnehandDaSk02GrC2C4",
+      "Source": "c_onehanded_dark_skill_02.graph"
+    },
+    {
+      "Name": "COnehandFiSk01GrBE34",
+      "Source": "c_onehanded_fire_skill_01.graph"
+    },
+    {
+      "Name": "COnehandFiSk03Gr55BB",
+      "Source": "c_onehanded_fire_skill_03.graph"
+    },
+    {
+      "Name": "COnehandISki01Gr9CF9",
+      "Source": "c_onehanded_ice_skill_01.graph"
+    },
+    {
+      "Name": "COnehandISki02Gr600E",
+      "Source": "c_onehanded_ice_skill_02.graph"
+    },
+    {
+      "Name": "COnehandISki03Gr619A",
+      "Source": "c_onehanded_ice_skill_03.graph"
+    },
+    {
+      "Name": "COnehandLiSk01Gr98FC",
+      "Source": "c_onehanded_light_skill_01.graph"
+    },
+    {
+      "Name": "COnehandLiSk02Gr652F",
+      "Source": "c_onehanded_light_skill_02.graph"
+    },
+    {
+      "Name": "COnehandWiSk01GrB8F6",
+      "Source": "c_onehanded_wind_skill_01.graph"
+    },
+    {
+      "Name": "COnehandWiSk03GrEAFB",
+      "Source": "c_onehanded_wind_skill_03.graph"
+    },
+    {
+      "Name": "CasFir01PaParticD250",
+      "Source": "cast_fire_01_pati.particle"
+    },
+    {
+      "Name": "Charge03",
+      "Source": "charge_03"
+    },
+    {
+      "Name": "Charge03Atlas",
+      "Source": "charge_03.atlas"
+    },
+    {
+      "Name": "Charge03Cfx",
+      "Source": "charge_03.cfx"
+    },
+    {
+      "Name": "Charge03Skeleton",
+      "Source": "charge_03.skeleton"
+    },
+    {
+      "Name": "Charge03Spine",
+      "Source": "charge_03.spine"
+    },
+    {
+      "Name": "DoubleswordDark",
+      "Source": "doublesword_dark"
+    },
+    {
+      "Name": "DoubleswordDarkAtlas",
+      "Source": "doublesword_dark.atlas"
+    },
+    {
+      "Name": "DoubleswoDaSkele746D",
+      "Source": "doublesword_dark.skeleton"
+    },
+    {
+      "Name": "DoubleswordDarkSpine",
+      "Source": "doublesword_dark.spine"
+    },
+    {
+      "Name": "DoubleswoDaTimelEBD5",
+      "Source": "doublesword_dark.timeline"
+    },
+    {
+      "Name": "DoubleswordFire",
+      "Source": "doublesword_fire"
+    },
+    {
+      "Name": "DoubleswordFireAtlas",
+      "Source": "doublesword_fire.atlas"
+    },
+    {
+      "Name": "DoubleswoFiSkele6B56",
+      "Source": "doublesword_fire.skeleton"
+    },
+    {
+      "Name": "DoubleswordFireSpine",
+      "Source": "doublesword_fire.spine"
+    },
+    {
+      "Name": "DoubleswoFiTimelFD71",
+      "Source": "doublesword_fire.timeline"
+    },
+    {
+      "Name": "DoubleswordIce",
+      "Source": "doublesword_ice"
+    },
+    {
+      "Name": "DoubleswordIceAtlas",
+      "Source": "doublesword_ice.atlas"
+    },
+    {
+      "Name": "DoubleswoISkelet71DA",
+      "Source": "doublesword_ice.skeleton"
+    },
+    {
+      "Name": "DoubleswordIceSpine",
+      "Source": "doublesword_ice.spine"
+    },
+    {
+      "Name": "DoubleswoITimeli6C74",
+      "Source": "doublesword_ice.timeline"
+    },
+    {
+      "Name": "DoubleswordLight",
+      "Source": "doublesword_light"
+    },
+    {
+      "Name": "DoublesworLigAtlAFE3",
+      "Source": "doublesword_light.atlas"
+    },
+    {
+      "Name": "DoubleswoLiSkeleEC39",
+      "Source": "doublesword_light.skeleton"
+    },
+    {
+      "Name": "DoublesworLigSpi83F6",
+      "Source": "doublesword_light.spine"
+    },
+    {
+      "Name": "DoubleswoLiTimelF907",
+      "Source": "doublesword_light.timeline"
+    },
+    {
+      "Name": "DoubleswordWind",
+      "Source": "doublesword_wind"
+    },
+    {
+      "Name": "DoubleswordWindAtlas",
+      "Source": "doublesword_wind.atlas"
+    },
+    {
+      "Name": "DoubleswoWiSkele8337",
+      "Source": "doublesword_wind.skeleton"
+    },
+    {
+      "Name": "DoubleswordWindSpine",
+      "Source": "doublesword_wind.spine"
+    },
+    {
+      "Name": "DoubleswoWiTimelDB73",
+      "Source": "doublesword_wind.timeline"
+    },
+    {
+      "Name": "DustCla1Cfx",
+      "Source": "dust_cla_1.cfx"
+    },
+    {
+      "Name": "DustCla1BAtlas",
+      "Source": "dust_cla_1_b.atlas"
+    },
+    {
+      "Name": "DustCla1BSkeleton",
+      "Source": "dust_cla_1_b.skeleton"
+    },
+    {
+      "Name": "DustCla1BSpine",
+      "Source": "dust_cla_1_b.spine"
+    },
+    {
+      "Name": "DustCla1FAtlas",
+      "Source": "dust_cla_1_f.atlas"
+    },
+    {
+      "Name": "DustCla1FSkeleton",
+      "Source": "dust_cla_1_f.skeleton"
+    },
+    {
+      "Name": "DustCla1FSpine",
+      "Source": "dust_cla_1_f.spine"
+    },
+    {
+      "Name": "DustCla2Cfx",
+      "Source": "dust_cla_2.cfx"
+    },
+    {
+      "Name": "OnehandedADark",
+      "Source": "onehanded_a_dark"
+    },
+    {
+      "Name": "OnehandedADarkAtlas",
+      "Source": "onehanded_a_dark.atlas"
+    },
+    {
+      "Name": "OnehandeADarEAtl7A1A",
+      "Source": "onehanded_a_dark_eff.atlas"
+    },
+    {
+      "Name": "OnehandADaESkele898A",
+      "Source": "onehanded_a_dark_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeADarESpi1823",
+      "Source": "onehanded_a_dark_eff.spine"
+    },
+    {
+      "Name": "OnehandedADarkSk5",
+      "Source": "onehanded_a_dark_sk5"
+    },
+    {
+      "Name": "OnehandeADaS5Atl9FE5",
+      "Source": "onehanded_a_dark_sk5.atlas"
+    },
+    {
+      "Name": "OnehandADS5SkeleA5C0",
+      "Source": "onehanded_a_dark_sk5.skeleton"
+    },
+    {
+      "Name": "OnehandeADaS5Spi1CA8",
+      "Source": "onehanded_a_dark_sk5.spine"
+    },
+    {
+      "Name": "OnehandADaSki01C1ABE",
+      "Source": "onehanded_a_dark_skill_01.cfx"
+    },
+    {
+      "Name": "OnehandADaSki02C63C7",
+      "Source": "onehanded_a_dark_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandADaSki03CB3D4",
+      "Source": "onehanded_a_dark_skill_03.cfx"
+    },
+    {
+      "Name": "OnehandADaSki04CB953",
+      "Source": "onehanded_a_dark_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandeALigEAtl929B",
+      "Source": "onehanded_a_light_eff.atlas"
+    },
+    {
+      "Name": "OnehandALiESkele7786",
+      "Source": "onehanded_a_light_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeALigESpi2E08",
+      "Source": "onehanded_a_light_eff.spine"
+    },
+    {
+      "Name": "OnehandALigSk01CD3EB",
+      "Source": "onehanded_a_light_skill_01.cfx"
+    },
+    {
+      "Name": "OnehandALigSk02CD18A",
+      "Source": "onehanded_a_light_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandALigSk06C8A89",
+      "Source": "onehanded_a_light_skill_06.cfx"
+    },
+    {
+      "Name": "OnehandAS1CSkeleC833",
+      "Source": "onehanded_a_sk1cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk1CmSpine",
+      "Source": "onehanded_a_sk1cm.spine"
+    },
+    {
+      "Name": "OnehandAS2CSkeleEED2",
+      "Source": "onehanded_a_sk2cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk2CmSpine",
+      "Source": "onehanded_a_sk2cm.spine"
+    },
+    {
+      "Name": "OnehanAS2CSSkele6D5A",
+      "Source": "onehanded_a_sk2cm_s.skeleton"
+    },
+    {
+      "Name": "OnehandeAS2CSSpi8052",
+      "Source": "onehanded_a_sk2cm_s.spine"
+    },
+    {
+      "Name": "OnehandAS3CSkeleC6E7",
+      "Source": "onehanded_a_sk3cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk3CmSpine",
+      "Source": "onehanded_a_sk3cm.spine"
+    },
+    {
+      "Name": "OnehandAS4CSkele6572",
+      "Source": "onehanded_a_sk4cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk4CmSpine",
+      "Source": "onehanded_a_sk4cm.spine"
+    },
+    {
+      "Name": "OnehanAS4CSSkele7081",
+      "Source": "onehanded_a_sk4cm_s.skeleton"
+    },
+    {
+      "Name": "OnehandeAS4CSSpi2DA6",
+      "Source": "onehanded_a_sk4cm_s.spine"
+    },
+    {
+      "Name": "OnehandAS6CSkele8B5D",
+      "Source": "onehanded_a_sk6cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk6CmSpine",
+      "Source": "onehanded_a_sk6cm.spine"
+    },
+    {
+      "Name": "OnehanAS6CSSkele25AA",
+      "Source": "onehanded_a_sk6cm_s.skeleton"
+    },
+    {
+      "Name": "OnehandeAS6CSSpi2D04",
+      "Source": "onehanded_a_sk6cm_s.spine"
+    },
+    {
+      "Name": "OnehandAS7CSkeleA688",
+      "Source": "onehanded_a_sk7cm.skeleton"
+    },
+    {
+      "Name": "OnehandedASk7CmSpine",
+      "Source": "onehanded_a_sk7cm.spine"
+    },
+    {
+      "Name": "OnehandeAWinEAtlC0AB",
+      "Source": "onehanded_a_wind_eff.atlas"
+    },
+    {
+      "Name": "OnehandAWiESkele430B",
+      "Source": "onehanded_a_wind_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeAWinESpiC25F",
+      "Source": "onehanded_a_wind_eff.spine"
+    },
+    {
+      "Name": "OnehandAWiSki06C7851",
+      "Source": "onehanded_a_wind_skill_06.cfx"
+    },
+    {
+      "Name": "OnehandedAddEffSk1",
+      "Source": "onehanded_add_eff_sk1"
+    },
+    {
+      "Name": "OnehandeAdES1AtlFFB5",
+      "Source": "onehanded_add_eff_sk1.atlas"
+    },
+    {
+      "Name": "OnehandAES1SkeleD75D",
+      "Source": "onehanded_add_eff_sk1.skeleton"
+    },
+    {
+      "Name": "OnehandeAdES1Spi9CF3",
+      "Source": "onehanded_add_eff_sk1.spine"
+    },
+    {
+      "Name": "OnehandedAddEffSk2",
+      "Source": "onehanded_add_eff_sk2"
+    },
+    {
+      "Name": "OnehandeAdES2AtlF4C4",
+      "Source": "onehanded_add_eff_sk2.atlas"
+    },
+    {
+      "Name": "OnehandAES2Skele9BB3",
+      "Source": "onehanded_add_eff_sk2.skeleton"
+    },
+    {
+      "Name": "OnehandeAdES2Spi4F83",
+      "Source": "onehanded_add_eff_sk2.spine"
+    },
+    {
+      "Name": "OnehandedAddEffSk4",
+      "Source": "onehanded_add_eff_sk4"
+    },
+    {
+      "Name": "OnehandeAdES4AtlCB61",
+      "Source": "onehanded_add_eff_sk4.atlas"
+    },
+    {
+      "Name": "OnehandAES4SkeleAEDA",
+      "Source": "onehanded_add_eff_sk4.skeleton"
+    },
+    {
+      "Name": "OnehandeAdES4Spi8DFF",
+      "Source": "onehanded_add_eff_sk4.spine"
+    },
+    {
+      "Name": "OnehandedAddSk3Eff",
+      "Source": "onehanded_add_sk3eff"
+    },
+    {
+      "Name": "OnehandeAdS3EAtl390F",
+      "Source": "onehanded_add_sk3eff.atlas"
+    },
+    {
+      "Name": "OnehandAS3ESkeleE9D6",
+      "Source": "onehanded_add_sk3eff.skeleton"
+    },
+    {
+      "Name": "OnehandeAdS3ESpi9027",
+      "Source": "onehanded_add_sk3eff.spine"
+    },
+    {
+      "Name": "OnehandeAdSki01C5A9A",
+      "Source": "onehanded_add_skill01.cfx"
+    },
+    {
+      "Name": "OnehandASki0302C1D20",
+      "Source": "onehanded_add_skill03_02.cfx"
+    },
+    {
+      "Name": "OnehandeAdSki02CC4EA",
+      "Source": "onehanded_add_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandeAdSki04C7544",
+      "Source": "onehanded_add_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandedB",
+      "Source": "onehanded_b"
+    },
+    {
+      "Name": "OnehandedBAtlas",
+      "Source": "onehanded_b.atlas"
+    },
+    {
+      "Name": "OnehandeBFirEAtl1747",
+      "Source": "onehanded_b_fire_eff.atlas"
+    },
+    {
+      "Name": "OnehandBFiESkeleAB75",
+      "Source": "onehanded_b_fire_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeBFirESpi3365",
+      "Source": "onehanded_b_fire_eff.spine"
+    },
+    {
+      "Name": "OnehandBFiSki02C8F76",
+      "Source": "onehanded_b_fire_skill_02.cfx"
+    },
+    {
+      "Name": "OnehandBFiSki04CFFB6",
+      "Source": "onehanded_b_fire_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandeBIcEfAtlEE6D",
+      "Source": "onehanded_b_ice_eff.atlas"
+    },
+    {
+      "Name": "OnehandBIESkelet39BC",
+      "Source": "onehanded_b_ice_eff.skeleton"
+    },
+    {
+      "Name": "OnehandeBIcEfSpiF4F1",
+      "Source": "onehanded_b_ice_eff.spine"
+    },
+    {
+      "Name": "OnehandBWatSk01C0174",
+      "Source": "onehanded_b_water_skill_01.cfx"
+    },
+    {
+      "Name": "OnehandBWatSk03C1D33",
+      "Source": "onehanded_b_water_skill_03.cfx"
+    },
+    {
+      "Name": "OnehandBWatSk04C3D3C",
+      "Source": "onehanded_b_water_skill_04.cfx"
+    },
+    {
+      "Name": "OnehandedDark",
+      "Source": "onehanded_dark"
+    },
+    {
+      "Name": "OnehandedDarkAtlas",
+      "Source": "onehanded_dark.atlas"
+    },
+    {
+      "Name": "OnehandeDaSkeletEBE7",
+      "Source": "onehanded_dark.skeleton"
+    },
+    {
+      "Name": "OnehandedDarkSpine",
+      "Source": "onehanded_dark.spine"
+    },
+    {
+      "Name": "OnehandeEfSki05C6322",
+      "Source": "onehanded_eff_skill_05.cfx"
+    },
+    {
+      "Name": "OnehandedFire",
+      "Source": "onehanded_fire"
+    },
+    {
+      "Name": "OnehandedFireAtlas",
+      "Source": "onehanded_fire.atlas"
+    },
+    {
+      "Name": "OnehandeFiSkeletD7F0",
+      "Source": "onehanded_fire.skeleton"
+    },
+    {
+      "Name": "OnehandedFireSpine",
+      "Source": "onehanded_fire.spine"
+    },
+    {
+      "Name": "OnehandedIce",
+      "Source": "onehanded_ice"
+    },
+    {
+      "Name": "OnehandedIceAtlas",
+      "Source": "onehanded_ice.atlas"
+    },
+    {
+      "Name": "OnehandedIceSkeleton",
+      "Source": "onehanded_ice.skeleton"
+    },
+    {
+      "Name": "OnehandedIceSpine",
+      "Source": "onehanded_ice.spine"
+    },
+    {
+      "Name": "OnehandedLight",
+      "Source": "onehanded_light"
+    },
+    {
+      "Name": "OnehandedLightAtlas",
+      "Source": "onehanded_light.atlas"
+    },
+    {
+      "Name": "OnehandLigSkelet1DF7",
+      "Source": "onehanded_light.skeleton"
+    },
+    {
+      "Name": "OnehandedLightSpine",
+      "Source": "onehanded_light.spine"
+    },
+    {
+      "Name": "OnehandedWind",
+      "Source": "onehanded_wind"
+    },
+    {
+      "Name": "OnehandedWindAtlas",
+      "Source": "onehanded_wind.atlas"
+    },
+    {
+      "Name": "OnehandeWiSkeletD12E",
+      "Source": "onehanded_wind.skeleton"
+    },
+    {
+      "Name": "OnehandedWindSpine",
+      "Source": "onehanded_wind.spine"
+    },
+    {
+      "Name": "Twohanded123",
+      "Source": "twohanded_123"
+    },
+    {
+      "Name": "Twohanded123Atlas",
+      "Source": "twohanded_123.atlas"
+    },
+    {
+      "Name": "Twohanded456",
+      "Source": "twohanded_456"
+    },
+    {
+      "Name": "Twohanded456Atlas",
+      "Source": "twohanded_456.atlas"
+    },
+    {
+      "Name": "TwohandedAddSk3",
+      "Source": "twohanded_add_sk3"
+    },
+    {
+      "Name": "TwohandedAddSk3Atlas",
+      "Source": "twohanded_add_sk3.atlas"
+    },
+    {
+      "Name": "TwohandAS3SkeletDD5B",
+      "Source": "twohanded_add_sk3.skeleton"
+    },
+    {
+      "Name": "TwohandedAddSk3Spine",
+      "Source": "twohanded_add_sk3.spine"
+    },
+    {
+      "Name": "TwohandeAdSki01C58E7",
+      "Source": "twohanded_add_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandeAdSki03C7401",
+      "Source": "twohanded_add_skill_03.cfx"
+    },
+    {
+      "Name": "TwohandedAddsk1",
+      "Source": "twohanded_addsk1"
+    },
+    {
+      "Name": "TwohandedAddsk1Atlas",
+      "Source": "twohanded_addsk1.atlas"
+    },
+    {
+      "Name": "TwohandAdd1SkeleB75D",
+      "Source": "twohanded_addsk1.skeleton"
+    },
+    {
+      "Name": "TwohandedAddsk1Spine",
+      "Source": "twohanded_addsk1.spine"
+    },
+    {
+      "Name": "TwohandFS1CSkele4086",
+      "Source": "twohanded_fire_sk1cm.skeleton"
+    },
+    {
+      "Name": "TwohandeFiS1CSpiEF71",
+      "Source": "twohanded_fire_sk1cm.spine"
+    },
+    {
+      "Name": "TwohandFS3CSkeleAFC7",
+      "Source": "twohanded_fire_sk3cm.skeleton"
+    },
+    {
+      "Name": "TwohandeFiS3CSpi7A6C",
+      "Source": "twohanded_fire_sk3cm.spine"
+    },
+    {
+      "Name": "TwohandeFiSki01C16DF",
+      "Source": "twohanded_fire_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandIS1CSkeleAC32",
+      "Source": "twohanded_ice_sk1cm.skeleton"
+    },
+    {
+      "Name": "TwohandeIcS1CSpiBA69",
+      "Source": "twohanded_ice_sk1cm.spine"
+    },
+    {
+      "Name": "TwohandIS2CSkele0071",
+      "Source": "twohanded_ice_sk2cm.skeleton"
+    },
+    {
+      "Name": "TwohandeIcS2CSpi893B",
+      "Source": "twohanded_ice_sk2cm.spine"
+    },
+    {
+      "Name": "TwohandeIcSki01C3EAE",
+      "Source": "twohanded_ice_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandeIcSki02C71E5",
+      "Source": "twohanded_ice_skill_02.cfx"
+    },
+    {
+      "Name": "TwohanLiS1CSkeleDBA5",
+      "Source": "twohanded_light_sk1cm.skeleton"
+    },
+    {
+      "Name": "TwohandLigS1CSpi4B3F",
+      "Source": "twohanded_light_sk1cm.spine"
+    },
+    {
+      "Name": "TwohanLiS2CSkeleD8D8",
+      "Source": "twohanded_light_sk2cm.skeleton"
+    },
+    {
+      "Name": "TwohandLigS2CSpi9F57",
+      "Source": "twohanded_light_sk2cm.spine"
+    },
+    {
+      "Name": "TwohandLigSki01C05F5",
+      "Source": "twohanded_light_skill_01.cfx"
+    },
+    {
+      "Name": "TwohandLigSki02C9DD5",
+      "Source": "twohanded_light_skill_02.cfx"
+    },
+    {
+      "Name": "TwohandedSk1Atlas",
+      "Source": "twohanded_sk1.atlas"
+    },
+    {
+      "Name": "TwohandedSk1Skeleton",
+      "Source": "twohanded_sk1.skeleton"
+    },
+    {
+      "Name": "TwohandedSk1Spine",
+      "Source": "twohanded_sk1.spine"
+    },
+    {
+      "Name": "TwohandedSk2Atlas",
+      "Source": "twohanded_sk2.atlas"
+    },
+    {
+      "Name": "TwohandedSk2Skeleton",
+      "Source": "twohanded_sk2.skeleton"
+    },
+    {
+      "Name": "TwohandedSk2Spine",
+      "Source": "twohanded_sk2.spine"
+    },
+    {
+      "Name": "TwohandedSk3Atlas",
+      "Source": "twohanded_sk3.atlas"
+    },
+    {
+      "Name": "TwohandedSk3Skeleton",
+      "Source": "twohanded_sk3.skeleton"
+    },
+    {
+      "Name": "TwohandedSk3Spine",
+      "Source": "twohanded_sk3.spine"
+    },
+    {
+      "Name": "TwohandedSk4Atlas",
+      "Source": "twohanded_sk4.atlas"
+    },
+    {
+      "Name": "TwohandedSk4Skeleton",
+      "Source": "twohanded_sk4.skeleton"
+    },
+    {
+      "Name": "TwohandedSk4Spine",
+      "Source": "twohanded_sk4.spine"
+    },
+    {
+      "Name": "TwohandedSk5Atlas",
+      "Source": "twohanded_sk5.atlas"
+    },
+    {
+      "Name": "TwohandedSk5Skeleton",
+      "Source": "twohanded_sk5.skeleton"
+    },
+    {
+      "Name": "TwohandedSk5Spine",
+      "Source": "twohanded_sk5.spine"
+    },
+    {
+      "Name": "TwohandedSk61Atlas",
+      "Source": "twohanded_sk6_1.atlas"
+    },
+    {
+      "Name": "TwohandS61SkeletFE56",
+      "Source": "twohanded_sk6_1.skeleton"
+    },
+    {
+      "Name": "TwohandedSk61Spine",
+      "Source": "twohanded_sk6_1.spine"
+    },
+    {
+      "Name": "TwohandedSk62Atlas",
+      "Source": "twohanded_sk6_2.atlas"
+    },
+    {
+      "Name": "TwohandS62SkeletCC2A",
+      "Source": "twohanded_sk6_2.skeleton"
+    },
+    {
+      "Name": "TwohandedSk62Spine",
+      "Source": "twohanded_sk6_2.spine"
+    },
+    {
+      "Name": "TwohandedSkill04Cfx",
+      "Source": "twohanded_skill_04.cfx"
+    },
+    {
+      "Name": "TwohandedSkill05Cfx",
+      "Source": "twohanded_skill_05.cfx"
+    },
+    {
+      "Name": "TwohandedSkill06Cfx",
+      "Source": "twohanded_skill_06.cfx"
+    },
+    {
+      "Name": "TwohandWS3CSkele6B8B",
+      "Source": "twohanded_wind_sk3cm.skeleton"
+    },
+    {
+      "Name": "TwohandeWiS3CSpiF2DA",
+      "Source": "twohanded_wind_sk3cm.spine"
+    },
+    {
+      "Name": "TwohandeWiSki01C7F1E",
+      "Source": "twohanded_wind_skill_01.cfx"
+    },
+    {
+      "Name": "YellowSplashParticle",
+      "Source": "yellow_splash.particle"
+    },
+    {
+      "Name": "SticGuard",
+      "Source": "stic_guard"
+    },
+    {
+      "Name": "C3001S",
+      "Source": "c3001_s"
+    },
+    {
+      "Name": "C3001Su",
+      "Source": "c3001_su"
+    },
+    {
+      "Name": "C3002S",
+      "Source": "c3002_s"
+    },
+    {
+      "Name": "C3002Su",
+      "Source": "c3002_su"
+    },
+    {
+      "Name": "C3003S",
+      "Source": "c3003_s"
+    },
+    {
+      "Name": "C3003Su",
+      "Source": "c3003_su"
+    },
+    {
+      "Name": "C3004S",
+      "Source": "c3004_s"
+    },
+    {
+      "Name": "C3004Su",
+      "Source": "c3004_su"
+    },
+    {
+      "Name": "C3005S",
+      "Source": "c3005_s"
+    },
+    {
+      "Name": "C3005Su",
+      "Source": "c3005_su"
+    },
+    {
+      "Name": "C3011S",
+      "Source": "c3011_s"
+    },
+    {
+      "Name": "C3011Su",
+      "Source": "c3011_su"
+    },
+    {
+      "Name": "C3012S",
+      "Source": "c3012_s"
+    },
+    {
+      "Name": "C3012Su",
+      "Source": "c3012_su"
+    },
+    {
+      "Name": "C3013S",
+      "Source": "c3013_s"
+    },
+    {
+      "Name": "C3013Su",
+      "Source": "c3013_su"
+    },
+    {
+      "Name": "C3014S",
+      "Source": "c3014_s"
+    },
+    {
+      "Name": "C3014Su",
+      "Source": "c3014_su"
+    },
+    {
+      "Name": "C3015S",
+      "Source": "c3015_s"
+    },
+    {
+      "Name": "C3015Su",
+      "Source": "c3015_su"
+    },
+    {
+      "Name": "SkM0011F",
+      "Source": "sk_m0011_f"
+    },
+    {
+      "Name": "PaM0026F",
+      "Source": "pa_m0026_f"
+    },
+    {
+      "Name": "SkM0012F",
+      "Source": "sk_m0012_f"
+    },
+    {
+      "Name": "SkM0011I",
+      "Source": "sk_m0011_i"
+    },
+    {
+      "Name": "PaM0019I",
+      "Source": "pa_m0019_i"
+    },
+    {
+      "Name": "SkM0012I",
+      "Source": "sk_m0012_i"
+    },
+    {
+      "Name": "SkM0011W",
+      "Source": "sk_m0011_w"
+    },
+    {
+      "Name": "PaM0019W",
+      "Source": "pa_m0019_w"
+    },
+    {
+      "Name": "SkM0012W",
+      "Source": "sk_m0012_w"
+    },
+    {
+      "Name": "SkM0011L",
+      "Source": "sk_m0011_l"
+    },
+    {
+      "Name": "PaM0026L",
+      "Source": "pa_m0026_l"
+    },
+    {
+      "Name": "SkM0012L",
+      "Source": "sk_m0012_l"
+    },
+    {
+      "Name": "SkM0011D",
+      "Source": "sk_m0011_d"
+    },
+    {
+      "Name": "PaM0026D",
+      "Source": "pa_m0026_d"
+    },
+    {
+      "Name": "SkM0012D",
+      "Source": "sk_m0012_d"
+    },
+    {
+      "Name": "SkM0015F",
+      "Source": "sk_m0015_f"
+    },
+    {
+      "Name": "PaM0019F",
+      "Source": "pa_m0019_f"
+    },
+    {
+      "Name": "SkM0016F",
+      "Source": "sk_m0016_f"
+    },
+    {
+      "Name": "SkM0015I",
+      "Source": "sk_m0015_i"
+    },
+    {
+      "Name": "SkM0016I",
+      "Source": "sk_m0016_i"
+    },
+    {
+      "Name": "SkM0020I",
+      "Source": "sk_m0020_i"
+    },
+    {
+      "Name": "SkM0015W",
+      "Source": "sk_m0015_w"
+    },
+    {
+      "Name": "SkM0016W",
+      "Source": "sk_m0016_w"
+    },
+    {
+      "Name": "SkM0027W",
+      "Source": "sk_m0027_w"
+    },
+    {
+      "Name": "SkM0015L",
+      "Source": "sk_m0015_l"
+    },
+    {
+      "Name": "PaM0019L",
+      "Source": "pa_m0019_l"
+    },
+    {
+      "Name": "SkM0016L",
+      "Source": "sk_m0016_l"
+    },
+    {
+      "Name": "SkM0015D",
+      "Source": "sk_m0015_d"
+    },
+    {
+      "Name": "PaM0019D",
+      "Source": "pa_m0019_d"
+    },
+    {
+      "Name": "SkM0016D",
+      "Source": "sk_m0016_d"
+    },
+    {
+      "Name": "C3001L",
+      "Source": "c3001_l"
+    },
+    {
+      "Name": "C3002L",
+      "Source": "c3002_l"
+    },
+    {
+      "Name": "C3003L",
+      "Source": "c3003_l"
+    },
+    {
+      "Name": "C3004L",
+      "Source": "c3004_l"
+    },
+    {
+      "Name": "C3005L",
+      "Source": "c3005_l"
+    },
+    {
+      "Name": "C3011L",
+      "Source": "c3011_l"
+    },
+    {
+      "Name": "C3012L",
+      "Source": "c3012_l"
+    },
+    {
+      "Name": "C3013L",
+      "Source": "c3013_l"
+    },
+    {
+      "Name": "C3014L",
+      "Source": "c3014_l"
+    },
+    {
+      "Name": "C3015L",
+      "Source": "c3015_l"
     }
   ]
 }

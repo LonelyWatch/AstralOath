@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dust_cla_1_b",
+      "z": "-10",
+      "format": "spine"
+    },
+    {
+      "source": "dust_cla_1_f",
+      "z": "10",
+      "format": "spine"
+    }
+  ]
+}

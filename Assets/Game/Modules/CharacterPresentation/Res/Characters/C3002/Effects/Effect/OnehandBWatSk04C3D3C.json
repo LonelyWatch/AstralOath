@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_b_ice_eff",
+      "ani": "animation4",
+      "format": "spine"
+    }
+  ]
+}

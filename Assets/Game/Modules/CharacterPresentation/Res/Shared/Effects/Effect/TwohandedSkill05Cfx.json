@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "twohanded_sk5",
+      "format": "spine",
+      "globalZ": 1.0,
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "200"
+        },
+        {
+          "action": "Fire",
+          "delay": "250"
+        }
+      ]
+    }
+  ]
+}

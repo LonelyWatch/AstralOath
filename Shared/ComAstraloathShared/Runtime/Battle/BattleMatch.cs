@@ -115,7 +115,8 @@ namespace AstralOath.Shared.Battle
             if (change.Kind == BattleFlowEventKind.SoulChanged)
                 return (change.Side == BattleSide.Ally || change.Side == BattleSide.Enemy) && source.Unit.Slot.Side == change.Side;
             if (change.Kind == BattleFlowEventKind.Action)
-                return source.Unit.Form.SkillIds.Contains(change.SkillId) &&
+                return (source.Unit.Form.SkillIds.Contains(change.SkillId) ||
+                        change.Origin == BattleActionOrigin.ExtraAttack && source.Unit.Form.HiddenSkillIds.Contains(change.SkillId)) &&
                     (change.TargetId == null || byId.ContainsKey(change.TargetId));
             if (change.TargetId == null || !byId.TryGetValue(change.TargetId, out var target))
                 return false;
@@ -297,7 +298,11 @@ namespace AstralOath.Shared.Battle
                 status: periodic, hitKind: hit, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth,
                 immortalityPreventedLethalDamage: immortalityPreventedLethalDamage);
             if (unit.Health == 0)
+            {
                 Emit(events, BattleFlowEventKind.UnitDefeated, source, unit.Id, statusKind: periodic?.Kind, status: periodic);
+                foreach (var status in unit.Statuses.Where(status => BattleSkillResolver.IsGuardStateResetOnDefeat(status.Kind)).ToArray())
+                    RemoveStatus(unit, source, status.Kind, events, status.InstanceId);
+            }
         }
 
         private static BattleStatusSnapshot PeriodicStatus(State unit, BattleChange change) =>

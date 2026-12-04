@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "twohanded_sk3",
+      "ani": "ice",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "230"
+        }
+      ]
+    }
+  ]
+}

@@ -59,11 +59,26 @@ def require(condition, message):
 
 
 def records(export, name):
-    columns = read_json(export / f"{name}.columns.json")
-    return {
-        key: {field: values[index] for field, index in columns.items()}
-        for key, values in read_json(export / f"{name}.source.json").items()
-    }
+    result = {}
+    for member in (name, name + "_grade3"):
+        columns_path = export / f"{member}.columns.json"
+        rows_path = export / f"{member}.source.json"
+        has_columns = __name_paths.read_path(columns_path).is_file()
+        has_rows = __name_paths.read_path(rows_path).is_file()
+        if member != name and not has_columns and not has_rows:
+            continue
+        require(has_columns and has_rows, f"Incomplete original export: {member}")
+        columns = read_json(columns_path)
+        require(set(columns.values()) == set(range(len(columns))),
+                f"Original export schema indexes are invalid: {member}")
+        for key, values in read_json(rows_path).items():
+            # Existing native export caches retain exactly one CDBM row terminator.
+            if len(values) == len(columns) + 1 and values[-1] == "":
+                values = values[:-1]
+            require(len(values) == len(columns), f"Original export column count differs: {member}/{key}")
+            require(key not in result, f"Duplicate original source identity: {member}/{key}")
+            result[key] = {field: values[index] for field, index in columns.items()}
+    return result
 
 
 def followup_graphs():

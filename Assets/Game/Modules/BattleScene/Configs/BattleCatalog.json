@@ -2430,6 +2430,276 @@
       "resourceAttackedSpend": 0,
       "resourceOpeningGain": 0,
       "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3001",
+      "nameKey": "character.onehanded_fire.name",
+      "element": "fire",
+      "heroClass": "knight",
+      "zodiac": "leo",
+      "growthPresetId": "knight_leo_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 963,
+      "health": 5138,
+      "defense": 606,
+      "speed": 95,
+      "critChanceBp": 2300,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3002",
+      "nameKey": "character.onehanded_ice.name",
+      "element": "ice",
+      "heroClass": "knight",
+      "zodiac": "scorpio",
+      "growthPresetId": "knight_scorpio_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 842,
+      "health": 6463,
+      "defense": 617,
+      "speed": 90,
+      "critChanceBp": 1500,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3003",
+      "nameKey": "character.onehanded_wind.name",
+      "element": "wind",
+      "heroClass": "knight",
+      "zodiac": "aries",
+      "growthPresetId": "knight_aries_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 703,
+      "health": 5914,
+      "defense": 596,
+      "speed": 105,
+      "critChanceBp": 1500,
+      "critDamageBp": 15000,
+      "effectivenessBp": 1800,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3004",
+      "nameKey": "character.onehanded_light.name",
+      "element": "light",
+      "heroClass": "knight",
+      "zodiac": "libra",
+      "growthPresetId": "knight_libra_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 758,
+      "health": 5826,
+      "defense": 672,
+      "speed": 95,
+      "critChanceBp": 1500,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 1200,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3005",
+      "nameKey": "character.onehanded_dark.name",
+      "element": "dark",
+      "heroClass": "knight",
+      "zodiac": "cancer",
+      "growthPresetId": "knight_cancer_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 685,
+      "health": 6403,
+      "defense": 703,
+      "speed": 91,
+      "critChanceBp": 1500,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3011",
+      "nameKey": "character.doublesword_fire.name",
+      "element": "fire",
+      "heroClass": "thief",
+      "zodiac": "pisces",
+      "growthPresetId": "thief_pisces_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 848,
+      "health": 4289,
+      "defense": 494,
+      "speed": 117,
+      "critChanceBp": 2700,
+      "critDamageBp": 15000,
+      "effectivenessBp": 1800,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3012",
+      "nameKey": "character.doublesword_ice.name",
+      "element": "ice",
+      "heroClass": "thief",
+      "zodiac": "leo",
+      "growthPresetId": "thief_leo_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 1081,
+      "health": 4572,
+      "defense": 494,
+      "speed": 111,
+      "critChanceBp": 2300,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3013",
+      "nameKey": "character.doublesword_wind.name",
+      "element": "wind",
+      "heroClass": "thief",
+      "zodiac": "leo",
+      "growthPresetId": "thief_leo_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 1081,
+      "health": 4572,
+      "defense": 494,
+      "speed": 111,
+      "critChanceBp": 2300,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3014",
+      "nameKey": "character.doublesword_light.name",
+      "element": "light",
+      "heroClass": "thief",
+      "zodiac": "pisces",
+      "growthPresetId": "thief_pisces_3_81",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 885,
+      "health": 4410,
+      "defense": 501,
+      "speed": 120,
+      "critChanceBp": 2700,
+      "critDamageBp": 15000,
+      "effectivenessBp": 1800,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
+    },
+    {
+      "id": "c3015",
+      "nameKey": "character.doublesword_dark.name",
+      "element": "dark",
+      "heroClass": "thief",
+      "zodiac": "scorpio",
+      "growthPresetId": "thief_scorpio_3",
+      "baseStars": 3,
+      "level": 60,
+      "stars": 6,
+      "awakenings": 6,
+      "variant": "standard",
+      "attack": 1039,
+      "health": 5517,
+      "defense": 452,
+      "speed": 108,
+      "critChanceBp": 2300,
+      "critDamageBp": 15000,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0,
+      "resourceKind": "none",
+      "resourceMaximum": 0,
+      "resourceTurnGain": 0,
+      "resourceAttackedSpend": 0,
+      "resourceOpeningGain": 0,
+      "resourceAttackedGain": 0
     }
   ],
   "growthPresets": [
@@ -3032,6 +3302,86 @@
       "healthCoefficientMilli": 169000,
       "defenseCoefficientMilli": 40200,
       "speedMilli": 122500
+    },
+    {
+      "id": "knight_leo_3",
+      "nativeStars": 3,
+      "heroClass": "knight",
+      "zodiac": "leo",
+      "attackCoefficientMilli": 45600,
+      "healthCoefficientMilli": 163400,
+      "defenseCoefficientMilli": 51900,
+      "speedMilli": 95625
+    },
+    {
+      "id": "knight_scorpio_3",
+      "nativeStars": 3,
+      "heroClass": "knight",
+      "zodiac": "scorpio",
+      "attackCoefficientMilli": 43200,
+      "healthCoefficientMilli": 177400,
+      "defenseCoefficientMilli": 52800,
+      "speedMilli": 90000
+    },
+    {
+      "id": "knight_aries_3",
+      "nativeStars": 3,
+      "heroClass": "knight",
+      "zodiac": "aries",
+      "attackCoefficientMilli": 36600,
+      "healthCoefficientMilli": 174600,
+      "defenseCoefficientMilli": 51000,
+      "speedMilli": 101875
+    },
+    {
+      "id": "knight_cancer_3",
+      "nativeStars": 3,
+      "heroClass": "knight",
+      "zodiac": "cancer",
+      "attackCoefficientMilli": 35400,
+      "healthCoefficientMilli": 180200,
+      "defenseCoefficientMilli": 55200,
+      "speedMilli": 91875
+    },
+    {
+      "id": "thief_pisces_3",
+      "nativeStars": 3,
+      "heroClass": "thief",
+      "zodiac": "pisces",
+      "attackCoefficientMilli": 46200,
+      "healthCoefficientMilli": 134000,
+      "defenseCoefficientMilli": 42300,
+      "speedMilli": 113750
+    },
+    {
+      "id": "thief_leo_3",
+      "nativeStars": 3,
+      "heroClass": "thief",
+      "zodiac": "leo",
+      "attackCoefficientMilli": 52200,
+      "healthCoefficientMilli": 143800,
+      "defenseCoefficientMilli": 42300,
+      "speedMilli": 111250
+    },
+    {
+      "id": "thief_pisces_3_81",
+      "nativeStars": 3,
+      "heroClass": "thief",
+      "zodiac": "pisces",
+      "attackCoefficientMilli": 48600,
+      "healthCoefficientMilli": 138200,
+      "defenseCoefficientMilli": 42900,
+      "speedMilli": 116250
+    },
+    {
+      "id": "thief_scorpio_3",
+      "nativeStars": 3,
+      "heroClass": "thief",
+      "zodiac": "scorpio",
+      "attackCoefficientMilli": 54000,
+      "healthCoefficientMilli": 162000,
+      "defenseCoefficientMilli": 38700,
+      "speedMilli": 108750
     }
   ],
   "awakeningSteps": [
@@ -11134,6 +11484,906 @@
       "critDamageBp": 0,
       "effectivenessBp": 1200,
       "effectResistanceBp": 0
+    },
+    {
+      "id": "c3001.r1",
+      "heroId": "c3001",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3001.r2",
+      "heroId": "c3001",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3001.r3",
+      "heroId": "c3001",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3001.r4",
+      "heroId": "c3001",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 800,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3001.r5",
+      "heroId": "c3001",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3001.r6",
+      "heroId": "c3001",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3002.r1",
+      "heroId": "c3002",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 300,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3002.r2",
+      "heroId": "c3002",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 300,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3002.r3",
+      "heroId": "c3002",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3002.r4",
+      "heroId": "c3002",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3002.r5",
+      "heroId": "c3002",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3002.r6",
+      "heroId": "c3002",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3003.r1",
+      "heroId": "c3003",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 300,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3003.r2",
+      "heroId": "c3003",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 600,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3003.r3",
+      "heroId": "c3003",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3003.r4",
+      "heroId": "c3003",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 4,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3003.r5",
+      "heroId": "c3003",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3003.r6",
+      "heroId": "c3003",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 1200,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3004.r1",
+      "heroId": "c3004",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 300,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3004.r2",
+      "heroId": "c3004",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 300,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3004.r3",
+      "heroId": "c3004",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3004.r4",
+      "heroId": "c3004",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 1200
+    },
+    {
+      "id": "c3004.r5",
+      "heroId": "c3004",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3004.r6",
+      "heroId": "c3004",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 600,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3005.r1",
+      "heroId": "c3005",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 300,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3005.r2",
+      "heroId": "c3005",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 300,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3005.r3",
+      "heroId": "c3005",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3005.r4",
+      "heroId": "c3005",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3005.r5",
+      "heroId": "c3005",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3005.r6",
+      "heroId": "c3005",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 600,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3011.r1",
+      "heroId": "c3011",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 600,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3011.r2",
+      "heroId": "c3011",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 400,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3011.r3",
+      "heroId": "c3011",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3011.r4",
+      "heroId": "c3011",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 4,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3011.r5",
+      "heroId": "c3011",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 1200,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3011.r6",
+      "heroId": "c3011",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 800,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3012.r1",
+      "heroId": "c3012",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3012.r2",
+      "heroId": "c3012",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3012.r3",
+      "heroId": "c3012",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3012.r4",
+      "heroId": "c3012",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 800,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3012.r5",
+      "heroId": "c3012",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3012.r6",
+      "heroId": "c3012",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3013.r1",
+      "heroId": "c3013",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3013.r2",
+      "heroId": "c3013",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3013.r3",
+      "heroId": "c3013",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3013.r4",
+      "heroId": "c3013",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 800,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3013.r5",
+      "heroId": "c3013",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3013.r6",
+      "heroId": "c3013",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3014.r1",
+      "heroId": "c3014",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 600,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3014.r2",
+      "heroId": "c3014",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 400,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3014.r3",
+      "heroId": "c3014",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3014.r4",
+      "heroId": "c3014",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 4,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3014.r5",
+      "heroId": "c3014",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 1200,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3014.r6",
+      "heroId": "c3014",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 800,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3015.r1",
+      "heroId": "c3015",
+      "rank": 1,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 300,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3015.r2",
+      "heroId": "c3015",
+      "rank": 2,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 300,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3015.r3",
+      "heroId": "c3015",
+      "rank": 3,
+      "attackFlat": 20,
+      "healthFlat": 60,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3015.r4",
+      "heroId": "c3015",
+      "rank": 4,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 800,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3015.r5",
+      "heroId": "c3015",
+      "rank": 5,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 600,
+      "healthPercentBp": 0,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
+    },
+    {
+      "id": "c3015.r6",
+      "heroId": "c3015",
+      "rank": 6,
+      "attackFlat": 30,
+      "healthFlat": 80,
+      "attackPercentBp": 0,
+      "healthPercentBp": 600,
+      "defensePercentBp": 0,
+      "speedFlat": 0,
+      "critChanceBp": 0,
+      "critDamageBp": 0,
+      "effectivenessBp": 0,
+      "effectResistanceBp": 0
     }
   ],
   "skills": [
@@ -11170,7 +12420,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1001.s2",
@@ -11204,7 +12455,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1001.s3",
@@ -11239,7 +12491,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1002.s1",
@@ -11274,7 +12527,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1002.s2",
@@ -11309,7 +12563,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1002.s3",
@@ -11345,7 +12600,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1003.s1",
@@ -11380,7 +12636,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1003.s2",
@@ -11413,7 +12670,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1003.s3",
@@ -11445,7 +12703,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1004.s1",
@@ -11480,7 +12739,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1004.s2",
@@ -11512,7 +12772,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1004.s3",
@@ -11546,7 +12807,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1005.s1",
@@ -11580,7 +12842,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1005.s2",
@@ -11614,7 +12877,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1005.s3",
@@ -11648,7 +12912,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1006.s1",
@@ -11683,7 +12948,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1006.s2",
@@ -11720,7 +12986,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1006.s3",
@@ -11756,7 +13023,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1007.s1",
@@ -11791,7 +13059,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1007.s2",
@@ -11826,7 +13095,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1007.s3",
@@ -11863,7 +13133,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1008.s1",
@@ -11898,7 +13169,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1008.s2",
@@ -11930,7 +13202,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1008.s3",
@@ -11963,7 +13236,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1009.s1",
@@ -11997,7 +13271,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1009.s2",
@@ -12030,7 +13305,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1009.s3",
@@ -12065,7 +13341,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1010.s1",
@@ -12099,7 +13376,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1010.s2",
@@ -12134,7 +13412,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1010.s3",
@@ -12168,7 +13447,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1011.s1",
@@ -12202,7 +13482,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1011.s2",
@@ -12236,7 +13517,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1011.s3",
@@ -12271,7 +13553,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1012.s1",
@@ -12306,7 +13589,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1012.s2",
@@ -12341,7 +13625,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1012.s3",
@@ -12374,7 +13659,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1062.s1",
@@ -12408,7 +13694,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1062.s2",
@@ -12441,7 +13728,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1062.s3",
@@ -12475,7 +13763,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1013.s1",
@@ -12510,7 +13799,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1013.s2",
@@ -12542,7 +13832,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1013.s3",
@@ -12579,7 +13870,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1014.s1",
@@ -12616,7 +13908,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1014.s2",
@@ -12648,7 +13941,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1014.s3",
@@ -12684,7 +13978,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1015.s1",
@@ -12718,7 +14013,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1015.s2",
@@ -12753,7 +14049,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1015.s3",
@@ -12787,7 +14084,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1016.s1",
@@ -12821,7 +14119,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1016.s2",
@@ -12855,7 +14154,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1016.s3",
@@ -12889,7 +14189,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1017.s1",
@@ -12923,7 +14224,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1017.s2",
@@ -12957,7 +14259,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1017.s3",
@@ -12990,7 +14293,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1018.s1",
@@ -13024,7 +14328,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1018.s2",
@@ -13056,7 +14361,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1018.s3",
@@ -13088,7 +14394,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1019.s1",
@@ -13123,7 +14430,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1019.s2",
@@ -13155,7 +14463,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1019.s3",
@@ -13189,7 +14498,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1020.s1",
@@ -13223,7 +14533,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1020.s2",
@@ -13255,7 +14566,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1020.s3",
@@ -13289,7 +14601,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1021.s1",
@@ -13323,7 +14636,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1021.s2",
@@ -13357,7 +14671,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1021.s3",
@@ -13389,7 +14704,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1022.s1",
@@ -13425,7 +14741,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1022.s2",
@@ -13459,7 +14776,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1022.s3",
@@ -13491,7 +14809,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1023.s1",
@@ -13526,7 +14845,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1023.s2",
@@ -13558,7 +14878,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1023.s3",
@@ -13592,7 +14913,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1024.s1",
@@ -13627,7 +14949,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1024.s2",
@@ -13659,7 +14982,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1024.s3",
@@ -13693,7 +15017,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1027.s1",
@@ -13727,7 +15052,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1027.s2",
@@ -13761,7 +15087,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1027.s3",
@@ -13795,7 +15122,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1028.s1",
@@ -13829,7 +15157,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1028.s2",
@@ -13863,7 +15192,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1028.s3",
@@ -13898,7 +15228,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1029.s1",
@@ -13932,7 +15263,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1029.s2",
@@ -13966,7 +15298,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1029.s3",
@@ -14000,7 +15333,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1030.s1",
@@ -14035,7 +15369,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1030.s2",
@@ -14067,7 +15402,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1030.s3",
@@ -14101,7 +15437,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1031.s1",
@@ -14135,7 +15472,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1031.s2",
@@ -14167,7 +15505,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1031.s3",
@@ -14199,7 +15538,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1032.s1",
@@ -14234,7 +15574,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1032.s2",
@@ -14269,7 +15610,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1032.s3",
@@ -14301,7 +15643,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1033.s1",
@@ -14335,7 +15678,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1033.s2",
@@ -14369,7 +15713,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1033.s3",
@@ -14403,7 +15748,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1034.s1",
@@ -14437,7 +15783,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1034.s2",
@@ -14471,7 +15818,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1034.s3",
@@ -14505,7 +15853,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1035.s1",
@@ -14540,7 +15889,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1035.s2",
@@ -14575,7 +15925,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1035.s3",
@@ -14611,7 +15962,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1036.s1",
@@ -14646,7 +15998,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1036.s2",
@@ -14678,7 +16031,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1036.s3",
@@ -14714,7 +16068,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1037.s1",
@@ -14748,7 +16103,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1037.s2",
@@ -14780,7 +16136,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1037.s3",
@@ -14814,7 +16171,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1038.s1",
@@ -14848,7 +16206,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1038.s2",
@@ -14882,7 +16241,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1038.s3",
@@ -14917,7 +16277,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1039.s1",
@@ -14951,7 +16312,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1039.s2",
@@ -14986,7 +16348,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1039.s3",
@@ -15020,7 +16383,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1040.s1",
@@ -15054,7 +16418,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1040.s2",
@@ -15089,7 +16454,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1040.s3",
@@ -15123,7 +16489,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1042.s1",
@@ -15158,7 +16525,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1042.s2",
@@ -15191,7 +16559,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1042.s3",
@@ -15226,7 +16595,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1043.s1",
@@ -15260,7 +16630,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1043.s2",
@@ -15294,7 +16665,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1043.s3",
@@ -15328,7 +16700,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1044.s1",
@@ -15362,7 +16735,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1044.s2",
@@ -15396,7 +16770,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1044.s3",
@@ -15430,7 +16805,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1046.s1",
@@ -15464,7 +16840,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1046.s2",
@@ -15498,7 +16875,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1046.s3",
@@ -15532,7 +16910,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1047.s1",
@@ -15567,7 +16946,8 @@
       "alternatePresentationId": "c_ken_skill_01_01",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1047.s2",
@@ -15602,7 +16982,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1047.s3",
@@ -15637,7 +17018,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1048.s1",
@@ -15671,7 +17053,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1048.s2",
@@ -15705,7 +17088,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1048.s3",
@@ -15740,7 +17124,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1049.s1",
@@ -15774,7 +17159,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1049.s2",
@@ -15808,7 +17194,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1049.s3",
@@ -15843,7 +17230,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1050.s1",
@@ -15877,7 +17265,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1050.s2",
@@ -15912,7 +17301,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1050.s3",
@@ -15946,7 +17336,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1053.s1",
@@ -15980,7 +17371,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1053.s2",
@@ -16014,7 +17406,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1053.s3",
@@ -16048,7 +17441,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1054.s1",
@@ -16083,7 +17477,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1054.s2",
@@ -16118,7 +17513,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1054.s3",
@@ -16150,7 +17546,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1055.s1",
@@ -16184,7 +17581,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1055.s2",
@@ -16216,7 +17614,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1055.s3",
@@ -16251,7 +17650,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1060.s1",
@@ -16285,7 +17685,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1060.s2",
@@ -16317,7 +17718,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1060.s3",
@@ -16352,7 +17754,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1065.s1",
@@ -16386,7 +17789,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1065.s2",
@@ -16420,7 +17824,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1065.s3",
@@ -16454,7 +17859,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1066.s1",
@@ -16488,7 +17894,8 @@
       "alternatePresentationId": "c_lunabianca_skill_01_2",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1066.s2",
@@ -16520,7 +17927,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1066.s3",
@@ -16555,7 +17963,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1067.s1",
@@ -16590,7 +17999,8 @@
       "alternatePresentationId": "c_tamarinne_skill_01_1",
       "alternateNameKey": "battle.skill.c1067.s1.idol.name",
       "alternateDescriptionKey": "battle.skill.c1067.s1.idol.description",
-      "alternateIconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_c1067_4.png"
+      "alternateIconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_c1067_4.png",
+      "hidden": false
     },
     {
       "id": "c1067.s2",
@@ -16623,7 +18033,8 @@
       "alternatePresentationId": "c_tamarinne_skill_02_2",
       "alternateNameKey": "battle.skill.c1067.s2.idol.name",
       "alternateDescriptionKey": "battle.skill.c1067.s2.idol.description",
-      "alternateIconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_c1067_5.png"
+      "alternateIconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_c1067_5.png",
+      "hidden": false
     },
     {
       "id": "c1067.s3",
@@ -16656,7 +18067,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1069.s1",
@@ -16690,7 +18102,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1069.s2",
@@ -16724,7 +18137,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1069.s3",
@@ -16759,7 +18173,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1070.s1",
@@ -16794,7 +18209,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1070.s2",
@@ -16829,7 +18245,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1070.s3",
@@ -16864,7 +18281,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1071.s1",
@@ -16898,7 +18316,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1071.s2",
@@ -16932,7 +18351,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1071.s3",
@@ -16966,7 +18386,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1072.s1",
@@ -17000,7 +18421,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1072.s2",
@@ -17034,7 +18456,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1072.s3",
@@ -17069,7 +18492,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1073.s1",
@@ -17103,7 +18527,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1073.s2",
@@ -17137,7 +18562,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1073.s3",
@@ -17172,7 +18598,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1074.s1",
@@ -17206,7 +18633,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1074.s2",
@@ -17238,7 +18666,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1074.s3",
@@ -17272,7 +18701,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1076.s1",
@@ -17306,7 +18736,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1076.s2",
@@ -17338,7 +18769,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1076.s3",
@@ -17370,7 +18802,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1079.s1",
@@ -17404,7 +18837,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1079.s2",
@@ -17436,7 +18870,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1079.s3",
@@ -17472,7 +18907,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1080.s1",
@@ -17507,7 +18943,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1080.s2",
@@ -17542,7 +18979,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1080.s3",
@@ -17577,7 +19015,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1081.s1",
@@ -17611,7 +19050,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1081.s2",
@@ -17645,7 +19085,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1081.s3",
@@ -17679,7 +19120,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1082.s1",
@@ -17713,7 +19155,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1082.s2",
@@ -17745,7 +19188,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1082.s3",
@@ -17779,7 +19223,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1083.s1",
@@ -17814,7 +19259,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1083.s2",
@@ -17846,7 +19292,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1083.s3",
@@ -17881,7 +19328,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1085.s1",
@@ -17915,7 +19363,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1085.s2",
@@ -17947,7 +19396,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1085.s3",
@@ -17981,7 +19431,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1086.s1",
@@ -18015,7 +19466,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1086.s2",
@@ -18050,7 +19502,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1086.s3",
@@ -18085,7 +19538,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1087.s1",
@@ -18119,7 +19573,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1087.s2",
@@ -18151,7 +19606,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1087.s3",
@@ -18186,7 +19642,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1088.s1",
@@ -18220,7 +19677,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1088.s2",
@@ -18255,7 +19713,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c1088.s3",
@@ -18287,7 +19746,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2022.s1",
@@ -18322,7 +19782,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2022.s2",
@@ -18355,7 +19816,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2022.s3",
@@ -18388,7 +19850,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2003.s1",
@@ -18422,7 +19885,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2003.s2",
@@ -18456,7 +19920,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2003.s3",
@@ -18490,7 +19955,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2004.s1",
@@ -18524,7 +19990,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2004.s2",
@@ -18558,7 +20025,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2004.s3",
@@ -18592,7 +20060,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2005.s1",
@@ -18626,7 +20095,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2005.s2",
@@ -18661,7 +20131,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2005.s3",
@@ -18695,7 +20166,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2006.s1",
@@ -18730,7 +20202,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2006.s2",
@@ -18764,7 +20237,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2006.s3",
@@ -18798,7 +20272,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2007.s1",
@@ -18832,7 +20307,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2007.s2",
@@ -18864,7 +20340,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2007.s3",
@@ -18899,7 +20376,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2008.s1",
@@ -18934,7 +20412,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2008.s2",
@@ -18966,7 +20445,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2008.s3",
@@ -18998,7 +20478,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2011.s1",
@@ -19032,7 +20513,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2011.s2",
@@ -19064,7 +20546,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2011.s3",
@@ -19099,7 +20582,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2012.s1",
@@ -19135,7 +20619,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2012.s2",
@@ -19167,7 +20652,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2012.s3",
@@ -19203,7 +20689,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2013.s1",
@@ -19238,7 +20725,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2013.s2",
@@ -19270,7 +20758,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2013.s3",
@@ -19305,7 +20794,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2017.s1",
@@ -19339,7 +20829,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2017.s2",
@@ -19371,7 +20862,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2017.s3",
@@ -19403,7 +20895,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2018.s1",
@@ -19437,7 +20930,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2018.s2",
@@ -19472,7 +20966,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2018.s3",
@@ -19506,7 +21001,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2020.s1",
@@ -19540,7 +21036,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2020.s2",
@@ -19574,7 +21071,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2020.s3",
@@ -19609,7 +21107,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2031.s1",
@@ -19643,7 +21142,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2031.s2",
@@ -19675,7 +21175,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2031.s3",
@@ -19709,7 +21210,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2032.s1",
@@ -19744,7 +21246,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2032.s2",
@@ -19776,7 +21279,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2032.s3",
@@ -19811,7 +21315,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2033.s1",
@@ -19846,7 +21351,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2033.s2",
@@ -19878,7 +21384,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2033.s3",
@@ -19914,7 +21421,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2035.s1",
@@ -19949,7 +21457,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2035.s2",
@@ -19981,7 +21490,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2035.s3",
@@ -20016,7 +21526,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2037.s1",
@@ -20051,7 +21562,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2037.s2",
@@ -20083,7 +21595,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2037.s3",
@@ -20115,7 +21628,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2047.s1",
@@ -20150,7 +21664,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2047.s2",
@@ -20185,7 +21700,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2047.s3",
@@ -20219,7 +21735,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2050.s1",
@@ -20253,7 +21770,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2050.s2",
@@ -20285,7 +21803,8 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
     },
     {
       "id": "c2050.s3",
@@ -20319,7 +21838,1124 @@
       "alternatePresentationId": "",
       "alternateNameKey": "",
       "alternateDescriptionKey": "",
-      "alternateIconAsset": ""
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3001.s1",
+      "heroId": "c3001",
+      "slot": 1,
+      "nameKey": "battle.skill.c3001.s1.name",
+      "descriptionKey": "battle.skill.c3001.s1.description",
+      "presentationId": "c_onehanded_fire_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_f.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 10000,
+      "powerBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3001.s2",
+      "heroId": "c3001",
+      "slot": 2,
+      "nameKey": "battle.skill.c3001.s2.name",
+      "descriptionKey": "battle.skill.c3001.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0026_f.png",
+      "target": "passive",
+      "cooldownTurns": 0,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3001.s3",
+      "heroId": "c3001",
+      "slot": 3,
+      "nameKey": "battle.skill.c3001.s3.name",
+      "descriptionKey": "battle.skill.c3001.s3.description",
+      "presentationId": "c_onehanded_fire_skill_03",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_f.png",
+      "target": "one_enemy",
+      "cooldownTurns": 4,
+      "soulGain": 2,
+      "soulBurnCost": 10,
+      "soulBurnKind": "increase_damage",
+      "soulBurnTurns": 0,
+      "attackRateBp": 15000,
+      "powerBp": 8500,
+      "burnAttackRateBp": 22000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3002.s1",
+      "heroId": "c3002",
+      "slot": 1,
+      "nameKey": "battle.skill.c3002.s1.name",
+      "descriptionKey": "battle.skill.c3002.s1.description",
+      "presentationId": "c_onehanded_ice_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_i.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 8000,
+      "powerBp": 10000,
+      "casterHealthDamageBp": 250,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3002.s2",
+      "heroId": "c3002",
+      "slot": 2,
+      "nameKey": "battle.skill.c3002.s2.name",
+      "descriptionKey": "battle.skill.c3002.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_i.png",
+      "target": "passive",
+      "cooldownTurns": 0,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3002.s3",
+      "heroId": "c3002",
+      "slot": 3,
+      "nameKey": "battle.skill.c3002.s3.name",
+      "descriptionKey": "battle.skill.c3002.s3.description",
+      "presentationId": "c_onehanded_ice_skill_03",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_i.png",
+      "target": "one_enemy",
+      "cooldownTurns": 4,
+      "soulGain": 2,
+      "soulBurnCost": 10,
+      "soulBurnKind": "increase_damage",
+      "soulBurnTurns": 0,
+      "attackRateBp": 15000,
+      "powerBp": 9500,
+      "casterHealthDamageBp": 500,
+      "burnAttackRateBp": 23000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3003.s1",
+      "heroId": "c3003",
+      "slot": 1,
+      "nameKey": "battle.skill.c3003.s1.name",
+      "descriptionKey": "battle.skill.c3003.s1.description",
+      "presentationId": "c_onehanded_wind_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_w.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 5000,
+      "powerBp": 9000,
+      "casterDefenseDamageBp": 7000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3003.s2",
+      "heroId": "c3003",
+      "slot": 2,
+      "nameKey": "battle.skill.c3003.s2.name",
+      "descriptionKey": "battle.skill.c3003.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_w.png",
+      "target": "passive",
+      "cooldownTurns": 0,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3003.s3",
+      "heroId": "c3003",
+      "slot": 3,
+      "nameKey": "battle.skill.c3003.s3.name",
+      "descriptionKey": "battle.skill.c3003.s3.description",
+      "presentationId": "c_onehanded_wind_skill_03",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_w.png",
+      "target": "one_enemy",
+      "cooldownTurns": 6,
+      "soulGain": 3,
+      "soulBurnCost": 20,
+      "soulBurnKind": "ignore_resistance",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3004.s1",
+      "heroId": "c3004",
+      "slot": 1,
+      "nameKey": "battle.skill.c3004.s1.name",
+      "descriptionKey": "battle.skill.c3004.s1.description",
+      "presentationId": "c_onehanded_light_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_l.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 10,
+      "soulBurnKind": "enhance_effect",
+      "soulBurnTurns": 0,
+      "attackRateBp": 7000,
+      "powerBp": 9500,
+      "casterHealthDamageBp": 500,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3004.s2",
+      "heroId": "c3004",
+      "slot": 2,
+      "nameKey": "battle.skill.c3004.s2.name",
+      "descriptionKey": "battle.skill.c3004.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0026_l.png",
+      "target": "passive",
+      "cooldownTurns": 0,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3004.s3",
+      "heroId": "c3004",
+      "slot": 3,
+      "nameKey": "battle.skill.c3004.s3.name",
+      "descriptionKey": "battle.skill.c3004.s3.description",
+      "presentationId": "c_onehanded_light_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_l.png",
+      "target": "one_enemy",
+      "cooldownTurns": 4,
+      "soulGain": 2,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 7000,
+      "powerBp": 9500,
+      "casterHealthDamageBp": 1500,
+      "casterHealthBarrierBp": 2000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3005.s1",
+      "heroId": "c3005",
+      "slot": 1,
+      "nameKey": "battle.skill.c3005.s1.name",
+      "descriptionKey": "battle.skill.c3005.s1.description",
+      "presentationId": "c_onehanded_dark_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0011_d.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 7000,
+      "powerBp": 10000,
+      "casterDefenseDamageBp": 5000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3005.s2",
+      "heroId": "c3005",
+      "slot": 2,
+      "nameKey": "battle.skill.c3005.s2.name",
+      "descriptionKey": "battle.skill.c3005.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0026_d.png",
+      "target": "passive",
+      "cooldownTurns": 0,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3005.s3",
+      "heroId": "c3005",
+      "slot": 3,
+      "nameKey": "battle.skill.c3005.s3.name",
+      "descriptionKey": "battle.skill.c3005.s3.description",
+      "presentationId": "c_onehanded_dark_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0012_d.png",
+      "target": "one_enemy",
+      "cooldownTurns": 4,
+      "soulGain": 2,
+      "soulBurnCost": 10,
+      "soulBurnKind": "reduce_cooldown",
+      "soulBurnTurns": 2,
+      "attackRateBp": 13000,
+      "powerBp": 9500,
+      "casterDefenseBarrierBp": 6000,
+      "casterDefenseDamageBp": 7000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3011.s1",
+      "heroId": "c3011",
+      "slot": 1,
+      "nameKey": "battle.skill.c3011.s1.name",
+      "descriptionKey": "battle.skill.c3011.s1.description",
+      "presentationId": "c_doublesword_fire_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_f.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 10000,
+      "powerBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3011.s2",
+      "heroId": "c3011",
+      "slot": 2,
+      "nameKey": "battle.skill.c3011.s2.name",
+      "descriptionKey": "battle.skill.c3011.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_f.png",
+      "target": "passive",
+      "cooldownTurns": 1,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3011.s3",
+      "heroId": "c3011",
+      "slot": 3,
+      "nameKey": "battle.skill.c3011.s3.name",
+      "descriptionKey": "battle.skill.c3011.s3.description",
+      "presentationId": "c_doublesword_fire_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_f.png",
+      "target": "all_allies",
+      "cooldownTurns": 4,
+      "soulGain": 2,
+      "soulBurnCost": 20,
+      "soulBurnKind": "extra_turn",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3012.s1",
+      "heroId": "c3012",
+      "slot": 1,
+      "nameKey": "battle.skill.c3012.s1.name",
+      "descriptionKey": "battle.skill.c3012.s1.description",
+      "presentationId": "c_doublesword_ice_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_i.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 10000,
+      "powerBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3012.s2",
+      "heroId": "c3012",
+      "slot": 2,
+      "nameKey": "battle.skill.c3012.s2.name",
+      "descriptionKey": "battle.skill.c3012.s2.description",
+      "presentationId": "c_doublesword_ice_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_i.png",
+      "target": "one_enemy",
+      "cooldownTurns": 3,
+      "soulGain": 2,
+      "soulBurnCost": 20,
+      "soulBurnKind": "ignore_resistance",
+      "soulBurnTurns": 0,
+      "attackRateBp": 10000,
+      "powerBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3012.s3",
+      "heroId": "c3012",
+      "slot": 3,
+      "nameKey": "battle.skill.c3012.s3.name",
+      "descriptionKey": "battle.skill.c3012.s3.description",
+      "presentationId": "c_doublesword_ice_skill_03",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0020_i.png",
+      "target": "one_enemy",
+      "cooldownTurns": 5,
+      "soulGain": 2,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 15000,
+      "powerBp": 9000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3012.s4",
+      "heroId": "c3012",
+      "slot": 4,
+      "nameKey": "battle.skill.c3012.s4.name",
+      "descriptionKey": "battle.skill.c3012.s4.description",
+      "presentationId": "c_doublesword_ice_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_i.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 7500,
+      "powerBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": true
+    },
+    {
+      "id": "c3013.s1",
+      "heroId": "c3013",
+      "slot": 1,
+      "nameKey": "battle.skill.c3013.s1.name",
+      "descriptionKey": "battle.skill.c3013.s1.description",
+      "presentationId": "c_doublesword_wind_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_w.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 9000,
+      "powerBp": 10000,
+      "casterSpeedDamagePpm": 750,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3013.s2",
+      "heroId": "c3013",
+      "slot": 2,
+      "nameKey": "battle.skill.c3013.s2.name",
+      "descriptionKey": "battle.skill.c3013.s2.description",
+      "presentationId": "c_doublesword_wind_skill_03",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_w.png",
+      "target": "one_enemy",
+      "cooldownTurns": 4,
+      "soulGain": 1,
+      "soulBurnCost": 10,
+      "soulBurnKind": "increase_damage",
+      "soulBurnTurns": 0,
+      "attackRateBp": 16000,
+      "powerBp": 10000,
+      "burnAttackRateBp": 22000,
+      "casterSpeedDamagePpm": 1500,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3013.s3",
+      "heroId": "c3013",
+      "slot": 3,
+      "nameKey": "battle.skill.c3013.s3.name",
+      "descriptionKey": "battle.skill.c3013.s3.description",
+      "presentationId": "c_doublesword_wind_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0027_w.png",
+      "target": "all_allies",
+      "cooldownTurns": 5,
+      "soulGain": 2,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3014.s1",
+      "heroId": "c3014",
+      "slot": 1,
+      "nameKey": "battle.skill.c3014.s1.name",
+      "descriptionKey": "battle.skill.c3014.s1.description",
+      "presentationId": "c_doublesword_light_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_l.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 9000,
+      "powerBp": 10000,
+      "casterSpeedDamagePpm": 750,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3014.s2",
+      "heroId": "c3014",
+      "slot": 2,
+      "nameKey": "battle.skill.c3014.s2.name",
+      "descriptionKey": "battle.skill.c3014.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_l.png",
+      "target": "passive",
+      "cooldownTurns": 0,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3014.s3",
+      "heroId": "c3014",
+      "slot": 3,
+      "nameKey": "battle.skill.c3014.s3.name",
+      "descriptionKey": "battle.skill.c3014.s3.description",
+      "presentationId": "c_doublesword_light_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_l.png",
+      "target": "one_enemy",
+      "cooldownTurns": 5,
+      "soulGain": 2,
+      "soulBurnCost": 10,
+      "soulBurnKind": "increase_damage",
+      "soulBurnTurns": 0,
+      "attackRateBp": 18000,
+      "powerBp": 8500,
+      "burnAttackRateBp": 25000,
+      "casterSpeedDamagePpm": 1500,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3015.s1",
+      "heroId": "c3015",
+      "slot": 1,
+      "nameKey": "battle.skill.c3015.s1.name",
+      "descriptionKey": "battle.skill.c3015.s1.description",
+      "presentationId": "c_doublesword_dark_skill_01",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_d.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 10000,
+      "powerBp": 9500,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3015.s2",
+      "heroId": "c3015",
+      "slot": 2,
+      "nameKey": "battle.skill.c3015.s2.name",
+      "descriptionKey": "battle.skill.c3015.s2.description",
+      "presentationId": "",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0019_d.png",
+      "target": "passive",
+      "cooldownTurns": 8,
+      "soulGain": 0,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3015.s3",
+      "heroId": "c3015",
+      "slot": 3,
+      "nameKey": "battle.skill.c3015.s3.name",
+      "descriptionKey": "battle.skill.c3015.s3.description",
+      "presentationId": "c_doublesword_dark_skill_03",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0016_d.png",
+      "target": "all_enemies",
+      "cooldownTurns": 4,
+      "soulGain": 2,
+      "soulBurnCost": 10,
+      "soulBurnKind": "increase_damage",
+      "soulBurnTurns": 0,
+      "attackRateBp": 8000,
+      "powerBp": 8000,
+      "burnAttackRateBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": false
+    },
+    {
+      "id": "c3015.s4",
+      "heroId": "c3015",
+      "slot": 4,
+      "nameKey": "battle.skill.c3015.s4.name",
+      "descriptionKey": "battle.skill.c3015.s4.description",
+      "presentationId": "c_doublesword_dark_skill_02",
+      "iconAsset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0015_d.png",
+      "target": "one_enemy",
+      "cooldownTurns": 0,
+      "soulGain": 1,
+      "soulBurnCost": 0,
+      "soulBurnKind": "none",
+      "soulBurnTurns": 0,
+      "attackRateBp": 7000,
+      "powerBp": 10000,
+      "alwaysCritical": false,
+      "aoeWhenBuffed": false,
+      "aoeOutsideTurn": false,
+      "resourceCost": 0,
+      "resourceGain": 0,
+      "resourceGainWhenBuffed": 0,
+      "speedUpPresentationId": "",
+      "speedUpIconAsset": "",
+      "speedUpNameKey": "",
+      "speedUpDescriptionKey": "",
+      "burnPresentationId": "",
+      "counterPresentationId": "",
+      "alternatePresentationStatus": "",
+      "alternatePresentationId": "",
+      "alternateNameKey": "",
+      "alternateDescriptionKey": "",
+      "alternateIconAsset": "",
+      "hidden": true
     }
   ],
   "effects": [
@@ -34377,6 +37013,1146 @@
       "condition": "defeated_target",
       "chanceBonusStatus": "none",
       "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s1.1",
+      "skillId": "c3001.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s1.2",
+      "skillId": "c3001.s1",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "dispel",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 3500,
+      "turns": 0,
+      "value": 1,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s1.3",
+      "skillId": "c3001.s1",
+      "order": 3,
+      "phase": "after_hit",
+      "operation": "dispel",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 3500,
+      "turns": 0,
+      "value": 1,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s2.1",
+      "skillId": "c3001.s2",
+      "order": 1,
+      "phase": "damage_guard",
+      "operation": "attack_damage_limit",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 5000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s3.1",
+      "skillId": "c3001.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s3.2",
+      "skillId": "c3001.s3",
+      "order": 2,
+      "phase": "impact",
+      "operation": "caster_missing_health_damage_bonus",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 5000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3001.s3.3",
+      "skillId": "c3001.s3",
+      "order": 3,
+      "phase": "after_attack",
+      "operation": "lifesteal",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 5000,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3002.s1.1",
+      "skillId": "c3002.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3002.s1.2",
+      "skillId": "c3002.s1",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Provoke",
+      "chanceBp": 3500,
+      "turns": 1,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3002.s2.1",
+      "skillId": "c3002.s2",
+      "order": 1,
+      "phase": "passive",
+      "operation": "reflect_on_critical",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 3000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3002.s3.1",
+      "skillId": "c3002.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3002.s3.2",
+      "skillId": "c3002.s3",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "dispel_all",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 20,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3002.s3.3",
+      "skillId": "c3002.s3",
+      "order": 3,
+      "phase": "after_attack",
+      "operation": "lifesteal",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 10000,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3003.s1.1",
+      "skillId": "c3003.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3003.s1.2",
+      "skillId": "c3003.s1",
+      "order": 2,
+      "phase": "after_attack",
+      "operation": "readiness",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 1500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3003.s2.1",
+      "skillId": "c3003.s2",
+      "order": 1,
+      "phase": "turn_start",
+      "operation": "heal_target_health",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3003.s3.1",
+      "skillId": "c3003.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Provoke",
+      "chanceBp": 7500,
+      "turns": 2,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3003.s3.2",
+      "skillId": "c3003.s3",
+      "order": 2,
+      "phase": "impact",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "DefenseDown",
+      "chanceBp": 7500,
+      "turns": 2,
+      "value": 7000,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s1.1",
+      "skillId": "c3004.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s1.2",
+      "skillId": "c3004.s1",
+      "order": 2,
+      "phase": "impact",
+      "operation": "burn_effect_chance_bonus",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 5000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s1.3",
+      "skillId": "c3004.s1",
+      "order": 3,
+      "phase": "after_hit",
+      "operation": "dispel",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 5000,
+      "turns": 0,
+      "value": 1,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s1.4",
+      "skillId": "c3004.s1",
+      "order": 4,
+      "phase": "after_hit",
+      "operation": "dispel",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 5000,
+      "turns": 0,
+      "value": 1,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s2.1",
+      "skillId": "c3004.s2",
+      "order": 1,
+      "phase": "after_ally_damaged",
+      "operation": "readiness_single_ally",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 1500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s2.2",
+      "skillId": "c3004.s2",
+      "order": 2,
+      "phase": "battle_start",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "Escort",
+      "chanceBp": 10000,
+      "turns": 1,
+      "value": 4000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s2.3",
+      "skillId": "c3004.s2",
+      "order": 3,
+      "phase": "turn_end",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "Escort",
+      "chanceBp": 10000,
+      "turns": 1,
+      "value": 4000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s3.1",
+      "skillId": "c3004.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s3.2",
+      "skillId": "c3004.s3",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Stun",
+      "chanceBp": 7500,
+      "turns": 1,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s3.3",
+      "skillId": "c3004.s3",
+      "order": 3,
+      "phase": "after_attack",
+      "operation": "apply_status",
+      "recipient": "allies",
+      "status": "Barrier",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 0,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3004.s3.4",
+      "skillId": "c3004.s3",
+      "order": 4,
+      "phase": "after_attack",
+      "operation": "apply_status",
+      "recipient": "allies",
+      "status": "DefenseUp",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 6000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s1.1",
+      "skillId": "c3005.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s1.2",
+      "skillId": "c3005.s1",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Provoke",
+      "chanceBp": 5000,
+      "turns": 1,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s2.1",
+      "skillId": "c3005.s2",
+      "order": 1,
+      "phase": "on_attacked",
+      "operation": "defense_on_attacked",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 3,
+      "value": 670,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s2.2",
+      "skillId": "c3005.s2",
+      "order": 2,
+      "phase": "on_attacked",
+      "operation": "defense_every_hits",
+      "recipient": "self",
+      "status": "DefenseUp",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 4,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s3.1",
+      "skillId": "c3005.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s3.2",
+      "skillId": "c3005.s3",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Provoke",
+      "chanceBp": 10000,
+      "turns": 1,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s3.3",
+      "skillId": "c3005.s3",
+      "order": 3,
+      "phase": "after_attack",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "Barrier",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 0,
+      "condition": "caster_skill_not_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3005.s3.4",
+      "skillId": "c3005.s3",
+      "order": 4,
+      "phase": "after_attack",
+      "operation": "apply_status",
+      "recipient": "allies",
+      "status": "Barrier",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 0,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3011.s1.1",
+      "skillId": "c3011.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3011.s1.2",
+      "skillId": "c3011.s1",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Stun",
+      "chanceBp": 7500,
+      "turns": 1,
+      "value": 0,
+      "condition": "caster_stealthed",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3011.s2.1",
+      "skillId": "c3011.s2",
+      "order": 1,
+      "phase": "on_attacked",
+      "operation": "attacked_status_proc",
+      "recipient": "self",
+      "status": "Stealth",
+      "chanceBp": 7000,
+      "turns": 1,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3011.s3.1",
+      "skillId": "c3011.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "readiness",
+      "recipient": "allies",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 2000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3011.s3.2",
+      "skillId": "c3011.s3",
+      "order": 2,
+      "phase": "after_attack",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "Stealth",
+      "chanceBp": 10000,
+      "turns": 1,
+      "value": 0,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s1.1",
+      "skillId": "c3012.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s1.2",
+      "skillId": "c3012.s1",
+      "order": 2,
+      "phase": "after_attack",
+      "operation": "trigger_skill_own_turn",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 5000,
+      "turns": 0,
+      "value": 4,
+      "condition": "attack_critical_unawakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s1.3",
+      "skillId": "c3012.s1",
+      "order": 3,
+      "phase": "after_attack",
+      "operation": "trigger_skill_own_turn",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 4,
+      "condition": "attack_critical_after_skill_awakening",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s2.1",
+      "skillId": "c3012.s2",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s2.2",
+      "skillId": "c3012.s2",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Poison",
+      "chanceBp": 8000,
+      "turns": 2,
+      "value": 500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s2.3",
+      "skillId": "c3012.s2",
+      "order": 3,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Poison",
+      "chanceBp": 8000,
+      "turns": 2,
+      "value": 500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s2.4",
+      "skillId": "c3012.s2",
+      "order": 4,
+      "phase": "after_attack",
+      "operation": "readiness_fixed",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 3000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s3.1",
+      "skillId": "c3012.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s3.2",
+      "skillId": "c3012.s3",
+      "order": 2,
+      "phase": "impact",
+      "operation": "damage_bonus_per_debuff",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 1500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3012.s4.1",
+      "skillId": "c3012.s4",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3013.s1.1",
+      "skillId": "c3013.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3013.s1.2",
+      "skillId": "c3013.s1",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "SpeedDown",
+      "chanceBp": 3500,
+      "turns": 2,
+      "value": 3000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3013.s2.1",
+      "skillId": "c3013.s2",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3013.s2.2",
+      "skillId": "c3013.s2",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "AttackDown",
+      "chanceBp": 6000,
+      "turns": 2,
+      "value": 5000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3013.s3.1",
+      "skillId": "c3013.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "readiness",
+      "recipient": "allies",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 2000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3013.s3.2",
+      "skillId": "c3013.s3",
+      "order": 2,
+      "phase": "after_attack",
+      "operation": "apply_status",
+      "recipient": "allies",
+      "status": "SpeedUp",
+      "chanceBp": 10000,
+      "turns": 3,
+      "value": 3000,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s1.1",
+      "skillId": "c3014.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s1.2",
+      "skillId": "c3014.s1",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "SpeedDown",
+      "chanceBp": 3500,
+      "turns": 2,
+      "value": 3000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s2.1",
+      "skillId": "c3014.s2",
+      "order": 1,
+      "phase": "passive",
+      "operation": "passive_evasion",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 3500,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s2.2",
+      "skillId": "c3014.s2",
+      "order": 2,
+      "phase": "on_evasion",
+      "operation": "reduce_third_cooldown",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 1,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s2.3",
+      "skillId": "c3014.s2",
+      "order": 3,
+      "phase": "on_evasion",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "SpeedUp",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 3000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s3.1",
+      "skillId": "c3014.s3",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s3.2",
+      "skillId": "c3014.s3",
+      "order": 2,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Silence",
+      "chanceBp": 10000,
+      "turns": 1,
+      "value": 0,
+      "condition": "caster_skill_not_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3014.s3.3",
+      "skillId": "c3014.s3",
+      "order": 3,
+      "phase": "after_hit",
+      "operation": "apply_status",
+      "recipient": "targets",
+      "status": "Silence",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 0,
+      "condition": "caster_skill_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s1.1",
+      "skillId": "c3015.s1",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s1.2",
+      "skillId": "c3015.s1",
+      "order": 2,
+      "phase": "after_attack",
+      "operation": "trigger_skill_own_turn",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 4,
+      "condition": "caster_health_below_half",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s2.1",
+      "skillId": "c3015.s2",
+      "order": 1,
+      "phase": "on_lethal_damage",
+      "operation": "life_floor",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 100,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s2.2",
+      "skillId": "c3015.s2",
+      "order": 2,
+      "phase": "on_lethal_damage",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "Immortality",
+      "chanceBp": 10000,
+      "turns": 1,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s2.3",
+      "skillId": "c3015.s2",
+      "order": 3,
+      "phase": "on_lethal_damage",
+      "operation": "apply_status",
+      "recipient": "self",
+      "status": "AttackUp",
+      "chanceBp": 10000,
+      "turns": 2,
+      "value": 5000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s3.1",
+      "skillId": "c3015.s3",
+      "order": 1,
+      "phase": "before_attack",
+      "operation": "spend_current_health",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 1500,
+      "condition": "caster_skill_not_awakened",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s3.2",
+      "skillId": "c3015.s3",
+      "order": 2,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s3.3",
+      "skillId": "c3015.s3",
+      "order": 3,
+      "phase": "impact",
+      "operation": "caster_missing_health_damage_bonus",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 5000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s4.1",
+      "skillId": "c3015.s4",
+      "order": 1,
+      "phase": "impact",
+      "operation": "damage",
+      "recipient": "targets",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 0,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
+    },
+    {
+      "id": "c3015.s4.2",
+      "skillId": "c3015.s4",
+      "order": 2,
+      "phase": "impact",
+      "operation": "caster_missing_health_damage_bonus",
+      "recipient": "self",
+      "status": "none",
+      "chanceBp": 10000,
+      "turns": 0,
+      "value": 3000,
+      "condition": "none",
+      "chanceBonusStatus": "none",
+      "chanceBonusBp": 0
     }
   ],
   "enhancements": [
@@ -43801,6 +47577,1056 @@
       "step": 3,
       "kind": "passive_stat_bp",
       "value": 150
+    },
+    {
+      "id": "c3001.s1.e1",
+      "skillId": "c3001.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s1.e2",
+      "skillId": "c3001.s1",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s1.e3",
+      "skillId": "c3001.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3001.s1.e4",
+      "skillId": "c3001.s1",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s1.e5",
+      "skillId": "c3001.s1",
+      "step": 5,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s1.e6",
+      "skillId": "c3001.s1",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3001.s3.e1",
+      "skillId": "c3001.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s3.e2",
+      "skillId": "c3001.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s3.e3",
+      "skillId": "c3001.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3001.s3.e4",
+      "skillId": "c3001.s3",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3001.s3.e5",
+      "skillId": "c3001.s3",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3001.s3.e6",
+      "skillId": "c3001.s3",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3002.s1.e1",
+      "skillId": "c3002.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s1.e2",
+      "skillId": "c3002.s1",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s1.e3",
+      "skillId": "c3002.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3002.s1.e4",
+      "skillId": "c3002.s1",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3002.s1.e5",
+      "skillId": "c3002.s1",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3002.s3.e1",
+      "skillId": "c3002.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s3.e2",
+      "skillId": "c3002.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s3.e3",
+      "skillId": "c3002.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3002.s3.e4",
+      "skillId": "c3002.s3",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3002.s3.e5",
+      "skillId": "c3002.s3",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3003.s1.e1",
+      "skillId": "c3003.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3003.s1.e2",
+      "skillId": "c3003.s1",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3003.s1.e3",
+      "skillId": "c3003.s1",
+      "step": 3,
+      "kind": "readiness_bp",
+      "value": 500
+    },
+    {
+      "id": "c3003.s1.e4",
+      "skillId": "c3003.s1",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3003.s1.e5",
+      "skillId": "c3003.s1",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3003.s1.e6",
+      "skillId": "c3003.s1",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3003.s3.e1",
+      "skillId": "c3003.s3",
+      "step": 1,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3003.s3.e2",
+      "skillId": "c3003.s3",
+      "step": 2,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3003.s3.e3",
+      "skillId": "c3003.s3",
+      "step": 3,
+      "kind": "effect_chance_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3004.s1.e1",
+      "skillId": "c3004.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3004.s1.e2",
+      "skillId": "c3004.s1",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3004.s1.e3",
+      "skillId": "c3004.s1",
+      "step": 3,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3004.s1.e4",
+      "skillId": "c3004.s1",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3004.s1.e5",
+      "skillId": "c3004.s1",
+      "step": 5,
+      "kind": "effect_chance_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3004.s1.e6",
+      "skillId": "c3004.s1",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3004.s3.e1",
+      "skillId": "c3004.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3004.s3.e2",
+      "skillId": "c3004.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3004.s3.e3",
+      "skillId": "c3004.s3",
+      "step": 3,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3004.s3.e4",
+      "skillId": "c3004.s3",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3004.s3.e5",
+      "skillId": "c3004.s3",
+      "step": 5,
+      "kind": "effect_chance_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3004.s3.e6",
+      "skillId": "c3004.s3",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3005.s1.e1",
+      "skillId": "c3005.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3005.s1.e2",
+      "skillId": "c3005.s1",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3005.s1.e3",
+      "skillId": "c3005.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3005.s1.e4",
+      "skillId": "c3005.s1",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3005.s1.e5",
+      "skillId": "c3005.s1",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3005.s3.e1",
+      "skillId": "c3005.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3005.s3.e2",
+      "skillId": "c3005.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3005.s3.e3",
+      "skillId": "c3005.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3005.s3.e4",
+      "skillId": "c3005.s3",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3005.s3.e5",
+      "skillId": "c3005.s3",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3011.s1.e1",
+      "skillId": "c3011.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3011.s1.e2",
+      "skillId": "c3011.s1",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3011.s1.e3",
+      "skillId": "c3011.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3011.s1.e4",
+      "skillId": "c3011.s1",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3011.s1.e5",
+      "skillId": "c3011.s1",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3011.s3.e1",
+      "skillId": "c3011.s3",
+      "step": 1,
+      "kind": "readiness_bp",
+      "value": 200
+    },
+    {
+      "id": "c3011.s3.e2",
+      "skillId": "c3011.s3",
+      "step": 2,
+      "kind": "readiness_bp",
+      "value": 200
+    },
+    {
+      "id": "c3011.s3.e3",
+      "skillId": "c3011.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3011.s3.e4",
+      "skillId": "c3011.s3",
+      "step": 4,
+      "kind": "readiness_bp",
+      "value": 300
+    },
+    {
+      "id": "c3011.s3.e5",
+      "skillId": "c3011.s3",
+      "step": 5,
+      "kind": "readiness_bp",
+      "value": 300
+    },
+    {
+      "id": "c3012.s1.e1",
+      "skillId": "c3012.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3012.s1.e2",
+      "skillId": "c3012.s1",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3012.s1.e3",
+      "skillId": "c3012.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3012.s2.e1",
+      "skillId": "c3012.s2",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3012.s2.e2",
+      "skillId": "c3012.s2",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3012.s2.e3",
+      "skillId": "c3012.s2",
+      "step": 3,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3012.s2.e4",
+      "skillId": "c3012.s2",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3012.s2.e5",
+      "skillId": "c3012.s2",
+      "step": 5,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3012.s2.e6",
+      "skillId": "c3012.s2",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3012.s3.e1",
+      "skillId": "c3012.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3012.s3.e2",
+      "skillId": "c3012.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3012.s3.e3",
+      "skillId": "c3012.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3012.s3.e4",
+      "skillId": "c3012.s3",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3012.s3.e5",
+      "skillId": "c3012.s3",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3012.s3.e6",
+      "skillId": "c3012.s3",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3013.s1.e1",
+      "skillId": "c3013.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3013.s1.e2",
+      "skillId": "c3013.s1",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3013.s1.e3",
+      "skillId": "c3013.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3013.s1.e4",
+      "skillId": "c3013.s1",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3013.s1.e5",
+      "skillId": "c3013.s1",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3013.s2.e1",
+      "skillId": "c3013.s2",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3013.s2.e2",
+      "skillId": "c3013.s2",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3013.s2.e3",
+      "skillId": "c3013.s2",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3013.s2.e4",
+      "skillId": "c3013.s2",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3013.s2.e5",
+      "skillId": "c3013.s2",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3013.s3.e1",
+      "skillId": "c3013.s3",
+      "step": 1,
+      "kind": "readiness_bp",
+      "value": 100
+    },
+    {
+      "id": "c3013.s3.e2",
+      "skillId": "c3013.s3",
+      "step": 2,
+      "kind": "readiness_bp",
+      "value": 100
+    },
+    {
+      "id": "c3013.s3.e3",
+      "skillId": "c3013.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3013.s3.e4",
+      "skillId": "c3013.s3",
+      "step": 4,
+      "kind": "readiness_bp",
+      "value": 100
+    },
+    {
+      "id": "c3013.s3.e5",
+      "skillId": "c3013.s3",
+      "step": 5,
+      "kind": "readiness_bp",
+      "value": 200
+    },
+    {
+      "id": "c3014.s1.e1",
+      "skillId": "c3014.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s1.e2",
+      "skillId": "c3014.s1",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s1.e3",
+      "skillId": "c3014.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3014.s1.e4",
+      "skillId": "c3014.s1",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s1.e5",
+      "skillId": "c3014.s1",
+      "step": 5,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s1.e6",
+      "skillId": "c3014.s1",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3014.s3.e1",
+      "skillId": "c3014.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s3.e2",
+      "skillId": "c3014.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s3.e3",
+      "skillId": "c3014.s3",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3014.s3.e4",
+      "skillId": "c3014.s3",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3014.s3.e5",
+      "skillId": "c3014.s3",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3014.s3.e6",
+      "skillId": "c3014.s3",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3015.s1.e1",
+      "skillId": "c3015.s1",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3015.s1.e2",
+      "skillId": "c3015.s1",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3015.s1.e3",
+      "skillId": "c3015.s1",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3015.s1.e4",
+      "skillId": "c3015.s1",
+      "step": 4,
+      "kind": "damage_bp",
+      "value": 1500
+    },
+    {
+      "id": "c3015.s3.e1",
+      "skillId": "c3015.s3",
+      "step": 1,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3015.s3.e2",
+      "skillId": "c3015.s3",
+      "step": 2,
+      "kind": "damage_bp",
+      "value": 500
+    },
+    {
+      "id": "c3015.s3.e3",
+      "skillId": "c3015.s3",
+      "step": 3,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3015.s3.e4",
+      "skillId": "c3015.s3",
+      "step": 4,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3015.s3.e5",
+      "skillId": "c3015.s3",
+      "step": 5,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3015.s3.e6",
+      "skillId": "c3015.s3",
+      "step": 6,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3015.s3.e7",
+      "skillId": "c3015.s3",
+      "step": 7,
+      "kind": "damage_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3001.s2.e1",
+      "skillId": "c3001.s2",
+      "step": 1,
+      "kind": "damage_limit_reduction_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s2.e2",
+      "skillId": "c3001.s2",
+      "step": 2,
+      "kind": "damage_limit_reduction_bp",
+      "value": 500
+    },
+    {
+      "id": "c3001.s2.e3",
+      "skillId": "c3001.s2",
+      "step": 3,
+      "kind": "damage_limit_reduction_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s2.e1",
+      "skillId": "c3002.s2",
+      "step": 1,
+      "kind": "passive_stat_bp",
+      "value": 200
+    },
+    {
+      "id": "c3002.s2.e2",
+      "skillId": "c3002.s2",
+      "step": 2,
+      "kind": "passive_stat_bp",
+      "value": 300
+    },
+    {
+      "id": "c3002.s2.e3",
+      "skillId": "c3002.s2",
+      "step": 3,
+      "kind": "passive_stat_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s2.e4",
+      "skillId": "c3002.s2",
+      "step": 4,
+      "kind": "passive_stat_bp",
+      "value": 500
+    },
+    {
+      "id": "c3002.s2.e5",
+      "skillId": "c3002.s2",
+      "step": 5,
+      "kind": "passive_stat_bp",
+      "value": 500
+    },
+    {
+      "id": "c3003.s2.e1",
+      "skillId": "c3003.s2",
+      "step": 1,
+      "kind": "passive_stat_bp",
+      "value": 50
+    },
+    {
+      "id": "c3003.s2.e2",
+      "skillId": "c3003.s2",
+      "step": 2,
+      "kind": "passive_stat_bp",
+      "value": 50
+    },
+    {
+      "id": "c3003.s2.e3",
+      "skillId": "c3003.s2",
+      "step": 3,
+      "kind": "passive_stat_bp",
+      "value": 100
+    },
+    {
+      "id": "c3003.s2.e4",
+      "skillId": "c3003.s2",
+      "step": 4,
+      "kind": "passive_stat_bp",
+      "value": 100
+    },
+    {
+      "id": "c3003.s2.e5",
+      "skillId": "c3003.s2",
+      "step": 5,
+      "kind": "passive_stat_bp",
+      "value": 100
+    },
+    {
+      "id": "c3003.s2.e6",
+      "skillId": "c3003.s2",
+      "step": 6,
+      "kind": "passive_stat_bp",
+      "value": 100
+    },
+    {
+      "id": "c3004.s2.e1",
+      "skillId": "c3004.s2",
+      "step": 1,
+      "kind": "passive_stat_bp",
+      "value": 100
+    },
+    {
+      "id": "c3004.s2.e2",
+      "skillId": "c3004.s2",
+      "step": 2,
+      "kind": "passive_stat_bp",
+      "value": 200
+    },
+    {
+      "id": "c3004.s2.e3",
+      "skillId": "c3004.s2",
+      "step": 3,
+      "kind": "passive_stat_bp",
+      "value": 200
+    },
+    {
+      "id": "c3005.s2.e1",
+      "skillId": "c3005.s2",
+      "step": 1,
+      "kind": "passive_stat_bp",
+      "value": 60
+    },
+    {
+      "id": "c3005.s2.e2",
+      "skillId": "c3005.s2",
+      "step": 2,
+      "kind": "passive_stat_bp",
+      "value": 70
+    },
+    {
+      "id": "c3005.s2.e3",
+      "skillId": "c3005.s2",
+      "step": 3,
+      "kind": "passive_stat_bp",
+      "value": 70
+    },
+    {
+      "id": "c3005.s2.e4",
+      "skillId": "c3005.s2",
+      "step": 4,
+      "kind": "passive_stat_bp",
+      "value": 60
+    },
+    {
+      "id": "c3005.s2.e5",
+      "skillId": "c3005.s2",
+      "step": 5,
+      "kind": "passive_stat_bp",
+      "value": 70
+    },
+    {
+      "id": "c3011.s2.e1",
+      "skillId": "c3011.s2",
+      "step": 1,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3011.s2.e2",
+      "skillId": "c3011.s2",
+      "step": 2,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3011.s2.e3",
+      "skillId": "c3011.s2",
+      "step": 3,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3011.s2.e4",
+      "skillId": "c3011.s2",
+      "step": 4,
+      "kind": "effect_chance_bp",
+      "value": 500
+    },
+    {
+      "id": "c3011.s2.e5",
+      "skillId": "c3011.s2",
+      "step": 5,
+      "kind": "effect_chance_bp",
+      "value": 1000
+    },
+    {
+      "id": "c3014.s2.e1",
+      "skillId": "c3014.s2",
+      "step": 1,
+      "kind": "passive_stat_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s2.e2",
+      "skillId": "c3014.s2",
+      "step": 2,
+      "kind": "passive_stat_bp",
+      "value": 500
+    },
+    {
+      "id": "c3014.s2.e3",
+      "skillId": "c3014.s2",
+      "step": 3,
+      "kind": "passive_stat_bp",
+      "value": 500
+    },
+    {
+      "id": "c3015.s2.e1",
+      "skillId": "c3015.s2",
+      "step": 1,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3015.s2.e2",
+      "skillId": "c3015.s2",
+      "step": 2,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3015.s2.e3",
+      "skillId": "c3015.s2",
+      "step": 3,
+      "kind": "cooldown_turns",
+      "value": 1
+    },
+    {
+      "id": "c3015.s2.e4",
+      "skillId": "c3015.s2",
+      "step": 4,
+      "kind": "cooldown_turns",
+      "value": 1
     }
   ],
   "messages": [
@@ -47317,6 +52143,350 @@
       "zhCn": "突破弱点"
     },
     {
+      "key": "battle.skill.c3001.s1.description",
+      "zhCn": "用刀刃下击目标，各有<color=#FF9900>35%</color>的几率解除2次强化效果，每次1个。"
+    },
+    {
+      "key": "battle.skill.c3001.s1.name",
+      "zhCn": "强击"
+    },
+    {
+      "key": "battle.skill.c3001.s2.description",
+      "zhCn": "单次所受伤害量上限为最大生命值的<color=#FF9900>50%</color>。"
+    },
+    {
+      "key": "battle.skill.c3001.s2.name",
+      "zhCn": "屠杀部队的装备"
+    },
+    {
+      "key": "battle.skill.c3001.s3.burn.description",
+      "zhCn": "伤害量提升。"
+    },
+    {
+      "key": "battle.skill.c3001.s3.description",
+      "zhCn": "疯狂劈砍攻击目标。根据自身损失的生命值等比提升伤害量，将部分伤害量作为生命值恢复。"
+    },
+    {
+      "key": "battle.skill.c3001.s3.name",
+      "zhCn": "乱砍"
+    },
+    {
+      "key": "battle.skill.c3001.s3.unawakened.description",
+      "zhCn": "疯狂劈砍攻击目标。根据自身损失的生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3002.s1.description",
+      "zhCn": "用剑砍击目标，有<color=#FF9900>35%</color>的几率在1回合内造成<color=#FFFFFF>挑衅</color>。根据自身最大生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3002.s1.name",
+      "zhCn": "王国剑术"
+    },
+    {
+      "key": "battle.skill.c3002.s2.description",
+      "zhCn": "受到暴击时，将伤害量的<color=#FF9900>30%</color>反射给攻击者。反射的伤害量上限为自身最大生命值。"
+    },
+    {
+      "key": "battle.skill.c3002.s2.name",
+      "zhCn": "反射盾牌"
+    },
+    {
+      "key": "battle.skill.c3002.s3.burn.description",
+      "zhCn": "伤害量提升。"
+    },
+    {
+      "key": "battle.skill.c3002.s3.description",
+      "zhCn": "跃向敌人进行攻击后，解除所有强化效果，恢复相当于伤害量的生命值。根据自身最大生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3002.s3.name",
+      "zhCn": "一击"
+    },
+    {
+      "key": "battle.skill.c3002.s3.unawakened.description",
+      "zhCn": "跃向敌人进行攻击后，解除所有强化效果，根据自身最大生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3003.s1.description",
+      "zhCn": "向目标劈砍攻击，自身速攻值提升<color=#FF9900>15%</color>。根据自身防御力等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3003.s1.name",
+      "zhCn": "轻盈跳跃"
+    },
+    {
+      "key": "battle.skill.c3003.s2.description",
+      "zhCn": "每回合开始时，生命值恢复<color=#FF9900>5%</color>。"
+    },
+    {
+      "key": "battle.skill.c3003.s2.name",
+      "zhCn": "魔法抵抗体质"
+    },
+    {
+      "key": "battle.skill.c3003.s3.burn.description",
+      "zhCn": "无视效果抗性。"
+    },
+    {
+      "key": "battle.skill.c3003.s3.description",
+      "zhCn": "有<color=#FF9900>75%</color>的几率在2回合内<color=#FFFFFF>挑衅</color>敌人目标，造成<color=#FFFFFF>防御力降低</color>。"
+    },
+    {
+      "key": "battle.skill.c3003.s3.name",
+      "zhCn": "虚脱"
+    },
+    {
+      "key": "battle.skill.c3003.s3.unawakened.description",
+      "zhCn": "有<color=#FF9900>75%</color>的几率在2回合内<color=#FFFFFF>挑衅</color>敌人目标。"
+    },
+    {
+      "key": "battle.skill.c3004.s1.burn.description",
+      "zhCn": "效果发生率提升为100%。"
+    },
+    {
+      "key": "battle.skill.c3004.s1.description",
+      "zhCn": "用剑和盾牌攻击敌人，各有<color=#FF9900>50%</color>的几率解除2次强化效果，每次1个。根据自身最大生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3004.s1.name",
+      "zhCn": "盾牌推击"
+    },
+    {
+      "key": "battle.skill.c3004.s2.description",
+      "zhCn": "战斗开始时和自身回合结束时，使自身在1回合内获得<color=#FFFFFF>护卫</color>效果。\n除自身外的我军人员受到单一攻击后，使自身速攻值提升<color=#FF9900>15%</color>。"
+    },
+    {
+      "key": "battle.skill.c3004.s2.name",
+      "zhCn": "护卫"
+    },
+    {
+      "key": "battle.skill.c3004.s3.description",
+      "zhCn": "攻击目标，有<color=#FF9900>75%</color>的几率在1回合内造成<color=#FFFFFF>晕眩</color>效果，使全体我军人员在2回合内获得<color=#FFFFFF>防护罩</color>、<color=#FFFFFF>防御力提升</color>效果。根据自身最大生命值等比提升伤害量和防护罩强度。"
+    },
+    {
+      "key": "battle.skill.c3004.s3.name",
+      "zhCn": "保持防御架势"
+    },
+    {
+      "key": "battle.skill.c3004.s3.unawakened.description",
+      "zhCn": "攻击目标，有<color=#FF9900>75%</color>的几率在1回合内造成<color=#FFFFFF>晕眩</color>效果，使全体我军人员在2回合内获得<color=#FFFFFF>防御力提升</color>效果。根据自身最大生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3005.s1.description",
+      "zhCn": "攻击敌人目标，有<color=#FF9900>50%</color>的几率在1回合内<color=#FFFFFF>挑衅</color>对方。根据自身防御力等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3005.s1.name",
+      "zhCn": "弱化一击"
+    },
+    {
+      "key": "battle.skill.c3005.s2.description",
+      "zhCn": "受到攻击的同时，使自身防御力提升，每当受到4次攻击的同时，使全体我军人员在2回合内获得<color=#FFFFFF>防御力提升</color>效果。自身防御力提升效果最多可叠加3次。"
+    },
+    {
+      "key": "battle.skill.c3005.s2.name",
+      "zhCn": "意志"
+    },
+    {
+      "key": "battle.skill.c3005.s3.burn.description",
+      "zhCn": "该技能冷却时间减少2回合。"
+    },
+    {
+      "key": "battle.skill.c3005.s3.description",
+      "zhCn": "攻击目标后，在1回合内<color=#FFFFFF>挑衅</color>对方，使全体我军人员在2回合内获得<color=#FFFFFF>防护罩</color>。根据自身防御力等比提升伤害量及防护罩强度。"
+    },
+    {
+      "key": "battle.skill.c3005.s3.name",
+      "zhCn": "保持架势"
+    },
+    {
+      "key": "battle.skill.c3005.s3.unawakened.description",
+      "zhCn": "攻击目标后，在1回合内<color=#FFFFFF>挑衅</color>对方，使自己在2回合内获得<color=#FFFFFF>防护罩</color>。根据自身防御力等比提升伤害量及防护罩强度。"
+    },
+    {
+      "key": "battle.skill.c3011.s1.description",
+      "zhCn": "用双剑上击敌人。自己处于<color=#FFFFFF>隐身</color>状态时，有<color=#FF9900>75%</color>的几率使目标在1回合内<color=#FFFFFF>晕眩</color>。"
+    },
+    {
+      "key": "battle.skill.c3011.s1.name",
+      "zhCn": "弱点攻击"
+    },
+    {
+      "key": "battle.skill.c3011.s2.description",
+      "zhCn": "受到攻击的同时，有<color=#FF9900>70%</color>的几率使自身在1回合内获得<color=#FFFFFF>隐身</color>效果。"
+    },
+    {
+      "key": "battle.skill.c3011.s2.name",
+      "zhCn": "紧急回避"
+    },
+    {
+      "key": "battle.skill.c3011.s3.burn.description",
+      "zhCn": "获得额外回合。"
+    },
+    {
+      "key": "battle.skill.c3011.s3.description",
+      "zhCn": "使全体我军人员速攻值提升<color=#FF9900>20%</color>，使自身在1回合内获得<color=#FFFFFF>隐身</color>效果。"
+    },
+    {
+      "key": "battle.skill.c3011.s3.name",
+      "zhCn": "加速纹章"
+    },
+    {
+      "key": "battle.skill.c3011.s3.unawakened.description",
+      "zhCn": "使全体我军人员速攻值提升<color=#FF9900>20%</color>。"
+    },
+    {
+      "key": "battle.skill.c3012.s1.description",
+      "zhCn": "用双剑砍击敌人。暴击时，额外使用电光石火。电光石火仅能在自身回合发动1次。\n电光石火（<color=#4DA7FF>获得灵魂1点</color>）：用双剑快速攻击敌人。"
+    },
+    {
+      "key": "battle.skill.c3012.s1.name",
+      "zhCn": "砍倒"
+    },
+    {
+      "key": "battle.skill.c3012.s1.unawakened.description",
+      "zhCn": "用双剑砍击敌人。暴击时，有50%的几率额外使用电光石火。电光石火仅能在自身回合发动1次。\n电光石火（<color=#4DA7FF>获得灵魂1点</color>）：用双剑快速攻击敌人。"
+    },
+    {
+      "key": "battle.skill.c3012.s2.burn.description",
+      "zhCn": "无视效果抗性。"
+    },
+    {
+      "key": "battle.skill.c3012.s2.description",
+      "zhCn": "用冰冷刀刃攻击敌人，各有<color=#FF9900>80%</color>的几率在2回合内造成2个<color=#FFFFFF>中毒</color>效果，并使自身速攻值提升30%。"
+    },
+    {
+      "key": "battle.skill.c3012.s2.name",
+      "zhCn": "冰冷刀刃"
+    },
+    {
+      "key": "battle.skill.c3012.s3.description",
+      "zhCn": "连续攻击目标。根据目标的弱化效果数等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3012.s3.name",
+      "zhCn": "压制一击"
+    },
+    {
+      "key": "battle.skill.c3012.s4.description",
+      "zhCn": "用冰冷刀刃攻击敌人。"
+    },
+    {
+      "key": "battle.skill.c3012.s4.name",
+      "zhCn": "电光石火"
+    },
+    {
+      "key": "battle.skill.c3013.s1.description",
+      "zhCn": "用双剑砍击敌人，有<color=#FF9900>35%</color>的几率在2回合内造成<color=#FFFFFF>速度降低</color>效果。根据自身速度等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3013.s1.name",
+      "zhCn": "出血一击"
+    },
+    {
+      "key": "battle.skill.c3013.s2.burn.description",
+      "zhCn": "伤害量提升。"
+    },
+    {
+      "key": "battle.skill.c3013.s2.description",
+      "zhCn": "产生剑气，攻击敌人，有<color=#FF9900>60%</color>的几率在2回合内造成<color=#FFFFFF>攻击力降低</color>。根据自身速度等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3013.s2.name",
+      "zhCn": "破风斩击"
+    },
+    {
+      "key": "battle.skill.c3013.s3.description",
+      "zhCn": "端正姿势，使全体我军人员速攻值提升<color=#FF9900>20%</color>，在3回合内获得<color=#FFFFFF>速度提升</color>效果。"
+    },
+    {
+      "key": "battle.skill.c3013.s3.name",
+      "zhCn": "感应"
+    },
+    {
+      "key": "battle.skill.c3013.s3.unawakened.description",
+      "zhCn": "端正姿势，使全体我军人员速攻值提升<color=#FF9900>20%</color>。"
+    },
+    {
+      "key": "battle.skill.c3014.s1.description",
+      "zhCn": "用双剑攻击敌人，有<color=#FF9900>35%</color>的几率在2回合内造成<color=#FFFFFF>速度降低</color>。根据自身速度等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3014.s1.name",
+      "zhCn": "双刃砍击"
+    },
+    {
+      "key": "battle.skill.c3014.s2.description",
+      "zhCn": "回避提升<color=#FF9900>35%</color>。回避时，受到攻击的同时，使自身冷却时间减少1回合，在2回合内获得<color=#FFFFFF>速度提升</color>效果。"
+    },
+    {
+      "key": "battle.skill.c3014.s2.name",
+      "zhCn": "打歪"
+    },
+    {
+      "key": "battle.skill.c3014.s3.burn.description",
+      "zhCn": "伤害量提升。"
+    },
+    {
+      "key": "battle.skill.c3014.s3.description",
+      "zhCn": "奇袭目标，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据自身速度等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3014.s3.name",
+      "zhCn": "急袭"
+    },
+    {
+      "key": "battle.skill.c3014.s3.unawakened.description",
+      "zhCn": "奇袭攻击目标，在1回合内造成<color=#FFFFFF>沉默</color>效果。根据自身速度等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3015.s1.description",
+      "zhCn": "用双剑攻击目标。若自身生命值在50%以下，则额外使用抵抗一击。抵抗一击仅能在自身回合发动1次。\n抵抗一击（<color=#4DA7FF>获得灵魂1点</color>）：用双剑连续攻击敌人。根据自身损失的生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3015.s1.name",
+      "zhCn": "邪恶一击"
+    },
+    {
+      "key": "battle.skill.c3015.s2.description",
+      "zhCn": "若受到致命伤害，则在1回合内获得<color=#FFFFFF>不死</color>、在2回合内获得<color=#FFFFFF>攻击力提升</color>效果。"
+    },
+    {
+      "key": "battle.skill.c3015.s2.name",
+      "zhCn": "潜力"
+    },
+    {
+      "key": "battle.skill.c3015.s3.burn.description",
+      "zhCn": "伤害量提升。"
+    },
+    {
+      "key": "battle.skill.c3015.s3.description",
+      "zhCn": "用强力一击攻击全体敌人。根据自身损失的生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3015.s3.name",
+      "zhCn": "宣告死刑"
+    },
+    {
+      "key": "battle.skill.c3015.s3.unawakened.description",
+      "zhCn": "消耗自身当前生命值的15%，用强力一击攻击全体敌人。根据自身损失的生命值等比提升伤害量。"
+    },
+    {
+      "key": "battle.skill.c3015.s4.description",
+      "zhCn": "额外连击"
+    },
+    {
+      "key": "battle.skill.c3015.s4.name",
+      "zhCn": "抵抗一击"
+    },
+    {
+      "key": "battle.status.escort.description",
+      "zhCn": "代为承受目标所受部分伤害量。伤害分配效果重复时，以最强效果为准。"
+    },
+    {
+      "key": "battle.status.escort.name",
+      "zhCn": "伤害分配"
+    },
+    {
       "key": "character.ras.name",
       "zhCn": "拉斯"
     },
@@ -47675,6 +52845,46 @@
     {
       "key": "character.tenebria_m.name",
       "zhCn": "幻影的泰妮布里雅"
+    },
+    {
+      "key": "character.onehanded_fire.name",
+      "zhCn": "屠杀部队员"
+    },
+    {
+      "key": "character.onehanded_ice.name",
+      "zhCn": "塔拉诺尔王宫士兵"
+    },
+    {
+      "key": "character.onehanded_wind.name",
+      "zhCn": "可露莉"
+    },
+    {
+      "key": "character.onehanded_light.name",
+      "zhCn": "雅洛薇"
+    },
+    {
+      "key": "character.onehanded_dark.name",
+      "zhCn": "费莉丝"
+    },
+    {
+      "key": "character.doublesword_fire.name",
+      "zhCn": "茱迪丝"
+    },
+    {
+      "key": "character.doublesword_ice.name",
+      "zhCn": "雅莉莎"
+    },
+    {
+      "key": "character.doublesword_wind.name",
+      "zhCn": "鲁兹德"
+    },
+    {
+      "key": "character.doublesword_light.name",
+      "zhCn": "米勒莎"
+    },
+    {
+      "key": "character.doublesword_dark.name",
+      "zhCn": "史宾"
     }
   ]
 }

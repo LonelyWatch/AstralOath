@@ -80,6 +80,7 @@ STATUSES = (
     ("SpiritBlessing", "Buff", "stic_spirit_keep"),
     ("WeaknessExploit", "Buff", "stic_att_inc"),
     ("Phantom", "Buff", "stic_illusion_aura"),
+    ("Escort", "Buff", "stic_guard"),
 )
 
 
