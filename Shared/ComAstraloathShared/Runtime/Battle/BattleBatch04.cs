@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AstralOath.Shared.Battle
+{
+    public sealed partial class BattleSkillResolver
+    {
+        internal static bool IsResetOnDefeat(BattleStatusKind kind) => IsGuardStateResetOnDefeat(kind) ||
+            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum;
+
+        private sealed partial class Execution
+        {
+            private sealed class PendingCasterAttack
+            {
+                internal readonly Unit Actor;
+                internal readonly HashSet<string> Attacked;
+                internal readonly Dictionary<string, BattleHitKind> Hit;
+                internal readonly BattleActionOrigin Origin;
+                internal readonly Func<bool> Critical;
+                internal PendingCasterAttack(Unit actor, HashSet<string> attacked, Dictionary<string, BattleHitKind> hit,
+                    BattleActionOrigin origin, Func<bool> critical)
+                { Actor = actor; Attacked = attacked; Hit = hit; Origin = origin; Critical = critical; }
+            }
+            private PendingCasterAttack pendingCasterAttack;
+
+            private void FlushCasterAttackPassives()
+            {
+                var pending = pendingCasterAttack;
+                // A before-damage nested action must not consume the parent's future attack callback.
+                if (pending == null || pending.Attacked.Count == 0) return;
+                pendingCasterAttack = null;
+                ResolveCasterAttackPassives(pending.Actor, pending.Attacked, pending.Hit, pending.Origin, pending.Critical());
+            }
+
+            private void StackMomentum(Unit actor, Unit target, BattleCatalogData.EffectRow effect, Modifiers modifiers)
+            {
+                var kind = effect.operation == "stack_attack_momentum" ? BattleStatusKind.AttackMomentum : BattleStatusKind.SpeedMomentum;
+                if (ParseStatus(effect.status) != kind) throw new InvalidOperationException("Momentum operation/status mismatch.");
+                int rate = effect.value + modifiers.PassiveStatBp;
+                int previous = target.Strength(kind), next = Math.Min(rate * effect.turns, previous + rate);
+                // Effect turns is a maximum stack count, while the intrinsic sentinel never ticks down.
+                if (next > previous) ApplyStatus(actor, target, kind, 1, next);
+            }
+
+            private void ReduceDebuffDurations(Unit actor, Unit target, int reduction)
+            {
+                foreach (var status in target.Statuses.Where(status => IsHarmful(status.Kind)).ToArray())
+                {
+                    if (status.RemainingTurns > reduction) UpdateStatusDuration(actor, target, status, -reduction);
+                    else
+                    {
+                        target.Statuses.Remove(status);
+                        Changes.Add(BattleChange.RemoveStatus(actor.Id, target.Id, status));
+                    }
+                }
+            }
+
+            private void ResolveCasterAttackPassives(Unit actor, HashSet<string> attacked,
+                Dictionary<string, BattleHitKind> hit, BattleActionOrigin origin, bool critical)
+            {
+                if (!actor.Alive || attacked.Count == 0) return;
+                bool didHit = hit.Values.Any(kind => kind != BattleHitKind.Miss);
+                foreach (var passive in Passives(actor))
+                foreach (var effect in passive.Effects.Where(effect => effect.phase == "after_caster_attack"))
+                foreach (var target in Recipients(effect.recipient, actor, System.Array.Empty<Unit>()))
+                {
+                    if (!ConditionMet(effect, actor, target, false, attackCritical: critical,
+                        speedBuffed: actor.HasSpeedBuff, origin: origin, attackHit: didHit)) continue;
+                    ApplyEffect(actor, target, passive.Row, effect, owner.ModifiersFor(actor, passive), false,
+                        BattleHitKind.None, null, false);
+                }
+            }
+        }
+    }
+}

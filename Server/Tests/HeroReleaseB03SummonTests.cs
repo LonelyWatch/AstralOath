@@ -21,8 +21,7 @@ public sealed class HeroReleaseB03SummonTests
     public void B03WhitelistAddsExactlyTenOrdinaryHeroesAndPreservesTheOriginal49()
     {
         var config = Configuration();
-        Assert.Equal(59, config.Heroes.Length);
-        Assert.Equal(Original49.Concat(Heroes).Order(), config.Heroes.Order());
+        Assert.Equal(Original49.Concat(Heroes), config.Heroes.Take(Original49.Length + Heroes.Length));
         Assert.Equal(config.Heroes.Length, config.Heroes.Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(7, config.WishlistSize);
         Assert.Equal(60, config.DevelopmentBooks);
@@ -95,10 +94,11 @@ public sealed class HeroReleaseB03SummonTests
         Assert.Equal(prior.Artifacts, restored.Artifacts);
         var banner = catalog.Active(DateTimeOffset.UtcNow).Single(b => b.Id == "covenant");
         var entries = catalog.Entries(banner, restored);
+        var allMoonlightHeroes = BattleBatch02Tests.Catalog().heroes.Where(h => h.element == "light" || h.element == "dark").Select(h => h.id).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(SummonCatalog.TotalWeight, entries.Sum(e => e.Weight));
         Assert.Equal(100m, entries.Sum(e => e.Probability));
-        Assert.Equal(41m, entries.Where(e => e.Kind == "hero" && e.Stars == 3 && !Moonlight.Contains(e.TemplateId)).Sum(e => e.Probability));
-        Assert.Equal(4.35m, entries.Where(e => Moonlight.Contains(e.TemplateId)).Sum(e => e.Probability));
+        Assert.Equal(41m, entries.Where(e => e.Kind == "hero" && e.Stars == 3 && !allMoonlightHeroes.Contains(e.TemplateId)).Sum(e => e.Probability));
+        Assert.Equal(4.35m, entries.Where(e => e.Kind == "hero" && e.Stars == 3 && allMoonlightHeroes.Contains(e.TemplateId)).Sum(e => e.Probability));
         Assert.Equal(45.35m, entries.Where(e => e.Kind == "hero" && e.Stars == 3).Sum(e => e.Probability));
         Assert.Equal(5m, entries.Where(e => e.Kind == "hero" && e.Stars == 4).Sum(e => e.Probability));
         Assert.Equal(1.4m, entries.Where(e => e.Kind == "hero" && e.Stars == 5).Sum(e => e.Probability));
@@ -106,7 +106,7 @@ public sealed class HeroReleaseB03SummonTests
         Assert.Equal(Moonlight.Order(), entries.Where(e => e.Kind == "hero" && e.Stars == 3 &&
             Moonlight.Contains(e.TemplateId)).Select(e => e.TemplateId).Order());
         var up = Configuration().Banners.Single(b => b.Id == "iseria");
-        Assert.DoesNotContain(catalog.Entries(up, restored), e => Moonlight.Contains(e.TemplateId));
+        Assert.DoesNotContain(catalog.Entries(up, restored), e => allMoonlightHeroes.Contains(e.TemplateId));
     }
 
     [MySqlFact]

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/axe_sk1eff_f_dark.scsp/json",
+  "atlasAddress": "characterlab/source/effect/axe_sk1eff_f_dark.atlas",
+  "pages": [
+    {
+      "name": "axe3_obk_dark.sct",
+      "address": "characterlab/source/effect/axe3_obk_dark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

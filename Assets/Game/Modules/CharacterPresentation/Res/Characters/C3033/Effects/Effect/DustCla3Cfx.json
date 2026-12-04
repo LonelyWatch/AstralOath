@@ -1,0 +1,33 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dust_cla_1_b",
+      "x": "-300",
+      "z": "-1",
+      "format": "spine"
+    },
+    {
+      "source": "dust_cla_1_f",
+      "x": "-300",
+      "z": "3",
+      "format": "spine"
+    },
+    {
+      "source": "dust_cla_1_b",
+      "x": "200",
+      "y": "60",
+      "z": "-2",
+      "scale": "-0.7,0.7",
+      "format": "spine"
+    },
+    {
+      "source": "dust_cla_1_f",
+      "x": "200",
+      "y": "60",
+      "z": "-1",
+      "scale": "-0.7,0.7",
+      "format": "spine"
+    }
+  ]
+}

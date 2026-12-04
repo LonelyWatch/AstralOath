@@ -95,6 +95,20 @@ $cases = @(
     @{name='turn_start_team_heal'; mutate={Change-Effect 'c3003.s2.1' 'recipient' 'allies'}; rejection='^Invalid critical reflection, guard growth or evasion effect: c3003\.s2\.1\.$'},
     @{name='evasion_wrong_cooldown'; mutate={Change-Effect 'c3014.s2.2' 'value' 2}; rejection='^Invalid critical reflection, guard growth or evasion effect: c3014\.s2\.2\.$'}
 )
+if (@($heroInput | Where-Object id -CEQ 'c3021').Count -eq 1) {
+    $cases += @(
+        @{name='awakened_rate_wrong_phase';mutate={Change-Effect 'c3021.s3.4' 'phase' 'after_hit'};rejection='^Battle skill effect sequence or arguments are invalid for c3021\.s3\.4\.$'},
+        @{name='awakened_rate_wrong_recipient';mutate={Change-Effect 'c3021.s3.4' 'recipient' 'targets'};rejection='^Battle triggered effect arguments are invalid for c3021\.s3\.4\.$'},
+        @{name='awakened_rate_bad_value';mutate={Change-Effect 'c3021.s3.4' 'value' 10001};rejection='^Battle triggered effect arguments are invalid for c3021\.s3\.4\.$'},
+        @{name='injury_after_attack_without_mode';mutate={Change-Effect 'c3025.s1.2' 'condition' 'none'};rejection='^Battle triggered effect arguments are invalid for c3025\.s1\.2\.$'},
+        @{name='pvp_condition_wrong_operation';mutate={Change-Effect 'c3025.s1.2' 'operation' 'readiness'};rejection='^Battle attack-origin or mode condition is invalid for c3025\.s1\.2\.$'},
+        @{name='fixed_passive_wrong_chance';mutate={Change-Effect 'c3024.s2.1' 'chanceBp' 5000};rejection='^Invalid fixed passive, attack completion or debuff duration effect: c3024\.s2\.1\.$'},
+        @{name='debuff_shortening_wrong_recipient';mutate={Change-Effect 'c3034.s3.1' 'recipient' 'targets'};rejection='^Invalid fixed passive, attack completion or debuff duration effect: c3034\.s3\.1\.$'},
+        @{name='momentum_wrong_hidden_status';mutate={Change-Effect 'c3033.s2.1' 'status' 'AttackMomentum'};rejection='^Invalid fixed passive, attack completion or debuff duration effect: c3033\.s2\.1\.$'},
+        @{name='unbuffed_chance_wrong_phase';mutate={Change-Effect 'c3034.s1.2' 'phase' 'after_attack'};rejection='^Battle attack-origin or mode condition is invalid for c3034\.s1\.2\.$'},
+        @{name='hit_readiness_wrong_recipient';mutate={Change-Effect 'c3021.s2.1' 'recipient' 'allies'};rejection='^Invalid fixed passive, attack completion or debuff duration effect: c3021\.s2\.1\.$'}
+    )
+}
 $sourceHashes=[ordered]@{}
 $sourceBytes=0L
 foreach($name in $inputs){

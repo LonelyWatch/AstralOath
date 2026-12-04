@@ -10,9 +10,10 @@ public sealed class BattleBatch03CatalogTests
     public void ProductionCatalogAddsTenOrdinaryHeroesThirtyPublicSkillsAndTwoInternalFollowups()
     {
         var data=BattleBatch02Tests.Catalog();
-        Assert.Equal(100,data.heroes.Length);
-        Assert.Equal(300,data.skills.Count(s=>!s.hidden));
-        Assert.Equal(new[]{"c3012.s4","c3015.s4"},data.skills.Where(s=>s.hidden).Select(s=>s.id).Order().ToArray());
+        string[] original100 = ["c1001","c1002","c1003","c1004","c1005","c1006","c1007","c1008","c1009","c1010","c1011","c1012","c1062","c1013","c1014","c1015","c1016","c1017","c1018","c1019","c1020","c1021","c1022","c1023","c1024","c1027","c1028","c1029","c1030","c1031","c1032","c1033","c1034","c1035","c1036","c1037","c1038","c1039","c1040","c1042","c1043","c1044","c1046","c1047","c1048","c1049","c1050","c1053","c1054","c1055","c1060","c1065","c1066","c1067","c1069","c1070","c1071","c1072","c1073","c1074","c1076","c1079","c1080","c1081","c1082","c1083","c1085","c1086","c1087","c1088","c2022","c2003","c2004","c2005","c2006","c2007","c2008","c2011","c2012","c2013","c2017","c2018","c2020","c2031","c2032","c2033","c2035","c2037","c2047","c2050","c3001","c3002","c3003","c3004","c3005","c3011","c3012","c3013","c3014","c3015"];
+        Assert.Equal(original100,data.heroes.Take(original100.Length).Select(h=>h.id));
+        Assert.Equal(300,data.skills.Count(s=>original100.Contains(s.heroId) && !s.hidden));
+        Assert.Equal(new[]{"c3012.s4","c3015.s4"},data.skills.Where(s=>Heroes.Contains(s.heroId) && s.hidden).Select(s=>s.id).Order().ToArray());
         foreach(var hero in Heroes)
         {
             Assert.Equal("standard",Assert.Single(data.heroes,h=>h.id==hero).variant);

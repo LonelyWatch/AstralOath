@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "axe_sk3eff",
+      "ani": "animation2",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "axe_sk3eff",
+      "ani": "animation3",
+      "z": "1",
+      "format": "spine"
+    }
+  ]
+}

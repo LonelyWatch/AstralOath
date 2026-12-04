@@ -1,0 +1,69 @@
+
+spear3_sk6eff.sct
+size: 254,547
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+eff_adlight
+  rotate: false
+  xy: 2, 487
+  size: 58, 58
+  orig: 58, 58
+  offset: 0, 0
+  index: -1
+eff_sk5_1_1
+  rotate: false
+  xy: 2, 322
+  size: 176, 107
+  orig: 176, 107
+  offset: 0, 0
+  index: -1
+eff_sk5_1_2
+  rotate: false
+  xy: 2, 100
+  size: 205, 104
+  orig: 205, 104
+  offset: 0, 0
+  index: -1
+eff_sk5_1_3
+  rotate: false
+  xy: 2, 2
+  size: 234, 96
+  orig: 234, 96
+  offset: 0, 0
+  index: -1
+eff_sk5_1_4
+  rotate: true
+  xy: 185, 206
+  size: 242, 67
+  orig: 242, 67
+  offset: 0, 0
+  index: -1
+eff_sk5_1_5
+  rotate: false
+  xy: 2, 431
+  size: 161, 54
+  orig: 161, 54
+  offset: 0, 0
+  index: -1
+eff_sk5_2_1
+  rotate: true
+  xy: 165, 450
+  size: 91, 80
+  orig: 91, 80
+  offset: 0, 0
+  index: -1
+eff_sk5_2_2
+  rotate: false
+  xy: 62, 487
+  size: 57, 56
+  orig: 57, 56
+  offset: 0, 0
+  index: -1
+eff_sk5ad
+  rotate: false
+  xy: 2, 206
+  size: 181, 114
+  orig: 181, 114
+  offset: 0, 0
+  index: -1

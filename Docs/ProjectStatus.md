@@ -225,3 +225,7 @@ Unity 2022.3.62f3 / URP / UGUI / TMP；Common/AOT 通用设施；普通 C# UIBas
 ## 2026-12-04 第三批十人接入（Rules20）
 
 源码目录100人，截止含c1112仍缺107人，分界后3名继续隐藏。Rules20最终独立MySQL1140/1140零跳过，第三批定向23/23；Python101/101。五个onehanded的原battleSkin修复经真实GPU与修后30样本自检，SourcePlaybackFinal含十人真实S1及24行/23张不同图。Player、包、部署、原片逐帧与人工试听没有新增通过项，现用版本不变。[详细范围与证据](Delivery/HeroReleaseBatch3.md)
+
+## 2026-12-04 第四批十名角色（Rules22）
+
+第四批c3021–c3025、c3031–c3035新增十名后，源码目录110人；截至佛里蒂丝c1112（含）仍待97人，分界后3名继续隐藏。Rules22、046成长迁移、原生模型／技能图／原文及召唤入口完成。真实MySQL1386/1386零跳过、Python113/113，Native分项与未验范围见[第四批记录](Delivery/HeroReleaseBatch4.md)。未打包部署，用户已取消关机。

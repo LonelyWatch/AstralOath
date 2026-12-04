@@ -346,6 +346,7 @@ namespace AstralOath.Client.BattleScene
             if (state == null || (string)state["battleId"] != battleId ||
                 (uint?)state["rulesVersion"] != expectedRules)
                 throw new InvalidDataException("Battle identity or rules version changed.");
+            BattleMode mode = ReadSnapshotMode(state["mode"], IsReplay, expectedRules);
             if (state["units"] is not JArray rows || rows.Count < 2 || rows.Count > 8 ||
                 (Mode == OnlineBattleMode.MockArena && rows.Count != 8))
                 throw new InvalidDataException("Invalid battle formation size.");
@@ -365,7 +366,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("The current battle actor is unavailable.");
             return BattlePresentationWire.Snapshot(battleId, expectedRules,
                 (ulong)state["lastCommandSequence"], (ulong)state["lastEventSequence"], (int)state["turnNumber"], actor, outcome,
-                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units);
+                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units, mode: mode);
         }
 
         private Update Read(JObject root, bool hasContentHash, ulong cursor)
@@ -451,6 +452,15 @@ namespace AstralOath.Client.BattleScene
             BattleOutcome.EnemyVictory => BattleOutcome.AllyVictory,
             _ => outcome
         };
+
+        // Strict baseline for the legacy-mode regression: compatibility is not applied yet.
+        private static BattleMode ReadSnapshotMode(JToken token, bool isReplay, uint rulesVersion)
+        {
+            const uint modeIntroducedAt = 22;
+            if (ReferenceEquals(token, null) && isReplay && rulesVersion < modeIntroducedAt)
+                return BattleMode.Pve;
+            return ReadEnum<BattleMode>(token);
+        }
 
         private static T? ReadOptional<T>(JToken token) where T : struct, Enum =>
             token == null || token.Type == JTokenType.Null ? null : ReadEnum<T>(token);

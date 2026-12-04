@@ -41,7 +41,8 @@ namespace AstralOath.Client.Tests
             Assert.That(isDisplayed(BattleStatusKind.AttackGrowth), Is.False,
                 "Luluca's permanent attack increase is a hidden passive.");
             var otherHiddenKinds = new[] { BattleStatusKind.CriticalCharge, BattleStatusKind.DeathGrowth,
-                BattleStatusKind.DefenseGrowth, BattleStatusKind.GuardHitCount };
+                BattleStatusKind.DefenseGrowth, BattleStatusKind.GuardHitCount,
+                BattleStatusKind.AttackMomentum, BattleStatusKind.SpeedMomentum };
             foreach (var kind in otherHiddenKinds)
                 Assert.That(isDisplayed(kind), Is.False, kind + " is an intrinsic passive state, not a public status icon.");
             foreach (BattleStatusKind kind in Enum.GetValues(typeof(BattleStatusKind)))
@@ -139,9 +140,10 @@ namespace AstralOath.Client.Tests
         private static BattleCatalogData Batch03FormalCatalog()
         {
             var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
-            Assert.That(catalog.heroes.Length, Is.EqualTo(100), "Precondition: load the real formal100 catalog through NameFiles.");
-            Assert.That(catalog.skills.Length, Is.EqualTo(302), "Precondition:300 public skills plus the two reachable internal follow-ups.");
-            Assert.That(catalog.skills.Count(skill => skill.hidden), Is.EqualTo(2));
+            string[] original100 = new[] { "c1001", "c1002", "c1003", "c1004", "c1005", "c1006", "c1007", "c1008", "c1009", "c1010", "c1011", "c1012", "c1062", "c1013", "c1014", "c1015", "c1016", "c1017", "c1018", "c1019", "c1020", "c1021", "c1022", "c1023", "c1024", "c1027", "c1028", "c1029", "c1030", "c1031", "c1032", "c1033", "c1034", "c1035", "c1036", "c1037", "c1038", "c1039", "c1040", "c1042", "c1043", "c1044", "c1046", "c1047", "c1048", "c1049", "c1050", "c1053", "c1054", "c1055", "c1060", "c1065", "c1066", "c1067", "c1069", "c1070", "c1071", "c1072", "c1073", "c1074", "c1076", "c1079", "c1080", "c1081", "c1082", "c1083", "c1085", "c1086", "c1087", "c1088", "c2022", "c2003", "c2004", "c2005", "c2006", "c2007", "c2008", "c2011", "c2012", "c2013", "c2017", "c2018", "c2020", "c2031", "c2032", "c2033", "c2035", "c2037", "c2047", "c2050", "c3001", "c3002", "c3003", "c3004", "c3005", "c3011", "c3012", "c3013", "c3014", "c3015" };
+            Assert.That(catalog.heroes.Take(original100.Length).Select(hero => hero.id), Is.EqualTo(original100), "Preserve the exact original formal100 prefix while later batches append.");
+            Assert.That(catalog.skills.Count(skill => original100.Contains(skill.heroId) && !skill.hidden), Is.EqualTo(300));
+            Assert.That(catalog.skills.Where(skill => original100.Contains(skill.heroId) && skill.hidden).Select(skill => skill.id).OrderBy(id => id), Is.EqualTo(new[] { "c3012.s4", "c3015.s4" }));
             return catalog;
         }
 

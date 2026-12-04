@@ -6237,6 +6237,648 @@
       "sourceIcon": "sk_m0015_d",
       "displaySha256": "605297518c097fd7cfeee4649577c58c0140cc610e04d5efe818bff471ff2bd3"
     },
+    "battle.skill.c3021.s1.description": {
+      "sourceId": "sk_c3021_1",
+      "textId": "sk_c3021_1_de",
+      "text": "挥舞斧头进行攻击，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>命中降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3021_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "6156e4ace83b79fcd236f5d071f3e069246e39da86a979907c95897a1e38ecee"
+    },
+    "battle.skill.c3021.s1.name": {
+      "sourceId": "sk_c3021_1",
+      "textId": "sk_c3021_1_sknm",
+      "text": "恶魔砍击",
+      "sourceIcon": "sk_m0013_f",
+      "displaySha256": "5ec679fabbf7f30611517923a620b0b53bda0cd3783e881f3d425f2bc1f506ec"
+    },
+    "battle.skill.c3021.s2.description": {
+      "sourceId": "sk_c3021_2",
+      "textId": "sk_c3021_2_de",
+      "text": "攻击命中时，除自身外的全体我军人员速攻值提升<#FF9900>{per(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3021_2.cs_refer",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "57034fb8874456e7bcaffdc0eb707ff4b5ddac2be73d16c06a1f26887ae64a35"
+    },
+    "battle.skill.c3021.s2.name": {
+      "sourceId": "sk_c3021_2",
+      "textId": "sk_c3021_2_sknm",
+      "text": "沙舞",
+      "sourceIcon": "pa_m0026_f",
+      "displaySha256": "b99dcf225bdd6a7f7462bc7cb72573bf36163285f0b26052ce2fe650ac3079fe"
+    },
+    "battle.skill.c3021.s3.burn.description": {
+      "sourceId": "sk_c3021_3us",
+      "textId": "sk_c3021_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3021.s3.description": {
+      "sourceId": "sk_c3021_3u",
+      "textId": "sk_c3021_3u_de",
+      "text": "强力劈砍攻击敌人。根据目标最大生命值等比提升伤害量。",
+      "displaySha256": "f278302817c427d39fc196fd3dfcc3ac9f0546df28c96be283a3609046e1a918"
+    },
+    "battle.skill.c3021.s3.name": {
+      "sourceId": "sk_c3021_3u",
+      "textId": "sk_c3021_3u_sknm",
+      "text": "灵魂斩击",
+      "sourceIcon": "sk_m0014_f",
+      "displaySha256": "3fdf7c9c7f8a33f35e5ef8467444dd1c7a3e61bee7d8ee986df47a6ee5f12727"
+    },
+    "battle.skill.c3021.s3.unawakened.description": {
+      "sourceId": "sk_c3021_3",
+      "textId": "sk_c3021_3_de",
+      "text": "向下捶击敌人。根据目标的最大生命值等比提升伤害量。",
+      "displaySha256": "18a7467b391815994e96944fe0b896a8e863b4844cb941356f33e7ddb1335865"
+    },
+    "battle.skill.c3022.s1.description": {
+      "sourceId": "sk_c3022_1",
+      "textId": "sk_c3022_1_de",
+      "text": "用斧头攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>出血</>效果。根据目标丧失的生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3022_1.sk_add_rate1",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "3c31e5ae998f99298fdc8bbd837fbadf7421ed0e479666b49c0a4ff7b3a06fa0"
+    },
+    "battle.skill.c3022.s1.name": {
+      "sourceId": "sk_c3022_1",
+      "textId": "sk_c3022_1_sknm",
+      "text": "破碎",
+      "sourceIcon": "sk_m0013_i",
+      "displaySha256": "4222a54765b8cde02e6375734c60e492ab30b19f8ed23d976ace37b7c5f0e115"
+    },
+    "battle.skill.c3022.s2.description": {
+      "sourceId": "sk_c3022_2",
+      "textId": "sk_c3022_2_de",
+      "text": "用锐利一击攻击敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>、<#FFFFFF>无法强化</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3022_2.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "84f3c3ca70264ffa077d57c7fece17b2e05620ff19f9324bc14327a962fcc89b"
+    },
+    "battle.skill.c3022.s2.name": {
+      "sourceId": "sk_c3022_2",
+      "textId": "sk_c3022_2_sknm",
+      "text": "罪孽宣判",
+      "sourceIcon": "sk_m0014_i",
+      "displaySha256": "c92cb3323ee21a2addc865965aa83b3c84a78b0afc05dfd0e6db461309282ca8"
+    },
+    "battle.skill.c3022.s3.burn.description": {
+      "sourceId": "sk_c3022_3us",
+      "textId": "sk_c3022_3us_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3022.s3.description": {
+      "sourceId": "sk_c3022_3u",
+      "textId": "sk_c3022_3u_de",
+      "text": "端正姿势，使自身在2回合内获得<#FFFFFF>攻击力提升</>、<#FFFFFF>暴击率提升</>效果。使自身速攻值提升<#FF9900>{per(sk_eff_value3)}%</>。",
+      "parameters": {
+        "sk_eff_value3": {
+          "sourceField": "sk_c3022_3u.sk_eff_value3",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "8aa0ca9703a802e58d953170123a45e2deb2a62afbfbf762724acccebf547390"
+    },
+    "battle.skill.c3022.s3.name": {
+      "sourceId": "sk_c3022_3u",
+      "textId": "sk_c3022_3u_sknm",
+      "text": "准备审判",
+      "sourceIcon": "sk_m0017_i",
+      "displaySha256": "d304f166eb698aa18c131dfa2a98c1cff84c37c61d399a25acbac21fad05ec76"
+    },
+    "battle.skill.c3022.s3.unawakened.description": {
+      "sourceId": "sk_c3022_3",
+      "textId": "sk_c3022_3_de",
+      "text": "端正姿势，使自己在2回合内<#FFFFFF>攻击力提升</>。自身速攻值提升<#FF9900>{per(sk_eff_value3)}%</>。",
+      "parameters": {
+        "sk_eff_value3": {
+          "sourceField": "sk_c3022_3.sk_eff_value3",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "514e959654ad29f73b420af735545756caa29f1b6f5d74bdebec7ec452f1757d"
+    },
+    "battle.skill.c3023.s1.description": {
+      "sourceId": "sk_c3023_1",
+      "textId": "sk_c3023_1_de",
+      "text": "用斧头攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3023_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "7cb0748d60a8214034c41defb862c8ed0724996b3bec29d00b78eae67250f832"
+    },
+    "battle.skill.c3023.s1.name": {
+      "sourceId": "sk_c3023_1",
+      "textId": "sk_c3023_1_sknm",
+      "text": "防具斩击",
+      "sourceIcon": "sk_m0013_w",
+      "displaySha256": "bdf3db14f80038c48ef8b68097665fd3da47338278ed2d942bc09361f700f61d"
+    },
+    "battle.skill.c3023.s2.description": {
+      "sourceId": "sk_c3023_2u",
+      "textId": "sk_c3023_2u_de",
+      "text": "用斧头强力劈砍攻击敌人，有75%的几率在2回合内造成<#FFFFFF>防御力降低</>效果。暴击时，使自身附带的强化效果延长1回合。",
+      "displaySha256": "6a7c2214c8c91edc781e6be0e24523f0c55f7c8456bccddab83747cd47be6eb9"
+    },
+    "battle.skill.c3023.s2.name": {
+      "sourceId": "sk_c3023_2u",
+      "textId": "sk_c3023_2u_sknm",
+      "text": "连锁攻击",
+      "sourceIcon": "sk_m0014_w",
+      "displaySha256": "fcb90ef8414e91d7534ef2fb555953c26490d2c6c639c3974f53470250a89fda"
+    },
+    "battle.skill.c3023.s2.unawakened.description": {
+      "sourceId": "sk_c3023_2",
+      "textId": "sk_c3023_2_de",
+      "text": "用斧头强力劈砍攻击敌人，有75%的几率在2回合内造成<#FFFFFF>防御力降低</>效果。暴击时，有50%的几率使自身附带的强化效果延长1回合。",
+      "displaySha256": "d5c442ca9c4155176c11f7c197d22740737820e602caf62bf814b2a960f56958"
+    },
+    "battle.skill.c3023.s3.burn.description": {
+      "sourceId": "sk_c3023_3s",
+      "textId": "sk_c3023_3s_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3023.s3.description": {
+      "sourceId": "sk_c3023_3",
+      "textId": "sk_c3023_3_de",
+      "text": "激励我军人员士气，使我军人员在2回合内<#FFFFFF>攻击力提升</>后，使自身速攻值提升50%。",
+      "displaySha256": "0168d448d87cc80009dc401432a106fae5916f040376a6f107d97b867ae89073"
+    },
+    "battle.skill.c3023.s3.name": {
+      "sourceId": "sk_c3023_3",
+      "textId": "sk_c3023_3_sknm",
+      "text": "胜利的呼喊",
+      "sourceIcon": "sk_m0027_w",
+      "displaySha256": "675912ef6cdaa4c30186b1602d12be6cc631914e948e3765e5b55d6c1951e771"
+    },
+    "battle.skill.c3024.s1.description": {
+      "sourceId": "sk_c3024_1",
+      "textId": "sk_c3024_1_de",
+      "text": "用斧头攻击敌人，有50%的几率在2回合内造成<#FFFFFF>出血</>效果。",
+      "displaySha256": "4f7a822019dbab54c7abafb46cabb7e4f09093c2135f46d0f6deb6e070181755"
+    },
+    "battle.skill.c3024.s1.name": {
+      "sourceId": "sk_c3024_1",
+      "textId": "sk_c3024_1_sknm",
+      "text": "毅力一击",
+      "sourceIcon": "sk_m0013_l",
+      "displaySha256": "55742de6e3664aeec5f764352b25728c9976e1b94e3fe728736b44c95a877079"
+    },
+    "battle.skill.c3024.s2.description": {
+      "sourceId": "sk_c3024_2",
+      "textId": "sk_c3024_2_de",
+      "text": "攻击力提升<#FF9900>{per(ps_refer)}%</>、暴击抗性提升70%。\\n攻击时不会触发暴击、强击。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3024_2.cs_refer",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "2df07a82d2e1dec8a12b51b20e8837b8e4a1d2158412b44e0872e34ef479e2e4"
+    },
+    "battle.skill.c3024.s2.name": {
+      "sourceId": "sk_c3024_2",
+      "textId": "sk_c3024_2_sknm",
+      "text": "老手",
+      "sourceIcon": "pa_m0019_l",
+      "displaySha256": "1b338843d880b6b1e630877763adbe576ed47f9c6afba313f844fb1dd208acf1"
+    },
+    "battle.skill.c3024.s3.burn.description": {
+      "sourceId": "sk_c3024_3us",
+      "textId": "sk_c3024_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3024.s3.description": {
+      "sourceId": "sk_c3024_3u",
+      "textId": "sk_c3024_3u_de",
+      "text": "用斧头攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果、在2回合内造成<#FFFFFF>防御力降低</>。",
+      "displaySha256": "4c14b13a053610f0210542fe79c31a4e633f3a035d532b4fe38be742cab26ef1"
+    },
+    "battle.skill.c3024.s3.name": {
+      "sourceId": "sk_c3024_3u",
+      "textId": "sk_c3024_3u_sknm",
+      "text": "坚韧一击",
+      "sourceIcon": "sk_m0014_l",
+      "displaySha256": "3868357c8ab71a36564bd89ba6550f0982d96bf3f034fd9fcf626b6c8153afaa"
+    },
+    "battle.skill.c3024.s3.unawakened.description": {
+      "sourceId": "sk_c3024_3",
+      "textId": "sk_c3024_3_de",
+      "text": "用斧头攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果。",
+      "displaySha256": "1b2ced0ecded87ca962db7616428207edda0583f41a9035e0821379a364781e8"
+    },
+    "battle.skill.c3025.s1.description": {
+      "sourceId": "sk_c3025_1",
+      "textId": "sk_c3025_1_de",
+      "text": "用斧头攻击敌人，造成最多10%的<#FFFFFF>伤口</>效果。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "63c400b2091885667a1b9478d13fb85ba5a605fb0b4ea530ad2fd0968aafbd1b"
+    },
+    "battle.skill.c3025.s1.name": {
+      "sourceId": "sk_c3025_1",
+      "textId": "sk_c3025_1_sknm",
+      "text": "分离",
+      "sourceIcon": "sk_m0013_d",
+      "displaySha256": "a3c1a230d4fb396ac48056d5e1f020a28a014bc54212a972c25f4e578eead0c0"
+    },
+    "battle.skill.c3025.s2.description": {
+      "sourceId": "sk_c3025_2u",
+      "textId": "sk_c3025_2u_de",
+      "text": "用冲击波攻击全体敌人，造成最多15%的<#FFFFFF>伤口</>效果后，恢复自身生命值。根据自身最大生命值等比提升伤害量和恢复量。",
+      "displaySha256": "fc8deac459386a2b4d0a095d51f6b1721ed0cce4df8d4aaea2e73e9c336ee8a5"
+    },
+    "battle.skill.c3025.s2.name": {
+      "sourceId": "sk_c3025_2u",
+      "textId": "sk_c3025_2u_sknm",
+      "text": "连锁攻击",
+      "sourceIcon": "sk_m0014_d",
+      "displaySha256": "fcb90ef8414e91d7534ef2fb555953c26490d2c6c639c3974f53470250a89fda"
+    },
+    "battle.skill.c3025.s2.unawakened.description": {
+      "sourceId": "sk_c3025_2",
+      "textId": "sk_c3025_2_de",
+      "text": "用冲击波攻击全体敌人，造成最多15%的<#FFFFFF>伤口</>效果。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "c3843177d024aacacb2caddd551587dfcc935d02a11138e752392626b1f028bf"
+    },
+    "battle.skill.c3025.s3.burn.description": {
+      "sourceId": "sk_c3025_3s",
+      "textId": "sk_c3025_3s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3025.s3.description": {
+      "sourceId": "sk_c3025_3",
+      "textId": "sk_c3025_3_de",
+      "text": "攻击目标，解除所有强化效果。消灭时，该技能冷却时间重置。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "897fdc7af8518f5d22c24bd7493baa37ba73307b556f036483cd268c43835b72"
+    },
+    "battle.skill.c3025.s3.name": {
+      "sourceId": "sk_c3025_3",
+      "textId": "sk_c3025_3_sknm",
+      "text": "瘟疫一击",
+      "sourceIcon": "sk_m0017_d",
+      "displaySha256": "74a65ce3f4a4547aed1bd819021a35331d7cfbbc872ea5014dbe575a1dea173d"
+    },
+    "battle.skill.c3031.s1.description": {
+      "sourceId": "sk_c3031_1",
+      "textId": "sk_c3031_1_de",
+      "text": "用长矛刺击敌人，根据最大生命值等比恢复生命值。",
+      "displaySha256": "9d48f2da19a19ab74a3e41eb02a843ff2c67803e1243c10ca0b9743b44119c31"
+    },
+    "battle.skill.c3031.s1.name": {
+      "sourceId": "sk_c3031_1",
+      "textId": "sk_c3031_1_sknm",
+      "text": "坚毅的攻击",
+      "sourceIcon": "sk_m0005_f",
+      "displaySha256": "72a97cea43f225630171e1a0f220d1e37fb2113149d482e3441fbb6b8e6594e0"
+    },
+    "battle.skill.c3031.s2.burn.description": {
+      "sourceId": "sk_c3031_2us",
+      "textId": "sk_c3031_2us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3031.s2.description": {
+      "sourceId": "sk_c3031_2u",
+      "textId": "sk_c3031_2u_de",
+      "text": "攻击目标，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>挑衅</>、<#FFFFFF>无法恢复</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3031_2u.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "cfdff22054bc190fd809508947c4342aa959434fb0e925166a63136925541ce9"
+    },
+    "battle.skill.c3031.s2.name": {
+      "sourceId": "sk_c3031_2u",
+      "textId": "sk_c3031_2u_sknm",
+      "text": "挑战的一击",
+      "sourceIcon": "sk_m0006_f",
+      "displaySha256": "1f1ef6bdaf8e67c244bf588a29735cff9f031e871489a63a089c003e84dba405"
+    },
+    "battle.skill.c3031.s2.unawakened.description": {
+      "sourceId": "sk_c3031_2",
+      "textId": "sk_c3031_2_de",
+      "text": "攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内<#FFFFFF>挑衅</>对方。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3031_2.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "e5e2292d50b60a2439234cf70549161ceee9576f75fc0eb774039667bf2867ac"
+    },
+    "battle.skill.c3031.s3.description": {
+      "sourceId": "sk_c3031_3",
+      "textId": "sk_c3031_3_de",
+      "text": "用长矛横扫攻击全体敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>速度降低</>、<#FFFFFF>防御力降低</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3031_3.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "2326243cb7e1ee407fede1960ca8a5ee58c31b690e84668e31a728dfa13337d0"
+    },
+    "battle.skill.c3031.s3.name": {
+      "sourceId": "sk_c3031_3",
+      "textId": "sk_c3031_3_sknm",
+      "text": "横扫千军",
+      "sourceIcon": "sk_m0017_f",
+      "displaySha256": "c737dd6eca594efc9c5c4fcd1ee78600f1d4b33a600951c8ea4258979ac471eb"
+    },
+    "battle.skill.c3032.s1.description": {
+      "sourceId": "sk_c3032_1",
+      "textId": "sk_c3032_1_de",
+      "text": "用长矛上击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>防御力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3032_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "1d48c8e5d6e300cd747cee8c641067355b0a3fea1cf0a760cbdc9e46b772c505"
+    },
+    "battle.skill.c3032.s1.name": {
+      "sourceId": "sk_c3032_1",
+      "textId": "sk_c3032_1_sknm",
+      "text": "近卫兵矛术",
+      "sourceIcon": "sk_m0005_i",
+      "displaySha256": "e70ee0b8227ef88486b4474bc8d1d4face7e84c8b7c7f805dbf3f6ff9ffc2df9"
+    },
+    "battle.skill.c3032.s2.description": {
+      "sourceId": "sk_c3032_2u",
+      "textId": "sk_c3032_2u_de",
+      "text": "夹攻率提升<#FF9900>{per(ps_refer)}%</>。发动<#FFFFFF>夹攻</>时，使全体我军人员的速攻值提升25%，并使自身在1回合内<#FFFFFF>攻击力提升</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3032_2u.cs_refer",
+          "value": "0.05"
+        }
+      },
+      "displaySha256": "1a028954f8ab8151367aa7a18900fe32e509ff8772715cd5a11d955e5b0af09e"
+    },
+    "battle.skill.c3032.s2.name": {
+      "sourceId": "sk_c3032_2u",
+      "textId": "sk_c3032_2u_sknm",
+      "text": "近卫兵的蓄力",
+      "sourceIcon": "pa_m0019_i",
+      "displaySha256": "79d59066e04966e03db3b6114dc58597489dffcbb6958586bff36b1ef8243c65"
+    },
+    "battle.skill.c3032.s2.unawakened.description": {
+      "sourceId": "sk_c3032_2",
+      "textId": "sk_c3032_2_de",
+      "text": "夹攻率提升<#FF9900>{per(ps_refer)}%</>。发动<#FFFFFF>夹攻</>时，使全体我军人员的速攻值提升25%。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3032_2.cs_refer",
+          "value": "0.05"
+        }
+      },
+      "displaySha256": "fb4e66b1fddd9839c0179e72147df30c07ea4fe9d5bb5d03c7794f16d2825d3f"
+    },
+    "battle.skill.c3032.s3.burn.description": {
+      "sourceId": "sk_c3032_3s",
+      "textId": "sk_c3032_3s_de",
+      "text": "该技能冷却时间减少2回合。",
+      "displaySha256": "18d8abc4c1a5b963d29e3b6fbffe3846c70273cc25922d663cccf50058d6d73c"
+    },
+    "battle.skill.c3032.s3.description": {
+      "sourceId": "sk_c3032_3",
+      "textId": "sk_c3032_3_de",
+      "text": "用长矛穿透攻击敌人的弱点，造成速攻值降低<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3032_3.sk_eff_value1",
+          "value": "0.4"
+        }
+      },
+      "displaySha256": "1487a17e13b18cdbe7a0f19bf05cd16249eb140001438117f51591ee8aac3950"
+    },
+    "battle.skill.c3032.s3.name": {
+      "sourceId": "sk_c3032_3",
+      "textId": "sk_c3032_3_sknm",
+      "text": "穿透",
+      "sourceIcon": "sk_m0006_i",
+      "displaySha256": "77a322bc1460542e41f6f8bf3ed6f0a2a6a6865fd017f09f1e3f450e4b07ff01"
+    },
+    "battle.skill.c3033.s1.description": {
+      "sourceId": "sk_c3033_1",
+      "textId": "sk_c3033_1_de",
+      "text": "挥舞长矛，攻击敌人后，自身速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3033_1.sk_eff_value1",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "2c2024c61ffde434b96b4dd1f02360d4209b893d014e0f5e23b31ef498135123"
+    },
+    "battle.skill.c3033.s1.name": {
+      "sourceId": "sk_c3033_1",
+      "textId": "sk_c3033_1_sknm",
+      "text": "古代矛术",
+      "sourceIcon": "sk_m0005_w",
+      "displaySha256": "22a7ab7c0d43954b0fe32d64fa49a616e33e08ab3b490660a6d4c555cc48afca"
+    },
+    "battle.skill.c3033.s2.description": {
+      "sourceId": "sk_c3033_2",
+      "textId": "sk_c3033_2_de",
+      "text": "每当自己攻击时，速度提升<#FF9900>{per(ps_refer)}%</>。最多叠加5次。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3033_2.cs_refer",
+          "value": "0.01"
+        }
+      },
+      "displaySha256": "6b5e2a3d738545d9fc6abc6f9b0c9685033e2b11ce1e3e54453319723e1d7367"
+    },
+    "battle.skill.c3033.s2.name": {
+      "sourceId": "sk_c3033_2",
+      "textId": "sk_c3033_2_sknm",
+      "text": "野性",
+      "sourceIcon": "pa_m0026_w",
+      "displaySha256": "4a28ac079fca850744c4f3483f7615e61ec1523b612429e712067db4c65777eb"
+    },
+    "battle.skill.c3033.s3.burn.description": {
+      "sourceId": "sk_c3033_3us",
+      "textId": "sk_c3033_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3033.s3.description": {
+      "sourceId": "sk_c3033_3u",
+      "textId": "sk_c3033_3u_de",
+      "text": "用会心一击攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>，随后使自己在2回合内<#FFFFFF>速度提升</>。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3033_3u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "a85f7d4f42a16364776cc3a65eceffd2408201f8f4eecb42736c53dd44d95d41"
+    },
+    "battle.skill.c3033.s3.name": {
+      "sourceId": "sk_c3033_3u",
+      "textId": "sk_c3033_3u_sknm",
+      "text": "觉醒一击",
+      "sourceIcon": "sk_m0006_w",
+      "displaySha256": "5650852bee9bd4743115515433ffd21c68aeb09b091002666b026858b9a96e17"
+    },
+    "battle.skill.c3033.s3.unawakened.description": {
+      "sourceId": "sk_c3033_3",
+      "textId": "sk_c3033_3_de",
+      "text": "用会心一击攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3033_3.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "88ce38896e89df545bcdb8f2015778c65bb0105a06247d9d9d9209c0261316c9"
+    },
+    "battle.skill.c3034.s1.description": {
+      "sourceId": "sk_c3034_1",
+      "textId": "sk_c3034_1_de",
+      "text": "用长矛刺击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>效果。若自身处于<#FFFFFF>速度提升</>状态，则发生率提升25%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3034_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "ed84c08eed3228ed6ad9c51e46c83878ee161144c4c42254633044ae5babd602"
+    },
+    "battle.skill.c3034.s1.name": {
+      "sourceId": "sk_c3034_1",
+      "textId": "sk_c3034_1_sknm",
+      "text": "快速刺击",
+      "sourceIcon": "sk_m0005_l",
+      "displaySha256": "e8ca23a6edec2fa175f75659e4c6cd38123cefd4c9a84f7b0c7ed95cb1545956"
+    },
+    "battle.skill.c3034.s2.burn.description": {
+      "sourceId": "sk_c3034_2us",
+      "textId": "sk_c3034_2us_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3034.s2.description": {
+      "sourceId": "sk_c3034_2u",
+      "textId": "sk_c3034_2u_de",
+      "text": "替全体我军人员助阵，使技能冷却时间减少1回合，在2回合内获得<#FFFFFF>速度提升</>。",
+      "displaySha256": "92ef689950dd471dba02e96479c34378d4eacc1bfadf1a87f870511131350508"
+    },
+    "battle.skill.c3034.s2.name": {
+      "sourceId": "sk_c3034_2u",
+      "textId": "sk_c3034_2u_sknm",
+      "text": "助阵",
+      "sourceIcon": "sk_m0020_l",
+      "displaySha256": "01f832c14cc30b9e31d88714d702c93cdf432404539ee2ace85aa18cf6d03b03"
+    },
+    "battle.skill.c3034.s2.unawakened.description": {
+      "sourceId": "sk_c3034_2",
+      "textId": "sk_c3034_2_de",
+      "text": "替全体我军人员助阵，在2回合内获得<#FFFFFF>速度提升</>。",
+      "displaySha256": "3af51903fc582e6a5b58b36e0e7e1297d1418d4b0f99d64ff5b96b3ce8820e43"
+    },
+    "battle.skill.c3034.s3.description": {
+      "sourceId": "sk_c3034_3",
+      "textId": "sk_c3034_3_de",
+      "text": "使全体我军人员的弱化效果持续时间减少1回合，并引发冲击波攻击全体敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>速度降低</>、<#FFFFFF>束缚</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3034_3.sk_add_rate1",
+          "value": "0.55"
+        }
+      },
+      "displaySha256": "d3caaf0d52f113e8193f05e377525a681c26c7f5785cd15565bed334f6535789"
+    },
+    "battle.skill.c3034.s3.name": {
+      "sourceId": "sk_c3034_3",
+      "textId": "sk_c3034_3_sknm",
+      "text": "闪光斩击",
+      "sourceIcon": "sk_m0006_l",
+      "displaySha256": "e429b34d19df0f77770ea95b8fcf8beb2179b891d6e5781773d1c5ab98d4c60d"
+    },
+    "battle.skill.c3035.s1.description": {
+      "sourceId": "sk_c3035_1u",
+      "textId": "sk_c3035_1u_de",
+      "text": "用长矛上击目标，使自身速攻值提升20%。根据目标的最大生命值等比提升伤害量。",
+      "displaySha256": "bb01cd3a1248245279a61ef14d2842864cb30e7da6bbd6a2eb4bd1f64e3ab9fe"
+    },
+    "battle.skill.c3035.s1.name": {
+      "sourceId": "sk_c3035_1u",
+      "textId": "sk_c3035_1u_sknm",
+      "text": "锋利的一击",
+      "sourceIcon": "sk_m0005_d",
+      "displaySha256": "b2446cf6666462735bac2f7f51ca4aecab1bfbef840d6eb51c0dcef43800277a"
+    },
+    "battle.skill.c3035.s1.unawakened.description": {
+      "sourceId": "sk_c3035_1",
+      "textId": "sk_c3035_1_de",
+      "text": "用长矛上击目标。根据目标的最大生命值等比提升伤害量。",
+      "displaySha256": "110ea0a6b9ac46dbaf0ea3f4e34ef61ba0b88164e8c44e9dbef0405d89da4ea4"
+    },
+    "battle.skill.c3035.s2.description": {
+      "sourceId": "sk_c3035_2",
+      "textId": "sk_c3035_2_de",
+      "text": "效果抗性提升50%。\\n每次攻击时，攻击力提升<#FF9900>{per_s(ps_refer)}%</>。最多可叠加5次。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3035_2.cs_refer",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "1579f6b2409ed118d49e7dd954fecfacadceea3a13964669f29e289b4d5d0235"
+    },
+    "battle.skill.c3035.s2.name": {
+      "sourceId": "sk_c3035_2",
+      "textId": "sk_c3035_2_sknm",
+      "text": "精神武装",
+      "sourceIcon": "pa_m0019_d",
+      "displaySha256": "b46f4b94e8db320449d77b57906fff18a60d5f0a765979528ecb8cd46732d1cf"
+    },
+    "battle.skill.c3035.s3.burn.description": {
+      "sourceId": "sk_c3035_3s",
+      "textId": "sk_c3035_3s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3035.s3.description": {
+      "sourceId": "sk_c3035_3",
+      "textId": "sk_c3035_3_de",
+      "text": "腾空后劈砍攻击目标。根据目标最大生命值等比提升伤害量。",
+      "displaySha256": "5440e2f019cc34f947aca818791ebfa7d80cdc67e3c711c1a79370b795277aae"
+    },
+    "battle.skill.c3035.s3.name": {
+      "sourceId": "sk_c3035_3",
+      "textId": "sk_c3035_3_sknm",
+      "text": "决意",
+      "sourceIcon": "sk_m0006_d",
+      "displaySha256": "3a749d7bae5d88d01245c7927afb3385b57501f0009fe9a8dddf55634a9fdabc"
+    },
     "battle.status.attackdown.description": {
       "sourceId": "stic_att_dn",
       "textId": "stic_att_dn_de",

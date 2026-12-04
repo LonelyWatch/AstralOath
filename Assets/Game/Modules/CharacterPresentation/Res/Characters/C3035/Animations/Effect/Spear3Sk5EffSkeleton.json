@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/spear3_sk5eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/spear3_sk5eff.atlas",
+  "pages": [
+    {
+      "name": "spear3_sk5eff.sct",
+      "address": "characterlab/source/effect/spear3_sk5eff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

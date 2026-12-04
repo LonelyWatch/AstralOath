@@ -1,0 +1,62 @@
+
+spear3_obk_ice.sct
+size: 1216,232
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk2_1_ice
+  rotate: true
+  xy: 664, 2
+  size: 215, 171
+  orig: 215, 171
+  offset: 0, 0
+  index: -1
+obk_sk2_2_ice
+  rotate: true
+  xy: 837, 2
+  size: 195, 172
+  orig: 195, 172
+  offset: 0, 0
+  index: -1
+obk_sk2_3_ice
+  rotate: false
+  xy: 2, 2
+  size: 256, 205
+  orig: 256, 205
+  offset: 0, 0
+  index: -1
+obk_sk2_4_ice
+  rotate: true
+  xy: 260, 2
+  size: 228, 200
+  orig: 228, 200
+  offset: 0, 0
+  index: -1
+obk_sk2_5_ice
+  rotate: true
+  xy: 462, 2
+  size: 222, 200
+  orig: 222, 200
+  offset: 0, 0
+  index: -1
+obk_sk4_1_ice
+  rotate: true
+  xy: 1011, 77
+  size: 63, 203
+  orig: 63, 203
+  offset: 0, 0
+  index: -1
+obk_sk4_2_ice
+  rotate: true
+  xy: 1011, 2
+  size: 73, 192
+  orig: 73, 192
+  offset: 0, 0
+  index: -1
+obk_sk4_3_ice
+  rotate: true
+  xy: 1011, 142
+  size: 71, 119
+  orig: 71, 119
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "axe_sk1eff_b_dark",
+      "z": "-1",
+      "format": "spine"
+    },
+    {
+      "source": "axe_sk1eff_f_dark",
+      "z": "1",
+      "format": "spine"
+    }
+  ]
+}

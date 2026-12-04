@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3035
+  m_EditorClassIdentifier:
+  heroId: c3035
+  label: "萝里娜"
+  skin: default
+  model:
+    source: characterlab/source/model/spear_dark.scsp
+    document: {fileID: 4900000, guid: 78c877c29498c2c40a7c1de7b0ab877e, type: 3}
+    atlas: {fileID: 4900000, guid: b186cefc80c408c46b2e222c7e0e7646, type: 3}
+    pageNames:
+    - spear_dark.sct
+    pages:
+    - {fileID: 2800000, guid: 4bcdebc20865f104290e241b0b59782d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e29cd448ee2814d4484e89250b8ab2a0, type: 3}
+  - {fileID: 4900000, guid: 71a130ccb52b4a74f9f8f5f52012dad1, type: 3}
+  skillAssets:
+  - source: camera/spear3_sk2cm.scsp
+    document: {fileID: 4900000, guid: ecb388bebd775a44c98c8db7651fb156, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spear3_sk4cm.scsp
+    document: {fileID: 4900000, guid: 08a646e79a26ae84d8f2d8aedf601ba9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cast_fire_01_pati.particle
+    document: {fileID: 4900000, guid: 2b559e8e504abff4aa78461e5c932ce1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.cfx
+    document: {fileID: 4900000, guid: e4f46311266d0a341b0cdef8248ac031, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.scsp
+    document: {fileID: 4900000, guid: b49dad2626d71de418e31e29cdc11258, type: 3}
+    atlas: {fileID: 4900000, guid: c66bdd84d9da7e7428f786d42da93642, type: 3}
+    pageNames:
+    - charge_03.sct
+    pages:
+    - {fileID: 2800000, guid: 6eb374cadfbcf8446941d298d3fc8184, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_sk4eff_dark.scsp
+    document: {fileID: 4900000, guid: 968d2bc39e3d9be458f877b5b7b8a431, type: 3}
+    atlas: {fileID: 4900000, guid: 7c6506fa7f39b324396bc95bf4ba2257, type: 3}
+    pageNames:
+    - spear3_obk_dark.sct
+    pages:
+    - {fileID: 2800000, guid: 0ede52752dbe9c34b8d93f750b777957, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_sk5eff.scsp
+    document: {fileID: 4900000, guid: b9cf7c0411272e4479010161877dba4d, type: 3}
+    atlas: {fileID: 4900000, guid: 3f38aee404cf32c4eb45e790e7376a3c, type: 3}
+    pageNames:
+    - spear3_sk5eff.sct
+    pages:
+    - {fileID: 2800000, guid: 89f69e6ab4bc59747bc567a3cc16d9df, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_sk5obk_dark.scsp
+    document: {fileID: 4900000, guid: 6dcd51c394fbea446b7b603d967f2f39, type: 3}
+    atlas: {fileID: 4900000, guid: d67233703d7f4b946bb45e1bf6434d4a, type: 3}
+    pageNames:
+    - spear3_obk_dark.sct
+    pages:
+    - {fileID: 2800000, guid: 0ede52752dbe9c34b8d93f750b777957, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_skill_04_dark.cfx
+    document: {fileID: 4900000, guid: 3a3a568190a6fe54eb4aa69f755afae0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_skill_05.cfx
+    document: {fileID: 4900000, guid: 06d0dddd157c4d544a4a4d880631f856, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_skill_05_02.cfx
+    document: {fileID: 4900000, guid: 6a36123bf937ea2429dbf703b6fda3f8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_skill_05_03.cfx
+    document: {fileID: 4900000, guid: e687c9ce616e41944a03921fc7a0c0b2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_skill_05_dark.cfx
+    document: {fileID: 4900000, guid: 1bfac0f5092598b47bbede6131db5941, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 3b2d5e1d3ce051fd9d16be0c0da7998b, type: 3}
+  - {fileID: 21300000, guid: 92600f9bb7e552ef9707afb242624ba4, type: 3}
+  - {fileID: 21300000, guid: 3d295e36be9456e28612cf1a143f8655, type: 3}
+  - {fileID: 21300000, guid: 35c2b0bdb27250fe84136716afc3ef39, type: 3}
+  - {fileID: 21300000, guid: a6e8b17ebcae5a15955bf121cc35eb5d, type: 3}

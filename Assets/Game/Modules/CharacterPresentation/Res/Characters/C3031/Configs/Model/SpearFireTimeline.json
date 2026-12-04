@@ -1,0 +1,23 @@
+{
+  "timeline": {
+    "default": {
+      "skill2": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spear3_skill_06_fire",
+              "scale": 1.0,
+              "locationBone": "root"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

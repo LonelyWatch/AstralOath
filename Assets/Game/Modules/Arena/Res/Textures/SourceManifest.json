@@ -4345,6 +4345,166 @@
           "loop"
         ]
       }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3021L.png",
+      "sources": [
+        {
+          "source": "face/c3021_l.png",
+          "sha256": "1d7e8df6ee4412f99bb8cf803672d84f80e36d700698d9bf8b40818dca7aeb47"
+        }
+      ],
+      "outputSha256": "1d7e8df6ee4412f99bb8cf803672d84f80e36d700698d9bf8b40818dca7aeb47",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3022L.png",
+      "sources": [
+        {
+          "source": "face/c3022_l.png",
+          "sha256": "9d2c37f3b9aac4d6cf0956222902a155885336a47bc4edbb536f1d6c6d0f350d"
+        }
+      ],
+      "outputSha256": "9d2c37f3b9aac4d6cf0956222902a155885336a47bc4edbb536f1d6c6d0f350d",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 204,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3023L.png",
+      "sources": [
+        {
+          "source": "face/c3023_l.png",
+          "sha256": "9975cca423e88ace8e956348aa8828e396a6e81860e7f5ae10402e7131515eed"
+        }
+      ],
+      "outputSha256": "9975cca423e88ace8e956348aa8828e396a6e81860e7f5ae10402e7131515eed",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3024L.png",
+      "sources": [
+        {
+          "source": "face/c3024_l.png",
+          "sha256": "2dccde2cd921da74978319bd59ff6a8bb41f8886956ab70198811a835fda9dac"
+        }
+      ],
+      "outputSha256": "2dccde2cd921da74978319bd59ff6a8bb41f8886956ab70198811a835fda9dac",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3025L.png",
+      "sources": [
+        {
+          "source": "face/c3025_l.png",
+          "sha256": "1fd807d5043508db234ec55e5e2c8f8a13245684213e39ca5bf6e9bf6de8cb69"
+        }
+      ],
+      "outputSha256": "1fd807d5043508db234ec55e5e2c8f8a13245684213e39ca5bf6e9bf6de8cb69",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3031L.png",
+      "sources": [
+        {
+          "source": "face/c3031_l.png",
+          "sha256": "39ebc23e69e494e89db97fa9b81d1f4b08d84225d629a4244380731db17b65dd"
+        }
+      ],
+      "outputSha256": "39ebc23e69e494e89db97fa9b81d1f4b08d84225d629a4244380731db17b65dd",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3032L.png",
+      "sources": [
+        {
+          "source": "face/c3032_l.png",
+          "sha256": "8dba67cf7cf73cdc10c993cf5a3cd6df736bd591efcf0ef3f2f5928247b4e534"
+        }
+      ],
+      "outputSha256": "8dba67cf7cf73cdc10c993cf5a3cd6df736bd591efcf0ef3f2f5928247b4e534",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3033L.png",
+      "sources": [
+        {
+          "source": "face/c3033_l.png",
+          "sha256": "46d5ae0f2e508a33581c4c7b16399f479f9803a566bc181d7d3426f49d6b8974"
+        }
+      ],
+      "outputSha256": "46d5ae0f2e508a33581c4c7b16399f479f9803a566bc181d7d3426f49d6b8974",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 190,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3034L.png",
+      "sources": [
+        {
+          "source": "face/c3034_l.png",
+          "sha256": "54b58690a6b785b6374d6e73abf8bac7707a3d173dda77cdd2da5155f1b58270"
+        }
+      ],
+      "outputSha256": "54b58690a6b785b6374d6e73abf8bac7707a3d173dda77cdd2da5155f1b58270",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3035L.png",
+      "sources": [
+        {
+          "source": "face/c3035_l.png",
+          "sha256": "eee30ee5a626f04009358b680d4481a6c81757847e4b20eff2729a8a4e3e3f2e"
+        }
+      ],
+      "outputSha256": "eee30ee5a626f04009358b680d4481a6c81757847e4b20eff2729a8a4e3e3f2e",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
     }
   ],
   "sourceLayouts": [

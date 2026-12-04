@@ -99,3 +99,13 @@
 ,c3013,character.doublesword_wind.name,wind,thief,leo,thief_leo_3,3,60,6,6,standard,1081,4572,494,111,2300,15000,0,0,none,0,0,0,0,0
 ,c3014,character.doublesword_light.name,light,thief,pisces,thief_pisces_3_81,3,60,6,6,standard,885,4410,501,120,2700,15000,1800,0,none,0,0,0,0,0
 ,c3015,character.doublesword_dark.name,dark,thief,scorpio,thief_scorpio_3,3,60,6,6,standard,1039,5517,452,108,2300,15000,0,0,none,0,0,0,0,0
+,c3021,character.axe_fire.name,fire,warrior,aries,warrior_aries_3,3,60,6,6,standard,839,5517,591,100,1500,15000,0,0,none,0,0,0,0,0
+,c3022,character.axe_ice.name,ice,warrior,scorpio,warrior_scorpio_3,3,60,6,6,standard,1019,5738,571,98,1500,15000,0,0,none,0,0,0,0,0
+,c3023,character.axe_wind.name,wind,warrior,sagittarius,warrior_sagittarius_3,3,60,6,6,standard,1000,4895,518,114,2700,15000,0,0,none,0,0,0,0,0
+,c3024,character.axe_light.name,light,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
+,c3025,character.axe_dark.name,dark,warrior,leo,warrior_leo_3,3,60,6,6,standard,1144,4895,543,101,2300,15000,0,0,none,0,0,0,0,0
+,c3031,character.spear_fire.name,fire,warrior,scorpio,warrior_scorpio_3,3,60,6,6,standard,1019,5738,571,98,1500,15000,0,0,none,0,0,0,0,0
+,c3032,character.spear_ice.name,ice,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
+,c3033,character.spear_wind.name,wind,warrior,sagittarius,warrior_sagittarius_3,3,60,6,6,standard,1000,4895,518,114,2700,15000,0,0,none,0,0,0,0,0
+,c3034,character.spear_light.name,light,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
+,c3035,character.spear_dark.name,dark,warrior,leo,warrior_leo_3,3,60,6,6,standard,1144,4895,543,101,2300,15000,0,0,none,0,0,0,0,0

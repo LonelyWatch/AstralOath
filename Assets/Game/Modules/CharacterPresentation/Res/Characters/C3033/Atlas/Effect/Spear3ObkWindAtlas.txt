@@ -1,0 +1,76 @@
+
+spear3_obk_wind.sct
+size: 1748,250
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk2_1_wind
+  rotate: true
+  xy: 238, 2
+  size: 241, 193
+  orig: 241, 193
+  offset: 0, 0
+  index: -1
+obk_sk2_2_wind
+  rotate: true
+  xy: 1116, 2
+  size: 218, 193
+  orig: 218, 193
+  offset: 0, 0
+  index: -1
+obk_sk2_3_wind
+  rotate: false
+  xy: 1403, 2
+  size: 256, 205
+  orig: 256, 205
+  offset: 0, 0
+  index: -1
+obk_sk2_4_wind
+  rotate: true
+  xy: 433, 2
+  size: 228, 202
+  orig: 228, 202
+  offset: 0, 0
+  index: -1
+obk_sk2_5_wind
+  rotate: true
+  xy: 840, 2
+  size: 222, 200
+  orig: 222, 200
+  offset: 0, 0
+  index: -1
+obk_sk4_1_wind
+  rotate: false
+  xy: 1042, 2
+  size: 72, 220
+  orig: 72, 220
+  offset: 0, 0
+  index: -1
+obk_sk4_2_wind
+  rotate: false
+  xy: 1311, 2
+  size: 90, 216
+  orig: 90, 216
+  offset: 0, 0
+  index: -1
+obk_sk4_3_wind
+  rotate: false
+  xy: 1661, 2
+  size: 85, 128
+  orig: 85, 128
+  offset: 0, 0
+  index: -1
+obk_sk5_1_wind
+  rotate: true
+  xy: 2, 2
+  size: 246, 234
+  orig: 246, 234
+  offset: 0, 0
+  index: -1
+obk_sk5_2_wind
+  rotate: false
+  xy: 637, 2
+  size: 201, 227
+  orig: 201, 227
+  offset: 0, 0
+  index: -1

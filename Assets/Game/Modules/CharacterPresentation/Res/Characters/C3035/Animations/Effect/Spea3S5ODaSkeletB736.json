@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/spear3_sk5obk_dark.scsp/json",
+  "atlasAddress": "characterlab/source/effect/spear3_sk5obk_dark.atlas",
+  "pages": [
+    {
+      "name": "spear3_obk_dark.sct",
+      "address": "characterlab/source/effect/spear3_obk_dark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

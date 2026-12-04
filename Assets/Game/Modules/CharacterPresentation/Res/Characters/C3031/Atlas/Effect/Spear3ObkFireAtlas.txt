@@ -1,0 +1,34 @@
+
+spear3_obk_fire.sct
+size: 435,458
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk2_1_fire
+  rotate: true
+  xy: 250, 2
+  size: 242, 183
+  orig: 242, 183
+  offset: 0, 0
+  index: -1
+obk_sk2_2_fire
+  rotate: true
+  xy: 2, 238
+  size: 218, 193
+  orig: 218, 193
+  offset: 0, 0
+  index: -1
+obk_sk5_1_fire
+  rotate: false
+  xy: 2, 2
+  size: 246, 234
+  orig: 246, 234
+  offset: 0, 0
+  index: -1
+obk_sk5_2_fire
+  rotate: true
+  xy: 197, 246
+  size: 201, 229
+  orig: 201, 229
+  offset: 0, 0
+  index: -1

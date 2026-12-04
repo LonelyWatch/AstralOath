@@ -13203,6 +13203,1046 @@
     {
       "key": "character.voice.voc_c3015_win_1",
       "zhCn": "voc_c3015_win_1"
+    },
+    {
+      "key": "character.axe_fire.name",
+      "zhCn": "黛莉亚"
+    },
+    {
+      "key": "character.axe_fire.skill1",
+      "zhCn": "恶魔砍击"
+    },
+    {
+      "key": "character.axe_fire.skill3",
+      "zhCn": "灵魂斩击"
+    },
+    {
+      "key": "character.axe_ice.name",
+      "zhCn": "艾诺特"
+    },
+    {
+      "key": "character.axe_ice.skill1",
+      "zhCn": "破碎"
+    },
+    {
+      "key": "character.axe_ice.skill2",
+      "zhCn": "罪孽宣判"
+    },
+    {
+      "key": "character.axe_ice.skill3",
+      "zhCn": "准备审判"
+    },
+    {
+      "key": "character.axe_wind.name",
+      "zhCn": "赫尔嘉"
+    },
+    {
+      "key": "character.axe_wind.skill1",
+      "zhCn": "防具斩击"
+    },
+    {
+      "key": "character.axe_wind.skill2",
+      "zhCn": "连锁攻击"
+    },
+    {
+      "key": "character.axe_wind.skill3",
+      "zhCn": "胜利的呼喊"
+    },
+    {
+      "key": "character.axe_light.name",
+      "zhCn": "坤特"
+    },
+    {
+      "key": "character.axe_light.skill1",
+      "zhCn": "毅力一击"
+    },
+    {
+      "key": "character.axe_light.skill3",
+      "zhCn": "坚韧一击"
+    },
+    {
+      "key": "character.axe_dark.name",
+      "zhCn": "伊利欧斯教斧兵"
+    },
+    {
+      "key": "character.axe_dark.skill1",
+      "zhCn": "分离"
+    },
+    {
+      "key": "character.axe_dark.skill2",
+      "zhCn": "连锁攻击"
+    },
+    {
+      "key": "character.axe_dark.skill3",
+      "zhCn": "瘟疫一击"
+    },
+    {
+      "key": "character.spear_fire.name",
+      "zhCn": "亚洁理亚"
+    },
+    {
+      "key": "character.spear_fire.skill1",
+      "zhCn": "坚毅的攻击"
+    },
+    {
+      "key": "character.spear_fire.skill2",
+      "zhCn": "挑战的一击"
+    },
+    {
+      "key": "character.spear_fire.skill3",
+      "zhCn": "横扫千军"
+    },
+    {
+      "key": "character.spear_ice.name",
+      "zhCn": "塔拉诺尔禁卫队员"
+    },
+    {
+      "key": "character.spear_ice.skill1",
+      "zhCn": "近卫兵矛术"
+    },
+    {
+      "key": "character.spear_ice.skill3",
+      "zhCn": "穿透"
+    },
+    {
+      "key": "character.spear_wind.name",
+      "zhCn": "穆卡察"
+    },
+    {
+      "key": "character.spear_wind.skill1",
+      "zhCn": "古代矛术"
+    },
+    {
+      "key": "character.spear_wind.skill3",
+      "zhCn": "觉醒一击"
+    },
+    {
+      "key": "character.spear_light.name",
+      "zhCn": "里科黎司"
+    },
+    {
+      "key": "character.spear_light.skill1",
+      "zhCn": "快速刺击"
+    },
+    {
+      "key": "character.spear_light.skill2",
+      "zhCn": "助阵"
+    },
+    {
+      "key": "character.spear_light.skill3",
+      "zhCn": "闪光斩击"
+    },
+    {
+      "key": "character.spear_dark.name",
+      "zhCn": "萝里娜"
+    },
+    {
+      "key": "character.spear_dark.skill1",
+      "zhCn": "锋利的一击"
+    },
+    {
+      "key": "character.spear_dark.skill3",
+      "zhCn": "决意"
+    },
+    {
+      "key": "character.spear_ice.passive_source",
+      "zhCn": "近卫兵的蓄力"
+    },
+    {
+      "key": "character.voice.voc_c3021_answer_1",
+      "zhCn": "voc_c3021_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_answer_3",
+      "zhCn": "voc_c3021_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c3021_call_1",
+      "zhCn": "voc_c3021_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_call_2",
+      "zhCn": "voc_c3021_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_dead_1",
+      "zhCn": "voc_c3021_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_dead_2",
+      "zhCn": "voc_c3021_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_dead_3",
+      "zhCn": "voc_c3021_dead_3"
+    },
+    {
+      "key": "character.voice.voc_c3021_defeat",
+      "zhCn": "voc_c3021_defeat"
+    },
+    {
+      "key": "character.voice.voc_c3021_dmg_1",
+      "zhCn": "voc_c3021_dmg_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_dmg_2",
+      "zhCn": "voc_c3021_dmg_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_dmg_3",
+      "zhCn": "voc_c3021_dmg_3"
+    },
+    {
+      "key": "character.voice.voc_c3021_get",
+      "zhCn": "voc_c3021_get"
+    },
+    {
+      "key": "character.voice.voc_c3021_idle_1",
+      "zhCn": "voc_c3021_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_idle_2",
+      "zhCn": "voc_c3021_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_lv_1",
+      "zhCn": "voc_c3021_lv_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_sk1_1",
+      "zhCn": "voc_c3021_sk1_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_sk1_2",
+      "zhCn": "voc_c3021_sk1_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_sk1_3",
+      "zhCn": "voc_c3021_sk1_3"
+    },
+    {
+      "key": "character.voice.voc_c3021_sk3_1",
+      "zhCn": "voc_c3021_sk3_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_sk3_2",
+      "zhCn": "voc_c3021_sk3_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_utterance_1",
+      "zhCn": "voc_c3021_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3021_utterance_2",
+      "zhCn": "voc_c3021_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3021_win_1",
+      "zhCn": "voc_c3021_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_answer_1",
+      "zhCn": "voc_c3022_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_answer_2",
+      "zhCn": "voc_c3022_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_attacked_1",
+      "zhCn": "voc_c3022_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_attacked_2",
+      "zhCn": "voc_c3022_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_call_1",
+      "zhCn": "voc_c3022_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_call_2",
+      "zhCn": "voc_c3022_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_dead_1",
+      "zhCn": "voc_c3022_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_dead_2",
+      "zhCn": "voc_c3022_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_get_1",
+      "zhCn": "voc_c3022_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_idle_1",
+      "zhCn": "voc_c3022_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_idle_2",
+      "zhCn": "voc_c3022_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_lose_1",
+      "zhCn": "voc_c3022_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_lvup_1",
+      "zhCn": "voc_c3022_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_skill1_1",
+      "zhCn": "voc_c3022_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_skill1_2",
+      "zhCn": "voc_c3022_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_skill1_3",
+      "zhCn": "voc_c3022_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3022_skill2_1",
+      "zhCn": "voc_c3022_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_skill2_2",
+      "zhCn": "voc_c3022_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_skill3_1",
+      "zhCn": "voc_c3022_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_utterance_1",
+      "zhCn": "voc_c3022_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3022_utterance_2",
+      "zhCn": "voc_c3022_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3022_win_1",
+      "zhCn": "voc_c3022_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_answer_1",
+      "zhCn": "voc_c3023_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_answer_2",
+      "zhCn": "voc_c3023_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_call_1",
+      "zhCn": "voc_c3023_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_call_2",
+      "zhCn": "voc_c3023_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_dead_1",
+      "zhCn": "voc_c3023_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_dead_2",
+      "zhCn": "voc_c3023_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_defeat",
+      "zhCn": "voc_c3023_defeat"
+    },
+    {
+      "key": "character.voice.voc_c3023_dmg_1",
+      "zhCn": "voc_c3023_dmg_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_dmg_2",
+      "zhCn": "voc_c3023_dmg_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_dmg_3",
+      "zhCn": "voc_c3023_dmg_3"
+    },
+    {
+      "key": "character.voice.voc_c3023_get_1",
+      "zhCn": "voc_c3023_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_idle_1",
+      "zhCn": "voc_c3023_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_idle_2",
+      "zhCn": "voc_c3023_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_lv_1",
+      "zhCn": "voc_c3023_lv_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk1_1",
+      "zhCn": "voc_c3023_sk1_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk1_2",
+      "zhCn": "voc_c3023_sk1_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk1_3",
+      "zhCn": "voc_c3023_sk1_3"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk2_1",
+      "zhCn": "voc_c3023_sk2_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk2_2",
+      "zhCn": "voc_c3023_sk2_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk3_1",
+      "zhCn": "voc_c3023_sk3_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_sk3_2",
+      "zhCn": "voc_c3023_sk3_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_utterance_1",
+      "zhCn": "voc_c3023_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3023_utterance_2",
+      "zhCn": "voc_c3023_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3023_win_1",
+      "zhCn": "voc_c3023_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_answer_1",
+      "zhCn": "voc_c3024_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_answer_2",
+      "zhCn": "voc_c3024_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_call_1",
+      "zhCn": "voc_c3024_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_call_2",
+      "zhCn": "voc_c3024_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_dead_1",
+      "zhCn": "voc_c3024_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_dead_2",
+      "zhCn": "voc_c3024_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_defeat",
+      "zhCn": "voc_c3024_defeat"
+    },
+    {
+      "key": "character.voice.voc_c3024_dmg_1",
+      "zhCn": "voc_c3024_dmg_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_dmg_2",
+      "zhCn": "voc_c3024_dmg_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_dmg_3",
+      "zhCn": "voc_c3024_dmg_3"
+    },
+    {
+      "key": "character.voice.voc_c3024_get",
+      "zhCn": "voc_c3024_get"
+    },
+    {
+      "key": "character.voice.voc_c3024_idle_1",
+      "zhCn": "voc_c3024_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_idle_2",
+      "zhCn": "voc_c3024_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_idle_3",
+      "zhCn": "voc_c3024_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c3024_lv_1",
+      "zhCn": "voc_c3024_lv_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_sk1_1",
+      "zhCn": "voc_c3024_sk1_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_sk1_2",
+      "zhCn": "voc_c3024_sk1_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_sk1_3",
+      "zhCn": "voc_c3024_sk1_3"
+    },
+    {
+      "key": "character.voice.voc_c3024_sk3_1",
+      "zhCn": "voc_c3024_sk3_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_sk3_2",
+      "zhCn": "voc_c3024_sk3_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_utterance_1",
+      "zhCn": "voc_c3024_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3024_utterance_2",
+      "zhCn": "voc_c3024_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3024_win_1",
+      "zhCn": "voc_c3024_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_answer_1",
+      "zhCn": "voc_c3025_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_answer_2",
+      "zhCn": "voc_c3025_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_attacked_1",
+      "zhCn": "voc_c3025_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_attacked_2",
+      "zhCn": "voc_c3025_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_call_1",
+      "zhCn": "voc_c3025_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_call_2",
+      "zhCn": "voc_c3025_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_dead_1",
+      "zhCn": "voc_c3025_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_dead_2",
+      "zhCn": "voc_c3025_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_get_1",
+      "zhCn": "voc_c3025_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_idle_1",
+      "zhCn": "voc_c3025_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_lose_1",
+      "zhCn": "voc_c3025_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_lvup_1",
+      "zhCn": "voc_c3025_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_skill1_1",
+      "zhCn": "voc_c3025_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_skill1_2",
+      "zhCn": "voc_c3025_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_skill1_3",
+      "zhCn": "voc_c3025_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3025_skill2_1",
+      "zhCn": "voc_c3025_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_skill3_1",
+      "zhCn": "voc_c3025_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_skill3_2",
+      "zhCn": "voc_c3025_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_utterance_1",
+      "zhCn": "voc_c3025_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3025_utterance_2",
+      "zhCn": "voc_c3025_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3025_win_1",
+      "zhCn": "voc_c3025_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_answer_1",
+      "zhCn": "voc_c3031_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_answer_2",
+      "zhCn": "voc_c3031_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_call_1",
+      "zhCn": "voc_c3031_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_call_2",
+      "zhCn": "voc_c3031_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_dead_1",
+      "zhCn": "voc_c3031_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_dead_2",
+      "zhCn": "voc_c3031_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_defeat",
+      "zhCn": "voc_c3031_defeat"
+    },
+    {
+      "key": "character.voice.voc_c3031_dmg_1",
+      "zhCn": "voc_c3031_dmg_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_dmg_2",
+      "zhCn": "voc_c3031_dmg_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_get_1",
+      "zhCn": "voc_c3031_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_idle_1",
+      "zhCn": "voc_c3031_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_idle_2",
+      "zhCn": "voc_c3031_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_lv_1",
+      "zhCn": "voc_c3031_lv_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk1_1",
+      "zhCn": "voc_c3031_sk1_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk1_2",
+      "zhCn": "voc_c3031_sk1_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk1_3",
+      "zhCn": "voc_c3031_sk1_3"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk2_1",
+      "zhCn": "voc_c3031_sk2_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk2_2",
+      "zhCn": "voc_c3031_sk2_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk3_1",
+      "zhCn": "voc_c3031_sk3_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_sk3_2",
+      "zhCn": "voc_c3031_sk3_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_utterance_1",
+      "zhCn": "voc_c3031_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3031_utterance_2",
+      "zhCn": "voc_c3031_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3031_win_1",
+      "zhCn": "voc_c3031_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_answer_1",
+      "zhCn": "voc_c3032_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_attacked_1",
+      "zhCn": "voc_c3032_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_attacked_2",
+      "zhCn": "voc_c3032_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3032_attacked_3",
+      "zhCn": "voc_c3032_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3032_call_1",
+      "zhCn": "voc_c3032_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_dead_1",
+      "zhCn": "voc_c3032_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_dead_2",
+      "zhCn": "voc_c3032_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3032_get_1",
+      "zhCn": "voc_c3032_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_idle_1",
+      "zhCn": "voc_c3032_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_idle_2",
+      "zhCn": "voc_c3032_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3032_lose_1",
+      "zhCn": "voc_c3032_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_lvup_1",
+      "zhCn": "voc_c3032_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_skill1_1",
+      "zhCn": "voc_c3032_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_skill1_2",
+      "zhCn": "voc_c3032_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3032_skill1_3",
+      "zhCn": "voc_c3032_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3032_skill3_1",
+      "zhCn": "voc_c3032_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_skill3_2",
+      "zhCn": "voc_c3032_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3032_skill3_3",
+      "zhCn": "voc_c3032_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3032_utterance_1",
+      "zhCn": "voc_c3032_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3032_utterance_2",
+      "zhCn": "voc_c3032_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3032_win_1",
+      "zhCn": "voc_c3032_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_answer_1",
+      "zhCn": "voc_c3033_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_answer_2",
+      "zhCn": "voc_c3033_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_attacked_1",
+      "zhCn": "voc_c3033_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_attacked_2",
+      "zhCn": "voc_c3033_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_call_1",
+      "zhCn": "voc_c3033_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_call_2",
+      "zhCn": "voc_c3033_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_dead_1",
+      "zhCn": "voc_c3033_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_dead_2",
+      "zhCn": "voc_c3033_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_get_1",
+      "zhCn": "voc_c3033_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_idle_1",
+      "zhCn": "voc_c3033_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_idle_2",
+      "zhCn": "voc_c3033_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_lose_1",
+      "zhCn": "voc_c3033_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_lvup_1",
+      "zhCn": "voc_c3033_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_skill1_1",
+      "zhCn": "voc_c3033_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_skill1_2",
+      "zhCn": "voc_c3033_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_skill1_3",
+      "zhCn": "voc_c3033_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3033_skill3_1",
+      "zhCn": "voc_c3033_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_skill3_2",
+      "zhCn": "voc_c3033_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_skill3_3",
+      "zhCn": "voc_c3033_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3033_utterance_1",
+      "zhCn": "voc_c3033_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3033_utterance_2",
+      "zhCn": "voc_c3033_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3033_win_1",
+      "zhCn": "voc_c3033_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_answer_1",
+      "zhCn": "voc_c3034_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_answer_2",
+      "zhCn": "voc_c3034_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_attacked_1",
+      "zhCn": "voc_c3034_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_attacked_2",
+      "zhCn": "voc_c3034_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_attacked_3",
+      "zhCn": "voc_c3034_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3034_call_1",
+      "zhCn": "voc_c3034_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_call_2",
+      "zhCn": "voc_c3034_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_dead_1",
+      "zhCn": "voc_c3034_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_dead_2",
+      "zhCn": "voc_c3034_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_get_1",
+      "zhCn": "voc_c3034_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_idle_1",
+      "zhCn": "voc_c3034_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_idle_2",
+      "zhCn": "voc_c3034_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_lose_1",
+      "zhCn": "voc_c3034_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_lvup_1",
+      "zhCn": "voc_c3034_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill1_1",
+      "zhCn": "voc_c3034_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill1_2",
+      "zhCn": "voc_c3034_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill1_3",
+      "zhCn": "voc_c3034_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill1_4",
+      "zhCn": "voc_c3034_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill2_1",
+      "zhCn": "voc_c3034_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill2_2",
+      "zhCn": "voc_c3034_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill3_1",
+      "zhCn": "voc_c3034_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_skill3_2",
+      "zhCn": "voc_c3034_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_utterance_1",
+      "zhCn": "voc_c3034_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3034_utterance_2",
+      "zhCn": "voc_c3034_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3034_win_1",
+      "zhCn": "voc_c3034_win_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_answer_1",
+      "zhCn": "voc_c3035_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_answer_2",
+      "zhCn": "voc_c3035_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_attacked_1",
+      "zhCn": "voc_c3035_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_attacked_2",
+      "zhCn": "voc_c3035_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_attacked_3",
+      "zhCn": "voc_c3035_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3035_call_1",
+      "zhCn": "voc_c3035_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_call_2",
+      "zhCn": "voc_c3035_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_dead_1",
+      "zhCn": "voc_c3035_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_dead_2",
+      "zhCn": "voc_c3035_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_get_1",
+      "zhCn": "voc_c3035_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_idle_1",
+      "zhCn": "voc_c3035_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_idle_2",
+      "zhCn": "voc_c3035_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_lose_1",
+      "zhCn": "voc_c3035_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_lvup_1",
+      "zhCn": "voc_c3035_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_skill1_1",
+      "zhCn": "voc_c3035_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_skill1_2",
+      "zhCn": "voc_c3035_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_skill3_1",
+      "zhCn": "voc_c3035_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_utterance_1",
+      "zhCn": "voc_c3035_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3035_utterance_2",
+      "zhCn": "voc_c3035_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3035_win_1",
+      "zhCn": "voc_c3035_win_1"
     }
   ]
 }

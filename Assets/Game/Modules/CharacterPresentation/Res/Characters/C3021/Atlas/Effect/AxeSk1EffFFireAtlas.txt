@@ -1,0 +1,13 @@
+
+axe_sk1eff_f_fire.sct
+size: 50,38
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk1_1f
+  rotate: false
+  xy: 2, 2
+  size: 46, 34
+  orig: 46, 34
+  offset: 0, 0
+  index: -1

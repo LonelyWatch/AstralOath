@@ -2960,6 +2960,282 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: 1307003b1f5bfca4392963dbcbecfcf3, type: 3}
     PortraitPage: {fileID: 2800000, guid: 0f724d0b4e065144883748ec81ca82ea, type: 3}
     ModelPage: {fileID: 2800000, guid: 84837a698ff1b484facb9aaecbbdad3f, type: 3}
+  - Id: c3021
+    Name: "\u9EDB\u8389\u4E9A"
+    Element: fire
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 839
+    Defense: 591
+    Health: 5517
+    Speed: 100
+    FilterEffects:
+    - status_HitChanceDown
+    - effect_raise
+    Face: {fileID: 21300000, guid: 0c4df32cf09c541796ffb11700331095, type: 3}
+    Card: {fileID: 21300000, guid: f026ca9b0e56551bbd533931bb6737af, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: f751a3216b2e60c4cb3a8bc6eddaf59d, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: d0084a1509f33854f9e20350ae854d2e, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: db05dd48c51b20942a0f91613babed64, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: d68064a60f4bf124bb66596c95d0a0f2, type: 3}
+    PortraitPage: {fileID: 2800000, guid: cb7b77b9e05670e40b064b1949705846, type: 3}
+    ModelPage: {fileID: 2800000, guid: 0cf6f39ea96d55143bb827164487df38, type: 3}
+  - Id: c3022
+    Name: "\u827E\u8BFA\u7279"
+    Element: ice
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1019
+    Defense: 571
+    Health: 5738
+    Speed: 98
+    FilterEffects:
+    - status_Bleed
+    - status_DefenseDown
+    - status_Unbuffable
+    - status_AttackUp
+    - status_CriticalChanceUp
+    - effect_raise
+    Face: {fileID: 21300000, guid: 9d161b5a0ba253c48687e5446e6952c4, type: 3}
+    Card: {fileID: 21300000, guid: dabfeb1e2b185b8e8d5b7b26a55eac90, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 8413e8cab58c90043ac647b552d56fac, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 7624f634bd7dd9c4db6ae322a6098cbe, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: ad2b663a1fa582944993bde835d2ca3c, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 0c8b20bc1e4be7c4dbd5cf782d4ab6f6, type: 3}
+    PortraitPage: {fileID: 2800000, guid: c2527320de555744abd53e5b0880f609, type: 3}
+    ModelPage: {fileID: 2800000, guid: 5f3589aa53919d5438cf1ce6349d325d, type: 3}
+  - Id: c3023
+    Name: "\u8D6B\u5C14\u5609"
+    Element: wind
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1000
+    Defense: 518
+    Health: 4895
+    Speed: 114
+    FilterEffects:
+    - status_DefenseDown
+    - status_AttackUp
+    - effect_raise
+    Face: {fileID: 21300000, guid: 98709a0f6a9155c1a8c90d21bd2b3ae3, type: 3}
+    Card: {fileID: 21300000, guid: 1c1a3d91e76a5a659754866db7105059, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 2077d7719694f574f86f64b2d9b50da5, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: f8879e7b420aa4d4dbf4d297b0663c66, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: be31a6445838ff64d9b1c097a1601adb, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 31c960b5ca28a4e41b9512a37d2ad5f8, type: 3}
+    PortraitPage: {fileID: 2800000, guid: a8975fa314d17eb4da81b3abe881328a, type: 3}
+    ModelPage: {fileID: 2800000, guid: a8f5fd4698e074548a4b050414185fe9, type: 3}
+  - Id: c3024
+    Name: "\u5764\u7279"
+    Element: light
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 951
+    Defense: 583
+    Health: 5517
+    Speed: 104
+    FilterEffects:
+    - status_Bleed
+    - status_Stun
+    - status_DefenseDown
+    Face: {fileID: 21300000, guid: d01219aa59285550869a213822521239, type: 3}
+    Card: {fileID: 21300000, guid: f9c05c0c4c3d5a71b9eafdfefc56c19c, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 59bf2e5311d2c504bb3d449de14889c1, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 4a63cdc4968328c4a9922e0392c6880d, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 6d7941d54e867d049a104be5d1635736, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 789297cc1cb5d6b4a94f03d7aa8d953d, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 2ded3de4f498b974aa3aea5460536b22, type: 3}
+    ModelPage: {fileID: 2800000, guid: 56e9710dd983b9045ae9d2ae5e4be4bf, type: 3}
+  - Id: c3025
+    Name: "\u4F0A\u5229\u6B27\u65AF\u6559\u65A7\u5175"
+    Element: dark
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1144
+    Defense: 543
+    Health: 4895
+    Speed: 101
+    FilterEffects:
+    - effect_injury
+    - effect_heal
+    - effect_dispel
+    - effect_reduce_cd
+    Face: {fileID: 21300000, guid: 45f01515234456389f10fc490382c0e9, type: 3}
+    Card: {fileID: 21300000, guid: 293e8e0b5e405795b0f4cf424b00dea5, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 4e73d27e0500a54468ecf3314fb4759a, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: aa786e9857b7b5c4db66c1ebc543d426, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 74042b861ad83ef4c9e3b5be9a4d8fc2, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 5e3f23c791e7e8141b97151d422b258b, type: 3}
+    PortraitPage: {fileID: 2800000, guid: dcc464d412f14694ba01421bff5d2d6b, type: 3}
+    ModelPage: {fileID: 2800000, guid: cea172f10b0014441a0bcf276370edd8, type: 3}
+  - Id: c3031
+    Name: "\u4E9A\u6D01\u7406\u4E9A"
+    Element: fire
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1019
+    Defense: 571
+    Health: 5738
+    Speed: 98
+    FilterEffects:
+    - effect_heal
+    - status_Provoke
+    - status_Unhealable
+    - status_SpeedDown
+    - status_DefenseDown
+    Face: {fileID: 21300000, guid: 530480659c23500189f91b7d692d9629, type: 3}
+    Card: {fileID: 21300000, guid: 8bdbb94a412f58cea4a5123818371197, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 14d33d71c9f88a34eb3e988a5585cf4a, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: bee1e15737c207642b4e5447f3ea5906, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 7a494445361789a4391199363ba1ff7b, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: b394156ff8894cd4591d1852588603d3, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 8c51135922f8325478d6474d214dbe5e, type: 3}
+    ModelPage: {fileID: 2800000, guid: e102bae6dfde16c4388ac1cdedca5eed, type: 3}
+  - Id: c3032
+    Name: "\u5854\u62C9\u8BFA\u5C14\u7981\u536B\u961F\u5458"
+    Element: ice
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 951
+    Defense: 583
+    Health: 5517
+    Speed: 104
+    FilterEffects:
+    - status_DefenseDown
+    - status_AttackUp
+    - effect_raise
+    - effect_reduce
+    Face: {fileID: 21300000, guid: 52a72dedb9d759fe97b18be1690e7ca4, type: 3}
+    Card: {fileID: 21300000, guid: 6c12d8520b5455e68d4a54c7741a446a, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 5161c198c37c19149adcec87bd15c317, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 8a89725b04526c7419f1b339864eeeaa, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 8cbdb07c6bd27f44399d50d9ac41590f, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: c62da822493ccaa408ca91a3bf45d8fa, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 4f95f59176a0613479e3e754f736caa1, type: 3}
+    ModelPage: {fileID: 2800000, guid: 128137d5d8c802d43b233c2990312296, type: 3}
+  - Id: c3033
+    Name: "\u7A46\u5361\u5BDF"
+    Element: wind
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1000
+    Defense: 518
+    Health: 4895
+    Speed: 114
+    FilterEffects:
+    - effect_raise
+    - status_DefenseDown
+    - status_SpeedUp
+    Face: {fileID: 21300000, guid: 9744d5b7c23b5e5dbae3181564d3684a, type: 3}
+    Card: {fileID: 21300000, guid: 2a7a9e969b1052a69fe95628f697a1ac, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: da83c2b4932734b4ba8803304a0926a0, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 51f68b6bac5fc9249ae1d6812bc3e8d3, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: bf3546b18b6ebd343b68f8fbf8a7a5cd, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 355053ded72f2a741b826ac8fe597b25, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 258f11876b10c2446b62612b31f9642f, type: 3}
+    ModelPage: {fileID: 2800000, guid: 72251dc15429d3f40ba019309e221dd4, type: 3}
+  - Id: c3034
+    Name: "\u91CC\u79D1\u9ECE\u53F8"
+    Element: light
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 951
+    Defense: 583
+    Health: 5517
+    Speed: 104
+    FilterEffects:
+    - status_DefenseDown
+    - effect_reduce_cd
+    - status_SpeedUp
+    - status_SpeedDown
+    - status_Restrict
+    Face: {fileID: 21300000, guid: 1820efb0991c5f62801a2ddb27f6a48e, type: 3}
+    Card: {fileID: 21300000, guid: c861f74b4c525682bbab6575bcee0a55, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 70b2fb28b8dfb734db2e82852541cc1b, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: f16448b10b3df2146987b72315401902, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: a5ffaa518f5be404a842b4f920cb6d53, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: b656e805bd70e654c9438912453fd1db, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 81e8724910ace0a4da6030dc12243947, type: 3}
+    ModelPage: {fileID: 2800000, guid: 6617ef05c3e5cf24b8e8016680b03958, type: 3}
+  - Id: c3035
+    Name: "\u841D\u91CC\u5A1C"
+    Element: dark
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1144
+    Defense: 543
+    Health: 4895
+    Speed: 101
+    FilterEffects:
+    - effect_raise
+    Face: {fileID: 21300000, guid: a6e8b17ebcae5a15955bf121cc35eb5d, type: 3}
+    Card: {fileID: 21300000, guid: 1e57814168f75121801ec0afd40c3ad9, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 892af51bde4ed9e43a933a725a0666ce, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 47b0922ce38fad446b92f57893ed839e, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 78c877c29498c2c40a7c1de7b0ab877e, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: b186cefc80c408c46b2e222c7e0e7646, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 5e3eff6395851844bb124be8400d63d1, type: 3}
+    ModelPage: {fileID: 2800000, guid: 4bcdebc20865f104290e241b0b59782d, type: 3}
   ScoreDigits:
   - {fileID: 21300000, guid: 81990abd4cad51e1b0d739066cc01859, type: 3}
   - {fileID: 21300000, guid: 3cf74a1895b957289cc41c0d28d052e3, type: 3}

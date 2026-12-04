@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/axe_sk4eff_wind.scsp/json",
+  "atlasAddress": "characterlab/source/effect/axe_sk4eff_wind.atlas",
+  "pages": [
+    {
+      "name": "axe3_obk_wind.sct",
+      "address": "characterlab/source/effect/axe3_obk_wind.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

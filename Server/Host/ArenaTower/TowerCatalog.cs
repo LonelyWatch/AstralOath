@@ -106,7 +106,7 @@ internal sealed class TowerCatalog
                 throw new InvalidDataException("Missing frozen artifact.");
             return new BattleOwnedHero(h.HeroId, h.Level, h.Stars, h.Awakenings, artifact, h.ArtifactLevel, h.Equipment, h.SkillRanks);
         }).ToArray();
-        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray());
+        var match = BattlePreviewFactory.CreateOwnedDuel(id, seed, battle, attackers, defenders, allies.Select(h=>h.Slot).ToArray(), mode: BattleMode.Pve);
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, RulesHash, ai, automaticEnemy: true);
     }
 }

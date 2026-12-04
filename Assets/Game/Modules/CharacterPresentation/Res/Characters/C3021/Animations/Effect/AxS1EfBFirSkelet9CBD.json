@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/axe_sk1eff_b_fire.scsp/json",
+  "atlasAddress": "characterlab/source/effect/axe_sk1eff_b_fire.atlas",
+  "pages": [
+    {
+      "name": "axe_sk1eff_b_fire.sct",
+      "address": "characterlab/source/effect/axe_sk1eff_b_fire.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

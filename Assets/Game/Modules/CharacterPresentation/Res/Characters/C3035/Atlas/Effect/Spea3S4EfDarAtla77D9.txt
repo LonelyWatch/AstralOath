@@ -1,0 +1,76 @@
+
+spear3_obk_dark.sct
+size: 493,826
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk2_1_dark
+  rotate: false
+  xy: 250, 407
+  size: 241, 193
+  orig: 241, 193
+  offset: 0, 0
+  index: -1
+obk_sk2_2_dark
+  rotate: true
+  xy: 204, 602
+  size: 218, 193
+  orig: 218, 193
+  offset: 0, 0
+  index: -1
+obk_sk2_3_dark
+  rotate: false
+  xy: 2, 2
+  size: 256, 205
+  orig: 256, 205
+  offset: 0, 0
+  index: -1
+obk_sk2_4_dark
+  rotate: false
+  xy: 260, 205
+  size: 228, 200
+  orig: 228, 200
+  offset: 0, 0
+  index: -1
+obk_sk2_5_dark
+  rotate: true
+  xy: 2, 602
+  size: 222, 200
+  orig: 222, 200
+  offset: 0, 0
+  index: -1
+obk_sk4_1_dark
+  rotate: true
+  xy: 2, 445
+  size: 61, 224
+  orig: 61, 224
+  offset: 0, 0
+  index: -1
+obk_sk4_2_dark
+  rotate: false
+  xy: 399, 602
+  size: 73, 215
+  orig: 73, 215
+  offset: 0, 0
+  index: -1
+obk_sk4_3_dark
+  rotate: true
+  xy: 2, 508
+  size: 69, 128
+  orig: 69, 128
+  offset: 0, 0
+  index: -1
+obk_sk5_1_dark
+  rotate: false
+  xy: 2, 209
+  size: 246, 234
+  orig: 246, 234
+  offset: 0, 0
+  index: -1
+obk_sk5_2_dark
+  rotate: true
+  xy: 260, 2
+  size: 201, 229
+  orig: 201, 229
+  offset: 0, 0
+  index: -1

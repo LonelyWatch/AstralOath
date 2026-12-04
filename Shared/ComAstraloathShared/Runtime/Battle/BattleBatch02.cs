@@ -9,7 +9,8 @@ namespace AstralOath.Shared.Battle
     {
         internal static bool IsIntrinsicStatus(BattleStatusKind kind) => kind == BattleStatusKind.AttackGrowth ||
             kind == BattleStatusKind.Phantom || kind == BattleStatusKind.CriticalCharge || kind == BattleStatusKind.DeathGrowth ||
-            kind == BattleStatusKind.DefenseGrowth || kind == BattleStatusKind.GuardHitCount;
+            kind == BattleStatusKind.DefenseGrowth || kind == BattleStatusKind.GuardHitCount ||
+            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum;
 
         private sealed partial class Execution
         {
@@ -38,7 +39,7 @@ namespace AstralOath.Shared.Battle
 
             private void ResolveActualDefeat(Unit defeated)
             {
-                defeated.Statuses.RemoveAll(status => IsGuardStateResetOnDefeat(status.Kind));
+                defeated.Statuses.RemoveAll(status => IsResetOnDefeat(status.Kind));
                 // Capture eligible living listeners at the actual death, before any immediate revive.
                 foreach (var holder in units.Where(unit => unit.Alive))
                 foreach (var program in Passives(holder))

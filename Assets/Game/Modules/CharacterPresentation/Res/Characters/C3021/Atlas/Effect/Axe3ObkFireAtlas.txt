@@ -1,0 +1,76 @@
+
+axe3_obk_fire.sct
+size: 1693,250
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk1_1b
+  rotate: true
+  xy: 2, 2
+  size: 246, 209
+  orig: 246, 209
+  offset: 0, 0
+  index: -1
+obk_sk1_1f
+  rotate: false
+  xy: 824, 213
+  size: 46, 34
+  orig: 46, 34
+  offset: 0, 0
+  index: -1
+obk_sk1_2
+  rotate: false
+  xy: 824, 2
+  size: 194, 209
+  orig: 194, 209
+  offset: 0, 0
+  index: -1
+obk_sk1_3
+  rotate: true
+  xy: 1519, 2
+  size: 183, 172
+  orig: 183, 172
+  offset: 0, 0
+  index: -1
+obk_sk2_2
+  rotate: false
+  xy: 413, 2
+  size: 201, 230
+  orig: 201, 230
+  offset: 0, 0
+  index: -1
+obk_sk2_3
+  rotate: false
+  xy: 616, 2
+  size: 206, 222
+  orig: 206, 222
+  offset: 0, 0
+  index: -1
+obk_sk2_4
+  rotate: true
+  xy: 1020, 2
+  size: 208, 141
+  orig: 208, 141
+  offset: 0, 0
+  index: -1
+obk_sk4_1
+  rotate: true
+  xy: 213, 2
+  size: 234, 198
+  orig: 234, 198
+  offset: 0, 0
+  index: -1
+obk_sk4_2
+  rotate: false
+  xy: 1163, 2
+  size: 195, 199
+  orig: 195, 199
+  offset: 0, 0
+  index: -1
+obk_sk4_3
+  rotate: false
+  xy: 1360, 2
+  size: 157, 195
+  orig: 157, 195
+  offset: 0, 0
+  index: -1

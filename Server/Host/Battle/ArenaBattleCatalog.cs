@@ -71,7 +71,7 @@ internal sealed class ArenaBattleCatalog : IDisposable
 
     public BattlePreviewRoom Start(string id, ulong seed, string[] hostFormation, string[] guestFormation)
     {
-        var match = BattlePreviewFactory.Create(id, seed, catalog, hostFormation, guestFormation, duel: true);
+        var match = BattlePreviewFactory.Create(id, seed, catalog, hostFormation, guestFormation, duel: true, mode: BattleMode.Pvp);
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, ContentHash, ai);
     }
 }

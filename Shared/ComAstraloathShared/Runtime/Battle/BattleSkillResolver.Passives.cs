@@ -374,7 +374,8 @@ namespace AstralOath.Shared.Battle
             private bool ConditionMet(BattleCatalogData.EffectRow effect, Unit caster, Unit recipient, bool allTargets,
                 BattleHitKind targetHit = BattleHitKind.None, bool attackCritical = false, bool readinessDrained = false,
                 bool speedBuffed = false, bool defeatedTarget = false, bool fullResource = false,
-                bool nonDualBuffed = false, bool soulBurn = false)
+                bool nonDualBuffed = false, bool soulBurn = false, BattleActionOrigin origin = BattleActionOrigin.Primary,
+                bool attackHit = false)
             {
                 return effect.condition switch
                 {
@@ -418,6 +419,12 @@ namespace AstralOath.Shared.Battle
                     "soul_burn" => soulBurn,
                     "no_soul_burn" => !soulBurn,
                     "caster_speed_buffed" => speedBuffed,
+                    "caster_not_speed_buffed" => !speedBuffed,
+                    "attack_hit" => attackHit,
+                    "dual_attack" => origin == BattleActionOrigin.DualAttack,
+                    "not_dual_attack" => origin != BattleActionOrigin.DualAttack,
+                    "dual_attack_awakened" => origin == BattleActionOrigin.DualAttack && caster.Source.Awakenings >= 3,
+                    "battle_pvp" => mode == BattleMode.Pvp,
                     "caster_speed_buffed_after_skill_awakening" => speedBuffed && caster.Source.Awakenings >= 3,
                     "defeated_target" => defeatedTarget,
                     "caster_indomitable" => caster.Has(BattleStatusKind.Indomitable),

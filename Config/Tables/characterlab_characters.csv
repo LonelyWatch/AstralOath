@@ -99,3 +99,13 @@
 ,c3013,character.doublesword_wind.name,98,default,normal
 ,c3014,character.doublesword_light.name,99,default,normal
 ,c3015,character.doublesword_dark.name,100,default,normal
+,c3021,character.axe_fire.name,101,fire,normal
+,c3022,character.axe_ice.name,102,ice,normal
+,c3023,character.axe_wind.name,103,wind,normal
+,c3024,character.axe_light.name,104,light,normal
+,c3025,character.axe_dark.name,105,dark,default
+,c3031,character.spear_fire.name,106,default,normal
+,c3032,character.spear_ice.name,107,default,default
+,c3033,character.spear_wind.name,108,default,normal
+,c3034,character.spear_light.name,109,default,normal
+,c3035,character.spear_dark.name,110,default,normal

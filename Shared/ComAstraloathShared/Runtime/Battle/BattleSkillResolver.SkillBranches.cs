@@ -32,6 +32,10 @@ namespace AstralOath.Shared.Battle
                     switch (stat.operation)
                     {
                         case "passive_attack": unit.HighHealthAttack += bonus; break;
+                        case "passive_attack_fixed": unit.FixedAttackBonus += bonus; break;
+                        case "passive_critical_resistance_fixed": unit.PassiveCriticalResistance += stat.value; break;
+                        case "passive_effect_resistance_fixed": unit.FixedEffectResistance += stat.value; break;
+                        case "passive_dual_chance": unit.NativeDualChance += bonus; break;
                         case "passive_defense": unit.LowHealthDefense += bonus; break;
                         case "passive_critical_chance_fixed": unit.PassiveCriticalChance += stat.value; break;
                         case "passive_critical_chance": unit.PassiveCriticalChance += bonus; break;

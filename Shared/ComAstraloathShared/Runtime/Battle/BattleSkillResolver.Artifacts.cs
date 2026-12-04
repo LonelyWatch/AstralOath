@@ -272,7 +272,7 @@ namespace AstralOath.Shared.Battle
                 .Sum(ally => ally.ArtifactValue * ally.Counter(ArtifactCounter.Stack));
             private int BasketAttackDuringDual(Unit actor) => units.Any(unit => unit.Alive && unit.Side == actor.Side &&
                 unit.Id == activeActorId && unit != actor && unit.ArtifactEffect == "allies_dual_attack") ? 2000 : 0;
-            private int DualBonus(Unit helper, Unit actor) =>
+            private int DualBonus(Unit helper, Unit actor) => helper.NativeDualChance +
                 (helper.ArtifactEffect == "off_turn_attack_dual" ? helper.ArtifactValue : 0) +
                 (actor.ArtifactEffect == "allies_dual_attack" ? actor.ArtifactValue : 0);
 

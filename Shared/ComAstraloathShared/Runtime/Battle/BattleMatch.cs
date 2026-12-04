@@ -300,7 +300,7 @@ namespace AstralOath.Shared.Battle
             if (unit.Health == 0)
             {
                 Emit(events, BattleFlowEventKind.UnitDefeated, source, unit.Id, statusKind: periodic?.Kind, status: periodic);
-                foreach (var status in unit.Statuses.Where(status => BattleSkillResolver.IsGuardStateResetOnDefeat(status.Kind)).ToArray())
+                foreach (var status in unit.Statuses.Where(status => BattleSkillResolver.IsResetOnDefeat(status.Kind)).ToArray())
                     RemoveStatus(unit, source, status.Kind, events, status.InstanceId);
             }
         }
@@ -486,7 +486,7 @@ namespace AstralOath.Shared.Battle
         }
 
         private BattleSnapshot Capture() => new BattleSnapshot(id, version, commandSequence, eventSequence, turn,
-            actor?.Id, outcome, soul[0], soul[1], units.Select(unit => unit.Snapshot()).ToArray());
+            actor?.Id, outcome, soul[0], soul[1], units.Select(unit => unit.Snapshot()).ToArray(), rules.Mode);
 
         private void Emit(List<BattleFlowEvent> events, BattleFlowEventKind kind, string source = null,
             string target = null, int amount = 0, string skillId = null, string presentationId = null,
@@ -558,6 +558,7 @@ namespace AstralOath.Shared.Battle
                     Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.GreaterSpeedUp)?.Strength ?? 0) -
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedDown)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.Rage)?.Strength ?? 0) +
+                (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedMomentum)?.Strength ?? 0) +
                 BattleArtifactStats.SpeedBonus(Unit.Artifact, Unit.ArtifactLevel, Health, MaximumHealth,
                     ArtifactCounters?.GetValueOrDefault(ArtifactCounter.Stack) ?? 0)) / 10000L;
             public BattleUnitSnapshot Snapshot() => new BattleUnitSnapshot(Unit, Health, Readiness,

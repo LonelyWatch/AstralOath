@@ -6,6 +6,7 @@ using System.Linq;
 namespace AstralOath.Shared.Battle
 {
     public enum BattleOutcome { InProgress, AllyVictory, EnemyVictory, Draw }
+    public enum BattleMode { Pve, Pvp }
     public enum BattleActionOrigin { Primary, DualAttack, Counter, ExtraAttack, Passive }
     public enum BattleHitKind { None, Miss, Normal, Crushing, Critical }
     public enum BattleEffectRejection { Blocked, Resisted, ChanceFailed, Missed, HealingPrevented }
@@ -17,7 +18,7 @@ namespace AstralOath.Shared.Battle
         CriticalChanceUp, ContinuousHealing, Burn, Bleed, Immortality, HitChanceDown,
         GreaterAttackUp, Unbuffable, DamageLimit, SpiritlordProtection, Rage, Targeted, Reflect, Bomb, VampiricTouch,
         MagicNail, Sleep, Restrict, Bind, SkillNullifier, Vigor, Idol, Venom, Perception, MagicBarrier,
-        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount
+        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount, AttackMomentum, SpeedMomentum
     }
     public enum BattleFlowEventKind
     {
@@ -69,7 +70,8 @@ namespace AstralOath.Shared.Battle
         public const int SoulPerSlot = 10;
 
         public BattleFlowRules(int openingReadinessMaxBp = 0, int maxTurns = 200,
-            int initialAllySoul = 0, int initialEnemySoul = 0, int maximumSoul = StandardMaximumSoul)
+            int initialAllySoul = 0, int initialEnemySoul = 0, int maximumSoul = StandardMaximumSoul,
+            BattleMode mode = BattleMode.Pve)
         {
             if (openingReadinessMaxBp < 0 || openingReadinessMaxBp >= 10000)
                 throw new ArgumentOutOfRangeException(nameof(openingReadinessMaxBp));
@@ -77,6 +79,8 @@ namespace AstralOath.Shared.Battle
             if (maximumSoul < 0 || initialAllySoul < 0 || initialEnemySoul < 0 ||
                 initialAllySoul > maximumSoul || initialEnemySoul > maximumSoul)
                 throw new ArgumentOutOfRangeException(nameof(maximumSoul));
+            if (!Enum.IsDefined(typeof(BattleMode), mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+            Mode = mode;
             OpeningReadinessMaxBp = openingReadinessMaxBp;
             MaxTurns = maxTurns;
             InitialAllySoul = initialAllySoul;
@@ -84,6 +88,7 @@ namespace AstralOath.Shared.Battle
             MaximumSoul = maximumSoul;
         }
 
+        public BattleMode Mode { get; }
         public int OpeningReadinessMaxBp { get; }
         public int MaxTurns { get; }
         public int InitialAllySoul { get; }
@@ -232,8 +237,9 @@ namespace AstralOath.Shared.Battle
     {
         internal BattleSnapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int allySoul, int enemySoul,
-            BattleUnitSnapshot[] units)
+            BattleUnitSnapshot[] units, BattleMode mode = BattleMode.Pve)
         {
+            Mode = mode;
             BattleId = battleId;
             RulesVersion = rulesVersion;
             LastCommandSequence = commandSequence;
@@ -247,6 +253,7 @@ namespace AstralOath.Shared.Battle
         }
         public string BattleId { get; }
         public uint RulesVersion { get; }
+        public BattleMode Mode { get; }
         public ulong LastCommandSequence { get; }
         public ulong LastEventSequence { get; }
         public int TurnNumber { get; }
@@ -473,9 +480,10 @@ namespace AstralOath.Shared.Battle
                 Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed) { Contribution = contribution };
 
         public static BattleSnapshot Snapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
-            int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units) =>
+            int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units,
+            BattleMode mode = BattleMode.Pve) =>
             new BattleSnapshot(battleId, rulesVersion, commandSequence, eventSequence, turn, currentActorId, outcome,
-                localSoul, opponentSoul, units.ToArray());
+                localSoul, opponentSoul, units.ToArray(), mode: mode);
 
         public static BattleStatusSnapshot Status(BattleStatusKind kind, int turns, int strength, string sourceId, ulong instanceId) =>
             new BattleStatusSnapshot(kind, turns, strength, sourceId, instanceId);

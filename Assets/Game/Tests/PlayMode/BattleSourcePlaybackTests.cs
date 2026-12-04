@@ -553,13 +553,25 @@ namespace AstralOath.Client.Tests
         [Timeout(240000)]
         public IEnumerator Batch03OriginalBattleSkinsProduceVisibleBodies()
         {
+            return OriginalBattleSkinsProduceVisibleBodies(new[] { "c3001", "c3002", "c3003", "c3004", "c3005", "c3011", "c3012", "c3013", "c3014", "c3015" });
+        }
+
+        [UnityTest]
+        [Timeout(240000)]
+        public IEnumerator Batch04OriginalBattleSkinsProduceVisibleBodies()
+        {
+            return OriginalBattleSkinsProduceVisibleBodies(new[] { "c3021", "c3022", "c3023", "c3024", "c3025", "c3031", "c3032", "c3033", "c3034", "c3035" });
+        }
+
+        private IEnumerator OriginalBattleSkinsProduceVisibleBodies(string[] heroes)
+        {
             GameObject[] roots = null;
             yield return LoadBattle(value => roots = value, retainRoster: true);
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
             var map = HostField<BindingMap>(host, "hud");
             host.enabled = true;
             var failures = new List<string>();
-            foreach (string id in new[] { "c3001", "c3002", "c3003", "c3004", "c3005", "c3011", "c3012", "c3013", "c3014", "c3015" })
+            foreach (string id in heroes)
             {
                 typeof(BattleHudPreview).GetField("allyHeroIds", PrivateInstance).SetValue(host, Enumerable.Repeat(id, 4).ToArray());
                 typeof(BattleHudPreview).GetField("enemyHeroIds", PrivateInstance).SetValue(host, BattleScenePreviewTests.SlowEnemyIds());
@@ -580,8 +592,12 @@ namespace AstralOath.Client.Tests
                 float oldAspect = camera.aspect;
                 bool bodyEnabled = body.enabled;
                 int changed = 0;
+                var canvas = host.GetComponent<Canvas>();
+                bool canvasEnabled = canvas.enabled;
                 try
                 {
+                    // Measure the world body without fixed-pixel HUD portraits occluding the 640px target.
+                    canvas.enabled = false;
                     camera.targetTexture = target;
                     camera.aspect = 640f / 360f;
                     Canvas.ForceUpdateCanvases();
@@ -603,6 +619,7 @@ namespace AstralOath.Client.Tests
                 finally
                 {
                     body.enabled = bodyEnabled;
+                    canvas.enabled = canvasEnabled;
                     camera.targetTexture = oldTarget;
                     camera.aspect = oldAspect;
                     RenderTexture.active = oldActive;

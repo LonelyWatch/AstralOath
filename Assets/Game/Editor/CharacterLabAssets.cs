@@ -84,6 +84,60 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
+        // Incremental release sync: never replace existing collector metadata or texture import settings.
+        public static void SynchronizeCollectors()
+        {
+            CharacterLabAddressRule.Invalidate();
+            var entries = ReadEntries();
+            var settings = AssetBundleCollectorSettingData.Setting;
+            var package = settings.Packages.SingleOrDefault(item => item.PackageName == "CharacterLab")
+                ?? throw new BuildFailedException("角色实验室资源包尚未初始化。");
+            if (!package.EnableAddressable) throw new BuildFailedException("角色实验室资源包未启用地址寻址。");
+            var group = package.Groups.SingleOrDefault(item => item.GroupName == "CharacterLabAssets")
+                ?? throw new BuildFailedException("角色实验室资源组尚未初始化。");
+            var existing = new Dictionary<string, AssetBundleCollector>(StringComparer.Ordinal);
+            var guids = new HashSet<string>(StringComparer.Ordinal);
+            var comparison = Application.platform == RuntimePlatform.WindowsEditor
+                ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            // Complete preflight before adding anything; stale existing configuration must fail visibly.
+            foreach (var collector in group.Collectors)
+            {
+                string path = AssetNamePaths.Resolve(collector.CollectPath);
+                string guid = global::UnityEditor.AssetDatabase.AssetPathToGUID(path);
+                if (path != collector.CollectPath || !existing.TryAdd(path, collector) ||
+                    string.IsNullOrEmpty(guid) || guid != collector.CollectorGUID || !guids.Add(guid) ||
+                    !string.Equals(global::UnityEditor.AssetDatabase.GUIDToAssetPath(guid), path, comparison) ||
+                    collector.AddressRuleName != nameof(CharacterLabAddressRule) ||
+                    collector.PackRuleName != nameof(CharacterLabPackRule))
+                    throw new BuildFailedException("既有角色收集器路径、GUID 或规则不匹配，未改写：" + collector.CollectPath);
+            }
+            var additions = new List<AssetBundleCollector>();
+            var canonical = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string source in AddressMap(entries).Keys.OrderBy(value => value, StringComparer.Ordinal))
+            {
+                string path = AssetNamePaths.Resolve(source);
+                if (!canonical.Add(path)) throw new BuildFailedException("角色收集器规范路径重复：" + path);
+                RequireFile(path);
+                string guid = global::UnityEditor.AssetDatabase.AssetPathToGUID(path);
+                if (string.IsNullOrEmpty(guid)) throw new BuildFailedException("资源未导入：" + path);
+                if (existing.ContainsKey(path)) continue;
+                if (!guids.Add(guid)) throw new BuildFailedException("资源 GUID 已由其他角色收集器使用：" + path);
+                additions.Add(new AssetBundleCollector
+                {
+                    CollectPath = path, CollectorGUID = guid,
+                    AddressRuleName = nameof(CharacterLabAddressRule),
+                    PackRuleName = nameof(CharacterLabPackRule)
+                });
+            }
+            if (additions.Count != 0)
+            {
+                foreach (var collector in additions) AssetBundleCollectorSettingData.CreateCollector(group, collector);
+                EditorUtility.SetDirty(settings);
+                AssetDatabase.SaveAssets();
+            }
+            Debug.Log("ASTRAL_CHARACTERLAB_COLLECTORS_SYNC added=" + additions.Count + " total=" + group.Collectors.Count);
+        }
+
         [MenuItem("Tools/角色实验室/验证资源", priority = 30)]
         public static void Validate()
         {

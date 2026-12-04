@@ -1,0 +1,48 @@
+
+axe3_obk_wind.sct
+size: 458,562
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_sk2_2
+  rotate: true
+  xy: 2, 354
+  size: 199, 230
+  orig: 199, 230
+  offset: 0, 0
+  index: -1
+obk_sk2_3
+  rotate: true
+  xy: 234, 354
+  size: 206, 222
+  orig: 206, 222
+  offset: 0, 0
+  index: -1
+obk_sk2_4
+  rotate: false
+  xy: 2, 2
+  size: 208, 141
+  orig: 208, 141
+  offset: 0, 0
+  index: -1
+obk_sk4_1
+  rotate: false
+  xy: 199, 160
+  size: 234, 192
+  orig: 234, 192
+  offset: 0, 0
+  index: -1
+obk_sk4_2
+  rotate: false
+  xy: 2, 145
+  size: 195, 194
+  orig: 195, 194
+  offset: 0, 0
+  index: -1
+obk_sk4_3
+  rotate: true
+  xy: 212, 2
+  size: 156, 194
+  orig: 156, 194
+  offset: 0, 0
+  index: -1

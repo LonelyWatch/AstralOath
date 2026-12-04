@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/axe_ice.scsp/json",
+  "atlasAddress": "characterlab/source/model/axe_ice.atlas",
+  "pages": [
+    {
+      "name": "axe_ice.sct",
+      "address": "characterlab/source/model/axe_ice.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

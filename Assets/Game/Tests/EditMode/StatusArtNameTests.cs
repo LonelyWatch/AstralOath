@@ -35,6 +35,8 @@ namespace AstralOath.Client.Tests
         [TestCase(BattleStatusKind.DeathGrowth)]
         [TestCase(BattleStatusKind.DefenseGrowth)]
         [TestCase(BattleStatusKind.GuardHitCount)]
+        [TestCase(BattleStatusKind.AttackMomentum)]
+        [TestCase(BattleStatusKind.SpeedMomentum)]
         public void InternalPassiveCountersDoNotCreateOverheadBuffSlots(BattleStatusKind kind)
         {
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);

@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spear3_sk6eff",
+      "ani": "animation2",
+      "format": "spine",
+      "globalZ": 1.0,
+      "actions": [
+        {
+          "action": "Fire"
+        }
+      ]
+    },
+    {
+      "source": "twohanded_sk5",
+      "ani": "animation2",
+      "y": "525",
+      "scale": "1,-1",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}
