@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "i_terre_m_sk3eff_self_b",
+      "ani": "animation2",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "i_terre_m_sk3eff_self_f",
+      "ani": "animation2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "eff_magic_fire1_pati",
+      "z": "10",
+      "delay": "2000",
+      "format": "particle"
+    }
+  ]
+}

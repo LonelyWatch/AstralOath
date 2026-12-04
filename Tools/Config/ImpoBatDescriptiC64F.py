@@ -39,6 +39,8 @@ STATUS_TEXT_IDS = {
     "stic_manafield_keep": "stic_manafield",
     "stic_detection_keep": "stic_detection",
     "stic_target": "stic_sign",
+    "stic_att_inc": "stic_weekthrough",
+    "stic_illusion_aura": "stic_illusion",
 }
 
 

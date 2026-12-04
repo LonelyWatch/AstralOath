@@ -32,7 +32,7 @@ namespace AstralOath.Shared.Battle
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != phase) continue;
-                        if (effect.recipient != "self" || effect.chanceBp != Basis)
+                        if (effect.recipient != "self" || (effect.chanceBp != Basis && effect.operation != "apply_status"))
                             throw new InvalidOperationException($"Unsupported lifecycle effect {effect.id}.");
                         if (!ConditionMet(effect, actor, actor, false)) continue;
                         if (phase == "battle_start" && effect.operation == "opening_max_cooldown")
@@ -193,12 +193,18 @@ namespace AstralOath.Shared.Battle
                             continue;
                         }
                         var modifiers = owner.ModifiersFor(target, passive);
+                        if (effect.operation == "cleanse_defense_proc")
+                        {
+                            CleanseDefenseProc(target, passive, effect, modifiers);
+                            continue;
+                        }
 
                         if (effect.operation == "counterattack" || effect.operation == "readiness_bonus") continue;
                         if (effect.operation == "readiness")
                             modifiers.ReadinessBp += SkillModifier(passive, "readiness_bonus", target, target, false);
-                        ApplyEffect(target, target, passive.Row, effect, modifiers, false,
-                            BattleHitKind.None, null, false);
+                        foreach (var recipient in Recipients(effect.recipient, target, new[] { target }))
+                            ApplyEffect(target, recipient, passive.Row, effect, modifiers, false,
+                                BattleHitKind.None, null, false);
                     }
                     var resource = target.Source.ResourceRules;
                     if (resource != null) ChangeResource(attacker, target, resource.AttackedGain - resource.AttackedSpend);
@@ -370,6 +376,11 @@ namespace AstralOath.Shared.Battle
                 return effect.condition switch
                 {
                     null or "" or "none" => true,
+                    "recipient_started_alive" => recipient.Source.IsAlive,
+                    "recipient_started_dead" => !recipient.Source.IsAlive,
+                    "recipient_at_most_thirty_percent" => 10L * recipient.Health <= 3L * recipient.MaximumHealth,
+                    "caster_stealthed" => caster.Has(BattleStatusKind.Stealth),
+                    "caster_debuff_free" => !caster.Statuses.Any(status => IsHarmful(status.Kind)),
                     "caster_health_below_three_quarters" => 4L * caster.Health < 3L * caster.MaximumHealth,
                     "caster_health_below_half" => 2L * caster.Health < caster.MaximumHealth,
                     "caster_health_at_least_half" => 2L * caster.Health >= caster.MaximumHealth,
@@ -384,8 +395,8 @@ namespace AstralOath.Shared.Battle
                     "resource_full" => fullResource,
                     "resource_not_full" => !fullResource,
                     "resource_full_after_awakening" => fullResource && caster.Source.Awakenings >= 3,
-                    "caster_at_least_three_buffs" => caster.Statuses.Count(status => status.Kind != BattleStatusKind.AttackGrowth && !IsHarmful(status.Kind)) >= 3,
-                    "caster_fewer_than_three_buffs" => caster.Statuses.Count(status => status.Kind != BattleStatusKind.AttackGrowth && !IsHarmful(status.Kind)) < 3,
+                    "caster_at_least_three_buffs" => caster.Statuses.Count(status => !IsIntrinsicStatus(status.Kind) && !IsHarmful(status.Kind)) >= 3,
+                    "caster_fewer_than_three_buffs" => caster.Statuses.Count(status => !IsIntrinsicStatus(status.Kind) && !IsHarmful(status.Kind)) < 3,
                     "enemy_has_frostbite" => units.Any(unit => unit.Alive && unit.Side != caster.Side && unit.Has(BattleStatusKind.Frostbite)),
                     "recipient_not_elite_or_boss" => recipient.Source.MonsterRank != MonsterRank.Elite && recipient.Source.MonsterRank != MonsterRank.Boss,
                     "awakened_recipient_debuffed" => caster.Source.Awakenings >= 3 && recipient.Statuses.Any(status => IsHarmful(status.Kind)),

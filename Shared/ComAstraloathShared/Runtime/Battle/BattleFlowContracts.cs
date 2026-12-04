@@ -17,13 +17,13 @@ namespace AstralOath.Shared.Battle
         CriticalChanceUp, ContinuousHealing, Burn, Bleed, Immortality, HitChanceDown,
         GreaterAttackUp, Unbuffable, DamageLimit, SpiritlordProtection, Rage, Targeted, Reflect, Bomb, VampiricTouch,
         MagicNail, Sleep, Restrict, Bind, SkillNullifier, Vigor, Idol, Venom, Perception, MagicBarrier,
-        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing
+        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth
     }
     public enum BattleFlowEventKind
     {
         BattleStarted, TurnStarted, Action, Damage, Healing, ReadinessChanged,
         StatusApplied, StatusRemoved, CooldownChanged, SoulChanged, BarrierAbsorbed,
-        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent
+        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent, HealthBalanced
     }
     internal enum ArtifactCounter { Stack, Cooldown, DelayedTurn }
 
@@ -426,6 +426,9 @@ namespace AstralOath.Shared.Battle
             new BattleChange(BattleFlowEventKind.InjuryApplied, source, target, amount);
         internal static BattleChange SpendHealth(string actor, int amount) =>
             new BattleChange(BattleFlowEventKind.HealthSpent, actor, actor, amount);
+
+        internal static BattleChange BalanceHealth(string source, string target, int amount) =>
+            new BattleChange(BattleFlowEventKind.HealthBalanced, source, target, amount);
 
         internal static BattleChange OpeningAttackBonus(string actor, int amount) =>
             new BattleChange(BattleFlowEventKind.OpeningAttackBonusApplied, actor, actor, amount);

@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "achates_m_sk3eff",
+      "z": "0",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "achates_m_sk3eff",
+      "ani": "animation2",
+      "z": "0",
+      "format": "spine",
+      "globalZ": 3.0
+    }
+  ]
+}

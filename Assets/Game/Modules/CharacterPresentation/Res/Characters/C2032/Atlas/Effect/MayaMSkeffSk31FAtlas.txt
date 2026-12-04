@@ -1,0 +1,293 @@
+
+maya_m_skeff_sk3_1_f.sct
+size: 512,1540
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk4_2_1
+  rotate: false
+  xy: 242, 1234
+  size: 124, 84
+  orig: 124, 84
+  offset: 0, 0
+  index: -1
+add_sk4_2_2
+  rotate: false
+  xy: 162, 1450
+  size: 117, 80
+  orig: 117, 80
+  offset: 0, 0
+  index: -1
+add_sk4_3_1
+  rotate: true
+  xy: 2, 1327
+  size: 71, 95
+  orig: 71, 95
+  offset: 0, 0
+  index: -1
+add_sk4_3_2
+  rotate: true
+  xy: 473, 546
+  size: 58, 34
+  orig: 58, 34
+  offset: 0, 0
+  index: -1
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 115
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 2, 319
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 225
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+bg&filter/white
+  rotate: true
+  xy: 302, 415
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+cloud_big_07
+  rotate: false
+  xy: 377, 1168
+  size: 133, 84
+  orig: 133, 84
+  offset: 0, 0
+  index: -1
+cloud_big_08
+  rotate: false
+  xy: 348, 375
+  size: 161, 81
+  orig: 161, 81
+  offset: 0, 0
+  index: -1
+cloud_big_09
+  rotate: true
+  xy: 281, 1442
+  size: 96, 53
+  orig: 96, 53
+  offset: 0, 0
+  index: -1
+cloud_big_10
+  rotate: true
+  xy: 345, 1400
+  size: 118, 75
+  orig: 118, 75
+  offset: 0, 0
+  index: -1
+cloud_big_11
+  rotate: false
+  xy: 275, 1044
+  size: 142, 90
+  orig: 142, 90
+  offset: 0, 0
+  index: -1
+cr_m_4_1
+  rotate: true
+  xy: 350, 2
+  size: 208, 156
+  orig: 208, 156
+  offset: 0, 0
+  index: -1
+cr_m_4_2
+  rotate: true
+  xy: 350, 212
+  size: 161, 156
+  orig: 161, 156
+  offset: 0, 0
+  index: -1
+cr_m_4_3
+  rotate: true
+  xy: 283, 928
+  size: 114, 156
+  orig: 114, 156
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 2, 789
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 2, 935
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 2, 677
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+elite_01
+  rotate: true
+  xy: 436, 1334
+  size: 55, 74
+  orig: 55, 74
+  offset: 0, 0
+  index: -1
+elite_02
+  rotate: true
+  xy: 422, 1400
+  size: 60, 78
+  orig: 60, 78
+  offset: 0, 0
+  index: -1
+elite_05
+  rotate: false
+  xy: 365, 1334
+  size: 69, 64
+  orig: 69, 64
+  offset: 0, 0
+  index: -1
+energybolt_2
+  rotate: false
+  xy: 242, 1136
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_8
+  rotate: true
+  xy: 422, 1462
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+energybolt_9
+  rotate: true
+  xy: 99, 1327
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 302, 546
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_flare_line
+  rotate: true
+  xy: 297, 717
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1
+light_flare_rainbow
+  rotate: true
+  xy: 2, 415
+  size: 260, 298
+  orig: 260, 298
+  offset: 0, 0
+  index: -1
+shockwave_3_1
+  rotate: false
+  xy: 441, 928
+  size: 69, 105
+  orig: 69, 105
+  offset: 0, 0
+  index: -1
+shockwave_3_2
+  rotate: false
+  xy: 441, 1035
+  size: 69, 68
+  orig: 69, 68
+  offset: 0, 0
+  index: -1
+shockwave_3_3
+  rotate: false
+  xy: 419, 1105
+  size: 91, 61
+  orig: 91, 61
+  offset: 0, 0
+  index: -1
+shockwave_3_5
+  rotate: true
+  xy: 242, 1400
+  size: 40, 49
+  orig: 40, 49
+  offset: 0, 0
+  index: -1
+shockwave_3_6
+  rotate: true
+  xy: 293, 1400
+  size: 38, 50
+  orig: 38, 50
+  offset: 0, 0
+  index: -1
+star_light2
+  rotate: false
+  xy: 2, 1087
+  size: 238, 238
+  orig: 238, 238
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: false
+  xy: 302, 458
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1
+wind_m_1
+  rotate: false
+  xy: 368, 1254
+  size: 121, 78
+  orig: 121, 78
+  offset: 0, 0
+  index: -1
+wind_m_2
+  rotate: false
+  xy: 242, 1320
+  size: 121, 78
+  orig: 121, 78
+  offset: 0, 0
+  index: -1
+wind_m_3
+  rotate: true
+  xy: 2, 1400
+  size: 121, 78
+  orig: 121, 78
+  offset: 0, 0
+  index: -1
+wind_m_4
+  rotate: true
+  xy: 82, 1400
+  size: 121, 78
+  orig: 121, 78
+  offset: 0, 0
+  index: -1
+wind_m_5
+  rotate: true
+  xy: 162, 1327
+  size: 121, 78
+  orig: 121, 78
+  offset: 0, 0
+  index: -1

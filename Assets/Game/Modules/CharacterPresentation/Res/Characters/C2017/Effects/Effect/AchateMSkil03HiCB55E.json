@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "achates_m_sk3eff_hit",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "890"
+        }
+      ]
+    }
+  ]
+}

@@ -78,7 +78,14 @@ STATUSES = (
     ("Rupture", "Debuff", "stic_rupture"),
     ("PenetrationResistanceUp", "Buff", "stic_penres_up"),
     ("SpiritBlessing", "Buff", "stic_spirit_keep"),
+    ("WeaknessExploit", "Buff", "stic_att_inc"),
+    ("Phantom", "Buff", "stic_illusion_aura"),
 )
+
+
+# cs1315 is visible with cs_turn=0; its permanent marker has no HUD numeral.
+# Lifetime and targeting remain authoritative Shared rules.
+HIDE_TURNS = frozenset(("Phantom",))
 
 
 def guid(path):
@@ -165,7 +172,8 @@ def main():
                 "iconTransfer": "Compensate original display-space transmittance for Unity Linear; preserve soft corners.",
                 "digitTransfer": "Byte-identical original PNG.",
                 "sampling": "Bilinear for projected overhead status icons and turn digits; no mipmaps or compression; explicit import override.",
-                "statuses": [{"kind": kind, "group": group, "asset": __name_paths.asset_path(OUTPUT, glyph + ".png")} for kind, group, glyph in STATUSES],
+                "statuses": [{"kind": kind, "group": group, "asset": __name_paths.asset_path(OUTPUT, glyph + ".png"),
+                              **({"hideTurns": True} if kind in HIDE_TURNS else {})} for kind, group, glyph in STATUSES],
                 "files": rows}
     document = OUTPUT / "source.json"
     writes[document] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")

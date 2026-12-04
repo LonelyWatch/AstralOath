@@ -1,0 +1,139 @@
+{
+  "timeline": {
+    "default": {
+      "b_idle_ready": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "id": "nixid_eff_br_star",
+              "source": "dominiel_m_eff_bi_start",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "s1",
+              "source": "nixid_eff_br_star",
+              "location": 1,
+              "locationBone": "eff_pos",
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 750,
+            "func": "effect",
+            "param": {
+              "id": "s2",
+              "source": "dominiel_m_eff_bi_loop",
+              "location": 1,
+              "locationBone": "eff_pos",
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s1"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s2"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "nixid_eff_br_star"
+            }
+          }
+        ]
+      },
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s1"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s2"
+            }
+          }
+        ]
+      },
+      "camping": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s1"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s2"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "nixid_eff_br_star"
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s1"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "s2"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "nixid_eff_br_star"
+            }
+          }
+        ]
+      },
+      "b_idle": {
+        "duration": 0,
+        "frames": []
+      },
+      "groggy": {
+        "duration": 0,
+        "frames": []
+      }
+    }
+  }
+}

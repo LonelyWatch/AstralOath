@@ -80,11 +80,13 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator DualAttackBeginsAtLastHitWhileFirstActorRetainsRecovery()
         {
-            scene = EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Modules/BattleScene/Scenes/BattleScene.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            // The per-hero asset boundary loads only this actual roster, including the dual attacker.
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
             yield return null;
             yield return null;
             var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
-            host.StartBattle();
+            Assert.That(host.SimulationSnapshot.GetUnit("ally-1").DefinitionId, Is.EqualTo("c1001"));
+            Assert.That(host.SimulationSnapshot.GetUnit("ally-3").DefinitionId, Is.EqualTo("c1005"));
             var simulation = Field(host, "simulation");
             var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
             queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-1", "c1001.s2", null, BattleActionOrigin.Primary));

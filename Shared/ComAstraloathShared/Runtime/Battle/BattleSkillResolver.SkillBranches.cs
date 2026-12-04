@@ -33,6 +33,7 @@ namespace AstralOath.Shared.Battle
                     {
                         case "passive_attack": unit.HighHealthAttack += bonus; break;
                         case "passive_defense": unit.LowHealthDefense += bonus; break;
+                        case "passive_critical_chance_fixed": unit.PassiveCriticalChance += stat.value; break;
                         case "passive_critical_chance": unit.PassiveCriticalChance += bonus; break;
                         case "passive_critical_resistance": unit.PassiveCriticalResistance += bonus; break;
                         case "passive_evasion": unit.PassiveEvasion = Math.Max(unit.PassiveEvasion, stat.value); break;

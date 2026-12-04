@@ -1,0 +1,422 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fuzzies_m_eff_f",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "210",
+      "z": "-99",
+      "color": "220,220,220",
+      "format": "spine",
+      "timeScale": 0.95
+    },
+    {
+      "source": "eff_01",
+      "ani": "run",
+      "x": "-2000",
+      "y": "202",
+      "z": "-100",
+      "format": "spine",
+      "timeScale": 0.95
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "x": "-2000",
+      "y": "203",
+      "z": "-101",
+      "color": "230,230,230",
+      "format": "spine",
+      "timeScale": 0.95
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation3",
+      "x": "-2000",
+      "y": "203",
+      "z": "-101",
+      "color": "230,230,230",
+      "delay": "66",
+      "format": "spine",
+      "timeScale": 0.9
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation4",
+      "x": "-2000",
+      "y": "300",
+      "z": "-400",
+      "color": "250,250,250",
+      "delay": "0",
+      "format": "spine",
+      "timeScale": 0.9
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation4",
+      "x": "-2000",
+      "y": "250",
+      "z": "-400",
+      "color": "200,200,200",
+      "delay": "200",
+      "format": "spine",
+      "timeScale": 0.88
+    },
+    {
+      "source": "fuzzies_m_eff_f",
+      "x": "-2000",
+      "y": "-10",
+      "z": "12",
+      "color": "230,230,230",
+      "delay": "100",
+      "format": "spine",
+      "timeScale": 0.98
+    },
+    {
+      "source": "eff_02",
+      "ani": "run",
+      "x": "-2000",
+      "y": "-10",
+      "z": "11",
+      "delay": "100",
+      "format": "spine",
+      "timeScale": 0.98
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "-10",
+      "z": "10",
+      "color": "230,230,230",
+      "delay": "100",
+      "format": "spine"
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "100",
+      "z": "-101",
+      "delay": "100",
+      "format": "spine",
+      "timeScale": 0.98
+    },
+    {
+      "source": "fuzzies_m_eff_f",
+      "x": "-2000",
+      "y": "200",
+      "z": "-99",
+      "delay": "200",
+      "format": "spine"
+    },
+    {
+      "source": "eff_01",
+      "ani": "run2",
+      "x": "-2000",
+      "y": "200",
+      "z": "-100",
+      "delay": "200",
+      "format": "spine"
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation3",
+      "x": "-2000",
+      "y": "200",
+      "z": "-101",
+      "delay": "200",
+      "format": "spine"
+    },
+    {
+      "source": "fuzzies_m_eff_f",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "-30",
+      "z": "31",
+      "delay": "240",
+      "format": "spine",
+      "timeScale": 0.97
+    },
+    {
+      "source": "eff_02",
+      "ani": "run2",
+      "x": "-2000",
+      "y": "-30",
+      "z": "30",
+      "delay": "250",
+      "format": "spine",
+      "timeScale": 0.97
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "-30",
+      "z": "-29",
+      "delay": "250",
+      "format": "spine",
+      "timeScale": 0.97
+    },
+    {
+      "source": "eff_02",
+      "ani": "run2",
+      "x": "-2000",
+      "y": "250",
+      "z": "-100",
+      "delay": "310",
+      "format": "spine"
+    },
+    {
+      "source": "fuzzies_m_eff_f",
+      "x": "-2000",
+      "y": "100",
+      "z": "-99",
+      "delay": "380",
+      "format": "spine"
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "x": "-2000",
+      "y": "100",
+      "z": "-101",
+      "delay": "380",
+      "format": "spine",
+      "timeScale": 0.95
+    },
+    {
+      "source": "fuzzies_m_eff_f",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "-200",
+      "z": "101",
+      "delay": "300",
+      "format": "spine",
+      "timeScale": 1.03
+    },
+    {
+      "source": "eff_01",
+      "ani": "run",
+      "x": "-2000",
+      "y": "-200",
+      "z": "100",
+      "delay": "300",
+      "format": "spine",
+      "timeScale": 1.03
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation2",
+      "x": "-2000",
+      "y": "-200",
+      "z": "99",
+      "delay": "300",
+      "format": "spine",
+      "timeScale": 1.03
+    },
+    {
+      "source": "fuzzies_m_eff_f",
+      "x": "-2000",
+      "y": "-30",
+      "z": "31",
+      "delay": "500",
+      "format": "spine"
+    },
+    {
+      "source": "eff_02",
+      "ani": "run2",
+      "x": "-2000",
+      "y": "-30",
+      "z": "30",
+      "delay": "500",
+      "format": "spine"
+    },
+    {
+      "source": "fuzzies_m_eff_b",
+      "ani": "animation3",
+      "x": "-2000",
+      "y": "-30",
+      "z": "29",
+      "delay": "500",
+      "format": "spine"
+    },
+    {
+      "source": "eff_01",
+      "ani": "run",
+      "x": "-2000",
+      "y": "-70",
+      "z": "70",
+      "delay": "700",
+      "format": "spine"
+    },
+    {
+      "source": "eff_01",
+      "ani": "run2",
+      "x": "-2000",
+      "y": "180",
+      "z": "-50",
+      "delay": "550",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "100",
+      "y": "300",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1000",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "200",
+      "y": "0",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1050",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "350",
+      "y": "300",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1100",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "500",
+      "y": "500",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1150",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "600",
+      "y": "50",
+      "z": "200",
+      "rotate": "0~360",
+      "delay": "1200",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "400",
+      "y": "150",
+      "z": "300",
+      "rotate": "0~360",
+      "delay": "1300",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "700",
+      "y": "400",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1400",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "1200",
+      "y": "250",
+      "z": "500",
+      "rotate": "0~360",
+      "delay": "1500",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "950",
+      "y": "-30",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1600",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "500",
+      "y": "0",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1650",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "1300",
+      "y": "200",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1700",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "700",
+      "y": "200",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1550",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "1000",
+      "y": "400",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1900",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "1100",
+      "y": "200",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1750",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "1300",
+      "y": "500",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1650",
+      "format": "spine"
+    },
+    {
+      "source": "ken_hiteff",
+      "ani": "animation6",
+      "x": "1400",
+      "y": "-30",
+      "z": "100",
+      "rotate": "0~360",
+      "delay": "1850",
+      "format": "spine"
+    }
+  ]
+}

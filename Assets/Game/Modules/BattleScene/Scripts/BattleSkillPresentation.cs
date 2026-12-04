@@ -615,7 +615,7 @@ namespace AstralOath.Client.BattleScene
                 if (animation == null) return 0f;
                 if (lifetime >= 0f) return lifetime / 1000f;
                 float duration = skeleton.Duration(animation) / speed;
-                if (UsesIntroLoop(part, skeleton)) duration += skeleton.Duration("loop") / speed;
+                if (TrySpineLoop(part, skeleton, out _, out string loop, out _)) duration += skeleton.Duration(loop) / speed;
                 foreach (var action in (part["actions"] as JArray ?? new JArray()).OfType<JObject>())
                     if ((string)action["action"] == "Opacity")
                         duration = Mathf.Max(duration, Seconds(action, "delay") + Seconds(action, "interval"));
@@ -654,7 +654,7 @@ namespace AstralOath.Client.BattleScene
             if (requested != null)
             {
                 if (skeleton.Durations.ContainsKey(requested)) return requested;
-                if (UsesIntroLoop(part, skeleton)) return "intro";
+                if (TrySpineLoop(part, skeleton, out string first, out _, out _)) return first;
                 WarnSource($"Unknown CFX animation '{requested}' in '{key}'.");
                 return null;
             }
@@ -666,9 +666,21 @@ namespace AstralOath.Client.BattleScene
             return null;
         }
 
-        private static bool UsesIntroLoop(JObject part, BattleSkeletonMetadata skeleton) =>
-            ((string)part["ani"] == "intro,loop" || (string)part["ani"] == "intro,loop,end" && skeleton.Duration("end") > 0f) &&
-            skeleton.Duration("intro") > 0f && skeleton.Duration("loop") > 0f;
+        private static bool TrySpineLoop(JObject part, BattleSkeletonMetadata skeleton,
+            out string first, out string loop, out string end)
+        {
+            first = loop = end = null;
+            string requested = (string)part["ani"];
+            if (string.IsNullOrEmpty(requested) || skeleton.Durations.ContainsKey(requested)) return false;
+            string[] clips = requested.Split(',');
+            // Preserve the verified legacy three-phase convention; arbitrary pairs need an authored loop flag.
+            bool pair = clips.Length == 2 && ((int?)part["loop"] == 1 || requested == "intro,loop");
+            bool triple = requested == "intro,loop,end" && skeleton.Duration("end") > 0f;
+            if ((!pair && !triple) || skeleton.Duration(clips[0]) <= 0f || skeleton.Duration(clips[1]) <= 0f)
+                return false;
+            first = clips[0]; loop = clips[1]; end = triple ? clips[2] : null;
+            return true;
+        }
 
         private bool HasSpineAction(string key, BattleSkeletonMetadata skeleton, string name)
         {
@@ -1366,10 +1378,11 @@ namespace AstralOath.Client.BattleScene
                 Action releaseContact = BindShotArtwork(key, source, player);
                 float lifetime = PrimitiveDuration(part);
                 bool ending = false;
-                if (UsesIntroLoop(part, metadata) && metadata.Duration("intro") / speed < lifetime)
-                    Schedule(time + metadata.Duration("intro") / speed, () =>
+                bool sequence = TrySpineLoop(part, metadata, out string firstClip, out string loopClip, out string endClip);
+                if (sequence && metadata.Duration(firstClip) / speed < lifetime)
+                    Schedule(time + metadata.Duration(firstClip) / speed, () =>
                     {
-                        if (player.Root && !ending) player.Play("loop", true);
+                        if (player.Root && !ending) player.Play(loopClip, true);
                     });
                 foreach (var action in (part["actions"] as JArray ?? new JArray()).OfType<JObject>())
                 {
@@ -1377,17 +1390,17 @@ namespace AstralOath.Client.BattleScene
                     if (name == "Opacity" || !HasSpineAction(key, metadata, name)) continue;
                     Schedule(time + Seconds(action, "delay"), () =>
                     {
-                        if (player.Root) player.Play(name, false);
+                        if (player.Root && !ending) player.Play(name, false);
                     });
                 }
                 string effectId = (string)part["$effectId"];
                 bool hasLifetime = UpperNumber(part, "lifeTime", -1f) >= 0f;
                 float expiresAt = time + lifetime;
-                bool holdForStop = !hasLifetime && !string.IsNullOrEmpty(effectId) && (int?)part["loop"] == 1 &&
-                    (string)part["ani"] == "intro,loop,end";
+                bool holdForStop = !hasLifetime && !string.IsNullOrEmpty(effectId) && (int?)part["loop"] == 1 && sequence;
                 Action stop = null;
                 Action dispose = () =>
                 {
+                    ending = true;
                     if (stop != null && effectStops.TryGetValue(effectId, out var subscriptions))
                     {
                         subscriptions.Remove(stop);
@@ -1403,14 +1416,21 @@ namespace AstralOath.Client.BattleScene
                     player.Tick(delta * speed);
                     updateOpacity?.Invoke();
                 }, dispose, !holdForStop && allowAfterglow));
-                if (!string.IsNullOrEmpty(effectId) && (string)part["ani"] == "intro,loop,end" && UsesIntroLoop(part, metadata))
+                if (!string.IsNullOrEmpty(effectId) && sequence)
                 {
                     stop = () =>
                     {
                         if (ending || !player.Root) return;
                         ending = true;
-                        player.Play("end", false);
-                        float until = time + metadata.Duration("end") / speed;
+                        if (endClip == null)
+                        {
+                            int stopped = active.FindIndex(item => item.Dispose == dispose);
+                            if (stopped >= 0) active.RemoveAt(stopped);
+                            dispose();
+                            return;
+                        }
+                        player.Play(endClip, false);
+                        float until = time + metadata.Duration(endClip) / speed;
                         if (hasLifetime) until = Mathf.Min(until, expiresAt);
                         int index = active.FindIndex(item => item.Dispose == dispose);
                         if (index < 0) return;

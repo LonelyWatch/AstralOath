@@ -20,7 +20,60 @@ namespace AstralOath.Client.Tests
         private Scene scene;
 
         [UnityTest]
-        public IEnumerator HealthCostUpdatesTheCasterWithoutAttackingOrAbsorbingItsShield()
+        public IEnumerator HealthCostUpdatesTheCasterWithoutAttackingOrAbsorbingItsShield() => HealthSnapshot(false);
+
+        [UnityTest]
+        public IEnumerator BalancedHealthUpdatesTheRecipientWithoutHealDamageOrShieldCallbacks() => HealthSnapshot(true);
+
+        [UnityTest]
+        public IEnumerator HealthBalanceWithoutOrdinaryHealingStillSelectsItsActualRecipientForPresentation() => HealthBalanceTargets(false);
+
+        [UnityTest]
+        public IEnumerator HealthBalanceAndHealingPresentBothDistinctRecipients() => HealthBalanceTargets(true);
+
+        private IEnumerator HealthBalanceTargets(bool includeHealing)
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2017");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (System.Collections.Generic.Queue<BattleFlowEvent>)Field(simulation, "playback");
+            queue.Clear();
+            // The authority may raise the lower caster by ratio synchronization while ordinary
+            // healing is blocked. The selected higher ally is not the balance recipient.
+            const string caster = "ally-1", selected = "ally-2";
+            var unit = host.SimulationSnapshot.GetUnit(caster);
+            queue.Enqueue(BattlePresentationWire.Event(200, host.SimulationSnapshot.TurnNumber,
+                BattleFlowEventKind.HealthBalanced, caster, caster, 100, "c2017.s3", "c_acha_m_skill_03",
+                BattleActionOrigin.Primary, null, null, unit.Slot.Side, null, BattleHitKind.None, null,
+                false, unit.MaximumHealth, unit.MaximumHealth));
+            if (includeHealing)
+                queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Healing,
+                    caster, "c2017.s3", null, BattleActionOrigin.Primary, target: selected));
+            var action = BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action,
+                caster, "c2017.s3", "c_acha_m_skill_03", BattleActionOrigin.Primary, target: selected);
+            Assert.That(action.SourceId, Is.EqualTo(caster));
+            Assert.That(action.TargetId, Is.EqualTo(selected));
+            Assert.That(action.SkillId, Is.EqualTo("c2017.s3"));
+            Call(simulation, "Present", action);
+            var stage = Field(Field(simulation, "skillPresentation"), "cinematic");
+            var recipients = (Transform[])Field(stage, "targets");
+            var views = (IDictionary)Field(simulation, "views");
+            var actor = (BattlePreviewActor)views[caster].GetType().GetProperty("Actor", Instance).GetValue(views[caster]);
+            var selectedActor = (BattlePreviewActor)views[selected].GetType().GetProperty("Actor", Instance).GetValue(views[selected]);
+            Assert.That(selectedActor.transform.GetInstanceID(), Is.Not.EqualTo(actor.transform.GetInstanceID()), "The selected ally must be a distinct actor.");
+            var row = ((IDictionary)Field(simulation, "skills"))["c2017.s3"];
+            TestContext.WriteLine("Support targetMode=" + Field(row, "target") + " selected=" + selectedActor.transform.GetInstanceID() +
+                " balanced=" + actor.transform.GetInstanceID() + " actual=" + string.Join(",", recipients.Select(t => t.GetInstanceID())));
+            // Transform implements IEnumerable; compare native instance ids, not identical child hierarchies.
+            var expected = includeHealing ? new[] { actor.transform.GetInstanceID(), selectedActor.transform.GetInstanceID() }
+                : new[] { actor.transform.GetInstanceID() };
+            Assert.That(recipients.Select(t => t.GetInstanceID()), Is.EquivalentTo(expected),
+                "Health ratio recipients participate in the actual presentation even without Healing events.");
+        }
+
+        private IEnumerator HealthSnapshot(bool balance)
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
             yield return null;
@@ -50,11 +103,19 @@ namespace AstralOath.Client.Tests
             int numbers = feedback.GetComponentsInChildren<RawImage>().Length;
             Call(Field(view, "status"), "Tick", .5f);
             var healthBar = (Image)view.GetType().GetProperty("Health", Instance).GetValue(view);
+            if (balance)
+            {
+                var initial = BattlePresentationWire.Event(199, host.SimulationSnapshot.TurnNumber, BattleFlowEventKind.HealthSpent,
+                    unit.InstanceId, unit.InstanceId, unit.MaximumHealth / 2, "c2011.s3", null, BattleActionOrigin.Primary,
+                    null, null, unit.Slot.Side, null, BattleHitKind.None, null, false, unit.MaximumHealth / 2, unit.MaximumHealth);
+                Call(simulation, "Present", initial);
+                Call(Field(view, "status"), "Tick", .5f);
+            }
             float beforeHealthFill = healthBar.fillAmount;
             int amount = unit.CurrentHealth / 5;
-            int remaining = unit.CurrentHealth - amount;
-            var spent = BattlePresentationWire.Event(200, host.SimulationSnapshot.TurnNumber, BattleFlowEventKind.HealthSpent,
-                unit.InstanceId, unit.InstanceId, amount, "c2011.s3", null, BattleActionOrigin.Primary,
+            int remaining = balance ? unit.MaximumHealth : unit.CurrentHealth - amount;
+            var spent = BattlePresentationWire.Event(200, host.SimulationSnapshot.TurnNumber, balance ? BattleFlowEventKind.HealthBalanced : BattleFlowEventKind.HealthSpent,
+                unit.InstanceId, unit.InstanceId, amount, balance ? "c2017.s3" : "c2011.s3", null, BattleActionOrigin.Primary,
                 null, null, unit.Slot.Side, null, BattleHitKind.None, null, false, remaining, unit.MaximumHealth);
 
             Call(simulation, "Present", spent);
@@ -62,7 +123,8 @@ namespace AstralOath.Client.Tests
             Call(Field(view, "status"), "Tick", .5f);
             Assert.That((float)Field(Field(view, "status"), "target"),
                 Is.EqualTo(remaining / (float)unit.MaximumHealth).Within(.0001f));
-            Assert.That(healthBar.fillAmount, Is.LessThan(beforeHealthFill));
+            if (balance) Assert.That(healthBar.fillAmount, Is.GreaterThan(beforeHealthFill));
+            else Assert.That(healthBar.fillAmount, Is.LessThan(beforeHealthFill));
             Assert.That((long)Field(view, "presentedShield"), Is.EqualTo(shield));
             Assert.That((bool)Field(view, "invincible"), Is.True);
             Assert.That(host.StartedHitSounds, Is.EqualTo(hitSounds));
@@ -72,7 +134,7 @@ namespace AstralOath.Client.Tests
 
             Call(simulation, "Present", spent);
             Assert.That((long)view.GetType().GetProperty("PresentedHealth", Instance).GetValue(view), Is.EqualTo(remaining),
-                "Replayed HP snapshots must not subtract the same cost a second time.");
+                "Replayed absolute HP snapshots must be idempotent.");
         }
 
         private static object Field(object owner, string name) => owner.GetType().GetField(name, Instance).GetValue(owner);

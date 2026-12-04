@@ -1,0 +1,27 @@
+{
+  "timeline": {
+    "default": {
+      "skill3_2": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "time": 300,
+            "func": "effect",
+            "param": {
+              "source": "cross_slash_01",
+              "location": 5,
+              "locationBone": "shadow",
+              "x": -150,
+              "y": 250,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

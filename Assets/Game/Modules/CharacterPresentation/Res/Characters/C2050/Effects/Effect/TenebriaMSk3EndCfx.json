@@ -1,0 +1,12 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "tenebria_m_sk3_end",
+      "y": "500",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": 0.5
+    }
+  ]
+}

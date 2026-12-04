@@ -205,3 +205,7 @@ R58 的 Windows 开发包可以用 `Tools/LocalPlay/TestR54NativeBattle.ps1 -Con
 ## 国际服缺失英雄首批十人接入
 
 BattleRoster 收集器按轻索引、共用资源及80份角色包分别收集，共82项。新英雄跟随当前入场队伍加载，生成过程不恢复全目录场景引用。配置与实际验收见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。
+
+## 第二批独立英雄包收集依赖
+
+本批YooAsset收集器只追加10份BattleRoster独立英雄包条目，沿用BattleRosterRule与PackSeparately，原7506条collector保持。该设置资产物理归FoundationDemo，因此文档门禁要求本README同批更新；这只是角色分包依赖，不更改演示UI。

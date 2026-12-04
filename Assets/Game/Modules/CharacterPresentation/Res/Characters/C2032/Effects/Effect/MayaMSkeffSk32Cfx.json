@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "maya_m_skeff_sk3_2",
+      "y": "0",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "maya_m_skeff_sk3_bg",
+      "y": "0",
+      "scale": "1.2",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

@@ -305,3 +305,7 @@ BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部�
 ## 国际服缺失英雄首批十人接入
 
 本批接入10名英雄，战斗目录80人、240技能槽，资源按实际入场队伍加载。规则版本18，HealthSpent单独同步当前生命，不触发伤害数字或受击。精灵祝福使用原版图标。群体攻击的同次减伤和防御光环按受击前快照结算。逐人依据与验证见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。
+
+## 第二批十人客户端与权威边界
+
+HealthBalanced作为绝对HP快照同步，不产生普通治疗/伤害反馈；两处支援目标收集包含该事件，实际Present→Begin以目标实例ID回归。客户端12/12含4个血量/目标用例和8个Dual时序用例；旧Dual夹具改为实际载入Mercedes的显式阵容，时序/图标断言保留。Phantom可选hideTurns只影响头顶两数字槽和详情文本。最终Rules19有图形PlayMode25/25、EditMode62/62分账通过；原片采样、CFX默认位置/曲线和音频未接通提示仍见交付边界，不称全对局逐帧还原。

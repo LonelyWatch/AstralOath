@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "maya_m_skeff_sk3_1_f",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "maya_m_skeff_sk3_1_b",
+      "z": "-1",
+      "format": "spine"
+    }
+  ]
+}

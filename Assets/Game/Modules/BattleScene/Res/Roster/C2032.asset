@@ -1,0 +1,221 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2032
+  m_EditorClassIdentifier:
+  heroId: c2032
+  label: "战斗型玛雅"
+  skin: default
+  model:
+    source: characterlab/source/model/maya_m.scsp
+    document: {fileID: 4900000, guid: 34ffb966452cf9f4d8dbd7af4730529b, type: 3}
+    atlas: {fileID: 4900000, guid: 288ebcc9f88a193498732417bcb1a597, type: 3}
+    pageNames:
+    - maya_m.sct
+    pages:
+    - {fileID: 2800000, guid: e7378e6076274524f89b1774c3d48ab0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 72ec0f204b9a8204e816f95aac96a9cf, type: 3}
+  - {fileID: 4900000, guid: 08db75642424a6b4081c7a181be7b618, type: 3}
+  - {fileID: 4900000, guid: a691615f19a811548a8a53ffc2331774, type: 3}
+  skillAssets:
+  - source: camera/maya_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 02a4a6f4d1c04e849903841a0aedc083, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/maya_m_sk3_1_cm.scsp
+    document: {fileID: 4900000, guid: aae3f4c9ec8bd7b4496a38272d06a690, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/maya_m_sk3_cm.scsp
+    document: {fileID: 4900000, guid: 81e14c43518db354983c92203cf73f22, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/maya_skill_02_cm.scsp
+    document: {fileID: 4900000, guid: 4226ecb35f7d38f47893f94b7820cf5b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2032_3.webp
+    document: {fileID: 4900000, guid: e30bc0dd808aeb84da0cb302a5f4385a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: c0661d732e02c0e4ebeb49c8b9512c0d, type: 3}
+    - {fileID: 2800000, guid: ad3d3ab383b3e3f44886a255ffdd4a9f, type: 3}
+    - {fileID: 2800000, guid: 4c073a40ab165c5418c4b6bce4135b52, type: 3}
+    - {fileID: 2800000, guid: dea29a69cd7e1de469986a8bd86d2328, type: 3}
+    - {fileID: 2800000, guid: a5982a21e50ece14e8649eb807fb8b36, type: 3}
+    - {fileID: 2800000, guid: 91d699a6039c7c748bea3375d45fe416, type: 3}
+    - {fileID: 2800000, guid: fcec9e641bf420e42a9797a2585d3f04, type: 3}
+    - {fileID: 2800000, guid: c92990aae6f14d24d809a36108a373dc, type: 3}
+    - {fileID: 2800000, guid: 6330cacc49bedd843b93b325f0306f21, type: 3}
+    - {fileID: 2800000, guid: dd9a79218a3595c4ab977c081519ef92, type: 3}
+    - {fileID: 2800000, guid: 6b7b480373ac1014a88261ffb6460093, type: 3}
+    - {fileID: 2800000, guid: b2c3b82a89956524abca0cde9ba2eee3, type: 3}
+    - {fileID: 2800000, guid: 7684dda88e255b54bb0f9d9735d82721, type: 3}
+    - {fileID: 2800000, guid: 4d1b39be51f3f8047a33a5521b519303, type: 3}
+    - {fileID: 2800000, guid: 0ce07a9c1638e51449ba7b0307315ee2, type: 3}
+    - {fileID: 2800000, guid: 65c1a62155fc53547a7a9492761a4077, type: 3}
+    - {fileID: 2800000, guid: 46807d38f16d9a24faa9485a3095f515, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/maya_m_skeff_sk3_1.cfx
+    document: {fileID: 4900000, guid: 7aa9f20fd34bd6e45ac438c53fcb7ec3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/maya_m_skeff_sk3_1_b.scsp
+    document: {fileID: 4900000, guid: fa3ad3bd0c5360643a46446e02093010, type: 3}
+    atlas: {fileID: 4900000, guid: c56fe29c385fef749a1ac68de7ad45bd, type: 3}
+    pageNames:
+    - maya_m_skeff_sk3_1_b.sct
+    pages:
+    - {fileID: 2800000, guid: f76498294e48b01428123cbafe79e4a3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/maya_m_skeff_sk3_1_f.scsp
+    document: {fileID: 4900000, guid: 1132f1e30d450384788ec8d404c5f356, type: 3}
+    atlas: {fileID: 4900000, guid: 935abfdbc6183af4fa8e07ea941ec867, type: 3}
+    pageNames:
+    - maya_m_skeff_sk3_1_f.sct
+    pages:
+    - {fileID: 2800000, guid: e71544b6642bd7749a782a051303cc39, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/maya_m_skeff_sk3_2.cfx
+    document: {fileID: 4900000, guid: 85c9b09a0dc84124fbd5f5ead0b9c431, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/maya_m_skeff_sk3_2.scsp
+    document: {fileID: 4900000, guid: 9b18c903a999f1447aeaa971d89df12e, type: 3}
+    atlas: {fileID: 4900000, guid: 00040bbee5e43714db55d5994ef43137, type: 3}
+    pageNames:
+    - maya_m_skeff_sk3_2.sct
+    pages:
+    - {fileID: 2800000, guid: 5cd28f1dc07b75541821a629238fc613, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/maya_m_skeff_sk3_bg.scsp
+    document: {fileID: 4900000, guid: f9984621e9954aa4f9ca327b355c7472, type: 3}
+    atlas: {fileID: 4900000, guid: 05b0c8e62d62e5f4f9e6f5ef4c7fed3f, type: 3}
+    pageNames:
+    - maya_m_skeff_sk3_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 7cb54f04b4303654fb56e5afef268248, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/maya_m_sk3_1_node.scsp
+    document: {fileID: 4900000, guid: baec9efea7c291349b19236790ffbce4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/maya_m_sk3_1_node2.scsp
+    document: {fileID: 4900000, guid: 6b749141223ddcd43bc5b34d9ec57400, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/maya_m_skeff_sk3_node.scsp
+    document: {fileID: 4900000, guid: 6a810ac2d2b53b74787dcd97d2f41259, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 3dda2ae8b6ce5d1cbb60298e3ee1b432, type: 3}
+  - {fileID: 21300000, guid: aedc45836c1d557e8e8e3127d6912cae, type: 3}
+  - {fileID: 21300000, guid: 087eca3add095cc7a4acccdfd81991fc, type: 3}
+  - {fileID: 21300000, guid: 0005013d1af05f66969a05e798239287, type: 3}
+  - {fileID: 21300000, guid: cdb9d89a633e5295b09fd1e07cdc87fc, type: 3}

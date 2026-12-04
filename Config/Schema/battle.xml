@@ -114,7 +114,7 @@
     <var name="recipient" type="string"/>
     <var name="status" type="string"/>
     <var name="chanceBp" type="int#range=[1,10000]"/>
-    <var name="turns" type="int#range=[0,30]"/>
+    <var name="turns" type="int#range=[0,99]"/>
     <var name="value" type="int#range=[0,100000]"/>
     <var name="condition" type="string"/>
     <var name="chanceBonusStatus" type="string"/>

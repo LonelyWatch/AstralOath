@@ -176,11 +176,12 @@ namespace AstralOath.Client.BattleScene
                     if (slot.Status?.Kind != status.Kind) slot.Hold?.Cancel();
                     slot.Status = status;
                     string name = StatusSprite(status.Kind);
-                    slot.Icon.sprite = owner.statusArt != null && owner.statusArt.TryGet(status.Kind, out var art)
+                    var art = default(BattleStatusArt.Entry);
+                    slot.Icon.sprite = owner.statusArt != null && owner.statusArt.TryGet(status.Kind, out art)
                         ? art.Icon : name == null ? null : owner.sprites.GetValueOrDefault(name);
                     slot.Icon.enabled = slot.Icon.sprite;
                     slot.Icon.gameObject.SetActive(slot.Icon.sprite);
-                    slot.Turns.text = status.RemainingTurns.ToString();
+                    slot.Turns.text = art.HideTurns ? string.Empty : status.RemainingTurns.ToString();
                 }
                 for (int index = visibleCount; index < statusSlots.Count; index++)
                 {

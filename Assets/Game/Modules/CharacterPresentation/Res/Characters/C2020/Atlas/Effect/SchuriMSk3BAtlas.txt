@@ -1,0 +1,132 @@
+
+schuri_m_sk3_b.sct
+size: 255,633
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_big_06
+  rotate: false
+  xy: 144, 320
+  size: 83, 68
+  orig: 83, 68
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: true
+  xy: 102, 357
+  size: 56, 30
+  orig: 56, 30
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 2, 2
+  size: 251, 130
+  orig: 251, 130
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 2, 134
+  size: 244, 135
+  orig: 244, 135
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: true
+  xy: 2, 271
+  size: 263, 98
+  orig: 263, 98
+  offset: 0, 0
+  index: -1
+rock/rock1
+  rotate: false
+  xy: 188, 569
+  size: 52, 53
+  orig: 52, 53
+  offset: 0, 0
+  index: -1
+rock/rock2
+  rotate: true
+  xy: 2, 536
+  size: 86, 140
+  orig: 86, 140
+  offset: 0, 0
+  index: -1
+rock/rock2_1
+  rotate: true
+  xy: 102, 443
+  size: 81, 75
+  orig: 81, 75
+  offset: 0, 0
+  index: -1
+rock/rock2_2
+  rotate: false
+  xy: 144, 569
+  size: 42, 62
+  orig: 42, 62
+  offset: 0, 0
+  index: -1
+rock/rock2_3
+  rotate: false
+  xy: 102, 319
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+rock/rock2_4
+  rotate: true
+  xy: 230, 271
+  size: 20, 21
+  orig: 20, 21
+  offset: 0, 0
+  index: -1
+rock/rock2_6
+  rotate: true
+  xy: 102, 271
+  size: 24, 40
+  orig: 24, 40
+  offset: 0, 0
+  index: -1
+rock/rock3
+  rotate: true
+  xy: 179, 440
+  size: 79, 73
+  orig: 79, 73
+  offset: 0, 0
+  index: -1
+rock/rock3_1
+  rotate: false
+  xy: 179, 521
+  size: 66, 46
+  orig: 66, 46
+  offset: 0, 0
+  index: -1
+rock/rock3_5
+  rotate: false
+  xy: 102, 415
+  size: 26, 26
+  orig: 26, 26
+  offset: 0, 0
+  index: -1
+rock/rock4
+  rotate: true
+  xy: 134, 390
+  size: 48, 119
+  orig: 48, 119
+  offset: 0, 0
+  index: -1
+rock/rock4_1
+  rotate: true
+  xy: 144, 271
+  size: 47, 84
+  orig: 47, 84
+  offset: 0, 0
+  index: -1
+rock/rock4_2
+  rotate: true
+  xy: 102, 297
+  size: 20, 39
+  orig: 20, 39
+  offset: 0, 0
+  index: -1

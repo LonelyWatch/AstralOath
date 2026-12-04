@@ -36,7 +36,7 @@ class ImportBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError): importer.select_characters(["c9999"])
         self.assertEqual(len(importer.select_characters(["c1001"])),1)
     def test_base_roster_uses_exact_graph_roots_in_id_order(self):
-        self.assertEqual(list(importer.CHARACTERS), [f"c{i}" for i in (*range(1001, 1025), *range(1027, 1041), 1042, 1043, 1044, *range(1046, 1051), 1053, 1054, 1055, 1060, 1062, 1065, 1066, 1067, *range(1069, 1075), 1076, *range(1079, 1084), *range(1085, 1089), 2003, 2004, 2005, 2006, 2007, 2008, 2011, 2012, 2013, 2022)])
+        self.assertEqual(list(importer.CHARACTERS), [f"c{i}" for i in (*range(1001, 1025), *range(1027, 1041), 1042, 1043, 1044, *range(1046, 1051), 1053, 1054, 1055, 1060, 1062, 1065, 1066, 1067, *range(1069, 1075), 1076, *range(1079, 1084), *range(1085, 1089), 2003, 2004, 2005, 2006, 2007, 2008, 2011, 2012, 2013, 2017, 2018, 2020, 2022, 2031, 2032, 2033, 2035, 2037, 2047, 2050)])
         self.assertEqual(importer.skill_ids("c1007"), [f"c_wilderd_skill_{i:02}" for i in range(1, 4)])
         self.assertEqual(importer.skill_ids("c1009")[-1], "c_charlotte_skill_03_05")
         self.assertEqual(importer.skill_ids("c1010"), [f"c_jerato_skill_{i:02}" for i in range(1, 4)])
@@ -139,7 +139,7 @@ class ImportBoundaryTests(unittest.TestCase):
         importer.apply_graph_animation_index("stagept/c_iterre_skill_01.stg", graph)
         self.assertEqual(graph, {"source": {"entities": [{"etty": "ANI", "ani": "skill{idx}"}]}, "animationIndex": 1})
         other = {"source": raw}
-        importer.apply_graph_animation_index("stagept/c_iterre_m_skill_01.stg", other)
+        importer.apply_graph_animation_index("stagept/c_iterre_m_skill_02.stg", other)
         self.assertEqual(other, {"source": raw})
         with self.assertRaisesRegex(ValueError, "No animation index token"):
             importer.apply_graph_animation_index("stagept/c_iterre_skill_01.stg",

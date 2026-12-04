@@ -62,3 +62,7 @@ GitHub Actions 执行源码边界、协议生成、配表及更新器检查；My
 - [原始资源证据边界](Docs/Architecture/ResourceEvidence.md)、[下一阶段战斗验收](Docs/Delivery/BattleAcceptance.md)。
 
 界面语言与语音语言分别配置，默认中文与日语。`D:\sevenepic` 保持只读，仅导入首批三角色及其依赖，不提交完整解包目录。国际服版本追踪仅在用户明确提出时执行。
+
+## 第二批十人接入与最新任务边界
+
+第二批十人采用后的目录为90人，配套RulesVersion 19；独立MySQL984/984、有图形PlayMode25/25及EditMode62/62按各自范围通过。实际来源、保留的表现/音频边界与发布回执见Docs/Delivery/HeroReleaseBatch2.md，本批尚未打包或部署。用户已授权跨会话协调并取消关机，任务结束不关机/重启。

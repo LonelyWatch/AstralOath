@@ -258,12 +258,13 @@ namespace AstralOath.Shared.Battle
             public decimal Attack => Source.Stats.Attack * Math.Max(0m, 1m +
                 (Math.Max(Strength(BattleStatusKind.AttackUp), Strength(BattleStatusKind.GreaterAttackUp)) +
                     Strength(BattleStatusKind.Rage) + Strength(BattleStatusKind.Vigor) + Strength(BattleStatusKind.AttackGrowth) +
+                    Strength(BattleStatusKind.CriticalCharge) + Strength(BattleStatusKind.DeathGrowth) +
                     (2L * Health >= MaximumHealth ? HighHealthAttack : 0) + LostHealthStats + ArtifactAttack - (decimal)Strength(BattleStatusKind.AttackDown)) / Basis) + Source.OpeningAttackBonus;
             public int CriticalChance => Source.Stats.CritChanceBp + PassiveCriticalChance + Strength(BattleStatusKind.CriticalChanceUp) + Strength(BattleStatusKind.Perception) +
                 (ArtifactEffect == "critical_chance" ? ArtifactValue :
                     ArtifactEffect == "turn_start_attack_crit_stack" ? ArtifactValue * Counter(ArtifactCounter.Stack) : 0);
             public decimal DefenseWithAura(int auraBp) => ScaleStat(Source.Stats.Defense, BattleStatusKind.DefenseUp, BattleStatusKind.DefenseDown,
-                auraBp + (int)LostHealthStats + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.Vigor) + (2L * Health < MaximumHealth ? LowHealthDefense : 0) +
+                auraBp + (int)LostHealthStats + Strength(BattleStatusKind.DeathGrowth) + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.Vigor) + (2L * Health < MaximumHealth ? LowHealthDefense : 0) +
                 (ArtifactEffect == "high_health_defense" && 2L * Health >= MaximumHealth ? ArtifactValue : 0));
             public int EffectResistance => Source.Stats.EffectResistanceBp + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.SpiritBlessing);
             public int Effectiveness => Source.Stats.EffectivenessBp + Strength(BattleStatusKind.EffectivenessUp);
@@ -322,6 +323,8 @@ namespace AstralOath.Shared.Battle
                 int resourceCost = ResourceCost(skill, modifiers);
                 if (!actor.Alive || actor.ResourceAmount < resourceCost) return skill.presentationId;
                 if (origin != BattleActionOrigin.Primary && !CanActivateOffTurn(actor)) return skill.presentationId;
+                // A nested cast begins a new attack before it samples any effective stats.
+                FlushDeathGrowth();
                 bool buffed = HasBuff(actor);
                 bool speedBuffed = actor.HasSpeedBuff;
                 bool speedVariant = speedBuffed && !string.IsNullOrEmpty(skill.speedUpPresentationId);
@@ -346,9 +349,17 @@ namespace AstralOath.Shared.Battle
                 if ((skill.aoeWhenBuffed && origin != BattleActionOrigin.DualAttack && buffed) ||
                     (skill.aoeOutsideTurn && (origin == BattleActionOrigin.Counter || origin == BattleActionOrigin.DualAttack)))
                     targeting = "all_enemies";
+                if (SkillModifier(program, "second_target_if_third_cooling", actor, actor, false) > 0 &&
+                    actor.Cooldowns.GetValueOrDefault(FindProgram(actor, 3).Row.id) > 0) targeting = "two_enemies";
+                if (triggerPhase == "critical_counter") targeting = "one_enemy";
                 var targets = triggerPhase == "after_ally_damaged" ? new[] { selected } : ChooseTargets(targeting, actor, selected);
                 bool allTargetAttack = targeting == "all_enemies" || targeting == "passive";
                 bool multiTargetAttack = allTargetAttack || targeting == "two_enemies";
+                // Each attack has its own death notifications, including nested reactions.
+                var previousDeathGrowth = pendingDeathGrowth;
+                pendingDeathGrowth = new List<PendingDeathGrowth>();
+                try
+                {
                 var attacked = new HashSet<string>(StringComparer.Ordinal);
                 HashSet<string> readinessDrained = null;
                 var highestDefense = skill.highestDefensePenetrationBp.HasValue
@@ -421,9 +432,15 @@ namespace AstralOath.Shared.Battle
                         case "damage_bonus_per_missing_target":
                         case "suppress_counter":
                         case "highest_health_penetration":
+                        case "burn_power_override":
+                        case "hit_chance_bonus":
+                        case "second_target_if_third_cooling":
                         case "burn_effect_chance_bonus":
                         case "random_status_option":
                         case "random_status_after_transfer":
+                            continue;
+                        case "remove_status":
+                            // Charge is spent after this attack has notified all logical critical listeners.
                             continue;
                         case "readiness_per_status_applied":
                             if (ConditionMet(effect, actor, actor, multiTargetAttack))
@@ -624,6 +641,7 @@ namespace AstralOath.Shared.Battle
                 }
 
                 if (pendingRuptures != null) ResolveRuptures();
+                FlushDeathGrowth();
                 if (weightedAttack != null)
                     foreach (var id in actor.Source.Form.SkillIds.Where(id => actor.Cooldowns.GetValueOrDefault(id) > 0 && !IsCooldownImmune(id)))
                         ChangeCooldown(actor, actor, id, -weightedAttack.turns);
@@ -637,6 +655,8 @@ namespace AstralOath.Shared.Battle
 
                 ApplyAfterSkillArtifact(actor, program, targets, hit, damageDealt, origin, targeting == "one_enemy");
                 if (actor.Alive && criticallyHit != null) ResolveCriticalPassives(actor, criticallyHit.Count);
+                if (criticallyHit != null) ResolveAlliedCriticals(actor, criticallyHit.Count);
+                if (attacked.Count > 0) SpendAttackStatuses(actor, program);
                 if (defeated.Count > 0)
                 {
                     ResolveEnemyDefeats(actor, defeated.Count);
@@ -652,7 +672,11 @@ namespace AstralOath.Shared.Battle
                 ResolvePoisonResponse(actor);
 
                 // Counters and random Dual Attacks are limited to the primary attack window.
-                if (origin != BattleActionOrigin.Primary || hit.Count == 0) return presentationId;
+                if (origin != BattleActionOrigin.Primary || hit.Count == 0)
+                {
+                    FlushDeathGrowth();
+                    return presentationId;
+                }
                 if (actor.Alive && program.Row.slot == 1 && targeting == "one_enemy" && program.Row.heroId != "preview.slime" &&
                     selected?.Alive == true && (!soulBurn || (skill.soulBurnKind != "increase_damage_no_dual" && skill.soulBurnKind != "increase_healing_no_dual")))
                 {
@@ -662,12 +686,17 @@ namespace AstralOath.Shared.Battle
                     var helper = forced ? Choose(eligible) : RandomDualHelper(eligible, actor);
                     if (helper != null) CastBasic(helper, selected, BattleActionOrigin.DualAttack);
                 }
-                if (SkillModifier(program, "suppress_counter", actor, actor, multiTargetAttack) > 0) return presentationId;
+                if (SkillModifier(program, "suppress_counter", actor, actor, multiTargetAttack) > 0)
+                {
+                    FlushDeathGrowth();
+                    return presentationId;
+                }
+                var sourceCountered = ResolveCriticalCounters(actor, targets, criticallyHit);
                 foreach (var target in targets)
                 {
                     if (!actor.Alive) break;
                     bool counterBuff = false;
-                    if (hit.ContainsKey(target.Id) && CanReact(target) && CanActivateOffTurn(target) &&
+                    if (!sourceCountered.Contains(target.Id) && hit.ContainsKey(target.Id) && CanReact(target) && CanActivateOffTurn(target) &&
                         ((hit[target.Id] == BattleHitKind.Miss && ReadySkillEffect(target, "ready_evasion_counter") > 0) ||
                          RollsCounter(target, out counterBuff)))
                         CastBasic(target, actor, BattleActionOrigin.Counter, counterBuff ? BattleStatusKind.Counter : (BattleStatusKind?)null);
@@ -684,6 +713,7 @@ namespace AstralOath.Shared.Battle
                         CastBasic(holder, actor, BattleActionOrigin.Counter);
                     }
                 }
+                FlushDeathGrowth();
                 return presentationId;
 
                 void ResolveRuptures()
@@ -699,6 +729,8 @@ namespace AstralOath.Shared.Battle
                     }
                     pendingRuptures = null;
                 }
+                }
+                finally { pendingDeathGrowth = previousDeathGrowth; }
             }
 
             private Unit RandomDualHelper(Unit[] candidates, Unit actor)
@@ -748,7 +780,7 @@ namespace AstralOath.Shared.Battle
                                 (target.ArtifactEffect == "evasion_attack_buff" ? target.ArtifactValue : 0),
                             target.Strength(BattleStatusKind.CriticalResistanceUp) + target.PassiveCriticalResistance - sleepPenalty,
                             hitChance: (actor.ArtifactEffect == "hit_chance" ? actor.ArtifactValue : 0) -
-                                actor.Strength(BattleStatusKind.HitChanceDown),
+                                actor.Strength(BattleStatusKind.HitChanceDown) + SkillModifier(program, "hit_chance_bonus", actor, target, multiTargetAttack),
                             alwaysCritical: skill.alwaysCritical || SkillModifier(program, "guaranteed_critical",
                                 actor, target, multiTargetAttack) > 0);
                         if ((result == BattleHitKind.Critical || result == BattleHitKind.Crushing) &&
@@ -783,13 +815,14 @@ namespace AstralOath.Shared.Battle
                             (1m - (decimal)target.Health / target.MaximumHealth) * SkillModifier(program, "target_missing_health_damage_bonus", actor, target, multiTargetAttack) / Basis +
                             (decimal)actor.Health / actor.MaximumHealth * (skill.casterHealthRatioDamageBp ?? 0) / Basis +
                             (HasBuff(target) ? (skill.damageAgainstBuffBp ?? 0) / (decimal)Basis : 0m) +
-                            (debuffBonus + missingTargetsBonus + ArtifactDamageBonus(actor, target, program?.ReplacesBasicCounter == true ? 1 : skill.slot) + SkillModifier(program, "damage_bonus", actor, target, multiTargetAttack) +
+                            (actor.Strength(BattleStatusKind.WeaknessExploit) + debuffBonus + missingTargetsBonus + ArtifactDamageBonus(actor, target, program?.ReplacesBasicCounter == true ? 1 : skill.slot) + SkillModifier(program, "damage_bonus", actor, target, multiTargetAttack) +
                                 Passives(actor).Sum(passive => SkillModifier(passive, "damage_bonus", actor, target, multiTargetAttack))) / (decimal)Basis;
                         bool frozen = target.Has(BattleStatusKind.Frostbite);
                         int reduction = frozen ? 0 : attackAuras?.Reduction(target, result) ?? DamageReduction(target, multiTargetAttack, result);
                         int criticalDamage = actor.CriticalDamage +
                             SkillModifier(program, "critical_damage_bonus", actor, target, multiTargetAttack);
-                        int power = (speedVariant ? skill.speedUpPowerBp : null) ?? skill.powerBp.Value;
+                        int burnPower = soulBurn ? SkillModifier(program, "burn_power_override", actor, target, multiTargetAttack) : 0;
+                        int power = burnPower > 0 ? burnPower : (speedVariant ? skill.speedUpPowerBp : null) ?? skill.powerBp.Value;
                         int targetHealthDamage = SkillModifier(program, "target_health_rate_bonus", actor, target, multiTargetAttack) +
                             (actor.ArtifactEffect == "target_max_hp_damage" ? actor.ArtifactValue : 0);
                         if (actor.ArtifactEffect == "target_max_hp_damage" && result != BattleHitKind.Miss) ShowArtifact(actor);
@@ -854,6 +887,12 @@ namespace AstralOath.Shared.Battle
                         int maximumHealth = scalesFromTarget ? target.MaximumHealth : actor.MaximumHealth;
                         Heal(actor, target, maximumHealth, healRate, modifiers.HealingBp);
                         break;
+                    case "balance_health":
+                        BalanceHealth(actor, target);
+                        break;
+                    case "heal_caster_attack":
+                        Heal(actor, target, actor.Attack, effect.value, modifiers.HealingBp);
+                        break;
                     case "fixed_damage":
                         if (!(nullifiedTargets?.Contains(target.Id) ?? false)) return ProjectDamage(actor, target, effect.value, BattleHitKind.None, limitedDamage).HealthLost;
                         break;
@@ -906,7 +945,7 @@ namespace AstralOath.Shared.Battle
                         break;
                     case "extend_buffs":
                         foreach (var status in target.Statuses.Where(item => !IsHarmful(item.Kind) &&
-                            item.Kind != BattleStatusKind.Idol && item.Kind != BattleStatusKind.AttackGrowth && item.Kind != BattleStatusKind.SpiritlordProtection && item.Kind != BattleStatusKind.SkillNullifier).ToArray())
+                            item.Kind != BattleStatusKind.Idol && !IsIntrinsicStatus(item.Kind) && item.Kind != BattleStatusKind.SpiritlordProtection && item.Kind != BattleStatusKind.SkillNullifier).ToArray())
                             UpdateStatusDuration(actor, target, status, effect.value);
                         break;
                     case "readiness":
@@ -1055,7 +1094,7 @@ namespace AstralOath.Shared.Battle
             {
                 if ((kind == BattleStatusKind.Frostbite || kind == BattleStatusKind.Rupture) && !target.Source.IsHero) return;
                 if (!IsHarmful(kind) && kind != BattleStatusKind.MagicBarrier && kind != BattleStatusKind.SpiritlordProtection && kind != BattleStatusKind.SpiritBlessing && kind != BattleStatusKind.Idol &&
-                    kind != BattleStatusKind.AttackGrowth && target.Has(BattleStatusKind.Unbuffable))
+                    !IsIntrinsicStatus(kind) && target.Has(BattleStatusKind.Unbuffable))
                 {
                     Changes.Add(BattleChange.EffectRejected(actor.Id, target.Id, kind, BattleEffectRejection.Blocked));
                     return;
@@ -1095,7 +1134,7 @@ namespace AstralOath.Shared.Battle
 
             private static bool IsDispellableBuff(BattleStatusKind kind) =>
                 !IsHarmful(kind) && kind != BattleStatusKind.Perception && kind != BattleStatusKind.MagicBarrier && kind != BattleStatusKind.Indomitable &&
-                kind != BattleStatusKind.SpiritBlessing && kind != BattleStatusKind.Rage && kind != BattleStatusKind.Idol && kind != BattleStatusKind.AttackGrowth && kind != BattleStatusKind.Vigor && kind != BattleStatusKind.SpiritlordProtection;
+                kind != BattleStatusKind.SpiritBlessing && kind != BattleStatusKind.Rage && kind != BattleStatusKind.Idol && !IsIntrinsicStatus(kind) && kind != BattleStatusKind.Vigor && kind != BattleStatusKind.SpiritlordProtection;
 
             private decimal DefenseAfterPenetration(Unit target, int penetrationBp, AttackAuras auras = null)
             {
@@ -1152,6 +1191,7 @@ namespace AstralOath.Shared.Battle
             private (int Damage, int HealthLost) ProjectDamage(Unit source, Unit target, int damage, BattleHitKind hit,
                 Dictionary<string, int> limitedDamage = null, BattleStatusSnapshot periodic = null, bool extinction = false)
             {
+                int healthBeforeDamage = target.Health;
                 if (target.Has(BattleStatusKind.Invincible))
                 {
                     EmitDamage(0);
@@ -1188,6 +1228,7 @@ namespace AstralOath.Shared.Battle
                     target.Extinct = true;
                     Changes.Add(BattleChange.Extinction(source.Id, target.Id));
                 }
+                if (healthBeforeDamage > 0 && !target.Alive) ResolveActualDefeat(target);
                 if (!target.Alive && !target.Extinct) TrySelfRevive(target);
                 if (!target.Alive && !target.Extinct && target.Has(BattleStatusKind.SpiritlordProtection))
                 {
@@ -1270,6 +1311,7 @@ namespace AstralOath.Shared.Battle
                 target.Statuses.Clear();
                 Changes.Add(BattleChange.Revive(actor.Id, target.Id, target.Health));
                 UpdateResourceNullifier(target);
+                RestorePhantom(target);
             }
 
             private void UpdateStatusDuration(Unit actor, Unit target, BattleStatusSnapshot status, int extension)
@@ -1286,6 +1328,9 @@ namespace AstralOath.Shared.Battle
                 {
                     case "self": return new[] { actor };
                     case "allies": return Allies(actor);
+                    case "caster_and_targets": return new[] { actor }.Concat(targets).Distinct().ToArray();
+                    case "enemies": return units.Where(unit => unit.Alive && unit.Side != actor.Side).ToArray();
+                    case "highest_attack_ally": return Allies(actor).OrderByDescending(unit => unit.Attack).Take(1).ToArray();
                     case "dead_allies": return units.Where(unit => !unit.Alive && unit.Side == actor.Side).ToArray();
                     case "other_allies": return Allies(actor).Where(unit => unit != actor).ToArray();
                     case "targets": return targets;
@@ -1327,7 +1372,7 @@ namespace AstralOath.Shared.Battle
                 : candidates[(int)(random.NextUInt64() % (ulong)candidates.Length)];
             private Unit[] Allies(Unit actor) => units.Where(unit => unit.Alive && unit.Side == actor.Side).ToArray();
             private static bool HasBuff(Unit unit) => unit.Statuses.Any(status => status.Kind != BattleStatusKind.Idol &&
-                status.Kind != BattleStatusKind.AttackGrowth && status.Kind != BattleStatusKind.SpiritBlessing && !IsHarmful(status.Kind));
+                !IsIntrinsicStatus(status.Kind) && status.Kind != BattleStatusKind.SpiritBlessing && !IsHarmful(status.Kind));
             private static bool CanReact(Unit unit) => unit.Alive && !unit.Has(BattleStatusKind.Stun) && !unit.Has(BattleStatusKind.Sleep);
             private static bool CanActivateOffTurn(Unit unit) => !unit.IsOffTurn || !unit.Has(BattleStatusKind.Bind);
             private static BattleStatusKind ParseStatus(string value) => Enum.Parse<BattleStatusKind>(value);

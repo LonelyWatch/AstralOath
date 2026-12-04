@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using AstralOath.Client.Skeletons;
+using AstralOath.Client.CharacterLab;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Client.Tests;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -272,6 +275,227 @@ namespace AstralOath.Tests
             Assert.That(group.GetComponentInChildren<MeshFilter>().sharedMesh.vertices, Is.EqualTo(expected),
                 "At one stage instant, the visible geometry must match the source rig at its local clip time.");
             Assert.That(Duration(part), Is.EqualTo(reference.Duration / speed).Within(.0001f));
+        }
+
+        [Test]
+        public void TenebriaReadyIdlePairMatchesItsSourcePosesUntilTheNamedTimelineRemove()
+        {
+            PrepareTenebriaReadyIdle(out var part, out var json, out var atlas, out var texture);
+            const float readySeconds = .66659999f, idleSeconds = 1.53330004f;
+            Assert.That(Duration(part), Is.EqualTo(readySeconds + idleSeconds).Within(.0002f),
+                "The finite completion budget uses the source entry and one idle cycle; it must not be Infinity.");
+            Assert.That(texture.width, Is.EqualTo(441), "This shared C1050 texture belongs to C2050's full-quality closure.");
+            Assert.That(texture.height, Is.EqualTo(173));
+            Spawn(part);
+            var referenceRoot = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Tenebria two phase reference"));
+            referenceRoot.transform.SetParent(root.transform, false);
+            using var reference = new SkeletonPlayerFactory().Create(new SkeletonPlayerSource(json.text, atlas.text,
+                new Dictionary<string, Texture2D> { ["tenebria_idle_eff.sct"] = texture }, false, .01f), referenceRoot.transform);
+            reference.Play("b_idle_ready", false);
+            reference.Tick(.3f);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .3f });
+            ComparePose();
+            // The source pair names are arbitrary clip names; the switch is exactly after b_idle_ready.
+            reference.Play("idle", true);
+            reference.Tick(.025f);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { readySeconds - .3f + .025f });
+            ComparePose();
+            reference.Tick(2f * idleSeconds + .137f);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { 2f * idleSeconds + .137f });
+            ComparePose();
+            Assert.That(float.IsFinite((float)runtime.GetProperty("FullDuration", Private).GetValue(playback)), Is.True);
+            // The model timeline removes b_idle_orb on idle/skill1/skill2, and at 500ms in skill3.
+            runtime.GetMethod("StopEffects", Private).Invoke(playback, new object[] { new JObject { ["targetId"] = "b_idle_orb" } });
+            Assert.That(!group, Is.True, "There is no authored end clip; named removal releases the two-phase visual.");
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { 3f });
+            Assert.That(((System.Collections.IDictionary)runtime.GetField("effectStops", Private).GetValue(playback)).Count, Is.Zero);
+            Assert.That(root.GetComponentsInChildren<MeshFilter>().Length, Is.EqualTo(reference.Root.GetComponentsInChildren<MeshFilter>().Length), "Only the independent reference may remain.");
+
+            void ComparePose()
+            {
+                Assert.That((bool)group, Is.True, "The named source loop must survive more than one idle cycle until removed.");
+                var actual = group.GetComponentInChildren<MeshFilter>().sharedMesh;
+                var expected = reference.Root.GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(expected.vertexCount, Is.GreaterThan(0));
+                Assert.That(actual.vertexCount, Is.EqualTo(expected.vertexCount));
+                var a = actual.vertices; var b = expected.vertices;
+                for (int index = 0; index < a.Length; index++)
+                    Assert.That(Vector3.Distance(a[index], b[index]), Is.LessThan(.0002f), "Two-phase native pose vertex " + index);
+                Assert.That(actual.colors32, Is.EqualTo(expected.colors32), "Source colour curves must use the same local phase clock.");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TenebriaReadyIdlePairHonoursFiniteLifetimeAndEarlyOwnerCancellation(bool cancel)
+        {
+            PrepareTenebriaReadyIdle(out var part, out _, out _, out _);
+            part["lifeTime"] = 420;
+            Assert.That(Duration(part), Is.EqualTo(.42f).Within(.0001f));
+            Spawn(part);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .2f });
+            Assert.That((bool)group, Is.True);
+            if (cancel)
+                runtime.GetMethods(Private).Single(method => method.Name == "EndAction" && method.GetParameters().Length == 2)
+                    .Invoke(playback, new object[] { false, true });
+            else runtime.GetMethod("Tick").Invoke(playback, new object[] { .221f });
+            Assert.That(!group, Is.True);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { 2f });
+            Assert.That(root.GetComponentsInChildren<MeshFilter>(), Is.Empty, "A delayed idle transition cannot revive a released owner.");
+            Assert.That(((System.Collections.IDictionary)runtime.GetField("effectStops", Private).GetValue(playback)).Count, Is.Zero);
+        }
+
+        [Test]
+        public void TenebriaReadyIdlePairRemovedBeforeReadyNeverStartsItsIdleLoop()
+        {
+            PrepareTenebriaReadyIdle(out var part, out _, out _, out _);
+            Spawn(part);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { .2f });
+            runtime.GetMethod("StopEffects", Private).Invoke(playback, new object[] { new JObject { ["targetId"] = "b_idle_orb" } });
+            Assert.That(!group, Is.True);
+            runtime.GetMethod("Tick").Invoke(playback, new object[] { 2f });
+            Assert.That(root.GetComponentsInChildren<MeshFilter>(), Is.Empty);
+            Assert.That(((System.Collections.IDictionary)runtime.GetField("effectStops", Private).GetValue(playback)).Count, Is.Zero);
+        }
+
+        private void PrepareTenebriaReadyIdle(out JObject part, out TextAsset json, out TextAsset atlas, out Texture2D texture)
+        {
+            // The resource is shared by C1050 and C2050. Use the actual asset owner and full atlas size,
+            // never an arbitrary old-character thumbnail or a synthetic texture for the native comparison.
+            const string prefix = "Assets/Game/Modules/CharacterPresentation/Res/Characters/c1050/";
+            var cfx = AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Effects/effect/tenebria_b_idle_orb.cfx.json");
+            Assert.That(cfx, Is.Not.Null);
+            part = JObject.Parse(cfx.text)["primitive"].OfType<JObject>().Single(row => (string)row["format"] == "spine");
+            Assert.That((string)part["ani"], Is.EqualTo("b_idle_ready,idle"));
+            Assert.That((int)part["loop"], Is.EqualTo(1));
+            Assert.That(part["lifeTime"], Is.Null);
+            part["$effectId"] = "b_idle_orb";
+            json = AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Animations/effect/tenebria_idle_eff.spine.json");
+            atlas = AssetDatabase.LoadAssetAtPath<TextAsset>(prefix + "Atlas/effect/tenebria_idle_eff.atlas.txt");
+            texture = AssetDatabase.LoadAssetAtPath<Texture2D>(prefix + "Textures/effect/tenebria_idle_eff.png");
+            Assert.That(json, Is.Not.Null); Assert.That(atlas, Is.Not.Null); Assert.That(texture, Is.Not.Null);
+            var animations = JObject.Parse(json.text)["animations"].Children<JProperty>().Select(row => row.Name).ToArray();
+            Assert.That(animations, Is.EquivalentTo(new[] { "b_idle_ready", "idle" }));
+            Create("tenebria_idle_eff", json, atlas, texture, "tenebria_idle_eff.sct", importScale: .01f);
+        }
+
+        [Test]
+        public void TenebriaLabReadyIdlePairUsesTheExactTransitionAndSafeNamedRemoval()
+        {
+            WithTenebriaLab((stage, reference, part, diagnostics) =>
+            {
+                var type = typeof(CharacterEffectStage);
+                const float ready = .66659999f, idle = 1.53330004f;
+                Assert.That((double)type.GetMethod("PrimitiveLifetime", Private).Invoke(stage, new object[] { part }),
+                    Is.EqualTo((double)ready + idle).Within(.0002), "Lab selection must recognize both real source names.");
+                type.GetMethod("Spawn", Private).Invoke(stage, new object[] { part, root.transform, "b_idle_orb", 1f });
+                var active = (Dictionary<ISkeletonPlayer, float>)type.GetField("active", Private).GetValue(stage);
+                var effect = active.Keys.Single();
+                reference.Play("b_idle_ready", false); reference.Tick(.3f); stage.Tick(.3f);
+                CompareLabPose(effect, reference);
+                reference.Play("idle", true); reference.Tick(.025f); stage.Tick(ready - .3f + .025f);
+                CompareLabPose(effect, reference);
+                reference.Tick(idle * 2f + .137f); stage.Tick(idle * 2f + .137f);
+                CompareLabPose(effect, reference);
+                type.GetMethod("Remove", Private).Invoke(stage, new object[] { "b_idle_orb" });
+                Assert.That(active, Is.Empty);
+                Assert.That(!effect.Root || !effect.Root.activeSelf, Is.True);
+                stage.Tick(3f);
+                Assert.That(active, Is.Empty, "A cancelled loop must not be reactivated by a delayed transition.");
+                Assert.That(diagnostics, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void TenebriaLabPendingClockSamplesARealClipOnlySinceItsScheduledSpawn()
+        {
+            WithTenebriaLab((stage, reference, part, diagnostics) =>
+            {
+                // Keep a real, directly supported single clip to isolate the existing pending-clock defect
+                // from the separate two-name selection failure. This does not change single-clip lifetime policy.
+                part["ani"] = "b_idle_ready"; part["loop"] = 0; part["delay"] = 200;
+                var type = typeof(CharacterEffectStage);
+                var docs = (Dictionary<string, JObject>)type.GetField("documents", Private).GetValue(stage);
+                docs.Add("effect/tenebria_clock_fixture.cfx", new JObject { ["primitive"] = new JArray(part.DeepClone()) });
+                stage.Effect(new JObject { ["source"] = "tenebria_clock_fixture", ["id"] = "clock", ["location"] = 1 });
+                stage.Tick(.3f);
+                var effect = ((Dictionary<ISkeletonPlayer, float>)type.GetField("active", Private).GetValue(stage)).Keys.Single();
+                reference.Play("b_idle_ready", false); reference.Tick(.1f);
+                CompareLabPose(effect, reference);
+                type.GetMethod("Remove", Private).Invoke(stage, new object[] { "clock" });
+                stage.Tick(1f);
+                Assert.That(!effect.Root || !effect.Root.activeSelf, Is.True);
+                Assert.That(diagnostics, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void TenebriaLabStopNodeReleasesTheNamedSpineBeforeItsLoopStarts()
+        {
+            WithTenebriaLab((stage, reference, part, diagnostics) =>
+            {
+                var type = typeof(CharacterEffectStage);
+                type.GetMethod("Spawn", Private).Invoke(stage, new object[] { part, root.transform, "b_idle_orb", 1f });
+                stage.Tick(.3f);
+                var active = (Dictionary<ISkeletonPlayer, float>)type.GetField("active", Private).GetValue(stage);
+                var effect = active.Keys.Single();
+                Assert.That(effect.Root.activeSelf, Is.True);
+                stage.Effect(new JObject { ["etty"] = "STOP", ["targetId"] = "b_idle_orb" });
+                Assert.That(active, Is.Empty, "A real STG STOP must use the same named Spine removal as the model timeline.");
+                Assert.That(!effect.Root || !effect.Root.activeSelf, Is.True);
+                stage.Tick(3f);
+                Assert.That(active, Is.Empty, "The queued entry-to-idle transition must not revive a stopped owner.");
+                Assert.That(!effect.Root || !effect.Root.activeSelf, Is.True);
+                Assert.That(diagnostics, Is.Empty);
+            });
+        }
+
+        private void WithTenebriaLab(Action<CharacterEffectStage, ISkeletonPlayer, JObject, List<string>> run)
+        {
+            PrepareTenebriaReadyIdle(out var part, out var json, out var atlas, out var texture);
+            var source = new SkeletonPlayerSource(json.text, atlas.text,
+                new Dictionary<string, Texture2D> { ["tenebria_idle_eff.sct"] = texture }, false, .01f);
+            var factory = new SkeletonPlayerFactory();
+            using var caster = factory.Create(source, root.transform);
+            using var reference = factory.Create(source, root.transform);
+            using var scope = new BindingScope(default);
+            using var services = new ServiceRegistry(default);
+            services.AddBorrowed<IAssetService>(new CfxUnloadedAssets());
+            var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Lab CFX camera"));
+            cameraObject.transform.SetParent(root.transform, false);
+            var camera = cameraObject.AddComponent<Camera>(); camera.orthographic = true; camera.orthographicSize = 5;
+            var context = new CharacterLabLaunchContext(services, scope, root.transform, root.transform, camera, factory, new CfxSilentAudio());
+            var diagnostics = new List<string>();
+            using var stage = new CharacterEffectStage(context, scope, caster, "native-clock-fixture", true, diagnostics.Add, null);
+            ((Dictionary<string, SkeletonPlayerSource>)typeof(CharacterEffectStage).GetField("skeletons", Private).GetValue(stage))
+                .Add("effect/tenebria_idle_eff.scsp", source);
+            run(stage, reference, part, diagnostics);
+        }
+
+        private static void CompareLabPose(ISkeletonPlayer actual, ISkeletonPlayer reference)
+        {
+            Assert.That(actual.Root && actual.Root.activeSelf, Is.True, "The named source visual must still be active.");
+            var mesh = actual.Root.GetComponent<MeshFilter>().sharedMesh;
+            var expected = reference.Root.GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(expected.vertexCount, Is.GreaterThan(0));
+            Assert.That(mesh.vertexCount, Is.EqualTo(expected.vertexCount));
+            var a = mesh.vertices; var b = expected.vertices;
+            for (int index = 0; index < a.Length; index++)
+                Assert.That(Vector3.Distance(a[index], b[index]), Is.LessThan(.0002f), "Lab source clock vertex " + index);
+            Assert.That(mesh.colors32, Is.EqualTo(expected.colors32), "Lab colour curves must not advance a whole delta across pending boundaries.");
+        }
+
+        private sealed class CfxUnloadedAssets : IAssetService
+        {
+            public System.Threading.Tasks.Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object =>
+                System.Threading.Tasks.Task.FromException<T>(new NotSupportedException("This native fixture injects its exact source rig."));
+        }
+        private sealed class CfxSilentAudio : ICharacterAudioService
+        {
+            public bool IsAvailable => false;
+            public string Diagnostic => "source CFX fixture";
+            public ICharacterAudioPlayback PlayEvent(string path) => throw new NotSupportedException();
+            public ICharacterAudioPlayback PlayVoice(string key) => throw new NotSupportedException();
         }
 
         private void CreateSynthetic(string version)

@@ -225,6 +225,65 @@ namespace AstralOath.Client.Tests
             Assert.That(details.gameObject.activeSelf, Is.False);
         }
 
+
+        [Test]
+        public void DetailStatusRowsHidePhantomTurnsAndRestoreOrdinaryBuffDigitsOnReuse()
+        {
+            (turnHud as IDisposable)?.Dispose();
+            var sprites = AssetDatabase.FindAssets("t:Sprite", new[] { Module + "Res/Textures/Hud" })
+                .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Sprite>)
+                .Where(sprite => sprite).GroupBy(sprite => SourceAssetKey.Of(sprite))
+                .ToDictionary(group => group.Key, group => group.First());
+            var profile = AssetDatabase.LoadAssetAtPath<BattleUnitPresentationProfile>(Module + "Res/Configs/UnitPresentation.asset");
+            Assert.That(profile, Is.Not.Null);
+            object art = typeof(BattleUnitPresentationProfile).GetMethod("CreateStatusArt", PrivateInstance).Invoke(profile, null);
+            turnHud = Activator.CreateInstance(hudType, PrivateInstance, null, new object[]
+            {
+                root.GetComponent<BindingMap>(), (Func<BattleUnitSnapshot, string>)(unit => unit.NameKey),
+                sprites, null, null, null, null, art
+            }, null);
+            Invoke("Refresh", snapshot);
+            details = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details"));
+            root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button"))
+                .GetComponent<GameButton>().onClick.Invoke();
+            Invoke("Tick", 2f);
+            Assert.That(details.gameObject.activeSelf, Is.True);
+            var current = snapshot.Units.First(unit => unit.Slot.Side == BattleSide.Ally);
+            var row = details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/" + current.InstanceId));
+            Assert.That(row, Is.Not.Null);
+            var portraitsById = (System.Collections.IDictionary)hudType.GetField("portraits", PrivateInstance).GetValue(turnHud);
+            var portrait = portraitsById[current.InstanceId];
+            object rowView = portrait.GetType().GetProperty("Detail", PrivateInstance).GetValue(portrait);
+            var update = rowView.GetType().GetMethod("Update", PrivateInstance);
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Module + "Configs/battle-catalog.json"));
+            var hero = catalog.heroes.Single(entry => entry.id == current.DefinitionId);
+            BattleUnitSnapshot WithStatus(BattleStatusKind kind, int turns) => BattlePresentationWire.Unit(
+                current.InstanceId, hero, current.Level, current.Element, current.Slot, current.Form, current.Stats,
+                current.CurrentHealth, current.ReadinessBp, current.Cooldowns.ToDictionary(pair => pair.Key, pair => pair.Value),
+                new[] { BattlePresentationWire.Status(kind, turns, 0, "fixture", 1) }, current.Resource?.Amount ?? 0,
+                current.InjuryAmount, current.OpeningAttackBonus, current.IsExtinct, current.LethalProtectionConsumed);
+            var attack = WithStatus(BattleStatusKind.AttackUp, 2);
+            update.Invoke(rowView, new object[] { attack, current.ReadinessBp, true });
+            var icon = row.Find(global::AstralOath.Client.Core.NodeLabel.Path("States/Status 1")).GetComponent<Image>();
+            var numeral = icon.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Turns")).GetComponent<GameText>();
+            Assert.That(icon.isActiveAndEnabled, Is.True);
+            Assert.That(SourceAssetKey.Of(icon.sprite), Is.EqualTo("stic_att_up"));
+            Assert.That(numeral.text, Is.EqualTo("2"), "An ordinary timed status must retain its visible duration.");
+
+            var phantom = WithStatus(BattleStatusKind.Phantom, 1);
+            update.Invoke(rowView, new object[] { phantom, current.ReadinessBp, true });
+            Assert.That(icon.isActiveAndEnabled, Is.True, "Phantom must remain inspectable and visible in the real detail row.");
+            Assert.That(SourceAssetKey.Of(icon.sprite), Is.EqualTo("stic_illusion_aura"));
+            Assert.That(numeral.text, Is.Empty, "The detail row must use the same no-turn-numeral presentation as the overhead icon.");
+            Assert.That(phantom.GetStatus(BattleStatusKind.Phantom).RemainingTurns, Is.EqualTo(1));
+
+            update.Invoke(rowView, new object[] { attack, current.ReadinessBp, true });
+            Assert.That(SourceAssetKey.Of(icon.sprite), Is.EqualTo("stic_att_up"));
+            Assert.That(numeral.text, Is.EqualTo("2"), "Reusing a Phantom slot for a timed status restores the correct numeral.");
+            update.Invoke(rowView, new object[] { phantom, current.ReadinessBp, true });
+            Assert.That(numeral.text, Is.Empty, "Reusing the same slot cannot leak an old duration onto Phantom.");
+        }
+
         [Test]
         public void DetailRowsInspectCurrentSkillAndStatusAndDismissWhenClosed()
         {

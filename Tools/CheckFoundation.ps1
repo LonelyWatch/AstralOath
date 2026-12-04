@@ -50,8 +50,8 @@ try {
     if ($LASTEXITCODE) { throw 'Config generation failed.' }
     & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path 'Tests/Content/ConfigSmoke.ps1')
     if ($LASTEXITCODE) { throw 'Config editing regression failed.' }
-    & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path 'Tools/Protocol/Generate.ps1')
-    if ($LASTEXITCODE) { throw 'Protocol generation failed.' }
+    & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path 'Tools/Protocol/ProtocolSmoke.ps1') -Dotnet $dotnet
+    if ($LASTEXITCODE) { throw 'Protocol generation or identity regression failed.' }
     & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path 'Tests/Content/ReleaseSmoke.ps1')
     if ($LASTEXITCODE) { throw 'Release smoke failed.' }
     if ($UnityTests) {

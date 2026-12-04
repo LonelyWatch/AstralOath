@@ -1,0 +1,27 @@
+
+fuzzies_m_eff_b.sct
+size: 647,741
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+effect_dust1
+  rotate: false
+  xy: 2, 512
+  size: 639, 227
+  orig: 639, 227
+  offset: 0, 0
+  index: -1
+effect_dust2
+  rotate: false
+  xy: 2, 261
+  size: 618, 249
+  orig: 618, 249
+  offset: 0, 0
+  index: -1
+effect_dust3
+  rotate: false
+  xy: 2, 2
+  size: 643, 257
+  orig: 643, 257
+  offset: 0, 0
+  index: -1

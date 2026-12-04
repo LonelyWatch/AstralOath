@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/fuzzies_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/fuzzies_m.atlas",
+  "pages": [
+    {
+      "name": "fuzzies_m.sct",
+      "address": "characterlab/source/model/fuzzies_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

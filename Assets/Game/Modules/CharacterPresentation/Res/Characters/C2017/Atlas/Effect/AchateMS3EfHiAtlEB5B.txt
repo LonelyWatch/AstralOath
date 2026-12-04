@@ -1,0 +1,76 @@
+
+achates_m_sk3eff_hit.sct
+size: 456,472
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+acha_hit_1_1
+  rotate: true
+  xy: 145, 388
+  size: 81, 84
+  orig: 81, 84
+  offset: 0, 0
+  index: -1
+acha_hit_1_2
+  rotate: true
+  xy: 231, 388
+  size: 82, 83
+  orig: 82, 83
+  offset: 0, 0
+  index: -1
+acha_hit_1_3
+  rotate: false
+  xy: 348, 350
+  size: 106, 80
+  orig: 106, 80
+  offset: 0, 0
+  index: -1
+acha_hit_1_4
+  rotate: false
+  xy: 2, 388
+  size: 141, 78
+  orig: 141, 78
+  offset: 0, 0
+  index: -1
+acha_hit_p1
+  rotate: true
+  xy: 316, 432
+  size: 37, 72
+  orig: 37, 72
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 182
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 2, 292
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: true
+  xy: 355, 2
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 184, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_01
+  rotate: false
+  xy: 2, 2
+  size: 180, 178
+  orig: 180, 178
+  offset: 0, 0
+  index: -1

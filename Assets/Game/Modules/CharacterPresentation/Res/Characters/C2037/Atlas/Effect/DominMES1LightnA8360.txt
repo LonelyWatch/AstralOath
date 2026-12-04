@@ -1,0 +1,195 @@
+
+dominiel_m_eff_sk1_lightning.sct
+size: 759,507
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+energy_blast_lightning_01
+  rotate: true
+  xy: 344, 373
+  size: 132, 181
+  orig: 132, 181
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_41
+  rotate: false
+  xy: 312, 188
+  size: 128, 183
+  orig: 128, 183
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_42
+  rotate: false
+  xy: 2, 2
+  size: 133, 195
+  orig: 133, 195
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_43
+  rotate: false
+  xy: 2, 199
+  size: 135, 192
+  orig: 135, 192
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_44
+  rotate: false
+  xy: 137, 2
+  size: 133, 189
+  orig: 133, 189
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_62
+  rotate: true
+  xy: 708, 2
+  size: 60, 43
+  orig: 60, 43
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_81
+  rotate: true
+  xy: 708, 158
+  size: 84, 38
+  orig: 84, 38
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_82
+  rotate: true
+  xy: 708, 64
+  size: 92, 38
+  orig: 92, 38
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_83
+  rotate: false
+  xy: 495, 331
+  size: 84, 33
+  orig: 84, 33
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_84
+  rotate: false
+  xy: 442, 205
+  size: 72, 32
+  orig: 72, 32
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_91
+  rotate: true
+  xy: 685, 395
+  size: 69, 70
+  orig: 69, 70
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_92
+  rotate: true
+  xy: 442, 2
+  size: 69, 81
+  orig: 69, 81
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_93
+  rotate: false
+  xy: 698, 244
+  size: 59, 85
+  orig: 59, 85
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_94
+  rotate: true
+  xy: 442, 73
+  size: 55, 81
+  orig: 55, 81
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 527, 160
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+slash_electro_13
+  rotate: true
+  xy: 527, 2
+  size: 156, 179
+  orig: 156, 179
+  offset: 0, 0
+  index: -1
+slash_electro_14
+  rotate: false
+  xy: 272, 2
+  size: 168, 184
+  orig: 168, 184
+  offset: 0, 0
+  index: -1
+slash_electro_15
+  rotate: false
+  xy: 139, 193
+  size: 171, 186
+  orig: 171, 186
+  offset: 0, 0
+  index: -1
+slash_electro_16
+  rotate: false
+  xy: 598, 331
+  size: 103, 62
+  orig: 103, 62
+  offset: 0, 0
+  index: -1
+slash_electro_17
+  rotate: true
+  xy: 527, 366
+  size: 105, 69
+  orig: 105, 69
+  offset: 0, 0
+  index: -1
+slash_electro_18
+  rotate: true
+  xy: 442, 239
+  size: 87, 61
+  orig: 87, 61
+  offset: 0, 0
+  index: -1
+slash_electro_19
+  rotate: false
+  xy: 442, 331
+  size: 51, 37
+  orig: 51, 37
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_01
+  rotate: false
+  xy: 442, 130
+  size: 79, 73
+  orig: 79, 73
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_02
+  rotate: true
+  xy: 598, 395
+  size: 94, 85
+  orig: 94, 85
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_03
+  rotate: true
+  xy: 2, 393
+  size: 112, 108
+  orig: 112, 108
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_04
+  rotate: false
+  xy: 112, 393
+  size: 121, 109
+  orig: 121, 109
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_05
+  rotate: true
+  xy: 235, 381
+  size: 114, 107
+  orig: 114, 107
+  offset: 0, 0
+  index: -1

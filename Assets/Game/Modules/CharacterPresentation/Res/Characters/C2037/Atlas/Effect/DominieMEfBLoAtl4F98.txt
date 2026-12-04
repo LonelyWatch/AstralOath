@@ -1,0 +1,153 @@
+
+dominiel_m_eff_bi_loop.sct
+size: 247,921
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+energy_blast_lightning_62
+  rotate: true
+  xy: 190, 124
+  size: 60, 43
+  orig: 60, 43
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_91
+  rotate: true
+  xy: 173, 282
+  size: 69, 70
+  orig: 69, 70
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_92
+  rotate: true
+  xy: 2, 850
+  size: 69, 81
+  orig: 69, 81
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_93
+  rotate: false
+  xy: 93, 827
+  size: 59, 85
+  orig: 59, 85
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_94
+  rotate: false
+  xy: 190, 2
+  size: 55, 81
+  orig: 55, 81
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 175
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+slash_electro_15
+  rotate: true
+  xy: 2, 2
+  size: 171, 186
+  orig: 171, 186
+  offset: 0, 0
+  index: -1
+slash_electro_19
+  rotate: false
+  xy: 190, 85
+  size: 51, 37
+  orig: 51, 37
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_01
+  rotate: false
+  xy: 173, 186
+  size: 70, 94
+  orig: 70, 94
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_02
+  rotate: true
+  xy: 105, 663
+  size: 75, 98
+  orig: 75, 98
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_03
+  rotate: true
+  xy: 2, 521
+  size: 68, 112
+  orig: 68, 112
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_04
+  rotate: true
+  xy: 2, 457
+  size: 62, 113
+  orig: 62, 113
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_01
+  rotate: false
+  xy: 154, 827
+  size: 79, 73
+  orig: 79, 73
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_02
+  rotate: false
+  xy: 2, 683
+  size: 94, 85
+  orig: 94, 85
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_03
+  rotate: false
+  xy: 117, 462
+  size: 112, 108
+  orig: 112, 108
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_04
+  rotate: false
+  xy: 2, 346
+  size: 121, 109
+  orig: 121, 109
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_05
+  rotate: false
+  xy: 125, 353
+  size: 114, 107
+  orig: 114, 107
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_01
+  rotate: false
+  xy: 2, 770
+  size: 89, 78
+  orig: 89, 78
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_02
+  rotate: false
+  xy: 98, 740
+  size: 93, 85
+  orig: 93, 85
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_03
+  rotate: false
+  xy: 116, 572
+  size: 102, 89
+  orig: 102, 89
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_04
+  rotate: false
+  xy: 2, 591
+  size: 101, 90
+  orig: 101, 90
+  offset: 0, 0
+  index: -1

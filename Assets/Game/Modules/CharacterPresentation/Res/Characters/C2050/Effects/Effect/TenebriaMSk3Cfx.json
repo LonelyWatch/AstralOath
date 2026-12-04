@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "tenebria_m_sk3_b",
+      "format": "spine",
+      "globalZ": 0.3
+    },
+    {
+      "source": "tenebria_m_sk3_f",
+      "format": "spine",
+      "globalZ": 0.5
+    }
+  ]
+}

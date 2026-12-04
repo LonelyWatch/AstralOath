@@ -1,0 +1,13 @@
+
+maya_m_skeff_sk3_bg.sct
+size: 848,479
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg&filter/bg1
+  rotate: false
+  xy: 2, 2
+  size: 844, 475
+  orig: 844, 475
+  offset: 0, 0
+  index: -1

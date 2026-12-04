@@ -1,0 +1,42 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dominiel_m_eff_sk1",
+      "x": "0",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "dominiel_m_eff_sk1_lightning",
+      "format": "spine"
+    },
+    {
+      "source": "nixid_skill_01_pati1",
+      "x": "245",
+      "y": "283",
+      "z": "15",
+      "scale": "0.75,1.2",
+      "delay": "700",
+      "format": "particle"
+    },
+    {
+      "source": "nixid_skill_01_pati2",
+      "x": "355",
+      "y": "283",
+      "z": "25",
+      "delay": "1380",
+      "format": "particle",
+      "disable": true
+    },
+    {
+      "source": "nixid_skill_01_pati3",
+      "x": "313",
+      "y": "283",
+      "z": "30",
+      "scale": "0.6,1.2",
+      "delay": "1350",
+      "format": "particle"
+    }
+  ]
+}

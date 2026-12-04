@@ -11,14 +11,16 @@ namespace AstralOath.Client.BattleScene
     internal sealed class BattleStatusArt
     {
         [Serializable] private sealed class Manifest { public Mapping[] statuses; }
-        [Serializable] private sealed class Mapping { public string kind, group, asset; }
+        [Serializable] private sealed class Mapping { public string kind, group, asset; public bool hideTurns; }
 
         internal readonly struct Entry
         {
             public readonly Sprite Icon;
             public readonly bool IsBuff;
+            public readonly bool HideTurns;
 
-            public Entry(Sprite icon, bool isBuff) { Icon = icon; IsBuff = isBuff; }
+            public Entry(Sprite icon, bool isBuff, bool hideTurns = false)
+            { Icon = icon; IsBuff = isBuff; HideTurns = hideTurns; }
         }
 
         private readonly Dictionary<BattleStatusKind, Entry> entries = new Dictionary<BattleStatusKind, Entry>();
@@ -39,14 +41,15 @@ namespace AstralOath.Client.BattleScene
                 if (!Enum.TryParse(mapping.kind, out BattleStatusKind kind) || !sprites.TryGetValue(source, out var icon) ||
                     (mapping.group != "Buff" && mapping.group != "Debuff" && mapping.group != "Unique"))
                     throw new InvalidOperationException("Invalid battle status icon mapping: " + mapping.kind);
-                entries.Add(kind, new Entry(icon, mapping.group == "Buff"));
+                entries.Add(kind, new Entry(icon, mapping.group == "Buff", mapping.hideTurns));
             }
         }
 
         public bool TryGet(BattleStatusKind kind, out Entry entry) => entries.TryGetValue(kind, out entry);
 
         // pa_c1082_3 has cs_type=hidden and owns only Luluca's permanent stat increment.
-        internal static bool IsDisplayed(BattleStatusKind kind) => kind != BattleStatusKind.AttackGrowth;
+        internal static bool IsDisplayed(BattleStatusKind kind) => kind != BattleStatusKind.AttackGrowth &&
+            kind != BattleStatusKind.CriticalCharge && kind != BattleStatusKind.DeathGrowth;
 
         public void Validate()
         {
@@ -178,7 +181,7 @@ namespace AstralOath.Client.BattleScene
                     slots.Add(slot);
                 }
                 var item = statuses[index];
-                slots[index].Show(item.Status, item.Art.Icon, item.Art.IsBuff ? BuffDigit : OtherDigit, art.Digits);
+                slots[index].Show(item.Status, item.Art.Icon, item.Art.IsBuff ? BuffDigit : OtherDigit, art.Digits, item.Art.HideTurns);
             }
             for (int index = statuses.Count; index < slots.Count; index++) slots[index].Icon.gameObject.SetActive(false);
         }
@@ -243,7 +246,7 @@ namespace AstralOath.Client.BattleScene
                 secondDigit = CreateImage("Remaining Turns (ones)", Icon.transform, new Vector2(4f, 16f) * scale, digitSize);
             }
 
-            public void Show(BattleStatusSnapshot status, Sprite icon, Color digitColor, Sprite[] digits)
+            public void Show(BattleStatusSnapshot status, Sprite icon, Color digitColor, Sprite[] digits, bool hideTurns)
             {
                 if (hold && (this.status == null || !SameInstance(this.status, status))) hold.Cancel();
                 this.status = status;
@@ -251,8 +254,8 @@ namespace AstralOath.Client.BattleScene
                 Icon.sprite = icon;
                 Icon.gameObject.SetActive(true);
                 bool twoDigits = turns >= 10;
-                SetDigit(firstDigit, digits, twoDigits ? turns / 10 : turns, digitColor);
-                SetDigit(secondDigit, digits, twoDigits ? turns % 10 : -1, digitColor);
+                SetDigit(firstDigit, digits, hideTurns ? -1 : twoDigits ? turns / 10 : turns, digitColor);
+                SetDigit(secondDigit, digits, !hideTurns && twoDigits ? turns % 10 : -1, digitColor);
             }
 
             public void Dispose()

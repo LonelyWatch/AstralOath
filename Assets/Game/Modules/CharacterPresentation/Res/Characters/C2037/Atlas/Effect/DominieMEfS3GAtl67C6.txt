@@ -1,0 +1,69 @@
+
+dominiel_m_eff_sk3_g.sct
+size: 249,865
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+energy_dom_2
+  rotate: true
+  xy: 173, 140
+  size: 215, 68
+  orig: 215, 68
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 140
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 2, 482
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 2, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 136, 731
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+ring_wave
+  rotate: false
+  xy: 2, 731
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+scan_glow2
+  rotate: false
+  xy: 2, 311
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: false
+  xy: 2, 643
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1
+white
+  rotate: false
+  xy: 215, 2
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1

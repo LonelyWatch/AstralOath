@@ -1,0 +1,231 @@
+{
+  "id": "c_lots_m_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 9
+    },
+    "eventlisteners": [
+      6
+    ],
+    "entities": [
+      {
+        "source": "hit_light_heal_01.cfx",
+        "y": -21.6,
+        "scale": 1.0,
+        "location": 6,
+        "locationParam": "shadow",
+        "guid": 1,
+        "etty": "EFFECT"
+      },
+      {
+        "ani": "skill2",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "location": 32,
+        "x": 200.0,
+        "curve": "0.1877395,0.4687499,0.2873563,0.9131944",
+        "time": 1100,
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "time": 200,
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "guid": 5,
+        "etty": "IDLE"
+      },
+      {
+        "ani": "skill2",
+        "name": "eff",
+        "handled": true,
+        "guid": 6,
+        "etty": "ONEVENT"
+      },
+      {
+        "scale": "1",
+        "time": 200,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 8,
+        "etty": "HIT"
+      },
+      {
+        "state": "start",
+        "guid": 9,
+        "etty": "ENTRY"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.1609195,0.5624999,0.3409962,0.9201389",
+        "time": 1100,
+        "guid": 10,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.1609195,0.5624999,0.3409962,0.9201389",
+        "time": 1100,
+        "guid": 11,
+        "etty": "ZOOM"
+      }
+    ],
+    "connections": [
+      {
+        "from": 6,
+        "to": 1,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "delay": 1400,
+        "when": 1,
+        "Desc": "1400",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/genie_shot_light_pati.particle",
+      "address": "characterlab/source/effect/genie_shot_light_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/genie_skill_01_back.atlas",
+      "address": "characterlab/source/effect/genie_skill_01_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/genie_skill_01_back.scsp",
+      "address": "characterlab/source/effect/genie_skill_01_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/genie_skill_01_back.sct",
+      "address": "characterlab/source/effect/genie_skill_01_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/genie_skill_01_light.cfx",
+      "address": "characterlab/source/effect/genie_skill_01_light.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/genie_skill_01_shot.atlas",
+      "address": "characterlab/source/effect/genie_skill_01_shot.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/genie_skill_01_shot.scsp",
+      "address": "characterlab/source/effect/genie_skill_01_shot.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/genie_skill_01_shot.sct",
+      "address": "characterlab/source/effect/genie_skill_01_shot.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/healer_skill_03_hit.atlas",
+      "address": "characterlab/source/effect/healer_skill_03_hit.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/healer_skill_03_hit.scsp",
+      "address": "characterlab/source/effect/healer_skill_03_hit.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/healer_skill_03_hit.sct",
+      "address": "characterlab/source/effect/healer_skill_03_hit.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_heal_pati.particle",
+      "address": "characterlab/source/effect/hit_heal_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/hit_light_heal_01.cfx",
+      "address": "characterlab/source/effect/hit_light_heal_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/lots_m.timeline",
+      "address": "characterlab/source/model/lots_m.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/cross_02.sct",
+      "address": "characterlab/source/particle/cross_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

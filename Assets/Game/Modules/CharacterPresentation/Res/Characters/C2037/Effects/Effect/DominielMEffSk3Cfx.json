@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dominiel_m_eff_sk3_b",
+      "format": "spine",
+      "globalZ": -0.2
+    },
+    {
+      "source": "dominiel_m_eff_sk3_g",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "dominiel_m_eff_sk3_f",
+      "format": "spine",
+      "globalZ": 0.9
+    }
+  ]
+}

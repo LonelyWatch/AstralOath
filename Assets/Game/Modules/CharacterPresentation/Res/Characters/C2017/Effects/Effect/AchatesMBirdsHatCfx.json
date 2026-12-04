@@ -1,0 +1,58 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "achates_m_sk3eff",
+      "ani": "animation3",
+      "z": "1",
+      "scale": "0.2~0.5",
+      "rotate": "-40~40",
+      "repeat": "10~15;0~45",
+      "format": "spine",
+      "timeScale": 0.5
+    },
+    {
+      "source": "achates_m_sk3eff",
+      "ani": "animation3",
+      "z": "0",
+      "scale": "0.2~0.4",
+      "rotate": "-30~30",
+      "repeat": "10~15;0~40",
+      "format": "spine",
+      "globalZ": 2.0,
+      "timeScale": 0.5
+    },
+    {
+      "source": "achates_m_sk3eff",
+      "ani": "animation3",
+      "z": "0",
+      "scale": "0.2~0.4",
+      "rotate": "-10~10",
+      "repeat": "10~15;50~55",
+      "format": "spine",
+      "globalZ": 2.0,
+      "timeScale": 0.7
+    },
+    {
+      "source": "achates_m_sk3eff",
+      "ani": "animation3",
+      "z": "1",
+      "scale": "0.2~0.5",
+      "rotate": "-40~40",
+      "repeat": "10~15;0~50",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "achates_m_sk3eff",
+      "ani": "animation3",
+      "z": "0",
+      "scale": "0.2~0.4",
+      "rotate": "-30~30",
+      "repeat": "10~15;0~50",
+      "format": "spine",
+      "globalZ": 2.0,
+      "timeScale": 0.8
+    }
+  ]
+}

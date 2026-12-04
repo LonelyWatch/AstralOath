@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/lots_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/lots_m.atlas",
+  "pages": [
+    {
+      "name": "lots_m.sct",
+      "address": "characterlab/source/model/lots_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

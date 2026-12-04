@@ -1,0 +1,48 @@
+
+fuzzies_m_eff_f.sct
+size: 64,332
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+effect_6dust1
+  rotate: false
+  xy: 2, 116
+  size: 59, 61
+  orig: 59, 61
+  offset: 0, 0
+  index: -1
+effect_6dust2
+  rotate: false
+  xy: 2, 288
+  size: 51, 42
+  orig: 51, 42
+  offset: 0, 0
+  index: -1
+effect_6dust3
+  rotate: false
+  xy: 2, 63
+  size: 60, 51
+  orig: 60, 51
+  offset: 0, 0
+  index: -1
+effect_6dust4
+  rotate: false
+  xy: 2, 2
+  size: 60, 59
+  orig: 60, 59
+  offset: 0, 0
+  index: -1
+effect_6dust5
+  rotate: false
+  xy: 2, 230
+  size: 57, 56
+  orig: 57, 56
+  offset: 0, 0
+  index: -1
+effect_6dust6
+  rotate: false
+  xy: 2, 179
+  size: 59, 49
+  orig: 59, 49
+  offset: 0, 0
+  index: -1

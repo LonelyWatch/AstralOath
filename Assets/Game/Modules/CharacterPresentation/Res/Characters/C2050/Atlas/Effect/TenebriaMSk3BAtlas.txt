@@ -1,0 +1,195 @@
+
+tenebria_m_sk3_b.sct
+size: 503,1487
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg&filter/white
+  rotate: false
+  xy: 468, 310
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+boom_impact1
+  rotate: false
+  xy: 2, 114
+  size: 290, 290
+  orig: 290, 290
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 2, 406
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 2, 552
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 2, 2
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+eff_wind_twist_01
+  rotate: true
+  xy: 215, 1308
+  size: 50, 44
+  orig: 50, 44
+  offset: 0, 0
+  index: -1
+elite_02
+  rotate: true
+  xy: 173, 1122
+  size: 60, 78
+  orig: 60, 78
+  offset: 0, 0
+  index: -1
+energy_coat_2
+  rotate: true
+  xy: 297, 2
+  size: 218, 200
+  orig: 218, 200
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 1014
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ground_smoke3
+  rotate: false
+  xy: 2, 704
+  size: 261, 66
+  orig: 261, 66
+  offset: 0, 0
+  index: -1
+halfcicle_air2
+  rotate: false
+  xy: 265, 729
+  size: 231, 220
+  orig: 231, 220
+  offset: 0, 0
+  index: -1
+heal_2
+  rotate: true
+  xy: 294, 310
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 283, 471
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3
+  rotate: true
+  xy: 261, 951
+  size: 515, 238
+  orig: 515, 238
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_01
+  rotate: false
+  xy: 2, 1368
+  size: 148, 100
+  orig: 148, 100
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_02
+  rotate: true
+  xy: 173, 1184
+  size: 122, 75
+  orig: 122, 75
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_03
+  rotate: false
+  xy: 2, 1185
+  size: 165, 65
+  orig: 165, 65
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_04
+  rotate: false
+  xy: 275, 609
+  size: 222, 118
+  orig: 222, 118
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_05
+  rotate: true
+  xy: 215, 1360
+  size: 125, 36
+  orig: 125, 36
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_06
+  rotate: false
+  xy: 2, 1294
+  size: 158, 72
+  orig: 158, 72
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_07
+  rotate: false
+  xy: 2, 772
+  size: 257, 119
+  orig: 257, 119
+  offset: 0, 0
+  index: -1
+tene_m/bg_tene_sk3_cloud_08
+  rotate: false
+  xy: 2, 893
+  size: 257, 119
+  orig: 257, 119
+  offset: 0, 0
+  index: -1
+tene_m/boltex_cl_01
+  rotate: false
+  xy: 173, 1080
+  size: 80, 40
+  orig: 80, 40
+  offset: 0, 0
+  index: -1
+tene_m/boltex_cl_02
+  rotate: true
+  xy: 162, 1308
+  size: 121, 51
+  orig: 121, 51
+  offset: 0, 0
+  index: -1
+tene_m/boltex_cl_03
+  rotate: false
+  xy: 173, 1014
+  size: 83, 64
+  orig: 83, 64
+  offset: 0, 0
+  index: -1
+tene_m/boltex_cl_04
+  rotate: false
+  xy: 2, 1252
+  size: 165, 40
+  orig: 165, 40
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: false
+  xy: 294, 222
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1

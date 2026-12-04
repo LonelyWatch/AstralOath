@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/dominiel_m_eff_sk3_b.scsp/json",
+  "atlasAddress": "characterlab/source/effect/dominiel_m_eff_sk3_b.atlas",
+  "pages": [
+    {
+      "name": "dominiel_m_eff_sk3_b.sct",
+      "address": "characterlab/source/effect/dominiel_m_eff_sk3_b.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

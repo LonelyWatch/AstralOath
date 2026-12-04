@@ -1,0 +1,34 @@
+
+i_terre_m_bidle_eff.sct
+size: 181,397
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 226
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+pin
+  rotate: true
+  xy: 2, 70
+  size: 154, 177
+  orig: 154, 177
+  offset: 0, 0
+  index: -1
+water_ball1
+  rotate: false
+  xy: 2, 2
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+wind_rote
+  rotate: true
+  xy: 60, 2
+  size: 66, 91
+  orig: 66, 91
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,41 @@
+
+ken_m_sk3_2_eff_f2.sct
+size: 330,314
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+pin1
+  rotate: false
+  xy: 2, 173
+  size: 139, 139
+  orig: 139, 139
+  offset: 0, 0
+  index: -1
+pin2
+  rotate: false
+  xy: 143, 173
+  size: 139, 139
+  orig: 139, 139
+  offset: 0, 0
+  index: -1
+pin3
+  rotate: false
+  xy: 173, 2
+  size: 139, 139
+  orig: 139, 139
+  offset: 0, 0
+  index: -1
+white_line8
+  rotate: false
+  xy: 284, 143
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1

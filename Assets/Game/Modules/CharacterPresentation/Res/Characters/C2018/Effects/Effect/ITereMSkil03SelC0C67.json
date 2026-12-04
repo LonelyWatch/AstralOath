@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "i_terre_m_sk3eff_self_b",
+      "z": "-1",
+      "format": "spine"
+    },
+    {
+      "source": "i_terre_m_sk3eff_self_f",
+      "z": "1",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

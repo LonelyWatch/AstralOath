@@ -1,0 +1,69 @@
+
+tenebria_m_sk3_end.sct
+size: 468,987
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+axe_fire2
+  rotate: false
+  xy: 2, 698
+  size: 274, 273
+  orig: 274, 273
+  offset: 0, 0
+  index: -1
+axe_fire3
+  rotate: false
+  xy: 2, 2
+  size: 316, 313
+  orig: 316, 313
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: true
+  xy: 320, 2
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 298, 410
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 2, 586
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 297, 683
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: true
+  xy: 2, 317
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+smoke_big_02
+  rotate: false
+  xy: 278, 854
+  size: 174, 131
+  orig: 174, 131
+  offset: 0, 0
+  index: -1
+smoke_big_03
+  rotate: false
+  xy: 320, 283
+  size: 135, 125
+  orig: 135, 125
+  offset: 0, 0
+  index: -1

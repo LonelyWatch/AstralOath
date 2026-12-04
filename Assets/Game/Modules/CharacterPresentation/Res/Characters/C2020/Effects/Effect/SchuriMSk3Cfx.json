@@ -1,0 +1,33 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "schuri_m_sk3_f",
+      "z": "150",
+      "format": "spine"
+    },
+    {
+      "source": "schuri_m_sk3_m",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "schuri_m_sk3_b",
+      "z": "-30",
+      "format": "spine"
+    },
+    {
+      "source": "schuri_m_sk3_g",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "schuri_m_pat",
+      "x": "1300",
+      "y": "370",
+      "z": "20",
+      "delay": "1648",
+      "format": "particle"
+    }
+  ]
+}

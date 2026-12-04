@@ -1,0 +1,258 @@
+
+lots_m_sk3eff.sct
+size: 512,1318
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 115
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 2, 319
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 225
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+box_100
+  rotate: false
+  xy: 330, 1183
+  size: 66, 66
+  orig: 66, 66
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 341, 467
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_81
+  rotate: true
+  xy: 455, 975
+  size: 84, 38
+  orig: 84, 38
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_82
+  rotate: true
+  xy: 462, 881
+  size: 92, 38
+  orig: 92, 38
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_83
+  rotate: true
+  xy: 475, 795
+  size: 84, 33
+  orig: 84, 33
+  offset: 0, 0
+  index: -1
+energy_blast_lightning_84
+  rotate: false
+  xy: 251, 1274
+  size: 72, 32
+  orig: 72, 32
+  offset: 0, 0
+  index: -1
+light_ring
+  rotate: false
+  xy: 2, 415
+  size: 337, 93
+  orig: 337, 93
+  offset: 0, 0
+  index: -1
+pp1
+  rotate: false
+  xy: 330, 1251
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+pp1_light
+  rotate: false
+  xy: 251, 1195
+  size: 77, 77
+  orig: 77, 77
+  offset: 0, 0
+  index: -1
+rts_atk
+  rotate: false
+  xy: 2, 510
+  size: 319, 112
+  orig: 319, 112
+  offset: 0, 0
+  index: -1
+rts_atk2
+  rotate: true
+  xy: 340, 638
+  size: 155, 162
+  orig: 155, 162
+  offset: 0, 0
+  index: -1
+rts_atk3
+  rotate: true
+  xy: 350, 184
+  size: 281, 158
+  orig: 281, 158
+  offset: 0, 0
+  index: -1
+rts_lightning_1_1
+  rotate: false
+  xy: 328, 1061
+  size: 175, 29
+  orig: 175, 29
+  offset: 0, 0
+  index: -1
+rts_lightning_1_2
+  rotate: true
+  xy: 213, 1114
+  size: 195, 36
+  orig: 195, 36
+  offset: 0, 0
+  index: -1
+rts_lightning_1_3
+  rotate: false
+  xy: 2, 624
+  size: 240, 197
+  orig: 240, 197
+  offset: 0, 0
+  index: -1
+rts_lightning_2_1
+  rotate: false
+  xy: 2, 823
+  size: 235, 189
+  orig: 235, 189
+  offset: 0, 0
+  index: -1
+rts_lightning_2_2
+  rotate: false
+  xy: 2, 1014
+  size: 209, 188
+  orig: 209, 188
+  offset: 0, 0
+  index: -1
+rts_lightning_2_3
+  rotate: true
+  xy: 350, 2
+  size: 180, 160
+  orig: 180, 160
+  offset: 0, 0
+  index: -1
+spline
+  rotate: true
+  xy: 339, 795
+  size: 37, 134
+  orig: 37, 134
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_01
+  rotate: true
+  xy: 244, 711
+  size: 70, 94
+  orig: 70, 94
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_02
+  rotate: true
+  xy: 239, 870
+  size: 75, 98
+  orig: 75, 98
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_03
+  rotate: false
+  xy: 112, 1204
+  size: 68, 112
+  orig: 68, 112
+  offset: 0, 0
+  index: -1
+thunder_spark_t1_04
+  rotate: true
+  xy: 213, 1050
+  size: 62, 113
+  orig: 62, 113
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_01
+  rotate: true
+  xy: 251, 1114
+  size: 79, 73
+  orig: 79, 73
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_02
+  rotate: false
+  xy: 244, 624
+  size: 94, 85
+  orig: 94, 85
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_03
+  rotate: true
+  xy: 2, 1204
+  size: 112, 108
+  orig: 112, 108
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_04
+  rotate: false
+  xy: 339, 834
+  size: 121, 109
+  orig: 121, 109
+  offset: 0, 0
+  index: -1
+thunder_spark_t2_05
+  rotate: false
+  xy: 339, 945
+  size: 114, 107
+  orig: 114, 107
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_01
+  rotate: true
+  xy: 432, 1092
+  size: 89, 78
+  orig: 89, 78
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_02
+  rotate: false
+  xy: 244, 783
+  size: 93, 85
+  orig: 93, 85
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_03
+  rotate: false
+  xy: 328, 1092
+  size: 102, 89
+  orig: 102, 89
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_04
+  rotate: true
+  xy: 239, 947
+  size: 101, 90
+  orig: 101, 90
+  offset: 0, 0
+  index: -1

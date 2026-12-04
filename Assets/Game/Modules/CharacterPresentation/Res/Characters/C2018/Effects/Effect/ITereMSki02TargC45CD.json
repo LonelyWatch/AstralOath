@@ -1,0 +1,30 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "i_teree_sk2eff_target",
+      "z": "1",
+      "format": "spine"
+    },
+    {
+      "source": "i_teree_sk2eff_target2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "i_teree_sk2eff_target3",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "i_teree_m_skill_02_pati1",
+      "delay": "100",
+      "format": "particle"
+    },
+    {
+      "source": "i_teree_m_skill_02_pati1",
+      "delay": "400",
+      "format": "particle"
+    }
+  ]
+}

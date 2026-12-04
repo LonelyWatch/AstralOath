@@ -129,6 +129,7 @@ namespace AstralOath.Shared.Battle
                 case BattleFlowEventKind.CooldownChanged: return target.Unit.Form.SkillIds.Contains(change.SkillId);
                 case BattleFlowEventKind.ResourceChanged: return target.Resource != null;
                 case BattleFlowEventKind.HealthSpent: return source == target && change.Amount >= 0;
+                case BattleFlowEventKind.HealthBalanced: return source.Unit.Slot.Side == target.Unit.Slot.Side && change.Amount > 0;
                 case BattleFlowEventKind.InjuryApplied: return target.Unit.Definition is HeroDefinition && change.Amount > 0;
                 case BattleFlowEventKind.OpeningAttackBonusApplied: return source == target && change.Amount > 0;
                 case BattleFlowEventKind.ArtifactStateChanged:
@@ -137,7 +138,7 @@ namespace AstralOath.Shared.Battle
                 case BattleFlowEventKind.ArtifactTriggered:
                     return source == target && target.Unit.Artifact?.Id == change.SkillId;
                 case BattleFlowEventKind.TurnEffectTriggered: return source == target && !string.IsNullOrWhiteSpace(change.SkillId);
-                case BattleFlowEventKind.StatusApplied: return change.Status.HasValue && change.Turns > 0 && change.Turns <= 60 && change.Amount >= 0;
+                case BattleFlowEventKind.StatusApplied: return change.Status.HasValue && change.Turns > 0 && change.Turns <= (change.Status == BattleStatusKind.CriticalCharge ? 99 : 60) && change.Amount >= 0;
                 case BattleFlowEventKind.StatusRemoved: return change.Status.HasValue;
                 default: return true;
             }
@@ -213,6 +214,11 @@ namespace AstralOath.Shared.Battle
                     int spent = Math.Min(Math.Max(0, unit.Health - 1), change.Amount);
                     unit.Health -= spent;
                     Emit(events, change.Kind, source, target, spent, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
+                    break;
+                case BattleFlowEventKind.HealthBalanced:
+                    int balanced = Math.Min(change.Amount, unit.MaximumHealth - unit.Health);
+                    unit.Health += balanced;
+                    Emit(events, change.Kind, source, target, balanced, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
                     break;
                 case BattleFlowEventKind.OpeningAttackBonusApplied:
                     unit.OpeningAttackBonus = (int)Math.Min(int.MaxValue, (long)unit.OpeningAttackBonus + change.Amount);
@@ -380,7 +386,7 @@ namespace AstralOath.Shared.Battle
             {
                 if (status.DecreasesAtTurnStart || refreshed?.Contains(status.Kind) == true || status.Kind == BattleStatusKind.SpiritlordProtection ||
                     status.Kind == BattleStatusKind.SkillNullifier || status.Kind == BattleStatusKind.MagicBarrier ||
-                    status.Kind == BattleStatusKind.AttackGrowth) continue;
+                    (BattleSkillResolver.IsIntrinsicStatus(status.Kind) && status.Kind != BattleStatusKind.CriticalCharge) || status.Kind == BattleStatusKind.WeaknessExploit) continue;
                 DecreaseStatusDuration(unit, status, events);
             }
             if (unit.Health > 0 && resolver is IBattleLifecycleResolver lifecycle)

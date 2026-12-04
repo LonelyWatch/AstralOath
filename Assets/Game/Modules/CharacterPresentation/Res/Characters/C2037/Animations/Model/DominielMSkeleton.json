@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/dominiel_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/dominiel_m.atlas",
+  "pages": [
+    {
+      "name": "dominiel_m.sct",
+      "address": "characterlab/source/model/dominiel_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

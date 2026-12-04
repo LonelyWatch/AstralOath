@@ -136,22 +136,36 @@ namespace AstralOath.Client.CharacterLab
                 clipDurations.Add(key,clips);
             }
             float speed=Number(part["timeScale"],1);
-            string initial=InitialSpineClip(part,clips.Keys);
+            string initial=InitialSpineClip(part,clips);
             if(initial==null)return -1;
             double life=clips[initial]/speed;
-            if(initial=="intro"&&(string)part["ani"]=="intro,loop")life+=clips["loop"]/speed;
+            if(TrySpineLoop(part,clips,out _,out string loop))life+=clips[loop]/speed;
             foreach(var action in part["actions"]?.OfType<JObject>()??Enumerable.Empty<JObject>())
                 if((string)action["action"] is string name&&clips.TryGetValue(name,out float duration))
                     life=Math.Max(life,Number(action["delay"],0)/1000d+duration/speed);
             return life;
         }
-        private static string InitialSpineClip(JObject part,IEnumerable<string> names)
+        private static string InitialSpineClip(JObject part,IReadOnlyDictionary<string,float> clips)
         {
             string requested=(string)part["ani"];
-            if(requested=="intro,loop"&&names.Contains("intro")&&names.Contains("loop"))return "intro";
-            if(!string.IsNullOrEmpty(requested))return names.Contains(requested)?requested:null;
-            if(names.Contains("animation"))return "animation";
-            return names.Contains("idle")?"idle":names.FirstOrDefault();
+            if(!string.IsNullOrEmpty(requested))
+            {
+                if(clips.ContainsKey(requested))return requested;
+                return TrySpineLoop(part,clips,out string first,out _)?first:null;
+            }
+            if(clips.ContainsKey("animation"))return "animation";
+            return clips.ContainsKey("idle")?"idle":clips.Keys.FirstOrDefault();
+        }
+        private static bool TrySpineLoop(JObject part,IReadOnlyDictionary<string,float> clips,out string first,out string loop)
+        {
+            first=loop=null;
+            string requested=(string)part["ani"];
+            if(string.IsNullOrEmpty(requested)||clips.ContainsKey(requested))return false;
+            string[] names=requested.Split(',');
+            if(names.Length!=2||((int?)part["loop"]!=1&&requested!="intro,loop")||
+                !clips.TryGetValue(names[0],out float entry)||entry<=0||
+                !clips.TryGetValue(names[1],out float cycle)||cycle<=0)return false;
+            first=names[0];loop=names[1];return true;
         }
         public Vector3? ResolveLocation(int location)
         {
@@ -198,7 +212,7 @@ namespace AstralOath.Client.CharacterLab
             string kind=(string)node["etty"];
             if(kind=="DARK"||kind=="STOP"||kind=="SHAKE"||kind=="PPEFFECT")
             {
-                if(experimental)screen.Play(node);
+                if(experimental){screen.Play(node);if(kind=="STOP")Remove((string)node["targetId"]);}
                 else report("Strict mode retains unsupported "+kind+" fields: "+node.ToString(Newtonsoft.Json.Formatting.None));
                 return;
             }
@@ -282,19 +296,28 @@ namespace AstralOath.Client.CharacterLab
                 float speed=Number(part["timeScale"],1);
                 scope.Add(effect.Dispose);active.Add(effect,speed);
                 if(!string.IsNullOrEmpty(id)){if(!named.TryGetValue(id,out var list))named.Add(id,list=new List<ISkeletonPlayer>());list.Add(effect);}
-                string animation=InitialSpineClip(part,effect.Animations.Select(a=>a.Name));
+                var clips=effect.Animations.ToDictionary(a=>a.Name,a=>a.Duration,StringComparer.Ordinal);
+                string animation=InitialSpineClip(part,clips);
                 if(animation==null){report("Unresolved CFX animation "+part["ani"]+" in "+path);active.Remove(effect);effect.Root.SetActive(false);return;}
                 effect.Play(animation,false);
-                if(animation=="intro"&&(string)part["ani"]=="intro,loop")
-                    pending.Add((time+effect.Duration/speed,()=>effect.Play("loop",true)));
+                bool sequence=TrySpineLoop(part,clips,out string first,out string loop);
+                if(sequence)
+                    pending.Add((time+clips[first]/speed,()=>
+                    {
+                        if(!disposed&&active.ContainsKey(effect)&&effect.Root&&effect.Root.activeSelf)effect.Play(loop,true);
+                    }));
                 foreach(JObject action in part["actions"]??new JArray())
                 {
                     string name=(string)action["action"];
-                    if(effect.Animations.Any(a=>a.Name==name))pending.Add((time+Number(action["delay"],0)/1000d,()=>effect.Play(name,false)));
+                    if(effect.Animations.Any(a=>a.Name==name))pending.Add((time+Number(action["delay"],0)/1000d,()=>
+                    {
+                        if(!disposed&&active.ContainsKey(effect)&&effect.Root&&effect.Root.activeSelf)effect.Play(name,false);
+                    }));
                     else report("Unverified CFX action "+action.ToString(Newtonsoft.Json.Formatting.None));
                 }
                 double lifetime=PrimitiveLifetime(part);
-                if(lifetime>=0)pending.Add((time+lifetime,()=>{active.Remove(effect);effect.Root.SetActive(false);}));
+                bool held=sequence&&!string.IsNullOrEmpty(id)&&(int?)part["loop"]==1&&Number(part["lifeTime"],-1)<0;
+                if(lifetime>=0&&!held)pending.Add((time+lifetime,()=>{active.Remove(effect);if(effect.Root)effect.Root.SetActive(false);}));
             }
             else if(format=="particle")
             {
@@ -308,7 +331,7 @@ namespace AstralOath.Client.CharacterLab
         private void Remove(string id)
         {
             if(id==null||!named.TryGetValue(id,out var values))return;
-            foreach(var value in values){active.Remove(value);value.Root.SetActive(false);}named.Remove(id);
+            foreach(var value in values){active.Remove(value);if(value.Root)value.Root.SetActive(false);}named.Remove(id);
         }
         private void Cutin(JObject node)
         {
@@ -346,13 +369,31 @@ namespace AstralOath.Client.CharacterLab
         public void BeginFrame() => screen.BeginFrame();
         public void Tick(float delta)
         {
-            if(disposed)return;time+=delta;
-            foreach(var item in pending.Where(p=>p.at<=time).ToArray()){pending.Remove(item);item.action();}
-            if(delta>0) {
-                foreach(var item in active.ToArray())if(item.Key.Root.activeSelf)item.Key.Tick(delta*item.Value);
-                foreach(var item in particles)item.Tick(delta);
+            if(disposed)return;
+            if(!float.IsFinite(delta)||delta<0)throw new ArgumentOutOfRangeException(nameof(delta));
+            double finish=time+delta;
+            while(!disposed)
+            {
+                // Run at the authored instant, then advance only the remaining local phase time.
+                var due=pending.Where(item=>item.at<=time).OrderBy(item=>item.at).ToArray();
+                if(due.Length>0)
+                {
+                    var item=due[0];pending.Remove(item);item.action();continue;
+                }
+                if(time>=finish)break;
+                double next=pending.Count==0?finish:Math.Min(finish,pending.Min(item=>item.at));
+                float step=(float)(next-time);time=next;
+                if(step>0)
+                {
+                    foreach(var item in active.ToArray())
+                        if(item.Key.Root&&item.Key.Root.activeSelf)item.Key.Tick(step*item.Value);
+                    foreach(var item in particles)item.Tick(step);
+                }
+                // A split frame must replace its previous camera offset, not accumulate each substep.
+                screen.BeginFrame();screen.Tick(step);
             }
-            UpdateCutins();screen.Tick(delta);
+            screen.BeginFrame();screen.Tick(0f); // Also apply cues scheduled exactly at the final instant.
+            UpdateCutins();
         }
         private void UpdateCutins()
         {
@@ -378,7 +419,9 @@ namespace AstralOath.Client.CharacterLab
                 ? new Vector3(x, y, 1f) : Vector3.one * Number(value, 1f);
         public void Dispose()
         {
-            if(disposed)return;disposed=true;screen.Dispose();pending.Clear();active.Clear();cutins.Clear();
+            if(disposed)return;disposed=true;screen.Dispose();pending.Clear();
+            foreach(var item in active.Keys)if(item.Root)item.Root.SetActive(false);
+            active.Clear();named.Clear();cutins.Clear();
             foreach(var item in particles)item.Dispose();particles.Clear();
             if(caster.Root){caster.Root.transform.localPosition=casterPosition;caster.Root.transform.localScale=casterScale;}
             if(context.PreviewCamera){context.PreviewCamera.orthographicSize=cameraSize;context.PreviewCamera.transform.position=cameraPosition;}

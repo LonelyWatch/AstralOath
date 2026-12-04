@@ -797,7 +797,7 @@ namespace AstralOath.Client.BattleScene
                         : item.SkillId == BattlePreviewFactory.SlimeSkillId;
                     var targetEvents = actionEvents.Where(next =>
                         (offensive ? next.Kind == BattleFlowEventKind.Damage && !IsPeriodicDamage(next)
-                            : next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived) &&
+                            : next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived or BattleFlowEventKind.HealthBalanced) &&
                         (Snapshot.GetUnit(next.TargetId).Slot.Side != sourceSide) == offensive).ToArray();
                     bool supportPassive = actionSkill?.target == "passive" && primary &&
                         Snapshot.GetUnit(item.TargetId).Slot.Side == sourceSide;
@@ -808,7 +808,7 @@ namespace AstralOath.Client.BattleScene
                         if (actionSkill.target == "self") primary = views[item.SourceId].Actor;
                         targetEvents = actionEvents.Where(next => next.SourceId == item.SourceId && next.TargetId != null &&
                             (next.Kind == BattleFlowEventKind.StatusApplied || next.Kind == BattleFlowEventKind.ReadinessChanged ||
-                                (supportPassive && next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived) ||
+                                (supportPassive && next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived or BattleFlowEventKind.HealthBalanced) ||
                                 (next.Kind == BattleFlowEventKind.StatusRemoved && next.TargetId != item.SourceId)) &&
                             (Snapshot.GetUnit(next.TargetId).Slot.Side == sourceSide) == allies).ToArray();
                     }
@@ -913,6 +913,7 @@ namespace AstralOath.Client.BattleScene
                     });
                     break;
                 case BattleFlowEventKind.HealthSpent:
+                case BattleFlowEventKind.HealthBalanced:
                     views[item.TargetId].SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
                     break;
                 case BattleFlowEventKind.Healing:

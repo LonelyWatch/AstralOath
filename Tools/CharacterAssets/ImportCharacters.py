@@ -102,11 +102,22 @@ CHARACTERS={
     "c2011":("karin_m","血剑卡琳"),
     "c2012":("corvus_m","黑暗的科尔布思"),
     "c2013":("kartua_m","杀手卡尔图哈"),
+    "c2017":("achates_m","流星雅卡泰丝"),
+    "c2018":("aither_m","求道者埃德勒"),
+    "c2020":("schuri_m","注视者修里"),
     "c2022":("ruell_m","戴丝蒂娜"),
+    "c2031":("lots_m","辅助型拉兹"),
+    "c2032":("maya_m","战斗型玛雅"),
+    "c2033":("collie_m","杀手可丽"),
+    "c2035":("fuzzies_m","大将法济斯"),
+    "c2037":("dominiel_m","挑战者多米妮尔"),
+    "c2047":("ken_m","武斗家肯恩"),
+    "c2050":("tenebria_m","幻影的泰妮布里雅"),
 }
 # Keep source identifiers verbatim even where the model and STG stems differ.
-SKILL_STEMS={"c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill", "c2007":"c_wilderd_m_skill", "c2008":"c_aming_m_skill", "c2013":"c_cartuja_m_skill"}
-SKILL_VARIANTS={("c2012",1):"c_corvus_skill_m_01", ("c2012",2):None,
+SKILL_STEMS={"c2017":"c_acha_m_skill","c2018":"c_iterre_m_skill","c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill", "c2007":"c_wilderd_m_skill", "c2008":"c_aming_m_skill", "c2013":"c_cartuja_m_skill"}
+SKILL_VARIANTS={("c2033",2):None,("c2037",2):None,("c2050",2):None,
+                ("c2047",1):"c_ken_m_skill_01_01",("c2012",1):"c_corvus_skill_m_01", ("c2012",2):None,
                 ("c1055",2):"c_jenua_skill_03", ("c1055",3):"c_jenua_skill_02",
                 ("c1066",1):"c_lunabianca_skill_01_1", ("c1066",2):None, ("c1083",2):None,
                 ("c1047",1):"c_ken_skill_01_02",
@@ -126,7 +137,7 @@ EXTRA_SKILL_GRAPHS = {
 # Real MODEL_BODY state and the skills the original skill set selects in that state.
 STATUS_FORMS = {"c1067": {"Idol": ("tamarinne_t", ("c_tamarinne_skill_01_1","c_tamarinne_skill_02_2"))}}
 # Base S1 has an explicit skill1 listener and matching model timeline event.
-GRAPH_ANIMATION_INDEX = {"stagept/c_iterre_skill_01.stg": 1}
+GRAPH_ANIMATION_INDEX = {"stagept/c_iterre_m_skill_01.stg": 1, "stagept/c_iterre_skill_01.stg": 1}
 # Base STG omits this cue; the base skeleton marker and skin STG corroborate its timing.
 ANIMATION_CUTINS={
     "stagept/c_kise_m_skill_03.stg": ("model/kise_m.scsp", "skill3_2", "cutin", "sk_c2006_3"),
@@ -168,6 +179,17 @@ BANKS = (
 )
 DEFAULT_JAPANESE_BANK = "sound/ja/voc1.audio_ja.bank"
 JAPANESE_BANK_BY_CHARACTER = {
+    "c2017": "sound/ja/voc2.audio_ja.bank",
+    "c2018": "sound/ja/voc2.audio_ja.bank",
+    "c2020": "sound/ja/voc2.audio_ja.bank",
+    "c2031": "sound/ja/voc2.audio_ja.bank",
+    "c2032": "sound/ja/voc2.audio_ja.bank",
+    "c2033": "sound/ja/voc2.audio_ja.bank",
+    "c2035": "sound/ja/voc2.audio_ja.bank",
+    "c2037": "sound/ja/voc2.audio_ja.bank",
+    "c2047": "sound/ja/voc2.audio_ja.bank",
+    "c2050": "sound/ja/voc2.audio_ja.bank",
+
     **{cid: "sound/ja/voc2.audio_ja.bank" for cid in ("c2022", "c2011", "c2012", "c2013")},
     "c1076": "sound/ja/voc3.audio_ja.bank",
     "c1079": "sound/ja/voc3.audio_ja.bank",
@@ -597,6 +619,11 @@ def canonical_programmer_key(key):
 
 # Explicit source provenance. A spelling match cannot authorize substitution between events.
 JAPANESE_PROGRAMMER_ALIASES = {
+    'event:/voc/skill/c_dominiel_m_skill_03': (('voc_c2037_skill3_1', 'voc_c2037_skill3_1J'),),
+    'event:/voc/skill/c_ken_m_skill_01_01': (('voc_c2047_skill1_1k', 'voc_c2047_skill1_1'), ('voc_c2047_skill1_2k', 'voc_c2047_skill1_2'), ('voc_c2047_skill1_3k', 'voc_c2047_skill1_3'), ('voc_c2047_skill1_4k', 'voc_c2047_skill1_4')),
+    'event:/voc/skill/c_ken_m_skill_02': (('voc_c2047_skill2_1', 'voc_c2047_skill2_1J'), ('voc_c2047_skill2_2', 'voc_c2047_skill2_2J'), ('voc_c2047_skill2_3', 'voc_c2047_skill2_3J'), ('voc_c2047_skill2_4', 'voc_c2047_skill2_4J'), ('voc_c2047_skill2_5', 'voc_c2047_skill2_5J')),
+    'event:/voc/skill/c_ken_m_skill_03': (('voc_c2047_skill3_1_1k', 'voc_c2047_skill3_1_1'), ('voc_c2047_skill3_1_2', 'voc_c2047_skill3_1_2J'), ('voc_c2047_skill3_1_2k', 'voc_c2047_skill3_1_2J'), ('voc_c2047_skill3_2_1', 'voc_c2047_skill3_2'), ('voc_c2047_skill3_2_1k', 'voc_c2047_skill3_2'), ('voc_c2047_skill3_2_2', 'voc_c2047_skill3_2'), ('voc_c2047_skill3_2_2k', 'voc_c2047_skill3_2')),
+
     "event:/voc/skill/c_pavel_skill_02": (("voc_c1080_skill2_3", "voc_c1080_skill2_3(J)"),),
     "event:/voc/skill/c_luluka_skill_03": tuple(
         (key, key+"(J)") for key in (f"voc_c1082_skill3_{take}" for take in range(1, 4))),

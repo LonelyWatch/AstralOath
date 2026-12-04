@@ -1,0 +1,125 @@
+
+ken_m_sk3_2eff_b.sct
+size: 495,999
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 115
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 2, 319
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 225
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+c_wave
+  rotate: false
+  xy: 186, 839
+  size: 147, 147
+  orig: 147, 147
+  offset: 0, 0
+  index: -1
+cloud_10
+  rotate: true
+  xy: 389, 913
+  size: 50, 39
+  orig: 50, 39
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: true
+  xy: 335, 913
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_06
+  rotate: false
+  xy: 430, 913
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 312, 434
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ken_m_bg_a
+  rotate: false
+  xy: 2, 575
+  size: 308, 158
+  orig: 308, 158
+  offset: 0, 0
+  index: -1
+ken_m_bg_a_z
+  rotate: true
+  xy: 350, 2
+  size: 309, 143
+  orig: 309, 143
+  offset: 0, 0
+  index: -1
+ken_m_bg_a_z_ad
+  rotate: false
+  xy: 2, 735
+  size: 308, 102
+  orig: 308, 102
+  offset: 0, 0
+  index: -1
+ken_m_bg_b
+  rotate: false
+  xy: 2, 415
+  size: 308, 158
+  orig: 308, 158
+  offset: 0, 0
+  index: -1
+pillar_glow_g
+  rotate: false
+  xy: 312, 605
+  size: 162, 194
+  orig: 162, 194
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 839
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 350, 313
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 335, 801
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

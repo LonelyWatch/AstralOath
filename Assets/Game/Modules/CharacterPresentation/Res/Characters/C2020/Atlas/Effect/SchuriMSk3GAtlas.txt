@@ -1,0 +1,13 @@
+
+schuri_m_sk3_g.sct
+size: 399,160
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fire_ground_1
+  rotate: false
+  xy: 2, 2
+  size: 395, 156
+  orig: 395, 156
+  offset: 0, 0
+  index: -1

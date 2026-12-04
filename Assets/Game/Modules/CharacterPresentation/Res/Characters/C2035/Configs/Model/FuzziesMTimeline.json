@@ -1,0 +1,35 @@
+{
+  "timeline": {
+    "default": {
+      "skill3_2": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "fuzzies_skill_02",
+              "location": 5,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "shake",
+            "param": {
+              "duration": -1,
+              "powerX": 10,
+              "powerY": 10,
+              "timeScale": 1.0,
+              "type": 1,
+              "source": "fuzzies_skill_02_cm"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

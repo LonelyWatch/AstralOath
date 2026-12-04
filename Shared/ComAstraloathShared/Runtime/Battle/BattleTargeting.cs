@@ -43,10 +43,15 @@ namespace AstralOath.Shared.Battle
                 (targetRule == "one_other_ally" && selected == actor)) return false;
             if (area || allies || provoker != null) return true;
             if (targetRule != "one_enemy" && targetRule != "two_enemies") return false;
-            if (selected.GetStatus(BattleStatusKind.Stealth) == null) return true;
+            if (!HasPrimaryProtection(selected)) return true;
 
+            // Phantom and Stealth share one protection priority. Protection blocks an explicit
+            // target only while a living ally outside that shared class can be selected.
             return !snapshot.Units.Any(unit => unit.IsAlive && unit.Slot.Side == selected.Slot.Side &&
-                unit.GetStatus(BattleStatusKind.Stealth) == null);
+                !HasPrimaryProtection(unit));
         }
+
+        private static bool HasPrimaryProtection(BattleUnitSnapshot unit) =>
+            unit.GetStatus(BattleStatusKind.Phantom) != null || unit.GetStatus(BattleStatusKind.Stealth) != null;
     }
 }

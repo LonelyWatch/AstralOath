@@ -262,6 +262,17 @@
       "kind": "SpiritBlessing",
       "group": "Buff",
       "asset": "SticSpiritKeep.png"
+    },
+    {
+      "kind": "WeaknessExploit",
+      "group": "Buff",
+      "asset": "SticAttInc.png"
+    },
+    {
+      "kind": "Phantom",
+      "group": "Buff",
+      "asset": "SticIllusionAura.png",
+      "hideTurns": true
     }
   ],
   "files": [
@@ -570,6 +581,18 @@
       "asset": "SticSpiritKeep.png",
       "sourceSha256": "82308aacfddd8b05f6837f0fb6321c94b784c6bf4592e951b34fe8acd0f48a19",
       "assetSha256": "53733ce31f506da455806a6a703ec6ae37dedd9b7212575fd68ec7e762ede00a"
+    },
+    {
+      "source": "原始资源/buff/stic_att_inc.png",
+      "asset": "SticAttInc.png",
+      "sourceSha256": "971bde9a03babc564830f089082724360992a18141388375bd23043cc6e780fd",
+      "assetSha256": "33de48c640a23ba13bf29de858f0b2ccb14d8dde251331902fb74863c90e1091"
+    },
+    {
+      "source": "原始资源/buff/stic_illusion_aura.png",
+      "asset": "SticIllusionAura.png",
+      "sourceSha256": "3cc9a210c5a03d4d7cf87f16b4e0338c3df4eaca876e0c653878ad8e64bdbc04",
+      "assetSha256": "dc663d41bd472145e3f337c7dbb02c15bcc47d6929211a80aad0121fd3dfdcfa"
     },
     {
       "source": "原始资源/img/itxt_num0.png",

@@ -35,5 +35,10 @@ $protoc = $assets.packageFolders.PSObject.Properties.Name |
 if (!$protoc) { throw 'Grpc.Tools Windows x64 protoc is missing.' }
 $output = Join-Path $PSScriptRoot '../../Shared/com.astraloath.shared/Runtime/Protocol'
 [void](New-Item -ItemType Directory -Path (Resolve-NamePath -Path $output -Write) -Force)
-& (Resolve-NamePath -Path $protoc -Executable) "--proto_path=$(Resolve-NamePath -Path $PSScriptRoot)" "--csharp_out=$(Resolve-NamePath -Path $output -Write)" (Resolve-NamePath -Path (Join-Path $PSScriptRoot 'foundation.proto'))
+# Physical naming is independent of the stable FileDescriptorProto.name identity.
+$protocolInput = Join-Path $repo '.artifacts/protocol/Input'
+[void](New-Item -ItemType Directory -Path (Resolve-NamePath -Path $protocolInput -Write) -Force)
+$logicalSource = Join-Path $protocolInput 'foundation.proto'
+[IO.File]::WriteAllBytes((Resolve-NamePath -Path $logicalSource -Write), [IO.File]::ReadAllBytes((Resolve-NamePath -Path (Join-Path $PSScriptRoot 'foundation.proto'))))
+& (Resolve-NamePath -Path $protoc -Executable) "--proto_path=$(Resolve-NamePath -Path $protocolInput)" "--csharp_out=$(Resolve-NamePath -Path $output -Write)" (Resolve-NamePath -Path $logicalSource)
 if ($LASTEXITCODE -ne 0) { throw 'Protocol generation failed.' }

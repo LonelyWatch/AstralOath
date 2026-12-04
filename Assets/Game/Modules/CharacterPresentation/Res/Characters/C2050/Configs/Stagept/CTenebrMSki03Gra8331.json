@@ -1,0 +1,845 @@
+{
+  "id": "c_tenebria_m_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill3",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "location": 11,
+        "y": -20.0,
+        "curve": "0,1,1,1",
+        "time": 400,
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.5",
+        "curve": "0,1,1,1",
+        "time": 400,
+        "guid": 4,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "tenebria_m_sk3.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 5,
+        "etty": "EFFECT"
+      },
+      {
+        "time": 200,
+        "guid": 6,
+        "etty": "BGSHOW"
+      },
+      {
+        "alone": true,
+        "fade": 100,
+        "time": 100,
+        "log": 15.0,
+        "away_x": 410.0,
+        "guid": 7,
+        "etty": "LAYOUT"
+      },
+      {
+        "guid": 8,
+        "etty": "IDLE"
+      },
+      {
+        "mode": 1,
+        "fade": 100,
+        "time": 100,
+        "log": 15.0,
+        "guid": 9,
+        "etty": "LAYOUT"
+      },
+      {
+        "show": true,
+        "time": 200,
+        "guid": 10,
+        "etty": "BGSHOW"
+      },
+      {
+        "args": "sk_c2050_3",
+        "guid": 11,
+        "etty": "CUTIN"
+      },
+      {
+        "ver": 2,
+        "curve": "0.3754789,0.125,0.8544061,0.5659721",
+        "location": 11,
+        "style": 3,
+        "guid": 12,
+        "etty": "MOVE"
+      },
+      {
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -250.0,
+        "y": -20.0,
+        "curve": "1,0,0.7777778,0.7256944",
+        "time": 467,
+        "guid": 15,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "1,0,0.7777778,0.7256944",
+        "time": 467,
+        "guid": 16,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0,1,1,1",
+        "time": 400,
+        "guid": 17,
+        "etty": "ZOOM"
+      },
+      {
+        "bone": "eb",
+        "source": "tenebria_m_node.scsp",
+        "guid": 18,
+        "etty": "NODE_ANI"
+      },
+      {
+        "blend_target": 6,
+        "duration": -1,
+        "fadeOut": 200,
+        "alpha_channel": 0.0,
+        "id": "b1",
+        "guid": 19,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "b1",
+        "guid": 20,
+        "etty": "STOP"
+      },
+      {
+        "duration": -1,
+        "fadeOut": 200,
+        "alpha_channel": 0.0,
+        "id": "b2",
+        "guid": 21,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "b2",
+        "guid": 22,
+        "etty": "STOP"
+      },
+      {
+        "scale": "1.1",
+        "curve": "1,0,0.7777778,0.7256944",
+        "guid": 23,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -280.0,
+        "y": -50.0,
+        "curve": "1,0,0.7777778,0.7256944",
+        "guid": 24,
+        "etty": "CAM"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 500,
+        "localZ": -1,
+        "globalZ": 1,
+        "fadeOut": 1000,
+        "guid": 25,
+        "etty": "DARK"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "tenebria_m_cm_sk3",
+        "guid": 26,
+        "etty": "SHAKE"
+      },
+      {
+        "source": "tenebria_m_sk3_pat.cfx",
+        "scale": 1.0,
+        "guid": 27,
+        "etty": "EFFECT"
+      },
+      {
+        "duration": 100,
+        "program": "sprite_invert",
+        "guid": 28,
+        "etty": "PPEFFECT"
+      },
+      {
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 29,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 30,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 31,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 32,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 33,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 34,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 35,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 36,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 37,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 38,
+        "etty": "HIT"
+      },
+      {
+        "source": "tenebria_m_sk3_end.cfx",
+        "scale": 1.0,
+        "guid": 39,
+        "etty": "EFFECT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 11,
+        "delay": 467,
+        "when": 1,
+        "Desc": "467",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 15,
+        "delay": 2000,
+        "when": 1,
+        "Desc": "2000",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 17,
+        "delay": 33,
+        "Desc": "33",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 19,
+        "delay": 3666,
+        "when": 1,
+        "Desc": "3666",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 20,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 21,
+        "delay": 2333,
+        "when": 1,
+        "Desc": "2333",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 22,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 24,
+        "delay": 3933,
+        "when": 1,
+        "Desc": "3933",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 23,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 25,
+        "delay": 5133,
+        "when": 1,
+        "Desc": "5133",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 26,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 27,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 28,
+        "delay": 3266,
+        "when": 1,
+        "Desc": "3266",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 31,
+        "to": 29,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 29,
+        "to": 30,
+        "delay": 200,
+        "Desc": "200",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 32,
+        "to": 31,
+        "delay": 150,
+        "Desc": "150",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 33,
+        "to": 32,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 35,
+        "to": 36,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 34,
+        "to": 35,
+        "delay": 150,
+        "Desc": "150",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 38,
+        "to": 34,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 36,
+        "to": 37,
+        "delay": 200,
+        "Desc": "200",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "delay": 5500,
+        "when": 1,
+        "Desc": "5500",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 33,
+        "delay": 4200,
+        "when": 1,
+        "Desc": "4200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 39,
+        "delay": 5500,
+        "when": 1,
+        "Desc": "5500",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/tenebria_m_cm_sk3.scsp",
+      "address": "characterlab/source/camera/tenebria_m_cm_sk3.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "cut/fhd/sk_c2050_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c2050_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_mult_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_mult_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/tenebria_b_idle_orb.cfx",
+      "address": "characterlab/source/effect/tenebria_b_idle_orb.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/tenebria_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_b_idle_ready_eff.atlas",
+      "address": "characterlab/source/effect/tenebria_b_idle_ready_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_b_idle_ready_eff.scsp",
+      "address": "characterlab/source/effect/tenebria_b_idle_ready_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_b_idle_ready_eff.sct",
+      "address": "characterlab/source/effect/tenebria_b_idle_ready_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_b_idle_ready_pati1.particle",
+      "address": "characterlab/source/effect/tenebria_b_idle_ready_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/tenebria_idle_eff.atlas",
+      "address": "characterlab/source/effect/tenebria_idle_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_idle_eff.scsp",
+      "address": "characterlab/source/effect/tenebria_idle_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_idle_eff.sct",
+      "address": "characterlab/source/effect/tenebria_idle_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_idle_orb.cfx",
+      "address": "characterlab/source/effect/tenebria_idle_orb.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_idle_orb_pati1.particle",
+      "address": "characterlab/source/effect/tenebria_idle_orb_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/tenebria_m_pat.particle",
+      "address": "characterlab/source/effect/tenebria_m_pat.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/tenebria_m_sk3.cfx",
+      "address": "characterlab/source/effect/tenebria_m_sk3.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_b.atlas",
+      "address": "characterlab/source/effect/tenebria_m_sk3_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_b.scsp",
+      "address": "characterlab/source/effect/tenebria_m_sk3_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_b.sct",
+      "address": "characterlab/source/effect/tenebria_m_sk3_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_end.atlas",
+      "address": "characterlab/source/effect/tenebria_m_sk3_end.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_end.cfx",
+      "address": "characterlab/source/effect/tenebria_m_sk3_end.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_end.scsp",
+      "address": "characterlab/source/effect/tenebria_m_sk3_end.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_end.sct",
+      "address": "characterlab/source/effect/tenebria_m_sk3_end.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_f.atlas",
+      "address": "characterlab/source/effect/tenebria_m_sk3_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_f.scsp",
+      "address": "characterlab/source/effect/tenebria_m_sk3_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_f.sct",
+      "address": "characterlab/source/effect/tenebria_m_sk3_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_m_sk3_pat.cfx",
+      "address": "characterlab/source/effect/tenebria_m_sk3_pat.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_skill1_orb_pati1.particle",
+      "address": "characterlab/source/effect/tenebria_skill1_orb_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/tenebria_skill_01_orb.atlas",
+      "address": "characterlab/source/effect/tenebria_skill_01_orb.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_skill_01_orb.cfx",
+      "address": "characterlab/source/effect/tenebria_skill_01_orb.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_skill_01_orb.scsp",
+      "address": "characterlab/source/effect/tenebria_skill_01_orb.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_skill_01_orb.sct",
+      "address": "characterlab/source/effect/tenebria_skill_01_orb.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_skill_02_orb.atlas",
+      "address": "characterlab/source/effect/tenebria_skill_02_orb.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/tenebria_skill_02_orb.cfx",
+      "address": "characterlab/source/effect/tenebria_skill_02_orb.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/tenebria_skill_02_orb.scsp",
+      "address": "characterlab/source/effect/tenebria_skill_02_orb.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/tenebria_skill_02_orb.sct",
+      "address": "characterlab/source/effect/tenebria_skill_02_orb.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/tenebria_skill_02_orb_pati1.particle",
+      "address": "characterlab/source/effect/tenebria_skill_02_orb_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/tenebria_m.timeline",
+      "address": "characterlab/source/model/tenebria_m.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/aura_02.sct",
+      "address": "characterlab/source/particle/aura_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/aura_04.sct",
+      "address": "characterlab/source/particle/aura_04.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/orb_04.sct",
+      "address": "characterlab/source/particle/orb_04.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_01.sct",
+      "address": "characterlab/source/particle/ticle_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/tri_pati_01.sct",
+      "address": "characterlab/source/particle/tri_pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/tenebria_m_node.scsp",
+      "address": "characterlab/source/spani/tenebria_m_node.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

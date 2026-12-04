@@ -213,3 +213,7 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 ## 国际服缺失英雄首批十人接入
 
 新增041HeroReleaseGrowth，按固定源给本批十人追加强化费用及觉醒配置。召唤白名单新增十人，四星普通/月光分别4.5%/0.5%，比例来自原版游戏内概率页。独立测试库验收不修改当前玩家库。见[接入记录](../Docs/Delivery/HeroReleaseBatch1.md)。
+
+## 第二批十人最终私有验证
+
+本批Shared以RulesVersion 19同源编译，新增042成长种子及十人召唤资格。最终新建隔离MySQL hero_release_b02_final完成定向16/16、完整Server.Tests984/984，均0失败/跳过；两集合不相加。自有实例关闭、临时凭据清理，现用试玩未切换。旧476为规则18历史快照，正式采用、Host发布与远端SHA另行记录。

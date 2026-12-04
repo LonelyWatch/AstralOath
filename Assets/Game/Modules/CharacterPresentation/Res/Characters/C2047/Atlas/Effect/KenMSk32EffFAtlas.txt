@@ -1,0 +1,160 @@
+
+ken_m_sk3_2eff_f.sct
+size: 950,454
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 115
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 350, 2
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 225
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+cloud_10
+  rotate: false
+  xy: 852, 395
+  size: 50, 39
+  orig: 50, 39
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: false
+  xy: 852, 341
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_06
+  rotate: true
+  xy: 685, 198
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+flame_p2
+  rotate: false
+  xy: 534, 269
+  size: 196, 152
+  orig: 196, 152
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 514, 98
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ird
+  rotate: true
+  xy: 696, 90
+  size: 106, 178
+  orig: 106, 178
+  offset: 0, 0
+  index: -1
+k_energy
+  rotate: true
+  xy: 2, 319
+  size: 102, 198
+  orig: 102, 198
+  offset: 0, 0
+  index: -1
+pillar_glow_g
+  rotate: false
+  xy: 350, 98
+  size: 162, 194
+  orig: 162, 194
+  offset: 0, 0
+  index: -1
+rock_p1
+  rotate: true
+  xy: 202, 410
+  size: 36, 40
+  orig: 36, 40
+  offset: 0, 0
+  index: -1
+rock_p2
+  rotate: false
+  xy: 2, 423
+  size: 69, 29
+  orig: 69, 29
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 350, 294
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 732, 198
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 732, 319
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+smoke_s1
+  rotate: false
+  xy: 876, 90
+  size: 65, 80
+  orig: 65, 80
+  offset: 0, 0
+  index: -1
+stone_1
+  rotate: true
+  xy: 202, 319
+  size: 89, 141
+  orig: 89, 141
+  offset: 0, 0
+  index: -1
+stone_2
+  rotate: false
+  xy: 854, 198
+  size: 89, 141
+  orig: 89, 141
+  offset: 0, 0
+  index: -1
+storm_wave
+  rotate: false
+  xy: 696, 2
+  size: 252, 86
+  orig: 252, 86
+  offset: 0, 0
+  index: -1
+white_line8
+  rotate: false
+  xy: 904, 395
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1

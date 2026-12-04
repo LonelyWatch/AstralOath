@@ -1,0 +1,160 @@
+
+eff_02.sct
+size: 127,657
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+a_bg
+  rotate: false
+  xy: 62, 405
+  size: 57, 48
+  orig: 57, 48
+  offset: 0, 0
+  index: -1
+a_body
+  rotate: true
+  xy: 2, 15
+  size: 84, 93
+  orig: 84, 93
+  offset: 0, 0
+  index: -1
+a_body_01
+  rotate: false
+  xy: 2, 233
+  size: 71, 30
+  orig: 71, 30
+  offset: 0, 0
+  index: -1
+a_head
+  rotate: true
+  xy: 62, 318
+  size: 51, 63
+  orig: 51, 63
+  offset: 0, 0
+  index: -1
+a_leg_l_01
+  rotate: false
+  xy: 2, 101
+  size: 80, 55
+  orig: 80, 55
+  offset: 0, 0
+  index: -1
+a_leg_l_02
+  rotate: false
+  xy: 97, 56
+  size: 27, 57
+  orig: 27, 57
+  offset: 0, 0
+  index: -1
+a_leg_l_03
+  rotate: false
+  xy: 62, 583
+  size: 35, 30
+  orig: 35, 30
+  offset: 0, 0
+  index: -1
+a_leg_r_01
+  rotate: false
+  xy: 2, 158
+  size: 78, 73
+  orig: 78, 73
+  offset: 0, 0
+  index: -1
+a_leg_r_02
+  rotate: true
+  xy: 62, 371
+  size: 32, 63
+  orig: 32, 63
+  offset: 0, 0
+  index: -1
+a_neck
+  rotate: true
+  xy: 62, 533
+  size: 48, 51
+  orig: 48, 51
+  offset: 0, 0
+  index: -1
+b_arm_l_00
+  rotate: false
+  xy: 97, 15
+  size: 28, 39
+  orig: 28, 39
+  offset: 0, 0
+  index: -1
+b_arm_l_02
+  rotate: true
+  xy: 84, 115
+  size: 54, 37
+  orig: 54, 37
+  offset: 0, 0
+  index: -1
+b_arm_r_00
+  rotate: false
+  xy: 62, 481
+  size: 53, 50
+  orig: 53, 50
+  offset: 0, 0
+  index: -1
+b_arm_r_01
+  rotate: true
+  xy: 82, 171
+  size: 52, 43
+  orig: 52, 43
+  offset: 0, 0
+  index: -1
+b_arm_r_02
+  rotate: false
+  xy: 82, 225
+  size: 43, 50
+  orig: 43, 50
+  offset: 0, 0
+  index: -1
+b_head
+  rotate: true
+  xy: 2, 265
+  size: 51, 65
+  orig: 51, 65
+  offset: 0, 0
+  index: -1
+b_lance
+  rotate: true
+  xy: 2, 318
+  size: 337, 58
+  orig: 337, 58
+  offset: 0, 0
+  index: -1
+b_left_hand
+  rotate: true
+  xy: 91, 615
+  size: 30, 31
+  orig: 30, 31
+  offset: 0, 0
+  index: -1
+b_leg_l_03
+  rotate: true
+  xy: 62, 615
+  size: 32, 27
+  orig: 32, 27
+  offset: 0, 0
+  index: -1
+b_right_hand
+  rotate: true
+  xy: 69, 277
+  size: 36, 34
+  orig: 36, 34
+  offset: 0, 0
+  index: -1
+belt
+  rotate: false
+  xy: 62, 455
+  size: 57, 24
+  orig: 57, 24
+  offset: 0, 0
+  index: -1
+tail
+  rotate: false
+  xy: 2, 2
+  size: 117, 11
+  orig: 117, 11
+  offset: 0, 0
+  index: -1

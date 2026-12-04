@@ -43,3 +43,7 @@ Server/Tests/SummonTests.cs 的 GuaranteedDrawBroadcastsOnceToSelectedChannelAnd
 原先四星基础组的 500bp 依原片拆成 450bp 基础与 50bp 月光，四星英雄合计仍为 5%。各分组由 `SummonCatalog.Entries` 在本项目已接入的实际名单内均分；新增英雄后已有七名英雄和七件神器愿望单保持，玩家可自行改选戴丝蒂娜。
 
 两阶段失败回归分别验证缺名单和缺四星月光组。修改后 `HeroReleaseSummonTests` 在独立 MySQL 33583 上 3 项通过、0 跳过，覆盖十人的精确权重边界选择、总率与七项愿望单，以及逐人真实发放事务、同请求幂等、不同实例与入库。日志在本批 `.artifacts/HeroRelease/NextBatch/SummonMysqlGreen.trx`。固定 r4262 的 `gacha_ui` 与 `gacha_ui_list` 仅提供卡池和界面字段，概率依据使用原版实机表。
+
+## 第二批十人适格白名单
+
+第二批新增c2017、c2018、c2020、c2031、c2032、c2033、c2035、c2037、c2047、c2050，共8名光暗四星和2名光暗五星；沿用光暗四星50bp、光暗五星15bp总组，只扩适格候选，愿望单每类7项保持。最终独立MySQL定向16/16和全984/984包含召唤事务/并发幂等回归，未切换现用服务。

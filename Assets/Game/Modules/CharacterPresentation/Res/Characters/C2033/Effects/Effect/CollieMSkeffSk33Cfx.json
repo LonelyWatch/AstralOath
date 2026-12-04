@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "collie_m_skeff_sk3_3",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "collie_m_sk3_pat",
+      "x": "200",
+      "y": "200",
+      "delay": "1000",
+      "format": "particle"
+    }
+  ]
+}
