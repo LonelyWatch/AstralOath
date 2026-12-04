@@ -63,6 +63,7 @@ namespace AstralOath.Editor
             message.fontSizeMax = 27;
             Bind(toast, ("message", message), ("content", wrap), ("opacity", opacity), ("sound", sound));
             toast.gameObject.SetActive(false);
+            ToastAuthor.ConfigureNew(toast.GetComponent<BindingMap>());
             Save(toast.gameObject, ToastPath);
         }
 
@@ -102,6 +103,8 @@ namespace AstralOath.Editor
             Text(group, "Close caption", "arena.touch_close", 21, .25f, 0, .75f, 1,
                 new Color32(176, 176, 176, 255));
             Bind(root, ("input", input), ("confirm", confirm), ("dismiss", dismiss));
+            ArenaDialogAuthor.ConfigurePassword(root.GetComponent<BindingMap>());
+            ResponsiveAuthor.ConfigurePassword(root.GetComponent<BindingMap>());
             root.gameObject.SetActive(false);
             Save(root.gameObject, PasswordEntryPath);
         }

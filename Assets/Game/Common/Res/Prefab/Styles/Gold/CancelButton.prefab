@@ -126,15 +126,15 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 179c92f193fc552a8e63738a20e68871, type: 3}
     - target: {fileID: 8949492793430205776, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.96999997
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8949492793430205776, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.03
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8949492793430205776, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: -12.33
       objectReference: {fileID: 0}
     - target: {fileID: 8949492793430205776, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -143,7 +143,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1580093318671520834, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9217422721735358000}
   m_SourcePrefab: {fileID: 100100000, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
 --- !u!114 &3184323385786620306 stripped
 MonoBehaviour:
@@ -167,3 +170,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c49dca4843b409241804ed1fd43689e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &468557070034195229 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1580093318671520834, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
+  m_PrefabInstance: {fileID: 1399837372161492831}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9217422721735358000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468557070034195229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c412fb00e864fb9bf5f45edf309c829, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style: 0
+  ownsDefault: 1

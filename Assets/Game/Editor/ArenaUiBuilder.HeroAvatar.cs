@@ -1,5 +1,6 @@
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
+using System.IO;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
@@ -17,6 +18,7 @@ namespace AstralOath.Editor
         private static void GenerateHeroAvatarControls()
         {
             var badge=Root("HeroLevelBadge");
+            badge.anchorMin=badge.anchorMax=Vector2.one*.5f;
             badge.sizeDelta=new Vector2(30,27);
             var artwork=Area(badge,"AuthoredArtwork",0,0,1,1);
             artwork.anchorMin=artwork.anchorMax=new Vector2(.5f,.5f);
@@ -54,26 +56,91 @@ namespace AstralOath.Editor
         [MenuItem("Tools/游戏主页/生成通用英雄头像")]
         public static void GenerateHeroAvatar()
         {
+            // Existing consumers override concrete child/instance IDs. Reparent those objects
+            // in place rather than replacing the hierarchy when adding the design group.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(HeroAvatarPath))
+            {
+                var existing=PrefabUtility.LoadPrefabContents(HeroAvatarPath);
+                try
+                {
+                    ConfigureHeroAvatar((RectTransform)existing.transform,existing.GetComponent<BindingMap>());
+                    if (!PrefabUtility.SaveAsPrefabAsset(existing,HeroAvatarPath)) throw new IOException("无法保存 "+HeroAvatarPath);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(existing); }
+            }
+            else
+            {
+                var created=CreateHeroAvatar();
+                ConfigureHeroAvatar(created,created.GetComponent<BindingMap>());
+                Save(created.gameObject,HeroAvatarPath);
+            }
+            UIViewRegistry.ValidatePrefab<HeroAvatar>(Load<GameObject>(HeroAvatarPath));
+        }
+
+        private static RectTransform CreateHeroAvatar()
+        {
             var avatar=Root("HeroAvatar");
-            avatar.sizeDelta=new Vector2(126,126);
-            Picture(avatar,"Native face ground",CommonArt("_hero_s_bg_ally"),.055f,.055f,.89f,.89f,true);
-            var face=Picture(avatar,"Hero face",null,.055f,.055f,.89f,.89f,true);
+            Picture(avatar,"Native face ground",CommonArt("_hero_s_bg_ally"),0,0,0,0,true);
+            var face=Picture(avatar,"Hero face",null,0,0,0,0,true);
             Picture(avatar,"Gold frame",CommonArt("_hero_s_frame_ally"),0,0,1,1,true);
-            var role=Picture(avatar,"Class",null,-.026f,.025f,.315f,.315f,true);
-            var level=PlaceLevelBadge(avatar,.674f,.039f,.357f,.302f);
-            var rail=Area(avatar,"Grade stars",0,.76f,1,.245f);
+            var role=Picture(avatar,"Class",null,0,0,0,0,true);
+            var levelObject=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(HeroLevelBadgePath),avatar);
+            var level=levelObject.GetComponent<BindingMap>();
+            var rail=Area(avatar,"Grade stars",0,0,0,0);
             var keys=new List<(string,Object)> {("face",face),("role",role),("level",level),("stars",rail.gameObject)};
             keys.Add(("gold", Picture(avatar,"Gold star art",CommonArt("HeroRoster/cm_icon_star"),0,0,0,0)));
             keys.Add(("awakened", Picture(avatar,"Awakened star art",CommonArt("HeroRoster/cm_icon_star_j"),0,0,0,0)));
-            // mob_icon.csb defines the 16-unit pitch and 30px star against a 126px round frame.
-            const float frameWidth = 126f * .70f;
-            const float pitch = 16f * .64f / frameWidth;
-            const float width = 30f * .90f * .64f / frameWidth;
             for(int i=0;i<6;i++)
-                keys.Add(("star"+i,Picture(rail,"Star "+i,CommonArt("HeroRoster/cm_icon_star"),i*pitch,0,width,1,true)));
+                keys.Add(("star"+i,Picture(rail,"Star "+i,CommonArt("HeroRoster/cm_icon_star"),0,0,0,0,true)));
             Bind(avatar,keys.ToArray());
-            Save(avatar.gameObject,HeroAvatarPath);
-            UIViewRegistry.ValidatePrefab<HeroAvatar>(Load<GameObject>(HeroAvatarPath));
+            return avatar;
+        }
+
+        private static void ConfigureHeroAvatar(RectTransform avatar,BindingMap map)
+        {
+            map.Validate();
+            HeroAvatarRect(avatar,Vector2.one*126,Vector2.zero);
+            var artwork=avatar.Find(global::AstralOath.Client.Core.NodeLabel.Path("AvatarArtwork")) as RectTransform;
+            if (!artwork) artwork=Area(avatar,"AvatarArtwork",0,0,0,0);
+            HeroAvatarRect(artwork,Vector2.one*126,Vector2.zero);
+            var children=new List<Transform>();
+            foreach(Transform child in avatar) if(child!=artwork) children.Add(child);
+            foreach(var child in children) child.SetParent(artwork,false);
+
+            var layout=avatar.GetComponent<AuthoredHeightLayout>();
+            if (!layout) layout=avatar.gameObject.AddComponent<AuthoredHeightLayout>();
+            var settings=new SerializedObject(layout);
+            settings.FindProperty("content").objectReferenceValue=artwork;
+            settings.FindProperty("authoredHeight").floatValue=126;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            layout.SetLayoutVertical();
+
+            HeroAvatarRect((RectTransform)artwork.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native face ground")),Vector2.one*112.14f,Vector2.zero);
+            HeroAvatarRect(map.Require<Image>("face").rectTransform,Vector2.one*112.14f,Vector2.zero);
+            HeroAvatarRect(map.Require<Image>("role").rectTransform,Vector2.one*39.69f,new Vector2(-46.431f,40.005f));
+            var frame=(RectTransform)artwork.Find(global::AstralOath.Client.Core.NodeLabel.Path("Gold frame"));
+            // The frame genuinely fills the concrete126 artwork rectangle.
+            frame.anchorMin=Vector2.zero;frame.anchorMax=Vector2.one;frame.offsetMin=frame.offsetMax=Vector2.zero;
+            var level=map.Require<BindingMap>("level");
+            HeroAvatarRect((RectTransform)level.transform,new Vector2(44.982f,38.052f),new Vector2(44.415f,39.06f));
+            level.GetComponent<AuthoredHeightLayout>().SetLayoutVertical();
+            RecordInventoryButton(level.gameObject);
+            var rail=(RectTransform)map.Require<GameObject>("stars").transform;
+            HeroAvatarRect(rail,new Vector2(126,30.87f),new Vector2(0,-48.195f));
+            rail.localScale=Vector3.one;
+            // mob_icon.csb's original pitch/quad expressed in this126-unit design group.
+            const float pitch=16f*.64f/.70f;
+            const float width=30f*.90f*.64f/.70f;
+            for(int i=0;i<6;i++)
+                HeroAvatarRect(map.Require<Image>("star"+i).rectTransform,new Vector2(width,30.87f),new Vector2(-63+width*.5f+i*pitch,0));
+            foreach(string key in new[]{"gold","awakened"})
+                HeroAvatarRect(map.Require<Image>(key).rectTransform,Vector2.zero,Vector2.zero);
+        }
+
+        private static void HeroAvatarRect(RectTransform rect,Vector2 size,Vector2 position)
+        {
+            rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+            rect.sizeDelta=size;rect.anchoredPosition=position;
         }
 
         private static RectTransform GradeRow(RectTransform parent, string name, float x, float y, float width, float height)

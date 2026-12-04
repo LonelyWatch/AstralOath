@@ -38,7 +38,7 @@ namespace AstralOath.Editor
             refs.Add(("tooltipClose", Button(Area(parent, "Dismiss description", 0, 0, 1, 1), null, Color.clear)));
 
             var card = Area(parent, "Attachment description", 0, 0, 0, 0);
-            card.anchorMin = card.anchorMax = new Vector2(.78f, .84f);
+            card.anchorMin = card.anchorMax = Vector2.one * .5f;
             card.pivot = Vector2.one;
             card.anchoredPosition = Vector2.zero;
             card.sizeDelta = new Vector2(480, 375);
@@ -71,6 +71,7 @@ namespace AstralOath.Editor
                 new Color32(119, 203, 0, 255), TextAlignmentOptions.Center);
             amount.richText = false;
             refs.Add(("tooltipOwned", amount));
+            TooltipPlaceAuthor.ConfigureNew(card, amount.rectTransform, rule.rectTransform);
             owned.gameObject.SetActive(false);
             return refs.ToArray();
 

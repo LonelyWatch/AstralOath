@@ -44,6 +44,7 @@ namespace AstralOath.Client.Home
                 rosterFilters.SetCompact(expanded);
             });
             rosterFilters.Bind(owner);
+            view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterHeaderComposition").GetComponent<RosterPageLayout>().NotePowerLayout(rosterFilters.Sort=="power");
             Listen(view.RosterSearchButton, () =>
             {
                 rosterFilters.Close();
@@ -65,6 +66,7 @@ namespace AstralOath.Client.Home
 
         private void RefreshRosterFilters()
         {
+            view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterHeaderComposition").GetComponent<RosterPageLayout>().NotePowerLayout(rosterFilters.Sort=="power");
             if (expanded != rosterFilters.Compact) SetExpanded(rosterFilters.Compact);
             Refresh(resetScroll: true, revealSelected: true);
         }

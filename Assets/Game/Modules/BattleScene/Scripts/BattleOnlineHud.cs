@@ -20,6 +20,8 @@ namespace AstralOath.Client.BattleScene
         private readonly AudioSource soulBurnAudio;
         private readonly UiAudioPlayback.OneShots soulBurnCues = new UiAudioPlayback.OneShots();
         private readonly RectTransform[] soulBurnAnchors = new RectTransform[2];
+        private readonly List<Action<Rect>> teamLayouts = new List<Action<Rect>>();
+        private Vector2 layoutSize;
         private readonly TeamBar allyHealth, enemyHealth;
         private readonly GameText turn;
         private readonly RectTransform clockRoot;
@@ -140,18 +142,18 @@ namespace AstralOath.Client.BattleScene
                 Vector2.one * .5f, Vector2.one * .5f, Vector2.zero, new Vector2(43.5f, 39))).ToArray();
             localPingRoot.SetActive(false);
             clockRoot.gameObject.SetActive(false);
+            LayoutTeams();
 
             TeamBar Team(bool ally, string name, string avatarId, Sprite avatar)
             {
                 string side = ally ? "Local" : "Opponent";
-                var start = new Vector2(ally ? .215f : .545f, 1f);
-                var end = new Vector2(ally ? .455f : .785f, 1f);
-                var background = Picture(root, side + " Health Background", art["game_hud_bar_hp_red"], start, end,
+                var top = new Vector2(.5f, 1f);
+                var background = Picture(root, side + " Health Background", art["game_hud_bar_hp_red"], top, top,
                     new Vector2(0, -73.5f), new Vector2(0, 31.5f));
                 background.color = new Color(.15f, .09f, .06f, .9f);
                 Image Fill(string label, Sprite sprite)
                 {
-                    var image = Picture(root, side + label, sprite, start, end,
+                    var image = Picture(root, side + label, sprite, top, top,
                         new Vector2(0, -73.5f), new Vector2(0, 31.5f));
                     image.type = Image.Type.Filled;
                     image.fillMethod = Image.FillMethod.Horizontal;
@@ -160,14 +162,14 @@ namespace AstralOath.Client.BattleScene
                 }
                 var damage = Fill(" Team Damage", art["game_hud_bar_hp_red"]);
                 var health = Fill(" Team Health", art["game_hud_bar_hp"]);
-                var marks = Rect(root, side + " Health Dividers", start, end, new Vector2(0, -73.5f), new Vector2(0, 31.5f))
+                var marks = Rect(root, side + " Health Dividers", top, top, new Vector2(0, -73.5f), new Vector2(0, 31.5f))
                     .gameObject.AddComponent<BattleHealthSegments>();
                 marks.SourceSprite = art["game_hud_bar_split"];
                 marks.UseFixedSections(20);
                 marks.raycastTarget = false;
-                Picture(root, side + " Team Frame", art["game_hud_bar_pvplive"], start, end,
+                var frame = Picture(root, side + " Team Frame", art["game_hud_bar_pvplive"], top, top,
                     new Vector2(0, -73.5f), new Vector2(30f, 52.5f));
-                var label = Text(root, side + " Player Name", font, new Vector2(ally ? .455f : .545f, 1f),
+                var label = Text(root, side + " Player Name", font, top,
                     new Vector2(0, -27f), new Vector2(430f, 78f), 30f,
                     ally ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft);
                 label.rectTransform.pivot = new Vector2(ally ? 1f : 0f, .5f);
@@ -179,19 +181,57 @@ namespace AstralOath.Client.BattleScene
                 label.overflowMode = TextOverflowModes.Ellipsis;
                 label.fontStyle = FontStyles.Normal;
                 if (playerNameShadow) label.fontSharedMaterial = playerNameShadow;
-                var faceAnchor = new Vector2(ally ? .18f : .82f, 1f);
-                Picture(root, side + " Avatar Background", art["_hero_s_bg_ally"], faceAnchor, faceAnchor,
+                var faceGround = Picture(root, side + " Avatar Background", art["_hero_s_bg_ally"], top, top,
                     new Vector2(0, -72f), Vector2.one * 116f);
                 if (!avatar && !string.IsNullOrWhiteSpace(avatarId))
                     roster.TryGetValue(avatarId.EndsWith("_s", StringComparison.Ordinal) ? avatarId : avatarId + "_s", out avatar);
+                Image face = null;
                 if (avatar)
-                    Picture(root, side + " Player Avatar", avatar, faceAnchor, faceAnchor, new Vector2(0, -72f), Vector2.one * 116f);
-                Picture(root, side + " Avatar Frame", art["_hero_s_frame_enemy"], faceAnchor, faceAnchor,
+                    face = Picture(root, side + " Player Avatar", avatar, top, top, new Vector2(0, -72f), Vector2.one * 116f);
+                var faceFrame = Picture(root, side + " Avatar Frame", art["_hero_s_frame_enemy"], top, top,
                     new Vector2(1.5f, -73.5f), Vector2.one * 132.3f);
-                soulBurnAnchors[ally ? 0 : 1] = Rect(root, side + " Soul Burn Anchor", faceAnchor, faceAnchor,
+                var soulAnchor = soulBurnAnchors[ally ? 0 : 1] = Rect(root, side + " Soul Burn Anchor", top, top,
                     new Vector2(0, -72f), Vector2.zero);
+                teamLayouts.Add(bounds =>
+                {
+                    float left = ally ? .215f : .545f, right = ally ? .455f : .785f;
+                    Bar(background.rectTransform, bounds, left, right, 0, 31.5f);
+                    Bar(damage.rectTransform, bounds, left, right, 0, 31.5f);
+                    Bar(health.rectTransform, bounds, left, right, 0, 31.5f);
+                    Bar(marks.rectTransform, bounds, left, right, 0, 31.5f);
+                    Bar(frame.rectTransform, bounds, left, right, 30, 52.5f);
+                    Point(label.rectTransform, bounds, ally ? .455f : .545f, new Vector2(0, -27f));
+                    float portrait = ally ? .18f : .82f;
+                    Point(faceGround.rectTransform, bounds, portrait, new Vector2(0, -72f));
+                    if (face) Point(face.rectTransform, bounds, portrait, new Vector2(0, -72f));
+                    Point(faceFrame.rectTransform, bounds, portrait, new Vector2(1.5f, -73.5f));
+                    Point(soulAnchor, bounds, portrait, new Vector2(0, -72f));
+                });
                 return new TeamBar(health, damage);
             }
+        }
+
+        private void LayoutTeams()
+        {
+            if (!root || root.rect.width <= 0 || root.rect.height <= 0 || layoutSize == root.rect.size) return;
+            layoutSize = root.rect.size;
+            foreach (var layout in teamLayouts) layout(root.rect);
+        }
+
+        private static void Bar(RectTransform rect, Rect bounds, float left, float right, float extraWidth, float height)
+        {
+            // The native bar follows the actual Canvas width; preserve its local-edge
+            // subtraction rather than freezing the reference1920 width into the prefab.
+            float lower = bounds.xMin + bounds.width * left, upper = bounds.xMin + bounds.width * right;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+            rect.sizeDelta = new Vector2(upper - lower + extraWidth, height);
+            rect.anchoredPosition = new Vector2(bounds.xMin + bounds.width * (left + (right - left) * rect.pivot.x) - bounds.center.x, -73.5f);
+        }
+
+        private static void Point(RectTransform rect, Rect bounds, float horizontal, Vector2 offset)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+            rect.anchoredPosition = new Vector2(bounds.xMin + bounds.width * horizontal - bounds.center.x, 0) + offset;
         }
 
         // Called only by a first-consumed authoritative primary Action.UseSoulBurn event.
@@ -214,6 +254,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void Tick(float delta)
         {
+            LayoutTeams();
             allyHealth.Tick(delta);
             enemyHealth.Tick(delta);
             for (int index = 0; index < soulBurnEffects.Length; index++)
@@ -387,6 +428,7 @@ namespace AstralOath.Client.BattleScene
 
         public void Dispose()
         {
+            teamLayouts.Clear();
             soulBurnCues.FadeOut();
             foreach (var effect in soulBurnEffects) effect?.Dispose();
             foreach (var (item, active) in hidden) if (item) item.SetActive(active);

@@ -10,6 +10,7 @@ namespace AstralOath.Client.FoundationDemo
     {
         private readonly RectTransform entry;
         private readonly RectTransform area;
+        private readonly GmPanelLayout layout;
         private PointerEventData pressed;
         private Vector2 grabOffset;
         private bool dragging;
@@ -18,6 +19,8 @@ namespace AstralOath.Client.FoundationDemo
         {
             entry = (RectTransform)button.transform;
             area = (RectTransform)entry.parent;
+            layout = area.GetComponent<GmPanelLayout>();
+            if (!layout) throw new InvalidOperationException("GM drag requires the existing root display owner.");
             var events = button.gameObject.AddComponent<EventTrigger>();
             void Bind(EventTriggerType type, Action<PointerEventData> handle)
             {
@@ -86,9 +89,8 @@ namespace AstralOath.Client.FoundationDemo
             Vector2 position = point + grabOffset;
             var anchor = new Vector2(Mathf.InverseLerp(lower.x, upper.x, position.x),
                 Mathf.InverseLerp(lower.y, upper.y, position.y));
-            // Anchors preserve the fraction of the available travel as the safe area changes.
-            entry.anchorMin = entry.anchorMax = anchor;
-            entry.anchoredPosition = Vector2.Scale(entry.pivot - anchor, size);
+            // The display owner preserves travel separately from the entry's center anchor.
+            layout.MoveEntry(anchor);
         }
 
         private bool LocalPoint(PointerEventData data, out Vector2 point) =>

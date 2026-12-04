@@ -139,6 +139,7 @@ namespace AstralOath.Editor
             Link("bottle", Picture(materialArt, "Bottle", ArtFor("icon_bottle_01"), 0, 0, 1, 1));
             materialArt.gameObject.SetActive(false);
             Bind(page, fields.ToArray());
+            ArtifactUpAuthor.ConfigureNew(page.GetComponent<BindingMap>());
             bindings.Add(("artifactEnhancement", page.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);
         }

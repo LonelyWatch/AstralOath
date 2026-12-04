@@ -97,7 +97,7 @@ namespace AstralOath.Client.Common
             void PaintEffectTrigger(string active)
             {
                 if(!panel)return;
-                var white=panel.Require<Image>("sort_stars_on").sprite;
+                var white=panel.Require<Image>("sort_"+sortKeys[0]+"_on").sprite;
                 foreach(string group in new[]{"enhance","weaken","general"})
                 {
                     bool selected=group==active;
@@ -349,6 +349,8 @@ namespace AstralOath.Client.Common
             // filter_sorting.csb icon_cp: 40 source pixels at scale .65, design scale 1.5.
             const float side=39,gap=6;
             var rect=icon.rectTransform;var parent=(RectTransform)rect.parent;
+            if(parent.TryGetComponent<CaptionIconLayout>(out var owner)&&owner.Owns(icon))
+            {owner.Configure(label,icon);return;}
             // Open can run before the inactive label has generated its new mesh. Measure the
             // requested string instead of relying on the previous frame's textBounds.
             float width=label.GetPreferredValues(label.text,float.PositiveInfinity,float.PositiveInfinity).x;

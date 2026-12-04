@@ -20,6 +20,8 @@ namespace AstralOath.Client.Home
         void PaintGrowth()
         {
             if(growthState==null || selected==null || !growth || !artwork.TryGetValue(selected.templateId,out var art)) return;
+            view.LayoutGrowthPage(growth);
+            view.Root.GetComponent<HeroOwnLayout>()?.Arrange();
             if(section=="imprint"){PaintImprint(art);return;}
             if(section==null)return;
             G<GameButton>("back").interactable=!sending;
@@ -32,11 +34,11 @@ namespace AstralOath.Client.Home
             stage.gameObject.SetActive(training || skills);
             if(stage.gameObject.activeSelf)
             {
-                stage.anchorMin=new Vector2(skills?-.045f:.012f,-.03f);
-                stage.anchorMax=new Vector2(skills?.752f:.988f,1.02f);
+                var layout=view.Root.GetComponent<HeroOwnLayout>();
+                if(layout)layout.SetPortrait(skills);else HeroOwnLayout.PortraitFrame(stage,skills);
                 // The skill page gives the portrait the left composition; keep its
                 // authored origin at that region's centre, rather than screen centre.
-                float portraitCentre=(stage.anchorMin.x+stage.anchorMax.x)*.5f;
+                float portraitCentre=HeroOwnLayout.PortraitCentre(skills);
                 trainingPortrait.FrameToStage((RectTransform)Node("page").transform,720,
                     new Vector2(portraitCentre,0),new Vector2(6,0));
                 bool animated=trainingPortrait.Show(art);
@@ -51,6 +53,7 @@ namespace AstralOath.Client.Home
 
         void PaintImprint(HomeHeroArt.Hero art)
         {
+            view.LayoutGrowthImprint(growth);
             var imprint=art.imprint;
             Caption("imprintSummary",L("imprintSummary"));
             Icon("releaseMark",art.imprintFormation);
@@ -157,8 +160,7 @@ namespace AstralOath.Client.Home
                 if(i<3)G<Image>("bloomRowRule"+i).enabled=flowerRow;
                 G<CanvasGroup>("stockGroup"+i).alpha=eligible?1f:.35f;
                 var materialName=G<GameText>("materialName"+i);
-                materialName.rectTransform.anchorMin=new Vector2(.314f,promote?.07f:.443f);
-                materialName.rectTransform.anchorMax=new Vector2(.651f,promote?.93f:.875f);
+                view.LayoutGrowthMaterialName(materialName,promote);
                 materialName.color=promote?Color.white:new Color32(190,157,111,255);
                 Caption("materialName"+i,mat.name);
                 Caption("materialExp"+i,promote?"":"+"+Num(mat.value));
@@ -194,9 +196,9 @@ namespace AstralOath.Client.Home
             Caption("submitCost",Num(cost));
             var submit=G<GameButton>("submit");
             var buttonBounds=(RectTransform)submit.transform;
-            float left=promote?.398f:.475f;
-            buttonBounds.anchorMin=new Vector2(left,buttonBounds.anchorMin.y);
-            buttonBounds.anchorMax=new Vector2(left+.205f,buttonBounds.anchorMax.y);
+            var actionLayout=buttonBounds.parent.GetComponent<GrowthActionLayout>();
+            if(!actionLayout)throw new InvalidOperationException("Original training action layout is missing.");
+            actionLayout.SetPromotion(promote);
             submit.interactable=!sending && state.gold>=cost && (promote
                 ? item!=null && required>0 && item.quantity>=required && (potion || state.level==state.levelCap)
                 : ingredients.Count>0 && state.level<state.levelCap);
@@ -273,20 +275,11 @@ namespace AstralOath.Client.Home
             Caption("nextRankNumber",capped?"":"+"+(track.rank+1));
             Caption("skillRanks",capped?L("maxSkill"):Regex.Replace(upgrades.ElementAtOrDefault(track.rank)??"", @"^\+\d+\s*", ""));
             var costs=track.steps??Array.Empty<HeroGrowthSkillCost>();
-            var divider=G<RectTransform>("skillFooterRule");
-            float dividerTop=allSkillCosts?.699f:.626f;
-            divider.anchorMax=new Vector2(divider.anchorMax.x,1f-dividerTop);
-            divider.anchorMin=new Vector2(divider.anchorMin.x,1f-dividerTop-.014f);
             for(int i=0;i<7;i++)
             {
                 var row=Node("costRow"+i);
                 row.SetActive(allSkillCosts && i<costs.Length);
                 if(!row.activeSelf) continue;
-                // Six and seven-step skills share the same available height as five-step skills.
-                var rect=(RectTransform)row.transform;
-                float height=.503f/Math.Max(costs.Length,5);
-                rect.anchorMin=new Vector2(.248f,1-.19f-height*(i+1));
-                rect.anchorMax=new Vector2(.988f,1-.19f-height*i);
                 var rank=costs[i];
                 Caption("costRank"+i,"+"+rank.rank);
                 var effect=upgrades.ElementAtOrDefault(i)??"";
@@ -295,6 +288,7 @@ namespace AstralOath.Client.Home
                 Caption("costMola"+i,Num(rank.mola));
                 Caption("costGold"+i,Num(rank.gold));
             }
+            view.LayoutGrowthSkillCosts(growth,allSkillCosts,costs.Length);
             Icon("molaIcon",molaIcon);
             Caption("molaCost",Num(track.mola));Caption("skillGold",Num(track.gold));
             Caption("skillSubmitLabel",L(track.rank>=track.maxRank?"maxSkill":"skill"));
@@ -328,13 +322,14 @@ namespace AstralOath.Client.Home
                 var rect=stone.major?(RectTransform)G<GameButton>("node"+major++).transform:G<RectTransform>("constellationMinor"+minor++);
                 Place(rect,stone.x,stone.y,Vector2.one*(stone.major?68:28)*scale);
             }
+            view.LayoutGrowthConstellation(growth);
         }
 
         void PaintAwakening(HomeHeroArt.Hero art)
         {
             Caption("awakeningTitle",art.name);
             var grade=G<RectTransform>("awakeningGrade");
-            grade.anchoredPosition=new Vector2(G<GameText>("awakeningTitle").preferredWidth+12f,0);
+            view.LayoutGrowthGrade(growth,G<GameText>("awakeningTitle").preferredWidth+12f);
             HeroGradeStars.Show(grade,growthState.stars,growthState.awakenings,star,awakenedStar);
             Caption("awakeningSignName",DetailLabel("zodiac",art.zodiac));
             Caption("awakeningIdentity",DetailLabel("element",art.elementId)+"   "+DetailLabel("role",art.heroClass));
@@ -505,6 +500,7 @@ namespace AstralOath.Client.Home
             }
             var result=Node("result");
             result.SetActive(true);
+            view.LayoutGrowthResult(growth);
             Icon("resultFace",resultPortrait.Show(art)?null:art.illustration?art.illustration:art.portrait);
             var lightOrigin=G<RectTransform>("resultLightOrigin");
             var bounds=((RectTransform)result.transform).rect;

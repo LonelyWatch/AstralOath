@@ -212,6 +212,7 @@ namespace AstralOath.Editor
                     keys.Add((team+"Class"+i,Picture(tag,"Class",null,0,0,.38f,1,true)));
                     var levelBadge=PlaceLevelBadge(tag,.352f,.13f,.276f,.74f);
                     SetTowerBadgeFrame(levelBadge);
+                    TowerBadgeAuthor.CenterNew(levelBadge);
                     keys.Add((team+"Level"+i,levelBadge));
                     if(!enemy)
                     {
@@ -301,6 +302,7 @@ namespace AstralOath.Editor
             keys.Add(("feedback",Text(footer,"Formation feedback",null,22,.335f,.565f,.34f,.27f,Mist,TextAlignmentOptions.Center)));
             var startHost=TowerPoint(scene,"Battle command",.677f,.92f,378,108);
             var start=InventoryAction(startHost,"Battle start","tower.start",31,0,0,1,1,out var startText,"GreenCost");
+            CommonButtonAuthor.ExcludeDefault(start);
             Place(startText.rectTransform,.455f,0,.516f,1);
             startText.enableWordWrapping=false;
             startText.enableAutoSizing=true; startText.fontSizeMax=31; startText.fontSizeMin=22;
@@ -339,6 +341,9 @@ namespace AstralOath.Editor
             Picture(history,"Close cross",Art("cm_icon_etcclose"),.47f,.953f,.018f,.025f,true);
             Text(history,"Tap to close","tower.tap_close",22,.488f,.938f,.16f,.05f,Mist);
             Bind(overlay,keys.ToArray());
+            TowerRectAuthor.ConfigureNew(overlay.GetComponent<BindingMap>());
+            OwnSeatAuthor.ConfigureNew(overlay.GetComponent<BindingMap>());
+            FixedButtonAuthor.ConfigureFormation(overlay.GetComponent<BindingMap>());
             overlay.gameObject.SetActive(false);
             return overlay.gameObject;
         }

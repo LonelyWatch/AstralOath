@@ -94,7 +94,11 @@ namespace AstralOath.Client.Arena
             ArenaDraftPortrait Guide(string key)
             {
                 var output = view.Surface(key);
-                var span = output.rectTransform.anchorMax - output.rectTransform.anchorMin;
+                var rect = output.rectTransform;
+                var parent = (RectTransform)rect.parent;
+                if (parent.rect.width <= 0 || parent.rect.height <= 0)
+                    throw new InvalidOperationException("Draft guide requires its actual positive native stage.");
+                var span = new Vector2(rect.rect.width / parent.rect.width, rect.rect.height / parent.rect.height);
                 var nativeSize = Vector2.Scale(span, new Vector2(998f, 720f)) * 2.24f;
                 return new ArenaDraftPortrait(output, nativeEffectSize: nativeSize, turnGuide: true);
             }
@@ -451,9 +455,13 @@ namespace AstralOath.Client.Arena
             view.Picture("banGlow").enabled = ban;
             // Keep the final-ban instruction below the stamp and its brightest sparks.
             var hintRect = view.Label("hint").rectTransform;
-            hintRect.anchorMin = new Vector2(.285f, ban ? .139f : arrange ? .161f : .244f);
-            hintRect.anchorMax = new Vector2(.713f, ban ? .206f : arrange ? .234f : .317f);
-            hintRect.offsetMin = hintRect.offsetMax = Vector2.zero;
+            var hintParent = ((RectTransform)hintRect.parent).rect.size;
+            float hintBottom = ban ? .139f : arrange ? .161f : .244f;
+            float hintTop = ban ? .206f : arrange ? .234f : .317f;
+            hintRect.anchorMin = hintRect.anchorMax = Vector2.one * .5f;
+            hintRect.sizeDelta = Vector2.Scale(hintParent, new Vector2(.713f - .285f, hintTop - hintBottom));
+            hintRect.anchoredPosition = Vector2.Scale(hintParent, new Vector2((.285f + .713f) * .5f - .5f,
+                (hintBottom + hintTop) * .5f - .5f));
 
             RenderTeam(left, draft.Own, draft.Opponent, pick && draft.OwnTurn, false, ban);
             RenderTeam(right, draft.Opponent, draft.Own, pick && !draft.OwnTurn, true, ban);
@@ -990,6 +998,7 @@ namespace AstralOath.Client.Arena
             internal Choice(BindingMap map, ArenaDraftArt artwork, bool teamSlot = false, bool protectedSlot = false,
                 bool miniature = false, bool rosterCard = false, ArenaDraftArt prebanArt = null)
             {
+                map.GetComponent<DraftCardLayout>()?.Arrange();
                 gradeArt = artwork;
                 Button = map.Require<GameButton>("button");
                 Portrait = map.Require<Image>("portrait");
@@ -1052,9 +1061,9 @@ namespace AstralOath.Client.Arena
                         {
                             // The full face sheet shares the tray's outer edge, including transparent padding.
                             var rect = Portrait.rectTransform;
-                            var clip = (RectTransform)rect.parent;
                             float width = rect.rect.height * hero.Card.rect.width / hero.Card.rect.height;
-                            rect.anchorMin = new Vector2(rect.anchorMax.x - width / clip.rect.width, rect.anchorMin.y);
+                            // The authored right-edge point retains the exact source outset/pivot.
+                            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
                         }
                         levelValue.text = Mathf.Clamp(hero.Level, 0, 99).ToString(CultureInfo.InvariantCulture);
                         PaintGrade(hero.Stars, hero.Awakenings);
@@ -1081,18 +1090,14 @@ namespace AstralOath.Client.Arena
             private void SetPrebanGrade(ArenaDraftArt.Hero hero)
             {
                 int count = Mathf.Clamp(hero.BaseStars > 0 ? hero.BaseStars : hero.Stars, 1, grade.Length);
-                const float width = .177f;
-                const float stride = width * 20f / 30f;
-                float first = .5f - (width + stride * (count - 1)) / 2f;
                 for (int index = 0; index < grade.Length; index++)
                 {
                     var star = grade[index];
                     HeroGradeStars.Paint(star, index, count, 0, gradeArt.GradeGold, gradeArt.GradeAwakened);
-                    var rect = star.rectTransform;
-                    float x = first + index * stride;
-                    rect.anchorMin = new Vector2(x, rect.anchorMin.y);
-                    rect.anchorMax = new Vector2(x + width, rect.anchorMax.y);
                 }
+                var layout = Button.GetComponent<DraftCardLayout>();
+                if (!layout) throw new InvalidOperationException("Preban card requires its native-size semantic content owner.");
+                layout.ShowGrade(count);
             }
 
             internal void SetPrebanMark(bool visible, bool impact = false)

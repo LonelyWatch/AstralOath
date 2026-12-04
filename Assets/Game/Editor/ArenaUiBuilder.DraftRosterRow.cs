@@ -18,6 +18,13 @@ namespace AstralOath.Editor
         private const string HeroRosterCardPath=Common+"Prefab/HeroRosterCard.prefab";
         private static Sprite HeroBarArt(string id)=>CommonArt("HeroRoster/"+id);
 
+        [MenuItem("Tools/游戏主页/生成公共英雄名册卡")]
+        public static void GenerateHeroRosterCard()
+        {
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            Save(BuildHeroRosterCard(),HeroRosterCardPath);
+        }
+
         [MenuItem("Tools/游戏主页/生成公共英雄卡与竞技场编队")]
         public static void GenerateSquadRosters()
         {
@@ -43,12 +50,14 @@ namespace AstralOath.Editor
             var go=(GameObject)PrefabUtility.InstantiatePrefab(source,parent);
             go.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(go);
+            ControlRootAuthor.ConfigureTemplate(parent,(RectTransform)go.transform);
             return go;
         }
 
         private static GameObject BuildHeroRosterCard()
         {
             var root = Root("HeroRosterCard");
+            root.anchorMin=root.anchorMax=root.pivot=Vector2.one*.5f;
             root.sizeDelta=FocusedRosterScroll.CardSize;
             var button = Button(root, null, Color.clear);
             button.BlockedFeedback = true;
@@ -73,7 +82,7 @@ namespace AstralOath.Editor
             var picked = RosterPicture(root, "Picked icon", HeroBarArt("cm_icon_check_b"), 45, 24, 30, 22, true);
             picked.color = new Color32(140, 205, 94, 255);
             var banned = RosterPicture(root, "Prebanned icon", HeroBarArt("cm_icon_st_banned"), 41, 20, 35, 30, true);
-            var state = Text(root, "Hero status", null, 24, 82f / 361, 20f / 112, 166f / 361, 36f / 112);
+            var state = RosterText(root, "Hero status", 24, 82, 20, 166, 36);
             state.fontStyle = FontStyles.Bold;
             var keys = new List<(string, Object)>
             {
@@ -81,22 +90,22 @@ namespace AstralOath.Editor
                 ("role", role), ("element", element), ("dim", shade), ("state", state),
                 ("pickedIcon", picked), ("bannedIcon", banned)
             };
-            var level=BitmapNumeralLabel(Text(root,"Level value",null,25.5f,
-                20.85f/361,62.7f/112,50.15f/361,25.5f/112,Color.white,TextAlignmentOptions.MidlineRight),
+            var level=BitmapNumeralLabel(RosterText(root,"Level value",25.5f,
+                20.85f,62.7f,50.15f,25.5f,TextAlignmentOptions.MidlineRight),
                 HeroLevelBitmapDigits(),(13.73f-16f*.85f)/(25.5f*.01f));
             var max=RosterPicture(root,"Max level",HeroBarArt("hero_lv_max"),20.85f,62.7f,51.85f,25.5f,true);
             level.enabled=max.enabled=false;
             keys.Add(("rosterLevel",level)); keys.Add(("rosterLevelMax",max));
             var library=Area(root,"Artwork references",0,0,0,0); library.gameObject.SetActive(false);
-            keys.Add(("baseStar",RosterPicture(library,"Base star",HeroBarArt("cm_icon_star"),0,0,0,0)));
-            keys.Add(("awakenedStar",RosterPicture(library,"Awakened star",HeroBarArt("cm_icon_star_j"),0,0,0,0)));
+            keys.Add(("baseStar",Picture(library,"Base star",HeroBarArt("cm_icon_star"),0,0,0,0)));
+            keys.Add(("awakenedStar",Picture(library,"Awakened star",HeroBarArt("cm_icon_star_j"),0,0,0,0)));
             // Source hero_lv sprites are 21x30. The previous 14x24 Image had
             // preserveAspect=true, so its painted quad was 14x20 with 2px top/bottom
             // padding, not a stretched 14x24. 20pt and characterSpacing=5/3 keep 11px pitch.
-            var power=BitmapNumeralLabel(Text(root,"Combat power",null,20,
-                32f/361,67f/112,91f/361,24f/112,Color.white),HeroLevelBitmapDigits(),5f/3f);
-            var speed=BitmapNumeralLabel(Text(root,"Speed value",null,30f*18f/21f,
-                22f/361,70f/112,50f/361,26f/112,Color.white),HeroLevelBitmapDigits(),80f/9f);
+            var power=BitmapNumeralLabel(RosterText(root,"Combat power",20,
+                32,67,91,24),HeroLevelBitmapDigits(),5f/3f);
+            var speed=BitmapNumeralLabel(RosterText(root,"Speed value",30f*18f/21f,
+                22,70,50,26),HeroLevelBitmapDigits(),80f/9f);
             power.enabled=speed.enabled=false;
             keys.Add(("power",power));
             keys.Add(("speed",speed));
@@ -113,7 +122,9 @@ namespace AstralOath.Editor
             keys.Add(("filled", RosterPicture(root, "Unused filled plate", null, 0, 0, 0, 0)));
             keys.Add(("guard", RosterPicture(root, "Unused guard", null, 0, 0, 0, 0)));
             keys.Add(("mark", RosterPicture(root, "Unused banned stamp", null, 0, 0, 0, 0)));
-            keys.Add(("stars", Text(root, "Unused grade caption", null, 1, 0, 0, 0, 0, Color.clear)));
+            var unusedStars=RosterText(root,"Unused grade caption",1,0,0,0,0);
+            unusedStars.color=Color.clear;
+            keys.Add(("stars", unusedStars));
             var focusShade = RosterPicture(root, "Scroll depth", HeroBarArt("hero_bg_mask"), 0, 0, 361, 112);
             focusShade.color = Color.black;
             focusShade.enabled = false;
@@ -133,15 +144,36 @@ namespace AstralOath.Editor
         private static GameText RosterName(RectTransform parent)
         {
             // unit_bar.csb places its regular 24 pt name at 0.85 scale, centred at (78, 37).
-            var label = Text(parent, "Hero name", null, 24f * .85f,
-                78f / 361f, 22f / 112f, 218f / 361f, 30f / 112f);
+            var label = RosterText(parent, "Hero name", 24f * .85f,78,22,218,30);
             label.fontSharedMaterial = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             label.richText = false;
             return label;
         }
 
         private static Image RosterPicture(RectTransform parent, string name, Sprite sprite,
-            float x, float y, float width, float height, bool preserveAspect = false) =>
-            Picture(parent, name, sprite, x / 361, y / 112, width / 361, height / 112, preserveAspect);
+            float x, float y, float width, float height, bool preserveAspect = false)
+        {
+            // Plate, clip and shade intentionally fill the one fixed 361x112 design slot.
+            if(x==0&&y==0&&width==361&&height==112)
+                return Picture(parent,name,sprite,0,0,1,1,preserveAspect);
+            var image=Picture(parent,name,sprite,0,0,0,0,preserveAspect);
+            RosterBounds(image.rectTransform,x,y,width,height);
+            return image;
+        }
+
+        private static GameText RosterText(RectTransform parent,string name,float size,
+            float x,float y,float width,float height,TextAlignmentOptions alignment=TextAlignmentOptions.MidlineLeft)
+        {
+            var label=Text(parent,name,null,size,0,0,0,0,Color.white,alignment);
+            RosterBounds(label.rectTransform,x,y,width,height);
+            return label;
+        }
+
+        private static void RosterBounds(RectTransform rect,float x,float y,float width,float height)
+        {
+            rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+            rect.sizeDelta=new Vector2(width,height);
+            rect.anchoredPosition=new Vector2(x+width*.5f-180.5f,56-y-height*.5f);
+        }
     }
 }

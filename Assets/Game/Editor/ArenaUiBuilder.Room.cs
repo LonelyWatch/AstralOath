@@ -111,6 +111,8 @@ namespace AstralOath.Editor
                 new Color32(176, 176, 176, 255));
             keys.Add(("dismiss", dismiss)); keys.Add(("status", status)); keys.Add(("cancel", cancel)); keys.Add(("confirm", confirm));
             Bind(root, keys.ToArray());
+            ArenaDialogAuthor.ConfigureCreate(root.GetComponent<BindingMap>());
+            CoreButtonAuthor.ConfigureCreate(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -310,6 +312,8 @@ namespace AstralOath.Editor
                 ("firstPickCheck", firstPickCheck), ("firstPickLabel", firstPickLabel),
                 ("guestFirstPick", guestFirstPick), ("guestFirstPickCheck", guestFirstPickCheck),
                 ("guestFirstPickLabel", guestFirstPickLabel), ("prebanPicker", prebanPicker), ("protectionPicker", protectionPicker));
+            RoomTailAuthor.Configure(root.GetComponent<BindingMap>());
+            RoomChatAuthor.Configure(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -444,6 +448,7 @@ namespace AstralOath.Editor
             }
             Bind(picker, ("dismiss", dismiss), ("choices", choices));
             picker.gameObject.SetActive(false);
+            EmojiAnchorAuthor.Configure(picker.GetComponent<BindingMap>());
             return picker.gameObject;
         }
 

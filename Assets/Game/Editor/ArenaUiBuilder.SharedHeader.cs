@@ -16,18 +16,37 @@ namespace AstralOath.Editor
 
         private static void GenerateHeaderControls()
         {
+            GenerateHeaderBackButton();
+            GenerateTopBarToken();
+        }
+
+        // Narrow entry: preserve the independently generated token and all page instances.
+        public static void GenerateHeaderBackButton()
+        {
             var root = Root("HeaderBackButton");
+            root.anchorMin = root.anchorMax = root.pivot = Vector2.one * .5f;
+            root.sizeDelta = Vector2.one * (66f * HomeDesignScale);
+            root.anchoredPosition = Vector2.zero;
             // The original 250-wide image has a chevron at x=23..53. Only the first
             // 66 units are the hit target so the title and help remain independent.
             var button = Button(root, null, Color.clear);
-            var face = Area(root, "Native back", 0, 0, 250f / 66, 1);
+            var face = Area(root, "Native back", 0, 0, 0, 0);
+            face.anchorMin = face.anchorMax = face.pivot = Vector2.one * .5f;
+            face.sizeDelta = new Vector2(250, 66) * HomeDesignScale;
+            face.anchoredPosition = new Vector2((250f - 66f) * .5f, 0) * HomeDesignScale;
             var image = Paint(face, CommonArt("cm_hud_top_btn_back"), Color.white);
+            image.raycastTarget = false;
             button.targetGraphic = image;
             PressSprites(button, image.sprite, CommonArt("cm_hud_top_btn_back_p"));
             button.FeedbackSound = GameUiFeedback.Sound.Back;
             Bind(root, ("button", button));
             Save(root.gameObject, HeaderBackPrefab);
+        }
 
+        // Narrow regeneration entry: do not rebuild unrelated pages or the back control for an anchor repair.
+        public static void GenerateTopBarToken()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
             var token = Root("TopBarToken");
             var group = token.gameObject.AddComponent<HorizontalLayoutGroup>();
             group.childAlignment = TextAnchor.MiddleLeft;
@@ -38,7 +57,12 @@ namespace AstralOath.Editor
             icon.preserveAspect = true;
             var iconBox = icon.gameObject.AddComponent<LayoutElement>();
             iconBox.preferredWidth = iconBox.preferredHeight = 40.32f * HomeDesignScale;
-            var plus = Picture(icon.rectTransform, "Plus", CommonArt("cm_hud_top_btn_plus"), .48f, -.02f, .69f, .69f, true);
+            var plus = Picture(icon.rectTransform, "Plus", CommonArt("cm_hud_top_btn_plus"), 0, 0, 0, 0, true);
+            var plusRect = plus.rectTransform;
+            plusRect.anchorMin = plusRect.anchorMax = plusRect.pivot = Vector2.one * .5f;
+            // Fixed design units inside the declared 40.32-square icon, preserving the original glyph rectangle.
+            plusRect.sizeDelta = Vector2.one * (27.8208f * HomeDesignScale);
+            plusRect.anchoredPosition = new Vector2(13.104f,7.056f) * HomeDesignScale;
             var amount = Text(token, "Balance", null, 26f * .8f * HomeDesignScale, 0, 0, 1, 1);
             amount.enableWordWrapping = false;
             amount.overflowMode = TextOverflowModes.Overflow;

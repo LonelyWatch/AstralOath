@@ -9,6 +9,7 @@ namespace AstralOath.Client.Common
         public RectTransform Content => Bindings.Require<RectTransform>("content");
         public CanvasGroup Opacity => Bindings.Require<CanvasGroup>("opacity");
         public AudioSource Sound => Bindings.Require<AudioSource>("sound");
+        internal ToastLayout Layout => Message.transform.parent.GetComponent<ToastLayout>();
 
         public static GameToast ForInstance(GameObject root)
         {

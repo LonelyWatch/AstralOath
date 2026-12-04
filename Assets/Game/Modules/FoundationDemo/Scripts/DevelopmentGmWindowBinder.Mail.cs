@@ -188,6 +188,7 @@ namespace AstralOath.Client.FoundationDemo
         private void DrawMail()
         {
             if (opening == null) return;
+            view.RequestLayout();
             ClearMailRows();
             bool frozen = mailIntent?.Preview != null;
             bool editable = mailCatalog != null && mailIntent?.FormLocked == false;

@@ -15,6 +15,101 @@ namespace AstralOath.Editor
         private static readonly Color Blue = new Color32(12, 32, 58, 245);
         private static readonly Color Deep = new Color32(7, 13, 24, 240);
 
+        [MenuItem("Tools/UI/刷新玩家头像局部样式")]
+        public static void RefreshPlayerAvatarOverrides()
+        {
+            const string avatarGuid = "71327706d39b11d429430a2fbaec4aba";
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(CommonUiPrefabs.AvatarPath);
+            var layout = source ? source.GetComponent<PlayerAvatarLayout>() : null;
+            if (!layout || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(layout, out string guid, out long id) || guid != avatarGuid)
+                throw new System.IO.InvalidDataException("GeneratePlayerAvatar must run before refreshing its existing style overrides.");
+
+            // Read the current owners, including independent migrations adopted since Before.
+            // A whole-page prefab save can rewrite unrelated concrete IDs/property references.
+            // This narrow serialized migration preserves every byte outside eight declared Rects
+            // and the corresponding new layout-style values; a second run is identical.
+            var candidates = new Dictionary<string, string>();
+            string draftPath = Arena + "Res/Prefab/ArenaDraft.prefab";
+            string draft = ReadPlayerStyleOwner(draftPath);
+            foreach (string instance in new[] { "1469835421329937141", "7095395102036286605" })
+            {
+                draft = PlayerStyleInstance(draft, instance, body =>
+                {
+                    body = PlayerStyleRect(body, "4830646712154257097", new Vector2(126, 126), new Vector2(1.4285715f, -1.4285715f));
+                    body = PlayerStyleRect(body, "1815612300683818950", Vector2.one * 110.4f, Vector2.zero);
+                    body = PlayerStyleRect(body, "6907738138960529805", Vector2.one * 110.4f, Vector2.zero);
+                    return PlayerStyleValues(body, id, new[] { "frameSize.x", "frameSize.y", "framePosition.x", "framePosition.y", "plateSize", "clipSize" },
+                        new[] { 126f, 126f, 1.4285715f, -1.4285715f, 110.4f, 110.4f });
+                });
+            }
+            candidates.Add(draftPath, draft);
+            string homePath = Home + "Res/Prefab/HomeWindow.prefab";
+            candidates.Add(homePath, PlayerStyleInstance(ReadPlayerStyleOwner(homePath), "7348664816896449237", body =>
+                PlayerStyleValues(PlayerStyleRect(body, "4830646712154257097", Vector2.one * 163.17f, Vector2.zero), id,
+                    new[] { "frameSize.x", "frameSize.y", "framePosition.x", "framePosition.y" }, new[] { 163.17f, 163.17f, 0f, 0f })));
+            string inventoryPath = Home + "Res/Prefab/HeroInventory.prefab";
+            candidates.Add(inventoryPath, PlayerStyleInstance(ReadPlayerStyleOwner(inventoryPath), "1162228848346357039", body =>
+                PlayerStyleValues(PlayerStyleRect(body, "8805524695981705611", Vector2.one * 99.44f, Vector2.zero), id,
+                    new[] { "portraitInset" }, new[] { .048f })));
+
+            // Resolve every target and construct all candidates before changing an owner.
+            foreach (var candidate in candidates)
+            {
+                string path = PlayerStylePhysical(candidate.Key);
+                if (System.IO.File.ReadAllText(path) == candidate.Value) continue;
+                System.IO.File.WriteAllText(path, candidate.Value, new System.Text.UTF8Encoding(false));
+                AssetDatabase.ImportAsset(candidate.Key, ImportAssetOptions.ForceSynchronousImport);
+            }
+        }
+
+        private static string PlayerStylePhysical(string asset) => System.IO.Path.GetFullPath(
+            System.IO.Path.Combine(Application.dataPath, "..", AssetNamePaths.ResolveAsset(asset)));
+
+        private static string ReadPlayerStyleOwner(string asset)
+        {
+            byte[] bytes = System.IO.File.ReadAllBytes(PlayerStylePhysical(asset));
+            var encoding = new System.Text.UTF8Encoding(false, true);
+            string text = encoding.GetString(bytes);
+            if (text.Length == 0 || text[0] == '\uFEFF')
+                throw new System.IO.InvalidDataException("Expected the existing UTF8 prefab without BOM: " + asset);
+            return text;
+        }
+
+        private static string PlayerStyleInstance(string text, string instance, System.Func<string, string> replace)
+        {
+            var matches = System.Text.RegularExpressions.Regex.Matches(text,
+                @"(?ms)^--- !u!1001 &" + instance + @"\r?\n.*?(?=^--- |\z)");
+            if (matches.Count != 1 || !matches[0].Value.Contains("m_SourcePrefab: {fileID: 100100000, guid: 71327706d39b11d429430a2fbaec4aba, type: 3}"))
+                throw new System.IO.InvalidDataException("PlayerAvatar instance no longer matches its reviewed owner: " + instance);
+            var match = matches[0];
+            return text.Substring(0, match.Index) + replace(match.Value) + text.Substring(match.Index + match.Length);
+        }
+
+        private static string PlayerStyleRect(string body, string target, Vector2 size, Vector2 position)
+        {
+            return PlayerStyleValues(body, long.Parse(target, System.Globalization.CultureInfo.InvariantCulture),
+                new[] { "m_AnchorMin.x", "m_AnchorMin.y", "m_AnchorMax.x", "m_AnchorMax.y", "m_Pivot.x", "m_Pivot.y", "m_SizeDelta.x", "m_SizeDelta.y", "m_AnchoredPosition.x", "m_AnchoredPosition.y" },
+                new[] { .5f, .5f, .5f, .5f, .5f, .5f, size.x, size.y, position.x, position.y });
+        }
+
+        private static string PlayerStyleValues(string body, long target, string[] fields, float[] values)
+        {
+            string newline = body.Contains("\r\n") ? "\r\n" : "\n";
+            const string sourceGuid = "71327706d39b11d429430a2fbaec4aba";
+            for (int i = 0; i < fields.Length; i++)
+            {
+                string prefix = "    - target: {fileID: " + target + ", guid: " + sourceGuid + ", type: 3}" + newline + "      propertyPath: " + fields[i] + newline;
+                string pattern = @"(?m)^" + System.Text.RegularExpressions.Regex.Escape(prefix) + @"      value:[^\r\n]*\r?\n      objectReference: \{fileID: 0\}\r?\n";
+                body = System.Text.RegularExpressions.Regex.Replace(body, pattern, string.Empty);
+                string insertion = prefix + "      value: " + values[i].ToString("R", System.Globalization.CultureInfo.InvariantCulture) + newline + "      objectReference: {fileID: 0}" + newline;
+                int end = body.IndexOf("    m_RemovedComponents:", System.StringComparison.Ordinal);
+                if (end < 0 || body.IndexOf("    m_RemovedComponents:", end + 1, System.StringComparison.Ordinal) >= 0)
+                    throw new System.IO.InvalidDataException("Unexpected PlayerAvatar override format: " + target);
+                body = body.Insert(end, insertion);
+            }
+            return body;
+        }
+
         private static GameObject BuildHome()
         {
             var root = Root("HomeWindow");
@@ -49,7 +144,9 @@ namespace AstralOath.Editor
             var avatar=Avatar(profile,"Avatar",0,0,1,1);var avatarRect=(RectTransform)avatar.transform;
             avatarRect.anchorMin=avatarRect.anchorMax=Vector2.up;avatarRect.pivot=Vector2.one*.5f;avatarRect.anchoredPosition=new Vector2(61,-55.509f)*HomeDesignScale;avatarRect.sizeDelta=Vector2.one*71.68f*HomeDesignScale;
             var face=avatar.Require<Image>("portrait");face.sprite=null;face.enabled=false;
-            var avatarFrame=avatar.Require<Image>("frame");avatarFrame.sprite=Load<Sprite>(Home+"Res/Textures/Header/ProfileBorderBase.png");Place(avatarFrame.rectTransform,-.1475f,-.1475f,1.295f,1.295f);
+            var avatarFrame=avatar.Require<Image>("frame");avatarFrame.sprite=Load<Sprite>(Home+"Res/Textures/Header/ProfileBorderBase.png");
+            var avatarLayout=avatar.GetComponent<PlayerAvatarLayout>();avatarLayout.SetFrame(Vector2.one*163.17f,Vector2.zero);
+            UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(avatarLayout);
             RectTransform HeaderRect(string name,float x,float y,float w,float h){var r=HomeRightRect(profile,name,x,y,w,h,new Vector2(0,1));r.anchorMin=r.anchorMax=Vector2.up;return r;}
             // lobby_ui_renew/txt_top_title uses a 24 pt daum face at 77% scale.
             const float nicknameScale = .77f;
@@ -91,7 +188,7 @@ namespace AstralOath.Editor
             var bell = header.Require<GameButton>("notifications");
             keys.AddRange(new (string Key,UnityEngine.Object Target)[]{("arenaNavigation",navigation),("profile",profileName),("profileOpen",profileOpen),("profileAvatar",face),("profileFrame",avatarFrame),("profileRank",rank),("profileExperienceFill",fill),("profileExperiencePercent",percent),
                 ("displayMode",displayMode),("displayModeLabel",windowLabel),("more",more),("bag",bag),("feature.notifications",bell),("lobbyPortrait",raw)});
-            QuietUnavailableHomeButtons(keys);Bind(root,keys.ToArray());
+            QuietUnavailableHomeButtons(keys);Bind(root,keys.ToArray());HomeNavAuthor.ConfigureHome(root.GetComponent<BindingMap>());HomeStageAuthor.ConfigureNew(root);
             return root.gameObject;
         }
 
@@ -275,6 +372,10 @@ namespace AstralOath.Editor
                 ("searchIcon", searchIcon), ("searchPressed", searchPressed), ("submitSearch", submit), ("status", status),
                 ("searchPanel", searchPanel.gameObject), ("query", query), ("list", list), ("row", row.gameObject),
                 ("choice", choice.gameObject), ("password", password), ("toast", toast), ("tower",tower), ("records",records));
+            DirectoryAuthor.Configure(root.GetComponent<BindingMap>());
+            ResponsiveAuthor.ConfigureDirectory(root.GetComponent<BindingMap>());
+            CaptionAnchorAuthor.ConfigureDirectory(root.GetComponent<BindingMap>());
+            PrefabUtility.RecordPrefabInstancePropertyModifications(root.GetComponent<BindingMap>().Require<GameObject>("row").GetComponent<BindingMap>().Require<BindingMap>("avatar").transform);
             return root.gameObject;
         }
 

@@ -45,6 +45,7 @@ namespace AstralOath.Editor
             refs.Add(("up", Picture(direction, "Ascending", Art("cm_btn_sorting_up"), .04f, .09f, .46f, .82f, true)));
             refs.Add(("down", Picture(direction, "Descending", Art("cm_btn_sorting_down"), .50f, .09f, .46f, .82f, true)));
             Bind(overlay, refs.ToArray());
+            WornFilterAuthor.ConfigureNew(overlay.GetComponent<BindingMap>());
             overlay.gameObject.SetActive(false);
             return overlay.GetComponent<BindingMap>();
 

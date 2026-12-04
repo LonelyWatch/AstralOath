@@ -1,5 +1,7 @@
 # UIBaseView 与预制体 Binder
 
+锚点复核按布局归属区分固定控件与动态视觉范围。`SafeAreaLayout` 持有屏幕安全区，`ArenaDraftPortrait` 持有角色RenderTexture扩面，`BattleUnitStatusPresentation` 与 `BattleTurnHudDetails` 持有血量/伤害/护盾的实时填充，`EntryScreen` 持有下载进度；这些范围不替换成固定设计尺寸。固定英雄、按钮和文字交由已有布局owner，启动页由稳定AOT的 `EntryLayout` 统一响应尺寸变化。生成器尾部必须保留对应配置入口，不能在随后调用中写回旧比例锚点。
+
 业务界面类继承普通 C# `UIBaseView`，不挂在预制体上。预制体根节点保留通用 `BindingMap`，按 key 保存 GameObject 或 Component 引用；C# Binder管理可热更新的界面业务。
 
 ## 项目通用命名约束
@@ -110,3 +112,5 @@ View 继续绑定 GameText / GameButton，普通 C# Binder 继续调用 Bind。G
 独立弹窗 View 可继承热更层 `UIPanelBase : UIBaseView`。页面 Binder 为父页面创建一次 `new UIPanelBase.Panels(pageScope.Token)`，每次开窗用自己的 `BindingScope` 调用 `view.OpenScoped(panels, opening)`。已有预制内的弹层用同一个控制器的 `panels.OpenScoped(panelRoot, opening)`；受状态驱动的提示用 `SetVisibleAsync(panelRoot, visible)`，判断是否正在显示用 `IsOpen`。控件输入在开始退出时禁用，遮挡层保留到淡出完成。旧开窗作用域释放时只关闭自己打开的那一代，快速重开可从当前透明度反向过渡。
 
 默认入场 0.18 秒、退出 0.16 秒，使用不受游戏暂停影响的时钟。整板点击关闭及覆盖整板的拦截按钮运行时启用 `GameButton.KeepBrightnessOnPress`，内部确认等操作按钮仍有局部反馈。普通 C# 属性不会写入 Unity 预制，生成器设置该属性不能代替运行时绑定。由外层窗口容器统一调透明度时，内容不再叠一重相同的整板渐变。长按技能或道具在松手时启动退出，期间不接收操作。业务生命周期结束会马上释放弹层和订阅。
+
+2026-12-03 BannerAnchorAuthor 同步 FeatureNotice/SourceConfirmation 两生成入口的正文布局：保存只合并已测5个Rect四向量及原GO上的2个通用布局组件，不重建GUID或整个预制。默认正文区域随实际父宽高变化，标准拉伸/中心Y；独立源和Mail/Shop消费者四比例节点实测2/2通过，未改文字、按钮或原淡入业务。

@@ -155,6 +155,7 @@ namespace AstralOath.Editor
             Command(modal, "refresh", .51f, .883f, .18f, .09f, "_btn_green");
             panel.gameObject.SetActive(false);
             Bind(root, keys.ToArray());
+            GmAnchorAuthor.Configure(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
     }

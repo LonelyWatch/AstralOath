@@ -14,9 +14,22 @@ namespace AstralOath.Client.Home
         private RectTransform inventoryHeader, rosterComposition, rosterHeader;
         private RectTransform equipmentBounds, managementComposition;
         private Vector2 previousEquipmentSize;
+        private GameObject confirmationLayoutRoot;
+        private Vector2 confirmationLayoutSize;
+        private GameObject bagPageLayoutRoot;
+        private Vector2 bagPageLayoutSize, bagPageHeaderSize;
+        private BindingMap potionLayoutMap;
+        private Vector2 potionLayoutSize;
+        private BindingMap growthPageLayoutMap;
+        private Vector2 growthPageLayoutSize;
+        private float growthGradeOffset;
+        private bool growthChartPlaced;
 
         internal void FitEquipmentLayout()
         {
+            LayoutEquipmentSlots();
+            LayoutConfirmations();
+            LayoutBagPage();
             if (!Root || !equipmentBounds) return;
             Vector2 available = equipmentBounds.rect.size;
             if (available.x <= 0f || available.y <= 0f || previousEquipmentSize == available) return;
@@ -24,6 +37,165 @@ namespace AstralOath.Client.Home
             var design = new Vector2(2217.6f,1080f);
             float scale = Mathf.Min(available.x / design.x,available.y / design.y);
             FitFrame(managementComposition,design,scale,.5f);
+        }
+
+        internal void LayoutEquipmentSlots()
+        {
+            if(!Root)return;
+            foreach(var layout in Root.GetComponentsInChildren<EquipmentSlotLayout>(true))layout.EnsureLayout();
+        }
+
+        // Confirmation overlays follow the actual window independently of the equipment stage cache.
+        // Native hero-choice prototypes/content remain owned by their existing vertical layout.
+        internal void LayoutConfirmations()
+        {
+            if(!Root)return;
+            var window=((RectTransform)Root.transform).rect.size;
+            if(window.x<=0||window.y<=0||(confirmationLayoutRoot==Root&&confirmationLayoutSize==window))return;
+            var gear=Bindings.Require<BindingMap>("gearBrowser");
+            RectTransform Field(BindingMap map,string key)
+            {var value=map.Require<UnityEngine.Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
+            RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
+            void Region(RectTransform rect,float left,float top,float width,float height)
+            {
+                var size=((RectTransform)rect.parent).rect.size;float right=left+width,bottom=1-top-height,upper=1-top;
+                var span=new Vector2(right-left,upper-bottom);
+                rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
+                rect.sizeDelta=Vector2.Scale(size,span);
+                rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
+            }
+            void Caption(RectTransform button)=>Region(Child(button,"Caption"),.03f,.04f,.94f,.92f);
+            void Control(BindingMap map,string key,float left,float top,float width,float height)
+            {var button=Field(map,key);Region(button,left,top,width,height);Caption(button);}
+
+            var ordinary=Field(gear,"ordinaryQuote");Region(ordinary,.26f,.18f,.48f,.65f);
+            Region(Field(gear,"summary"),.065f,.055f,.87f,.24f);
+            Region(Field(gear,"targets"),.065f,.31f,.87f,.46f);
+            Region(Field(gear,"change"),.065f,.315f,.87f,.43f);
+            Control(gear,"cancel",.10f,.81f,.36f,.13f);
+            Control(gear,"confirm",.54f,.81f,.36f,.13f);
+
+            var management=Field(gear,"managementQuote");
+            Region(Field(gear,"manageQuoteTitle"),.25f,.058f,.50f,.10f);
+            Region(Child(management,"SourceTitleOrnament"),.285f,.185f,.43f,.026f);
+            Region(Field(gear,"manageSummary"),.25f,.29f,.50f,.10f);
+            var comparison=(RectTransform)Field(gear,"manageQuoteBefore").parent;
+            comparison.anchorMin=comparison.anchorMax=Vector2.one*.5f;
+            comparison.sizeDelta=new Vector2(960,225);
+            comparison.anchoredPosition=new Vector2(0,(.43f-.5f)*management.rect.height);
+            Region(Field(gear,"manageQuoteBefore"),.04f,.30f,.29f,.43f);
+            Region(Field(gear,"manageQuoteAfter"),.68f,.30f,.29f,.43f);
+            Region(Field(gear,"manageChange"),.30f,.71f,.40f,.07f);
+            Control(gear,"manageCancel",.36f,.807f,.135f,.145f);
+            Control(gear,"manageConfirm",.505f,.807f,.162f,.145f);
+
+            var artifact=(RectTransform)Field(Bindings,"artifactConfirmTitle").parent;
+            Region(artifact,.23f,.22f,.54f,.56f);
+            Region(Field(Bindings,"artifactConfirmTitle"),.06f,.041f,.88f,.13f);
+            Region(Field(Bindings,"artifactConfirmText"),.06f,.18f,.88f,.25f);
+            Region(Field(Bindings,"artifactMaterials"),.042f,.414f,.914f,.299f);
+            var charms=new[]{"lesserCharm","greaterCharm","epicCharm","bottle"};
+            for(int i=0;i<charms.Length;i++)Control(Bindings,"artifactAction_"+charms[i],i*.25f,0,.234f,.45f);
+            Control(Bindings,"artifactAction_chooseCopy",.25f,.55f,.50f,.45f);
+            Control(Bindings,"artifactAction_cancel",.12f,.773f,.356f,.15f);
+            Control(Bindings,"artifactAction_confirm",.52f,.773f,.356f,.15f);
+
+            var notice=(RectTransform)Field(Bindings,"artifactCapacityOk").parent;
+            notice.anchorMin=new Vector2(0,.5f);notice.anchorMax=new Vector2(1,.5f);
+            notice.sizeDelta=new Vector2(0,window.y*((1-.245f)-(1-.245f-.50f)));
+            notice.anchoredPosition=new Vector2(0,window.y*((1-.245f-.50f)+.50f*notice.pivot.y-.5f));
+            Region(Child(notice,"Title"),.2f,.10f,.6f,.18f);
+            Region(Child(notice,"SourceTitleDivider"),.26f,.285f,.48f,.03f);
+            Region(Child(notice,"Limit"),.1f,.37f,.8f,.18f);
+            Control(Bindings,"artifactCapacityOk",.433f,.72f,.134f,.18f);
+            confirmationLayoutRoot=Root;confirmationLayoutSize=window;
+        }
+
+        // Existing bag regions keep their responsive columns; native grids and card interiors
+        // continue to own their contents. Header size can change without a window resize.
+        internal void LayoutBagPage()
+        {
+            if(!Root||!inventoryHeader)return;
+            var window=((RectTransform)Root.transform).rect.size;var headerSize=inventoryHeader.rect.size;
+            if(window.x<=0||window.y<=0||headerSize.x<=0||headerSize.y<=0)return;
+            if(bagPageLayoutRoot==Root&&bagPageLayoutSize==window&&bagPageHeaderSize==headerSize)return;
+            RectTransform Field(BindingMap map,string key)
+            {var value=map.Require<UnityEngine.Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
+            RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
+            void Region(RectTransform rect,float left,float top,float width,float height,bool stretchX=false,bool stretchY=false)
+            {
+                var size=((RectTransform)rect.parent).rect.size;float right=left+width,bottom=1-top-height,upper=1-top;
+                var span=new Vector2(right-left,upper-bottom);
+                rect.anchorMin=new Vector2(stretchX?0:.5f,stretchY?0:.5f);rect.anchorMax=new Vector2(stretchX?1:.5f,stretchY?1:.5f);
+                rect.sizeDelta=Vector2.Scale(size,new Vector2(span.x-(stretchX?1:0),span.y-(stretchY?1:0)));
+                rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
+            }
+            void Caption(RectTransform button)=>Region(Child(button,"Caption"),.03f,.04f,.94f,.92f);
+            void InsetLeft(RectTransform rect,float inset)
+            {var size=rect.sizeDelta;size.x-=inset;rect.sizeDelta=size;var position=rect.anchoredPosition;position.x+=inset*(1-rect.pivot.x);rect.anchoredPosition=position;}
+            var growth=Bindings.Require<BindingMap>("bagGrowth");var info=Field(growth,"detail");
+            Region(info,.707f,.183f,.278f,.82f);
+            Region(Child(info,"InsetDetailFrame"),-.050f,-.040f,1.10f,1.070f,true,true);
+            var icon=(RectTransform)Field(growth,"icon").parent;icon.anchorMin=icon.anchorMax=Vector2.one*.5f;icon.sizeDelta=new Vector2(130,130);icon.anchoredPosition=Vector2.Scale(info.rect.size,new Vector2(.189f-.5f,1-.132f-.5f));
+            Region(Field(growth,"icon"),.055f,.055f,.89f,.89f);
+            Region(Field(growth,"category"),.327f,.059f,.64f,.052f);
+            Region(Field(growth,"name"),.327f,.101f,.65f,.058f);
+            Region(Field(growth,"owned"),.06f,.276f,.840f,.050f);
+            Region(Child(info,"DescriptionDivider"),.075f,.326f,.845f,.010f);
+            Region(Field(growth,"description"),.090f,.346f,.818f,.49f);
+            Region((RectTransform)growth.Require<GridLayoutGroup>("grid").transform.parent.parent,.1022f,.2075f,.537f,.7925f);
+            var organize=Field(growth,"organize");Region(organize,.900f,.123f,.085f,.050f);Caption(organize);
+            Region(Field(growth,"status"),.14f,.44f,.52f,.075f);
+            Region(Field(growth,"retry"),.27f,.51f,.18f,.07f);
+            foreach(string key in new[]{"use","sell"})Region(Field(growth,key),.566f,.879f,.35f,.096f);
+
+            var gear=Bindings.Require<BindingMap>("gearBrowser");var bag=gear.Require<BindingMap>("bagPane");var detail=Field(bag,"detail");
+            Region(detail,.713f,.186f,.264f,.814f);
+            Region((RectTransform)Field(bag,"thumbnail").parent.parent,.105f,.064f,.21f,.151f);
+            Region(Field(bag,"quality"),.34f,.065f,.54f,.046f);
+            Region(Field(bag,"name"),.34f,.113f,.55f,.064f);
+            Region(Field(bag,"description"),.11f,.213f,.78f,.095f);
+            Region(Field(bag,"wearer"),.11f,.79f,.78f,.066f);
+            Region(Field(bag,"remove"),.04f,.883f,.29f,.08f);Region(Field(bag,"apply"),.345f,.883f,.29f,.08f);Region(Field(bag,"enhance"),.66f,.883f,.30f,.08f);
+            Region(Child(detail,"MainStatHighlight"),.095f,.32f,.81f,.075f);
+            StatRowFrames.Inventory(Field(gear,"bagMain"));
+            Region((RectTransform)Field(gear,"bagSub0").parent,.119f,.405f,.757f,.28f);
+            Region(Child(detail,"SetBand"),.095f,.704f,.81f,.066f);
+            Region(Field(bag,"setIcon"),.119f,.712f,.064f,.047f);
+            Region(Field(bag,"set"),.190f,.705f,.68f,.066f);
+            var count=(RectTransform)Field(bag,"capacity").parent;Region(count,.801f,87f/720,.093f,41f/720);
+            Region(Field(bag,"capacity"),.29f,.02f,.66f,.96f);
+            Region(Child(count,global::AstralOath.Client.Core.NodeLabel.Path("Equipment capacity icon")),.03f,.14f,.24f,.70f);
+            var sort=Field(bag,"sort");Region(sort,.703f,87f/720,.095f,41f/720);
+            Region(Field(bag,"review"),.902f,87f/720,.078f,41f/720);
+            Region(Field(bag,"sortLabel"),.27f,0,.70f,1);
+            Region(Child(sort,"SortIcon"),.07f,.2f,.18f,.58f);
+            var list=Field(bag,"items");Region(list,0,.204f,.6835f,.796f);InsetLeft(list,222);
+            var rule=Child(bag.transform,"FilterRule");Region(rule,0,136f/720,.683f,10f/720);InsetLeft(rule,199.5f);
+            Region(Field(bag,"status"),.12f,.35f,.56f,.18f);
+            var retry=Field(bag,"retry");Region(retry,.32f,.53f,.14f,.066f);Caption(retry);
+
+            var toolbar=(RectTransform)Field(Bindings,"bagSortLabel").parent;
+            Region(Field(Bindings,"bagSortLabel"),.27f,.04f,.49f,.88f);
+            Region(Field(Bindings,"bagSortAttack"),.75f,.24f,.17f,.50f);
+            Region(Child(toolbar,"NativeFilterIcon"),.082f,.23f,.16f,.50f);
+            Region(Field(Bindings,"capacity"),.776f,.124f,.085f,.06f);
+            var titleBar=Child(inventoryHeader,"TitleBar");float titleHeight=headerSize.y*(1-(1-.092f));
+            titleBar.anchorMin=new Vector2(0,1);titleBar.anchorMax=Vector2.one;titleBar.sizeDelta=new Vector2(0,titleHeight);titleBar.anchoredPosition=new Vector2(0,-titleHeight*(1-titleBar.pivot.y));
+            Region(Child(titleBar,"HeaderRule"),0,.985f,1,.015f,true);
+            Region(Field(Bindings,"status"),.30f,.398f,.41f,.074f);
+            retry=Field(Bindings,"retry");Region(retry,.432f,.486f,.145f,.060f);Caption(retry);
+            var artifact=Bindings.Require<BindingMap>("artifactHeroEquipment");
+            Region(Field(artifact,"rotate"),.594f,.706f,.104f,.066f);
+            Region(Field(artifact,"rotateLabel"),.30f,0,.68f,1);
+            bagPageLayoutRoot=Root;bagPageLayoutSize=window;bagPageHeaderSize=headerSize;
+        }
+
+        internal void LayoutWornSortCaption(bool ability)
+        {
+            // Keep the existing caption's left column and mode-dependent display width.
+            // LayoutBagPage still supplies the original baseline when its size cache changes.
+            GrowthPageRegion(BagCaption("Sort").rectTransform,.27f,.04f,.49f+(ability?.26f:.48f),.88f);
         }
 
         internal void FitInventoryLayout(bool roster)
@@ -52,6 +224,224 @@ namespace AstralOath.Client.Home
             FitFrame(rosterComposition, new Vector2(size.x, window.y / scale), scale, .5f);
             FitFrame(rosterHeader, size, scale, 1f);
             FitFrame(inventoryHeader, size, scale, 1f);
+        }
+
+        // Only presentation geometry; skill availability and prices remain in the Binder.
+        internal void LayoutGrowthSkillCosts(BindingMap growth,bool allCosts,int stepCount)
+        {
+            var footer=growth.Require<RectTransform>("skillFooterRule");var column=(RectTransform)footer.parent;
+            float width=column.rect.width,height=column.rect.height;
+            void Box(RectTransform rect,float w,float h,float x,float y)
+            {rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.sizeDelta=new Vector2(w,h);rect.anchoredPosition=new Vector2(x,y);}
+            void Item(string key,RectTransform row,float w,float h,float x,float y)
+            {
+                var value=growth.Require<UnityEngine.Object>(key);var r=(RectTransform)(value is GameObject go?go.transform:((Component)value).transform);
+                for(;r&&r.parent!=row;r=r.parent as RectTransform){}
+                if(!r)throw new System.InvalidOperationException("Skill cost field escaped its declared row.");
+                Box(r,row.rect.width*w,row.rect.height*h,row.rect.width*x,row.rect.height*y);
+            }
+            float footerTop=allCosts?.699f:.626f;
+            Box(footer,width*.739f,height*.014f,width*(.248f+.739f*.5f-.5f),height*(1-footerTop-.014f*.5f-.5f));
+            if(!allCosts)return;
+            for(int i=0;i<7;i++)
+            {
+                var row=(RectTransform)growth.Require<GameObject>("costRow"+i).transform;if(!row.gameObject.activeSelf)continue;
+                // Retain the original inactive-row cache when switching to a shorter track or description.
+                float share=.503f/System.Math.Max(stepCount,5);float bottom=1-.19f-share*(i+1),top=1-.19f-share*i;
+                Box(row,width*(.988f-.248f),height*(top-bottom),width*(.248f+(.988f-.248f)*.5f-.5f),height*(bottom+(top-bottom)*.5f-.5f));
+                Item("costBadge"+i,row,.100f,.69f,-.45f,.105f);
+                Item("costRank"+i,row,.100f,.66f,-.45f,.11f);
+                Item("costEffect"+i,row,.42f,.89f,-.17f,.055f);
+                Item("costMolaIcon"+i,row,.091f,.60f,.1255f,.185f);
+                Item("costMola"+i,row,.15f,.42f,.125f,-.23f);
+                Item("costGoldIcon"+i,row,.09f,.59f,.315f,.185f);
+                Item("costGold"+i,row,.222f,.42f,.317f,-.23f);
+            }
+        }
+
+        // The result banner spans the current window; typography keeps its authored font/scale.
+        internal void LayoutGrowthResult(BindingMap growth)
+        {
+            var result=(RectTransform)growth.Require<GameObject>("result").transform;
+            if(result.rect.width<=0||result.rect.height<=0)return;
+            RectTransform Field(string key)
+            {var value=growth.Require<UnityEngine.Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
+            RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
+            void Region(RectTransform rect,float left,float top,float width,float height)
+            {
+                var parent=(RectTransform)rect.parent;var size=parent.rect.size;
+                float right=left+width,bottom=1-top-height,upper=1-top;
+                var span=new Vector2(right-left,upper-bottom);
+                rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
+                rect.sizeDelta=Vector2.Scale(size,span);
+                rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
+            }
+            void Banner(RectTransform rect,float height,float y)
+            {rect.anchorMin=new Vector2(0,.5f);rect.anchorMax=new Vector2(1,.5f);rect.sizeDelta=new Vector2(0,height);rect.anchoredPosition=new Vector2(0,y);}
+            var strip=Child(result,"ResultStrip");Banner(strip,result.rect.height*(491f/720f),0);
+            Banner(Child(strip,"SourceInset"),strip.rect.height*(473f/491f),0);
+            Region(Child(result,"PortraitStars"),0,.18f,.32f,.65f);
+            Region(Child(result,"BottomStars"),.58f,.51f,.405f,.30f);
+            Region((RectTransform)Field("resultFace").parent,0,.012f,.349f,.821f);
+            Region(Field("resultTitle"),.350f,.185f,.51f,.102f);
+            Region(Child(result,"SectionDivider"),.345f,.275f,.42f,.006f);
+            Region(Field("resultDescription"),.35f,.299f,.49f,.066f);
+            Region(Child(result,"LevelHighlight"),.283f,.385f,.558f,.085f);
+            Region(Field("resultRankCaption"),.349f,.391f,.145f,.072f);
+            Region(Field("resultRank"),.462f,.390f,.135f,.077f);
+            var levels=Field("resultLevelArt");const float levelTop=296.5f/720f;
+            foreach(var entry in new[]{("resultLevelBefore","ResultLevelBeforeTag",650f),("resultLevelAfter","ResultLevelAfterTag",746f)})
+            {
+                Region(Child(levels,entry.Item2),entry.Item3/1280f,levelTop,43*.8f/1280f,24f/720f);
+                Region(Field(entry.Item1),(entry.Item3+43*.8f)/1280f,levelTop,64f/1280f,24f/720f);
+            }
+            Region(Child(levels,"ResultLevelArrow"),(731f-15*.51f*.5f)/1280f,(720f-412.5f-24*.51f*.5f)/720f,15*.51f/1280f,24*.51f/720f);
+            Region(Field("resultRankArrow"),.630f,.412f,.009f,.025f);
+            Region(Field("resultRankGain"),.646f,.390f,.093f,.077f);
+            for(int i=0;i<4;i++)
+            {
+                float top=.50f+i*.044f;
+                Region(Child(result,"StatIcon"+i),.349f,top,.016f,.036f);
+                Region(Field("resultName"+i),.368f,top,.099f,.04f);
+                Region(Field("resultBefore"+i),.469f,top,.078f,.04f);
+                Region(Field("resultAfter"+i),.555f,top,.073f,.04f);
+                Region(Field("resultDeltaArrow"+i),.630f,top+.010f,.008f,.018f);
+                Region(Field("resultBonus"+i),.646f,top,.083f,.04f);
+            }
+            Region(Child(result,"Close"),.3f,.936f,.4f,.055f);
+            const float lightTop=(720f-360f+245.5f-374f)/720f;
+            Banner(Field("resultLightOrigin"),0,result.rect.height*(1-lightTop-.5f));
+        }
+
+        // Two imprint columns retain90-unit rows while their shared card follows the window.
+        internal void LayoutGrowthImprint(BindingMap growth)
+        {
+            var scroll=growth.Require<ScrollRect>("imprintScroll");var face=(RectTransform)scroll.transform.parent;var card=(RectTransform)face.parent;
+            if(((RectTransform)card.parent).rect.width<=0||((RectTransform)card.parent).rect.height<=0)return;
+            RectTransform Field(string key)
+            {var value=growth.Require<UnityEngine.Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
+            RectTransform Under(RectTransform node,Transform parent)
+            {for(;node&&node.parent!=parent;node=node.parent as RectTransform){}if(!node)throw new System.InvalidOperationException("Imprint field escaped its declared column.");return node;}
+            RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
+            void Region(RectTransform rect,float left,float top,float width,float height)
+            {
+                var size=((RectTransform)rect.parent).rect.size;float right=left+width,bottom=1-top-height,upper=1-top;
+                var span=new Vector2(right-left,upper-bottom);rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
+                rect.sizeDelta=Vector2.Scale(size,span);rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
+            }
+            Region(card,.247f,.079f,.506f,.838f);
+            Region(Child(face,"Title"),.04f,.032f,.92f,.085f);
+            Region(Child(face,"Explanation"),.06f,.126f,.88f,.08f);
+            Region(Child(face,"SectionDivider"),.045f,.211f,.91f,.006f);
+            Region(Child(face,"SelectDedication"),.061f,.203f,.85f,.072f);
+            Region(Field("imprintSummary"),.06f,.265f,.88f,.078f);
+            Region((RectTransform)scroll.transform,.035f,.557f,.93f,.43f);
+            foreach(var column in new[]{("release","Release",.042f),("focus","Focus",.519f)})
+            {
+                string key=column.Item1;float x=column.Item3;
+                Region(Under(Field(key+"Mark"),face),x,.371f,.071f,.077f);
+                Region(Under(Field(key+"Lock"),face),x+.046f,.411f,.033f,.042f);
+                Region(Child(face,column.Item2+"Title"),x+.080f,.371f,.34f,.075f);
+                Region(Child(face,column.Item2+"Description"),x,.458f,.442f,.085f);
+                for(int i=0;i<7;i++)
+                {
+                    var row=Field(key+"Row"+i);
+                    Region(Under(Field(key+"Rank"+i),row),.001f,.17f,.125f,.64f);
+                    Region(Under(Field(key+"Stat"+i),row),.139f,.22f,.062f,.54f);
+                    Region(Field(key+"Value"+i),.218f,.04f,.774f,.93f);
+                }
+            }
+            Region(Child(card.parent,"Close"),.3f,.936f,.4f,.055f);
+        }
+
+        // Existing grid/rarity/skill controllers keep their own dynamic fields.
+        internal void LayoutPotionPicker(BindingMap picker)
+        {
+            var overlay=(RectTransform)picker.transform;var available=overlay.rect.size;
+            if(available.x<=0||available.y<=0||potionLayoutMap==picker&&potionLayoutSize==available)return;
+            RectTransform Field(string key)
+            {var value=picker.Require<UnityEngine.Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
+            RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
+            void Region(RectTransform rect,float left,float top,float width,float height)
+            {
+                var size=((RectTransform)rect.parent).rect.size;float right=left+width,bottom=1-top-height,upper=1-top;var span=new Vector2(right-left,upper-bottom);
+                rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.sizeDelta=Vector2.Scale(size,span);
+                rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
+            }
+            void Shade(Transform parent,string name,float x,float y,float width,float height)=>Region(Child(parent,name),x/680f,1f-(y+height)/470f,width/680f,height/470f);
+            var page=(RectTransform)Field("title").parent;var hero=(RectTransform)Field("name").parent;
+            Region(page,.132f,.036f,.737f,.902f);
+            Region(Field("title"),.0397f,.0395f,.35f,.060f);Region(Field("hint"),.48f,.034f,.48f,.055f);
+            Region(Child(page,"TitleRule"),.03f,.111f,.935f,.017f);
+            Region(hero,.006f,.121f,.623f,.721f);
+            var sky=Child(hero,"SkyViewport");Region(Child(sky,"HeroBackdrop"),0,-8f/470f,681f/680f,478f/470f);Region(Child(sky,"HeroBackdropVignette"),0,-2f/470f,1f,472f/470f);
+            Shade(sky,"BackdropRight",407,0,282.5f,471.4f);Shade(sky,"BackdropLowerLeft",-196,-145,392,300);Shade(sky,"BackdropLeft",0,0,282.5f,471.4f);
+            Region(Field("illustration"),.292f,.018f,.70f,.977f);Region((RectTransform)Field("live").parent,.239f,0,.761f,1);
+            var foreground=Child(hero,"PortraitShading");Shade(foreground,"OuterRight",599.6f,-1.4f,90.4f,471.4f);Shade(foreground,"LowerBlue",0,-156,680.6f,282.5f);
+            Shade(foreground,"RightCentre",637,-23,226,596);Shade(foreground,"LowerRight",517,-277,392,600);Shade(foreground,"BottomBlue",0,-77,760,282.5f);
+            Shade(foreground,"TopRight",514.25f,304,313.5f,298);Shade(foreground,"BehindHeroName",-52.32f,216.4f,452.64f,267.2f);
+            Region(Child(hero,"Traits"),.054f,.055f,.87f,.068f);Region(Field("name"),.054f,.122f,.92f,.102f);
+            var stars=Field("stars");if(stars.childCount!=6)throw new System.InvalidOperationException("Potion rarity must contain six original stars.");
+            for(int i=0;i<6;i++)Region((RectTransform)stars.GetChild(i),i*.142f,0,.203f,1);
+            Region(Child(hero,"DetailLine"),.05f,.239f,.37f,.012f);Region(Field("intro"),.054f,.278f,.40f,.18f);
+            for(int i=0;i<3;i++)Region(Field("skillAnchor"+i),.05f+i*.115f,.962f,.105f,.029f);
+            Region(Child(hero,"PowerDivider"),.043f,.872f,.35f,.011f);Region(Child(hero,"CombatPower"),.04f,.9035f,.344f,.083f);
+            Region(Field("sort"),.834f,.13f,.13f,.059f);Region(Field("filterGlyph"),.063f,.18f,.20f,.64f);Region(Field("order"),.285f,.035f,.67f,.93f);
+            Region(Child(page,"OwnedHeroes"),.644f,.198f,.339f,.644f);Region(Field("message"),.275f,.78f,.48f,.056f);
+            Region(Field("cancel"),.266f,.875f,.205f,.099f);Region(Field("confirm"),.48f,.875f,.25f,.099f);
+            potionLayoutMap=picker;potionLayoutSize=available;
+        }
+
+        private static RectTransform GrowthRect(BindingMap map,string key)
+        {var value=map.Require<UnityEngine.Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
+        private static void GrowthPageRegion(RectTransform rect,float left,float top,float width,float height,bool stretchX=false)
+        {
+            var size=((RectTransform)rect.parent).rect.size;float right=left+width,bottom=1-top-height,upper=1-top;var span=new Vector2(right-left,upper-bottom);
+            rect.anchorMin=new Vector2(stretchX?0:.5f,.5f);rect.anchorMax=new Vector2(stretchX?1:.5f,.5f);rect.sizeDelta=new Vector2(stretchX?0:size.x*span.x,size.y*span.y);
+            rect.anchoredPosition=new Vector2(stretchX?0:size.x*(left+span.x*rect.pivot.x-.5f),size.y*(bottom+span.y*rect.pivot.y-.5f));
+        }
+        private static void GrowthGradeStars(RectTransform row)
+        {for(int i=0;i<6;i++)GrowthPageRegion((RectTransform)row.GetChild(i),i*20f/130f,0,30f/130f,1);}
+        internal void LayoutGrowthPage(BindingMap growth)
+        {
+            var page=GrowthRect(growth,"page");var size=page.rect.size;if(size.x<=0||size.y<=0)return;
+            if(growthPageLayoutMap!=growth){growthPageLayoutMap=growth;growthPageLayoutSize=Vector2.zero;growthGradeOffset=0;growthChartPlaced=false;}
+            if(growthPageLayoutSize==size)return;
+            RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
+            var level=GrowthRect(growth,"training");var awake=GrowthRect(growth,"awakeningPage");var skill=GrowthRect(growth,"skillPage");
+            foreach(var region in new[]{level,awake,skill})GrowthPageRegion(region,0,.09f,1,.91f,true);
+            GrowthPageRegion(Child(page,"GrowthHeaderBack"),0,0,1,.092f,true);GrowthPageRegion(GrowthRect(growth,"status"),.30f,.905f,.41f,.06f);
+            var current=GrowthRect(growth,"currentGrade");var next=GrowthRect(growth,"nextGrade");GrowthPageRegion(current,.021f,.180f,.085f,.06f);GrowthPageRegion(next,.154f,.180f,.085f,.06f);GrowthGradeStars(current);GrowthGradeStars(next);
+            GrowthPageRegion(GrowthRect(growth,"gradeArrow"),.123f,.185f,.012f,.05f);
+            GrowthPageRegion(GrowthRect(growth,"promote"),.365f,.365f,.27f,.409f);GrowthPageRegion(GrowthRect(growth,"promotionCost"),0,.59f,1,.40f);
+            GrowthPageRegion(Child(level,"Information"),.490f,.734f,.022f,.041f);GrowthPageRegion(GrowthRect(growth,"trainingHint"),.290f,.764f,.43f,.057f);
+            GrowthPageRegion(GrowthRect(growth,"awakeningFace"),.014f,.030f,.064f,.151f);GrowthPageRegion(GrowthRect(growth,"awakeningIdentity"),.085f,.043f,.19f,.058f);
+            GrowthPageRegion(GrowthRect(growth,"awakeningTitle"),.084f,.094f,.223f,.083f);PlaceGrowthGrade(growth,growthGradeOffset);
+            GrowthPageRegion(Child(awake,"SectionDivider"),.014f,.195f,.215f,.006f);GrowthPageRegion(GrowthRect(growth,"awakeningSign"),.014f,.221f,.035f,.072f);GrowthPageRegion(GrowthRect(growth,"awakeningSignName"),.056f,.222f,.12f,.064f);
+            GrowthPageRegion(GrowthRect(growth,"awakeningText"),.016f,.335f,.183f,.42f);GrowthPageRegion(GrowthRect(growth,"awakeningPotionIcon"),.774f,.753f,.042f,.085f);GrowthPageRegion(GrowthRect(growth,"awakeningPotionStock"),.809f,.762f,.052f,.061f);
+            if(!growthChartPlaced)
+            {
+                for(int i=0;i<6;i++){GrowthPageRegion(GrowthRect(growth,"node"+i),0,0,.044f,.100f);GrowthPageRegion(GrowthRect(growth,"constellationMinor"+i),0,0,.018f,.04f);}
+            }
+            PlaceGrowthNodeDecor(growth);growthPageLayoutSize=size;
+        }
+        private static void PlaceGrowthGrade(BindingMap growth,float offset)
+        {
+            var grade=GrowthRect(growth,"awakeningGrade");GrowthPageRegion(grade,0,0,.36f,1);grade.anchoredPosition+=Vector2.right*offset;GrowthGradeStars(grade);
+        }
+        internal void LayoutGrowthGrade(BindingMap growth,float offset)
+        {LayoutGrowthPage(growth);growthGradeOffset=offset;PlaceGrowthGrade(growth,offset);}
+        private static void PlaceGrowthNodeDecor(BindingMap growth)
+        {for(int i=0;i<6;i++)GrowthPageRegion(GrowthRect(growth,"nodeLock"+i),-.02f,.57f,.36f,.34f);GrowthPageRegion(GrowthRect(growth,"nodeSkill"),.60f,.55f,.60f,.52f);}
+        internal void LayoutGrowthConstellation(BindingMap growth)
+        {growthChartPlaced=true;PlaceGrowthNodeDecor(growth);}
+        internal void LayoutGrowthMaterialName(GameText text,bool promote)
+        {GrowthPageRegion(text.rectTransform,.314f,promote?.07f:.125f,.651f-.314f,promote?.93f-.07f:.875f-.443f);}
+
+        internal void LayoutWornFilterDirection(BindingMap filters,float upper)
+        {
+            var reverse=(RectTransform)filters.Require<GameButton>("reverse").transform;var parent=(RectTransform)reverse.parent;
+            reverse.anchoredPosition=new Vector2(reverse.anchoredPosition.x,parent.rect.height*(upper-.111f*.5f-.5f));
         }
 
         private static void FitFrame(RectTransform frame, Vector2 size, float scale, float verticalAnchor)

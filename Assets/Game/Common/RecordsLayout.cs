@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.Common
+{
+    [ExecuteAlways,DisallowMultipleComponent,RequireComponent(typeof(RectTransform))]
+    public sealed class RecordsLayout:UIBehaviour,ILayoutController
+    {
+        public enum Section{Page,Row}
+        [SerializeField] private BindingMap bindings;
+        [SerializeField] private Section section;
+        private bool applying;
+        public void Configure(BindingMap map,Section part){if(!map||map.transform!=transform)throw new InvalidOperationException("Records layout requires its actual existing map.");bindings=map;section=part;OwnedRects();Apply();}
+        public RectTransform[] OwnedRects()=>Layout(false);
+        protected override void OnEnable(){base.OnEnable();Apply();}
+        protected override void OnRectTransformDimensionsChange(){base.OnRectTransformDimensionsChange();Apply();}
+        public void SetLayoutHorizontal()=>Apply();public void SetLayoutVertical()=>Apply();
+        private void Apply()
+        {
+            if(applying||!bindings||!DirectoryLayout.CanWrite(this)||((RectTransform)transform).rect.width<=0)return;
+            applying=true;try{Layout(true);}finally{applying=false;}
+        }
+        private RectTransform[] Layout(bool write)
+        {
+            var owned=new List<RectTransform>();void Box(RectTransform r,RectTransform p,float x,float y,float w,float h,bool sx=false,bool sy=false,float ax=.5f,float ay=.5f){if(!r||owned.Contains(r))throw new InvalidOperationException("Original records role missing or duplicated.");owned.Add(r);if(write)DirectoryLayout.Place(r,p,x,y,w,h,sx,sy,ax,ay);}
+            void Area(RectTransform p,string name,float x,float y,float w,float h,bool sx=false,bool sy=false)=>Box(DirectoryLayout.Role(p,name),p,x,y,w,h,sx,sy);
+            RectTransform Text(string key)=>bindings.Require<GameText>(key).rectTransform;RectTransform Button(string key)=>(RectTransform)bindings.Require<GameButton>(key).transform;var root=(RectTransform)transform;
+            switch(section)
+            {
+                case Section.Page:
+                {
+                    Box(DirectoryLayout.Role(root,"Header"),root,0,0,1,.092f,true,false,.5f,1);var body=DirectoryLayout.Role(root,"Body");Box(body,root,.10f,.115f,.80f,.85f,true,true);
+                    Area(body,"HistoryIcon",0,0,.035f,.075f);Box(Button("mine"),body,.05f,0,.19f,.085f,false,false,0);Box(Button("all"),body,.25f,0,.19f,.085f,false,false,0);Area(body,"Rule",0,.093f,1,.008f,true);Box((RectTransform)bindings.Require<ScrollRect>("list").transform,body,0,.12f,1,.72f,true,true);
+                    Box(Text("status"),body,.12f,.4f,.76f,.09f);Box(Button("previous"),body,.235f,.89f,.18f,.085f);Box(Button("next"),body,.585f,.89f,.18f,.085f);Box(Text("page"),body,.43f,.89f,.14f,.085f);
+                    var detail=(RectTransform)bindings.Require<GameObject>("detail").transform;var frame=detail.GetComponent<BindingMap>().Require<RectTransform>("body");Box(frame,detail,.13f,.12f,.74f,.76f,true,true);Box(Text("detailTitle"),frame,.045f,.08f,.91f,.08f);Area(frame,"TitleRule",.045f,.18f,.91f,.008f,true);Box(Text("detailAlly"),frame,.045f,.215f,.43f,.52f);Box(Text("detailEnemy"),frame,.525f,.215f,.43f,.52f);Box(Text("detailStatus"),frame,.045f,.75f,.91f,.075f);Box(Button("detailReplay"),frame,.39f,.84f,.22f,.085f);
+                    if(write)bindings.Require<GameObject>("row").GetComponent<RecordsLayout>().SetLayoutHorizontal();break;
+                }
+                case Section.Row:
+                {
+                    // Native VLG owns each live row's162 height. The inactive prototype
+                    // really spans content height (including0), so use its actual rect too.
+                    var ally=bindings.Require<Image>("allyFace").GetComponentInParent<BindingMap>(true);var enemy=bindings.Require<Image>("enemyFace").GetComponentInParent<BindingMap>(true);if(!ally||!enemy)throw new InvalidOperationException("Original records avatar maps missing.");Box((RectTransform)ally.transform,root,.018f,.13f,.088f,.74f);Box((RectTransform)enemy.transform,root,.49f,.13f,.088f,.74f);Box(Text("ally"),root,.12f,.15f,.30f,.26f);Box(Text("enemy"),root,.59f,.15f,.22f,.26f);Box(Text("number"),root,.12f,.68f,.29f,.20f);Box(Text("metadata"),root,.12f,.44f,.35f,.20f);Box(Text("outcome"),root,.59f,.48f,.22f,.27f);Box(Button("result"),root,.825f,.10f,.16f,.36f);Box(Button("replay"),root,.825f,.54f,.16f,.36f);
+                    if(write)bindings.Require<GameButton>("result").GetComponent<ButtonDefaultLayout>()?.SetLayoutHorizontal();break;
+                }
+                default:throw new InvalidOperationException("Unknown records layout section.");
+            }
+            if(owned.Count!=(section==Section.Page?18:9))throw new InvalidOperationException("Original records27 role count changed: "+owned.Count);return owned.ToArray();
+        }
+    }
+}

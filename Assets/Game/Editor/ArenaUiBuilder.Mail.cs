@@ -6,6 +6,9 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using AstralOath.Client.Common;
 using AstralOath.Client.Mail;
 using TMPro;
@@ -36,9 +39,43 @@ namespace AstralOath.Editor
             UIViewRegistry.ValidatePrefab<MailEntry>(Load<GameObject>(MailEntryPath));
             AssetDatabase.SaveAssets();
         }
+
+        public static void MigrateMailParticles()
+        {
+            // Edit only the existing pool's anchor values; do not resave the whole Mail window.
+            var bytes=global::System.IO.File.ReadAllBytes(MailWindowPath);
+            string text=Encoding.UTF8.GetString(bytes);
+            var bindings=Regex.Matches(text,@"(?m)^  - key: effectParticles\r?\n    component: \{fileID: (-?\d+)\}");
+            if(bindings.Count!=1)throw new InvalidOperationException("Expected one Mail effectParticles binding.");
+            string parentId=bindings[0].Groups[1].Value;
+            const string fieldPattern=@"(?m)^  m_Anchor(?<field>Min|Max): \{x: (?<x>[-+\d.eE]+), y: (?<y>[-+\d.eE]+)\}";
+            int count=0;
+            string migrated=Regex.Replace(text,@"(?ms)^--- !u!224 &(-?\d+)\r?\n.*?(?=^--- |\z)",doc=>
+            {
+                if(!Regex.IsMatch(doc.Value,@"(?m)^  m_Father: \{fileID: "+parentId+@"\}\r?$"))return doc.Value;
+                count++;
+                var fields=Regex.Matches(doc.Value,fieldPattern).Cast<Match>().ToArray();
+                if(fields.Length!=2||fields.Select(field=>field.Groups["field"].Value).Distinct().Count()!=2)
+                    throw new InvalidOperationException("Mail particle anchor fields differ from the expected pool.");
+                return Regex.Replace(doc.Value,fieldPattern,field=>
+                {
+                    float x=float.Parse(field.Groups["x"].Value,CultureInfo.InvariantCulture);
+                    float y=float.Parse(field.Groups["y"].Value,CultureInfo.InvariantCulture);
+                    if(x!=.5f||(y!=.767f&&y!=.5f))
+                        throw new InvalidOperationException("Mail particle origin differs from the declared source point.");
+                    int start=field.Groups["y"].Index-field.Index;
+                    return field.Value.Substring(0,start)+"0.5"+field.Value.Substring(start+field.Groups["y"].Length);
+                });
+            });
+            if(count!=210)throw new InvalidOperationException("Expected exactly210 original Mail particles.");
+            var output=Encoding.UTF8.GetBytes(migrated);
+            if(bytes.SequenceEqual(output))return;
+            global::System.IO.File.WriteAllBytes(MailWindowPath,output);
+            AssetDatabase.ImportAsset(MailWindowPath,ImportAssetOptions.ForceSynchronousImport);
+        }
         private static RectTransform BuildMailEntry()
         {
-            var root = Root("MailEntry"); root.sizeDelta = new Vector2(59,66)*1.5f;
+            var root = Root("MailEntry"); root.anchorMin=root.anchorMax=Vector2.one*.5f; root.sizeDelta = new Vector2(59,66)*1.5f;
             var button = Button(root, MailArt("cm_hud_top_btn_mail"), Color.white);
             PressSprites(button, MailArt("cm_hud_top_btn_mail"), MailArt("cm_hud_top_btn_mail_p"));
             var (counter,count)=BuildMailEntryBadge(root);
@@ -132,6 +169,7 @@ namespace AstralOath.Editor
             var mirror=Picture(panel,"Ornament right",MailArt("_bar_24"),.5f,.287f,.482f,.04f);mirror.type=UnityEngine.UI.Image.Type.Sliced;mirror.pixelsPerUnitMultiplier=1f/1.5f;mirror.color=new Color32(42,70,116,255);mirror.rectTransform.localScale=new Vector3(-1,1,1);
             var bodyScroll=Scroll(panel,"Letter body",.035f,.36f,.93f,.39f);var body=Label("detailBody",bodyScroll.content,0,0,1,1,27,TextAlignmentOptions.TopLeft);body.color=new Color32(163,163,163,255);body.overflowMode=TextOverflowModes.Overflow;
             Control("detailClaim",panel,.35f,.81f,.30f,.105f,"_btn_green_r","receive");
+            MailLetterAuthor.ConfigureNew(panel);
             var confirm=(RectTransform)Layer("confirmation").transform;
             var confirmation=SourceConfirmation(confirm,"Confirm",0,.285f,1,.43f);
             foreach(var key in new[]{"Title","Body"}){var text=confirmation.Require<GameText>(key=="Title"?"title":"body");text.text=MailLabels.Text("confirm"+key);Link("confirm"+key,text);}
@@ -175,7 +213,7 @@ namespace AstralOath.Editor
             var fxParticles=Area(reward,"Original reward particles",0,0,1,1);Link("effectParticles",fxParticles);
             int particleIndex=0;
             foreach(var emitter in MailEffectParticleDataForEditor())
-            {for(int i=0;i<emitter.Count;i++){var spark=Area(fxParticles,"Particle "+particleIndex++,0,0,0,0);spark.anchorMin=spark.anchorMax=spark.pivot=new Vector2(.5f,.767f);var image=Paint(spark,MailArt(emitter.Texture),Color.white);image.material=Load<Material>(Common+"Materials/SourceAdditive.mat");image.raycastTarget=false;image.enabled=false;}}
+            {for(int i=0;i<emitter.Count;i++){var spark=Area(fxParticles,"Particle "+particleIndex++,0,0,0,0);spark.anchorMin=spark.anchorMax=Vector2.one*.5f;spark.pivot=new Vector2(.5f,.767f);var image=Paint(spark,MailArt(emitter.Texture),Color.white);image.material=Load<Material>(Common+"Materials/SourceAdditive.mat");image.raycastTarget=false;image.enabled=false;}}
             var single=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(SingleItemRewardPath),root);var singleMap=single.GetComponent<BindingMap>();
             Link("singleReward",single);Link("singleEffect",singleMap.Require<Image>("effect"));Link("singleIcon",singleMap.Require<Image>("icon"));
             Link("singleQuantity",singleMap.Require<GameText>("quantity"));Link("singleKind",singleMap.Require<GameText>("kind"));Link("singleText",singleMap.Require<GameText>("text"));
@@ -195,7 +233,7 @@ namespace AstralOath.Editor
             foreach(string name in new[]{"UiConfirm","UiBlocked"}) { var cue=Area(root,"Audio "+name,0,0,0,0).gameObject.AddComponent<AudioSource>();cue.playOnAwake=false;cue.clip=Load<AudioClip>(Common+"Sounds/"+name+".wav");Link("sound_"+name,cue); }
             foreach(string key in new[]{"detail","confirmation","reward","tooltip","singleReward"})
             {foreach(var pair in keys)if(pair.Key==key)((GameObject)pair.Target).SetActive(false);}
-            Bind(root,keys.ToArray());return root;
+            Bind(root,keys.ToArray());MailAnchorAuthor.Configure(root.GetComponent<BindingMap>());return root;
         }
     }
 }

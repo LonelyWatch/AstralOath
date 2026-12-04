@@ -54,7 +54,8 @@ namespace AstralOath.Client.Summon
             price.anchoredPosition = (featured ? new Vector2(0, -356) : new Vector2(124, -266)) * scale;
             Panel("confirmPriceDivider").SetActive(featured);
             var caption = Items("confirmCurrencyCaption");
-            caption.anchoredPosition = new Vector2(featured ? 0f : -26f, -3f) * scale;
+            const float currencyCenter=500f*(.254f+.735f*.5f-.5f);
+            caption.anchoredPosition = new Vector2(currencyCenter+(featured ? 0f : -26f), -3f) * scale;
             var owned = Text("confirmBody");
             var ownedBox = (RectTransform)owned.transform.parent;
             ownedBox.anchoredPosition = (featured ? new Vector2(125, -76) : new Vector2(-124, -132)) * scale;
@@ -80,6 +81,7 @@ namespace AstralOath.Client.Summon
                 Vector2 size = viewport.rect.size;
                 if (size == lastSize || size.x <= 0f || size.y <= 0f) return;
                 lastSize = size;
+                LayoutTail(Bindings);
                 float sheetScale = Mathf.Min(size.x / (infoSheet.sizeDelta.x + 24f), size.y / 1080f);
                 infoSheet.localScale = new Vector3(sheetScale, sheetScale, 1f);
                 float scale = Mathf.Min(size.x / designSize.x, size.y / designSize.y);
@@ -89,6 +91,77 @@ namespace AstralOath.Client.Summon
             Resize();
             Canvas.preWillRenderCanvases += Resize;
             scope.Add(() => Canvas.preWillRenderCanvases -= Resize);
+        }
+
+        // Responsive regions share the existing View resize lifecycle; authored nodes keep
+        // standard point anchors. Fonts, aspect fitters and the original hierarchy stay owned here.
+        internal static void LayoutTail(BindingMap map)
+        {
+            RectTransform R(string key)
+            {
+                var value=map.Require<UnityEngine.Object>(key);
+                return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);
+            }
+            void Box(RectTransform rect,float width,float height,float x,float y)
+            {
+                rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
+                rect.sizeDelta=new Vector2(width,height);
+                rect.anchoredPosition=new Vector2(x,y);
+            }
+            void Label(RectTransform button)
+            {
+                var label=button.GetComponentInChildren<GameText>(true).rectTransform;
+                Box(label,button.rect.width*.92f,button.rect.height*.91f,0,0);
+            }
+            var title=R("title");var header=(RectTransform)title.parent;
+            float headerWidth=header.rect.width;
+            Box(title,headerWidth*.13f,74.51996f,headerWidth*-.383f,488.699951f);
+            Box(R("help"),headerWidth*.029f,58.3199463f,headerWidth*-.3615f,491.4f);
+            var status=R("status");float pageWidth=((RectTransform)status.parent).rect.width;
+            Box(status,pageWidth*.59f,59.4000244f,pageWidth*-.035f,-284.58f);
+
+            var settingsTitle=R("settingsTitle");var settings=(RectTransform)settingsTitle.parent;
+            float windowWidth=((RectTransform)settings.parent).rect.width;
+            Box(settings,windowWidth*.58f,691.199951f,0,0);
+            float settingsWidth=settings.rect.width;
+            Box(settingsTitle,settingsWidth*.8f,82.94403f,0,266.111969f);
+            Box((RectTransform)settings.GetChild(settingsTitle.GetSiblingIndex()+1),settingsWidth*.89f,11.0591431f,0,215.6544f);
+            Box(R("previewDescription"),settingsWidth*.5f,89.85599f,settingsWidth*-.17f,117.503983f);
+            var toggle=R("previewToggle");Box(toggle,settingsWidth*.27f,82.944f,settingsWidth*.275f,117.504f);Label(toggle);
+            var recovery=R("recovery");Box(recovery,settingsWidth*.58f,93.312f,0,-60.47998f);Label(recovery);
+            var settingsClose=R("settingsClose");Box(settingsClose,settingsWidth*.3f,89.85599f,0,-245.376f);Label(settingsClose);
+
+            var storageTitle=R("storageTitle");var storage=(RectTransform)storageTitle.parent;
+            Box(storage,((RectTransform)storage.parent).rect.width*.53f,918,0,0);
+            float storageWidth=storage.rect.width;
+            Box(storageTitle,storageWidth*.94f,100.062073f,0,386.019f);
+            var scroll=R("storageItems").GetComponentInParent<ScrollRect>(true);
+            Box((RectTransform)scroll.transform,storageWidth*.88f,646.272f,0,-15.606f);
+            var storageClose=R("storageClose");Box(storageClose,storageWidth*.265f,76.194f,storageWidth*-.0015f,-404.379f);Label(storageClose);
+
+            var resultTitle=R("resultTitle");float resultWidth=((RectTransform)resultTitle.parent).rect.width;
+            Box(resultTitle,resultWidth*.5f,89.63995f,resultWidth*-.229f,468.180023f);
+            Box((RectTransform)resultTitle.parent.GetChild(resultTitle.GetSiblingIndex()+1),resultWidth*.19f,68.03992f,resultWidth*-.384f,378.539978f);
+            var wish=(RectTransform)R("wishTitle").parent;
+            Box(wish,1696.464f,960.12f,((RectTransform)wish.parent).rect.width*-.0005f,24.2999763f);
+
+            var portrait=R("upPortrait");float posterWidth=((RectTransform)portrait.parent).rect.width;
+            Box(portrait,1701,1701,posterWidth*-.084f,-310.500031f);
+            var caption=(RectTransform)R("featuredHero").parent;
+            Box(caption,459,210,posterWidth*-.332f,-2.15997219f);
+            var artifact=R("artifactFrame");
+            Box(artifact,408.24f,645.839966f,((RectTransform)artifact.parent).rect.width*.482f,63.7200012f);
+
+            var skip=R("skip");float revealWidth=((RectTransform)skip.parent).rect.width;
+            Box(skip,revealWidth*.083f,84.23987f,revealWidth*.4485f,484.919983f);
+            Box(R("skipLabel"),skip.rect.width*.65f,84.23987f,skip.rect.width*-.175f,0);
+            Box((RectTransform)skip.GetChild(1),skip.rect.width*.2f,40.4351349f,skip.rect.width*.28f,0);
+            var art=R("revealArt");Box(art,revealWidth*.435f,885.6f,revealWidth*.2705f,27.0000267f);
+            Box(R("revealHero"),1673.78394f,1673.78394f,art.rect.width*.145f,-154.97998f);
+            var speaker=R("revealSpeaker");float speechWidth=((RectTransform)speaker.parent).rect.width;
+            Box(speaker,speechWidth*.7f,105.753586f,0,112.36319f);
+            var quote=R("revealQuote");Box(quote,speechWidth*.74f,161.9352f,0,-21.4811916f);
+            Box((RectTransform)quote.parent.GetChild(quote.GetSiblingIndex()+1),speechWidth*.02f,26.4383926f,0,-135.4968f);
         }
 
         public override void Validate()

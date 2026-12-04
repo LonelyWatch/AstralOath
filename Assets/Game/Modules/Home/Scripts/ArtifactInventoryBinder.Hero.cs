@@ -279,7 +279,7 @@ namespace AstralOath.Client.Home
         private void ResetPainting()
         {
             var image=HeroControl<Image>("paintingImage").rectTransform;
-            gestures ??= new ArtifactPaintingGestures(image);
+            gestures ??= new ArtifactPaintingGestures(image,()=>HeroOwnLayout.PaintingOrigin(image));
             gestures.Reset();
             image.localEulerAngles=new Vector3(0,0,rotated ? 90 : 0);
         }

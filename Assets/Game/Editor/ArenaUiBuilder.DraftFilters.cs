@@ -26,6 +26,7 @@ namespace AstralOath.Editor
         private static BindingMap NestedRosterFilter(RectTransform parent, bool formation, bool inlineAbility=false)
         {
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(RosterFilterPath)) Save(BuildRosterFilterPrefab(), RosterFilterPath);
+            EnsureRosterSortSource();
             var instance=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(RosterFilterPath),parent);
             var map=instance.GetComponent<BindingMap>();
             if (formation)
@@ -59,6 +60,9 @@ namespace AstralOath.Editor
                 foreach(var item in new Object[]{abilities,abilities.transform,map.Require<Image>("abilityPlate"),map.Require<GameButton>("showAbility").gameObject})
                     PrefabUtility.RecordPrefabInstancePropertyModifications(item);
             }
+            var panelLayout=ConfigureRosterPanel(map,RosterPanelLayout.PanelProfile.Default);
+            panelLayout.SetFormation(formation);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(panelLayout);
             instance.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
             return map;
@@ -233,6 +237,7 @@ namespace AstralOath.Editor
             controls.Add(("sets",sets.gameObject));
             sets.gameObject.SetActive(false);
             Bind(overlay, controls.ToArray());
+            ConfigureRosterPanel(overlay.GetComponent<BindingMap>(),RosterPanelLayout.PanelProfile.Default);
             return overlay.gameObject;
 
             void DisabledToggle(string key,string name,string label,float x,float y,float width)
@@ -251,10 +256,10 @@ namespace AstralOath.Editor
                 PlaceFilterHeading(heading,shade,9);
                 var row = Area(area, "Options", 0, .435f, 1, .54f);
                 const float cell = .135f, gap = .009f;
-                BuildFilterChoice(row, "all", labels["arena.filter.all"], null, 0, 0, cell, 1);
+                BuildRosterTraitChoice(row, "all", labels["arena.filter.all"], null, 0, 0, cell, 1, key=="rarity");
                 for (int i = 0; i < options.Length; i++)
-                    BuildFilterChoice(row, options[i], icons == null ? options[i] : null,
-                        icons == null ? FilterSprite("FilterWhiteStar") : FilterSprite(icons[i]), (i + 1) * (cell + gap), 0, cell, 1);
+                    BuildRosterTraitChoice(row, options[i], icons == null ? options[i] : null,
+                        icons == null ? FilterSprite("FilterWhiteStar") : FilterSprite(icons[i]), (i + 1) * (cell + gap), 0, cell, 1, key=="rarity");
                 Bind(area, ("options", row));
                 controls.Add((key, area.GetComponent<BindingMap>()));
             }
@@ -286,6 +291,7 @@ namespace AstralOath.Editor
                 var down=Picture(row, "Descending", Art("cm_btn_sorting_down"), .69f, .14f, .25f, .72f, true);
                 up.enabled=down.enabled=false;
                 controls.Add((prefix + "_up",up));controls.Add((prefix + "_down",down));
+                PlaceRosterSortRow(row,key);
                 return button;
             }
         }

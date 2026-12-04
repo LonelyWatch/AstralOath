@@ -42,6 +42,10 @@ namespace AstralOath.Client.Mail
             title.enabled=frame<24;
             if(frame<24)title.uvRect=new Rect((frame%4)/4f,1-(frame/4+1)/6f,1f/4,1f/6);
             bool alive=false;
+            // Convert the source emitter point into the offset from a center anchor.
+            // Only the origin follows the actual safe-area rect; source motion stays in design units.
+            var parentRect=particles.rect;
+            Vector2 emitterOrigin=parentRect.min+Vector2.Scale(parentRect.size,new Vector2(.5f,.767f))-parentRect.center;
             foreach(var entry in entries)
             {
                 if(entry==null)continue;
@@ -50,7 +54,7 @@ namespace AstralOath.Client.Mail
                 var rect=entry.image.rectTransform;float radius=Mathf.Lerp(entry.radius0,entry.radius1,portion);
                 Vector2 direction=new Vector2(Mathf.Cos(entry.angle),Mathf.Sin(entry.angle));
                 Vector2 displacement=entry.source[2]==1?direction*radius:direction*(entry.speed*age)+new Vector2(entry.source[17],entry.source[18])*(.5f*age*age);
-                rect.anchoredPosition=(entry.origin+displacement)*.6f;
+                rect.anchoredPosition=emitterOrigin+(entry.origin+displacement)*.6f;
                 rect.sizeDelta=Vector2.one*Mathf.Lerp(entry.size0,entry.size1,portion)*.12f;
                 rect.localRotation=Quaternion.Euler(0,0,entry.rotation);
                 float alpha=portion<.04362416f?portion/.04362416f:portion>.9830508f?(1-portion)/(1-.9830508f):1;

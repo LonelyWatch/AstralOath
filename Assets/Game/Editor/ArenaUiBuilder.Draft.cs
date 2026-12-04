@@ -5,6 +5,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Common;
 using TMPro;
@@ -206,7 +209,150 @@ namespace AstralOath.Editor
             Add("status", Text(root, "Draft status", null, 25, .208f, .939f, .49f, .050f,
                 new Color32(255, 172, 118, 255), TextAlignmentOptions.Center));
             Bind(outer, refs.ToArray());
+            ApplyDraftStaticAnchors(outer.gameObject);
+            DraftNativeAuthor.ConfigureNew(outer.GetComponent<BindingMap>());
+            CoreButtonAuthor.ConfigureDraft(outer.GetComponent<BindingMap>());
             return outer.gameObject;
+        }
+
+        // Closed authoring roles, not an artifact/ID list. Unknown roles or a partial migration stop.
+        private static List<(RectTransform Rect, Vector2 Position, Vector2 Size)> DraftStaticAnchorPlan(GameObject outer)
+        {
+            var map=outer.GetComponent<BindingMap>();
+            var layout=map.Require<RectTransform>("layout");
+            if(layout.parent!=outer.transform||layout.rect.size!=new Vector2(1920,1080)||layout.anchorMin!=Vector2.one*.5f||layout.anchorMax!=Vector2.one*.5f)
+                throw new InvalidOperationException("Draft requires its explicit fixed1920x1080 native layout.");
+            var stage=layout.Find(global::AstralOath.Client.Core.NodeLabel.Path("Draft stage")) as RectTransform;
+            if(!stage)throw new InvalidOperationException("DraftStage role is missing.");
+            var own=stage.GetComponentsInChildren<RectTransform>(true).Where(rect=>
+            {
+                var source=PrefabUtility.GetCorrespondingObjectFromOriginalSource(rect);
+                return !source||global::UnityEditor.AssetDatabase.GetAssetPath(source)==DraftPrefabPath;
+            }).ToArray();
+            RequireDraftAnchorRoles(own,stage,377,"f6aa0d2acf3fae7292db65b0ef06a1c128c9f7dcd5971ae2fc6e764b52b64947");
+
+            var excluded=new HashSet<Transform>();
+            foreach(string key in new[]{"hint","actionLabel","timer","preTimer","blueGuide","redGuide",
+                "timerTens","timerUnits","timerSingle","preTimerTens","preTimerUnits","preTimerSingle"})
+            {
+                Object target=map.Require<Object>(key);
+                excluded.Add(target is GameObject go?go.transform:((Component)target).transform);
+            }
+            foreach(string side in new[]{"blue","red"})
+                for(int index=0;index<5;index++)
+                    excluded.Add(map.Require<BindingMap>(side+index).Require<Image>("portrait").transform);
+            foreach(var button in stage.GetComponentsInChildren<GameButton>(true))
+            {
+                var content=new SerializedObject(button).FindProperty("pressedContent");
+                if(content==null)throw new InvalidOperationException("Draft button press layout schema changed.");
+                if(content.objectReferenceValue)excluded.Add((Transform)content.objectReferenceValue);
+            }
+            bool Driven(RectTransform rect)
+            {
+                for(Transform node=rect;node&&node!=stage.parent;node=node.parent)
+                {
+                    if(excluded.Contains(node)||node.GetComponent<LayoutGroup>()||node.GetComponent<ContentSizeFitter>()||
+                        node.GetComponent<AspectRatioFitter>()||node.GetComponent<ScrollRect>()||node.GetComponent<TMP_InputField>()||
+                        node.GetComponent<Scrollbar>()||node.GetComponent<FocusedRosterScroll>()||node.GetComponent<Animator>()||
+                        node.GetComponent<Animation>()||node.GetComponent<AuthoredHeightLayout>()||node.GetComponent<PlayerAvatarLayout>())return true;
+                    var text=node.GetComponent<GameText>();
+                    if(text&&text.autoSizeTextContainer)return true;
+                }
+                return false;
+            }
+            var eligible=own.Where(rect=>!rect.GetComponent<RawImage>()&&!Driven(rect)).ToArray();
+            RequireDraftAnchorRoles(eligible,stage,339,"980b8c1465f4d33b303219545e1284e961c313bccda94c1f48cfb6eba0107ad0");
+            foreach(var rect in eligible)
+                foreach(var component in rect.GetComponents<Component>())
+                    if(!(component is RectTransform||component is CanvasRenderer||component is BindingMap||component is GameButton||
+                        component is GameText||component is Image||component is Mask||component is RectMask2D||component is CanvasGroup||component is LayoutElement))
+                        throw new InvalidOperationException("Unknown component on a static Draft role: "+rect.name);
+            bool Standard(float value)=>Mathf.Abs(value)<=.00001f||Mathf.Abs(value-.5f)<=.00001f||Mathf.Abs(value-1f)<=.00001f;
+            var pending=eligible.Where(rect=>!Standard(rect.anchorMin.x)||!Standard(rect.anchorMin.y)||!Standard(rect.anchorMax.x)||!Standard(rect.anchorMax.y)).ToArray();
+            var plan=new List<(RectTransform Rect,Vector2 Position,Vector2 Size)>();
+            if(pending.Length==0)return plan;
+            RequireDraftAnchorRoles(pending,stage,262,"cd3105c4c4ca883a48f076568faae3b16832985e4c9a1a8b1b89f05fbbaf0623");
+            foreach(var rect in pending)
+            {
+                var parent=rect.parent as RectTransform;
+                if(!parent||parent.rect.width<=0||parent.rect.height<=0)
+                    throw new InvalidOperationException("Static Draft role has no resolved fixed parent: "+rect.name);
+                // Four real Canvas ratios proved these parent dimensions invariant. Preserve the pivot and local quad.
+                var reference=rect.anchorMin+Vector2.Scale(rect.anchorMax-rect.anchorMin,rect.pivot);
+                var position=rect.anchoredPosition+Vector2.Scale(reference-Vector2.one*.5f,parent.rect.size);
+                plan.Add((rect,position,rect.rect.size));
+            }
+            return plan;
+        }
+
+        private static void RequireDraftAnchorRoles(RectTransform[] rects,RectTransform stage,int count,string expected)
+        {
+            string Role(RectTransform rect)
+            {
+                if(rect==stage)return ".";
+                var names=new Stack<string>();
+                for(Transform node=rect;node!=stage;node=node.parent)
+                {
+                    if(!node)throw new InvalidOperationException("Draft role escaped DraftStage.");
+                    names.Push(node.name);
+                }
+                return "/"+string.Join("/",names);
+            }
+            string text=string.Join("\n",rects.Select(Role).OrderBy(role=>role,StringComparer.Ordinal));
+            using var hash=SHA256.Create();
+            string actual=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-",string.Empty).ToLowerInvariant();
+            if(rects.Length!=count||actual!=expected)
+                throw new InvalidOperationException("Draft static role set changed; review its runtime and layout ownership before migrating.");
+        }
+
+        private static void ApplyDraftStaticAnchors(GameObject outer)
+        {
+            foreach(var item in DraftStaticAnchorPlan(outer))
+            {
+                item.Rect.anchorMin=item.Rect.anchorMax=Vector2.one*.5f;
+                item.Rect.sizeDelta=item.Size;
+                item.Rect.anchoredPosition=item.Position;
+            }
+        }
+
+        public static void MigrateDraftAnchors()
+        {
+            var plan=DraftStaticAnchorPlan(Load<GameObject>(DraftPrefabPath));
+            if(plan.Count==0)return;
+            var edits=new Dictionary<string,Vector2[]>();
+            foreach(var item in plan)
+            {
+                if(!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item.Rect,out string _,out long id))
+                    throw new InvalidOperationException("Draft static Rect has no persistent identity.");
+                edits.Add(id.ToString(CultureInfo.InvariantCulture),new[]{item.Position,item.Size});
+            }
+            var bytes=global::System.IO.File.ReadAllBytes(DraftPrefabPath);
+            string merged=MergeDraftAnchorText(Encoding.UTF8.GetString(bytes),edits);
+            global::System.IO.File.WriteAllBytes(DraftPrefabPath,Encoding.UTF8.GetBytes(merged));
+            AssetDatabase.ImportAsset(DraftPrefabPath,ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static string MergeDraftAnchorText(string text,Dictionary<string,Vector2[]> edits)
+        {
+            if(edits.Count!=262)throw new InvalidOperationException("Draft migration requires exactly262 declared static roles.");
+            int count=0;
+            const string fields=@"(?m)^  m_(?<field>AnchorMin|AnchorMax|AnchoredPosition|SizeDelta): \{x: [-+\d.eE]+, y: [-+\d.eE]+\}";
+            string result=Regex.Replace(text,@"(?ms)^--- !u!224 &(-?\d+)\r?\n.*?(?=^--- |\z)",doc=>
+            {
+                if(!edits.TryGetValue(doc.Groups[1].Value,out var edit))return doc.Value;
+                var matches=Regex.Matches(doc.Value,fields).Cast<Match>().ToArray();
+                if(matches.Length!=4||matches.Select(field=>field.Groups["field"].Value).Distinct().Count()!=4)
+                    throw new InvalidOperationException("Draft static Rect layout schema changed.");
+                count++;
+                return Regex.Replace(doc.Value,fields,field=>
+                {
+                    string name=field.Groups["field"].Value;
+                    Vector2 value=name=="AnchoredPosition"?edit[0]:name=="SizeDelta"?edit[1]:Vector2.one*.5f;
+                    return "  m_"+name+": {x: "+value.x.ToString("R",CultureInfo.InvariantCulture)+", y: "+value.y.ToString("R",CultureInfo.InvariantCulture)+"}";
+                });
+            });
+            if(count!=edits.Count)throw new InvalidOperationException("Draft static Rect identities changed.");
+            return result;
         }
 
         private static BindingMap DraftCard(RectTransform root, Sprite background, Sprite filled, bool reverse, bool horizontal, bool miniature, Sprite outline = null, bool prebanCard = false)

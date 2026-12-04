@@ -46,16 +46,14 @@ namespace AstralOath.Editor
         {
             const float frameSize = 126 * .70f * .85f;
             const float faceSize = 112 * .69f * .85f;
-            const float inset = (1 - faceSize / frameSize) * .5f;
-            const float shift = .85f / frameSize;
             var avatar = Avatar(stage, name, (x - frameSize / 2) / DraftStageWidth,
                 (66 - frameSize / 2) / DraftStageHeight, frameSize / DraftStageWidth, frameSize / DraftStageHeight);
-            var frame = avatar.Require<Image>("frame").rectTransform;
-            Place(frame, shift, shift, 1, 1);
-            var clip = (RectTransform)avatar.Require<Image>("portrait").transform.parent;
-            Place(clip, inset, inset, 1 - 2 * inset, 1 - 2 * inset);
-            var plate = (RectTransform)avatar.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Plate"));
-            Place(plate, inset, inset, 1 - 2 * inset, 1 - 2 * inset);
+            var layout = avatar.GetComponent<PlayerAvatarLayout>();
+            layout.SetFrame(Vector2.one * 126, new Vector2(.85f / frameSize * 126, -.85f / frameSize * 126));
+            layout.SetFaceSizes(faceSize / frameSize * 126, faceSize / frameSize * 126);
+            UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(layout);
+            AvatarPlaceAuthor.CenterFixed((RectTransform)avatar.transform);
+            UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(avatar.transform);
             return avatar;
         }
 

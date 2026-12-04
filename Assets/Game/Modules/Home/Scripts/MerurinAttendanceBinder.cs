@@ -29,6 +29,8 @@ namespace AstralOath.Client.Home
             var portrait=new HeroRosterPortrait(map.Require<RawImage>("portrait"),1024,true,positionOffset:800,framing:.98f);
             scope.Add(portrait.Dispose);
             if(!portrait.Show(art.courier)) throw new InvalidDataException("Missing attendance courier.");
+            Canvas.willRenderCanvases+=view.FitCalendarLayout;
+            scope.Add(()=>Canvas.willRenderCanvases-=view.FitCalendarLayout);
             Canvas.willRenderCanvases+=portrait.Tick;
             scope.Add(()=>Canvas.willRenderCanvases-=portrait.Tick);
             map.Require<GameText>("streak").text=string.Format(locale.Resolve("attendance.streak"),data.consecutiveDays);
@@ -55,6 +57,7 @@ namespace AstralOath.Client.Home
             }
             Listen(map.Require<GameButton>("confirm"),()=>close());
             view.Show();
+            view.FitCalendarLayout();
             BeginAudio(map.Require<AudioSource>("audio"),art,scope,newlyClaimed,new System.Random().Next(),locale.VoiceLocale);
             if (newlyClaimed && claimedItem)
                 effect.Play(claimedItem,map.Require<BindingMap>("day"+data.claimedDays).Require<GameObject>("stamp"));

@@ -26,6 +26,7 @@ namespace AstralOath.Client.FoundationDemo
         internal GameObject MailCompose => Bindings.Require<GameObject>("mailCompose");
         internal GameObject MailPreview => Bindings.Require<GameObject>("mailPreview");
         internal ScrollRect MailList(string key) => Bindings.Require<ScrollRect>(key);
+        internal void RequestLayout() => Root.GetComponent<GmPanelLayout>()?.RequestLayout();
 
         public override void Validate()
         {

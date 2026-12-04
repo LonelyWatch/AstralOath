@@ -1,6 +1,66 @@
 # Common UI
 
+## 固定文字与响应按钮锚点续修
+
+2026-12-04 已采用响应按钮53个展开引用及文字/价格17个展开引用。已有按钮、Directory、Tower和Growth布局持有各自尺寸变化后的重排，默认Check/GreenCost文字保留实际父宽和左右边距，局部价格继续由原页面持有；没有新增控件容器或替换GUID。实际Common508个owner、4064状态及16968矩形最大角点差0.000732像素，Directory原生181行、筛选/密码与滚动验证通过。源预制与嵌套覆盖按逐字节范围审计后采用，内部结果在`.artifacts/anchor-review/Caption17Core4V4`；本轮不另写截图报告。
+
+`ShopItemLayout`候选在既有商品根集中管理十个矩形，按实际root/羽边/按钮父尺寸排列；原native Grid、目录/购买active状态和价格文本写者保持。价格使用既有禁用HLG的显式区域，不创建wrapper或轮询；实际After由协调者统一验证。
+
+`RecordsLayout`候选在既有页面根和消息行模板上分别管理18及9个矩形，按实际父矩形响应；原生列表继续拥有真实行162高，隐藏模板可随content为零或更高，不冻结为实例尺寸。Common不引用业务；实际After由协调者统一验证。
+
+`RoomChatLayout`候选只在既有页面与两种消息模板上管理响应式聊天列、固定纵向内件和底部Composer；不引用业务、不轮询、不改原生VLG或缓存消息高度，键盘writer的现有底部抬升保持。实际四比例Before已冻结，After由协调者统一验证。
+
+## Roster 外槽39已采用
+
+`RosterPanelLayout`仅接管共享筛选面板的39个现有外槽：trait组/标题/Options/19按钮及八个排序外槽。按真实父宽高与Default、Promotion、Awakening三种列/行语义布置，隐藏slot保留；不统一缩放、不添加wrapper、不保存逐节点min/max表，原pivot和已验Trait/Set/Sort内件保持。控件仍由BindingMap与原Binder引用；Common不引用Arena/Home业务。已先真实RED再生成、Play2/2通过并由Root采用两资产；24 owner/244状态的105静态角色加root/parent共26108个quad，最大角点轴差0.000570px，其它旧字节/GUID/meta精确保留。证据入口为`.artifacts/filter-panel-anchor-check`，唯一Before SHA为`1100900eb186711755db52a35f5618e27cb9a3ce2aa93fb278d571b863497a2e`；自然淡入后的资格记录不代替原版像素、Native或实页输入验收。
+
+Roster续批53（8能力外行及45 Main角色）已先真实RED再生成、After2/2通过并由Root采用；原39保留，新增标准文字拉伸与边缘归属，13边界另列。对原Before与自然Before独立核53928个quad，最大轴/角点差0.000570px；源仅53四vector、Home仅两实例清理61条覆盖，其余字节/GUID/meta精确保留，未扩为视听或Native验收。
+
+Roster最后14个源角色（13响应边界及能力CP图标）已严格采用Clean候选，移除82个有效非标准节点；面板使用标准全拉伸与实际父边距，局部`CaptionIconLayout`管理实际文字尾端。独立Edge2实际2/2通过，六入口含resize/scroll共7682个quad最大几何差0.000440109px、CP误差0；原92角色字节、UID/Map/meta保留。Editor退出仍会重排三资产，字节闭包未通过，Rejected缓存未采用；不据此宣称Native或完整实页验收。精确候选及边界见`.artifacts/filter-panel-anchor-check/Edge/CleanV2.json`。
+
+## PlayerAvatar 内件锚点已采用
+
+PlayerAvatar 本批仅迁移 280 个继承内件和 4 个额外样式内件，63 个外层根继续待审。源在原 GUID、28 个旧对象/组件 ID 和平面 BindingMap 内新增 AvatarArtwork；AuthoredHeightLayout 统一按真实高度缩放，PlayerAvatarLayout 用真实宽高比调整局部 X 边界，保留 Image.preserveAspect、原遮罩、图形字段与点击穿透。非方形佩戴者、Directory 动态行及隐藏后改尺寸不以方形或父尺寸零推算。
+
+只运行 CommonUiPrefabs.GeneratePlayerAvatar，再运行 ArenaUiBuilder.RefreshPlayerAvatarOverrides；后者读取执行时当前三个消费者，只刷新 Draft 双头像、Home 外框与 GrowthBag 头像的 8 个 Rect 和显式参考样式，不重建页面或覆盖其它独立迁移。Run02 先实际 RED（Edit 1 过 4 败、Play 1 过 2 败；Render 输出 30 Before 后末尾合同失败），再窄生成 exit0+0、Edit5/5 和 Play3/3、0 skip；30 对图和四组样式原像素裁片均已实际看完。27 对 RGB 完全相同，最大均差 0.00011471994063105847、最大通道差 4/255、最多312像素变化；四组样式120个ROI差0，110条真实父层测量差0、没有零轴。Root 已经全SHA和12旧基线门严格采用四个prefab，原meta未复制；Main VerifyAdopted严格通过。PlayerAvatar 的采用SHA为 `16c85cac42c43c2b42a053105f6d420c039e80ae0a2a92e7e85abeb766d18c48`，其余三份准确SHA及范围见[Run02采用报告](../../../.artifacts/player-avatar-anchor-review/Run02/CandidateReview.md)和[回执](../../../.artifacts/player-avatar-anchor-review/Run02/Adoption.json)。
+
+正式PostPlayer重扫为16158有效节点/6654保存Rect/5795非标准候选、unresolved0；较PostStat6079移除284、0新增非标准候选。严格保护28旧身份和70有效实例的外层合同；新增AvatarArtwork增加70有效节点，不能称全集身份不变。63外层根仍待审；诊断板未覆盖完整实页，部分保存源仍仅蓝底，不代表真实业务头像已全部可见。原版同状态缺口、实页焦点/按压/滚动、Native、音效与新包分发仍未完成。
+
+## 通用头像固定内件续验
+
+HeroAvatar在原GUID内新增中心126×126的AvatarArtwork，复用AuthoredHeightLayout；脸、职业、星轨与嵌套等级使用明确设计单位。ShowStars按本地边界只更新anchoredPosition，零星级复用时重置。原56个ID、BindingMap和图形组件保留；窄GenerateHeroAvatar不重建等级、字体或消费者。实际Edit15/15、Play5/5、0跳过，28对图片逐张核验，21对完全相同、7对只有极微GPU舍入差，图形角点最大0.0002517px。完整实页与Player、原版星环残差仍单列；另一份PlayerAvatar及药品外槽未因此视作完成。证据见`.artifacts/anchor-review/Avatar/Ready.json`与[全量对照](../../../.artifacts/anchor-review/report.html)。
+
+## UI 锚点续修
+
+固定内容默认中心锚点与明确设计单位，边缘/背景/视口按归属使用标准锚点，见根AGENTS与通用规范。TopBarToken的Plus已同步SharedHeader生成入口和原GUID预制，使用实际Icon布局尺寸；四比例前后矩形和像素通过（各1项Edit/Play、0跳过），像素均差0。证据和全项目未完批次见[续修记录](../../../Docs/Delivery/UiAnchorReview.md)。夹具通过不代替69处引用的实页交互/Player；角色卡实际父容器、运行时重写和尾行回滚已纳入下一段对应测试。
+
+第二批共享HeroRosterCard保留361×112设计根，固定图标、姓名和位图数字使用中心锚与原设计位置/尺寸；底图、裁切与暗层标准填满固定卡槽。FitPortrait仅改头像宽度并保留右缘，战力后的属性/星星与队伍标记只改固定位置，不重写比例锚。独立生成入口为`ArenaUiBuilder.GenerateHeroRosterCard`，不生成编队、主页或全Battle目录，已有预制GUID保留。Root先实际RED后窄生成，卡Edit2项、Focused/Grid各1项通过，追加影尾合同再先红后绿；Main预制与测试镜像逐字节一致。Focused四比例PNG相同，最大四角浮差约0.000244px；完整实页与Player仍单列未验。来源、实际参数、截图/JSON和全量剩余见`.artifacts/anchor-review/report.html`。
+
+第三批`NotificationBadge`只将66×45作者组内默认Enhancement文字改为中心固定60.06×40.5，保留位图font/material、字号、字距和reverse排序。`ArenaUiBuilder.GenerateNotificationBadge`只读取现有数字字体，依次保存同GUID角标，再窄刷新ChatEntry的`unreadBadge`和ArenaRoom的`channelUnreadBadge`文字零sizeDelta覆盖；20处未读变体继续合法填满固定组66×45并保持原offset/font，不继承增强文字的新固定尺寸。原完整装备生成仍共用这一角标入口，真实`NotificationBadgeBinder.Set`的右缘固定布局不变。`GenerateHeaderBackButton`单独生成同GUID返回控件：根99×99中心固定，NativeBack面图375×99、中心偏移(138,0)，只根接收raycast，保留原SpriteSwap、焦点/按压及Back反馈声；它不重建已验证的TopBarToken。两个入口合计只预期改四个预制，EquipmentSlot、Token及字体资产不在窄生成写入范围。
+
+本批已先实际RED再由Root窄生成/GREEN，精确Edit6/6、Play3/3、0跳过，四个同GUID资产严格核仅几何变化后已采用Main。本代理逐张实际打开20张After；四比例前后20对PNG的SHA相同、208个glyph quad角点与RGB差0，23份Before未改，两源未读覆盖正确；全量快照实际减少95+19=114。证据与源SHA清单位于`.artifacts/anchor-review/BadgeBack/Ready.json`，逐项自检在VisualReview.md。默认几何诊断图人工显示+0且后绘制plate遮部分字，真实Binder在0级隐藏文字，独立真实+9/+15/dot/隐藏合同作为增强画面依据；完整Home/Summon/装备/聊天入口、音效试听、OS输入、Player及新包仍未验收，全项目仍余7151候选，不称全量完成。
+
+共享HeroRosterFilter的套装行内件续批已先取得Edit4项几何RED及完整SetRed6 Play1项RED，四比例六owner共24组测量、可达Source/Tower/Home三态36张非空图片和SHA均核对。`ArenaUiBuilder.GenerateSetAnchors`只迁移既存源预制20项×4件的80个Rect，后续生成复用同一helper；三个图形以左边缘锚和固定设计尺寸/左距表达，文字标准stretch并保留固定左右margin。双列弹性宽、72行高、10列间距与滚动/真实选择、禁用、重置及开关回调保持，全部实例继续引用原GUID。Root窄生成exit0、Edit20/20（Set4+Effects8+Gate8）和Set Play1/1已实际通过0skip；24owner外尺寸差0，36帧已逐图核对，六张Home/Tower2464参考PNG的SHA相同/RGB差0，其它宽度按合同纠正比例拉伸。候选严格审计只有原80个Rect的五类布局字段允许变化，其它组件全文相同；Root已实际看图并严格采用到Main F669…，meta/GUID保持，CheckSets after再次通过。原混合Play的独立Effects Before环境错误保留，补正确env后该类1/1通过（BeforeMainRun同run另StatCapture1过），不当产品失败。剩余来源继续按真实容器审计，精确回执和未完边界见`.artifacts/filter-anchor-review/SetReady.json`，全Filter和完整页面/Native尚未完成。
+
+Set Before曾有空Canvas和无关宿主弹层遮挡，原回执分别保留BlankBefore/OccludedBefore；最终采集只临时隐藏并恢复filter外Graphic，不更改真实父容器和回调。AllSymbol使用原IconMenuAll白底图，原片99.872可见；SetAll在viewport外，Bottom首行被viewport裁切。两者均为原有状态，来源核验后未认定缺陷，不强修图块或添加未确认的吸附；仅速度/暴击可用是当前支持范围，不宣称与原版全量能力相同。Draft/两药水不可达套装窗只作标明的布局探针。觉醒药水实际首排序组已有真实Binder2/2 GREEN，不添加sort_stars_on假alias。正式PostSet已确认80×6共480移除且0新增、Filter剩195来源/1168候选；该快照尚未含下一35来源/210引用，续批实际GREEN与未采用状态见下一段。完整页面/Native和分发另验。
+
+HeroRosterFilter类别内件35来源/210有效引用已先取得6Edit和1Play有效RED，再由Root窄生成exit0、实际Edit26/26（Trait6+Anchor8+Size8+Set4）及Play7/7（Trait1+RosterFilter4+Potion2）、0skip。六owner四比例24组/840件/48After已逐SHA和画面核对：四张Home/Tower2464参考PNG相同/RGB差0，父层/group/options/slot尺寸最大差0，active/text/sprite与药水可达性保持；其它比例按固定图形合同有实际变化。Roster专用wrapper只固定16图标和5数字、14个All/空标签标准fill，19响应槽和三组父层不冻宽；共用BuildFilterChoice/WornBag及旧Gate/Effects/Set保持。候选56fe…严格只有原35Rect五类布局字段变化，meta/GUID与其它组件保持；Root测试镜像Hero含Refs06f9，其实际24父层合同守住，采用脚本只提议唯一Filter预制。Main仍F669、Root看图/严格采用及210消失重扫待执行；证据和差异见`.artifacts/filter-anchor-review/TraitReady.json`。
+
+## 业务禁用按钮暗态核对（2026-12-03）
+
+业务将 `GameButton.interactable` 设为 false 时，应让其拥有的整颗按钮底图、文字、费用和图标一起变暗，`Transition.None` 也适用，恢复时保留每个图形原有颜色与透明度。父级 `CanvasGroup` 暂时关闭输入或弹窗淡入不属于资源不足/业务不可用，不应另加整组禁用暗色；独立子 Selectable 各自拥有反馈。大弹板关闭面沿用 `KeepBrightnessOnPress`，不因本项恢复整板按压暗化。
+
+原片依据为既有 P2 的 `p2-0720-0728.mp4`：本轮实际查看确认前和确认后原帧，终禁「完成选择」亮态转为「等待中」连底/字一起暗。截帧、来源时间标注、已知版本/倍速缺口和红绿状态保存于 `.artifacts/button-disabled-review/Report.md`；不能用项目截图冒充原片。新增 `ButtonDisabledTests` 与 `ButtonDisableLife` 覆盖三个 Transition、原作者颜色恢复、CanvasGroup、按压转禁用、异步 busy/取消/重绑和池化。协调者实际 Edit RED 4/4 失败后已实施：不覆盖 Graphic.color，普通图形以独立 renderer 缓存按 RGB×0.5 压暗，alpha 保留；ColorTint 底图保留作者 disabled RGB 但修正默认 alpha 衰减，有专用 disabled Sprite 时保留原图。状态切换先清旧反馈，隐藏时释放，重开按自身业务属性重建。Play RED/GREEN、原页面与 Player 均由协调者继续统一运行，不以源码实现称已验收。
+
+原始 Play RED 已自行读取联合 XML，ButtonDisableLife 精确6项为1过5败、0跳过，大弹板按压保护已过；不能把联合26项中的其它模块结果并入本控件。补查 TMP 3.0.7 源码发现 fallback/图集子网格可晚于首次禁用生成，第7项用真实 `TMP_SubMeshUI.AddSubTextObject` 得到有效 RED：R 应低于.612而实为.68，1失败0跳过。收到后才加入仅自身业务禁用期间的 Canvas.willRenderCanvases 回调，遍历不分配临时集合，原有 Graphic 不重写，仅缓存新增 owned Graphic 并暗一次；隐藏/销毁解绑并恢复。最终11项 GREEN、真实页面与 Native 仍待协调者，不能以当前源码或旧回执称已通过。具体来源和过滤器见上述报告。
+
 `RewardNotice`/`RewardNoticeBinder` 位于HotUI，只接收调用者传入的显示文案、头像、物品数组、数值字符串与可选原SFX；不引用Mail/FoundationDemo，不领取或发放奖励。它复用原 `friend_calculate` 的alpha横板、共用HeroAvatar星级/等级、UGUI物品模板和 `UIPanelBase` 淡变；181.4秒小物品pop仍用ItemTooltip。`ScopedUiAudio.For(scope)` 共用OneShots并将父token取消切回Unity上下文淡退，范围未显式Dispose也不会留下尾音。原21.520帧、源cap、工具和当前待Unity/Player验收边界见 [工具来源](../../../Tools/Attendance/README.md)；不把原片+11展示成项目已实现友情点结算。
+
+`Presentation.BlurBackground`默认false；显式开启才由普通HotUI `NoticeBackdrop`借现有BindingMap协程，在帧末捕获一次实际下层（含Overlay顶栏），以独立临时RT/材料作横纵三角RGBA核，再恢复默认UI材质显示快照。新调用者await `OpenAsync`；旧`Open`包装观察异常。准备时透明组及子组禁止越过父淡变，保持透明点击面阻挡下层；内容/声音在准备结束后才进入原UIPanelBase淡入，关闭先完成淡出再随opening释放。父取消立即隐藏、停协程、归还RT与材料；3秒失败降级到原横板并记录warning，尺寸改变清掉旧快照，均不能算模糊视觉通过。
+
+`FriendBackdrop.mat`的range6（以720高计）/sample5来自原21.520帧的项目拟合起点，并非已取得的原runtime uniform；`NoticeBlur.shader`保留原方向核vec4，在线性项目以texel中心还原gamma再双线性采样/累积，避免先线性过滤后转换的偏差。`MailBackdrop.mat`独立range0，不接入现有Mail领奖链；其它modal没有自动开启blur。每次2464×1200的3个ARGB32 RT约33.84MiB，完成后只留1个约11.28MiB，是计算值，GPU耗时/实际峰值/颜色与方向仍待Root测量。
+
+本轮Root已实际留存Edit红4/4、Play红3fail/1skip；后者EOF捕获项因Editor batch不派发WaitForEndOfFrame而明确跳过，不是通过。新增`NoticeBackdropTests`、`NoticeBackdropLife`与回归`RewardNoticeTests`/`RewardNoticeLife`的绿灯、生成预制、原图/修前/修后、实际声音和新母包Native由Root统一执行。来源、准确过滤器与当前边界见[实施草案及记录](../../../.artifacts/entry-filter-review/RemainingAudit/BlurPlan.md)。源码存在不代表真实友情业务、已到账、Native或已分发。
 
 `RosterFilterControls`由主页、模拟战、竞技场及两灵药的同源筛选实例消费，继续只接受字符串、筛选数据和回调，不反向依赖业务类型或资源。能力排序使用独立子列表，套装多选提供 `AcceptSets`，原 `SelectedSet` 单选入口保留；`Matches` 可显式传当前等级上限，省略仍为60，主页按实例星级传入30/40/50/60。控件重开保留选择、独立Opening Scope移除监听，点板内不关闭；无对应DTO选项保持可见禁用。两灵药只以内联能力容器作实例布局覆盖，不复制预制。实际红绿与参考边界见[本轮筛选](../../../Docs/Plans/RosterFilter.md)。
 
@@ -133,7 +193,7 @@ FeatureNotice预制新增既有CanvasGroup，普通FoundationDemo Binder负责0.
 
 ### 弹板与长按提示
 
-热更程序集 `AstralOath.Client.UI` 中的 `UIPanelBase` 统一管理独立 View 与预制内部弹层的 CanvasGroup。按住整板时保留原色，普通按钮保留局部反馈。开窗期间复用父页的 `Panels`，同一节点的连续开关从当前 alpha 反向。`InspectionPanel` 继续使用原 `InfoPanel`、`SkillEffectPanel` 和 AOT 卡片排版，在热更层管理靠近图标的长按、松手退出与窗口取消。接入和作用域示例见[UI 通用规范](../../../Docs/Development/UiBinder.md#弹板的生命周期与按压)。
+热更程序集 `AstralOath.Client.UI` 中的 `UIPanelBase` 统一管理独立 View 与预制内部弹层的 CanvasGroup。按住整板时保留原色，普通按钮保留局部反馈。整页覆盖与大内板按输入面自身四角的实际几何判断，不用锚点跨度编码大小，也不计溢出的子图形；同矩形的固定中心与拉伸布局保持相同反馈。先实际RED 2过3败后修复，新5项与原生命周期4项（含已发刻印真预制）合批实际9/9、0跳过，核实整板不变暗和普通按钮保留按压反馈；未据此新增截图、音效或业务验收。开窗期间复用父页的 `Panels`，同一节点的连续开关从当前 alpha 反向。`InspectionPanel` 继续使用原 `InfoPanel`、`SkillEffectPanel` 和 AOT 卡片排版，在热更层管理靠近图标的长按、松手退出与窗口取消。接入和作用域示例见[UI 通用规范](../../../Docs/Development/UiBinder.md#弹板的生命周期与按压)。
 
 三枚技能共用 `HeroSkillButton`。它的强化角标嵌套 `NotificationBadge.prefab`（GUID `fc3dae0edbad437d8f6855644e86ec78`），沿用橙色底和位图数字。调用方用 `SetRank` 传入该角色当前技能阶数，默认与零阶时隐藏。
 
@@ -153,6 +213,58 @@ SourceOverlay现输出预乘能量，使用One/OneMinusSrcAlpha，Gamma分支同
 缩小开关使用所属预制提供的`compactOff`/`compactOn`两组原图状态，保留`compactCheck`旧绑定指向开启标志。Common在原点击与每次开窗时同步组active/标志enabled，不新增提交或异步业务；Home实际缩小、关窗重开和恢复由真实页面回归检查。CompactRed记录修前4条实际失败，源PNG/尺寸与源码检查不代替最终图验。
 最终CP排版用新字符串preferred width，ASCII冒号和图标末端+6的源组合关系不受窄toolbar父框钳制；原透明quad可outset，不覆盖冒号。FilterCaptionDiagnostic保留实际负间距，FinalFilterCaption 14:52实际Home完整用例1/1通过，七图及放大图均已实际看；普通scope、开关、其它排序合同未变。这里只是Editor界面/交互证据，不称Native签名包或声画全部通过。
 
-## 国际服缺失英雄首批十人接入
+### 装备属性行的锚点闭包调查
+
+EquipmentStatRow当前由HeroInventory28、SingleSlotEquipment18、EquipmentReview18共64个嵌套实例复用，源Label/Value两个具体GameText及Binding保持原身份。47行使用69/1/30可变宽列；管理当前8行、隐藏标题的预览8行、带主属性图标1行存在不同列策略，另17个实例附加图标须防止参与新文本HLayout。不能把所有行硬冻465或直接统一成默认两列。新调查/测试及实际红测范围见[属性行锚点闭包](../../../.artifacts/stat-row-anchor-review/Audit.md)：首次11项4过7败中仅1条为有效业务RED，另6条是Scene→页面→Common原源追踪不足的夹具错误，已修追原源、尚待协调者重跑。当前仅调查/夹具，无公共行产品迁移，不称全部入口或图形通过。
+补齐传递上下文：HeroInventory还嵌套SingleSlotEquipment/EquipmentReview各一次，所以三入口实际展开100个placement（Hero64、Single18、Review18），三宽测300条；64仍指唯一直接作者定义。新夹具计数与画廊分页已同步，不能仅按直接64漏掉36个传递出现；实际修正RED/Before仍待协调者回执。
+
+有效修前回执已补齐：Red2 Edit12项8通过4失败（本批11项7通过4失败，另既有cutin1通过），Play画廊1/1、15PNG已逐张查看。300条实测Current/Preview三宽均421.344、MainIcon412.8，其余Default随父宽255.805–668.059变化。源现按内置HLayout表达默认69/1/30和管理三种配置，保原重叠、隐藏标题、17个附加图标与具体组件身份；管理生成器同步复用配置。窄入口GenerateStatRowLayout仅编辑原Common源及三个原消费预制，不重建页面。当前源Ready，尚待协调者生成、GREEN、修后15图/矩形与持久身份审计；不能把修前画廊绿当迁移完成。准确范围/字段审计见同一[属性行锚点闭包](../../../.artifacts/stat-row-anchor-review/Audit.md)。
+
+### 装备属性行迁移已采用
+
+2026-12-03：上述属性行的“待生成/待GREEN”阶段已完成，Root实际审看三宽后严格采用EquipmentStatRow与HeroInventory两份实际变更，SingleSlotEquipment/EquipmentReview字节未变，0份meta复制；Main独立审计未知差异0、别名改号0。原11个源文档、Label/Value具体GameText/BindingMap、17图标及全部字体/样式保留，明确新增99个布局/空间文档。内置HLayout维持四种列策略；根LayoutElement只将flexibleHeight设0，保既有min/preferred，阻止内部填充向父VLayout申请余高；布局测量后恢复两个原序列化styleHash0。
+
+Green2曾在测试绿后发现40位置/宽的真实行高增长及两个hash变化，HeightRed两项实际失败后才修源。Green3实际Edit29/29（13属性行+16主引用）、Play1/1，0跳过；64唯一定义/100位置每宽/300实测最大误差0.000122，原0.003容差未放宽。15对图已逐张查看，12帧RGB完全0，余3帧合计97像素、最大RGB3；这不是整页/Native/声画或分发通过。失败、前后图、准确源码位置及采用回执见[属性行独立对照报告](../../../.artifacts/stat-row-anchor-review/Report.html)。
+
+2026-12-03 普通确认按钮新增CaptionLayout内部所有者：101处普通文字使用原生水平布局的两侧空间，27个cost/check及特例保持原几何；Root不增加LayoutElement，避免影响外层父布局。保留原Label与BindingMap/GUID。实际3宽度303项最大误差0.00014，采用18个实际变动预制；剔除Unity保存产生的142条非目标覆盖并保33旧文档原文，meta未改。Main重扫5471→5370；本轮免报告，只有内部几何JSON，不借此声明整页/分发通过。
+
+2026-12-03 通用装备卡新增EquipmentCardLayout语义布局所有者，保留全部原节点/字体/外框九宫格和方图、材料框配置；source默认、32方图、管理/Review/英雄已穿6槽/材料网格等47位置×5比例真实235项通过，6330组矩形/字形四角最大差0.00031px。Edit3/3、Play两入口与两字号精确回归共4/4；采用5个预制，meta不改。Main重扫5370→5026，其中源内件250、卡内头像/角标外框各47；不是新生效了无关控件。JSON前后数字的Single/Double假失败已保留，改为同Single精确相等而不放宽.003几何阈值。Caption生成器另在真实Unity重跑24资产+24meta字节幂等通过。
+
+签到日格已采用单个 AttendanceDayLayout 原生 LayoutGroup 集中五角色布局：实际 116 个实例记录、580 个内件矩形（含 root/parent 共 812 quad）通过，最大角点差 0.00015401948 像素，小于原 0.003；字号与 worldScale 精确保持，原 Root224、28 个外根、绑定与既有 ID 保留，0 份 meta 复制。该组仅几何布局验收，28 外根锚点另批处理。
+
+ShopLayout仅在既有ShopWindow根集中管理6个响应式矩形，另24个有真实固定父证明的内件由作者入口转换；不接管原商品Grid/Scroll或共享确认按钮的动态居中。四比例40态Before已录，当前为待实际After的布局候选，不据此验收交易、截图或Native。
+
+## 国际服缺失名单首批十人
 
 SourceKeys追加本批新资源的原身份映射，供Pascal物理文件名还原技能、图标与纹理源名。SourceKeys属于Resources内置数据，分发前须核查母包边界，Editor通过不表示已分发。见[接入记录](../../../Docs/Delivery/HeroReleaseBatch1.md)。
+
+2026-12-03：EquipmentCardLayout、ArtifactCardLayout、PlayerAvatarLayout在编辑器拒绝持久asset上的布局写入；三个真实canary先失败，修后12生命周期控制项（普通scene、LoadPrefabContents和实际PrefabStage）及Manage28两项共14全绿。原计算、player编译分支和meta不变。先前Unity额外重序列化为ac29的Hero候选未采用；纯28候选57ddb经导入/测试/退出原文稳定才采用。HomeStageLayout仅管主页4个图片根的中心/高度，人物宽度仍归原HeightControlsWidth。
+
+2026-12-03 通用奖励固定内件7处（展开11条）经实际2/2复测与严格原文核对采用，1352矩形最大角点差0.000032像素；原网格模板/实际clone分别核验，未新增运行时节点或组件。多比例几何核对只改变布局表达，未声称新的像素、音效或交付包验收。
+
+2026-12-04：共享装备卡的对称 Fill 改为直接计算 sizeDelta=upper-lower 与 anchoredPosition=(lower+upper)*0.5，保原拉伸锚点、居中 pivot 和布局含义；三处实际调用均为对称边距。修前5项实际全失败：保存源选框、129普通框、147方图图标、142材料选框均出现非零浮点残差，独立de6消费者导入/重载也不保持原文。只读trace的30次调用均已被持久asset保护挡住，未据此扩写无效guard。共享源仅SelectionOutline中心两float的0候选，既有新建/重生成Configure调用继续使用同一个稳定Fill。当前源码已改，源窄生成、5项及12生命周期复测、精确de6导入/退出稳定性待Root验证；旧含52条新增覆盖的00669候选仍未采用。原失败及调用证据保留于 .artifacts/bag-page-anchor/SerializationDrift。
+
+2026-12-03 锚点续改：新增 BannerTextLayout 由原提示横幅和确认面板分别管理3/2个响应文本，保存标准横向拉伸/中心Y，按实际父尺寸计算正文栏边距，旧文字样式/按钮/遮罩保持。原源与Mail/Shop保存消费者实际2/2，640矩形最大角点差0.000141像素；限定5个Rect四向量+2原GO各一引用/组件，meta和其余原文不变。RoomChat、Records、ShopItem的新增布局分别经真实列表和四比例核验采用，纯节点验收不声称新的音效或像素验收。
+
+2026-12-03 对称Fill改为直接sizeDelta=upper-lower、anchoredPosition=(lower+upper)/2，保留原锚点/pivot/持久资源guard；原选框仅两AP浮点残差归零，实际修正距离0.000000534，18个居中/持久资源/Scene/PrefabContents/Stage/晚期导入回归全通过。新增ReplayControlsLayout接管原回放栏14处位置，8个原Rect+6嵌套根/标签仅换标准锚点，原样式和共享GUID保持，实际2/2、360矩形最大角点差0.000370像素。
+
+2026-12-04：GameToast 三个布局角色（七个保存入口展开21）已取得原始1260条节点、252阶段测量；初始隐藏缓存、624/140原生ARF、真实进入/替换/缩放/停留/淡出流程均保留。候选新增单一ToastLayout监听原Notice尺寸，基准变化保留当前AP相对旧rest的动画位移，活跃Binder只在本次显示范围订阅基准变化，关闭解绑；组件仅显示期间监听Canvas渲染，持久asset禁止写入。声音与时钟业务保持，源窄生成仅三Rect四向量及Notice一个组件引用/一个新Mono文档；实际After与采用待Root验证，未打包。
+
+默认按钮锚点已实际采用：Gold/RoundedGold 默认标签、GreenCost 价格三内件及 Check 勾框共6处源定义（35条展开），V3 实际4/4通过。四比例508个实例/4064状态、16968矩形独立核对最大角点差0.000732像素；资源、颜色、缩放、身份和原生 Caption HLG 状态精确保留。`ButtonDefaultLayout` 按实际按钮尺寸布局；Replay三标签、EquipmentReview刷新与Tower开战价格以5条显式实例归属关闭默认布局，Tower原价格缺省零轴另显式保留，避免继承新默认尺寸。7资产仅声明的布局、原隐式根身份alias、新owner及实例归属记录；其余原文、顺序、GUID/meta不变。V1/V2失败证据保留，未打包。
+
+2026-12-03：头像消费框10处已实际核对并采用：竞技场目录/模拟战、神器佩戴者、成长选择企鹅及背包企鹅共4资产，88帧360条/14168矩形最大角点差0.00015像素，尺寸与缩放精确。Directory 首次隐藏模板补原生初始化回调；保留12个原隐藏缓存，原GUID和其余原文不变。仅节点验收，不另写报告；未打包。
+
+2026-12-04：装备槽共有布局候选新增EquipmentSlotLayout，显式绑定原EquippedItem/SlotSymbol，27消费者用语义profile/index配置；24个已重绑到WornCard.icon的Map.item归原卡片所有者。管理原生ARF保高度，4个已采用Gear列根保持；原52阶段4104条节点及原4/14/2三类边界证明、10拒绝负例保留。仅锚点候选，实际After及采用待Root核验，未打包。
+
+2026-12-03：通用提示Toast21与物品提示Tooltip12实际各2/2通过并采用。Toast7入口1260条/252帧原生ARF及实际进场/替换/resize/停留/淡出轨迹保留，稳定/归基准几何最大角点差0.000504像素；Tooltip4入口72帧216条，原Show安全边距、缩放及clamp writer未改。源只改原Rect四vectors及Toast单原节点owner；原meta/GUID与样式/音效保留，音频不属本轮节点核验范围。未采用失败Shared35，未打包。
+
+2026-12-03：5个末尾弹层锚点已核对并采用：Directory选择框、Mail/Shop确认条和BattleResult徽标原点/背景条。复用原页面布局owner，结算View按实际父尺寸计算位置、Binder渲染订阅随scope释放；同步生成入口。4比例20组原根/父/完整子树前后矩形.003像素内，源仅3原PI/2原Rect四vectors，0新文档/GO且meta/GUID/其余原文不变。仅节点验收，未打包。
+
+2026-12-03：共享按钮35已实际4/4通过并采用7个严格候选。508实例/4064状态/16968矩形最大角点差0.000732像素，颜色、资源、scale/pivot、HLG、禁用/选中/按压状态逐叶精确。4样式复用原隐式rootGO身份物化布局owner，5明确本地布局实例关闭默认owner；Tower3价格保留12个原继承零轴，Records首次隐藏模板显式发布实际宽度。未采用V1/V2失败候选，原meta/GUID与其它原文保持。节点验收，不另写报告；未打包。
+
+2026-12-03：装备槽78、属性行24、固定按钮23已联合实测并采用最终5资产；Slot→Stat→Fixed每个中间源字节严格衔接，未将未单独测过的中间Hero冒称实测。最终Edit3/3、Play8/8；Slot4104行/52帧/36原生显示转移及10拒绝负例通过，最大角点差0.000346像素，45原生高度比和scale精确；修正左helm/armor原450位置及首行隐藏槽初始化，采用原parent边缘差维护184.950012精度。Stat21原PI展开24位置；Fixed15原PI展开23，Potion2由真实布局回调维护；Common508/4064与Flow44状态同步核对。新增组件、376个缺失轴等仅在声明原文闭包内，meta/GUID/原节点身份保持。只节点验收，未打包。
+
+2026-12-04：15处原按钮消费根（23条展开）已与Slot/Stat同批实际通过并采用。13处按已证固定父居中，药水弹层2处由原 LayoutPotionPicker 按实际父尺寸同步；仅原PI八轴，0新增节点/组件。原508实例4064状态及真实回调44状态复核，全部16968+1188矩形在0.003像素内，保留响应resize、资源、状态与原meta/其余原文。仅节点验收，未打包。
+
+
+2026-12-04 `HeroLevelBadge`、`SourceConfirmation` 的独立源根改为中心锚点，现有消费者的明确定位覆盖保持；`RosterTemplateLayout` 只维护 3 处隐藏横卡模板的暂存尺寸，不随模板复制到真实卡片。最终 Main 原基线与候选实际 EditMode 2/2 通过，70 个保存根、260 个真实入口矩形及 36 个原生横卡克隆的最大角点差为 0.000244 px（阈值 0.003 px）；仅 7 个根及原父节点上的 3 份组件引用/3 个组件文档变化，GUID、meta、原具体节点身份不变，详见 `.artifacts/control-root-anchor/FinalDependency/ActualAuditCurrent.json`。

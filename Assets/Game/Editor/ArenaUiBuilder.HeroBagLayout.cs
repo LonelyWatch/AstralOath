@@ -122,13 +122,11 @@ namespace AstralOath.Editor
                 var normal = editing ? map.Require<Image>("icon") : Area(root, "Icon", 0, 0, 1, 1).gameObject.AddComponent<Image>();
                 var selected = editing ? map.Require<Image>("selected") : Area(root, "Selected", 0, 0, 1, 1).gameObject.AddComponent<Image>();
                 var lit = editing ? map.Require<Image>("selectedIcon") : Area(selected.rectTransform, "Icon", 0, 0, 1, 1).gameObject.AddComponent<Image>();
-                Place(normal.rectTransform, 21f / 75, 18.5f / 58, 33f / 75, 33f / 58);
-                Place(selected.rectTransform, 0, 4f / 58, 1, 54f / 58);
-                Place(lit.rectTransform, 21f / 75, 14.5f / 54, 33f / 75, 33f / 54);
                 UpdateBagFilterImage(normal, BagArt("cm_icon_all"), BagInactiveIcon);
                 UpdateBagFilterImage(selected, BagArt("_tap_select_blue2"), Color.white, true);
                 UpdateBagFilterImage(lit, normal.sprite, Color.white);
                 Bind(root, ("button", button), ("icon", normal), ("selected", selected), ("selectedIcon", lit));
+                CommonUiPrefabs.ConfigureBagTab(root.GetComponent<BindingMap>());
                 UIViewRegistry.ValidatePrefab<AstralOath.Client.Home.BagFilterTab>(root.gameObject);
                 if (!PrefabUtility.SaveAsPrefabAsset(root.gameObject, BagFilterTabPath))
                     throw new System.IO.IOException("Unable to save " + BagFilterTabPath);
@@ -316,6 +314,7 @@ namespace AstralOath.Editor
                 HotZone("bagInspect" + i, gearCenters[i] - 45, 12.95f, 90, 116.1f);
             HotZone("bagArtifact", 533.65f, 10.35f, 110.7f, 123.3f);
             Bind(row, bindings.ToArray());
+            BagTemplateAuthor.ConfigureNew(row);
             row.gameObject.SetActive(false);
             return row.gameObject;
         }

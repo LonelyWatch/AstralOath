@@ -131,6 +131,10 @@ namespace AstralOath.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(label);
             }
             Bind(root,keys.ToArray());
+            SlotPopupAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            SingleSlotAuthor.ConfigureNew(root);
+            FixedButtonAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
+            ResponsiveAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
             Save(root.gameObject,SingleSlotPath);
             var source = Load<GameObject>(SingleSlotPath);
             UIViewRegistry.ValidatePrefab<SingleSlotEquipment>(source);
@@ -179,6 +183,7 @@ namespace AstralOath.Editor
                 var obj=AddEquipmentStatRow(parent,rowName);
                 var rect=(RectTransform)obj.transform;
                 Place(rect,x,top,width,height);
+                if(primary) { if(popup)StatPlaceAuthor.CenterFixed(rect);else StatRowFrames.Comparison(rect); }
                 PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
                 var map=obj.GetComponent<BindingMap>();
                 foreach(string binding in new[]{"label","value"})

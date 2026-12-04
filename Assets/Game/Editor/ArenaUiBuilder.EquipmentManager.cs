@@ -103,14 +103,11 @@ namespace AstralOath.Editor
                     Picture((RectTransform)row.transform,"Stat icon",statIcon,.02f,.12f,.065f,.76f,true).color = new Color32(255,255,255,127);
                     var statLabel = map.Require<GameText>("label");
                     var statValue = map.Require<GameText>("value");
-                    Place(statLabel.rectTransform,.14f,0,.51f,1);
-                    Place(statValue.rectTransform,.64f,0,.36f,1);
                     foreach (var text in new[] {statLabel,statValue})
                     {
                         text.fontSize = 25;
                         text.fontStyle = FontStyles.Normal;
                         text.color = Mist;
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(text.rectTransform);
                         PrefabUtility.RecordPrefabInstancePropertyModifications(text);
                     }
                     if (group.Item1 == "managePreview")
@@ -118,13 +115,11 @@ namespace AstralOath.Editor
                         var name = map.Require<GameText>("label");
                         var value = map.Require<GameText>("value");
                         name.gameObject.SetActive(false);
-                        Place(value.rectTransform,.125f,0,.36f,1);
                         foreach (var text in new[] {name,value})
                         {
                             text.enableAutoSizing = true;
                             text.fontSizeMin = 14;
                             text.fontSizeMax = 25;
-                            PrefabUtility.RecordPrefabInstancePropertyModifications(text.rectTransform);
                             PrefabUtility.RecordPrefabInstancePropertyModifications(text);
                         }
                         var delta = Text(group.Item2,"Difference " + stats[i],null,25,.52f,.477f + .0485f*i,.43f,.047f,Color.white,TextAlignmentOptions.MidlineLeft);
@@ -133,6 +128,8 @@ namespace AstralOath.Editor
                         delta.fontSizeMax = 24;
                         keys.Add(("manageDelta_" + stats[i],delta));
                     }
+                    ConfigureStatColumns(map, group.Item1 == "managePreview" ? StatColumnProfile.Preview : StatColumnProfile.Current);
+                    StatPlaceAuthor.CenterFixed((RectTransform)row.transform);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(row.transform);
                     keys.Add((group.Item1 + "_" + stats[i],map));
                 }
@@ -177,9 +174,9 @@ namespace AstralOath.Editor
                 if (i == 0)
                 {
                     var map = row.GetComponent<BindingMap>();
-                    Place(map.Require<GameText>("label").rectTransform,.10f,0,.60f,1);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(map.Require<GameText>("label").rectTransform);
                     keys.Add(("manageMainStatIcon",Picture((RectTransform)row.transform,"Source main stat symbol",null,0,.15f,.07f,.70f,true)));
+                    ConfigureStatColumns(map, StatColumnProfile.MainIcon);
+                    StatPlaceAuthor.CenterFixed((RectTransform)row.transform);
                 }
                 PrefabUtility.RecordPrefabInstancePropertyModifications(row.transform);
                 keys.Add(("manageItemStat"+i,row.GetComponent<BindingMap>()));
@@ -246,6 +243,8 @@ namespace AstralOath.Editor
             keys.Add(("status",Text(pane,"Equipment status",null,24,.51f,.47f,.44f,.10f,Color.white,TextAlignmentOptions.Center,true)));
             keys.Add(("retry",Action(pane,"Retry","home.gear.retry",23,.64f,.59f,.19f,.07f,out _,BagArt("_btn_small_black"))));
             BuildManagementFilters(pane,keys);
+            ManageLayoutAuthor.ConfigureNew(pane);
+            ManageTailAuthor.ConfigureNew(pane,keys);
         }
 
         private static Sprite ManagementArt(string stem) => InventoryArt("Equipment/Management/" + stem);
@@ -298,6 +297,7 @@ namespace AstralOath.Editor
             deltaArrow.color = gainColor;
             keys.Add(("manageQuoteDeltaArrow",deltaArrow));
             keys.Add(("manageQuoteDelta",Text(comparison,"Combat power delta",null,31,.465f,.43f,.19f,.24f,gainColor)));
+            GrowthRectAuthor.ConfigureCombat(comparison);
             keys.Add(("manageChange",Text(panel,"Transaction notes",null,21,.30f,.71f,.40f,.07f,Mist,TextAlignmentOptions.Center,true)));
             var gold = Load<Sprite>(SummonPath + "Res/Textures/_btn_gold_r_2.png");
             var goldPressed = Load<Sprite>(SummonPath + "Res/Textures/_btn_gold_r_p_2.png");

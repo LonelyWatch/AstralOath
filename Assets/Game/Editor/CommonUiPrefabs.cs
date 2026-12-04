@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace AstralOath.Editor
 {
-    internal static class CommonUiPrefabs
+    internal static partial class CommonUiPrefabs
     {
         internal const string Root = "Assets/Game/Common/Res/";
         internal const string ButtonPath = Root + "Prefab/ConfirmButton.prefab";
@@ -58,7 +58,7 @@ namespace AstralOath.Editor
             Save(BuildButton(font, "ConfirmButton", "_btn_green", "UiConfirm"), ButtonPath);
             Save(BuildButton(font, "CancelButton", "_btn_gold", "UiCancel"), CancelPath);
             Save(BuildChoicePopup(font), ChoicePath);
-            Save(BuildAvatar(), AvatarPath);
+            GeneratePlayerAvatar();
         }
 
         private static GameObject BuildButton(TMP_FontAsset font, string name, string sprite, string clip)
@@ -85,6 +85,7 @@ namespace AstralOath.Editor
             label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
             Bind(root, ("label", label), ("button", button));
+            if (name == "ConfirmButton") CreateCaptionOwner(root.GetComponent<BindingMap>());
             return root;
         }
 
@@ -173,7 +174,52 @@ namespace AstralOath.Editor
             owner.gameObject.SetActive(false);
             badge.gameObject.SetActive(false);
             Bind(root, ("portrait", portrait), ("frame", frame), ("owner", owner), ("badge", badge));
+            ConfigurePlayerAvatar(root);
             return root;
+        }
+
+        [MenuItem("Tools/UI/生成通用玩家头像")]
+        public static void GeneratePlayerAvatar()
+        {
+            // Consumer overrides address concrete children. Keep those objects and their IDs.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(AvatarPath))
+            {
+                var existing = PrefabUtility.LoadPrefabContents(AvatarPath);
+                try
+                {
+                    ConfigurePlayerAvatar(existing);
+                    if (!PrefabUtility.SaveAsPrefabAsset(existing, AvatarPath)) throw new IOException(AvatarPath);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(existing); }
+            }
+            else Save(BuildAvatar(), AvatarPath);
+            UIViewRegistry.ValidatePrefab<PlayerAvatar>(Load<GameObject>(AvatarPath));
+        }
+
+        private static void ConfigurePlayerAvatar(GameObject root)
+        {
+            var rect = (RectTransform)root.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+            rect.sizeDelta = Vector2.one * PlayerAvatarLayout.ReferenceHeight;
+            rect.anchoredPosition = Vector2.zero;
+            var map = root.GetComponent<BindingMap>();
+            map.Validate();
+            var artwork = rect.Find("AvatarArtwork") as RectTransform;
+            if (!artwork)
+                artwork = Child(rect, "AvatarArtwork", Vector2.one * .5f, Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            var children = new System.Collections.Generic.List<Transform>();
+            foreach (Transform child in rect) if (child != artwork) children.Add(child);
+            foreach (var child in children) child.SetParent(artwork, false);
+            var height = root.GetComponent<AuthoredHeightLayout>();
+            if (!height) height = root.AddComponent<AuthoredHeightLayout>();
+            var settings = new SerializedObject(height);
+            settings.FindProperty("content").objectReferenceValue = artwork;
+            settings.FindProperty("authoredHeight").floatValue = PlayerAvatarLayout.ReferenceHeight;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            var layout = root.GetComponent<PlayerAvatarLayout>();
+            if (!layout) layout = root.AddComponent<PlayerAvatarLayout>();
+            layout.Configure(artwork, (RectTransform)artwork.Find("Plate"), map);
+            height.SetLayoutVertical();
         }
 
         private static Image ImageAt(RectTransform parent, string name, string sprite, Vector2 anchor, Vector2 size, Vector2 position)

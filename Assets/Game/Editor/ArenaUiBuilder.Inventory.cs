@@ -94,6 +94,15 @@ namespace AstralOath.Editor
             ApplyHeroRosterPresentation(bindings);
             BuildHeroGrowth(root, bindings);
             Bind(root, bindings.ToArray());
+            BagChromeAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            ConfirmTailAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            BagPageAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            SlotPlaceAuthor.ConfigureInventory(root.GetComponent<BindingMap>());
+            AuthorRosterPage(root.GetComponent<BindingMap>());
+            SkillAnchorAuthor.ConfigureHero(root.GetComponent<BindingMap>());
+            HeroOwnAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            ResponsiveAuthor.ConfigureHero(root.GetComponent<BindingMap>());
+            CaptionAnchorAuthor.ConfigureHero(root.GetComponent<BindingMap>());
             roster.gameObject.SetActive(false);
             return root.gameObject;
         }

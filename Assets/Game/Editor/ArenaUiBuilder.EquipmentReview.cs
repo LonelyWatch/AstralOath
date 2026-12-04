@@ -109,6 +109,7 @@ namespace AstralOath.Editor
                 {
                     var b=CommonButton(column,"Styles/Black/ConfirmButton",prefix+key,x,y,w,h);b.interactable=false;
                     var t=b.GetComponent<BindingMap>().Require<GameText>("label");t.fontSize=23;Place(t.rectTransform,.025f,0,.95f,1);
+                    CommonUiPrefabs.ConfigureCaption(b,.025f);
                     row.Add((key,b));row.Add((key+"Label",t));
                     PrefabUtility.RecordPrefabInstancePropertyModifications(t.rectTransform);PrefabUtility.RecordPrefabInstancePropertyModifications(t);PrefabUtility.RecordPrefabInstancePropertyModifications(b);
                 }
@@ -117,10 +118,11 @@ namespace AstralOath.Editor
             Picture((RectTransform)skip.transform,"Unchecked",CommonArt("cm_checkbg"),0,.08f,.065f,.84f,true).color=Mist;
             keys.Add(("skip",skip));keys.Add(("skipLabel",Text((RectTransform)skip.transform,"Label",prefix+"skip",28,.085f,0,.915f,1,Mist,TextAlignmentOptions.MidlineLeft,true)));
             var refresh=CommonButton(body,"Styles/Gold/CancelButton",prefix+"refresh",.427f,.867f,.27f,.105f);refresh.interactable=false;
+            CommonButtonAuthor.ExcludeDefault(refresh);
             var close=CommonButton(body,"Styles/Blue/ConfirmButton",prefix+"close",.704f,.867f,.27f,.105f);
             foreach(var pair in new[]{("refresh",refresh),("close",close)})
             {keys.Add((pair.Item1,pair.Item2));keys.Add((pair.Item1+"Label",pair.Item2.GetComponent<BindingMap>().Require<GameText>("label")));}
-            Bind(root,keys.ToArray());Save(root.gameObject,EquipmentReviewPath);
+            Bind(root,keys.ToArray());ReviewRectAuthor.ConfigureNew(root.GetComponent<BindingMap>());ReviewPlaceAuthor.ConfigureNew(root.GetComponent<BindingMap>());Save(root.gameObject,EquipmentReviewPath);
             UIViewRegistry.ValidatePrefab<EquipmentReview>(Load<GameObject>(EquipmentReviewPath));
         }
 

@@ -44,6 +44,7 @@ namespace AstralOath.Editor
             for (int i = 0; i < 5; ++i)
                 Choice("order" + i, ArtifactSortKeys[i], .628f, .033f + i * .147f, .355f, .141f);
             Bind(layer, keys.ToArray());
+            ArtifactFilterAuthor.ConfigureNew(layer);
             bindings.Add(("artifactListOptions", layer.GetComponent<BindingMap>()));
             layer.gameObject.SetActive(false);
 

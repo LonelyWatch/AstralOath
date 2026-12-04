@@ -167,6 +167,10 @@ namespace AstralOath.Editor
             BuildSummonReveal(root, binding);
             binding.Add(("noticeToast", CreateDirectoryToast(root)));
             Bind(root, binding.ToArray());
+            SummonRectAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            SummonStageAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            SummonDataAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            SummonTailAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 

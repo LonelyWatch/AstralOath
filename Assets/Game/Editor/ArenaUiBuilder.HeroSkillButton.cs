@@ -33,6 +33,7 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(enhancement);
             PrefabUtility.RecordPrefabInstancePropertyModifications(enhancement.gameObject);
             Bind(root, ("button",button), ("icon",icon), ("soul",soul), ("enhancement",enhancement.GetComponent<BindingMap>()));
+            SkillAnchorAuthor.ConfigureSkill(root.GetComponent<BindingMap>());
             UIViewRegistry.ValidatePrefab<HeroSkillButton>(root.gameObject);
             Save(root.gameObject, HeroSkillButtonPath);
         }

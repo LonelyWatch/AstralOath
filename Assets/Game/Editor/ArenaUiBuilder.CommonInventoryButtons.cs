@@ -90,6 +90,8 @@ namespace AstralOath.Editor
                     keys.Add(("costPlate", plate)); keys.Add(("costIcon", coin)); keys.Add(("cost", amount));
                 }
                 Bind(root, keys.ToArray());
+                if (style != "Gold") CommonUiPrefabs.ConfigureCaption(button, cost || check ? 0 : .03f);
+                CommonButtonAuthor.ConfigureStyle(root.GetComponent<BindingMap>(),style);
                 RecordInventoryButton(instance);
                 Save(instance, InventoryButtonPath(style));
             }

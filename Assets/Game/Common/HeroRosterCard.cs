@@ -17,7 +17,9 @@ namespace AstralOath.Client.Common
         {
             if(!image.sprite)return;
             var rect=image.rectTransform;
-            rect.anchorMin=new Vector2(rect.anchorMax.x-image.sprite.rect.width/FocusedRosterScroll.CardSize.x,rect.anchorMin.y);
+            float right=rect.anchoredPosition.x+rect.rect.width*(1-rect.pivot.x);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,image.sprite.rect.width);
+            rect.anchoredPosition=new Vector2(right-image.sprite.rect.width*(1-rect.pivot.x),rect.anchoredPosition.y);
         }
 
         public void DisplayPower(string name,Sprite portrait,Sprite role,Sprite element,int stars,int combatPower)
@@ -47,18 +49,17 @@ namespace AstralOath.Client.Common
         }
         private static void PlaceLeft(RectTransform rect,float x)
         {
-            var min=rect.anchorMin;var max=rect.anchorMax;
-            float width=max.x-min.x;
-            min.x=x/FocusedRosterScroll.CardSize.x;
-            max.x=min.x+width;
-            rect.anchorMin=min;rect.anchorMax=max;
+            rect.anchoredPosition=new Vector2(x+rect.rect.width*rect.pivot.x-FocusedRosterScroll.CardSize.x*.5f,
+                rect.anchoredPosition.y);
         }
         public void Mark(bool focused,bool inSquad)
         {
             Bindings.Require<Image>("selection").enabled=focused;
             var check=Bindings.Require<Image>("pickedIcon");
             var icon=check.rectTransform;
-            icon.anchorMin=new Vector2(.875f,.58f);icon.anchorMax=new Vector2(.955f,.81f);
+            icon.anchorMin=icon.anchorMax=icon.pivot=Vector2.one*.5f;
+            icon.sizeDelta=new Vector2(28.88f,25.76f);
+            icon.anchoredPosition=new Vector2(149.815f,21.84f);
             check.gameObject.SetActive(inSquad);
         }
 

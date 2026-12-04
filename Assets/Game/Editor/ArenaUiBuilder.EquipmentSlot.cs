@@ -1,4 +1,5 @@
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using System.IO;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
@@ -14,42 +15,7 @@ namespace AstralOath.Editor
 
         private static void BuildEquipmentSlotAssets()
         {
-            var badge = Root("NotificationBadge");
-            PlaceHeroControl(badge, .5f, .5f, 31, 30);
-            var sourceGroup = Area(badge, "Authored source group", 0, 0, 1, 1);
-            sourceGroup.anchorMin = sourceGroup.anchorMax = new Vector2(1,.5f);
-            sourceGroup.pivot = new Vector2(1,.5f);
-            sourceGroup.sizeDelta = new Vector2(44,30) * HomeDesignScale;
-            sourceGroup.anchoredPosition = Vector2.zero;
-            var scaleLayout = badge.gameObject.AddComponent<AuthoredHeightLayout>();
-            var layoutSettings = new SerializedObject(scaleLayout);
-            layoutSettings.FindProperty("content").objectReferenceValue = sourceGroup;
-            layoutSettings.FindProperty("authoredHeight").floatValue = 30 * HomeDesignScale;
-            layoutSettings.ApplyModifiedPropertiesWithoutUndo();
-            var mark = Picture(sourceGroup, "Red mark", Load<Sprite>(Common + "Textures/_notification_num.png"), 0, 0, 1, 1, true);
-            mark.color = new Color32(255, 48, 38, 255);
-            mark.pixelsPerUnitMultiplier = 1f / HomeDesignScale;
-            var label = Text(sourceGroup, "Enhancement", null, 22f, .045f, .05f, .91f, .90f,
-                Color.white, TextAlignmentOptions.Center);
-            // Source n_num uses shaded bitmap numerals, not the general UI font.
-            label.font = EnhancementBitmapDigits();
-            label.fontSharedMaterial = label.font.material;
-            label.fontSize = 34f * .57f * HomeDesignScale;
-            label.enableAutoSizing = false;
-            label.overflowMode = TextOverflowModes.Overflow;
-            label.alignment = TextAlignmentOptions.CenterGeoAligned;
-            label.richText = false;
-            // The source draws the overlapping plus and tens above later digits.
-            label.geometrySortingOrder = VertexSortingOrder.Reverse;
-            label.enabled = false;
-            var normalPlate = Picture(sourceGroup, "Normal enhancement plate", Load<Sprite>(Common + "Textures/_upgrade_num_orange.png"), 0, 0, 1, 1, true);
-            var maximumPlate = Picture(sourceGroup, "Maximum enhancement plate", Load<Sprite>(Common + "Textures/_upgrade_num_red.png"), 0, 0, 1, 1, true);
-            normalPlate.gameObject.SetActive(false);
-            maximumPlate.gameObject.SetActive(false);
-            Bind(badge, ("mark", mark), ("label", label), ("normalPlate", normalPlate), ("maximumPlate", maximumPlate),
-                ("sourceGroup",sourceGroup),("scaleLayout",scaleLayout));
-            Save(badge.gameObject, BadgePrefabPath);
-            UIViewRegistry.ValidatePrefab<NotificationBadge>(Load<GameObject>(BadgePrefabPath));
+            BuildNotificationBadge(EnhancementBitmapDigits());
 
             var slot = Root("EquipmentSlot");
             PlaceHeroControl(slot, .5f, .5f, 98, 99);
@@ -66,8 +32,82 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(corner);
             PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
             Bind(slot, ("frame", frame), ("placeholder", placeholder), ("item", item), ("badge", instance.GetComponent<BindingMap>()));
+            SkillAnchorAuthor.ConfigureSlot(slot.GetComponent<BindingMap>());
+            SlotPlaceAuthor.ConfigureDefault(slot.GetComponent<BindingMap>());
             Save(slot.gameObject, EquipmentSlotPrefabPath);
             UIViewRegistry.ValidatePrefab<EquipmentSlot>(Load<GameObject>(EquipmentSlotPrefabPath));
+        }
+
+        // Anchor-only regeneration uses the existing bitmap asset without rebuilding its atlas/material.
+        public static void GenerateNotificationBadge()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+            BuildNotificationBadge(Load<TMP_FontAsset>(Common + "Fonts/EquipmentEnhancementDigits.asset"));
+        }
+
+        private static void BuildNotificationBadge(TMP_FontAsset digits)
+        {
+            var badge = Root("NotificationBadge");
+            PlaceHeroControl(badge, .5f, .5f, 31, 30);
+            var sourceGroup = Area(badge, "Authored source group", 0, 0, 1, 1);
+            sourceGroup.anchorMin = sourceGroup.anchorMax = new Vector2(1,.5f);
+            sourceGroup.pivot = new Vector2(1,.5f);
+            sourceGroup.sizeDelta = new Vector2(44,30) * HomeDesignScale;
+            sourceGroup.anchoredPosition = Vector2.zero;
+            var scaleLayout = badge.gameObject.AddComponent<AuthoredHeightLayout>();
+            var layoutSettings = new SerializedObject(scaleLayout);
+            layoutSettings.FindProperty("content").objectReferenceValue = sourceGroup;
+            layoutSettings.FindProperty("authoredHeight").floatValue = 30 * HomeDesignScale;
+            layoutSettings.ApplyModifiedPropertiesWithoutUndo();
+            var mark = Picture(sourceGroup, "Red mark", Load<Sprite>(Common + "Textures/_notification_num.png"), 0, 0, 1, 1, true);
+            mark.color = new Color32(255, 48, 38, 255);
+            mark.pixelsPerUnitMultiplier = 1f / HomeDesignScale;
+            var label = Text(sourceGroup, "Enhancement", null, 22f, 0, 0, 0, 0,
+                Color.white, TextAlignmentOptions.Center);
+            // Preserve the old .91x.90 rectangle inside the declared 66x45 design group.
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.one * .5f;
+            label.rectTransform.sizeDelta = new Vector2(44f * .91f, 30f * .9f) * HomeDesignScale;
+            label.rectTransform.anchoredPosition = Vector2.zero;
+            // Source n_num uses shaded bitmap numerals, not the general UI font.
+            label.font = digits;
+            label.fontSharedMaterial = label.font.material;
+            label.fontSize = 34f * .57f * HomeDesignScale;
+            label.enableAutoSizing = false;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.alignment = TextAlignmentOptions.CenterGeoAligned;
+            label.richText = false;
+            // The source draws the overlapping plus and tens above later digits.
+            label.geometrySortingOrder = VertexSortingOrder.Reverse;
+            label.enabled = false;
+            var normalPlate = Picture(sourceGroup, "Normal enhancement plate", Load<Sprite>(Common + "Textures/_upgrade_num_orange.png"), 0, 0, 1, 1, true);
+            var maximumPlate = Picture(sourceGroup, "Maximum enhancement plate", Load<Sprite>(Common + "Textures/_upgrade_num_red.png"), 0, 0, 1, 1, true);
+            normalPlate.gameObject.SetActive(false);
+            maximumPlate.gameObject.SetActive(false);
+            Bind(badge, ("mark", mark), ("label", label), ("normalPlate", normalPlate), ("maximumPlate", maximumPlate),
+                ("sourceGroup",sourceGroup),("scaleLayout",scaleLayout));
+            SkillAnchorAuthor.ConfigureBadge(badge.GetComponent<BindingMap>());
+            Save(badge.gameObject, BadgePrefabPath);
+            UIViewRegistry.ValidatePrefab<NotificationBadge>(Load<GameObject>(BadgePrefabPath));
+            RefreshUnreadBadgeOverride(ChatEntryPath, "unreadBadge");
+            RefreshUnreadBadgeOverride(Arena + "Res/Prefab/ArenaRoom.prefab", "channelUnreadBadge");
+        }
+
+        private static void RefreshUnreadBadgeOverride(string path, string key)
+        {
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var unread = root.GetComponent<BindingMap>().Require<BindingMap>(key);
+                var rect = unread.Require<GameText>("label").rectTransform;
+                if (rect.anchorMin != Vector2.zero || rect.anchorMax != Vector2.one)
+                    throw new InvalidDataException("Unread label must fill its authored group: " + path);
+                // This variant fills the fixed 66x45 group. Explicit zero prevents inheriting
+                // the base enhancement label's new 60.06x40.5 sizeDelta; keep its offset/font.
+                rect.sizeDelta = Vector2.zero;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                if (!PrefabUtility.SaveAsPrefabAsset(root, path)) throw new IOException("无法保存 " + path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         private static void AuthorWornEquipmentCard(BindingMap slot, bool showMainStat)

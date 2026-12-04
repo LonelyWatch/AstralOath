@@ -188,8 +188,8 @@ namespace AstralOath.Editor
                 fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
                 fit.aspectRatio=1;
                 var face=TowerBadge(square,"Hero",.5f,.5f,126f,true,true);
-                Place((RectTransform)face.transform.parent.parent,0,0,1,1);
-                var badge=face.transform.parent.GetComponent<BindingMap>();
+                var badge=face.GetComponentInParent<BindingMap>(true);
+                Place((RectTransform)badge.transform.parent,0,0,1,1);
                 var starRail=badge.Require<GameObject>("stars");
                 starRail.SetActive(false);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(starRail);
@@ -204,6 +204,10 @@ namespace AstralOath.Editor
             keys.Add(("challenge",CommonButton(body,"ConfirmButton","tower.challenge",.363f,.873f,.274f,.097f)));
             keys.Add(("overlay",BuildTowerTeamOverlay(root)));
             Bind(root,keys.ToArray());
+            TowerTailAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            TowerNativeAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            ResponsiveAuthor.ConfigureTower(root.GetComponent<BindingMap>());
+            CaptionAnchorAuthor.ConfigureTower(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -225,6 +229,7 @@ namespace AstralOath.Editor
             ((Image)action.targetGraphic).pixelsPerUnitMultiplier=1.8f;
             price.fontStyle=FontStyles.Normal;
             Place(price.rectTransform,.47f,0,.48f,1);
+            CommonUiPrefabs.ConfigureCaption(action,0);
             price.alignment=TextAlignmentOptions.MidlineLeft;
             Picture((RectTransform)action.transform,"Conquest points",ShopArt("token_pvpgold"),.237f,.025f,.205f,.95f,true);
             RecordInventoryButton(action.gameObject);
@@ -234,6 +239,7 @@ namespace AstralOath.Editor
             RecordInventoryButton(directory.gameObject);
             directory.gameObject.SetActive(false);
             Bind(root,("name",name),("icon",icon),("quota",quota),("period",period),("action",action),("price",price),("directory",directory),("sale",sale));
+            ShopItemAuthor.Configure(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -256,7 +262,7 @@ namespace AstralOath.Editor
             Paint(modal,null,Black(.70f),true);
             keys.Add(("confirmation",SourceConfirmation(modal,"Confirm",0,.24f,1,.52f)));
             keys.Add(("modal",modal.gameObject));modal.gameObject.SetActive(false);
-            Bind(root,keys.ToArray());return root.gameObject;
+            Bind(root,keys.ToArray());ShopAnchorAuthor.Configure(root.GetComponent<BindingMap>());CaptionAnchorAuthor.ConfigureShop(root.GetComponent<BindingMap>());return root.gameObject;
         }
     }
 }

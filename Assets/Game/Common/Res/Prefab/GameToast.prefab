@@ -223,10 +223,10 @@ RectTransform:
   - {fileID: 4497112476695289378}
   m_Father: {fileID: 5778826333912554499}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.02, y: -0.026388913}
-  m_AnchorMax: {x: 0.97999996, y: 0.16805553}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 76.49998}
+  m_SizeDelta: {x: -76.80004, y: 210}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6181060783151069759
 GameObject:
@@ -238,6 +238,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4497112476695289378}
   - component: {fileID: 6996362827855027250}
+  - component: {fileID: 8476390598322731145}
   m_Layer: 0
   m_Name: Notice
   m_TagString: Untagged
@@ -312,10 +313,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4497112476695289378}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.08, y: 0.33464286}
-  m_AnchorMax: {x: 0.91999996, y: 0.7796428}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 11.999999}
+  m_SizeDelta: {x: 1548.288, y: 93.44999}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1209062466727448859
 CanvasRenderer:
@@ -446,10 +447,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4497112476695289378}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: -0.0016025641, y: 0}
-  m_AnchorMax: {x: 0.9983974, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -2.95385742, y: 0}
+  m_SizeDelta: {x: -4.78506081E-05, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3086400010718002668
 CanvasRenderer:
@@ -489,3 +490,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8476390598322731145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6181060783151069759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3b9ac17bbb94e679a518726c0b109e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  content: {fileID: 6752118998972040865}
+  message: {fileID: 3796367812786447479}
+  background: {fileID: 403072587171407564}

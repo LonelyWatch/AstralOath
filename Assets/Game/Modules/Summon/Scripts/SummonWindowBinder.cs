@@ -806,8 +806,8 @@ namespace AstralOath.Client.Summon
                 var bindings = row.GetComponent<BindingMap>();
                 heroes.TryGetValue(result.templateId, out var hero);
                 var artifact = result.kind == "artifact" ? artifactArt.Find(result.templateId) : null;
-                SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact);
                 SummonResultCard.Place((RectTransform)row.transform, ++position, lastReceipt.count);
+                SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact);
                 bindings.Require<GameButton>("button").onClick.AddListener(() => RunClick(_ =>
                 {
                     showingDetail = true;

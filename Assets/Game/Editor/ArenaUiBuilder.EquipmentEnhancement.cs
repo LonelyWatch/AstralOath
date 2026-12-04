@@ -235,6 +235,11 @@ namespace AstralOath.Editor
                 Link(pair.Item1, cue);
             }
             Bind(root, keys.ToArray());
+            EnhanceLayoutAuthor.ConfigureNew(root);
+            EnhanceMatAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            EnhanceMatAuthor.ConfigurePageNew(root.GetComponent<BindingMap>());
+            FixedButtonAuthor.ConfigureEnhancement(root.GetComponent<BindingMap>());
+            ResponsiveAuthor.ConfigureEnhancement(root.GetComponent<BindingMap>());
             Save(root.gameObject, EquipmentEnhancementPath);
             UIViewRegistry.ValidatePrefab<EquipmentEnhancement>(Load<GameObject>(EquipmentEnhancementPath));
         }

@@ -181,7 +181,7 @@ namespace AstralOath.Client.Home
             bool ability = wornSort == "ability";
             var caption = view.BagCaption("Sort");
             caption.text = locale.Resolve(ability ? TextPrefix + "sort_power" : "arena.draft.filter." + wornSort);
-            caption.rectTransform.anchorMax = new Vector2(ability ? .76f : .98f, caption.rectTransform.anchorMax.y);
+            view.LayoutWornSortCaption(ability);
             view.WornSortAttack.enabled = ability;
             wornFilters.Require<Image>("sort_attackIcon").color = ability ? ink : Color.white;
             foreach (string key in WornSorts)
@@ -190,10 +190,8 @@ namespace AstralOath.Client.Home
                 wornFilters.Require<Image>("sort_" + key + "_on").enabled = active;
                 wornFilters.Require<GameText>("sort_" + key + "_label").color = active ? ink : Color.white;
             }
-            var reverse = (RectTransform)wornFilters.Require<GameButton>("reverse").transform;
             float bottom = .20f - .1515f * (Array.IndexOf(WornSorts, wornSort) - 5);
-            reverse.anchorMax = new Vector2(reverse.anchorMax.x, bottom);
-            reverse.anchorMin = new Vector2(reverse.anchorMin.x, bottom - .111f);
+            view.LayoutWornFilterDirection(wornFilters,bottom);
             wornFilters.Require<Image>("up").color = wornAscending ? Color.white : Color.gray;
             wornFilters.Require<Image>("down").color = wornAscending ? Color.gray : Color.white;
         }

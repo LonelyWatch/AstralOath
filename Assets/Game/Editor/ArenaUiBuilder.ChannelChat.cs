@@ -31,7 +31,7 @@ namespace AstralOath.Editor
         }
         private static RectTransform BuildChatEntry()
         {
-            var root=Root("ChatEntry");root.sizeDelta=new Vector2(59,66)*1.5f;var button=Button(root,ChatArt("HeaderChat"),Color.white);PressSprites(button,ChatArt("HeaderChat"),ChatArt("HeaderChatPressed"));
+            var root=Root("ChatEntry");root.anchorMin=root.anchorMax=Vector2.one*.5f;root.sizeDelta=new Vector2(59,66)*1.5f;var button=Button(root,ChatArt("HeaderChat"),Color.white);PressSprites(button,ChatArt("HeaderChat"),ChatArt("HeaderChatPressed"));
             button.FeedbackSound=GameUiFeedback.Sound.Normal;var source=root.gameObject.AddComponent<AudioSource>();source.playOnAwake=false;source.clip=Load<AudioClip>(Common+"Sounds/UiConfirm.wav");
             var s=new SerializedObject(button);s.FindProperty("clickAudio").objectReferenceValue=source;s.ApplyModifiedPropertiesWithoutUndo();var badge=BuildChatUnreadBadge(root,new Vector2(24,-14));Bind(root,("button",button),("source",source),("unreadBadge",badge));return root;
         }
@@ -121,7 +121,7 @@ namespace AstralOath.Editor
             foreach(string path in global::AstralOath.Editor.NameDirs.GetFiles(ChatRes+"Stickers","*.png").OrderBy(p=>p,StringComparer.Ordinal))
             {var s=Load<Sprite>(path.Replace('\\','/'));var image=Picture(art,SourceAssetKey.Of(s),s,0,0,1,1,true);entries.Add((SourceAssetKey.Of(s),image));}
             Bind(art,entries.ToArray());Link("stickerArt",art.GetComponent<BindingMap>());art.gameObject.SetActive(false);stickerLayer.gameObject.SetActive(false);
-            var toast=CreateDirectoryToast(root);Link("messageChrome",toast);toast.transform.SetAsLastSibling();Bind(root,keys.ToArray());return root;
+            var toast=CreateDirectoryToast(root);Link("messageChrome",toast);toast.transform.SetAsLastSibling();Bind(root,keys.ToArray());ChannelAnchorAuthor.Configure(root.GetComponent<BindingMap>());return root;
 
             GameText Caption(string key,RectTransform parent,float x,float y,float w,float h,string value,float size,Color color,TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft)
             {var t=ChatCaption(parent,key,x,y,w,h,value,size,color,align);Link(key,t);return t;}

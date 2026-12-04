@@ -1,5 +1,11 @@
 # Mail
 
+邮件剩余86个自有锚点的布局候选由 `MailLayout` 分别管理页面、原生168高行模板和奖励面板三个既有节点，数量文本由现有 `PresentRewards` 的144/76格尺寸同步；未被网格writer接管的隐藏格继续随实际父矩形响应。原四比例5160目标及真实克隆Before已完成并取得canonical RED，After待统一Unity实跑；210粒子、详情动画/缩放、原VLG/Scroll与嵌套Common边界不变。本轮仅验节点几何，不含截图、字形、音效或Native交付。
+
+奖励粒子210个节点已改为中心锚并由Root采用Main，MailWindow SHA为 `bfec17fce835b76f564c660391c6856316af22d957455fd70442065a72f24049`；原pivot(.5,.767)保留，MailRewardEffects在既有Tick中将原规范化发射点按实际parentRect换成中心偏移，原位移、旋转、尺寸与FX数据不变，不硬写1080高度。`ArenaUiBuilder.MigrateMailParticles`只原文替换该池210个Rect的420行anchorMin/anchorMax，其余文档hash相同，后续创建也使用中心锚。实际旧源Before最后canonical合同真实失败；父尺寸同Single的JSON比较问题修正后，实际Play1/1通过，四比例、Inset、resize/replay共1470行由Root另按.003严格核对全部四角/parentLocalPivot，最大差0；原测试容差.01未混称.003。正式PostMail余4816非标准候选，本批减少210；不新增截图、音效或业务验收，完整页面与Native未据此完成。
+
+2026-12-03奖励后景范围核定：原173.3/177.4帧的聊天边缘仍清晰，不套用Friend的模糊强度。Common新增独立`MailBackdrop.mat` range0预设，本轮不接入Mail：零range不捕获、没有实际视觉收益，却会要求调整现有父Image dim层及GM cover/items/关闭顺序。现有SubmitAsync→权威回执→reconcile→LoadAsync→ShowReceipt、单物品分支、同一次claim两阶段及FX/SFX全部保留。不能把通用RewardNotice夹具称为真实Mail新接线通过；原片与范围理由见[BlurPlan](../../../../.artifacts/entry-filter-review/RemainingAudit/BlurPlan.md)。
+
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 
 账户顶栏通过 MailSession 的余额快照展示金币、天空石、征服点与竞技场旗帜。相同邮箱版本下可以接收服务器时间更靠后的余额，切换背包和竞技场时可看到自然恢复后的旗帜。[对应服务端](../../../../Server/Host/Mail/README.md)
@@ -124,3 +130,13 @@ HTTP普通响应以`StreamReader`解码后的JSON字符数限为8×1024×1024，
 随后获得横板复核发现Pop与Growth仍有独立背景代码，现三入口共用Editor.ResultBannerArt的原PNG/切片/SourceOverlay。邮件外框同时按msgbox_rewards原top119/720、height474/720，替换旧手调.17/.65；内容与真实权威回执保持。ResultBannerActualRed真实6项合同全红、GPU该项maxRuleError73后才实施；最终材质绿灯和177.4对应新图另由协调者验收，不能仅凭资源GUID相同称整页相符。
 
 最后一次原片177.4与MailBagAfter/07近照复核确认，数量及关闭提示的白色字芯仍偏细。原TextOptions为daum.ttf常规体、RGB26的1px外描边；关闭透明度102已经正确，不能再用提高alpha掩盖。`MailInkTests`读取真实邮件/通用奖励预制的四例已实际全红后，Mail/Pop仅为数量使用新RewardCount材质、为关闭提示保留既有MailClose GUID，令TMP FaceDilate与OutlineWidth同为.18，使居中描边不再侵蚀原白色字芯；正文、标题及共享RoundCaption不改。.18是现有TMP材质空间宽度，未宣称在所有缩放及中文回退字体都精确等于Cocos的1px。原始解析、同坐标裁图及验收边界见`.artifacts/entry-filter-review/MailFontReview/Review.md`；最后生成、绿灯、重新审图与Native仍以本轮交付记录为准。
+
+
+2026-12-03 信件固定1440×765面板的10个直属控件改中心锚点，位置尺寸用anchoredPosition/sizeDelta，生成入口同步。原比例、宽屏、窄屏40条记录及其后代四角前后保持，联合Edit7/7通过；只10个Rect四字段变化，旧邮件粒子210、层级、素材、业务与meta均未改。本轮按用户要求仅内部位置验收、不新增报告。
+
+2026-12-03 邮件剩余86个布局角色采用标准锚点；Page/Row/Reward三处既有节点负责响应式尺寸，奖励数量随真实Items网格更新，未改210粒子、原生行高和共享内件。真实MailWindowBinder的4比例×15状态、领取内存回执与GM遮盖回归2/2；10536个矩形最大角点差0.000551，8次无可滚动距离的normalized0/1观察值单列。正式重扫1376→1290；按用户要求只验节点，不作本轮视觉/声音/报告或分发通过。
+
+2026-12-03：5个末尾弹层锚点已核对并采用：Directory选择框、Mail/Shop确认条和BattleResult徽标原点/背景条。复用原页面布局owner，结算View按实际父尺寸计算位置、Binder渲染订阅随scope释放；同步生成入口。4比例20组原根/父/完整子树前后矩形.003像素内，源仅3原PI/2原Rect四vectors，0新文档/GO且meta/GUID/其余原文不变。仅节点验收，未打包。
+
+
+2026-12-04 `MailEntry` 独立源根改用中心锚点并保留 88.5 × 99 设计尺寸，页面入口的明确布局覆盖及共享确认框的实际消费者位置保持；默认根联合 EditMode 2/2、70 个保存根/260 个入口/36 个横卡克隆比较通过，最大角点差 0.000244 px（阈值 0.003 px），GUID、meta 与原具体节点身份不变。未改邮件收取、奖励或弹板音画，证据见 `.artifacts/control-root-anchor/FinalDependency/ActualAuditCurrent.json`。

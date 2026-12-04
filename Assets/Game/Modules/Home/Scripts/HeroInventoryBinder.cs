@@ -23,6 +23,7 @@ namespace AstralOath.Client.Home
         private readonly Func<Task> goHome;
         private readonly Dictionary<string, HomeHeroArt.Hero> artwork;
         private readonly Sprite star, awakenedStar;
+        private readonly float rosterBottomOutset;
         private readonly HomeHeroArt.GrowthCircle growthCircle;
         private readonly HomeHeroArt.PromotionStar promotionStar;
         private readonly HomeHeroArt.Constellations constellations;
@@ -39,6 +40,7 @@ namespace AstralOath.Client.Home
         private HeroInventoryItem selected;
         private FocusedRosterScroll focusedRoster;
         private Vector2 compactViewport;
+        private Vector2 expandedViewport;
         private RectTransform rosterStage;
         private float RosterCardStageHeight => Mathf.Min(rosterStage.rect.height, rosterStage.rect.width * (10f / 16f));
         private ScrollRect Scroll { get; set; }
@@ -64,6 +66,8 @@ namespace AstralOath.Client.Home
             artwork = art.heroes.ToDictionary(item => item.id, StringComparer.Ordinal);
             star = art.star;
             awakenedStar = art.awakenedStar;
+            var rosterShadow=view.RosterRow.GetComponent<GameButton>().targetGraphic.GetComponent<Shadow>();
+            rosterBottomOutset=rosterShadow&&rosterShadow.enabled?Mathf.Max(0,-rosterShadow.effectDistance.y):0;
             growthCircle=art.growthCircle;
             promotionStar=art.promotionStar;
             constellations=art.constellations;
@@ -159,7 +163,20 @@ namespace AstralOath.Client.Home
         }
 
         private int Columns => roster && expanded ? 4 : 1;
-        private float GridRowHeight => roster ? 142.5f : 217.5f;
+        // Video64.509s fitting, not serialized source fields. Keep a fixed card design
+        // and scale the four-column group uniformly when less than1800 units are available.
+        private const float ExpandedGridWidth=1800f,ExpandedColumnPitch=450f,ExpandedRowPitch=142.5f,ExpandedCardScale=1.34f;
+        private float ExpandedGridFit => Mathf.Min(1f,Mathf.Max(0f,Scroll.content.rect.width)/ExpandedGridWidth);
+        private float GridRowHeight => roster ? ExpandedRowPitch*ExpandedGridFit : 217.5f;
+
+        private void ResizeGridContent()
+        {
+            float height=Mathf.CeilToInt((float)visible.Length/Columns)*GridRowHeight;
+            if(roster&&visible.Length>0)
+                height+=Mathf.Max(0,(FocusedRosterScroll.CardSize.y+rosterBottomOutset)*ExpandedCardScale*ExpandedGridFit-GridRowHeight);
+            var size=new Vector2(0,height);
+            if(Scroll.content.sizeDelta!=size) Scroll.content.sizeDelta=size;
+        }
 
         private Task NavigateBack()
         {
@@ -279,8 +296,7 @@ namespace AstralOath.Client.Home
             }
             view.RosterDetail.gameObject.SetActive(!expanded);
             view.RosterShading.gameObject.SetActive(!expanded);
-            view.RosterSidebar.anchorMin = expanded ? new Vector2(.012f, 0) : new Vector2(.780f, .129f);
-            view.RosterSidebar.anchorMax = expanded ? new Vector2(.820f, .810f) : new Vector2(1f, .840f);
+            view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterComposition").GetComponent<RosterPageLayout>().SetExpanded(expanded);
             view.RosterCollapsedFooter.gameObject.SetActive(!expanded);
             view.RosterExpandedHint.SetActive(expanded);
             view.RosterExpandIcon.SetActive(!expanded);
@@ -298,7 +314,12 @@ namespace AstralOath.Client.Home
         {
             if (!roster || !view.Root || !Scroll || !Scroll.viewport) return;
             view.FitInventoryLayout(true);
-            if (!expanded && compactViewport != Scroll.viewport.rect.size) ShowCards();
+            if (expanded)
+            {
+                if (expandedViewport == Scroll.viewport.rect.size) return;
+                ShowCards();
+            }
+            else if (compactViewport != Scroll.viewport.rect.size) ShowCards();
         }
         private void SelectFocusedInstance(int index)
         {
@@ -357,7 +378,7 @@ namespace AstralOath.Client.Home
             if (compact)
                 focusedRoster.LayoutCards(visible.Length, RosterCardStageHeight);
             else
-                Scroll.content.sizeDelta = new Vector2(0f, Mathf.CeilToInt((float)visible.Length / Columns) * GridRowHeight);
+                ResizeGridContent();
             if (resetScroll)
             {
                 Scroll.StopMovement();
@@ -372,11 +393,14 @@ namespace AstralOath.Client.Home
         {
             int columns = Columns;
             bool compact = roster && !expanded;
+            if(roster&&expanded) ResizeGridContent();
             float height = compact ? focusedRoster.LayoutCards(visible.Length, RosterCardStageHeight) : GridRowHeight;
+            float gridFit=roster&&!compact?ExpandedGridFit:1;
             if (compact) compactViewport = Scroll.viewport.rect.size;
+            else if (roster) expandedViewport=Scroll.viewport.rect.size;
             if (height <= 0f) return;
             float scrollY = Scroll.content.anchoredPosition.y - (compact ? focusedRoster.FocusLine : 0f);
-            int firstRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / height) - (compact ? 1 : 0));
+            int firstRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / height) - (roster ? 1 : 0));
             int viewRows = Mathf.CeilToInt(Mathf.Max(Scroll.viewport.rect.height, 1080f) / height) + 2;
             int first = firstRow * columns;
             int count = Mathf.Clamp(visible.Length - first, 0, viewRows * columns);
@@ -403,13 +427,22 @@ namespace AstralOath.Client.Home
                 bool active = compact && itemIndex == selectedIndex;
                 if (compact)
                     FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height);
+                else if (roster)
+                {
+                    FocusedRosterPresentation.SetDepth(card.Root,0f);
+                    card.Root.anchorMin=card.Root.anchorMax=new Vector2(.5f,1);
+                    card.Root.pivot=new Vector2(.5f,1);
+                    card.Root.sizeDelta=FocusedRosterScroll.CardSize;
+                    card.Root.anchoredPosition=new Vector2((column-1.5f)*ExpandedColumnPitch*gridFit,-(itemIndex/columns)*height);
+                    float scale=ExpandedCardScale*gridFit;
+                    card.Root.localScale=new Vector3(scale,scale,1);
+                }
                 else
                 {
-                    if (roster) FocusedRosterPresentation.SetDepth(card.Root, 0f);
                     card.Root.anchorMin = new Vector2((float)column / columns, 1);
                     card.Root.anchorMax = new Vector2((float)(column + 1) / columns, 1);
                     card.Root.pivot = new Vector2(.5f, 1f);
-                    card.Root.sizeDelta = new Vector2(roster ? -8f : 0f, roster ? height - 22.5f : height);
+                    card.Root.sizeDelta = new Vector2(0f,height);
                     card.Root.anchoredPosition = new Vector2(0f, -(itemIndex / columns) * height);
                     card.Root.localScale = Vector3.one;
                 }
@@ -606,6 +639,7 @@ namespace AstralOath.Client.Home
                     HeroGradeStars.Paint(stars[index], index, item.stars, item.awakenings, star, awakenedStar);
                 bagPortraitStars?.Show(star ? item.stars : 0);
                 Root.gameObject.SetActive(true);
+                if(!roster)foreach(var slot in Root.GetComponentsInChildren<EquipmentSlotLayout>(true))slot.EnsureLayout();
             }
         }
     }

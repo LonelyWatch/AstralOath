@@ -62,6 +62,7 @@ namespace AstralOath.Editor
             light.raycastTarget=false;
             light.enabled=false;
             Bind(root,("item",item),("light",light));
+            OfferingAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             UIViewRegistry.ValidatePrefab<PromotionOffering>(root.gameObject);
             Save(root.gameObject,PromotionOfferingPath);
             return Load<GameObject>(PromotionOfferingPath);
@@ -378,6 +379,8 @@ namespace AstralOath.Editor
                 remove.transition=Selectable.Transition.None;
                 rows.Add(("remove"+i,remove));
                 var face=Prefab(slot,"PlayerAvatar",.06f,.027f,.88f,.673f).GetComponent<BindingMap>();
+                AvatarPlaceAuthor.CenterFixed((RectTransform)face.transform);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(face.transform);
                 rows.Add(("chosenFace"+i,face));
                 rows.Add(("chosenIcon"+i,face.Require<Image>("portrait")));
                 Label(slot,"chosenCount"+i,0,.711f,1,.268f,25,TextAlignmentOptions.Center);
@@ -715,6 +718,11 @@ namespace AstralOath.Editor
             }
             Text(modal,"Close",GrowthText+"close",24,.3f,.936f,.4f,.055f,RosterMuted,TextAlignmentOptions.Center);
             Bind(host,rows.ToArray());
+            GrowthRectAuthor.ConfigureTraining(host.GetComponent<BindingMap>());
+            GrowthSkillAuthor.ConfigureNew(host.GetComponent<BindingMap>());
+            GrowthResultAuthor.ConfigureNew(host.GetComponent<BindingMap>());
+            GrowthImprintAuthor.ConfigureNew(host.GetComponent<BindingMap>());
+            GrowthPageAuthor.ConfigureNew(host.GetComponent<BindingMap>());
             outer.Add(("growth",host.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);result.gameObject.SetActive(false);modal.gameObject.SetActive(false);
         }

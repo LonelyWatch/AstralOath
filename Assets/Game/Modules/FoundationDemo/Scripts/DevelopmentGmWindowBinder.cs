@@ -280,6 +280,7 @@ namespace AstralOath.Client.FoundationDemo
 
         private void Draw()
         {
+            view.RequestLayout();
             bool diag = kind == "diagnostics";
             bool forge = kind == "forgeEquipment";
             bool mail = kind == "mail";
@@ -308,6 +309,7 @@ namespace AstralOath.Client.FoundationDemo
 
         private void DrawRows()
         {
+            view.RequestLayout();
             ClearRows();
             if (snapshot == null || kind == "diagnostics" || kind == "forgeEquipment" || kind == "mail") return;
             IEnumerable<string> keys = kind switch

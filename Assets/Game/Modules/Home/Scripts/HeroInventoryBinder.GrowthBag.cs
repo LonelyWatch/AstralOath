@@ -100,7 +100,7 @@ namespace AstralOath.Client.Home
         private void FitGrowthGrids()
         {
             if(growthBag && growthBag.gameObject.activeInHierarchy) Fit(bagGrid,8,1.29f);
-            if(potionPicker && potionPicker.gameObject.activeInHierarchy){Fit(pickerGrid,3,1f);pickerPortrait.Tick();}
+            if(potionPicker && potionPicker.gameObject.activeInHierarchy){view.LayoutPotionPicker(potionPicker);Fit(pickerGrid,3,1f);pickerPortrait.Tick();}
             static void Fit(GridLayoutGroup grid,int columns,float aspect)
             {
                 var width=((RectTransform)grid.transform.parent).rect.width;
@@ -361,6 +361,7 @@ namespace AstralOath.Client.Home
 
         private void PaintPotionDetail()
         {
+            view.LayoutPotionPicker(potionPicker);
             HomeHeroArt.Hero art=null;
             if(potionTarget!=null)artwork.TryGetValue(potionTarget.templateId,out art);
             potionPicker.Require<GameButton>("confirm").interactable=potionTarget!=null;

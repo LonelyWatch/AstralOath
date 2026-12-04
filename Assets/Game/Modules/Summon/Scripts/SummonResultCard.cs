@@ -74,9 +74,11 @@ namespace AstralOath.Client.Summon
 
         private static void Place(RectTransform rect, float x, float y, float width, float height)
         {
-            rect.anchorMin = new Vector2(x, 1 - y - height);
-            rect.anchorMax = new Vector2(x + width, 1 - y);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var parent=(RectTransform)rect.parent;
+            if(!parent||parent.rect.width<=0||parent.rect.height<=0)throw new System.InvalidOperationException("Summon card placement requires a positive actual parent.");
+            var min=new Vector2(x,1-y-height);var max=new Vector2(x+width,1-y);
+            var size=Vector2.Scale(max-min,parent.rect.size);var point=Vector2.Scale(min+Vector2.Scale(max-min,rect.pivot)-Vector2.one*.5f,parent.rect.size);
+            rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.sizeDelta=size;rect.anchoredPosition=point;
         }
 
         private static void SetImage(Image image, Sprite sprite)

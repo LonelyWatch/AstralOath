@@ -76,11 +76,14 @@ namespace AstralOath.Editor
                 label.fontSize = 50f * .75f * SourceMessageButtonScale;
                 label.alignment = TextAlignmentOptions.Center;
                 Place(label.rectTransform, .04f, 0, .92f, 1);
+                if (!cancel) CommonUiPrefabs.ConfigureCaption(button, .04f);
+                if(cancel)CommonButtonAuthor.ConfigureStyle(map,"RoundedGold");
                 RecordInventoryButton(instance);
                 Save(instance, path);
             }
 
             var panel = Root("SourceConfirmation");
+            panel.anchorMin=panel.anchorMax=Vector2.one*.5f;
             panel.sizeDelta = new Vector2(1920, 585);
             var surface = PaintSourceMessageBox(panel);
             // These are the leading question and the details in n_content/text, not
@@ -113,6 +116,7 @@ namespace AstralOath.Editor
             Bind(panel, ("surface", surface), ("title", title), ("body", body),
                 ("cancel", cancelButton), ("confirm", confirmButton),
                 ("cancelLabel", cancelLabel), ("confirmLabel", confirmLabel));
+            BannerAnchorAuthor.ConfigureConfirm(panel.GetComponent<BindingMap>());
             Save(panel.gameObject, SourceConfirmationPath);
             AssetDatabase.SaveAssets();
         }

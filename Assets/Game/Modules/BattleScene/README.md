@@ -1,5 +1,9 @@
 # BattleScene
 
+## 在线HUD布局锚点续修
+
+2026-12-04 在线双方栏、对方灵魂原点和登场标题共22个运行时节点使用标准点锚，原实际父宽、偏移和填充语义由既有Tick/尺寸缓存保持。真实显示构造的30帧660行前后最大角点差0.000244像素，精确视觉字段及合法动态Fill均保持，2/2通过。当前SourceKeys新增463项，原映射和实际HUD输入已逐项证明不变后重新实际通过，内部结果在`.artifacts/battle-hud-anchor/Product/ActualAuditSourceV3.json`；这是纯显示构造验证，不含战斗、HTTP、音画或包验收。
+
 新增只读 `BattleReplayData` / `ReplayBattleSession` / `ReplayClock` 和 `ReplayBar`。磁带严格检查保存版本、事件序列、首尾状态与资源档案ID，按服务端记录等待播放；暂停与显式等待快进不改变权威数据、不发送实战command或奖励请求。实际Editor合同通过，历史资源独立包、真实双模式整场/音画与Player仍待核验，不能称已交付。[本轮状态](../../../../Docs/Delivery/EntryUiReview.md)
 
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
@@ -298,13 +302,69 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部关联状态与夹攻，按效果 ID 去重。战斗长按与公开资料页均交给 Common 的 InfoPanelBinder.ShowSkill，右侧每项单独一张 SkillEffectPanel。技能强化说明按项目全强化展示，每档均点亮；战力计算仍遵项目 CombatPowerCalculator 的已实现系数。
 
+### 竞技场入场纹理内存调查（2026-12-03，基础绿灯通过，重复驻留待验证）
+
+脱敏 PriorEditor.log 记录 311 个不同纹理分配失败（8007000e）及 311 次对应资源视图失败（80070057），与 EventSystem 输入问题分开处理。旧生成器把全部 70 角色、217 技能图及 2,293 项技能资源写成场景强引用；修改前源场景直接 2,837 PNG，按原尺寸 RGBA8 单层计 7,122,410,632 B。该数值不是实际显存或进程峰值。在线预载先打开场景，再按双方 ID 预热 CPU 模型，因此后者不能阻止全部强引用提前装载。
+
+候选方案采用字符串轻索引和每角色完整资源包，仍支持 70 角色和全部形态、图、切入原帧；通用状态/命中反馈另归同场共享包。BattleOnlineLaunch 显式向 Host 注入该场 IAssetService 与 BindingScope，历史回放使用其 archive provider，禁止从全局 current 或 Editor 资源回退。每场、每包独立 scope；重复预热去重，最终权威名单释放被 ban 的包，关闭、取消和失败释放本场资产。相同 source 仅在完整资源身份相同时合并，冲突明确失败。Editor 直接打开场景的离线入口保留每 Host 的显式 AssetDatabase 适配器和可等待、可取消的预览任务，不用于在线/历史回放。
+
+Root 实际 RosterRed/EditMode.xml 的 14 个失败须分类：只有 RuntimeHost 1 例与 BattleRosterDeps 5 例是有效行为 RED；另 8 例 async Task 测试被 Unity NUnit 标成 NotRunnable（non-void return value），并未执行断言。原先将其统称 14 例有效 RED 不准确，现予更正。同批按钮基础 4 例通过，零 skip。更早的 ThrowsAsync/CatchAsync 编译错误也不算行为 RED，Root 已改用 await RejectsAsync helper。
+
+最初 RosterGreen/EditMode.xml 也只有 6 个可运行测试通过，另 8 个 NotRunnable，不能称全绿。改成 UnityTest IEnumerator wrapper 后，Root 在隔离旧 f116 host/launch、移走新 RosterAssets 的 CoroutineRed/EditMode.xml 中独立补出 9/9 Runnable 行为失败、零 skip；Restored.json 四文件 before/after SHA 全部相同。该跑次与最初的无效 async Task 结果分开保留。最新 .artifacts/anchor-review/RosterGreen/EditMode.xml 实际 23/23 通过（Roster 9、Deps 5、Cache 7、卡 2），PlayMode.xml 实际 5/5，包括真实瘦身场景八 actor/HUD 与输入验证；这仍不是网络竞技场重复驻留/Native 内存通过。
+
+轻索引、场内租约、Editor 离线适配器与字段级生成器已实现。Root 已按 Adopted.json 严格审查后采用到 Main：仅 Host 5 字段与 8 prefab 的 32 个模型 override，其他用户场景文本、其他 collector 组相同，输入 214042781 禁用保持；全部既有 GUID 保留。实际网络入口、全技能与首次/重复/换队内存仍待 Root，未声称崩溃已修复。后续必须复测真实入场/全技能演出/退出重开、历史 provider 及实际内存；不以降低品质、删除演出、限制开发英雄或改 OS 配置处理。详细 API、生成与 collector 接入、源规模和待验边界见 [RosterPlan](../../../../.artifacts/arena-editor-crash/RosterPlan.md) 与 [SceneDeps](../../../../.artifacts/arena-editor-crash/SceneDeps.json)。
+
 战斗内按住技能和状态图标复用热更 `InspectionPanel`，继续使用通用技能说明与关联效果预制。抬手或移出时开始淡出并禁用提示交互；长按释放不会触发施放。
 
 12 月 1 日复查 MVP 徽记。原版 `result_stat_item.csb` 的 `n_mvp/_small_white` 是 84×49、缩放 0.49 的九切图片，纹理为 `_btn_small_white.png`，与项目 PNG 的 SHA-256 完全相同。R58 的整图拉伸使角部接近椭圆，现使用原有 `BattleResultColumn.prefab` 的 Sliced Image。标签位置取原坐标（−1，+1），九切模式及倍率由 `BattleResultTests` 检查。[05:04.5 原版与 R58 原尺寸局部](../../../../.artifacts/r59-avatar/mvp/from-original-and-r58.png)
 
-## 国际服缺失英雄首批十人接入
+
+Root 已在 BattleHudPreview.OnEnable 接入 BattleOnlineLaunch.EnableSceneInput，场景输入组件 214042781 保持 disabled；仅在主页输入停用后启用战斗输入。BattleInputTests 的双 synthetic scene 真实 PlayMode 1/1 通过（anchor-review/Red/PlayMode.xml 同批另一个锚点失败，不把总批次称全绿）。真实竞技场入场尚待本轮资源生成后一起验证。本轮生成器不写该输入组件，也不改布局、站位、朝向、阴影或其他演出字段。
+
+资源接口为 BindRosterAssets(assets,lifetime)、StartPreviewAsync(assets,token)；后者可等待、可取消，旧 StartBattle 仅拥有并观察该任务的异常。普通 Editor 直开场景按每 Host 的显式 AssetDatabase 适配器加载，不会覆盖已绑定的在线/历史 provider；Player 离线预览必须明确提供包服务。Draft 预热仅提前加载包，模型 CPU 解析改在权威名单后执行，避免被 ban 的资源释放后旧 CPU 任务仍持纹理；尚未测量这项取舍对门关闭时长的影响。最终场次合并公共与英雄资源，ActionFeedback 旧 AppendTo 覆盖的 source 使用 Shared 的原权威 GUID；不同导入身份不静默互相覆盖。
+
+Root 在隔离镜像运行 AstralOath.Client.BattleScene.Editor.BattleSceneBuilder.InstallRosterAssets；它不打开场景，也不加载英雄完整包，只按 GUID 写 70 hero 包、Shared 与轻索引，按字段清空 Host 原四数组及 actor 模型源引用，输出 .artifacts/arena-editor-crash/RosterGenerate.json 的前后 SHA/组件字段清单。Root 在 BattleOnlineLaunch.StageSceneAsync 取 Host 后注入 host.BindRosterAssets(assets,scope)，并在 ArenaUiBuilder.ConfigureCollectors 的 HelpImageRule.Configure(package) 后调用 BattleRosterCollect.Configure(package)。72 个入口独立收集，生成组只改自有 BattleRoster。旧序列化数组字段保留以支持既有 collector 单图测试，保存场景必须为空；真正卸掉依赖由生成 YAML 和 AssetDatabase.GetDependencies 验证，不能仅凭 C# 字段判断。
+
+
+纯文本字段夹具另核出当前场景 8 个 nested BattleActor prefab 的 32 个模型 override；精确匹配 prefab GUID 和组件 fileID 后清理，未触其他 override。FieldPatchCheck.json 记录 Host＋8 prefab 的 9 块、其余文本与 disabled 输入块不变。它是源文本夹具结果，不是已运行 Unity 的生成收据。实际生成后的字段和依赖仍须 Root 对照 RosterGenerate.json/AssetDatabase 结果确认。历史不可变版本若缺轻索引及 pack 地址不会用 current/Editor 补齐，本次内存组织仅适用于包含该合同的新签名内容；旧归档边界不因此宣称修复。旧独立 Mono 性能诊断若直接启动此场景，也需明确注入 provider，未改该 Root-owned 工具，不能把本次编译检查当其运行验收。
+
+
+本轮只读复核另见 [Review](../../../../.artifacts/arena-editor-crash/Review/Review.md)。当前生成器虽会回读 71 个已有输出而不会在普通第二次生成时直接变空，但清洁重建不能把这些输出当权威输入：19 个非 Skeleton source、共 34 行现为 false/0，而缺 outputs 会退到 true/.01；原 Collect 非 Skeleton 未显式写这两个字段，未证实是手工配置。全部 419 个 sprite 已只读核为可从 catalog/命名表/源目录恢复。另 70 个新资源 m_Name=cNNNN 与 Pascal 文件名不符，待 source policy/命名合同测试取得 RED 后再修 Editor 源并重生；不动现有 meta GUID。
+
+Editor 在线实际是 YooAssetService 的 EditorSimulate → VirtualBundleLoadAssetOperation → AssetDatabase，离线 adapter 也用 AssetDatabase；VirtualBundleResult.UnloadBundleFile 为空，场景卸载和 handle 释放都不能当 Texture 实测回收。代码尚无每次战斗退出的 Unity unused-assets pass。现阶段只证明避免入场强载全 70 人，首次/重复/不同名单/退出后重进的 Texture、进程和 GPU 峰值尚未测；不能只凭 managed 引用已清而宣称有界。仅建议 Root 在明确场次退出边界做包级 unused 后再做有所有权的 Resources.UnloadUnusedAssets A/B 测量，不逐张 UnloadAsset 伤其他 lease；native operation 开始后不能用 caller cancellation 假称已中止。
+
+新增 RosterBuildTests 两例与 BattleStageTests 一例仅通过独立 SDK 编译，尚待 Root 真正 Unity RED：前两例约束纯源计划和 m_Name；后一例覆盖场景已加载后 Bind 抛错仍由 handle 卸载一次。Stage 源由 Root 修，运行时代码本轮只读保持冻结。Yoo 取消已在加载中的零引用 provider 可能错过完成后的第二次回收，已给隔离 tiny fixture 与 SDK 2.3.19 现有 API 的独立复现方案；未改 AOT 或第三方，也未执行全局 unused。
+
+
+纯源重建修订（本轮源码待 Root 重生）：RosterBuildTests 在 filter-anchor-review/Red/EditMode.xml 实际 2/2 Runnable 失败、0 skip 后，已新增同模块 Editor 的 BattleRosterPolicy。新 YAML builder、原 Collect/SetSkeleton 与 ActionFeedback 的数据选择共用该 policy；BuildPlan 显式接收文本/GUID/文件 readers，不读场景、BattleRoster index 或已生成包，按权威 catalog/descriptor/CFX source/公共 HUD 规则重建 72 文档。场景只供允许的字段级裁剪，不反哺资源数据；m_Name 用 Pascal 文件 stem，heroId/address 不改；原 meta GUID 保留。
+
+PMA/scale 初始化明确为：Skeleton 原 descriptor、ActionFeedback 原 true/.01、其他类型原 Collect 的 fresh false/0，避免复用 SerializedProperty 槽继承骨骼参数。原 19 source/34 行 false/0 全部保留，不称手工配置。独立 SDK 内存计划比较首代后，另 1069 个非 Skeleton source、1436 行从继承 true/.01 规范为 false/0；70 个名称修正，模型/形态/图、全部资源 GUID/帧顺序、shader、419 sprite 和 index 的意外语义差异 0。反序目录枚举构造的 72 文档字节相同。这不是 Unity 生成/视觉通过。具体逐行差异和实际 texture/particle/cutin 混合路径核对见 [Policy](../../../../.artifacts/arena-editor-crash/Review/Policy.md) 与 [Delta](../../../../.artifacts/arena-editor-crash/Review/PolicyCheck/Delta.json)；PMA 字段的实际读取均追到 scsp 构造/接触计算，粒子使用独立 constructor 参数与原 JSON blend，CUTIN 使用原 document/pages/blackCurtainShader，仍需 Root 的代表技能与原片/首代同条件实拍验证，不能以 policy 数据测试代替。
+
+该修订只通过独立 Editor SDK 编译与纯数据检查，未生成/覆盖任何 Main 或 Mirror 的资源/场景/collector。Root 后续统一重生、同源第二次与清洁源幂等、首代语义对比、两项合同/旧 14/原 Collect 回归及实际入口。运行时资产回收/Yoo/GC 保持冻结。Root 拥有的 Stage 失败 handle 修复已另取得 StageRed 2 败→StageGreen 3 过（含正常预载邻居），不是本 policy 的绿灯。
+
+后续实际政策验收已补齐：Root 的 `.artifacts/arena-editor-crash/PolicyGreen/EditMode.xml` 为 22/22、零 skip（RosterBuild 2、Roster 9、Deps 5、Badge/Back 6）；SecondGeneration.json 的 145 个文档及 meta 全部 before/after 字节相同。PolicyGreen/Adopted.json 已按严格语义审计采用新命名/1436 行非 Skeleton 初始化修订，全部其他字段、骨骼参数、场景/index/collector 保持。以上替代上一段“待重生”的当时状态，仍不等于重复纹理驻留或实际技能画面通过。
+
+新增独立 `YooBattleLife` 两项 PlayMode 测量测试，源冻结与命令见 [YooLifeSource/Plan](../../../../.artifacts/arena-editor-crash/YooLifeSource/Plan.md) 和 [YooLifeReady](../../../../.artifacts/arena-editor-crash/YooLifeReady.json)。第一项用真实 Yoo EditorSimulate 的 60 帧参数证明加载中取消→迟到完成时序，再做自有 package unused 正控并保留旁活 TextAsset；第二项走真实 staged scene/显式 Yoo provider 的 A/A/B/B 四场，每队四个唯一英雄，记录 provider/handle/loader/共享模型缓存、Texture 对象 ID/native size 与进程读数。测试不改运行时，不加全局 GC，不把离线 local match 称真实网络竞技场。当前只有隔离 SDK 编译 exit0，Unity RED/结果尚待 Root；即使租约断言通过，也必须另读驻留样本，nativeTexture bytes 不是 VRAM，不能宣称 Editor 开战崩溃已修复。
+
+后续真实 YooActual 测量已更新上述当时状态：Cancel 有效 RED→CancelGreen 1/1；Repeat 1/1 仅证明四场 provider/loader 回 1、scene/cache 为 0，Texture 仍从 310 张/900,293,245 B 累至 446 张/1,599,111,301 B。process 两项 0 读数不可用，不解释为零内存。ParentCloseRed 实际 1 fail；TextureRed2 在精确保留 TMP MaterialReferenceManager 的 BattleHpDigits/Epic7Num0 atlas 后，正控其余纹理 0、正常退出仍留 309 张，取得有效 1 fail。较早 TextureRed 因共享 atlas 使正控未全零而失败，独立保留，不混称正常退出断言已运行。
+
+2026-12-03 资源收尾现行实现：可选 Core `IAssetCleanup.CleanupAsync()` 由 provider 拥有，Yoo 监听 archive 自身及父 runtime 关闭，asset caller 取消仍立即 release。场次正常退出先成功卸载 scene，再 Dispose/等待 Preparation、清其 Assets/scene 任务结果和 active/pending 静态引用，最后显式收尾；失败卸载保留原 handle/Preparation，收尾失败保留 owner 供 Exit/Shutdown 重试并阻止新场。pending draft 取消也在完整释放后收尾；失败入场的 gate 在 finally Dispose 后才执行已排队收尾。加载中取消、且尚未返回业务的成功 scene 若自动回滚卸载失败，则由 Yoo provider 保留原句柄与失败任务；同句柄进行中的回滚单飞，后续显式 cleanup 先重试成功，才继续等晚到 asset 取消清理及执行自有 package unused。仅实际 EditorSimulate 额外执行一次并等待 Unity native unused；Editor Offline/ReplayArchive 与 Player 的显式 cleanup 不调用这条全局原生回收，不引每帧 GC 或逐图 UnloadAsset。
+
+新 load/scene 统一等待 provider 的 singleflight cleanup。新 scene 因待回滚句柄自行发起 cleanup 时也走同一可取消等待门禁：自身 token/20 秒 deadline 只停止 caller 等待，底层回滚及已开始的 native unused 仍由 provider 保留并等待，不能丢弃或重叠发起。SDK 入口前及异步等待后均核对自身/父 runtime 生命周期；SDK unused 等待超时保留 operation 供明确重试。
+
+实际证据已更新最初 [CleanupReady](../../../../.artifacts/arena-editor-crash/CleanupReady.json) 的“待 Unity”状态：[CleanupGreen](../../../../.artifacts/arena-editor-crash/CleanupGreen/PlayMode.xml) 7/7、[RollbackGreen](../../../../.artifacts/arena-editor-crash/RollbackGreen/PlayMode.xml) 10/10，最终 [GateReview/Green](../../../../.artifacts/arena-editor-crash/GateReview/Green/PlayMode.xml) 为联合 12/12、0 skip，不重复相加。原四项 YooBattleLife、两项 BattleStageTests、一项 YooCleanupTests 与五项 YooRollbackTests 全部包含在最终12例中；ParentCloseCore/TextureCore 断言保留。A/A/B/B 实际退出样本 provider/loader 回1、scene/cache为0，每次仅保留TMP共享 atlas 127688 B；该纹理 native size 不是VRAM。新增门禁两例 [GateReview/Red](../../../../.artifacts/arena-editor-crash/GateReview/Red/PlayMode.xml) 先有效失败2/2，修后分别证实 caller 取消时底层回滚仍pending，以及cleanup初始yield期间父关闭后不再进入SDK。[Implementation](../../../../.artifacts/arena-editor-crash/GateReview/Implementation.json) 固定最终源/测试SHA，[最终独立复审](../../../../.artifacts/arena-editor-crash/Review/FollowupFixed.md) 未发现本次修复新增P1/P2。
+
+上述回滚失败与pending边界使用真实夹具场景加 ILoadedScene 装饰器/helper seam，未强制注入真实Yoo/native卸载失败；父关闭archive测试使用未初始化child，未覆盖完整历史native归档负载。YooLifeProbe.Cycle 为真实staged scene/显式Yoo provider加local match，未替代完整HTTP竞技场LoadCore/Exit入口。直接独立BattlePreviewAssets换队/退出、普通Main Editor实际竞技场/代表技能/连续音画、Native、新母包及分发均未验收，本轮不能声称Editor开战崩溃或全部玩法还原已通过；Core/Bootstrap AOT修订仍须新母包。
+
+## 国际服缺失名单首批十人
 
 本批接入10名英雄，战斗目录80人、240技能槽，资源按实际入场队伍加载。规则版本18，HealthSpent单独同步当前生命，不触发伤害数字或受击。精灵祝福使用原版图标。群体攻击的同次减伤和防御光环按受击前快照结算。逐人依据与验证见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。
+
+2026-12-03 ReplayBar14锚点改用原控件上的ReplayControlsLayout，原pause/speed/exit及其Gold共享来源保持；保存限定8原Rect四向量、3原实例上6根/标签的布局轴及一个原GO通用组件，无新GO/层级。原/宽/窄四比例与播放/暂停/禁用显示状态实际2/2，180记录/360矩形最大角点差0.000370像素。仅节点验证，未重新声明回放战斗、声音或像素验收。
+
+2026-12-03：5个末尾弹层锚点已核对并采用：Directory选择框、Mail/Shop确认条和BattleResult徽标原点/背景条。复用原页面布局owner，结算View按实际父尺寸计算位置、Binder渲染订阅随scope释放；同步生成入口。4比例20组原根/父/完整子树前后矩形.003像素内，源仅3原PI/2原Rect四vectors，0新文档/GO且meta/GUID/其余原文不变。仅节点验收，未打包。
+
+2026-12-03：共享按钮35已实际4/4通过并采用7个严格候选。508实例/4064状态/16968矩形最大角点差0.000732像素，颜色、资源、scale/pivot、HLG、禁用/选中/按压状态逐叶精确。4样式复用原隐式rootGO身份物化布局owner，5明确本地布局实例关闭默认owner；Tower3价格保留12个原继承零轴，Records首次隐藏模板显式发布实际宽度。未采用V1/V2失败候选，原meta/GUID与其它原文保持。节点验收，不另写报告；未打包。
 
 ## 第二批十人客户端与权威边界
 

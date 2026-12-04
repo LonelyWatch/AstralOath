@@ -349,7 +349,7 @@ namespace AstralOath.Client.BattleScene
             var title = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("PvP Arena Title"), typeof(RectTransform), typeof(GameText));
             title.transform.SetParent(transform, false);
             var rect = (RectTransform)title.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .615f);
+            rect.anchorMin = rect.anchorMax = Vector2.one * .5f;
             rect.sizeDelta = new Vector2(720f, 160f);
             rect.anchoredPosition = Vector2.zero;
             stageTitle = title.GetComponent<GameText>();
@@ -362,6 +362,15 @@ namespace AstralOath.Client.BattleScene
             stageTitle.text = online.PresentationMode == OnlineBattleMode.Tower ? onlineCopy.arenaMode :
                 "<size=32><color=#D8AD66>" + onlineCopy.arenaMode + "</color></size>\n" + onlineCopy.arenaTitle;
             stageTitle.raycastTarget = false;
+            LayoutOnlineArrivalTitle();
+        }
+
+        private void LayoutOnlineArrivalTitle()
+        {
+            if (!stageTitle || !(stageTitle.rectTransform.parent is RectTransform parent) || parent.rect.width <= 0 || parent.rect.height <= 0) return;
+            var rect = stageTitle.rectTransform;
+            var position = new Vector2(0, parent.rect.yMin + parent.rect.height * .615f - parent.rect.center.y);
+            if (rect.anchoredPosition != position) rect.anchoredPosition = position;
         }
 
         private SpriteRenderer InstallOnlineBackdrop(Sprite sprite)
@@ -493,6 +502,7 @@ namespace AstralOath.Client.BattleScene
         private void LateUpdate()
         {
             using var sample = FrameMarker.Auto();
+            LayoutOnlineArrivalTitle();
             // EventSystem.Update must use the camera and screen-space HUD pose from the same
             // rendered frame. Advance the cinematic camera only after this frame's input.
             arrival?.Tick(Time.unscaledDeltaTime);

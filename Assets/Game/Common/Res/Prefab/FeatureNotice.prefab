@@ -158,10 +158,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5945608166768858811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.12, y: 0.5}
-  m_AnchorMax: {x: 0.88, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -178.5}
-  m_SizeDelta: {x: 0, y: 54}
+  m_SizeDelta: {x: -460.8, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1494630600776623963
 CanvasRenderer:
@@ -292,10 +292,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5945608166768858811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.12, y: 0.5}
-  m_AnchorMax: {x: 0.88, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 214.2}
-  m_SizeDelta: {x: 0, y: 76}
+  m_SizeDelta: {x: -460.8, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &255063582007408530
 CanvasRenderer:
@@ -426,10 +426,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5945608166768858811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.12, y: 0.5}
-  m_AnchorMax: {x: 0.88, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 136}
+  m_SizeDelta: {x: -460.8, y: 136}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8912817986764521282
 CanvasRenderer:
@@ -839,6 +839,7 @@ GameObject:
   - component: {fileID: 5945608166768858811}
   - component: {fileID: 1255666661845435677}
   - component: {fileID: 6704125663632952657}
+  - component: {fileID: 9217422721735357891}
   m_Layer: 0
   m_Name: SourceBanner
   m_TagString: Untagged
@@ -992,3 +993,17 @@ MonoBehaviour:
     component: {fileID: 7135964530770962079}
   - key: arrow
     component: {fileID: 8954518055694553695}
+--- !u!114 &9217422721735357891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7017209110247084926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bba582c97e746958721fdcb9d68193c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bindings: {fileID: 6618843615597769279}
+  section: 0

@@ -22,7 +22,6 @@ namespace AstralOath.Client.Home
             Art("icon",entry.combatIcon);
             Art("paintingArt",entry.card);
             var painting=map.Require<GameObject>("painting");
-            var page=map.Require<RectTransform>("paintingPage");
             var image=map.Require<Image>("paintingArt");
             var gestures=new ArtifactPaintingGestures(image.rectTransform);
             bool rotated=false;
@@ -84,28 +83,7 @@ namespace AstralOath.Client.Home
                 var size=((RectTransform)painting.transform).rect.size;
                 if(size==lastSize) return;
                 lastSize=size;
-                page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;
-                page.sizeDelta=rotated?new Vector2(size.y,size.x):size;
-                page.anchoredPosition=Vector2.zero;
-                page.localEulerAngles=new Vector3(0,0,rotated?90:0);
-                float width = rotated ? .82f : .96f;
-                image.rectTransform.anchorMin=new Vector2((1-width)*.5f,.022f);
-                image.rectTransform.anchorMax=new Vector2((1+width)*.5f,.978f);
-                image.rectTransform.offsetMin=image.rectTransform.offsetMax=Vector2.zero;
-                // Use screen height for source pixels. Only the outside margin changes on wider screens.
-                float span = size.y / Mathf.Max(1f,size.x) / 1200f;
-                Place((RectTransform)map.Require<GameButton>("rotate").transform, rotated ?
-                    new Rect(.702f,1-371*span,.203f,87*span) : new Rect(.5f+236*span,.705f,244*span,.067f));
-                Place(map.Require<RectTransform>("gesturePanel"), rotated ?
-                    new Rect(.0875f,1-270*span,.8175f,216*span) : new Rect(.5f-456*span,.7925f,938*span,.179f));
-                Place(map.Require<RectTransform>("galleryShadow"), rotated ?
-                    new Rect(-.16f,.75f,1.32f,.38f) : new Rect(.24f,.53f,.52f,.59f));
-            }
-            void Place(RectTransform target,Rect area)
-            {
-                target.anchorMin=new Vector2(area.xMin,1-area.yMax);
-                target.anchorMax=new Vector2(area.xMax,1-area.yMin);
-                target.offsetMin=target.offsetMax=Vector2.zero;
+                view.OrientPainting(rotated);
             }
             void Art(string key,Sprite sprite)
             {

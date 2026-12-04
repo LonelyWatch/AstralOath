@@ -202,9 +202,13 @@ R58 的 Windows 开发包可以用 `Tools/LocalPlay/TestR54NativeBattle.ps1 -Con
 
 12月2日入口导航增加共用原帮助、服务端战斗记录与只读回放：按页面传帮助入口，开窗仍由WindowCoordinator和独立BindingScope管理；回放使用当前已验签CurrentPresentation或独立历史档案，离场取消navigationWork后释放场景与资源租约。模拟战和普通竞技场共享记录目录，ReplayCheck开发探针在FoundationEntry优先于旧arena smoke分发，但其旁路不代表普通登录/轻触流程通过。普通启动、真正历史资源冷下载、音画和最终分发须分别留证；本轮源码/Editor/签名种子与未执行项见[入口与回放复核](../../../../Docs/Delivery/EntryUiReview.md)及[回放方案](../../../../Docs/Plans/ReplayRecords.md)。
 
-## 国际服缺失英雄首批十人接入
+## 首批十人资源收集
 
 BattleRoster 收集器按轻索引、共用资源及80份角色包分别收集，共82项。新英雄跟随当前入场队伍加载，生成过程不恢复全目录场景引用。配置与实际验收见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。
+
+2026-12-03：GM139个原内件改由GmPanelLayout按实际父容器和原VLG/Scroll布局，动态模板Caption由GmRowLayout在原节点处理。四比例15状态、9844实际矩形前后最大角点差0.000737，Play2/2及严格139四vector/2原GO组件引用/2新增doc闭包通过；原拖拽入口保持待独立迁移。没有新GO或轮询，未作音画或分发通过声明。
+
+2026-12-03：GM拖拽入口改标准中心锚点，原根GmPanelLayout保初始右距8/父高0.67和拖后travel，原Drag指针/clamp/cancel不变。4比例64实际stage与原GM139联合回归通过，仅Entry的4vector保存改动；无新GO/组件/Meta，未打包。
 
 ## 第二批独立英雄包收集依赖
 

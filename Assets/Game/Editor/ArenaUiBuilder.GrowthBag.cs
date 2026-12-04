@@ -47,10 +47,11 @@ namespace AstralOath.Editor
             keys.Add(("grid",itemGrid));keys.Add(("item",template.GetComponent<BindingMap>()));
             var sharedItem=template.GetComponent<BindingMap>();
             var highlight=sharedItem.Require<Image>("highlight");
-            Place(highlight.rectTransform,-.060f,-.045f,1.12f,1.09f);
+            var cardLayout=sharedItem.GetComponent<EquipmentCardLayout>();
+            cardLayout.SetStackOutline(true);
             highlight.pixelsPerUnitMultiplier=1f;
             PrefabUtility.RecordPrefabInstancePropertyModifications(highlight);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(highlight.rectTransform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(cardLayout);
             var count=sharedItem.Require<GameText>("stat");
             count.font=font;count.fontSharedMaterial=font.material;count.fontStyle=FontStyles.Normal;count.fontSize=27;
             count.enableWordWrapping=false;count.enableAutoSizing=true;count.fontSizeMax=27;count.fontSizeMin=8;
@@ -58,10 +59,15 @@ namespace AstralOath.Editor
             var itemArt=sharedItem.Require<RectTransform>("art");
             var roundIcon=Prefab(itemArt,"PlayerAvatar",.009f,.009f,.982f,.982f).GetComponent<BindingMap>();
             var faceArt=roundIcon.Require<Image>("portrait").rectTransform;
-            Place(faceArt,.048f,.048f,.904f,.904f);
+            var faceLayout=roundIcon.GetComponent<PlayerAvatarLayout>();
+            faceLayout.SetPortraitInset(.048f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(faceLayout);
             PrefabUtility.RecordPrefabInstancePropertyModifications(faceArt);
             roundIcon.name=global::AstralOath.Client.Core.NodeLabel.Format("Penguin face");
             roundIcon.gameObject.SetActive(false);
+            cardLayout.SetPenguin((RectTransform)roundIcon.transform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(cardLayout);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(roundIcon.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(roundIcon.gameObject);
             var info=Area(body,"Item information",.707f,.183f,.278f,.82f);
             BagImage(Area(info,"Inset detail frame",-.050f,-.040f,1.10f,1.070f),
@@ -270,7 +276,7 @@ namespace AstralOath.Editor
             Text(overlay,"Outside close hint","home.growth.close",24,.408f,.947f,.19f,.045f,Mist,TextAlignmentOptions.Center);
             keys.Add(("filter",PotionFilter(overlay,false)));
             keys.Add(("awakeningFilter",PotionFilter(overlay,true)));
-            Bind(overlay,keys.ToArray());overlay.gameObject.SetActive(false);return overlay.GetComponent<BindingMap>();
+            Bind(overlay,keys.ToArray());PotionRectAuthor.ConfigureNew(overlay.GetComponent<BindingMap>());FixedButtonAuthor.ConfigurePotion(overlay.GetComponent<BindingMap>());overlay.gameObject.SetActive(false);return overlay.GetComponent<BindingMap>();
         }
 
         private static Material PotionPortraitMaterial()
@@ -333,12 +339,6 @@ namespace AstralOath.Editor
                     var tint=decoration.color;tint.a*=.38f;decoration.color=tint;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(decoration);
                 }
-            foreach(var arrow in filterPanel.GetComponentsInChildren<Image>(true))
-                if(arrow.name==global::AstralOath.Client.Core.NodeLabel.Format("Ascending")||arrow.name==global::AstralOath.Client.Core.NodeLabel.Format("Descending"))
-                {
-                    Place(arrow.rectTransform,.64f,.08f,.32f,.84f);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(arrow.rectTransform);
-                }
             if(awakening) Place(filterPanel,.303f,.224f,.539f,.342f);
             else Place(filterPanel,.073f,.224f,.769f,.50f);
             PrefabUtility.RecordPrefabInstancePropertyModifications(filterPanel);
@@ -389,6 +389,8 @@ namespace AstralOath.Editor
                 var options=rarity.Require<RectTransform>("options");
                 Visible(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("6")),false);
                 for(int i=0;i<4;i++) Fit(options.Find(global::AstralOath.Client.Core.NodeLabel.Path((5-i).ToString())),(i+1)*.144f,0,.135f,1);
+                PlacePotionSortInteriors(filter,false);
+                ConfigureRosterPanel(filter,RosterPanelLayout.PanelProfile.Promotion);
                 return filter;
             }
 
@@ -425,6 +427,8 @@ namespace AstralOath.Editor
             RenameSort("stars","element");RenameSort("level","class");
             serialized.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
+            PlacePotionSortInteriors(filter,true);
+            ConfigureRosterPanel(filter,RosterPanelLayout.PanelProfile.Awakening);
             return filter;
         }
     }

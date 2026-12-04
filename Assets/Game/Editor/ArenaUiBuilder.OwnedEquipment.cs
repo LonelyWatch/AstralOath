@@ -42,6 +42,7 @@ namespace AstralOath.Editor
                 var artifact = (BindingMap)retained.First(item => item.Key == "artifactHeroEquipment").Target;
                 ApplyWornArtifactInsets(artifact.Require<GameText>("popupBody").rectTransform);
                 Bind((RectTransform)root.transform,retained.ToArray());
+                HeroOwnAuthor.ConfigureNew(root.GetComponent<BindingMap>());
                 if (!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))
                     throw new IOException("Unable to save the equipment inventory panel.");
             }
@@ -184,6 +185,7 @@ namespace AstralOath.Editor
             var review=CommonButton(bag,"Styles/Black/ConfirmButton","home.gear.review.open",.902f,87f/720,.078f,41f/720);
             var reviewLabel=review.GetComponent<BindingMap>().Require<GameText>("label");
             reviewLabel.fontSize=24;Place(reviewLabel.rectTransform,0,0,1,1);
+            CommonUiPrefabs.ConfigureCaption(review,0);
             PrefabUtility.RecordPrefabInstancePropertyModifications(reviewLabel);
             PrefabUtility.RecordPrefabInstancePropertyModifications(reviewLabel.rectTransform);
             controls.Add(("review",review));
@@ -222,7 +224,7 @@ namespace AstralOath.Editor
             void StatRow(string key, float top, float height, bool primary)
             {
                 var row = AddEquipmentStatRow(primary ? info : subList,key);
-                if (primary) Place((RectTransform)row.transform,.119f,top,.757f,height);
+                if (primary) { Place((RectTransform)row.transform,.119f,top,.757f,height); StatRowFrames.Inventory((RectTransform)row.transform); }
                 else row.AddComponent<LayoutElement>().preferredHeight = 40;
                 var map = row.GetComponent<BindingMap>();
                 foreach (string part in new[] { "label", "value" })

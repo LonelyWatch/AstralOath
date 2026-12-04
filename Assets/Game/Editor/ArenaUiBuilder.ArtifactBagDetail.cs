@@ -87,6 +87,8 @@ namespace AstralOath.Editor
                 else { Link("Action_" + action, control); Link("ActionLabel_" + action, text); }
             }
 
+            ArtifactDetailAuthor.ConfigureNew(detail);
+
             GameText Caption(string key, string label, int size, float x, float y, float w, float h, Color color, bool wrap = false)
             {
                 var text = Text(detail, key, label, size, x, y, w, h, color, TextAlignmentOptions.TopLeft, wrap);

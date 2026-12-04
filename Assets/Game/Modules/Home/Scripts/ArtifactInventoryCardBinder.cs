@@ -7,6 +7,7 @@ namespace AstralOath.Client.Home
     internal sealed class ArtifactInventoryCardBinder
     {
         private readonly ArtifactInventoryCard view;
+        private readonly ArtifactCardLayout layout;
         private readonly NotificationBadgeBinder enhancement;
         private readonly CenteredRarityStars rarity;
         internal RectTransform Root { get; }
@@ -17,6 +18,9 @@ namespace AstralOath.Client.Home
         {
             Root = (RectTransform)instance.transform;
             view = new ArtifactInventoryCard(instance);
+            layout = instance.GetComponent<ArtifactCardLayout>();
+            if (!layout) throw new System.InvalidOperationException("神器卡缺少原生布局。");
+            layout.Arrange();
             enhancement = new NotificationBadgeBinder(view.Enhancement);
             rarity = new CenteredRarityStars(view.Stars, view.Emblem.rectTransform);
         }
@@ -40,6 +44,7 @@ namespace AstralOath.Client.Home
             view.Wearer.enabled = wearer;
             view.WearerFrame.SetActive(wearer);
             enhancement.Set(false, item.level, 15 + 3 * item.limitBreaks);
+            layout.Arrange();
             rarity.Show(entry.template.Stars);
             for (int i = 0; i < view.Breaks.Length; i++)
             {
@@ -67,6 +72,7 @@ namespace AstralOath.Client.Home
             view.Role.enabled = view.Lock.enabled = view.Selection.enabled = false;
             view.WearerFrame.SetActive(false);
             enhancement.Set(false);
+            layout.Arrange();
             rarity.Show(0);
             for (int i = 0; i < view.Breaks.Length; i++)
                 view.Breaks[i].enabled = view.BreakSlots[i].enabled = false;

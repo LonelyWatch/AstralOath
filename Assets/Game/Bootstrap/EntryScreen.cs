@@ -88,6 +88,7 @@ namespace AstralOath.Client.Bootstrap
 
         private readonly RectTransform root;
         private readonly RectTransform safe;
+        private readonly EntryLayout layout;
         private readonly Image backdrop;
         private readonly AspectRatioFitter backdropAspect;
         private readonly Sprite titleBackground;
@@ -119,16 +120,33 @@ namespace AstralOath.Client.Bootstrap
                 contrastMaterial.SetFloat("_UnderlayOffsetY", -.65f);
                 contrastMaterial.SetFloat("_UnderlayDilate", .27f);
                 contrastMaterial.SetFloat("_UnderlaySoftness", .21f);
-                readyMaterial = new Material(contrastMaterial) { name = "Startup ready text" };
-                readyMaterial.SetColor("_UnderlayColor", new Color(.07f, .53f, .91f, .94f));
-                readyMaterial.SetFloat("_UnderlayOffsetY", 0);
-                readyMaterial.SetFloat("_UnderlayDilate", .56f);
-                readyMaterial.SetFloat("_UnderlaySoftness", .55f);
+            }
+            if (font && font.material)
+            {
+                // Keep this actual font's atlas/metrics. The Resources preset
+                // supplies only source ink and preserves its AOT outline variant.
+                readyMaterial = new Material(font.material) { name = "StartPromptInk" };
+                readyMaterial.EnableKeyword("OUTLINE_ON");
+                readyMaterial.DisableKeyword("UNDERLAY_ON");
+                readyMaterial.DisableKeyword("UNDERLAY_INNER");
+                readyMaterial.DisableKeyword("GLOW_ON");
+                var preset = Resources.Load<Material>("Entry/StartPromptInk");
+                Color outline = new Color32(13, 90, 117, 255);
+                if (QualitySettings.activeColorSpace == ColorSpace.Linear) outline = outline.linear;
+                readyMaterial.SetColor("_FaceColor", Color.white);
+                readyMaterial.SetColor("_OutlineColor", preset ? preset.GetColor("_OutlineColor") : outline);
+                // 1px source outline -> the existing source-text SDF mapping;
+                // its rendered width still requires the reference pixel review.
+                readyMaterial.SetFloat("_OutlineWidth", preset ? preset.GetFloat("_OutlineWidth") : .18f);
+                readyMaterial.SetFloat("_FaceDilate", preset ? preset.GetFloat("_FaceDilate") : .18f);
+                readyMaterial.SetFloat("_OutlineSoftness", 0);
+                if (readyMaterial.HasProperty("_UnderlayColor")) readyMaterial.SetColor("_UnderlayColor", Color.clear);
             }
 
             var canvas = parent.GetComponentInParent<Canvas>();
             var canvasRoot = canvas ? canvas.rootCanvas : null;
             root = Box("Startup screen", canvasRoot ? canvasRoot.transform : parent);
+            layout = root.gameObject.AddComponent<EntryLayout>();
             if (canvasRoot && !canvasRoot.TryGetComponent<GameUiFeedback>(out _))
             {
                 var click = Resources.Load<AudioClip>("Entry/UiConfirm");
@@ -151,19 +169,20 @@ namespace AstralOath.Client.Bootstrap
 
             safe = Box("Startup safe area", root);
             safe.gameObject.AddComponent<SafeAreaLayout>();
+            layout.Watch(safe);
             var logo = Art("TitleLogo");
             if (logo)
             {
-                var image = Picture(Box("Title logo", safe, .30f, .463f, .70f, .638f), logo, White);
+                var image = Picture(Box("Title logo", safe), logo, White);
                 image.preserveAspect = true;
             }
             else
             {
-                Label(Box("Title logo", safe, .25f, .45f, .75f, .65f), L("entry.title"), 74,
+                Label(Box("Title logo", safe, EntryLayout.Role.TitleText), L("entry.title"), 74,
                     White, TextAlignmentOptions.Center, true, true);
             }
 
-            version = Label(Box("Client version", safe, 0, .956f, .63f, 1, 24, 0, -8, 0),
+            version = Label(Box("Client version", safe),
                 "", 18, White, TextAlignmentOptions.Left, contrast: true);
         }
 
@@ -174,14 +193,14 @@ namespace AstralOath.Client.Bootstrap
             SetBackground(titleBackground);
             ResetPanel();
             var prompt = Prompt<bool>(token);
-            var button = Button(Box("Login", panel, .39f, .790f, .61f, .871f), L("entry.login"),
+            var button = Button(Box("Login", panel), L("entry.login"),
                 "LoginButton", new Color32(26, 45, 63, 182), GameUiFeedback.Sound.Normal,
                 () => Complete(prompt, true), 28, "LoginButtonPressed");
             button.Select();
             var key = Art("Key");
             if (key)
             {
-                var icon = Picture(Box("Login key", button.transform, .05f, .16f, .20f, .84f), key, White);
+                var icon = Picture(Box("Login key", button.transform), key, White);
                 icon.preserveAspect = true;
             }
             return prompt.Task;
@@ -192,39 +211,32 @@ namespace AstralOath.Client.Bootstrap
         {
             ResetPanel();
             var prompt = Prompt<EntryAuthAction>(token);
-            var form = Dialog(registration ? "Registration dialog" : "Login dialog",
-                L(registration ? "entry.register" : "entry.login"), .27f, registration ? .135f : .235f,
-                .73f, registration ? .865f : .765f);
-            var user = RowInput(form, "entry.account", registration ? "entry.register.account" : "entry.login.account",
-                .205f, .315f, registration ? 24 : 254, TMP_InputField.ContentType.Standard, account);
-            var password = RowInput(form, "entry.password", "entry.password.input",
-                .345f, .455f, 128, TMP_InputField.ContentType.Password);
+            var form = Dialog(registration ? "Registration dialog" : "Login dialog", L(registration ? "entry.register" : "entry.login"));
+            var user = RowInput(form, "entry.account", registration ? "entry.register.account" : "entry.login.account", registration ? 24 : 254, TMP_InputField.ContentType.Standard, account);
+            var password = RowInput(form, "entry.password", "entry.password.input", 128, TMP_InputField.ContentType.Password);
             TMP_InputField emailInput = null;
             TMP_InputField code = null;
             if (registration)
             {
-                emailInput = RowInput(form, "entry.email", "entry.email.input", .485f, .595f, 254,
-                    TMP_InputField.ContentType.EmailAddress, email);
-                code = RowInput(form, "entry.code", "entry.code.input", .625f, .735f, 6,
-                    TMP_InputField.ContentType.IntegerNumber, null, .65f);
-                Button(Box("Send code", form, .67f, .625f, .93f, .735f), L("entry.code.send"),
+                emailInput = RowInput(form, "entry.email", "entry.email.input", 254, TMP_InputField.ContentType.EmailAddress, email);
+                code = RowInput(form, "entry.code", "entry.code.input", 6, TMP_InputField.ContentType.IntegerNumber, null);
+                Button(Box("Send code", form), L("entry.code.send"),
                     "ButtonGreen", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Normal,
                     () => Submit(EntryAuthKind.RequestCode), 25, "ButtonGreenPressed");
             }
             if (!string.IsNullOrEmpty(message))
-                Label(Box("Authentication result", form, .08f, registration ? .738f : .515f, .92f,
-                        registration ? .827f : .65f),
+                Label(Box("Authentication result", form),
                     message, 23, Pale, TextAlignmentOptions.Center, wrap: true);
 
             var a = GameUiFeedback.Sound.Cancel;
-            Button(Box("Return from account form", form, .08f, .839f, .31f, .951f), L("entry.back"),
+            Button(Box("Return from account form", form), L("entry.back"),
                 "ButtonGold", new Color32(85, 65, 46, 255), a, () => Submit(EntryAuthKind.Back), 26,
                 "ButtonGoldPressed");
             if (!registration)
-                Button(Box("Open registration", form, .355f, .839f, .645f, .951f), L("entry.register"),
+                Button(Box("Open registration", form), L("entry.register"),
                     "ButtonGold", new Color32(85, 65, 46, 255), GameUiFeedback.Sound.Normal,
                     () => Submit(EntryAuthKind.OpenRegistration), 26, "ButtonGoldPressed");
-            Button(Box("Submit account form", form, .69f, .839f, .92f, .951f),
+            Button(Box("Submit account form", form),
                 L(registration ? "entry.register" : "entry.login"), "ButtonGreen",
                 new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Confirm,
                 () => Submit(registration ? EntryAuthKind.Register : EntryAuthKind.Login), 26,
@@ -245,8 +257,8 @@ namespace AstralOath.Client.Bootstrap
         public void ShowAuthBusy()
         {
             ResetPanel();
-            var dialog = Dialog("Authentication pending", L("entry.login"), .30f, .31f, .70f, .69f);
-            Label(Box("Authentication pending text", dialog, .08f, .34f, .92f, .74f),
+            var dialog = Dialog("Authentication pending", L("entry.login"));
+            Label(Box("Authentication pending text", dialog),
                 L("entry.auth.pending"), 28, White, TextAlignmentOptions.Center);
         }
 
@@ -254,15 +266,15 @@ namespace AstralOath.Client.Bootstrap
         {
             ResetPanel();
             var prompt = Prompt<bool>(token);
-            var dialog = Dialog("Realm selection", L("entry.realm"), .27f, .255f, .73f, .745f);
-            Label(Box("Realm name", dialog, .11f, .365f, .56f, .66f), realmName, 34, White,
+            var dialog = Dialog("Realm selection", L("entry.realm"));
+            Label(Box("Realm name", dialog), realmName, 34, White,
                 TextAlignmentOptions.Left, true, wrap: true);
-            Picture(Box("Realm divider", dialog, .61f, .385f, .612f, .64f), null,
+            Picture(Box("Realm divider", dialog), null,
                 new Color32(158, 183, 201, 100));
-            Button(Box("Select realm", dialog, .715f, .435f, .925f, .595f), L("entry.realm.select"),
+            Button(Box("Select realm", dialog), L("entry.realm.select"),
                 "ButtonGreen", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Confirm,
                 () => Complete(prompt, true), 27, "ButtonGreenPressed");
-            Button(Box("Back from realm selection", dialog, .385f, .765f, .615f, .925f), L("entry.back"),
+            Button(Box("Back from realm selection", dialog), L("entry.back"),
                 "ButtonGold", new Color32(85, 65, 46, 255), GameUiFeedback.Sound.Back,
                 () => Complete(prompt, false), 25, "ButtonGoldPressed");
             return prompt.Task;
@@ -273,9 +285,9 @@ namespace AstralOath.Client.Bootstrap
             SetBackground(titleBackground);
             ResetPanel();
             RectTransform band = PatchBand(L("entry.patch"));
-            Label(Box("Checking message", band, .24f, .220f, .76f, .330f),
+            Label(Box("Checking message", band),
                 L("entry.patch.checking"), 32, White, TextAlignmentOptions.Center);
-            Label(Box("Checking status", band, .24f, .432f, .76f, .560f),
+            Label(Box("Checking status", band),
                 L("entry.patch.checking.status"), 26, Pale, TextAlignmentOptions.Center);
         }
 
@@ -285,18 +297,18 @@ namespace AstralOath.Client.Bootstrap
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.patch"));
-            Label(Box("Download question", band, .21f, .21f, .79f, .405f),
+            Label(Box("Download question", band),
                 L("entry.patch.ask"), 32, White, TextAlignmentOptions.Center, wrap: true);
-            Label(Box("Download size", band, .25f, .458f, .75f, .546f),
+            Label(Box("Download size", band),
                 L("entry.patch.size", Bytes(bytes)), 29, White, TextAlignmentOptions.Center);
-            Label(Box("Wi-Fi note", band, .25f, .538f, .75f, .603f),
+            Label(Box("Wi-Fi note", band),
                 L("entry.patch.wifi"), 23, Pale, TextAlignmentOptions.Center);
-            Label(Box("Verification note", band, .25f, .66f, .75f, .761f),
+            Label(Box("Verification note", band),
                 L("entry.patch.verify"), 24, White, TextAlignmentOptions.Center);
-            Button(Box("Cancel download", band, .342f, .812f, .490f, .930f), L("entry.patch.cancel"),
+            Button(Box("Cancel download", band), L("entry.patch.cancel"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Cancel,
                 () => Complete(prompt, false), 28, "ButtonGreenRoundPressed");
-            Button(Box("Accept download", band, .510f, .812f, .658f, .930f), L("entry.patch.continue"),
+            Button(Box("Accept download", band), L("entry.patch.continue"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Confirm,
                 () => Complete(prompt, true), 28, "ButtonGreenRoundPressed");
             return prompt.Task;
@@ -308,13 +320,13 @@ namespace AstralOath.Client.Bootstrap
             {
                 SetBackground(titleBackground);
                 ResetPanel();
-                progressStatus = Label(Box("Download status", panel, .22f, .829f, .78f, .884f),
+                progressStatus = Label(Box("Download status", panel),
                     "", 26, White, TextAlignmentOptions.Center, contrast: true);
-                progressAmount = Label(Box("Download throughput", panel, .217f, .878f, .63f, .921f),
+                progressAmount = Label(Box("Download throughput", panel),
                     "", 23, White, TextAlignmentOptions.Left, contrast: true);
-                progressPercent = Label(Box("Download percentage", panel, .65f, .878f, .783f, .921f),
+                progressPercent = Label(Box("Download percentage", panel),
                     "", 23, White, TextAlignmentOptions.Right, contrast: true);
-                var bar = Box("Download track", panel, .217f, .918f, .783f, .928f);
+                var bar = Box("Download track", panel);
                 var track = Art("ProgressTrack");
                 Picture(bar, track, track ? White : new Color32(151, 191, 224, 155), sliced: true);
                 var mask = Box("Download clip", bar);
@@ -336,9 +348,9 @@ namespace AstralOath.Client.Bootstrap
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.patch.restart.title"));
-            Label(Box("Restart instructions", band, .19f, .28f, .81f, .68f),
+            Label(Box("Restart instructions", band),
                 L("entry.patch.restart.message"), 31, White, TextAlignmentOptions.Center, wrap: true);
-            Button(Box("Quit after hot update", band, .417f, .806f, .583f, .927f), L("entry.patch.restart.exit"),
+            Button(Box("Quit after hot update", band), L("entry.patch.restart.exit"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Confirm,
                 () => Complete(prompt, true), 28, "ButtonGreenRoundPressed");
             return prompt.Task;
@@ -350,12 +362,12 @@ namespace AstralOath.Client.Bootstrap
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.force.title"));
-            Label(Box("QQ update instruction", band, .20f, .245f, .80f, .445f),
+            Label(Box("QQ update instruction", band),
                 L("entry.force.message"), 32, White, TextAlignmentOptions.Center, wrap: true);
             if (!string.IsNullOrWhiteSpace(detail))
-                Label(Box("Required version", band, .22f, .46f, .78f, .63f), L("entry.force.minimum", detail), 25, Pale,
+                Label(Box("Required version", band), L("entry.force.minimum", detail), 25, Pale,
                     TextAlignmentOptions.Center, wrap: true);
-            Button(Box("Exit on mandatory update", band, .417f, .806f, .583f, .927f), L("entry.force.exit"),
+            Button(Box("Exit on mandatory update", band), L("entry.force.exit"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Cancel,
                 () =>
                 {
@@ -375,12 +387,12 @@ namespace AstralOath.Client.Bootstrap
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.error.title"));
-            Label(Box("Failure message", band, .185f, .26f, .815f, .70f), message, 29, White,
+            Label(Box("Failure message", band), message, 29, White,
                 TextAlignmentOptions.Center, wrap: true);
-            Button(Box("Back after failure", band, .342f, .812f, .490f, .930f), L("entry.back"),
+            Button(Box("Back after failure", band), L("entry.back"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Back,
                 () => Complete(prompt, false), 28, "ButtonGreenRoundPressed");
-            Button(Box("Retry after failure", band, .510f, .812f, .658f, .930f), L("entry.error.retry"),
+            Button(Box("Retry after failure", band), L("entry.error.retry"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Confirm,
                 () => Complete(prompt, true), 28, "ButtonGreenRoundPressed");
             return prompt.Task;
@@ -400,10 +412,25 @@ namespace AstralOath.Client.Bootstrap
             button.FeedbackSound = GameUiFeedback.Sound.Confirm;
             button.onClick.AddListener(() => Complete(prompt, true));
             button.Select();
-            var hint = Label(Box("Start prompt", panel, .27f, .785f, .73f, .872f), L("entry.ready"),
-                30, White, TextAlignmentOptions.Center, bold: true, contrast: true);
+            // Startup pre/ui/title.csb profile at the existing 1080 design
+            // scale. The CN login branch remains a separately documented variant.
+            const float promptY = 125f * 1.5f;
+            var glowRect = Box("StartGlow", panel);
+            glowRect.anchoredPosition = Vector2.up * promptY;
+            glowRect.sizeDelta = new Vector2(480, 180) * 1.5f;
+            var glow = Picture(glowRect, Art("StartGlow"), new Color32(255, 255, 255, 127));
+            glow.enabled = glow.sprite;
+            var glowInk = Resources.Load<Material>("Entry/StartGlowInk");
+            if (glowInk) glow.material = glowInk;
+            var hintRect = Box("Start prompt", panel);
+            hintRect.anchoredPosition = Vector2.up * promptY;
+            hintRect.sizeDelta = new Vector2(121, 21) * 1.5f;
+            var hint = Label(hintRect, L("entry.ready"), 19 * 1.5f, Color.white, TextAlignmentOptions.Center);
+            hint.enableAutoSizing = false;
+            hint.overflowMode = TextOverflowModes.Overflow;
+            hint.fontWeight = FontWeight.Regular;
             if (readyMaterial) hint.fontSharedMaterial = readyMaterial;
-            hint.gameObject.AddComponent<EntryScreenPulse>().Initialize(hint);
+            hint.gameObject.AddComponent<EntryScreenPulse>().Initialize(hint, glow, prompt.Task);
             return prompt.Task;
         }
 
@@ -452,6 +479,7 @@ namespace AstralOath.Client.Bootstrap
             cancelPrompt = null;
             if (panel)
             {
+                layout.Forget(panel);
                 panel.gameObject.SetActive(false);
                 Object.Destroy(panel.gameObject);
                 panel = null;
@@ -477,38 +505,38 @@ namespace AstralOath.Client.Bootstrap
             return true;
         }
 
-        private RectTransform Dialog(string name, string title, float left, float top, float right, float bottom)
+        private RectTransform Dialog(string name, string title)
         {
             ScrimLayer(panel);
-            RectTransform dialog = Box(name, panel, left, top, right, bottom);
+            RectTransform dialog = Box(name, panel);
             var frame = Art("PanelFrame");
             Picture(dialog, frame, frame ? White : PanelColor, sliced: true).raycastTarget = true;
-            Label(Box("Dialog title", dialog, .08f, .025f, .92f, .169f),
+            Label(Box("Dialog title", dialog),
                 title, 37, White, TextAlignmentOptions.Center, true);
-            Ornaments(Box("Dialog divider", dialog, .05f, .156f, .95f, .19f));
+            Ornaments(Box("Dialog divider", dialog));
             return dialog;
         }
 
         private RectTransform PatchBand(string title)
         {
             ScrimLayer(panel, matchSourceBrightness: true);
-            RectTransform band = Box("Update strip", panel, 0f, .145f, 1f, .855f);
+            RectTransform band = Box("Update strip", panel);
             var frame = Art("PatchPanel");
             Color window = frame ? (Color)new Color32(255, 255, 255, 216) : new Color32(7, 26, 53, 194);
             Picture(band, frame, SourceOpacity(window), sliced: true).raycastTarget = true;
             if (!frame)
             {
                 var edge = new Color32(168, 195, 222, 135);
-                Picture(Box("Upper edge", band, 0, 0, 1, .004f), null, edge);
-                Picture(Box("Lower edge", band, 0, .996f, 1, 1f), null, edge);
+                Picture(Box("Upper edge", band), null, edge);
+                Picture(Box("Lower edge", band), null, edge);
             }
-            Label(Box("Patch title", band, .20f, .041f, .80f, .134f), title, 41, White,
+            Label(Box("Patch title", band), title, 41, White,
                 TextAlignmentOptions.Center, true);
-            Ornaments(Box("Patch divider", band, .367f, .147f, .633f, .172f));
+            Ornaments(Box("Patch divider", band));
             return band;
         }
 
-        private static void ScrimLayer(RectTransform page, bool matchSourceBrightness = false) =>
+        private void ScrimLayer(RectTransform page, bool matchSourceBrightness = false) =>
             Picture(Box("Modal dimmer", page), null,
                 matchSourceBrightness ? SourceOpacity(Scrim) : Scrim).raycastTarget = true;
 
@@ -525,25 +553,19 @@ namespace AstralOath.Client.Bootstrap
             var sprite = Art("Divider");
             Picture(line, sprite, sprite ? new Color32(198, 216, 230, 201) :
                 new Color32(151, 184, 205, 115), sliced: true);
-            if (!sprite)
-            {
-                line.anchorMin = new Vector2(line.anchorMin.x, (line.anchorMin.y + line.anchorMax.y) * .5f);
-                line.anchorMax = new Vector2(line.anchorMax.x, line.anchorMin.y);
-                line.sizeDelta = new Vector2(0f, 1.5f);
-            }
+            layout.Refresh(line);
         }
 
-        private TMP_InputField RowInput(RectTransform parent, string titleKey, string placeholderKey,
-            float top, float bottom, int limit, TMP_InputField.ContentType kind, string value = null, float right = .93f)
+        private TMP_InputField RowInput(RectTransform parent, string titleKey, string placeholderKey, int limit, TMP_InputField.ContentType kind, string value = null)
         {
-            Label(Box("Field label", parent, .075f, top, .315f, bottom), L(titleKey), 27, Pale,
+            Label(Box("Field label", parent, EntryLayout.LabelFor(titleKey)), L(titleKey), 27, Pale,
                 TextAlignmentOptions.Left);
-            var rect = Box(titleKey, parent, .32f, top, right, bottom);
+            var rect = Box(titleKey, parent);
             var fieldSprite = Art("InputField");
             var surface = Picture(rect, fieldSprite, fieldSprite ? White : new Color32(233, 237, 242, 255),
                 sliced: true);
             surface.raycastTarget = true;
-            var viewport = Box("Input viewport", rect, 0, 0, 1, 1, 14, 4, -14, -4);
+            var viewport = Box("Input viewport", rect);
             viewport.gameObject.AddComponent<RectMask2D>();
             var edit = Label(Box("Input text", viewport), "", 26, DarkInk, TextAlignmentOptions.Left);
             var placeholder = Label(Box("Placeholder", viewport), L(placeholderKey), 25,
@@ -587,7 +609,7 @@ namespace AstralOath.Client.Bootstrap
             }
             bool patchButton = artName == "ButtonGreenRound";
             Color caption = patchButton ? (Color)new Color32(220, 226, 223, 255) : White;
-            Label(Box("Button label", rect, .06f, .04f, .94f, .96f), title, fontSize, caption,
+            Label(Box("Button label", rect), title, fontSize, caption,
                 TextAlignmentOptions.Center, !patchButton && artName != "LoginButton", !patchButton);
             button.onClick.AddListener(() => action());
             return button;
@@ -634,17 +656,17 @@ namespace AstralOath.Client.Bootstrap
             return image;
         }
 
-        // Coordinates follow the reference screen and are measured downwards from the top left.
-        private static RectTransform Box(string name, Transform parent, float left = 0, float top = 0,
-            float right = 1, float bottom = 1, float insetLeft = 0, float insetBottom = 0, float insetRight = 0,
-            float insetTop = 0)
+        // Keep original names/hierarchy; the stable owner places responsive areas.
+        private RectTransform Box(string name, Transform parent, EntryLayout.Role profile = EntryLayout.Role.Auto)
         {
             var rect = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(name), typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
-            rect.anchorMin = new Vector2(left, 1 - bottom);
-            rect.anchorMax = new Vector2(right, 1 - top);
-            rect.offsetMin = new Vector2(insetLeft, insetBottom);
-            rect.offsetMax = new Vector2(insetRight, insetTop);
+            if (layout) layout.Add(rect, name, profile);
+            else
+            {
+                rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+                rect.anchoredPosition = rect.sizeDelta = Vector2.zero;
+            }
             return rect;
         }
 
@@ -664,13 +686,36 @@ namespace AstralOath.Client.Bootstrap
     internal sealed class EntryScreenPulse : MonoBehaviour
     {
         private GameText target;
+        private Image glow;
+        private float glowOpacity;
+        private Task waiting;
         private float start;
-        internal void Initialize(GameText label) { target = label; start = Time.unscaledTime; }
+        internal void Initialize(GameText label, Image backdrop, Task prompt)
+        {
+            target = label; glow = backdrop; waiting = prompt;
+            glowOpacity = glow ? glow.color.a : 0; start = Time.unscaledTime;
+            SetOpacity(1);
+        }
 
         private void Update()
         {
-            if (target)
-                target.alpha = Mathf.Lerp(.56f, 1, .5f + .5f * Mathf.Cos((Time.unscaledTime - start) * 3.8f));
+            if (!target || waiting.IsCompleted)
+            {
+                SetOpacity(0); enabled = false; return;
+            }
+            // Fitted from the original 0-6.1s sequence, not a recovered CSB
+            // timeline: .6 fade-out, .3 invisible hold, 1 fade-in (~1.9s).
+            float phase = Mathf.Repeat(Time.unscaledTime - start, 1.9f);
+            SetOpacity(phase < .6f ? 1 - phase / .6f : phase < .9f ? 0 : phase - .9f);
+        }
+
+        private void SetOpacity(float opacity)
+        {
+            if (target) target.alpha = opacity;
+            if (glow)
+            {
+                var color = glow.color; color.a = glowOpacity * opacity; glow.color = color;
+            }
         }
     }
 }

@@ -36,6 +36,7 @@ namespace AstralOath.Client.Arena
         {
             RefreshAccountWallet?.Invoke(scope.Token);
             var writes=new SquadWrites(page.Token,saveSquad,selectSquad);
+            var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
             var squads=saved.squads.ToDictionary(s=>s.number);
             var selected=squads[saved.selectedSquad];
             var list=ui.Require<ScrollRect>("squads");
@@ -57,9 +58,11 @@ namespace AstralOath.Client.Arena
             await tools.ShowPageAsync(_=>Task.CompletedTask);
             ArenaDraftRosterFilter filters=null;
             var actionRect=(RectTransform)toggle.transform;
+            var nativeLayout=view.Root.GetComponent<TowerNativeLayout>();
+            if(nativeLayout)nativeLayout.BeginFormation();
             var playerLabels=new[]{"playerRank","playerName","playerTier"}.Select(key=>ui.Require<GameText>(key).rectTransform).ToArray();
             var labelPositions=playerLabels.Select(label=>label.anchoredPosition).ToArray();
-            scope.Add(()=>{for(int i=0;i<playerLabels.Length;i++)if(playerLabels[i])playerLabels[i].anchoredPosition=labelPositions[i];});
+            scope.Add(()=>{if(nativeLayout)nativeLayout.PlacePlayerLabels(0);else for(int i=0;i<playerLabels.Length;i++)if(playerLabels[i])playerLabels[i].anchoredPosition=labelPositions[i];});
             int focused=0,firstSlot=-1;
             bool adding=false;
             var renameDialog=ui.Require<GameObject>("renameDialog");
@@ -126,18 +129,39 @@ namespace AstralOath.Client.Arena
             focus=FocusedRosterScroll.Bind(roster,scope,null,index=>{focused=index;UpdateCards();});
             string Name(TowerHeroDto h)=>h.displayName??heroName?.Invoke(h.heroId)??(art.TryGetValue(h.heroId,out var a)?a.Name:h.heroId);
             string Title(TowerSquadDto squad)=>string.IsNullOrWhiteSpace(squad.name)?Format("tower.default_squad",squad.number):squad.name;
+            bool SameHero(string id,TowerHeroDto hero)=>!string.IsNullOrEmpty(id) &&
+                owned.TryGetValue(id,out var member) && member.heroId==hero.heroId;
+            bool HasDuplicates()
+            {
+                var definitions=new HashSet<string>(StringComparer.Ordinal);
+                return selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id) &&
+                    owned.TryGetValue(id,out var hero) && !definitions.Add(hero.heroId));
+            }
+            void PlaceHero(TowerHeroDto hero,int slot)
+            {
+                // Copies keep their own growth/loadout, but occupy only one place for this definition.
+                for(int i=0;i<selected.heroInstanceIds.Length;i++)
+                    if(SameHero(selected.heroInstanceIds[i],hero))
+                    {selected.heroInstanceIds[i]="";ClearPositionLight(i);}
+                selected.heroInstanceIds[slot]=hero.instanceId;
+                PlayPosition(slot,false);
+            }
 
             async Task<bool> Save()
             {
                 try {await writes.Flush(); return !scope.Token.IsCancellationRequested;}
                 catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){return false;}
                 catch(Exception) when(!scope.Token.IsCancellationRequested)
-                {feedback.text=locale.Resolve("tower.save_retry"); return false;}
+                {feedback.text=locale.Resolve(HasDuplicates()?"tower.duplicate_hero":"tower.save_retry"); return false;}
             }
             void Apply()
             {
                 showTeam(selected.heroInstanceIds);
-                launch.interactable=!adding && selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) && pageData.flags>=1;
+                bool duplicates=HasDuplicates();
+                string duplicateMessage=locale.Resolve("tower.duplicate_hero");
+                if(duplicates)feedback.text=duplicateMessage;
+                else if(feedback.text==duplicateMessage)feedback.text="";
+                launch.interactable=!adding && !duplicates && selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) && pageData.flags>=1;
                 UpdateCards();
                 foreach(var entry in rows)
                 {
@@ -207,10 +231,10 @@ namespace AstralOath.Client.Arena
                 float penRight=footer.InverseTransformPoint(penRect.TransformPoint(new Vector3(penRect.rect.xMax,0))).x;
                 float penTop=footer.InverseTransformPoint(penRect.TransformPoint(new Vector3(0,penRect.rect.yMax))).y;
                 float penBottom=footer.InverseTransformPoint(penRect.TransformPoint(new Vector3(0,penRect.rect.yMin))).y;
-                float labelLeft=rank.localPosition.x+rank.rect.xMin+labelPositions[0].x-rank.anchoredPosition.x;
+                float labelLeft=nativeLayout?nativeLayout.PlayerLabelBaseLeft:rank.localPosition.x+rank.rect.xMin+labelPositions[0].x-rank.anchoredPosition.x;
                 bool besideLabels=onScreen && penTop>=tier.localPosition.y+tier.rect.yMin && penBottom<=rank.localPosition.y+rank.rect.yMax;
                 float inset=besideLabels?Mathf.Max(0,penRight+10-labelLeft):0;
-                for(int i=0;i<playerLabels.Length;i++)playerLabels[i].anchoredPosition=labelPositions[i]+Vector2.right*inset;
+                if(nativeLayout)nativeLayout.PlacePlayerLabels(inset);else for(int i=0;i<playerLabels.Length;i++)playerLabels[i].anchoredPosition=labelPositions[i]+Vector2.right*inset;
             }
             void BringSquadIntoView()
             {
@@ -229,7 +253,7 @@ namespace AstralOath.Client.Arena
             void ToggleHero()
             {
                 if(adding || focused<0 || focused>=visible.Length)return;
-                var id=visible[focused].instanceId;var slots=selected.heroInstanceIds;
+                var hero=visible[focused];var id=hero.instanceId;var slots=selected.heroInstanceIds;
                 int at=Array.IndexOf(slots,id);
                 ClearSelection();
                 if(at>=0)
@@ -239,9 +263,10 @@ namespace AstralOath.Client.Arena
                 }
                 else
                 {
-                    int empty=Array.FindIndex(slots,string.IsNullOrEmpty);
+                    int empty=Array.FindIndex(slots,slot=>SameHero(slot,hero));
+                    if(empty<0)empty=Array.FindIndex(slots,string.IsNullOrEmpty);
                     if(empty<0){feedback.text=locale.Resolve("tower.squad_full");return;}
-                    slots[empty]=id;PlayPosition(empty,false);
+                    PlaceHero(hero,empty);
                 }
                 StageChanges();
             }
@@ -254,10 +279,7 @@ namespace AstralOath.Client.Arena
                     if(string.IsNullOrEmpty(slots[i]))
                     {
                         if(focused<0 || focused>=visible.Length)return;
-                        string id=visible[focused].instanceId;
-                        int prev=Array.IndexOf(slots,id);
-                        if(prev>=0){slots[prev]="";ClearPositionLight(prev);}
-                        slots[i]=id;PlayPosition(i,false);StageChanges();return;
+                        PlaceHero(visible[focused],i);StageChanges();return;
                     }
                     firstSlot=i;PlayPosition(i,true);
                     for(int j=0;j<4;j++)
@@ -354,7 +376,7 @@ namespace AstralOath.Client.Arena
             launch.interactable=true;
             launch.Bind(scope,async _=>
             {
-                if(adding)return;
+                if(adding || HasDuplicates()){Apply();return;}
                 adding=true;
                 var slots=(string[])selected.heroInstanceIds.Clone();
                 try

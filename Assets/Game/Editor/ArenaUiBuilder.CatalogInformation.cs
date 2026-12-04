@@ -35,6 +35,10 @@ namespace AstralOath.Editor
             if (hero) BuildCatalogHero(card, root, keys);
             else BuildCatalogArtifact(card, root, keys);
             Bind(root, keys.ToArray());
+            if (hero) CatalogRectAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            else ArtifactInfoAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            if (hero) SkillAnchorAuthor.ConfigureInformation(root.GetComponent<BindingMap>());
+            if (!hero) GalleryAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             Save(root.gameObject, hero ? HeroInformationPath : ArtifactInformationPath);
         }
 

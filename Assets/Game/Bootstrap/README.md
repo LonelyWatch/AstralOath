@@ -1,13 +1,32 @@
 # Bootstrap
 
+标题「轻触画面开始」只改提示本身，保留当前主题配置与轻触/取消准入。原`pre/ui/title.csb`为EpicSeven/Regular白字、RGB13/90/117的1px outline及独立`renew_pregrow_2.png`宽椭圆，非文字强Underlay。原daum.ttf与现EpicSeven.ttf逐字节相同；Root真实RED后的ForceMeshUpdate日志证实六字均走EpicSeven及原glyphIndex，未落入Noto Sans SC Thin fallback。因此局部取消合成Bold及蓝Underlay，不改两份已有脏font.asset或全局字体。
+
+新`Resources/Entry/StartGlow.png`原样取启动包同PNG（SHA`0c761cac024713b11659985199f99daca0937a047abfe6e3ea6364bec6ab72c9`）；`StartGlowInk.mat`复用已有SourceOverlay的gamma/premultiplied过滤，`StartPromptInk.mat`保留AOT所需OUTLINE_ON变体。运行时只把字缘属性复制到实际字体材质的局部clone，不替换其atlas/metrics，也不改原字体材质。源1px使用现有源文字SDF映射.18并等量FaceDilate保持白面；这个归一化宽度不是已测得的原runtime uniform，仍待实际像素复核。
+
+当前采用启动pre/title候选：源19号×1.5、源坐标中心Y125/720、480×180椭圆×1.5、opacity127；2026-12-03仅把WaitForStartAsync的StartGlow/Start prompt改为标准底部中心锚(.5,0)+anchoredPosition(0,187.5)，尺寸、墨色、原图、动画与实际tap入口保持。GameHome保存CanvasScaler为1920×1080、match-height；EntryScreen挂rootCanvas后自建SafeArea，不重复嵌入调用方safe。login.csb普通/CN分支另有512×176、alpha127/165差异，尚未确认录像最终运行分支。149张连续原像素量测显示约1.893秒重复和暗停；工程拟合仍为.6秒淡出/.3秒暗停/1秒淡入（1.9秒），以unscaled时间共同驱动文字和底光，不能把拟合称为恢复的原作timeline常量。
+
+锚点先取得[实际Before采图1/1](../../../.artifacts/entry-anchor-review/Run01/CaptureBefore.xml)及[canonical有效RED 1fail](../../../.artifacts/entry-anchor-review/Run01/CanonicalRed.xml)，Root再最小修改两Rect，并把旧BlueEllipse的锚点断言更新为bottom+offset合同。[最终联合PlayMode](../../../.artifacts/entry-anchor-review/Run01/Green.xml)实际11/11、0skip（2锚点、4提示、4EntryFlow、1自然采图）；Before/RED不重复计入11。1920×1080、2464×1200、3440×1440、1280×1024四个全safe实际全帧/提示ROI RGB差与角点差均为0。额外left32/right64/bottom96/top24的1920×1080受控inset则共同上移20.833344px，ROI均差2.351261549，是固定safe底距离的明确行为变化，不称像素等价或真实设备安全区通过。五组图已逐组查看，数据、原尺寸PNG及版本身份见[独立对照报告](../../../.artifacts/entry-anchor-review/EntryReview.html)。固定亮态布局夹具与自然动画分开，未覆盖或重标旧147帧。
+
+当前源`64ae28b36a00939d476de8834339902092513090518fb133f4e8da5f5c22f540`的ActualCapture3新自然147帧已另在[ActualReview3](../../../.artifacts/entry-filter-review/TitlePromptFix/ActualReview3/Measurements.json)分析；0.0703783–6.08337355秒、8状态，alpha范围0–0.991693258、文字/底光同步误差最大3.10e-8，暗态受控Prompt/Text/Ellipse各maxDelta0。runtime拟合1.900秒，文字/蓝光相对RGB拟合1.898/1.904秒；蓝光RGB拟合RMS约.113，原片另用独立时长模型约1.896秒/.0169，自由度及归一化基准不同，不作同口径评分。原片字缘/底光及主题仍有差异，不能称逐像素还原。捕获Before/After/ActualCapture3的内容pins一致且匹配镜像字体；当前Main的EpicSeven.asset/ FoundationFont.asset文件hash与捕获版不同，完整版本表已列入报告，本轮未修改字体，不外推这些Main字体文件的表现。自然帧逐页与原片联系图已实际查看，未进行声音听验。
+
+早期字缘/脉冲Graphics RED4例为3fail/1pass/0skip，原PNG与字体保留纯文件合同为RED1fail/2pass→GREEN3/3，保留历史来源，不代替上述11项。ForceMeshUpdate逐字日志、原片身份与CN边界见[TitlePromptFix](../../../.artifacts/entry-filter-review/TitlePromptFix/Reference.md)。普通Main实际入口、真实设备safeArea、Native、新母包与分发仍未验；稳定AOT文件和Resources须随新母包验证，不外推旧Hot60通过。
+
 稳定 AOT 层负责已验签内容、资源服务及业务入口的所有权。回放身份从签名清单内 `ReplayIdentity.json` 读取；当前资源可以借用，历史资源经同母包、平台、契约和全部哈希检查后加载独立 `ReplayArchive` Yoo 包。
 
 下载固定使用启动时可信内容源的同源 `/archives/<32hex>/`，不跟随重定向，不切换主版本，也不执行旧 DLL。缓存与更新锁独立。归档包需要独立 CAB 身份，简单重命名 manifest 不提供隔离。归档提供器附加失败时释放已经打开的内容，避免启动失败遗留资源。
+
+资源路径检查以启动器已选定的内容 store 或回放 cache 为归属边界，拒绝边界本身及内部链接和越界路径，不继续扫描 OS 安装父目录。合法的系统存储映射不应阻止登录。启动时读取当前 release 的小型身份 hint；历史索引只扫描固定路径、受限大小的小型 hint，不逐个全量重哈希历史包；实际 Open 仍重新验证 RSA、版本、兼容身份与完整 payload。临时回放副本删除前同时检查其精确 GUID 归属及完整子树，遇到链接保留现场并失败。此 Shared/AOT 修订必须随新母包交付；旧 `db79` 候选真实下载后失败的证据保留于本轮报告，不以源码修复代表新包启动通过。
 
 正常退出经 `IAppShutdown` 先卸载战斗场景、解除页面绑定，再释放启动层资源；失败卸载保留资源允许重试。Editor 强停有同步停显和 `RuntimeStopped` 回收路径，不等待已经停止的 Unity 帧。
 
 最终原生包仍待验收，不能用隔离回归替代分发证明。文件位置、真实失败及修后记录见[本轮验收](../../../Docs/Delivery/EntryUiReview.md)；构建边界见[热更规范](../../../Docs/Development/HotUpdate.md)。
 
-## 国际服缺失英雄首批十人接入
+资源收尾后续独审另发现“父 runtime 关闭后 archive 首次 load 绕过生命周期拒绝”和“取消中的 scene 自动回滚卸载失败未交给可重试 owner”两项 P2，旧 CleanupGreen 7/7 未覆盖。当前只新增 `YooRollbackTests` 三个 focused 用例，并按 Root 授权把原取消回滚直接 await 抽到私有 `RollbackSceneAsync(ILoadedScene)`，行为保持旧版；尚未加入 guard/保留/重试修复，等待 Root 实际 RED。两项准入测试用真实父/未初始化 child，不称完整 native archive 验证；回滚测试用夹具自有真实 Scene 与卸载失败装饰器，不称 SDK 原生故障。源码白名单、故障边界和命令见 `.artifacts/arena-editor-crash/RollbackReady.json` 与 `RollbackTests/Plan.md`；仅隔离 SDK 编译不能称新生命周期已通过。
 
-YooAssetService按当前provider持有资源收尾、取消中的迟到加载和失败场景回滚，加载入口等待同一收尾任务。战斗按Core可选接口使用清理能力。属于AOT，须随新母包分发。见[接入记录](../../../Docs/Delivery/HeroReleaseBatch1.md)。
+## 英雄资源分包依赖
+
+YooAssetService实现战斗分包所需的显式清理与卸载失败重试门禁。只收尾自己持有的provider、scene与late-load，EditorSimulate额外等待Unity native unused。更改属于AOT合同，Editor通过和签名分发分别验收。见[接入记录](../../../Docs/Delivery/HeroReleaseBatch1.md)。
+
+
+2026-12-04 启动页 60 处创建入口改由稳定 AOT 的单个 `EntryLayout` 按具名区域维护标准锚点；页面释放时移除对应布局项，安全区、背景 ARF 和 `EntryScreen.progressFill` 的下载比例仍由各自拥有者维护，`EntryFlow` 与登录业务未改。实际 PlayMode 2/2 通过，18 个状态 × 5 次比例/缩放上下文共 90 帧、1710 个节点，独立 7020 组角点比较最大误差 0.000273 px，低于 0.003 px，原生子项、字体/字段状态及 52 份资源/meta 保持；证据为 `.artifacts/entry-anchor-review/Product/ActualAudit.json`。这项稳定层修改须随新 AOT 母包验证，当前仅完成节点验收，未验证 HTTP 登录、IL2CPP、音画，未打包或分发。

@@ -57,26 +57,7 @@ namespace AstralOath.Editor
             art.voiceLocale = "ja";
             EditorUtility.SetDirty(art);
 
-            var day = Root("MerurinAttendanceDay");
-            var dayLabel = Area(day, "Date pill", -.024f,-.014f,1.048f,.248f);
-            var pillSprite=Load<Sprite>(AttendanceFolder+"_box_r_g.png");
-            var backing=Paint(dayLabel,pillSprite,new Color32(117,143,228,167),sliced:true);
-            backing.pixelsPerUnitMultiplier=1f/HomeDesignScale;
-            var pill=Paint(Area(dayLabel,"Source face",0,0,1,1),pillSprite,new Color32(117,143,228,255),sliced:true);
-            pill.pixelsPerUnitMultiplier=1f/HomeDesignScale;
-            var date = Text(dayLabel, "Day", null, 26, 0,0,1,1, Color.white, TextAlignmentOptions.Center);
-            var item = Area(day,"Reward",.015f,.249f,.97f,.75f);
-            var inspect = Button(item,art.itemBackgrounds[0],Color.white);
-            var icon = Picture(item,"Icon",art.icons[0],.04f,.025f,.92f,.92f,true);
-            var quantity = Text(item,"Quantity",null,34,-.13f,.72f,1.26f,.32f,Color.white,TextAlignmentOptions.Center);
-            quantity.enableWordWrapping=false;
-            quantity.fontSharedMaterial=Load<Material>(AttendanceFolder+"MerurinQuantity.mat");
-            var stamp = Area(item,"Claimed",0,0,1,1);
-            Paint(stamp,null,new Color32(210,198,162,158));
-            Picture(stamp,"Check",Load<Sprite>(Common+"Textures/HeroRoster/cm_icon_check_b.png"),.30f,.30f,.40f,.40f,true).color=new Color32(107,193,27,255);
-            Bind(day,("inspect",inspect),("rewardIcon",icon),("background",(Image)inspect.targetGraphic),
-                ("quantity",quantity),("day",date),("stamp",stamp.gameObject));
-            Save(day.gameObject,AttendanceDayPath);
+            BuildAttendanceDayCard(art);
 
             var root=Root("MerurinAttendance");
             var audio = root.gameObject.AddComponent<AudioSource>();
@@ -151,8 +132,40 @@ namespace AstralOath.Editor
             map.Add(("itemTooltip",tip));
             tip.gameObject.SetActive(false);
             Bind(root,map.ToArray());
+            AttendancePageAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            CoreButtonAuthor.ConfigureAttendance(root.GetComponent<BindingMap>());
             Save(root.gameObject,AttendancePath);
             AssetDatabase.SaveAssets();
+        }
+
+        private static void BuildAttendanceDayCard(MerurinAttendanceArt art)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(AttendanceDayPath))
+            {
+                AttendanceDayAuthor.Generate();
+                return;
+            }
+            var day = Root("MerurinAttendanceDay");
+            var dayLabel = Area(day, "Date pill", -.024f,-.014f,1.048f,.248f);
+            var pillSprite=Load<Sprite>(AttendanceFolder+"_box_r_g.png");
+            var backing=Paint(dayLabel,pillSprite,new Color32(117,143,228,167),sliced:true);
+            backing.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            var pill=Paint(Area(dayLabel,"Source face",0,0,1,1),pillSprite,new Color32(117,143,228,255),sliced:true);
+            pill.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            var date = Text(dayLabel, "Day", null, 26, 0,0,1,1, Color.white, TextAlignmentOptions.Center);
+            var item = Area(day,"Reward",.015f,.249f,.97f,.75f);
+            var inspect = Button(item,art.itemBackgrounds[0],Color.white);
+            var icon = Picture(item,"Icon",art.icons[0],.04f,.025f,.92f,.92f,true);
+            var quantity = Text(item,"Quantity",null,34,-.13f,.72f,1.26f,.32f,Color.white,TextAlignmentOptions.Center);
+            quantity.enableWordWrapping=false;
+            quantity.fontSharedMaterial=Load<Material>(AttendanceFolder+"MerurinQuantity.mat");
+            var stamp = Area(item,"Claimed",0,0,1,1);
+            Paint(stamp,null,new Color32(210,198,162,158));
+            Picture(stamp,"Check",Load<Sprite>(Common+"Textures/HeroRoster/cm_icon_check_b.png"),.30f,.30f,.40f,.40f,true).color=new Color32(107,193,27,255);
+            Bind(day,("inspect",inspect),("rewardIcon",icon),("background",(Image)inspect.targetGraphic),
+                ("quantity",quantity),("day",date),("stamp",stamp.gameObject));
+            AttendanceDayAuthor.Configure(day.GetComponent<BindingMap>());
+            Save(day.gameObject,AttendanceDayPath);
         }
 
         private static Sprite FindRewardIcon(string name)

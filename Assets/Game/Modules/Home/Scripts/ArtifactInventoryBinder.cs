@@ -322,8 +322,7 @@ namespace AstralOath.Client.Home
             ui.Get<GameButton>("PickerShade").gameObject.SetActive(active && picker);
             if (!active) return;
 
-            frame.anchorMin = picker ? new Vector2(.075f, .055f) : Vector2.zero;
-            frame.anchorMax = picker ? new Vector2(.925f, .945f) : Vector2.one;
+            HeroOwnLayout.BrowserFrame(frame,picker);
             LayoutBrowser(frame.rect.size, picker);
             ui.Get<Image>("BrowserPlate").enabled = picker;
             ui.Get<GameButton>("PickerClose").gameObject.SetActive(picker);
@@ -369,6 +368,7 @@ namespace AstralOath.Client.Home
         private void ResizeBrowser()
         {
             if (!active || !scroll || !browser.gameObject.activeInHierarchy) return;
+            HeroOwnLayout.BrowserFrame(browser,pickerHero != null || pickingMaterial);
             var size = browser.rect.size;
             if (size == lastBrowserSize) return;
             LayoutBrowser(size, pickerHero != null || pickingMaterial);

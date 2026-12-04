@@ -526,7 +526,6 @@ namespace AstralOath.Client.Arena
             });
             var contentParent = history.content.parent;
             float anchorY = anchor ? contentParent.InverseTransformPoint(anchor.position).y : 0;
-            var layout = history.content.GetComponent<VerticalLayoutGroup>();
             bool changed = false;
             var now = DateTimeOffset.UtcNow;
             foreach (var message in incoming)
@@ -566,9 +565,7 @@ namespace AstralOath.Client.Arena
 
                 row.SetActive(true);
                 var size = row.GetComponent<LayoutElement>();
-                float rowWidth = history.viewport.rect.width - layout.padding.horizontal;
-                float textFraction = body.rectTransform.anchorMax.x - body.rectTransform.anchorMin.x;
-                float bodyWidth = Mathf.Max(1, rowWidth * textFraction - body.margin.x - body.margin.z);
+                float bodyWidth = Mathf.Max(1, body.rectTransform.rect.width - body.margin.x - body.margin.z);
                 float padding = isSystem ? 12f : 58f;
                 size.preferredHeight = sticker && sticker.enabled ? 176 :
                     Mathf.Max(size.minHeight, padding + body.GetPreferredValues(body.text, bodyWidth, 0).y);

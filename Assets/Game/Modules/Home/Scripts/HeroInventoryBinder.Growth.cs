@@ -105,6 +105,8 @@ namespace AstralOath.Client.Home
                 return closed;
             }
             var prelude=Node("potionPrelude");
+            Vector2 previousResultSize=Vector2.zero;
+            Vector2 previousImprintSize=Vector2.zero;
             HeroAwakeningSky sky=null;
             G<GameButton>("skillSubmit").FeedbackSound=GameUiFeedback.Sound.Silent;
             growthTooltip=new InspectionPanel(Inv<GameObject>("growthTooltip"),(RectTransform)view.Root.transform,scope.Token);
@@ -117,13 +119,29 @@ namespace AstralOath.Client.Home
                     return;
                 }
                 growthTooltip.Tick();
-                if(result.activeInHierarchy)resultPortrait.Tick();
+                var imprintModal=Node("imprintModal");
+                if(imprintModal.activeInHierarchy)
+                {
+                    var size=((RectTransform)imprintModal.transform).rect.size;
+                    if(size!=previousImprintSize)
+                    {
+                        previousImprintSize=size;var imprintScroll=G<ScrollRect>("imprintScroll");float position=imprintScroll.verticalNormalizedPosition;
+                        view.LayoutGrowthImprint(growth);imprintScroll.verticalNormalizedPosition=position;
+                    }
+                }
+                if(result.activeInHierarchy)
+                {
+                    var resultSize=((RectTransform)result.transform).rect.size;
+                    if(resultSize!=previousResultSize){previousResultSize=resultSize;view.LayoutGrowthResult(growth);}
+                    resultPortrait.Tick();
+                }
                 if(prelude.activeInHierarchy)potionPortrait.Tick();
                 bool showSky=page.activeInHierarchy && section=="awakening" && constellation.gameObject.activeInHierarchy;
                 if(showSky && sky==null && growthCircle?.zodiacEmitters)
                     sky=new HeroAwakeningSky(G<RawImage>("zodiacSky"),growthCircle.zodiacEmitters,growthCircle.zodiacStar,growthCircle.particleTexture);
                 sky?.Tick(showSky);
                 if (!page.activeInHierarchy) return;
+                view.LayoutGrowthPage(growth);
                 trainingPortrait.Tick();
                 if (section=="awakening" && selected!=null && artwork.TryGetValue(selected.templateId,out var hero) &&
                     (previousSize!=constellation.rect.size || previousSign!=hero.zodiac))

@@ -378,7 +378,7 @@ namespace AstralOath.Client.Arena
         private void SetBadge(Image face, string id, int level, int configuredStars = 0, int awakenings = 0)
         {
             SetPortrait(face, id);
-            var map = face.transform.parent.GetComponent<BindingMap>();
+            var map = face.GetComponentInParent<BindingMap>(true);
             map.gameObject.SetActive(id != null);
             if (id == null) return;
             art.TryGetValue(id,out var hero);

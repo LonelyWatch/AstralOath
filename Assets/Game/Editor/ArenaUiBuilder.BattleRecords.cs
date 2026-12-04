@@ -73,7 +73,9 @@ namespace AstralOath.Editor
             RecordAction(keys,"previous",previous);RecordAction(keys,"next",next);
             keys.Add(("page",Text(body,"Page",null,26,.43f,.89f,.14f,.085f,Color.white,TextAlignmentOptions.Center)));
             BuildRecordDetail(root,keys);
-            Bind(root,keys.ToArray());return root.gameObject;
+            Bind(root,keys.ToArray());
+            RecordsAnchorAuthor.Configure(root.GetComponent<BindingMap>());
+            return root.gameObject;
         }
 
         private static GameButton RecordTab(RectTransform body,string name,string caption,float x,out GameText label,out GameObject selected)
@@ -152,12 +154,13 @@ namespace AstralOath.Editor
             Place(exit.GetComponent<BindingMap>().Require<GameText>("label").rectTransform,.04f,.10f,.92f,.80f);
             foreach(var control in new[]{pause,speed,exit})
                 PrefabUtility.RecordPrefabInstancePropertyModifications(control.GetComponent<BindingMap>().Require<GameText>("label").rectTransform);
-            Bind(root,keys.ToArray());return root.gameObject;
+            Bind(root,keys.ToArray());ReplayAnchorAuthor.Configure(root.GetComponent<BindingMap>());return root.gameObject;
 
             GameButton Control(string label,float x,float width)
             {
                 // Reuse the common button lifecycle/feedback, with the icon-only native replay skin.
                 var button=CommonButton(bar,"Styles/Gold/CancelButton",label,x,42f/120f,width,76f/120f);
+                CommonButtonAuthor.ExcludeDefault(button);
                 var image=(Image)button.targetGraphic;image.sprite=null;image.color=Color.clear;
                 button.transition=Selectable.Transition.None;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(image);PrefabUtility.RecordPrefabInstancePropertyModifications(button);

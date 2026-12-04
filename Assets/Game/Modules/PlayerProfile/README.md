@@ -65,3 +65,5 @@ Me响应合同也由根实际RED确认，`client-tests/profile-me-contract-red.x
 R52 的 final-edit.xml 中两条大于 Int32 上限的经验反序列化用例，以及资料版本不变的经验更新／延到回执用例均已通过。已发布服务端的本人和他人 UID 查询见 .artifacts/arena-r52/published-tower-http.json。
 
 玩家自己的昵称与签名编辑弹层通过 `UIPanelBase.Panels.OpenScoped` 显示。取消编辑先取消校验请求，视觉退出复用页面公用淡出。
+
+2026-12-03：ProfileRectAuthor将16个实测固定父内件中心化，原1470设计层、原生AspectRatioFitter和AuthoredHeightLayout保持。资料/昵称/留言三个层状态四比例192条、624四边形最大位置差0.000030；Edit2/2及raw16四vector/meta校验通过。builder同步，不新增运行时组件；没有将节点验证声称为账号接口或音画验收。

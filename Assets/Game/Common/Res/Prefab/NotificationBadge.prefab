@@ -146,10 +146,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6896202649764892646}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.045, y: 0.050000023}
-  m_AnchorMax: {x: 0.95500004, y: 0.95}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 60.06, y: 40.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7943402027862394356
 CanvasRenderer:
@@ -409,6 +409,7 @@ GameObject:
   - component: {fileID: 594511391337610330}
   - component: {fileID: 8615593469036352127}
   - component: {fileID: 7161148878708333856}
+  - component: {fileID: 4794364332043764393}
   m_Layer: 0
   m_Name: NotificationBadge
   m_TagString: Untagged
@@ -475,3 +476,16 @@ MonoBehaviour:
     component: {fileID: 6896202649764892646}
   - key: scaleLayout
     component: {fileID: 8615593469036352127}
+--- !u!114 &4794364332043764393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8416689223191736904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a013744537ee4890a32793f7538a4842, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  placement: 0

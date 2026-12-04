@@ -189,11 +189,15 @@ namespace AstralOath.Editor
             Act(painting,"rotate",ArtifactInventoryPrefix+"rotate",28,.594f,.706f,.104f,.066f,BagArt("_btn_small_black"));
             var rotateButton=(GameButton)keys.Find(pair=>pair.Item1=="rotate").Item2;
             Place(((GameText)keys.Find(pair=>pair.Item1=="rotateLabel").Item2).rectTransform,.30f,0,.68f,1);
+            CommonUiPrefabs.ConfigureCaption(rotateButton,0);
             Picture((RectTransform)rotateButton.transform,"Rotate",ArtifactRestoreArt("icon_menu_rotate"),.06f,.20f,.22f,.60f,true).color=Mist;
             Paint(Area(painting,"Painting gesture help",.316f,.795f,.38f,.176f),BagArt("_btn_small_black"),new Color32(255,255,255,153),sliced:true);
             Picture(painting,"Gesture help icon",SummonArt("icon_menu_info"),.495f,.815f,.022f,.042f,true).color=Mist;
             Caption(painting,"gestures",ArtifactInventoryPrefix+"painting_help",26,.35f,.858f,.3f,.099f,Mist,true).alignment=TextAlignmentOptions.Center;
             Bind(page,keys.ToArray());
+            ArtifactPanelAuthor.ConfigureNew(page.GetComponent<BindingMap>());
+            FixedButtonAuthor.ConfigureArtifact(page.GetComponent<BindingMap>());
+            ArtifactEquipAuthor.ConfigureNew(pick);
             owner.Add(("artifactHeroEquipment",page.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);
         }

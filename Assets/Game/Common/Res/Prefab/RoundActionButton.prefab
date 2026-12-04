@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2778755267594959588}
   - component: {fileID: 2970726876965136992}
   - component: {fileID: 4970153748054930401}
+  - component: {fileID: 9157787782470548894}
   m_Layer: 0
   m_Name: RoundActionButton
   m_TagString: Untagged
@@ -180,8 +181,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1692332404881476524}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.16, y: 0.19999999}
-  m_AnchorMax: {x: 0.83000004, y: 0.87}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -255,8 +256,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1692332404881476524}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: -0.22, y: -0.20500001}
-  m_AnchorMax: {x: 1.22, y: 0.14499998}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -357,3 +358,23 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &9157787782470548894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3144143504338659485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09c9a02b3fcf402ab3f412252391550c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 0
+  bindings: {fileID: 4970153748054930401}
+  style: 4

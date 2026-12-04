@@ -1,5 +1,7 @@
 # 公共频道
 
+本轮17个自有节点候选已由独立/嵌入两profile、四比例112态的6800目标证明固定逻辑父尺寸：8个TextViewport用标准拉伸与边距，9个头像/公告图片用中心锚。`ChannelAnchorAuthor`只改原17组Rect四vector，保原父布局、Row动态测高、Drawer缩放、Map/GUID/meta、SharedToast和消费外根；不新增runtime组件。真实Before通过并取得canonical RED，After待统一Unity验证；仅本地固定消息与显示状态，不发送、不存偏好，物理IME/截图/字形/音效未验。
+
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 
 ## 2026-12-01 公共角标数字合同
@@ -93,3 +95,8 @@ ChannelChatBinder 渲染模板标识、名与图标，普通聊天仍显示纯�
 R52 修订对照原片 10.0 秒的频道记录。裁去录像左侧 144 像素后，首条气泡浅色区域横跨 x=1641–2422；R51 的同一区域为 1646–2419。原片「玩家」第二个字右端在 x=1797，R51 在 1805。气泡现在按 `chat_node_reward.csb` 的 480×66 原布局生成；昵称、英雄和神器名保留各自的色标，固定叙述文字使用暖灰。原片与 R51 原始截图及像素取样脚本放在 `.artifacts/arena-visual-rework/channel-gallery-reference/`，R52 出图后按相同可见区复测。
 
 频道弹窗内的切换频道、收藏、设置与贴图由所属窗口作用域打开，共用 `UIPanelBase.Panels`。关闭时先禁用输入再淡出，马上重新打开同一层会取消旧的退出。
+
+2026-12-03 17处固定内件已实际2/2通过并严格采用：8 TextViewport用标准拉伸和已证边距，9图像居中；6800目标/544真实行及11072边界矩形最大角点差0.001250像素。仅17原Rect四向量，无新运行时组件、无Binder/Session/原生列表/Toast更改；WindowCoordinator淡入的采样alpha只作时钟观察，本批仅核对节点。
+
+
+2026-12-04 `ChatEntry` 独立源根改用中心锚点，保留原 88.5 × 99 设计尺寸、GUID、meta 及嵌套入口的明确拉伸/定位；默认根联合 EditMode 2/2、全部 70 个保存根/260 个入口/36 个横卡克隆比较通过，最大角点差 0.000244 px（阈值 0.003 px）。未改聊天业务、文案或音效，证据见 `.artifacts/control-root-anchor/FinalDependency/ActualAuditCurrent.json`。

@@ -32,10 +32,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5927801839744232966}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.15, y: 0.68}
-  m_AnchorMax: {x: 0.85, y: 0.82}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 416.25}
+  m_SizeDelta: {x: -1152, y: 233.1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4059784452317380626
 CanvasRenderer:
@@ -146,6 +146,7 @@ GameObject:
   - component: {fileID: 5217598718233245350}
   - component: {fileID: 2890830753390361818}
   - component: {fileID: 931608713737051213}
+  - component: {fileID: 9217422721735357892}
   m_Layer: 0
   m_Name: SourceConfirmation
   m_TagString: Untagged
@@ -171,8 +172,8 @@ RectTransform:
   - {fileID: 4337645963848303999}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1920, y: 585}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -273,10 +274,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5927801839744232966}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.15, y: 0.36}
-  m_AnchorMax: {x: 0.85, y: 0.65}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 8.325}
+  m_SizeDelta: {x: -1152, y: 482.849976}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6069046062159601510
 CanvasRenderer:
@@ -467,6 +468,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Confirm
       objectReference: {fileID: 0}
+    - target: {fileID: 8053839492878755286, guid: 66ca5de397af78c43b212787b57351ee, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8053839492878755286, guid: 66ca5de397af78c43b212787b57351ee, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -623,3 +632,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c49dca4843b409241804ed1fd43689e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &9217422721735357892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8349389878693714434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bba582c97e746958721fdcb9d68193c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bindings: {fileID: 931608713737051213}
+  section: 1

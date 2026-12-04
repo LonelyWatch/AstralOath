@@ -57,7 +57,7 @@ namespace AstralOath.Editor
             bindings.Add(("artifactCapacityClick", Button(Area((RectTransform)capacity.transform.parent,
                 "Inspect capacity", 0, 0, 1, 1), null, Color.clear)));
 
-            var nativeSlot = (RectTransform)roster.Find(global::AstralOath.Client.Core.NodeLabel.Path("Selected hero detail/Hero equipment slots/Empty artifact slot"));
+            var nativeSlot = (RectTransform)roster.Find(global::AstralOath.Client.Core.NodeLabel.Path("Selected hero detail/Hero equipment slots/Gear column layout/Gear column/Empty artifact slot"));
             var equipmentSlot = nativeSlot.GetComponent<BindingMap>();
             var slot = nativeSlot.gameObject.AddComponent<GameButton>();
             slot.targetGraphic = equipmentSlot.Require<Image>("frame");
@@ -139,6 +139,11 @@ namespace AstralOath.Editor
 
         private static void BuildArtifactInventoryCard()
         {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(ArtifactInventoryCardPath))
+            {
+                ArtifactCardAuthor.Generate();
+                return;
+            }
             // artifact_bar.csb uses a 358 x 135 card, a 260 x 92 strip and a separate 116 x 128 emblem.
             var rect = Root("ArtifactInventoryCard");
             PlaceHeroControl(rect, .5f, .5f, 358, 135);
@@ -187,6 +192,9 @@ namespace AstralOath.Editor
                 keys.Add(("break" + i, Picture(rect, "Breakthrough " + i, BagArt("arti_gauge_bar"), x, .825f, .088f, .075f, true)));
             }
             Bind(rect, keys.ToArray());
+            ArtifactCardAuthor.ConfigureNew(rect.GetComponent<BindingMap>());
+            SkillAnchorAuthor.ConfigureCard(rect.GetComponent<BindingMap>());
+            PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.transform);
             Save(rect.gameObject, ArtifactInventoryCardPath);
             UIViewRegistry.ValidatePrefab<ArtifactInventoryCard>(Load<GameObject>(ArtifactInventoryCardPath));
         }

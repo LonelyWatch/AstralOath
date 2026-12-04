@@ -20,6 +20,7 @@ namespace AstralOath.Client.Home
         private readonly Dictionary<string, (string id, ArtifactInventoryMaterial[] inputs)> unresolvedEnhancements =
             new Dictionary<string, (string, ArtifactInventoryMaterial[])>();
         private BindingMap enhancementPage;
+        private ArtifactUpLayout enhancementLayout;
         private ScrollRect materialList, ingredientTray;
         private readonly RectTransform[] ingredientTiles = new RectTransform[EnhancementSlots];
         private float trayHeight;
@@ -37,6 +38,8 @@ namespace AstralOath.Client.Home
         {
             enhancementOwner = scope;
             enhancementPage = ui.Get<BindingMap>("Enhancement");
+            enhancementLayout = enhancementPage.GetComponent<ArtifactUpLayout>();
+            if (!enhancementLayout) throw new InvalidOperationException("神器强化缺少语义布局。");
             materialList = EnhancementControl<ScrollRect>("candidates");
             ingredientTray = EnhancementControl<ScrollRect>("tray");
             rotatingRunes = new[] { "star_01", "star_02", "star_03", "panta_in", "stone", "stone_glow" }
@@ -115,6 +118,48 @@ namespace AstralOath.Client.Home
 
         private bool CanEditEnhancement() => EnhancementOpen && !busy && !unresolvedEnhancements.ContainsKey(enhancementTarget.instanceId);
 
+        private (int Experience, int Breaks, bool Valid) EnhancementPreview()
+        {
+            int experience = 0, breaks = enhancementTarget.limitBreaks;
+            bool valid = true;
+            var catalog = art.Catalog;
+            bool HasRoom() => enhancementTarget.experience + experience < catalog.ExperienceForLevel(15 + 3 * Mathf.Min(5, breaks));
+            foreach (var material in ingredients)
+            {
+                if (material.kind == "bottle")
+                {
+                    if (!art.Find(enhancementTarget.templateId).template.CanUseBottle) valid = false;
+                    breaks += material.quantity;
+                }
+                else if (material.kind == "artifact")
+                {
+                    var item = FindIngredient(material.instanceId);
+                    if (item == null) continue;
+                    if (item.templateId == enhancementTarget.templateId) ++breaks;
+                    else if (!HasRoom()) valid = false;
+                    experience += catalog.MaterialExperience(art.Find(item.templateId).template.Stars, item.experience);
+                }
+                else
+                    for (int i = 0; i < material.quantity; i++)
+                    {
+                        if (!HasRoom()) valid = false;
+                        experience += catalog.CharmExperience(material.kind);
+                    }
+                if (breaks > 5) valid = false;
+            }
+            return (experience, breaks, valid);
+        }
+
+        private bool CanAddEnhancement(ArtifactInventoryMaterial material, (int Experience, int Breaks, bool Valid) preview)
+        {
+            if (!preview.Valid) return false;
+            if (material.kind == "bottle")
+                return preview.Breaks < 5 && art.Find(enhancementTarget.templateId).template.CanUseBottle;
+            if (material.kind == "artifact" && FindIngredient(material.instanceId)?.templateId == enhancementTarget.templateId)
+                return preview.Breaks < 5;
+            return enhancementTarget.experience + preview.Experience < art.Catalog.ExperienceForLevel(15 + 3 * Mathf.Min(5, preview.Breaks));
+        }
+
         private void RefreshEnhancement()
         {
             if (!enhancementPage) return;
@@ -124,19 +169,8 @@ namespace AstralOath.Client.Home
             var entry = art.Find(target.templateId);
             var template = entry.template;
             var catalog = art.Catalog;
-            int experience = 0, breaks = target.limitBreaks;
-            foreach (var material in ingredients)
-            {
-                if (material.kind == "bottle") ++breaks;
-                else if (material.kind == "artifact")
-                {
-                    var item = FindIngredient(material.instanceId);
-                    if (item == null) continue;
-                    experience += catalog.MaterialExperience(art.Find(item.templateId).template.Stars, item.experience);
-                    if (item.templateId == target.templateId) ++breaks;
-                }
-                else experience += catalog.CharmExperience(material.kind);
-            }
+            var preview = EnhancementPreview();
+            int experience = preview.Experience, breaks = preview.Breaks;
             int cap = 15 + 3 * Mathf.Min(5, breaks);
             int nextExp = Math.Min(catalog.ExperienceForLevel(cap), target.experience + experience);
             int nextLevel = catalog.LevelForExperience(nextExp, Math.Min(5, breaks));
@@ -170,7 +204,10 @@ namespace AstralOath.Client.Home
                 Mathf.Clamp01((float)(nextExp - currentLevelStart) / required), 1, 1);
             Value("balance", (snapshot.materials?.gold ?? 0).ToString("N0"));
             Value("cost", catalog.EnhancementCost(experience).ToString("N0"));
-            Value("status", enhancementMessage == null ? "" : Local(enhancementMessage));
+            string status = enhancementMessage ?? (preview.Valid ? null : "experienceCap");
+            Value("status", status == null ? "" : Local(status));
+            EnhancementControl<GameButton>("submit").interactable = !busy &&
+                (preview.Valid || unresolvedEnhancements.ContainsKey(target.instanceId));
             Value("sortLabel", Local(sortMaterialsByLevel ? "sort_enhancement" : "sort_rarity"));
             int consumedInstances = ingredients.Count(input => input.kind == "artifact");
             Value("capacity", Format("capacity", snapshot.used - consumedInstances, snapshot.capacity));
@@ -202,8 +239,8 @@ namespace AstralOath.Client.Home
             for (int i = 0; i < ingredientTiles.Length; i++)
             {
                 ingredientTiles[i].gameObject.SetActive(i < rows * 5);
-                ingredientTiles[i].SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, i / 5 * rowHeight, rowHeight * .972f);
             }
+            enhancementLayout.ArrangeTray();
             ingredientTray.vertical = rows > 2;
             ingredientTray.content.anchoredPosition = new Vector2(0,
                 Mathf.Clamp(ingredientTray.content.anchoredPosition.y, 0, (rows - 2) * rowHeight));
@@ -232,6 +269,7 @@ namespace AstralOath.Client.Home
         private void DrawMaterialRows()
         {
             if (materialWidth <= 1) return;
+            var preview = EnhancementPreview();
             float stride = materialWidth * 145f / 358f;
             int first = Mathf.Max(0, Mathf.FloorToInt(materialList.content.anchoredPosition.y / stride) - 1);
             int count = Mathf.Clamp(availableMaterials.Count - first, 0, Mathf.CeilToInt(materialList.viewport.rect.height / stride) + 3);
@@ -246,6 +284,12 @@ namespace AstralOath.Client.Home
                         if (!CanEditEnhancement()) return Task.CompletedTask;
                         var material = availableMaterials.FirstOrDefault(choice => global::AstralOath.Client.Core.NodeLabel.Format((choice.instanceId ?? choice.kind)) == row.Root.name);
                         if (material == null) return Task.CompletedTask;
+                        if (!CanAddEnhancement(material, EnhancementPreview()))
+                        {
+                            enhancementMessage = "experienceCap";
+                            RefreshEnhancement();
+                            return Task.CompletedTask;
+                        }
                         if (ingredients.Count == EnhancementSlots) enhancementMessage = "maxMaterials";
                         else { ingredients.Add(material); enhancementMessage = null; }
                         RefreshEnhancement();
@@ -272,6 +316,7 @@ namespace AstralOath.Client.Home
                         material.kind == "bottle" ? null : EnhancementControl<Image>(material.kind + "Banner").sprite,
                         Local(material.kind), remaining.ToString(CultureInfo.InvariantCulture));
                 }
+                card.Button.interactable = CanEditEnhancement() && CanAddEnhancement(material, preview);
             }
             for (int i = count; i < materialRows.Count; i++) materialRows[i].Root.gameObject.SetActive(false);
         }
@@ -287,7 +332,15 @@ namespace AstralOath.Client.Home
             }
             string target = enhancementTarget.instanceId;
             if (!unresolvedEnhancements.TryGetValue(target, out var request))
+            {
+                if (!EnhancementPreview().Valid)
+                {
+                    enhancementMessage = "experienceCap";
+                    RefreshEnhancement();
+                    return;
+                }
                 unresolvedEnhancements[target] = request = (Guid.NewGuid().ToString("N"), ingredients.ToArray());
+            }
             busy = true;
             try
             {
@@ -302,7 +355,8 @@ namespace AstralOath.Client.Home
             catch (ArtifactRequestException error)
             {
                 if ((int)error.Status < 500) unresolvedEnhancements.Remove(target);
-                enhancementMessage = error.Code == "artifact_material_insufficient" ? "insufficient" : "action_failed";
+                enhancementMessage = error.Code == "artifact_material_insufficient" ? "insufficient"
+                    : error.Code == "artifact_enhancement_cap" ? "experienceCap" : "action_failed";
             }
             catch (System.IO.IOException) { enhancementMessage = "action_failed"; }
             catch (System.Net.Http.HttpRequestException) { enhancementMessage = "action_failed"; }

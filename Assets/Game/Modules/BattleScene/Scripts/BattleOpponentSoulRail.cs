@@ -18,6 +18,7 @@ namespace AstralOath.Client.BattleScene
         private readonly SkeletonPlayerFactory factory = new SkeletonPlayerFactory();
         private readonly SkeletonPlayerSource source;
         private int occupied;
+        private Vector2 layoutSize;
 
         internal BattleOpponentSoulRail(RectTransform parent, BattleHudPreview.SpineEffect effect, Sprite dot)
         {
@@ -25,7 +26,7 @@ namespace AstralOath.Client.BattleScene
             // and moves left in 23px steps; align the row to the opponent avatar at 82% of the safe area.
             root = (RectTransform)new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Opponent Soul Rail"), typeof(RectTransform)).transform;
             root.SetParent(parent, false);
-            root.anchorMin = root.anchorMax = new Vector2(.82f, 1f);
+            root.anchorMin = root.anchorMax = new Vector2(.5f, 1f);
             root.anchoredPosition = new Vector2(-92.4f, -120f);
             root.sizeDelta = Vector2.zero;
             canvas = root.GetComponentInParent<Canvas>();
@@ -42,10 +43,19 @@ namespace AstralOath.Client.BattleScene
                 placeholder.enabled = dot;
                 placeholder.raycastTarget = false;
             }
+            LayoutRoot();
+        }
+
+        private void LayoutRoot()
+        {
+            if (!root || !(root.parent is RectTransform parent) || parent.rect.width <= 0 || parent.rect.height <= 0 || layoutSize == parent.rect.size) return;
+            layoutSize = parent.rect.size;
+            root.anchoredPosition = new Vector2(parent.rect.xMin + parent.rect.width * .82f - parent.rect.center.x - 92.4f, -120f);
         }
 
         internal void Show(int amount, bool animateGain)
         {
+            LayoutRoot();
             int next = Mathf.Clamp(amount / BattleFlowRules.SoulPerSlot, 0, SlotCount);
             for (int index = occupied; index < next; ++index)
             {
@@ -71,6 +81,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void Tick(float delta)
         {
+            LayoutRoot();
             for (int index = 0; index < occupied; ++index)
             {
                 var player = souls[index];

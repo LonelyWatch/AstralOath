@@ -30,7 +30,7 @@ namespace AstralOath.Client.Arena
             if (caption) caption.gameObject.SetActive(false);
             var shadow = layout.Find(global::AstralOath.Client.Core.NodeLabel.Path("Reveal shadow"));
             var slash = layout.Find(global::AstralOath.Client.Core.NodeLabel.Path("Central slash")) as RectTransform;
-            if (slash) Place(slash, new Vector2(-.022f, .171f), new Vector2(1.022f, .911f));
+            if (slash) PlaceOwnedSlash(slash);
             opacity = root.GetComponent<CanvasGroup>();
             if (!opacity) opacity = root.AddComponent<CanvasGroup>();
             own = new Portrait(layout, "Own", upper: true);
@@ -130,6 +130,16 @@ namespace AstralOath.Client.Arena
             rect.anchorMin = min;
             rect.anchorMax = max;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        private static void PlaceOwnedSlash(RectTransform rect)
+        {
+            var size = ((RectTransform)rect.parent).rect.size;
+            if (size.x <= 0 || size.y <= 0) throw new InvalidOperationException("Preban slash requires its positive actual native stage.");
+            rect.anchorMin = rect.anchorMax = Vector2.one * .5f;
+            rect.sizeDelta = Vector2.Scale(size, new Vector2(1.022f - -.022f, .911f - .171f));
+            rect.anchoredPosition = Vector2.Scale(size, new Vector2((-.022f + 1.022f) * .5f - .5f,
+                (.171f + .911f) * .5f - .5f));
         }
 
         private sealed class Portrait : IDisposable

@@ -281,6 +281,7 @@ namespace AstralOath.Client.Mail
                 SetArt(Get<Image>("rewardIcon"+i),rewards[i].icon);
                 Get<GameText>("rewardQuantity"+i).text=Number(rewards[i].quantity);
             }
+            Get<GameObject>("reward").GetComponent<MailLayout>().PresentGrid(count);
         }
         private void ShowLayer(BindingScope layer,string key,string panel=null)
         {

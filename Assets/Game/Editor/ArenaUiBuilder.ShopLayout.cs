@@ -42,6 +42,7 @@ namespace AstralOath.Editor
                 0,0,1,1,out var refreshLabel,"Black");
             Picture((RectTransform)update.transform,"Refresh",Art("cm_icon_etcrepeat"),.06f,.20f,.19f,.60f,true).color=new Color32(150,150,150,255);
             Place(refreshLabel.rectTransform,.25f,0,.65f,1);
+            CommonUiPrefabs.ConfigureCaption(update,0);
             refreshLabel.color=new Color32(150,150,150,255);
             RecordInventoryButton(update.gameObject);
             keys.Add(("refresh",update));

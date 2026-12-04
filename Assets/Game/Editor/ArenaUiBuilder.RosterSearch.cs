@@ -21,9 +21,10 @@ namespace AstralOath.Editor
             var map=instance.GetComponent<BindingMap>();
             if(formation)
             {
-                var rect=map.Require<RectTransform>("panel");
-                Place(rect,.510f,.164f,.326f,.545f);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                var layout=map.GetComponent<SearchPanelLayout>();
+                if(!layout)throw new System.InvalidOperationException("Generate the shared search layout before its formation consumer.");
+                layout.SetFormation(true);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(layout);
             }
             instance.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
@@ -67,6 +68,7 @@ namespace AstralOath.Editor
             popup.Add(("input",input));
             popup.Add(("hint",hint));
             Bind(overlay,popup.ToArray());
+            SearchAnchorAuthor.ConfigureNew(overlay.GetComponent<BindingMap>());
             return overlay.gameObject;
         }
     }

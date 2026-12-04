@@ -44,6 +44,7 @@ namespace AstralOath.Editor
                 Color.white, TextAlignmentOptions.Center);
             caption.fontSharedMaterial = ink;
             Bind(root, ("button", button), ("icon", icon), ("caption", caption));
+            SkillAnchorAuthor.ConfigureRound(root.GetComponent<BindingMap>());
             UIViewRegistry.ValidatePrefab<RoundActionButton>(root.gameObject);
             Save(root.gameObject, Common + "Prefab/RoundActionButton.prefab");
         }
@@ -59,6 +60,7 @@ namespace AstralOath.Editor
             art.sprite = icon;
             art.enabled = icon;
             if (key == "imprint") Place(art.rectTransform, .215f, .225f, .56f, .49f);
+            SkillAnchorAuthor.ConfigureButton(map,key=="imprint"?SkillButtonLayout.Style.Imprint:SkillButtonLayout.Style.Round);
             var caption = map.Require<GameText>("caption");
             caption.text = labels[GrowthText + key];
             foreach (var component in new UnityEngine.Object[] { plate, art, art.rectTransform, caption })

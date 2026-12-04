@@ -2,6 +2,7 @@ using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -174,24 +175,24 @@ namespace AstralOath.Editor
             BuildRoundActionButton();
             var bindings = new List<(string Key, Object Target)>();
             var equipment = Area(detail, "Hero equipment slots", 0, 0, 1, 1);
+            var rightColumn = BuildGearColumn(equipment);
             string[] equipmentTypes = { "weapon", "helm", "armor", "neck", "ring", "boots" };
             for (int index = 0; index < equipmentTypes.Length; index++)
             {
                 bool left = index < 3;
                 string type = equipmentTypes[index];
-                var slot = InstantiateEquipmentSlot(equipment, "Empty " + type + " slot",
+                var slot = InstantiateEquipmentSlot(left ? equipment : rightColumn, "Empty " + type + " slot",
                     RosterArt("cm_item_slot_0"), RosterArt("cm_icon_par" + type), !left);
                 float x = left ? (index == 0 ? 449f : 450f) : 909f;
                 float y = index % 3 == 0 ? 397f : index % 3 == 1 ? 292f : 188f;
-                PlaceHeroControl(slot, x / 1280f, y / 720f, 98, 99);
-                if (!left) AnchorEquipmentToRoster(slot, x);
+                if (left) PlaceHeroControl(slot, x / 1280f, y / 720f, 98, 99);
+                else PlaceGearColumnItem(slot, x, y, 98, 99);
                 bindings.Add(("equipmentSlot_" + type, slot.GetComponent<BindingMap>()));
             }
 
-            var artifact = InstantiateEquipmentSlot(equipment, "Empty artifact slot",
+            var artifact = InstantiateEquipmentSlot(rightColumn, "Empty artifact slot",
                 RosterArt("cm_item_slot_arti_0"), RosterArt("cm_icon_pararti"), true, artifact: true);
-            PlaceHeroControl(artifact, 929f / 1280f, 539f / 720f, 123, 137);
-            AnchorEquipmentToRoster(artifact, 929f);
+            PlaceGearColumnItem(artifact, 929, 539, 123, 137);
 
             var actions = new[]
             {
@@ -236,13 +237,81 @@ namespace AstralOath.Editor
                 global::AstralOath.Editor.NamePrefabs.RecordPrefabInstancePropertyModifications(rect);
         }
 
-        private static void AnchorEquipmentToRoster(RectTransform control, float nativeX)
+        private static RectTransform BuildGearColumn(RectTransform equipment)
         {
-            // The 361 px focus card is anchored to the right. Keep the space between
-            // it and the equipment column when the landscape composition narrows.
-            control.anchorMin = control.anchorMax = new Vector2(1f, control.anchorMin.y);
-            control.anchoredPosition = new Vector2((nativeX - 1280f) * HomeDesignScale, 0f);
-            global::AstralOath.Editor.NamePrefabs.RecordPrefabInstancePropertyModifications(control);
+            var layout = equipment.Find(global::AstralOath.Client.Core.NodeLabel.Path("Gear column layout")) as RectTransform;
+            if (!layout) layout = Area(equipment, "Gear column layout", 0, 0, 1, 1);
+            var row = layout.GetComponent<HorizontalLayoutGroup>() ?? layout.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset();
+            row.spacing = 0;
+            row.childAlignment = TextAnchor.LowerLeft;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = true;
+            row.childScaleWidth = row.childScaleHeight = false;
+
+            RectTransform Part(string name, float minimum, float preferred, float flexible)
+            {
+                var rect = layout.Find(global::AstralOath.Client.Core.NodeLabel.Path(name)) as RectTransform;
+                if (!rect) rect = Area(layout, name, 0, 0, 1, 1);
+                var item = rect.GetComponent<LayoutElement>() ?? rect.gameObject.AddComponent<LayoutElement>();
+                item.minWidth = minimum;
+                item.preferredWidth = preferred;
+                item.flexibleWidth = flexible;
+                return rect;
+            }
+
+            // Preserve the 1920-wide design and the original narrow roster gap.
+            // Above 1920, reflect the left slot around the actual bottom action
+            // center, retaining the original 5.7 UI-unit midpoint offset:
+            // R = 2*(.5275W) - (.35078125W) + 11.4.
+            // Below 1920 only the leading space shrinks; the trailing 556.5
+            // minimum keeps the existing roster clearance. Layout owns the
+            // zero-width column marker; each visible slot keeps a fixed rect.
+            Part("Column leading space", 0, 909 * HomeDesignScale, .70421875f);
+            var column = Part("Gear column", 0, 0, 0);
+            Part("Column trailing space", 371 * HomeDesignScale, 371 * HomeDesignScale, .29578125f);
+            return column;
+        }
+
+        private static void PlaceGearColumnItem(RectTransform control, float nativeX, float nativeY, float width, float height)
+        {
+            control.anchorMin = control.anchorMax = new Vector2(.5f, 0);
+            control.pivot = new Vector2(.5f, .5f);
+            control.anchoredPosition = new Vector2(nativeX - 909, nativeY) * HomeDesignScale;
+            control.sizeDelta = new Vector2(width, height) * HomeDesignScale;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(control);
+        }
+
+        [MenuItem("Tools/游戏主页/更新英雄装备列布局")]
+        public static void GenerateHeroGearLayout()
+        {
+            // Migrate the four existing nested instances only. Preserve player
+            // bindings, source prefab GUIDs and all unrelated inventory content.
+            var root = PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
+            try
+            {
+                var page = root.GetComponent<BindingMap>();
+                var detail = page.Require<RectTransform>("rosterDetail");
+                var equipment = (RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hero equipment slots"));
+                var column = BuildGearColumn(equipment);
+                string[] keys = { "neck", "ring", "boots" };
+                float[] heights = { 397, 292, 188 };
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    var slot = (RectTransform)page.Require<BindingMap>("equipmentSlot_" + keys[i]).transform;
+                    slot.SetParent(column, false);
+                    PlaceGearColumnItem(slot, 909, heights[i], 98, 99);
+                }
+                var artifact = (RectTransform)page.Require<BindingMap>("artifactEquipmentSlot").transform;
+                artifact.SetParent(column, false);
+                PlaceGearColumnItem(artifact, 929, 539, 123, 137);
+                page.Validate();
+                if (!PrefabUtility.SaveAsPrefabAsset(root, HeroInventoryPrefabPath))
+                    throw new System.IO.IOException("无法保存英雄装备列布局。");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            UIViewRegistry.ValidatePrefab<global::AstralOath.Client.Home.HeroInventory>(Load<GameObject>(HeroInventoryPrefabPath));
         }
 
         private static void BuildHeroDetailStats(RectTransform detail, List<(string Key, Object Target)> bindings)

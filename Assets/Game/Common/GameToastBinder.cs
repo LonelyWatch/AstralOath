@@ -14,7 +14,8 @@ namespace AstralOath.Client.Common
         private readonly RectTransform content;
         private readonly CanvasGroup opacity;
         private readonly AudioSource settings;
-        private readonly Vector2 rest;
+        private Vector2 rest;
+        private readonly ToastLayout layout;
         private BindingScope active;
         private UiAudioPlayback sound;
 
@@ -24,7 +25,9 @@ namespace AstralOath.Client.Common
             content = view.Content;
             opacity = view.Opacity;
             settings = view.Sound;
-            rest = content.anchoredPosition;
+            layout = view.Layout ?? throw new InvalidOperationException("Missing shared ToastLayout");
+            layout.EnsureLayout();
+            rest = layout.BasePosition;
         }
 
         public void Show(string message, BindingScope owner)
@@ -34,12 +37,16 @@ namespace AstralOath.Client.Common
 
             var display = new BindingScope(owner.Token);
             active = display;
+            layout.BaseChanged += UpdateRest;
+            display.Add(() => layout.BaseChanged -= UpdateRest);
             display.Add(owner.Add(() =>
             {
                 if (active == display) Hide();
             }));
             view.Message.text = message;
             view.Show();
+            layout.EnsureLayout();
+            rest = layout.BasePosition;
             // The original background is 140 source units tall; rise distance
             // is a 30-unit fit to its first visible frames, not a screen-pixel constant.
             float rise = content.rect.height * (30f / 140f);
@@ -56,12 +63,16 @@ namespace AstralOath.Client.Common
             UiAudioPlayback.End(ref sound);
             if (view.Root)
             {
+                layout.EnsureLayout();
+                rest = layout.BasePosition;
                 content.anchoredPosition = rest;
                 opacity.alpha = 1;
                 view.Hide();
             }
             previous?.Dispose();
         }
+
+        private void UpdateRest(Vector2 value) => rest = value;
 
         private async Task AnimateAsync(BindingScope display, float rise)
         {
@@ -83,6 +94,8 @@ namespace AstralOath.Client.Common
                         Hide();
                         return;
                     }
+                    layout.EnsureLayout();
+                    rest = layout.BasePosition;
                     float remaining = 1f - Mathf.Clamp01((float)(elapsed / EntrySeconds));
                     content.anchoredPosition = rest + Vector2.down * (rise * remaining * remaining * remaining);
                     opacity.alpha = 1f - Mathf.Clamp01((float)((elapsed - EntrySeconds - HoldSeconds) / ExitSeconds));
