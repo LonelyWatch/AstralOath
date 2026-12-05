@@ -88,3 +88,7 @@
 ## 2026-12-05 第六批十名英雄（Rules25）
 
 规则25补齐隐藏强化、睡眠追加伤害、动态属性和状态原施加者。Windows短暂共享占用在归档事务边界有界重试，前向尊重取消，不跳过信任校验；持续清理失败仍属未拓展的旧异常边界。 [完整验收与边界](../../Docs/Delivery/HeroReleaseBatch6.md)。
+
+## 2026-12-05 内容61最小母包与回放路径边界
+
+ContentRelease/ReplayArchiveInfo携带原始存储边界，ReadHint不再接受任意文件路径。ReadVerified、Fetch与Copy复用ContentPathGuard，自有根与内部链接/逃逸仍拒，根外OS安装父目录不纳入拒绝范围；目录租约重试、取消、RSA/SHA与同源要求保持。有效RED2为16项5失败，修后新旧45/45、Content console和完整无DB2502项（2372通过/130条件跳过）通过。新母包尚待完成签名及Player验收。见[记录](../../Docs/Delivery/WindowsR61.md)。

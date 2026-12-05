@@ -10,16 +10,18 @@ namespace AstralOath.Shared.Updates
 {
     public sealed class ContentRelease
     {
-        internal ContentRelease(long version, string directoryPath, bool wasActivated = false,string manifestHash=null)
+        internal ContentRelease(long version, string directoryPath, string storageRoot, bool wasActivated = false,string manifestHash=null)
         {
             Version = version;
             DirectoryPath = directoryPath;
+            StorageRoot = Path.GetFullPath(storageRoot);
             WasActivated = wasActivated;
             ManifestHash=manifestHash;
         }
 
         public long Version { get; }
         public string DirectoryPath { get; }
+        public string StorageRoot { get; }
         // Set only by InstallAsync after a new selection or payload repair is committed.
         public bool WasActivated { get; }
         internal string ManifestHash { get; }
@@ -256,7 +258,7 @@ namespace AstralOath.Shared.Updates
                         }
                         throw;
                     }
-                    release = new ContentRelease(manifest.Version, SafePath(target, "files"),manifestHash:Digest(bytes));
+                    release = new ContentRelease(manifest.Version, SafePath(target, "files"),store,manifestHash:Digest(bytes));
                 }
 
                 try
@@ -285,7 +287,7 @@ namespace AstralOath.Shared.Updates
                     }
                     throw;
                 }
-                return new ContentRelease(release.Version, release.DirectoryPath,
+                return new ContentRelease(release.Version, release.DirectoryPath,release.StorageRoot,
                     payloadChanged || pointer.active != manifest.Version,release.ManifestHash);
             }
         }
@@ -375,7 +377,7 @@ namespace AstralOath.Shared.Updates
                 throw new InvalidDataException("Installed directory and signed version disagree.");
             string payload = SafePath(path, "files");
             VerifyPayload(payload, manifest, token);
-            return new ContentRelease(version, payload,manifestHash:Digest(bytes));
+            return new ContentRelease(version, payload,store,manifestHash:Digest(bytes));
         }
 
         private static void VerifyPayload(string payload, ContentManifest manifest, CancellationToken token)

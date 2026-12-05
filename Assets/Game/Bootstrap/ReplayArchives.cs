@@ -54,7 +54,7 @@ namespace AstralOath.Client.Bootstrap
                 try
                 {
                     RejectLink(directory);string files=Path.Combine(directory,"files");RejectLink(files);
-                    string id=ReplayArchiveCheck.ReadHint(Path.Combine(files,ReplayArchiveCheck.IdentityFile));
+                    string id=ReplayArchiveCheck.ReadHint(store,version);
                     hints[id]=version; // A bounded hint only; Open always verifies the signed release afresh.
                 }
                 catch(Exception error)when(error is IOException or UnauthorizedAccessException or System.Runtime.Serialization.SerializationException){}
@@ -80,6 +80,7 @@ namespace AstralOath.Client.Bootstrap
             {
                 if(archiveId==presentation.ArchiveId)
                     return active=new Lease(archiveId,current,null,null,DeleteOwned,Release);
+                ContentPathGuard.Check(cache,cache);
                 ReplayArchiveInfo info;
                 if(hints.TryGetValue(archiveId,out var version))
                 {
@@ -109,9 +110,9 @@ namespace AstralOath.Client.Bootstrap
 
         private string Stage(ReplayArchiveInfo info,CancellationToken token)
         {
-            RejectAncestors(cache);Directory.CreateDirectory(cache);
+            ContentPathGuard.Check(cache,cache);Directory.CreateDirectory(cache);
             string directory=Path.GetFullPath(Path.Combine(cache,Guid.NewGuid().ToString("N")));
-            RequireOwned(directory);Directory.CreateDirectory(directory);
+            RequireOwned(directory);ContentPathGuard.Check(cache,directory);Directory.CreateDirectory(directory);
             try
             {
                 ReplayArchiveCopy.Copy(info,Path.Combine(directory,ReplayArchiveInfo.PackageName),rsa,token);
@@ -121,8 +122,6 @@ namespace AstralOath.Client.Bootstrap
         }
         private static void RejectLink(string path)
         {if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Linked archive paths are not allowed.");}
-        private static void RejectAncestors(string path)
-        {for(string p=path;!string.IsNullOrEmpty(p);p=Path.GetDirectoryName(p))if(Directory.Exists(p)||File.Exists(p))RejectLink(p);}
         private void RequireOwned(string directory)
         {
             string full=Path.GetFullPath(directory),parent=Path.GetDirectoryName(full);
@@ -130,7 +129,7 @@ namespace AstralOath.Client.Bootstrap
                 throw new InvalidDataException("Archive cleanup escaped its owned cache.");
         }
         private void DeleteOwned(string directory)
-        {RequireOwned(directory);if(Directory.Exists(directory)){RejectAncestors(directory);Directory.Delete(directory,true);}}
+        {RequireOwned(directory);if(Directory.Exists(directory)){ContentPathGuard.CheckTree(cache,directory);Directory.Delete(directory,true);}}
         private void Release(){active=null;gate.Release();}
         public void Dispose()
         {

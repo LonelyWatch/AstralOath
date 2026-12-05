@@ -190,3 +190,7 @@ Windows 完整包入口临时关闭构建设置中的 `Create Visual Studio Solu
 ### R32 本地试玩的首次下载
 
 R31 至 R32 同时更换了母包身份和本机试玩产品目录。原生启动按产品及 `FoundationContent/<baselineId>` 隔离缓存，因此 R32 首次激活实测下载 2,238,374,796 字节，同一缓存第二次启动的内容传输为 0 字节。两版签名清单中有 91/98 个文件内容相同。母包兼容时继续向同一产品分发签名热更，下载器核验活动版本和前一版本的本地文件，只请求未命中的文件。单独的 `Play-R32.exe` 负责启动本机训练服及资源源，Unity 客户端程序是 `client-r32/AstralOath.exe`。[R32 验收回执](../Delivery/WindowsR32.md)
+
+## 2026-12-05 内容61最小母包与回放路径边界
+
+当前内容61基于dff5b329及本轮六文件启动路径修复，使用新app0.2.0最小母包，不能向R59/0.1.28直接投放。自有artifact父junction下的hint/verified/copy/fetch真实RED已复现并修复；旧失败候选不作为可复用母包。新源以独立UnityPackB06冻结，Root的Main held UI/meta不混入。计划独立feed5393/API7853；当前仅锁定环境及编译通过，正式Player/签名/冷启动/重开尚待结果，不表示已分发。见[本轮身份与状态](../Delivery/WindowsR61.md)。

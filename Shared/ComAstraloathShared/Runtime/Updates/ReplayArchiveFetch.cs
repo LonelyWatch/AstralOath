@@ -46,12 +46,12 @@ namespace AstralOath.Shared.Updates
                 await serial.WaitAsync(token).ConfigureAwait(false);
                 try
                 {
-                    RejectAncestors(store);Directory.CreateDirectory(store);
+                    RequirePath(store);Directory.CreateDirectory(store);
                     using(var lease=await LockAsync(Path.Combine(store,archiveId+".lock"),token).ConfigureAwait(false))
                     {
                         string target=Path.Combine(store,archiveId);
                         var cached=ReadCached(target,archiveId,token);if(cached!=null)return cached;
-                        string pending=Path.Combine(store,"Pending");RejectAncestors(pending);Directory.CreateDirectory(pending);
+                        string pending=Path.Combine(store,"Pending");RequirePath(pending);Directory.CreateDirectory(pending);
                         string staged=Path.GetFullPath(Path.Combine(pending,Guid.NewGuid().ToString("N")));
                         try
                         {
@@ -65,13 +65,13 @@ namespace AstralOath.Shared.Updates
                             token.ThrowIfCancellationRequested();
                             if(Directory.Exists(target))
                             {
-                                RejectAncestors(target);string quarantine=Path.Combine(store,"Quarantine");RejectAncestors(quarantine);Directory.CreateDirectory(quarantine);
+                                RequirePath(target);string quarantine=Path.Combine(store,"Quarantine");RequirePath(quarantine);Directory.CreateDirectory(quarantine);
                                 string isolated=Path.Combine(quarantine,Guid.NewGuid().ToString("N"));
-                                await RetryDirectoryAsync(()=>{RejectAncestors(target);RejectAncestors(isolated);Directory.Move(target,isolated);},token).ConfigureAwait(false);
+                                await RetryDirectoryAsync(()=>{RequirePath(target);RequirePath(isolated);Directory.Move(target,isolated);},token).ConfigureAwait(false);
                             }
-                            await RetryDirectoryAsync(()=>{RejectAncestors(staged);RejectAncestors(target);Directory.Move(staged,target);},token).ConfigureAwait(false);
+                            await RetryDirectoryAsync(()=>{RequirePath(staged);RequirePath(target);Directory.Move(staged,target);},token).ConfigureAwait(false);
                             return new ReplayArchiveInfo(verified.ArchiveId,verified.PackageVersion,
-                                Path.Combine(target,"releases",installed.Version.ToString(CultureInfo.InvariantCulture),"files","yooasset",ReplayArchiveInfo.PackageName),verified.ManifestHash);
+                                Path.Combine(target,"releases",installed.Version.ToString(CultureInfo.InvariantCulture),"files","yooasset",ReplayArchiveInfo.PackageName),verified.ManifestHash,store);
                         }
                         finally{await RemoveStagedAsync(staged,pending).ConfigureAwait(false);}
                     }
@@ -82,25 +82,27 @@ namespace AstralOath.Shared.Updates
 
         private ReplayArchiveInfo ReadCached(string path,string id,CancellationToken token)
         {
-            if(!Directory.Exists(path))return null;RejectAncestors(path);ContentRelease release;
+            RequirePath(path);if(!Directory.Exists(path))return null;ContentRelease release;
             try{release=new ContentUpdater(path,http,key,protocol,schema).GetActiveRelease(token);}
             catch(IOException){return null;}
             // A valid archive for another mother is incompatible, not a reason to redownload silently.
-            return release==null?null:ReplayArchiveCheck.ReadVerified(release,id,baseline,token);
+            if(release==null)return null;
+            var verified=ReplayArchiveCheck.ReadVerified(release,id,baseline,token);
+            return new ReplayArchiveInfo(verified.ArchiveId,verified.PackageVersion,verified.DirectoryPath,verified.ManifestHash,store);
         }
-        private static async Task<FileStream> LockAsync(string path,CancellationToken token)
+        private async Task<FileStream> LockAsync(string path,CancellationToken token)
         {
             while(true)
             {
-                token.ThrowIfCancellationRequested();RejectAncestors(path);
+                token.ThrowIfCancellationRequested();RequirePath(path);
                 try{return new FileStream(path,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
                 catch(IOException){await Task.Delay(100,token).ConfigureAwait(false);}
             }
         }
-        private static Task RemoveStagedAsync(string path,string parent)
+        private Task RemoveStagedAsync(string path,string parent)
         {
             if(Path.GetDirectoryName(Path.GetFullPath(path))!=Path.GetFullPath(parent)||!Guid.TryParseExact(Path.GetFileName(path),"N",out _))throw new InvalidDataException("Archive cleanup escaped its staging scope.");
-            return RetryDirectoryAsync(()=>{if(Directory.Exists(path)){RejectAncestors(path);Directory.Delete(path,true);}},CancellationToken.None);
+            return RetryDirectoryAsync(()=>{RequirePath(path);if(Directory.Exists(path)){ContentPathGuard.CheckTree(store,path);Directory.Delete(path,true);}},CancellationToken.None);
         }
         // Same bounded Windows sharing-error policy as rollback. Forward commits remain cancellable;
         // cleanup outlives caller cancellation so a cancelled download does not strand its staging tree.
@@ -124,11 +126,7 @@ namespace AstralOath.Shared.Updates
             if(!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)||!(error is IOException||error is UnauthorizedAccessException))return false;
             int code=error.HResult&0xffff;return code==5||code==32||code==33;
         }
-        private static void RejectAncestors(string path)
-        {
-            for(string p=Path.GetFullPath(path);!string.IsNullOrEmpty(p);p=Path.GetDirectoryName(p))
-                if((Directory.Exists(p)||File.Exists(p))&&(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Linked archive store is not allowed.");
-        }
+        private void RequirePath(string path)=>ContentPathGuard.Check(store,path);
         public void Dispose(){if(disposed)return;disposed=true;lifetime.Cancel();http.Dispose();}
     }
 }

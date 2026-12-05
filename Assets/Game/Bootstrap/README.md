@@ -30,3 +30,7 @@ YooAssetService实现战斗分包所需的显式清理与卸载失败重试门�
 
 
 2026-12-04 启动页 60 处创建入口改由稳定 AOT 的单个 `EntryLayout` 按具名区域维护标准锚点；页面释放时移除对应布局项，安全区、背景 ARF 和 `EntryScreen.progressFill` 的下载比例仍由各自拥有者维护，`EntryFlow` 与登录业务未改。实际 PlayMode 2/2 通过，18 个状态 × 5 次比例/缩放上下文共 90 帧、1710 个节点，独立 7020 组角点比较最大误差 0.000273 px，低于 0.003 px，原生子项、字体/字段状态及 52 份资源/meta 保持；证据为 `.artifacts/entry-anchor-review/Product/ActualAudit.json`。这项稳定层修改须随新 AOT 母包验证，当前仅完成节点验收，未验证 HTTP 登录、IL2CPP、音画，未打包或分发。
+
+## 2026-12-05 内容61最小母包与回放路径边界
+
+新母包启动从ContentRelease取得可信存储边界，历史hint使用显式store与版本；hint只用于定位，实际加载仍重新验签及哈希。缓存stage、copy与cleanup检查限制在自有根，允许根外的合法OS父junction，拒绝根本身及内部链接。Bootstrap已在独立UnityPackB06编译及HybridCLR环境检查通过；Player打包与冷启动仍在执行。见[本轮构建](../../../Docs/Delivery/WindowsR61.md)。

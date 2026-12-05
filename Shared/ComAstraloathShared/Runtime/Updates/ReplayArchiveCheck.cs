@@ -18,7 +18,8 @@ namespace AstralOath.Shared.Updates
         public string DirectoryPath { get; }
         public const string PackageName="ReplayArchive";
         internal string ManifestHash {get;}
-        internal ReplayArchiveInfo(string id,string version,string directory,string manifestHash){ArchiveId=id;PackageVersion=version;DirectoryPath=directory;ManifestHash=manifestHash;}
+        internal string StorageRoot {get;}
+        internal ReplayArchiveInfo(string id,string version,string directory,string manifestHash,string storageRoot){ArchiveId=id;PackageVersion=version;DirectoryPath=directory;ManifestHash=manifestHash;StorageRoot=storageRoot;}
     }
 
     public static class ReplayArchiveCheck
@@ -48,7 +49,7 @@ namespace AstralOath.Shared.Updates
         {
             RequireId(archiveId);if(release==null||baseline==null)throw new ArgumentNullException();
             string manifestPath=Path.Combine(release.DirectoryPath,"../manifest.json");
-            byte[] manifestBytes=ReadBytes(manifestPath,1024*1024);
+            byte[] manifestBytes=ReadBytes(release.StorageRoot,manifestPath,1024*1024);
             if(string.IsNullOrEmpty(release.ManifestHash)||Digest(manifestBytes)!=release.ManifestHash)throw new InvalidDataException("Verified replay manifest changed.");
             ContentManifest manifest;using(var stream=new MemoryStream(manifestBytes))manifest=(ContentManifest)new DataContractJsonSerializer(typeof(ContentManifest)).ReadObject(stream);
             var identity=ParseIdentity(VerifiedFile(release,manifest,IdentityFile,4096));
@@ -58,17 +59,19 @@ namespace AstralOath.Shared.Updates
             string root=Path.Combine(release.DirectoryPath,"yooasset",ReplayArchiveInfo.PackageName);
             string version=Encoding.UTF8.GetString(VerifiedFile(release,manifest,"yooasset/"+ReplayArchiveInfo.PackageName+"/"+ReplayArchiveInfo.PackageName+".version",128)).Trim();
             if(version!=identity.packageVersion)throw new InvalidDataException("Replay package version differs from its signed identity.");
-            token.ThrowIfCancellationRequested();return new ReplayArchiveInfo(archiveId,version,root,release.ManifestHash);
+            token.ThrowIfCancellationRequested();return new ReplayArchiveInfo(archiveId,version,root,release.ManifestHash,release.StorageRoot);
         }
         public static void RequireId(string id)
         {if(!BuildId.IsMatch(id??""))throw new InvalidDataException("Invalid replay archive identity.");}
 
         // Only a lookup hint. Call Read before opening any asset; this never establishes trust.
-        public static string ReadHint(string file)
-        {var identity=ReadIdentity(file);RequireId(identity.archiveId);return identity.archiveId;}
-        private static Identity ReadIdentity(string file)
+        public static string ReadHint(ContentRelease release)
+        {if(release==null)throw new ArgumentNullException(nameof(release));return ReadHint(release.StorageRoot,release.Version);}
+        public static string ReadHint(string trustedStorageRoot,long releaseVersion)
         {
-            return ParseIdentity(ReadBytes(file,4096));
+            if(releaseVersion<1)throw new ArgumentOutOfRangeException(nameof(releaseVersion));
+            string file=Path.Combine(trustedStorageRoot,"releases",releaseVersion.ToString(CultureInfo.InvariantCulture),"files",IdentityFile);
+            var identity=ParseIdentity(ReadBytes(trustedStorageRoot,file,4096));RequireId(identity.archiveId);return identity.archiveId;
         }
         private static Identity ParseIdentity(byte[] bytes)
         {
@@ -78,13 +81,13 @@ namespace AstralOath.Shared.Updates
         private static byte[] VerifiedFile(ContentRelease release,ContentManifest manifest,string path,int limit)
         {
             var entry=manifest.Files.SingleOrDefault(f=>f.Path==path)??throw new InvalidDataException("Unsigned replay metadata.");
-            byte[] bytes=ReadBytes(Path.Combine(release.DirectoryPath,path.Replace('/',Path.DirectorySeparatorChar)),limit);
+            byte[] bytes=ReadBytes(release.StorageRoot,Path.Combine(release.DirectoryPath,path.Replace('/',Path.DirectorySeparatorChar)),limit);
             if(bytes.LongLength!=entry.Size||Digest(bytes)!=entry.Sha256)throw new InvalidDataException("Signed replay metadata changed.");return bytes;
         }
         internal static string Digest(byte[] bytes){using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
-        private static byte[] ReadBytes(string path,int limit)
+        private static byte[] ReadBytes(string boundary,string path,int limit)
         {
-            for(string p=Path.GetFullPath(path);!string.IsNullOrEmpty(p);p=Path.GetDirectoryName(p))if((Directory.Exists(p)||File.Exists(p))&&(File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Linked replay metadata is not allowed.");
+            path=ContentPathGuard.Check(boundary,path);
             using(var stream=File.OpenRead(path))
             {
                 if(stream.Length>limit)throw new InvalidDataException("Replay metadata is too large.");

@@ -336,7 +336,7 @@ namespace AstralOath.Client.Bootstrap
                 var content=new StartupContent(assets, code, journal, release?.Version);
                 if(release!=null && baseline!=null && File.Exists(Path.Combine(release.DirectoryPath,ReplayArchiveCheck.IdentityFile)))
                 {
-                    string id=ReplayArchiveCheck.ReadHint(Path.Combine(release.DirectoryPath,ReplayArchiveCheck.IdentityFile));
+                    string id=ReplayArchiveCheck.ReadHint(release);
                     var identity=ReplayArchiveCheck.ReadVerified(release,id,baseline,token);
                     content.Presentation=new CurrentPresentation(identity.ArchiveId);
                 }
