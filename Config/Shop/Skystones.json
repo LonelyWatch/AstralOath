@@ -1,0 +1,9 @@
+[
+  {"id":"skystones.30","name":"30个天空石","material":"skystones","quantity":30,"bonusQuantity":30,"price":600,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"6元"},
+  {"id":"skystones.60","name":"60个天空石","material":"skystones","quantity":60,"bonusQuantity":60,"price":1200,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"12元"},
+  {"id":"skystones.155","name":"155个天空石","material":"skystones","quantity":155,"bonusQuantity":155,"price":3000,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"30元"},
+  {"id":"skystones.320","name":"320个天空石","material":"skystones","quantity":320,"bonusQuantity":320,"price":6800,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"68元"},
+  {"id":"skystones.990","name":"990个天空石","material":"skystones","quantity":990,"bonusQuantity":990,"price":19800,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"198元"},
+  {"id":"skystones.1800","name":"1,800个天空石","material":"skystones","quantity":1800,"bonusQuantity":1800,"price":32800,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"328元"},
+  {"id":"skystones.3800","name":"3,800个天空石","material":"skystones","quantity":3800,"bonusQuantity":3800,"price":64800,"currency":"CNY","period":"none","limit":0,"description":"非常贵重的宝石之一，是交易高级物品时的必需品。","icon":"token_crystal","payment":"cash","displayPrice":"648元"}
+]

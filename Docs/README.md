@@ -1,5 +1,8 @@
 # 新会话接手入口
 
+- [购买、公共数量条与观战验收](Delivery/CommerceSpectate.md)：原片/历史候选/最新Editor媒体、具体源码451路径与入口行号、实际看片范围及残差。精确纯树十三门实过；独立MySQL首次Mail503未定位，B复跑2002/2002零跳过仅未再现；StrictDraft8与新31图已更新。现金支付未接，声音/Player/部署/HTML浏览器交互未验。
+
+
 [英雄养成、背包和竞技场的原片、R56 修前、R57 候选与 R58 对比报告](Delivery/N20261130HGroAArB3F6.html)
 
 [R57–R58 素材、共享预制、签名包和逐状态复核](Delivery/R57Visual.md)

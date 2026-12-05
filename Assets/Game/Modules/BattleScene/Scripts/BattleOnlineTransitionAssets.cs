@@ -18,11 +18,15 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] internal TextAsset[] particles;
         [SerializeField] internal Texture2D[] textures;
         [SerializeField] internal Sprite arenaBackdrop;
+        [SerializeField] internal Sprite mockBackdrop;
+        [SerializeField] internal Rect mockBackdropFrame;
         [SerializeField] internal TextAsset zhHans;
+        [SerializeField] internal GameObject frenzyPrefab;
         [SerializeField] internal Sprite[] hudSprites;
         [SerializeField] internal TextAsset hudScoreLayout;
         [SerializeField] internal BattleHudPreview.SpineEffect arrivalWarning, arrivalDust;
         [SerializeField] internal GameObject resultPrefab;
+        [SerializeField] internal GameObject mockResultPrefab;
         [SerializeField] internal Sprite[] resultStatIcons, resultKills;
         [SerializeField] internal AudioClip resultVictory, resultDefeat;
         [SerializeField] internal BattleHudPreview.SpineEffect resultEmblem;
@@ -35,6 +39,9 @@ namespace AstralOath.Client.BattleScene
             public string clockUnavailable;
             public string invalidCommand, skillOnCooldown, presentationPending;
             public string resultDetails, resultConfirm, resultClose, resultDraw, resultAll, resultAmounts, resultSupport, resultMvp, resultKillCount;
+            public string resultWinner;
+            public string frenzyStage, frenzyNext, frenzyMaximum, frenzyIncrease, frenzyDecrease;
+            public string frenzyAttack, frenzyEffectiveness, frenzyHealth, frenzyHealing, frenzyBarrier, frenzyDescription;
 
             internal static Copy Load(TextAsset text)
             {

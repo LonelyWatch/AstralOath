@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -64,13 +66,14 @@ namespace AstralOath.Shared.Updates
                             if(Directory.Exists(target))
                             {
                                 RejectAncestors(target);string quarantine=Path.Combine(store,"Quarantine");RejectAncestors(quarantine);Directory.CreateDirectory(quarantine);
-                                Directory.Move(target,Path.Combine(quarantine,Guid.NewGuid().ToString("N")));
+                                string isolated=Path.Combine(quarantine,Guid.NewGuid().ToString("N"));
+                                await RetryDirectoryAsync(()=>{RejectAncestors(target);RejectAncestors(isolated);Directory.Move(target,isolated);},token).ConfigureAwait(false);
                             }
-                            Directory.Move(staged,target);
+                            await RetryDirectoryAsync(()=>{RejectAncestors(staged);RejectAncestors(target);Directory.Move(staged,target);},token).ConfigureAwait(false);
                             return new ReplayArchiveInfo(verified.ArchiveId,verified.PackageVersion,
                                 Path.Combine(target,"releases",installed.Version.ToString(CultureInfo.InvariantCulture),"files","yooasset",ReplayArchiveInfo.PackageName),verified.ManifestHash);
                         }
-                        finally{RemoveStaged(staged,pending);}
+                        finally{await RemoveStagedAsync(staged,pending).ConfigureAwait(false);}
                     }
                 }
                 finally{serial.Release();}
@@ -94,10 +97,32 @@ namespace AstralOath.Shared.Updates
                 catch(IOException){await Task.Delay(100,token).ConfigureAwait(false);}
             }
         }
-        private static void RemoveStaged(string path,string parent)
+        private static Task RemoveStagedAsync(string path,string parent)
         {
             if(Path.GetDirectoryName(Path.GetFullPath(path))!=Path.GetFullPath(parent)||!Guid.TryParseExact(Path.GetFileName(path),"N",out _))throw new InvalidDataException("Archive cleanup escaped its staging scope.");
-            if(Directory.Exists(path)){RejectAncestors(path);Directory.Delete(path,true);}
+            return RetryDirectoryAsync(()=>{if(Directory.Exists(path)){RejectAncestors(path);Directory.Delete(path,true);}},CancellationToken.None);
+        }
+        // Same bounded Windows sharing-error policy as rollback. Forward commits remain cancellable;
+        // cleanup outlives caller cancellation so a cancelled download does not strand its staging tree.
+        private static async Task RetryDirectoryAsync(Action operation,CancellationToken token)
+        {
+            var elapsed=Stopwatch.StartNew();
+            while(true)
+            {
+                token.ThrowIfCancellationRequested();
+                try{operation();return;}
+                catch(Exception error)when(IsTemporaryWindowsSharingError(error))
+                {
+                    token.ThrowIfCancellationRequested();double remaining=1000d-elapsed.Elapsed.TotalMilliseconds;
+                    if(remaining<=0d)throw;
+                    await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(50d,remaining)),token).ConfigureAwait(false);
+                }
+            }
+        }
+        private static bool IsTemporaryWindowsSharingError(Exception error)
+        {
+            if(!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)||!(error is IOException||error is UnauthorizedAccessException))return false;
+            int code=error.HResult&0xffff;return code==5||code==32||code==33;
         }
         private static void RejectAncestors(string path)
         {

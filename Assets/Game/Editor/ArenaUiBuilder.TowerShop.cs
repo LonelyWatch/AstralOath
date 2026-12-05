@@ -240,6 +240,7 @@ namespace AstralOath.Editor
             directory.gameObject.SetActive(false);
             Bind(root,("name",name),("icon",icon),("quota",quota),("period",period),("action",action),("price",price),("directory",directory),("sale",sale));
             ShopItemAuthor.Configure(root.GetComponent<BindingMap>());
+            ShopUiAuthor.ConfigureItem(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -262,7 +263,7 @@ namespace AstralOath.Editor
             Paint(modal,null,Black(.70f),true);
             keys.Add(("confirmation",SourceConfirmation(modal,"Confirm",0,.24f,1,.52f)));
             keys.Add(("modal",modal.gameObject));modal.gameObject.SetActive(false);
-            Bind(root,keys.ToArray());ShopAnchorAuthor.Configure(root.GetComponent<BindingMap>());CaptionAnchorAuthor.ConfigureShop(root.GetComponent<BindingMap>());return root.gameObject;
+            Bind(root,keys.ToArray());ShopAnchorAuthor.Configure(root.GetComponent<BindingMap>());CaptionAnchorAuthor.ConfigureShop(root.GetComponent<BindingMap>());ShopUiAuthor.ConfigureNew(root.GetComponent<BindingMap>());return root.gameObject;
         }
     }
 }

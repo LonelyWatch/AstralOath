@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.BattleScene;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -19,6 +20,7 @@ namespace AstralOath.Client.Arena
         private readonly ArenaApi api;
         private readonly Func<Task> goBack;
         private readonly Func<ArenaDraftState, Task> openDraft;
+        private readonly Func<SpectatorSession, Task> openSpectator;
         private readonly WindowCoordinator windows;
         private readonly GameToastBinder toast;
         private const int ChatHistoryLimit = 100;
@@ -55,17 +57,20 @@ namespace AstralOath.Client.Arena
         private Func<BindingScope, RectTransform, Task> openPublicChannel;
         private Action<BindingMap, BindingScope> bindUnread;
         private WindowCoordinator publicChannelWindows;
+        public bool IsReadingRoomChat => view.Root && view.Root.activeInHierarchy && view.RoomChatContents.activeInHierarchy;
+        public bool IsReadingPublicChat => view.Root && view.Root.activeInHierarchy && view.PublicChannelHost.gameObject.activeInHierarchy;
 
         public void ConfigurePublicChannel(Func<BindingScope, RectTransform, Task> open, Action<BindingMap, BindingScope> unread)
         { openPublicChannel = open; bindUnread = unread; }
 
-        public ArenaRoomBinder(ArenaRoom view, ILocaleService locale, ArenaApi api, WindowCoordinator windows, Func<Task> goBack, Func<ArenaDraftState, Task> openDraft = null)
+        public ArenaRoomBinder(ArenaRoom view, ILocaleService locale, ArenaApi api, WindowCoordinator windows, Func<Task> goBack, Func<ArenaDraftState, Task> openDraft = null, Func<SpectatorSession, Task> openSpectator = null)
         {
             this.view = view;
             this.locale = locale;
             this.api = api;
             this.goBack = goBack;
             this.openDraft = openDraft;
+            this.openSpectator = openSpectator;
             this.windows = windows;
             foreach (var picker in new[] { view.EmojiPicker, view.PrebanPicker, view.ProtectionPicker })
                 picker.GetComponent<BindingMap>().Require<GameButton>("dismiss").KeepBrightnessOnPress = true;
@@ -193,14 +198,18 @@ namespace AstralOath.Client.Arena
                         cursor = incoming[incoming.Length - 1].id;
                     } while (incoming.Length == ChatHistoryLimit);
                 }
-                if ((sync || kind == "room") && openDraft != null && state.room.rule == "basic" &&
+                if ((sync || kind == "room") && (openDraft != null || openSpectator != null) && state.room.rule == "basic" &&
                     !transitioning && !starting && !leaving)
                 {
-                    ArenaDraftState draft = null;
-                    try { draft = await api.DraftAsync(id, token); }
-                    catch (ArenaRequestException error) when (error.Code == "draft_not_seated") { }
-                    token.ThrowIfCancellationRequested();
-                    if (draft != null) await EnterDraftAsync(draft);
+                    bool participant = openSpectator == null || await EnterSpectatorAsync(id, token);
+                    if (participant && openDraft != null)
+                    {
+                        ArenaDraftState draft = null;
+                        try { draft = await api.DraftAsync(id, token); }
+                        catch (ArenaRequestException error) when (error.Code == "draft_not_seated") { }
+                        token.ThrowIfCancellationRequested();
+                        if (draft != null) await EnterDraftAsync(draft);
+                    }
                 }
                 token.ThrowIfCancellationRequested();
                 if (sync) sinceSync.Restart();
@@ -454,6 +463,41 @@ namespace AstralOath.Client.Arena
             {
                 transitioning = false;
                 if (screen == owner && !owner.Token.IsCancellationRequested) RenderDraftSettings();
+            }
+        }
+
+        private async Task<bool> EnterSpectatorAsync(string id, CancellationToken token)
+        {
+            if (transitioning || screen == null || screen.Token.IsCancellationRequested) return false;
+            var owner = screen;
+            SpectatorSession observer = null;
+            bool entering = false;
+            try
+            {
+                // The new page takes ownership. The old room scope only cancels this
+                // initial read; disposing it during navigation must not kill the match.
+                observer = new SpectatorSession(new SpectatorApi(api.Endpoint, api.Bearer,
+                    api.Presentation?.ArchiveId), id, CancellationToken.None);
+                var current = await observer.ReadAsync(0, token);
+                token.ThrowIfCancellationRequested();
+                if (current.Phase == "waiting" || current.Phase == "cancelled" || transitioning || starting || leaving || screen != owner) return false;
+                transitioning = entering = true;
+                RenderDraftSettings();
+                windows.CloseOverlay(PrebanWindow);
+                windows.CloseOverlay(ProtectionWindow);
+                await openSpectator(observer);
+                observer = null;
+                return false;
+            }
+            catch (SpectatorSeatException) { return true; }
+            finally
+            {
+                observer?.Dispose();
+                if (entering)
+                {
+                    transitioning = false;
+                    if (screen == owner && !owner.Token.IsCancellationRequested) RenderDraftSettings();
+                }
             }
         }
 

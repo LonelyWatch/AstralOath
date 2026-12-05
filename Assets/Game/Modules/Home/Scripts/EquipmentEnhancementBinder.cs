@@ -42,6 +42,7 @@ namespace AstralOath.Client.Home
         private string requestId, quantityKind;
         private long requestVersion;
         private int quantityLimit, autoLevel = 3;
+        private readonly QuantitySelectBinder quantityControl;
         private bool powderOnly, submitting, animating, startPlayed, finishPlayed;
         private float animationStart, idleStart;
         private float resultSweepStart = -1;
@@ -108,19 +109,13 @@ namespace AstralOath.Client.Home
                 button.onClick.AddListener(handler); scope.Add(() => { if (button) button.onClick.RemoveListener(handler); });
             }
             Hook("quantityCancel", () => panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false));
-            Hook("quantityMin", () => Get<Slider>("quantitySlider").value = 1);
-            Hook("quantityMax", () => Get<Slider>("quantitySlider").value = quantityLimit);
-            Hook("quantityMinus", () => Get<Slider>("quantitySlider").value--);
-            Hook("quantityPlus", () => Get<Slider>("quantitySlider").value++);
+            quantityControl = new QuantitySelectBinder(new QuantitySelect(Get<BindingMap>("quantity")), locale, scope, null);
             Hook("quantityConfirm", () =>
             {
                 if (!Editable || quantityKind == null) return;
-                selected[quantityKind] = (int)Get<Slider>("quantitySlider").value;
+                selected[quantityKind] = quantityControl.Value;
                 lastResult = null; _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false); Play("slotInSound"); Refresh();
             });
-            UnityAction<float> slide = _ => Get<GameText>("quantityCount").text = F("quantityCount", (int)Get<Slider>("quantitySlider").value, Number(quantityLimit));
-            Get<Slider>("quantitySlider").onValueChanged.AddListener(slide);
-            scope.Add(() => Get<Slider>("quantitySlider").onValueChanged.RemoveListener(slide));
             Canvas.willRenderCanvases += Animate;
             scope.Add(() =>
             {
@@ -195,13 +190,13 @@ namespace AstralOath.Client.Home
                 }
                 if (panels.IsOpen(Get<GameObject>("quantityPopup")))
                 {
-                    int quantity = (int)Get<Slider>("quantitySlider").value;
+                    int quantity = quantityControl.Value;
                     var material = materials.FirstOrDefault(row => row.id == quantityKind);
                     _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
                     if (material != null)
                     {
                         OpenQuantity(material);
-                        Get<Slider>("quantitySlider").value = Mathf.Clamp(quantity, 1, Math.Max(1, quantityLimit));
+                        quantityControl.SetRange(1, Math.Max(1, quantityLimit), quantity);
                     }
                 }
             }
@@ -212,7 +207,7 @@ namespace AstralOath.Client.Home
         {
             foreach (var key in new[] { "title", "materialsTitle", "scoreLabel", "overflow", "arcaneLabel", "quantityTitle", "quantityInstruction" })
                 Get<GameText>(key).text = L(key);
-            foreach (var key in new[] { "submit", "clear", "auto", "quantityConfirm", "quantityMin", "quantityMax", "quantityMinus", "quantityPlus" })
+            foreach (var key in new[] { "submit", "clear", "auto", "quantityConfirm" })
                 Get<GameText>(key + "Label").text = L(key);
             RefreshAutoLabels();
         }
@@ -238,9 +233,7 @@ namespace AstralOath.Client.Home
             quantityLimit = (int)Math.Min(int.MaxValue, Math.Min(Balance(material.id), (remaining + material.experience - 1) / material.experience));
             if (quantityLimit < 1) { message = L("noMaterials"); Refresh(); return; }
             quantityKind = material.id;
-            var slider = Get<Slider>("quantitySlider"); slider.minValue = 1; slider.maxValue = quantityLimit;
-            slider.SetValueWithoutNotify(Mathf.Clamp(Quantity(material.id), 1, quantityLimit));
-            Get<GameText>("quantityCount").text = F("quantityCount", (int)slider.value, Number(quantityLimit));
+            quantityControl.SetRange(1, quantityLimit, Quantity(material.id));
             _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false); _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), true);
         }
 

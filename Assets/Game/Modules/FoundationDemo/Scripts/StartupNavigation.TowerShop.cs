@@ -24,6 +24,8 @@ namespace AstralOath.Client.FoundationDemo
         private HomePagePreparation.Resource<ArenaDraftArt> towerArt;
         private HomePagePreparation.Resource<ShopWindow> shopView;
         private readonly ShopExchangeRequests shopRequests = new ShopExchangeRequests();
+        private readonly ShopIntents shopIntents = new ShopIntents();
+        private SocialPanel walletPanel;
         private bool returnToTower;
         private bool startingTower;
 
@@ -31,6 +33,8 @@ namespace AstralOath.Client.FoundationDemo
         {
             views.Register<ArenaTower>();
             views.Register<ShopWindow>();
+            views.Register<WalletBuy>();
+            lifetime.Add(() => walletPanel?.Dispose());
             towerView = new HomePagePreparation.Resource<ArenaTower>(() => views.CreateAsync<ArenaTower>(assets,parent,lifetime));
             towerArt = new HomePagePreparation.Resource<ArenaDraftArt>(() => assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,lifetime));
             shopView = new HomePagePreparation.Resource<ShopWindow>(() => views.CreateAsync<ShopWindow>(assets,parent,lifetime));
@@ -39,7 +43,7 @@ namespace AstralOath.Client.FoundationDemo
             if(!string.IsNullOrEmpty(currentPresentation?.ArchiveId))
                 exchangeHttp.DefaultRequestHeaders.Add("X-Astral-Presentation",currentPresentation.ArchiveId);
             lifetime.Add(exchangeHttp.Dispose);
-            home.OpenShop = ct => OpenArenaShop(ct,ShowHome);
+            home.OpenShop = ct => OpenArenaShop(ct,ShowHome,"normal");
             directory.OpenTower = OpenTower;
             directory.OpenRecords = OpenBattleRecords;
         }
@@ -132,7 +136,7 @@ namespace AstralOath.Client.FoundationDemo
             finally { startingTower = false; }
         }
 
-        private async Task OpenArenaShop(CancellationToken request,Func<Task> back)
+        private async Task OpenArenaShop(CancellationToken request,Func<Task> back,string category="arena")
         {
             var view=await shopView.Get();
             request.ThrowIfCancellationRequested();
@@ -140,18 +144,14 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var binder=new ShopWindowBinder(view,locale,windows,shopRequests,
                     ct => ReadFeature<ShopPageDto>("/api/shop/arena",null,ct),
-                    async (offer,id,ct) =>
-                    {
-                        var result=await ReadFeature<ShopPageDto>("/api/shop/arena/exchanges",
-                            JsonUtility.ToJson(new ShopInput{offerId=offer,requestId=id}),ct);
-                        firstReads.ReconcileEquipment();
-                        _ = RefreshAccountWalletAsync(token);
-                        return result;
-                    },back);
+                    (offer,id,ct) => throw new InvalidOperationException("Quantity-aware commerce must own this purchase."),back);
+                binder.ConfigureCommerce(shopIntents,ReadShopCatalogAsync,SubmitShopAsync,category);
+                binder.ConfigureMotion(assets);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.Navigate=(key,ct) => key switch
                 {
                     "more" => OpenMore(ct), "bag" => OpenInventory(false,ct),
+                    "energyShop" => OpenWalletBuyAsync("energy",ct),
                     _ => ShowFeatureNoticeAsync(locale.Resolve("shop.nav."+key),SocialLabels.Text("unavailable"),ct)
                 };
                 void Wallet(AstralOath.Client.Mail.MailSummary summary) =>
@@ -163,6 +163,31 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Add(()=>mailSession.Changed-=Wallet);
                 }
                 return binder.OpenAsync(scope);
+            });
+        }
+
+        private Task<ShopPageDto> ReadShopCatalogAsync(string category,CancellationToken ct) =>
+            ReadFeature<ShopPageDto>("/api/shop/catalog?category="+Uri.EscapeDataString(category),null,ct);
+
+        private async Task<ShopReceiptDto> SubmitShopAsync(ShopExchangeDto command,CancellationToken ct)
+        {
+            var receipt=await ReadFeature<ShopReceiptDto>("/api/shop/exchanges",JsonUtility.ToJson(command),ct);
+            firstReads.ReconcileEquipment();
+            await RefreshAccountWalletAsync(ct);
+            return receipt;
+        }
+
+        private async Task OpenWalletBuyAsync(string resource,CancellationToken owner)
+        {
+            if(resource=="crystals") { await OpenArenaShop(owner,ShowHome,"skystones");return; }
+            if(walletPanel?.IsOpen==true)return;
+            var panel=new SocialPanel(parent,170,owner);walletPanel=panel;
+            await panel.OpenAsync(async scope=>
+            {
+                var view=await views.CreateAsync<WalletBuy>(assets,panel.Parent,scope);
+                var binder=new WalletBuyBinder(view,locale,shopIntents,
+                    (key,ct)=>ReadFeature<ShopPageDto>("/api/wallet/exchanges",null,ct),SubmitShopAsync);
+                await binder.OpenAsync(scope,resource,()=>{panel.Close();return Task.CompletedTask;});
             });
         }
 

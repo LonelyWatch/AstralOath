@@ -29,6 +29,13 @@ namespace AstralOath.Client.FoundationDemo
             foreach (var header in headers)
             {
                 AccountHeader.TryGetPage(header, out var page);
+                foreach (string resource in new[] { "flags", "energy", "crystals" })
+                {
+                    var walletToken = header.Require<GameObject>(resource + "Token").GetComponent<BindingMap>();
+                    var buyButton = walletToken.Require<GameButton>("button");
+                    buyButton.KeepBrightnessOnPress = true;
+                    buyButton.BindBack(scope, () => OpenWalletBuyAsync(resource, scope.Token));
+                }
                 // HomeWindowBinder already owns these three buttons on its home instance.
                 if (page != AccountHeaderPage.Home && page != AccountHeaderPage.TowerFormation)
                 {

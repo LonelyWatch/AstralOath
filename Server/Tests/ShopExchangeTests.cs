@@ -45,7 +45,7 @@ public sealed class ShopExchangeTests
             var purchasable=initial.GetProperty("offers").EnumerateArray().Where(x=>x.GetProperty("price").GetInt32()>0).ToArray();
             Assert.Equal(6,purchasable.Length);
             var expected=purchasable.ToDictionary(x=>x.GetProperty("id").GetString()!,x=>x.GetProperty("owned").GetInt32());
-            using(var broke=await Buy("gear1",Id())) await Error(broke,"insufficient_conquest");
+            using(var broke=await Buy("gear1",Id())) await Error(broke,"insufficient_currency");
             using(var seed=new MySqlCommand("INSERT INTO arena_tower_wallet(player_id,realm_id,currency_id,balance) VALUES(@p,'undying-memory','conquest_point',1000)",db))
             {
                 seed.Parameters.AddWithValue("@p",player);
@@ -63,7 +63,7 @@ public sealed class ShopExchangeTests
                     using(response)
                     {
                         response.EnsureSuccessStatusCode();
-                        var receipt=await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+                        var receipt=(await response.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("page");
                         Assert.Equal(balance,receipt.GetProperty("balance").GetInt32());
                         Assert.Equal(expected[offer],Offer(receipt,offer).GetProperty("owned").GetInt32());
                     }
@@ -91,7 +91,7 @@ public sealed class ShopExchangeTests
                 Assert.Equal(expected[id],stones[Offer(after,id).GetProperty("material").GetString()!]);
             var resources=await http.GetFromJsonAsync<JsonElement>("/api/development/gm",ct);
             Assert.Equal(expected["energy"]+80,resources.GetProperty("resources").EnumerateArray().Single(x=>x.GetProperty("key").GetString()=="energy").GetProperty("value").GetInt32());
-            using var count=new MySqlCommand("SELECT COUNT(*) FROM shop_exchange WHERE player_id=@p",db);
+            using var count=new MySqlCommand("SELECT COUNT(*) FROM commerce_exchange WHERE player_id=@p",db);
             count.Parameters.AddWithValue("@p",player);
             Assert.Equal(8,Convert.ToInt32(await count.ExecuteScalarAsync(ct)));
         }
@@ -102,7 +102,12 @@ public sealed class ShopExchangeTests
             await cleanup.ExecuteNonQueryAsync(CancellationToken.None);
         }
         async Task<JsonElement> Page()=>await http.GetFromJsonAsync<JsonElement>(Route,ct);
-        Task<HttpResponseMessage> Buy(string offer,string request)=>http.PostAsJsonAsync(Route+"/exchanges",new {offerId=offer,requestId=request},ct);
+        async Task<HttpResponseMessage> Buy(string offer,string request)
+        {
+            var quote=await Page();
+            return await http.PostAsJsonAsync("/api/shop/exchanges",new
+                {offerId=offer,requestId=request,quantity=1,revision=quote.GetProperty("revision").GetString()},ct);
+        }
         static JsonElement Offer(JsonElement p,string id)=>p.GetProperty("offers").EnumerateArray().Single(x=>x.GetProperty("id").GetString()==id);
         async Task Error(HttpResponseMessage response,string code)
         {

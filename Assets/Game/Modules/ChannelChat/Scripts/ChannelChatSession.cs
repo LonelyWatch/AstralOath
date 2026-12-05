@@ -47,6 +47,7 @@ namespace AstralOath.Client.ChannelChat
             if(value.unread.RemoveWhere(id=>CompareId(id,throughMessageId)<=0)>0)UnreadChanged?.Invoke();
         }
         public event Action Changed;
+        public event Action<ChatMessage> MessageReceived;
         public event Action<ChatPreferences> PreferencesChanged;
         public event Action Uncertain;
         public event Action<string> Faulted;
@@ -70,7 +71,7 @@ namespace AstralOath.Client.ChannelChat
                     after=next;if(!result.hasMore)break;
                 }
                 if(channel!=Channel){Channel=channel;channelGeneration++;messages.Clear();readCursor="0";watching?.Cancel();}
-                TrackIncoming(received,channel,after);Merge(incoming,channel);AdvanceReadCursor(after);Changed?.Invoke();
+                var arrived=TrackIncoming(received,channel,after);Merge(incoming,channel);AdvanceReadCursor(after);Changed?.Invoke();NotifyIncoming(incoming,arrived);
             }
             finally{if(ReferenceEquals(joining,request))joining=null;}
         }
@@ -85,7 +86,7 @@ namespace AstralOath.Client.ChannelChat
                 if(channel!=Channel||generation!=channelGeneration)return;
                 ValidatePage(result,channel);string next=ConfirmedCursor(result,after);
                 if(result.hasMore&&CompareId(next,after)<=0)throw new IOException("Invalid chat cursor.");
-                TrackIncoming(result.messages,channel,next);Merge(result.messages,channel);AdvanceReadCursor(next);Changed?.Invoke();
+                var arrived=TrackIncoming(result.messages,channel,next);Merge(result.messages,channel);AdvanceReadCursor(next);Changed?.Invoke();NotifyIncoming(result.messages,arrived);
                 if(!result.hasMore)return;
                 if(channel!=Channel||generation!=channelGeneration)return;after=readCursor;
             }
@@ -212,19 +213,36 @@ namespace AstralOath.Client.ChannelChat
         private void AdvanceReadCursor(string confirmed){if(CompareId(confirmed,readCursor)>0)readCursor=confirmed;}
         private ReadingState Reading(int channel)
         {if(!reading.TryGetValue(channel,out var value)){value=new ReadingState();reading.Add(channel,value);}return value;}
-        private void TrackIncoming(IEnumerable<ChatMessage> incoming,int channel,string confirmed)
+        private HashSet<string> TrackIncoming(IEnumerable<ChatMessage> incoming,int channel,string confirmed)
         {
             var value=Reading(channel);bool changed=false;string own=ownPlayerId?.Invoke();
+            var arrived=new HashSet<string>(StringComparer.Ordinal);
             foreach(var message in incoming)
             {
                 string id=DecimalId(message.id,false);
                 bool notify = message.kind == "hero5" ? Preferences?.notifications?.hero5 != false :
                     message.kind != "artifact5" || Preferences?.notifications?.artifact5 != false;
-                if(notify&&value.initialized&&CompareId(id,value.received)>0&&!value.ownReceipts.Contains(id)&&(string.IsNullOrEmpty(own)||message.player.id!=own))changed|=value.unread.Add(id);
+                if(value.initialized&&CompareId(id,value.received)>0&&!value.ownReceipts.Contains(id)&&(string.IsNullOrEmpty(own)||message.player.id!=own))
+                {arrived.Add(id);if(notify)changed|=value.unread.Add(id);}
             }
             if(CompareId(confirmed,value.received)>0)value.received=confirmed;
             value.initialized=true;value.ownReceipts.RemoveWhere(id=>CompareId(id,value.received)<=0);
             if(changed)UnreadChanged?.Invoke();
+            return arrived;
+        }
+        private void NotifyIncoming(IEnumerable<ChatMessage> incoming,HashSet<string> arrived)
+        {
+            if(disposed||login.IsCancellationRequested||arrived.Count==0)return;
+            foreach(var item in incoming)
+            {
+                if(!arrived.Remove(item.id))continue;
+                bool enabled=item.kind=="hero5"?Preferences?.notifications?.hero5!=false:item.kind=="artifact5"?Preferences?.notifications?.artifact5!=false:item.kind=="guildPromotion"?Preferences?.notifications?.guildPromotion!=false:Preferences?.notifications?.generalChat!=false;
+                bool keyword=Preferences?.keywords?.Any(word=>!string.IsNullOrWhiteSpace(word)&&(item.text??"").IndexOf(word,StringComparison.OrdinalIgnoreCase)>=0)==true;
+                if(!enabled&&!keyword)continue;
+                if(!messages.TryGetValue(item.id,out var value))continue;
+                MessageReceived?.Invoke(new ChatMessage{id=value.id,channel=value.channel,kind=value.kind,text=value.text,stickerId=value.stickerId,createdAt=value.createdAt,templateId=value.templateId,
+                    player=new ChatSender{id=value.player.id,displayName=value.player.displayName,avatarId=value.player.avatarId}});
+            }
         }
         private void Merge(IEnumerable<ChatMessage> incoming,int channel)
         {
@@ -257,7 +275,7 @@ namespace AstralOath.Client.ChannelChat
         public void Dispose()
         {
             if(disposed)return;disposed=true;lifetime.Cancel();joining?.Cancel();watching?.Cancel();pendingSend=null;pendingPreferences=null;
-            messages.Clear();reading.Clear();readCursor="0";Messages=Array.Empty<ChatMessage>();Preferences=null;Changed=null;UnreadChanged=null;PreferencesChanged=null;Uncertain=null;Faulted=null;api.Dispose();lifetime.Dispose();
+            messages.Clear();reading.Clear();readCursor="0";Messages=Array.Empty<ChatMessage>();Preferences=null;Changed=null;MessageReceived=null;UnreadChanged=null;PreferencesChanged=null;Uncertain=null;Faulted=null;api.Dispose();lifetime.Dispose();
         }
     }
 }

@@ -1,5 +1,10 @@
 # Home
 
+## 2026-12-05 强化复用数量条
+
+EquipmentEnhancement嵌套同一Common QuantitySelect（购买与强化保持相同预制GUID），原count/slider/最少/最多/加减别名指向同一组实际成员。上限仍由材料持有、剩余经验及强化规则决定，拖动不提交交易；确认/取消、材料余额、原音效触发和服务端事务归原Binder。EnhanceQuantity窄作者与完整生成hook同步，保持其它层级与资源身份。共享实例和真实整数输入回归及截图见[本轮验收](../../../../Docs/Delivery/CommerceSpectate.md)，未打包。
+
+
 ## 英雄与材料页布局锚点续修
 
 2026-12-04 已采用英雄31、响应按钮和文字的顺序增量，保留既有槽位、属性行及其它节点身份。固定内容改用标准点锚；原生Grid/VLG、头像高度适配、画作拖动/缩放和页面布局继续各自持有尺寸。原104帧2296矩形最大角点差0.00049像素、几何无差，另756节点缓存和实际Reset/Pan/Zoom/resize通过。旧104帧仍保留11处淡出过程active取样差异，追加等待同一关闭请求的两个Transition任务完成后，四比例20帧原/后严格通过；没有将瞬时可见性失败改写为通过。内部核验与采用链分别保存在`.artifacts/hero-own-anchor/RegressionV2`、`.artifacts/hero-own-anchor/Settled`及`.artifacts/anchor-review/Caption17Core4V4`，本轮不另写报告。

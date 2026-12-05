@@ -191,7 +191,7 @@ namespace AstralOath.Shared.Updates
                 stream.Flush(true);
             }
             if (File.Exists(path))
-                File.Replace(temporary, path, null);
+                StateFileReplace.Replace(temporary, path, CancellationToken.None);
             else
                 File.Move(temporary, path);
         }

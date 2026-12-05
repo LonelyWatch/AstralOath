@@ -46,7 +46,15 @@ MonoBehaviour:
   particles: []
   textures: []
   arenaBackdrop: {fileID: 21300000, guid: 93cd2d9c1d56554cb3a16c6468c3b411, type: 3}
+  mockBackdrop: {fileID: 21300000, guid: 08b5e77af902561cbc33da9ba00445b1, type: 3}
+  mockBackdropFrame:
+    serializedVersion: 2
+    x: 0.19921875
+    y: 0.20703125
+    width: 0.6015625
+    height: 0.5859375
   zhHans: {fileID: 4900000, guid: 3770ab8bcf2345b5ae9164fdd19efb43, type: 3}
+  frenzyPrefab: {fileID: 4681846977053480235, guid: 33b5cba91f2f7d048bfb1a02cbfa5bae, type: 3}
   hudSprites:
   - {fileID: 21300000, guid: 5af75a620cad53c1b7a7f344b0f04545, type: 3}
   - {fileID: 21300000, guid: 5f664a3e09ba56118edb8d9e0acc8c1a, type: 3}
@@ -73,6 +81,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f2a8da59109c5a01a249ebef32cafacb, type: 3}
   - {fileID: 21300000, guid: d4cd595b1f3a55ebb96a82e58887ccab, type: 3}
   - {fileID: 21300000, guid: e4b30c777e30580a89ff495cb656dd19, type: 3}
+  - {fileID: 21300000, guid: e261ac9a82525e444981fbcf22fe8d97, type: 3}
+  - {fileID: 21300000, guid: 0fd343ec70bac5e4180bad14b991b18f, type: 3}
   hudScoreLayout: {fileID: 4900000, guid: 50e51a99c67b5de5927488c94b5a7b96, type: 3}
   arrivalWarning:
     skeleton: {fileID: 4900000, guid: 64c7914f91b15f39ae967522a7b34f3e, type: 3}
@@ -83,6 +93,7 @@ MonoBehaviour:
     atlas: {fileID: 4900000, guid: 0cd68dd25b274dd491c4ad3638733ab9, type: 3}
     page: {fileID: 2800000, guid: c71807804bf14623b2c1a0d04835cc63, type: 3}
   resultPrefab: {fileID: 3025131350415242843, guid: 84564f3c4bb6e86468074f5fc462f1d8, type: 3}
+  mockResultPrefab: {fileID: 1885755361261905328, guid: bb4cfb0bf4a9fde4e84ab604d506b766, type: 3}
   resultStatIcons:
   - {fileID: 21300000, guid: 665a675d660a47568b554dba3615f149, type: 3}
   - {fileID: 21300000, guid: ee86aa2b0b714e0a91d665ed72b23ef4, type: 3}

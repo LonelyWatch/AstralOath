@@ -1,5 +1,14 @@
 # 商店
 
+## 2026-12-05 购买与详情的本轮核验
+
+旗帜、叶子及天空石兑换读取同一权威报价与库存；未定请求由登录会话保存原商品、数量、价格和请求ID，关闭重开及分类往返不能重算已派发意图。现金天空石只还原选档、详情和未接入提示，服务端明确拒绝现金兑换，不发放奖励。
+
+购买/充值沿用ShopWindow、ShopItem和两个已有动作按钮，按配置切换原皮肤；数量统一嵌套Common QuantitySelect。普通40/80/60行动力使用原商品大图，钱包与顶栏继续各用货币小图。现金两张奖励卡嵌套同GUID EquipmentItemCard，仅实例启用ItemProfile；默认装备卡不变。完整作者用ShopUiAuthor.Generate，GenerateLook不能替代购买绑定步骤。
+
+三种行动力实际3/3通过；最终20张页面由ShopCapture真实Binder/本地冻结报价捕获，现金零提交。数量拖动、最少/最多、资源不足暗态、往返绑定、迟到报价及重试的分项回执与源码位置见[本轮验收](../../../../Docs/Delivery/CommerceSpectate.md)。未打包、未接支付、未切换现用服务。
+
+
 ShopItem10候选仅规范7个自有矩形、Buy/Directory外根和价格局部覆盖，既有商品根上的一个`ShopItemLayout`按实际父矩形保原羽边；隐藏模板随全窗、真实17商品仍由原Grid分配尺寸，不冻结为232×282或285.48×349.92。真实四比例40态Before已保存6520目标并取得canonical RED；源只改7组四vector、两PFI的19个既有布局值及价格AP.x/SD.x两条必要覆盖、一个GO引用和一个组件文档，原Map/GUID/meta/层级与Common不变。After待统一Unity验证，不触发购买、网络、截图、字形或音效。
 
 本轮30个自有节点锚点候选依据四比例40态真实Before处理：24个内件的实际父尺寸始终相同，仅在作者入口转换中心锚；另6个响应式角色由既有窗口根上的Common `ShopLayout` 管理。原457.2左边距、两行商品Grid/Scroll、商品卡内部及目录确认按钮的居中/恢复writer不变。原1200目标加612实际商品格根已取得Measure通过和canonical RED，After待统一Unity验证；本轮只验节点几何，不含截图、字形、音效、交易或Native交付。

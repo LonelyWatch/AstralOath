@@ -1,0 +1,13 @@
+{
+  "frenzyStage": "战斗的狂热第{0}阶段",
+  "frenzyNext": "下个阶段：{0}",
+  "frenzyMaximum": "最高阶段",
+  "frenzyIncrease": "提升效果",
+  "frenzyDecrease": "降低效果",
+  "frenzyAttack": "攻击力",
+  "frenzyEffectiveness": "效果命中",
+  "frenzyHealth": "最大生命值",
+  "frenzyHealing": "治愈量",
+  "frenzyBarrier": "防护罩",
+  "frenzyDescription": "战斗狂热阶段随回合经过而提升。"
+}

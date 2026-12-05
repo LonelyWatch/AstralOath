@@ -118,10 +118,11 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
                 + (SELECT COUNT(*) FROM summon_wallet_entry WHERE realm_id=@realm AND player_id=@player)
                 + (SELECT COUNT(*) FROM arena_tower_battle WHERE realm_id=@realm AND player_id=@player)
                 + (SELECT COUNT(*) FROM arena_tower_clear WHERE realm_id=@realm AND player_id=@player)
-                + (SELECT COUNT(*) FROM shop_exchange WHERE realm_id=@realm AND player_id=@player),
+                + (SELECT COUNT(*) FROM shop_exchange WHERE realm_id=@realm AND player_id=@player)
+                + (SELECT COUNT(*) FROM commerce_exchange WHERE realm_id=@realm AND player_id=@player),
               COALESCE((SELECT balance FROM inventory_artifact_material WHERE realm_id=@realm AND player_id=@player AND material_id='gold'),0),
               COALESCE((SELECT skystones FROM summon_wallet_materials WHERE realm_id=@realm AND player_id=@player),0),
-              COALESCE((SELECT LEAST(5,flags+GREATEST(0,TIMESTAMPDIFF(HOUR,flag_clock,UTC_TIMESTAMP(6))))
+              COALESCE((SELECT CASE WHEN flags>=5 THEN flags ELSE LEAST(5,flags+GREATEST(0,TIMESTAMPDIFF(HOUR,flag_clock,UTC_TIMESTAMP(6)))) END
                 FROM arena_tower_player WHERE realm_id=@realm AND player_id=@player),5),
               COALESCE((SELECT balance FROM arena_tower_wallet WHERE realm_id=@realm AND player_id=@player AND currency_id='conquest_point'),0);
             """);

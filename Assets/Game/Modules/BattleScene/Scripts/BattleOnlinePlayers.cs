@@ -11,9 +11,10 @@ namespace AstralOath.Client.BattleScene
         public string OpponentAvatarId { get; }
         public Sprite LocalAvatar { get; }
         public Sprite OpponentAvatar { get; }
+        public string RealmName { get; }
 
         public BattleOnlinePlayers(string localName, string opponentName, string localAvatarId,
-            string opponentAvatarId, Sprite localAvatar = null, Sprite opponentAvatar = null)
+            string opponentAvatarId, Sprite localAvatar = null, Sprite opponentAvatar = null, string realmName = null)
         {
             LocalName = localName;
             OpponentName = opponentName;
@@ -21,6 +22,7 @@ namespace AstralOath.Client.BattleScene
             OpponentAvatarId = opponentAvatarId;
             LocalAvatar = localAvatar;
             OpponentAvatar = opponentAvatar;
+            RealmName = realmName;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.Core;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,6 +24,10 @@ namespace AstralOath.Client.BattleScene
         private readonly BattleOnlineTransitionAssets.Copy onlineCopy;
         private readonly BattleOnlineTransitionAssets onlineAssets;
         private BattleResultBinder resultPanel;
+        private MockResultBinder mockResultPanel;
+        private readonly Dictionary<GameObject, bool> mockCombatHudStates = new Dictionary<GameObject, bool>();
+        private BattleFrenzyBinder frenzyPanel;
+        private BindingScope frenzyScope;
         private readonly BattleOnlineHud onlineHud;
         private readonly BattleOpponentSoulRail opponentSouls;
         private bool entering;
@@ -268,6 +273,19 @@ namespace AstralOath.Client.BattleScene
             turnEntryEffects = new BattleTurnEntryEffects(units, views.Values.Select(view => view.Actor), readyDust);
             sprites.TryGetValue("focus", out var focusSprite);
             turnFocus = new BattleTurnFocus(units, focusSprite);
+            if (online?.PresentationMode == OnlineBattleMode.MockArena && onlineAssets?.frenzyPrefab)
+            {
+                frenzyScope = new BindingScope(default);
+                frenzyPanel = new BattleFrenzyBinder(hud.transform, onlineAssets.frenzyPrefab, frenzyScope, key => key switch
+                {
+                    "battle.frenzy.stage" => onlineCopy.frenzyStage, "battle.frenzy.next" => onlineCopy.frenzyNext,
+                    "battle.frenzy.maximum" => onlineCopy.frenzyMaximum, "battle.frenzy.increase" => onlineCopy.frenzyIncrease,
+                    "battle.frenzy.decrease" => onlineCopy.frenzyDecrease, "battle.frenzy.attack" => onlineCopy.frenzyAttack,
+                    "battle.frenzy.effectiveness" => onlineCopy.frenzyEffectiveness, "battle.frenzy.health" => onlineCopy.frenzyHealth,
+                    "battle.frenzy.healing" => onlineCopy.frenzyHealing, "battle.frenzy.barrier" => onlineCopy.frenzyBarrier,
+                    "battle.frenzy.description" => onlineCopy.frenzyDescription, _ => throw new ArgumentOutOfRangeException(nameof(key))
+                });
+            }
             Refresh();
             if (!entering) ShowOpeningEffectWords();
             if (measureEntry)
@@ -353,6 +371,7 @@ namespace AstralOath.Client.BattleScene
             try { TickBattle(delta); }
             finally
             {
+                frenzyPanel?.Update(!entering && !cinematicVisible ? Snapshot : null);
                 foreach (var view in views.Values)
                 {
                     view.LateTick(camera);
@@ -364,6 +383,7 @@ namespace AstralOath.Client.BattleScene
                     actionFeedback.Tick(delta);
                     onlineHud?.Tick(delta);
                     resultPanel?.Tick(delta);
+                    mockResultPanel?.Tick(delta);
                     opponentSouls?.Tick(delta);
                 }
                 UpdateTurnFocus(IsPaused ? 0f : delta);
@@ -410,7 +430,12 @@ namespace AstralOath.Client.BattleScene
             // queued counters/passives and feedback tails, without extending Busy.
             onlineHud?.FinishSoulBurn();
             if (online != null && online.Mode != OnlineBattleMode.ArtifactTrial && Snapshot.Outcome != BattleOutcome.InProgress)
-                resultPanel ??= new BattleResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, sprites, binder.PauseBattle);
+            {
+                if (online.IsSpectator || online.Mode == OnlineBattleMode.MockArena && Snapshot.Outcome == BattleOutcome.AllyVictory)
+                    mockResultPanel ??= new MockResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, online.Players, binder.PauseBattle);
+                else resultPanel ??= new BattleResultBinder(hud.transform, onlineAssets, onlineCopy, Snapshot, sprites, binder.PauseBattle);
+                HideMockResultHud();
+            }
             if (wasBusy)
             {
                 Refresh();
@@ -1453,8 +1478,31 @@ namespace AstralOath.Client.BattleScene
             return label;
         }
 
+        private void HideMockResultHud()
+        {
+            // PresentationMode includes observers and arena replays, while Tower replays stay on the legacy HUD policy.
+            if (online.PresentationMode != OnlineBattleMode.MockArena || mockCombatHudStates.Count != 0) return;
+            var groups = new[] { "Active Unit", "Combat Readiness", "Unit Status" }
+                .Select(name => hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path(name))?.gameObject).ToArray();
+            if (groups.Any(group => !group)) throw new InvalidOperationException("The Mock combat HUD owners are incomplete.");
+            foreach (var group in groups)
+            {
+                mockCombatHudStates.Add(group, group.activeSelf);
+                // Hide their parents: marker/portrait animation may still update individual child visibility.
+                group.SetActive(false);
+            }
+        }
+
+        private void RestoreMockResultHud()
+        {
+            foreach (var state in mockCombatHudStates)
+                if (state.Key) state.Key.SetActive(state.Value);
+            mockCombatHudStates.Clear();
+        }
+
         public void Dispose()
         {
+            RestoreMockResultHud();
             CloseInspection();
             inspection?.Dispose();
             foreach (var hold in skillHolds)
@@ -1477,6 +1525,8 @@ namespace AstralOath.Client.BattleScene
             skillBanner.Dispose();
             onlineHud?.Dispose();
             resultPanel?.Dispose();
+            mockResultPanel?.Dispose();
+            frenzyScope?.Dispose();
             RemoveOwnedObject(banner ? banner.gameObject : null);
             restore();
         }

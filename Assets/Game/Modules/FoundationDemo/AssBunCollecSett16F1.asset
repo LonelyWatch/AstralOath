@@ -363,6 +363,94 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/ChannelChat/Res/Prefab/ChatNotice.prefab
+        CollectorGUID: 1eeec3626fec7b34d8e2147bbf1dc88d
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Common/Res/Prefab/QuantitySelect.prefab
+        CollectorGUID: 189e18468a0a99c43b9ef805bccfb95b
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Common/Res/Prefab/PopupBackdrop.prefab
+        CollectorGUID: 15636d1b44515484598df3e2b7f9a06c
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Common/Res/Prefab/PopupRule.prefab
+        CollectorGUID: cc43535748f13524a907c1794ae01605
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Common/Res/Prefab/PopupExchange.prefab
+        CollectorGUID: 4c75874cc34876843977171ca5d578d8
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Common/Res/Prefab/PopupTitle.prefab
+        CollectorGUID: af07974e22b97544aa6d410c769c7e19
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Shop/Res/Prefab/WalletBuy.prefab
+        CollectorGUID: 7304dfefda874ce4fa7b9a7feb158199
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab
+        CollectorGUID: 405cb8f760fc30b469e066007c89e744
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Prefab/MockResult.prefab
+        CollectorGUID: bb4cfb0bf4a9fde4e84ab604d506b766
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Prefab/BattleFrenzy.prefab
+        CollectorGUID: 33b5cba91f2f7d048bfb1a02cbfa5bae
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Shop/Res/Effects/Motion/ShopMotionArt.asset
+        CollectorGUID: e73c1e338fddec54884b7f5dfad3b5ab
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
     - GroupName: EntryTheme
       GroupDesc: 
       AssetTags: 

@@ -1,5 +1,18 @@
 # AstralOath.Shared
 
+## 2026-12-05 回放目录短暂占用修复
+
+前向安装、回放晋升和清理遇到Windows目录租约（低码5/32/33）时沿既有1秒/最多50毫秒间隔有界重试，每次重验路径；前向操作响应取消，rollback/cleanup独立完成自己的有界恢复。非Windows及其它异常不吞；签名、哈希、权威内容和提交顺序不改。超过预算仍失败的清理可继续抛IO异常，不能承诺所有永久错误均保留原异常。
+
+本轮精确UI树实际复现两条旧Archive错误，随后纳入固定0d2最小四文件修复和受控Win32租约回归。工作区保留先前路径防护/原子替换改动，索引只纳纯租约修复，不把旧工作区整个提交。当前Main组合ArchiveFetchTests实际24/24零跳过；纯提交树结果在本轮验收单独记录。[行为、版本和结果](../../Docs/Delivery/CommerceSpectate.md)
+
+状态指针和CodeBootJournal两处File.Replace经同目录/大小/双文件SHA身份核验的StateFileReplace统一执行。仅Windows1175在1秒预算内重试，取消与重试前后都核原文件身份；不以删除目标后Move降级原子性。新ContentPathGuard仅作为必要的独立guard依赖纳入，旧Bootstrap/ReadHint/ArchiveCopy相关接线继续保留工作区，不随此最小修复整体提交。原15例回归与新精确树结果分开记录。
+
+状态替换来源另有历史有效RED12项（6通过/6失败）及随后15/15 helper策略回归；不把历史15外推当前纯组合。当前PureContent451已完整通过；Run5一例线程池calls1vs3时序断言促成仅测试修订，最终Run7十三门已通过，Server内State15/15；真MySQLB2002/2002已实过，首次Mail503未定位。旧59 hold中仅3个Archive与5个State必要源移出，余51保留工作区；旧guard/Bootstrap/ReadHint等接线不整体夹带。
+
+
+当前精确树Run7已全过，State15/15来自同一Server TRX；此前两例只修受控mutation/cancel测试因果时序，产品不变。Content完整exit0；上述真实MySQL首次Mail503未定位、B复跑未再现分开保留。
+
 回放内容增加 `ReplayArchiveInfo` 与 `ReplayArchiveCheck`：身份、同母包约束和归档版本必须与已验签清单绑定，校验后再次读取身份仍须匹配，不能利用替换身份文件绕过签名。归档安装不改变主 `active-release` 指针；失败、取消、离线缓存及跨源重定向的实际验证见[本轮记录](../../Docs/Delivery/EntryUiReview.md)。纯 Battle 继续不依赖 Unity、网络或数据库。
 
 持有英雄的战斗输入包含实例的觉醒步数和各技能已强化等级。创建对局时按参战单位及技能查找强化，双方持有相同英雄时可有不同的加点。三阶技能变化按各英雄的原始效果表分支，露娜的大招击杀在觉醒前后均额外获得 5 点灵魂，三觉单独改变属性判定。[战斗配表](../../Config/Tables/battle_skill_effects.csv)

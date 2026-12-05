@@ -69,6 +69,17 @@ namespace AstralOath.Editor
             (ReplayBarPath, AstralOath.Client.BattleScene.ReplayBar.Address),
             ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab", AstralOath.Client.ChannelChat.ChannelChat.Address),
             ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab", AstralOath.Client.ChannelChat.ChatEntry.Address),
+            ("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatNotice.prefab", "chat/notice"),
+            (Common + "Prefab/QuantitySelect.prefab", "common/quantity-select"),
+            (Common + "Prefab/PopupBackdrop.prefab", "common/popup-backdrop"),
+            (Common + "Prefab/PopupRule.prefab", "common/popup-rule"),
+            (Common + "Prefab/PopupExchange.prefab", "common/popup-exchange"),
+            (Common + "Prefab/PopupTitle.prefab", "common/popup-title"),
+            ("Assets/Game/Modules/Shop/Res/Prefab/WalletBuy.prefab", "shop/wallet-buy"),
+            ("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab", "shop/purchase"),
+            ("Assets/Game/Modules/BattleScene/Res/Prefab/MockResult.prefab", "battle/mock-result"),
+            ("Assets/Game/Modules/BattleScene/Res/Prefab/BattleFrenzy.prefab", "battle/frenzy"),
+            ("Assets/Game/Modules/Shop/Res/Effects/Motion/ShopMotionArt.asset", "shop/motion"),
             (ArenaTowerPath, ArenaTower.Address),
             (ShopWindowPath, AstralOath.Client.Shop.ShopWindow.Address),
         };
@@ -166,6 +177,8 @@ namespace AstralOath.Editor
             ConfigureCollectors();
             Validate();
         }
+
+        public static void ConfigureTaskAssets() => ConfigureCollectors();
 
         private static void ConfigureCollectors()
         {

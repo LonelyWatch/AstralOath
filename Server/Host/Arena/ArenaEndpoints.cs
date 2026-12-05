@@ -25,6 +25,7 @@ internal static class ArenaEndpoints
                 settings.GetValue("Entry:AllowLegacyArenaGuests", true));
         });
         services.AddHostedService<ArenaRoomLeaseWorker>();
+        services.AddHostedService<ArenaMatchTick>();
         services.AddSingleton<ArenaRoomEvents>();
         services.AddSingleton<ArenaBattleCatalog>();
         services.AddRateLimiter(options =>
@@ -143,6 +144,7 @@ internal static class ArenaEndpoints
             return Results.NoContent();
         });
         authenticated.MapArenaDraft();
+        authenticated.MapArenaSpectate();
         authenticated.MapGet("/rooms/{id}/events", ArenaRoomEventStream.Handle).DisableRequestTimeout();
         authenticated.MapGet("/rooms/{id}/messages", async (string id, long? after, int? waitMs, HttpContext http,
             ArenaStore store, ArenaRoomEvents events, CancellationToken cancellation) =>

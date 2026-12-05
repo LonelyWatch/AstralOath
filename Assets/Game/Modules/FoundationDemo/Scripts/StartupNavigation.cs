@@ -40,6 +40,7 @@ namespace AstralOath.Client.FoundationDemo
         private readonly CancellationToken token;
         private readonly CancellationTokenSource navigationWork;
         private string roomId, activeDraftId;
+        private BindingScope pendingSpectator;
         private string returnedRoomId, returnedDraftId;
         private bool lostFocus;
         private Task equipmentFocusRead;
@@ -91,8 +92,8 @@ namespace AstralOath.Client.FoundationDemo
             lifetime.Add(windows.Dispose);
             home = new HomeWindowBinder(homeView, locale, OpenTower, OpenMore,
                 ct => OpenInventory(false, ct), display);
-            directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, OpenRoom, ShowHome, playerName);
-            room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft);
+            directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, EnterRoomAsync, ShowHome, playerName);
+            room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft, OpenSpectatorAsync);
             BattleOnlineLaunch.Returning += ReturnFromBattleAsync;
             lifetime.Add(() =>
             {
@@ -372,7 +373,9 @@ namespace AstralOath.Client.FoundationDemo
         {
             token.ThrowIfCancellationRequested();
             if (state?.room == null) throw new InvalidOperationException("Arena room response is missing.");
+            CancelPendingSpectator();
             roomId = state.room.id;
+            StartRoomNotices(roomId);
             activeDraftId = null;
             return ShowPageWithMail(scope => room.OpenAsync(state, scope));
         }
@@ -405,6 +408,68 @@ namespace AstralOath.Client.FoundationDemo
             {
                 if (loading != null) { release(); loading.Dispose(); }
             }
+        }
+
+        private Task EnterRoomAsync(ArenaRoomState state, CancellationToken request)
+        {
+            returnedRoomId = null;
+            returnedDraftId = null;
+            return OpenRoom(state, request);
+        }
+
+        private async Task OpenSpectatorAsync(SpectatorSession observer)
+        {
+            var current = observer.Current;
+            if (current.RoomId != roomId || current.RoomId == returnedRoomId && current.DraftId == returnedDraftId)
+            { observer.Dispose(); return; }
+            CancelPendingSpectator();
+            var loading = new BindingScope(token);
+            pendingSpectator = loading;
+            var release = lifetime.Add(loading.Dispose);
+            bool pageOwnsLoading = false, opened = false;
+            try
+            {
+                await SpectatorFlow.OpenAsync(observer, assets, scenes, parent, locale, open =>
+                {
+                    loading.Token.ThrowIfCancellationRequested();
+                    if (pendingSpectator != loading || roomId != current.RoomId)
+                        throw new OperationCanceledException("The source room no longer owns this observer opening.");
+                    return ShowPageWithMail(async scope =>
+                    {
+                        // The ordinary page switch closes the old room. Transfer
+                        // only after the liveness check, and clear the pending slot
+                        // before the new observer can return/open another page.
+                        loading.Token.ThrowIfCancellationRequested();
+                        pendingSpectator = null;
+                        scope.Add(loading.Dispose); scope.Add(release);
+                        pageOwnsLoading = true;
+                        activeDraftId = current.DraftId;
+                        await open(scope);
+                    });
+                }, ReturnFromSpectatorAsync, loading.Token, SocialLabels.Realm);
+                opened = true;
+            }
+            catch (OperationCanceledException) when (loading.Token.IsCancellationRequested && !token.IsCancellationRequested) { }
+            finally
+            {
+                if (pendingSpectator == loading) pendingSpectator = null;
+                if (!pageOwnsLoading) { release(); loading.Dispose(); }
+                if (!opened) observer.Dispose();
+            }
+        }
+
+        private void CancelPendingSpectator()
+        {
+            var pending = pendingSpectator;
+            pendingSpectator = null;
+            pending?.Dispose();
+        }
+
+        private Task ReturnFromSpectatorAsync()
+        {
+            returnedRoomId = roomId;
+            returnedDraftId = activeDraftId;
+            return ReopenRoomAsync();
         }
 
         private async Task ReopenRoomAsync()
@@ -453,7 +518,9 @@ namespace AstralOath.Client.FoundationDemo
 
         private Task ShowDirectory(Func<BindingScope, Task> open)
         {
+            CancelPendingSpectator();
             roomId = null;
+            StartRoomNotices(null);
             activeDraftId = null;
             return ShowPageWithMail(open);
         }

@@ -1,0 +1,3 @@
+[
+  {"id":"normal.energy","name":"40点行动力","material":"energy","quantity":40,"price":100,"currency":"friendship","period":"day","limit":1,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"}
+]

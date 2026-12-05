@@ -1,5 +1,12 @@
 # 公共频道
 
+## 2026-12-05 登录期新消息气泡
+
+沿用ChannelChatSession：首次历史只建立基线，新的远端他人消息去重后通知，自己的消息和重复历史不弹出。ChatNoticeHost归登录生命周期所有，使用独立高层Canvas；隐藏主页或进入战斗后仍可显示，不继承页面/弹窗透明度。气泡不拦截鼠标，登出取消加载、动画与资源。通知载荷只用于显示，正文不进入操作审计。
+
+ChatNotice.prefab沿用共用GameText/UGUI资源；真实Binder以非缩放时间淡入0.12秒、停留2.5秒、淡出0.2秒，新消息替换、关闭不复活。实际GPU采得85帧、2.820245秒和1个漏采槽，保留原时间戳，无插帧；视频与时序图见[验收](../../../../Docs/Delivery/CommerceSpectate.md)。这是Editor固定本地消息证据，无音轨，不冒称自然在线Player或听感通过。
+
+
 本轮17个自有节点候选已由独立/嵌入两profile、四比例112态的6800目标证明固定逻辑父尺寸：8个TextViewport用标准拉伸与边距，9个头像/公告图片用中心锚。`ChannelAnchorAuthor`只改原17组Rect四vector，保原父布局、Row动态测高、Drawer缩放、Map/GUID/meta、SharedToast和消费外根；不新增runtime组件。真实Before通过并取得canonical RED，After待统一Unity验证；仅本地固定消息与显示状态，不发送、不存偏好，物理IME/截图/字形/音效未验。
 
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。

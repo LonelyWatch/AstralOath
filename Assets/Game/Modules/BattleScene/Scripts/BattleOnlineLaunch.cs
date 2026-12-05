@@ -232,6 +232,16 @@ namespace AstralOath.Client.BattleScene
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, arenaBearer, localIsHost,
                 cancellationToken, players, prepared, OnlineBattleMode.MockArena, battleContentHash: null, artifactCueLookup: null, presentation: presentation);
 
+        public static Task LoadSpectatorAsync(IAssetService assets, ISceneAssetService scenes, SpectatorSession spectator,
+            CancellationToken cancellationToken, BattleOnlinePlayers players = null)
+        {
+            var state = spectator?.Current;
+            if (state?.Phase != "battle" || state.Battle == null) throw new ArgumentException("A current observed battle is required.");
+            return LoadCoreAsync(assets, scenes, spectator.Endpoint, spectator.RoomId, state.DraftId, state.ContentHash,
+                "observer", true, cancellationToken, players, null, OnlineBattleMode.Spectator, state.ContentHash, null,
+                spectator: spectator);
+        }
+
         public static Task LoadOwnedTrialAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup) =>
@@ -256,7 +266,8 @@ namespace AstralOath.Client.BattleScene
             string roomId, string battleId, string contentHash, string bearer, bool localIsHost,
             CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, OnlineBattleMode mode, string battleContentHash,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup,BattleReplayData replay=null,
-            GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null)
+            GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null,
+            SpectatorSession spectator=null)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (assets == null || scenes == null)
@@ -275,7 +286,8 @@ namespace AstralOath.Client.BattleScene
             double started = Time.realtimeSinceStartupAsDouble;
             try
             {
-                session = replay==null?new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash, presentation):BattleOnlineSession.ForReplay(replay);
+                session = spectator != null ? BattleOnlineSession.ForSpectator(spectator) :
+                    replay==null?new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash, presentation):BattleOnlineSession.ForReplay(replay);
                 session.Players=players;
                 var opening = session.FetchOpeningAsync(cancellationToken);
                 ObserveFault(opening);
@@ -313,6 +325,7 @@ namespace AstralOath.Client.BattleScene
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
                 staged.Host.PrepareOnline(session, transition, catalog);
+                if (spectator != null) staged.Host.FinishOnlineEntry();
                 if(session.IsReplay)staged.Host.InstallReplayControls(replayControls,session.Replay,replayLabel);
                 session = null;
                 if (Debug.isDebugBuild)
@@ -327,6 +340,7 @@ namespace AstralOath.Client.BattleScene
                         " gateClosedMs=" + Ms(installed - closed) + " launchToOpenMs=" + Ms(installed - started));
                 }
                 await gate.OpenAsync(cancellationToken);
+                if (spectator != null) return;
                 staged.Host.BeginOnlineArrival();
                 while (!staged.Host.OnlineArrivalIgnitionReady)
                 {

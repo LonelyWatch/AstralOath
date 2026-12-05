@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "id": "GardenReferencePhase",
+  "sourceDirectory": "原始资源",
+  "atlas": "bg/tireil_4_garden.atlas",
+  "texture": "bg/tireil_4_garden.sct",
+  "sourceHashes": {
+    "bg/tireil_4_garden.sca": {
+      "sha256": "d3e5ed67e43893aadef77475b660b8f5cecf325166686c3ba79d902571fbe864",
+      "bytes": 42277,
+      "role": "provenance"
+    },
+    "bg/tireil_4_garden.atlas": {
+      "sha256": "17163d58974b620e9116530012f05e973e64f7bb1e9ca49aa5c19bf1757294f3",
+      "bytes": 3007,
+      "role": "render"
+    },
+    "bg/tireil_4_garden.sct": {
+      "sha256": "9d5e73fdc2db6f379e717298789a12f75a0cad95395cc42fc6a4a6837b36c40b",
+      "bytes": 2648506,
+      "role": "render"
+    },
+    "bg/garden_3.scsp": {
+      "sha256": "abfe4f8646e9cf5e3dcae587ad4acf5dfb023c790176cd11d467649130077ab4",
+      "bytes": 857,
+      "role": "provenance"
+    },
+    "bg/garden_1.scsp": {
+      "sha256": "c5f098f8b7d1b69319b3998f75d2c72a6aa103d8abdf61cc586e7ed757dc3add",
+      "bytes": 6756,
+      "role": "provenance"
+    },
+    "bg/garden_2.scsp": {
+      "sha256": "1300055e9e57e080458dd8721d31b5a78986452290f661385c51127bbb2a71c1",
+      "bytes": 7153,
+      "role": "provenance"
+    },
+    "bg/garden_8.scsp": {
+      "sha256": "e1d1f99f4c9111aee31c671cdcf9d11af8547a67fae7350a0546538af87e09a2",
+      "bytes": 5122,
+      "role": "provenance"
+    },
+    "bg/garden_5.scsp": {
+      "sha256": "dac336a1812dca13de2dcc466be0870cb82ba277bf80d5d6dc4c4d8a8dfcabd7",
+      "bytes": 5455,
+      "role": "provenance"
+    },
+    "bg/garden_6.scsp": {
+      "sha256": "bc39c3ace01832d6a017bbda499f8e6d82062342f0c4550cd70e3323eb735f58",
+      "bytes": 8421,
+      "role": "provenance"
+    },
+    "bg/garden_7.scsp": {
+      "sha256": "41e8d01a897fd946c14bcc676cfc93bb6eb6f0f76d37eeca783a7bd9b17f4d7e",
+      "bytes": 5462,
+      "role": "provenance"
+    },
+    "db/background_main.db": {
+      "sha256": "e3b2c5dbead06961c1cf2a25311e7e4395e98db1d0769e94c3375ad824f52fcb",
+      "role": "layoutEvidence"
+    }
+  },
+  "coreSize": [
+    2464,
+    1200
+  ],
+  "outputSize": [
+    4096,
+    2048
+  ],
+  "coreOffset": [
+    816,
+    424
+  ],
+  "referenceFrame": {
+    "x": 0.19921875,
+    "y": 0.20703125,
+    "width": 0.6015625,
+    "height": 0.5859375
+  },
+  "asset": "Assets/Game/Modules/BattleScene/Res/Textures/GardenDuel.png",
+  "guid": "08b5e77af902561cbc33da9ba00445b1",
+  "expectedPngSha256": "ba3f25effe170ac8d1279c2b05c2fe3b755dcbd129260c77f0455f39d5127fa3",
+  "expectedCoreRgbSha256": "0e70d40b86b16dcb777aaaa0c141032a7fdb788c411fb49f995b97b855530605",
+  "roles": [
+    {
+      "layer": 1,
+      "sourceSprite": "garden_11",
+      "matrix": [
+        [
+          5.2419083483900035,
+          -0.013184304780808717,
+          30.128921219415947
+        ],
+        [
+          0.013184304780808717,
+          5.2419083483900035,
+          -343.60528954890515
+        ]
+      ],
+      "evidence": "StaticUpFits garden_11/up2:6 inliers/.62px",
+      "tileCopy": 0,
+      "confidence": "weak, six source landmarks; hypothesis"
+    },
+    {
+      "layer": 2,
+      "sourceSprite": "garden_10",
+      "matrix": [
+        [
+          3.019607982598565,
+          -0.01008266007015017,
+          -1447.7055912799517
+        ],
+        [
+          0.01008266007015017,
+          3.019607982598565,
+          116.1814964240781
+        ]
+      ],
+      "evidence": "StaticUpFits garden_10/up2:8 inliers/.54px",
+      "tileCopy": -1,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 2,
+      "sourceSprite": "garden_10",
+      "matrix": [
+        [
+          3.019607982598565,
+          -0.01008266007015017,
+          16.804280280352323
+        ],
+        [
+          0.01008266007015017,
+          3.019607982598565,
+          121.07158655810093
+        ]
+      ],
+      "evidence": "StaticUpFits garden_10/up2:8 inliers/.54px",
+      "tileCopy": 0,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 2,
+      "sourceSprite": "garden_10",
+      "matrix": [
+        [
+          3.019607982598565,
+          -0.01008266007015017,
+          1481.3141518406562
+        ],
+        [
+          0.01008266007015017,
+          3.019607982598565,
+          125.96167669212376
+        ]
+      ],
+      "evidence": "StaticUpFits garden_10/up2:8 inliers/.54px",
+      "tileCopy": 1,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 3,
+      "sourceSprite": "garden_9",
+      "matrix": [
+        [
+          2.8532394826571705,
+          0.00047263542707978853,
+          839.0868176177731
+        ],
+        [
+          -0.00047263542707978853,
+          2.8532394826571705,
+          -278.60383975858525
+        ]
+      ],
+      "evidence": "StaticUpFits garden_9/up3:54 inliers/.57px",
+      "tileCopy": 0,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 5,
+      "sourceSprite": "garden_8",
+      "matrix": [
+        [
+          2.855161238516159,
+          -0.0040448395633125335,
+          607.9010312619969
+        ],
+        [
+          -0.0005072217058343563,
+          2.862800114629226,
+          252.1058395593823
+        ]
+      ],
+      "evidence": "MultiFits model0: 126 inliers/0.604px",
+      "tileCopy": 0,
+      "confidence": "source-pixel supported separate native repeat; idle-phase fit"
+    },
+    {
+      "layer": 5,
+      "sourceSprite": "garden_8",
+      "matrix": [
+        [
+          2.854590363524982,
+          0.0011970653478789268,
+          -2009.806882648617
+        ],
+        [
+          -0.0007154387893796391,
+          2.8618124519428547,
+          252.48506514456773
+        ]
+      ],
+      "evidence": "MultiFits model1: 103 inliers/0.569px",
+      "tileCopy": 0,
+      "confidence": "source-pixel supported separate native repeat; idle-phase fit"
+    },
+    {
+      "layer": 6,
+      "sourceSprite": "forest2_2",
+      "matrix": [
+        [
+          2.7688311208021723,
+          -0.014610603509755966,
+          1707.3719339373233
+        ],
+        [
+          -0.002716644743637745,
+          2.75055028926339,
+          -430.87489489278386
+        ]
+      ],
+      "evidence": "MultiFits model0: 264 inliers/0.781px",
+      "tileCopy": 0,
+      "confidence": "source-pixel supported separate native repeat; idle-phase fit"
+    },
+    {
+      "layer": 6,
+      "sourceSprite": "forest2_2",
+      "matrix": [
+        [
+          2.6982539915190022,
+          -0.11979098835023141,
+          -853.5256509265851
+        ],
+        [
+          0.00018273245784086885,
+          2.7548982444664456,
+          -432.4784968503335
+        ]
+      ],
+      "evidence": "MultiFits model1: 205 inliers/1.019px",
+      "tileCopy": 0,
+      "confidence": "source-pixel supported separate native repeat; idle-phase fit"
+    },
+    {
+      "layer": 8,
+      "sourceSprite": "forest2_3",
+      "matrix": [
+        [
+          2.750016278740431,
+          -5.804308861819072e-05,
+          329.34481687166965
+        ],
+        [
+          0.001157889557201773,
+          2.746961960130929,
+          -437.0941213064192
+        ]
+      ],
+      "evidence": "MultiFits model0: 201 inliers/0.602px",
+      "tileCopy": 0,
+      "confidence": "source-pixel supported separate native repeat; idle-phase fit"
+    },
+    {
+      "layer": 7,
+      "sourceSprite": "garden_4",
+      "matrix": [
+        [
+          2.7487260136373273,
+          -0.00035430082450247714,
+          376.6159936231061
+        ],
+        [
+          0.00035430082450247714,
+          2.7487260136373273,
+          321.59276628131636
+        ]
+      ],
+      "evidence": "StaticUpFits garden_4/up3:183 inliers/.51px",
+      "tileCopy": 0,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 9,
+      "sourceSprite": "garden_5",
+      "matrix": [
+        [
+          2.911214760059187,
+          -0.00017859706486121618,
+          87.25116527608029
+        ],
+        [
+          2.2379302679736632e-05,
+          2.9102766740405706,
+          192.4072225979759
+        ]
+      ],
+      "evidence": "MultiFits vase0: 425 inliers/0.399px",
+      "tileCopy": 0,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 9,
+      "sourceSprite": "garden_5",
+      "matrix": [
+        [
+          2.9093947487195693,
+          0.0019075929478143566,
+          1503.8978235963953
+        ],
+        [
+          -0.000405754454677134,
+          2.9076929832138827,
+          192.6364671455257
+        ]
+      ],
+      "evidence": "MultiFits vase1: 188 inliers/0.436px",
+      "tileCopy": 0,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 10,
+      "sourceSprite": "garden_0",
+      "matrix": [
+        [
+          3.23450254374186,
+          -8.607286810304341e-08,
+          -1652.6724386545222
+        ],
+        [
+          8.607286810304341e-08,
+          3.23450254374186,
+          408.02111639586656
+        ]
+      ],
+      "evidence": "StaticUpFits garden_0/up3:1548 inliers/.50px; repeat-width hypothesis verified same source patch at opposite side",
+      "tileCopy": 0,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 10,
+      "sourceSprite": "garden_0",
+      "matrix": [
+        [
+          3.23450254374186,
+          -8.607286810304341e-08,
+          1462.1535109688891
+        ],
+        [
+          8.607286810304341e-08,
+          3.23450254374186,
+          408.0211992840385
+        ]
+      ],
+      "evidence": "StaticUpFits garden_0/up3:1548 inliers/.50px; repeat-width hypothesis verified same source patch at opposite side",
+      "tileCopy": 1,
+      "confidence": "landmark-supported"
+    },
+    {
+      "layer": 13,
+      "sourceSprite": "forest2_15_1",
+      "matrix": [
+        [
+          3.2883165488289263,
+          0.25446986218871126,
+          1139.9824322641039
+        ],
+        [
+          -0.030505977028484274,
+          3.432226530133679,
+          1012.458981503411
+        ]
+      ],
+      "evidence": "MultiFits:12 inliers/1.00px; one visible reference-phase flower group",
+      "tileCopy": 0,
+      "confidence": "limited twelve source landmarks; only this visible attachment"
+    }
+  ],
+  "evidence": {
+    "reference": "2026-12-03videoRef249 activecrop144..2608 and user ec10 victory; references only, never image inputs",
+    "profile": "Source-atlas texel landmark fits, nativeDB layer order; no recovered per_x/per_y/zoom camera equation",
+    "rasterConvention": "AB_BITS10/INTER_BITS5 bilinear fixed-point coordinates, NumPy/Pillow only",
+    "rasterReference": "https://github.com/opencv/opencv/blob/4.10.0/modules/imgproc/src/imgwarp.cpp"
+  },
+  "limits": [
+    "All rendered pixels are nativeGarden atlas pixels. No manualRoom art, actors, HUD or reference-frame pixels pasted.",
+    "Transforms are explicit actual-reference landmark fits, not recovered engine per_x/per_y/zoom formula.",
+    "Static phase: sourceSpine idle deformation is frozen into per-attachment fits. Only one foreground flower attachment is supported; other foreground/fountain animation/2CFX are not reconstructed; not a full native stage.",
+    "Sky support weak; source sprite repetitions are a project hypothesis. Actual view and landmark residuals required before import.",
+    "Source art is kept in original PMA composition. Result darkening belongs to existing result UI; candidate itself is undimmed.",
+    "Core2464x1200 remains native generated RGB with no extra downsampling; overscan is a project display policy, not recovered engine camera behavior."
+  ],
+  "newMetaLineEnding": "CRLF",
+  "newMetaSha256": "8cbe408ef8833d21463b70e9b01ed653de1a72ef35b6b2b0179468032b150480"
+}

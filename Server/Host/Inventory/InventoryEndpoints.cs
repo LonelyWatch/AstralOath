@@ -23,12 +23,21 @@ internal static class InventoryEndpoints
     internal static void MapInventory(this WebApplication app)
     {
         var inventory = app.MapGroup("/api/inventory");
-        var shop = app.MapGroup("/api/shop/arena");
+        var shop = app.MapGroup("/api/shop");
         shop.WithRequestTimeout(TimeSpan.FromSeconds(10));
-        shop.MapGet("", (HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
-            Handle(app, http, sessions, id => store.ArenaShop(id, null, ct), ct));
-        shop.MapPost("/exchanges", (ShopBuy input, HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
-            Handle(app, http, sessions, id => store.ArenaShop(id, input, ct), ct))
+        shop.MapGet("/arena", (HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.ReadShop(id, "arena", ct), ct));
+        shop.MapGet("/catalog", (string category, HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.ReadShop(id, category, ct), ct));
+        shop.MapPost("/exchanges", (AstralOath.Server.Shop.CommerceBuy input, HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.Exchange(id, input, false, ct), ct))
+            .WithMetadata(new RequestSizeLimitAttribute(2048));
+        var wallet = app.MapGroup("/api/wallet/exchanges");
+        wallet.WithRequestTimeout(TimeSpan.FromSeconds(10));
+        wallet.MapGet("", (HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.ReadShop(id, "wallet", ct), ct));
+        wallet.MapPost("", (AstralOath.Server.Shop.CommerceBuy input, HttpContext http, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
+            Handle(app, http, sessions, id => store.Exchange(id, input, true, ct), ct))
             .WithMetadata(new RequestSizeLimitAttribute(2048));
         inventory.WithRequestTimeout(TimeSpan.FromSeconds(10));
         inventory.MapGet("/heroes", (HttpContext http, ArenaStore sessions, InventoryStore store,

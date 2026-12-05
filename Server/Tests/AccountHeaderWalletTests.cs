@@ -51,12 +51,13 @@ public sealed class AccountHeaderWalletTests(ITestOutputHelper output)
         var shop = await SocialFixture.Get(active, Shop);
         long price = shop.GetProperty("offers").EnumerateArray().Single(offer =>
             offer.GetProperty("id").GetString() == "energy").GetProperty("price").GetInt64();
-        var purchase = new { offerId = "energy", requestId = SocialFixture.Id() };
-        var receipt = await SocialFixture.Post(active, Shop + "/exchanges", purchase);
-        Assert.Equal(total - price, receipt.GetProperty("balance").GetInt64());
+        var purchase = new { offerId = "energy", requestId = SocialFixture.Id(), quantity = 1,
+            revision = shop.GetProperty("revision").GetString() };
+        var receipt = await SocialFixture.Post(active, "/api/shop/exchanges", purchase);
+        Assert.Equal(total - price, receipt.GetProperty("page").GetProperty("balance").GetInt64());
         long spent = await CheckWallet(active, "exchange", 4, total - price);
         Assert.True(spent > credited);
-        await SocialFixture.Post(active, Shop + "/exchanges", purchase);
+        await SocialFixture.Post(active, "/api/shop/exchanges", purchase);
         Assert.Equal(spent, await CheckWallet(active, "exchange retry", 4, total - price));
         Assert.Equal(separate, await CheckWallet(other, "other player after exchange", 5, 0));
     }

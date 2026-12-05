@@ -20,11 +20,18 @@ namespace AstralOath.Client.Shop
         }
     }
 
-    [Serializable, Preserve] public sealed class ShopPageDto { public long balance; public ShopOfferDto[] offers; }
+    [Serializable, Preserve] public sealed class ShopPageDto
+    {
+        public long balance;
+        public string revision, category;
+        public ShopCurrencyDto[] currencies;
+        public ShopOfferDto[] offers;
+    }
     [Serializable, Preserve] public sealed class ShopOfferDto
     {
         public string id, name, material, period;
+        public string currency, description, icon, payment, displayPrice;
         public string[] entries;
-        public int quantity, price, limit, remaining, owned;
+        public int quantity, price, limit, remaining, owned, maxQuantity, bonusQuantity;
     }
 }

@@ -1,0 +1,180 @@
+{
+  "rows": [
+    {
+      "key": "common.quantity.minimum",
+      "text": "最少"
+    },
+    {
+      "key": "common.quantity.minus",
+      "text": "-1"
+    },
+    {
+      "key": "common.quantity.plus",
+      "text": "+1"
+    },
+    {
+      "key": "common.quantity.maximum",
+      "text": "最多"
+    },
+    {
+      "key": "common.quantity.count",
+      "text": "{0}/{1}"
+    },
+    {
+      "key": "commerce.purchase",
+      "text": "购买商品"
+    },
+    {
+      "key": "commerce.confirm",
+      "text": "确定要购买该商品吗？"
+    },
+    {
+      "key": "commerce.buy",
+      "text": "购买"
+    },
+    {
+      "key": "commerce.retry",
+      "text": "重试"
+    },
+    {
+      "key": "commerce.owned",
+      "text": "持有：{0}"
+    },
+    {
+      "key": "commerce.ownedTooltip",
+      "text": "目前持有{0}个"
+    },
+    {
+      "key": "commerce.remaining",
+      "text": "剩余可购买次数：{0}次"
+    },
+    {
+      "key": "commerce.wallet.flags",
+      "text": "购买旗帜"
+    },
+    {
+      "key": "commerce.wallet.energy",
+      "text": "购买行动力"
+    },
+    {
+      "key": "commerce.wallet.flags.instruction",
+      "text": "可利用以下货币立即购买旗帜。"
+    },
+    {
+      "key": "commerce.wallet.energy.instruction",
+      "text": "可使用以下货币立即购买行动力。"
+    },
+    {
+      "key": "commerce.wallet.sameOffer",
+      "text": "此商品与商店中出售的商品相同。"
+    },
+    {
+      "key": "commerce.error.network",
+      "text": "暂时未能确认购买结果，请重试。"
+    },
+    {
+      "key": "commerce.error.insufficient_currency",
+      "text": "持有的货币不足。"
+    },
+    {
+      "key": "commerce.error.shop_limit",
+      "text": "已达到可购买次数上限。"
+    },
+    {
+      "key": "commerce.error.resource_overflow",
+      "text": "超过持有上限。"
+    },
+    {
+      "key": "commerce.error.quote_changed",
+      "text": "商品信息已更新，请重新确认。"
+    },
+    {
+      "key": "commerce.cash.unavailable",
+      "text": "暂未开放购买。"
+    },
+    {
+      "key": "commerce.cash.description",
+      "text": "本商品为购买后福利立即生效的商品。"
+    },
+    {
+      "key": "commerce.cash.skystones",
+      "text": "天空石"
+    },
+    {
+      "key": "commerce.kind.currency",
+      "text": "货币"
+    },
+    {
+      "key": "commerce.kind.ticket",
+      "text": "入场券"
+    },
+    {
+      "key": "commerce.kind.material",
+      "text": "强化材料"
+    },
+    {
+      "key": "commerce.kind.skill",
+      "text": "强化技能材料"
+    },
+    {
+      "key": "commerce.kind.stone",
+      "text": "强化石"
+    },
+    {
+      "key": "commerce.kind.selectbox",
+      "text": "选择箱"
+    },
+    {
+      "key": "commerce.item.energy",
+      "text": "行动力"
+    },
+    {
+      "key": "commerce.item.flags",
+      "text": "旗帜"
+    },
+    {
+      "key": "commerce.inspection",
+      "text": "长按商品图标即可查看详细信息。"
+    },
+    {
+      "key": "commerce.category.unavailable",
+      "text": "此分类暂未开放。"
+    },
+    {
+      "key": "commerce.category.0",
+      "text": "一般"
+    },
+    {
+      "key": "commerce.category.1",
+      "text": "天空石"
+    },
+    {
+      "key": "commerce.category.2",
+      "text": "传承石"
+    },
+    {
+      "key": "commerce.category.3",
+      "text": "知识粉末"
+    },
+    {
+      "key": "commerce.category.4",
+      "text": "银河硬币"
+    },
+    {
+      "key": "commerce.category.5",
+      "text": "誓约硬币"
+    },
+    {
+      "key": "commerce.cash.firstBonus",
+      "text": "首充2倍"
+    },
+    {
+      "key": "commerce.cash.account",
+      "text": "账号限定"
+    },
+    {
+      "key": "commerce.cash.bonusCounter",
+      "text": "{0}/{1}"
+    }
+  ]
+}

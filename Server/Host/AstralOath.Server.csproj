@@ -16,6 +16,9 @@
     <EmbeddedResource Include="../../Config/HeroRelease/Timeline.json" LogicalName="AstralOath.HeroRelease" />
     <EmbeddedResource Include="../../Config/Mail/Catalog.json" LogicalName="AstralOath.MailCatalog" />
     <EmbeddedResource Include="../../Config/Shop/Arena.json" LogicalName="AstralOath.ArenaShop" />
+    <EmbeddedResource Include="../../Config/Shop/Wallet.json" LogicalName="AstralOath.WalletShop" />
+    <EmbeddedResource Include="../../Config/Shop/Normal.json" LogicalName="AstralOath.NormalShop" />
+    <EmbeddedResource Include="../../Config/Shop/Skystones.json" LogicalName="AstralOath.SkystonesShop" />
     <EmbeddedResource Include="Inventory/TrainingEquipment.json" LogicalName="AstralOath.TrainingEquipment" />
     <EmbeddedResource Include="Arena/ArenaChatStickers.txt" LogicalName="AstralOath.ArenaChatStickers" />
     <EmbeddedResource Include="Summon/SummonBanners.json" LogicalName="AstralOath.SummonBanners" Condition="Exists('Summon/SummonBanners.json')" />

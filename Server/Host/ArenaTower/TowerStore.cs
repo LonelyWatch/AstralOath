@@ -62,7 +62,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         var rank = await PlayerRank.Read(db, tx, ct);
         using var q = Sql(db,tx,owner,"""
             SELECT p.display_name,COALESCE(r.experience,0),COALESCE(t.win_streak,0),
-                COALESCE(LEAST(5,t.flags+GREATEST(0,TIMESTAMPDIFF(HOUR,t.flag_clock,UTC_TIMESTAMP(6)))),5),
+                COALESCE(CASE WHEN t.flags>=5 THEN t.flags ELSE LEAST(5,t.flags+GREATEST(0,TIMESTAMPDIFF(HOUR,t.flag_clock,UTC_TIMESTAMP(6)))) END,5),
                 COALESCE(w.balance,0),COALESCE(g.balance,0),COALESCE(m.skystones,0)
             FROM arena_player p
             LEFT JOIN player_rank_progress r ON r.player_id=p.id AND r.realm_id=@realm

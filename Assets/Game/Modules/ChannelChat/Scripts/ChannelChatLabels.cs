@@ -5,6 +5,7 @@ namespace AstralOath.Client.ChannelChat
     {
         private static readonly Dictionary<string,string> Values=new Dictionary<string,string>
         {
+            ["stickerNotice"]="[表情]",["rewardNotice"]="获得了新的召唤奖励",
             ["reward.hero"]="玩家<color=#3579C1>{0}</color>召唤了<color=#D65D0C>{1}</color>英雄。",
             ["reward.artifact"]="玩家<color=#3579C1>{0}</color>召唤了<color=#23850C>{1}</color>神器。",
             ["channel"]="频道#{0}",["public"]="频道",["guild"]="骑士团",["input"]="点击此处并输入",["send"]="输入",

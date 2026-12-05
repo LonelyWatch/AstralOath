@@ -1,3 +1,6 @@
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
@@ -57,14 +60,118 @@ public sealed class ArchiveFetchTests
         Assert.Throws<InvalidDataException>(()=>new ReplayArchiveFetch(Path.Combine(f.Root,"History"),feed.Manifest,key,f.Baseline));
         Assert.Throws<InvalidDataException>(()=>new ReplayArchiveFetch(Path.Combine(f.Root,"History"),new Uri("http://example.com/manifest.json"),key,f.Baseline,true));
     }
+    [WindowsArchiveFact]
+    public async Task VerifiedPromotionSurvivesAShortDirectoryReadLease()
+    {
+        using var f=new Fixture();using var feed=new Feed(f){DelayPayload=true};using var key=RSA.Create();key.ImportParameters(f.PublicKey);using var fetch=Create(f,feed,key);
+        var scope=new object();LeaseReadScope.Value=scope;var read=fetch.GetAsync(f.Id,CancellationToken.None);await feed.PayloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        string staged=Assert.Single(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+        using var lease=DirectoryReadLease(staged);int conflicts=0;
+        EventHandler<FirstChanceExceptionEventArgs> observe=(_,e)=>
+        {
+            if(!IsDirectorySharingError(e.Exception,scope))return;
+            Interlocked.Increment(ref conflicts);lease.Dispose();
+        };
+        AppDomain.CurrentDomain.FirstChanceException+=observe;
+        try
+        {
+            feed.ReleasePayload.TrySetResult();var info=await read.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.True(conflicts>0,"The controlled directory lease must actually reject a filesystem operation.");
+            Assert.Equal(f.Id,info.ArchiveId);Assert.True(Directory.Exists(Path.Combine(f.Root,"History",f.Id)));
+            Assert.Empty(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+        }
+        finally{AppDomain.CurrentDomain.FirstChanceException-=observe;lease.Dispose();LeaseReadScope.Value=null;}
+    }
+    [WindowsArchiveFact]
+    public async Task VerifiedPayloadPromotionSurvivesAReadLeaseOnItsInnerStagingDirectory()
+    {
+        using var f=new Fixture();using var feed=new Feed(f){DelayPayload=true};using var key=RSA.Create();key.ImportParameters(f.PublicKey);using var fetch=Create(f,feed,key);
+        var scope=new object();LeaseReadScope.Value=scope;var read=fetch.GetAsync(f.Id,CancellationToken.None);
+        SafeFileHandle? lease=null;EventHandler<FirstChanceExceptionEventArgs>? observe=null;int conflicts=0;
+        try
+        {
+            await feed.PayloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            string root=Assert.Single(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+            string staged=Assert.Single(Directory.GetDirectories(Path.Combine(root,"staging")));
+            lease=DirectoryReadLease(staged);
+            observe=(_,e)=>{if(IsDirectorySharingError(e.Exception,scope)){Interlocked.Increment(ref conflicts);lease.Dispose();}};
+            AppDomain.CurrentDomain.FirstChanceException+=observe;
+            feed.ReleasePayload.TrySetResult();var info=await read.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.True(conflicts>0);Assert.Equal(f.Id,info.ArchiveId);Assert.True(Directory.Exists(Path.Combine(f.Root,"History",f.Id)));
+        }
+        finally
+        {
+            if(observe!=null)AppDomain.CurrentDomain.FirstChanceException-=observe;lease?.Dispose();LeaseReadScope.Value=null;
+            feed.ReleasePayload.TrySetResult();fetch.Dispose();try{await read;}catch{ /* Preserve the primary assertion/operation error. */ }
+        }
+    }
+    [WindowsArchiveFact]
+    public async Task SignatureRejectionIsNotReplacedByATemporaryCleanupSharingError()
+    {
+        using var f=new Fixture();using var feed=new Feed(f){DelaySignature=true,BadSignature=true};using var key=RSA.Create();key.ImportParameters(f.PublicKey);using var fetch=Create(f,feed,key);
+        var scope=new object();LeaseReadScope.Value=scope;var read=fetch.GetAsync(f.Id,CancellationToken.None);await feed.SignatureStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        string staged=Assert.Single(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+        using var lease=DirectoryReadLease(staged);int conflicts=0;
+        EventHandler<FirstChanceExceptionEventArgs> observe=(_,e)=>
+        {
+            if(!IsDirectorySharingError(e.Exception,scope))return;
+            Interlocked.Increment(ref conflicts);lease.Dispose();
+        };
+        AppDomain.CurrentDomain.FirstChanceException+=observe;
+        try
+        {
+            feed.ReleaseSignature.TrySetResult();await Assert.ThrowsAsync<InvalidDataException>(()=>read);
+            Assert.True(conflicts>0);Assert.False(Directory.Exists(Path.Combine(f.Root,"History",f.Id)));
+            Assert.Empty(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+        }
+        finally{AppDomain.CurrentDomain.FirstChanceException-=observe;lease.Dispose();LeaseReadScope.Value=null;}
+    }
+    [WindowsArchiveFact]
+    public async Task CancellationWhilePromotionWaitsForADirectoryLeaseNeverCommits()
+    {
+        using var f=new Fixture();using var feed=new Feed(f){DelayPayload=true};using var key=RSA.Create();key.ImportParameters(f.PublicKey);using var fetch=Create(f,feed,key);using var cancel=new CancellationTokenSource();
+        var scope=new object();LeaseReadScope.Value=scope;var read=fetch.GetAsync(f.Id,cancel.Token);await feed.PayloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        string staged=Assert.Single(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+        using var lease=DirectoryReadLease(staged);var blocked=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler<FirstChanceExceptionEventArgs> observe=(_,e)=>{if(IsDirectorySharingError(e.Exception,scope)){cancel.Cancel();lease.Dispose();blocked.TrySetResult();}};
+        AppDomain.CurrentDomain.FirstChanceException+=observe;
+        try
+        {
+            feed.ReleasePayload.TrySetResult();await blocked.Task.WaitAsync(TimeSpan.FromSeconds(10));cancel.Cancel();lease.Dispose();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>read);Assert.False(Directory.Exists(Path.Combine(f.Root,"History",f.Id)));
+            Assert.Empty(Directory.GetDirectories(Path.Combine(f.Root,"History","Pending")));
+        }
+        finally{AppDomain.CurrentDomain.FirstChanceException-=observe;lease.Dispose();LeaseReadScope.Value=null;}
+    }
+    private sealed class WindowsArchiveFactAttribute:FactAttribute
+    {
+        public WindowsArchiveFactAttribute(){if(!OperatingSystem.IsWindows())Skip="Windows directory sharing semantics required.";}
+    }
+    [DllImport("kernel32.dll",EntryPoint="CreateFileW",CharSet=CharSet.Unicode,SetLastError=true)]
+    private static extern SafeFileHandle OpenDirectory(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
+    private static SafeFileHandle DirectoryReadLease(string path)
+    {
+        string native=Path.GetFullPath(path);
+        if(!native.StartsWith(@"\\?\",StringComparison.Ordinal))native=@"\\?\"+native;
+        var handle=OpenDirectory(native,0x80000000,3,IntPtr.Zero,3,0x02000000,IntPtr.Zero);
+        Assert.False(handle.IsInvalid,"Cannot acquire the test directory lease: "+Marshal.GetLastWin32Error());return handle;
+    }
+    private static readonly AsyncLocal<object?> LeaseReadScope=new();
+    private static bool IsDirectorySharingError(Exception error,object scope)
+    {
+        int code=error.HResult&0xffff;
+        // Windows MoveDirectory can omit the path; the unique GetAsync execution context owns this lease.
+        return ReferenceEquals(LeaseReadScope.Value,scope)&&(error is IOException or UnauthorizedAccessException)&&(code is 5 or 32 or 33);
+    }
     private static ReplayArchiveFetch Create(Fixture f,Feed feed,RSA key)=>new(Path.Combine(f.Root,"History"),feed.Manifest,key,f.Baseline,true);
 
     private sealed class Feed:IDisposable
     {
         private readonly HttpListener listener=new();private readonly CancellationTokenSource stop=new();private readonly Task loop;private readonly Fixture source;
         private readonly ConcurrentBag<Task> requests=new();
-        internal readonly TaskCompletionSource PayloadStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleasePayload=new(TaskCreationOptions.RunContinuationsAsynchronously);
-        internal int Hits,TrapHits;internal bool Redirect,BadSignature,BadPayload,DelayPayload;
+        internal readonly TaskCompletionSource PayloadStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleasePayload=new(TaskCreationOptions.RunContinuationsAsynchronously),
+            SignatureStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleaseSignature=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal int Hits,TrapHits;internal bool Redirect,BadSignature,BadPayload,DelayPayload,DelaySignature;
         internal Uri Manifest{get;}
         internal Uri? RedirectTarget;
         internal Feed(Fixture source)
@@ -87,6 +194,7 @@ public sealed class ArchiveFetchTests
                 if(!path.StartsWith("/archives/"+source.Id+"/",StringComparison.Ordinal)){context.Response.StatusCode=404;return;}
                 string name=path[("/archives/"+source.Id+"/").Length..];
                 if(Redirect&&name=="manifest.json"){context.Response.StatusCode=302;context.Response.RedirectLocation=(RedirectTarget??new Uri(Manifest,"/trap")).AbsoluteUri;return;}
+                if(name=="manifest.sig"&&DelaySignature){SignatureStarted.TrySetResult();await ReleaseSignature.Task.WaitAsync(stop.Token);}
                 if(name.EndsWith("sample.bundle",StringComparison.Ordinal)&&DelayPayload){PayloadStarted.TrySetResult();await ReleasePayload.Task.WaitAsync(stop.Token);}
                 byte[] data=name=="manifest.json"||name=="manifest.sig"?await File.ReadAllBytesAsync(Path.Combine(source.Root,"releases/7",name),stop.Token):await File.ReadAllBytesAsync(Path.Combine(source.Payload,name),stop.Token);
                 if(BadSignature&&name=="manifest.sig")data=new byte[256];if(BadPayload&&name.EndsWith("sample.bundle",StringComparison.Ordinal))data=new byte[]{1,2,4};
@@ -95,6 +203,6 @@ public sealed class ArchiveFetchTests
             catch(Exception e)when(e is HttpListenerException or IOException or ObjectDisposedException or OperationCanceledException){}
             finally{context.Response.Close();}
         }
-        public void Dispose(){stop.Cancel();ReleasePayload.TrySetResult();listener.Stop();loop.GetAwaiter().GetResult();Task.WhenAll(requests).GetAwaiter().GetResult();listener.Close();stop.Dispose();}
+        public void Dispose(){stop.Cancel();ReleasePayload.TrySetResult();ReleaseSignature.TrySetResult();listener.Stop();loop.GetAwaiter().GetResult();Task.WhenAll(requests).GetAwaiter().GetResult();listener.Close();stop.Dispose();}
     }
 }

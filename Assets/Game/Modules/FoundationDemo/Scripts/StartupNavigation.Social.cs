@@ -18,6 +18,9 @@ namespace AstralOath.Client.FoundationDemo
     {
         private PlayerProfileSession profileSession;
         private ChannelChatSession chatSession;
+        private ChatNoticeHost chatNotices;
+        private AstralOath.Client.Arena.RoomNoticeFeed roomNotices;
+        private string noticeRoomId;
         private SocialPanel profilePanel, chatPanel, noticePanel;
         private SocialPanel informationPanel;
         private string loginPlayerId;
@@ -46,6 +49,10 @@ namespace AstralOath.Client.FoundationDemo
             socialBearer = bearer;
             profileSession = new PlayerProfileSession(new PlayerProfileApi(endpoint, bearer));
             chatSession = new ChannelChatSession(new ChannelChatApi(endpoint, bearer), token, () => loginPlayerId);
+            chatNotices = new ChatNoticeHost(views, assets, lifetime, () => chatPanel?.IsOpen == true || room.IsReadingPublicChat);
+            chatSession.MessageReceived += chatNotices.Receive;
+            lifetime.Add(() => chatSession.MessageReceived -= chatNotices.Receive);
+            lifetime.Add(() => roomNotices?.Dispose());
             room.ConfigurePublicChannel(OpenRoomChannelAsync, (badge, scope) => ChatEntry.BindUnread(badge, chatSession, scope));
             lifetime.Add(profileSession.Dispose);
             lifetime.Add(chatSession.Dispose);
@@ -64,6 +71,20 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         private Sprite Avatar(string id) => pages.Heroes.Loaded?.heroes?.FirstOrDefault(hero => hero.id == id)?.portrait;
+
+        private void StartRoomNotices(string id)
+        {
+            if(noticeRoomId==id)return;
+            roomNotices?.Dispose();roomNotices=null;noticeRoomId=id;
+            if(string.IsNullOrEmpty(id))return;
+            roomNotices=new AstralOath.Client.Arena.RoomNoticeFeed((after,wait,ct)=>api.ReadMessagesAsync(id,after,ct,wait),message=>
+            {
+                if(room.IsReadingRoomChat||chatSession.Preferences?.notifications?.generalChat==false)return;
+                chatNotices.Receive(new ChatMessage{id=message.id.ToString(),kind=message.kind,text=message.text,stickerId=message.stickerId,
+                    player=new ChatSender{id=message.player.id,displayName=message.player.displayName,avatarId=message.player.avatarId}});
+            },()=>loginPlayerId,token);
+            _=roomNotices.ObserveAsync();
+        }
 
         private void ApplyProfileHeader(PlayerProfileData data)
         {
@@ -119,6 +140,7 @@ namespace AstralOath.Client.FoundationDemo
         private async Task OpenChatAsync(CancellationToken owner)
         {
             if (chatPanel?.IsOpen == true) return;
+            chatNotices?.Clear();
             var panel = new SocialPanel(parent, 160, owner);
             chatPanel = panel;
             await panel.OpenAsync(async scope =>
@@ -214,6 +236,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 if (map.name != global::AstralOath.Client.Core.NodeLabel.Format("ChatEntry") || (pageHeaders && mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
                 var button = map.Require<GameButton>("button");
+                chatNotices?.Bind(map, scope);
                 ChatEntry.BindUnread(map.Require<BindingMap>("unreadBadge"), chatSession, scope);
                 bool opening = false;
                 async void Click()

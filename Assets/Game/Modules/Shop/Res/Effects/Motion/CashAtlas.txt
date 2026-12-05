@@ -1,0 +1,160 @@
+
+uieff_shop_iap_crystal_deco.sct
+size: 252,364
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flare_12
+  rotate: false
+  xy: 2, 16
+  size: 154, 129
+  orig: 154, 129
+  offset: 0, 0
+  index: -1
+screen_ray
+  rotate: true
+  xy: 2, 2
+  size: 12, 204
+  orig: 12, 204
+  offset: 0, 0
+  index: -1
+star
+  rotate: false
+  xy: 2, 217
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: -1
+text_highlight_01
+  rotate: true
+  xy: 2, 326
+  size: 34, 31
+  orig: 34, 31
+  offset: 0, 0
+  index: -1
+text_highlight_02
+  rotate: false
+  xy: 115, 325
+  size: 52, 35
+  orig: 52, 35
+  offset: 0, 0
+  index: -1
+text_highlight_03
+  rotate: false
+  xy: 176, 279
+  size: 70, 36
+  orig: 70, 36
+  offset: 0, 0
+  index: -1
+text_highlight_04
+  rotate: false
+  xy: 158, 87
+  size: 91, 52
+  orig: 91, 52
+  offset: 0, 0
+  index: -1
+text_highlight_05
+  rotate: false
+  xy: 158, 20
+  size: 91, 65
+  orig: 91, 65
+  offset: 0, 0
+  index: -1
+text_highlight_06
+  rotate: false
+  xy: 2, 147
+  size: 83, 68
+  orig: 83, 68
+  offset: 0, 0
+  index: -1
+text_highlight_07
+  rotate: false
+  xy: 87, 147
+  size: 69, 68
+  orig: 69, 68
+  offset: 0, 0
+  index: -1
+text_highlight_08
+  rotate: true
+  xy: 2, 245
+  size: 79, 68
+  orig: 79, 68
+  offset: 0, 0
+  index: -1
+text_highlight_09
+  rotate: false
+  xy: 158, 177
+  size: 83, 66
+  orig: 83, 66
+  offset: 0, 0
+  index: -1
+text_highlight_10
+  rotate: false
+  xy: 158, 141
+  size: 88, 34
+  orig: 88, 34
+  offset: 0, 0
+  index: -1
+text_highlight_11
+  rotate: true
+  xy: 142, 245
+  size: 78, 32
+  orig: 78, 32
+  offset: 0, 0
+  index: -1
+text_highlight_12
+  rotate: false
+  xy: 169, 325
+  size: 67, 33
+  orig: 67, 33
+  offset: 0, 0
+  index: -1
+text_highlight_13
+  rotate: false
+  xy: 35, 326
+  size: 78, 33
+  orig: 78, 33
+  offset: 0, 0
+  index: -1
+text_highlight_14
+  rotate: true
+  xy: 72, 245
+  size: 78, 33
+  orig: 78, 33
+  offset: 0, 0
+  index: -1
+text_highlight_15
+  rotate: true
+  xy: 107, 245
+  size: 78, 33
+  orig: 78, 33
+  offset: 0, 0
+  index: -1
+text_highlight_16
+  rotate: false
+  xy: 176, 245
+  size: 72, 32
+  orig: 72, 32
+  offset: 0, 0
+  index: -1
+text_highlight_17
+  rotate: false
+  xy: 81, 217
+  size: 64, 16
+  orig: 64, 16
+  offset: 0, 0
+  index: -1
+text_highlight_18
+  rotate: false
+  xy: 28, 217
+  size: 51, 17
+  orig: 51, 17
+  offset: 0, 0
+  index: -1
+text_highlight_19
+  rotate: false
+  xy: 208, 2
+  size: 40, 16
+  orig: 40, 16
+  offset: 0, 0
+  index: -1

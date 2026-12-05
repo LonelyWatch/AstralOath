@@ -14,21 +14,8 @@ internal sealed partial class TowerStore
 {
     private static async Task SpendFlag(MySqlConnection db, MySqlTransaction tx, string owner, CancellationToken ct)
     {
-        // Carry fractional hours below cap. The first spend from a full stock starts a fresh clock.
-        using var get = Sql(db,tx,owner,"SELECT flags,flag_clock,UTC_TIMESTAMP(6) FROM arena_tower_player WHERE "+Owner+" FOR UPDATE");
-        int flags;
-        DateTime clock,now;
-        await using (var row=await get.ExecuteReaderAsync(ct))
-        {
-            await row.ReadAsync(ct);
-            flags=row.GetInt32(0); clock=row.GetDateTime(1); now=row.GetDateTime(2);
-        }
-        int recovered=Math.Max(0,(int)(now-clock).TotalHours);
-        flags=Math.Min(5,flags+recovered);
-        if(flags<1) throw new EntryProblem(409,"tower_flags_empty");
-        using var update=Sql(db,tx,owner,"UPDATE arena_tower_player SET flags=@flags,flag_clock=@clock WHERE "+Owner,
-            ("@flags",flags-1),("@clock",flags==5 ? now : clock.AddHours(recovered)));
-        await update.ExecuteNonQueryAsync(ct);
+        // Bought flags stay above the natural cap; recovery resumes only below five.
+        await PlayerFlags.Change(db,tx,owner,-1,ct);
     }
 
     private static async Task EnsureTowerPlayer(MySqlConnection db, MySqlTransaction tx, string owner, CancellationToken ct)

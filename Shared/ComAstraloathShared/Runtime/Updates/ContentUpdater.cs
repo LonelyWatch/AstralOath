@@ -221,11 +221,24 @@ namespace AstralOath.Shared.Updates
                         quarantined = Directory.Exists(recovery)
                             ? SafePath(releases, VersionName(manifest.Version) + ".repair-" + Guid.NewGuid().ToString("N"))
                             : recovery;
-                        Directory.Move(target, quarantined);
+                        await ContentDirectoryRollback.MoveAsync(target, quarantined, token, () =>
+                        {
+                            RejectReparsePoint(store);
+                            SafePath(store, "releases");
+                            SafePath(releases, Path.GetFileName(target));
+                            SafePath(releases, Path.GetFileName(quarantined));
+                        }).ConfigureAwait(false);
                     }
                     try
                     {
-                        Directory.Move(staging, target);
+                        await ContentDirectoryRollback.MoveAsync(staging, target, token, () =>
+                        {
+                            RejectReparsePoint(store);
+                            SafePath(store, "staging");
+                            SafePath(Path.GetDirectoryName(staging), Path.GetFileName(staging));
+                            SafePath(store, "releases");
+                            SafePath(releases, Path.GetFileName(target));
+                        }).ConfigureAwait(false);
                         if (quarantined != null || Directory.Exists(recovery))
                             stagedRepair = staging;
                     }

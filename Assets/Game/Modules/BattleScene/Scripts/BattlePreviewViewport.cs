@@ -36,6 +36,7 @@ namespace AstralOath.Client.BattleScene
         private readonly List<(RectTransform Item, Vector2 Position)> topRight = new List<(RectTransform, Vector2)>();
         private Backdrop sky, ground;
         private SpriteRenderer onlineBackdrop;
+        private Rect? onlineBackdropFrame;
         private float onlineBackdropScale = 1f;
         private Vector2 railPosition, railScale, layoutScreen;
         internal float BaselineSize { get; private set; }
@@ -219,8 +220,16 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        internal void UseOnlineBackdrop(SpriteRenderer renderer)
+        internal void UseOnlineBackdrop(SpriteRenderer renderer, Rect? referenceFrame = null)
         {
+            if (referenceFrame.HasValue)
+            {
+                var frame = referenceFrame.Value;
+                if (!(frame.width > 0 && frame.height > 0 && frame.xMin >= 0 && frame.yMin >= 0 &&
+                    frame.xMax <= 1 && frame.yMax <= 1))
+                    throw new System.ArgumentOutOfRangeException(nameof(referenceFrame));
+            }
+            onlineBackdropFrame = referenceFrame;
             onlineBackdrop = renderer;
             UpdateBaseline(stageCamera.aspect);
             ResizeBackdrop();
@@ -291,6 +300,25 @@ namespace AstralOath.Client.BattleScene
             {
                 float frameHeight = designSize * OnlineBattleCameraScale * 2f;
                 var source = onlineBackdrop.sprite.bounds.size;
+                if (onlineBackdropFrame.HasValue)
+                {
+                    // Mock-only authored reference frame, with native-art overscan for entry and resize.
+                    // Existing Arena/Tower composition continues through its original branch below.
+                    var frame = onlineBackdropFrame.Value;
+                    float nativeScale = frameHeight / (source.y * frame.height);
+                    var offset = new Vector2((.5f - frame.center.x) * source.x,
+                        (.5f - frame.center.y) * source.y) * nativeScale;
+                    float entryHeight = BaselineSize * onlineBackdropScale;
+                    float entryY = onlineBackdropScale > 1f ? OnlineEntryCameraY : 0f;
+                    float visibleHalfWidth = source.x * nativeScale * .5f - Mathf.Abs(offset.x);
+                    float visibleHalfHeight = source.y * nativeScale * .5f - Mathf.Abs(offset.y);
+                    float fit = Mathf.Max(1f, entryHeight * stageCamera.aspect / visibleHalfWidth,
+                        (entryHeight + Mathf.Abs(entryY)) / visibleHalfHeight);
+                    onlineBackdrop.transform.localScale = Vector3.one * (nativeScale * fit);
+                    onlineBackdrop.transform.position = new Vector3(offset.x * fit, offset.y * fit,
+                        onlineBackdrop.transform.position.z);
+                    return;
+                }
                 // Register the curtains and floor to the 16:9 reference, then allow room for the wide entry view.
                 float centerY = (ArenaBackdropCenterY - .5f) * frameHeight;
                 float scaleX = frameHeight * ArenaBackdropHorizontalZoom / source.y;

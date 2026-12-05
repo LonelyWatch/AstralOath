@@ -1,5 +1,12 @@
 # Common UI
 
+## 2026-12-05 共用购买弹层与数量控件
+
+QuantitySelect供钱包、商品购买及强化嵌套，四按钮、整数Slider与计数文本只有一个显示/输入实现。PopupBackdrop/Rule/Title/Exchange组合原边框、分隔和淡变；大板拦截点击而不递归压暗，普通动作按钮保留按压，资源不足使用共用禁用态。现金仅配置同两枚按钮的皮肤，不复制业务弹板。
+
+EquipmentCardLayout的ItemProfile默认关闭，仅现金两实例改原方图/数量footer；旧默认布局正控保持。11个新稳定资源地址由CommerceCollect逐项追加，旧收集器和B05资源字段保全；Editor生产Yoo服务加载与生命周期已实际验证。Common序列化/API改变需在打包时核对AOT母包，当前未构建或分发新包。[源入口、GUID与实测](../../../Docs/Delivery/CommerceSpectate.md)
+
+
 ## 固定文字与响应按钮锚点续修
 
 2026-12-04 已采用响应按钮53个展开引用及文字/价格17个展开引用。已有按钮、Directory、Tower和Growth布局持有各自尺寸变化后的重排，默认Check/GreenCost文字保留实际父宽和左右边距，局部价格继续由原页面持有；没有新增控件容器或替换GUID。实际Common508个owner、4064状态及16968矩形最大角点差0.000732像素，Directory原生181行、筛选/密码与滚动验证通过。源预制与嵌套覆盖按逐字节范围审计后采用，内部结果在`.artifacts/anchor-review/Caption17Core4V4`；本轮不另写截图报告。

@@ -21,7 +21,8 @@ namespace AstralOath.Client.BattleScene.Editor
 
             var top = Group("Top Bar", rect);
             Picture(top, "Wave Plate", "game_wave_bg", 152, 692, 96, 53);
-            bindings.Add("wave", Text(top, "Wave", "1 / 3", 152, 698, 75, 25, 17));
+            bindings.Add("wave", Text(top, "Wave", "1 / 3", 152, 698, 75, 25, 17,
+                fontOverride: Asset<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/EpicSeven.asset")));
             Picture(top, "Help", "cm_hud_top_btn_help", 1008, 687, 50, 58);
             Button(top, bindings, "speed", "cm_hud_top_btn_speed", 1068, 687, 49, 55);
             Button(top, bindings, "auto", "cm_hud_top_btn_auto", 1127, 687, 59, 66);

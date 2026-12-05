@@ -9,6 +9,12 @@ using Microsoft.Extensions.Configuration;
 using MySqlConnector;
 using Xunit;
 
+[CollectionDefinition("ArenaEventHost", DisableParallelization = true)]
+public sealed class ArenaEventHost { }
+
+// This fixture asserts notifications from one host's in-memory event stream.
+// Another fixture's lease worker must not sweep its shared-database rooms first.
+[Collection("ArenaEventHost")]
 public sealed class ArenaChatWaitTests
 {
     private const string Arena = "/api/arena";

@@ -177,7 +177,7 @@ namespace AstralOath.Shared.Updates
             WriteDurable(temporary, Encoding.ASCII.GetBytes(VersionName(active) + "\n" + VersionName(previous)));
             token.ThrowIfCancellationRequested();
             if (File.Exists(pointer))
-                File.Replace(temporary, pointer, null);
+                StateFileReplace.Replace(temporary, pointer, token);
             else
                 File.Move(temporary, pointer);
         }

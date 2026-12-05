@@ -20,6 +20,7 @@ namespace AstralOath.Client.Arena
         private static readonly HashSet<int> ActiveStages = new HashSet<int>();
         private readonly RawImage output;
         private readonly bool miniature;
+        private readonly bool watching;
         private readonly Vector2? nativeEffectSize;
         private readonly Vector2? effectRightFade;
         private readonly bool blendCardLight, centralBanLight, turnGuide, prebanCell, formationLight;
@@ -65,10 +66,11 @@ namespace AstralOath.Client.Arena
 
         internal ArenaDraftPortrait(RawImage output, bool miniature = false, Vector2? nativeEffectSize = null,
             Vector2? effectRightFade = null, bool blendCardLight = false, bool centralBanLight = false,
-            bool turnGuide = false, bool prebanCell = false, bool formationLight = false)
+            bool turnGuide = false, bool prebanCell = false, bool formationLight = false, bool watching = false)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
             this.miniature = miniature;
+            this.watching = watching;
             if (nativeEffectSize.HasValue && (nativeEffectSize.Value.x <= 0 || nativeEffectSize.Value.y <= 0))
                 throw new ArgumentOutOfRangeException(nameof(nativeEffectSize));
             this.nativeEffectSize = nativeEffectSize;
@@ -498,6 +500,12 @@ namespace AstralOath.Client.Arena
                 float pixelsPerUnit = MiniaturePixelsPerUnit(framingBounds);
                 camera.orthographicSize = 120f / pixelsPerUnit;
                 camera.transform.localPosition = new Vector3(0, 70f / pixelsPerUnit, -10);
+            }
+            else if (watching)
+            {
+                // pvplive_ready_watching: portrait=(640,-457), scale1.3, height720.
+                camera.orthographicSize = 720f / (130f * 2f);
+                camera.transform.localPosition = new Vector3(0, (360f + 457f) / 130f, -10);
             }
             else
             {

@@ -212,6 +212,7 @@ namespace AstralOath.Editor
             ApplyDraftStaticAnchors(outer.gameObject);
             DraftNativeAuthor.ConfigureNew(outer.GetComponent<BindingMap>());
             CoreButtonAuthor.ConfigureDraft(outer.GetComponent<BindingMap>());
+            DraftWatchAuthor.ConfigureNew(outer.GetComponent<BindingMap>());
             return outer.gameObject;
         }
 

@@ -240,6 +240,7 @@ namespace AstralOath.Editor
             EnhanceMatAuthor.ConfigurePageNew(root.GetComponent<BindingMap>());
             FixedButtonAuthor.ConfigureEnhancement(root.GetComponent<BindingMap>());
             ResponsiveAuthor.ConfigureEnhancement(root.GetComponent<BindingMap>());
+            EnhanceQuantity.Configure(root.GetComponent<BindingMap>());
             Save(root.gameObject, EquipmentEnhancementPath);
             UIViewRegistry.ValidatePrefab<EquipmentEnhancement>(Load<GameObject>(EquipmentEnhancementPath));
         }

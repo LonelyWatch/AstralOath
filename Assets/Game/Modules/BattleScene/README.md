@@ -1,5 +1,16 @@
 # BattleScene
 
+## 2026-12-05 观战、狂热与模拟战结果
+
+观战进入既有BattleScene，继续使用八角色、权威事件、玩家栏和资源作用域；没有回合操作或结算写入。结束时隐藏战斗操作HUD，保留双方玩家栏和角色；退出/确认释放场景并恢复被暂停的主页。模拟战胜利复用原生徽章；WinnerLayer只将原赢家渐变与身份排在徽章上方，确认按钮留在原GraphicRaycaster。原素材本来存在的细金线保留，未删槽或改播放寿命。
+
+Frenzy从服务端冻结规则/快照显示阶段、时钟和说明，界面动画不结算伤害或奖励。GardenDuel是原atlas的静态参考相位，Mock显式取景profile等比适配；七入口选择和四比例实际4/4通过，原Castle分支保持。Rect作者采用Unity serializedVersion:2格式，并验证导入后实际字段；正式源入口见Tools/BattleScene。前景、idle和部分CFX还没有完整还原，不能称完整动态原场景。
+
+生产YooAssetService在EditorSimulate加载11新地址、取消、释放与重新初始化实际通过；八角色场景/赢家层/退出联合7/7。它不等于Player下载或签名包验收。分项截图、失败根因与当前缺口见[本轮验收](../../../../Docs/Delivery/CommerceSpectate.md)。
+
+狂热当前验收以FinalPinned八图与Inputs为准（prefab c14d21e3…、7文件/12精灵与Main无差异）；12组stage0/3/7×四比例完整字形/不相交是当前源鲜绿回归，此次产品未为制造修复而改动。旧FrenzyFinal重叠图缺输入指纹，仅作历史中间候选，不能标当前Final。
+
+
 ## 在线HUD布局锚点续修
 
 2026-12-04 在线双方栏、对方灵魂原点和登场标题共22个运行时节点使用标准点锚，原实际父宽、偏移和填充语义由既有Tick/尺寸缓存保持。真实显示构造的30帧660行前后最大角点差0.000244像素，精确视觉字段及合法动态Fill均保持，2/2通过。当前SourceKeys新增463项，原映射和实际HUD输入已逐项证明不变后重新实际通过，内部结果在`.artifacts/battle-hud-anchor/Product/ActualAuditSourceV3.json`；这是纯显示构造验证，不含战斗、HTTP、音画或包验收。

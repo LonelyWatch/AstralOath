@@ -15,6 +15,7 @@ namespace AstralOath.Client.Home
             foreach (var key in new[] { "back", "submit", "clear", "auto", "quantityConfirm", "quantityCancel", "quantityMin", "quantityMax", "quantityMinus", "quantityPlus", "powderOnly", "auto3", "auto6", "auto9", "auto12", "auto15" })
                 Bindings.Require<GameButton>(key);
             Bindings.Require<Slider>("quantitySlider");
+            Bindings.Require<BindingMap>("quantity");
             Bindings.Require<GameObject>("quantityPopup"); Bindings.Require<GameObject>("autoPopup");
             Bindings.Require<BindingMap>("card"); Bindings.Require<BindingMap>("thumbnail");
             for (int i = 0; i < 4; i++) Bindings.Require<BindingMap>("row" + i);

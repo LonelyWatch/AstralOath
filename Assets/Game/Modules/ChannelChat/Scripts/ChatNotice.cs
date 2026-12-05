@@ -1,0 +1,17 @@
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using UnityEngine;
+
+namespace AstralOath.Client.ChannelChat
+{
+    public sealed class ChatNotice:UIBaseView
+    {
+        public override string PrefabPath=>"chat/notice";
+        public CanvasGroup Group=>Bindings.Require<CanvasGroup>("group");
+        public RectTransform Surface=>Bindings.Require<RectTransform>("surface");
+        public RectTransform Arrow=>Bindings.Require<RectTransform>("arrow");
+        public GameText Sender=>Bindings.Require<GameText>("sender");
+        public GameText Body=>Bindings.Require<GameText>("body");
+        public override void Validate(){_=Group;_=Surface;_=Arrow;_=Sender;_=Body;}
+    }
+}

@@ -1,0 +1,6 @@
+[
+  {"id":"flags.friendship","name":"5面竞技场旗帜","material":"flags","quantity":5,"price":100,"currency":"friendship","period":"day","limit":1,"description":"唯有拥有这面旗帜的人方可在竞技场战斗。","icon":"token_pvpkey","payment":"exchange"},
+  {"id":"flags.skystones","name":"5面竞技场旗帜","material":"flags","quantity":5,"price":30,"currency":"skystones","period":"none","limit":0,"description":"唯有拥有这面旗帜的人方可在竞技场战斗。","icon":"token_pvpkey","payment":"exchange"},
+  {"id":"energy.leaf","name":"80点行动力","material":"energy","quantity":80,"price":1,"currency":"leaf","period":"none","limit":0,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"},
+  {"id":"energy.skystones","name":"60点行动力","material":"energy","quantity":60,"price":30,"currency":"skystones","period":"none","limit":0,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"}
+]

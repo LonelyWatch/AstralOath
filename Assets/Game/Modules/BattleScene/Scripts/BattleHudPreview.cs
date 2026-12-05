@@ -318,14 +318,21 @@ namespace AstralOath.Client.BattleScene
             online = session;
             onlineCopy = BattleOnlineTransitionAssets.Copy.Load(assets.zhHans);
             var viewport = GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>();
-            viewport.UseOnlineBackdrop(InstallOnlineBackdrop(assets.arenaBackdrop));
+            bool useMockBackdrop = session.PresentationMode == OnlineBattleMode.MockArena && assets.mockBackdrop;
+            var backdrop = useMockBackdrop ? assets.mockBackdrop : assets.arenaBackdrop;
+            Rect? referenceFrame = useMockBackdrop && assets.mockBackdropFrame.width > 0 && assets.mockBackdropFrame.height > 0
+                ? assets.mockBackdropFrame : (Rect?)null;
+            viewport.UseOnlineBackdrop(InstallOnlineBackdrop(backdrop), referenceFrame);
             viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
             entryHud = hud.gameObject.AddComponent<CanvasGroup>();
             entryHud.alpha = 0f;
             entryHud.blocksRaycasts = false;
             double layoutReady = Time.realtimeSinceStartupAsDouble;
             var timings = InstallBattle(catalog, allies.Actors, enemies.Actors, allies.Heroes, enemies.Heroes, null, assets);
-            if (session.Mode == OnlineBattleMode.ArtifactTrial) binder.ShowOnlineReturn();
+            if (session.IsSpectator)
+                binder.ShowOnlineReturn(assets.hudSprites.Single(sprite => SourceAssetKey.Of(sprite) == "cm_hud_top_btn_esc"),
+                    assets.hudSprites.Single(sprite => SourceAssetKey.Of(sprite) == "cm_hud_top_btn_esc_p"));
+            else if (session.Mode == OnlineBattleMode.ArtifactTrial) binder.ShowOnlineReturn();
             double battleReady = Time.realtimeSinceStartupAsDouble;
             arrival = new BattleOnlineArrival(units, viewport, allies.Actors, enemies.Actors, assets);
             arrival.Prepare();

@@ -12,10 +12,12 @@ namespace AstralOath.Client.Common
         [SerializeField] private RectTransform artwork, icon, set, level, wearer, badge, outline, footer;
         [SerializeField] private bool squareArtwork, stackOutline;
         [SerializeField] private RectTransform penguin;
+        [SerializeField] private bool itemProfile;
         private bool applying;
 
         public bool SquareArtwork => squareArtwork;
         public bool StackOutline => stackOutline;
+        public bool ItemProfile => itemProfile;
 
         public void Configure(BindingMap map, bool square, bool stack)
         {
@@ -34,6 +36,7 @@ namespace AstralOath.Client.Common
         public void SetPenguin(RectTransform value) { if(value&&value.parent!=artwork)throw new System.InvalidOperationException("Round avatar must belong to this actual artwork.");penguin=value;ApplyLayout(); }
         public void SetSquareArtwork(bool value) { squareArtwork = value; ApplyLayout(); }
         public void SetStackOutline(bool value) { stackOutline = value; ApplyLayout(); }
+        public void SetItemProfile(bool value) { itemProfile = value; ApplyLayout(); }
         public void SetLayoutHorizontal() => ApplyLayout();
         public void SetLayoutVertical() => ApplyLayout();
         protected override void OnEnable() { base.OnEnable(); ApplyLayout(); }
@@ -52,6 +55,18 @@ namespace AstralOath.Client.Common
             applying = true;
             try
             {
+                if (itemProfile)
+                {
+                    // Original inventory_card:100x129 shell centered at(57,71.5),96px grade at(55,88),
+                    // and quantity at(55,30). This explicit instance profile leaves all equipment defaults intact.
+                    var unit = new Vector2(size.x / 100f, size.y / 129f);
+                    var itemSize = Vector2.Scale(unit, new Vector2(96,96));
+                    Point(artwork,Vector2.one * .5f,itemSize,Vector2.Scale(unit,new Vector2(-2,16.5f)));
+                    Fill(icon,itemSize * (6f / 96f),-itemSize * (6f / 96f));
+                    Point(footer,Vector2.one * .5f,Vector2.Scale(unit,new Vector2(66 * .6f,50 * .6f)),
+                        Vector2.Scale(unit,new Vector2(-2,-41.5f)));
+                    return;
+                }
                 Vector2 artSize = squareArtwork ? size : new Vector2(size.x,size.y * (86f / 111f));
                 if (squareArtwork) Fill(artwork,Vector2.zero,Vector2.zero);
                 else

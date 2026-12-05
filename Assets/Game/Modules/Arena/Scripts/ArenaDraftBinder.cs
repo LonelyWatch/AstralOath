@@ -34,6 +34,7 @@ namespace AstralOath.Client.Arena
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
         private readonly Sprite[] scoreDigits;
         private readonly ArenaDraftArt artwork;
+        private readonly bool observing;
         private readonly RectTransform gridViewport, recentGrid;
         private readonly GridLayoutGroup prebanLayout, recentLayout;
         private readonly GameText timerText, preTimerText;
@@ -67,6 +68,10 @@ namespace AstralOath.Client.Arena
 
         public ArenaDraftBinder(ArenaDraft view, ArenaApi api, ILocaleService locale, ArenaDraftArt artwork,
             WindowCoordinator windows, IAssetService assets, ISceneAssetService scenes, Func<Task> returnToRoom)
+            : this(view, api, locale, artwork, windows, assets, scenes, returnToRoom, false) { }
+
+        private ArenaDraftBinder(ArenaDraft view, ArenaApi api, ILocaleService locale, ArenaDraftArt artwork,
+            WindowCoordinator windows, IAssetService assets, ISceneAssetService scenes, Func<Task> returnToRoom, bool observing)
         {
             this.view = view;
             this.api = api;
@@ -74,6 +79,7 @@ namespace AstralOath.Client.Arena
             this.assets = assets;
             this.scenes = scenes;
             this.returnToRoom = returnToRoom;
+            this.observing = observing;
             rosterFilter = new ArenaDraftRosterFilter(view, locale, windows, ApplySearch);
             prebanFilter = new ArenaDraftRosterFilter(view, locale, windows, ApplySearch, preban: true);
             rosterScroll = view.Scroll("roster");
@@ -90,7 +96,7 @@ namespace AstralOath.Client.Arena
             preDigits = Clock("preTimer");
 
             Image[] Clock(string key) => new[] { view.Picture(key + "Tens"), view.Picture(key + "Units"), view.Picture(key + "Single") };
-            feature = new ArenaDraftPortrait(view.Surface("featured"));
+            feature = new ArenaDraftPortrait(view.Surface("featured"), watching: observing);
             ArenaDraftPortrait Guide(string key)
             {
                 var output = view.Surface(key);
@@ -138,6 +144,7 @@ namespace AstralOath.Client.Arena
 
         public Task OpenAsync(ArenaDraftState initial, BindingScope owner)
         {
+            if (observing) throw new InvalidOperationException("An observer cannot open the participant control path.");
             scope = owner;
             draft = null;
             candidate = featured = featuredBan = loadedBattle = null;
@@ -192,10 +199,133 @@ namespace AstralOath.Client.Arena
             return Task.CompletedTask;
         }
 
+        public static Task OpenSpectatorAsync(ArenaDraft view, ArenaDraftArt artwork, ILocaleService locale,
+            SpectatorSession session, BindingScope owner, Func<Task> returnToRoom,
+            Func<SpectatorSession, BattleOnlinePlayers, CancellationToken, Task> launch)
+        {
+            owner.Token.ThrowIfCancellationRequested();
+            var windows = new WindowCoordinator(owner.Token);
+            owner.Add(windows.Dispose);
+            var display = new ArenaDraftBinder(view, null, locale, artwork, windows, null, null, returnToRoom, observing: true);
+            var observer = new SpectatorBinder(view, display, locale, session, returnToRoom, launch);
+            owner.Add(observer.Dispose);
+            return observer.OpenAsync(owner);
+        }
+
+        internal void OpenObservation(BindingScope owner)
+        {
+            if (!observing || scope != null) throw new InvalidOperationException("Observer display has one owner.");
+            scope = owner;
+            owner.Add(Close);
+            owner.Add(view.UseWatchLayout().Dispose);
+            view.Show();
+            view.FitLayout();
+            // The same cards remain visible. Disabled Selectables must not apply the
+            // participant's recursive disabled tint, nor retain selection handlers.
+            foreach (var button in view.Root.GetComponentsInChildren<GameButton>(true))
+                if (button != view.Button("watchExit"))
+                {
+                    bool enabled = button.enabled, interactable = button.interactable;
+                    var navigation = button.navigation;
+                    button.enabled = false; button.interactable = false;
+                    button.navigation = new Navigation { mode = Navigation.Mode.None };
+                    owner.Add(() => { if (button) { button.interactable = interactable; button.navigation = navigation; button.enabled = enabled; } });
+                }
+            _ = AnimateAsync(owner.Token);
+        }
+
+        internal void Observe(SpectatorState next)
+        {
+            if (!observing || scope == null) throw new InvalidOperationException("Observer display is not open.");
+            if (next.Draft == null) return;
+            var incoming = next.Draft.ToObject<ArenaDraftState>();
+            if (incoming.mySide != "spectator") throw new InvalidOperationException("A public display cannot assume a match seat.");
+            if (draft != null && (incoming.id != draft.id || incoming.version < draft.version)) return;
+            var prior = draft;
+            draft = incoming;
+            deadline = DateTimeOffset.TryParse(draft.deadlineAt, CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind, out var end) ? end : default;
+            bool initial = prior == null;
+            int oldHost = Count(prior?.host?.picks), oldGuest = Count(prior?.guest?.picks);
+            bool hostPicked = !initial && Count(draft.host.picks) > oldHost;
+            bool guestPicked = !initial && Count(draft.guest.picks) > oldGuest;
+            if (hostPicked || guestPicked)
+                featured = (hostPicked && (!guestPicked || draft.activeSide != "host") ? draft.host.picks : draft.guest.picks).Last();
+            SyncChips(revealedOwn, "revealedOwn", draft.host.prebans ?? Empty);
+            SyncChips(revealedEnemy, "revealedEnemy", draft.guest.prebans ?? Empty);
+            RenderObservation();
+            // Initial history is silent. All new public feedback uses the original
+            // participant presenters and native effect assets, without preban flips.
+            if (hostPicked) PlayPicks(true, oldHost, Count(draft.host.picks));
+            if (guestPicked) PlayPicks(false, oldGuest, Count(draft.guest.picks));
+            if (hostPicked || guestPicked) feature.PlaySelectionFeedback();
+            bool hostBan = !initial && draft.host.ban != null && draft.host.ban != prior.host.ban;
+            bool guestBan = !initial && draft.guest.ban != null && draft.guest.ban != prior.guest.ban;
+            if (hostBan || guestBan)
+            {
+                PlayEffect(banFeedback, artwork.FinalBan, "intro", .10f, 7f);
+                if (guestBan) PlayBanCard(left, blueFeedback, draft.guest.ban);
+                if (hostBan) PlayBanCard(right, redFeedback, draft.host.ban);
+            }
+        }
+
+        internal BattleOnlinePlayers ObserverPlayers(SpectatorState state) => new BattleOnlinePlayers(
+            state.Host.DisplayName, state.Guest.DisplayName, state.Host.AvatarId, state.Guest.AvatarId,
+            GetArt(state.Host.AvatarId)?.Face, GetArt(state.Guest.AvatarId)?.Face);
+
+        internal void BeginObservedBattle()
+        {
+            if (!observing) throw new InvalidOperationException("Only an observer can transfer this display.");
+            launching = true;
+            feature.Clear(); blueGuide.Clear(); redGuide.Clear(); banFeedback.Clear();
+            foreach (var effect in blueFeedback) effect.Clear();
+            foreach (var effect in redFeedback) effect.Clear();
+        }
+
+        private void RenderObservation()
+        {
+            foreach (string key in new[] { "preban", "formation", "reveal", "row", "gridCell", "chip", "rosterFilters" })
+                view.Node(key).SetActive(false);
+            view.Scroll("roster").transform.parent.gameObject.SetActive(false);
+            view.Button("action").gameObject.SetActive(false);
+            view.Node("preHeader").SetActive(revealedOwn.Count + revealedEnemy.Count > 0);
+            ArenaArt.SetText(view.Label("host"), draft.host.player.displayName);
+            ArenaArt.SetText(view.Label("guest"), draft.guest.player.displayName);
+            SetAvatar(view.Avatar("host"), draft.host.player);
+            SetAvatar(view.Avatar("guest"), draft.guest.player);
+            view.Node("hostPing").SetActive(false);
+            view.Node("guestPing").SetActive(false);
+            view.Label("title").text = L("arena.spectate." + (draft.phase == "battle" ? "formation" : draft.phase));
+            view.Label("title").color = Color.white;
+            bool picking = draft.phase == "pick", banning = draft.phase == "ban";
+            view.Picture("blue").enabled = !picking || draft.activeSide == "host";
+            view.Picture("red").enabled = !picking || draft.activeSide == "guest";
+            blueGuide.Show(picking && draft.activeSide == "host" ? artwork.BlueGuide.MakeSource() : null, animation: "intro");
+            redGuide.Show(picking && draft.activeSide == "guest" ? artwork.RedGuide.MakeSource() : null, animation: "intro");
+            view.Picture("banMark").enabled = banning && !banFeedback.IsVisible;
+            view.Picture("banGlow").enabled = banning;
+            RenderTeam(left, draft.host, draft.guest, picking && draft.activeSide == "host", false, banning, readOnly: true);
+            RenderTeam(right, draft.guest, draft.host, picking && draft.activeSide == "guest", true, banning, readOnly: true);
+            string id = draft.previewHeroId ?? featured ?? draft.host.picks?.LastOrDefault() ?? draft.guest.picks?.LastOrDefault();
+            SetFeatured(id, false);
+            view.Label("hint").text = GetArt(id)?.Name ?? "";
+            view.Label("hint").color = draft.activeSide == "host" ? (Color)new Color32(68, 148, 255, 255) : new Color32(254, 30, 30, 255);
+            UpdateTimer();
+        }
+
         private void Tick(float seconds)
         {
             if (scope == null || launching || !view.Root) return;
             view.FitLayout();
+            if (observing)
+            {
+                UpdateTimer();
+                feature.Tick(seconds); blueGuide.Tick(seconds); redGuide.Tick(seconds);
+                foreach (var effect in blueFeedback) effect.Tick(seconds);
+                foreach (var effect in redFeedback) effect.Tick(seconds);
+                banFeedback.Tick(seconds);
+                return;
+            }
             if (prebanReveal.Tick(seconds))
             {
                 Render();
@@ -551,7 +681,7 @@ namespace AstralOath.Client.Arena
             ArenaArt.SetAvatar(avatar, player, false);
         }
 
-        private void RenderTeam(Choice[] team, ArenaDraftSeat seat, ArenaDraftSeat opponent, bool active, bool enemy, bool ban)
+        private void RenderTeam(Choice[] team, ArenaDraftSeat seat, ArenaDraftSeat opponent, bool active, bool enemy, bool ban, bool readOnly = false)
         {
             int taken = Count(seat.picks);
             for (int index = 0; index < team.Length; index++)
@@ -559,7 +689,7 @@ namespace AstralOath.Client.Arena
                 string id = index < taken ? seat.picks[index] : null;
                 var item = team[index];
                 string preview = active && index == taken && draft.picksRemainingInWindow > 0
-                    ? enemy ? draft.previewHeroId : candidate
+                    ? readOnly || enemy ? draft.previewHeroId : candidate
                     : null;
                 var hero = GetArt(id ?? preview);
                 bool provisional = id == null && hero != null;
@@ -567,8 +697,8 @@ namespace AstralOath.Client.Arena
                 item.SetProvisional(provisional);
                 bool protect = id != null && id == seat.protectedHeroId;
                 bool isBanned = id != null && !ban && (draft.phase is "formation" or "battle") && id == opponent.ban;
-                bool highlightedBan = ban && enemy && id != null && id == (candidate ?? draft.Own.ban);
-                item.Button.interactable = id != null && (!ban || (enemy && CanSelect(id) && !sending));
+                bool highlightedBan = !readOnly && ban && enemy && id != null && id == (candidate ?? draft.Own.ban);
+                item.Button.interactable = !readOnly && id != null && (!ban || (enemy && CanSelect(id) && !sending));
                 item.Pending.enabled = active && index >= taken && index < taken + draft.picksRemainingInWindow;
                 item.Selection.enabled = false;
                 bool showSlotProtection = draft.banProtection && index == 2 && hero == null;
@@ -631,6 +761,7 @@ namespace AstralOath.Client.Arena
 
         private void Select(string id, Choice clicked = null)
         {
+            if (observing) return;
             if (!CanSelect(id) || sending || (draft.phase == "pick" && !draft.OwnTurn)) return;
             if (draft.phase == "preban")
             {
@@ -681,6 +812,7 @@ namespace AstralOath.Client.Arena
 
         private void Swap(int index)
         {
+            if (observing) return;
             if (sending || draft.Own.submitted || index >= formation.Length) return;
             if (swapIndex < 0) swapIndex = index;
             else
@@ -693,6 +825,7 @@ namespace AstralOath.Client.Arena
 
         private async Task SubmitAsync()
         {
+            if (observing) return;
             if (sending || launching || prebanReveal.IsPlaying || draft.Own.submitted || (draft.phase == "formation" && banIntroPlaying)) return;
             string phase = draft.phase;
             var ids = phase switch
@@ -855,6 +988,7 @@ namespace AstralOath.Client.Arena
 
         private void PublishPreview(string heroId)
         {
+            if (observing) return;
             if (!CanPreviewRoster || scope.Token.IsCancellationRequested) return;
             previewSequence = Math.Max(previewSequence, draft.previewSequence) + 1;
             var request = new ArenaDraftPreview
@@ -893,7 +1027,8 @@ namespace AstralOath.Client.Arena
                 prebanArt: template == "gridCell" ? artwork : null);
             card.Set(id, GetArt(id), asCard: rosterCard, tags: template != "chip");
             UnityAction select = () => Select(card.Id, card);
-            card.Button.onClick.AddListener(select);
+            if (!observing) card.Button.onClick.AddListener(select);
+            else { card.Button.enabled = false; card.Button.interactable = false; }
             list.Add(card);
             row.SetActive(true);
         }

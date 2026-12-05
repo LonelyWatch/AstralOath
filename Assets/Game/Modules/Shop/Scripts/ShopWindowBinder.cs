@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Shop
 {
-    public sealed class ShopWindowBinder
+    public sealed partial class ShopWindowBinder
     {
         readonly ShopWindow view;
         readonly ILocaleService locale;
@@ -30,6 +30,12 @@ namespace AstralOath.Client.Shop
         {
             view.Get<GameText>("gold").text=gold?.ToString("N0")??"—";
             view.Get<GameText>("crystals").text=crystals?.ToString("N0")??"—";
+            if(commerceRead!=null)
+            {
+                view.Get<BindingMap>("currency.gold").Require<GameText>("value").text=gold?.ToString("N0")??"—";
+                view.Get<BindingMap>("currency.skystones").Require<GameText>("value").text=crystals?.ToString("N0")??"—";
+                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)view.Root.transform);
+            }
         }
 
         public ShopWindowBinder(ShopWindow view, ILocaleService locale, WindowCoordinator windows, ShopExchangeRequests requests,
@@ -48,13 +54,17 @@ namespace AstralOath.Client.Shop
             view.Get<GameButton>("back").BindBack(scope, () => closeModal?.Invoke() ?? (windows.TryCloseOverlay() ? Task.CompletedTask : back()));
             foreach(string key in new[]{"refresh","featured1","featured2","packages","charge","store","skin","events",
                 "glory","trials","constellation","bell","bag","more","goldShop","crystalsShop"})
-                view.Get<GameButton>(key).Bind(scope,ct=>Navigate(key,ct));
+                view.Get<GameButton>(key).Bind(scope,ct=>NavigateCommerce(key,ct));
+            BindCommerce(scope);
+            await OpenMotionAsync(scope);
             var status=view.Get<GameText>("status");
             status.text=locale.Resolve("arena.loading");
             try
             {
-                var result=await read(scope.Token);
+                int generation=++catalogRead;
+                var result=await ReadPage(scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
+                if(generation!=catalogRead)return;
                 status.text="";
                 Render(result);
                 view.Get<ScrollRect>("list").horizontalNormalizedPosition=0;
@@ -70,16 +80,22 @@ namespace AstralOath.Client.Shop
             rows=new BindingScope(page.Token);
             var list=view.Get<ScrollRect>("list");
             var template=view.Get<BindingMap>("item");
+            firstListAdornment=null;
             foreach(var offer in state.offers)
             {
                 var instance=UnityEngine.Object.Instantiate(template,list.content,false);
                 rows.Add(() => { if(instance){instance.gameObject.SetActive(false); UnityEngine.Object.Destroy(instance.gameObject);} });
                 var item=new ShopItem(instance);
+                if(commerceRead!=null&&offer.payment=="cash"&&!firstListAdornment)
+                    firstListAdornment=(RectTransform)item.Get<GameObject>("cashBonus").transform;
                 int discount=ReferenceDiscount(offer.id);
                 var badge=discount>0?view.Get<Image>("sale."+discount).sprite:null;
                 new ShopItemBinder(item).Open(rows,offer,view.Get<Image>("art."+offer.id).sprite,badge,locale,
-                    ct => offer.period=="directory" ? OpenDirectory(offer) : Confirm(offer));
+                    ct => offer.period=="directory" ? OpenDirectory(offer) : Confirm(offer),
+                    commerceRead!=null ? CurrencyArt(offer.currency) : null,
+                    commerceRead!=null ? origin=>Inspect(offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null);
             }
+            if(commerceRead!=null) PaintCommerce();
         }
 
         // Archival badges observed at 2:13 and 2:16. They do not price a transaction.
@@ -141,6 +157,7 @@ namespace AstralOath.Client.Shop
 
         Task Confirm(ShopOfferDto offer)
         {
+            if(commerceSubmit!=null)return ConfirmCommerce(offer);
             windows.ShowOverlay(Confirmation,scope =>
             {
                 var controls=view.Get<BindingMap>("confirmation");

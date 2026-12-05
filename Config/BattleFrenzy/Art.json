@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "sourcePack": "pack-15-r4262",
+  "sourceDirectory": "D:/sevenepic/原始资源/img",
+  "nativeLayoutSha256": "de20abb3a1c2ec697962475fbdddb4e8846ce15b26635c2798dc9cd8aa6bd98c",
+  "rows": [
+    {
+      "name": "FrenzyFlame",
+      "source": "cm_icon_battle_frenzy.png",
+      "bytes": 1595,
+      "sha256": "47db7c64b8bfa93adca40e3eb2ee60c80eae1409f616e814d47a4b3a294d8099",
+      "size": [
+        45,
+        35
+      ]
+    },
+    {
+      "name": "FrenzyShade",
+      "source": "cm_icon_battle_frenzy_p.png",
+      "bytes": 4393,
+      "sha256": "9f2fc197d169ea6eda76253d5dc037557730a409551b0ff41e62f226b6844198",
+      "size": [
+        56,
+        48
+      ]
+    },
+    {
+      "name": "FrenzyMark",
+      "source": "icon_menu_battle_frenzy.png",
+      "bytes": 1371,
+      "sha256": "2ac0d9f20adb5f89953a66b00f04b3227f43eefa5a6e98f678da26abfc24636d",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "name": "FrenzyClock",
+      "source": "cm_icon_etctime_b.png",
+      "bytes": 860,
+      "sha256": "18498283d251aca5e2aaf3af40c50b90dfd4a07be136c99c44cf46e3343e67b8",
+      "size": [
+        28,
+        32
+      ]
+    },
+    {
+      "name": "FrenzyUp",
+      "source": "icon_menu_hero_strong.png",
+      "bytes": 1658,
+      "sha256": "48848f0e2cdde4f48c04ed19c6b6d39b220e74f57d2d7e5ca02fa240ff97836b",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "name": "FrenzyDown",
+      "source": "icon_menu_hero_weak.png",
+      "bytes": 1600,
+      "sha256": "f88e616a1bc68dedb35a9ea01b4cce2090d49640acaeebbf7dd2d420d32456be",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "name": "FrenzyArrow",
+      "source": "cm_icon_etcarrow2.png",
+      "bytes": 326,
+      "sha256": "281ca6a7645e0bd58f81124d295a95dd4a28b5a578c4775679ebff8c0bc24bf2",
+      "size": [
+        15,
+        24
+      ]
+    },
+    {
+      "name": "FrenzyFrame",
+      "source": "_box_black_white.png",
+      "bytes": 4236,
+      "sha256": "31af3c642dc2d6a665bc016e31ea33cf2d5f3006b63cf8b388c78818bb0e81b1",
+      "size": [
+        116,
+        116
+      ]
+    },
+    {
+      "name": "FrenzyPlate",
+      "source": "_btn_small_black.png",
+      "bytes": 654,
+      "sha256": "5d2458be3abf2d92a1f75d77b58d741d69c62571052ae80c4524c7ed0969a966",
+      "size": [
+        36,
+        34
+      ]
+    },
+    {
+      "name": "FrenzyPress",
+      "source": "_btn_small_black_p.png",
+      "bytes": 862,
+      "sha256": "a890885cd4d3c14f36114f4877771d47618eb31164ef388aaa298b03008f4df7",
+      "size": [
+        36,
+        34
+      ]
+    },
+    {
+      "name": "FrenzyTitleRule",
+      "source": "_bar_23.png",
+      "bytes": 291,
+      "sha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
+      "size": [
+        74,
+        12
+      ]
+    },
+    {
+      "name": "FrenzyFooterRule",
+      "source": "z_tile_bar.png",
+      "bytes": 129,
+      "sha256": "71bc4f474863e96eb4d15ecc0d4079e8af5931ff4eebca620a8d85112e20517b",
+      "size": [
+        64,
+        4
+      ]
+    }
+  ]
+}

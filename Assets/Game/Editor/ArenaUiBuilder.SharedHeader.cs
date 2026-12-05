@@ -67,6 +67,7 @@ namespace AstralOath.Editor
             amount.enableWordWrapping = false;
             amount.overflowMode = TextOverflowModes.Overflow;
             Bind(token, ("icon", icon), ("value", amount), ("plus", plus.gameObject));
+            HeaderBuyBuilder.Configure(token.gameObject);
             Save(token.gameObject, HeaderTokenPrefab);
         }
 

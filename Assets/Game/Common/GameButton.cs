@@ -28,6 +28,9 @@ namespace AstralOath.Client.Common
         private bool feedbackPressed;
         private List<(Graphic graphic, Color tint)> pressedGraphics;
         private static readonly Color PressTint = new Color(.7f, .7f, .7f, 1f);
+        private List<(Graphic graphic, Color tint)> disabledGraphics;
+        private bool feedbackDisabled;
+        private static readonly Color DisabledTint = new Color(.5f, .5f, .5f, 1f);
         private BindingScope current;
         private bool retainBindingWhileHidden;
         private bool dispatching;
@@ -66,18 +69,81 @@ namespace AstralOath.Client.Common
 
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
+            SetDisabledFeedback(false);
+            SetPressFeedback(false);
             bool pressed = state == SelectionState.Pressed;
+            // A parent CanvasGroup may gate input during a fade without changing business availability.
+            var visualState = state == SelectionState.Disabled && interactable ? SelectionState.Normal : state;
+            float alpha = targetGraphic ? targetGraphic.canvasRenderer.GetColor().a : 1f;
             base.DoStateTransition(pressed && KeepBrightnessOnPress && transition == Transition.ColorTint
-                ? SelectionState.Normal : state, instant);
+                ? SelectionState.Normal : visualState, instant);
+            if (!interactable && IsActive() && transition == Transition.ColorTint && targetGraphic)
+            {
+                var tint = colors.disabledColor * colors.colorMultiplier;
+                tint.a = alpha;
+                targetGraphic.CrossFadeColor(tint, instant ? 0f : colors.fadeDuration, true, true);
+            }
             if (pressed && !KeepBrightnessOnPress && transition == Transition.ColorTint && targetGraphic)
                 targetGraphic.CrossFadeColor(colors.pressedColor * colors.colorMultiplier * PressTint, 0f, true, true);
             SetPressFeedback(pressed);
+            SetDisabledFeedback(!interactable && IsActive());
         }
 
         protected override void InstantClearState()
         {
+            SetDisabledFeedback(false);
             SetPressFeedback(false);
             base.InstantClearState();
+        }
+
+        private void SetDisabledFeedback(bool disabled)
+        {
+            if (feedbackDisabled == disabled) return;
+            feedbackDisabled = disabled;
+            if (disabled)
+            {
+                disabledGraphics ??= new List<(Graphic, Color)>();
+                TintDisabledGraphics(transform);
+                Canvas.willRenderCanvases += RefreshDisabledGraphics;
+            }
+            else if (disabledGraphics != null)
+            {
+                Canvas.willRenderCanvases -= RefreshDisabledGraphics;
+                foreach (var (graphic, tint) in disabledGraphics)
+                    if (graphic) graphic.canvasRenderer.SetColor(tint);
+                disabledGraphics.Clear();
+            }
+        }
+
+        private void RefreshDisabledGraphics()
+        {
+            if (!feedbackDisabled) return;
+            if (!IsActive() || interactable) { SetDisabledFeedback(false); return; }
+            // TMP can add fallback/atlas submeshes after the first disabled transition.
+            TintDisabledGraphics(transform);
+        }
+
+        private void TintDisabledGraphics(Transform node)
+        {
+            // Independent controls own their own disabled state, including an already disabled child.
+            if (node != transform && node.TryGetComponent<Selectable>(out var nested) && nested.isActiveAndEnabled) return;
+            bool authored = node.TryGetComponent<Graphic>(out var graphic) && graphic == targetGraphic &&
+                (transition == Transition.ColorTint || transition == Transition.SpriteSwap && spriteState.disabledSprite &&
+                    graphic is Image image && image.sprite != spriteState.disabledSprite);
+            if (graphic && !authored)
+            {
+                bool captured = false;
+                for (int i = 0; i < disabledGraphics.Count; i++)
+                    if (disabledGraphics[i].graphic == graphic) { captured = true; break; }
+                if (!captured)
+                {
+                    var renderer = graphic.canvasRenderer;
+                    var tint = renderer.GetColor();
+                    disabledGraphics.Add((graphic, tint));
+                    renderer.SetColor(tint * DisabledTint);
+                }
+            }
+            for (int i = 0; i < node.childCount; i++) TintDisabledGraphics(node.GetChild(i));
         }
 
         private void SetPressFeedback(bool pressed)
@@ -216,7 +282,7 @@ namespace AstralOath.Client.Common
 
         protected override void OnDestroy()
         {
-            try { Unbind(); }
+            try { SetDisabledFeedback(false); Unbind(); }
             finally { base.OnDestroy(); }
         }
 

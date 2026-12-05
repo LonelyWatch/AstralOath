@@ -49,6 +49,7 @@ namespace AstralOath.Client.BattleScene
         private int selected = -1;
         private bool armed;
         private bool onlineBattle, leaving;
+        private bool returnArtworkApplied;
         private float pendingBurnSelection = -1f;
 
         internal BattleHudBinder(BindingMap map, Sprite burnPressed, Sprite cancelNormal, Sprite cancelPressed,
@@ -235,9 +236,36 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        internal void ShowOnlineReturn()
+        internal void ShowOnlineReturn(Sprite normal = null, Sprite pressed = null)
         {
-            if (!onlineBattle || pause.gameObject.activeSelf) return;
+            if (!onlineBattle) return;
+            if (normal || pressed)
+            {
+                if (!normal || !pressed) throw new ArgumentException("Online return artwork requires both source states.");
+                var image = pause.targetGraphic as Image;
+                if (!image) throw new InvalidOperationException("The online return button must retain its existing Image.");
+                if (!returnArtworkApplied)
+                {
+                    var previousSprite = image.sprite;
+                    var previousOverride = image.overrideSprite;
+                    var previousState = pause.spriteState;
+                    var previousTransition = pause.transition;
+                    scope.Add(() =>
+                    {
+                        if (!pause || !image) return;
+                        image.sprite = previousSprite;
+                        pause.spriteState = previousState;
+                        pause.transition = previousTransition;
+                        image.overrideSprite = previousOverride;
+                    });
+                    returnArtworkApplied = true;
+                }
+                image.sprite = normal;
+                image.overrideSprite = null;
+                pause.spriteState = new SpriteState { highlightedSprite = normal, pressedSprite = pressed,
+                    selectedSprite = normal, disabledSprite = normal };
+                pause.transition = Selectable.Transition.SpriteSwap;
+            }
             pause.gameObject.SetActive(true);
             pause.interactable = true;
         }
