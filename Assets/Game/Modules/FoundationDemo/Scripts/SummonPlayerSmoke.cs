@@ -65,6 +65,7 @@ namespace AstralOath.Client.FoundationDemo
                     await Task.Yield();
                 }
             }
+            await Until(() => !ui.Require<GameObject>("wishPanel").activeInHierarchy);
             Click("ten");
             Click("confirmYes");
             var scene = ui.Require<RawImage>("effectCanvas");
@@ -133,7 +134,9 @@ namespace AstralOath.Client.FoundationDemo
             if (banner.activeInHierarchy || !result.activeInHierarchy || !ui.Require<GameObject>("confirmPanel").activeInHierarchy)
                 throw new InvalidOperationException("The repeat confirmation lost the result page.");
             Click("confirmNo");
+            await Until(() => !ui.Require<GameObject>("confirmPanel").activeInHierarchy);
             Click("resultClose");
+            await Until(() => banner.activeInHierarchy && !result.activeInHierarchy);
             if (!banner.activeInHierarchy || result.activeInHierarchy)
                 throw new InvalidOperationException("The result back action failed to restore the summon lobby.");
             Click("back");

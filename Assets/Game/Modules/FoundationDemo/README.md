@@ -240,3 +240,8 @@ YooAsset设置仅追加十份独立BattleRoster包和CharacterLab遗漏地址，
 ## 2026-12-05 第六批十名英雄（Rules25）
 
 正式配置生成与访问器已验证130人目录；无关演示数据同源生成，原生演出分项验收不替代完整玩法或录像帧等价。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。
+
+
+## 2026-12-05 资源62：原生验收与失败关闭
+
+召唤功能探针按真实页面状态等待愿望单和确认框淡出，不能在Binder仍busy时连续发下一步按钮事件；所有等待沿用生命周期取消。失败启动已Dispose登录owner后，ServiceRegistry仍可能借用IAppShutdown，关闭使用缓存token判断是否还需Cancel，继续完整执行scene→scope→archive释放并保留真实卸载错误。两个新增真实界面回归先双RED后通过，连同原有关闭等待/失败重试共4/4；使用已有只读导出记录，未伪造缺失夹具。仅热更业务层变化，母包AOT、共享战斗与服务端不变。

@@ -305,6 +305,12 @@ namespace AstralOath.Client.FoundationDemo
                 bindings.Require<RectTransform>("wishSelectedArtifacts").childCount < 7)
                 throw new InvalidOperationException("The packaged artifact wishlist did not display its selected items.");
             bindings.Require<GameButton>("wishClose").onClick.Invoke();
+            while (bindings.Require<GameObject>("wishPanel").activeInHierarchy)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                await Task.Yield();
+            }
+            cancellation.ThrowIfCancellationRequested();
             if (isolatedGuest != null) await SummonPlayerSmoke.VerifyResultResizeAsync(bindings, cancellation);
         }
 

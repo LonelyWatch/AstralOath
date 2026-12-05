@@ -463,6 +463,99 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [UnityTest,Timeout(45000)]
+        public IEnumerator DisposedEntryOwnerStillFinishesBorrowedApplicationShutdown()
+        {
+            using var server=new ReadServer();
+            using var owner=new BindingScope(default);
+            using var services=new ServiceRegistry(owner.Token);
+            using var entry=new FoundationEntry();
+            var canvas=new GameObject(NodeLabel.Format("Disposed entry shutdown contract"),typeof(Canvas));
+            var assets=new Art();
+            services.Add<IAssetService>(assets);services.Add<ISceneAssetService>(assets);
+            services.Add(new GameServerEndpoint(server.Address.AbsoluteUri));
+            services.Add(new GameAccountSession("sample-test-session","test","test","c1001"));
+            var status=new GameObject(NodeLabel.Format("Status"),typeof(RectTransform),typeof(GameText)).GetComponent<GameText>();
+            var open=new GameObject(NodeLabel.Format("Open"),typeof(RectTransform),typeof(GameButton)).GetComponent<GameButton>();
+            status.transform.SetParent(canvas.transform,false);open.transform.SetParent(canvas.transform,false);
+            const BindingFlags members=BindingFlags.Instance|BindingFlags.NonPublic;
+            const BindingFlags statics=BindingFlags.Static|BindingFlags.NonPublic;
+            var launch=typeof(BattleOnlineLaunch);
+            var handle=launch.GetField("sceneHandle",statics);
+            var returning=launch.GetField("Returning",statics);var exited=launch.GetField("Exited",statics);
+            Assert.That(handle.GetValue(null),Is.Null);Assert.That(BattleOnlineLaunch.IsActive,Is.False);
+            var previousReturning=returning.GetValue(null);var previousExited=exited.GetValue(null);
+            var scene=new DisposedOwnerShutdownScene();
+            bool mediaReleased=false;
+            using var media=new BindingScope(default);
+            media.Add(()=>{Assert.That(scene.Completed,Is.True,"A disposed entry must still wait for native unload before borrowed media release.");mediaReleased=true;});
+            var lease=new DisposedOwnerShutdownLease(()=>Assert.That(mediaReleased,Is.True,"Archive close must still follow media-scope release."));
+            Task close=null;
+            try
+            {
+                assets.Gate.TrySetResult(true);server.AllowResponse.TrySetResult(true);
+                var start=entry.StartAsync(new GameLaunchContext(services,owner,canvas.transform,open,status,status,"zh-Hans","ja",false,true));
+                while(!start.IsCompleted)yield return null;
+                start.GetAwaiter().GetResult();
+                var business=services.Get<IAppShutdown>();
+                var type=business.GetType();
+                var work=(CancellationTokenSource)type.GetField("navigationWork",members).GetValue(business);
+                var cached=(CancellationToken)type.GetField("token",members).GetValue(business);
+                var navigationOwner=(BindingScope)type.GetField("lifetime",members).GetValue(business);
+                Assert.That(cached.IsCancellationRequested,Is.False,"This must be a normally initialized navigation owner.");
+                // This is the same real owner teardown performed by FoundationEntry's
+                // StartAsync catch before Bootstrap later consults its borrowed service.
+                entry.Dispose();
+                Assert.That(navigationOwner.Token.IsCancellationRequested,Is.True);
+                Assert.That(cached.IsCancellationRequested,Is.True);
+                Assert.Throws<ObjectDisposedException>(()=>{var disposed=work.Token;});
+                Assert.That(services.Get<IAppShutdown>(),Is.SameAs(business));
+                // Retained work can still require an awaited final teardown. These
+                // controlled handles prove that the cancellation guard is not an early return.
+                returning.SetValue(null,null);exited.SetValue(null,null);handle.SetValue(null,scene);
+                type.GetField("replayScope",members).SetValue(business,media);
+                type.GetField("replayLease",members).SetValue(business,lease);
+                close=business.ShutdownAsync();
+                Assert.That(business.ShutdownAsync(),Is.SameAs(close));
+                while(scene.Calls==0)yield return null;
+                Assert.That(close.IsCompleted,Is.False);Assert.That(mediaReleased,Is.False);Assert.That(lease.Calls,Is.Zero);
+                scene.Complete();
+                while(lease.Calls==0)yield return null;
+                Assert.That(mediaReleased,Is.True);Assert.That(close.IsCompleted,Is.False);
+                lease.Complete();
+                while(!close.IsCompleted)yield return null;
+                close.GetAwaiter().GetResult();
+                Assert.That(scene.Calls,Is.EqualTo(1));Assert.That(lease.Calls,Is.EqualTo(1));
+                Assert.That(handle.GetValue(null),Is.Null);
+                Assert.That(business.ShutdownAsync(),Is.SameAs(close));
+            }
+            finally
+            {
+                scene.Complete();lease.Complete();
+                returning.SetValue(null,previousReturning);exited.SetValue(null,previousExited);handle.SetValue(null,null);
+                if(close?.IsFaulted==true){var observed=close.Exception;}
+                Object.Destroy(canvas);
+            }
+        }
+
+        private sealed class DisposedOwnerShutdownScene:ILoadedScene
+        {
+            private readonly TaskCompletionSource<bool> completion=new TaskCompletionSource<bool>();
+            internal int Calls;internal bool Completed;
+            public UnityEngine.SceneManagement.Scene Scene=>default;
+            public Task UnloadAsync(){Calls++;return completion.Task;}
+            internal void Complete(){Completed=true;completion.TrySetResult(true);}
+        }
+        private sealed class DisposedOwnerShutdownLease:IReplayArchiveLease
+        {
+            private readonly Action closing;private readonly TaskCompletionSource<bool> completion=new TaskCompletionSource<bool>();
+            internal int Calls;
+            internal DisposedOwnerShutdownLease(Action closing){this.closing=closing;}
+            public string ArchiveId=>new string('c',32);public IAssetService Assets=>null;public ISceneAssetService Scenes=>null;
+            public Task CloseAsync(){Calls++;closing();return completion.Task;}
+            internal void Complete()=>completion.TrySetResult(true);
+        }
+
         [UnityTest] public IEnumerator HomeReusesLoginResourcesForBagHeroesAndSummon() => Check(false, false);
         [UnityTest, Timeout(120000)] public IEnumerator GmActionsRetryAndRefreshTheAccount() => Check(false, false, gm: true);
         [UnityTest] public IEnumerator CancellingLoginRemovesTheBlackScreen() => Check(true, false);

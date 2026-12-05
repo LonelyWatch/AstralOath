@@ -75,6 +75,61 @@ namespace AstralOath.Client.Tests
             public void Dispose() { scope.Dispose(); api.Dispose(); Object.Destroy(canvas); }
         }
 
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ResizeSmokeWaitsForTheRealWishlistCloseBeforeItsTenQuote()
+        {
+            using var page = new Page();
+            using var probeLifetime = CancellationTokenSource.CreateLinkedTokenSource(page.scope.Token);
+            var state = (SummonState)typeof(SummonWindowBinder).GetField("state", Private).GetValue(page.binder);
+            state.bookmarks = 60;
+            state.banners[0].bookmarksPerDraw = 5;
+            typeof(SummonWindowBinder).GetMethod("RenderMain", Private).Invoke(page.binder, null);
+            bool confirmationOpened = false;
+            var confirmation = page.map.Require<GameObject>("confirmPanel");
+            var realFade = WindowFade.ForPanels(page.scope.Token);
+            async Task<bool> HoldConfirmationExit()
+            {
+                // Never send a draw: the regression ends as soon as the real quote opens.
+                await Task.Delay(System.Threading.Timeout.Infinite, page.scope.Token);
+                return false;
+            }
+            page.binder.FadePanel = (panel, visible) =>
+            {
+                if (panel == confirmation && visible) confirmationOpened = true;
+                if (panel == confirmation && !visible) return HoldConfirmationExit();
+                return realFade(panel, visible);
+            };
+            yield return null;
+            page.map.Require<GameButton>("wish").onClick.Invoke();
+            var wish = page.map.Require<GameObject>("wishPanel");
+            Assert.That(wish.activeInHierarchy, Is.True);
+            page.map.Require<GameButton>("wishClose").onClick.Invoke();
+            Assert.That(wish.activeInHierarchy, Is.True, "The real close fade must still be in flight.");
+            Assert.That((bool)typeof(SummonWindowBinder).GetField("busy", Private).GetValue(page.binder), Is.True);
+            page.map.Require<GameButton>("ten").onClick.Invoke();
+            Assert.That(confirmation.activeInHierarchy, Is.False,
+                "A direct click during the real close is discarded by the production Binder.");
+            var smokeType = typeof(AstralOath.Client.FoundationDemo.FoundationEntry).Assembly
+                .GetType("AstralOath.Client.FoundationDemo.SummonPlayerSmoke", true);
+            var method = smokeType.GetMethod("VerifyResultResizeAsync", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            var probe = (Task)method.Invoke(null, new object[] { page.map, probeLifetime.Token });
+            Assert.That(probe.IsCompleted, Is.False,
+                "The actual resize probe must wait for the closing wishlist, not fault on inactive confirmYes.");
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (!confirmationOpened && !probe.IsCompleted && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(confirmationOpened, Is.True, probe.Exception?.ToString());
+            Assert.That(wish.activeInHierarchy, Is.False);
+            Assert.That(page.map.Require<GameText>("confirmCost").text, Is.EqualTo("50"));
+            Assert.That(probe.IsFaulted, Is.False);
+            probeLifetime.Cancel();
+            deadline = Time.realtimeSinceStartup + 5f;
+            while (!probe.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(probe.IsCompleted, Is.True, "Cancelling the diagnostic must end the actual probe.");
+            Assert.That(probe.IsCanceled || probe.Exception?.GetBaseException() is OperationCanceledException, Is.True);
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator SevenPortraitsMatchProjectedPixelsAndResizeFromNewCameraFrames()
         {

@@ -199,3 +199,10 @@ R31 至 R32 同时更换了母包身份和本机试玩产品目录。原生启�
 ## 2026-12-05 回放分包与构建峰值
 
 回放包复用Foundation冻结收集结果的BundleName等价类，不能把已分开的角色表现再按Roster父目录合包。ReplayBundleRule只在独立ReplayArchive命名空间加前缀，保持Main与Depend资产原分组；不改变运行地址、资源内容或质量。真实Yoo BeginCollect与Native BuildMap回归核对139个直寻址资产和131个独立角色包。首轮Native在旧规则合包时OOM，重构建结果见WindowsR61交付记录，不能把Editor map通过当成Native构建完成。
+
+
+## 2026-12-05 App0.2.0母包与资源62
+
+本轮完整母包baseline a7c5a0ecc8ea45abb63d62d37cf9815e已实际Native构建，80份stripped AOT逐SHA一致。资源61已实际签名并完整下载安装/加载代码，但扩展功能探针触发异步点击与失败清理缺陷，未通过功能验收，未分发；61载荷副本退役且明确不再完整，保留母包运行时、80AOT、源码、报告、签名和失败证据。
+
+修复只落FoundationDemo热更程序集：等待页面淡出与已释放owner的关闭路径。资源62应以该真实a7母包归档作兼容检查与HotWindows构建，不能再用R59或失败R60基线；不重新构建AOT。最终签名、冷/暖和当前入口状态以WindowsR61交付记录更新为准，尚未把62称为完成。

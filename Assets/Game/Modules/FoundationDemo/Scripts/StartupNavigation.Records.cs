@@ -167,7 +167,9 @@ namespace AstralOath.Client.FoundationDemo
         {
             replayStopping=true;returnToRecords=false;
             var errors=new List<Exception>();
-            try{navigationWork?.Cancel();}catch(Exception error){errors.Add(error);}
+            // A failed entry may have already cancelled and disposed its owner.
+            // The cached token remains readable; still finish every media teardown.
+            try{if(!token.IsCancellationRequested)navigationWork?.Cancel();}catch(Exception error){errors.Add(error);}
             BattleOnlineLaunch.HideSceneForShutdown();
             var launch=replayLaunch;
             if(launch!=null&&!launch.IsCompleted)
