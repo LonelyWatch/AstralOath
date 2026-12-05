@@ -1,0 +1,20 @@
+
+bansheequeen_sk1_target_b_retiming.sct
+size: 253,111
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bansh_sk1_14
+  rotate: false
+  xy: 111, 2
+  size: 140, 40
+  orig: 140, 40
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 2, 2
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1

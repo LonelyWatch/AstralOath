@@ -1519,6 +1519,86 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3061.asset
+        CollectorGUID: 42e239fd7c425f248b093d8dff808a61
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3062.asset
+        CollectorGUID: 99f6c75bad859894aa7e332a0800129b
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3063.asset
+        CollectorGUID: 5d32b2b1ef49159429f6699d92fb992f
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3064.asset
+        CollectorGUID: ee52baf87fad5ca4abe096bef6967175
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3065.asset
+        CollectorGUID: 44c84ceecd9f38b4097dc1500ad2e21f
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3071.asset
+        CollectorGUID: 9ac83b241ed7beb46ad0c67aa082dcdc
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3072.asset
+        CollectorGUID: 9481585a979dc964789c28457a3546fb
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3073.asset
+        CollectorGUID: dcfa3b5511540b04e851e19258314ac9
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3074.asset
+        CollectorGUID: 91fafc9540bba1144816b46024c9f5f7
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3075.asset
+        CollectorGUID: ed8123f6e24bdaf4f81a966d0483a7e3
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
   - PackageName: CharacterLab
     PackageDesc: 
     EnableAddressable: 1
@@ -75919,6 +75999,1766 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/StaffEffDark.png
         CollectorGUID: a4f22f4cccb78ea4194d5bed7c43444b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Model/ArcherFireSkeleton.json
+        CollectorGUID: 3d558c91298d52940bb09cf68f6c4f21
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Model/ArcherFireSpine.json
+        CollectorGUID: e43e17ac98bc36d4285a6595cdcc5495
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Portrait/C3061Skeleton.json
+        CollectorGUID: 9ff04aee8cfa2d549b643bf5c8cfe30c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Portrait/C3061Spine.json
+        CollectorGUID: dcbc29fa8f65de44b8b6b13d7e1db1be
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas/Model/ArcherFireAtlas.txt
+        CollectorGUID: a8df6f39cd1fd3a48a03669a4c8fa0cf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas/Portrait/C3061Atlas.txt
+        CollectorGUID: fb2caded8c68563478103123e87b9cf9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Model/ArcherFireTimeline.json
+        CollectorGUID: e01105b7339f20940b2feef95af815a0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept/CBowFireSkill01Graph.json
+        CollectorGUID: 1222aac32b0f60b47bac617c27be301c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept/CBowFireSkill02Graph.json
+        CollectorGUID: ea4ee89d412116b4eb5adb039fe9b3b7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept/CBowFireSkill03Graph.json
+        CollectorGUID: 798806a1473f17a4b8864142846925c2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Effects/Effect/Arche3BIdlReaFiC7244.json
+        CollectorGUID: 86781dfa20ed9a542bb524e91e555168
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures/Model/ArcherFire.png
+        CollectorGUID: b39bbaca665dcb945baa7ee9b4ef499b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures/Portrait/C3061.png
+        CollectorGUID: f9b21a33f7e6758418ca8c108a454947
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Camera/Arche3S2ECSkelet7D62.json
+        CollectorGUID: 6f6523a44b0ff1742ab4181ddc2a4cec
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Camera/Archer3Sk2EffCmSpine.json
+        CollectorGUID: 411b699f598c0af49abbf950ea3437a9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Model/ArcherIceSkeleton.json
+        CollectorGUID: 0d274f9e7d78dbd4894f80ca0a4a075c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Model/ArcherIceSpine.json
+        CollectorGUID: 8a6bd809a4d2e964987a71457d880ef9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Portrait/C3062Skeleton.json
+        CollectorGUID: 0b5cefd8fe455a24397fc34e33428a48
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Portrait/C3062Spine.json
+        CollectorGUID: c988d37d84e89254d954ca4c80388c2d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas/Model/ArcherIceAtlas.txt
+        CollectorGUID: 5686bf31ff03f3f48a65783a93153f69
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas/Portrait/C3062Atlas.txt
+        CollectorGUID: 86038348c0f371643bf44efd91554c0f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Model/ArcherIceTimeline.json
+        CollectorGUID: dd0b3e3a7a17c47499d3c0e0800ff3d8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept/CBowIceSkill01Graph.json
+        CollectorGUID: 7997a831f2bc6c649b951defbb2fdf5b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept/CBowIceSkill02Graph.json
+        CollectorGUID: c6853850bdfa29c4fac38afe3b39f947
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept/CBowIceSkill03Graph.json
+        CollectorGUID: 0bae50ebb88fc08449abe16912f32637
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Effects/Effect/Arche3BIdReaWatCF19C.json
+        CollectorGUID: 666e4c4629d580345ab86d39c55a5c02
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures/Model/ArcherIce.png
+        CollectorGUID: 18909c2731456ab4f959ee8d522ffa9d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures/Portrait/C3062.png
+        CollectorGUID: 489dfbbfa8db53847af58599ab8121ae
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Model/ArcherWindSkeleton.json
+        CollectorGUID: a09564864e1d0d2489652b7fc68ef152
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Model/ArcherWindSpine.json
+        CollectorGUID: bfab6741dde803a418487ddb9d5276b6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Portrait/C3063Skeleton.json
+        CollectorGUID: 82d9bb20cfb1f3a4eb9be2f86fef9142
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Portrait/C3063Spine.json
+        CollectorGUID: ec02625fed544604e864489b68b765c0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas/Model/ArcherWindAtlas.txt
+        CollectorGUID: d9d5e58a2b46a7a43b7964ae5629c879
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas/Portrait/C3063Atlas.txt
+        CollectorGUID: 19b8be437bd6e914cb5890313e3a78d2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Model/ArcherWindTimeline.json
+        CollectorGUID: 8ef8fec20de57aa41997a326cfb012b9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept/CBowWindSkill01Graph.json
+        CollectorGUID: f82b82f441354cd4583bf23e2baef6b3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept/CBowWindSkill02Graph.json
+        CollectorGUID: 8da4469f3efd90549ab08afd80403278
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept/CBowWindSkill03Graph.json
+        CollectorGUID: 9a0902bb9135445478884db5c8df35dd
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Effects/Effect/Arche3BIdlReaWiC7764.json
+        CollectorGUID: c0d8ee79802960f49bd5d5318086a346
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures/Model/ArcherWind.png
+        CollectorGUID: 076bbbdf4f668e44cba78245fece01c1
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures/Portrait/C3063.png
+        CollectorGUID: d3206bbc8ac8f6e46975dded26d0a374
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Model/ArcherLightSkeleton.json
+        CollectorGUID: 2b851c845f185f3499d1cc1cd5784c0b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Model/ArcherLightSpine.json
+        CollectorGUID: 1e2e451558f6560449b2033036e64a36
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Portrait/C3064Skeleton.json
+        CollectorGUID: fdd67396334910e49ab4dfea5e39d1fb
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Portrait/C3064Spine.json
+        CollectorGUID: cca3429e924488d48b6329da5d7f7713
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas/Model/ArcherLightAtlas.txt
+        CollectorGUID: d2c105ef04d7f184785a090b47f6ae58
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas/Portrait/C3064Atlas.txt
+        CollectorGUID: c732edac377f914469cf814dc853d7fa
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Model/ArcherLightTimeline.json
+        CollectorGUID: 6e65ad5226425f14ea364ffebe94f5ca
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept/CBoLighSkil01Gra9EDC.json
+        CollectorGUID: ceefb0c5040835e46943353aa792c801
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept/CBoLighSkil02GraC130.json
+        CollectorGUID: 61a12fc5f71cdee4c89ff946b4e5e458
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept/CBoLighSkil03Gra9FFE.json
+        CollectorGUID: f77808e5477f7d34cb0a0c9372680e1d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Effects/Effect/Arche3BIdReaLigC981B.json
+        CollectorGUID: 6f61d94e2d127b8499697ad548d5bec0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures/Model/ArcherLight.png
+        CollectorGUID: 3ca5b5b0cad0ea14190e4101fc755a73
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures/Portrait/C3064.png
+        CollectorGUID: 9c8f541284cf06149a64d930cc26c604
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Model/ArcherDarkSkeleton.json
+        CollectorGUID: 57766c0914d72ff4fb6eefc52a115078
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Model/ArcherDarkSpine.json
+        CollectorGUID: 9f548d39903949c4a8aeeff76a356a32
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Portrait/C3065Skeleton.json
+        CollectorGUID: dae0067113f963c4895205cb447507e4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Portrait/C3065Spine.json
+        CollectorGUID: 5c6e037c1060aca42be048d0453ee1d7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas/Model/ArcherDarkAtlas.txt
+        CollectorGUID: 524b8c134dba08342bbb4a264f3d7675
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas/Portrait/C3065Atlas.txt
+        CollectorGUID: 49f1a6e327552d44297caf4ee7674578
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Model/ArcherDarkTimeline.json
+        CollectorGUID: e5cdbff106ddd1a4ba6ab2942c0b9402
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept/CBowDarkSkill01Graph.json
+        CollectorGUID: 6dd2b280fc32c254d953067e11142941
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept/CBowDarkSkill02Graph.json
+        CollectorGUID: 584c6f84d18d257449e439b8b7a720b5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept/CBowDarkSkill03Graph.json
+        CollectorGUID: b4c548d027438564a89a14afb8d83495
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Effects/Effect/Arche3BIdlReaDaC65CA.json
+        CollectorGUID: bbc4bd92a0b514647b931826aa91fa3c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures/Model/ArcherDark.png
+        CollectorGUID: 8fef5720b6badb44c83a231a8e84c980
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures/Portrait/C3065.png
+        CollectorGUID: 9ff911d58d4517c4f991fdc3ad9e2656
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Camera/BansheeSk3CmSkeleton.json
+        CollectorGUID: e9c08eea0761ee04cbdd7cc96c8edd16
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Camera/BansheeSk3CmSpine.json
+        CollectorGUID: 50d8897b86ea6514d83e641d6ea4531c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BansheS3EfSkelet9512.json
+        CollectorGUID: dff36836bdd50d349b4618114892cb1f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BansheeSk3EffSpine.json
+        CollectorGUID: dff1e424272e6c6448ddfa3fc6da4bb5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BanshS3ETarSkeleE7D0.json
+        CollectorGUID: a9620cfa99009e142822b38891ea5cc4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BansheS3ETargSpiBD66.json
+        CollectorGUID: f8060105ad429ec4091a576b7396bcbe
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Model/BansheeFireSkeleton.json
+        CollectorGUID: 8209d0ac2e9b5a1438bb971477b0c46e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Model/BansheeFireSpine.json
+        CollectorGUID: 9e3e37e2e81d6b54a9bcdde7b920c990
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Portrait/C3071Skeleton.json
+        CollectorGUID: 268e1c8dfcf393f418746080d6480a9a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Portrait/C3071Spine.json
+        CollectorGUID: 2f0de1fa98ee1a94ebae3154c6ca4a02
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect/BansheeSk3EffAtlas.txt
+        CollectorGUID: 8b593cb0d20edd140b64309f24de6570
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect/BansheS3ETargAtlB70B.txt
+        CollectorGUID: 7783d115fe73b984195fc4790f8be155
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect/BansheeSkill03Atlas.txt
+        CollectorGUID: f06771039e7f3f3498bf2e349022f109
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Model/BansheeFireAtlas.txt
+        CollectorGUID: a2cec3dd3133c2d4a845ec1d31add254
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Portrait/C3071Atlas.txt
+        CollectorGUID: 24019f77989b66e42af00e06d6cdf2f3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept/MBanshFiSki01GraE566.json
+        CollectorGUID: dccb22323af230640a2ead3654b59def
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept/MBanshFiSki02GraD343.json
+        CollectorGUID: a466f52949c94264b8efa6222ab4dc12
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept/MBanshFiSki03Gra5CBB.json
+        CollectorGUID: ab97f88b6ad949048a8ef2fa90e28c92
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect/BanshSki03Partic4CC8.json
+        CollectorGUID: 5972cef0fba40934f8b31a71c74ea157
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect/BansheSkil03SelCA2CF.json
+        CollectorGUID: 45ff4df4c940b9d4294485f08f55f1f0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect/BansheSki03TargCBFF4.json
+        CollectorGUID: 1c393336e72c3ac41b7de37287f6cf6f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Effect/BansheeSkill03.png
+        CollectorGUID: c96194b033ec28545a4f0edea5905b88
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Model/BansheeFire.png
+        CollectorGUID: 140f151a02eff7a4cb6eddf81296731f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Portrait/C3071.png
+        CollectorGUID: 62403e7e18352b54eaa53c1ae117f136
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Model/BansheeIceSkeleton.json
+        CollectorGUID: b77f416303b00114199dcc2b652d2355
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Model/BansheeIceSpine.json
+        CollectorGUID: 6eab5bd67027e634c890ddbe0f956d23
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Portrait/C3072Skeleton.json
+        CollectorGUID: e48183012ba5a954f81da26b3f0b0824
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Portrait/C3072Spine.json
+        CollectorGUID: a7001283b9f47624d993af7bf177eb07
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas/Model/BansheeIceAtlas.txt
+        CollectorGUID: 332a8dc62ed11cf469daf31128708c62
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas/Portrait/C3072Atlas.txt
+        CollectorGUID: 0d98ccb300c0f9048b8ae719b9f78018
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept/MBansheISki01GraAFCC.json
+        CollectorGUID: cc808bf9217c68746ad72ee336cd6b98
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept/MBansheISki02Gra8933.json
+        CollectorGUID: e53a94d01988653428be55760e6febc6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept/MBansheISki03GraF87E.json
+        CollectorGUID: cf924d89059443846b3d721ad16da042
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures/Model/BansheeIce.png
+        CollectorGUID: 7b8ed3f12be2d0e4ca22e93805dd0fde
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures/Portrait/C3072.png
+        CollectorGUID: db4eb2cdfb11fe4438ff9dc928d700e0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Model/BansheeWindSkeleton.json
+        CollectorGUID: a6a0d6def9e78e145a44c843c6689795
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Model/BansheeWindSpine.json
+        CollectorGUID: 0a1fd5962bf43f64691a99710b67724d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Portrait/C3073Skeleton.json
+        CollectorGUID: 64766089a479b024bb0d31f24a897f8c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Portrait/C3073Spine.json
+        CollectorGUID: 79e188567f6204f4a84f610e4f98bfc2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas/Model/BansheeWindAtlas.txt
+        CollectorGUID: 088c153904c9886489463936ec349fe3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas/Portrait/C3073Atlas.txt
+        CollectorGUID: 35d103f320546d242984ee6db8e9e43a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept/MBanshWiSki01GraE807.json
+        CollectorGUID: 41ce828a7d164e74a9e5a2b8704c5944
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept/MBanshWiSki02GraD039.json
+        CollectorGUID: c99d349bf8ca64341806913188059869
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept/MBanshWiSki03Gra8E94.json
+        CollectorGUID: 8a5f9aaea59473748ad8a2e64e255d16
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures/Model/BansheeWind.png
+        CollectorGUID: f08cb18f1b7d9074bb67141c161a6292
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures/Portrait/C3073.png
+        CollectorGUID: 4e7712aba357d124580dff3d6bb2bf2c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Model/BansheeLightSkeleton.json
+        CollectorGUID: b695a0292b0065648aa062eae00876aa
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Model/BansheeLightSpine.json
+        CollectorGUID: c45af86db0ae8e542a1fda109064713b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Portrait/C3074Skeleton.json
+        CollectorGUID: 5ddbd8f2454f91248a658f66e41ff08e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Portrait/C3074Spine.json
+        CollectorGUID: 240a4536b674dd8458eefde235e7df96
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas/Model/BansheeLightAtlas.txt
+        CollectorGUID: 06a51906ad1021e46b5fcc03c6ee7f4e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas/Portrait/C3074Atlas.txt
+        CollectorGUID: f96b8dc1721b35247ae63534b7dd5d4d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Configs/Stagept/MBanshLigSki01Gr3E2E.json
+        CollectorGUID: 0c72fc77bc2b4b64cab64a5919ced48c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Configs/Stagept/MBanshLigSki03Gr13F7.json
+        CollectorGUID: 707a2e6a30897bf488a90e9adbc0070f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures/Model/BansheeLight.png
+        CollectorGUID: 65f7c10dd95d7c14a8e0e18cc9bf55c3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures/Portrait/C3074.png
+        CollectorGUID: db54e6af68f43114e88786f1ce0ac382
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Model/BansheeDarkSkeleton.json
+        CollectorGUID: 39ced0c035549e342b750f3a935a0a16
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Model/BansheeDarkSpine.json
+        CollectorGUID: 5d011d68eea73da4491a2fc3fb538bce
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Portrait/C3075Skeleton.json
+        CollectorGUID: 0d69531ec302b9343ac0e1113682460e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Portrait/C3075Spine.json
+        CollectorGUID: c46b234e0a4c0da42aa480ce75d03a01
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas/Model/BansheeDarkAtlas.txt
+        CollectorGUID: 44205961e36e35d43accd2f93df14842
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas/Portrait/C3075Atlas.txt
+        CollectorGUID: 4bd92383bf633cd458d97579b7e53f5e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept/MBanshDaSki01Gra198C.json
+        CollectorGUID: 1c81c22e6d221bf4993659f88a1feef5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept/MBanshDaSki02GraC5FF.json
+        CollectorGUID: dcdaaaff5683d0941ada09ab56daafe6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept/MBanshDaSki03Gra1401.json
+        CollectorGUID: c6edd1b5971595745962be0c55272fcc
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures/Model/BansheeDark.png
+        CollectorGUID: 13acffabdc93db84d979f38f38ea4622
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures/Portrait/C3075.png
+        CollectorGUID: f07b5bfc4f31c9d4fbc45c5ad7c6aec1
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Arche3S3ECSkeletB2D9.json
+        CollectorGUID: 57366a83e849c33479ca2f4029133a3f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Archer3Sk3EffCmSpine.json
+        CollectorGUID: 1fcf0fefa03feee448e33233a570e5be
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/ArcheArroCSkeletAED4.json
+        CollectorGUID: fe5f7418c90516549821ea34e575a308
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/ArcherArrowCmSpine.json
+        CollectorGUID: 137d80fe499e1c049b2518aef548672c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk1CmSkeleton.json
+        CollectorGUID: 8deae3b63599af145ac4ebce446c6e6e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk1CmSpine.json
+        CollectorGUID: 5156b8ec8d37bbd48bc1d74217f331f1
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk2CmSkeleton.json
+        CollectorGUID: 8081c14765926254096aebf7cf8d8fb8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk2CmSpine.json
+        CollectorGUID: 234b9d119c7ba494ba131610914fe540
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk4CmSkeleton.json
+        CollectorGUID: 3d7e162fd5a442141936730df8b44948
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk4CmSpine.json
+        CollectorGUID: 84c2d507f0392ae429ecccf0b4701b4d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk5CmSkeleton.json
+        CollectorGUID: cf770905531d3774c90794b5bcbc086a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk5CmSpine.json
+        CollectorGUID: 8a557a6812d71e148981349043913631
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arch3BIdleeSkeleFE25.json
+        CollectorGUID: 22b70554e899b7e49a0d46ea83788dd5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3BIdleeffSpine.json
+        CollectorGUID: 81e2722a4ad4117458abfb7a247e3692
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3HitSkeleton.json
+        CollectorGUID: 2bbebe81c36f85142bcaa5a155a5da16
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3HitSpine.json
+        CollectorGUID: 940f45332aac22c42a5ff43f610a820b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S1EfSkelet5A0A.json
+        CollectorGUID: d5ca1e2e5902d364f8afa364d665a74c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk1EffSpine.json
+        CollectorGUID: bf907c2be025e53418343ad32a8c7121
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S2EfSkeletDE55.json
+        CollectorGUID: 6c23bdb0836c82942a9da0d46c632020
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk2EffSpine.json
+        CollectorGUID: 86fa0fbf1a7bbb647a8aae45985c8a27
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S3EfSkelet45F4.json
+        CollectorGUID: 4f71e8548a43a51449eed9db6afc8478
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk3EffSpine.json
+        CollectorGUID: 4ce2cd32fe282874986b74b28699f9f9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arch3S3EArrSkele3B23.json
+        CollectorGUID: a28025c30151a654185979c0f2e4ed53
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S3EfArrSpi48AC.json
+        CollectorGUID: 32d79b20d53cf744dbd8fc823329545d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S4EfSkeletC627.json
+        CollectorGUID: 77048291e48a99142ad907e05d773356
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk4EffSpine.json
+        CollectorGUID: 7eecb8f9b0ef5ae4fa574559c07bff5d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S4EBSkeletF351.json
+        CollectorGUID: fce682f576eec6044bacdb7a25dabb49
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk4EffBSpine.json
+        CollectorGUID: ea9d606fb1c7b3646a413f7231062441
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS1EfSkelet5BA1.json
+        CollectorGUID: 3a2bd0540f2c40047bdb011954e0423e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk1EffSpine.json
+        CollectorGUID: e367fa9ff5f5bd5409cfbab738bb44db
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS2EfSkeletDBA6.json
+        CollectorGUID: c7d8af46f0d593a4499ea5e84a2e91d0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk2EffSpine.json
+        CollectorGUID: 7d01393259a2ba44a9e343b1f183b2b2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS4EfSkeletF017.json
+        CollectorGUID: 01ef15f3058f2e341bfce67f567f0950
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk4EffSpine.json
+        CollectorGUID: c9bf0b19a5e6d074db7cace70554d7e8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BanshS4ETarSkele8D01.json
+        CollectorGUID: 9b8d7b91be857894d96b0d15466fdb4e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS4ETargSpi2322.json
+        CollectorGUID: a295a3a77f7ff8e4abfefad0e86ad1e7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS5EBSkelet0C15.json
+        CollectorGUID: e7db16e4d89625b44abc2ca8b1592274
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk5EffBSpine.json
+        CollectorGUID: 54fefe40925c4b044980c8a7c44592f7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS5EFSkelet6178.json
+        CollectorGUID: c593f482459b29c48972636f13ab29dd
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk5EffFSpine.json
+        CollectorGUID: 60d9088ec93f4be409864fb959e1ea10
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeS1TBRetSk3EC3.json
+        CollectorGUID: 3c1735d1385e7ab4bbd8ea8a44a9b1e6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeqS1TBRetS44AE.json
+        CollectorGUID: 69065b45090587248945f4fde14168fa
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeS1TFRetSk04DB.json
+        CollectorGUID: a797c6a38d9d270419fa974535b2fda8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeqS1TFRetS37FE.json
+        CollectorGUID: bd3ad9f8ad445014ab5f4342cbc5dfeb
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3AllAtlas.txt
+        CollectorGUID: 339f84b8486d97449890fe9aebcec8cf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3BIdleeffAtlas.txt
+        CollectorGUID: f2179b47fda811e4cb23399c66b835a3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3HitAtlas.txt
+        CollectorGUID: c4a517d4a310eaa41a319a14306e8756
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk1EffAtlas.txt
+        CollectorGUID: 1257157ff5a3c9c4c970d21b590ffb33
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk2EffAtlas.txt
+        CollectorGUID: 5a4d7c89559c1154bbee48eb0f8fc6f9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk3EffAtlas.txt
+        CollectorGUID: 1c5546fff722d2044bfdf2e53063f111
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Arche3S3EfArrAtl23BB.txt
+        CollectorGUID: 7abb2dda5059b314d929630acbd80225
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk4EffAtlas.txt
+        CollectorGUID: 6857bb7d87a5acf4da826162de10a19b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk4EffBAtlas.txt
+        CollectorGUID: f08e87bca3b797c4db4d864308284732
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk1EffAtlas.txt
+        CollectorGUID: b2ca6dc1fdcdbe649b27ffb85ae7cca9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk2EffAtlas.txt
+        CollectorGUID: f7d2657d89c6d294ab360377204084a8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk4EffAtlas.txt
+        CollectorGUID: 14316bb97cf111e42b8e861026c51989
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheS4ETargAtlF30A.txt
+        CollectorGUID: 78d316e49d2eed243b34a087939be13d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk5EffBAtlas.txt
+        CollectorGUID: 1b69485a7c071694fbc95c6d16d5c7f7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk5EffFAtlas.txt
+        CollectorGUID: 869fb8ad9b1401244beea14f4d609886
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSkill01Atlas.txt
+        CollectorGUID: 9edd24944ae9bc14ba5a7b97211ae973
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSkill05Atlas.txt
+        CollectorGUID: 48b3dd1aaf946d2488e615a32ea0dd72
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeqS1TBRetA34C8.txt
+        CollectorGUID: 43cad41e595026546bc2d20e8c297e5a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeqS1TFRetA20E6.txt
+        CollectorGUID: 5933004b053330d4b9d3c5652dce8245
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3HitCfx.json
+        CollectorGUID: 8d2cf0958b2222843a8663a410f74915
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3Skill01Cfx.json
+        CollectorGUID: bd0a3f4aa7d26be4e8b8b5640ef6d075
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3Skill02Cfx.json
+        CollectorGUID: 0904da07d1a67b246918082b4a82e3c5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arche3Skil03SelCC212.json
+        CollectorGUID: 1101e0989af4e384fb1ab7be9e33aa5a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski03TargBCC71A.json
+        CollectorGUID: d831f0001fc91dd499560d136aa7d4b8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski03TargFC411E.json
+        CollectorGUID: 38481786606ac6f4faed698efa3e8de7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski03TarF2C0846.json
+        CollectorGUID: a240d29e4377f7c448ad7cb1bd5f1a72
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3Skill04Cfx.json
+        CollectorGUID: 3b7964a6ed467e04c858ae121e66d5d4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski04PPartiB8B3.json
+        CollectorGUID: 1c23630800e7e2947ae0b03e1cebaec7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheeSkill01Cfx.json
+        CollectorGUID: 63deef9d9f2615f4db03828ceed23252
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheeSkill02Cfx.json
+        CollectorGUID: bf02c6ab6e1ac8541bd54c9e54ffb58f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheSkil04SelCC688.json
+        CollectorGUID: 6d67d6dc818f70b499c42b461452486d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheSki04TargCF7F1.json
+        CollectorGUID: 91b4003ba8b62ad449ce0b42ec27a954
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheeSkill05Cfx.json
+        CollectorGUID: 9b76ddd29c73f854ba977fbea1b1900a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheSki05TargCFBAC.json
+        CollectorGUID: c26311291cdc01c4ab9183920877ea0c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Archer3All.png
+        CollectorGUID: 194955481e543334aaa4730dbf4a1ec5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeSkill01.png
+        CollectorGUID: 1dd20174f85a2d7458c35e4befa4ea37
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeSkill05.png
+        CollectorGUID: 6f652ada171a12b429ef8076d573c90f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeqS1TaBRet4D51.png
+        CollectorGUID: 65b6155342066124dbb0d078fa5f9386
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeqS1TaFRetBC0B.png
+        CollectorGUID: e21a1c1c1071e134e8b79dccfaed3b1b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Particle/WaterP01.png
+        CollectorGUID: 208cd6904e1dbca47b1a6c98dde554b9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Particle/WaterP02.png
+        CollectorGUID: aa91de12021e64a409dab67e367c5d9f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Particle/WaterP03.png
+        CollectorGUID: 470c3a2e10ab84e4c923d0513521cf79
         CollectorType: 0
         AddressRuleName: CharacterLabAddressRule
         PackRuleName: CharacterLabPackRule

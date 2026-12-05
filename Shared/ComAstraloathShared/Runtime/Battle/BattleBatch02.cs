@@ -50,6 +50,11 @@ namespace AstralOath.Shared.Battle
                         ResolveAllyDefeatCooldown(holder, defeated, effect);
                         continue;
                     }
+                    if (effect.operation == "death_team_heal" || effect.operation == "death_readiness")
+                    {
+                        ResolveEnemyDefeatGroup(holder, defeated, effect);
+                        continue;
+                    }
                     if (effect.operation != "death_growth")
                         throw new InvalidOperationException($"Unsupported defeat effect {effect.id}.");
                     int rate = effect.value + owner.ModifiersFor(holder, program).PassiveStatBp;

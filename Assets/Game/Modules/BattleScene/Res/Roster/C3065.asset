@@ -1,0 +1,293 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3065
+  m_EditorClassIdentifier:
+  heroId: c3065
+  label: "汪达"
+  skin: default
+  model:
+    source: characterlab/source/model/archer_dark.scsp
+    document: {fileID: 4900000, guid: 9f548d39903949c4a8aeeff76a356a32, type: 3}
+    atlas: {fileID: 4900000, guid: 524b8c134dba08342bbb4a264f3d7675, type: 3}
+    pageNames:
+    - archer_dark.sct
+    pages:
+    - {fileID: 2800000, guid: 8fef5720b6badb44c83a231a8e84c980, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 6dd2b280fc32c254d953067e11142941, type: 3}
+  - {fileID: 4900000, guid: 584c6f84d18d257449e439b8b7a720b5, type: 3}
+  - {fileID: 4900000, guid: b4c548d027438564a89a14afb8d83495, type: 3}
+  skillAssets:
+  - source: camera/archer3_sk3eff_cm.scsp
+    document: {fileID: 4900000, guid: 1fcf0fefa03feee448e33233a570e5be, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/archer_arrow_cm.scsp
+    document: {fileID: 4900000, guid: 137d80fe499e1c049b2518aef548672c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_b_idle_ready_dark.cfx
+    document: {fileID: 4900000, guid: bbc4bd92a0b514647b931826aa91fa3c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_b_idleeff.scsp
+    document: {fileID: 4900000, guid: 81e2722a4ad4117458abfb7a247e3692, type: 3}
+    atlas: {fileID: 4900000, guid: f2179b47fda811e4cb23399c66b835a3, type: 3}
+    pageNames:
+    - archer3_all.sct
+    pages:
+    - {fileID: 2800000, guid: 194955481e543334aaa4730dbf4a1ec5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_hit.cfx
+    document: {fileID: 4900000, guid: 8d2cf0958b2222843a8663a410f74915, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_hit.scsp
+    document: {fileID: 4900000, guid: 940f45332aac22c42a5ff43f610a820b, type: 3}
+    atlas: {fileID: 4900000, guid: c4a517d4a310eaa41a319a14306e8756, type: 3}
+    pageNames:
+    - archer3_all.sct
+    pages:
+    - {fileID: 2800000, guid: 194955481e543334aaa4730dbf4a1ec5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_sk1eff.scsp
+    document: {fileID: 4900000, guid: bf907c2be025e53418343ad32a8c7121, type: 3}
+    atlas: {fileID: 4900000, guid: 1257157ff5a3c9c4c970d21b590ffb33, type: 3}
+    pageNames:
+    - archer3_all.sct
+    pages:
+    - {fileID: 2800000, guid: 194955481e543334aaa4730dbf4a1ec5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_sk2eff.scsp
+    document: {fileID: 4900000, guid: 86fa0fbf1a7bbb647a8aae45985c8a27, type: 3}
+    atlas: {fileID: 4900000, guid: 5a4d7c89559c1154bbee48eb0f8fc6f9, type: 3}
+    pageNames:
+    - archer3_all.sct
+    pages:
+    - {fileID: 2800000, guid: 194955481e543334aaa4730dbf4a1ec5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_sk3eff.scsp
+    document: {fileID: 4900000, guid: 4ce2cd32fe282874986b74b28699f9f9, type: 3}
+    atlas: {fileID: 4900000, guid: 1c5546fff722d2044bfdf2e53063f111, type: 3}
+    pageNames:
+    - archer3_all.sct
+    pages:
+    - {fileID: 2800000, guid: 194955481e543334aaa4730dbf4a1ec5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_sk3eff_arrow.scsp
+    document: {fileID: 4900000, guid: 32d79b20d53cf744dbd8fc823329545d, type: 3}
+    atlas: {fileID: 4900000, guid: 7abb2dda5059b314d929630acbd80225, type: 3}
+    pageNames:
+    - archer3_all.sct
+    pages:
+    - {fileID: 2800000, guid: 194955481e543334aaa4730dbf4a1ec5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/archer3_skill_01.cfx
+    document: {fileID: 4900000, guid: bd0a3f4aa7d26be4e8b8b5640ef6d075, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_skill_02.cfx
+    document: {fileID: 4900000, guid: 0904da07d1a67b246918082b4a82e3c5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_skill_03_self.cfx
+    document: {fileID: 4900000, guid: 1101e0989af4e384fb1ab7be9e33aa5a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_skill_03_target_b.cfx
+    document: {fileID: 4900000, guid: d831f0001fc91dd499560d136aa7d4b8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_skill_03_target_f.cfx
+    document: {fileID: 4900000, guid: 38481786606ac6f4faed698efa3e8de7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/archer3_skill_03_target_f2.cfx
+    document: {fileID: 4900000, guid: a240d29e4377f7c448ad7cb1bd5f1a72, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cast_fire_01_pati.particle
+    document: {fileID: 4900000, guid: 2b559e8e504abff4aa78461e5c932ce1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.cfx
+    document: {fileID: 4900000, guid: e4f46311266d0a341b0cdef8248ac031, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.scsp
+    document: {fileID: 4900000, guid: b49dad2626d71de418e31e29cdc11258, type: 3}
+    atlas: {fileID: 4900000, guid: c66bdd84d9da7e7428f786d42da93642, type: 3}
+    pageNames:
+    - charge_03.sct
+    pages:
+    - {fileID: 2800000, guid: 6eb374cadfbcf8446941d298d3fc8184, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/archer_dark.timeline
+    document: {fileID: 4900000, guid: e5cdbff106ddd1a4ba6ab2942c0b9402, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 0f8fc6d7ea32b8f448bebfad59ce3e8e, type: 3}
+  - {fileID: 21300000, guid: f519043a1d8068f4293d80e750abf320, type: 3}
+  - {fileID: 21300000, guid: f96b91846ee33e442bfb632dd119b048, type: 3}
+  - {fileID: 21300000, guid: bb4c70e87907ba745965844af9a4bdaa, type: 3}
+  - {fileID: 21300000, guid: 193e91fbcc88617448f8182f09de396c, type: 3}

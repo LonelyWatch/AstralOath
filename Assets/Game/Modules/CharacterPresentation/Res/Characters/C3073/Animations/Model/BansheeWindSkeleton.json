@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/banshee_wind.scsp/json",
+  "atlasAddress": "characterlab/source/model/banshee_wind.atlas",
+  "pages": [
+    {
+      "name": "banshee_wind.sct",
+      "address": "characterlab/source/model/banshee_wind.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

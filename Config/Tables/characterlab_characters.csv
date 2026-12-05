@@ -119,3 +119,13 @@
 ,c3053,character.staff_wind.name,118,default,normal
 ,c3054,character.staff_light.name,119,default,normal
 ,c3055,character.staff_dark.name,120,default,normal
+,c3061,character.archer_fire.name,121,default,normal
+,c3062,character.archer_ice.name,122,default,normal
+,c3063,character.archer_wind.name,123,default,normal
+,c3064,character.archer_light.name,124,default,normal
+,c3065,character.archer_dark.name,125,default,normal
+,c3071,character.banshee_fire.name,126,fire,normal
+,c3072,character.banshee_ice.name,127,ice,normal
+,c3073,character.banshee_wind.name,128,wind,normal
+,c3074,character.banshee_light.name,129,light,normal
+,c3075,character.banshee_dark.name,130,dark,normal

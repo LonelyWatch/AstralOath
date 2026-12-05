@@ -1,0 +1,160 @@
+
+bansheequeen_sk1_target_f_retiming.sct
+size: 510,722
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bansh_sk1_01
+  rotate: true
+  xy: 283, 140
+  size: 78, 209
+  orig: 78, 209
+  offset: 0, 0
+  index: -1
+bansh_sk1_02
+  rotate: false
+  xy: 439, 368
+  size: 59, 155
+  orig: 59, 155
+  offset: 0, 0
+  index: -1
+bansh_sk1_03
+  rotate: true
+  xy: 390, 525
+  size: 75, 111
+  orig: 75, 111
+  offset: 0, 0
+  index: -1
+bansh_sk1_04
+  rotate: true
+  xy: 451, 326
+  size: 40, 56
+  orig: 40, 56
+  offset: 0, 0
+  index: -1
+bansh_sk1_05
+  rotate: false
+  xy: 2, 664
+  size: 37, 56
+  orig: 37, 56
+  offset: 0, 0
+  index: -1
+bansh_sk1_06
+  rotate: false
+  xy: 451, 220
+  size: 57, 104
+  orig: 57, 104
+  offset: 0, 0
+  index: -1
+bansh_sk1_08
+  rotate: true
+  xy: 275, 347
+  size: 77, 162
+  orig: 77, 162
+  offset: 0, 0
+  index: -1
+bansh_sk1_09
+  rotate: true
+  xy: 254, 426
+  size: 77, 152
+  orig: 77, 152
+  offset: 0, 0
+  index: -1
+bansh_sk1_10
+  rotate: false
+  xy: 408, 426
+  size: 27, 97
+  orig: 27, 97
+  offset: 0, 0
+  index: -1
+bansh_sk1_13
+  rotate: false
+  xy: 133, 664
+  size: 23, 50
+  orig: 23, 50
+  offset: 0, 0
+  index: -1
+bansh_sk1_15
+  rotate: false
+  xy: 41, 664
+  size: 90, 55
+  orig: 90, 55
+  offset: 0, 0
+  index: -1
+bansh_sk1_16
+  rotate: true
+  xy: 158, 664
+  size: 38, 35
+  orig: 38, 35
+  offset: 0, 0
+  index: -1
+bansh_sk1_17
+  rotate: true
+  xy: 195, 664
+  size: 26, 77
+  orig: 26, 77
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 2, 114
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 2, 260
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 2, 2
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+flame_s_1
+  rotate: true
+  xy: 390, 602
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+flame_s_2
+  rotate: true
+  xy: 274, 505
+  size: 100, 114
+  orig: 100, 114
+  offset: 0, 0
+  index: -1
+flame_s_3
+  rotate: false
+  xy: 283, 220
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+flame_s_4
+  rotate: false
+  xy: 274, 607
+  size: 96, 90
+  orig: 96, 90
+  offset: 0, 0
+  index: -1
+light_biglight
+  rotate: false
+  xy: 2, 412
+  size: 250, 250
+  orig: 250, 250
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 297, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1

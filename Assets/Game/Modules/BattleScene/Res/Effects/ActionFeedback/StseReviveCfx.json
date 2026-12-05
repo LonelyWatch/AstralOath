@@ -1,0 +1,12 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_revive",
+      "x": "0",
+      "y": "110",
+      "z": "10",
+      "format": "spine"
+    }
+  ]
+}

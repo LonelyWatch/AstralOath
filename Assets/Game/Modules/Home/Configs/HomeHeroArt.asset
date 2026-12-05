@@ -19818,6 +19818,1618 @@ MonoBehaviour:
     modelSkeleton: {fileID: 4900000, guid: fb939e362fb8d6543a582025310abe23, type: 3}
     modelAtlas: {fileID: 4900000, guid: e28cc9cc362d0ca4ca2ac848c9a7d40b, type: 3}
     modelPage: {fileID: 2800000, guid: bdfc145c9a5ecf24a935ec8c0d45cb7f, type: 3}
+  - id: c3061
+    name: "\u5C3C\u59C6\u62C9\u65AF"
+    heroClass: ranger
+    elementId: fire
+    zodiac: libra
+    filterEffects:
+    - effect_reduce
+    - status_HitChanceDown
+    - status_AttackUp
+    - effect_cleanse
+    growth:
+      id: ranger_libra_3
+      nativeStars: 3
+      attackCoefficientMilli: 46800
+      healthCoefficientMilli: 153600
+      defenseCoefficientMilli: 45000
+      speedMilli: 110625
+    awakeningSteps:
+    - heroId: c3061
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 400
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3061
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3061
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3061
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 1000
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3061
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 800
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3061
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    skills:
+    - name: "\u7275\u5236\u5C04\u51FB"
+      description: "\u653B\u51FB\u76EE\u6807\u540E\uFF0C\u9020\u6210\u901F\u653B\u503C\u964D\u4F4E<color=#FF9900>10%</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u884C\u52A8\u503C\u63D0\u5347\u91CF\u63D0\u9AD8
+        2 \u4E2A\u767E\u5206\u70B9\n+4  \u884C\u52A8\u503C\u63D0\u5347\u91CF\u63D0\u9AD8
+        3 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 10%\n+6  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: 2feaf64dd762a294199b1cedca219d0b, type: 3}
+      effects: []
+    - name: "\u51B2\u51FB\u7BAD"
+      description: "\u7528\u5F3A\u7BAD\u653B\u51FB\u654C\u4EBA\uFF0C\u4F7F\u51762\u56DE\u5408\u5185<color=#FFFFFF>\u547D\u4E2D\u964D\u4F4E</color>\uFF0C\u901F\u653B\u503C\u964D\u4F4E30%\u3002\u6839\u636E\u76EE\u6807\u7684\u6700\u5927\u751F\u547D\u503C\u7B49\u6BD4\u63D0\u5347\u4F24\u5BB3\u91CF\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F45\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4210\u70B9"
+      burnDescription: "\u4F24\u5BB3\u91CF\u63D0\u5347\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u4F24\u5BB3\u63D0\u9AD8 5%\n+4 
+        \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        10%\n+6  \u4F24\u5BB3\u63D0\u9AD8 10%\n+7  \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: 861a954ce50e96546a7db08dc514de51, type: 3}
+      effects:
+      - name: "\u547D\u4E2D\u964D\u4F4E"
+        description: "\u547D\u4E2D\u964D\u4F4E50%\u3002"
+        icon: {fileID: 21300000, guid: 6fbf83b27045586488a5bdd14d43f743, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u5C11\u5973\u7684\u51B3\u5FC3"
+      description: "\u6FC0\u52B1\u6211\u519B\uFF0C\u89E3\u96641\u4E2A\u5F31\u5316\u6548\u679C\uFF0C\u4F7F\u81EA\u8EAB\u57282\u56DE\u5408\u5185<color=#FFFFFF>\u653B\u51FB\u529B\u63D0\u5347</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F45\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u989D\u5916\u83B7\u5F97
+        2 \u70B9\u9B42\u529B\n+2  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408"
+      icon: {fileID: 21300000, guid: ad1d9d1a7e5b5c0fad3c68a1aaac5990, type: 3}
+      effects:
+      - name: "\u653B\u51FB\u529B\u63D0\u5347"
+        description: "\u653B\u51FB\u529B\u63D0\u534750%\u3002"
+        icon: {fileID: 21300000, guid: f8df8980be905a18b77b2ea06cca2c39, type: 3}
+        isStatus: 1
+        debuff: 0
+    imprint:
+      id: c3061
+      direction: 1234
+      stat: "\u653B\u51FB\u529B"
+      release: D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS 
+        +120
+      selfStat: "\u653B\u51FB\u529B"
+      focus: D  +42    C  +63    B  +84    A  +105    S  +126    SS  +147    SSS 
+        +168
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 2ff161d6624448c49a46a10b138d2e0d, type: 3}
+    cardPortrait: {fileID: 21300000, guid: d6e7b282937ae0b4ab8b765467f93eea, type: 3}
+    illustration: {fileID: 21300000, guid: d6e7b282937ae0b4ab8b765467f93eea, type: 3}
+    element: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
+    cardElement: {fileID: 21300000, guid: 4941f882b1265ea884fe26b59e10d4a0, type: 3}
+    role: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 015cad4a49d65379ae3af12e589f952e, type: 3}
+    skeleton: {fileID: 4900000, guid: dcbc29fa8f65de44b8b6b13d7e1db1be, type: 3}
+    atlas: {fileID: 4900000, guid: fb2caded8c68563478103123e87b9cf9, type: 3}
+    page: {fileID: 2800000, guid: f9b21a33f7e6758418ca8c108a454947, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: e43e17ac98bc36d4285a6595cdcc5495, type: 3}
+    modelAtlas: {fileID: 4900000, guid: a8df6f39cd1fd3a48a03669a4c8fa0cf, type: 3}
+    modelPage: {fileID: 2800000, guid: b39bbaca665dcb945baa7ee9b4ef499b, type: 3}
+  - id: c3062
+    name: "\u9ECE\u739B"
+    heroClass: ranger
+    elementId: ice
+    zodiac: aquarius
+    filterEffects:
+    - effect_reduce_cd
+    - status_Sleep
+    growth:
+      id: ranger_aquarius_3
+      nativeStars: 3
+      attackCoefficientMilli: 40800
+      healthCoefficientMilli: 148000
+      defenseCoefficientMilli: 48000
+      speedMilli: 113125
+    awakeningSteps:
+    - heroId: c3062
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3062
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 400
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3062
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3062
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 4
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3062
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3062
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 800
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    skills:
+    - name: "\u795E\u901F\u5C04\u51FB"
+      description: "\u7528\u5FEB\u901F\u5C04\u51FB\u653B\u51FB\u76EE\u6807\u3002\u66B4\u51FB\u65F6\uFF0C\u81EA\u8EAB\u6280\u80FD\u51B7\u5374\u65F6\u95F4\u51CF\u5C111\u56DE\u5408\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u4F24\u5BB3\u63D0\u9AD8 5%\n+4 
+        \u4F24\u5BB3\u63D0\u9AD8 10%\n+5  \u4F24\u5BB3\u63D0\u9AD8 10%\n+6  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: be253aa654ec8c24b8f1de93aa14f4cb, type: 3}
+      effects: []
+    - name: "\u50AC\u7720\u7BAD"
+      description: "\u7528\u50AC\u7720\u6BD2\u7BAD\u653B\u51FB\u654C\u4EBA\uFF0C\u6709<color=#FF9900>75%</color>\u7684\u51E0\u7387\u5BF9\u76EE\u6807\u57281\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u7761\u7720</color>\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4220\u70B9"
+      burnDescription: "\u83B7\u5F97\u989D\u5916\u56DE\u5408\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+4  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408\n+5 
+        \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 15 \u4E2A\u767E\u5206\u70B9\n+6 
+        \u4F24\u5BB3\u63D0\u9AD8 10%\n+7  \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: 6f2248a430a8e5b4499a8748c45734da, type: 3}
+      effects:
+      - name: "\u7761\u7720"
+        description: "\u5728\u6301\u7EED\u56DE\u5408\u5185\u65E0\u6CD5\u884C\u52A8\u3002\u66B4\u51FB\u6297\u6027\u3001\u56DE\u907F\u964D\u4F4E100%\uFF0C\u53D7\u5230\u653B\u51FB\u9020\u6210\u7684\u4F24\u5BB3\u65F6\u89E3\u9664\u3002"
+        icon: {fileID: 21300000, guid: 6c4eeb33d1225097862557d2584a55fb, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u6218\u573A\u9882\u6B4C"
+      description: "\u6FC0\u52B1\u9664\u81EA\u8EAB\u4EE5\u5916\u76841\u540D\u6211\u519B\u4EBA\u5458\uFF0C\u4F7F\u5176\u6280\u80FD\u51B7\u5374\u65F6\u95F4\u51CF\u5C113\u56DE\u5408\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F45\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u989D\u5916\u83B7\u5F97
+        2 \u70B9\u9B42\u529B\n+2  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408"
+      icon: {fileID: 21300000, guid: 7ee53fc862763bf448dcc6343130063c, type: 3}
+      effects: []
+    imprint:
+      id: c3062
+      direction: 1234
+      stat: "\u9632\u5FA1\u529B"
+      release: D  +16    C  +24    B  +32    A  +40    S  +48    SS  +56    SSS 
+        +64
+      selfStat: "\u6548\u679C\u547D\u4E2D"
+      focus: D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS 
+        +18%
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 04f830c5591e8b3459408968fecd14f1, type: 3}
+    cardPortrait: {fileID: 21300000, guid: 39e55b14d30850c4ab61ada366c76e3b, type: 3}
+    illustration: {fileID: 21300000, guid: 39e55b14d30850c4ab61ada366c76e3b, type: 3}
+    element: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    cardElement: {fileID: 21300000, guid: c33b85b669825ea4ae0648c2f55a214c, type: 3}
+    role: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 2cdf7f9fd6675e4a8e8148f5e21f3c04, type: 3}
+    skeleton: {fileID: 4900000, guid: c988d37d84e89254d954ca4c80388c2d, type: 3}
+    atlas: {fileID: 4900000, guid: 86038348c0f371643bf44efd91554c0f, type: 3}
+    page: {fileID: 2800000, guid: 489dfbbfa8db53847af58599ab8121ae, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 8a6bd809a4d2e964987a71457d880ef9, type: 3}
+    modelAtlas: {fileID: 4900000, guid: 5686bf31ff03f3f48a65783a93153f69, type: 3}
+    modelPage: {fileID: 2800000, guid: 18909c2731456ab4f959ee8d522ffa9d, type: 3}
+  - id: c3063
+    name: "\u5947\u4E3D\u4E1D"
+    heroClass: ranger
+    elementId: wind
+    zodiac: capricorn
+    filterEffects:
+    - status_Poison
+    - status_KirisFocus
+    - effect_raise
+    - effect_extra_turn
+    growth:
+      id: ranger_capricorn_3
+      nativeStars: 3
+      attackCoefficientMilli: 46800
+      healthCoefficientMilli: 160600
+      defenseCoefficientMilli: 46500
+      speedMilli: 104375
+    awakeningSteps:
+    - heroId: c3063
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 2
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3063
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 600
+      effectResistanceBp: 0
+    - heroId: c3063
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3063
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 1200
+      effectResistanceBp: 0
+    - heroId: c3063
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 4
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3063
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 1200
+      effectResistanceBp: 0
+    skills:
+    - name: "\u5267\u6BD2\u7BAD"
+      description: "\u53D1\u5C04\u6BD2\u7BAD\u653B\u51FB\u76EE\u6807\uFF0C\u6709<color=#FF9900>35%</color>\u7684\u51E0\u7387\u57282\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u4E2D\u6BD2</color>\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        5 \u4E2A\u767E\u5206\u70B9\n+4  \u4F24\u5BB3\u63D0\u9AD8 5%\n+5  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+6  \u4F24\u5BB3\u63D0\u9AD8 10%\n+7  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: 0710b85c161a6b64686b795b16820a01, type: 3}
+      effects:
+      - name: "\u4E2D\u6BD2"
+        description: "\u56DE\u5408\u5F00\u59CB\u65F6\uFF0C\u53D7\u5230\u6700\u5927\u751F\u547D\u503C5%\u7684\u4F24\u5BB3\u3002"
+        icon: {fileID: 21300000, guid: a245c29f150d591f8d361d7d45c519eb, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u8150\u8680\u6027\u7BAD\u96E8"
+      description: "\u7528\u8150\u8680\u7BAD\u653B\u51FB\u5168\u4F53\u654C\u4EBA\uFF0C\u4F7F\u5F31\u5316\u6548\u679C\u5EF6\u957F1\u56DE\u5408\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F45\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4220\u70B9"
+      burnDescription: "\u65E0\u89C6\u6548\u679C\u6297\u6027\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11
+        1 \u56DE\u5408\n+4  \u4F24\u5BB3\u63D0\u9AD8 10%\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+6  \u4F24\u5BB3\u63D0\u9AD8 5%"
+      icon: {fileID: 21300000, guid: fff42caabd28e1648bc72b2b088e2e25, type: 3}
+      effects: []
+    - name: "\u51B3\u5FC3"
+      description: "\u5F3A\u5316\u81EA\u8EAB\u7684\u4E0B\u4E00\u6B21\u653B\u51FB\uFF0C\u83B7\u5F97<color=#FFFFFF>\u989D\u5916\u56DE\u5408</color>\u3002\n\u5267\u6BD2\u7BAD\uFF1A\u51E0\u7387\u63D0\u5347\u4E3A100%\uFF0C<color=#FFFFFF>\u4E2D\u6BD2</color>\u6548\u679C\u53EF\u53E0\u52A03\u6B21\u3002\n\u8150\u8680\u6027\u7BAD\u96E8\uFF1A\u5F31\u5316\u6548\u679C\u5EF6\u957F\u589E\u52A0\u4E3A2\u56DE\u5408\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F45\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u989D\u5916\u83B7\u5F97
+        2 \u70B9\u9B42\u529B\n+2  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408"
+      icon: {fileID: 21300000, guid: f7e97686876395a4b949708fac6455ef, type: 3}
+      effects: []
+    imprint:
+      id: c3063
+      direction: 1234
+      stat: "\u751F\u547D\u503C"
+      release: D  +150    C  +225    B  +300    A  +375    S  +450    SS  +525   
+        SSS  +600
+      selfStat: "\u751F\u547D\u503C"
+      focus: D  +230    C  +345    B  +460    A  +575    S  +690    SS  +805    SSS 
+        +920
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: e8c0750359d13d847a99508980f4cf00, type: 3}
+    cardPortrait: {fileID: 21300000, guid: ba1629fbfeaaae243a811cfb5cff6cb8, type: 3}
+    illustration: {fileID: 21300000, guid: ba1629fbfeaaae243a811cfb5cff6cb8, type: 3}
+    element: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    cardElement: {fileID: 21300000, guid: 2acbe6db1448581fbb21346e51e0500d, type: 3}
+    role: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 82fcb63b3aa15dcc8ad7eff1218b4df3, type: 3}
+    skeleton: {fileID: 4900000, guid: ec02625fed544604e864489b68b765c0, type: 3}
+    atlas: {fileID: 4900000, guid: 19b8be437bd6e914cb5890313e3a78d2, type: 3}
+    page: {fileID: 2800000, guid: d3206bbc8ac8f6e46975dded26d0a374, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: bfab6741dde803a418487ddb9d5276b6, type: 3}
+    modelAtlas: {fileID: 4900000, guid: d9d5e58a2b46a7a43b7964ae5629c879, type: 3}
+    modelPage: {fileID: 2800000, guid: 076bbbdf4f668e44cba78245fece01c1, type: 3}
+  - id: c3064
+    name: "\u8D5B\u96F7\u65AF\u7279"
+    heroClass: ranger
+    elementId: light
+    zodiac: sagittarius
+    filterEffects:
+    - status_HitChanceDown
+    - effect_reduce
+    - effect_reduce_cd
+    - effect_heal
+    - status_AttackUp
+    - effect_extra_turn
+    growth:
+      id: ranger_sagittarius_3
+      nativeStars: 3
+      attackCoefficientMilli: 48600
+      healthCoefficientMilli: 149400
+      defenseCoefficientMilli: 42300
+      speedMilli: 116250
+    awakeningSteps:
+    - heroId: c3064
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 2
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3064
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 2
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3064
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3064
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3064
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 4
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3064
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 4
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    skills:
+    - name: "\u7784\u51C6\u5C04\u51FB"
+      description: "\u653B\u51FB\u76EE\u6807\u540E\uFF0C\u6709<color=#FF9900>50%</color>\u7684\u51E0\u7387\u57281\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u547D\u4E2D\u964D\u4F4E</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        15 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 10%\n+6  \u4F24\u5BB3\u63D0\u9AD8
+        10%"
+      icon: {fileID: 21300000, guid: 33475744812581a45a02e438647a31f1, type: 3}
+      effects:
+      - name: "\u547D\u4E2D\u964D\u4F4E"
+        description: "\u547D\u4E2D\u964D\u4F4E50%\u3002"
+        icon: {fileID: 21300000, guid: 6fbf83b27045586488a5bdd14d43f743, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u7BAD\u96E8"
+      description: "\u53D1\u5C04\u7BAD\u96E8\u653B\u51FB\u5168\u4F53\u654C\u4EBA\uFF0C\u670985%\u7684\u51E0\u7387\u4F7F\u901F\u653B\u503C\u964D\u4F4E20%\u3002\u82E5\u81EA\u8EAB\u751F\u547D\u503C\u572880%\u4EE5\u4E0A\uFF0C\u5219\u4E0D\u4F1A\u4EA7\u751F\u51B7\u5374\u65F6\u95F4\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4210\u70B9"
+      burnDescription: "\u4F24\u5BB3\u91CF\u63D0\u5347\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u4F24\u5BB3\u63D0\u9AD8 5%\n+4 
+        \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+6  \u4F24\u5BB3\u63D0\u9AD8 10%\n+7  \u4F24\u5BB3\u63D0\u9AD8 10%"
+      icon: {fileID: 21300000, guid: 2baaa3800d23d0a4ab025db87e5145cb, type: 3}
+      effects: []
+    - name: "\u6218\u6597\u67B6\u52BF"
+      description: "\u81EA\u8EAB\u751F\u547D\u503C\u6062\u590D30%\uFF0C\u57282\u56DE\u5408\u5185\u83B7\u5F97<color=#FFFFFF>\u653B\u51FB\u529B\u63D0\u5347</color>\u548C<color=#FFFFFF>\u989D\u5916\u56DE\u5408</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u989D\u5916\u83B7\u5F97
+        2 \u70B9\u9B42\u529B\n+2  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408"
+      icon: {fileID: 21300000, guid: 4d164e0dfca35e158f38bd6a6c7bf26d, type: 3}
+      effects:
+      - name: "\u653B\u51FB\u529B\u63D0\u5347"
+        description: "\u653B\u51FB\u529B\u63D0\u534750%\u3002"
+        icon: {fileID: 21300000, guid: f8df8980be905a18b77b2ea06cca2c39, type: 3}
+        isStatus: 1
+        debuff: 0
+    imprint:
+      id: c3064
+      direction: 1234
+      stat: "\u901F\u5EA6"
+      release: D  +2    C  +3    B  +4    A  +5    S  +6    SS  +7    SSS  +8
+      selfStat: "\u653B\u51FB\u529B"
+      focus: D  +42    C  +63    B  +84    A  +105    S  +126    SS  +147    SSS 
+        +168
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 7909b365fffbc2a4c8ee8f688c8d3cb2, type: 3}
+    cardPortrait: {fileID: 21300000, guid: 117ee663793049941a2e237173d44685, type: 3}
+    illustration: {fileID: 21300000, guid: 117ee663793049941a2e237173d44685, type: 3}
+    element: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    cardElement: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    role: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: e9ac7098e61e5c47bafb507c4561ed44, type: 3}
+    skeleton: {fileID: 4900000, guid: cca3429e924488d48b6329da5d7f7713, type: 3}
+    atlas: {fileID: 4900000, guid: c732edac377f914469cf814dc853d7fa, type: 3}
+    page: {fileID: 2800000, guid: 9c8f541284cf06149a64d930cc26c604, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 1e2e451558f6560449b2033036e64a36, type: 3}
+    modelAtlas: {fileID: 4900000, guid: d2c105ef04d7f184785a090b47f6ae58, type: 3}
+    modelPage: {fileID: 2800000, guid: 3ca5b5b0cad0ea14190e4101fc755a73, type: 3}
+  - id: c3065
+    name: "\u6C6A\u8FBE"
+    heroClass: ranger
+    elementId: dark
+    zodiac: gemini
+    filterEffects:
+    - effect_reduce
+    - status_Stun
+    growth:
+      id: ranger_gemini_3
+      nativeStars: 3
+      attackCoefficientMilli: 49200
+      healthCoefficientMilli: 148000
+      defenseCoefficientMilli: 45600
+      speedMilli: 109375
+    awakeningSteps:
+    - heroId: c3065
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 600
+      effectResistanceBp: 0
+    - heroId: c3065
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3065
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3065
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3065
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 1200
+      effectResistanceBp: 0
+    - heroId: c3065
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    skills:
+    - name: "\u5F31\u70B9\u5C04\u51FB"
+      description: "\u7528\u7BAD\u653B\u51FB\u76EE\u6807\uFF0C\u4F7F\u901F\u653B\u503C\u964D\u4F4E<color=#FF9900>10%</color>\u3002\u82E5\u76EE\u6807\u5904\u4E8E<color=#FFFFFF>\u6807\u9776</color>\u72B6\u6001\uFF0C\u5219\u4F24\u5BB3\u91CF\u63D0\u5347\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u884C\u52A8\u503C\u63D0\u5347\u91CF\u63D0\u9AD8 2 \u4E2A\u767E\u5206\u70B9\n+3 
+        \u884C\u52A8\u503C\u63D0\u5347\u91CF\u63D0\u9AD8 3 \u4E2A\u767E\u5206\u70B9\n+4 
+        \u4F24\u5BB3\u63D0\u9AD8 5%\n+5  \u4F24\u5BB3\u63D0\u9AD8 10%\n+6  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: 0f8fc6d7ea32b8f448bebfad59ce3e8e, type: 3}
+      effects: []
+    - name: "\u7784\u51C6\u76EE\u6807"
+      description: "\u6BCF\u56DE\u5408\u5F00\u59CB\u65F6\uFF0C\u6709<color=#FF9900>80%</color>\u7684\u51E0\u7387\u57282\u56DE\u5408\u5185\u5BF9\u968F\u673A\u76EE\u6807\u9020\u6210<color=#FFFFFF>\u6807\u9776</color>\u6548\u679C\u3002"
+      soul: 
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        5 \u4E2A\u767E\u5206\u70B9\n+2  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        5 \u4E2A\u767E\u5206\u70B9\n+3  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9"
+      icon: {fileID: 21300000, guid: f519043a1d8068f4293d80e750abf320, type: 3}
+      effects: []
+    - name: "\u81F4\u547D\u5C04\u51FB"
+      description: "\u653B\u51FB\u76EE\u6807\u8981\u5BB3\uFF0C\u6709<color=#FF9900>80%</color>\u7684\u51E0\u7387\u57282\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u6655\u7729</color>\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4220\u70B9"
+      burnDescription: "\u65E0\u89C6\u6548\u679C\u6297\u6027\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 15%\n+6  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: f96b91846ee33e442bfb632dd119b048, type: 3}
+      effects:
+      - name: "\u6655\u7729"
+        description: "\u5728\u6301\u7EED\u56DE\u5408\u5185\u65E0\u6CD5\u884C\u52A8\u3002"
+        icon: {fileID: 21300000, guid: 33f480c9df5c5659afadf3da2236d1f8, type: 3}
+        isStatus: 1
+        debuff: 1
+    imprint:
+      id: c3065
+      direction: 1234
+      stat: "\u653B\u51FB\u529B"
+      release: D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS 
+        +120
+      selfStat: "\u653B\u51FB\u529B"
+      focus: D  +42    C  +63    B  +84    A  +105    S  +126    SS  +147    SSS 
+        +168
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 193e91fbcc88617448f8182f09de396c, type: 3}
+    cardPortrait: {fileID: 21300000, guid: af7efbb61a1d5d5479a7052581184fa5, type: 3}
+    illustration: {fileID: 21300000, guid: af7efbb61a1d5d5479a7052581184fa5, type: 3}
+    element: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    cardElement: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    role: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 2c9bd9bc78d355dab18cfa4f94a32b4c, type: 3}
+    skeleton: {fileID: 4900000, guid: 5c6e037c1060aca42be048d0453ee1d7, type: 3}
+    atlas: {fileID: 4900000, guid: 49f1a6e327552d44297caf4ee7674578, type: 3}
+    page: {fileID: 2800000, guid: 9ff911d58d4517c4f991fdc3ad9e2656, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 9f548d39903949c4a8aeeff76a356a32, type: 3}
+    modelAtlas: {fileID: 4900000, guid: 524b8c134dba08342bbb4a264f3d7675, type: 3}
+    modelPage: {fileID: 2800000, guid: 8fef5720b6badb44c83a231a8e84c980, type: 3}
+  - id: c3071
+    name: "\u5361\u9EA6\u841D\u5179"
+    heroClass: mage
+    elementId: fire
+    zodiac: aquarius
+    filterEffects:
+    - effect_heal
+    - effect_reduce
+    - status_SpeedDown
+    - status_SpeedUp
+    - effect_dispel
+    - status_AttackUp
+    - status_DefenseUp
+    growth:
+      id: mage_aquarius_3
+      nativeStars: 3
+      attackCoefficientMilli: 61800
+      healthCoefficientMilli: 113000
+      defenseCoefficientMilli: 57000
+      speedMilli: 101250
+    awakeningSteps:
+    - heroId: c3071
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3071
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 600
+      effectResistanceBp: 0
+    - heroId: c3071
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3071
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 600
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3071
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3071
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 1200
+      effectResistanceBp: 0
+    skills:
+    - name: "\u5438\u8840"
+      description: "\u5C16\u9510\u5730\u6293\u51FB\u76EE\u6807\u540E\uFF0C\u5C06\u90E8\u5206\u4F24\u5BB3\u91CF\u4F5C\u4E3A\u751F\u547D\u503C\u6062\u590D\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 10%\n+3  \u6CBB\u7597\u91CF\u63D0\u9AD8
+        15%\n+4  \u6CBB\u7597\u91CF\u63D0\u9AD8 15%\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: e347d916fa67542a9990e8141bffc445, type: 3}
+      effects: []
+    - name: "\u4EC7\u6068\u4E00\u51FB"
+      description: "\u653B\u51FB\u654C\u4EBA\uFF0C\u4F7F\u5176\u901F\u653B\u503C\u964D\u4F4E<color=#FF9900>35%</color>\uFF0C\u4E14\u57282\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u901F\u5EA6\u964D\u4F4E</color>\uFF0C\u4F7F\u81EA\u8EAB\u57282\u56DE\u5408\u5185<color=#FFFFFF>\u901F\u5EA6\u63D0\u5347</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        10%\n+2  \u884C\u52A8\u503C\u63D0\u5347\u91CF\u63D0\u9AD8 10 \u4E2A\u767E\u5206\u70B9\n+3 
+        \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408\n+4  \u884C\u52A8\u503C\u63D0\u5347\u91CF\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: 8518ef27a84d90c42bcc5b1080284c54, type: 3}
+      effects:
+      - name: "\u901F\u5EA6\u964D\u4F4E"
+        description: "\u901F\u5EA6\u964D\u4F4E30%\u3002"
+        icon: {fileID: 21300000, guid: fb434b0b1c455b968415a93581656c93, type: 3}
+        isStatus: 1
+        debuff: 1
+      - name: "\u901F\u5EA6\u63D0\u5347"
+        description: "\u901F\u5EA6\u63D0\u534730%\u3002"
+        icon: {fileID: 21300000, guid: c868eb68fecf506dbad49ebb1b2a65c1, type: 3}
+        isStatus: 1
+        debuff: 0
+    - name: "\u8FF7\u60D1"
+      description: "\u653B\u51FB\u654C\u4EBA\uFF0C\u89E3\u9664\u76EE\u6807\u8EAB\u4E0A\u7684\u6240\u6709\u5F3A\u5316\u6548\u679C\uFF0C\u4F7F\u81EA\u8EAB\u57282\u56DE\u5408\u5185<color=#FFFFFF>\u653B\u51FB\u529B\u63D0\u5347</color>\u4E14<color=#FFFFFF>\u9632\u5FA1\u529B\u63D0\u5347</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4210\u70B9"
+      burnDescription: "\u6B64\u6280\u80FD\u8D4B\u4E88\u7684\u5F3A\u5316\u6548\u679C\u6301\u7EED\u56DE\u5408\u6570\n\u589E\u52A01\u56DE\u5408\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11
+        1 \u56DE\u5408\n+4  \u4F24\u5BB3\u63D0\u9AD8 10%\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: bec4ed7ee3915c0f9cda33bb6b47e820, type: 3}
+      effects:
+      - name: "\u653B\u51FB\u529B\u63D0\u5347"
+        description: "\u653B\u51FB\u529B\u63D0\u534750%\u3002"
+        icon: {fileID: 21300000, guid: f8df8980be905a18b77b2ea06cca2c39, type: 3}
+        isStatus: 1
+        debuff: 0
+      - name: "\u9632\u5FA1\u529B\u63D0\u5347"
+        description: "\u9632\u5FA1\u529B\u63D0\u534760%\u3002"
+        icon: {fileID: 21300000, guid: c3e88e48982358c08bc8281585593c70, type: 3}
+        isStatus: 1
+        debuff: 0
+    imprint:
+      id: c3071
+      direction: 1234
+      stat: "\u9632\u5FA1\u529B"
+      release: D  +16    C  +24    B  +32    A  +40    S  +48    SS  +56    SSS 
+        +64
+      selfStat: "\u9632\u5FA1\u529B"
+      focus: D  +22    C  +33    B  +44    A  +55    S  +66    SS  +77    SSS  +88
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 062a5b1c29307b74d9e3512829d2bc93, type: 3}
+    cardPortrait: {fileID: 21300000, guid: ec96fe4a9b7b49441961d69f156a1c36, type: 3}
+    illustration: {fileID: 21300000, guid: ec96fe4a9b7b49441961d69f156a1c36, type: 3}
+    element: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
+    cardElement: {fileID: 21300000, guid: 4941f882b1265ea884fe26b59e10d4a0, type: 3}
+    role: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 2cdf7f9fd6675e4a8e8148f5e21f3c04, type: 3}
+    skeleton: {fileID: 4900000, guid: 2f0de1fa98ee1a94ebae3154c6ca4a02, type: 3}
+    atlas: {fileID: 4900000, guid: 24019f77989b66e42af00e06d6cdf2f3, type: 3}
+    page: {fileID: 2800000, guid: 62403e7e18352b54eaa53c1ae117f136, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 9e3e37e2e81d6b54a9bcdde7b920c990, type: 3}
+    modelAtlas: {fileID: 4900000, guid: a2cec3dd3133c2d4a845ec1d31add254, type: 3}
+    modelPage: {fileID: 2800000, guid: 140f151a02eff7a4cb6eddf81296731f, type: 3}
+  - id: c3072
+    name: "\u7F8E\u4E1D\u7F07\u5F69"
+    heroClass: mage
+    elementId: ice
+    zodiac: leo
+    filterEffects:
+    - status_Unhealable
+    - status_AttackDown
+    - status_ReviveBuff
+    growth:
+      id: mage_leo_3
+      nativeStars: 3
+      attackCoefficientMilli: 61800
+      healthCoefficientMilli: 121400
+      defenseCoefficientMilli: 51900
+      speedMilli: 109375
+    awakeningSteps:
+    - heroId: c3072
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3072
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3072
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3072
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 800
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3072
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3072
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    skills:
+    - name: "\u5438\u8840"
+      description: "\u9510\u5229\u5730\u6293\u51FB\u76EE\u6807\u540E\uFF0C\u4F7F\u5168\u4F53\u6211\u519B\u4EBA\u5458\u6062\u590D\u90E8\u5206\u7684\u4F24\u5BB3\u91CF\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 10%\n+3  \u6CBB\u7597\u91CF\u63D0\u9AD8
+        15%\n+4  \u6CBB\u7597\u91CF\u63D0\u9AD8 15%\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: a5b719db29a655fa8a5b5a8b3870ad00, type: 3}
+      effects: []
+    - name: "\u62A5\u4E27\u5996\u7684\u8BC5\u5492"
+      description: "\u65BD\u5C55\u8BC5\u5492\u653B\u51FB\u76EE\u6807\uFF0C\u5404\u6709<color=#FF9900>80%</color>\u7684\u51E0\u7387\u57282\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u65E0\u6CD5\u6062\u590D</color>\u3001<color=#FFFFFF>\u653B\u51FB\u529B\u964D\u4F4E</color>\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        10%\n+2  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 10 \u4E2A\u767E\u5206\u70B9\n+3 
+        \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: db5e8009b86dfd742aa3297bbdb3fd70, type: 3}
+      effects:
+      - name: "\u65E0\u6CD5\u6062\u590D"
+        description: "\u65E0\u6CD5\u83B7\u5F97\u751F\u547D\u503C\u6062\u590D\u6548\u679C\u3002"
+        icon: {fileID: 21300000, guid: 828077ed8bdf5bb5a0bb829bb098bb6f, type: 3}
+        isStatus: 1
+        debuff: 1
+      - name: "\u653B\u51FB\u529B\u964D\u4F4E"
+        description: "\u653B\u51FB\u529B\u964D\u4F4E50%\u3002"
+        icon: {fileID: 21300000, guid: d0b03ad9cbd658acbfced56a5e3271f8, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u7075\u9B42\u5438\u6536"
+      description: "\u5438\u6536\u654C\u4EBA\u7684\u751F\u547D\u8FDB\u884C\u653B\u51FB\u540E\uFF0C\u5C06\u90E8\u5206\u4F24\u5BB3\u91CF\u4F5C\u4E3A\u751F\u547D\u503C\u4F7F\u5168\u4F53\u6211\u519B\u4EBA\u5458\u6062\u590D\u3002\u6D88\u706D\u65F6\uFF0C\u4F7F\u751F\u547D\u503C\u6BD4\u4F8B\u6700\u4F4E\u7684\u6211\u519B\u4EBA\u5458\u57282\u56DE\u5408\u5185\u83B7\u5F97<color=#FFFFFF>\u82CF\u9192</color>\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B423\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F46\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4210\u70B9"
+      burnDescription: "\u4F24\u5BB3\u91CF\u63D0\u5347\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 10%\n+3  \u6CBB\u7597\u91CF\u63D0\u9AD8
+        15%\n+4  \u6CBB\u7597\u91CF\u63D0\u9AD8 15%\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        15%"
+      icon: {fileID: 21300000, guid: 4709d409947c54ea885528460e94b970, type: 3}
+      effects:
+      - name: "\u82CF\u9192"
+        description: "\u6B7B\u4EA1\u65F6\uFF0C\u4EE530%\u7684\u751F\u547D\u503C\u590D\u6D3B\u3002"
+        icon: {fileID: 21300000, guid: a03791c300ad0ce42b2ffeafb97daa97, type: 3}
+        isStatus: 1
+        debuff: 0
+    imprint:
+      id: c3072
+      direction: 1234
+      stat: "\u9632\u5FA1\u529B"
+      release: D  +16    C  +24    B  +32    A  +40    S  +48    SS  +56    SSS 
+        +64
+      selfStat: "\u66B4\u51FB\u7387"
+      focus: D  +4%    C  +6%    B  +8%    A  +9%    S  +10%    SS  +11%    SSS 
+        +12%
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 5d17748dd9c8f6543897b482d5e71fd8, type: 3}
+    cardPortrait: {fileID: 21300000, guid: 4e8d0e7e44bcf5341ba99e00b3f23465, type: 3}
+    illustration: {fileID: 21300000, guid: 4e8d0e7e44bcf5341ba99e00b3f23465, type: 3}
+    element: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    cardElement: {fileID: 21300000, guid: c33b85b669825ea4ae0648c2f55a214c, type: 3}
+    role: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: bd7f4e8096ef5654a4925ea772672783, type: 3}
+    skeleton: {fileID: 4900000, guid: a7001283b9f47624d993af7bf177eb07, type: 3}
+    atlas: {fileID: 4900000, guid: 0d98ccb300c0f9048b8ae719b9f78018, type: 3}
+    page: {fileID: 2800000, guid: db4eb2cdfb11fe4438ff9dc928d700e0, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 6eab5bd67027e634c890ddbe0f956d23, type: 3}
+    modelAtlas: {fileID: 4900000, guid: 332a8dc62ed11cf469daf31128708c62, type: 3}
+    modelPage: {fileID: 2800000, guid: 7b8ed3f12be2d0e4ca22e93805dd0fde, type: 3}
+  - id: c3073
+    name: "\u6CE2\u841D\u83B1\u73CD"
+    heroClass: mage
+    elementId: wind
+    zodiac: taurus
+    filterEffects:
+    - status_HitChanceDown
+    - status_Sleep
+    - effect_raise
+    - status_Stun
+    growth:
+      id: mage_taurus_3_c3073
+      nativeStars: 3
+      attackCoefficientMilli: 51000
+      healthCoefficientMilli: 153600
+      defenseCoefficientMilli: 54000
+      speedMilli: 108750
+    awakeningSteps:
+    - heroId: c3073
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 600
+    - heroId: c3073
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 600
+      effectResistanceBp: 0
+    - heroId: c3073
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3073
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 4
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3073
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 1200
+    - heroId: c3073
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 1200
+      effectResistanceBp: 0
+    skills:
+    - name: "\u6DF7\u4E71\u4E00\u51FB"
+      description: "\u9510\u5229\u6293\u51FB\u76EE\u6807\uFF0C\u6709<color=#FF9900>35%</color>\u7684\u51E0\u7387\u57282\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u547D\u4E2D\u964D\u4F4E</color>\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 5 \u4E2A\u767E\u5206\u70B9\n+3 
+        \u4F24\u5BB3\u63D0\u9AD8 5%\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 10%\n+6  \u4F24\u5BB3\u63D0\u9AD8
+        10%"
+      icon: {fileID: 21300000, guid: cb5392d0ce065b0aa29a49356f40eed1, type: 3}
+      effects:
+      - name: "\u547D\u4E2D\u964D\u4F4E"
+        description: "\u547D\u4E2D\u964D\u4F4E50%\u3002"
+        icon: {fileID: 21300000, guid: 6fbf83b27045586488a5bdd14d43f743, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u50AC\u7720"
+      description: "\u653B\u51FB\u5168\u4F53\u654C\u4EBA\uFF0C\u6709<color=#FF9900>35%</color>\u7684\u51E0\u7387\u57281\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u7761\u7720</color>\u6548\u679C\u3002\u6BCF\u9020\u6210\u4E00\u6B21\u7761\u7720\uFF0C\u81EA\u8EAB\u901F\u653B\u503C\u63D0\u534710%\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F45\u56DE\u5408"
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        5 \u4E2A\u767E\u5206\u70B9\n+2  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11 1 \u56DE\u5408\n+3 
+        \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 10 \u4E2A\u767E\u5206\u70B9"
+      icon: {fileID: 21300000, guid: d86e6ac294205d18aa6a3629bd1e5ef1, type: 3}
+      effects:
+      - name: "\u7761\u7720"
+        description: "\u5728\u6301\u7EED\u56DE\u5408\u5185\u65E0\u6CD5\u884C\u52A8\u3002\u66B4\u51FB\u6297\u6027\u3001\u56DE\u907F\u964D\u4F4E100%\uFF0C\u53D7\u5230\u653B\u51FB\u9020\u6210\u7684\u4F24\u5BB3\u65F6\u89E3\u9664\u3002"
+        icon: {fileID: 21300000, guid: 6c4eeb33d1225097862557d2584a55fb, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u5669\u68A6"
+      description: "\u653B\u51FB\u654C\u4EBA\uFF0C\u57281\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u6655\u7729</color>\u6548\u679C\u3002\u82E5\u76EE\u6807\u5904\u4E8E<color=#FFFFFF>\u7761\u7720</color>\u72B6\u6001\uFF0C\u5219\u9020\u6210\u76F8\u5F53\u4E8E\u76EE\u6807\u6700\u5927\u751F\u547D\u503C20%\u7684\u989D\u5916\u4F24\u5BB3\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4220\u70B9"
+      burnDescription: "\u65E0\u89C6\u6548\u679C\u6297\u6027\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11
+        1 \u56DE\u5408\n+4  \u4F24\u5BB3\u63D0\u9AD8 10%\n+5  \u4F24\u5BB3\u63D0\u9AD8
+        10%\n+6  \u4F24\u5BB3\u63D0\u9AD8 10%"
+      icon: {fileID: 21300000, guid: 8a1cce2bd33c5317989d4fd297f6bcdc, type: 3}
+      effects:
+      - name: "\u6655\u7729"
+        description: "\u5728\u6301\u7EED\u56DE\u5408\u5185\u65E0\u6CD5\u884C\u52A8\u3002"
+        icon: {fileID: 21300000, guid: 33f480c9df5c5659afadf3da2236d1f8, type: 3}
+        isStatus: 1
+        debuff: 1
+    imprint:
+      id: c3073
+      direction: 1234
+      stat: "\u653B\u51FB\u529B"
+      release: D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS 
+        +120
+      selfStat: "\u6548\u679C\u547D\u4E2D"
+      focus: D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS 
+        +18%
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: fe4bc718359b46c4aa5e97e295fd58ed, type: 3}
+    cardPortrait: {fileID: 21300000, guid: 171a502a4429a464b9c100ac70b96c38, type: 3}
+    illustration: {fileID: 21300000, guid: 171a502a4429a464b9c100ac70b96c38, type: 3}
+    element: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    cardElement: {fileID: 21300000, guid: 2acbe6db1448581fbb21346e51e0500d, type: 3}
+    role: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 2f887f0dc00752319ef6553380371ff4, type: 3}
+    skeleton: {fileID: 4900000, guid: 79e188567f6204f4a84f610e4f98bfc2, type: 3}
+    atlas: {fileID: 4900000, guid: 35d103f320546d242984ee6db8e9e43a, type: 3}
+    page: {fileID: 2800000, guid: 4e7712aba357d124580dff3d6bb2bf2c, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 0a1fd5962bf43f64691a99710b67724d, type: 3}
+    modelAtlas: {fileID: 4900000, guid: 088c153904c9886489463936ec349fe3, type: 3}
+    modelPage: {fileID: 2800000, guid: f08cb18f1b7d9074bb67141c161a6292, type: 3}
+  - id: c3074
+    name: "\u683C\u9C81\u7F8E\u5170"
+    heroClass: mage
+    elementId: light
+    zodiac: cancer
+    filterEffects:
+    - effect_cleanse
+    growth:
+      id: mage_cancer_3
+      nativeStars: 3
+      attackCoefficientMilli: 58800
+      healthCoefficientMilli: 141000
+      defenseCoefficientMilli: 52500
+      speedMilli: 107500
+    awakeningSteps:
+    - heroId: c3074
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3074
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 300
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3074
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3074
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 800
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3074
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3074
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 600
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    skills:
+    - name: "\u75DB\u54ED"
+      description: "\u653B\u51FB\u654C\u4EBA\u540E\uFF0C\u6709<color=#FF9900>10%</color>\u7684\u51E0\u7387\u83B7\u5F97<color=#FFFFFF>\u989D\u5916\u56DE\u5408</color>\u3002\u82E5\u81EA\u8EAB\u5904\u4E8E\u5F31\u5316\u6548\u679C\u72B6\u6001\uFF0C\u5219\u53D1\u751F\u7387\u63D0\u5347\u4E3A2\u500D\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 5%\n+3  \u4F24\u5BB3\u63D0\u9AD8 10%\n+4 
+        \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 2 \u4E2A\u767E\u5206\u70B9\n+5 
+        \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 3 \u4E2A\u767E\u5206\u70B9\n+6 
+        \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: 64940881be0d51c0aba37c4a7e53b567, type: 3}
+      effects: []
+    - name: "\u6076\u610F"
+      description: "\u82E5\u81EA\u8EAB\u5904\u4E8E\u5F31\u5316\u6548\u679C\u72B6\u6001\uFF0C\u5219\u653B\u51FB\u529B\u63D0\u5347<color=#FF9900>20%</color>\u3001\u901F\u5EA6\u63D0\u5347<color=#FF9900>10%</color>\u3002\n\u4E0D\u4F1A\u88AB\u9644\u52A0<color=#FFFFFF>\u6655\u7729</color>\u3001<color=#FFFFFF>\u7761\u7720</color>\u3001<color=#FFFFFF>\u6311\u8845</color>\u6548\u679C\u3002"
+      soul: 
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: 
+      icon: {fileID: 21300000, guid: 332cd376e75b5f7797d51b1b6274f225, type: 3}
+      effects: []
+    - name: "\u7834\u574F\u7075\u9B42"
+      description: "\u7528\u9B54\u6CD5\u653B\u51FB\u5168\u4F53\u654C\u4EBA\uFF0C\u5728\u89E3\u9664\u81EA\u5DF1\u7684\u6240\u6709\u5F31\u5316\u6548\u679C\u4E4B\u524D\uFF0C\u6709<color=#FF9900>75%</color>\u7684\u51E0\u7387<color=#FFFFFF>\u8F6C\u79FB</color>\u81EA\u5DF1\u8EAB\u4E0A\u7684\u6240\u6709\u5F31\u5316\u6548\u679C\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4220\u70B9"
+      burnDescription: "\u4F24\u5BB3\u91CF\u63D0\u5347\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 10%\n+3  \u51B7\u5374\u65F6\u95F4\u51CF\u5C11
+        1 \u56DE\u5408\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 10 \u4E2A\u767E\u5206\u70B9\n+5 
+        \u4F24\u5BB3\u63D0\u9AD8 15%\n+6  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        15 \u4E2A\u767E\u5206\u70B9"
+      icon: {fileID: 21300000, guid: c8bcc0f7e23599545ac87d895a265fee, type: 3}
+      effects: []
+    imprint:
+      id: c3074
+      direction: 1234
+      stat: "\u901F\u5EA6"
+      release: D  +2    C  +3    B  +4    A  +5    S  +6    SS  +7    SSS  +8
+      selfStat: "\u6548\u679C\u547D\u4E2D"
+      focus: D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS 
+        +18%
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: 41bd7559f8f70284fa185617439d52c2, type: 3}
+    cardPortrait: {fileID: 21300000, guid: 6335c06a676c09c428904fef41de4e17, type: 3}
+    illustration: {fileID: 21300000, guid: 6335c06a676c09c428904fef41de4e17, type: 3}
+    element: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    cardElement: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    role: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: 9a3177eb53335a8597896dc4a2d50dac, type: 3}
+    skeleton: {fileID: 4900000, guid: 240a4536b674dd8458eefde235e7df96, type: 3}
+    atlas: {fileID: 4900000, guid: f96b8dc1721b35247ae63534b7dd5d4d, type: 3}
+    page: {fileID: 2800000, guid: db54e6af68f43114e88786f1ce0ac382, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: c45af86db0ae8e542a1fda109064713b, type: 3}
+    modelAtlas: {fileID: 4900000, guid: 06a51906ad1021e46b5fcc03c6ee7f4e, type: 3}
+    modelPage: {fileID: 2800000, guid: 65f7c10dd95d7c14a8e0e18cc9bf55c3, type: 3}
+  - id: c3075
+    name: "\u96F7\u594E\u59C6\u6D1B"
+    heroClass: soul_weaver
+    elementId: dark
+    zodiac: sagittarius
+    filterEffects:
+    - status_AttackDown
+    - status_DefenseDown
+    - effect_raise
+    growth:
+      id: soul_weaver_sagittarius_3_c3075
+      nativeStars: 3
+      attackCoefficientMilli: 46200
+      healthCoefficientMilli: 125600
+      defenseCoefficientMilli: 52500
+      speedMilli: 100625
+    awakeningSteps:
+    - heroId: c3075
+      rank: 1
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 2
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3075
+      rank: 2
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 600
+    - heroId: c3075
+      rank: 3
+      attackFlat: 20
+      healthFlat: 60
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3075
+      rank: 4
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 1200
+      effectResistanceBp: 0
+    - heroId: c3075
+      rank: 5
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 4
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 0
+    - heroId: c3075
+      rank: 6
+      attackFlat: 30
+      healthFlat: 80
+      attackPercentBp: 0
+      healthPercentBp: 0
+      defensePercentBp: 0
+      speedFlat: 0
+      critChanceBp: 0
+      critDamageBp: 0
+      effectivenessBp: 0
+      effectResistanceBp: 1200
+    skills:
+    - name: "\u72C2\u4E71"
+      description: "\u9510\u5229\u5730\u6293\u51FB\u76EE\u6807\uFF0C\u6709<color=#FF9900>50%</color>\u7684\u51E0\u7387\u57281\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u653B\u51FB\u529B\u964D\u4F4E</color>\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B421\u70B9"
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8 10 \u4E2A\u767E\u5206\u70B9\n+3 
+        \u4F24\u5BB3\u63D0\u9AD8 10%\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        15 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: b6859704a84b5f72811eeb0dac6b3aac, type: 3}
+      effects:
+      - name: "\u653B\u51FB\u529B\u964D\u4F4E"
+        description: "\u653B\u51FB\u529B\u964D\u4F4E50%\u3002"
+        icon: {fileID: 21300000, guid: d0b03ad9cbd658acbfced56a5e3271f8, type: 3}
+        isStatus: 1
+        debuff: 1
+    - name: "\u8840\u4E4B\u796D\u5178"
+      description: "\u5168\u4F53\u6211\u519B\u4EBA\u5458\u5C06\u5404\u81EA\u6240\u9020\u6210\u4F24\u5BB3\u91CF\u7684<color=#FF9900>5%</color>\u4F5C\u4E3A\u751F\u547D\u503C\u6062\u590D\uFF0C\u6BCF\u5F53\u654C\u4EBA\u6B7B\u4EA1\u65F6\uFF0C\u5168\u4F53\u6211\u519B\u4EBA\u5458\u751F\u547D\u503C\u6062\u590D20%\uFF0C\u81EA\u8EAB\u901F\u653B\u503C\u63D0\u534710%\u3002"
+      soul: 
+      cooldown: 
+      burnTitle: 
+      burnCost: 
+      burnDescription: 
+      upgrades: 
+      icon: {fileID: 21300000, guid: 7b2233dd5c9651478b9c6f7293c6961b, type: 3}
+      effects: []
+    - name: "\u9001\u846C\u66F2"
+      description: "\u7528\u9B54\u6CD5\u653B\u51FB\u654C\u4EBA\uFF0C\u6709<color=#FF9900>75%</color>\u7684\u51E0\u7387\u57282\u56DE\u5408\u5185\u9020\u6210<color=#FFFFFF>\u9632\u5FA1\u529B\u964D\u4F4E</color>\u6548\u679C\u540E\uFF0C\u4F7F\u5168\u4F53\u6211\u519B\u4EBA\u5458\u901F\u653B\u503C\u63D0\u534720%\u3002"
+      soul: "\u83B7\u5F97\u7075\u9B422\u70B9"
+      cooldown: "\u51B7\u5374\u65F6\u95F44\u56DE\u5408"
+      burnTitle: "\u7075\u9B42\u71C3\u70E7\u6548\u679C"
+      burnCost: "\u6D88\u8017\u7075\u9B4210\u70B9"
+      burnDescription: "\u4F24\u5BB3\u91CF\u63D0\u5347\u3002"
+      upgrades: "<color=#ff7800>\u5F3A\u5316\u6280\u80FD</color>\n+1  \u4F24\u5BB3\u63D0\u9AD8
+        5%\n+2  \u4F24\u5BB3\u63D0\u9AD8 10%\n+3  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        10 \u4E2A\u767E\u5206\u70B9\n+4  \u6548\u679C\u89E6\u53D1\u7387\u63D0\u9AD8
+        15 \u4E2A\u767E\u5206\u70B9\n+5  \u4F24\u5BB3\u63D0\u9AD8 15%"
+      icon: {fileID: 21300000, guid: 2a1b4e9c0eac5fd990466654fff86310, type: 3}
+      effects:
+      - name: "\u9632\u5FA1\u529B\u964D\u4F4E"
+        description: "\u9632\u5FA1\u529B\u964D\u4F4E70%\u3002"
+        icon: {fileID: 21300000, guid: b4953471eafc5edb894bdfcaf4ddb085, type: 3}
+        isStatus: 1
+        debuff: 1
+    imprint:
+      id: c3075
+      direction: 1234
+      stat: "\u751F\u547D\u503C"
+      release: D  +150    C  +225    B  +300    A  +375    S  +450    SS  +525   
+        SSS  +600
+      selfStat: "\u6548\u679C\u547D\u4E2D"
+      focus: D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS 
+        +18%
+    imprintFormation: {fileID: 21300000, guid: 87585af4e56d486b8fcde986f366aec5, type: 3}
+    portrait: {fileID: 21300000, guid: f241175d9f5cbe34aa652cac3d63c5c9, type: 3}
+    cardPortrait: {fileID: 21300000, guid: f55a687fbe798ba4a99db51e0842b950, type: 3}
+    illustration: {fileID: 21300000, guid: f55a687fbe798ba4a99db51e0842b950, type: 3}
+    element: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    cardElement: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    role: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
+    zodiacIcon: {fileID: 21300000, guid: e9ac7098e61e5c47bafb507c4561ed44, type: 3}
+    skeleton: {fileID: 4900000, guid: c46b234e0a4c0da42aa480ce75d03a01, type: 3}
+    atlas: {fileID: 4900000, guid: 4bd92383bf633cd458d97579b7e53f5e, type: 3}
+    page: {fileID: 2800000, guid: f07b5bfc4f31c9d4fbc45c5ad7c6aec1, type: 3}
+    modelSkeleton: {fileID: 4900000, guid: 5d011d68eea73da4491a2fc3fb538bce, type: 3}
+    modelAtlas: {fileID: 4900000, guid: 44205961e36e35d43accd2f93df14842, type: 3}
+    modelPage: {fileID: 2800000, guid: 13acffabdc93db84d979f38f38ea4622, type: 3}
   star: {fileID: 21300000, guid: e93df5533bda5ca3ac9df9b4358c85cc, type: 3}
   awakenedStar: {fileID: 21300000, guid: 7aa972b014fc5116940165e3336fde4a, type: 3}
   growthCircle:

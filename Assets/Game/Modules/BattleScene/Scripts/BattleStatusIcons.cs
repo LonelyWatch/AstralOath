@@ -51,7 +51,7 @@ namespace AstralOath.Client.BattleScene
         internal static bool IsDisplayed(BattleStatusKind kind) => kind != BattleStatusKind.AttackGrowth &&
             kind != BattleStatusKind.CriticalCharge && kind != BattleStatusKind.DeathGrowth &&
             kind != BattleStatusKind.DefenseGrowth && kind != BattleStatusKind.GuardHitCount &&
-            kind != BattleStatusKind.AttackMomentum && kind != BattleStatusKind.SpeedMomentum;
+            kind != BattleStatusKind.AttackMomentum && kind != BattleStatusKind.SpeedMomentum && kind != BattleStatusKind.KirisFocus;
 
         public void Validate()
         {
@@ -102,7 +102,7 @@ namespace AstralOath.Client.BattleScene
 
         public void Apply(BattleStatusSnapshot status)
         {
-            if (disposed || !art.TryGet(status.Kind, out var entry)) return;
+            if (disposed || !BattleStatusArt.IsDisplayed(status.Kind) || !art.TryGet(status.Kind, out var entry)) return;
             int current = IndexOf(status.Kind, status.InstanceId);
             var next = (status, entry);
             if (current >= 0) statuses[current] = next;

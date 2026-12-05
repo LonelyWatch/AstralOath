@@ -42,7 +42,7 @@ namespace AstralOath.Client.Tests
                 "Luluca's permanent attack increase is a hidden passive.");
             var otherHiddenKinds = new[] { BattleStatusKind.CriticalCharge, BattleStatusKind.DeathGrowth,
                 BattleStatusKind.DefenseGrowth, BattleStatusKind.GuardHitCount,
-                BattleStatusKind.AttackMomentum, BattleStatusKind.SpeedMomentum };
+                BattleStatusKind.AttackMomentum, BattleStatusKind.SpeedMomentum, BattleStatusKind.KirisFocus };
             foreach (var kind in otherHiddenKinds)
                 Assert.That(isDisplayed(kind), Is.False, kind + " is an intrinsic passive state, not a public status icon.");
             foreach (BattleStatusKind kind in Enum.GetValues(typeof(BattleStatusKind)))

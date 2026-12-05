@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "bansheequeen_sk1_target_b_retiming",
+      "z": "-1",
+      "format": "spine"
+    },
+    {
+      "source": "bansheequeen_sk1_target_f_retiming",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "200"
+        }
+      ]
+    }
+  ]
+}

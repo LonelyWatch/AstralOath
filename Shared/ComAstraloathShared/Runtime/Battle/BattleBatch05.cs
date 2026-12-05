@@ -9,12 +9,13 @@ namespace AstralOath.Shared.Battle
     {
         private sealed partial class Execution
         {
-            private Dictionary<string, (bool BelowHalf, bool Debuffed)> castFacts;
+            private Dictionary<string, (bool BelowHalf, bool Debuffed, bool Asleep, bool Focus, BattleStatusSnapshot[] Debuffs)> castFacts;
             private AttackAuras currentAttackAuras;
 
-            private Dictionary<string, (bool BelowHalf, bool Debuffed)> CaptureCastFacts() =>
+            private Dictionary<string, (bool BelowHalf, bool Debuffed, bool Asleep, bool Focus, BattleStatusSnapshot[] Debuffs)> CaptureCastFacts() =>
                 units.ToDictionary(unit => unit.Id, unit => (2L * unit.Health < unit.MaximumHealth,
-                    unit.Statuses.Any(status => IsHarmful(status.Kind))), StringComparer.Ordinal);
+                    unit.Statuses.Any(status => IsHarmful(status.Kind)), unit.Has(BattleStatusKind.Sleep), unit.Has(BattleStatusKind.KirisFocus),
+                    unit.Statuses.Where(status => IsHarmful(status.Kind)).ToArray()), StringComparer.Ordinal);
 
             private int ReduceReceivedHealing(Unit target, int healing) =>
                 ScaleHealth(healing, Math.Max(0, Basis - (currentAttackAuras?.HealingReduction(target) ?? HealingReduction(target))));

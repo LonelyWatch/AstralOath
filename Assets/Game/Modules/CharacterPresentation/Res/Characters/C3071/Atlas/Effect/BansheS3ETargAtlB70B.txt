@@ -1,0 +1,118 @@
+
+banshee_skill_03.sct
+size: 247,1384
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b3_s2_1
+  rotate: false
+  xy: 2, 1069
+  size: 179, 66
+  orig: 179, 66
+  offset: 0, 0
+  index: -1
+b3_s2_2
+  rotate: false
+  xy: 2, 1137
+  size: 179, 46
+  orig: 179, 46
+  offset: 0, 0
+  index: -1
+b3_s2_3
+  rotate: false
+  xy: 2, 1356
+  size: 121, 26
+  orig: 121, 26
+  offset: 0, 0
+  index: -1
+b3_s2_4
+  rotate: true
+  xy: 173, 1284
+  size: 80, 46
+  orig: 80, 46
+  offset: 0, 0
+  index: -1
+b3_s3_1
+  rotate: false
+  xy: 183, 1079
+  size: 56, 163
+  orig: 56, 163
+  offset: 0, 0
+  index: -1
+b3_s3_2
+  rotate: false
+  xy: 193, 710
+  size: 52, 163
+  orig: 52, 163
+  offset: 0, 0
+  index: -1
+b3_s3_3
+  rotate: false
+  xy: 193, 875
+  size: 52, 163
+  orig: 52, 163
+  offset: 0, 0
+  index: -1
+b3_s_1_1
+  rotate: false
+  xy: 2, 710
+  size: 189, 118
+  orig: 189, 118
+  offset: 0, 0
+  index: -1
+b3_s_1_2
+  rotate: false
+  xy: 2, 830
+  size: 189, 118
+  orig: 189, 118
+  offset: 0, 0
+  index: -1
+b3_s_1_3
+  rotate: false
+  xy: 2, 950
+  size: 189, 117
+  orig: 189, 117
+  offset: 0, 0
+  index: -1
+b3_t1_1
+  rotate: false
+  xy: 2, 2
+  size: 233, 228
+  orig: 233, 228
+  offset: 0, 0
+  index: -1
+b3_t1_1_1
+  rotate: false
+  xy: 2, 232
+  size: 233, 228
+  orig: 233, 228
+  offset: 0, 0
+  index: -1
+b3_t1_2
+  rotate: true
+  xy: 2, 462
+  size: 246, 228
+  orig: 246, 228
+  offset: 0, 0
+  index: -1
+bs_sk4_5_2
+  rotate: true
+  xy: 173, 1244
+  size: 38, 71
+  orig: 38, 71
+  offset: 0, 0
+  index: -1
+bs_sk4_5_3
+  rotate: true
+  xy: 193, 1040
+  size: 37, 50
+  orig: 37, 50
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 2, 1185
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

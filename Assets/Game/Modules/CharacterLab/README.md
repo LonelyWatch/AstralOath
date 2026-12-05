@@ -96,3 +96,7 @@ CFX 的 scale/rotate 等字段包含 "~" 范围时，当前不会推测抽样分
 第五批已将主干目录由110扩至120，编号111–120按原普通形态与publicPrimaryGraphs公开入口读取。海兹S2/S3共用原02图，卡萝02只供检查。新增243项表现资源与10份Roster，collector只追加对应253条；Home/Arena/Roster只增加新十人，旧字段和GUID保持。
 
 最终N同步本次合并源码后编译、EditMode1/1、PlayMode2/2通过。完整源码验收的实际范围见[第五批记录](../../../../Docs/Delivery/HeroReleaseBatch5.md)，未发布Player。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+普通形态目录扩为130，同步原技能入口与语音ID。汪达S2、雷奎姆洛S2残留图仅供检查，不作为主动技能。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。

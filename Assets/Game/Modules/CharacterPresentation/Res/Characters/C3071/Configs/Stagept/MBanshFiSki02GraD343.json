@@ -1,0 +1,378 @@
+{
+  "id": "m_banshee_fire_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      18
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "jump_forward",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "ani": "skill2",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "source": "banshee_skill_03_self.cfx",
+        "x": -70.0,
+        "scale": 1.0,
+        "location": 5,
+        "guid": 4,
+        "etty": "EFFECT"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 5,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ani": "jump_back",
+        "guid": 6,
+        "etty": "ANI"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 7,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "y": -20.0,
+        "curve": "0,0.5312499,1,1",
+        "time": 200,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 9,
+        "etty": "MOVE"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 16,
+        "style": 2,
+        "x": -100.0,
+        "guid": 10,
+        "etty": "MOVE"
+      },
+      {
+        "guid": 11,
+        "etty": "IDLE"
+      },
+      {
+        "source": "banshee_skill_03_target.cfx",
+        "scale": 1.0,
+        "location": 6,
+        "guid": 12,
+        "etty": "EFFECT"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0,0.6041666,1,1",
+        "time": 200,
+        "guid": 13,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0,0.6805555,1,1",
+        "time": 100,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "time": 200,
+        "guid": 15,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "time": 200,
+        "guid": 16,
+        "etty": "ZOOM"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 10.0,
+        "guid": 17,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill2",
+        "name": "hit",
+        "handled": true,
+        "guid": 18,
+        "etty": "ONEVENT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "banshee_sk3_cm",
+        "guid": 19,
+        "etty": "SHAKE"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": 2000,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "d1",
+        "guid": 20,
+        "etty": "DARK"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "delay": 231,
+        "when": 1,
+        "Desc": "231",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 12,
+        "delay": 363,
+        "when": 1,
+        "Desc": "363",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 17,
+        "delay": 575,
+        "when": 1,
+        "Desc": "575",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 19,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/banshee_sk3_cm.scsp",
+      "address": "characterlab/source/camera/banshee_sk3_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/banshee_sk3eff.atlas",
+      "address": "characterlab/source/effect/banshee_sk3eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/banshee_sk3eff.scsp",
+      "address": "characterlab/source/effect/banshee_sk3eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/banshee_sk3eff_target.atlas",
+      "address": "characterlab/source/effect/banshee_sk3eff_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/banshee_sk3eff_target.scsp",
+      "address": "characterlab/source/effect/banshee_sk3eff_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/banshee_skill_03.atlas",
+      "address": "characterlab/source/effect/banshee_skill_03.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/banshee_skill_03.particle",
+      "address": "characterlab/source/effect/banshee_skill_03.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/banshee_skill_03.sct",
+      "address": "characterlab/source/effect/banshee_skill_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/banshee_skill_03_self.cfx",
+      "address": "characterlab/source/effect/banshee_skill_03_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/banshee_skill_03_target.cfx",
+      "address": "characterlab/source/effect/banshee_skill_03_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

@@ -24,10 +24,12 @@ namespace AstralOath.Client.BattleScene
         public string SkillDescription(BattleCatalogData.SkillRow skill) =>
             SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note");
 
-        internal string StatusName(BattleStatusKind kind) => Label(StatusKey(kind) + ".name");
+        internal string StatusName(BattleStatusKind kind) =>
+            BattleStatusArt.IsDisplayed(kind) ? Label(StatusKey(kind) + ".name") : string.Empty;
 
         internal string StatusDescription(BattleStatusKind kind) =>
-            SourceText(StatusKey(kind) + ".description", StatusKey(kind) + ".note");
+            BattleStatusArt.IsDisplayed(kind) ?
+                SourceText(StatusKey(kind) + ".description", StatusKey(kind) + ".note") : string.Empty;
 
         public string SkillBurnDescription(BattleCatalogData.SkillRow skill) => skill.soulBurnCost <= 0
             ? string.Empty

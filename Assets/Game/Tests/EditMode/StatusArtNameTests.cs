@@ -15,6 +15,7 @@ namespace AstralOath.Client.Tests
         [TestCase(BattleStatusKind.WeaknessExploit, "stic_att_inc")]
         [TestCase(BattleStatusKind.Phantom, "stic_illusion_aura")]
         [TestCase(BattleStatusKind.Escort, "stic_guard")]
+        [TestCase(BattleStatusKind.ReviveBuff, "stic_bless")]
         public void OriginalBatchTwoIconsLoadThroughTheRealManifestAndSourceKeys(BattleStatusKind kind, string source)
         {
             const string folder = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses";
@@ -37,6 +38,7 @@ namespace AstralOath.Client.Tests
         [TestCase(BattleStatusKind.GuardHitCount)]
         [TestCase(BattleStatusKind.AttackMomentum)]
         [TestCase(BattleStatusKind.SpeedMomentum)]
+        [TestCase(BattleStatusKind.KirisFocus)]
         public void InternalPassiveCountersDoNotCreateOverheadBuffSlots(BattleStatusKind kind)
         {
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);

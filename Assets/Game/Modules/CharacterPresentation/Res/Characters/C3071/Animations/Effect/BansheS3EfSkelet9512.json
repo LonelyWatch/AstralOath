@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/banshee_sk3eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/banshee_sk3eff.atlas",
+  "pages": [
+    {
+      "name": "banshee_skill_03.sct",
+      "address": "characterlab/source/effect/banshee_skill_03.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

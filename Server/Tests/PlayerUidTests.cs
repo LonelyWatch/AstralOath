@@ -10,6 +10,12 @@ using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 using Xunit;
 
+[CollectionDefinition("Public UID migration", DisableParallelization = true)]
+public sealed class PublicUidMigrationCollection { }
+
+// This backfill visits UID mappings and profile receipts across the shared database.
+// It must not overlap another fixture's temporary arena_player cleanup.
+[Collection("Public UID migration")]
 public sealed class PlayerUidTests
 {
     [MySqlFact]

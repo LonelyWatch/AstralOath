@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_sk3eff_target",
+      "format": "spine"
+    },
+    {
+      "source": "banshee_skill_03",
+      "x": "-150",
+      "y": "100",
+      "scale": "1.2",
+      "format": "particle",
+      "timeScale": 0.7
+    }
+  ]
+}

@@ -143,9 +143,20 @@ CHARACTERS={
     'c3053':('staff_wind','杰克托'),
     'c3054':('staff_light','艾尔森'),
     'c3055':('staff_dark','修拉杜'),
+    'c3061':('archer_fire', '尼姆拉斯'),
+    'c3062':('archer_ice', '黎玛'),
+    'c3063':('archer_wind', '奇丽丝'),
+    'c3064':('archer_light', '赛雷斯特'),
+    'c3065':('archer_dark', '汪达'),
+    'c3071':('banshee_fire', '卡麦萝兹'),
+    'c3072':('banshee_ice', '美丝缇彩'),
+    'c3073':('banshee_wind', '波萝莱珍'),
+    'c3074':('banshee_light', '格鲁美兰'),
+    'c3075':('banshee_dark', '雷奎姆洛'),
 }
 # Keep source identifiers verbatim even where the model and STG stems differ.
 SKILL_STEMS={"c2017":"c_acha_m_skill","c2018":"c_iterre_m_skill","c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill", "c2007":"c_wilderd_m_skill", "c2008":"c_aming_m_skill", "c2013":"c_cartuja_m_skill"}
+SKILL_STEMS.update({'c3061': 'c_bow_fire_skill', 'c3062': 'c_bow_ice_skill', 'c3063': 'c_bow_wind_skill', 'c3064': 'c_bow_light_skill', 'c3065': 'c_bow_dark_skill', 'c3071': 'm_banshee_fire_skill', 'c3072': 'm_banshee_ice_skill', 'c3073': 'm_banshee_wind_skill', 'c3074': 'm_banshee_light_skill', 'c3075': 'm_banshee_dark_skill'})
 SKILL_VARIANTS={("c3041",3):"c_magicbook_fire_skill_02",
                 **{(cid,2):None for cid in ("c3043","c3045","c3051","c3053","c3055")},
                 ("c3054",2):"c_staff_light_skill_03",("c3054",3):"c_staff_light_skill_02",
@@ -162,6 +173,7 @@ SKILL_VARIANTS={("c3041",3):"c_magicbook_fire_skill_02",
                 ("c1047",1):"c_ken_skill_01_02",
                 ("c1009",3):"c_charlotte_skill_03_05",
                 **{("c1014",index):f"c_cedars_skill_{index:02}_new" for index in range(1,4)}}
+SKILL_VARIANTS.update({('c3065', 2): None, ('c3074', 2): None, ('c3075', 2): None, ('c3065', 3): 'c_bow_dark_skill_02'})
 # Retain the three primary slots first; each additional graph names its own action.
 EXTRA_SKILL_GRAPHS = {
     "c3051": {"c_staff_fire_skill_02": "character.staff_fire.passive_source"},
@@ -177,6 +189,7 @@ EXTRA_SKILL_GRAPHS = {
     "c1024": {"c_iseria_skill_01_2": "battle.inspect.burn_header"},
     "c1035": {"c_fuzzies_skill_03_2": "character.fuzzies.counter"},
 }
+EXTRA_SKILL_GRAPHS.update({'c3065': {'c_bow_dark_skill_03': 'character.archer_dark.passive_source'}, 'c3075': {'m_banshee_dark_skill_02': 'character.banshee_dark.passive_source'}})
 # Real MODEL_BODY state and the skills the original skill set selects in that state.
 STATUS_FORMS = {"c1067": {"Idol": ("tamarinne_t", ("c_tamarinne_skill_01_1","c_tamarinne_skill_02_2"))}}
 # Base S1 has an explicit skill1 listener and matching model timeline event.
@@ -222,6 +235,7 @@ BANKS = (
 )
 DEFAULT_JAPANESE_BANK = "sound/ja/voc1.audio_ja.bank"
 JAPANESE_BANK_BY_CHARACTER = {
+    **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ('c3061', 'c3062', 'c3063', 'c3064', 'c3065', 'c3071', 'c3072', 'c3073', 'c3074', 'c3075')},
     **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055")},
     **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3021","c3022","c3023","c3024","c3025","c3031","c3032","c3033","c3034","c3035")},
     **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3001","c3002","c3003","c3004","c3005","c3011","c3012","c3013","c3014","c3015")},
@@ -386,14 +400,47 @@ def walk(value):
         for child in value: yield from walk(child)
 
 
+# User-approved fixed-pack correction for this literal graph reference only.
+# Keep the original STG/HIT payload unchanged; bind its missing name to the real CFX.
+GRAPH_REFERENCE_CORRECTIONS = {
+    "stagept/c_bow_fire_skill_03.stg": {
+        "effect/hit_new_perce_normal.cfx": "effect/hit_new_pierce_normal.cfx",
+    },
+}
+GRAPH_REFERENCE_CORRECTION_HASHES = {
+    "stagept/c_bow_fire_skill_03.stg": "8bd378eb5fef029dd04509c0a3253b55495873b608ed113481564b8877f3e67c",
+    "effect/hit_new_pierce_normal.cfx": "3f5f0c77b85c485aa6ef5d43bacb5c767e8d351205cbbc4538026a5fc8d3f0d5",
+}
+
+
+def corrected_graph_reference(root, graph_source, reference):
+    target = GRAPH_REFERENCE_CORRECTIONS.get(graph_source, {}).get(reference, reference)
+    if target == reference:
+        return reference
+    for source in (graph_source, target):
+        if hash_file(safe_source(root, source)) != GRAPH_REFERENCE_CORRECTION_HASHES[source]:
+            raise ValueError("Fixed source correction guard failed: " + source)
+    return target
+
+
+def graph_asset_rows(graph_source, dependencies):
+    rows = [{"source": dep, "address": address(dep), "type": asset_type(dep)} for dep in sorted(dependencies)]
+    for reference, target in GRAPH_REFERENCE_CORRECTIONS.get(graph_source, {}).items():
+        if target not in dependencies:
+            raise ValueError("Corrected graph dependency is missing: " + target)
+        rows.append({"source": reference, "address": address(target), "type": asset_type(target)})
+    return rows
+
+
 class Closure:
     def __init__(self,root):
         self.root=Path(root);self.dependencies={};self.structures={};self.owners=defaultdict(set);self.diagnostics=[]
         self.graph_additions={}
 
-    def resolve(self,name,folder,suffix):
+    def resolve(self,name,folder,suffix,graph_source=None):
         relative=name if "/" in name else folder+"/"+name
         if not PurePosixPath(relative).suffix:relative+=suffix
+        relative=corrected_graph_reference(self.root,graph_source,relative)
         safe_source(self.root,relative)
         return relative
 
@@ -445,8 +492,8 @@ class Closure:
                         if _name_paths.read_path(safe_source(self.root,timeline)).is_file():deps.add(timeline)
                     if kind=="SHAKE" and name:deps.add(self.resolve(name,"camera",".scsp"))
                     elif kind=="NODE_ANI" and name:deps.add(self.resolve(name,"spani",".scsp"))
-                    elif name:deps.add(self.resolve(name,"effect",".cfx"))
-                    if entity.get("effect"):deps.add(self.resolve(entity["effect"],"effect",".cfx"))
+                    elif name:deps.add(self.resolve(name,"effect",".cfx",source))
+                    if entity.get("effect"):deps.add(self.resolve(entity["effect"],"effect",".cfx",source))
                 cutin=self.animation_cutin(source,document["entities"])
                 if cutin:deps.add(cutin)
             elif suffix==".cfx":
@@ -593,7 +640,12 @@ def import_assets(source_root,project,ids,include_banks=True):
                 if timeline in closure.dependencies:
                     graph_sources.add(timeline);graph_sources.update(closure.descendants(timeline))
             deps=sorted(set(deps)|{address(p) for p in graph_sources})
-            graph={"id":PurePosixPath(source).stem,"sourceFormat":"e7-stg","source":document,"assets":[{"source":dep,"address":address(dep),"type":asset_type(dep)} for dep in sorted(graph_sources)],"diagnostics":[]}
+            graph={"id":PurePosixPath(source).stem,"sourceFormat":"e7-stg","source":document,"assets":graph_asset_rows(source,graph_sources),"diagnostics":[]}
+            if source in GRAPH_REFERENCE_CORRECTIONS:
+                graph["sourceReferenceCorrections"]=[{"source":reference,"resolvedSource":target,
+                    "graphSourceSha256":GRAPH_REFERENCE_CORRECTION_HASHES[source],
+                    "resolvedSourceSha256":GRAPH_REFERENCE_CORRECTION_HASHES[target]}
+                    for reference,target in GRAPH_REFERENCE_CORRECTIONS[source].items()]
             if source in closure.graph_additions:graph["additions"]=closure.graph_additions[source]
             apply_graph_animation_index(source, graph)
             json_write(project/relative,graph)
@@ -775,7 +827,7 @@ def build_catalog(closure,characters,include_banks):
             "voiceBankAddress":address(bank) if include_banks else "",
             "timelineAddress":address(timeline) if timeline in closure.dependencies else "","voices":voices,"skills":skills})
         # Explicit native public entrypoints disambiguate shared graphs from residual inspection graphs.
-        if cid in {"c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055"}:
+        if cid in {"c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055"} | {'c3061','c3062','c3063','c3064','c3065','c3071','c3072','c3073','c3074','c3075'}:
             records[-1]["publicPrimaryGraphs"]={str(slot):graph for slot,graph in primary_graphs(cid).items()}
         if forms:records[-1]["statusForms"]=forms
     source_events = {}

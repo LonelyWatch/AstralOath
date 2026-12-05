@@ -14,11 +14,13 @@ namespace AstralOath.Shared.Battle
             {
                 private readonly Dictionary<string, (int Normal, int Critical, int Defense)> rows;
                 private readonly Dictionary<string, int> healingReduction;
+                private readonly Dictionary<string, int> outgoingHealing;
 
                 public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets)
                 {
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
                     healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
+                    outgoingHealing = execution.units.ToDictionary(unit => unit.Id, execution.OutgoingHealing, StringComparer.Ordinal);
                     foreach (var unit in execution.units)
                     {
                         int defense = execution.units.Any(ally => ally.Alive && ally.Side == unit.Side &&
@@ -34,6 +36,7 @@ namespace AstralOath.Shared.Battle
                 public int Defense(Unit target) => rows[target.Id].Defense;
 
                 public int HealingReduction(Unit target) => healingReduction[target.Id];
+                public int OutgoingHealing(Unit attacker) => outgoingHealing[attacker.Id];
             }
 
             private decimal EffectiveDefense(Unit target, AttackAuras auras) =>

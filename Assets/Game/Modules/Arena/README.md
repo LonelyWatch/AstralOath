@@ -275,3 +275,7 @@ BP资源扩为110人，本批只追加十个英雄资源块和十张原生_l卡�
 第五批 c3041–c3045、c3051–c3055 仅新增十张原生 Draft 卡图和 ArenaDraftArt 的十个英雄资源块，保留旧英雄、现有 UI 字段、布局与 GUID。
 
 本次为源码接入，未发布 Player。分项证据与边界见[第五批记录](../../../../Docs/Delivery/HeroReleaseBatch5.md)。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+追加十名英雄原生BP卡图与Roster引用，生成资产只合并新增英雄字段，保留既有UI布局、节点及GUID。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。

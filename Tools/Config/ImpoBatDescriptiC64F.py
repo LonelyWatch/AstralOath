@@ -31,6 +31,7 @@ PERCENT = re.compile(r"\{per(?:_s)?\((\w+)\)\}")
 COLOR = re.compile(r"<#([\da-fA-F]{6})>")
 TEXT_PATH = "text/zhs/text.db"
 STATUS_TEXT_IDS = {
+    "stic_bless": "stic_revival",
     "stic_endure_1": "stic_endure",
     "stic_debuf_impossible": "stic_res_up",
     "stic_spiritlord_keep": "stic_spiritlord",
@@ -108,9 +109,10 @@ def build_source(export, release, manifest_sha256):
             entry["sectionPrefix"] = section_prefix
         fields = {}
         for name in PERCENT.findall(raw):
-            if name == "ps_refer":
+            if name in ("ps_refer", "ps_refer2"):
                 passive = statuses[row["sk_passive"]]
-                fields[name] = {"sourceField": passive["id"] + ".cs_refer", "value": passive["cs_refer"]}
+                field = "cs_refer" if name == "ps_refer" else "cs_refer2"
+                fields[name] = {"sourceField": passive["id"] + "." + field, "value": passive[field]}
             else:
                 fields[name] = {"sourceField": row["id"] + "." + name, "value": row[name]}
         if fields:

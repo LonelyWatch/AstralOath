@@ -15307,6 +15307,1090 @@
     {
       "key": "character.voice.voc_c3055_win_1",
       "zhCn": "voc_c3055_win_1"
+    },
+    {
+      "key": "character.archer_fire.name",
+      "zhCn": "尼姆拉斯"
+    },
+    {
+      "key": "character.archer_fire.skill1",
+      "zhCn": "牵制射击"
+    },
+    {
+      "key": "character.archer_fire.skill2",
+      "zhCn": "冲击箭"
+    },
+    {
+      "key": "character.archer_fire.skill3",
+      "zhCn": "少女的决心"
+    },
+    {
+      "key": "character.voice.voc_c3061_answer_1",
+      "zhCn": "voc_c3061_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_answer_2",
+      "zhCn": "voc_c3061_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_attacked_1",
+      "zhCn": "voc_c3061_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_attacked_2",
+      "zhCn": "voc_c3061_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_attacked_3",
+      "zhCn": "voc_c3061_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3061_call_1",
+      "zhCn": "voc_c3061_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_call_2",
+      "zhCn": "voc_c3061_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_dead_1",
+      "zhCn": "voc_c3061_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_dead_2",
+      "zhCn": "voc_c3061_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_get_1",
+      "zhCn": "voc_c3061_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_idle_1",
+      "zhCn": "voc_c3061_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_idle_2",
+      "zhCn": "voc_c3061_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_idle_3",
+      "zhCn": "voc_c3061_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c3061_lose_1",
+      "zhCn": "voc_c3061_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_lvup_1",
+      "zhCn": "voc_c3061_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_skill1_1",
+      "zhCn": "voc_c3061_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_skill1_2",
+      "zhCn": "voc_c3061_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_skill1_3",
+      "zhCn": "voc_c3061_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3061_skill3_1",
+      "zhCn": "voc_c3061_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_skill3_2",
+      "zhCn": "voc_c3061_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_skill3_3",
+      "zhCn": "voc_c3061_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3061_utterance_1",
+      "zhCn": "voc_c3061_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3061_utterance_2",
+      "zhCn": "voc_c3061_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3061_win_1",
+      "zhCn": "voc_c3061_win_1"
+    },
+    {
+      "key": "character.archer_ice.name",
+      "zhCn": "黎玛"
+    },
+    {
+      "key": "character.archer_ice.skill1",
+      "zhCn": "神速射击"
+    },
+    {
+      "key": "character.archer_ice.skill2",
+      "zhCn": "催眠箭"
+    },
+    {
+      "key": "character.archer_ice.skill3",
+      "zhCn": "战场颂歌"
+    },
+    {
+      "key": "character.voice.voc_c3062_answer_1",
+      "zhCn": "voc_c3062_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_answer_2",
+      "zhCn": "voc_c3062_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_attacked_1",
+      "zhCn": "voc_c3062_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_attacked_2",
+      "zhCn": "voc_c3062_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_attacked_3",
+      "zhCn": "voc_c3062_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3062_call_1",
+      "zhCn": "voc_c3062_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_call_2",
+      "zhCn": "voc_c3062_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_dead_1",
+      "zhCn": "voc_c3062_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_dead_2",
+      "zhCn": "voc_c3062_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_get_1",
+      "zhCn": "voc_c3062_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_idle_1",
+      "zhCn": "voc_c3062_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_idle_2",
+      "zhCn": "voc_c3062_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_lose_1",
+      "zhCn": "voc_c3062_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_lvup_1",
+      "zhCn": "voc_c3062_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_skill1_1",
+      "zhCn": "voc_c3062_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_skill1_2",
+      "zhCn": "voc_c3062_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_skill1_3",
+      "zhCn": "voc_c3062_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3062_skill2_1",
+      "zhCn": "voc_c3062_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_skill2_2",
+      "zhCn": "voc_c3062_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_skill3_1",
+      "zhCn": "voc_c3062_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_utterance_1",
+      "zhCn": "voc_c3062_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3062_utterance_2",
+      "zhCn": "voc_c3062_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3062_win_1",
+      "zhCn": "voc_c3062_win_1"
+    },
+    {
+      "key": "character.archer_wind.name",
+      "zhCn": "奇丽丝"
+    },
+    {
+      "key": "character.archer_wind.skill1",
+      "zhCn": "剧毒箭"
+    },
+    {
+      "key": "character.archer_wind.skill2",
+      "zhCn": "腐蚀性箭雨"
+    },
+    {
+      "key": "character.archer_wind.skill3",
+      "zhCn": "决心"
+    },
+    {
+      "key": "character.voice.voc_c3063_answer_1",
+      "zhCn": "voc_c3063_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_answer_2",
+      "zhCn": "voc_c3063_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_attacked_1",
+      "zhCn": "voc_c3063_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_attacked_2",
+      "zhCn": "voc_c3063_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_attacked_3",
+      "zhCn": "voc_c3063_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3063_call_1",
+      "zhCn": "voc_c3063_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_call_2",
+      "zhCn": "voc_c3063_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_dead_1",
+      "zhCn": "voc_c3063_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_dead_2",
+      "zhCn": "voc_c3063_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_get_1",
+      "zhCn": "voc_c3063_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_idle_1",
+      "zhCn": "voc_c3063_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_idle_2",
+      "zhCn": "voc_c3063_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_lose_1",
+      "zhCn": "voc_c3063_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_lvup_1",
+      "zhCn": "voc_c3063_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill1_1",
+      "zhCn": "voc_c3063_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill1_2",
+      "zhCn": "voc_c3063_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill1_3",
+      "zhCn": "voc_c3063_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill1_4",
+      "zhCn": "voc_c3063_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill3_1",
+      "zhCn": "voc_c3063_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill3_2",
+      "zhCn": "voc_c3063_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_skill3_3",
+      "zhCn": "voc_c3063_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3063_utterance_1",
+      "zhCn": "voc_c3063_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3063_utterance_2",
+      "zhCn": "voc_c3063_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3063_win_1",
+      "zhCn": "voc_c3063_win_1"
+    },
+    {
+      "key": "character.archer_light.name",
+      "zhCn": "赛雷斯特"
+    },
+    {
+      "key": "character.archer_light.skill1",
+      "zhCn": "瞄准射击"
+    },
+    {
+      "key": "character.archer_light.skill2",
+      "zhCn": "箭雨"
+    },
+    {
+      "key": "character.archer_light.skill3",
+      "zhCn": "战斗架势"
+    },
+    {
+      "key": "character.voice.voc_c3064_answer_1",
+      "zhCn": "voc_c3064_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_answer_2",
+      "zhCn": "voc_c3064_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_attacked_1",
+      "zhCn": "voc_c3064_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_attacked_2",
+      "zhCn": "voc_c3064_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_attacked_3",
+      "zhCn": "voc_c3064_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3064_call_1",
+      "zhCn": "voc_c3064_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_call_2",
+      "zhCn": "voc_c3064_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_dead_1",
+      "zhCn": "voc_c3064_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_dead_2",
+      "zhCn": "voc_c3064_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_get_1",
+      "zhCn": "voc_c3064_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_idle_1",
+      "zhCn": "voc_c3064_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_idle_2",
+      "zhCn": "voc_c3064_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_lose_1",
+      "zhCn": "voc_c3064_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_lvup_1",
+      "zhCn": "voc_c3064_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_skill1_1",
+      "zhCn": "voc_c3064_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_skill1_2",
+      "zhCn": "voc_c3064_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_skill1_3",
+      "zhCn": "voc_c3064_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3064_skill3_1",
+      "zhCn": "voc_c3064_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_skill3_2",
+      "zhCn": "voc_c3064_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_skill3_3",
+      "zhCn": "voc_c3064_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3064_utterance_1",
+      "zhCn": "voc_c3064_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3064_utterance_2",
+      "zhCn": "voc_c3064_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3064_win_1",
+      "zhCn": "voc_c3064_win_1"
+    },
+    {
+      "key": "character.archer_dark.name",
+      "zhCn": "汪达"
+    },
+    {
+      "key": "character.archer_dark.skill1",
+      "zhCn": "弱点射击"
+    },
+    {
+      "key": "character.archer_dark.skill3",
+      "zhCn": "致命射击"
+    },
+    {
+      "key": "character.archer_dark.passive_source",
+      "zhCn": "瞄准目标"
+    },
+    {
+      "key": "character.voice.voc_c3065_answer_1",
+      "zhCn": "voc_c3065_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_answer_2",
+      "zhCn": "voc_c3065_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_attacked_1",
+      "zhCn": "voc_c3065_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_attacked_2",
+      "zhCn": "voc_c3065_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_attacked_3",
+      "zhCn": "voc_c3065_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3065_call_1",
+      "zhCn": "voc_c3065_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_call_2",
+      "zhCn": "voc_c3065_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_dead_1",
+      "zhCn": "voc_c3065_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_dead_2",
+      "zhCn": "voc_c3065_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_get_1",
+      "zhCn": "voc_c3065_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_idle_1",
+      "zhCn": "voc_c3065_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_idle_2",
+      "zhCn": "voc_c3065_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_lose_1",
+      "zhCn": "voc_c3065_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_lvup_1",
+      "zhCn": "voc_c3065_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_skill1_1",
+      "zhCn": "voc_c3065_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_skill1_2",
+      "zhCn": "voc_c3065_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_skill1_3",
+      "zhCn": "voc_c3065_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3065_skill3_1",
+      "zhCn": "voc_c3065_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_skill3_2",
+      "zhCn": "voc_c3065_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_utterance_1",
+      "zhCn": "voc_c3065_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3065_utterance_2",
+      "zhCn": "voc_c3065_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3065_win_1",
+      "zhCn": "voc_c3065_win_1"
+    },
+    {
+      "key": "character.banshee_fire.name",
+      "zhCn": "卡麦萝兹"
+    },
+    {
+      "key": "character.banshee_fire.skill1",
+      "zhCn": "吸血"
+    },
+    {
+      "key": "character.banshee_fire.skill2",
+      "zhCn": "仇恨一击"
+    },
+    {
+      "key": "character.banshee_fire.skill3",
+      "zhCn": "迷惑"
+    },
+    {
+      "key": "character.voice.voc_c3071_answer_1",
+      "zhCn": "voc_c3071_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_answer_2",
+      "zhCn": "voc_c3071_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_attacked_1",
+      "zhCn": "voc_c3071_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_attacked_2",
+      "zhCn": "voc_c3071_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_attacked_3",
+      "zhCn": "voc_c3071_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3071_call_1",
+      "zhCn": "voc_c3071_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_call_2",
+      "zhCn": "voc_c3071_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_dead_1",
+      "zhCn": "voc_c3071_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_dead_2",
+      "zhCn": "voc_c3071_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_get_1",
+      "zhCn": "voc_c3071_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_idle_1",
+      "zhCn": "voc_c3071_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_idle_2",
+      "zhCn": "voc_c3071_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_lose_1",
+      "zhCn": "voc_c3071_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_lvup_1",
+      "zhCn": "voc_c3071_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_skill1_1",
+      "zhCn": "voc_c3071_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_skill1_2",
+      "zhCn": "voc_c3071_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_skill1_3",
+      "zhCn": "voc_c3071_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3071_skill3_1",
+      "zhCn": "voc_c3071_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_skill3_2",
+      "zhCn": "voc_c3071_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_skill3_3",
+      "zhCn": "voc_c3071_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3071_utterance_1",
+      "zhCn": "voc_c3071_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3071_utterance_2",
+      "zhCn": "voc_c3071_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3071_win_1",
+      "zhCn": "voc_c3071_win_1"
+    },
+    {
+      "key": "character.banshee_ice.name",
+      "zhCn": "美丝缇彩"
+    },
+    {
+      "key": "character.banshee_ice.skill1",
+      "zhCn": "吸血"
+    },
+    {
+      "key": "character.banshee_ice.skill2",
+      "zhCn": "报丧妖的诅咒"
+    },
+    {
+      "key": "character.banshee_ice.skill3",
+      "zhCn": "灵魂吸收"
+    },
+    {
+      "key": "character.voice.voc_c3072_answer_1",
+      "zhCn": "voc_c3072_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_answer_2",
+      "zhCn": "voc_c3072_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_attacked_1",
+      "zhCn": "voc_c3072_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_attacked_2",
+      "zhCn": "voc_c3072_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_attacked_3",
+      "zhCn": "voc_c3072_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3072_call_1",
+      "zhCn": "voc_c3072_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_call_2",
+      "zhCn": "voc_c3072_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_dead_1",
+      "zhCn": "voc_c3072_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_dead_2",
+      "zhCn": "voc_c3072_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_get_1",
+      "zhCn": "voc_c3072_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_idle_1",
+      "zhCn": "voc_c3072_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_idle_2",
+      "zhCn": "voc_c3072_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_lose_1",
+      "zhCn": "voc_c3072_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_lvup_1",
+      "zhCn": "voc_c3072_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill1_1",
+      "zhCn": "voc_c3072_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill1_2",
+      "zhCn": "voc_c3072_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill1_3",
+      "zhCn": "voc_c3072_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill1_4",
+      "zhCn": "voc_c3072_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill3_1",
+      "zhCn": "voc_c3072_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill3_2",
+      "zhCn": "voc_c3072_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_skill3_3",
+      "zhCn": "voc_c3072_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3072_utterance_1",
+      "zhCn": "voc_c3072_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3072_utterance_2",
+      "zhCn": "voc_c3072_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3072_win_1",
+      "zhCn": "voc_c3072_win_1"
+    },
+    {
+      "key": "character.banshee_wind.name",
+      "zhCn": "波萝莱珍"
+    },
+    {
+      "key": "character.banshee_wind.skill1",
+      "zhCn": "混乱一击"
+    },
+    {
+      "key": "character.banshee_wind.skill2",
+      "zhCn": "催眠"
+    },
+    {
+      "key": "character.banshee_wind.skill3",
+      "zhCn": "噩梦"
+    },
+    {
+      "key": "character.voice.voc_c3073_answer_1",
+      "zhCn": "voc_c3073_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_answer_2",
+      "zhCn": "voc_c3073_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_attacked_1",
+      "zhCn": "voc_c3073_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_attacked_2",
+      "zhCn": "voc_c3073_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_attacked_3",
+      "zhCn": "voc_c3073_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3073_call_1",
+      "zhCn": "voc_c3073_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_call_2",
+      "zhCn": "voc_c3073_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_dead_1",
+      "zhCn": "voc_c3073_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_dead_2",
+      "zhCn": "voc_c3073_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_get_1",
+      "zhCn": "voc_c3073_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_idle_1",
+      "zhCn": "voc_c3073_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_idle_2",
+      "zhCn": "voc_c3073_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_lose_1",
+      "zhCn": "voc_c3073_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_lvup_1",
+      "zhCn": "voc_c3073_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_skill1_1",
+      "zhCn": "voc_c3073_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_skill1_2",
+      "zhCn": "voc_c3073_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_skill1_3",
+      "zhCn": "voc_c3073_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3073_skill3_1",
+      "zhCn": "voc_c3073_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_skill3_2",
+      "zhCn": "voc_c3073_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_skill3_3",
+      "zhCn": "voc_c3073_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3073_utterance_1",
+      "zhCn": "voc_c3073_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3073_utterance_2",
+      "zhCn": "voc_c3073_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3073_win_1",
+      "zhCn": "voc_c3073_win_1"
+    },
+    {
+      "key": "character.banshee_light.name",
+      "zhCn": "格鲁美兰"
+    },
+    {
+      "key": "character.banshee_light.skill1",
+      "zhCn": "痛哭"
+    },
+    {
+      "key": "character.banshee_light.skill3",
+      "zhCn": "破坏灵魂"
+    },
+    {
+      "key": "character.voice.voc_c3074_answer_1",
+      "zhCn": "voc_c3074_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_answer_2",
+      "zhCn": "voc_c3074_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_attacked_1",
+      "zhCn": "voc_c3074_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_attacked_2",
+      "zhCn": "voc_c3074_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_attacked_3",
+      "zhCn": "voc_c3074_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3074_call_1",
+      "zhCn": "voc_c3074_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_call_2",
+      "zhCn": "voc_c3074_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_dead_1",
+      "zhCn": "voc_c3074_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_dead_2",
+      "zhCn": "voc_c3074_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_get_1",
+      "zhCn": "voc_c3074_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_idle_1",
+      "zhCn": "voc_c3074_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_idle_2",
+      "zhCn": "voc_c3074_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_lose_1",
+      "zhCn": "voc_c3074_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_lvup_1",
+      "zhCn": "voc_c3074_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_skill1_1",
+      "zhCn": "voc_c3074_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_skill1_2",
+      "zhCn": "voc_c3074_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_skill1_3",
+      "zhCn": "voc_c3074_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3074_skill3_1",
+      "zhCn": "voc_c3074_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_skill3_2",
+      "zhCn": "voc_c3074_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_skill3_3",
+      "zhCn": "voc_c3074_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3074_utterance_1",
+      "zhCn": "voc_c3074_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3074_utterance_2",
+      "zhCn": "voc_c3074_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3074_win_1",
+      "zhCn": "voc_c3074_win_1"
+    },
+    {
+      "key": "character.banshee_dark.name",
+      "zhCn": "雷奎姆洛"
+    },
+    {
+      "key": "character.banshee_dark.skill1",
+      "zhCn": "狂乱"
+    },
+    {
+      "key": "character.banshee_dark.skill3",
+      "zhCn": "送葬曲"
+    },
+    {
+      "key": "character.banshee_dark.passive_source",
+      "zhCn": "血之祭典"
+    },
+    {
+      "key": "character.voice.voc_c3075_answer_1",
+      "zhCn": "voc_c3075_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_answer_2",
+      "zhCn": "voc_c3075_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_attacked_1",
+      "zhCn": "voc_c3075_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_attacked_2",
+      "zhCn": "voc_c3075_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_attacked_3",
+      "zhCn": "voc_c3075_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3075_call_1",
+      "zhCn": "voc_c3075_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_call_2",
+      "zhCn": "voc_c3075_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_dead_1",
+      "zhCn": "voc_c3075_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_dead_2",
+      "zhCn": "voc_c3075_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_get_1",
+      "zhCn": "voc_c3075_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_idle_1",
+      "zhCn": "voc_c3075_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_idle_2",
+      "zhCn": "voc_c3075_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_lose_1",
+      "zhCn": "voc_c3075_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_lvup_1",
+      "zhCn": "voc_c3075_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_skill1_1",
+      "zhCn": "voc_c3075_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_skill1_2",
+      "zhCn": "voc_c3075_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_skill1_3",
+      "zhCn": "voc_c3075_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3075_skill3_1",
+      "zhCn": "voc_c3075_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_skill3_2",
+      "zhCn": "voc_c3075_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_skill3_3",
+      "zhCn": "voc_c3075_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c3075_utterance_1",
+      "zhCn": "voc_c3075_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3075_utterance_2",
+      "zhCn": "voc_c3075_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3075_win_1",
+      "zhCn": "voc_c3075_win_1"
     }
   ]
 }

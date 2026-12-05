@@ -1,0 +1,335 @@
+{
+  "id": "m_banshee_fire_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      12
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 31,
+        "y": -20.0,
+        "curve": "0,0.829861,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0,0.4826388,1,1",
+        "time": 200,
+        "guid": 3,
+        "etty": "ZOOM"
+      },
+      {
+        "ani": "skill3",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "source": "banshee_skill_04_self.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 5,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "banshee_skill_04_target.cfx",
+        "scale": 1.0,
+        "location": 2,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "location": 41,
+        "x": 150.0,
+        "y": -20.0,
+        "curve": "0,0.7847221,1,1",
+        "time": 500,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0,0.7118055,1,1",
+        "time": 500,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "guid": 9,
+        "etty": "IDLE"
+      },
+      {
+        "curve": "0,1,1,1",
+        "time": 1200,
+        "guid": 10,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 1200,
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "ani": "skill3",
+        "name": "hit",
+        "handled": true,
+        "guid": 12,
+        "etty": "ONEVENT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 10.0,
+        "guid": 13,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 10.0,
+        "guid": 14,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 10.0,
+        "guid": 15,
+        "etty": "HIT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "banshee_sk4_cm",
+        "guid": 16,
+        "etty": "SHAKE"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": 2000,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "d1",
+        "guid": 17,
+        "etty": "DARK"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "delay": 1000,
+        "when": 1,
+        "Desc": "1000",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "delay": 1122,
+        "when": 1,
+        "Desc": "1122",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 14,
+        "delay": 300,
+        "when": 1,
+        "Desc": "300",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 15,
+        "delay": 600,
+        "when": 1,
+        "Desc": "600",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/banshee_sk4_cm.scsp",
+      "address": "characterlab/source/camera/banshee_sk4_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/banshee_sk4eff.atlas",
+      "address": "characterlab/source/effect/banshee_sk4eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/banshee_sk4eff.scsp",
+      "address": "characterlab/source/effect/banshee_sk4eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/banshee_sk4eff_target.atlas",
+      "address": "characterlab/source/effect/banshee_sk4eff_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/banshee_sk4eff_target.scsp",
+      "address": "characterlab/source/effect/banshee_sk4eff_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/banshee_skill_04_self.cfx",
+      "address": "characterlab/source/effect/banshee_skill_04_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/banshee_skill_04_target.cfx",
+      "address": "characterlab/source/effect/banshee_skill_04_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/banshee_skill_05.atlas",
+      "address": "characterlab/source/effect/banshee_skill_05.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/banshee_skill_05.sct",
+      "address": "characterlab/source/effect/banshee_skill_05.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

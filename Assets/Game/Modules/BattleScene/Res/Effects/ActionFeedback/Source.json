@@ -14,7 +14,8 @@
     "effect/stse_evade.cfx",
     "effect/stse_immortality.cfx",
     "effect/stse_defense_reflect.cfx",
-    "effect/stse_critup.cfx"
+    "effect/stse_critup.cfx",
+    "effect/stse_revive.cfx"
   ],
   "files": [
     {
@@ -894,6 +895,63 @@
         "alpha": "source-preserved"
       },
       "assetSha256": "1be5fa2daba5583e21856ff31fff66b5a72d5e5ba8f1bcc15b9448a065e43007"
+    },
+    {
+      "source": "原始资源/effect/stse_revive.atlas",
+      "sourceSha256": "e8324039b7db6dd0f9e9e2db7760d007ae05a912e2b524ac8fb5013f6e18518b",
+      "asset": "StseReviveAtlas.txt",
+      "dependencies": [
+        "StseRevive.png"
+      ],
+      "assetSha256": "e8324039b7db6dd0f9e9e2db7760d007ae05a912e2b524ac8fb5013f6e18518b",
+      "converterSha256": "65af787a5d8fc8068372181203bbe2f01c9345978add97fb4f5dc8b14344e5f7"
+    },
+    {
+      "source": "原始资源/effect/stse_revive.cfx",
+      "sourceSha256": "52966dc30f2290792a8d151fa5fc8b48baa7aeb5215040c8b18a872443e63e31",
+      "asset": "StseReviveCfx.json",
+      "dependencies": [
+        "StseReviveSpine.json"
+      ],
+      "assetSha256": "ba0e6e774c23f0cfba670d1613a41a355e61846772d2350a63fa139a296f6dca",
+      "converterSha256": "65af787a5d8fc8068372181203bbe2f01c9345978add97fb4f5dc8b14344e5f7"
+    },
+    {
+      "source": "原始资源/effect/stse_revive.scsp",
+      "sourceSha256": "8e38b9b0c7b6a40c8d6eeca5b5b9216fa0eb2814d5237403e4910bc00ed80325",
+      "asset": "StseReviveSpine.json",
+      "dependencies": [
+        "StseReviveAtlas.txt"
+      ],
+      "spineVersion": "2.1.27",
+      "animations": [
+        {
+          "name": "animation",
+          "duration": 1.5333000421524048
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "stse_revive.sct",
+          "asset": "StseRevive.png"
+        }
+      ],
+      "assetSha256": "c84a48feee3c738d0dd271902a667ea1798d589faa463bcdd63c7fc6b245b8b9",
+      "converterSha256": "65af787a5d8fc8068372181203bbe2f01c9345978add97fb4f5dc8b14344e5f7"
+    },
+    {
+      "source": "原始资源/effect/stse_revive.sct",
+      "sourceSha256": "188d8f677708c6eae6c50e2c41f7799e57aff3bc0b0ec99f22db53ad85a47fa4",
+      "asset": "StseRevive.png",
+      "dependencies": [],
+      "texture": {
+        "width": 224,
+        "height": 236,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "f45350eed0a72d0a9d4b4bb9bdab532488627df34b0cb19b84283054167b8bb2",
+      "converterSha256": "65af787a5d8fc8068372181203bbe2f01c9345978add97fb4f5dc8b14344e5f7"
     }
   ]
 }

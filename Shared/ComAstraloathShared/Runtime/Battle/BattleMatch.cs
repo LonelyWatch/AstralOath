@@ -268,7 +268,7 @@ namespace AstralOath.Shared.Battle
                         strength = Math.Max(previousBarrier?.Strength ?? 0, BattleFrenzyMath.Barrier(strength, unit.Frenzy));
                         duration = Math.Max(duration, previousBarrier?.RemainingTurns ?? 0);
                     }
-                    var status = new BattleStatusSnapshot(kind, duration, strength, source, instanceId);
+                    var status = new BattleStatusSnapshot(kind, duration, strength, change.StatusSourceId ?? source, instanceId);
                     int index = stackable ? -1 : unit.Statuses.FindIndex(item => item.Kind == kind);
                     if (index < 0) unit.Statuses.Add(status);
                     else unit.Statuses[index] = status;
@@ -472,7 +472,8 @@ namespace AstralOath.Shared.Battle
                 }
                 actor = granted ?? living.OrderByDescending(unit => unit.Readiness).First();
                 turn++;
-                foreach (var unit in units) unit.TriggeredTurnEffects.Clear();
+                foreach (var unit in units)
+                    unit.TriggeredTurnEffects.RemoveWhere(key => !BattleSkillResolver.IsEnemyDefeatGate(key) || unit == actor);
                 Emit(events, BattleFlowEventKind.TurnStarted, actor.Id);
                 int firstPeriodicEvent = events.Count;
                 ApplyStartOfTurnEffects(actor, events);
@@ -531,7 +532,7 @@ namespace AstralOath.Shared.Battle
                         break;
                     case BattleFlowEventKind.StatusApplied:
                         if (BattleSkillResolver.IsHarmful(statusKind.Value)) unit.Contribution.Debuffs++;
-                        else unit.Contribution.Buffs++;
+                        else if (statusKind.Value != BattleStatusKind.KirisFocus) unit.Contribution.Buffs++;
                         break;
                 }
             }
@@ -541,7 +542,8 @@ namespace AstralOath.Shared.Battle
         }
 
         private long Speed(State unit) => unit.Speed +
-            (resolver is IBattleSpeedResolver stats ? stats.SpeedBonus(unit.Unit, unit.Health, unit.MaximumHealth) : 0);
+            (resolver is IBattleSpeedResolver stats ? stats.SpeedBonus(unit.Unit, unit.Health, unit.MaximumHealth) : 0) +
+            (resolver is IBattleStatusSpeedResolver conditional ? conditional.StatusSpeedBonus(unit.Unit, unit.Statuses, unit.SpeedRateBp) : 0);
 
         private sealed class State
         {
@@ -567,14 +569,15 @@ namespace AstralOath.Shared.Battle
             public Dictionary<ArtifactCounter, int> ArtifactCounters { get; }
             public Dictionary<string, int> Cooldowns { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
             public List<BattleStatusSnapshot> Statuses { get; } = new List<BattleStatusSnapshot>();
-            public long Speed => Unit.Stats.Speed * Math.Max(0L, 10000L +
+            public long SpeedRateBp => 10000L +
                 Math.Max(Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedUp)?.Strength ?? 0,
                     Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.GreaterSpeedUp)?.Strength ?? 0) -
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedDown)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.Rage)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedMomentum)?.Strength ?? 0) +
                 BattleArtifactStats.SpeedBonus(Unit.Artifact, Unit.ArtifactLevel, Health, MaximumHealth,
-                    ArtifactCounters?.GetValueOrDefault(ArtifactCounter.Stack) ?? 0)) / 10000L;
+                    ArtifactCounters?.GetValueOrDefault(ArtifactCounter.Stack) ?? 0);
+            public long Speed => Unit.Stats.Speed * Math.Max(0L, SpeedRateBp) / 10000L;
             public BattleUnitSnapshot Snapshot() => new BattleUnitSnapshot(Unit, Health, Readiness,
                 new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(Cooldowns, StringComparer.Ordinal)),
                 Array.AsReadOnly(Statuses.ToArray()), ResourceAmount, InjuryAmount, OpeningAttackBonus,

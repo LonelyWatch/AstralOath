@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_sk4eff_target",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire"
+        },
+        {
+          "action": "Fire",
+          "delay": "300"
+        },
+        {
+          "action": "Fire",
+          "delay": "600"
+        }
+      ]
+    }
+  ]
+}

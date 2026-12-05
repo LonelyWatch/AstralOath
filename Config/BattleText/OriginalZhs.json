@@ -8188,6 +8188,658 @@
       "text": "广域防护罩",
       "sourceIcon": "pa_m0026_d",
       "displaySha256": "1b0a930968d9fe2834956497dde6a4ed01fd1802af2e95dd7eeb9a25945a3bec"
+    },
+    "battle.skill.c3061.s1.description": {
+      "sourceId": "sk_c3061_1",
+      "textId": "sk_c3061_1_de",
+      "text": "攻击目标后，造成速攻值降低<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3061_1.sk_eff_value1",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "fded6ce7ce27fe8de9f8a028feabd474d27df5055ee54c71b7f4a4d047b2b9e0"
+    },
+    "battle.skill.c3061.s1.name": {
+      "sourceId": "sk_c3061_1",
+      "textId": "sk_c3061_1_sknm",
+      "text": "牵制射击",
+      "sourceIcon": "sk_m0007_f",
+      "displaySha256": "69956da33843a8bcbabade2761fd8b2d7e5e337a6f047d77037c5d89209720cc"
+    },
+    "battle.skill.c3061.s2.burn.description": {
+      "sourceId": "sk_c3061_2s",
+      "textId": "sk_c3061_2s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3061.s2.description": {
+      "sourceId": "sk_c3061_2",
+      "textId": "sk_c3061_2_de",
+      "text": "用强箭攻击敌人，使其2回合内<#FFFFFF>命中降低</>，速攻值降低30%。根据目标的最大生命值等比提升伤害量。",
+      "displaySha256": "66796c553cc9e502fbdb4c6a85ae0fb91d79b0d622076ef742cf7b95623cfc25"
+    },
+    "battle.skill.c3061.s2.name": {
+      "sourceId": "sk_c3061_2",
+      "textId": "sk_c3061_2_sknm",
+      "text": "冲击箭",
+      "sourceIcon": "sk_m0036_f",
+      "displaySha256": "8e320668bac6eccca66f142c6c563f7721459d820f93f35fcf11b79f6d66eeb0"
+    },
+    "battle.skill.c3061.s3.description": {
+      "sourceId": "sk_c3061_3u",
+      "textId": "sk_c3061_3u_de",
+      "text": "激励我军，解除1个弱化效果，使自身在2回合内<#FFFFFF>攻击力提升</>。",
+      "displaySha256": "7532530424b9c3f9016d9f37891578c822dfd6e5b816e6d612c80e5e4292fb8a"
+    },
+    "battle.skill.c3061.s3.name": {
+      "sourceId": "sk_c3061_3u",
+      "textId": "sk_c3061_3u_sknm",
+      "text": "少女的决心",
+      "sourceIcon": "sk_m0027_f",
+      "displaySha256": "b5642e5593ef37944c8553970b94c3815847d9105f29aab4a6a4b9773e68f6f2"
+    },
+    "battle.skill.c3061.s3.unawakened.description": {
+      "sourceId": "sk_c3061_3",
+      "textId": "sk_c3061_3_de",
+      "text": "激励我军，解除1个弱化效果。",
+      "displaySha256": "657b6f9c76a92f0488d31977a5516225d163a6a8c1f27e977e5a8708020bc7a4"
+    },
+    "battle.skill.c3062.s1.description": {
+      "sourceId": "sk_c3062_1",
+      "textId": "sk_c3062_1_de",
+      "text": "用快速射击攻击目标。暴击时，自身技能冷却时间减少1回合。",
+      "displaySha256": "041c4f6a4a0a0b422b0286f340168779645ef29bef1e6da0339271bba15a5aec"
+    },
+    "battle.skill.c3062.s1.name": {
+      "sourceId": "sk_c3062_1",
+      "textId": "sk_c3062_1_sknm",
+      "text": "神速射击",
+      "sourceIcon": "sk_m0007_i",
+      "displaySha256": "1ab15317171e157a3c461af8939903b8f2b65e2f041d31411654836fc701fbb1"
+    },
+    "battle.skill.c3062.s2.burn.description": {
+      "sourceId": "sk_c3062_2s",
+      "textId": "sk_c3062_2s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3062.s2.description": {
+      "sourceId": "sk_c3062_2",
+      "textId": "sk_c3062_2_de",
+      "text": "用催眠毒箭攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率对目标在1回合内造成<#FFFFFF>睡眠</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3062_2.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "60d21075971114e7846c430053d893d8d5a8a4e122877d5b5f035db9e5ca9579"
+    },
+    "battle.skill.c3062.s2.name": {
+      "sourceId": "sk_c3062_2",
+      "textId": "sk_c3062_2_sknm",
+      "text": "催眠箭",
+      "sourceIcon": "sk_m0036_i",
+      "displaySha256": "223aa88c339fcfbf899aa86e1f5d072c8d9a35976310a801ec18183374e652f8"
+    },
+    "battle.skill.c3062.s3.description": {
+      "sourceId": "sk_c3062_3u",
+      "textId": "sk_c3062_3u_de",
+      "text": "激励除自身以外的1名我军人员，使其技能冷却时间减少3回合。",
+      "displaySha256": "f1df0b65f50f795b1c6065be347efd073e91d5470e77ee75b66b59c550f7e1f8"
+    },
+    "battle.skill.c3062.s3.name": {
+      "sourceId": "sk_c3062_3u",
+      "textId": "sk_c3062_3u_sknm",
+      "text": "战场颂歌",
+      "sourceIcon": "sk_m0023_i",
+      "displaySha256": "00bc59a820ed795cf9d878617f9576ea20228d6376506bfae132839cd39a9384"
+    },
+    "battle.skill.c3062.s3.unawakened.description": {
+      "sourceId": "sk_c3062_3",
+      "textId": "sk_c3062_3_de",
+      "text": "激励除自己以外的1名我军人员，使其技能冷却时间减少2回合。",
+      "displaySha256": "86090902ad2ba18d97461f766f393e587279b16668fa91b30079487149fb94e0"
+    },
+    "battle.skill.c3063.s1.description": {
+      "sourceId": "sk_c3063_1",
+      "textId": "sk_c3063_1_de",
+      "text": "发射毒箭攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>中毒</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3063_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "6070cb1772038519a56751d9f02ceb34195bacf1ca44c2aa56c6bfe32bb6582d"
+    },
+    "battle.skill.c3063.s1.name": {
+      "sourceId": "sk_c3063_1",
+      "textId": "sk_c3063_1_sknm",
+      "text": "剧毒箭",
+      "sourceIcon": "sk_m0007_w",
+      "displaySha256": "34676394550d973efc8a529c6fd130a5e2f6ceec0b8363e86a6298d07a74310b"
+    },
+    "battle.skill.c3063.s2.burn.description": {
+      "sourceId": "sk_c3063_2s",
+      "textId": "sk_c3063_2s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3063.s2.description": {
+      "sourceId": "sk_c3063_2",
+      "textId": "sk_c3063_2_de",
+      "text": "用腐蚀箭攻击全体敌人，使弱化效果延长1回合。",
+      "displaySha256": "f22e1552d0579736ad898c16442e9ecffc8f46c070f7e644e2d77bea07d15875"
+    },
+    "battle.skill.c3063.s2.name": {
+      "sourceId": "sk_c3063_2",
+      "textId": "sk_c3063_2_sknm",
+      "text": "腐蚀性箭雨",
+      "sourceIcon": "sk_m0037_w",
+      "displaySha256": "a7b893ba9a1a59567154bbb58f109188824d299808b55fe0bec1ae016dc604d8"
+    },
+    "battle.skill.c3063.s3.description": {
+      "sourceId": "sk_c3063_3u",
+      "textId": "sk_c3063_3u_de",
+      "text": "强化自身的下一次攻击，获得<#FFFFFF>额外回合</>。\\n剧毒箭：几率提升为100%，<#FFFFFF>中毒</>效果可叠加3次。\\n腐蚀性箭雨：弱化效果延长增加为2回合。",
+      "displaySha256": "9434bfcfecf5f5a75d199f8dd994cbdeb48d3e443b503d41bea7cccb9f30fc41"
+    },
+    "battle.skill.c3063.s3.name": {
+      "sourceId": "sk_c3063_3u",
+      "textId": "sk_c3063_3u_sknm",
+      "text": "决心",
+      "sourceIcon": "sk_m0008_w",
+      "displaySha256": "13a13aef65eb91fc27eef9bcc76c5d05e88763906f1666bc7d9b462bd17687e3"
+    },
+    "battle.skill.c3063.s3.unawakened.description": {
+      "sourceId": "sk_c3063_3",
+      "textId": "sk_c3063_3_de",
+      "text": "强化自身的下一次攻击，速攻值提升50%。\\n剧毒箭：几率提升为100%，<#FFFFFF>中毒</>效果可叠加3次。\\n腐蚀性箭雨：弱化效果延长增加为2回合。",
+      "displaySha256": "e426337225c1aae788abbe411d166013ab99c1374caa34a864af35a288ee205f"
+    },
+    "battle.skill.c3064.s1.description": {
+      "sourceId": "sk_c3064_1",
+      "textId": "sk_c3064_1_de",
+      "text": "攻击目标后，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>命中降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3064_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "d453a235cdcb6bb4698f6b9d89676f3b604d3a3cd13612716c6d2ed21cf5bb9f"
+    },
+    "battle.skill.c3064.s1.name": {
+      "sourceId": "sk_c3064_1",
+      "textId": "sk_c3064_1_sknm",
+      "text": "瞄准射击",
+      "sourceIcon": "sk_m0007_l",
+      "displaySha256": "8ad1cb6fa73fc14000922943693c00eb6bc29bc81484be0c9d67e74fcec299c5"
+    },
+    "battle.skill.c3064.s2.burn.description": {
+      "sourceId": "sk_c3064_2s",
+      "textId": "sk_c3064_2s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3064.s2.description": {
+      "sourceId": "sk_c3064_2",
+      "textId": "sk_c3064_2_de",
+      "text": "发射箭雨攻击全体敌人，有85%的几率使速攻值降低20%。若自身生命值在80%以上，则不会产生冷却时间。",
+      "displaySha256": "fe11e31c551a428557d1fc8025c8abd189f76e9e25ea5467485ac652df9b2d29"
+    },
+    "battle.skill.c3064.s2.name": {
+      "sourceId": "sk_c3064_2",
+      "textId": "sk_c3064_2_sknm",
+      "text": "箭雨",
+      "sourceIcon": "sk_m0037_l",
+      "displaySha256": "059db8072c4ae8daa86b6d98cbe1e2f53371fca6ae2959937bf05e23d66c40b2"
+    },
+    "battle.skill.c3064.s3.description": {
+      "sourceId": "sk_c3064_3u",
+      "textId": "sk_c3064_3u_de",
+      "text": "自身生命值恢复30%，在2回合内获得<#FFFFFF>攻击力提升</>和<#FFFFFF>额外回合</>。",
+      "displaySha256": "8d99d2784abec242f3fde94e419f1b7dbff83de5f95c7b7a16865567b731808f"
+    },
+    "battle.skill.c3064.s3.name": {
+      "sourceId": "sk_c3064_3u",
+      "textId": "sk_c3064_3u_sknm",
+      "text": "战斗架势",
+      "sourceIcon": "sk_m0020_l",
+      "displaySha256": "3ee8c4f4273ab92c992b5220f4f952d296bc03ef22a26abd206a54f28a02b0e4"
+    },
+    "battle.skill.c3064.s3.unawakened.description": {
+      "sourceId": "sk_c3064_3",
+      "textId": "sk_c3064_3_de",
+      "text": "自身生命值恢复30%，获得<#FFFFFF>额外回合</>。",
+      "displaySha256": "08a55a66ae38a320443aac8fd41251808ed6e9698360393fa0f695066c468c77"
+    },
+    "battle.skill.c3065.s1.description": {
+      "sourceId": "sk_c3065_1",
+      "textId": "sk_c3065_1_de",
+      "text": "用箭攻击目标，使速攻值降低<#FF9900>{per(sk_eff_value1)}%</>。若目标处于<#FFFFFF>标靶</>状态，则伤害量提升。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3065_1.sk_eff_value1",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "93d43e6ef2e56c7a7b6798bc0428f3fd2799f124e2fc65f2cd8354743c15561f"
+    },
+    "battle.skill.c3065.s1.name": {
+      "sourceId": "sk_c3065_1",
+      "textId": "sk_c3065_1_sknm",
+      "text": "弱点射击",
+      "sourceIcon": "sk_m0007_d",
+      "displaySha256": "0d2adf9cb6e4564ec8086e178824233bdf6afa578eaa8d9221f631e9fe2858f0"
+    },
+    "battle.skill.c3065.s2.description": {
+      "sourceId": "sk_c3065_2",
+      "textId": "sk_c3065_2_de",
+      "text": "每回合开始时，有<#FF9900>{per(ps_refer)}%</>的几率在2回合内对随机目标造成<#FFFFFF>标靶</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3065_2.cs_refer",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "aa29ea722be26d03b32a59e084383c994e3b568922299136469b9855fe179bd9"
+    },
+    "battle.skill.c3065.s2.name": {
+      "sourceId": "sk_c3065_2",
+      "textId": "sk_c3065_2_sknm",
+      "text": "瞄准目标",
+      "sourceIcon": "pa_m0008_d",
+      "displaySha256": "0e1d314895105d9eb539bb7509bc9ac5b24883712ea7483868a554364fe0ca99"
+    },
+    "battle.skill.c3065.s3.burn.description": {
+      "sourceId": "sk_c3065_3us",
+      "textId": "sk_c3065_3us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3065.s3.description": {
+      "sourceId": "sk_c3065_3u",
+      "textId": "sk_c3065_3u_de",
+      "text": "攻击目标要害，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>晕眩</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3065_3u.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "93818637cfcf0a83a1dd7982d95effe5ea1477edea52944e237d5fb8e2a62592"
+    },
+    "battle.skill.c3065.s3.name": {
+      "sourceId": "sk_c3065_3u",
+      "textId": "sk_c3065_3u_sknm",
+      "text": "致命射击",
+      "sourceIcon": "sk_m0036_d",
+      "displaySha256": "1fb7a01fb818a78db07f563e5c4694ed8e198ba9680b67351bbd5807ea577baa"
+    },
+    "battle.skill.c3065.s3.unawakened.description": {
+      "sourceId": "sk_c3065_3",
+      "textId": "sk_c3065_3_de",
+      "text": "攻击目标要害，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3065_3.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "afc4a0e8821db299ff30dcb086b48eeb4601c9d32cf9ecfb89f632f56bb71db8"
+    },
+    "battle.skill.c3071.s1.description": {
+      "sourceId": "sk_c3071_1",
+      "textId": "sk_c3071_1_de",
+      "text": "尖锐地抓击目标后，将部分伤害量作为生命值恢复。",
+      "displaySha256": "7705ce90176e1844f64225330d12d43296780b15c07bc9f2671200546a6aae42"
+    },
+    "battle.skill.c3071.s1.name": {
+      "sourceId": "sk_c3071_1",
+      "textId": "sk_c3071_1_sknm",
+      "text": "吸血",
+      "sourceIcon": "sk_m0009_f",
+      "displaySha256": "0c8abadacd7fb6716251de01c874a5ffdbcc1f5881f3732c2fe4b6d6db171b1d"
+    },
+    "battle.skill.c3071.s2.description": {
+      "sourceId": "sk_c3071_2u",
+      "textId": "sk_c3071_2u_de",
+      "text": "攻击敌人，使其速攻值降低<#FF9900>{per(sk_eff_value1)}%</>，且在2回合内造成<#FFFFFF>速度降低</>，使自身在2回合内<#FFFFFF>速度提升</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3071_2u.sk_eff_value1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "01e16fa4a84864a5ddf0cf31ab83325d7c392514f22fbe80f594a3111f252405"
+    },
+    "battle.skill.c3071.s2.name": {
+      "sourceId": "sk_c3071_2u",
+      "textId": "sk_c3071_2u_sknm",
+      "text": "仇恨一击",
+      "sourceIcon": "sk_m0010_f",
+      "displaySha256": "7f52e9c69ec5c4d5d2bbd38a8aba3c2bf05fcd20837ad15d6d2bad0cbdf72773"
+    },
+    "battle.skill.c3071.s2.unawakened.description": {
+      "sourceId": "sk_c3071_2",
+      "textId": "sk_c3071_2_de",
+      "text": "攻击敌人，使其速攻值降低<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3071_2.sk_eff_value1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "17a815131cf6a73c513bce25157fac675e76df91e6b1e71c800c9a8af16cda63"
+    },
+    "battle.skill.c3071.s3.burn.description": {
+      "sourceId": "sk_c3071_3s",
+      "textId": "sk_c3071_3s_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3071.s3.description": {
+      "sourceId": "sk_c3071_3",
+      "textId": "sk_c3071_3_de",
+      "text": "攻击敌人，解除目标身上的所有强化效果，使自身在2回合内<#FFFFFF>攻击力提升</>且<#FFFFFF>防御力提升</>。",
+      "displaySha256": "fdd7ae5ce06a0350b915b0457a712f1250605ceb2b0ba2e0c6af2803c5bf0b02"
+    },
+    "battle.skill.c3071.s3.name": {
+      "sourceId": "sk_c3071_3",
+      "textId": "sk_c3071_3_sknm",
+      "text": "迷惑",
+      "sourceIcon": "sk_m0024_f",
+      "displaySha256": "471bae1ab08fb8d9c6d0e4c2d5c325933522e79dd78b5de3c7064a2a2a10c186"
+    },
+    "battle.skill.c3072.s1.description": {
+      "sourceId": "sk_c3072_1",
+      "textId": "sk_c3072_1_de",
+      "text": "锐利地抓击目标后，使全体我军人员恢复部分的伤害量。",
+      "displaySha256": "21e114098816d9f02c9ca80b6c603157464443e7e09e78f1f369d2f461ee56bc"
+    },
+    "battle.skill.c3072.s1.name": {
+      "sourceId": "sk_c3072_1",
+      "textId": "sk_c3072_1_sknm",
+      "text": "吸血",
+      "sourceIcon": "sk_m0009_i",
+      "displaySha256": "0c8abadacd7fb6716251de01c874a5ffdbcc1f5881f3732c2fe4b6d6db171b1d"
+    },
+    "battle.skill.c3072.s2.description": {
+      "sourceId": "sk_c3072_2",
+      "textId": "sk_c3072_2_de",
+      "text": "施展诅咒攻击目标，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>无法恢复</>、<#FFFFFF>攻击力降低</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3072_2.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "1db0e77d14062c494c9803c0957eaaf5aa87b60c24f8c5c29becd78943d4741a"
+    },
+    "battle.skill.c3072.s2.name": {
+      "sourceId": "sk_c3072_2",
+      "textId": "sk_c3072_2_sknm",
+      "text": "报丧妖的诅咒",
+      "sourceIcon": "sk_m0010_i",
+      "displaySha256": "b7295cc869f6807129c605788fd3f652d1020a2622137bb06ad5eba89010c9b3"
+    },
+    "battle.skill.c3072.s3.burn.description": {
+      "sourceId": "sk_c3072_3us",
+      "textId": "sk_c3072_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3072.s3.description": {
+      "sourceId": "sk_c3072_3u",
+      "textId": "sk_c3072_3u_de",
+      "text": "吸收敌人的生命进行攻击后，将部分伤害量作为生命值使全体我军人员恢复。消灭时，使生命值比例最低的我军人员在2回合内获得<#FFFFFF>苏醒</>效果。",
+      "displaySha256": "55f7e6377b6c92397cdf47974394db1a64de73d81e7b212b58b19ba70bcc693f"
+    },
+    "battle.skill.c3072.s3.name": {
+      "sourceId": "sk_c3072_3u",
+      "textId": "sk_c3072_3u_sknm",
+      "text": "灵魂吸收",
+      "sourceIcon": "sk_m0024_i",
+      "displaySha256": "c06399ad49886ff6b3d643fa68ea315fca0de49ef0e770aa73fa52a27a24b90e"
+    },
+    "battle.skill.c3072.s3.unawakened.description": {
+      "sourceId": "sk_c3072_3",
+      "textId": "sk_c3072_3_de",
+      "text": "吸收敌人的生命进行攻击后，使全体我军人员恢复部分的伤害量。",
+      "displaySha256": "97feaef32ebddbe34cdb045751f504627a7adefb3eee0ba38f011d95069d66ec"
+    },
+    "battle.skill.c3073.s1.description": {
+      "sourceId": "sk_c3073_1",
+      "textId": "sk_c3073_1_de",
+      "text": "锐利抓击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>命中降低</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3073_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "19befc97b6957ba09eb2c4a45a4e44c0282fd749f3cd62768a16842f985cc175"
+    },
+    "battle.skill.c3073.s1.name": {
+      "sourceId": "sk_c3073_1",
+      "textId": "sk_c3073_1_sknm",
+      "text": "混乱一击",
+      "sourceIcon": "sk_m0009_w",
+      "displaySha256": "94456ccd2a4c84f1db7e758f62d310a916d8d140ae8d57cfe708bd326253d71a"
+    },
+    "battle.skill.c3073.s2.description": {
+      "sourceId": "sk_c3073_2",
+      "textId": "sk_c3073_2_de",
+      "text": "攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>睡眠</>效果。每造成一次睡眠，自身速攻值提升10%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3073_2.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "8136259759938454946d46519ca3ba8217227b4ef4f8161ca7106d2a18bbf1c4"
+    },
+    "battle.skill.c3073.s2.name": {
+      "sourceId": "sk_c3073_2",
+      "textId": "sk_c3073_2_sknm",
+      "text": "催眠",
+      "sourceIcon": "sk_m0027_w",
+      "displaySha256": "717a1458bd9707099c57c330cef622dfa1de0f722dcc24c47d36813b4b8e1ac5"
+    },
+    "battle.skill.c3073.s3.burn.description": {
+      "sourceId": "sk_c3073_3us",
+      "textId": "sk_c3073_3us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3073.s3.description": {
+      "sourceId": "sk_c3073_3u",
+      "textId": "sk_c3073_3u_de",
+      "text": "攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果。若目标处于<#FFFFFF>睡眠</>状态，则造成相当于目标最大生命值20%的额外伤害。",
+      "displaySha256": "d4412b7563507e647a6c64a284cc89c012ca49bac4ae59c892b4eedfa278f36d"
+    },
+    "battle.skill.c3073.s3.name": {
+      "sourceId": "sk_c3073_3u",
+      "textId": "sk_c3073_3u_sknm",
+      "text": "噩梦",
+      "sourceIcon": "sk_m0010_w",
+      "displaySha256": "fb1b7f4aa68e4d6484d920a067967326acc7afc7b073236eb12af2d2cb57b6bc"
+    },
+    "battle.skill.c3073.s3.unawakened.description": {
+      "sourceId": "sk_c3073_3",
+      "textId": "sk_c3073_3_de",
+      "text": "攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果。若目标处于<#FFFFFF>睡眠</>状态，则造成相当于目标最大生命值10%的额外伤害。",
+      "displaySha256": "6bbecd69c2b9638d877efd2159149c0d78bcd1e96288d00411a094049462425c"
+    },
+    "battle.skill.c3074.s1.description": {
+      "sourceId": "sk_c3074_1u",
+      "textId": "sk_c3074_1u_de",
+      "text": "攻击敌人后，有<#FF9900>{per(sk_add_rate1)}%</>的几率获得<#FFFFFF>额外回合</>。若自身处于弱化效果状态，则发生率提升为2倍。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3074_1u.sk_add_rate1",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "0e5bc99c5aad87eea8a6112f9bfbcc780963daa636263249e8c63fa32c517f63"
+    },
+    "battle.skill.c3074.s1.name": {
+      "sourceId": "sk_c3074_1u",
+      "textId": "sk_c3074_1u_sknm",
+      "text": "痛哭",
+      "sourceIcon": "sk_m0009_l",
+      "displaySha256": "ff7a449f82f4f4e4be018dd866d59f319c6ecdb3c964d1298ae40ecf61b05d9f"
+    },
+    "battle.skill.c3074.s1.unawakened.description": {
+      "sourceId": "sk_c3074_1",
+      "textId": "sk_c3074_1_de",
+      "text": "攻击敌人后，有<#FF9900>{per(sk_add_rate1)}%</>的几率获得<#FFFFFF>额外回合</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3074_1.sk_add_rate1",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "608dd89a4c4fe651ea03dff279366bcb5c339f099644d4993832630aefd69fa1"
+    },
+    "battle.skill.c3074.s2.description": {
+      "sourceId": "sk_c3074_2",
+      "textId": "sk_c3074_2_de",
+      "text": "若自身处于弱化效果状态，则攻击力提升<#FF9900>{per(ps_refer)}%</>、速度提升<#FF9900>{per(ps_refer2)}%</>。\\n不会被附加<#FFFFFF>晕眩</>、<#FFFFFF>睡眠</>、<#FFFFFF>挑衅</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3074_2.cs_refer",
+          "value": "0.2"
+        },
+        "ps_refer2": {
+          "sourceField": "pa_c3074_2.cs_refer2",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "3117ccfe4ba6d9e0efe3cff5205c5386b0e6939678cddae5815253557e655734"
+    },
+    "battle.skill.c3074.s2.name": {
+      "sourceId": "sk_c3074_2",
+      "textId": "sk_c3074_2_sknm",
+      "text": "恶意",
+      "sourceIcon": "pa_m0019_l",
+      "displaySha256": "c617d4f9f651ac035ef1d6b839293093f7a248af4bebda1f54e017785ef349c4"
+    },
+    "battle.skill.c3074.s3.burn.description": {
+      "sourceId": "sk_c3074_3s",
+      "textId": "sk_c3074_3s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3074.s3.description": {
+      "sourceId": "sk_c3074_3",
+      "textId": "sk_c3074_3_de",
+      "text": "用魔法攻击全体敌人，在解除自己的所有弱化效果之前，有<#FF9900>{per(sk_add_rate2)}%</>的几率<#FFFFFF>转移</>自己身上的所有弱化效果。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c3074_3.sk_add_rate2",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "8beeadeec025d688ef161c5897f377038e26ba538b929dd72c3bf5fe4f07d61b"
+    },
+    "battle.skill.c3074.s3.name": {
+      "sourceId": "sk_c3074_3",
+      "textId": "sk_c3074_3_sknm",
+      "text": "破坏灵魂",
+      "sourceIcon": "sk_m0010_l",
+      "displaySha256": "28a861900575814241bd6a8deef6a96f480cb73cf86a2eca71ab8de96e0478bd"
+    },
+    "battle.skill.c3075.s1.description": {
+      "sourceId": "sk_c3075_1",
+      "textId": "sk_c3075_1_de",
+      "text": "锐利地抓击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>攻击力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3075_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "d1c9498dcf434b1eb86c5cff84f59d0b0b0ec9a376a994179ad580b9af0b44af"
+    },
+    "battle.skill.c3075.s1.name": {
+      "sourceId": "sk_c3075_1",
+      "textId": "sk_c3075_1_sknm",
+      "text": "狂乱",
+      "sourceIcon": "sk_m0009_d",
+      "displaySha256": "c23786c235019bf308fdfa9fd78afa98fd534892fb313ac9a76f3e6b00fae8c9"
+    },
+    "battle.skill.c3075.s2.description": {
+      "sourceId": "sk_c3075_2",
+      "textId": "sk_c3075_2_de",
+      "text": "全体我军人员将各自所造成伤害量的<#FF9900>{per_s(ps_refer)}%</>作为生命值恢复，每当敌人死亡时，全体我军人员生命值恢复20%，自身速攻值提升10%。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3075_2.cs_refer",
+          "value": "0.05"
+        }
+      },
+      "displaySha256": "e4a9ed3149857100a68563a89e7324fb3db0baea39631a9d679e3154ea92bb1d"
+    },
+    "battle.skill.c3075.s2.name": {
+      "sourceId": "sk_c3075_2",
+      "textId": "sk_c3075_2_sknm",
+      "text": "血之祭典",
+      "sourceIcon": "pa_m0026_d",
+      "displaySha256": "7f7ee45d3e8a286b93787381a5404f82f256012688b7a4b8ce6bbda18886273e"
+    },
+    "battle.skill.c3075.s3.burn.description": {
+      "sourceId": "sk_c3075_3us",
+      "textId": "sk_c3075_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3075.s3.description": {
+      "sourceId": "sk_c3075_3u",
+      "textId": "sk_c3075_3u_de",
+      "text": "用魔法攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>效果后，使全体我军人员速攻值提升20%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3075_3u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "9daa329b16b40d5ed9704e06a9ad807f494513be3095f22d698d5d48f099e3bf"
+    },
+    "battle.skill.c3075.s3.name": {
+      "sourceId": "sk_c3075_3u",
+      "textId": "sk_c3075_3u_sknm",
+      "text": "送葬曲",
+      "sourceIcon": "sk_m0010_d",
+      "displaySha256": "e92696980ce47020c43c78d9ae6c7fa14b1aefd7f5401b5a8f4b746b07b1b4b1"
+    },
+    "battle.skill.c3075.s3.unawakened.description": {
+      "sourceId": "sk_c3075_3",
+      "textId": "sk_c3075_3_de",
+      "text": "用魔法攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3075_3.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "8ecdd2752121bde150b23f595d671495779ec23f062aa21aab2c3ea9fac9e583"
+    },
+    "battle.status.revivebuff.description": {
+      "sourceId": "stic_bless",
+      "textId": "stic_revival_de",
+      "text": "死亡时，以30%的生命值复活。",
+      "displaySha256": "ef6fb0e7ef0133eb1d2318b4b88fa40b942a306a711cb57f3b2e8554dd2a1fed"
+    },
+    "battle.status.revivebuff.name": {
+      "sourceId": "stic_bless",
+      "textId": "stic_revival_skeffnm",
+      "text": "苏醒",
+      "displaySha256": "b027f4efb3511c57ff35e2ec3a7d90a33e9424a85082c006b3aaefba12512b31"
     }
   }
 }

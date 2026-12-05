@@ -58,6 +58,31 @@ function Change-Effect([string]$id, [string]$field, $value) {
     $found[0].$field = $value
     Write-Case 'battle_battleskilleffects.json' $rows
 }
+function Remove-Effect([string]$id) {
+    $rows=@(Read-Case 'battle_battleskilleffects.json')
+    $removed=@($rows|Where-Object id -CEQ $id)
+    if($removed.Count-ne1){throw "Mutation setup: effect not unique: $id"}
+    $skill=$removed[0].skillId
+    $rows=@($rows|Where-Object id -CNE $id)
+    $owned=@($rows|Where-Object skillId -CEQ $skill|Sort-Object order)
+    for($i=0;$i-lt$owned.Count;$i++){$owned[$i].order=$i+1;$owned[$i].id=$skill+'.'+($i+1)}
+    Write-Case 'battle_battleskilleffects.json' $rows
+}
+function Swap-EffectOrder([string]$first,[string]$second) {
+    $rows=@(Read-Case 'battle_battleskilleffects.json')
+    $a=@($rows|Where-Object id -CEQ $first);$b=@($rows|Where-Object id -CEQ $second)
+    if($a.Count-ne1-or$b.Count-ne1-or$a[0].skillId-cne$b[0].skillId){throw 'Mutation setup: pair not unique within one skill'}
+    $order=$a[0].order;$a[0].order=$b[0].order;$b[0].order=$order
+    $a[0].id=$a[0].skillId+'.'+$a[0].order;$b[0].id=$b[0].skillId+'.'+$b[0].order
+    Write-Case 'battle_battleskilleffects.json' $rows
+}
+function Change-Enhancement([string]$id,[string]$field,$value) {
+    $rows=@(Read-Case 'battle_battleskillenhancements.json')
+    $found=@($rows|Where-Object id -CEQ $id)
+    if($found.Count-ne1){throw "Mutation setup: enhancement not unique: $id"}
+    $found[0].$field=$value
+    Write-Case 'battle_battleskillenhancements.json' $rows
+}
 $cases = @(
     @{name='baseline100'; mutate={}; rejection=$null},
     @{name='hidden_public'; mutate={Change-Skill 'c3012.s4' 'hidden' $false}; rejection='^Public battle skill slots must be S1/S2/S3 exactly once for c3012\.$'},
@@ -133,6 +158,35 @@ if (@($heroInput | Where-Object id -CEQ 'c3041').Count -eq 1) {
         @{name='fact_team_heal_wrong_skill_target';mutate={Change-Skill 'c3042.s2' 'target' 'one_ally'};rejection='^Battle attack-origin or mode condition is invalid for c3042\.s2\.2\.$'},
         @{name='active_awakened_cooldown_wrong_phase';mutate={Change-Effect 'c3053.s3.2' 'phase' 'after_attack'};rejection=($reactiveError+'c3053\.s3\.2\.$')},
         @{name='active_awakened_cooldown_wrong_value';mutate={Change-Effect 'c3053.s3.2' 'value' 2};rejection=($reactiveError+'c3053\.s3\.2\.$')}
+    )
+}
+if (@($heroInput | Where-Object id -CEQ 'c3061').Count -eq 1) {
+    $typed='^Invalid B06 typed effect arguments: '
+    $pair='^Invalid B06 source effect pairing: '
+    $enhance='^Invalid B06 enhancement value or consumer: '
+    $cases += @(
+        @{name='b06_power_wrong_value';mutate={Change-Effect 'c3063.s1.2' 'value' 9000};rejection=($typed+'c3063\.s1\.2\.$')},
+        @{name='b06_focus_wrong_duration';mutate={Change-Effect 'c3063.s3.1' 'turns' 2};rejection=($typed+'c3063\.s3\.1\.$')},
+        @{name='b06_poison_wrong_duration';mutate={Change-Effect 'c3063.s1.3' 'turns' 3};rejection=($typed+'c3063\.s1\.3\.$')},
+        @{name='b06_focus_missing_third_poison';mutate={Remove-Effect 'c3063.s1.5'};rejection=($pair+'c3063\.s1\.$')},
+        @{name='b06_focus_extension_overlap';mutate={Change-Effect 'c3063.s2.2' 'value' 2};rejection=($typed+'c3063\.s2\.2\.$')},
+        @{name='b06_sleep_overlap';mutate={Change-Effect 'c3073.s3.3' 'condition' 'recipient_started_asleep'};rejection=($pair+'c3073\.s3\.$')},
+        @{name='b06_sleep_wrong_awakened_value';mutate={Change-Effect 'c3073.s3.4' 'value' 1000};rejection=($typed+'c3073\.s3\.4\.$')},
+        @{name='b06_targeted_wrong_multiplier';mutate={Change-Effect 'c3065.s1.2' 'value' 1500};rejection=($typed+'c3065\.s1\.2\.$')},
+        @{name='b06_random_enemy_wrong_turns';mutate={Change-Effect 'c3065.s2.1' 'turns' 3};rejection=($typed+'c3065\.s2\.1\.$')},
+        @{name='b06_random_enemy_wrong_strength';mutate={Change-Effect 'c3065.s2.1' 'value' 0};rejection=($typed+'c3065\.s2\.1\.$')},
+        @{name='b06_revive_wrong_recipient';mutate={Change-Effect 'c3072.s3.3' 'recipient' 'targets'};rejection=($typed+'c3072\.s3\.3\.$')},
+        @{name='b06_revive_before_team_heal';mutate={Swap-EffectOrder 'c3072.s3.2' 'c3072.s3.3'};rejection=($pair+'c3072\.s3\.$')},
+        @{name='b06_debuff_missing_speed';mutate={Remove-Effect 'c3074.s2.2'};rejection=($pair+'c3074\.s2\.$')},
+        @{name='b06_extra_turn_wrong_chance';mutate={Change-Effect 'c3074.s1.2' 'chanceBp' 2000};rejection=($typed+'c3074\.s1\.2\.$')},
+        @{name='b06_cleanse_before_transfer';mutate={Swap-EffectOrder 'c3074.s3.2' 'c3074.s3.3'};rejection=($pair+'c3074\.s3\.$')},
+        @{name='b06_death_missing_readiness';mutate={Remove-Effect 'c3075.s2.3'};rejection=($pair+'c3075\.s2\.$')},
+        @{name='b06_outgoing_wrong_rate';mutate={Change-Effect 'c3075.s2.1' 'value' 5000};rejection=($typed+'c3075\.s2\.1\.$')},
+        @{name='b06_burn_health_bonus_wrong_value';mutate={Change-Effect 'c3061.s2.3' 'value' 351};rejection=($pair+'c3061\.s2\.$')},
+        @{name='b06_defense_up_wrong_strength';mutate={Change-Effect 'c3071.s3.4' 'value' 5000};rejection=($pair+'c3071\.s3\.$')},
+        @{name='b06_extra_turn_flattened_channel';mutate={Change-Enhancement 'c3074.s1.e4' 'value' 400};rejection=($enhance+'c3074\.s1\.e4\.$')},
+        @{name='b06_outgoing_wrong_enhancement';mutate={Change-Enhancement 'c3075.s2.e2' 'value' 500};rejection=($enhance+'c3075\.s2\.e2\.$')},
+        @{name='b06_outgoing_damage_enhancement';mutate={Change-Enhancement 'c3075.s2.e2' 'kind' 'damage_bp'};rejection=($enhance+'c3075\.s2\.e2\.$')}
     )
 }
 $sourceHashes=[ordered]@{}

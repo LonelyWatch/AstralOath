@@ -18,7 +18,7 @@ namespace AstralOath.Shared.Battle
         CriticalChanceUp, ContinuousHealing, Burn, Bleed, Immortality, HitChanceDown,
         GreaterAttackUp, Unbuffable, DamageLimit, SpiritlordProtection, Rage, Targeted, Reflect, Bomb, VampiricTouch,
         MagicNail, Sleep, Restrict, Bind, SkillNullifier, Vigor, Idol, Venom, Perception, MagicBarrier,
-        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount, AttackMomentum, SpeedMomentum
+        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount, AttackMomentum, SpeedMomentum, KirisFocus, ReviveBuff
     }
     public enum BattleFlowEventKind
     {
@@ -368,9 +368,10 @@ namespace AstralOath.Shared.Battle
             string skillId = null, string presentationId = null, BattleActionOrigin origin = BattleActionOrigin.Primary,
             BattleStatusKind? status = null, int turns = 0, BattleSide side = default,
             BattleHitKind hitKind = default, BattleEffectRejection rejection = default, ulong statusInstanceId = 0,
-            bool immortalityPreventedLethalDamage = false)
+            bool immortalityPreventedLethalDamage = false, string statusSourceId = null)
         {
             Kind = kind; SourceId = source; TargetId = target; Amount = amount; SkillId = skillId;
+            StatusSourceId = statusSourceId;
             PresentationId = presentationId; Origin = origin; Status = status; Turns = turns;
             Side = side; HitKind = hitKind; Rejection = rejection; StatusInstanceId = statusInstanceId;
             ImmortalityPreventedLethalDamage = immortalityPreventedLethalDamage;
@@ -386,6 +387,7 @@ namespace AstralOath.Shared.Battle
         internal BattleStatusKind? Status { get; }
         internal int Turns { get; }
         internal ulong StatusInstanceId { get; }
+        internal string StatusSourceId { get; }
         internal BattleSide Side { get; }
         internal BattleHitKind HitKind { get; }
         internal BattleEffectRejection Rejection { get; }
@@ -424,6 +426,9 @@ namespace AstralOath.Shared.Battle
         internal static BattleChange ApplyStatus(string source, string target, BattleStatusSnapshot status) =>
             new BattleChange(BattleFlowEventKind.StatusApplied, source, target, status.Strength, status: status.Kind,
                 turns: status.RemainingTurns, statusInstanceId: status.InstanceId);
+        internal static BattleChange ApplyTransferredStatus(string source, string target, BattleStatusSnapshot status) =>
+            new BattleChange(BattleFlowEventKind.StatusApplied, source, target, status.Strength, status: status.Kind,
+                turns: status.RemainingTurns, statusInstanceId: status.InstanceId, statusSourceId: status.SourceId);
         internal static BattleChange RemoveStatus(string source, string target, BattleStatusSnapshot status) =>
             new BattleChange(BattleFlowEventKind.StatusRemoved, source, target, status: status.Kind, statusInstanceId: status.InstanceId);
         public static BattleChange RemoveStatus(string source, string target, BattleStatusKind status) =>

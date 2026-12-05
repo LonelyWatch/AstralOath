@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_sk5eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "banshee_sk5eff_f",
+      "z": "1",
+      "format": "spine"
+    }
+  ]
+}

@@ -69,3 +69,7 @@ SCT1 的中性白光遮罩按源 atlas 区域审计和登记，RGB 由未量化�
 第五批新增十人原生模型及对应依赖。publicPrimaryGraphs 按原技能槽保存公开入口：海兹 S2/S3 共用原02图，卡萝02仅供检查，不作为 S3 入口。
 
 本次为源码接入，未发布 Player。分项证据与边界见[第五批记录](../../../../Docs/Delivery/HeroReleaseBatch5.md)。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+本批普通形态包含27个主动公开技能图和两张仅检查图，表现目录9515地址；尼姆拉斯缺字CFX引用以指定原图及双哈希保护映射至原包pierce文件。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。

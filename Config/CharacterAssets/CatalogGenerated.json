@@ -24634,6 +24634,1836 @@
         "1": "c_staff_dark_skill_01",
         "3": "c_staff_dark_skill_03"
       }
+    },
+    {
+      "id": "c3061",
+      "name": "尼姆拉斯",
+      "displayNameKey": "character.archer_fire.name",
+      "battleSkeletonAddress": "characterlab/source/model/archer_fire.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3061.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/archer_fire.timeline",
+      "voices": [
+        {
+          "id": "voc_c3061_answer_1",
+          "audioTableKey": "voc_c3061_answer_1",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3061_answer_1"
+        },
+        {
+          "id": "voc_c3061_answer_2",
+          "audioTableKey": "voc_c3061_answer_2",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3061_answer_2"
+        },
+        {
+          "id": "voc_c3061_attacked_1",
+          "audioTableKey": "voc_c3061_attacked_1",
+          "eventPath": "event:/voc/character/archer_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3061_attacked_1"
+        },
+        {
+          "id": "voc_c3061_attacked_2",
+          "audioTableKey": "voc_c3061_attacked_2",
+          "eventPath": "event:/voc/character/archer_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3061_attacked_2"
+        },
+        {
+          "id": "voc_c3061_attacked_3",
+          "audioTableKey": "voc_c3061_attacked_3",
+          "eventPath": "event:/voc/character/archer_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3061_attacked_3"
+        },
+        {
+          "id": "voc_c3061_call_1",
+          "audioTableKey": "voc_c3061_call_1",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3061_call_1"
+        },
+        {
+          "id": "voc_c3061_call_2",
+          "audioTableKey": "voc_c3061_call_2",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3061_call_2"
+        },
+        {
+          "id": "voc_c3061_dead_1",
+          "audioTableKey": "voc_c3061_dead_1",
+          "eventPath": "event:/voc/character/archer_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3061_dead_1"
+        },
+        {
+          "id": "voc_c3061_dead_2",
+          "audioTableKey": "voc_c3061_dead_2",
+          "eventPath": "event:/voc/character/archer_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3061_dead_2"
+        },
+        {
+          "id": "voc_c3061_get_1",
+          "audioTableKey": "voc_c3061_get_1",
+          "eventPath": "event:/voc/character/archer_fire/evt/get",
+          "displayNameKey": "character.voice.voc_c3061_get_1"
+        },
+        {
+          "id": "voc_c3061_idle_1",
+          "audioTableKey": "voc_c3061_idle_1",
+          "eventPath": "event:/voc/character/archer_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3061_idle_1"
+        },
+        {
+          "id": "voc_c3061_idle_2",
+          "audioTableKey": "voc_c3061_idle_2",
+          "eventPath": "event:/voc/character/archer_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3061_idle_2"
+        },
+        {
+          "id": "voc_c3061_idle_3",
+          "audioTableKey": "voc_c3061_idle_3",
+          "eventPath": "event:/voc/character/archer_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3061_idle_3"
+        },
+        {
+          "id": "voc_c3061_lose_1",
+          "audioTableKey": "voc_c3061_lose_1",
+          "eventPath": "event:/voc/character/archer_fire/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3061_lose_1"
+        },
+        {
+          "id": "voc_c3061_lvup_1",
+          "audioTableKey": "voc_c3061_lvup_1",
+          "eventPath": "event:/voc/character/archer_fire/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3061_lvup_1"
+        },
+        {
+          "id": "voc_c3061_skill1_1",
+          "audioTableKey": "voc_c3061_skill1_1",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3061_skill1_1"
+        },
+        {
+          "id": "voc_c3061_skill1_2",
+          "audioTableKey": "voc_c3061_skill1_2",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3061_skill1_2"
+        },
+        {
+          "id": "voc_c3061_skill1_3",
+          "audioTableKey": "voc_c3061_skill1_3",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3061_skill1_3"
+        },
+        {
+          "id": "voc_c3061_skill3_1",
+          "audioTableKey": "voc_c3061_skill3_1",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3061_skill3_1"
+        },
+        {
+          "id": "voc_c3061_skill3_2",
+          "audioTableKey": "voc_c3061_skill3_2",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_02",
+          "displayNameKey": "character.voice.voc_c3061_skill3_2"
+        },
+        {
+          "id": "voc_c3061_skill3_3",
+          "audioTableKey": "voc_c3061_skill3_3",
+          "eventPath": "event:/voc/skill/c_bow_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3061_skill3_3"
+        },
+        {
+          "id": "voc_c3061_utterance_1",
+          "audioTableKey": "voc_c3061_utterance_1",
+          "eventPath": "event:/voc/character/archer_fire/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3061_utterance_1"
+        },
+        {
+          "id": "voc_c3061_utterance_2",
+          "audioTableKey": "voc_c3061_utterance_2",
+          "eventPath": "event:/voc/character/archer_fire/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3061_utterance_2"
+        },
+        {
+          "id": "voc_c3061_win_1",
+          "audioTableKey": "voc_c3061_win_1",
+          "eventPath": "event:/voc/character/archer_fire/evt/win",
+          "displayNameKey": "character.voice.voc_c3061_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_bow_fire_skill_01",
+          "displayNameKey": "character.archer_fire.skill1",
+          "graphAddress": "characterlab/source/stagept/c_bow_fire_skill_01.stg",
+          "eventPath": "event:/skill/c_bow_fire_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_bow_fire_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_bow_fire_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_bow_fire_skill_01_a"
+        },
+        {
+          "id": "c_bow_fire_skill_02",
+          "displayNameKey": "character.archer_fire.skill2",
+          "graphAddress": "characterlab/source/stagept/c_bow_fire_skill_02.stg",
+          "eventPath": "event:/skill/c_bow_fire_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_bow_fire_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_bow_fire_skill_03",
+          "displayNameKey": "character.archer_fire.skill3",
+          "graphAddress": "characterlab/source/stagept/c_bow_fire_skill_03.stg",
+          "eventPath": "event:/skill/c_bow_fire_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_bow_fire_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_bow_fire_skill_01",
+        "2": "c_bow_fire_skill_02",
+        "3": "c_bow_fire_skill_03"
+      }
+    },
+    {
+      "id": "c3062",
+      "name": "黎玛",
+      "displayNameKey": "character.archer_ice.name",
+      "battleSkeletonAddress": "characterlab/source/model/archer_ice.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3062.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/archer_ice.timeline",
+      "voices": [
+        {
+          "id": "voc_c3062_answer_1",
+          "audioTableKey": "voc_c3062_answer_1",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3062_answer_1"
+        },
+        {
+          "id": "voc_c3062_answer_2",
+          "audioTableKey": "voc_c3062_answer_2",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3062_answer_2"
+        },
+        {
+          "id": "voc_c3062_attacked_1",
+          "audioTableKey": "voc_c3062_attacked_1",
+          "eventPath": "event:/voc/character/archer_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3062_attacked_1"
+        },
+        {
+          "id": "voc_c3062_attacked_2",
+          "audioTableKey": "voc_c3062_attacked_2",
+          "eventPath": "event:/voc/character/archer_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3062_attacked_2"
+        },
+        {
+          "id": "voc_c3062_attacked_3",
+          "audioTableKey": "voc_c3062_attacked_3",
+          "eventPath": "event:/voc/character/archer_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3062_attacked_3"
+        },
+        {
+          "id": "voc_c3062_call_1",
+          "audioTableKey": "voc_c3062_call_1",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3062_call_1"
+        },
+        {
+          "id": "voc_c3062_call_2",
+          "audioTableKey": "voc_c3062_call_2",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3062_call_2"
+        },
+        {
+          "id": "voc_c3062_dead_1",
+          "audioTableKey": "voc_c3062_dead_1",
+          "eventPath": "event:/voc/character/archer_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3062_dead_1"
+        },
+        {
+          "id": "voc_c3062_dead_2",
+          "audioTableKey": "voc_c3062_dead_2",
+          "eventPath": "event:/voc/character/archer_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3062_dead_2"
+        },
+        {
+          "id": "voc_c3062_get_1",
+          "audioTableKey": "voc_c3062_get_1",
+          "eventPath": "event:/voc/character/archer_ice/evt/get",
+          "displayNameKey": "character.voice.voc_c3062_get_1"
+        },
+        {
+          "id": "voc_c3062_idle_1",
+          "audioTableKey": "voc_c3062_idle_1",
+          "eventPath": "event:/voc/character/archer_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3062_idle_1"
+        },
+        {
+          "id": "voc_c3062_idle_2",
+          "audioTableKey": "voc_c3062_idle_2",
+          "eventPath": "event:/voc/character/archer_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3062_idle_2"
+        },
+        {
+          "id": "voc_c3062_lose_1",
+          "audioTableKey": "voc_c3062_lose_1",
+          "eventPath": "event:/voc/character/archer_ice/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3062_lose_1"
+        },
+        {
+          "id": "voc_c3062_lvup_1",
+          "audioTableKey": "voc_c3062_lvup_1",
+          "eventPath": "event:/voc/character/archer_ice/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3062_lvup_1"
+        },
+        {
+          "id": "voc_c3062_skill1_1",
+          "audioTableKey": "voc_c3062_skill1_1",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3062_skill1_1"
+        },
+        {
+          "id": "voc_c3062_skill1_2",
+          "audioTableKey": "voc_c3062_skill1_2",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3062_skill1_2"
+        },
+        {
+          "id": "voc_c3062_skill1_3",
+          "audioTableKey": "voc_c3062_skill1_3",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3062_skill1_3"
+        },
+        {
+          "id": "voc_c3062_skill2_1",
+          "audioTableKey": "voc_c3062_skill2_1",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_02",
+          "displayNameKey": "character.voice.voc_c3062_skill2_1"
+        },
+        {
+          "id": "voc_c3062_skill2_2",
+          "audioTableKey": "voc_c3062_skill2_2",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_02",
+          "displayNameKey": "character.voice.voc_c3062_skill2_2"
+        },
+        {
+          "id": "voc_c3062_skill3_1",
+          "audioTableKey": "voc_c3062_skill3_1",
+          "eventPath": "event:/voc/skill/c_bow_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3062_skill3_1"
+        },
+        {
+          "id": "voc_c3062_utterance_1",
+          "audioTableKey": "voc_c3062_utterance_1",
+          "eventPath": "event:/voc/character/archer_ice/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3062_utterance_1"
+        },
+        {
+          "id": "voc_c3062_utterance_2",
+          "audioTableKey": "voc_c3062_utterance_2",
+          "eventPath": "event:/voc/character/archer_ice/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3062_utterance_2"
+        },
+        {
+          "id": "voc_c3062_win_1",
+          "audioTableKey": "voc_c3062_win_1",
+          "eventPath": "event:/voc/character/archer_ice/evt/win",
+          "displayNameKey": "character.voice.voc_c3062_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_bow_ice_skill_01",
+          "displayNameKey": "character.archer_ice.skill1",
+          "graphAddress": "characterlab/source/stagept/c_bow_ice_skill_01.stg",
+          "eventPath": "event:/skill/c_bow_ice_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_bow_ice_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_bow_ice_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_bow_ice_skill_01_a"
+        },
+        {
+          "id": "c_bow_ice_skill_02",
+          "displayNameKey": "character.archer_ice.skill2",
+          "graphAddress": "characterlab/source/stagept/c_bow_ice_skill_02.stg",
+          "eventPath": "event:/skill/c_bow_ice_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_bow_ice_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_bow_ice_skill_03",
+          "displayNameKey": "character.archer_ice.skill3",
+          "graphAddress": "characterlab/source/stagept/c_bow_ice_skill_03.stg",
+          "eventPath": "event:/skill/c_bow_ice_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_bow_ice_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_bow_ice_skill_01",
+        "2": "c_bow_ice_skill_02",
+        "3": "c_bow_ice_skill_03"
+      }
+    },
+    {
+      "id": "c3063",
+      "name": "奇丽丝",
+      "displayNameKey": "character.archer_wind.name",
+      "battleSkeletonAddress": "characterlab/source/model/archer_wind.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3063.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/archer_wind.timeline",
+      "voices": [
+        {
+          "id": "voc_c3063_answer_1",
+          "audioTableKey": "voc_c3063_answer_1",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3063_answer_1"
+        },
+        {
+          "id": "voc_c3063_answer_2",
+          "audioTableKey": "voc_c3063_answer_2",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3063_answer_2"
+        },
+        {
+          "id": "voc_c3063_attacked_1",
+          "audioTableKey": "voc_c3063_attacked_1",
+          "eventPath": "event:/voc/character/archer_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3063_attacked_1"
+        },
+        {
+          "id": "voc_c3063_attacked_2",
+          "audioTableKey": "voc_c3063_attacked_2",
+          "eventPath": "event:/voc/character/archer_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3063_attacked_2"
+        },
+        {
+          "id": "voc_c3063_attacked_3",
+          "audioTableKey": "voc_c3063_attacked_3",
+          "eventPath": "event:/voc/character/archer_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3063_attacked_3"
+        },
+        {
+          "id": "voc_c3063_call_1",
+          "audioTableKey": "voc_c3063_call_1",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3063_call_1"
+        },
+        {
+          "id": "voc_c3063_call_2",
+          "audioTableKey": "voc_c3063_call_2",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3063_call_2"
+        },
+        {
+          "id": "voc_c3063_dead_1",
+          "audioTableKey": "voc_c3063_dead_1",
+          "eventPath": "event:/voc/character/archer_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3063_dead_1"
+        },
+        {
+          "id": "voc_c3063_dead_2",
+          "audioTableKey": "voc_c3063_dead_2",
+          "eventPath": "event:/voc/character/archer_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3063_dead_2"
+        },
+        {
+          "id": "voc_c3063_get_1",
+          "audioTableKey": "voc_c3063_get_1",
+          "eventPath": "event:/voc/character/archer_wind/evt/get",
+          "displayNameKey": "character.voice.voc_c3063_get_1"
+        },
+        {
+          "id": "voc_c3063_idle_1",
+          "audioTableKey": "voc_c3063_idle_1",
+          "eventPath": "event:/voc/character/archer_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3063_idle_1"
+        },
+        {
+          "id": "voc_c3063_idle_2",
+          "audioTableKey": "voc_c3063_idle_2",
+          "eventPath": "event:/voc/character/archer_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3063_idle_2"
+        },
+        {
+          "id": "voc_c3063_lose_1",
+          "audioTableKey": "voc_c3063_lose_1",
+          "eventPath": "event:/voc/character/archer_wind/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3063_lose_1"
+        },
+        {
+          "id": "voc_c3063_lvup_1",
+          "audioTableKey": "voc_c3063_lvup_1",
+          "eventPath": "event:/voc/character/archer_wind/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3063_lvup_1"
+        },
+        {
+          "id": "voc_c3063_skill1_1",
+          "audioTableKey": "voc_c3063_skill1_1",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3063_skill1_1"
+        },
+        {
+          "id": "voc_c3063_skill1_2",
+          "audioTableKey": "voc_c3063_skill1_2",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3063_skill1_2"
+        },
+        {
+          "id": "voc_c3063_skill1_3",
+          "audioTableKey": "voc_c3063_skill1_3",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3063_skill1_3"
+        },
+        {
+          "id": "voc_c3063_skill1_4",
+          "audioTableKey": "voc_c3063_skill1_4",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3063_skill1_4"
+        },
+        {
+          "id": "voc_c3063_skill3_1",
+          "audioTableKey": "voc_c3063_skill3_1",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3063_skill3_1"
+        },
+        {
+          "id": "voc_c3063_skill3_2",
+          "audioTableKey": "voc_c3063_skill3_2",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3063_skill3_2"
+        },
+        {
+          "id": "voc_c3063_skill3_3",
+          "audioTableKey": "voc_c3063_skill3_3",
+          "eventPath": "event:/voc/skill/c_bow_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3063_skill3_3"
+        },
+        {
+          "id": "voc_c3063_utterance_1",
+          "audioTableKey": "voc_c3063_utterance_1",
+          "eventPath": "event:/voc/character/archer_wind/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3063_utterance_1"
+        },
+        {
+          "id": "voc_c3063_utterance_2",
+          "audioTableKey": "voc_c3063_utterance_2",
+          "eventPath": "event:/voc/character/archer_wind/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3063_utterance_2"
+        },
+        {
+          "id": "voc_c3063_win_1",
+          "audioTableKey": "voc_c3063_win_1",
+          "eventPath": "event:/voc/character/archer_wind/evt/win",
+          "displayNameKey": "character.voice.voc_c3063_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_bow_wind_skill_01",
+          "displayNameKey": "character.archer_wind.skill1",
+          "graphAddress": "characterlab/source/stagept/c_bow_wind_skill_01.stg",
+          "eventPath": "event:/skill/c_bow_wind_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_bow_wind_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_bow_wind_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_bow_wind_skill_01_a"
+        },
+        {
+          "id": "c_bow_wind_skill_02",
+          "displayNameKey": "character.archer_wind.skill2",
+          "graphAddress": "characterlab/source/stagept/c_bow_wind_skill_02.stg",
+          "eventPath": "event:/skill/c_bow_wind_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_bow_wind_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_bow_wind_skill_03",
+          "displayNameKey": "character.archer_wind.skill3",
+          "graphAddress": "characterlab/source/stagept/c_bow_wind_skill_03.stg",
+          "eventPath": "event:/skill/c_bow_wind_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_bow_wind_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_bow_wind_skill_01",
+        "2": "c_bow_wind_skill_02",
+        "3": "c_bow_wind_skill_03"
+      }
+    },
+    {
+      "id": "c3064",
+      "name": "赛雷斯特",
+      "displayNameKey": "character.archer_light.name",
+      "battleSkeletonAddress": "characterlab/source/model/archer_light.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3064.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/archer_light.timeline",
+      "voices": [
+        {
+          "id": "voc_c3064_answer_1",
+          "audioTableKey": "voc_c3064_answer_1",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3064_answer_1"
+        },
+        {
+          "id": "voc_c3064_answer_2",
+          "audioTableKey": "voc_c3064_answer_2",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3064_answer_2"
+        },
+        {
+          "id": "voc_c3064_attacked_1",
+          "audioTableKey": "voc_c3064_attacked_1",
+          "eventPath": "event:/voc/character/archer_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3064_attacked_1"
+        },
+        {
+          "id": "voc_c3064_attacked_2",
+          "audioTableKey": "voc_c3064_attacked_2",
+          "eventPath": "event:/voc/character/archer_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3064_attacked_2"
+        },
+        {
+          "id": "voc_c3064_attacked_3",
+          "audioTableKey": "voc_c3064_attacked_3",
+          "eventPath": "event:/voc/character/archer_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3064_attacked_3"
+        },
+        {
+          "id": "voc_c3064_call_1",
+          "audioTableKey": "voc_c3064_call_1",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3064_call_1"
+        },
+        {
+          "id": "voc_c3064_call_2",
+          "audioTableKey": "voc_c3064_call_2",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3064_call_2"
+        },
+        {
+          "id": "voc_c3064_dead_1",
+          "audioTableKey": "voc_c3064_dead_1",
+          "eventPath": "event:/voc/character/archer_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3064_dead_1"
+        },
+        {
+          "id": "voc_c3064_dead_2",
+          "audioTableKey": "voc_c3064_dead_2",
+          "eventPath": "event:/voc/character/archer_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3064_dead_2"
+        },
+        {
+          "id": "voc_c3064_get_1",
+          "audioTableKey": "voc_c3064_get_1",
+          "eventPath": "event:/voc/character/archer_light/evt/get",
+          "displayNameKey": "character.voice.voc_c3064_get_1"
+        },
+        {
+          "id": "voc_c3064_idle_1",
+          "audioTableKey": "voc_c3064_idle_1",
+          "eventPath": "event:/voc/character/archer_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3064_idle_1"
+        },
+        {
+          "id": "voc_c3064_idle_2",
+          "audioTableKey": "voc_c3064_idle_2",
+          "eventPath": "event:/voc/character/archer_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3064_idle_2"
+        },
+        {
+          "id": "voc_c3064_lose_1",
+          "audioTableKey": "voc_c3064_lose_1",
+          "eventPath": "event:/voc/character/archer_light/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3064_lose_1"
+        },
+        {
+          "id": "voc_c3064_lvup_1",
+          "audioTableKey": "voc_c3064_lvup_1",
+          "eventPath": "event:/voc/character/archer_light/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3064_lvup_1"
+        },
+        {
+          "id": "voc_c3064_skill1_1",
+          "audioTableKey": "voc_c3064_skill1_1",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3064_skill1_1"
+        },
+        {
+          "id": "voc_c3064_skill1_2",
+          "audioTableKey": "voc_c3064_skill1_2",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3064_skill1_2"
+        },
+        {
+          "id": "voc_c3064_skill1_3",
+          "audioTableKey": "voc_c3064_skill1_3",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3064_skill1_3"
+        },
+        {
+          "id": "voc_c3064_skill3_1",
+          "audioTableKey": "voc_c3064_skill3_1",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_03",
+          "displayNameKey": "character.voice.voc_c3064_skill3_1"
+        },
+        {
+          "id": "voc_c3064_skill3_2",
+          "audioTableKey": "voc_c3064_skill3_2",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3064_skill3_2"
+        },
+        {
+          "id": "voc_c3064_skill3_3",
+          "audioTableKey": "voc_c3064_skill3_3",
+          "eventPath": "event:/voc/skill/c_bow_light_skill_02",
+          "displayNameKey": "character.voice.voc_c3064_skill3_3"
+        },
+        {
+          "id": "voc_c3064_utterance_1",
+          "audioTableKey": "voc_c3064_utterance_1",
+          "eventPath": "event:/voc/character/archer_light/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3064_utterance_1"
+        },
+        {
+          "id": "voc_c3064_utterance_2",
+          "audioTableKey": "voc_c3064_utterance_2",
+          "eventPath": "event:/voc/character/archer_light/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3064_utterance_2"
+        },
+        {
+          "id": "voc_c3064_win_1",
+          "audioTableKey": "voc_c3064_win_1",
+          "eventPath": "event:/voc/character/archer_light/evt/win",
+          "displayNameKey": "character.voice.voc_c3064_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_bow_light_skill_01",
+          "displayNameKey": "character.archer_light.skill1",
+          "graphAddress": "characterlab/source/stagept/c_bow_light_skill_01.stg",
+          "eventPath": "event:/skill/c_bow_light_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_bow_light_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_bow_light_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_bow_light_skill_01_a"
+        },
+        {
+          "id": "c_bow_light_skill_02",
+          "displayNameKey": "character.archer_light.skill2",
+          "graphAddress": "characterlab/source/stagept/c_bow_light_skill_02.stg",
+          "eventPath": "event:/skill/c_bow_light_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_bow_light_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_bow_light_skill_03",
+          "displayNameKey": "character.archer_light.skill3",
+          "graphAddress": "characterlab/source/stagept/c_bow_light_skill_03.stg",
+          "eventPath": "event:/skill/c_bow_light_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_bow_light_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_bow_light_skill_01",
+        "2": "c_bow_light_skill_02",
+        "3": "c_bow_light_skill_03"
+      }
+    },
+    {
+      "id": "c3065",
+      "name": "汪达",
+      "displayNameKey": "character.archer_dark.name",
+      "battleSkeletonAddress": "characterlab/source/model/archer_dark.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3065.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/archer_dark.timeline",
+      "voices": [
+        {
+          "id": "voc_c3065_answer_1",
+          "audioTableKey": "voc_c3065_answer_1",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3065_answer_1"
+        },
+        {
+          "id": "voc_c3065_answer_2",
+          "audioTableKey": "voc_c3065_answer_2",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3065_answer_2"
+        },
+        {
+          "id": "voc_c3065_attacked_1",
+          "audioTableKey": "voc_c3065_attacked_1",
+          "eventPath": "event:/voc/character/archer_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3065_attacked_1"
+        },
+        {
+          "id": "voc_c3065_attacked_2",
+          "audioTableKey": "voc_c3065_attacked_2",
+          "eventPath": "event:/voc/character/archer_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3065_attacked_2"
+        },
+        {
+          "id": "voc_c3065_attacked_3",
+          "audioTableKey": "voc_c3065_attacked_3",
+          "eventPath": "event:/voc/character/archer_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3065_attacked_3"
+        },
+        {
+          "id": "voc_c3065_call_1",
+          "audioTableKey": "voc_c3065_call_1",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3065_call_1"
+        },
+        {
+          "id": "voc_c3065_call_2",
+          "audioTableKey": "voc_c3065_call_2",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3065_call_2"
+        },
+        {
+          "id": "voc_c3065_dead_1",
+          "audioTableKey": "voc_c3065_dead_1",
+          "eventPath": "event:/voc/character/archer_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3065_dead_1"
+        },
+        {
+          "id": "voc_c3065_dead_2",
+          "audioTableKey": "voc_c3065_dead_2",
+          "eventPath": "event:/voc/character/archer_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3065_dead_2"
+        },
+        {
+          "id": "voc_c3065_get_1",
+          "audioTableKey": "voc_c3065_get_1",
+          "eventPath": "event:/voc/character/archer_dark/evt/get",
+          "displayNameKey": "character.voice.voc_c3065_get_1"
+        },
+        {
+          "id": "voc_c3065_idle_1",
+          "audioTableKey": "voc_c3065_idle_1",
+          "eventPath": "event:/voc/character/archer_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3065_idle_1"
+        },
+        {
+          "id": "voc_c3065_idle_2",
+          "audioTableKey": "voc_c3065_idle_2",
+          "eventPath": "event:/voc/character/archer_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3065_idle_2"
+        },
+        {
+          "id": "voc_c3065_lose_1",
+          "audioTableKey": "voc_c3065_lose_1",
+          "eventPath": "event:/voc/character/archer_dark/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3065_lose_1"
+        },
+        {
+          "id": "voc_c3065_lvup_1",
+          "audioTableKey": "voc_c3065_lvup_1",
+          "eventPath": "event:/voc/character/archer_dark/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3065_lvup_1"
+        },
+        {
+          "id": "voc_c3065_skill1_1",
+          "audioTableKey": "voc_c3065_skill1_1",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3065_skill1_1"
+        },
+        {
+          "id": "voc_c3065_skill1_2",
+          "audioTableKey": "voc_c3065_skill1_2",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3065_skill1_2"
+        },
+        {
+          "id": "voc_c3065_skill1_3",
+          "audioTableKey": "voc_c3065_skill1_3",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3065_skill1_3"
+        },
+        {
+          "id": "voc_c3065_skill3_1",
+          "audioTableKey": "voc_c3065_skill3_1",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_02",
+          "displayNameKey": "character.voice.voc_c3065_skill3_1"
+        },
+        {
+          "id": "voc_c3065_skill3_2",
+          "audioTableKey": "voc_c3065_skill3_2",
+          "eventPath": "event:/voc/skill/c_bow_dark_skill_02",
+          "displayNameKey": "character.voice.voc_c3065_skill3_2"
+        },
+        {
+          "id": "voc_c3065_utterance_1",
+          "audioTableKey": "voc_c3065_utterance_1",
+          "eventPath": "event:/voc/character/archer_dark/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3065_utterance_1"
+        },
+        {
+          "id": "voc_c3065_utterance_2",
+          "audioTableKey": "voc_c3065_utterance_2",
+          "eventPath": "event:/voc/character/archer_dark/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3065_utterance_2"
+        },
+        {
+          "id": "voc_c3065_win_1",
+          "audioTableKey": "voc_c3065_win_1",
+          "eventPath": "event:/voc/character/archer_dark/evt/win",
+          "displayNameKey": "character.voice.voc_c3065_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_bow_dark_skill_01",
+          "displayNameKey": "character.archer_dark.skill1",
+          "graphAddress": "characterlab/source/stagept/c_bow_dark_skill_01.stg",
+          "eventPath": "event:/skill/c_bow_dark_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_bow_dark_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_bow_dark_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_bow_dark_skill_01_a"
+        },
+        {
+          "id": "c_bow_dark_skill_02",
+          "displayNameKey": "character.archer_dark.skill3",
+          "graphAddress": "characterlab/source/stagept/c_bow_dark_skill_02.stg",
+          "eventPath": "event:/skill/c_bow_dark_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_bow_dark_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_bow_dark_skill_03",
+          "displayNameKey": "character.archer_dark.passive_source",
+          "graphAddress": "characterlab/source/stagept/c_bow_dark_skill_03.stg",
+          "eventPath": "event:/skill/c_bow_dark_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_bow_dark_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_bow_dark_skill_01",
+        "3": "c_bow_dark_skill_02"
+      }
+    },
+    {
+      "id": "c3071",
+      "name": "卡麦萝兹",
+      "displayNameKey": "character.banshee_fire.name",
+      "battleSkeletonAddress": "characterlab/source/model/banshee_fire.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3071.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3071_answer_1",
+          "audioTableKey": "voc_c3071_answer_1",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3071_answer_1"
+        },
+        {
+          "id": "voc_c3071_answer_2",
+          "audioTableKey": "voc_c3071_answer_2",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3071_answer_2"
+        },
+        {
+          "id": "voc_c3071_attacked_1",
+          "audioTableKey": "voc_c3071_attacked_1",
+          "eventPath": "event:/voc/character/banshee_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3071_attacked_1"
+        },
+        {
+          "id": "voc_c3071_attacked_2",
+          "audioTableKey": "voc_c3071_attacked_2",
+          "eventPath": "event:/voc/character/banshee_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3071_attacked_2"
+        },
+        {
+          "id": "voc_c3071_attacked_3",
+          "audioTableKey": "voc_c3071_attacked_3",
+          "eventPath": "event:/voc/character/banshee_fire/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3071_attacked_3"
+        },
+        {
+          "id": "voc_c3071_call_1",
+          "audioTableKey": "voc_c3071_call_1",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3071_call_1"
+        },
+        {
+          "id": "voc_c3071_call_2",
+          "audioTableKey": "voc_c3071_call_2",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3071_call_2"
+        },
+        {
+          "id": "voc_c3071_dead_1",
+          "audioTableKey": "voc_c3071_dead_1",
+          "eventPath": "event:/voc/character/banshee_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3071_dead_1"
+        },
+        {
+          "id": "voc_c3071_dead_2",
+          "audioTableKey": "voc_c3071_dead_2",
+          "eventPath": "event:/voc/character/banshee_fire/evt/dead",
+          "displayNameKey": "character.voice.voc_c3071_dead_2"
+        },
+        {
+          "id": "voc_c3071_get_1",
+          "audioTableKey": "voc_c3071_get_1",
+          "eventPath": "event:/voc/character/banshee_fire/evt/get",
+          "displayNameKey": "character.voice.voc_c3071_get_1"
+        },
+        {
+          "id": "voc_c3071_idle_1",
+          "audioTableKey": "voc_c3071_idle_1",
+          "eventPath": "event:/voc/character/banshee_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3071_idle_1"
+        },
+        {
+          "id": "voc_c3071_idle_2",
+          "audioTableKey": "voc_c3071_idle_2",
+          "eventPath": "event:/voc/character/banshee_fire/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3071_idle_2"
+        },
+        {
+          "id": "voc_c3071_lose_1",
+          "audioTableKey": "voc_c3071_lose_1",
+          "eventPath": "event:/voc/character/banshee_fire/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3071_lose_1"
+        },
+        {
+          "id": "voc_c3071_lvup_1",
+          "audioTableKey": "voc_c3071_lvup_1",
+          "eventPath": "event:/voc/character/banshee_fire/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3071_lvup_1"
+        },
+        {
+          "id": "voc_c3071_skill1_1",
+          "audioTableKey": "voc_c3071_skill1_1",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3071_skill1_1"
+        },
+        {
+          "id": "voc_c3071_skill1_2",
+          "audioTableKey": "voc_c3071_skill1_2",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3071_skill1_2"
+        },
+        {
+          "id": "voc_c3071_skill1_3",
+          "audioTableKey": "voc_c3071_skill1_3",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_01",
+          "displayNameKey": "character.voice.voc_c3071_skill1_3"
+        },
+        {
+          "id": "voc_c3071_skill3_1",
+          "audioTableKey": "voc_c3071_skill3_1",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3071_skill3_1"
+        },
+        {
+          "id": "voc_c3071_skill3_2",
+          "audioTableKey": "voc_c3071_skill3_2",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3071_skill3_2"
+        },
+        {
+          "id": "voc_c3071_skill3_3",
+          "audioTableKey": "voc_c3071_skill3_3",
+          "eventPath": "event:/voc/skill/m_banshee_fire_skill_03",
+          "displayNameKey": "character.voice.voc_c3071_skill3_3"
+        },
+        {
+          "id": "voc_c3071_utterance_1",
+          "audioTableKey": "voc_c3071_utterance_1",
+          "eventPath": "event:/voc/character/banshee_fire/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3071_utterance_1"
+        },
+        {
+          "id": "voc_c3071_utterance_2",
+          "audioTableKey": "voc_c3071_utterance_2",
+          "eventPath": "event:/voc/character/banshee_fire/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3071_utterance_2"
+        },
+        {
+          "id": "voc_c3071_win_1",
+          "audioTableKey": "voc_c3071_win_1",
+          "eventPath": "event:/voc/character/banshee_fire/evt/win",
+          "displayNameKey": "character.voice.voc_c3071_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "m_banshee_fire_skill_01",
+          "displayNameKey": "character.banshee_fire.skill1",
+          "graphAddress": "characterlab/source/stagept/m_banshee_fire_skill_01.stg",
+          "eventPath": "event:/skill/m_banshee_fire_skill_01",
+          "voiceEventPath": "event:/voc/skill/m_banshee_fire_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/m_banshee_fire_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/m_banshee_fire_skill_01_a"
+        },
+        {
+          "id": "m_banshee_fire_skill_02",
+          "displayNameKey": "character.banshee_fire.skill2",
+          "graphAddress": "characterlab/source/stagept/m_banshee_fire_skill_02.stg",
+          "eventPath": "event:/skill/m_banshee_fire_skill_02",
+          "voiceEventPath": "event:/voc/skill/m_banshee_fire_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "m_banshee_fire_skill_03",
+          "displayNameKey": "character.banshee_fire.skill3",
+          "graphAddress": "characterlab/source/stagept/m_banshee_fire_skill_03.stg",
+          "eventPath": "event:/skill/m_banshee_fire_skill_03",
+          "voiceEventPath": "event:/voc/skill/m_banshee_fire_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "m_banshee_fire_skill_01",
+        "2": "m_banshee_fire_skill_02",
+        "3": "m_banshee_fire_skill_03"
+      }
+    },
+    {
+      "id": "c3072",
+      "name": "美丝缇彩",
+      "displayNameKey": "character.banshee_ice.name",
+      "battleSkeletonAddress": "characterlab/source/model/banshee_ice.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3072.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3072_answer_1",
+          "audioTableKey": "voc_c3072_answer_1",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3072_answer_1"
+        },
+        {
+          "id": "voc_c3072_answer_2",
+          "audioTableKey": "voc_c3072_answer_2",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3072_answer_2"
+        },
+        {
+          "id": "voc_c3072_attacked_1",
+          "audioTableKey": "voc_c3072_attacked_1",
+          "eventPath": "event:/voc/character/banshee_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3072_attacked_1"
+        },
+        {
+          "id": "voc_c3072_attacked_2",
+          "audioTableKey": "voc_c3072_attacked_2",
+          "eventPath": "event:/voc/character/banshee_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3072_attacked_2"
+        },
+        {
+          "id": "voc_c3072_attacked_3",
+          "audioTableKey": "voc_c3072_attacked_3",
+          "eventPath": "event:/voc/character/banshee_ice/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3072_attacked_3"
+        },
+        {
+          "id": "voc_c3072_call_1",
+          "audioTableKey": "voc_c3072_call_1",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3072_call_1"
+        },
+        {
+          "id": "voc_c3072_call_2",
+          "audioTableKey": "voc_c3072_call_2",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3072_call_2"
+        },
+        {
+          "id": "voc_c3072_dead_1",
+          "audioTableKey": "voc_c3072_dead_1",
+          "eventPath": "event:/voc/character/banshee_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3072_dead_1"
+        },
+        {
+          "id": "voc_c3072_dead_2",
+          "audioTableKey": "voc_c3072_dead_2",
+          "eventPath": "event:/voc/character/banshee_ice/evt/dead",
+          "displayNameKey": "character.voice.voc_c3072_dead_2"
+        },
+        {
+          "id": "voc_c3072_get_1",
+          "audioTableKey": "voc_c3072_get_1",
+          "eventPath": "event:/voc/character/banshee_ice/evt/get",
+          "displayNameKey": "character.voice.voc_c3072_get_1"
+        },
+        {
+          "id": "voc_c3072_idle_1",
+          "audioTableKey": "voc_c3072_idle_1",
+          "eventPath": "event:/voc/character/banshee_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3072_idle_1"
+        },
+        {
+          "id": "voc_c3072_idle_2",
+          "audioTableKey": "voc_c3072_idle_2",
+          "eventPath": "event:/voc/character/banshee_ice/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3072_idle_2"
+        },
+        {
+          "id": "voc_c3072_lose_1",
+          "audioTableKey": "voc_c3072_lose_1",
+          "eventPath": "event:/voc/character/banshee_ice/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3072_lose_1"
+        },
+        {
+          "id": "voc_c3072_lvup_1",
+          "audioTableKey": "voc_c3072_lvup_1",
+          "eventPath": "event:/voc/character/banshee_ice/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3072_lvup_1"
+        },
+        {
+          "id": "voc_c3072_skill1_1",
+          "audioTableKey": "voc_c3072_skill1_1",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3072_skill1_1"
+        },
+        {
+          "id": "voc_c3072_skill1_2",
+          "audioTableKey": "voc_c3072_skill1_2",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3072_skill1_2"
+        },
+        {
+          "id": "voc_c3072_skill1_3",
+          "audioTableKey": "voc_c3072_skill1_3",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3072_skill1_3"
+        },
+        {
+          "id": "voc_c3072_skill1_4",
+          "audioTableKey": "voc_c3072_skill1_4",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_01",
+          "displayNameKey": "character.voice.voc_c3072_skill1_4"
+        },
+        {
+          "id": "voc_c3072_skill3_1",
+          "audioTableKey": "voc_c3072_skill3_1",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3072_skill3_1"
+        },
+        {
+          "id": "voc_c3072_skill3_2",
+          "audioTableKey": "voc_c3072_skill3_2",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3072_skill3_2"
+        },
+        {
+          "id": "voc_c3072_skill3_3",
+          "audioTableKey": "voc_c3072_skill3_3",
+          "eventPath": "event:/voc/skill/m_banshee_ice_skill_03",
+          "displayNameKey": "character.voice.voc_c3072_skill3_3"
+        },
+        {
+          "id": "voc_c3072_utterance_1",
+          "audioTableKey": "voc_c3072_utterance_1",
+          "eventPath": "event:/voc/character/banshee_ice/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3072_utterance_1"
+        },
+        {
+          "id": "voc_c3072_utterance_2",
+          "audioTableKey": "voc_c3072_utterance_2",
+          "eventPath": "event:/voc/character/banshee_ice/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3072_utterance_2"
+        },
+        {
+          "id": "voc_c3072_win_1",
+          "audioTableKey": "voc_c3072_win_1",
+          "eventPath": "event:/voc/character/banshee_ice/evt/win",
+          "displayNameKey": "character.voice.voc_c3072_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "m_banshee_ice_skill_01",
+          "displayNameKey": "character.banshee_ice.skill1",
+          "graphAddress": "characterlab/source/stagept/m_banshee_ice_skill_01.stg",
+          "eventPath": "event:/skill/m_banshee_ice_skill_01",
+          "voiceEventPath": "event:/voc/skill/m_banshee_ice_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/m_banshee_ice_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/m_banshee_ice_skill_01_a"
+        },
+        {
+          "id": "m_banshee_ice_skill_02",
+          "displayNameKey": "character.banshee_ice.skill2",
+          "graphAddress": "characterlab/source/stagept/m_banshee_ice_skill_02.stg",
+          "eventPath": "event:/skill/m_banshee_ice_skill_02",
+          "voiceEventPath": "event:/voc/skill/m_banshee_ice_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "m_banshee_ice_skill_03",
+          "displayNameKey": "character.banshee_ice.skill3",
+          "graphAddress": "characterlab/source/stagept/m_banshee_ice_skill_03.stg",
+          "eventPath": "event:/skill/m_banshee_ice_skill_03",
+          "voiceEventPath": "event:/voc/skill/m_banshee_ice_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "m_banshee_ice_skill_01",
+        "2": "m_banshee_ice_skill_02",
+        "3": "m_banshee_ice_skill_03"
+      }
+    },
+    {
+      "id": "c3073",
+      "name": "波萝莱珍",
+      "displayNameKey": "character.banshee_wind.name",
+      "battleSkeletonAddress": "characterlab/source/model/banshee_wind.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3073.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3073_answer_1",
+          "audioTableKey": "voc_c3073_answer_1",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3073_answer_1"
+        },
+        {
+          "id": "voc_c3073_answer_2",
+          "audioTableKey": "voc_c3073_answer_2",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3073_answer_2"
+        },
+        {
+          "id": "voc_c3073_attacked_1",
+          "audioTableKey": "voc_c3073_attacked_1",
+          "eventPath": "event:/voc/character/banshee_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3073_attacked_1"
+        },
+        {
+          "id": "voc_c3073_attacked_2",
+          "audioTableKey": "voc_c3073_attacked_2",
+          "eventPath": "event:/voc/character/banshee_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3073_attacked_2"
+        },
+        {
+          "id": "voc_c3073_attacked_3",
+          "audioTableKey": "voc_c3073_attacked_3",
+          "eventPath": "event:/voc/character/banshee_wind/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3073_attacked_3"
+        },
+        {
+          "id": "voc_c3073_call_1",
+          "audioTableKey": "voc_c3073_call_1",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3073_call_1"
+        },
+        {
+          "id": "voc_c3073_call_2",
+          "audioTableKey": "voc_c3073_call_2",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3073_call_2"
+        },
+        {
+          "id": "voc_c3073_dead_1",
+          "audioTableKey": "voc_c3073_dead_1",
+          "eventPath": "event:/voc/character/banshee_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3073_dead_1"
+        },
+        {
+          "id": "voc_c3073_dead_2",
+          "audioTableKey": "voc_c3073_dead_2",
+          "eventPath": "event:/voc/character/banshee_wind/evt/dead",
+          "displayNameKey": "character.voice.voc_c3073_dead_2"
+        },
+        {
+          "id": "voc_c3073_get_1",
+          "audioTableKey": "voc_c3073_get_1",
+          "eventPath": "event:/voc/character/banshee_wind/evt/get",
+          "displayNameKey": "character.voice.voc_c3073_get_1"
+        },
+        {
+          "id": "voc_c3073_idle_1",
+          "audioTableKey": "voc_c3073_idle_1",
+          "eventPath": "event:/voc/character/banshee_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3073_idle_1"
+        },
+        {
+          "id": "voc_c3073_idle_2",
+          "audioTableKey": "voc_c3073_idle_2",
+          "eventPath": "event:/voc/character/banshee_wind/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3073_idle_2"
+        },
+        {
+          "id": "voc_c3073_lose_1",
+          "audioTableKey": "voc_c3073_lose_1",
+          "eventPath": "event:/voc/character/banshee_wind/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3073_lose_1"
+        },
+        {
+          "id": "voc_c3073_lvup_1",
+          "audioTableKey": "voc_c3073_lvup_1",
+          "eventPath": "event:/voc/character/banshee_wind/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3073_lvup_1"
+        },
+        {
+          "id": "voc_c3073_skill1_1",
+          "audioTableKey": "voc_c3073_skill1_1",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3073_skill1_1"
+        },
+        {
+          "id": "voc_c3073_skill1_2",
+          "audioTableKey": "voc_c3073_skill1_2",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3073_skill1_2"
+        },
+        {
+          "id": "voc_c3073_skill1_3",
+          "audioTableKey": "voc_c3073_skill1_3",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_01",
+          "displayNameKey": "character.voice.voc_c3073_skill1_3"
+        },
+        {
+          "id": "voc_c3073_skill3_1",
+          "audioTableKey": "voc_c3073_skill3_1",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3073_skill3_1"
+        },
+        {
+          "id": "voc_c3073_skill3_2",
+          "audioTableKey": "voc_c3073_skill3_2",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3073_skill3_2"
+        },
+        {
+          "id": "voc_c3073_skill3_3",
+          "audioTableKey": "voc_c3073_skill3_3",
+          "eventPath": "event:/voc/skill/m_banshee_wind_skill_03",
+          "displayNameKey": "character.voice.voc_c3073_skill3_3"
+        },
+        {
+          "id": "voc_c3073_utterance_1",
+          "audioTableKey": "voc_c3073_utterance_1",
+          "eventPath": "event:/voc/character/banshee_wind/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3073_utterance_1"
+        },
+        {
+          "id": "voc_c3073_utterance_2",
+          "audioTableKey": "voc_c3073_utterance_2",
+          "eventPath": "event:/voc/character/banshee_wind/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3073_utterance_2"
+        },
+        {
+          "id": "voc_c3073_win_1",
+          "audioTableKey": "voc_c3073_win_1",
+          "eventPath": "event:/voc/character/banshee_wind/evt/win",
+          "displayNameKey": "character.voice.voc_c3073_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "m_banshee_wind_skill_01",
+          "displayNameKey": "character.banshee_wind.skill1",
+          "graphAddress": "characterlab/source/stagept/m_banshee_wind_skill_01.stg",
+          "eventPath": "event:/skill/m_banshee_wind_skill_01",
+          "voiceEventPath": "event:/voc/skill/m_banshee_wind_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/m_banshee_wind_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/m_banshee_wind_skill_01_a"
+        },
+        {
+          "id": "m_banshee_wind_skill_02",
+          "displayNameKey": "character.banshee_wind.skill2",
+          "graphAddress": "characterlab/source/stagept/m_banshee_wind_skill_02.stg",
+          "eventPath": "event:/skill/m_banshee_wind_skill_02",
+          "voiceEventPath": "event:/voc/skill/m_banshee_wind_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "m_banshee_wind_skill_03",
+          "displayNameKey": "character.banshee_wind.skill3",
+          "graphAddress": "characterlab/source/stagept/m_banshee_wind_skill_03.stg",
+          "eventPath": "event:/skill/m_banshee_wind_skill_03",
+          "voiceEventPath": "event:/voc/skill/m_banshee_wind_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "m_banshee_wind_skill_01",
+        "2": "m_banshee_wind_skill_02",
+        "3": "m_banshee_wind_skill_03"
+      }
+    },
+    {
+      "id": "c3074",
+      "name": "格鲁美兰",
+      "displayNameKey": "character.banshee_light.name",
+      "battleSkeletonAddress": "characterlab/source/model/banshee_light.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3074.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3074_answer_1",
+          "audioTableKey": "voc_c3074_answer_1",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3074_answer_1"
+        },
+        {
+          "id": "voc_c3074_answer_2",
+          "audioTableKey": "voc_c3074_answer_2",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3074_answer_2"
+        },
+        {
+          "id": "voc_c3074_attacked_1",
+          "audioTableKey": "voc_c3074_attacked_1",
+          "eventPath": "event:/voc/character/banshee_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3074_attacked_1"
+        },
+        {
+          "id": "voc_c3074_attacked_2",
+          "audioTableKey": "voc_c3074_attacked_2",
+          "eventPath": "event:/voc/character/banshee_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3074_attacked_2"
+        },
+        {
+          "id": "voc_c3074_attacked_3",
+          "audioTableKey": "voc_c3074_attacked_3",
+          "eventPath": "event:/voc/character/banshee_light/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3074_attacked_3"
+        },
+        {
+          "id": "voc_c3074_call_1",
+          "audioTableKey": "voc_c3074_call_1",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3074_call_1"
+        },
+        {
+          "id": "voc_c3074_call_2",
+          "audioTableKey": "voc_c3074_call_2",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3074_call_2"
+        },
+        {
+          "id": "voc_c3074_dead_1",
+          "audioTableKey": "voc_c3074_dead_1",
+          "eventPath": "event:/voc/character/banshee_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3074_dead_1"
+        },
+        {
+          "id": "voc_c3074_dead_2",
+          "audioTableKey": "voc_c3074_dead_2",
+          "eventPath": "event:/voc/character/banshee_light/evt/dead",
+          "displayNameKey": "character.voice.voc_c3074_dead_2"
+        },
+        {
+          "id": "voc_c3074_get_1",
+          "audioTableKey": "voc_c3074_get_1",
+          "eventPath": "event:/voc/character/banshee_light/evt/get",
+          "displayNameKey": "character.voice.voc_c3074_get_1"
+        },
+        {
+          "id": "voc_c3074_idle_1",
+          "audioTableKey": "voc_c3074_idle_1",
+          "eventPath": "event:/voc/character/banshee_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3074_idle_1"
+        },
+        {
+          "id": "voc_c3074_idle_2",
+          "audioTableKey": "voc_c3074_idle_2",
+          "eventPath": "event:/voc/character/banshee_light/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3074_idle_2"
+        },
+        {
+          "id": "voc_c3074_lose_1",
+          "audioTableKey": "voc_c3074_lose_1",
+          "eventPath": "event:/voc/character/banshee_light/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3074_lose_1"
+        },
+        {
+          "id": "voc_c3074_lvup_1",
+          "audioTableKey": "voc_c3074_lvup_1",
+          "eventPath": "event:/voc/character/banshee_light/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3074_lvup_1"
+        },
+        {
+          "id": "voc_c3074_skill1_1",
+          "audioTableKey": "voc_c3074_skill1_1",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3074_skill1_1"
+        },
+        {
+          "id": "voc_c3074_skill1_2",
+          "audioTableKey": "voc_c3074_skill1_2",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3074_skill1_2"
+        },
+        {
+          "id": "voc_c3074_skill1_3",
+          "audioTableKey": "voc_c3074_skill1_3",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_01",
+          "displayNameKey": "character.voice.voc_c3074_skill1_3"
+        },
+        {
+          "id": "voc_c3074_skill3_1",
+          "audioTableKey": "voc_c3074_skill3_1",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_03",
+          "displayNameKey": "character.voice.voc_c3074_skill3_1"
+        },
+        {
+          "id": "voc_c3074_skill3_2",
+          "audioTableKey": "voc_c3074_skill3_2",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_03",
+          "displayNameKey": "character.voice.voc_c3074_skill3_2"
+        },
+        {
+          "id": "voc_c3074_skill3_3",
+          "audioTableKey": "voc_c3074_skill3_3",
+          "eventPath": "event:/voc/skill/m_banshee_light_skill_03",
+          "displayNameKey": "character.voice.voc_c3074_skill3_3"
+        },
+        {
+          "id": "voc_c3074_utterance_1",
+          "audioTableKey": "voc_c3074_utterance_1",
+          "eventPath": "event:/voc/character/banshee_light/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3074_utterance_1"
+        },
+        {
+          "id": "voc_c3074_utterance_2",
+          "audioTableKey": "voc_c3074_utterance_2",
+          "eventPath": "event:/voc/character/banshee_light/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3074_utterance_2"
+        },
+        {
+          "id": "voc_c3074_win_1",
+          "audioTableKey": "voc_c3074_win_1",
+          "eventPath": "event:/voc/character/banshee_light/evt/win",
+          "displayNameKey": "character.voice.voc_c3074_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "m_banshee_light_skill_01",
+          "displayNameKey": "character.banshee_light.skill1",
+          "graphAddress": "characterlab/source/stagept/m_banshee_light_skill_01.stg",
+          "eventPath": "event:/skill/m_banshee_light_skill_01",
+          "voiceEventPath": "event:/voc/skill/m_banshee_light_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/m_banshee_light_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/m_banshee_light_skill_01_a"
+        },
+        {
+          "id": "m_banshee_light_skill_03",
+          "displayNameKey": "character.banshee_light.skill3",
+          "graphAddress": "characterlab/source/stagept/m_banshee_light_skill_03.stg",
+          "eventPath": "event:/skill/m_banshee_light_skill_03",
+          "voiceEventPath": "event:/voc/skill/m_banshee_light_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "m_banshee_light_skill_01",
+        "3": "m_banshee_light_skill_03"
+      }
+    },
+    {
+      "id": "c3075",
+      "name": "雷奎姆洛",
+      "displayNameKey": "character.banshee_dark.name",
+      "battleSkeletonAddress": "characterlab/source/model/banshee_dark.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c3075.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc2.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c3075_answer_1",
+          "audioTableKey": "voc_c3075_answer_1",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3075_answer_1"
+        },
+        {
+          "id": "voc_c3075_answer_2",
+          "audioTableKey": "voc_c3075_answer_2",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01_a",
+          "displayNameKey": "character.voice.voc_c3075_answer_2"
+        },
+        {
+          "id": "voc_c3075_attacked_1",
+          "audioTableKey": "voc_c3075_attacked_1",
+          "eventPath": "event:/voc/character/banshee_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3075_attacked_1"
+        },
+        {
+          "id": "voc_c3075_attacked_2",
+          "audioTableKey": "voc_c3075_attacked_2",
+          "eventPath": "event:/voc/character/banshee_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3075_attacked_2"
+        },
+        {
+          "id": "voc_c3075_attacked_3",
+          "audioTableKey": "voc_c3075_attacked_3",
+          "eventPath": "event:/voc/character/banshee_dark/ani/attacked",
+          "displayNameKey": "character.voice.voc_c3075_attacked_3"
+        },
+        {
+          "id": "voc_c3075_call_1",
+          "audioTableKey": "voc_c3075_call_1",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3075_call_1"
+        },
+        {
+          "id": "voc_c3075_call_2",
+          "audioTableKey": "voc_c3075_call_2",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01_c",
+          "displayNameKey": "character.voice.voc_c3075_call_2"
+        },
+        {
+          "id": "voc_c3075_dead_1",
+          "audioTableKey": "voc_c3075_dead_1",
+          "eventPath": "event:/voc/character/banshee_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3075_dead_1"
+        },
+        {
+          "id": "voc_c3075_dead_2",
+          "audioTableKey": "voc_c3075_dead_2",
+          "eventPath": "event:/voc/character/banshee_dark/evt/dead",
+          "displayNameKey": "character.voice.voc_c3075_dead_2"
+        },
+        {
+          "id": "voc_c3075_get_1",
+          "audioTableKey": "voc_c3075_get_1",
+          "eventPath": "event:/voc/character/banshee_dark/evt/get",
+          "displayNameKey": "character.voice.voc_c3075_get_1"
+        },
+        {
+          "id": "voc_c3075_idle_1",
+          "audioTableKey": "voc_c3075_idle_1",
+          "eventPath": "event:/voc/character/banshee_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3075_idle_1"
+        },
+        {
+          "id": "voc_c3075_idle_2",
+          "audioTableKey": "voc_c3075_idle_2",
+          "eventPath": "event:/voc/character/banshee_dark/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c3075_idle_2"
+        },
+        {
+          "id": "voc_c3075_lose_1",
+          "audioTableKey": "voc_c3075_lose_1",
+          "eventPath": "event:/voc/character/banshee_dark/evt/defeat",
+          "displayNameKey": "character.voice.voc_c3075_lose_1"
+        },
+        {
+          "id": "voc_c3075_lvup_1",
+          "audioTableKey": "voc_c3075_lvup_1",
+          "eventPath": "event:/voc/character/banshee_dark/evt/lvup",
+          "displayNameKey": "character.voice.voc_c3075_lvup_1"
+        },
+        {
+          "id": "voc_c3075_skill1_1",
+          "audioTableKey": "voc_c3075_skill1_1",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3075_skill1_1"
+        },
+        {
+          "id": "voc_c3075_skill1_2",
+          "audioTableKey": "voc_c3075_skill1_2",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3075_skill1_2"
+        },
+        {
+          "id": "voc_c3075_skill1_3",
+          "audioTableKey": "voc_c3075_skill1_3",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_01",
+          "displayNameKey": "character.voice.voc_c3075_skill1_3"
+        },
+        {
+          "id": "voc_c3075_skill3_1",
+          "audioTableKey": "voc_c3075_skill3_1",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_03",
+          "displayNameKey": "character.voice.voc_c3075_skill3_1"
+        },
+        {
+          "id": "voc_c3075_skill3_2",
+          "audioTableKey": "voc_c3075_skill3_2",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_03",
+          "displayNameKey": "character.voice.voc_c3075_skill3_2"
+        },
+        {
+          "id": "voc_c3075_skill3_3",
+          "audioTableKey": "voc_c3075_skill3_3",
+          "eventPath": "event:/voc/skill/m_banshee_dark_skill_03",
+          "displayNameKey": "character.voice.voc_c3075_skill3_3"
+        },
+        {
+          "id": "voc_c3075_utterance_1",
+          "audioTableKey": "voc_c3075_utterance_1",
+          "eventPath": "event:/voc/character/banshee_dark/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c3075_utterance_1"
+        },
+        {
+          "id": "voc_c3075_utterance_2",
+          "audioTableKey": "voc_c3075_utterance_2",
+          "eventPath": "event:/voc/character/banshee_dark/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c3075_utterance_2"
+        },
+        {
+          "id": "voc_c3075_win_1",
+          "audioTableKey": "voc_c3075_win_1",
+          "eventPath": "event:/voc/character/banshee_dark/evt/win",
+          "displayNameKey": "character.voice.voc_c3075_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "m_banshee_dark_skill_01",
+          "displayNameKey": "character.banshee_dark.skill1",
+          "graphAddress": "characterlab/source/stagept/m_banshee_dark_skill_01.stg",
+          "eventPath": "event:/skill/m_banshee_dark_skill_01",
+          "voiceEventPath": "event:/voc/skill/m_banshee_dark_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/m_banshee_dark_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/m_banshee_dark_skill_01_a"
+        },
+        {
+          "id": "m_banshee_dark_skill_03",
+          "displayNameKey": "character.banshee_dark.skill3",
+          "graphAddress": "characterlab/source/stagept/m_banshee_dark_skill_03.stg",
+          "eventPath": "event:/skill/m_banshee_dark_skill_03",
+          "voiceEventPath": "event:/voc/skill/m_banshee_dark_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "m_banshee_dark_skill_02",
+          "displayNameKey": "character.banshee_dark.passive_source",
+          "graphAddress": "characterlab/source/stagept/m_banshee_dark_skill_02.stg",
+          "eventPath": "event:/skill/m_banshee_dark_skill_02",
+          "voiceEventPath": "event:/voc/skill/m_banshee_dark_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "m_banshee_dark_skill_01",
+        "3": "m_banshee_dark_skill_03"
+      }
     }
   ],
   "sharedBanks": [

@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "archer3_sk3eff",
+      "z": "1",
+      "format": "spine"
+    },
+    {
+      "source": "archer3_sk3eff",
+      "ani": "animation2",
+      "z": "-1",
+      "format": "spine"
+    }
+  ]
+}

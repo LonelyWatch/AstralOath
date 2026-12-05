@@ -402,3 +402,7 @@ BattleOnlineSession在既有MockArena入口校验服务端原英雄目录哈希�
 第五批已受限采用十人Roster与新增资源字段，Main场景只在audioBanks插入日语voc2的GUID，其余场景字节、布局与节点保持。最终N同步Main23+B05合并规则24后编译、EditMode1/1、PlayMode2/2实际通过；此前25公开技能槽、24唯一主图和十人GPU本体的分项记录保留，卡萝02未充作主动技能。
 
 通用bank绑定回归1/1通过；NOSOUND实测24效果事件、24语音事件、48回调，未进行人工日文听感验收，也未穷举231 key/随机变体。本段是同提交源码验收，未发布Player。 [完整证据与边界](../../../../Docs/Delivery/HeroReleaseBatch5.md)。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+本批十人对应规则25，新增隐藏强化标记与独立苏醒显示。苏醒使用原stic_bless图标、stic_revival原文及stse_revive获得效果；状态绑定仅修改对应数组字段。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。

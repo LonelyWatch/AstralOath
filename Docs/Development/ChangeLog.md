@@ -1283,3 +1283,7 @@ MailWindow86个原Rect仅四类布局向量变动，增加三个既有节点的M
 加入模拟战不可变狂热profile、行动机会计数、五项属性修正、冻结哈希及回放恢复；客户端原MockArena读取原目录哈希和阶段快照。保留第四批Mode/PvP伤口逻辑，RulesVersion升23。六组新规则/冻结/SQL/Wire测试随源提交；独立HEAD加最小差异的服务端真实1456/1456，零跳过。Shared/Host/Client须同批重编，不将该规则提交称为新UI或分发完成。
 
 实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+B06接入十名英雄及原生资源，补齐隐藏强化/苏醒显示，成长与召唤同源验证。所需归档短暂租约修复已由338f主干先行采用，本批保全该修复；组合验收再修正UID全库迁移夹具隔离和B03持久余额断言。精确业务树13门、真实MySQL2486/2486零跳过、原生19项通过；原失败与未验范围保留。 [完整验收与边界](../Delivery/HeroReleaseBatch6.md)。

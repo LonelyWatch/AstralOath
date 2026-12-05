@@ -63,6 +63,7 @@ namespace AstralOath.Client.BattleScene
                 BattleStatusKind.Counter => ("stse_counter", "top"),
                 BattleStatusKind.EvasionUp => ("stse_evade", "top"),
                 BattleStatusKind.Immortality => ("stse_immortality", "top"),
+                BattleStatusKind.ReviveBuff => ("stse_revive", "top"),
                 BattleStatusKind.Reflect => ("stse_defense_reflect", "top"),
                 BattleStatusKind.CriticalChanceUp => ("stse_critup", "shadow"),
                 BattleStatusKind.ContinuousHealing => (BattleNativeFeedbackEffect.HealingSource, "target"),

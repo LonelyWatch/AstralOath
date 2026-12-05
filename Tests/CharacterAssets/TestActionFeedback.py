@@ -23,6 +23,7 @@ class ActionFeedbackImportTests(unittest.TestCase):
             "ui_livepvp_soulburn_eff", "stse_counter", "stse_chain", "stse_addturn",
             "heal_hp_01", "stse_attackpower_up", "stse_defense_up", "stse_immune_weak",
             "stse_speed_up", "stse_evade", "stse_immortality", "stse_defense_reflect", "stse_critup",
+            "stse_revive",
         )
         reviewed = [f"effect/{name}.cfx" for name in names]
         manifest = json.loads(name_paths.read_path(module.OUTPUT / "source.json").read_text(encoding="utf-8"))

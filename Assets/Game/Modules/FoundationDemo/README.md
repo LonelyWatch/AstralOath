@@ -236,3 +236,7 @@ YooAsset设置仅追加十份独立BattleRoster包和CharacterLab遗漏地址，
 本批 collector 只追加253个收集块：243项 CharacterPresentation 资源与10份 BattleRoster；保留旧收集器字段、规则及 GUID。
 
 本次为源码接入，未发布 Player。分项证据与边界见[第五批记录](../../../../Docs/Delivery/HeroReleaseBatch5.md)。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+正式配置生成与访问器已验证130人目录；无关演示数据同源生成，原生演出分项验收不替代完整玩法或录像帧等价。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。

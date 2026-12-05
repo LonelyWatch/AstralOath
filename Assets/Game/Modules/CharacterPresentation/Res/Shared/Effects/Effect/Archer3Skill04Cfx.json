@@ -1,0 +1,117 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "archer3_sk4eff",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1366"
+        }
+      ]
+    },
+    {
+      "source": "archer3_sk4eff_b",
+      "z": "-1",
+      "format": "spine"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball1"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball2"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball3"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball4"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball5"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball6"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball7"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff/wtball8"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "-2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff_b/wtball"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "-2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff_b/wtball2"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "-2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff_b/wtball3"
+    },
+    {
+      "source": "archer3_skill_04_pati",
+      "z": "-2",
+      "scale": "0.6~0.9",
+      "delay": "1400",
+      "format": "particle",
+      "attach": "archer3_sk4eff_b/wtball4"
+    }
+  ]
+}

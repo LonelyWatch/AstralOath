@@ -278,6 +278,11 @@
       "kind": "Escort",
       "group": "Buff",
       "asset": "SticGuard.png"
+    },
+    {
+      "kind": "ReviveBuff",
+      "group": "Buff",
+      "asset": "SticBless.png"
     }
   ],
   "files": [
@@ -664,6 +669,12 @@
       "asset": "ItxtNum9.png",
       "sourceSha256": "9110c044f40690cc473f9d005ec9a26022febf59e54e7f36c742d6f6dcd22782",
       "assetSha256": "9110c044f40690cc473f9d005ec9a26022febf59e54e7f36c742d6f6dcd22782"
+    },
+    {
+      "source": "原始资源/buff/stic_bless.png",
+      "asset": "SticBless.png",
+      "sourceSha256": "870a1fdfc3981cc280b5cf8262dc87f6d7fff06a48bb78199cbb947e1dbd5697",
+      "assetSha256": "2857f17888d686b24cd57f0cc25b64220518fb23ef9d51d8fe923949b7c311db"
     }
   ]
 }

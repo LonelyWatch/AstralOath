@@ -13,8 +13,10 @@ public sealed class HeroReleaseB05SummonTests
     {
         var config = Configuration();
         Assert.Equal(69, Previous.Length);
-        Assert.Equal(79, config.Heroes.Length);
-        Assert.Equal(Previous.Concat(Heroes), config.Heroes);
+        // Later releases may append; this release still owns its exact original prefix.
+        int releaseCount = Previous.Length + Heroes.Length;
+        Assert.True(config.Heroes.Length >= releaseCount);
+        Assert.Equal(Previous.Concat(Heroes), config.Heroes.Take(releaseCount));
         Assert.Equal(config.Heroes.Length, config.Heroes.Distinct(StringComparer.Ordinal).Count());
         var banner = config.Banners.Single(b => b.Id == "covenant");
         Assert.Equal(new (string, int, string, int)[]

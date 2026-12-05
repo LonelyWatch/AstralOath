@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_sk2eff",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "957"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/archer_light.scsp/json",
+  "atlasAddress": "characterlab/source/model/archer_light.atlas",
+  "pages": [
+    {
+      "name": "archer_light.sct",
+      "address": "characterlab/source/model/archer_light.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

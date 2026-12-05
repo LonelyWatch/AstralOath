@@ -252,3 +252,7 @@ Unity 2022.3.62f3 / URP / UGUI / TMP；Common/AOT 通用设施；普通 C# UIBas
 当前主干无数据库服务端1967总项中1851通过、116数据库项跳过、0失败。冷却修复后的目录/机制选择集390/390，纯Main23+B05合并31场景、789断言及686公开API一致性均已实际通过。最终N已同步本次合并源码，编译、EditMode 1/1、PlayMode 2/2通过。
 
 主干完整 MySQL：定向19/19、完整1967/1967，零失败、零跳过，含新增冷却四例；专属库、数据与临时凭据已清理（证据：.artifacts/HeroRelease/ToPolitis/B05/Database/FinalMergedStage/FinalReceipt.json）。同提交 Foundation 13 项门禁：13/13通过；源码门禁树e9cd14ab249d6191d4e58644b9732fd540e2a55f，随后仅本批验收文档状态更新（证据：.artifacts/HeroRelease/ToPolitis/B05/StageCI/Run2/FoundationReceipt.json）。 本段说明同提交源码的分项验收，未发布Player；现用试玩/玩家库未切换。Native音频为NOSOUND事件/回调验证，人工试听及全部231 key/随机变体不在通过范围。 [完整证据与边界](Delivery/HeroReleaseBatch5.md)。
+
+## 2026-12-05 第六批十名英雄（Rules25）
+
+本批主工作区130人、规则25、048；精确业务树13门及真实MySQL2486/2486零跳过已通过，原生19项通过。两处共享测试夹具干扰已修正并复验，原失败保留；最终推送按对应SHA远端核验后暂停。未发布Player或部署生产，不启动下一批、不关机。 [完整验收与边界](Delivery/HeroReleaseBatch6.md)。

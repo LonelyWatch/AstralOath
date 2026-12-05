@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3072
+  m_EditorClassIdentifier:
+  heroId: c3072
+  label: "美丝缇彩"
+  skin: ice
+  model:
+    source: characterlab/source/model/banshee_ice.scsp
+    document: {fileID: 4900000, guid: 6eab5bd67027e634c890ddbe0f956d23, type: 3}
+    atlas: {fileID: 4900000, guid: 332a8dc62ed11cf469daf31128708c62, type: 3}
+    pageNames:
+    - banshee_ice.sct
+    pages:
+    - {fileID: 2800000, guid: 7b8ed3f12be2d0e4ca22e93805dd0fde, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: cc808bf9217c68746ad72ee336cd6b98, type: 3}
+  - {fileID: 4900000, guid: e53a94d01988653428be55760e6febc6, type: 3}
+  - {fileID: 4900000, guid: cf924d89059443846b3d721ad16da042, type: 3}
+  skillAssets:
+  - source: camera/banshee_sk1_cm.scsp
+    document: {fileID: 4900000, guid: 5156b8ec8d37bbd48bc1d74217f331f1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/banshee_sk2_cm.scsp
+    document: {fileID: 4900000, guid: 234b9d119c7ba494ba131610914fe540, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/banshee_sk5_cm.scsp
+    document: {fileID: 4900000, guid: 8a557a6812d71e148981349043913631, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_sk1eff.scsp
+    document: {fileID: 4900000, guid: e367fa9ff5f5bd5409cfbab738bb44db, type: 3}
+    atlas: {fileID: 4900000, guid: b2ca6dc1fdcdbe649b27ffb85ae7cca9, type: 3}
+    pageNames:
+    - banshee_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 1dd20174f85a2d7458c35e4befa4ea37, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_sk2eff.scsp
+    document: {fileID: 4900000, guid: 7d01393259a2ba44a9e343b1f183b2b2, type: 3}
+    atlas: {fileID: 4900000, guid: f7d2657d89c6d294ab360377204084a8, type: 3}
+    pageNames:
+    - banshee_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 1dd20174f85a2d7458c35e4befa4ea37, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_sk5eff_b.scsp
+    document: {fileID: 4900000, guid: 54fefe40925c4b044980c8a7c44592f7, type: 3}
+    atlas: {fileID: 4900000, guid: 1b69485a7c071694fbc95c6d16d5c7f7, type: 3}
+    pageNames:
+    - banshee_skill_05.sct
+    pages:
+    - {fileID: 2800000, guid: 6f652ada171a12b429ef8076d573c90f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_sk5eff_f.scsp
+    document: {fileID: 4900000, guid: 60d9088ec93f4be409864fb959e1ea10, type: 3}
+    atlas: {fileID: 4900000, guid: 869fb8ad9b1401244beea14f4d609886, type: 3}
+    pageNames:
+    - banshee_skill_05.sct
+    pages:
+    - {fileID: 2800000, guid: 6f652ada171a12b429ef8076d573c90f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_skill_01.cfx
+    document: {fileID: 4900000, guid: 63deef9d9f2615f4db03828ceed23252, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_skill_02.cfx
+    document: {fileID: 4900000, guid: bf02c6ab6e1ac8541bd54c9e54ffb58f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_skill_05.cfx
+    document: {fileID: 4900000, guid: 9b76ddd29c73f854ba977fbea1b1900a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_skill_05_target.cfx
+    document: {fileID: 4900000, guid: c26311291cdc01c4ab9183920877ea0c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bansheequeen_sk1_target_b_retiming.scsp
+    document: {fileID: 4900000, guid: 69065b45090587248945f4fde14168fa, type: 3}
+    atlas: {fileID: 4900000, guid: 43cad41e595026546bc2d20e8c297e5a, type: 3}
+    pageNames:
+    - bansheequeen_sk1_target_b_retiming.sct
+    pages:
+    - {fileID: 2800000, guid: 65b6155342066124dbb0d078fa5f9386, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/bansheequeen_sk1_target_f_retiming.scsp
+    document: {fileID: 4900000, guid: bd3ad9f8ad445014ab5f4342cbc5dfeb, type: 3}
+    atlas: {fileID: 4900000, guid: 5933004b053330d4b9d3c5652dce8245, type: 3}
+    pageNames:
+    - bansheequeen_sk1_target_f_retiming.sct
+    pages:
+    - {fileID: 2800000, guid: e21a1c1c1071e134e8b79dccfaed3b1b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: a5b719db29a655fa8a5b5a8b3870ad00, type: 3}
+  - {fileID: 21300000, guid: db5e8009b86dfd742aa3297bbdb3fd70, type: 3}
+  - {fileID: 21300000, guid: 4709d409947c54ea885528460e94b970, type: 3}
+  - {fileID: 21300000, guid: bd586a7e3eb23424e85d5136481e6f9b, type: 3}
+  - {fileID: 21300000, guid: 5d17748dd9c8f6543897b482d5e71fd8, type: 3}

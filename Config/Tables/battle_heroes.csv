@@ -119,3 +119,13 @@
 ,c3053,character.staff_wind.name,wind,soul_weaver,sagittarius,soul_weaver_sagittarius_3,3,60,6,6,standard,812,3925,599,107,1500,15000,1200,1800,none,0,0,0,0,0
 ,c3054,character.staff_light.name,light,soul_weaver,pisces,soul_weaver_pisces_3,3,60,6,6,standard,540,4900,729,98,1500,15000,0,1200,none,0,0,0,0,0
 ,c3055,character.staff_dark.name,dark,mage,pisces,mage_pisces_3,3,60,6,6,standard,930,5121,585,115,1500,15000,0,0,none,0,0,0,0,0
+,c3061,character.archer_fire.name,fire,ranger,libra,ranger_libra_3,3,60,6,6,standard,920,4855,525,110,2700,16000,0,0,none,0,0,0,0,0
+,c3062,character.archer_ice.name,ice,ranger,aquarius,ranger_aquarius_3,3,60,6,6,standard,822,4693,561,117,2700,15000,0,0,none,0,0,0,0,0
+,c3063,character.archer_wind.name,wind,ranger,capricorn,ranger_capricorn_3,3,60,6,6,standard,857,5057,543,110,1500,15000,3000,0,none,0,0,0,0,0
+,c3064,character.archer_light.name,light,ranger,sagittarius,ranger_sagittarius_3,3,60,6,6,standard,929,4733,494,128,1500,15000,0,0,none,0,0,0,0,0
+,c3065,character.archer_dark.name,dark,ranger,gemini,ranger_gemini_3,3,60,6,6,standard,1005,4693,532,109,1500,15000,1800,0,none,0,0,0,0,0
+,c3071,character.banshee_fire.name,fire,mage,aquarius,mage_aquarius_3,3,60,6,6,standard,1168,3877,666,101,1500,15000,1800,0,none,0,0,0,0,0
+,c3072,character.banshee_ice.name,ice,mage,leo,mage_leo_3,3,60,6,6,standard,1252,3925,606,109,2300,15000,0,0,none,0,0,0,0,0
+,c3073,character.banshee_wind.name,wind,mage,taurus,mage_taurus_3_c3073,3,60,6,6,standard,921,4855,631,112,1500,15000,1800,1800,none,0,0,0,0,0
+,c3074,character.banshee_light.name,light,mage,cancer,mage_cancer_3,3,60,6,6,standard,1199,4491,613,107,2300,15000,0,0,none,0,0,0,0,0
+,c3075,character.banshee_dark.name,dark,soul_weaver,sagittarius,soul_weaver_sagittarius_3_c3075,3,60,6,6,standard,848,4046,613,106,1500,15000,1200,1800,none,0,0,0,0,0

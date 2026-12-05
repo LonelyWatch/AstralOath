@@ -81,6 +81,7 @@ STATUSES = (
     ("WeaknessExploit", "Buff", "stic_att_inc"),
     ("Phantom", "Buff", "stic_illusion_aura"),
     ("Escort", "Buff", "stic_guard"),
+    ("ReviveBuff", "Buff", "stic_bless"),
 )
 
 
@@ -140,6 +141,27 @@ def glyph_sampling(meta, bilinear):
     return "\n".join(line.rstrip() for line in updated.splitlines()) + "\n"
 
 
+def append_manifest(previous, generated):
+    """Existing rows/metadata are immutable; append only genuinely new identities."""
+    arrays = {"statuses": "kind", "files": "source"}
+    for key, value in previous.items():
+        if key not in arrays and generated.get(key) != value:
+            raise ValueError("Existing status manifest metadata differs: " + key)
+    if set(previous) != set(generated):
+        raise ValueError("Status manifest schema changed; explicit migration required")
+    result = dict(previous)
+    for field, identity in arrays.items():
+        rows = generated[field]
+        indexed = {row[identity]: row for row in rows}
+        if len(indexed) != len(rows):
+            raise ValueError("Duplicate generated status manifest identity: " + field)
+        for old in previous[field]:
+            if indexed.pop(old[identity], None) != old:
+                raise ValueError("Existing status manifest row differs: " + str(old[identity]))
+        result[field] = [*previous[field], *indexed.values()]
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
@@ -177,6 +199,9 @@ def main():
                               **({"hideTurns": True} if kind in HIDE_TURNS else {})} for kind, group, glyph in STATUSES],
                 "files": rows}
     document = OUTPUT / "source.json"
+    previous = __name_paths.read_path(document)
+    if previous.is_file():
+        manifest = append_manifest(json.loads(previous.read_text(encoding="utf-8-sig")), manifest)
     writes[document] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     metadata = {OUTPUT.with_suffix(".meta"): f"fileFormatVersion: 2\nguid: {guid(OUTPUT)}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n",
                 document.with_suffix(".json.meta"): f"fileFormatVersion: 2\nguid: {guid(document)}\nTextScriptImporter:\n  externalObjects: {{}}\n"}

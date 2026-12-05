@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "archer3_b_idleeff",
+      "ani": "light",
+      "z": "1",
+      "format": "spine"
+    }
+  ]
+}

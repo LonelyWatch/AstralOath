@@ -129,8 +129,53 @@ function Confirm-BattleReactiveEffect {
     return $true
 }
 
+function Confirm-BattleBatch06Effect {
+    param($Effect)
+    # Finite typed row forms from the pinned B06 source, not a generic operation allowlist.
+    $forms = @{
+        power_override = @('impact|self|none|0|10000|10000|caster_started_kiris_focus')
+        consume_cast_status = @('after_attack|self|KirisFocus|0|0|10000|caster_started_kiris_focus')
+        target_max_health_damage = @('after_attack|targets|none|0|1000|10000|recipient_started_asleep',
+            'after_attack|targets|none|0|2000|10000|recipient_started_asleep',
+            'after_attack|targets|none|0|1000|10000|recipient_started_asleep_unawakened',
+            'after_attack|targets|none|0|2000|10000|recipient_started_asleep_awakened')
+        targeted_damage_multiplier = @('impact|self|none|0|3500|10000|none')
+        transfer_debuff_all = @('after_attack|targets|none|0|10|7500|none')
+        debuff_attack = @('passive|self|none|0|2000|10000|none')
+        debuff_speed = @('passive|self|none|0|1000|10000|none')
+        debuff_extra_turn = @('after_attack|self|none|0|0|1000|none')
+        control_immunity = @('passive|self|none|0|0|10000|none')
+        random_enemy_status = @('turn_start|self|Targeted|2|1500|8000|none')
+        outgoing_lifesteal = @('passive|allies|none|0|500|10000|none')
+        death_team_heal = @('after_unit_defeated|allies|none|0|2000|10000|none')
+        death_readiness = @('after_unit_defeated|self|none|0|1000|10000|none')
+        apply_status = @('impact|self|KirisFocus|1|0|10000|none',
+            'after_attack|lowest_health_ally|ReviveBuff|2|3000|10000|awakened_kill',
+            'after_hit|targets|Poison|2|500|3500|caster_not_started_kiris_focus',
+            'after_hit|targets|Poison|2|500|10000|caster_started_kiris_focus')
+        extend_debuffs = @('after_hit|targets|none|0|1|10000|caster_not_started_kiris_focus',
+            'after_hit|targets|none|0|2|10000|caster_started_kiris_focus')
+        reduce_own_cooldown = @('after_attack|self|none|0|4|10000|caster_health_at_least_eighty_percent')
+    }
+    $operations = @('power_override','consume_cast_status','target_max_health_damage','targeted_damage_multiplier','transfer_debuff_all',
+        'debuff_attack','debuff_speed','debuff_extra_turn','control_immunity','random_enemy_status','outgoing_lifesteal','death_team_heal','death_readiness')
+    $conditions = @('caster_started_kiris_focus','caster_not_started_kiris_focus','recipient_started_asleep',
+        'recipient_started_asleep_unawakened','recipient_started_asleep_awakened','caster_health_at_least_eighty_percent')
+    if ($Effect.operation -cnotin $operations -and $Effect.condition -cnotin $conditions -and $Effect.status -cnotin @('KirisFocus','ReviveBuff')) { return $false }
+    $valid = $Effect.chanceBonusStatus -ceq 'none' -and $Effect.chanceBonusBp -eq 0
+    foreach ($field in @('value','turns','chanceBp','chanceBonusBp')) {
+        $valid = $valid -and ($Effect.$field -is [int] -or $Effect.$field -is [long])
+    }
+    $signature = @($Effect.phase,$Effect.recipient,$Effect.status,$Effect.turns,$Effect.value,$Effect.chanceBp,$Effect.condition) -join '|'
+    if (-not $valid -or $Effect.operation -cnotin $forms.Keys -or $signature -cnotin $forms[$Effect.operation]) {
+        throw "Invalid B06 typed effect arguments: $($Effect.id)."
+    }
+    return $true
+}
+
 function Confirm-BattleExtendedEffect {
     param($Effect)
+    if (Confirm-BattleBatch06Effect -Effect $Effect) { return }
     if (Confirm-BattleReactiveEffect -Effect $Effect) { return }
     $fixedPassive = $Effect.operation -cin @('passive_attack_fixed','passive_critical_resistance_fixed','passive_effect_resistance_fixed','passive_dual_chance')
     $momentum = $Effect.operation -cin @('stack_attack_momentum','stack_speed_momentum')
@@ -180,6 +225,77 @@ function Confirm-BattleExtendedEffect {
     }
 }
 
+function Confirm-BattleBatch06Program {
+    param($Skill, [object[]]$Program)
+    if ($Skill.id -cnotmatch '\Ac30[67][1-5]\.s[123]\z') { return }
+    $bindings = @{
+        power_override=@('c3063.s1'); consume_cast_status=@('c3063.s1','c3063.s2')
+        target_max_health_damage=@('c3073.s3'); targeted_damage_multiplier=@('c3065.s1')
+        transfer_debuff_all=@('c3074.s3'); debuff_attack=@('c3074.s2'); debuff_speed=@('c3074.s2')
+        debuff_extra_turn=@('c3074.s1'); control_immunity=@('c3074.s2'); random_enemy_status=@('c3065.s2')
+        outgoing_lifesteal=@('c3075.s2'); death_team_heal=@('c3075.s2'); death_readiness=@('c3075.s2')
+    }
+    $valid = $true
+    foreach ($effect in $Program) {
+        Confirm-BattleExtendedEffect -Effect $effect
+        if (($effect.operation -cin $bindings.Keys -and $Skill.id -cnotin $bindings[$effect.operation]) -or
+            ($effect.status -ceq 'KirisFocus' -and $effect.operation -ceq 'apply_status' -and $Skill.id -cne 'c3063.s3') -or
+            ($effect.status -ceq 'ReviveBuff' -and $Skill.id -cne 'c3072.s3') -or
+            ($effect.condition -cin @('caster_started_kiris_focus','caster_not_started_kiris_focus') -and $Skill.id -cnotin @('c3063.s1','c3063.s2')) -or
+            ($effect.condition -ceq 'caster_health_at_least_eighty_percent' -and $Skill.id -cne 'c3064.s2')) { $valid = $false }
+    }
+    switch -CaseSensitive ($Skill.id) {
+        'c3061.s2' {
+            $rows=@($Program|Where-Object operation -CEQ 'target_health_rate_bonus')
+            $valid=$valid -and $rows.Count -eq 2 -and @($rows|Where-Object {$_.phase -ceq 'impact' -and $_.recipient -ceq 'self' -and $_.status -ceq 'none' -and $_.turns -eq 0 -and $_.chanceBp -eq 10000 -and $_.chanceBonusBp -eq 0 -and (($_.value -eq 500 -and $_.condition -ceq 'none') -or ($_.value -eq 350 -and $_.condition -ceq 'soul_burn'))}).Count -eq 2 -and @($rows|Where-Object condition -CEQ 'none').Count -eq 1
+        }
+        'c3062.s1' { $valid=$valid -and @($Program|Where-Object {$_.operation -ceq 'reduce_cooldown' -and $_.phase -ceq 'after_attack' -and $_.recipient -ceq 'self' -and $_.status -ceq 'none' -and $_.turns -eq 0 -and $_.value -eq 1 -and $_.condition -ceq 'attack_critical' -and $_.chanceBp -eq 10000}).Count -eq 1 }
+        'c3063.s1' {
+            $poison=@($Program|Where-Object {$_.operation -ceq 'apply_status' -and $_.status -ceq 'Poison'})
+            $valid=$valid -and $poison.Count -eq 4 -and @($poison|Where-Object condition -CEQ 'caster_not_started_kiris_focus').Count -eq 1 -and @($poison|Where-Object condition -CEQ 'caster_started_kiris_focus').Count -eq 3 -and @($Program|Where-Object operation -CEQ 'power_override').Count -eq 1 -and @($Program|Where-Object operation -CEQ 'consume_cast_status').Count -eq 1
+        }
+        'c3063.s2' { $valid=$valid -and @($Program|Where-Object operation -CEQ 'extend_debuffs').Count -eq 2 -and @($Program|Where-Object {$_.operation -ceq 'extend_debuffs' -and $_.condition -ceq 'caster_not_started_kiris_focus'}).Count -eq 1 -and @($Program|Where-Object {$_.operation -ceq 'extend_debuffs' -and $_.condition -ceq 'caster_started_kiris_focus'}).Count -eq 1 -and @($Program|Where-Object operation -CEQ 'consume_cast_status').Count -eq 1 }
+        'c3063.s3' { $valid=$valid -and @($Program|Where-Object {$_.operation -ceq 'apply_status' -and $_.status -ceq 'KirisFocus'}).Count -eq 1 }
+        'c3064.s2' { $valid=$valid -and @($Program|Where-Object {$_.operation -ceq 'reduce_own_cooldown' -and $_.condition -ceq 'caster_health_at_least_eighty_percent'}).Count -eq 1 }
+        'c3065.s1' { $valid=$valid -and @($Program|Where-Object operation -CEQ 'targeted_damage_multiplier').Count -eq 1 }
+        'c3065.s2' { $valid=$valid -and $Program.Count -eq 1 -and $Program[0].operation -ceq 'random_enemy_status' }
+        'c3065.s3' { $stuns=@($Program|Where-Object {$_.operation -ceq 'apply_status' -and $_.status -ceq 'Stun'});$valid=$valid -and $stuns.Count -eq 2 -and @($stuns|Where-Object {$_.condition -ceq 'caster_skill_not_awakened' -and $_.turns -eq 1}).Count -eq 1 -and @($stuns|Where-Object {$_.condition -ceq 'caster_skill_awakened' -and $_.turns -eq 2}).Count -eq 1 }
+        'c3071.s3' { $valid=$valid -and @($Program|Where-Object {$_.operation -ceq 'apply_status' -and $_.phase -ceq 'after_attack' -and $_.recipient -ceq 'self' -and $_.status -ceq 'DefenseUp' -and $_.turns -eq 2 -and $_.value -eq 6000 -and $_.condition -ceq 'none' -and $_.chanceBp -eq 10000}).Count -eq 1 }
+        'c3072.s3' { $revive=@($Program|Where-Object status -CEQ 'ReviveBuff');$heal=@($Program|Where-Object operation -CEQ 'team_lifesteal');$valid=$valid -and $revive.Count -eq 1 -and $heal.Count -eq 1 -and $heal[0].order -lt $revive[0].order }
+        'c3073.s3' { $rows=@($Program|Where-Object operation -CEQ 'target_max_health_damage');$valid=$valid -and $rows.Count -eq 2 -and @($rows|Where-Object condition -CEQ 'recipient_started_asleep_unawakened').Count -eq 1 -and @($rows|Where-Object condition -CEQ 'recipient_started_asleep_awakened').Count -eq 1 }
+        'c3074.s1' { $valid=$valid -and @($Program|Where-Object operation -CEQ 'debuff_extra_turn').Count -eq 1 }
+        'c3074.s2' { $valid=$valid -and $Program.Count -eq 3 -and @($Program|Where-Object operation -CEQ 'debuff_attack').Count -eq 1 -and @($Program|Where-Object operation -CEQ 'debuff_speed').Count -eq 1 -and @($Program|Where-Object operation -CEQ 'control_immunity').Count -eq 1 }
+        'c3074.s3' { $transfer=@($Program|Where-Object operation -CEQ 'transfer_debuff_all');$cleanse=@($Program|Where-Object {$_.operation -ceq 'cleanse_all' -and $_.phase -ceq 'after_attack' -and $_.recipient -ceq 'self' -and $_.value -eq 0 -and $_.condition -ceq 'none' -and $_.chanceBp -eq 10000});$valid=$valid -and $transfer.Count -eq 1 -and $cleanse.Count -eq 1 -and $transfer[0].order -lt $cleanse[0].order }
+        'c3075.s2' { $valid=$valid -and $Program.Count -eq 3 -and @($Program|Where-Object operation -CEQ 'outgoing_lifesteal').Count -eq 1 -and @($Program|Where-Object operation -CEQ 'death_team_heal').Count -eq 1 -and @($Program|Where-Object operation -CEQ 'death_readiness').Count -eq 1 }
+    }
+    if (-not $valid) { throw "Invalid B06 source effect pairing: $($Skill.id)." }
+}
+
+function Confirm-BattleBatch06Enhancement {
+    param($Skill, [object[]]$Program, $Enhancement)
+    if ($Skill.id -cnotmatch '\Ac30[67][1-5]\.s[123]\z') { return }
+    $value=$Enhancement.value
+    $valid=($value -is [int] -or $value -is [long]) -and $value -gt 0
+    $consumer=switch -CaseSensitive ($Enhancement.kind) {
+        'damage_bp' { $value -in @(500,1000,1500) -and @($Program|Where-Object operation -CEQ 'damage').Count -gt 0 }
+        'healing_bp' { $value -eq 1500 -and @($Program|Where-Object {$_.operation -cin @('lifesteal','team_lifesteal')}).Count -gt 0 }
+        'cooldown_turns' { $value -eq 1 -and $Skill.cooldownTurns -gt 0 }
+        'readiness_bp' { $value -in @(200,300,1000) -and @($Program|Where-Object operation -CEQ 'reduce_readiness').Count -gt 0 }
+        'soul_gain' { $value -eq 2 -and $Skill.id -cin @('c3061.s3','c3062.s3','c3063.s3','c3064.s3') }
+        'effect_chance_bp' {
+            ($Skill.id -ceq 'c3074.s1' -and $value -in @(200,300) -and @($Program|Where-Object operation -CEQ 'debuff_extra_turn').Count -eq 1) -or
+            ($Skill.id -ceq 'c3065.s2' -and $value -in @(500,1000) -and @($Program|Where-Object operation -CEQ 'random_enemy_status').Count -eq 1) -or
+            ($Skill.id -cnotin @('c3074.s1','c3065.s2') -and $value -in @(500,1000,1500) -and @($Program|Where-Object {$_.operation -cin @('apply_status','transfer_debuff_all') -and $_.chanceBp -lt 10000}).Count -gt 0)
+        }
+        'passive_stat_bp' {
+            ($Skill.id -ceq 'c3074.s2' -and $value -in @(500,1000) -and @($Program|Where-Object operation -CEQ 'debuff_attack').Count -eq 1 -and @($Program|Where-Object operation -CEQ 'debuff_speed').Count -eq 1) -or
+            ($Skill.id -ceq 'c3075.s2' -and $value -in @(50,100,200) -and @($Program|Where-Object operation -CEQ 'outgoing_lifesteal').Count -eq 1)
+        }
+        default { $false }
+    }
+    if (-not $valid -or -not $consumer) { throw "Invalid B06 enhancement value or consumer: $($Enhancement.id)." }
+}
+
 function Export-BattleCatalog {
     param([string]$Repo, [string]$JsonDir, $CharacterCatalog, [object[]]$CharacterMessages)
 
@@ -205,10 +321,10 @@ function Export-BattleCatalog {
 
     $beneficialStatuses = @('AttackUp','DefenseUp','Immunity','Barrier','Counter','SpeedUp','EvasionUp','CriticalResistanceUp','Stealth','Indomitable',
         'GreaterSpeedUp','CriticalDamageUp','EffectivenessUp','Invincible','CriticalChanceUp','ContinuousHealing',
-        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort')
+        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff')
     $harmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown','Unhealable','Silence','Provoke','Poison','Burn','Bleed',
         'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture')
-    $validStatuses = @('none','CriticalCharge','DeathGrowth','DefenseGrowth','GuardHitCount','AttackMomentum','SpeedMomentum') + $beneficialStatuses + $harmfulStatuses
+    $validStatuses = @('none','CriticalCharge','DeathGrowth','DefenseGrowth','GuardHitCount','AttackMomentum','SpeedMomentum','KirisFocus') + $beneficialStatuses + $harmfulStatuses
 
     $heroClasses = @('knight','warrior','thief','ranger','mage','soul_weaver')
     $zodiacs = @('aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces')
@@ -367,6 +483,7 @@ function Export-BattleCatalog {
     Confirm-BattleOriginalText -Repo $Repo -Messages $messages -Skills $skills -Statuses ($beneficialStatuses + $harmfulStatuses)
     foreach ($skill in $skills) {
         $program = @($effects | Where-Object skillId -CEQ $skill.id | Sort-Object order)
+        Confirm-BattleBatch06Program -Skill $skill -Program $program
         $passive = $skill.target -ceq 'passive'
         $triggersAttack = @($program | Where-Object phase -CEQ 'after_ally_attack').Count -gt 0
         $guardsAlly = @($program | Where-Object phase -CEQ 'after_ally_damaged').Count -gt 0
@@ -384,8 +501,8 @@ function Export-BattleCatalog {
         }
         $activeStages = @('before_attack','impact','after_hit','after_attack','after_ally_skill','battle_start','after_enemy_defeated')
         $passiveOperations = @{
-            turn_start = @('cleanse','apply_status','reset_cooldown','heal_target_health','cleanse_debuffed_ally_group')
-            passive = @('passive_evasion','ally_evasion','missing_health_stats','enemy_evasion_reduction','passive_critical_chance','passive_critical_chance_fixed','passive_critical_resistance','passive_attack','passive_defense','reflect_on_critical','passive_attack_fixed','passive_critical_resistance_fixed','passive_effect_resistance_fixed','passive_dual_chance','healing_received_reduction')
+            turn_start = @('cleanse','apply_status','reset_cooldown','heal_target_health','cleanse_debuffed_ally_group','random_enemy_status')
+            passive = @('passive_evasion','ally_evasion','missing_health_stats','enemy_evasion_reduction','passive_critical_chance','passive_critical_chance_fixed','passive_critical_resistance','passive_attack','passive_defense','reflect_on_critical','passive_attack_fixed','passive_critical_resistance_fixed','passive_effect_resistance_fixed','passive_dual_chance','healing_received_reduction','debuff_attack','debuff_speed','control_immunity','outgoing_lifesteal')
             after_enemy_skill = @('trigger','cleanse','apply_status','reset_cooldown')
             after_enemy_non_attack = @('readiness')
             on_attacked_ready = @('apply_status')
@@ -405,7 +522,7 @@ function Export-BattleCatalog {
             after_ally_critical = @('critical_charge','readiness_fixed')
             on_critical_attacked = @('critical_counter_trigger')
             critical_counter = @('damage','caster_missing_health_damage_bonus','grant_soul')
-            after_unit_defeated = @('death_growth','reduce_cooldown_ally_death')
+            after_unit_defeated = @('death_growth','reduce_cooldown_ally_death','death_team_heal','death_readiness')
             on_evasion = @('reduce_third_cooldown','apply_status')
         }
         $activeOperations = @('damage','heal','lifesteal','injury','heal_target_health','target_health_barrier','dispel','cleanse','cleanse_all','apply_status','readiness','reduce_readiness','reduce_readiness_double','transfer_debuff',
@@ -424,7 +541,8 @@ function Export-BattleCatalog {
             'damage_bonus_per_status','extend_debuffs','readiness_per_target_status','weighted_attack','aoe_if_status',
             'reduce_third_cooldown','opening_max_cooldown','ignore_damage_share','random_dual_attack_if_third_cooling',
             'stack_attack','caster_attack_barrier','trigger_readiness','attacker_scaled_damage','repeat_on_kill','level_barrier','spend_current_health',
-            'balance_health','heal_caster_attack','hit_chance_bonus','burn_power_override','second_target_if_third_cooling','remove_status','reduce_debuff_durations','awakened_cooldown_reduction')
+            'balance_health','heal_caster_attack','hit_chance_bonus','burn_power_override','second_target_if_third_cooling','remove_status','reduce_debuff_durations','awakened_cooldown_reduction',
+            'power_override','consume_cast_status','target_max_health_damage','targeted_damage_multiplier','transfer_debuff_all','debuff_extra_turn')
         $lastPhase = 0
         $hasDamage = $false
         for ($index = 0; $index -lt $program.Count; $index++) {
@@ -433,7 +551,7 @@ function Export-BattleCatalog {
             $phase = [array]::IndexOf($activeStages, $effect.phase)
             $operation = $effect.operation
             Confirm-BattleExtendedEffect -Effect $effect
-            $usesStatus = $operation -cin @('apply_status','repeat_if_status','random_buff_option','detonate','readiness_per_status_applied','random_status_option','damage_bonus_per_status','readiness_per_target_status','aoe_if_status','remove_status','defense_every_hits','attacked_status_proc','stack_attack_momentum','stack_speed_momentum')
+            $usesStatus = $operation -cin @('apply_status','repeat_if_status','random_buff_option','detonate','readiness_per_status_applied','random_status_option','damage_bonus_per_status','readiness_per_target_status','aoe_if_status','remove_status','defense_every_hits','attacked_status_proc','stack_attack_momentum','stack_speed_momentum','consume_cast_status','random_enemy_status')
             $isModifier = $operation -cin @('damage_bonus','damage_bonus_per_debuff','critical_damage_bonus','defense_penetration','attack_rate_bonus','defense_rate_bonus','health_rate_bonus','burn_health_rate_bonus','burn_healing_rate_bonus','elemental_advantage')
             $usesResourceThreshold = $isModifier -and $effect.condition -ceq 'caster_has_resource'
             if (($operation -ceq 'guaranteed_critical' -and ($skill.alwaysCritical -or $effect.phase -cne 'impact' -or
@@ -481,7 +599,8 @@ function Export-BattleCatalog {
                     'caster_not_indomitable','caster_skill_awakened','caster_skill_not_awakened','target_readiness_drained','caster_health_below_three_quarters',
                     'caster_speed_buffed','caster_speed_buffed_after_skill_awakening','defeated_target','enemy_debuffed','resource_full','resource_not_full','resource_full_after_awakening',
                     'caster_buffed_non_dual','caster_buffed_non_dual_burn','caster_at_least_three_buffs','caster_fewer_than_three_buffs',
-                    'recipient_bleeding','caster_enraged','recipient_magic_nail','caster_has_vigor','recipient_bound','self_attacked_at_half','self_attacked_debuffed','enemy_has_frostbite','recipient_not_elite_or_boss','awakened_recipient_debuffed','ally_poisoned','awakened_kill','unawakened_kill','caster_idol','caster_not_idol','caster_invincible','caster_invincible_awakened','soul_burn','no_soul_burn','basic_or_ultimate_kill','recipient_started_alive','recipient_started_dead','caster_stealthed','caster_debuff_free','recipient_at_most_thirty_percent','attack_hit','dual_attack','not_dual_attack','dual_attack_awakened','caster_not_speed_buffed','battle_pvp','all_target_attack','other_ally_defeated','recipient_started_below_half','recipient_started_debuffed','other_ally_attacked') -or
+                    'recipient_bleeding','caster_enraged','recipient_magic_nail','caster_has_vigor','recipient_bound','self_attacked_at_half','self_attacked_debuffed','enemy_has_frostbite','recipient_not_elite_or_boss','awakened_recipient_debuffed','ally_poisoned','awakened_kill','unawakened_kill','caster_idol','caster_not_idol','caster_invincible','caster_invincible_awakened','soul_burn','no_soul_burn','basic_or_ultimate_kill','recipient_started_alive','recipient_started_dead','caster_stealthed','caster_debuff_free','recipient_at_most_thirty_percent','attack_hit','dual_attack','not_dual_attack','dual_attack_awakened','caster_not_speed_buffed','battle_pvp','all_target_attack','other_ally_defeated','recipient_started_below_half','recipient_started_debuffed','other_ally_attacked',
+                    'caster_started_kiris_focus','caster_not_started_kiris_focus','recipient_started_asleep','recipient_started_asleep_unawakened','recipient_started_asleep_awakened','caster_health_at_least_eighty_percent') -or
                 $effect.chanceBonusStatus -cnotin @('none','AttackDown') -or
                 (($effect.chanceBonusStatus -ceq 'none') -ne ($effect.chanceBonusBp -eq 0)) -or
                 ($operation -cin @('cleanse','dispel','reduce_readiness','reduce_readiness_double','transfer_debuff','extend_cooldown') -and $effect.value -le 0) -or
@@ -490,7 +609,7 @@ function Export-BattleCatalog {
                     ($effect.phase -cne 'after_hit' -or $effect.recipient -cne 'targets')) -or
                 ($effect.condition -ceq 'target_readiness_drained' -and
                     ($effect.phase -cne 'after_hit' -or $effect.recipient -cne 'targets')) -or
-                (($effect.turns -gt 0) -ne ($operation -cin @('apply_status','target_health_barrier','random_buff_option','random_status_option','weighted_attack','caster_health_barrier','readiness_per_target_status','stack_attack','caster_attack_barrier','trigger_readiness','repeat_on_kill','level_barrier','critical_charge','death_growth','defense_on_attacked','defense_every_hits','attacked_status_proc','stack_attack_momentum','stack_speed_momentum') -or $usesResourceThreshold)) -or
+                (($effect.turns -gt 0) -ne ($operation -cin @('apply_status','target_health_barrier','random_buff_option','random_status_option','weighted_attack','caster_health_barrier','readiness_per_target_status','stack_attack','caster_attack_barrier','trigger_readiness','repeat_on_kill','level_barrier','critical_charge','death_growth','defense_on_attacked','defense_every_hits','attacked_status_proc','stack_attack_momentum','stack_speed_momentum','random_enemy_status') -or $usesResourceThreshold)) -or
                 ($effect.phase -ceq 'after_hit' -and -not $hasDamage) -or
                 ($operation -ceq 'damage' -and ($null -eq $skill.attackRateBp -or $null -eq $skill.powerBp)) -or
                 ($operation -ceq 'heal' -and $null -eq $skill.casterHealthHealBp) -or
@@ -668,6 +787,7 @@ function Export-BattleCatalog {
         $resourceCost = [int]$skill.resourceCost
         for ($index = 0; $index -lt $steps.Count; $index++) {
             $row = $steps[$index]
+            Confirm-BattleBatch06Enhancement -Skill $skill -Program $program -Enhancement $row
             $step = $index + 1
             if ($row.step -ne $step -or $row.id -cne "$($skill.id).e$step" -or
                 $row.kind -cnotin @('damage_bp','healing_bp','effect_chance_bp','cooldown_turns','readiness_bp','soul_gain','counter_chance_bp','barrier_bp','barrier_multiplier_bp','damage_limit_reduction_bp','resource_cost','resource_gain','passive_stat_bp','healing_and_readiness_bp')) {

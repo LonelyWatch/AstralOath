@@ -59731,6 +59731,1658 @@
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3055_l.png",
       "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3055L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3061_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3061L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3062_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3062L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3063_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3063L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3064_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3064L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3065_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3065L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3071_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3071L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3072_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3072L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3073_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3073L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3074_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3074L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3075_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3075L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3061_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3061S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3061_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3061Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3062_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3062S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3062_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3062Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3063_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3063S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3063_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3063Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3064_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3064S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3064_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3064Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3065_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3065S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3065_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3065Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3071_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3071S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3071_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3071Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3072_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3072S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3072_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3072Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3073_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3073S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3073_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3073Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3074_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3074S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3074_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3074Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3075_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3075S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3075_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3075Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0008_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0008D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0007_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0007D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0007_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0007F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0007_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0007I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0007_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0007L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0007_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0007W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0008_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0008W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0010_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0010F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0010_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0010I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0010_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0010L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0023_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0023I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0036_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0036D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0036_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0036F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0036_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0036I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0037_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0037L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0037_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0037W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations/model/archer_fire.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Model/ArcherFireSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations/model/archer_fire.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Model/ArcherFireSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations/portrait/c3061.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Portrait/C3061Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Animations/portrait/c3061.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Animations/Portrait/C3061Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Atlas/model/archer_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas/Model/ArcherFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Atlas/portrait/c3061.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Atlas/Portrait/C3061Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs/model/archer_fire.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Model/ArcherFireTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs/stagept/c_bow_fire_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept/CBowFireSkill01Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs/stagept/c_bow_fire_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept/CBowFireSkill02Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Configs/stagept/c_bow_fire_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Configs/Stagept/CBowFireSkill03Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Effects/effect/archer3_b_idle_ready_fire.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Effects/Effect/Arche3BIdlReaFiC7244.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Textures/model/archer_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures/Model/ArcherFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3061/Textures/portrait/c3061.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Textures/Portrait/C3061.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/camera/archer3_sk2eff_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Camera/Arche3S2ECSkelet7D62.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/camera/archer3_sk2eff_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Camera/Archer3Sk2EffCmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/model/archer_ice.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Model/ArcherIceSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/model/archer_ice.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Model/ArcherIceSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/portrait/c3062.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Portrait/C3062Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Animations/portrait/c3062.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Animations/Portrait/C3062Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Atlas/model/archer_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas/Model/ArcherIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Atlas/portrait/c3062.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Atlas/Portrait/C3062Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs/model/archer_ice.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Model/ArcherIceTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs/stagept/c_bow_ice_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept/CBowIceSkill01Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs/stagept/c_bow_ice_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept/CBowIceSkill02Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Configs/stagept/c_bow_ice_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Configs/Stagept/CBowIceSkill03Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Effects/effect/archer3_b_idle_ready_water.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Effects/Effect/Arche3BIdReaWatCF19C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Textures/model/archer_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures/Model/ArcherIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3062/Textures/portrait/c3062.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Textures/Portrait/C3062.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations/model/archer_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Model/ArcherWindSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations/model/archer_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Model/ArcherWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations/portrait/c3063.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Portrait/C3063Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Animations/portrait/c3063.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Animations/Portrait/C3063Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Atlas/model/archer_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas/Model/ArcherWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Atlas/portrait/c3063.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Atlas/Portrait/C3063Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs/model/archer_wind.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Model/ArcherWindTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs/stagept/c_bow_wind_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept/CBowWindSkill01Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs/stagept/c_bow_wind_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept/CBowWindSkill02Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Configs/stagept/c_bow_wind_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Configs/Stagept/CBowWindSkill03Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Effects/effect/archer3_b_idle_ready_wind.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Effects/Effect/Arche3BIdlReaWiC7764.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Textures/model/archer_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures/Model/ArcherWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3063/Textures/portrait/c3063.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Textures/Portrait/C3063.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations/model/archer_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Model/ArcherLightSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations/model/archer_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Model/ArcherLightSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations/portrait/c3064.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Portrait/C3064Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Animations/portrait/c3064.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Animations/Portrait/C3064Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Atlas/model/archer_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas/Model/ArcherLightAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Atlas/portrait/c3064.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Atlas/Portrait/C3064Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs/model/archer_light.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Model/ArcherLightTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs/stagept/c_bow_light_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept/CBoLighSkil01Gra9EDC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs/stagept/c_bow_light_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept/CBoLighSkil02GraC130.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Configs/stagept/c_bow_light_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Configs/Stagept/CBoLighSkil03Gra9FFE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Effects/effect/archer3_b_idle_ready_light.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Effects/Effect/Arche3BIdReaLigC981B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Textures/model/archer_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures/Model/ArcherLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3064/Textures/portrait/c3064.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Textures/Portrait/C3064.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations/model/archer_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Model/ArcherDarkSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations/model/archer_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Model/ArcherDarkSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations/portrait/c3065.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Portrait/C3065Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Animations/portrait/c3065.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Animations/Portrait/C3065Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Atlas/model/archer_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas/Model/ArcherDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Atlas/portrait/c3065.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Atlas/Portrait/C3065Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs/model/archer_dark.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Model/ArcherDarkTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs/stagept/c_bow_dark_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept/CBowDarkSkill01Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs/stagept/c_bow_dark_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept/CBowDarkSkill02Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Configs/stagept/c_bow_dark_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Configs/Stagept/CBowDarkSkill03Graph.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Effects/effect/archer3_b_idle_ready_dark.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Effects/Effect/Arche3BIdlReaDaC65CA.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Textures/model/archer_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures/Model/ArcherDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3065/Textures/portrait/c3065.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Textures/Portrait/C3065.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/camera/banshee_sk3_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Camera/BansheeSk3CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/camera/banshee_sk3_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Camera/BansheeSk3CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/effect/banshee_sk3eff_target.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BanshS3ETarSkeleE7D0.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/effect/banshee_sk3eff_target.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BansheS3ETargSpiBD66.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/effect/banshee_sk3eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BansheS3EfSkelet9512.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/effect/banshee_sk3eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Effect/BansheeSk3EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/model/banshee_fire.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Model/BansheeFireSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/model/banshee_fire.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Model/BansheeFireSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/portrait/c3071.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Portrait/C3071Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Animations/portrait/c3071.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Animations/Portrait/C3071Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/effect/banshee_sk3eff_target.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect/BansheS3ETargAtlB70B.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/effect/banshee_sk3eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect/BansheeSk3EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/effect/banshee_skill_03.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Effect/BansheeSkill03Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/model/banshee_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Model/BansheeFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Atlas/portrait/c3071.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Atlas/Portrait/C3071Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Configs/stagept/m_banshee_fire_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept/MBanshFiSki01GraE566.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Configs/stagept/m_banshee_fire_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept/MBanshFiSki02GraD343.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Configs/stagept/m_banshee_fire_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Configs/Stagept/MBanshFiSki03Gra5CBB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Effects/effect/banshee_skill_03_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect/BansheSkil03SelCA2CF.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Effects/effect/banshee_skill_03_target.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect/BansheSki03TargCBFF4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Effects/effect/banshee_skill_03.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Effects/Effect/BanshSki03Partic4CC8.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures/effect/banshee_skill_03.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Effect/BansheeSkill03.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures/model/banshee_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Model/BansheeFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3071/Textures/portrait/c3071.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Textures/Portrait/C3071.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations/model/banshee_ice.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Model/BansheeIceSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations/model/banshee_ice.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Model/BansheeIceSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations/portrait/c3072.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Portrait/C3072Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Animations/portrait/c3072.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Animations/Portrait/C3072Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Atlas/model/banshee_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas/Model/BansheeIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Atlas/portrait/c3072.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Atlas/Portrait/C3072Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Configs/stagept/m_banshee_ice_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept/MBansheISki01GraAFCC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Configs/stagept/m_banshee_ice_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept/MBansheISki02Gra8933.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Configs/stagept/m_banshee_ice_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Configs/Stagept/MBansheISki03GraF87E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Textures/model/banshee_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures/Model/BansheeIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3072/Textures/portrait/c3072.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Textures/Portrait/C3072.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations/model/banshee_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Model/BansheeWindSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations/model/banshee_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Model/BansheeWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations/portrait/c3073.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Portrait/C3073Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Animations/portrait/c3073.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Animations/Portrait/C3073Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Atlas/model/banshee_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas/Model/BansheeWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Atlas/portrait/c3073.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Atlas/Portrait/C3073Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Configs/stagept/m_banshee_wind_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept/MBanshWiSki01GraE807.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Configs/stagept/m_banshee_wind_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept/MBanshWiSki02GraD039.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Configs/stagept/m_banshee_wind_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Configs/Stagept/MBanshWiSki03Gra8E94.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Textures/model/banshee_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures/Model/BansheeWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3073/Textures/portrait/c3073.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Textures/Portrait/C3073.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations/model/banshee_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Model/BansheeLightSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations/model/banshee_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Model/BansheeLightSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations/portrait/c3074.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Portrait/C3074Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Animations/portrait/c3074.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Animations/Portrait/C3074Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Atlas/model/banshee_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas/Model/BansheeLightAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Atlas/portrait/c3074.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Atlas/Portrait/C3074Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Configs/stagept/m_banshee_light_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Configs/Stagept/MBanshLigSki01Gr3E2E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Configs/stagept/m_banshee_light_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Configs/Stagept/MBanshLigSki03Gr13F7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Textures/model/banshee_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures/Model/BansheeLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3074/Textures/portrait/c3074.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Textures/Portrait/C3074.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations/model/banshee_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Model/BansheeDarkSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations/model/banshee_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Model/BansheeDarkSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations/portrait/c3075.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Portrait/C3075Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Animations/portrait/c3075.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Animations/Portrait/C3075Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Atlas/model/banshee_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas/Model/BansheeDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Atlas/portrait/c3075.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Atlas/Portrait/C3075Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Configs/stagept/m_banshee_dark_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept/MBanshDaSki01Gra198C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Configs/stagept/m_banshee_dark_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept/MBanshDaSki02GraC5FF.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Configs/stagept/m_banshee_dark_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Configs/Stagept/MBanshDaSki03Gra1401.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Textures/model/banshee_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures/Model/BansheeDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3075/Textures/portrait/c3075.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Textures/Portrait/C3075.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/archer_arrow_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/ArcheArroCSkeletAED4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/archer_arrow_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/ArcherArrowCmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/archer3_sk3eff_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Arche3S3ECSkeletB2D9.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/archer3_sk3eff_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Archer3Sk3EffCmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk1_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk1CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk1_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk1CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk2_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk2CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk2_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk2CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk4_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk4CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk4_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk4CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk5_cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk5CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/banshee_sk5_cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/BansheeSk5CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_b_idleeff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arch3BIdleeSkeleFE25.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_b_idleeff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3BIdleeffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_hit.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3HitSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_hit.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3HitSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S1EfSkelet5A0A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk1EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk2eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S2EfSkeletDE55.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk2eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk2EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk3eff_arrow.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arch3S3EArrSkele3B23.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk3eff_arrow.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S3EfArrSpi48AC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk3eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S3EfSkelet45F4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk3eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk3EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk4eff_b.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S4EBSkeletF351.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk4eff_b.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk4EffBSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk4eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Arche3S4EfSkeletC627.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/archer3_sk4eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Archer3Sk4EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS1EfSkelet5BA1.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk1EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk2eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS2EfSkeletDBA6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk2eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk2EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk4eff_target.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BanshS4ETarSkele8D01.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk4eff_target.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS4ETargSpi2322.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk4eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS4EfSkeletF017.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk4eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk4EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk5eff_b.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS5EBSkelet0C15.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk5eff_b.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk5EffBSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk5eff_f.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheS5EFSkelet6178.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/banshee_sk5eff_f.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeSk5EffFSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/bansheequeen_sk1_target_b_retiming.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeS1TBRetSk3EC3.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/bansheequeen_sk1_target_b_retiming.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeqS1TBRetS44AE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/bansheequeen_sk1_target_f_retiming.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeS1TFRetSk04DB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/bansheequeen_sk1_target_f_retiming.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/BansheeqS1TFRetS37FE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_all.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3AllAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_b_idleeff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3BIdleeffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_hit.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3HitAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk1EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_sk2eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk2EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_sk3eff_arrow.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Arche3S3EfArrAtl23BB.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_sk3eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk3EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_sk4eff_b.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk4EffBAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/archer3_sk4eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Archer3Sk4EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk1EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_sk2eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk2EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_sk4eff_target.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheS4ETargAtlF30A.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_sk4eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk4EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_sk5eff_b.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk5EffBAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_sk5eff_f.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSk5EffFAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_skill_01.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSkill01Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/banshee_skill_05.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeSkill05Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/bansheequeen_sk1_target_b_retiming.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeqS1TBRetA34C8.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/bansheequeen_sk1_target_f_retiming.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/BansheeqS1TFRetA20E6.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_hit.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3HitCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3Skill01Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3Skill02Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_03_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arche3Skil03SelCC212.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_03_target_b.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski03TargBCC71A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_03_target_f.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski03TargFC411E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_03_target_f2.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski03TarF2C0846.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_04_pati.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Arch3Ski04PPartiB8B3.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/archer3_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Archer3Skill04Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/banshee_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheeSkill01Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/banshee_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheeSkill02Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/banshee_skill_04_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheSkil04SelCC688.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/banshee_skill_04_target.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheSki04TargCF7F1.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/banshee_skill_05_target.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheSki05TargCFBAC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/banshee_skill_05.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/BansheeSkill05Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/archer3_all.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Archer3All.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/banshee_skill_01.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeSkill01.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/banshee_skill_05.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeSkill05.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/bansheequeen_sk1_target_b_retiming.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeqS1TaBRet4D51.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/bansheequeen_sk1_target_f_retiming.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/BansheeqS1TaFRetBC0B.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/particle/water_p_01.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Particle/WaterP01.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/particle/water_p_02.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Particle/WaterP02.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/particle/water_p_03.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Particle/WaterP03.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/stse_revive.atlas.txt",
+      "To": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/StseReviveAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/stse_revive.cfx.json",
+      "To": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/StseReviveCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/stse_revive.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/StseRevive.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/stse_revive.spine.json",
+      "To": "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/StseReviveSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/stic_bless.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticBless.png"
     }
   ],
   "SourceNames": [
@@ -98673,6 +100325,1090 @@
     {
       "Name": "C3055L",
       "Source": "c3055_l"
+    },
+    {
+      "Name": "Archer3All",
+      "Source": "archer3_all"
+    },
+    {
+      "Name": "Archer3AllAtlas",
+      "Source": "archer3_all.atlas"
+    },
+    {
+      "Name": "Arche3BIdlReaDaC65CA",
+      "Source": "archer3_b_idle_ready_dark.cfx"
+    },
+    {
+      "Name": "Arche3BIdlReaFiC7244",
+      "Source": "archer3_b_idle_ready_fire.cfx"
+    },
+    {
+      "Name": "Arche3BIdReaLigC981B",
+      "Source": "archer3_b_idle_ready_light.cfx"
+    },
+    {
+      "Name": "Arche3BIdReaWatCF19C",
+      "Source": "archer3_b_idle_ready_water.cfx"
+    },
+    {
+      "Name": "Arche3BIdlReaWiC7764",
+      "Source": "archer3_b_idle_ready_wind.cfx"
+    },
+    {
+      "Name": "Archer3BIdleeffAtlas",
+      "Source": "archer3_b_idleeff.atlas"
+    },
+    {
+      "Name": "Arch3BIdleeSkeleFE25",
+      "Source": "archer3_b_idleeff.skeleton"
+    },
+    {
+      "Name": "Archer3BIdleeffSpine",
+      "Source": "archer3_b_idleeff.spine"
+    },
+    {
+      "Name": "Archer3HitAtlas",
+      "Source": "archer3_hit.atlas"
+    },
+    {
+      "Name": "Archer3HitCfx",
+      "Source": "archer3_hit.cfx"
+    },
+    {
+      "Name": "Archer3HitSkeleton",
+      "Source": "archer3_hit.skeleton"
+    },
+    {
+      "Name": "Archer3HitSpine",
+      "Source": "archer3_hit.spine"
+    },
+    {
+      "Name": "Archer3Sk1EffAtlas",
+      "Source": "archer3_sk1eff.atlas"
+    },
+    {
+      "Name": "Arche3S1EfSkelet5A0A",
+      "Source": "archer3_sk1eff.skeleton"
+    },
+    {
+      "Name": "Archer3Sk1EffSpine",
+      "Source": "archer3_sk1eff.spine"
+    },
+    {
+      "Name": "Archer3Sk2EffAtlas",
+      "Source": "archer3_sk2eff.atlas"
+    },
+    {
+      "Name": "Arche3S2EfSkeletDE55",
+      "Source": "archer3_sk2eff.skeleton"
+    },
+    {
+      "Name": "Archer3Sk2EffSpine",
+      "Source": "archer3_sk2eff.spine"
+    },
+    {
+      "Name": "Arche3S2ECSkelet7D62",
+      "Source": "archer3_sk2eff_cm.skeleton"
+    },
+    {
+      "Name": "Archer3Sk2EffCmSpine",
+      "Source": "archer3_sk2eff_cm.spine"
+    },
+    {
+      "Name": "Archer3Sk3EffAtlas",
+      "Source": "archer3_sk3eff.atlas"
+    },
+    {
+      "Name": "Arche3S3EfSkelet45F4",
+      "Source": "archer3_sk3eff.skeleton"
+    },
+    {
+      "Name": "Archer3Sk3EffSpine",
+      "Source": "archer3_sk3eff.spine"
+    },
+    {
+      "Name": "Arche3S3EfArrAtl23BB",
+      "Source": "archer3_sk3eff_arrow.atlas"
+    },
+    {
+      "Name": "Arch3S3EArrSkele3B23",
+      "Source": "archer3_sk3eff_arrow.skeleton"
+    },
+    {
+      "Name": "Arche3S3EfArrSpi48AC",
+      "Source": "archer3_sk3eff_arrow.spine"
+    },
+    {
+      "Name": "Arche3S3ECSkeletB2D9",
+      "Source": "archer3_sk3eff_cm.skeleton"
+    },
+    {
+      "Name": "Archer3Sk3EffCmSpine",
+      "Source": "archer3_sk3eff_cm.spine"
+    },
+    {
+      "Name": "Archer3Sk4EffAtlas",
+      "Source": "archer3_sk4eff.atlas"
+    },
+    {
+      "Name": "Arche3S4EfSkeletC627",
+      "Source": "archer3_sk4eff.skeleton"
+    },
+    {
+      "Name": "Archer3Sk4EffSpine",
+      "Source": "archer3_sk4eff.spine"
+    },
+    {
+      "Name": "Archer3Sk4EffBAtlas",
+      "Source": "archer3_sk4eff_b.atlas"
+    },
+    {
+      "Name": "Arche3S4EBSkeletF351",
+      "Source": "archer3_sk4eff_b.skeleton"
+    },
+    {
+      "Name": "Archer3Sk4EffBSpine",
+      "Source": "archer3_sk4eff_b.spine"
+    },
+    {
+      "Name": "Archer3Skill01Cfx",
+      "Source": "archer3_skill_01.cfx"
+    },
+    {
+      "Name": "Archer3Skill02Cfx",
+      "Source": "archer3_skill_02.cfx"
+    },
+    {
+      "Name": "Arche3Skil03SelCC212",
+      "Source": "archer3_skill_03_self.cfx"
+    },
+    {
+      "Name": "Arch3Ski03TargBCC71A",
+      "Source": "archer3_skill_03_target_b.cfx"
+    },
+    {
+      "Name": "Arch3Ski03TargFC411E",
+      "Source": "archer3_skill_03_target_f.cfx"
+    },
+    {
+      "Name": "Arch3Ski03TarF2C0846",
+      "Source": "archer3_skill_03_target_f2.cfx"
+    },
+    {
+      "Name": "Archer3Skill04Cfx",
+      "Source": "archer3_skill_04.cfx"
+    },
+    {
+      "Name": "Arch3Ski04PPartiB8B3",
+      "Source": "archer3_skill_04_pati.particle"
+    },
+    {
+      "Name": "ArcheArroCSkeletAED4",
+      "Source": "archer_arrow_cm.skeleton"
+    },
+    {
+      "Name": "ArcherArrowCmSpine",
+      "Source": "archer_arrow_cm.spine"
+    },
+    {
+      "Name": "ArcherDark",
+      "Source": "archer_dark"
+    },
+    {
+      "Name": "ArcherDarkAtlas",
+      "Source": "archer_dark.atlas"
+    },
+    {
+      "Name": "ArcherDarkSkeleton",
+      "Source": "archer_dark.skeleton"
+    },
+    {
+      "Name": "ArcherDarkSpine",
+      "Source": "archer_dark.spine"
+    },
+    {
+      "Name": "ArcherDarkTimeline",
+      "Source": "archer_dark.timeline"
+    },
+    {
+      "Name": "ArcherFire",
+      "Source": "archer_fire"
+    },
+    {
+      "Name": "ArcherFireAtlas",
+      "Source": "archer_fire.atlas"
+    },
+    {
+      "Name": "ArcherFireSkeleton",
+      "Source": "archer_fire.skeleton"
+    },
+    {
+      "Name": "ArcherFireSpine",
+      "Source": "archer_fire.spine"
+    },
+    {
+      "Name": "ArcherFireTimeline",
+      "Source": "archer_fire.timeline"
+    },
+    {
+      "Name": "ArcherIce",
+      "Source": "archer_ice"
+    },
+    {
+      "Name": "ArcherIceAtlas",
+      "Source": "archer_ice.atlas"
+    },
+    {
+      "Name": "ArcherIceSkeleton",
+      "Source": "archer_ice.skeleton"
+    },
+    {
+      "Name": "ArcherIceSpine",
+      "Source": "archer_ice.spine"
+    },
+    {
+      "Name": "ArcherIceTimeline",
+      "Source": "archer_ice.timeline"
+    },
+    {
+      "Name": "ArcherLight",
+      "Source": "archer_light"
+    },
+    {
+      "Name": "ArcherLightAtlas",
+      "Source": "archer_light.atlas"
+    },
+    {
+      "Name": "ArcherLightSkeleton",
+      "Source": "archer_light.skeleton"
+    },
+    {
+      "Name": "ArcherLightSpine",
+      "Source": "archer_light.spine"
+    },
+    {
+      "Name": "ArcherLightTimeline",
+      "Source": "archer_light.timeline"
+    },
+    {
+      "Name": "ArcherWind",
+      "Source": "archer_wind"
+    },
+    {
+      "Name": "ArcherWindAtlas",
+      "Source": "archer_wind.atlas"
+    },
+    {
+      "Name": "ArcherWindSkeleton",
+      "Source": "archer_wind.skeleton"
+    },
+    {
+      "Name": "ArcherWindSpine",
+      "Source": "archer_wind.spine"
+    },
+    {
+      "Name": "ArcherWindTimeline",
+      "Source": "archer_wind.timeline"
+    },
+    {
+      "Name": "BansheeDark",
+      "Source": "banshee_dark"
+    },
+    {
+      "Name": "BansheeDarkAtlas",
+      "Source": "banshee_dark.atlas"
+    },
+    {
+      "Name": "BansheeDarkSkeleton",
+      "Source": "banshee_dark.skeleton"
+    },
+    {
+      "Name": "BansheeDarkSpine",
+      "Source": "banshee_dark.spine"
+    },
+    {
+      "Name": "BansheeFire",
+      "Source": "banshee_fire"
+    },
+    {
+      "Name": "BansheeFireAtlas",
+      "Source": "banshee_fire.atlas"
+    },
+    {
+      "Name": "BansheeFireSkeleton",
+      "Source": "banshee_fire.skeleton"
+    },
+    {
+      "Name": "BansheeFireSpine",
+      "Source": "banshee_fire.spine"
+    },
+    {
+      "Name": "BansheeIce",
+      "Source": "banshee_ice"
+    },
+    {
+      "Name": "BansheeIceAtlas",
+      "Source": "banshee_ice.atlas"
+    },
+    {
+      "Name": "BansheeIceSkeleton",
+      "Source": "banshee_ice.skeleton"
+    },
+    {
+      "Name": "BansheeIceSpine",
+      "Source": "banshee_ice.spine"
+    },
+    {
+      "Name": "BansheeLight",
+      "Source": "banshee_light"
+    },
+    {
+      "Name": "BansheeLightAtlas",
+      "Source": "banshee_light.atlas"
+    },
+    {
+      "Name": "BansheeLightSkeleton",
+      "Source": "banshee_light.skeleton"
+    },
+    {
+      "Name": "BansheeLightSpine",
+      "Source": "banshee_light.spine"
+    },
+    {
+      "Name": "BansheeSk1CmSkeleton",
+      "Source": "banshee_sk1_cm.skeleton"
+    },
+    {
+      "Name": "BansheeSk1CmSpine",
+      "Source": "banshee_sk1_cm.spine"
+    },
+    {
+      "Name": "BansheeSk1EffAtlas",
+      "Source": "banshee_sk1eff.atlas"
+    },
+    {
+      "Name": "BansheS1EfSkelet5BA1",
+      "Source": "banshee_sk1eff.skeleton"
+    },
+    {
+      "Name": "BansheeSk1EffSpine",
+      "Source": "banshee_sk1eff.spine"
+    },
+    {
+      "Name": "BansheeSk2CmSkeleton",
+      "Source": "banshee_sk2_cm.skeleton"
+    },
+    {
+      "Name": "BansheeSk2CmSpine",
+      "Source": "banshee_sk2_cm.spine"
+    },
+    {
+      "Name": "BansheeSk2EffAtlas",
+      "Source": "banshee_sk2eff.atlas"
+    },
+    {
+      "Name": "BansheS2EfSkeletDBA6",
+      "Source": "banshee_sk2eff.skeleton"
+    },
+    {
+      "Name": "BansheeSk2EffSpine",
+      "Source": "banshee_sk2eff.spine"
+    },
+    {
+      "Name": "BansheeSk3CmSkeleton",
+      "Source": "banshee_sk3_cm.skeleton"
+    },
+    {
+      "Name": "BansheeSk3CmSpine",
+      "Source": "banshee_sk3_cm.spine"
+    },
+    {
+      "Name": "BansheeSk3EffAtlas",
+      "Source": "banshee_sk3eff.atlas"
+    },
+    {
+      "Name": "BansheS3EfSkelet9512",
+      "Source": "banshee_sk3eff.skeleton"
+    },
+    {
+      "Name": "BansheeSk3EffSpine",
+      "Source": "banshee_sk3eff.spine"
+    },
+    {
+      "Name": "BansheS3ETargAtlB70B",
+      "Source": "banshee_sk3eff_target.atlas"
+    },
+    {
+      "Name": "BanshS3ETarSkeleE7D0",
+      "Source": "banshee_sk3eff_target.skeleton"
+    },
+    {
+      "Name": "BansheS3ETargSpiBD66",
+      "Source": "banshee_sk3eff_target.spine"
+    },
+    {
+      "Name": "BansheeSk4CmSkeleton",
+      "Source": "banshee_sk4_cm.skeleton"
+    },
+    {
+      "Name": "BansheeSk4CmSpine",
+      "Source": "banshee_sk4_cm.spine"
+    },
+    {
+      "Name": "BansheeSk4EffAtlas",
+      "Source": "banshee_sk4eff.atlas"
+    },
+    {
+      "Name": "BansheS4EfSkeletF017",
+      "Source": "banshee_sk4eff.skeleton"
+    },
+    {
+      "Name": "BansheeSk4EffSpine",
+      "Source": "banshee_sk4eff.spine"
+    },
+    {
+      "Name": "BansheS4ETargAtlF30A",
+      "Source": "banshee_sk4eff_target.atlas"
+    },
+    {
+      "Name": "BanshS4ETarSkele8D01",
+      "Source": "banshee_sk4eff_target.skeleton"
+    },
+    {
+      "Name": "BansheS4ETargSpi2322",
+      "Source": "banshee_sk4eff_target.spine"
+    },
+    {
+      "Name": "BansheeSk5CmSkeleton",
+      "Source": "banshee_sk5_cm.skeleton"
+    },
+    {
+      "Name": "BansheeSk5CmSpine",
+      "Source": "banshee_sk5_cm.spine"
+    },
+    {
+      "Name": "BansheeSk5EffBAtlas",
+      "Source": "banshee_sk5eff_b.atlas"
+    },
+    {
+      "Name": "BansheS5EBSkelet0C15",
+      "Source": "banshee_sk5eff_b.skeleton"
+    },
+    {
+      "Name": "BansheeSk5EffBSpine",
+      "Source": "banshee_sk5eff_b.spine"
+    },
+    {
+      "Name": "BansheeSk5EffFAtlas",
+      "Source": "banshee_sk5eff_f.atlas"
+    },
+    {
+      "Name": "BansheS5EFSkelet6178",
+      "Source": "banshee_sk5eff_f.skeleton"
+    },
+    {
+      "Name": "BansheeSk5EffFSpine",
+      "Source": "banshee_sk5eff_f.spine"
+    },
+    {
+      "Name": "BansheeSkill01",
+      "Source": "banshee_skill_01"
+    },
+    {
+      "Name": "BansheeSkill01Atlas",
+      "Source": "banshee_skill_01.atlas"
+    },
+    {
+      "Name": "BansheeSkill01Cfx",
+      "Source": "banshee_skill_01.cfx"
+    },
+    {
+      "Name": "BansheeSkill02Cfx",
+      "Source": "banshee_skill_02.cfx"
+    },
+    {
+      "Name": "BansheeSkill03",
+      "Source": "banshee_skill_03"
+    },
+    {
+      "Name": "BansheeSkill03Atlas",
+      "Source": "banshee_skill_03.atlas"
+    },
+    {
+      "Name": "BanshSki03Partic4CC8",
+      "Source": "banshee_skill_03.particle"
+    },
+    {
+      "Name": "BansheSkil03SelCA2CF",
+      "Source": "banshee_skill_03_self.cfx"
+    },
+    {
+      "Name": "BansheSki03TargCBFF4",
+      "Source": "banshee_skill_03_target.cfx"
+    },
+    {
+      "Name": "BansheSkil04SelCC688",
+      "Source": "banshee_skill_04_self.cfx"
+    },
+    {
+      "Name": "BansheSki04TargCF7F1",
+      "Source": "banshee_skill_04_target.cfx"
+    },
+    {
+      "Name": "BansheeSkill05",
+      "Source": "banshee_skill_05"
+    },
+    {
+      "Name": "BansheeSkill05Atlas",
+      "Source": "banshee_skill_05.atlas"
+    },
+    {
+      "Name": "BansheeSkill05Cfx",
+      "Source": "banshee_skill_05.cfx"
+    },
+    {
+      "Name": "BansheSki05TargCFBAC",
+      "Source": "banshee_skill_05_target.cfx"
+    },
+    {
+      "Name": "BansheeWind",
+      "Source": "banshee_wind"
+    },
+    {
+      "Name": "BansheeWindAtlas",
+      "Source": "banshee_wind.atlas"
+    },
+    {
+      "Name": "BansheeWindSkeleton",
+      "Source": "banshee_wind.skeleton"
+    },
+    {
+      "Name": "BansheeWindSpine",
+      "Source": "banshee_wind.spine"
+    },
+    {
+      "Name": "BansheeqS1TaBRet4D51",
+      "Source": "bansheequeen_sk1_target_b_retiming"
+    },
+    {
+      "Name": "BansheeqS1TBRetA34C8",
+      "Source": "bansheequeen_sk1_target_b_retiming.atlas"
+    },
+    {
+      "Name": "BansheeS1TBRetSk3EC3",
+      "Source": "bansheequeen_sk1_target_b_retiming.skeleton"
+    },
+    {
+      "Name": "BansheeqS1TBRetS44AE",
+      "Source": "bansheequeen_sk1_target_b_retiming.spine"
+    },
+    {
+      "Name": "BansheeqS1TaFRetBC0B",
+      "Source": "bansheequeen_sk1_target_f_retiming"
+    },
+    {
+      "Name": "BansheeqS1TFRetA20E6",
+      "Source": "bansheequeen_sk1_target_f_retiming.atlas"
+    },
+    {
+      "Name": "BansheeS1TFRetSk04DB",
+      "Source": "bansheequeen_sk1_target_f_retiming.skeleton"
+    },
+    {
+      "Name": "BansheeqS1TFRetS37FE",
+      "Source": "bansheequeen_sk1_target_f_retiming.spine"
+    },
+    {
+      "Name": "C3061",
+      "Source": "c3061"
+    },
+    {
+      "Name": "C3061Atlas",
+      "Source": "c3061.atlas"
+    },
+    {
+      "Name": "C3061Skeleton",
+      "Source": "c3061.skeleton"
+    },
+    {
+      "Name": "C3061Spine",
+      "Source": "c3061.spine"
+    },
+    {
+      "Name": "C3061L",
+      "Source": "c3061_l"
+    },
+    {
+      "Name": "C3061S",
+      "Source": "c3061_s"
+    },
+    {
+      "Name": "C3061Su",
+      "Source": "c3061_su"
+    },
+    {
+      "Name": "C3062",
+      "Source": "c3062"
+    },
+    {
+      "Name": "C3062Atlas",
+      "Source": "c3062.atlas"
+    },
+    {
+      "Name": "C3062Skeleton",
+      "Source": "c3062.skeleton"
+    },
+    {
+      "Name": "C3062Spine",
+      "Source": "c3062.spine"
+    },
+    {
+      "Name": "C3062L",
+      "Source": "c3062_l"
+    },
+    {
+      "Name": "C3062S",
+      "Source": "c3062_s"
+    },
+    {
+      "Name": "C3062Su",
+      "Source": "c3062_su"
+    },
+    {
+      "Name": "C3063",
+      "Source": "c3063"
+    },
+    {
+      "Name": "C3063Atlas",
+      "Source": "c3063.atlas"
+    },
+    {
+      "Name": "C3063Skeleton",
+      "Source": "c3063.skeleton"
+    },
+    {
+      "Name": "C3063Spine",
+      "Source": "c3063.spine"
+    },
+    {
+      "Name": "C3063L",
+      "Source": "c3063_l"
+    },
+    {
+      "Name": "C3063S",
+      "Source": "c3063_s"
+    },
+    {
+      "Name": "C3063Su",
+      "Source": "c3063_su"
+    },
+    {
+      "Name": "C3064",
+      "Source": "c3064"
+    },
+    {
+      "Name": "C3064Atlas",
+      "Source": "c3064.atlas"
+    },
+    {
+      "Name": "C3064Skeleton",
+      "Source": "c3064.skeleton"
+    },
+    {
+      "Name": "C3064Spine",
+      "Source": "c3064.spine"
+    },
+    {
+      "Name": "C3064L",
+      "Source": "c3064_l"
+    },
+    {
+      "Name": "C3064S",
+      "Source": "c3064_s"
+    },
+    {
+      "Name": "C3064Su",
+      "Source": "c3064_su"
+    },
+    {
+      "Name": "C3065",
+      "Source": "c3065"
+    },
+    {
+      "Name": "C3065Atlas",
+      "Source": "c3065.atlas"
+    },
+    {
+      "Name": "C3065Skeleton",
+      "Source": "c3065.skeleton"
+    },
+    {
+      "Name": "C3065Spine",
+      "Source": "c3065.spine"
+    },
+    {
+      "Name": "C3065L",
+      "Source": "c3065_l"
+    },
+    {
+      "Name": "C3065S",
+      "Source": "c3065_s"
+    },
+    {
+      "Name": "C3065Su",
+      "Source": "c3065_su"
+    },
+    {
+      "Name": "C3071",
+      "Source": "c3071"
+    },
+    {
+      "Name": "C3071Atlas",
+      "Source": "c3071.atlas"
+    },
+    {
+      "Name": "C3071Skeleton",
+      "Source": "c3071.skeleton"
+    },
+    {
+      "Name": "C3071Spine",
+      "Source": "c3071.spine"
+    },
+    {
+      "Name": "C3071L",
+      "Source": "c3071_l"
+    },
+    {
+      "Name": "C3071S",
+      "Source": "c3071_s"
+    },
+    {
+      "Name": "C3071Su",
+      "Source": "c3071_su"
+    },
+    {
+      "Name": "C3072",
+      "Source": "c3072"
+    },
+    {
+      "Name": "C3072Atlas",
+      "Source": "c3072.atlas"
+    },
+    {
+      "Name": "C3072Skeleton",
+      "Source": "c3072.skeleton"
+    },
+    {
+      "Name": "C3072Spine",
+      "Source": "c3072.spine"
+    },
+    {
+      "Name": "C3072L",
+      "Source": "c3072_l"
+    },
+    {
+      "Name": "C3072S",
+      "Source": "c3072_s"
+    },
+    {
+      "Name": "C3072Su",
+      "Source": "c3072_su"
+    },
+    {
+      "Name": "C3073",
+      "Source": "c3073"
+    },
+    {
+      "Name": "C3073Atlas",
+      "Source": "c3073.atlas"
+    },
+    {
+      "Name": "C3073Skeleton",
+      "Source": "c3073.skeleton"
+    },
+    {
+      "Name": "C3073Spine",
+      "Source": "c3073.spine"
+    },
+    {
+      "Name": "C3073L",
+      "Source": "c3073_l"
+    },
+    {
+      "Name": "C3073S",
+      "Source": "c3073_s"
+    },
+    {
+      "Name": "C3073Su",
+      "Source": "c3073_su"
+    },
+    {
+      "Name": "C3074",
+      "Source": "c3074"
+    },
+    {
+      "Name": "C3074Atlas",
+      "Source": "c3074.atlas"
+    },
+    {
+      "Name": "C3074Skeleton",
+      "Source": "c3074.skeleton"
+    },
+    {
+      "Name": "C3074Spine",
+      "Source": "c3074.spine"
+    },
+    {
+      "Name": "C3074L",
+      "Source": "c3074_l"
+    },
+    {
+      "Name": "C3074S",
+      "Source": "c3074_s"
+    },
+    {
+      "Name": "C3074Su",
+      "Source": "c3074_su"
+    },
+    {
+      "Name": "C3075",
+      "Source": "c3075"
+    },
+    {
+      "Name": "C3075Atlas",
+      "Source": "c3075.atlas"
+    },
+    {
+      "Name": "C3075Skeleton",
+      "Source": "c3075.skeleton"
+    },
+    {
+      "Name": "C3075Spine",
+      "Source": "c3075.spine"
+    },
+    {
+      "Name": "C3075L",
+      "Source": "c3075_l"
+    },
+    {
+      "Name": "C3075S",
+      "Source": "c3075_s"
+    },
+    {
+      "Name": "C3075Su",
+      "Source": "c3075_su"
+    },
+    {
+      "Name": "CBowDarkSkill01Graph",
+      "Source": "c_bow_dark_skill_01.graph"
+    },
+    {
+      "Name": "CBowDarkSkill02Graph",
+      "Source": "c_bow_dark_skill_02.graph"
+    },
+    {
+      "Name": "CBowDarkSkill03Graph",
+      "Source": "c_bow_dark_skill_03.graph"
+    },
+    {
+      "Name": "CBowFireSkill01Graph",
+      "Source": "c_bow_fire_skill_01.graph"
+    },
+    {
+      "Name": "CBowFireSkill02Graph",
+      "Source": "c_bow_fire_skill_02.graph"
+    },
+    {
+      "Name": "CBowFireSkill03Graph",
+      "Source": "c_bow_fire_skill_03.graph"
+    },
+    {
+      "Name": "CBowIceSkill01Graph",
+      "Source": "c_bow_ice_skill_01.graph"
+    },
+    {
+      "Name": "CBowIceSkill02Graph",
+      "Source": "c_bow_ice_skill_02.graph"
+    },
+    {
+      "Name": "CBowIceSkill03Graph",
+      "Source": "c_bow_ice_skill_03.graph"
+    },
+    {
+      "Name": "CBoLighSkil01Gra9EDC",
+      "Source": "c_bow_light_skill_01.graph"
+    },
+    {
+      "Name": "CBoLighSkil02GraC130",
+      "Source": "c_bow_light_skill_02.graph"
+    },
+    {
+      "Name": "CBoLighSkil03Gra9FFE",
+      "Source": "c_bow_light_skill_03.graph"
+    },
+    {
+      "Name": "CBowWindSkill01Graph",
+      "Source": "c_bow_wind_skill_01.graph"
+    },
+    {
+      "Name": "CBowWindSkill02Graph",
+      "Source": "c_bow_wind_skill_02.graph"
+    },
+    {
+      "Name": "CBowWindSkill03Graph",
+      "Source": "c_bow_wind_skill_03.graph"
+    },
+    {
+      "Name": "MBanshDaSki01Gra198C",
+      "Source": "m_banshee_dark_skill_01.graph"
+    },
+    {
+      "Name": "MBanshDaSki02GraC5FF",
+      "Source": "m_banshee_dark_skill_02.graph"
+    },
+    {
+      "Name": "MBanshDaSki03Gra1401",
+      "Source": "m_banshee_dark_skill_03.graph"
+    },
+    {
+      "Name": "MBanshFiSki01GraE566",
+      "Source": "m_banshee_fire_skill_01.graph"
+    },
+    {
+      "Name": "MBanshFiSki02GraD343",
+      "Source": "m_banshee_fire_skill_02.graph"
+    },
+    {
+      "Name": "MBanshFiSki03Gra5CBB",
+      "Source": "m_banshee_fire_skill_03.graph"
+    },
+    {
+      "Name": "MBansheISki01GraAFCC",
+      "Source": "m_banshee_ice_skill_01.graph"
+    },
+    {
+      "Name": "MBansheISki02Gra8933",
+      "Source": "m_banshee_ice_skill_02.graph"
+    },
+    {
+      "Name": "MBansheISki03GraF87E",
+      "Source": "m_banshee_ice_skill_03.graph"
+    },
+    {
+      "Name": "MBanshLigSki01Gr3E2E",
+      "Source": "m_banshee_light_skill_01.graph"
+    },
+    {
+      "Name": "MBanshLigSki03Gr13F7",
+      "Source": "m_banshee_light_skill_03.graph"
+    },
+    {
+      "Name": "MBanshWiSki01GraE807",
+      "Source": "m_banshee_wind_skill_01.graph"
+    },
+    {
+      "Name": "MBanshWiSki02GraD039",
+      "Source": "m_banshee_wind_skill_02.graph"
+    },
+    {
+      "Name": "MBanshWiSki03Gra8E94",
+      "Source": "m_banshee_wind_skill_03.graph"
+    },
+    {
+      "Name": "PaM0008D",
+      "Source": "pa_m0008_d"
+    },
+    {
+      "Name": "SkM0007D",
+      "Source": "sk_m0007_d"
+    },
+    {
+      "Name": "SkM0007F",
+      "Source": "sk_m0007_f"
+    },
+    {
+      "Name": "SkM0007I",
+      "Source": "sk_m0007_i"
+    },
+    {
+      "Name": "SkM0007L",
+      "Source": "sk_m0007_l"
+    },
+    {
+      "Name": "SkM0007W",
+      "Source": "sk_m0007_w"
+    },
+    {
+      "Name": "SkM0008W",
+      "Source": "sk_m0008_w"
+    },
+    {
+      "Name": "SkM0010F",
+      "Source": "sk_m0010_f"
+    },
+    {
+      "Name": "SkM0010I",
+      "Source": "sk_m0010_i"
+    },
+    {
+      "Name": "SkM0010L",
+      "Source": "sk_m0010_l"
+    },
+    {
+      "Name": "SkM0023I",
+      "Source": "sk_m0023_i"
+    },
+    {
+      "Name": "SkM0036D",
+      "Source": "sk_m0036_d"
+    },
+    {
+      "Name": "SkM0036F",
+      "Source": "sk_m0036_f"
+    },
+    {
+      "Name": "SkM0036I",
+      "Source": "sk_m0036_i"
+    },
+    {
+      "Name": "SkM0037L",
+      "Source": "sk_m0037_l"
+    },
+    {
+      "Name": "SkM0037W",
+      "Source": "sk_m0037_w"
+    },
+    {
+      "Name": "WaterP01",
+      "Source": "water_p_01"
+    },
+    {
+      "Name": "WaterP02",
+      "Source": "water_p_02"
+    },
+    {
+      "Name": "WaterP03",
+      "Source": "water_p_03"
+    },
+    {
+      "Name": "SticBless",
+      "Source": "stic_bless"
+    },
+    {
+      "Name": "StseRevive",
+      "Source": "stse_revive"
+    },
+    {
+      "Name": "StseReviveAtlas",
+      "Source": "stse_revive.atlas"
+    },
+    {
+      "Name": "StseReviveCfx",
+      "Source": "stse_revive.cfx"
+    },
+    {
+      "Name": "StseReviveSpine",
+      "Source": "stse_revive.spine"
     }
   ],
   "Nodes": [

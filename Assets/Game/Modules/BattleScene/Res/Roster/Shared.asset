@@ -385,6 +385,35 @@ MonoBehaviour:
     blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
+  - source: effect/stse_revive.cfx
+    document: {fileID: 4900000, guid: 2752b97b69dfd4c4a86402f0f8578071, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/stse_revive.scsp
+    document: {fileID: 4900000, guid: 809e7090db31eff42985df1d310401eb, type: 3}
+    atlas: {fileID: 4900000, guid: e5eea1e889c326644973c63082134f21, type: 3}
+    pageNames:
+    - stse_revive.sct
+    pages:
+    - {fileID: 2800000, guid: 66dae6f9c11f1774fb2c244175c75bc4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/stse_revive.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 66dae6f9c11f1774fb2c244175c75bc4, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
   - source: effect/stse_speed.scsp
     document: {fileID: 4900000, guid: 88a1aae2c91f5098b1040c8d49caad30, type: 3}
     atlas: {fileID: 4900000, guid: baa1112a48c05541ad57b4560f963b17, type: 3}
