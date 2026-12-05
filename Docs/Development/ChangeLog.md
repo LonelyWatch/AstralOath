@@ -1,5 +1,12 @@
 # 变更与交接日志
 
+## 2026-12-05 最小客户端与资源62交付
+
+新App0.2.0最小母包已完成Native构建，baseline a7c5a0ecc8ea45abb63d62d37cf9815e，最终资源62已签名及逐文件验证。冷启动首次下载/登录/召唤、五尺寸和退出重开均实际通过，healthy62；压缩包CRC和重新解压SHA通过。入口.artifacts/windows-r62/StartR62.cmd；ZIP约67.7MiB，客户端约172.6MiB，首次资源约5.67GiB。旧R59不兼容本轮AOT/Common变化，需更换母包。
+
+Hot62原Unity任务在300秒签名步骤exit1，随后用原完整payload/provenance及实际SourceRoot独立续签和Verify均exit0，分别保留结果。人工标题点击、重启确认窗、试听和重开流量字节未验证；原库及旧入口保留，仅新clone供本机测试。B06后暂停、不关机。精确身份、失败记录与路径见[交付记录](../Delivery/WindowsR61.md)。
+
+
 ## 2026-12-05 购买、观战与公共复用闭包
 
 钱包/普通购买由权威报价、冻结意图、事务和幂等负责；现金七档仅目录/详情。商店与强化共用数量条，公共弹板/线条/按钮/卡片以同GUID嵌套及实例profile复用；旁观沿原选人/战场，赢家层级、消息生命周期和狂热冻结投影独立验收。严格Main Draft输入5c的8合同实际通过，最新31图已替换旧候选；Root看31图接触表与2464×1200 Pick全幅。ParticipantBefore只是模板，HostWinner/Draw是空结果夹具，真八角色NativeGardenScene胜利After保留。截图Capture.json明确记录输入5c；整组运行后镜像为89b，具体重写阶段未定位；Main/index未被覆盖。4:3底红带/窄幅裁切、宽屏留黑及不同英雄对照边界保留。

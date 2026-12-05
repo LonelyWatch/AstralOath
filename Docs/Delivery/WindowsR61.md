@@ -1,5 +1,22 @@
 # Windows 内容61打包记录
 
+## 2026-12-05 最终测试包 App0.2.0 / 资源62
+
+本轮已实际交付新最小母包与同baseline资源62；下方内容61、R60及“待构建”段落保留历史时点，不代表本次交付状态。Common/Shared/AOT合同变更使旧R59/App0.1.28不能只靠业务热更升级。本轮没有继续B07，也不关机。
+
+源码冻结11b45cfc27ee1368822a7d41a538209131e37306（基于B06/dff5，130英雄、Rules25）；隔离UnityPackB06检查2077项代码/程序集配置无内容漂移，4项仅换行差异。母包player-v61-98522feec84b44db9e524ec4251579a5原生构建exit0，App0.2.0、baseline a7c5a0ecc8ea45abb63d62d37cf9815e、内置内容0、80份stripped AOT逐SHA保持。最终业务hot-v62-9bf5c8f32403449bb8f275f28e49195b独立构建完成；Unity任务随后在固定300秒签名调用超时，因此该任务exit1仍保留。确认无残留签名进程后，从完整来源清单和payload以实际Unity SourceRoot独立续签exit0，再完整RSA/逐文件Verify exit0；不把原Unity任务写成成功。
+
+最终签名包952文件、6088484116字节，manifest SHA256为1e0d4624ecf47f3cc7afbe7de0dce2a096b4a2d8328904066af425ec87755cc2。新签名archiveId为9bf5c8f32403449bb8f275f28e49195b。失败资源61已退役，不是可分发历史归档；母包运行文件和AOT完整保留。旧主工作区WIP没有随打包导入。
+
+真实Explorer桌面上下文（无MSIX包身份）执行冷启动及重开：首次前新baseline存储不存在，两个Native进程均exit0，无致命异常，登录/召唤及五尺寸960x540、960x720、1100x620、1024x640、1040x600均通过，active62、healthy62、pending0、rejected空；重开指针及manifest未变。命令未传窗口尺寸或全屏参数，探针finally恢复原尺寸；正常退出含Yoo下载中心取消警告。未测人工标题点击、重启确认窗及音效试听；资源传输字节未计量，不能宣称重开“0字节下载”。普通形态录像和原作还原的既有未验边界仍保留。
+
+已解压客户端为.artifacts/windows-r62/client，33文件181012327字节；本机入口.artifacts/windows-r62/StartR62.cmd，配套7853 API和5393签名源已启动，仅本机使用。压缩包AstralOath-App0.2.0-R62-Minimal-Windows.zip为70954741字节，SHA256 99391ca569571d1403ac4c48a5734803689a4bbc19b745f76366b50facedc236；36项白名单、ZIP CRC及重新解压逐SHA通过，不包含私钥/凭据/服务端。StartR62依赖本机工程，StartClient只相对打开客户端并设置本机API地址。新母包首次资源约5.67GiB，后续兼容更新按文件哈希增量复用。
+
+服务端使用a1c3f831冻结publish，Host SHA f25241333ebb69502bc96541297a9e63f40a03166ee36e2b8d97be2d6cee16cd。原3307库37迁移/74表的快照校验及原数据保持；独立astraloath_r61_20261205副本迁移到47项/80表，仅该clone用于本机测试，旧入口不切换。通用恢复工具的REFERENCES权限不足仍是未改Main的旧边界，仅本轮严格四权限私有候选完成clone恢复。源码11b远端Foundation run47522806708已实际success。
+
+证据入口.artifacts/PackageB06/Completion.json；原生Runs/Run_20261205T132231Z_11b3d98aadf84413bda0f11f212fd519/Completion.json、Hot62Fix/BuildVerifyReceipt.json及CodeSourceFreeze.json保留原始结果。签名临时副本清理被自动审批拒绝（未获明确不可逆清理授权），因此保留全部副本，没有重试或绕过。
+
+
 本轮由用户“打个包”触发，角色扩展保持B06后暂停。源基线dff5b329144f383d983633eea3fa364bcf1c579b（130人/规则25）及本轮回放目录边界修复；新最小母包app0.2.0、内容61，构建目录、baseline/buildId和签名结果待实际产物回填。旧R59/0.1.28的AOT合同不足，本次不能只打兼容热更。
 
 ## 构建来源

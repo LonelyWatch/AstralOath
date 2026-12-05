@@ -1,5 +1,12 @@
 # 热更与强更构建
 
+## 2026-12-05 最小客户端与资源62交付
+
+新App0.2.0最小母包已完成Native构建，baseline a7c5a0ecc8ea45abb63d62d37cf9815e，最终资源62已签名及逐文件验证。冷启动首次下载/登录/召唤、五尺寸和退出重开均实际通过，healthy62；压缩包CRC和重新解压SHA通过。入口.artifacts/windows-r62/StartR62.cmd；ZIP约67.7MiB，客户端约172.6MiB，首次资源约5.67GiB。旧R59不兼容本轮AOT/Common变化，需更换母包。
+
+Hot62原Unity任务在300秒签名步骤exit1，随后用原完整payload/provenance及实际SourceRoot独立续签和Verify均exit0，分别保留结果。人工标题点击、重启确认窗、试听和重开流量字节未验证；原库及旧入口保留，仅新clone供本机测试。B06后暂停、不关机。精确身份、失败记录与路径见[交付记录](../Delivery/WindowsR61.md)。
+
+
 ## 2026-12-05 本轮源码边界
 
 本轮增加Common卡片实例profile、共用数量/弹板及绑定合同，打包时须核对AOT母包兼容性；不得把Editor11地址加载成功当作已签名下载或沿旧R59母包直接分发。当前未构建、安装或切换Player。
