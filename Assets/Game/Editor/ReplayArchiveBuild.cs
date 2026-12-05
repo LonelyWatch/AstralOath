@@ -22,20 +22,7 @@ namespace AstralOath.Editor
         {
             var settings=AssetBundleCollectorSettingData.Setting;
             if(settings.Packages.Any(p=>p.PackageName==PackageName))throw new BuildFailedException("Replay archive package already has an owner.");
-            var source=settings.BeginCollect("Foundation",true,false).CollectAssets;
-            var chosen=source.Where(a=>IsReplayAddress(a.Address)||a.CollectorType==ECollectorType.DependAssetCollector).ToArray();
-            foreach(string required in new[]{"battle/online-scene","battle/online-transition","battle/replay-bar","code/manifest"})
-                if(!chosen.Any(a=>a.Address==required))throw new BuildFailedException("Replay archive is missing "+required);
-            var archive=new AssetBundleCollectorPackage{PackageName=PackageName,EnableAddressable=true,IncludeAssetGUID=true,AutoCollectShaders=true};
-            var group=new AssetBundleCollectorGroup{GroupName="BattleArchive"};archive.Groups.Add(group);
-            foreach(var item in chosen)
-            {
-                string path=item.AssetInfo.AssetPath;
-                if(item.CollectorType!=ECollectorType.DependAssetCollector)
-                {addresses[path]=item.Address;addresses[AssetNamePaths.Original(path)]=item.Address;}
-                group.Collectors.Add(new AssetBundleCollector{CollectPath=path,CollectorGUID=AssetDatabase.AssetPathToGUID(path),
-                    CollectorType=item.CollectorType,AddressRuleName=item.CollectorType==ECollectorType.DependAssetCollector?nameof(AddressByFileName):nameof(ReplayAddressRule),PackRuleName=nameof(PackDirectory)});
-            }
+            var archive=CreatePackage(settings.BeginCollect("Foundation",true,false).CollectAssets);
             bool unique=settings.UniqueBundleName;settings.Packages.Add(archive);settings.UniqueBundleName=true;
             try
             {
@@ -47,6 +34,23 @@ namespace AstralOath.Editor
                 return Path.GetRelativePath(output,result.OutputPackageDirectory).Replace('\\','/');
             }
             finally{settings.UniqueBundleName=unique;settings.Packages.Remove(archive);addresses.Clear();}
+        }
+        internal static AssetBundleCollectorPackage CreatePackage(IEnumerable<CollectAssetInfo> source)
+        {
+            var chosen=source.Where(a=>IsReplayAddress(a.Address)||a.CollectorType==ECollectorType.DependAssetCollector).ToArray();
+            foreach(string required in new[]{"battle/online-scene","battle/online-transition","battle/replay-bar","code/manifest"})
+                if(!chosen.Any(a=>a.Address==required))throw new BuildFailedException("Replay archive is missing "+required);
+            var archive=new AssetBundleCollectorPackage{PackageName=PackageName,EnableAddressable=true,IncludeAssetGUID=true,AutoCollectShaders=true};
+            var group=new AssetBundleCollectorGroup{GroupName="BattleArchive"};archive.Groups.Add(group);
+            foreach(var item in chosen)
+            {
+                string path=item.AssetInfo.AssetPath;
+                if(item.CollectorType!=ECollectorType.DependAssetCollector)
+                {addresses[path]=item.Address;addresses[AssetNamePaths.Original(path)]=item.Address;}
+                group.Collectors.Add(new AssetBundleCollector{CollectPath=path,CollectorGUID=AssetDatabase.AssetPathToGUID(path),
+                    CollectorType=item.CollectorType,AddressRuleName=item.CollectorType==ECollectorType.DependAssetCollector?nameof(AddressByFileName):nameof(ReplayAddressRule),PackRuleName=nameof(ReplayBundleRule),UserData=item.BundleName});
+            }
+            return archive;
         }
         private sealed class ArchiveBuildParams:BuiltinBuildParameters
         {
@@ -61,6 +65,17 @@ namespace AstralOath.Editor
                 BuildinFileRoot=Path.Combine(directory,"Embedded");
             }
             public override string GetPipelineOutputDirectory()=>directory;
+        }
+    }
+    public sealed class ReplayBundleRule:IPackRule
+    {
+        public PackRuleResult GetPackRuleResult(PackRuleData data)
+        {
+            string bundle=data.UserData;
+            string suffix="."+DefaultPackRule.AssetBundleFileExtension;
+            if(string.IsNullOrEmpty(bundle)||!bundle.EndsWith(suffix,StringComparison.Ordinal)||bundle.Length==suffix.Length)
+                throw new BuildFailedException("Replay source bundle name is missing or invalid.");
+            return new PackRuleResult(bundle.Substring(0,bundle.Length-suffix.Length),DefaultPackRule.AssetBundleFileExtension);
         }
     }
     public sealed class ReplayAddressRule:IAddressRule

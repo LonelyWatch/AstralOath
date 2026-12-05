@@ -19,3 +19,14 @@
 正式Windows最小构建、Foundation/ReplayArchive双包签名、逐载荷核验、Player首次下载/退出/重开与可打开包仍待执行。拟用独立5393签名源、7853 API，不通过固定schema37→38的旧R60切服链改主库。若独立QA需数据，将仅备份原库并恢复到新clone，实际执行另记；旧入口和原库尚未变更。
 
 构建采用当前保存的Scene/Prefab，不运行全量布局生成器。普通形态原录像、人工日语试听及之前Source播放提示的边界保持，不因打包宣称补齐。所有原始源、脚本、失败和成功证据在.artifacts/PackageB06，私钥与数据库凭据不进入客户端或Git。
+
+
+## 首轮Native失败与分包修复
+
+首轮player-v61-eb274b8f44054454ab39cfd64e262924在Foundation包完成后，于ReplayArchive构建触发Unity原生OOM（0x40000015，Serialization申请40341504字节失败，GFX已使用8968580848字节）；它不是已完成母包，不复用其baseline，也不分发。原Foundation报告有131个独立Roster包，Replay旧PackDirectory合并成1包。真实Yoo BeginCollect/Native BuildMap旧行为实际为2项中1败：预期131、实际1；保留原BundleName后2/2零跳过通过，139个地址及131独立Roster包保持，Native BuildMap137包。最早AssetInfo类型歧义的测试编译失败单独保留，不冒充产品RED。
+
+本次只改Editor回放构建分组及回归，不砍资源、不改贴图质量、不先堆GC变更；是否解决Native峰值以重新完整构建为准。原生界面操作工具两种入口均在kernel assets初始化失败，自动Player验收与人工点击验证将分别记录。
+
+## 数据验收准备
+
+原3307实例按既有Ensure恢复，最新快照967583字节已DPAPI保存，原库37迁移/74表。新clone astraloath_r61_20261205从此快照恢复，逐条迁移SHA、表集合和全部逐表行数与原库相同，原库恢复前后也相同。原通用Ops恢复工具仅允许SELECT/INSERT/CREATE，真实导入在含外键快照第24行因REFERENCES权限1142失败；本轮只用审核的私有候选允许该新clone精确范围的四权限完成恢复，临时恢复账号已撤、明文清除，不宣称Main Ops已永久修改。Runtime与Migration连接分别为CurrentUser DPAPI，均不进入Git/客户端包。后续只迁移clone，原库不迁移、不切旧入口。

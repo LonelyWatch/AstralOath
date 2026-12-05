@@ -194,3 +194,8 @@ R31 至 R32 同时更换了母包身份和本机试玩产品目录。原生启�
 ## 2026-12-05 内容61最小母包与回放路径边界
 
 当前内容61基于dff5b329及本轮六文件启动路径修复，使用新app0.2.0最小母包，不能向R59/0.1.28直接投放。自有artifact父junction下的hint/verified/copy/fetch真实RED已复现并修复；旧失败候选不作为可复用母包。新源以独立UnityPackB06冻结，Root的Main held UI/meta不混入。计划独立feed5393/API7853；当前仅锁定环境及编译通过，正式Player/签名/冷启动/重开尚待结果，不表示已分发。见[本轮身份与状态](../Delivery/WindowsR61.md)。
+
+
+## 2026-12-05 回放分包与构建峰值
+
+回放包复用Foundation冻结收集结果的BundleName等价类，不能把已分开的角色表现再按Roster父目录合包。ReplayBundleRule只在独立ReplayArchive命名空间加前缀，保持Main与Depend资产原分组；不改变运行地址、资源内容或质量。真实Yoo BeginCollect与Native BuildMap回归核对139个直寻址资产和131个独立角色包。首轮Native在旧规则合包时OOM，重构建结果见WindowsR61交付记录，不能把Editor map通过当成Native构建完成。
