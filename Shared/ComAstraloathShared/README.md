@@ -59,3 +59,10 @@
 ## 2026-12-04 第三批十人接入（Rules20）
 
 第三批增加暴击反伤含盾封顶、Escort40%、受击叠防/四次受击、闪避减CD及本人回合隐藏追击。费莉丝隐藏层/计数常驻，并在真实死亡当下清零，原其他状态政策不顺带变更；Sven成本先扣当前HP，觉醒源清空后无此成本。Shared保持纯C#，规则版本20。 采用、提交和发布状态及完整证据见[第三批记录](../../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。
+
+
+## 2026-12-05 模拟战狂热规则23
+
+新增不可变狂热阶段、快照及纯C#运算，BattleMatch按已完成角色行动机会计数；反击/夹攻不计，额外/跳过/回合开始死亡各计一次。攻击、效果命中、最大生命、治疗及新护盾按冻结阶段处理，普通未传profile的战斗关闭。RulesVersion为23，保留已提交第四批PvP模式与伤口顺序。配置原表事实和项目计数/运算策略分列于Config/ArenaFrenzy/README.md。
+
+实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。

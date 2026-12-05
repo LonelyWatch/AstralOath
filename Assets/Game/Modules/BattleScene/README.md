@@ -379,3 +379,10 @@ HealthBalanced作为绝对HP快照同步，不产生普通治疗/伤害反馈；
 ## 2026-12-04 第四批十人接入（Rules22）
 
 模式沿快照与Wire传递；旧规则22以前缺模式的录像保留有界兼容，在线或新规则缺模式仍拒绝。十人25张主技能图与最终贴图设置后的GPU身体检查实际通过；不据此声称原片逐帧一致。 完整分项验证与未执行边界见[第四批记录](../../../../Docs/Delivery/HeroReleaseBatch4.md)。本批未打包或切换现用服务。
+
+
+## 2026-12-05 模拟战狂热规则23
+
+BattleOnlineSession在既有MockArena入口校验服务端原英雄目录哈希，解析狂热阶段、累计回合、下一阶段及每单位MaximumHealth，拒绝非法远端阶段。这里仅提交兼容既有页面的客户端快照读取；新增观战界面接线、狂热HUD和胜利画面仍在工作区续验，不随本规则提交宣称视觉完成。
+
+实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。

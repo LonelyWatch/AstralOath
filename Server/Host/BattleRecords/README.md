@@ -32,3 +32,10 @@ RulesRedRestored为新接口未实现的编译失败；不是运行测试绿。T
 记录列表/详情/磁带是只读历史接口，不受当前发行准入要求限制；播放历史仍需加载其原签名同母包资源。此头不替代Bearer/session/realm权限。无需新迁移；038结构及旧checksum不变。
 
 本轮独立库真实SQL准入回归26/26，完整.NET/SQL761/761、0跳过；证据.artifacts/battle-record-review/AdmissionRegression.trx及FullAdmission.trx。客户端HTTP纯源码7/7、归档实际pointer与跨源HTTP25/25分别在AdmissionClientVerified.log、ArchiveProofVerified.trx。普通Unity/最终Player、历史包真实渲染和主库迁移另由交付验收，不由这些测试替代。
+
+
+## 2026-12-05 模拟战狂热规则23
+
+configuration.frenzy保存完整profile、阈值、万分比及项目计数/数学策略；录制与恢复校验组合内容身份。FrenzySqlTests实际覆盖冻结规则、双方操作等待、服务重启和分页重放。未采集历史不补造，旧数据与部署迁移边界维持既有约定。
+
+实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。

@@ -222,3 +222,10 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 ## 2026-12-04 第三批十人接入（Rules20）
 
 最终Rules20在新33586隔离库定向23/23、全Server1140/1140通过，零跳过；10份Shared、runtimeCatalog和111份测试源前后指纹稳定。成长043只追加本批，公开成长API过滤内部S4；本轮不部署、不切换现用Host。 采用、提交和发布状态及完整证据见[第三批记录](../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。
+
+
+## 2026-12-05 模拟战狂热规则23
+
+模拟战启动时读取并冻结FrenzyCatalog，组合内容哈希含英雄目录和狂热配置；对客户端另发原目录CatalogHash。旧快照恢复使用记录内完整profile及策略身份，不按当前表静默重算。仅模拟战显式启用，竞技场塔保持原模式。新增配置嵌入资源、原回放元数据及客户端hydration须同批重编；不是可直接替换旧二进制的接口。
+
+实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。

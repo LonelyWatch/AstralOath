@@ -255,12 +255,12 @@ namespace AstralOath.Shared.Battle
                 "turn_end_extra_turn" => 1000,
                 _ => 0
             };
-            public int MaximumHealth => Source.Stats.MaxHealth - InjuryAmount;
-            public decimal Attack => Source.Stats.Attack * Math.Max(0m, 1m +
+            public int MaximumHealth => BattleFrenzyMath.MaximumHealth(Source.Stats.MaxHealth, InjuryAmount, Source.Frenzy);
+            public decimal Attack => BattleFrenzyMath.Attack(Source.Stats.Attack * Math.Max(0m, 1m +
                 (Math.Max(Strength(BattleStatusKind.AttackUp), Strength(BattleStatusKind.GreaterAttackUp)) +
                     Strength(BattleStatusKind.Rage) + Strength(BattleStatusKind.Vigor) + Strength(BattleStatusKind.AttackGrowth) + Strength(BattleStatusKind.AttackMomentum) +
                     Strength(BattleStatusKind.CriticalCharge) + Strength(BattleStatusKind.DeathGrowth) +
-                    FixedAttackBonus + (2L * Health >= MaximumHealth ? HighHealthAttack : 0) + LostHealthStats + ArtifactAttack - (decimal)Strength(BattleStatusKind.AttackDown)) / Basis) + Source.OpeningAttackBonus;
+                    FixedAttackBonus + (2L * Health >= MaximumHealth ? HighHealthAttack : 0) + LostHealthStats + ArtifactAttack - (decimal)Strength(BattleStatusKind.AttackDown)) / Basis) + Source.OpeningAttackBonus, Source.Frenzy);
             public int CriticalChance => Source.Stats.CritChanceBp + PassiveCriticalChance + Strength(BattleStatusKind.CriticalChanceUp) + Strength(BattleStatusKind.Perception) +
                 (ArtifactEffect == "critical_chance" ? ArtifactValue :
                     ArtifactEffect == "turn_start_attack_crit_stack" ? ArtifactValue * Counter(ArtifactCounter.Stack) : 0);
@@ -268,7 +268,7 @@ namespace AstralOath.Shared.Battle
                 auraBp + (int)LostHealthStats + Strength(BattleStatusKind.DeathGrowth) + Strength(BattleStatusKind.DefenseGrowth) + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.Vigor) + (2L * Health < MaximumHealth ? LowHealthDefense : 0) +
                 (ArtifactEffect == "high_health_defense" && 2L * Health >= MaximumHealth ? ArtifactValue : 0));
             public int EffectResistance => Source.Stats.EffectResistanceBp + FixedEffectResistance + Strength(BattleStatusKind.Indomitable) + Strength(BattleStatusKind.SpiritBlessing);
-            public int Effectiveness => Source.Stats.EffectivenessBp + Strength(BattleStatusKind.EffectivenessUp);
+            public int Effectiveness => BattleFrenzyMath.Effectiveness(Source.Stats.EffectivenessBp + Strength(BattleStatusKind.EffectivenessUp), Source.Frenzy);
             public int CriticalDamage => Math.Min(35000, Source.Stats.CritDamageBp + Strength(BattleStatusKind.CriticalDamageUp) + Strength(BattleStatusKind.Perception));
             public decimal Speed => Source.Stats.Speed * Math.Max(0m, 1m +
                 (Math.Max(Strength(BattleStatusKind.SpeedUp), Strength(BattleStatusKind.GreaterSpeedUp)) -
@@ -1102,7 +1102,7 @@ namespace AstralOath.Shared.Battle
                     return;
                 }
                 int healing = ScaleHealth(basis, rate, enhancement);
-                target.Health += Math.Min(healing, target.MaximumHealth - target.Health);
+                target.Health += Math.Min(BattleFrenzyMath.Healing(healing, target.Source.Frenzy), target.MaximumHealth - target.Health);
                 Changes.Add(BattleChange.Healing(source.Id, target.Id, healing));
             }
 
@@ -1137,6 +1137,8 @@ namespace AstralOath.Shared.Battle
                     Changes.Add(BattleChange.ApplyStatus(actor.Id, target.Id, added));
                     return;
                 }
+                int requestedStrength = strength;
+                if (kind == BattleStatusKind.Barrier) strength = BattleFrenzyMath.Barrier(strength, target.Source.Frenzy);
                 var previous = target.Status(kind);
                 if (previous != null)
                 {
@@ -1144,7 +1146,8 @@ namespace AstralOath.Shared.Battle
                     strength = Math.Max(strength, previous.Strength);
                 }
                 SetStatus(target, kind, duration, strength, actor.Id);
-                Changes.Add(BattleChange.ApplyStatus(actor.Id, target.Id, kind, duration, strength));
+                Changes.Add(BattleChange.ApplyStatus(actor.Id, target.Id, kind, duration,
+                    kind == BattleStatusKind.Barrier && target.Source.Frenzy != null ? requestedStrength : strength));
             }
 
             public void ChangeCooldown(Unit source, Unit target, string skillId, int delta)

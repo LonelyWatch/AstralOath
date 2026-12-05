@@ -285,7 +285,7 @@ internal sealed partial class ArenaStore
             catalog.RememberBattle(draft.Id, revision, room);
         }
         room = await AdvanceBattleClock(connection, transaction, draft, room, catalog, token);
-        var update = room.Read(after) with { Clock = draft.BattleClock?.View(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) };
+        var update = room.Read(after) with { CatalogHash = catalog.CatalogHash, Clock = draft.BattleClock?.View(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) };
         await RenewLease(connection, transaction, player.Id, token);
         await Commit(transaction, token);
         return update;
@@ -374,7 +374,7 @@ internal sealed partial class ArenaStore
         var metadata=BattleRecordStore.Metadata(draft.Seed,catalog.ContentHash,draft.BattleRulesVersion,
             new RecordSeat(draft.Host.Player.DisplayName,draft.Host.Player.AvatarId),
             new RecordSeat(draft.Guest.Player.DisplayName,draft.Guest.Player.AvatarId),
-            new{host=draft.Host.Formation,guest=draft.Guest.Formation},draft.PresentationArchiveId);
+            new{host=draft.Host.Formation,guest=draft.Guest.Formation},draft.PresentationArchiveId,catalog.FrozenFrenzy.Snapshot);
         await BattleRecordStore.Begin(db,tx,draft.Id,EntryEndpoints.RealmId,"arena",draft.Host.Player.Id,
             draft.Guest.Player.Id,metadata,room.Read(0),ct);
     }

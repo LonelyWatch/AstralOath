@@ -244,6 +244,8 @@ internal sealed record BattlePreviewUpdate(string ContentHash, BattleSnapshot Sn
     IReadOnlyList<BattleFlowEvent> Events)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CatalogHash { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BattleSnapshot? OpeningSnapshot { get; init; }
     public BattleTurnClockView? Clock { get; init; }
 }

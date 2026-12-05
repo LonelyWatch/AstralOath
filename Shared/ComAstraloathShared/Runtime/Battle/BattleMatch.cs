@@ -6,7 +6,7 @@ using System.Linq;
 namespace AstralOath.Shared.Battle
 {
     // The host serializes commands for each match. Consumers observe immutable snapshots.
-    public sealed class BattleMatch
+    public sealed partial class BattleMatch
     {
         private const int Ready = 10000;
         private readonly string id;
@@ -41,6 +41,7 @@ namespace AstralOath.Shared.Battle
             units = formation.Units.Select(unit => new State(unit,
                 this.rules.OpeningReadinessMaxBp == 0 ? 0 : (int)(random.NextUInt64() % (ulong)(this.rules.OpeningReadinessMaxBp + 1)))).ToArray();
             byId = units.ToDictionary(unit => unit.Id, StringComparer.Ordinal);
+            InitializeFrenzy();
             var opening = new List<BattleFlowEvent>();
             Emit(opening, BattleFlowEventKind.BattleStarted);
             foreach (var unit in units)
@@ -239,7 +240,7 @@ namespace AstralOath.Shared.Battle
                     Emit(events, change.Kind, source, target, skillId: change.SkillId);
                     break;
                 case BattleFlowEventKind.Healing:
-                    int healing = Math.Min(change.Amount, unit.MaximumHealth - unit.Health);
+                    int healing = Math.Min(BattleFrenzyMath.Healing(change.Amount, unit.Frenzy), unit.MaximumHealth - unit.Health);
                     unit.Health += healing;
                     var healStatus = PeriodicStatus(unit, change);
                     Emit(events, change.Kind, source, target, healing, statusKind: healStatus?.Kind, status: healStatus,
@@ -259,7 +260,15 @@ namespace AstralOath.Shared.Battle
                     bool stackable = BattleStatusSnapshot.IsStackable(kind);
                     ulong instanceId = change.StatusInstanceId;
                     if (stackable && instanceId == 0) instanceId = eventSequence + 1;
-                    var status = new BattleStatusSnapshot(kind, change.Turns, change.Amount, source, instanceId);
+                    int strength = change.Amount;
+                    int duration = change.Turns;
+                    if (kind == BattleStatusKind.Barrier && unit.Frenzy != null)
+                    {
+                        var previousBarrier = unit.Statuses.FirstOrDefault(item => item.Kind == kind);
+                        strength = Math.Max(previousBarrier?.Strength ?? 0, BattleFrenzyMath.Barrier(strength, unit.Frenzy));
+                        duration = Math.Max(duration, previousBarrier?.RemainingTurns ?? 0);
+                    }
+                    var status = new BattleStatusSnapshot(kind, duration, strength, source, instanceId);
                     int index = stackable ? -1 : unit.Statuses.FindIndex(item => item.Kind == kind);
                     if (index < 0) unit.Statuses.Add(status);
                     else unit.Statuses[index] = status;
@@ -397,6 +406,7 @@ namespace AstralOath.Shared.Battle
             if (unit.Health > 0 && resolver is IBattleLifecycleResolver lifecycle)
                 ApplyLifecycle(lifecycle.TurnEnd(Capture(), unit.Id, ArtifactRandom(2)), events);
             Emit(events, BattleFlowEventKind.TurnEnded, unit.Id);
+            CompleteFrenzyTurn(events);
         }
 
         private void DecreaseStatusDuration(State unit, BattleStatusSnapshot status, List<BattleFlowEvent> events)
@@ -468,7 +478,10 @@ namespace AstralOath.Shared.Battle
                 ApplyStartOfTurnEffects(actor, events);
                 if (actor.Health == 0 || events.Skip(firstPeriodicEvent).Any(item =>
                     item.Kind == BattleFlowEventKind.UnitRevived && item.TargetId == actor.Id))
+                {
+                    CompleteFrenzyTurn(events);
                     continue;
+                }
                 ChangeResource(actor, actor.Id, actor.Resource?.TurnGain ?? 0, events);
                 var control = actor.Statuses.FirstOrDefault(status => BattleSkillResolver.IsImmobilizing(status.Kind));
                 if (control == null) return;
@@ -486,7 +499,7 @@ namespace AstralOath.Shared.Battle
         }
 
         private BattleSnapshot Capture() => new BattleSnapshot(id, version, commandSequence, eventSequence, turn,
-            actor?.Id, outcome, soul[0], soul[1], units.Select(unit => unit.Snapshot()).ToArray(), rules.Mode);
+            actor?.Id, outcome, soul[0], soul[1], units.Select(unit => unit.Snapshot()).ToArray(), frenzy: CaptureFrenzy(), mode: rules.Mode);
 
         private void Emit(List<BattleFlowEvent> events, BattleFlowEventKind kind, string source = null,
             string target = null, int amount = 0, string skillId = null, string presentationId = null,
@@ -544,7 +557,8 @@ namespace AstralOath.Shared.Battle
             public int InjuryAmount { get; set; }
             public bool IsExtinct { get; set; }
             public bool LethalProtectionConsumed { get; set; }
-            public int MaximumHealth => Unit.Stats.MaxHealth - InjuryAmount;
+            public BattleFrenzyStage Frenzy { get; set; }
+            public int MaximumHealth => BattleFrenzyMath.MaximumHealth(Unit.Stats.MaxHealth, InjuryAmount, Frenzy);
             public int OpeningAttackBonus { get; set; }
             public HashSet<string> TriggeredTurnEffects { get; } = new HashSet<string>(StringComparer.Ordinal);
             public BattleResourceDefinition Resource => (Unit.Definition as HeroDefinition)?.Resource;
@@ -565,7 +579,7 @@ namespace AstralOath.Shared.Battle
                 new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(Cooldowns, StringComparer.Ordinal)),
                 Array.AsReadOnly(Statuses.ToArray()), ResourceAmount, InjuryAmount, OpeningAttackBonus,
                 Array.AsReadOnly(TriggeredTurnEffects.ToArray()), ArtifactCounters == null ? null :
-                    new ReadOnlyDictionary<ArtifactCounter, int>(new Dictionary<ArtifactCounter, int>(ArtifactCounters)), IsExtinct, LethalProtectionConsumed)
+                    new ReadOnlyDictionary<ArtifactCounter, int>(new Dictionary<ArtifactCounter, int>(ArtifactCounters)), IsExtinct, LethalProtectionConsumed, Frenzy)
                 { Contribution = Contribution };
         }
     }

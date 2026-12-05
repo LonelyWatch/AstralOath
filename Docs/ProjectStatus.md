@@ -229,3 +229,10 @@ Unity 2022.3.62f3 / URP / UGUI / TMP；Common/AOT 通用设施；普通 C# UIBas
 ## 2026-12-04 第四批十名角色（Rules22）
 
 第四批c3021–c3025、c3031–c3035新增十名后，源码目录110人；截至佛里蒂丝c1112（含）仍待97人，分界后3名继续隐藏。Rules22、046成长迁移、原生模型／技能图／原文及召唤入口完成。真实MySQL1386/1386零跳过、Python113/113，Native分项与未验范围见[第四批记录](Delivery/HeroReleaseBatch4.md)。未打包部署，用户已取消关机。
+
+
+## 2026-12-05 模拟战狂热规则23
+
+源码Rules23在第四批7e497579基础上加入模拟战冻结狂热规则。独立最小服务端树真实MySQL全套1456/1456、零跳过；当前含购买/观战WIP的完整服务端另为1521/1521，两者不混作同一树。测试库已停止回收，现用试玩/玩家库未切换。客户端接口需重编；新UI、截图验收和包仍未完成，未打包、未部署。
+
+实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。

@@ -62,8 +62,10 @@ namespace AstralOath.Shared.Battle
                     if (status.Kind == BattleStatusKind.ContinuousHealing)
                     {
                         if (target.Has(BattleStatusKind.Unhealable)) continue;
-                        int healing = Math.Min(target.MaximumHealth - target.Health, ScaleHealth(target.MaximumHealth, status.Strength));
-                        target.Health += healing;
+                        int healing = ScaleHealth(target.MaximumHealth, status.Strength);
+                        if (target.Source.Frenzy == null) healing = Math.Min(target.MaximumHealth - target.Health, healing);
+                        target.Health += Math.Min(target.MaximumHealth - target.Health,
+                            BattleFrenzyMath.Healing(healing, target.Source.Frenzy));
                         Changes.Add(BattleChange.PeriodicHealing(status, target.Id, healing));
                         continue;
                     }

@@ -115,7 +115,9 @@ namespace AstralOath.Client.BattleScene
             using var hash = SHA256.Create();
             string canonical = asset.text.TrimStart('\ufeff').Replace("\r\n", "\n");
             string localHash = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", "");
-            if (!string.Equals(localHash, battleContentHash, StringComparison.OrdinalIgnoreCase))
+            string expectedCatalogHash = !IsReplay && Mode == OnlineBattleMode.MockArena
+                ? (string)response.Payload["catalogHash"] ?? battleContentHash : battleContentHash;
+            if (!string.Equals(localHash, expectedCatalogHash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Client and server battle data differ.");
             heroes = catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
             if(IsReplay)
@@ -350,7 +352,11 @@ namespace AstralOath.Client.BattleScene
             if (state["units"] is not JArray rows || rows.Count < 2 || rows.Count > 8 ||
                 (Mode == OnlineBattleMode.MockArena && rows.Count != 8))
                 throw new InvalidDataException("Invalid battle formation size.");
-            var units = rows.OfType<JObject>().Select(ReadUnit).ToArray();
+            var frenzyToken = state["frenzy"];
+            if (frenzyToken != null && frenzyToken.Type != JTokenType.Null && frenzyToken.Type != JTokenType.Object)
+                throw new InvalidDataException("Invalid battle frenzy shape.");
+            var frenzy = ReadFrenzy(frenzyToken as JObject);
+            var units = rows.OfType<JObject>().Select(row=>ReadUnit(row,frenzy?.Stage)).ToArray();
             if (units.Length != rows.Count || units.Select(unit => unit.InstanceId).Distinct(StringComparer.Ordinal).Count() != units.Length ||
                 !ValidTeam(BattleSide.Ally) || !ValidTeam(BattleSide.Enemy))
                 throw new InvalidDataException("Battle formation contains duplicate or missing positions.");
@@ -366,7 +372,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("The current battle actor is unavailable.");
             return BattlePresentationWire.Snapshot(battleId, expectedRules,
                 (ulong)state["lastCommandSequence"], (ulong)state["lastEventSequence"], (int)state["turnNumber"], actor, outcome,
-                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units, mode: mode);
+                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units, frenzy: frenzy, mode: mode);
         }
 
         private Update Read(JObject root, bool hasContentHash, ulong cursor)
@@ -401,7 +407,7 @@ namespace AstralOath.Client.BattleScene
             return update;
         }
 
-        private BattleUnitSnapshot ReadUnit(JObject row)
+        private BattleUnitSnapshot ReadUnit(JObject row,BattleFrenzyStage frenzy=null)
         {
             if (!heroes.TryGetValue((string)row["definitionId"], out var hero))
                 throw new InvalidDataException("Battle service selected a hero absent from the client catalog.");
@@ -422,7 +428,16 @@ namespace AstralOath.Client.BattleScene
                 ((JObject)row["cooldowns"]).Properties().ToDictionary(item => item.Name, item => (int)item.Value, StringComparer.Ordinal),
                 ((JArray)row["statuses"]).OfType<JObject>().Select(ReadStatus).ToArray(), (int?)(row["resource"] as JObject)?["amount"] ?? 0,
                 (int)row["injuryAmount"], (int)row["openingAttackBonus"], (bool?)row["isExtinct"] ?? false,
-                (bool?)row["lethalProtectionConsumed"] ?? false, contribution);
+                (bool?)row["lethalProtectionConsumed"] ?? false, contribution, frenzy);
+        }
+
+        private static BattleFrenzySnapshot ReadFrenzy(JObject row)
+        {
+            if(row==null)return null;
+            try{return BattlePresentationWire.Frenzy((string)row["profileId"],(int)row["completedTurns"],Stage(row["stage"] as JObject),Stage(row["nextStage"] as JObject));}
+            catch(Exception error)when(error is ArgumentException||error is InvalidCastException||error is FormatException||error is OverflowException)
+            {throw new InvalidDataException("Invalid battle frenzy snapshot.",error);}
+            static BattleFrenzyStage Stage(JObject value)=>value==null?null:BattlePresentationWire.FrenzyStage((int)value["stage"],(int)value["completedTurnThreshold"],(int)value["attackBonusBp"],(int)value["effectivenessBonusBp"],(int)value["maximumHealthReductionBp"],(int)value["healingReductionBp"],(int)value["barrierReductionBp"]);
         }
 
         private static BattleStatusSnapshot ReadStatus(JObject row) => row == null ? null : BattlePresentationWire.Status(

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "pack15.r4262.ss14.project-v1",
+  "countPolicyId": "completed-actor-opportunity-v1",
+  "mathPolicyId": "final-panel-frenzy-v1",
+  "source": {
+    "packageRevision": "pack-15-r4262",
+    "groupId": "rta_penalty_ss14",
+    "tableSha256": "c2067b2c1a84cf80de6b662a310dbf9698fe9b151d46c1bf4f67ab2a599aa97f",
+    "rowIds": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ]
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "completedTurnThreshold": 9,
+      "attackBonusBp": 0,
+      "effectivenessBonusBp": 0,
+      "maximumHealthReductionBp": 0,
+      "healingReductionBp": 0,
+      "barrierReductionBp": 0
+    },
+    {
+      "stage": 2,
+      "completedTurnThreshold": 18,
+      "attackBonusBp": 0,
+      "effectivenessBonusBp": 0,
+      "maximumHealthReductionBp": 0,
+      "healingReductionBp": 0,
+      "barrierReductionBp": 0
+    },
+    {
+      "stage": 3,
+      "completedTurnThreshold": 26,
+      "attackBonusBp": 1000,
+      "effectivenessBonusBp": 1000,
+      "maximumHealthReductionBp": 500,
+      "healingReductionBp": 1000,
+      "barrierReductionBp": 1000
+    },
+    {
+      "stage": 4,
+      "completedTurnThreshold": 34,
+      "attackBonusBp": 3000,
+      "effectivenessBonusBp": 3000,
+      "maximumHealthReductionBp": 1000,
+      "healingReductionBp": 2000,
+      "barrierReductionBp": 2000
+    },
+    {
+      "stage": 5,
+      "completedTurnThreshold": 40,
+      "attackBonusBp": 5000,
+      "effectivenessBonusBp": 5000,
+      "maximumHealthReductionBp": 1500,
+      "healingReductionBp": 3000,
+      "barrierReductionBp": 4000
+    },
+    {
+      "stage": 6,
+      "completedTurnThreshold": 46,
+      "attackBonusBp": 7500,
+      "effectivenessBonusBp": 7500,
+      "maximumHealthReductionBp": 2000,
+      "healingReductionBp": 5000,
+      "barrierReductionBp": 6000
+    },
+    {
+      "stage": 7,
+      "completedTurnThreshold": 52,
+      "attackBonusBp": 10000,
+      "effectivenessBonusBp": 10000,
+      "maximumHealthReductionBp": 3000,
+      "healingReductionBp": 7000,
+      "barrierReductionBp": 9000
+    }
+  ]
+}

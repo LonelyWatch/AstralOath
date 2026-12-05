@@ -20,7 +20,7 @@ internal sealed class BattleRecordStore(IConfiguration config)
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { IncludeFields = true };
 
     internal static JsonElement Metadata(ulong seed, string contentHash, uint rules, RecordSeat ally, RecordSeat enemy,
-        object formation, string archiveId = "")
+        object formation, string archiveId = "", JsonElement? frenzy = null)
     {
         var (catalog, catalogHash) = ArenaBattleCatalog.ReadEmbeddedCatalog();
         using var artifactStream=typeof(BattleRecordStore).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")
@@ -31,7 +31,7 @@ internal sealed class BattleRecordStore(IConfiguration config)
             seed = seed.ToString(CultureInfo.InvariantCulture), contentHash, rulesVersion = rules, ally, enemy,
             replayVersion = 1,
             configuration = new { catalog, formation, artifacts=artifacts.RootElement,
-                equipmentRulesVersion=EquipmentStatCalculator.RulesVersion },
+                equipmentRulesVersion=EquipmentStatCalculator.RulesVersion, frenzy },
             // Archive identity is supplied by the signed-release deployment, never a guessed current asset version.
             presentation = new { catalogHash, archiveId }
         }, Json);

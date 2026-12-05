@@ -24,7 +24,7 @@ namespace AstralOath.Shared.Battle
     {
         BattleStarted, TurnStarted, Action, Damage, Healing, ReadinessChanged,
         StatusApplied, StatusRemoved, CooldownChanged, SoulChanged, BarrierAbsorbed,
-        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent, HealthBalanced
+        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent, HealthBalanced, FrenzyChanged
     }
     internal enum ArtifactCounter { Stack, Cooldown, DelayedTurn }
 
@@ -71,7 +71,7 @@ namespace AstralOath.Shared.Battle
 
         public BattleFlowRules(int openingReadinessMaxBp = 0, int maxTurns = 200,
             int initialAllySoul = 0, int initialEnemySoul = 0, int maximumSoul = StandardMaximumSoul,
-            BattleMode mode = BattleMode.Pve)
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
         {
             if (openingReadinessMaxBp < 0 || openingReadinessMaxBp >= 10000)
                 throw new ArgumentOutOfRangeException(nameof(openingReadinessMaxBp));
@@ -86,6 +86,7 @@ namespace AstralOath.Shared.Battle
             InitialAllySoul = initialAllySoul;
             InitialEnemySoul = initialEnemySoul;
             MaximumSoul = maximumSoul;
+            Frenzy = frenzy;
         }
 
         public BattleMode Mode { get; }
@@ -94,6 +95,7 @@ namespace AstralOath.Shared.Battle
         public int InitialAllySoul { get; }
         public int InitialEnemySoul { get; }
         public int MaximumSoul { get; }
+        public BattleFrenzyRules Frenzy { get; }
     }
 
     public sealed class BattleStatusSnapshot
@@ -159,11 +161,12 @@ namespace AstralOath.Shared.Battle
         internal BattleUnitSnapshot(BattleUnit unit, int health, int readinessBp,
             IReadOnlyDictionary<string, int> cooldowns, IReadOnlyList<BattleStatusSnapshot> statuses,
             int resourceAmount, int injuryAmount, int openingAttackBonus, IReadOnlyCollection<string> triggeredTurnEffects,
-            IReadOnlyDictionary<ArtifactCounter, int> artifactCounters, bool isExtinct = false, bool lethalProtectionConsumed = false)
+            IReadOnlyDictionary<ArtifactCounter, int> artifactCounters, bool isExtinct = false, bool lethalProtectionConsumed = false,
+            BattleFrenzyStage frenzy = null)
             : this(unit.InstanceId, unit.Definition.Id, unit.Definition.NameKey, unit.Level, unit.Definition.Element,
                 unit.Slot, unit.Form, unit.Stats, health, readinessBp, cooldowns, statuses,
                 (unit.Definition as HeroDefinition)?.Resource, resourceAmount, injuryAmount, openingAttackBonus,
-                unit.Awakenings ?? 0, unit.Definition is HeroDefinition, triggeredTurnEffects, unit.Artifact, unit.ArtifactLevel, artifactCounters, isExtinct, lethalProtectionConsumed)
+                unit.Awakenings ?? 0, unit.Definition is HeroDefinition, triggeredTurnEffects, unit.Artifact, unit.ArtifactLevel, artifactCounters, isExtinct, lethalProtectionConsumed, frenzy)
         { MonsterRank = unit.MonsterRank; }
 
         internal BattleUnitSnapshot(string instanceId, string definitionId, string nameKey, int level, BattleElement element,
@@ -172,7 +175,7 @@ namespace AstralOath.Shared.Battle
             BattleResourceDefinition resourceRules, int resourceAmount, int injuryAmount, int openingAttackBonus,
             int awakenings, bool isHero, IReadOnlyCollection<string> triggeredTurnEffects, ArtifactTemplate artifact = null,
             int artifactLevel = 0, IReadOnlyDictionary<ArtifactCounter, int> artifactCounters = null, bool isExtinct = false,
-            bool lethalProtectionConsumed = false)
+            bool lethalProtectionConsumed = false, BattleFrenzyStage frenzy = null)
         {
             IsExtinct = isExtinct;
             LethalProtectionConsumed = lethalProtectionConsumed;
@@ -186,6 +189,7 @@ namespace AstralOath.Shared.Battle
             Slot = slot;
             Form = form;
             Stats = stats;
+            Frenzy = frenzy;
             CurrentHealth = health;
             InjuryAmount = injuryAmount;
             OpeningAttackBonus = openingAttackBonus;
@@ -210,7 +214,8 @@ namespace AstralOath.Shared.Battle
         public BattleStats Stats { get; }
         public int CurrentHealth { get; }
         public int InjuryAmount { get; }
-        public int MaximumHealth => Stats.MaxHealth - InjuryAmount;
+        public int MaximumHealth => BattleFrenzyMath.MaximumHealth(Stats.MaxHealth, InjuryAmount, Frenzy);
+        internal BattleFrenzyStage Frenzy { get; }
         public int OpeningAttackBonus { get; }
         internal IReadOnlyCollection<string> TriggeredTurnEffects { get; }
         internal bool IsHero { get; }
@@ -237,7 +242,7 @@ namespace AstralOath.Shared.Battle
     {
         internal BattleSnapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int allySoul, int enemySoul,
-            BattleUnitSnapshot[] units, BattleMode mode = BattleMode.Pve)
+            BattleUnitSnapshot[] units, BattleFrenzySnapshot frenzy = null, BattleMode mode = BattleMode.Pve)
         {
             Mode = mode;
             BattleId = battleId;
@@ -250,6 +255,7 @@ namespace AstralOath.Shared.Battle
             AllySoul = allySoul;
             EnemySoul = enemySoul;
             Units = Array.AsReadOnly(units);
+            Frenzy = frenzy;
         }
         public string BattleId { get; }
         public uint RulesVersion { get; }
@@ -262,6 +268,7 @@ namespace AstralOath.Shared.Battle
         public int AllySoul { get; }
         public int EnemySoul { get; }
         public IReadOnlyList<BattleUnitSnapshot> Units { get; }
+        public BattleFrenzySnapshot Frenzy { get; }
         public BattleUnitSnapshot GetUnit(string instanceId) => Units.FirstOrDefault(unit => unit.InstanceId == instanceId);
         public int GetSoul(BattleSide side) => side == BattleSide.Ally ? AllySoul : EnemySoul;
     }
@@ -473,17 +480,28 @@ namespace AstralOath.Shared.Battle
             BattleElement element, BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readiness,
             Dictionary<string, int> cooldowns, BattleStatusSnapshot[] statuses,
             int resourceAmount, int injury, int openingAttackBonus, bool isExtinct, bool lethalProtectionConsumed,
-            BattleContribution contribution = default) =>
+            BattleContribution contribution = default, BattleFrenzyStage frenzy = null) =>
             new BattleUnitSnapshot(instanceId, hero.id, hero.nameKey, level, element, slot, form, stats, health,
                 readiness, new ReadOnlyDictionary<string, int>(cooldowns), Array.AsReadOnly(statuses),
                 hero.GetResourceDefinition(), resourceAmount, injury, openingAttackBonus, hero.awakenings, true,
-                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed) { Contribution = contribution };
+                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed, frenzy: frenzy) { Contribution = contribution };
 
         public static BattleSnapshot Snapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units,
-            BattleMode mode = BattleMode.Pve) =>
+            BattleFrenzySnapshot frenzy = null, BattleMode mode = BattleMode.Pve) =>
             new BattleSnapshot(battleId, rulesVersion, commandSequence, eventSequence, turn, currentActorId, outcome,
-                localSoul, opponentSoul, units.ToArray(), mode: mode);
+                localSoul, opponentSoul, units.ToArray(), frenzy: frenzy, mode: mode);
+
+        public static BattleFrenzyStage FrenzyStage(int stage,int completedTurnThreshold,int attackBonusBp,
+            int effectivenessBonusBp,int maximumHealthReductionBp,int healingReductionBp,int barrierReductionBp)
+        {
+            if(stage!=0)return new BattleFrenzyStage(stage,completedTurnThreshold,attackBonusBp,effectivenessBonusBp,maximumHealthReductionBp,healingReductionBp,barrierReductionBp);
+            if(completedTurnThreshold!=0||attackBonusBp!=0||effectivenessBonusBp!=0||maximumHealthReductionBp!=0||healingReductionBp!=0||barrierReductionBp!=0)throw new ArgumentException("Inactive frenzy has no modifiers.");
+            return BattleFrenzyStage.Inactive;
+        }
+
+        public static BattleFrenzySnapshot Frenzy(string profileId,int completedTurns,BattleFrenzyStage stage,BattleFrenzyStage next) =>
+            new BattleFrenzySnapshot(profileId,completedTurns,stage,next);
 
         public static BattleStatusSnapshot Status(BattleStatusKind kind, int turns, int strength, string sourceId, ulong instanceId) =>
             new BattleStatusSnapshot(kind, turns, strength, sourceId, instanceId);

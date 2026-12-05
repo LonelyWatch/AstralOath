@@ -139,29 +139,31 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 22;
+        public const uint RulesVersion = 23;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 
         public static BattleMatch Create(string battleId, ulong seed, BattleCatalogData data, bool duel = false,
-            IReadOnlyList<string> allyHeroIds = null, BattleMode mode = BattleMode.Pve) => Create(battleId, seed, data, allyHeroIds, null, duel, mode);
+            IReadOnlyList<string> allyHeroIds = null, BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve) =>
+            Create(battleId, seed, data, allyHeroIds, null, duel, frenzy: frenzy, mode: mode);
 
         public static BattleMatch Create(string battleId, ulong seed, BattleCatalogData data,
-            IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel = false, BattleMode mode = BattleMode.Pve) =>
-            CreateMatch(battleId, seed, data, allyHeroIds, enemyHeroIds, duel, null, mode: mode);
+            IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel = false,
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve) =>
+            CreateMatch(battleId, seed, data, allyHeroIds, enemyHeroIds, duel, null, frenzy: frenzy, mode: mode);
 
         public static BattleMatch CreateOwned(string battleId, ulong seed, BattleCatalogData data,
-            IReadOnlyList<BattleOwnedHero> allyHeroes, BattleMode mode = BattleMode.Pve)
+            IReadOnlyList<BattleOwnedHero> allyHeroes, BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
         {
             if (allyHeroes == null || allyHeroes.Count < 1 || allyHeroes.Count > BattleSlot.PositionsPerSide ||
                 allyHeroes.Any(hero => hero == null))
                 throw new ArgumentException("Select one to four owned heroes.", nameof(allyHeroes));
-            return CreateMatch(battleId, seed, data, allyHeroes.Select(hero => hero.HeroId).ToArray(), null, false, allyHeroes, mode: mode);
+            return CreateMatch(battleId, seed, data, allyHeroes.Select(hero => hero.HeroId).ToArray(), null, false, allyHeroes, frenzy: frenzy, mode: mode);
         }
 
         public static BattleMatch CreateOwnedDuel(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleOwnedHero> defenders, IReadOnlyList<int> allySlots = null,
-            BattleMode mode = BattleMode.Pve)
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
         {
             if (allies == null || defenders == null || allies.Count < 1 || allies.Count > 4 ||
                 defenders.Count < 1 || defenders.Count > 4 || allies.Any(hero => hero == null) || defenders.Any(hero => hero == null))
@@ -169,13 +171,13 @@ namespace AstralOath.Shared.Battle
             if (allySlots != null && (allySlots.Count != allies.Count || allySlots.Any(i => i < 1 || i > 4) ||
                 allySlots.Distinct().Count() != allies.Count)) throw new ArgumentException("Invalid ally formation positions.");
             return CreateMatch(battleId, seed, data, allies.Select(hero => hero.HeroId).ToArray(),
-                defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders, allySlots, mode);
+                defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders, allySlots, frenzy: frenzy, mode: mode);
         }
 
         private static BattleMatch CreateMatch(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel,
             IReadOnlyList<BattleOwnedHero> owned, IReadOnlyList<BattleOwnedHero> defenders = null, IReadOnlyList<int> allySlots = null,
-            BattleMode mode = BattleMode.Pve)
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (data.schemaVersion != 2) throw new ArgumentException("Unsupported battle catalog schema.", nameof(data));
@@ -209,7 +211,7 @@ namespace AstralOath.Shared.Battle
             }
 
             // The local exercise starts with souls to make all three heroes' Soul Burns testable.
-            var rules = new BattleFlowRules(openingReadinessMaxBp: 500, initialAllySoul: duel || owned != null ? 0 : 20, mode: mode);
+            var rules = new BattleFlowRules(openingReadinessMaxBp: 500, initialAllySoul: duel || owned != null ? 0 : 20, frenzy: frenzy, mode: mode);
             return new BattleMatch(battleId, RulesVersion, seed, new BattleFormation(roster), programs, rules);
 
             void ValidateRoster(IReadOnlyList<string> selection, string parameter)

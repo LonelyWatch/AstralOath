@@ -15,6 +15,8 @@ internal sealed class ArenaBattleCatalog : IDisposable
     private readonly BattleAiPolicy ai;
     private readonly MemoryCache battleReads = new(new MemoryCacheOptions { SizeLimit = 32 });
     public string ContentHash { get; }
+    public string CatalogHash { get; }
+    internal FrenzyCatalog FrozenFrenzy { get; }
     public int TurnSeconds { get; }
     public int PresentationWaitSeconds { get; }
     public string PresentationArchiveId { get; }
@@ -29,7 +31,11 @@ internal sealed class ArenaBattleCatalog : IDisposable
             throw new InvalidOperationException("Battle replay presentation archive must be the signed build's 32 lowercase hex identity.");
         if (TurnSeconds is < 5 or > 120 || PresentationWaitSeconds is < 5 or > 120)
             throw new InvalidOperationException("Arena battle clock durations must be between 5 and 120 seconds.");
-        (catalog, ContentHash) = ReadEmbeddedCatalog();
+        string catalogHash;
+        (catalog, catalogHash) = ReadEmbeddedCatalog();
+        CatalogHash = catalogHash;
+        FrozenFrenzy = FrenzyCatalog.ReadEmbedded();
+        ContentHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(catalogHash + "\n" + FrozenFrenzy.Hash)));
         heroes = new HashSet<string>(catalog.heroes.Select(row => row.id), StringComparer.Ordinal);
         EligibleHeroIds = heroes.Where(HeroLaunchPolicy.Current.Allows).Order(StringComparer.Ordinal).ToArray();
 
@@ -71,7 +77,7 @@ internal sealed class ArenaBattleCatalog : IDisposable
 
     public BattlePreviewRoom Start(string id, ulong seed, string[] hostFormation, string[] guestFormation)
     {
-        var match = BattlePreviewFactory.Create(id, seed, catalog, hostFormation, guestFormation, duel: true, mode: BattleMode.Pvp);
+        var match = BattlePreviewFactory.Create(id, seed, catalog, hostFormation, guestFormation, duel: true, frenzy: FrozenFrenzy.Rules, mode: BattleMode.Pvp);
         return new BattlePreviewRoom(match, "", "", DateTimeOffset.MaxValue, ContentHash, ai);
     }
 }

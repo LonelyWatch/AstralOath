@@ -1261,3 +1261,10 @@ MailWindow86个原Rect仅四类布局向量变动，增加三个既有节点的M
 ## 2026-12-04 第四批十名角色（Rules22）
 
 接入黛莉亚等十名普通形态英雄；完整攻击后叠层、PvP伤口模式／快照、原生固定属性与独立夹攻概率均有实目录回归。增量修复CharacterLab历史1410及本批272地址登记，旧字段／旧贴图设置保持，本批37张新PNG按标准导入；20人GPU身体采样校验修复HUD遮挡夹具。第四批c3021–c3025、c3031–c3035新增十名后，源码目录110人；截至佛里蒂丝c1112（含）仍待97人，分界后3名继续隐藏。Rules22、046成长迁移、原生模型／技能图／原文及召唤入口完成。真实MySQL1386/1386零跳过、Python113/113，Native分项与未验范围见[第四批记录](../Delivery/HeroReleaseBatch4.md)。未打包部署，用户已取消关机。
+
+
+## 2026-12-05 模拟战狂热规则23
+
+加入模拟战不可变狂热profile、行动机会计数、五项属性修正、冻结哈希及回放恢复；客户端原MockArena读取原目录哈希和阶段快照。保留第四批Mode/PvP伤口逻辑，RulesVersion升23。六组新规则/冻结/SQL/Wire测试随源提交；独立HEAD加最小差异的服务端真实1456/1456，零跳过。Shared/Host/Client须同批重编，不将该规则提交称为新UI或分发完成。
+
+实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。
