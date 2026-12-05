@@ -1,5 +1,10 @@
 # 变更与交接日志
 
+## 2026-12-06 修复Unity连接旧服务
+
+EditorPlayStartup默认API由已离线7852改为当前7853，并尊重显式ASTRAL_FOUNDATION_URL。Play租约记录实际赋值，停止/重载只恢复自有值；保留旧在途会话恢复、后续owner保护和batch隔离。12项Unity回归先6失败/6通过，修后12/12（含生产版本查询与Protobuf实网回声）；主工程普通Play已进入主页/竞技场。仅Editor修改，未重打包或切换服务。用户同时取消跨会话协作，本轮不再对另一聊天发送消息或交接。[验收](../Delivery/EditorServerFix.md)
+
+
 ## 2026-12-05 最小客户端与资源62交付
 
 新App0.2.0最小母包已完成Native构建，baseline a7c5a0ecc8ea45abb63d62d37cf9815e，最终资源62已签名及逐文件验证。冷启动首次下载/登录/召唤、五尺寸和退出重开均实际通过，healthy62；压缩包CRC和重新解压SHA通过。入口.artifacts/windows-r62/StartR62.cmd；ZIP约67.7MiB，客户端约172.6MiB，首次资源约5.67GiB。旧R59不兼容本轮AOT/Common变化，需更换母包。

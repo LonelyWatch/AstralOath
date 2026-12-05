@@ -1,10 +1,15 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using System;
+using System.Collections;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Bootstrap;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
 {
@@ -41,17 +46,80 @@ namespace AstralOath.Client.Tests
             EditorSceneManager.playModeStartScene = oldStartScene;
         }
 
-        [Test]
-        public void OrdinaryPlayUsesTheHomeSceneAndCurrentGameServiceWithoutTestBypasses()
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("  ")]
+        public void OrdinaryPlayUsesTheHomeSceneAndCurrentGameServiceWithoutTestBypasses(string endpoint)
         {
             ArrangePreviousSettings();
+            Environment.SetEnvironmentVariable(Endpoint, endpoint);
             Prepare(false);
 
             Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene)), Is.EqualTo(Home));
-            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7852"));
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7853"));
             Assert.That(Environment.GetEnvironmentVariable(Skip), Is.Null);
             Assert.That(Environment.GetEnvironmentVariable(Account), Is.Null,
                 "Ordinary Play retains the development login flow rather than requiring an account test flag.");
+        }
+
+        [TestCase("http://127.0.0.1:7860")]
+        [TestCase("https://game.example.test")]
+        public void ExplicitServerAddressSurvivesPlayPreparationAndRestoration(string endpoint)
+        {
+            ArrangePreviousSettings();
+            Environment.SetEnvironmentVariable(Endpoint, endpoint);
+            Prepare(false);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo(endpoint));
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo(endpoint));
+        }
+
+        [Test]
+        public void DefaultServerAddressIsReleasedAfterTheSerializedPlayLeaseEnds()
+        {
+            ArrangePreviousSettings();
+            Environment.SetEnvironmentVariable(Endpoint, null);
+            Prepare(false);
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.Null);
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.Null);
+        }
+
+        [Test]
+        public void InFlightPlayLeaseFromBeforeTheFixStillRestoresItsOriginalEndpoint()
+        {
+            ArrangePreviousSettings();
+            SessionState.SetString("AstralOath.EditorPlayStartup.Session",
+                "{\"Endpoint\":\"http://127.0.0.4:7728\",\"HadEndpoint\":true}");
+            Environment.SetEnvironmentVariable(Endpoint, "http://127.0.0.1:7852");
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.4:7728"));
+        }
+
+        [UnityTest]
+        public IEnumerator PreparedEditorEndpointReachesTheLiveVersionAndProtobufServices()
+        {
+            if (Environment.GetEnvironmentVariable("ASTRAL_EDITOR_SERVER_QA") != "1")
+                Assert.Ignore("Explicit local-service verification; ordinary unit runs do not require a server.");
+            Environment.SetEnvironmentVariable(Endpoint, null);
+            Prepare(false);
+            string endpoint = Environment.GetEnvironmentVariable(Endpoint);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            var type = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryWebClient");
+            var client = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new object[] { new Uri(endpoint) }, null);
+            var policy = (Task)type.GetMethod("ReadGuestPolicyAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(client, new object[] { timeout.Token });
+            while (!policy.IsCompleted) yield return null;
+            Assert.That(policy.IsFaulted || policy.IsCanceled, Is.False, "Actual production version request must complete.");
+            var value = policy.GetType().GetProperty("Result").GetValue(policy);
+            Assert.That(value, Is.Not.Null, "An unreachable endpoint returns no policy; that is not an online connection.");
+            Assert.That(value.GetType().GetField("realmId").GetValue(value), Is.EqualTo("undying-memory"));
+            var echo = new ProtobufEchoService(endpoint).EchoAsync("editor-connectivity", timeout.Token);
+            while (!echo.IsCompleted) yield return null;
+            Assert.That(echo.IsFaulted || echo.IsCanceled, Is.False, "Production UnityWebRequest must reach the same server.");
+            Assert.That(echo.Result.Message, Is.EqualTo("editor-connectivity"));
         }
 
         [Test]

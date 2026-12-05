@@ -14,8 +14,9 @@ namespace AstralOath.Editor
         private const string EndpointVariable = "ASTRAL_FOUNDATION_URL";
         private const string SkipEntryVariable = "ASTRAL_TEST_SKIP_ENTRY";
         private const string AccountEntryVariable = "ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY";
-        // The currently running local trial service. This does not change any player endpoint.
-        private const string LocalEndpoint = "http://127.0.0.1:7852";
+        // Default Editor service; an explicitly configured endpoint retains priority.
+        private const string LocalEndpoint = "http://127.0.0.1:7853";
+        private const string PreviousLocalEndpoint = "http://127.0.0.1:7852";
 
         static EditorPlayStartup()
         {
@@ -51,11 +52,12 @@ namespace AstralOath.Editor
             session.HadEndpoint = session.Endpoint != null;
             session.HadSkipEntry = session.SkipEntry != null;
             session.HadAccountEntry = session.AccountEntry != null;
+            session.AssignedEndpoint = string.IsNullOrWhiteSpace(session.Endpoint) ? LocalEndpoint : session.Endpoint;
 
             // SessionState survives the domain reload between ExitingEditMode and game startup.
             SessionState.SetString(SessionKey, JsonUtility.ToJson(session));
             EditorSceneManager.playModeStartScene = home;
-            Environment.SetEnvironmentVariable(EndpointVariable, LocalEndpoint);
+            Environment.SetEnvironmentVariable(EndpointVariable, session.AssignedEndpoint);
             Environment.SetEnvironmentVariable(SkipEntryVariable, null);
             Environment.SetEnvironmentVariable(AccountEntryVariable, null);
         }
@@ -71,7 +73,9 @@ namespace AstralOath.Editor
             if (AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) == ArenaUiBuilder.StartupScene)
                 EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(session.StartScenePath)
                     ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(session.StartScenePath);
-            RestoreVariable(EndpointVariable, LocalEndpoint, session.HadEndpoint, session.Endpoint);
+            // A script reload can carry a live Play lease created before AssignedEndpoint existed.
+            RestoreVariable(EndpointVariable, session.AssignedEndpoint ?? PreviousLocalEndpoint,
+                session.HadEndpoint, session.Endpoint);
             RestoreVariable(SkipEntryVariable, null, session.HadSkipEntry, session.SkipEntry);
             RestoreVariable(AccountEntryVariable, null, session.HadAccountEntry, session.AccountEntry);
         }
@@ -93,6 +97,7 @@ namespace AstralOath.Editor
         {
             public string StartScenePath;
             public string Endpoint;
+            public string AssignedEndpoint;
             public string SkipEntry;
             public string AccountEntry;
             public bool HadEndpoint;

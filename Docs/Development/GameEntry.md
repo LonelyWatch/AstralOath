@@ -1,5 +1,12 @@
 # 游戏入口、账号与更新
 
+## 2026-12-06 Unity编辑器连接地址
+
+当前本机游戏API为7853，普通Play不再强制旧7852；显式进程环境`ASTRAL_FOUNDATION_URL`优先，未配置或空白时才用`http://127.0.0.1:7853`。编辑器启动适配器保持GameHome/原开发登录流程，停止Play后恢复原场景和自有环境设置，batch入口保持显式测试配置。
+
+健康检查用`/health/live`与`/health/ready`，版本检查为`/api/entry/version`；裸`/health`不是本服务端点。5393是签名内容Feed，不能填作游戏API。Root已在当前主工程实际普通Play、点击登录/轻触并加载主页及竞技场关卡数据；这是Editor开发访客/内置资源路径，不替代邮箱密码登录、签名下载或Player验收。[具体红绿与边界](../Delivery/EditorServerFix.md)
+
+
 游戏首场景是 `Assets/Game/Modules/Home/Scenes/GameHome.unity`，可从 **Tools → 游戏主页 → 打开启动场景** 打开。
 
 - 测试期使用 Unity 编辑器或 Development Player。点标题页的「登录」，完成资源检查后直接进入游戏主页。服务端版本接口可用时仍检查最低客户端版本。旧服务没有该接口，或测试服务无法连接时，可继续准备资源并进入主页。联机竞技场需要可连接且允许访客的服务端。

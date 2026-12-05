@@ -1,5 +1,14 @@
 # Bootstrap
 
+## 2026-12-06 编辑器服务器连接
+
+普通Editor Play由EditorPlayStartup临时选定GameHome。默认游戏API现为`http://127.0.0.1:7853`，与当前R62独立服务一致；显式`ASTRAL_FOUNDATION_URL`优先，空值采用该默认值。7852旧服务当前未监听，不能继续固定它。内容Feed5393与游戏API7853用途不同。
+
+Play的SessionState保存实际AssignedEndpoint，停止/重载时仅归还自己仍拥有的环境值和起始场景；已有旧在途会话按原7852租约恢复。batch测试不改场景或环境。此改动仅Editor，不修改Player、数据库、服务、场景/预制或已签名R62包。
+
+真实红绿12项、主工程普通Play→登录→轻触→主页→竞技场及具体源码位置见[连接验收](../../../Docs/Delivery/EditorServerFix.md)。
+
+
 标题「轻触画面开始」只改提示本身，保留当前主题配置与轻触/取消准入。原`pre/ui/title.csb`为EpicSeven/Regular白字、RGB13/90/117的1px outline及独立`renew_pregrow_2.png`宽椭圆，非文字强Underlay。原daum.ttf与现EpicSeven.ttf逐字节相同；Root真实RED后的ForceMeshUpdate日志证实六字均走EpicSeven及原glyphIndex，未落入Noto Sans SC Thin fallback。因此局部取消合成Bold及蓝Underlay，不改两份已有脏font.asset或全局字体。
 
 新`Resources/Entry/StartGlow.png`原样取启动包同PNG（SHA`0c761cac024713b11659985199f99daca0937a047abfe6e3ea6364bec6ab72c9`）；`StartGlowInk.mat`复用已有SourceOverlay的gamma/premultiplied过滤，`StartPromptInk.mat`保留AOT所需OUTLINE_ON变体。运行时只把字缘属性复制到实际字体材质的局部clone，不替换其atlas/metrics，也不改原字体材质。源1px使用现有源文字SDF映射.18并等量FaceDilate保持白面；这个归一化宽度不是已测得的原runtime uniform，仍待实际像素复核。
