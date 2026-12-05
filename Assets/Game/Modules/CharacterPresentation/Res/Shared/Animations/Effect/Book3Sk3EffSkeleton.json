@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/book3_sk3eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/book3_sk3eff.atlas",
+  "pages": [
+    {
+      "name": "book3_skill_0304.sct",
+      "address": "characterlab/source/effect/book3_skill_0304.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

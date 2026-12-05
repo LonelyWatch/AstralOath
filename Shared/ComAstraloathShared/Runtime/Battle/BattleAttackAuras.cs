@@ -13,16 +13,18 @@ namespace AstralOath.Shared.Battle
             private sealed class AttackAuras
             {
                 private readonly Dictionary<string, (int Normal, int Critical, int Defense)> rows;
+                private readonly Dictionary<string, int> healingReduction;
 
-                public AttackAuras(Execution execution, bool allTargets)
+                public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets)
                 {
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
+                    healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
                     foreach (var unit in execution.units)
                     {
                         int defense = execution.units.Any(ally => ally.Alive && ally.Side == unit.Side &&
                             ally.ArtifactEffect == "aurius") ? 1000 : 0;
-                        rows.Add(unit.Id, (execution.DamageReduction(unit, allTargets, BattleHitKind.Normal),
-                            execution.DamageReduction(unit, allTargets, BattleHitKind.Critical), defense));
+                        rows.Add(unit.Id, (execution.DamageReduction(unit, allTargets, BattleHitKind.Normal, allEnemyTargets),
+                            execution.DamageReduction(unit, allTargets, BattleHitKind.Critical, allEnemyTargets), defense));
                     }
                 }
 
@@ -30,6 +32,8 @@ namespace AstralOath.Shared.Battle
                     hit == BattleHitKind.Critical ? rows[target.Id].Critical : rows[target.Id].Normal;
 
                 public int Defense(Unit target) => rows[target.Id].Defense;
+
+                public int HealingReduction(Unit target) => healingReduction[target.Id];
             }
 
             private decimal EffectiveDefense(Unit target, AttackAuras auras) =>

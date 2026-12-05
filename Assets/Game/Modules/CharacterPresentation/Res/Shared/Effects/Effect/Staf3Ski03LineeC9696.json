@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff3_skill_03lineeff",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "addturn_pati2",
+      "scale": "0.7",
+      "format": "particle",
+      "timeScale": 3.0
+    }
+  ]
+}

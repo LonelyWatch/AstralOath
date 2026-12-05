@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/magician_skill_02_light.scsp/json",
+  "atlasAddress": "characterlab/source/effect/magician_skill_02_light.atlas",
+  "pages": [
+    {
+      "name": "magician_skill_02_light.sct",
+      "address": "characterlab/source/effect/magician_skill_02_light.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

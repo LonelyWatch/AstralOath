@@ -1351,6 +1351,86 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3041.asset
+        CollectorGUID: f26729d883bb206479c872285dfa3417
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3042.asset
+        CollectorGUID: 854912412368c1d4eb0dfb5934e6069b
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3043.asset
+        CollectorGUID: b72bf8ca032bac643aa79e392e067ef3
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3044.asset
+        CollectorGUID: 2b4d7f5ce24ff9744903f3a7daca7582
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3045.asset
+        CollectorGUID: 4c2b8c5a508b9914ea6f1b76058a1ceb
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3051.asset
+        CollectorGUID: c8fa152b82a15a845ba35ed06a7ac6e6
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3052.asset
+        CollectorGUID: 73c60cd0a4594c44587767656cc58038
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3053.asset
+        CollectorGUID: 7b1adbe3a8ca9d848b7a583565172695
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3054.asset
+        CollectorGUID: f5768c394c97d6d4f94f293d42595da9
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3055.asset
+        CollectorGUID: 4aa07f390bb82e14fa2ddf885d894af9
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
   - PackageName: CharacterLab
     PackageDesc: 
     EnableAddressable: 1
@@ -73807,6 +73887,1950 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/TwohandedAddsk1.png
         CollectorGUID: fa9d0f89e097608458b2bdbf28f65ae9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Effect/Book3Sk4EffSkeleton.json
+        CollectorGUID: 0749fcb7ba92c144484a86fcf00715bc
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Effect/Book3Sk4EffSpine.json
+        CollectorGUID: e89436e62eec4714d96a9e9804901b46
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Model/MagicbooFiSkeletF431.json
+        CollectorGUID: 1cb31d900ca19014eb86b5657c780835
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Model/MagicbookFireSpine.json
+        CollectorGUID: 36cec551fd57f774e825971a1b12ba56
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Portrait/C3041Skeleton.json
+        CollectorGUID: 1716a5d990dfb3c4fb6137c007f4ccb1
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Portrait/C3041Spine.json
+        CollectorGUID: 555e0a61abb6d15409508c9b3f05e396
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Effect/Book3Sk4EffAtlas.txt
+        CollectorGUID: 8f9da565663cd574d8553019447f40a9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Model/MagicbookFireAtlas.txt
+        CollectorGUID: 29774a04223e32f44bf4a6a1c3c8b915
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Portrait/C3041Atlas.txt
+        CollectorGUID: 962dcb5986c53204c886230e30d579b5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Model/MagicbooFiTimeli3F97.json
+        CollectorGUID: 8db1fa660f3399f46b514132c8be9611
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Stagept/CMagicboFiSk01Gr2F27.json
+        CollectorGUID: fca9d48cd6c7aae42b0d87fcd1c155af
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Stagept/CMagicboFiSk02Gr54C6.json
+        CollectorGUID: bbe9aaef371f81a4eadaabe1fc0c454c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Effects/Effect/MagicbookSkill04Cfx.json
+        CollectorGUID: c9ce396d9d4a7d8439b79c975d50f459
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures/Model/MagicbookFire.png
+        CollectorGUID: bf28e49aaad38bb49bb2e0114ccdb808
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures/Portrait/C3041.png
+        CollectorGUID: 9c07aef7f8f46bf44a38bd0af1bbde09
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Model/MagicbookIceSkeleton.json
+        CollectorGUID: ef28c9f23284b7d488fb6c5c949d1355
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Model/MagicbookIceSpine.json
+        CollectorGUID: f4e2832d3bb5f234c8e63d58ed15ae7a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Portrait/C3042Skeleton.json
+        CollectorGUID: 69ed58cb44ce9334ba80251543fcd88e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Portrait/C3042Spine.json
+        CollectorGUID: d66fe26a24be56548ab3130b96d393c5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas/Model/MagicbookIceAtlas.txt
+        CollectorGUID: 0325771b420ec5c4d98e1d2c1684866a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas/Portrait/C3042Atlas.txt
+        CollectorGUID: a6961a697c495744296f5ac988657887
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Model/MagicbookIceTimeline.json
+        CollectorGUID: 1027acc57fa3bb8488d51e698726f17b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept/CMagicboISki01Gr609D.json
+        CollectorGUID: 946c11ff86ebd8c4abf7e33be6efc475
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept/CMagicboISki02Gr3D1F.json
+        CollectorGUID: 3ed6fd784ecd9954c99175395a1d50b4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept/CMagicboISki03Gr1F6F.json
+        CollectorGUID: 098a80107d897f14f9b017517ffcc83e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures/Model/MagicbookIce.png
+        CollectorGUID: 5084d6de5ca519346ab4f60a6255d58a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures/Portrait/C3042.png
+        CollectorGUID: b2371e83ea5779742b559d8b6b4e9793
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Camera/Book3Sk2CmSkeleton.json
+        CollectorGUID: 202341f48f2c6f6409d733e86dc9e5f3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Camera/Book3Sk2CmSpine.json
+        CollectorGUID: 17da1b261fcc6cb41b1a702a68680102
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Model/MagicbooWiSkelet31B9.json
+        CollectorGUID: 10ee747e55f43c34bad593118c1202b2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Model/MagicbookWindSpine.json
+        CollectorGUID: 7424721186f24634eab0fb4e7d78cbf0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Portrait/C3043Skeleton.json
+        CollectorGUID: d0fdbd79cb88e594e88178c4fbca1be3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Portrait/C3043Spine.json
+        CollectorGUID: c3d0e80e68e2a1947a5bb4c9e8ded852
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas/Model/MagicbookWindAtlas.txt
+        CollectorGUID: c69c9d1f2cdfa654ebd08167510fec30
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas/Portrait/C3043Atlas.txt
+        CollectorGUID: 8f0da975e937e2b4fb79cc1f012b44ac
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Model/MagicbooWiTimeli4E48.json
+        CollectorGUID: 74f96daeec58f504e8fed0fccaf585b3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Stagept/CMagicboWiSk01Gr62DC.json
+        CollectorGUID: 7e69af9bbaba7f844bf12570403e9905
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Stagept/CMagicboWiSk03Gr5033.json
+        CollectorGUID: 77b0742ad65e69348ab7d3a9b4f356c8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures/Model/MagicbookWind.png
+        CollectorGUID: 789483df89f652b4ba0e074af98b9bc5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures/Portrait/C3043.png
+        CollectorGUID: 883ce1b97b1a86b45917e50d43dd09de
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Model/MagicboLigSkelet6E40.json
+        CollectorGUID: cbd6cff5ed4b70a41997cf8895df5b47
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Model/MagicbookLightSpine.json
+        CollectorGUID: 6657eea82a7200b4abab9ab0dcfc2fc2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Portrait/C3044Skeleton.json
+        CollectorGUID: e8a8c8fb213359f47a7d683e1913f30b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Portrait/C3044Spine.json
+        CollectorGUID: 36de8557c46a18548826f77d4fc56009
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas/Model/MagicbookLightAtlas.txt
+        CollectorGUID: 6770c20350f5b1747b14158548ab0268
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas/Portrait/C3044Atlas.txt
+        CollectorGUID: 7058efc3e83293e45b3f38f9e58cfc75
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Model/MagicboLigTimeliDE39.json
+        CollectorGUID: b0c43b675e56d194f82c5755e8a45eb8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept/CMagicboLiSk01GrA71E.json
+        CollectorGUID: 36dc892435414974fbab43bd122a1244
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept/CMagicboLiSk02Gr5E41.json
+        CollectorGUID: c1369336a8351624cb9060b426db9f79
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept/CMagicboLiSk03Gr7670.json
+        CollectorGUID: a771183caca8e6040a4908af540c5da4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures/Model/MagicbookLight.png
+        CollectorGUID: 24118a301567fc743b666d4d393d568f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures/Portrait/C3044.png
+        CollectorGUID: da9b474d989588148976b3ec83c219b2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Effect/Bo3S6ETargSkelet31B7.json
+        CollectorGUID: ebe3776edcfbb7b4593555ec1eab8030
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Effect/Boo3S6EfTargeSpi7FAC.json
+        CollectorGUID: 1844ff2d95bebb640a548bb1cc1a2414
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Model/MagicbooDaSkeletB0C7.json
+        CollectorGUID: cae68df5c5140d64987c5531b24b63e8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Model/MagicbookDarkSpine.json
+        CollectorGUID: 94f5337417907fd42a83df399fa3b8c2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Portrait/C3045Skeleton.json
+        CollectorGUID: 3b2531b31580ddb499b425e8c10ff692
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Portrait/C3045Spine.json
+        CollectorGUID: d2cc92b7a346c6c41baa6feb8307b236
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Effect/Boo3S6EfTargeAtl8335.txt
+        CollectorGUID: 6bb588d05c576a6469a4cf2c4f1817ed
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Model/MagicbookDarkAtlas.txt
+        CollectorGUID: 0c16a071573f0c54c82bffa01df3b718
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Portrait/C3045Atlas.txt
+        CollectorGUID: fbb0ef1293e0237429074b1ac32a3953
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Model/MagicbooDaTimeliBB82.json
+        CollectorGUID: e8f333bc586cef646a54e195e1e6c843
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Stagept/CMagicboDaSk01GrB89B.json
+        CollectorGUID: 9d705ea1d7f0b174bacbd9e7d21e2d79
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Stagept/CMagicboDaSk03GrFC50.json
+        CollectorGUID: cf5754ade4a4372408448b960d523d98
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Effects/Effect/MagicboSki06TarC1477.json
+        CollectorGUID: 0cc482d574fa2054aa2522f46f8704f7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures/Model/MagicbookDark.png
+        CollectorGUID: 5a59484b1a298af42b94ecf38423a523
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures/Portrait/C3045.png
+        CollectorGUID: d996840e13b8f3a4ebb87838697f958c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Effect/Staf3FiS1ESkelet33DF.json
+        CollectorGUID: 6c9398e7abd384d48bdde18730ab7de9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Effect/Staf3FirS1EfSpin47BE.json
+        CollectorGUID: 7664f66b9057ba4449187a570b017c53
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Model/StaffFireSkeleton.json
+        CollectorGUID: 60f1431085fae744ca83aa8d9dc8f36b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Model/StaffFireSpine.json
+        CollectorGUID: 2b863d36eef646945992bf4e6c8d6303
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Portrait/C3051Skeleton.json
+        CollectorGUID: 4d24f90080b800c4cb938faef767d185
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Portrait/C3051Spine.json
+        CollectorGUID: afb05040efc5dde4c9a8fc23d010373a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Effect/Staf3FirS1EfAtla90CD.txt
+        CollectorGUID: 2da93dc6708745a408c01ca45bf706ab
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Effect/StaffEffFireAtlas.txt
+        CollectorGUID: edb7c4d4feaee124fb8af9afa8769396
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Model/StaffFireAtlas.txt
+        CollectorGUID: 37bb71a01a854c445ae57383bdfd6a32
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Portrait/C3051Atlas.txt
+        CollectorGUID: b327b1009008abb4ea9bebd0c6a2d9e2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Model/StaffFireTimeline.json
+        CollectorGUID: 765d4638c65f72945bf81f01cdf0bb5d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept/CStafFirSki01Gra3994.json
+        CollectorGUID: c13b9fc1e369b7446acc08f9e2b406c8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept/CStafFirSki02GraD637.json
+        CollectorGUID: 1f95895ae71901c4aa90abb86bc66ee5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept/CStafFirSki03Gra3C78.json
+        CollectorGUID: 488137b7aa2ad3a44bd6188f24f788e2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/EffMagicFire1Cfx.json
+        CollectorGUID: ce9d33e7b339f7e4ea4e3d5e7cbae5b5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/Staff3Skill01FireCfx.json
+        CollectorGUID: 23b489bf632ae3340861710548351fa1
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/Staf3Skil02FiSeC8A68.json
+        CollectorGUID: 694113cd9f55d1048b5aa04b2111da1b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/Staf3Skil03FiSeC1946.json
+        CollectorGUID: 05d994e6dcbd5de408dded74703c1e36
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Effect/StaffEffFire.png
+        CollectorGUID: 40233f7f7a0eeb9428c64f5fa5d55d1e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Model/StaffFire.png
+        CollectorGUID: fd71f7d6cc5fb82438baff85d91a9d8f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Portrait/C3051.png
+        CollectorGUID: 2bf6aa5b979097242bcd179f4a68f7c6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/EfMagiWateSkelet6C73.json
+        CollectorGUID: c3432dcbbd047aa409c0e9b53def8ba0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/EffMagicWaterSpine.json
+        CollectorGUID: 3efdd35131e285846a7db14cf302da57
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/Staf3IcS1ESkelet0D9E.json
+        CollectorGUID: a1ec530a9460d394bb9e3ec325ceaf9c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/Staff3IceSk1EffSpine.json
+        CollectorGUID: 4923f2ad8a13baf4496cf1ba9c772481
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Model/StaffIceSkeleton.json
+        CollectorGUID: d9d5aec701c9c904fb5d5d7a59ca0226
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Model/StaffIceSpine.json
+        CollectorGUID: 0fa4d977c0827984bb10bdbdae0d133f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Portrait/C3052Skeleton.json
+        CollectorGUID: 65391a6a1f20e6d4da45a51eeb5d99c2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Portrait/C3052Spine.json
+        CollectorGUID: 4d712e74d95060f4fb8afcf732aec654
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect/EffMagicWaterAtlas.txt
+        CollectorGUID: 34af6a54658332349925f6b5a2d153ad
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect/Staff3IceSk1EffAtlas.txt
+        CollectorGUID: 9e8504f4f53ec5545bc5754424a5d8e0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect/StaffEffIceAtlas.txt
+        CollectorGUID: 05cc6493913b0a44a9ef2f24b15d77d0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Model/StaffIceAtlas.txt
+        CollectorGUID: 938ff0e2d5321de43878b5e5cd08f263
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Portrait/C3052Atlas.txt
+        CollectorGUID: f869c8857fd88134385f2ed2cc5e3761
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Model/StaffIceTimeline.json
+        CollectorGUID: 89ed9f141ba219d4fafee78f5c242735
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept/CStafIcSkil01GraBA61.json
+        CollectorGUID: f40ca9d7654eb3f45b037b5456b95d08
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept/CStafIcSkil02GraAD12.json
+        CollectorGUID: ba073795fe4beab4a8cf92ea551f7370
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept/CStafIcSkil03Gra2C65.json
+        CollectorGUID: 12865249fbe7620429de4a59f03ee4c0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/EfMagiWateBursCf14A9.json
+        CollectorGUID: e46496df3200cf54ba4e1405ed2e85cd
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/EMaWaterblP1Part4702.json
+        CollectorGUID: d907daa9ca6ec044e87df3cd8702db09
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/Staff3Skill01IceCfx.json
+        CollectorGUID: 6706e56d27ec0c3439cd1f047a23fe6c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/Staf3Skil02IcSeC811D.json
+        CollectorGUID: 91de34aa5480bf14aa40e3398b4fc68d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/Staf3Skil03IcSeCD8F8.json
+        CollectorGUID: 26910fa9a09d6a541909f7b4c6bd9bdf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Effect/EffMagicWater.png
+        CollectorGUID: c03cd4766b3a51e4cbbe981c924ea917
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Effect/StaffEffIce.png
+        CollectorGUID: 298ff4872b9e4d74f99b8231f1be83d0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Model/StaffIce.png
+        CollectorGUID: cfc4e1939bfc37e4dbbcad905c8ce14b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Portrait/C3052.png
+        CollectorGUID: 5a6d303f95159b64f974dfa27576cec9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/EffMagicWindSkeleton.json
+        CollectorGUID: d22a45e700ce0dc42ac5280b9a4f0109
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/EffMagicWindSpine.json
+        CollectorGUID: daa30fa8217acc846925cea475bea74e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/Staf3WiS1ESkeletA9F2.json
+        CollectorGUID: bd71760adf51bef46ba8f3409172e762
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/Staf3WinS1EfSpinFF54.json
+        CollectorGUID: da1211ee40091124c84b8078432d4387
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Model/StaffWindSkeleton.json
+        CollectorGUID: e92bd9b3e0e8cb946aec0c8888e9e090
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Model/StaffWindSpine.json
+        CollectorGUID: f8774a22a9aaac1469c262ea0a7eabad
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Portrait/C3053Skeleton.json
+        CollectorGUID: 6ff3dee3e8026084782a66598f6a0015
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Portrait/C3053Spine.json
+        CollectorGUID: aa6a63192ebf0a7499405476ff40c66e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Effect/EffMagicWindAtlas.txt
+        CollectorGUID: d3f12562788e9ce47b4e7b6296a8d5bf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Effect/Staf3WinS1EfAtlaBE9E.txt
+        CollectorGUID: aff86db8e73363f4b9f849e7782ea381
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Model/StaffWindAtlas.txt
+        CollectorGUID: 214b0da20686206429e59462fbfd2daf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Portrait/C3053Atlas.txt
+        CollectorGUID: 109654f43475b7943a961fb478ec91ae
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Model/StaffWindTimeline.json
+        CollectorGUID: 36e48c17dbc8ff8488d911ef7b43b080
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Stagept/CStafWinSki01GraA6E1.json
+        CollectorGUID: 0342faa09af3b654f966535f3e7cc2a0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Stagept/CStafWinSki03Gra9225.json
+        CollectorGUID: df79c43f478cf8348a9fdd540c5048b8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/EffMagicWindSmallCfx.json
+        CollectorGUID: c4c3eacee02235a4f9bf593198b3adad
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/GeniShWiPaParticA078.json
+        CollectorGUID: 0c4662be06fad4241924ed32e59f7cf6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/Staff3Skill01WindCfx.json
+        CollectorGUID: 30d0908092e0db84f8a533aa2f9eee0b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/Staf3Skil02WiSeC9B85.json
+        CollectorGUID: 229c31dd00c1e9f4f81df7dfc5ea9964
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/Staf3Skil03WiSeC2D24.json
+        CollectorGUID: cf586a1ffbfcf9f47bcfef7c0bfbad33
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Effect/EffMagicWind.png
+        CollectorGUID: 44fa36a1813931d4a92e9508ea2fdd15
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Effect/Staff3WindSk1Eff.png
+        CollectorGUID: 99b118617439b4143a2c6e840e5767e2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Model/StaffWind.png
+        CollectorGUID: ae31f7a1022d4f44b941aba2ee63a1ee
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Portrait/C3053.png
+        CollectorGUID: f10138f7a47206441932c817e3527c69
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/MagicSk02LiSkeleE4AC.json
+        CollectorGUID: b705ee48d15c4b24787d63c291bf446d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/MagiciSki02LigSpDEC2.json
+        CollectorGUID: e5ade70efe270cf438ee7075e6088086
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/Sta3LigS1ESkelet96B4.json
+        CollectorGUID: f672636b37b1fef468ab1383cf77995e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/Staf3LighS1EfSpi3965.json
+        CollectorGUID: 85a5c3b87b0bd41479cb18079a7c5ada
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Model/StaffLightSkeleton.json
+        CollectorGUID: 4078d93e434c50c42a24cc8997d5c464
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Model/StaffLightSpine.json
+        CollectorGUID: e0a84ece1e0f6cd40bc18782c7483308
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Portrait/C3054Skeleton.json
+        CollectorGUID: 9e8516c7bea446c4ba7b8b5b4ba4d999
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Portrait/C3054Spine.json
+        CollectorGUID: d7c012717060d444190794b69e7164e7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect/MagiciSki02LigAt2A88.txt
+        CollectorGUID: b04f8db624e905942af268e2772d4f0a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect/Staf3LighS1EfAtl2107.txt
+        CollectorGUID: 50cb9013c9a8dec458b88dc41c0b7497
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect/StaffEffLightAtlas.txt
+        CollectorGUID: 71530a1e90cc188488c2f423dd92a78e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Model/StaffLightAtlas.txt
+        CollectorGUID: 837878c674104bf4e89a4e9288fdca61
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Portrait/C3054Atlas.txt
+        CollectorGUID: 8cf4874807c0f3a44b03907a0426e1ca
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Model/StaffLightTimeline.json
+        CollectorGUID: b73f3cd433d447d498f78d86ebfe083d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept/CStafLigSki01Gra24F2.json
+        CollectorGUID: d37033a3df02bc749bd6be219b97f99c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept/CStafLigSki02Gra6067.json
+        CollectorGUID: d1ef35bb180f63444abd9903af9c6823
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept/CStafLigSki03GraDFCF.json
+        CollectorGUID: 600f28ece195e5d4d8e8c715f12b2c6c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/MagiciaSki02LigCD983.json
+        CollectorGUID: 4c59f5dc35effa343bb0bd23939ff510
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/MagicSk02LP1PartD176.json
+        CollectorGUID: 12ba6cf11352ede4ba9131cd742a87d3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/Staf3Skil01LighC38D2.json
+        CollectorGUID: 608515fa8f714224d9ae5143debd7632
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/Staf3Ski02LigSeC2E0A.json
+        CollectorGUID: 0c36e7c89ad8c16419f2bef24d918912
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/Staf3Ski03LigSeC4374.json
+        CollectorGUID: 1e0d62f6922a3fe47a6f5001391ca144
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Effect/MagicianSkill02Light.png
+        CollectorGUID: c43808b7a404f494b8e70afb42e4b25a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Effect/StaffEffLight.png
+        CollectorGUID: 702b08c7cf276ac47842ba7f9c9f0f47
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Model/StaffLight.png
+        CollectorGUID: e506136f76b6deb4b96da530549ac789
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Portrait/C3054.png
+        CollectorGUID: ff9277fd1fc38e945a2d9016e0843fbf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/MagiciSk02DSkele974E.json
+        CollectorGUID: 726fa4ea804c0d64b979566c7ae47ee3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/MagiciSki02DaSpiF96B.json
+        CollectorGUID: 65762304c3177214bb3a1dfaafda3900
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/Staf3DaS1ESkeletB668.json
+        CollectorGUID: 6f2406e65d5db06449e7f6a719f0e80b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/Staf3DarS1EfSpin5C6C.json
+        CollectorGUID: cf315b2850c8c4b41b9f7e130a9a2da2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Model/StaffDarkSkeleton.json
+        CollectorGUID: eed3e76d32c0e5b49838621828824653
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Model/StaffDarkSpine.json
+        CollectorGUID: fb939e362fb8d6543a582025310abe23
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Portrait/C3055Skeleton.json
+        CollectorGUID: cc5e81cbf9b8c704b974e7e60ba80cd8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Portrait/C3055Spine.json
+        CollectorGUID: 49c519f730a721a42acdfba6fd35d8a2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Effect/MagiciSki02DaAtlBBBF.txt
+        CollectorGUID: af8039d14255e0f4b9bf7d0a1c702578
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Effect/Staf3DarS1EfAtla7AAB.txt
+        CollectorGUID: 9e66ea479c565644397413bb270c2fa4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Model/StaffDarkAtlas.txt
+        CollectorGUID: e28cc9cc362d0ca4ca2ac848c9a7d40b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Portrait/C3055Atlas.txt
+        CollectorGUID: 8315afec0ab67314f8aea93ae552def4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Model/StaffDarkTimeline.json
+        CollectorGUID: 2d3a47c847524854eb84f3d00e9c6c1f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Stagept/CStafDarSki01GraA3A4.json
+        CollectorGUID: 607c84a29d3057947b03bc0347037a0c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Stagept/CStafDarSki03Gra5783.json
+        CollectorGUID: efdceab10d52ffa47836ae86063f1ccf
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/GeniShDaPaParticD735.json
+        CollectorGUID: 522aece04f9fc4a44af9e5bc827972d4
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/MagiciaSkil02DaCEF26.json
+        CollectorGUID: a02aec3bf31cbef47b3b46de83c8d672
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/Staff3Skill01DarkCfx.json
+        CollectorGUID: 60df4e567449ff247bb57380fb228df2
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/Staf3Skil02DaSeC0DB8.json
+        CollectorGUID: 96d0991476d33604a8e1dabccf3ad971
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/Staf3Skil03DaSeC91E5.json
+        CollectorGUID: ba09beb018b85794689cfe0b04bcc01e
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Effect/MagicianSkill02Dark.png
+        CollectorGUID: b610fa5bf8e88c044b7ac9c466708f18
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Model/StaffDark.png
+        CollectorGUID: bdfc145c9a5ecf24a935ec8c0d45cb7f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Portrait/C3055.png
+        CollectorGUID: 97d1f6f9068668446bd4976ec51c745d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk1CmSkeleton.json
+        CollectorGUID: 257c926c6a9c58d43b20bd1d48bfb539
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk1CmSpine.json
+        CollectorGUID: f44f75c63e682c0409464261b32dbf60
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk6CmSkeleton.json
+        CollectorGUID: b74b84e036497ab48953998f58012a05
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk6CmSpine.json
+        CollectorGUID: f56258cc58030be4bb30fd1a212f07e5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Staff3Sk1CmSkeleton.json
+        CollectorGUID: 3104ba494bedcf84e933dd87f9199e44
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Staff3Sk1CmSpine.json
+        CollectorGUID: 20aa4ba7d648db44e8d2a0dddd51f713
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Boo3BidlEfSkeletB1A6.json
+        CollectorGUID: 840d8f7c2e67bfb439cef84e3fd52d34
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3BidleEffSpine.json
+        CollectorGUID: 982396013f7a6534b9d16ac3c76076c9
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk1EffSkeleton.json
+        CollectorGUID: 4e382a2db3b72384ca10a7cddca01766
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk1EffSpine.json
+        CollectorGUID: 716c46b06afe62f4aa605664deb290e5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk2EffSkeleton.json
+        CollectorGUID: 653d08f347ff33f4d8fec89f7bd66e8a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk2EffSpine.json
+        CollectorGUID: 8f71fc8ad49d6f341a5fca790ba7e6b3
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk3EffSkeleton.json
+        CollectorGUID: 7249e5f0cc94e9145b03af91c42f6d42
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk3EffSpine.json
+        CollectorGUID: ad7fc02f6ab795347ad023b04a40b7fd
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Boo3S4Ef02Skelet1C5C.json
+        CollectorGUID: 9c41ad54d976ea945a96c9d369c1269a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk4Eff02Spine.json
+        CollectorGUID: aca9d7810be0a6248903efafafbedeae
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk6EffSkeleton.json
+        CollectorGUID: d209e908ec0e3e848b2762e7af7c6988
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk6EffSpine.json
+        CollectorGUID: 7a275aabc5ea7114185707a44a1e85af
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Sta3CastiESkelet2227.json
+        CollectorGUID: e23722fbf7dc03c4b928a4f833aa7596
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Staf3CastinEfSpi0CC7.json
+        CollectorGUID: 17ca66aea5ddc1d4aa36ab1744ff7a55
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Staf3DaS2ESkeletCCA2.json
+        CollectorGUID: fb080503990c07c44a39502c21374a7b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Staf3DarS2EfSpin0C73.json
+        CollectorGUID: 136bd3eb5bc8d2242bb57808c3b2450d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/St3Sk03LineSkele31B6.json
+        CollectorGUID: 174f5c59613743e488002d8dd7de7977
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Sta3Ski03LineeSpDEEB.json
+        CollectorGUID: 6c8c6c8e56184d343862532b6f103d43
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3BidleEffAtlas.txt
+        CollectorGUID: ccb30def571249149bbfb7d4739d0e69
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk1EffAtlas.txt
+        CollectorGUID: 43ca8fe25dccf144b9c53318500b06b7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk2EffAtlas.txt
+        CollectorGUID: 01b7f8d701612b84583f1e1d72a719df
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk3EffAtlas.txt
+        CollectorGUID: 9a9e02173eb0e9d4e8d63ed373a05105
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk4Eff02Atlas.txt
+        CollectorGUID: c059f48f0bb613946be14c61670812dd
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk6EffAtlas.txt
+        CollectorGUID: b1bbe20bff4425c4a9b132f80a110b5d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Skill0304Atlas.txt
+        CollectorGUID: 8fef7d8af99968544a15d38eef9a1a28
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Skill06Atlas.txt
+        CollectorGUID: e8d30123f0162384390bbd442c1bb058
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Staf3CastinEfAtl5366.txt
+        CollectorGUID: 5fab089d45123874a89fc81586603039
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Staf3DarS2EfAtlaA1B9.txt
+        CollectorGUID: ee932b27dd2554642a0511c6948fe582
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Sta3Ski03LineeAt91C4.txt
+        CollectorGUID: 86976b2627272bc4697956c8e5d4a5c5
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/StaffCastingEffAtlas.txt
+        CollectorGUID: 9b8b08508dc77df4ebde825a5c569fa7
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/StaffEffDarkAtlas.txt
+        CollectorGUID: 34f28dda9c8f1b248b8b3d8b1a77fd7b
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/AddturnPati2Particle.json
+        CollectorGUID: 44453b765ed0be044b1f385cb90699ea
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbooBIdlReaC70BC.json
+        CollectorGUID: df164a7199f10d24998b0f327a17d013
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill01Cfx.json
+        CollectorGUID: 44eb6f396825ebe45ac210c49b2673e0
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill02Cfx.json
+        CollectorGUID: 71df4b197e753c848a553c959083f4ec
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill03Cfx.json
+        CollectorGUID: b90236a82c5fe594b9f136ecde8d7826
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbooSki0402C3C53.json
+        CollectorGUID: cfb971333f9a2d045a2d3d1eeac42782
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbSk04P1Part7E2F.json
+        CollectorGUID: 012d50873e9822948844a9f40ebf9147
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbSk04P2PartD86B.json
+        CollectorGUID: 50d8896165b7b2944873dc158720385d
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill06Cfx.json
+        CollectorGUID: 06c939d65c5aa3f4f8f0a9910052a7fa
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Staf3Ski03LineeC9696.json
+        CollectorGUID: 687c2804de0dcd9439fa831526b621f1
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/StaffSkill01PatiCfx.json
+        CollectorGUID: e1c11fd5fe5eb754e8f171e2b6d6e964
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/StaSki01Pa1Parti6AD2.json
+        CollectorGUID: 6a847b32c8e6b4640a42c599fbb3fcd6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3BidleEff.png
+        CollectorGUID: fb97643136a358a4892d4dbae71453cb
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Sk1Eff.png
+        CollectorGUID: 48a8c2383cfe29140a5035599285bd0f
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Sk2Eff.png
+        CollectorGUID: 4434ce060b4406646b4d8aeb6265a61c
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Skill0304.png
+        CollectorGUID: fad3d095e14b5f443904910c88b645b6
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Skill06.png
+        CollectorGUID: f356204552458534990a79e65abe1f0a
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/StaffCastingEff.png
+        CollectorGUID: 3ef555f61fbc36b48af3c556dffc62f8
+        CollectorType: 0
+        AddressRuleName: CharacterLabAddressRule
+        PackRuleName: CharacterLabPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/StaffEffDark.png
+        CollectorGUID: a4f22f4cccb78ea4194d5bed7c43444b
         CollectorType: 0
         AddressRuleName: CharacterLabAddressRule
         PackRuleName: CharacterLabPackRule

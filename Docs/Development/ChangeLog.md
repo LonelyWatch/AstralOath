@@ -1,5 +1,11 @@
 # 变更与交接日志
 
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批 c3041–c3045、c3051–c3055 已完成841项主干受限采用（837项基础闭包+4模块文档），新增30公开技能、150强化、60觉醒和047成长迁移。正式Generate的排序修正保持冻结目录SHA71c8cd80…a36f7f；原失败回执保留。统一有效最大冷却后，初始冷却与max_cooldowns都计入觉醒和强化，390项选择回归及31场景789断言实际通过。
+
+主干无数据库服务端1967总项：1851通过、116数据库项跳过、0失败；最终N同步合并源码后编译、EditMode1/1、PlayMode2/2通过。主干完整 MySQL：定向19/19、完整1967/1967，零失败、零跳过，含新增冷却四例；专属库、数据与临时凭据已清理（证据：.artifacts/HeroRelease/ToPolitis/B05/Database/FinalMergedStage/FinalReceipt.json）。同提交 Foundation 13 项门禁：13/13通过；源码门禁树e9cd14ab249d6191d4e58644b9732fd540e2a55f，随后仅本批验收文档状态更新（证据：.artifacts/HeroRelease/ToPolitis/B05/StageCI/Run2/FoundationReceipt.json）。 这里记录同提交源码验收，未发布Player，未预写推送或远端成功。 [完整证据与边界](../Delivery/HeroReleaseBatch5.md)。
+
 ## 2026-12-04 补齐锚点回归的测试辅助源
 
 补纳 `ArtifactCapTests` 与 `ThumbnailRefCapture` 两份真实 PlayMode 测试源及原 meta，修复上一锚点提交的 Probe 在清洁检出中缺少类型定义的问题。未创建占位类型，未修改测试断言或玩法；本会话独占 Unity 工程编译通过，另一会话以17ec加冻结B03源及这四件真实源完成Native编译（并非纯17ec全量玩法回归）。两类包含需显式环境输入的截图夹具，本次不宣称其全部画面或玩法用例已执行。与本轮购买、观战和聊天的未完成源分开提交。

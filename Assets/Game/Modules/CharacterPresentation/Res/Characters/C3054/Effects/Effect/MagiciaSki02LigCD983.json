@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magician_skill_02_light_pati1",
+      "z": "6",
+      "delay": "133",
+      "format": "particle",
+      "globalZ": 1.1
+    },
+    {
+      "source": "magician_skill_02_light",
+      "ani": "animation5",
+      "z": "5",
+      "format": "spine"
+    }
+  ]
+}

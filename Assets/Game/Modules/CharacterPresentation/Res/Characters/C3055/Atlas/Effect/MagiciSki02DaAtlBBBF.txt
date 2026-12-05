@@ -1,0 +1,265 @@
+
+magician_skill_02_dark.sct
+size: 956,1855
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_01
+  rotate: true
+  xy: 853, 1235
+  size: 142, 89
+  orig: 142, 89
+  offset: 0, 0
+  index: -1
+cloud_02
+  rotate: true
+  xy: 763, 1671
+  size: 124, 82
+  orig: 124, 82
+  offset: 0, 0
+  index: -1
+cloud_03
+  rotate: true
+  xy: 507, 1666
+  size: 114, 108
+  orig: 114, 108
+  offset: 0, 0
+  index: -1
+cloud_08
+  rotate: false
+  xy: 896, 1464
+  size: 55, 44
+  orig: 55, 44
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: true
+  xy: 896, 1379
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+cloud_16
+  rotate: true
+  xy: 896, 1510
+  size: 42, 55
+  orig: 42, 55
+  offset: 0, 0
+  index: -1
+cloud_big_04
+  rotate: false
+  xy: 847, 1671
+  size: 85, 84
+  orig: 85, 84
+  offset: 0, 0
+  index: -1
+cloud_big_05
+  rotate: false
+  xy: 334, 1679
+  size: 123, 116
+  orig: 123, 116
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: true
+  xy: 896, 1554
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+energy_aura_bottom2
+  rotate: true
+  xy: 619, 855
+  size: 173, 52
+  orig: 173, 52
+  offset: 0, 0
+  index: -1
+energy_aura_bottom3
+  rotate: true
+  xy: 619, 680
+  size: 173, 53
+  orig: 173, 53
+  offset: 0, 0
+  index: -1
+energy_aura_bottom4
+  rotate: true
+  xy: 619, 1227
+  size: 166, 51
+  orig: 166, 51
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 2, 680
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+glow_circle_01
+  rotate: false
+  xy: 2, 2
+  size: 676, 676
+  orig: 676, 676
+  offset: 0, 0
+  index: -1
+glow_flash
+  rotate: false
+  xy: 336, 1508
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_outter_01
+  rotate: false
+  xy: 2, 1020
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+glow_sphere_01
+  rotate: false
+  xy: 847, 1757
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+highlight_1
+  rotate: false
+  xy: 507, 1508
+  size: 109, 156
+  orig: 109, 156
+  offset: 0, 0
+  index: -1
+highlight_2-1
+  rotate: true
+  xy: 680, 2
+  size: 317, 274
+  orig: 317, 274
+  offset: 0, 0
+  index: -1
+highlight_2-2
+  rotate: true
+  xy: 680, 321
+  size: 317, 274
+  orig: 317, 274
+  offset: 0, 0
+  index: -1
+highlight_2-3
+  rotate: true
+  xy: 680, 640
+  size: 317, 274
+  orig: 317, 274
+  offset: 0, 0
+  index: -1
+pillar1
+  rotate: false
+  xy: 619, 1030
+  size: 45, 195
+  orig: 45, 195
+  offset: 0, 0
+  index: -1
+rotate_02
+  rotate: false
+  xy: 342, 680
+  size: 275, 274
+  orig: 275, 274
+  offset: 0, 0
+  index: -1
+rotate_03
+  rotate: false
+  xy: 342, 956
+  size: 275, 274
+  orig: 275, 274
+  offset: 0, 0
+  index: -1
+rotate_04
+  rotate: false
+  xy: 673, 959
+  size: 275, 274
+  orig: 275, 274
+  offset: 0, 0
+  index: -1
+slash_electro_13
+  rotate: true
+  xy: 672, 1235
+  size: 156, 179
+  orig: 156, 179
+  offset: 0, 0
+  index: -1
+slash_electro_14
+  rotate: true
+  xy: 2, 1533
+  size: 168, 184
+  orig: 168, 184
+  offset: 0, 0
+  index: -1
+slash_electro_15
+  rotate: true
+  xy: 2, 1360
+  size: 171, 186
+  orig: 171, 186
+  offset: 0, 0
+  index: -1
+smoke_rotate_001
+  rotate: false
+  xy: 342, 1232
+  size: 275, 274
+  orig: 275, 274
+  offset: 0, 0
+  index: -1
+smoke_rotate_002
+  rotate: false
+  xy: 619, 1395
+  size: 275, 274
+  orig: 275, 274
+  offset: 0, 0
+  index: -1
+thunder_spark_t4_1
+  rotate: false
+  xy: 190, 1360
+  size: 144, 182
+  orig: 144, 182
+  offset: 0, 0
+  index: -1
+thunder_spark_t4_2
+  rotate: false
+  xy: 188, 1544
+  size: 144, 182
+  orig: 144, 182
+  offset: 0, 0
+  index: -1
+thunder_spark_t4_3
+  rotate: true
+  xy: 2, 1703
+  size: 144, 182
+  orig: 144, 182
+  offset: 0, 0
+  index: -1
+thunder_spark_t4_4
+  rotate: false
+  xy: 617, 1671
+  size: 144, 182
+  orig: 144, 182
+  offset: 0, 0
+  index: -1
+water_spray_01
+  rotate: false
+  xy: 186, 1728
+  size: 105, 112
+  orig: 105, 112
+  offset: 0, 0
+  index: -1
+water_spray_02
+  rotate: false
+  xy: 459, 1782
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: false
+  xy: 529, 1782
+  size: 61, 63
+  orig: 61, 63
+  offset: 0, 0
+  index: -1

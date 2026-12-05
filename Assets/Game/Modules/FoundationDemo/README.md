@@ -223,3 +223,9 @@ BattleRoster 收集器按轻索引、共用资源及80份角色包分别收集�
 ## 2026-12-04 第四批十人接入（Rules22）
 
 YooAsset设置仅追加十份独立BattleRoster包和CharacterLab遗漏地址，保留旧7536条全包收集字段。仅本批37张PNG应用原标准导入设置，9052份meta中其他9015份保持；不修改演示场景或预制。 完整分项验证与未执行边界见[第四批记录](../../../../Docs/Delivery/HeroReleaseBatch4.md)。本批未打包或切换现用服务。
+
+## 2026-12-05 第五批十名英雄（源码接入）
+
+本批 collector 只追加253个收集块：243项 CharacterPresentation 资源与10份 BattleRoster；保留旧收集器字段、规则及 GUID。
+
+本次为源码接入，未发布 Player。分项证据与边界见[第五批记录](../../../../Docs/Delivery/HeroReleaseBatch5.md)。

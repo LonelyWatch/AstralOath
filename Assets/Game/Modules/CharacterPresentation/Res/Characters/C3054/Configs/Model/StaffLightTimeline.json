@@ -1,0 +1,50 @@
+{
+  "timeline": {
+    "default": {
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "staff3_skill_01_light",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "staff3_skill_02_light_self",
+              "location": 5,
+              "locationBone": "root",
+              "x": 1,
+              "y": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "staff3_skill_03_light_self",
+              "location": 5,
+              "locationBone": "root",
+              "y": 9,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

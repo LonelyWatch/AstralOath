@@ -37759,6 +37759,1186 @@
     {
       "Name": "SkM0006D",
       "Source": "sk_m0006_d"
+    },
+    {
+      "Name": "AddturnPati2Particle",
+      "Source": "addturn_pati2.particle"
+    },
+    {
+      "Name": "Book3BidleEff",
+      "Source": "book3_bidle_eff"
+    },
+    {
+      "Name": "Book3BidleEffAtlas",
+      "Source": "book3_bidle_eff.atlas"
+    },
+    {
+      "Name": "Boo3BidlEfSkeletB1A6",
+      "Source": "book3_bidle_eff.skeleton"
+    },
+    {
+      "Name": "Book3BidleEffSpine",
+      "Source": "book3_bidle_eff.spine"
+    },
+    {
+      "Name": "Book3Sk1CmSkeleton",
+      "Source": "book3_sk1cm.skeleton"
+    },
+    {
+      "Name": "Book3Sk1CmSpine",
+      "Source": "book3_sk1cm.spine"
+    },
+    {
+      "Name": "Book3Sk1Eff",
+      "Source": "book3_sk1eff"
+    },
+    {
+      "Name": "Book3Sk1EffAtlas",
+      "Source": "book3_sk1eff.atlas"
+    },
+    {
+      "Name": "Book3Sk1EffSkeleton",
+      "Source": "book3_sk1eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk1EffSpine",
+      "Source": "book3_sk1eff.spine"
+    },
+    {
+      "Name": "Book3Sk2CmSkeleton",
+      "Source": "book3_sk2cm.skeleton"
+    },
+    {
+      "Name": "Book3Sk2CmSpine",
+      "Source": "book3_sk2cm.spine"
+    },
+    {
+      "Name": "Book3Sk2Eff",
+      "Source": "book3_sk2eff"
+    },
+    {
+      "Name": "Book3Sk2EffAtlas",
+      "Source": "book3_sk2eff.atlas"
+    },
+    {
+      "Name": "Book3Sk2EffSkeleton",
+      "Source": "book3_sk2eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk2EffSpine",
+      "Source": "book3_sk2eff.spine"
+    },
+    {
+      "Name": "Book3Sk3EffAtlas",
+      "Source": "book3_sk3eff.atlas"
+    },
+    {
+      "Name": "Book3Sk3EffSkeleton",
+      "Source": "book3_sk3eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk3EffSpine",
+      "Source": "book3_sk3eff.spine"
+    },
+    {
+      "Name": "Book3Sk4EffAtlas",
+      "Source": "book3_sk4eff.atlas"
+    },
+    {
+      "Name": "Book3Sk4EffSkeleton",
+      "Source": "book3_sk4eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk4EffSpine",
+      "Source": "book3_sk4eff.spine"
+    },
+    {
+      "Name": "Book3Sk4Eff02Atlas",
+      "Source": "book3_sk4eff_02.atlas"
+    },
+    {
+      "Name": "Boo3S4Ef02Skelet1C5C",
+      "Source": "book3_sk4eff_02.skeleton"
+    },
+    {
+      "Name": "Book3Sk4Eff02Spine",
+      "Source": "book3_sk4eff_02.spine"
+    },
+    {
+      "Name": "Book3Sk6CmSkeleton",
+      "Source": "book3_sk6cm.skeleton"
+    },
+    {
+      "Name": "Book3Sk6CmSpine",
+      "Source": "book3_sk6cm.spine"
+    },
+    {
+      "Name": "Book3Sk6EffAtlas",
+      "Source": "book3_sk6eff.atlas"
+    },
+    {
+      "Name": "Book3Sk6EffSkeleton",
+      "Source": "book3_sk6eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk6EffSpine",
+      "Source": "book3_sk6eff.spine"
+    },
+    {
+      "Name": "Boo3S6EfTargeAtl8335",
+      "Source": "book3_sk6eff_target.atlas"
+    },
+    {
+      "Name": "Bo3S6ETargSkelet31B7",
+      "Source": "book3_sk6eff_target.skeleton"
+    },
+    {
+      "Name": "Boo3S6EfTargeSpi7FAC",
+      "Source": "book3_sk6eff_target.spine"
+    },
+    {
+      "Name": "Book3Skill0304",
+      "Source": "book3_skill_0304"
+    },
+    {
+      "Name": "Book3Skill0304Atlas",
+      "Source": "book3_skill_0304.atlas"
+    },
+    {
+      "Name": "Book3Skill06",
+      "Source": "book3_skill_06"
+    },
+    {
+      "Name": "Book3Skill06Atlas",
+      "Source": "book3_skill_06.atlas"
+    },
+    {
+      "Name": "C3041",
+      "Source": "c3041"
+    },
+    {
+      "Name": "C3041Atlas",
+      "Source": "c3041.atlas"
+    },
+    {
+      "Name": "C3041Skeleton",
+      "Source": "c3041.skeleton"
+    },
+    {
+      "Name": "C3041Spine",
+      "Source": "c3041.spine"
+    },
+    {
+      "Name": "C3042",
+      "Source": "c3042"
+    },
+    {
+      "Name": "C3042Atlas",
+      "Source": "c3042.atlas"
+    },
+    {
+      "Name": "C3042Skeleton",
+      "Source": "c3042.skeleton"
+    },
+    {
+      "Name": "C3042Spine",
+      "Source": "c3042.spine"
+    },
+    {
+      "Name": "C3043",
+      "Source": "c3043"
+    },
+    {
+      "Name": "C3043Atlas",
+      "Source": "c3043.atlas"
+    },
+    {
+      "Name": "C3043Skeleton",
+      "Source": "c3043.skeleton"
+    },
+    {
+      "Name": "C3043Spine",
+      "Source": "c3043.spine"
+    },
+    {
+      "Name": "C3044",
+      "Source": "c3044"
+    },
+    {
+      "Name": "C3044Atlas",
+      "Source": "c3044.atlas"
+    },
+    {
+      "Name": "C3044Skeleton",
+      "Source": "c3044.skeleton"
+    },
+    {
+      "Name": "C3044Spine",
+      "Source": "c3044.spine"
+    },
+    {
+      "Name": "C3045",
+      "Source": "c3045"
+    },
+    {
+      "Name": "C3045Atlas",
+      "Source": "c3045.atlas"
+    },
+    {
+      "Name": "C3045Skeleton",
+      "Source": "c3045.skeleton"
+    },
+    {
+      "Name": "C3045Spine",
+      "Source": "c3045.spine"
+    },
+    {
+      "Name": "C3051",
+      "Source": "c3051"
+    },
+    {
+      "Name": "C3051Atlas",
+      "Source": "c3051.atlas"
+    },
+    {
+      "Name": "C3051Skeleton",
+      "Source": "c3051.skeleton"
+    },
+    {
+      "Name": "C3051Spine",
+      "Source": "c3051.spine"
+    },
+    {
+      "Name": "C3052",
+      "Source": "c3052"
+    },
+    {
+      "Name": "C3052Atlas",
+      "Source": "c3052.atlas"
+    },
+    {
+      "Name": "C3052Skeleton",
+      "Source": "c3052.skeleton"
+    },
+    {
+      "Name": "C3052Spine",
+      "Source": "c3052.spine"
+    },
+    {
+      "Name": "C3053",
+      "Source": "c3053"
+    },
+    {
+      "Name": "C3053Atlas",
+      "Source": "c3053.atlas"
+    },
+    {
+      "Name": "C3053Skeleton",
+      "Source": "c3053.skeleton"
+    },
+    {
+      "Name": "C3053Spine",
+      "Source": "c3053.spine"
+    },
+    {
+      "Name": "C3054",
+      "Source": "c3054"
+    },
+    {
+      "Name": "C3054Atlas",
+      "Source": "c3054.atlas"
+    },
+    {
+      "Name": "C3054Skeleton",
+      "Source": "c3054.skeleton"
+    },
+    {
+      "Name": "C3054Spine",
+      "Source": "c3054.spine"
+    },
+    {
+      "Name": "C3055",
+      "Source": "c3055"
+    },
+    {
+      "Name": "C3055Atlas",
+      "Source": "c3055.atlas"
+    },
+    {
+      "Name": "C3055Skeleton",
+      "Source": "c3055.skeleton"
+    },
+    {
+      "Name": "C3055Spine",
+      "Source": "c3055.spine"
+    },
+    {
+      "Name": "CMagicboDaSk01GrB89B",
+      "Source": "c_magicbook_dark_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboDaSk03GrFC50",
+      "Source": "c_magicbook_dark_skill_03.graph"
+    },
+    {
+      "Name": "CMagicboFiSk01Gr2F27",
+      "Source": "c_magicbook_fire_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboFiSk02Gr54C6",
+      "Source": "c_magicbook_fire_skill_02.graph"
+    },
+    {
+      "Name": "CMagicboISki01Gr609D",
+      "Source": "c_magicbook_ice_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboISki02Gr3D1F",
+      "Source": "c_magicbook_ice_skill_02.graph"
+    },
+    {
+      "Name": "CMagicboISki03Gr1F6F",
+      "Source": "c_magicbook_ice_skill_03.graph"
+    },
+    {
+      "Name": "CMagicboLiSk01GrA71E",
+      "Source": "c_magicbook_light_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboLiSk02Gr5E41",
+      "Source": "c_magicbook_light_skill_02.graph"
+    },
+    {
+      "Name": "CMagicboLiSk03Gr7670",
+      "Source": "c_magicbook_light_skill_03.graph"
+    },
+    {
+      "Name": "CMagicboWiSk01Gr62DC",
+      "Source": "c_magicbook_wind_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboWiSk03Gr5033",
+      "Source": "c_magicbook_wind_skill_03.graph"
+    },
+    {
+      "Name": "CStafDarSki01GraA3A4",
+      "Source": "c_staff_dark_skill_01.graph"
+    },
+    {
+      "Name": "CStafDarSki03Gra5783",
+      "Source": "c_staff_dark_skill_03.graph"
+    },
+    {
+      "Name": "CStafFirSki01Gra3994",
+      "Source": "c_staff_fire_skill_01.graph"
+    },
+    {
+      "Name": "CStafFirSki02GraD637",
+      "Source": "c_staff_fire_skill_02.graph"
+    },
+    {
+      "Name": "CStafFirSki03Gra3C78",
+      "Source": "c_staff_fire_skill_03.graph"
+    },
+    {
+      "Name": "CStafIcSkil01GraBA61",
+      "Source": "c_staff_ice_skill_01.graph"
+    },
+    {
+      "Name": "CStafIcSkil02GraAD12",
+      "Source": "c_staff_ice_skill_02.graph"
+    },
+    {
+      "Name": "CStafIcSkil03Gra2C65",
+      "Source": "c_staff_ice_skill_03.graph"
+    },
+    {
+      "Name": "CStafLigSki01Gra24F2",
+      "Source": "c_staff_light_skill_01.graph"
+    },
+    {
+      "Name": "CStafLigSki02Gra6067",
+      "Source": "c_staff_light_skill_02.graph"
+    },
+    {
+      "Name": "CStafLigSki03GraDFCF",
+      "Source": "c_staff_light_skill_03.graph"
+    },
+    {
+      "Name": "CStafWinSki01GraA6E1",
+      "Source": "c_staff_wind_skill_01.graph"
+    },
+    {
+      "Name": "CStafWinSki03Gra9225",
+      "Source": "c_staff_wind_skill_03.graph"
+    },
+    {
+      "Name": "EffMagicFire1Cfx",
+      "Source": "eff_magic_fire1.cfx"
+    },
+    {
+      "Name": "EffMagicWater",
+      "Source": "eff_magic_water"
+    },
+    {
+      "Name": "EffMagicWaterAtlas",
+      "Source": "eff_magic_water.atlas"
+    },
+    {
+      "Name": "EfMagiWateSkelet6C73",
+      "Source": "eff_magic_water.skeleton"
+    },
+    {
+      "Name": "EffMagicWaterSpine",
+      "Source": "eff_magic_water.spine"
+    },
+    {
+      "Name": "EfMagiWateBursCf14A9",
+      "Source": "eff_magic_water_burst.cfx"
+    },
+    {
+      "Name": "EMaWaterblP1Part4702",
+      "Source": "eff_magic_waterblast_pati1.particle"
+    },
+    {
+      "Name": "EffMagicWind",
+      "Source": "eff_magic_wind"
+    },
+    {
+      "Name": "EffMagicWindAtlas",
+      "Source": "eff_magic_wind.atlas"
+    },
+    {
+      "Name": "EffMagicWindSkeleton",
+      "Source": "eff_magic_wind.skeleton"
+    },
+    {
+      "Name": "EffMagicWindSpine",
+      "Source": "eff_magic_wind.spine"
+    },
+    {
+      "Name": "EffMagicWindSmallCfx",
+      "Source": "eff_magic_wind_small.cfx"
+    },
+    {
+      "Name": "GeniShDaPaParticD735",
+      "Source": "genie_shot_dark_pati.particle"
+    },
+    {
+      "Name": "GeniShWiPaParticA078",
+      "Source": "genie_shot_wind_pati.particle"
+    },
+    {
+      "Name": "MagicbooBIdlReaC70BC",
+      "Source": "magicbook_b_idle_ready.cfx"
+    },
+    {
+      "Name": "MagicbookDark",
+      "Source": "magicbook_dark"
+    },
+    {
+      "Name": "MagicbookDarkAtlas",
+      "Source": "magicbook_dark.atlas"
+    },
+    {
+      "Name": "MagicbooDaSkeletB0C7",
+      "Source": "magicbook_dark.skeleton"
+    },
+    {
+      "Name": "MagicbookDarkSpine",
+      "Source": "magicbook_dark.spine"
+    },
+    {
+      "Name": "MagicbooDaTimeliBB82",
+      "Source": "magicbook_dark.timeline"
+    },
+    {
+      "Name": "MagicbookFire",
+      "Source": "magicbook_fire"
+    },
+    {
+      "Name": "MagicbookFireAtlas",
+      "Source": "magicbook_fire.atlas"
+    },
+    {
+      "Name": "MagicbooFiSkeletF431",
+      "Source": "magicbook_fire.skeleton"
+    },
+    {
+      "Name": "MagicbookFireSpine",
+      "Source": "magicbook_fire.spine"
+    },
+    {
+      "Name": "MagicbooFiTimeli3F97",
+      "Source": "magicbook_fire.timeline"
+    },
+    {
+      "Name": "MagicbookIce",
+      "Source": "magicbook_ice"
+    },
+    {
+      "Name": "MagicbookIceAtlas",
+      "Source": "magicbook_ice.atlas"
+    },
+    {
+      "Name": "MagicbookIceSkeleton",
+      "Source": "magicbook_ice.skeleton"
+    },
+    {
+      "Name": "MagicbookIceSpine",
+      "Source": "magicbook_ice.spine"
+    },
+    {
+      "Name": "MagicbookIceTimeline",
+      "Source": "magicbook_ice.timeline"
+    },
+    {
+      "Name": "MagicbookLight",
+      "Source": "magicbook_light"
+    },
+    {
+      "Name": "MagicbookLightAtlas",
+      "Source": "magicbook_light.atlas"
+    },
+    {
+      "Name": "MagicboLigSkelet6E40",
+      "Source": "magicbook_light.skeleton"
+    },
+    {
+      "Name": "MagicbookLightSpine",
+      "Source": "magicbook_light.spine"
+    },
+    {
+      "Name": "MagicboLigTimeliDE39",
+      "Source": "magicbook_light.timeline"
+    },
+    {
+      "Name": "MagicbookSkill01Cfx",
+      "Source": "magicbook_skill_01.cfx"
+    },
+    {
+      "Name": "MagicbookSkill02Cfx",
+      "Source": "magicbook_skill_02.cfx"
+    },
+    {
+      "Name": "MagicbookSkill03Cfx",
+      "Source": "magicbook_skill_03.cfx"
+    },
+    {
+      "Name": "MagicbookSkill04Cfx",
+      "Source": "magicbook_skill_04.cfx"
+    },
+    {
+      "Name": "MagicbooSki0402C3C53",
+      "Source": "magicbook_skill_04_02.cfx"
+    },
+    {
+      "Name": "MagicbSk04P1Part7E2F",
+      "Source": "magicbook_skill_04_pati1.particle"
+    },
+    {
+      "Name": "MagicbSk04P2PartD86B",
+      "Source": "magicbook_skill_04_pati2.particle"
+    },
+    {
+      "Name": "MagicbookSkill06Cfx",
+      "Source": "magicbook_skill_06.cfx"
+    },
+    {
+      "Name": "MagicboSki06TarC1477",
+      "Source": "magicbook_skill_06_target.cfx"
+    },
+    {
+      "Name": "MagicbookWind",
+      "Source": "magicbook_wind"
+    },
+    {
+      "Name": "MagicbookWindAtlas",
+      "Source": "magicbook_wind.atlas"
+    },
+    {
+      "Name": "MagicbooWiSkelet31B9",
+      "Source": "magicbook_wind.skeleton"
+    },
+    {
+      "Name": "MagicbookWindSpine",
+      "Source": "magicbook_wind.spine"
+    },
+    {
+      "Name": "MagicbooWiTimeli4E48",
+      "Source": "magicbook_wind.timeline"
+    },
+    {
+      "Name": "MagicianSkill02Dark",
+      "Source": "magician_skill_02_dark"
+    },
+    {
+      "Name": "MagiciSki02DaAtlBBBF",
+      "Source": "magician_skill_02_dark.atlas"
+    },
+    {
+      "Name": "MagiciaSkil02DaCEF26",
+      "Source": "magician_skill_02_dark.cfx"
+    },
+    {
+      "Name": "MagiciSk02DSkele974E",
+      "Source": "magician_skill_02_dark.skeleton"
+    },
+    {
+      "Name": "MagiciSki02DaSpiF96B",
+      "Source": "magician_skill_02_dark.spine"
+    },
+    {
+      "Name": "MagicianSkill02Light",
+      "Source": "magician_skill_02_light"
+    },
+    {
+      "Name": "MagiciSki02LigAt2A88",
+      "Source": "magician_skill_02_light.atlas"
+    },
+    {
+      "Name": "MagiciaSki02LigCD983",
+      "Source": "magician_skill_02_light.cfx"
+    },
+    {
+      "Name": "MagicSk02LiSkeleE4AC",
+      "Source": "magician_skill_02_light.skeleton"
+    },
+    {
+      "Name": "MagiciSki02LigSpDEC2",
+      "Source": "magician_skill_02_light.spine"
+    },
+    {
+      "Name": "MagicSk02LP1PartD176",
+      "Source": "magician_skill_02_light_pati1.particle"
+    },
+    {
+      "Name": "Staf3CastinEfAtl5366",
+      "Source": "staff3_casting_eff.atlas"
+    },
+    {
+      "Name": "Sta3CastiESkelet2227",
+      "Source": "staff3_casting_eff.skeleton"
+    },
+    {
+      "Name": "Staf3CastinEfSpi0CC7",
+      "Source": "staff3_casting_eff.spine"
+    },
+    {
+      "Name": "Staf3DarS1EfAtla7AAB",
+      "Source": "staff3_dark_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3DaS1ESkeletB668",
+      "Source": "staff3_dark_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3DarS1EfSpin5C6C",
+      "Source": "staff3_dark_sk1eff.spine"
+    },
+    {
+      "Name": "Staf3DarS2EfAtlaA1B9",
+      "Source": "staff3_dark_sk2eff.atlas"
+    },
+    {
+      "Name": "Staf3DaS2ESkeletCCA2",
+      "Source": "staff3_dark_sk2eff.skeleton"
+    },
+    {
+      "Name": "Staf3DarS2EfSpin0C73",
+      "Source": "staff3_dark_sk2eff.spine"
+    },
+    {
+      "Name": "Staf3FirS1EfAtla90CD",
+      "Source": "staff3_fire_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3FiS1ESkelet33DF",
+      "Source": "staff3_fire_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3FirS1EfSpin47BE",
+      "Source": "staff3_fire_sk1eff.spine"
+    },
+    {
+      "Name": "Staff3IceSk1EffAtlas",
+      "Source": "staff3_ice_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3IcS1ESkelet0D9E",
+      "Source": "staff3_ice_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staff3IceSk1EffSpine",
+      "Source": "staff3_ice_sk1eff.spine"
+    },
+    {
+      "Name": "Staf3LighS1EfAtl2107",
+      "Source": "staff3_light_sk1eff.atlas"
+    },
+    {
+      "Name": "Sta3LigS1ESkelet96B4",
+      "Source": "staff3_light_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3LighS1EfSpi3965",
+      "Source": "staff3_light_sk1eff.spine"
+    },
+    {
+      "Name": "Staff3Sk1CmSkeleton",
+      "Source": "staff3_sk1cm.skeleton"
+    },
+    {
+      "Name": "Staff3Sk1CmSpine",
+      "Source": "staff3_sk1cm.spine"
+    },
+    {
+      "Name": "Staff3Skill01DarkCfx",
+      "Source": "staff3_skill_01_dark.cfx"
+    },
+    {
+      "Name": "Staff3Skill01FireCfx",
+      "Source": "staff3_skill_01_fire.cfx"
+    },
+    {
+      "Name": "Staff3Skill01IceCfx",
+      "Source": "staff3_skill_01_ice.cfx"
+    },
+    {
+      "Name": "Staf3Skil01LighC38D2",
+      "Source": "staff3_skill_01_light.cfx"
+    },
+    {
+      "Name": "Staff3Skill01WindCfx",
+      "Source": "staff3_skill_01_wind.cfx"
+    },
+    {
+      "Name": "Staf3Skil02DaSeC0DB8",
+      "Source": "staff3_skill_02_dark_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil02FiSeC8A68",
+      "Source": "staff3_skill_02_fire_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil02IcSeC811D",
+      "Source": "staff3_skill_02_ice_self.cfx"
+    },
+    {
+      "Name": "Staf3Ski02LigSeC2E0A",
+      "Source": "staff3_skill_02_light_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil02WiSeC9B85",
+      "Source": "staff3_skill_02_wind_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03DaSeC91E5",
+      "Source": "staff3_skill_03_dark_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03FiSeC1946",
+      "Source": "staff3_skill_03_fire_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03IcSeCD8F8",
+      "Source": "staff3_skill_03_ice_self.cfx"
+    },
+    {
+      "Name": "Staf3Ski03LigSeC4374",
+      "Source": "staff3_skill_03_light_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03WiSeC2D24",
+      "Source": "staff3_skill_03_wind_self.cfx"
+    },
+    {
+      "Name": "Sta3Ski03LineeAt91C4",
+      "Source": "staff3_skill_03lineeff.atlas"
+    },
+    {
+      "Name": "Staf3Ski03LineeC9696",
+      "Source": "staff3_skill_03lineeff.cfx"
+    },
+    {
+      "Name": "St3Sk03LineSkele31B6",
+      "Source": "staff3_skill_03lineeff.skeleton"
+    },
+    {
+      "Name": "Sta3Ski03LineeSpDEEB",
+      "Source": "staff3_skill_03lineeff.spine"
+    },
+    {
+      "Name": "Staff3WindSk1Eff",
+      "Source": "staff3_wind_sk1eff"
+    },
+    {
+      "Name": "Staf3WinS1EfAtlaBE9E",
+      "Source": "staff3_wind_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3WiS1ESkeletA9F2",
+      "Source": "staff3_wind_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3WinS1EfSpinFF54",
+      "Source": "staff3_wind_sk1eff.spine"
+    },
+    {
+      "Name": "StaffCastingEff",
+      "Source": "staff_casting_eff"
+    },
+    {
+      "Name": "StaffCastingEffAtlas",
+      "Source": "staff_casting_eff.atlas"
+    },
+    {
+      "Name": "StaffDark",
+      "Source": "staff_dark"
+    },
+    {
+      "Name": "StaffDarkAtlas",
+      "Source": "staff_dark.atlas"
+    },
+    {
+      "Name": "StaffDarkSkeleton",
+      "Source": "staff_dark.skeleton"
+    },
+    {
+      "Name": "StaffDarkSpine",
+      "Source": "staff_dark.spine"
+    },
+    {
+      "Name": "StaffDarkTimeline",
+      "Source": "staff_dark.timeline"
+    },
+    {
+      "Name": "StaffEffDark",
+      "Source": "staff_eff_dark"
+    },
+    {
+      "Name": "StaffEffDarkAtlas",
+      "Source": "staff_eff_dark.atlas"
+    },
+    {
+      "Name": "StaffEffFire",
+      "Source": "staff_eff_fire"
+    },
+    {
+      "Name": "StaffEffFireAtlas",
+      "Source": "staff_eff_fire.atlas"
+    },
+    {
+      "Name": "StaffEffIce",
+      "Source": "staff_eff_ice"
+    },
+    {
+      "Name": "StaffEffIceAtlas",
+      "Source": "staff_eff_ice.atlas"
+    },
+    {
+      "Name": "StaffEffLight",
+      "Source": "staff_eff_light"
+    },
+    {
+      "Name": "StaffEffLightAtlas",
+      "Source": "staff_eff_light.atlas"
+    },
+    {
+      "Name": "StaffFire",
+      "Source": "staff_fire"
+    },
+    {
+      "Name": "StaffFireAtlas",
+      "Source": "staff_fire.atlas"
+    },
+    {
+      "Name": "StaffFireSkeleton",
+      "Source": "staff_fire.skeleton"
+    },
+    {
+      "Name": "StaffFireSpine",
+      "Source": "staff_fire.spine"
+    },
+    {
+      "Name": "StaffFireTimeline",
+      "Source": "staff_fire.timeline"
+    },
+    {
+      "Name": "StaffIce",
+      "Source": "staff_ice"
+    },
+    {
+      "Name": "StaffIceAtlas",
+      "Source": "staff_ice.atlas"
+    },
+    {
+      "Name": "StaffIceSkeleton",
+      "Source": "staff_ice.skeleton"
+    },
+    {
+      "Name": "StaffIceSpine",
+      "Source": "staff_ice.spine"
+    },
+    {
+      "Name": "StaffIceTimeline",
+      "Source": "staff_ice.timeline"
+    },
+    {
+      "Name": "StaffLight",
+      "Source": "staff_light"
+    },
+    {
+      "Name": "StaffLightAtlas",
+      "Source": "staff_light.atlas"
+    },
+    {
+      "Name": "StaffLightSkeleton",
+      "Source": "staff_light.skeleton"
+    },
+    {
+      "Name": "StaffLightSpine",
+      "Source": "staff_light.spine"
+    },
+    {
+      "Name": "StaffLightTimeline",
+      "Source": "staff_light.timeline"
+    },
+    {
+      "Name": "StaffSkill01PatiCfx",
+      "Source": "staff_skill_01_pati.cfx"
+    },
+    {
+      "Name": "StaSki01Pa1Parti6AD2",
+      "Source": "staff_skill_01_pati1.particle"
+    },
+    {
+      "Name": "StaffWind",
+      "Source": "staff_wind"
+    },
+    {
+      "Name": "StaffWindAtlas",
+      "Source": "staff_wind.atlas"
+    },
+    {
+      "Name": "StaffWindSkeleton",
+      "Source": "staff_wind.skeleton"
+    },
+    {
+      "Name": "StaffWindSpine",
+      "Source": "staff_wind.spine"
+    },
+    {
+      "Name": "StaffWindTimeline",
+      "Source": "staff_wind.timeline"
+    },
+    {
+      "Name": "C3041S",
+      "Source": "c3041_s"
+    },
+    {
+      "Name": "C3041Su",
+      "Source": "c3041_su"
+    },
+    {
+      "Name": "C3042S",
+      "Source": "c3042_s"
+    },
+    {
+      "Name": "C3042Su",
+      "Source": "c3042_su"
+    },
+    {
+      "Name": "C3043S",
+      "Source": "c3043_s"
+    },
+    {
+      "Name": "C3043Su",
+      "Source": "c3043_su"
+    },
+    {
+      "Name": "C3044S",
+      "Source": "c3044_s"
+    },
+    {
+      "Name": "C3044Su",
+      "Source": "c3044_su"
+    },
+    {
+      "Name": "C3045S",
+      "Source": "c3045_s"
+    },
+    {
+      "Name": "C3045Su",
+      "Source": "c3045_su"
+    },
+    {
+      "Name": "C3051S",
+      "Source": "c3051_s"
+    },
+    {
+      "Name": "C3051Su",
+      "Source": "c3051_su"
+    },
+    {
+      "Name": "C3052S",
+      "Source": "c3052_s"
+    },
+    {
+      "Name": "C3052Su",
+      "Source": "c3052_su"
+    },
+    {
+      "Name": "C3053S",
+      "Source": "c3053_s"
+    },
+    {
+      "Name": "C3053Su",
+      "Source": "c3053_su"
+    },
+    {
+      "Name": "C3054S",
+      "Source": "c3054_s"
+    },
+    {
+      "Name": "C3054Su",
+      "Source": "c3054_su"
+    },
+    {
+      "Name": "C3055S",
+      "Source": "c3055_s"
+    },
+    {
+      "Name": "C3055Su",
+      "Source": "c3055_su"
+    },
+    {
+      "Name": "SkM0009F",
+      "Source": "sk_m0009_f"
+    },
+    {
+      "Name": "SkM0020F",
+      "Source": "sk_m0020_f"
+    },
+    {
+      "Name": "SkM0027F",
+      "Source": "sk_m0027_f"
+    },
+    {
+      "Name": "SkM0009I",
+      "Source": "sk_m0009_i"
+    },
+    {
+      "Name": "SkM0027I",
+      "Source": "sk_m0027_i"
+    },
+    {
+      "Name": "SkM0009W",
+      "Source": "sk_m0009_w"
+    },
+    {
+      "Name": "SkM0010W",
+      "Source": "sk_m0010_w"
+    },
+    {
+      "Name": "SkM0009L",
+      "Source": "sk_m0009_l"
+    },
+    {
+      "Name": "SkM0027L",
+      "Source": "sk_m0027_l"
+    },
+    {
+      "Name": "SkM0009D",
+      "Source": "sk_m0009_d"
+    },
+    {
+      "Name": "SkM0010D",
+      "Source": "sk_m0010_d"
+    },
+    {
+      "Name": "SkM0003F",
+      "Source": "sk_m0003_f"
+    },
+    {
+      "Name": "PaM0020F",
+      "Source": "pa_m0020_f"
+    },
+    {
+      "Name": "SkM0024F",
+      "Source": "sk_m0024_f"
+    },
+    {
+      "Name": "SkM0003I",
+      "Source": "sk_m0003_i"
+    },
+    {
+      "Name": "SkM0024I",
+      "Source": "sk_m0024_i"
+    },
+    {
+      "Name": "SkM0003W",
+      "Source": "sk_m0003_w"
+    },
+    {
+      "Name": "SkM0024W",
+      "Source": "sk_m0024_w"
+    },
+    {
+      "Name": "SkM0003L",
+      "Source": "sk_m0003_l"
+    },
+    {
+      "Name": "SkM0024L",
+      "Source": "sk_m0024_l"
+    },
+    {
+      "Name": "SkM0003D",
+      "Source": "sk_m0003_d"
+    },
+    {
+      "Name": "SkM0024D",
+      "Source": "sk_m0024_d"
+    },
+    {
+      "Name": "C3041L",
+      "Source": "c3041_l"
+    },
+    {
+      "Name": "C3042L",
+      "Source": "c3042_l"
+    },
+    {
+      "Name": "C3043L",
+      "Source": "c3043_l"
+    },
+    {
+      "Name": "C3044L",
+      "Source": "c3044_l"
+    },
+    {
+      "Name": "C3045L",
+      "Source": "c3045_l"
+    },
+    {
+      "Name": "C3051L",
+      "Source": "c3051_l"
+    },
+    {
+      "Name": "C3052L",
+      "Source": "c3052_l"
+    },
+    {
+      "Name": "C3053L",
+      "Source": "c3053_l"
+    },
+    {
+      "Name": "C3054L",
+      "Source": "c3054_l"
+    },
+    {
+      "Name": "C3055L",
+      "Source": "c3055_l"
     }
   ]
 }

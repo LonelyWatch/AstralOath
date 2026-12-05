@@ -1,0 +1,260 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3052
+  m_EditorClassIdentifier:
+  heroId: c3052
+  label: "捷娜"
+  skin: default
+  model:
+    source: characterlab/source/model/staff_ice.scsp
+    document: {fileID: 4900000, guid: 0fa4d977c0827984bb10bdbdae0d133f, type: 3}
+    atlas: {fileID: 4900000, guid: 938ff0e2d5321de43878b5e5cd08f263, type: 3}
+    pageNames:
+    - staff_ice.sct
+    pages:
+    - {fileID: 2800000, guid: cfc4e1939bfc37e4dbbcad905c8ce14b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: f40ca9d7654eb3f45b037b5456b95d08, type: 3}
+  - {fileID: 4900000, guid: ba073795fe4beab4a8cf92ea551f7370, type: 3}
+  - {fileID: 4900000, guid: 12865249fbe7620429de4a59f03ee4c0, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_up.scsp
+    document: {fileID: 4900000, guid: 4372c1f858dbba14ab53db57ef015cba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/staff3_sk1cm.scsp
+    document: {fileID: 4900000, guid: 20aa4ba7d648db44e8d2a0dddd51f713, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/addturn_pati2.particle
+    document: {fileID: 4900000, guid: 44453b765ed0be044b1f385cb90699ea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cast_fire_01_pati.particle
+    document: {fileID: 4900000, guid: 2b559e8e504abff4aa78461e5c932ce1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.cfx
+    document: {fileID: 4900000, guid: e4f46311266d0a341b0cdef8248ac031, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charge_03.scsp
+    document: {fileID: 4900000, guid: b49dad2626d71de418e31e29cdc11258, type: 3}
+    atlas: {fileID: 4900000, guid: c66bdd84d9da7e7428f786d42da93642, type: 3}
+    pageNames:
+    - charge_03.sct
+    pages:
+    - {fileID: 2800000, guid: 6eb374cadfbcf8446941d298d3fc8184, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_water.scsp
+    document: {fileID: 4900000, guid: 3efdd35131e285846a7db14cf302da57, type: 3}
+    atlas: {fileID: 4900000, guid: 34af6a54658332349925f6b5a2d153ad, type: 3}
+    pageNames:
+    - eff_magic_water.sct
+    pages:
+    - {fileID: 2800000, guid: c03cd4766b3a51e4cbbe981c924ea917, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_water_burst.cfx
+    document: {fileID: 4900000, guid: e46496df3200cf54ba4e1405ed2e85cd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_waterblast_pati1.particle
+    document: {fileID: 4900000, guid: d907daa9ca6ec044e87df3cd8702db09, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/staff3_casting_eff.scsp
+    document: {fileID: 4900000, guid: 17ca66aea5ddc1d4aa36ab1744ff7a55, type: 3}
+    atlas: {fileID: 4900000, guid: 5fab089d45123874a89fc81586603039, type: 3}
+    pageNames:
+    - staff_casting_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 3ef555f61fbc36b48af3c556dffc62f8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/staff3_ice_sk1eff.scsp
+    document: {fileID: 4900000, guid: 4923f2ad8a13baf4496cf1ba9c772481, type: 3}
+    atlas: {fileID: 4900000, guid: 9e8504f4f53ec5545bc5754424a5d8e0, type: 3}
+    pageNames:
+    - staff_eff_ice.sct
+    pages:
+    - {fileID: 2800000, guid: 298ff4872b9e4d74f99b8231f1be83d0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/staff3_skill_01_ice.cfx
+    document: {fileID: 4900000, guid: 6706e56d27ec0c3439cd1f047a23fe6c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/staff3_skill_02_ice_self.cfx
+    document: {fileID: 4900000, guid: 91de34aa5480bf14aa40e3398b4fc68d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/staff3_skill_03_ice_self.cfx
+    document: {fileID: 4900000, guid: 26910fa9a09d6a541909f7b4c6bd9bdf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/staff3_skill_03lineeff.cfx
+    document: {fileID: 4900000, guid: 687c2804de0dcd9439fa831526b621f1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/staff3_skill_03lineeff.scsp
+    document: {fileID: 4900000, guid: 6c8c6c8e56184d343862532b6f103d43, type: 3}
+    atlas: {fileID: 4900000, guid: 86976b2627272bc4697956c8e5d4a5c5, type: 3}
+    pageNames:
+    - staff_casting_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 3ef555f61fbc36b48af3c556dffc62f8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/staff_skill_01_pati.cfx
+    document: {fileID: 4900000, guid: e1c11fd5fe5eb754e8f171e2b6d6e964, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/staff_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: 6a847b32c8e6b4640a42c599fbb3fcd6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/staff_ice.timeline
+    document: {fileID: 4900000, guid: 89ed9f141ba219d4fafee78f5c242735, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: dd3f76b509db53c69c56879ebf840861, type: 3}
+  - {fileID: 21300000, guid: bebeb4c4b1c35cb5a524a204382e8c84, type: 3}
+  - {fileID: 21300000, guid: 4709d409947c54ea885528460e94b970, type: 3}
+  - {fileID: 21300000, guid: 8144f2c64ea6552babdaad3ff6d11073, type: 3}
+  - {fileID: 21300000, guid: 2dc6abd9ba9e57949c2117f6a77f39b3, type: 3}

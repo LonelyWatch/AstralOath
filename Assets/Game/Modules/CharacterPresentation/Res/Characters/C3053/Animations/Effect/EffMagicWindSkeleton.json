@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/eff_magic_wind.scsp/json",
+  "atlasAddress": "characterlab/source/effect/eff_magic_wind.atlas",
+  "pages": [
+    {
+      "name": "eff_magic_wind.sct",
+      "address": "characterlab/source/effect/eff_magic_wind.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff3_dark_sk2eff",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "0"
+        }
+      ]
+    },
+    {
+      "source": "genie_shot_dark_pati",
+      "x": "100",
+      "scale": "1,1.5",
+      "delay": "200",
+      "format": "particle"
+    }
+  ]
+}

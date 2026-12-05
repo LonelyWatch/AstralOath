@@ -1,0 +1,32 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "book3_sk2eff",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1254"
+        },
+        {
+          "action": "Fire",
+          "delay": "1386"
+        },
+        {
+          "action": "Fire",
+          "delay": "1518"
+        },
+        {
+          "action": "Fire",
+          "delay": "1650"
+        },
+        {
+          "action": "Fire",
+          "delay": "1782"
+        }
+      ]
+    }
+  ]
+}

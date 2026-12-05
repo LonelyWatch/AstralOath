@@ -109,3 +109,13 @@
 ,c3033,character.spear_wind.name,wind,warrior,sagittarius,warrior_sagittarius_3,3,60,6,6,standard,1000,4895,518,114,2700,15000,0,0,none,0,0,0,0,0
 ,c3034,character.spear_light.name,light,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
 ,c3035,character.spear_dark.name,dark,warrior,leo,warrior_leo_3,3,60,6,6,standard,1144,4895,543,101,2300,15000,0,0,none,0,0,0,0,0
+,c3041,character.magicbook_fire.name,fire,soul_weaver,aquarius,soul_weaver_aquarius_3,3,60,6,6,standard,849,4450,662,101,1500,15000,0,0,none,0,0,0,0,0
+,c3042,character.magicbook_ice.name,ice,soul_weaver,pisces,soul_weaver_pisces_3,3,60,6,6,standard,540,4900,729,98,1500,15000,0,1200,none,0,0,0,0,0
+,c3043,character.magicbook_wind.name,wind,mage,sagittarius,mage_sagittarius_3,3,60,6,6,standard,1039,3925,606,114,2700,15000,0,0,none,0,0,0,0,0
+,c3044,character.magicbook_light.name,light,soul_weaver,cancer,soul_weaver_cancer_3,3,60,6,6,standard,540,5319,705,96,1500,15000,0,0,none,0,0,0,0,0
+,c3045,character.magicbook_dark.name,dark,mage,taurus,mage_taurus_3,3,60,6,6,standard,885,4693,617,110,1500,15000,1800,1800,none,0,0,0,0,0
+,c3051,character.staff_fire.name,fire,mage,sagittarius,mage_sagittarius_3,3,60,6,6,standard,1039,3925,606,114,2700,15000,0,0,none,0,0,0,0,0
+,c3052,character.staff_ice.name,ice,mage,aries,mage_aries_3,3,60,6,6,standard,1063,4491,599,101,2700,15000,1800,0,none,0,0,0,0,0
+,c3053,character.staff_wind.name,wind,soul_weaver,sagittarius,soul_weaver_sagittarius_3,3,60,6,6,standard,812,3925,599,107,1500,15000,1200,1800,none,0,0,0,0,0
+,c3054,character.staff_light.name,light,soul_weaver,pisces,soul_weaver_pisces_3,3,60,6,6,standard,540,4900,729,98,1500,15000,0,1200,none,0,0,0,0,0
+,c3055,character.staff_dark.name,dark,mage,pisces,mage_pisces_3,3,60,6,6,standard,930,5121,585,115,1500,15000,0,0,none,0,0,0,0,0

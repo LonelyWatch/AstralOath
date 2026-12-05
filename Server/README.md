@@ -229,3 +229,8 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 模拟战启动时读取并冻结FrenzyCatalog，组合内容哈希含英雄目录和狂热配置；对客户端另发原目录CatalogHash。旧快照恢复使用记录内完整profile及策略身份，不按当前表静默重算。仅模拟战显式启用，竞技场塔保持原模式。新增配置嵌入资源、原回放元数据及客户端hydration须同批重编；不是可直接替换旧二进制的接口。
 
 实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批规则24、120人目录与047成长迁移已完成主干受限采用。召唤白名单保留旧69项顺序后追加10项，9组概率与其它字段保持；冷却修复前私有树的真实HTTP/MySQL覆盖150步扣费、60阶觉醒、迁移重放、同模板多实例和幂等，定向121包含于该树完整1893。
+
+最终主干无数据库完整1967总项中1851通过、116数据库项跳过、0失败。主干完整 MySQL：定向19/19、完整1967/1967，零失败、零跳过，含新增冷却四例；专属库、数据与临时凭据已清理（证据：.artifacts/HeroRelease/ToPolitis/B05/Database/FinalMergedStage/FinalReceipt.json）。同提交 Foundation 13 项门禁：13/13通过；源码门禁树e9cd14ab249d6191d4e58644b9732fd540e2a55f，随后仅本批验收文档状态更新（证据：.artifacts/HeroRelease/ToPolitis/B05/StageCI/Run2/FoundationReceipt.json）。 冷却/目录/机制选择集390及Main23+B05独立31场景789断言分别记录，不累计为全量总数。现用Host及玩家库未切换，未发布Player。 [完整证据与边界](../Docs/Delivery/HeroReleaseBatch5.md)。

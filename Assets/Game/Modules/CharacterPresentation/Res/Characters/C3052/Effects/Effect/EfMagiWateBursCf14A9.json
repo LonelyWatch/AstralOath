@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "eff_magic_water",
+      "y": "0",
+      "z": "995",
+      "scale": "2",
+      "format": "spine"
+    },
+    {
+      "source": "eff_magic_waterblast_pati1",
+      "y": "100",
+      "z": "999",
+      "delay": "500",
+      "format": "particle"
+    }
+  ]
+}

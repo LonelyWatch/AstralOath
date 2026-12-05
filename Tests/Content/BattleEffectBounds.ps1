@@ -55,3 +55,41 @@ $row=Effect stack_attack_momentum after_caster_attack AttackMomentum 5 1000;$row
 $row=Effect stack_speed_momentum after_caster_attack SpeedMomentum 5 1500;$row.condition='dual_attack';$invalid+=$row
 foreach($row in $invalid){$rejected=$false;try{Confirm-BattleExtendedEffect -Effect $row}catch{$rejected=$true};if(-not $rejected){throw "Invalid new effect was accepted: $($row.operation)."}}
 Write-Output ("Extended effects passed: {0} source-shaped valid cases and {1} invalid argument boundaries." -f $valid.Count,$invalid.Count)
+
+# Source-shaped reactive effects and cast-start facts.
+function Row($op,$phase,$recipient,$status,$turns,$value,$condition='none',$chance=10000){[pscustomobject]@{id='fixture';operation=$op;phase=$phase;recipient=$recipient;status=$status;turns=$turns;value=$value;condition=$condition;chanceBp=$chance;chanceBonusBp=0}}
+$valid=@(
+ (Row damage_reduction damage_guard allies none 0 2500 all_target_attack),
+ (Row healing_received_reduction passive enemies none 0 3500),
+ (Row readiness after_enemy_non_attack self none 0 2000),
+ (Row apply_status on_attacked_ready self AttackUp 1 5000),
+ (Row apply_status on_attacked_ready self Barrier 1 0),
+ (Row apply_status on_attacked attacker Burn 1 7000),
+ (Row readiness_other_ally_attacked after_ally_damaged self none 0 900 other_ally_attacked),
+ (Row reduce_cooldown_ally_death after_unit_defeated self none 0 5 other_ally_defeated),
+ (Row heal_target_health impact targets none 0 1000 recipient_started_below_half),
+ (Row heal_caster_attack impact targets none 0 7000 recipient_started_below_half),
+ (Row heal_target_health impact targets none 0 700 recipient_started_debuffed),
+ (Row cleanse_debuffed_ally_group turn_start allies none 0 1 none 8000),
+ (Row awakened_cooldown_reduction impact self none 0 1),
+ (Row heal_target_health impact allies none 0 700 recipient_started_debuffed))
+foreach($v in $valid){Confirm-BattleExtendedEffect $v}
+foreach($v in @($valid[1],$valid[6],$valid[7],$valid[11])){
+ $bad=$v | Select-Object *;$bad.phase='after_attack';$invalidPhase=$bad
+ try{Confirm-BattleExtendedEffect $invalidPhase;throw 'Phase accepted'}catch{if($_.Exception.Message -eq 'Phase accepted'){throw}}
+}
+$invalid=@()
+foreach($v in $valid){
+ foreach($field in @('recipient','status','turns','value','condition','chanceBp','chanceBonusBp')){
+  $copy=$v | Select-Object *
+  $bad=switch($field){recipient{'dead_allies'}status{'Poison'}turns{9}value{100001}condition{'caster_buffed'}chanceBp{0}chanceBonusBp{1}}
+  $copy.$field=$bad
+  # A mutation that removes the sole new-schema discriminator belongs to the legacy full-export validator.
+  if (($field -eq 'condition' -and $v.condition -in @('all_target_attack','recipient_started_below_half','recipient_started_debuffed')) -or
+      ($field -eq 'recipient' -and $v.recipient -eq 'attacker')) { continue }
+  $invalid+=$copy
+ }
+}
+$accepted=@();foreach($v in $invalid){$rejected=$false;try{Confirm-BattleExtendedEffect $v}catch{$rejected=$true};if(-not$rejected){$accepted+=$v}}
+if($accepted.Count){throw ("Unsafe new effect arguments accepted: {0}/{1}; first={2}/{3}" -f $accepted.Count,$invalid.Count,$accepted[0].operation,$accepted[0].phase)}
+Write-Output ("B05 effects passed: {0} source-shaped cases, {1} invalid boundaries." -f $valid.Count,$invalid.Count)

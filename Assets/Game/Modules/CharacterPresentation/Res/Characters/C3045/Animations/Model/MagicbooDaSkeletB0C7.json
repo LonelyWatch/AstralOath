@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/magicbook_dark.scsp/json",
+  "atlasAddress": "characterlab/source/model/magicbook_dark.atlas",
+  "pages": [
+    {
+      "name": "magicbook_dark.sct",
+      "address": "characterlab/source/model/magicbook_dark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

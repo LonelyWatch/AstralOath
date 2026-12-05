@@ -7526,6 +7526,668 @@
       "textId": "stic_weekthrough_skeffnm",
       "text": "突破弱点",
       "displaySha256": "30cc00823313dbe6c24f8779473918d7ed3bf5e77d17a35bad03bf3d1f8c21ee"
+    },
+    "battle.skill.c3055.s3.description": {
+      "sourceId": "sk_c3055_3u",
+      "textId": "sk_c3055_3u_de",
+      "text": "用黑暗魔法攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率解除所有强化效果，使速攻值降低15%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3055_3u.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "8609f9045023eeb33e110eddb21925140d9bd2dc77be810820cf1b5c283ec3fc"
+    },
+    "battle.skill.c3054.s3.unawakened.description": {
+      "sourceId": "sk_c3054_3",
+      "textId": "sk_c3054_3_de",
+      "text": "对全体我军人员施展强化魔法，根据目标最大生命值使其等比恢复生命值，在2回合内获得<#FFFFFF>防御力提升</>效果。",
+      "displaySha256": "e37ab1edae19f9709c216828ab60dac7c7f45a291c64980d4b86ab4181827b02"
+    },
+    "battle.skill.c3051.s1.description": {
+      "sourceId": "sk_c3051_1",
+      "textId": "sk_c3051_1_de",
+      "text": "用手杖攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>烧伤</>效果后，回合结束时，使目标附带的<#FFFFFF>烧伤</>效果发生<#FFFFFF>激爆</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3051_1.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "d61aec70e375b8a81a9f90d138f99231cdfab97ca7fb72712fb896c78dc2eed8"
+    },
+    "battle.skill.c3041.s3.unawakened.description": {
+      "sourceId": "sk_c3041_3",
+      "textId": "sk_c3041_3_de",
+      "text": "用强化魔法使全体我军人员在1回合内获得<#FFFFFF>攻击力提升</>效果后，根据目标最大生命值和自身攻击力使其等比恢复生命值，解除1个弱化效果。",
+      "displaySha256": "8e89bbe6cff1f4688e966779fb38454c7a2290f81d18413c8887ec69abc0b108"
+    },
+    "battle.skill.c3041.s3.name": {
+      "sourceId": "sk_c3041_3u",
+      "textId": "sk_c3041_3u_sknm",
+      "text": "攻击命令",
+      "sourceIcon": "sk_m0027_f",
+      "displaySha256": "01cce7b8533fdda830d74630cf2bbe1e4266a175bc1af7cc0fa61a3654004541"
+    },
+    "battle.skill.c3042.s3.burn.description": {
+      "sourceId": "sk_c3042_3us",
+      "textId": "sk_c3042_3us_de",
+      "text": "使全体我军人员获得技能效果。",
+      "displaySha256": "ee33abcef36183cb4cc4d94fd8d61a991afcd66ebbb15af7dd26bd53b60f9895"
+    },
+    "battle.skill.c3044.s3.description": {
+      "sourceId": "sk_c3044_3u",
+      "textId": "sk_c3044_3u_de",
+      "text": "使用光之魔法，根据目标最大生命值使我军目标等比恢复生命值，使速攻值提升50%。",
+      "displaySha256": "af7bf2ca55104429b1eb5e3cfe3e5c25ef9d817a03f18d01c6aedf547e22813f"
+    },
+    "battle.skill.c3054.s2.description": {
+      "sourceId": "sk_c3054_2",
+      "textId": "sk_c3054_2_de",
+      "text": "降下光之流星雨攻击全体敌人，根据目标最大生命值使全体我军人员等比恢复生命值。",
+      "displaySha256": "bc5b977ffcc2b8af6c4c1b7cf425b0df58699f39b13e8074732629fd0903e85a"
+    },
+    "battle.skill.c3051.s3.description": {
+      "sourceId": "sk_c3051_3u",
+      "textId": "sk_c3051_3u_de",
+      "text": "用强力的火花魔法攻击全体敌人，解除2个强化效果后，有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成<#FFFFFF>烧伤</>效果。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c3051_3u.sk_add_rate2",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "99f320e713c85325a42b3789b325aeec2238d5082184a15d051d25b5e55b2d0d"
+    },
+    "battle.skill.c3042.s2.name": {
+      "sourceId": "sk_c3042_2",
+      "textId": "sk_c3042_2_sknm",
+      "text": "净化",
+      "sourceIcon": "sk_m0027_i",
+      "displaySha256": "e3c59b93a8e25b725500491c770a7158c188eb7edcac2c5eb9e30448dd3e02d8"
+    },
+    "battle.skill.c3043.s2.unawakened.description": {
+      "sourceId": "sk_c3043_2",
+      "textId": "sk_c3043_2_de",
+      "text": "每当其他我军人员受到攻击时，速攻值提升<#FF9900>{per_s(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3043_2.cs_refer",
+          "value": "0.09"
+        }
+      },
+      "displaySha256": "fb73b5b0b1e937703a871a03f556decb1a315d72e34b0c08b52db4602260da8e"
+    },
+    "battle.skill.c3043.s1.name": {
+      "sourceId": "sk_c3043_1",
+      "textId": "sk_c3043_1_sknm",
+      "text": "释放魔力",
+      "sourceIcon": "sk_m0009_w",
+      "displaySha256": "ad0f52708c44ea6dd806fa1c7d46fd8219829cb7900ed16706a6f59e5378213c"
+    },
+    "battle.skill.c3053.s1.description": {
+      "sourceId": "sk_c3053_1",
+      "textId": "sk_c3053_1_de",
+      "text": "用手杖攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>命中降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3053_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "462c5b54ffbb28c41f88916b18b14d5a2be2d7ab026d7c066c40776e8fd8567a"
+    },
+    "battle.skill.c3054.s1.name": {
+      "sourceId": "sk_c3054_1",
+      "textId": "sk_c3054_1_sknm",
+      "text": "强击",
+      "sourceIcon": "sk_m0003_l",
+      "displaySha256": "9a2c48a4ced9f2a0fda0030a7a3bccdfad03bc2a108d9cbb63ab216664431496"
+    },
+    "battle.skill.c3043.s2.description": {
+      "sourceId": "sk_c3043_2u",
+      "textId": "sk_c3043_2u_de",
+      "text": "每当其他我军人员受到攻击时，速攻值提升<#FF9900>{per_s(ps_refer)}%</>，我军人员死亡时，自己的技能冷却时间重置。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3043_2u.cs_refer",
+          "value": "0.09"
+        }
+      },
+      "displaySha256": "db6cca048ff3949bbdbb9db71a0fd4091d4603ee956d742d418288979155193d"
+    },
+    "battle.skill.c3052.s2.burn.description": {
+      "sourceId": "sk_c3052_2us",
+      "textId": "sk_c3052_2us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3055.s2.description": {
+      "sourceId": "sk_c3055_2",
+      "textId": "sk_c3055_2_de",
+      "text": "战斗时，使全体敌人的恢复量降低<#FF9900>{per(ps_refer)}%</>，敌人使用非攻击技能时，使自身速攻值提升20%。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3055_2.cs_refer",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "6502f37b9dd552b0bcc02cb68be73d0c9cac8f2c8b8047d01fcc9806843286f6"
+    },
+    "battle.skill.c3055.s2.name": {
+      "sourceId": "sk_c3055_2",
+      "textId": "sk_c3055_2_sknm",
+      "text": "黑暗魔法",
+      "sourceIcon": "pa_m0019_d",
+      "displaySha256": "5c94197107e16e4414298f86a671b85f94810c1d5b557313fba7cce39c9333fe"
+    },
+    "battle.skill.c3051.s2.description": {
+      "sourceId": "sk_c3051_2",
+      "textId": "sk_c3051_2_de",
+      "text": "受到攻击后，在1回合内获得<#FFFFFF>攻击力提升</>效果、根据攻击力获得等比强度的<#FFFFFF>防护罩</>，对攻击者在1回合内造成<#FFFFFF>烧伤</>效果。",
+      "displaySha256": "78d90e1aae2f270df843ed155446f39bcafe02e68ccd10ece16a52f548f2605d"
+    },
+    "battle.skill.c3042.s1.description": {
+      "sourceId": "sk_c3042_1",
+      "textId": "sk_c3042_1_de",
+      "text": "用水能量攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>睡眠</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3042_1.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "ef10da4d4c7ebff29ac40ea8ce632173343c2228b929cf1ca5ce9f198101b224"
+    },
+    "battle.skill.c3043.s3.burn.description": {
+      "sourceId": "sk_c3043_3s",
+      "textId": "sk_c3043_3s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3055.s1.description": {
+      "sourceId": "sk_c3055_1",
+      "textId": "sk_c3055_1_de",
+      "text": "用手杖攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>沉默</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3055_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "14a36e82811985d0318caaf1213a4a256ebf9d7733cbd3e072225d9a0da2381f"
+    },
+    "battle.skill.c3042.s3.description": {
+      "sourceId": "sk_c3042_3u",
+      "textId": "sk_c3042_3u_de",
+      "text": "根据目标最大生命值使我军目标等比恢复生命值，在2回合内获得<#FFFFFF>免疫</>效果后，使自身技能冷却时间减少1回合。",
+      "displaySha256": "9d40363459fd6016221a757c6a822f4357d321fcfbeda651fa2f470aed1e520a"
+    },
+    "battle.skill.c3041.s2.name": {
+      "sourceId": "sk_c3041_2",
+      "textId": "sk_c3041_2_sknm",
+      "text": "紧急恢复",
+      "sourceIcon": "sk_m0020_f",
+      "displaySha256": "6f1d26f2fbfa5bebdbe0293bef944b5338b3a2eaa45bbd5cb3171b72f2ff3c7d"
+    },
+    "battle.skill.c3044.s2.description": {
+      "sourceId": "sk_c3044_2",
+      "textId": "sk_c3044_2_de",
+      "text": "吟诵光之祝词，根据目标最大生命值使全体我军人员等比恢复生命值，在2回合内获得<#FFFFFF>持续恢复</>、<#FFFFFF>防御力提升</>效果。",
+      "displaySha256": "337f9584e2ea2b85136a19fd86570635c94922274d3b6d016bdbe0432695c3a6"
+    },
+    "battle.skill.c3044.s3.name": {
+      "sourceId": "sk_c3044_3u",
+      "textId": "sk_c3044_3u_sknm",
+      "text": "光之帷幕",
+      "sourceIcon": "sk_m0020_l",
+      "displaySha256": "120d85875a8f1e4ea951eef9cc0248ffc13e4e91d5bbc4cffaaaa8798e136837"
+    },
+    "battle.skill.c3045.s3.description": {
+      "sourceId": "sk_c3045_3u",
+      "textId": "sk_c3045_3u_de",
+      "text": "释放强力黑暗攻击目标，使速攻值降低<#FF9900>{per(sk_eff_value1)}%</>后，在2回合内造成<#FFFFFF>无法强化</>、<#FFFFFF>沉默</>效果。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3045_3u.sk_eff_value1",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "869fb0c8e57be048738399c4629ffc8f7d26a145a5e1e2026ac5181690c99edf"
+    },
+    "battle.skill.c3055.s3.unawakened.description": {
+      "sourceId": "sk_c3055_3",
+      "textId": "sk_c3055_3_de",
+      "text": "用暗之魔法攻击所有敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率解除1个强化效果，使其速攻值降低15%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3055_3.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "0dfca709aece8876342e3bacfd530288d921650b386f42b769b94f1a0a191241"
+    },
+    "battle.skill.c3052.s2.unawakened.description": {
+      "sourceId": "sk_c3052_2",
+      "textId": "sk_c3052_2_de",
+      "text": "施展弱化魔法，各有<#FF9900>{per(sk_add_rate1)}%</>的几率使全体敌人的强化效果减少1回合，在2回合内造成<#FFFFFF>冻伤</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3052_2.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "52f469380253787da829f6b14654ef2f1c70b5a526924382d2e3c0f2fb67dc4e"
+    },
+    "battle.skill.c3053.s2.description": {
+      "sourceId": "sk_c3053_2",
+      "textId": "sk_c3053_2_de",
+      "text": "每回合开始时，有<#FF9900>{per(ps_refer)}%</>的几率解除处于弱化效果状态的我军人员的1个弱化效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3053_2.cs_refer",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "5bfda632dc41b477a40e76ab1ce7e5c91c24c5ffb03d04451ab1a4fa6f1a117e"
+    },
+    "battle.skill.c3053.s3.unawakened.description": {
+      "sourceId": "sk_c3053_3",
+      "textId": "sk_c3053_3_de",
+      "text": "用风之魔法攻击全体敌人，全体我军人员在2回合内获得<#FFFFFF>持续恢复</>效果。",
+      "displaySha256": "9971141965a6dabbc279145e9da29a81c125094b0c9305156025555c7d235309"
+    },
+    "battle.skill.c3053.s3.name": {
+      "sourceId": "sk_c3053_3u",
+      "textId": "sk_c3053_3u_sknm",
+      "text": "强风",
+      "sourceIcon": "sk_m0024_w",
+      "displaySha256": "bd3488d7dd10ba23d349456ad92131326139b2c14a7b851a4a31bf7632576b9e"
+    },
+    "battle.skill.c3051.s3.name": {
+      "sourceId": "sk_c3051_3u",
+      "textId": "sk_c3051_3_sknm",
+      "text": "火花炸裂",
+      "sourceIcon": "sk_m0024_f",
+      "displaySha256": "608027e92c936b546cfd58f6dbb81d216c7177302b83c15b5f8a74589b6ab27f"
+    },
+    "battle.skill.c3041.s1.description": {
+      "sourceId": "sk_c3041_1",
+      "textId": "sk_c3041_1_de",
+      "text": "用火花魔法之力攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>无法恢复</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3041_1.sk_add_rate1",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "a158cc15837fa7420e054811daa77a86ad9ee6970c76f2e33063b774d19ae9a8"
+    },
+    "battle.skill.c3052.s3.name": {
+      "sourceId": "sk_c3052_3",
+      "textId": "sk_c3052_3_sknm",
+      "text": "寒气炸裂",
+      "sourceIcon": "sk_m0024_i",
+      "displaySha256": "59dc41cba1afd250a50fd673a38f41e217fd9c1ffa8f6abd70757de0ef47c87f"
+    },
+    "battle.skill.c3045.s2.description": {
+      "sourceId": "sk_c3045_2",
+      "textId": "sk_c3045_2_de",
+      "text": "我军人员受到全体攻击时，使其获得<#FF9900>{per_s(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3045_2.cs_refer",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "14488660bb9c5ad1bb1324e20fde01e99becff420e564dba373bd74fe802895b"
+    },
+    "battle.skill.c3043.s3.name": {
+      "sourceId": "sk_c3043_3",
+      "textId": "sk_c3043_3_sknm",
+      "text": "魔力封印",
+      "sourceIcon": "sk_m0010_w",
+      "displaySha256": "7c96a0dd29548e16fa1933956b07afd834b74da5afe8deb6009e924710fd7ea4"
+    },
+    "battle.skill.c3053.s2.name": {
+      "sourceId": "sk_c3053_2",
+      "textId": "sk_c3053_2_sknm",
+      "text": "顺风",
+      "sourceIcon": "pa_m0019_w",
+      "displaySha256": "0970963a0d502cfa8970b6475ee3d0a092004a5b9109629604e5809a891d8712"
+    },
+    "battle.skill.c3051.s1.name": {
+      "sourceId": "sk_c3051_1",
+      "textId": "sk_c3051_1_sknm",
+      "text": "挥击",
+      "sourceIcon": "sk_m0003_f",
+      "displaySha256": "3425ff362ef2d2aa7e2675093ff2c349a6c15cee23a754cc9a2e38513eb384e8"
+    },
+    "battle.skill.c3052.s1.name": {
+      "sourceId": "sk_c3052_1",
+      "textId": "sk_c3052_1_sknm",
+      "text": "寒气强击",
+      "sourceIcon": "sk_m0003_i",
+      "displaySha256": "7185216e4afae383f05c7092ab349626b245142848b90d54345f99cadc508505"
+    },
+    "battle.skill.c3041.s3.burn.description": {
+      "sourceId": "sk_c3041_3us",
+      "textId": "sk_c3041_3us_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3052.s2.name": {
+      "sourceId": "sk_c3052_2u",
+      "textId": "sk_c3052_2_sknm",
+      "text": "高压",
+      "sourceIcon": "sk_m0020_i",
+      "displaySha256": "0fc569e9beca46cc19fd55f732e48d094c407a071b2e9aec16b90944186742f1"
+    },
+    "battle.skill.c3051.s2.name": {
+      "sourceId": "sk_c3051_2",
+      "textId": "sk_c3051_2_sknm",
+      "text": "火花防护罩",
+      "sourceIcon": "pa_m0020_f",
+      "displaySha256": "9e75b3b69a638c2725520f67189e3bf9d28a8c1a32143e418de788bdd407f794"
+    },
+    "battle.skill.c3054.s3.description": {
+      "sourceId": "sk_c3054_3u",
+      "textId": "sk_c3054_3u_de",
+      "text": "对全体我军人员施展强化魔法，根据目标最大生命值使其等比恢复生命值，在2回合内获得<#FFFFFF>攻击力提升</>、<#FFFFFF>防御力提升</>效果。",
+      "displaySha256": "3ae1ac72e4495cdece21f5ee8cb690825fbe6cd047269efb9036638913efab14"
+    },
+    "battle.skill.c3041.s1.name": {
+      "sourceId": "sk_c3041_1",
+      "textId": "sk_c3041_1_sknm",
+      "text": "火花之书",
+      "sourceIcon": "sk_m0009_f",
+      "displaySha256": "1d836aacb81e50c0597020571feabfdf52ccb1b59d934c072986a595d21f89c7"
+    },
+    "battle.skill.c3042.s3.name": {
+      "sourceId": "sk_c3042_3u",
+      "textId": "sk_c3042_3u_sknm",
+      "text": "水之帷幕",
+      "sourceIcon": "sk_m0020_i",
+      "displaySha256": "cc026a28598bddbeff8be6ae05ffa73920d3484fbda4126ebb2c8edd9c93d8e7"
+    },
+    "battle.skill.c3051.s3.unawakened.description": {
+      "sourceId": "sk_c3051_3",
+      "textId": "sk_c3051_3_de",
+      "text": "用强力的火花魔法攻击全体敌人，解除2个强化效果后，有<#FF9900>{per(sk_add_rate2)}%</>的几率在1回合内造成<#FFFFFF>烧伤</>效果。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c3051_3.sk_add_rate2",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "4039d745b64caf8be36f491618393c9d2b131ca9c16d96be7838c5167b6901f4"
+    },
+    "battle.skill.c3052.s1.description": {
+      "sourceId": "sk_c3052_1",
+      "textId": "sk_c3052_1_de",
+      "text": "用手杖攻击目标，有35%的几率在1回合内造成<#FFFFFF>晕眩</>效果。",
+      "displaySha256": "44db2f3ce8d28fbeed67f1fab3e154b71ec2a80152194ecf7eae05ec7f4a8121"
+    },
+    "battle.skill.c3044.s2.burn.description": {
+      "sourceId": "sk_c3044_2s",
+      "textId": "sk_c3044_2s_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3053.s3.description": {
+      "sourceId": "sk_c3053_3u",
+      "textId": "sk_c3053_3u_de",
+      "text": "用风之魔法攻击全体敌人后，使全体我军人员在2回合内获得<#FFFFFF>持续恢复</>、<#FFFFFF>速度提升</>效果。",
+      "displaySha256": "b7915fb627d85ef5b4b4fed3fdd8f209c4400e8ad2857ee6fb86bad78ca15004"
+    },
+    "battle.skill.c3044.s3.unawakened.description": {
+      "sourceId": "sk_c3044_3",
+      "textId": "sk_c3044_3_de",
+      "text": "使用光之魔法，根据目标最大生命值使我军目标等比恢复生命值，使速攻值提升35%。",
+      "displaySha256": "f18b189d59798c032a76c3caca6152cba0e43831f385e8af45bfb1d1d801dc82"
+    },
+    "battle.skill.c3044.s2.name": {
+      "sourceId": "sk_c3044_2",
+      "textId": "sk_c3044_2_sknm",
+      "text": "光之祝词",
+      "sourceIcon": "sk_m0027_l",
+      "displaySha256": "1f5cc85c00ba22fcdaab3378bfab78e20994209773ff0c5df3edc725f70f4290"
+    },
+    "battle.skill.c3042.s2.description": {
+      "sourceId": "sk_c3042_2",
+      "textId": "sk_c3042_2_de",
+      "text": "解除全体我军人员的1个弱化效果，根据目标最大生命值使处于弱化效果状态的我军人员等比恢复生命值。",
+      "displaySha256": "e2d211e8c3d83c8e5860ae018e44d4dec14ee919013380b7c85a9c0fa9b57456"
+    },
+    "battle.skill.c3043.s3.description": {
+      "sourceId": "sk_c3043_3",
+      "textId": "sk_c3043_3_de",
+      "text": "利用封印咒语攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率解除1个强化效果后，有<#FF9900>{per(sk_add_rate2)}%</>的几率使技能冷却时间增加1回合。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3043_3.sk_add_rate1",
+          "value": "0.6"
+        },
+        "sk_add_rate2": {
+          "sourceField": "sk_c3043_3.sk_add_rate2",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "8b8443be087c50c4f4de21ddc4ab2d910cab73fb6fa44d04e250f19b0199ab4b"
+    },
+    "battle.skill.c3042.s3.unawakened.description": {
+      "sourceId": "sk_c3042_3",
+      "textId": "sk_c3042_3_de",
+      "text": "根据目标最大生命值使我军目标等比恢复生命值，在2回合内获得<#FFFFFF>免疫</>效果。",
+      "displaySha256": "2c2a97cd4e386fe320a352d279e6c11d68cc5b6ebbbd05fbc7cddce01f85fb75"
+    },
+    "battle.skill.c3052.s2.description": {
+      "sourceId": "sk_c3052_2u",
+      "textId": "sk_c3052_2u_de",
+      "text": "施展弱化魔法，各有<#FF9900>{per(sk_add_rate1)}%</>的几率使全体敌人的强化效果减少1回合，在2回合内造成<#FFFFFF>冻伤</>效果。使全体我军人员在2回合内获得<#FFFFFF>免疫</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3052_2u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "82136c9959d554939f01c166c620fa32c9f6d68b64b9a2c25547f7bf52684fea"
+    },
+    "battle.skill.c3054.s2.name": {
+      "sourceId": "sk_c3054_2",
+      "textId": "sk_c3054_2_sknm",
+      "text": "流星雨",
+      "sourceIcon": "sk_m0024_l",
+      "displaySha256": "8a6e9a1d79537fb6341c9e00e8a950708c8858e3b25733ee5e1a013ad5c2dd25"
+    },
+    "battle.skill.c3055.s3.name": {
+      "sourceId": "sk_c3055_3u",
+      "textId": "sk_c3055_3u_sknm",
+      "text": "黑暗炸裂",
+      "sourceIcon": "sk_m0024_d",
+      "displaySha256": "9dc0f3095afb245f17f142b26f976d3b0de3a97a052a898e976dddc66f6262c6"
+    },
+    "battle.skill.c3045.s1.description": {
+      "sourceId": "sk_c3045_1",
+      "textId": "sk_c3045_1_de",
+      "text": "发射黑暗之息进行攻击，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>无法恢复</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3045_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "cc03b43f7134db31c88f315983a58f59109b726870355837e358e46eccae7b3b"
+    },
+    "battle.skill.c3054.s3.burn.description": {
+      "sourceId": "sk_c3054_3us",
+      "textId": "sk_c3054_3us_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3054.s1.description": {
+      "sourceId": "sk_c3054_1",
+      "textId": "sk_c3054_1_de",
+      "text": "攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>攻击力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3054_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "94dd1c8fac3b33ec618c33f9b7fd4002c701987cf5ea7a3e7f2dcc34b822db17"
+    },
+    "battle.skill.c3054.s3.name": {
+      "sourceId": "sk_c3054_3u",
+      "textId": "sk_c3054_3u_sknm",
+      "text": "光之庇护",
+      "sourceIcon": "sk_m0027_l",
+      "displaySha256": "2d8af57f0af2be3f39b6304d8b0bf044e3197ec3e245fdb01145b50e1e256c01"
+    },
+    "battle.skill.c3044.s1.description": {
+      "sourceId": "sk_c3044_1",
+      "textId": "sk_c3044_1_de",
+      "text": "用光能量攻击敌人后，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>命中降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3044_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "47732cb657c3db31e84fb0718385d9ceac7360202a508f5a1367977e8a3d2774"
+    },
+    "battle.skill.c3045.s1.name": {
+      "sourceId": "sk_c3045_1",
+      "textId": "sk_c3045_1_sknm",
+      "text": "暗黑箭",
+      "sourceIcon": "sk_m0009_d",
+      "displaySha256": "d6c1015031c6713658c1ef03d973cff2c14a374c589c79da3989cacfc67ec6a6"
+    },
+    "battle.skill.c3045.s3.unawakened.description": {
+      "sourceId": "sk_c3045_3",
+      "textId": "sk_c3045_3_de",
+      "text": "喷发强力的黑暗气息攻击目标，造成速攻值降低<#FF9900>{per(sk_eff_value1)}%</>后，在2回合内造成<#FFFFFF>沉默</>效果。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c3045_3.sk_eff_value1",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "34fc65166bfd08785e61ddf416eff0516c1643209660855f18f3915c235a1216"
+    },
+    "battle.skill.c3045.s3.name": {
+      "sourceId": "sk_c3045_3u",
+      "textId": "sk_c3045_3u_sknm",
+      "text": "释放魔力",
+      "sourceIcon": "sk_m0010_d",
+      "displaySha256": "ad0f52708c44ea6dd806fa1c7d46fd8219829cb7900ed16706a6f59e5378213c"
+    },
+    "battle.skill.c3053.s3.burn.description": {
+      "sourceId": "sk_c3053_3us",
+      "textId": "sk_c3053_3us_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c3042.s1.name": {
+      "sourceId": "sk_c3042_1",
+      "textId": "sk_c3042_1_sknm",
+      "text": "沉睡魔法",
+      "sourceIcon": "sk_m0009_i",
+      "displaySha256": "826e8bdb5196727b63955606739afefec07d6a0864b83b789f26b427889dc5f9"
+    },
+    "battle.skill.c3045.s3.burn.description": {
+      "sourceId": "sk_c3045_3us",
+      "textId": "sk_c3045_3us_de",
+      "text": "该技能冷却时间减少2回合。",
+      "displaySha256": "18d8abc4c1a5b963d29e3b6fbffe3846c70273cc25922d663cccf50058d6d73c"
+    },
+    "battle.skill.c3055.s3.burn.description": {
+      "sourceId": "sk_c3055_3us",
+      "textId": "sk_c3055_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3053.s1.name": {
+      "sourceId": "sk_c3053_1",
+      "textId": "sk_c3053_1_sknm",
+      "text": "手杖强击",
+      "sourceIcon": "sk_m0003_w",
+      "displaySha256": "32aa50577cf03b18b2b427a893d6f982d6f4a88509f54c48e92ca64bb0f2ca13"
+    },
+    "battle.skill.c3055.s1.name": {
+      "sourceId": "sk_c3055_1",
+      "textId": "sk_c3055_1_sknm",
+      "text": "手杖加击",
+      "sourceIcon": "sk_m0003_d",
+      "displaySha256": "ffafb9362ea20444b1d4b57c4c474a969a62b64a9c3eb55cbaa98486985b8fe1"
+    },
+    "battle.skill.c3043.s2.name": {
+      "sourceId": "sk_c3043_2u",
+      "textId": "sk_c3043_2u_sknm",
+      "text": "雄心壮志",
+      "sourceIcon": "pa_m0019_w",
+      "displaySha256": "83d55a8d81f58303a4d4373b1b6f05f1effe074848880e77fdf11b5ff7bb72df"
+    },
+    "battle.skill.c3051.s3.burn.description": {
+      "sourceId": "sk_c3051_3us",
+      "textId": "sk_c3051_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c3041.s3.description": {
+      "sourceId": "sk_c3041_3u",
+      "textId": "sk_c3041_3u_de",
+      "text": "用强化魔法使全体我军人员在2回合内获得<#FFFFFF>攻击力提升</>效果后，根据目标最大生命值和自身攻击力使其等比恢复生命值，解除1个弱化效果。",
+      "displaySha256": "7dfef1cca6160fa15f43ebad448bb380394743e4233e465798fb944c5c0a40a2"
+    },
+    "battle.skill.c3044.s1.name": {
+      "sourceId": "sk_c3044_1",
+      "textId": "sk_c3044_1_sknm",
+      "text": "魔力弹",
+      "sourceIcon": "sk_m0009_l",
+      "displaySha256": "f68d12ef6e3a9bb1d9b87bd254344f08eb514ef7d2c1d8ad686a79008978c97a"
+    },
+    "battle.skill.c3043.s1.description": {
+      "sourceId": "sk_c3043_1",
+      "textId": "sk_c3043_1_de",
+      "text": "释放书中蕴含的魔力进行攻击，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3043_1.sk_add_rate1",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "073f6450bd594a461fbdf700da5b6a602dd58331bb1fcf225b3e85b39fe672e6"
+    },
+    "battle.skill.c3041.s2.description": {
+      "sourceId": "sk_c3041_2",
+      "textId": "sk_c3041_2_de",
+      "text": "根据目标最大生命值和自身攻击力使目标等比恢复生命值后，使自身速攻值提升15%。若目标生命值在50%以下，则恢复量提升为2倍。",
+      "displaySha256": "511a64d17acf7be85397f8c1f895fe914ffefa4f33de17fc41c13e7caf668489"
+    },
+    "battle.skill.c3052.s3.description": {
+      "sourceId": "sk_c3052_3",
+      "textId": "sk_c3052_3_de",
+      "text": "用寒气魔法攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>后，有<#FF9900>{per(sk_add_rate2)}%</>的几率使速攻值降低20%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3052_3.sk_add_rate1",
+          "value": "0.5"
+        },
+        "sk_add_rate2": {
+          "sourceField": "sk_c3052_3.sk_add_rate2",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "041772dd27936c7074bc187d0d23074d91ad22f3ff28c596a628ec64e18f3295"
+    },
+    "battle.skill.c3045.s2.name": {
+      "sourceId": "sk_c3045_2",
+      "textId": "sk_c3045_2_sknm",
+      "text": "广域防护罩",
+      "sourceIcon": "pa_m0026_d",
+      "displaySha256": "1b0a930968d9fe2834956497dde6a4ed01fd1802af2e95dd7eeb9a25945a3bec"
     }
   }
 }

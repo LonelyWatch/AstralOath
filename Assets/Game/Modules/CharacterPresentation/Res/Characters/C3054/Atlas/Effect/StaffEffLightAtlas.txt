@@ -1,0 +1,118 @@
+
+staff_eff_light.sct
+size: 255,945
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+eff_adlight
+  rotate: false
+  xy: 2, 265
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+fr_1
+  rotate: true
+  xy: 173, 521
+  size: 107, 74
+  orig: 107, 74
+  offset: 0, 0
+  index: -1
+fr_2
+  rotate: false
+  xy: 173, 279
+  size: 77, 99
+  orig: 77, 99
+  offset: 0, 0
+  index: -1
+hit_d_1
+  rotate: false
+  xy: 2, 721
+  size: 149, 112
+  orig: 149, 112
+  offset: 0, 0
+  index: -1
+hit_d_2
+  rotate: false
+  xy: 2, 607
+  size: 152, 112
+  orig: 152, 112
+  offset: 0, 0
+  index: -1
+hit_d_3
+  rotate: true
+  xy: 153, 721
+  size: 146, 100
+  orig: 146, 100
+  offset: 0, 0
+  index: -1
+hit_d_4
+  rotate: true
+  xy: 173, 380
+  size: 139, 76
+  orig: 139, 76
+  offset: 0, 0
+  index: -1
+hit_d_5
+  rotate: true
+  xy: 197, 63
+  size: 120, 49
+  orig: 120, 49
+  offset: 0, 0
+  index: -1
+hit_d_line
+  rotate: false
+  xy: 2, 835
+  size: 149, 108
+  orig: 149, 108
+  offset: 0, 0
+  index: -1
+obk_staff_sk1_light_1
+  rotate: false
+  xy: 2, 105
+  size: 185, 158
+  orig: 185, 158
+  offset: 0, 0
+  index: -1
+obk_staff_sk1_light_2
+  rotate: false
+  xy: 2, 2
+  size: 193, 101
+  orig: 193, 101
+  offset: 0, 0
+  index: -1
+obk_staff_sk1_light_3
+  rotate: true
+  xy: 219, 185
+  size: 92, 26
+  orig: 92, 26
+  offset: 0, 0
+  index: -1
+staffbuff_line
+  rotate: true
+  xy: 189, 185
+  size: 76, 28
+  orig: 76, 28
+  offset: 0, 0
+  index: -1
+waterball
+  rotate: false
+  xy: 156, 630
+  size: 67, 67
+  orig: 67, 67
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 2, 436
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+wts_p2
+  rotate: false
+  xy: 197, 2
+  size: 55, 59
+  orig: 55, 59
+  offset: 0, 0
+  index: -1

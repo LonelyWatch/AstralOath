@@ -91,3 +91,8 @@ CFX 的 scale/rotate 等字段包含 "~" 范围时，当前不会推测抽样分
 ## 2026-12-04 第四批十人接入（Rules22）
 
 目录由100人扩为110人。SynchronizeCollectors以路径与GUID校验只补遗漏，实际补1682项（历史1410、本批272），再次执行零新增；不清空旧收集项或批量重置旧贴图设置。 完整分项验证与未执行边界见[第四批记录](../../../../Docs/Delivery/HeroReleaseBatch4.md)。本批未打包或切换现用服务。
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批已将主干目录由110扩至120，编号111–120按原普通形态与publicPrimaryGraphs公开入口读取。海兹S2/S3共用原02图，卡萝02只供检查。新增243项表现资源与10份Roster，collector只追加对应253条；Home/Arena/Roster只增加新十人，旧字段和GUID保持。
+
+最终N同步本次合并源码后编译、EditMode1/1、PlayMode2/2通过。完整源码验收的实际范围见[第五批记录](../../../../Docs/Delivery/HeroReleaseBatch5.md)，未发布Player。

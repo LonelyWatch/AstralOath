@@ -1,0 +1,27 @@
+
+staff3_wind_sk1eff.sct
+size: 192,296
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obk_staff_sk1_wind_1
+  rotate: false
+  xy: 2, 134
+  size: 183, 160
+  orig: 183, 160
+  offset: 0, 0
+  index: -1
+obk_staff_sk1_wind_2
+  rotate: false
+  xy: 2, 33
+  size: 188, 99
+  orig: 188, 99
+  offset: 0, 0
+  index: -1
+obk_staff_sk1_wind_3
+  rotate: false
+  xy: 2, 2
+  size: 109, 29
+  orig: 109, 29
+  offset: 0, 0
+  index: -1

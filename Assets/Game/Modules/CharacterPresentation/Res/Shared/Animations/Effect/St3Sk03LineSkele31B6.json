@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/staff3_skill_03lineeff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/staff3_skill_03lineeff.atlas",
+  "pages": [
+    {
+      "name": "staff_casting_eff.sct",
+      "address": "characterlab/source/effect/staff_casting_eff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

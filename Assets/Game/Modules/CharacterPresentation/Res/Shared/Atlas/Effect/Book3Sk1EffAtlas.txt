@@ -1,0 +1,83 @@
+
+book3_sk1eff.sct
+size: 539,1434
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+eff_adlight
+  rotate: false
+  xy: 2, 1263
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_rec
+  rotate: false
+  xy: 468, 1076
+  size: 69, 69
+  orig: 69, 69
+  offset: 0, 0
+  index: -1
+eff_wave_1
+  rotate: false
+  xy: 126, 1076
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_2
+  rotate: false
+  xy: 173, 1247
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_3
+  rotate: false
+  xy: 297, 1076
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_4
+  rotate: false
+  xy: 344, 1247
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_p
+  rotate: true
+  xy: 468, 1147
+  size: 24, 44
+  orig: 24, 44
+  offset: 0, 0
+  index: -1
+magic_circle_dn
+  rotate: false
+  xy: 2, 2
+  size: 535, 535
+  orig: 535, 535
+  offset: 0, 0
+  index: -1
+magic_circle_up
+  rotate: false
+  xy: 2, 539
+  size: 535, 535
+  orig: 535, 535
+  offset: 0, 0
+  index: -1
+wave_at
+  rotate: false
+  xy: 64, 1076
+  size: 60, 185
+  orig: 60, 185
+  offset: 0, 0
+  index: -1
+wave_at2
+  rotate: false
+  xy: 2, 1076
+  size: 60, 185
+  orig: 60, 185
+  offset: 0, 0
+  index: -1

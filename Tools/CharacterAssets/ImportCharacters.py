@@ -133,10 +133,23 @@ CHARACTERS={
     'c3033':('spear_wind','穆卡察'),
     'c3034':('spear_light','里科黎司'),
     'c3035':('spear_dark','萝里娜'),
+    'c3041':('magicbook_fire','海兹'),
+    'c3042':('magicbook_ice','蒙茉朗西'),
+    'c3043':('magicbook_wind','亚迪赖'),
+    'c3044':('magicbook_light','朵莉思'),
+    'c3045':('magicbook_dark','奥缇莉尔'),
+    'c3051':('staff_fire','卡萝'),
+    'c3052':('staff_ice','捷娜'),
+    'c3053':('staff_wind','杰克托'),
+    'c3054':('staff_light','艾尔森'),
+    'c3055':('staff_dark','修拉杜'),
 }
 # Keep source identifiers verbatim even where the model and STG stems differ.
 SKILL_STEMS={"c2017":"c_acha_m_skill","c2018":"c_iterre_m_skill","c1002":"c_cecilia_skill_new","c1007":"c_wilderd_skill","c1008":"c_aming_skill","c1010":"c_jerato_skill","c1013":"c_cartuja_skill","c1015":"c_baal_skill","c1017":"c_acha_skill","c1018":"c_iterre_skill", "c2007":"c_wilderd_m_skill", "c2008":"c_aming_m_skill", "c2013":"c_cartuja_m_skill"}
-SKILL_VARIANTS={**{(cid,2):None for cid in ("c3021","c3024","c3032","c3033","c3035")},
+SKILL_VARIANTS={("c3041",3):"c_magicbook_fire_skill_02",
+                **{(cid,2):None for cid in ("c3043","c3045","c3051","c3053","c3055")},
+                ("c3054",2):"c_staff_light_skill_03",("c3054",3):"c_staff_light_skill_02",
+                **{(cid,2):None for cid in ("c3021","c3024","c3032","c3033","c3035")},
                 ("c3021",3):"c_axe_fire_skill_02",
                 ("c3025",2):"c_axe_dark_skill_03",("c3025",3):"c_axe_dark_skill_02",
                 **{(cid,2):None for cid in ("c3001","c3002","c3003","c3004","c3005","c3011","c3014","c3015")},
@@ -151,6 +164,7 @@ SKILL_VARIANTS={**{(cid,2):None for cid in ("c3021","c3024","c3032","c3033","c30
                 **{("c1014",index):f"c_cedars_skill_{index:02}_new" for index in range(1,4)}}
 # Retain the three primary slots first; each additional graph names its own action.
 EXTRA_SKILL_GRAPHS = {
+    "c3051": {"c_staff_fire_skill_02": "character.staff_fire.passive_source"},
     "c3032": {"c_spear_ice_skill_02": "character.spear_ice.passive_source"},
     "c3002": {"c_onehanded_ice_skill_02": "character.onehanded_ice.passive_source"},
     "c3015": {"c_doublesword_dark_skill_02": "character.doublesword_dark.followup"},
@@ -208,6 +222,7 @@ BANKS = (
 )
 DEFAULT_JAPANESE_BANK = "sound/ja/voc1.audio_ja.bank"
 JAPANESE_BANK_BY_CHARACTER = {
+    **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055")},
     **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3021","c3022","c3023","c3024","c3025","c3031","c3032","c3033","c3034","c3035")},
     **{cid:"sound/ja/voc2.audio_ja.bank" for cid in ("c3001","c3002","c3003","c3004","c3005","c3011","c3012","c3013","c3014","c3015")},
     "c2017": "sound/ja/voc2.audio_ja.bank",
@@ -759,6 +774,9 @@ def build_catalog(closure,characters,include_banks):
             "battleSkeletonAddress":address(f"model/{hero}.scsp"),"portraitSkeletonAddress":address(f"portrait/{cid}.scsp"),
             "voiceBankAddress":address(bank) if include_banks else "",
             "timelineAddress":address(timeline) if timeline in closure.dependencies else "","voices":voices,"skills":skills})
+        # Explicit native public entrypoints disambiguate shared graphs from residual inspection graphs.
+        if cid in {"c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055"}:
+            records[-1]["publicPrimaryGraphs"]={str(slot):graph for slot,graph in primary_graphs(cid).items()}
         if forms:records[-1]["statusForms"]=forms
     source_events = {}
     if include_banks and JAPANESE_PROGRAMMER_ALIASES.keys() & used_events:

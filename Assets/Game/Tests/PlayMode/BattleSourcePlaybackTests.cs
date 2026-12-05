@@ -563,6 +563,13 @@ namespace AstralOath.Client.Tests
             return OriginalBattleSkinsProduceVisibleBodies(new[] { "c3021", "c3022", "c3023", "c3024", "c3025", "c3031", "c3032", "c3033", "c3034", "c3035" });
         }
 
+        [UnityTest]
+        [Timeout(240000)]
+        public IEnumerator Batch05OriginalBattleSkinsProduceVisibleBodies()
+        {
+            return OriginalBattleSkinsProduceVisibleBodies(new[] { "c3041", "c3042", "c3043", "c3044", "c3045", "c3051", "c3052", "c3053", "c3054", "c3055" });
+        }
+
         private IEnumerator OriginalBattleSkinsProduceVisibleBodies(string[] heroes)
         {
             GameObject[] roots = null;

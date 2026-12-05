@@ -75,3 +75,8 @@ GitHub Actions 执行源码边界、协议生成、配表及更新器检查；My
 ## 2026-12-04 第四批十名角色（Rules22）
 
 第四批c3021–c3025、c3031–c3035新增十名后，源码目录110人；截至佛里蒂丝c1112（含）仍待97人，分界后3名继续隐藏。Rules22、046成长迁移、原生模型／技能图／原文及召唤入口完成。真实MySQL1386/1386零跳过、Python113/113，Native分项与未验范围见[第四批记录](Docs/Delivery/HeroReleaseBatch4.md)。未打包部署，用户已取消关机。
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批 c3041–c3045、c3051–c3055 已完成主干受限采用，源码目录120人、规则24、047成长迁移。闭包由837项基础路径与4份模块文档补充组成841项。同提交的精确源码树正式Generate已按排序合同复核并保持冻结目录哈希；最终N同步Main23+B05合并规则24后，编译、EditMode 1/1、PlayMode 2/2实际通过。
+
+主干无数据库服务端实际1967总项：1851通过、116数据库项跳过、0失败。主干完整 MySQL：定向19/19、完整1967/1967，零失败、零跳过，含新增冷却四例；专属库、数据与临时凭据已清理（证据：.artifacts/HeroRelease/ToPolitis/B05/Database/FinalMergedStage/FinalReceipt.json）。同提交 Foundation 13 项门禁：13/13通过；源码门禁树e9cd14ab249d6191d4e58644b9732fd540e2a55f，随后仅本批验收文档状态更新（证据：.artifacts/HeroRelease/ToPolitis/B05/StageCI/Run2/FoundationReceipt.json）。 本段记录本提交源码验收，未发布Player；远端工作流由Root提交后另行核对。 [完整证据与边界](Docs/Delivery/HeroReleaseBatch5.md)。

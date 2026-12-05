@@ -8511,6 +8511,552 @@
         80,
         83
       ]
+    },
+    {
+      "asset": "Faces/C3041S.png",
+      "source": "原始资源/face/c3041_s.png",
+      "sha256": "d8f42c0799f5f92912b98ef3c6819e7cd46de45be1b92650de41434fffc075a3",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        108,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3041Su.png",
+      "source": "原始资源/face/c3041_su.png",
+      "sha256": "329b6c5b3fd7fca693dd91d522941383f08eb8c8f08514112b2edc00585f9172",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        22,
+        302,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3042S.png",
+      "source": "原始资源/face/c3042_s.png",
+      "sha256": "40e234ca5eeb45bc6fab4634bb6fb9cbd867f64d42c39eefc28375551eb228ea",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        11,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3042Su.png",
+      "source": "原始资源/face/c3042_su.png",
+      "sha256": "0a6269afb998e1bcb18bf5050a919ccd8c243526e8742205bc8530b220fe5050",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        49,
+        23,
+        195,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3043S.png",
+      "source": "原始资源/face/c3043_s.png",
+      "sha256": "5902638125786d1b2d857cf2190d415b03db44cc1f1aa72b8058a246352e43bc",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3043Su.png",
+      "source": "原始资源/face/c3043_su.png",
+      "sha256": "f6343403f9338bf2d77b61da46f5f0eb327a4ddebed42b794baa53e634ae4a2e",
+      "width": 246,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        242,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3044S.png",
+      "source": "原始资源/face/c3044_s.png",
+      "sha256": "0c46f025cb62d6ecbc91bb3817d31f587d7d034589e533c1db63d404b5fa734f",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3044Su.png",
+      "source": "原始资源/face/c3044_su.png",
+      "sha256": "cfb2d840d87e4bd4bec1217fb612de8b518d7408833d9daf67038e98eb43c35f",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        247,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3045S.png",
+      "source": "原始资源/face/c3045_s.png",
+      "sha256": "38e3eb6a186d2abb3195c927dce1a56a28e605c0a574a0a51cbf5e42839fcce5",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3045Su.png",
+      "source": "原始资源/face/c3045_su.png",
+      "sha256": "c54f05ec904622dc03b41e42f450aebc6e1f61a678659f31218993b8f63ab3cd",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        12,
+        306,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3051S.png",
+      "source": "原始资源/face/c3051_s.png",
+      "sha256": "e5ef1695ed1767431e12dd72ec7e1a0f203e42d8cd9e57c26996cbc32af4278d",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3051Su.png",
+      "source": "原始资源/face/c3051_su.png",
+      "sha256": "1ddc5e8ae3423280cfe2c1ba3b547012c3f6041f6dcd22b19719f699f5cb6ea8",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        7,
+        5,
+        298,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3052S.png",
+      "source": "原始资源/face/c3052_s.png",
+      "sha256": "72ce77d8b1d0aa0597a523953acf83d5d61e7db1a14db115f350a44a0b487675",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        1,
+        0,
+        106,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3052Su.png",
+      "source": "原始资源/face/c3052_su.png",
+      "sha256": "17fc0eafe40aabd6a851f47d3057d2ccac705707fb3ad58c1ab10dd487b9769b",
+      "width": 228,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        210,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3053S.png",
+      "source": "原始资源/face/c3053_s.png",
+      "sha256": "af6f9b9342d9190bb036a5eb28aeea1fe3b9a36486a47692a5d0609347b5c15f",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3053Su.png",
+      "source": "原始资源/face/c3053_su.png",
+      "sha256": "b3547f34c33ae593ced252a9629ca2dc8c3b3a242fc783b26cdf41f58641d212",
+      "width": 324,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        313,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3054S.png",
+      "source": "原始资源/face/c3054_s.png",
+      "sha256": "ae2275fc1e5eb1f4122325e4e4ca73f3109aa0074d806b67426e1dfd118bb7e5",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        110,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3054Su.png",
+      "source": "原始资源/face/c3054_su.png",
+      "sha256": "4a2b0537a40ad5377e3b86e353ba3d2da9b2f381d6617a08de3103c204369062",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        29,
+        10,
+        380,
+        206
+      ]
+    },
+    {
+      "asset": "Faces/C3055S.png",
+      "source": "原始资源/face/c3055_s.png",
+      "sha256": "393dfacf2dcb1657c1d69308b6a676ad121431521843ffdc88c7e8e5ea7e3b54",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        12,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "Faces/C3055Su.png",
+      "source": "原始资源/face/c3055_su.png",
+      "sha256": "3e1f8dd0e79bd62f24f9031454ad455584a6985785fd0c77c854eca5ba37b5e8",
+      "width": 288,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        6,
+        288,
+        206
+      ]
+    },
+    {
+      "asset": "Skills/PaM0020F.png",
+      "source": "原始资源/skill/pa_m0020_f.png",
+      "sha256": "fe59c7642d67687f0327355d06952f64777081ef120855f481c62da678bba4ef",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        84
+      ]
+    },
+    {
+      "asset": "Skills/SkM0003D.png",
+      "source": "原始资源/skill/sk_m0003_d.png",
+      "sha256": "15b81527688ac7b736b190ad4c228c52bf43d03927e2c6f96693a9549a1d8555",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "Skills/SkM0003F.png",
+      "source": "原始资源/skill/sk_m0003_f.png",
+      "sha256": "d643e982e9aa60eb33f09edf72f31e3082e452b0cfa0290a856c496b8cb8b058",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "Skills/SkM0003I.png",
+      "source": "原始资源/skill/sk_m0003_i.png",
+      "sha256": "f98b71ad9990fd15b2ac9db78c02a6381cd7b38837960fce238abe0d92c52e8a",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "Skills/SkM0003L.png",
+      "source": "原始资源/skill/sk_m0003_l.png",
+      "sha256": "0d3ef539e9b073bbe973a69c3bd08be2a5449274226c91ed7e01e305ab261c6e",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0003W.png",
+      "source": "原始资源/skill/sk_m0003_w.png",
+      "sha256": "b8d34ca96422bba0d1beeceecf72ccae3fd2f3693cd17202b4aa340252395ed8",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0009D.png",
+      "source": "原始资源/skill/sk_m0009_d.png",
+      "sha256": "3e840b0aac2662e571a345740aa74ec355d95af43645496639ea1317a36ccce8",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0009F.png",
+      "source": "原始资源/skill/sk_m0009_f.png",
+      "sha256": "0bb80b1f0a5b398649d4403e44d3ba8d464d5bd23c287da724f188929a4cead0",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0009I.png",
+      "source": "原始资源/skill/sk_m0009_i.png",
+      "sha256": "cc76c1780c2154425845fc2205098a0ded0df87ff07059188f8021e69ca9a7fa",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0009L.png",
+      "source": "原始资源/skill/sk_m0009_l.png",
+      "sha256": "2a01f3414c56144b7c49f603c21e861b2e5cbbf81ea83c448c837646a55d807a",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0009W.png",
+      "source": "原始资源/skill/sk_m0009_w.png",
+      "sha256": "0d5dbbfffeef5cd0da2f51b60c2c5c2d4c41321032c9801a6634264a7ed07ea3",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "Skills/SkM0010D.png",
+      "source": "原始资源/skill/sk_m0010_d.png",
+      "sha256": "8db7f525de01924fa881e2fc6571620155ff28e6cbb34e1a5026451706bd12c1",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0010W.png",
+      "source": "原始资源/skill/sk_m0010_w.png",
+      "sha256": "8a7a77728247cb982f1843c4c34c3443ebf04cc487ac867dfc6eef5fba895066",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0020F.png",
+      "source": "原始资源/skill/sk_m0020_f.png",
+      "sha256": "8158bbb2efe988a78382dbe77838eea6142ffff5ce36e64626eff59e2b777a2d",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0024D.png",
+      "source": "原始资源/skill/sk_m0024_d.png",
+      "sha256": "4084a36c0b8bbb055e74e569ae25f67ddaee52816b1ffe687c4d07689d4d77c5",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0024F.png",
+      "source": "原始资源/skill/sk_m0024_f.png",
+      "sha256": "1d71448ca36e8a3cbfe895771e7450069ad113a35178381c95c165a6c4765527",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0024I.png",
+      "source": "原始资源/skill/sk_m0024_i.png",
+      "sha256": "f0fa52f52c07927117dfad0ec7c1102f2be2aac121144e5ecc5e900a6350d1b1",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0024L.png",
+      "source": "原始资源/skill/sk_m0024_l.png",
+      "sha256": "b7f10de00306789ee189a18caa9dbe59f57cdbbf6902344213ff84c1e791b061",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0024W.png",
+      "source": "原始资源/skill/sk_m0024_w.png",
+      "sha256": "d316b8bcf17d4f094450c9b62c7acd13f1f3b664d416535819e67204be0ff8bf",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0027F.png",
+      "source": "原始资源/skill/sk_m0027_f.png",
+      "sha256": "52af739a262bf084cd8d7a92f02249acfd31db8aed012288add56108f8f4c458",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0027I.png",
+      "source": "原始资源/skill/sk_m0027_i.png",
+      "sha256": "3716f22b51ee580801550da3366802312709b7f133940f18dbf4ce3e0a01544b",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "Skills/SkM0027L.png",
+      "source": "原始资源/skill/sk_m0027_l.png",
+      "sha256": "afe6aeae91069298a9c07db0a918371df627e8fa1b0d660d858c4e2803052efa",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
     }
   ],
   "layoutSchemaReference": "https://raw.githubusercontent.com/cocos2d/cocos2d-x/v3/cocos/editor-support/cocostudio/fbs-files/CSParseBinary.fbs"

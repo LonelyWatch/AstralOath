@@ -109,6 +109,32 @@ if (@($heroInput | Where-Object id -CEQ 'c3021').Count -eq 1) {
         @{name='hit_readiness_wrong_recipient';mutate={Change-Effect 'c3021.s2.1' 'recipient' 'allies'};rejection='^Invalid fixed passive, attack completion or debuff duration effect: c3021\.s2\.1\.$'}
     )
 }
+if (@($heroInput | Where-Object id -CEQ 'c3041').Count -eq 1) {
+    $reactiveError='^Invalid reactive aura, grouped proc or cast-start fact effect: '
+    $cases += @(
+        @{name='native_binding_inspection_wrong_slot';mutate={Change-Skill 'c3051.s3' 'presentationId' 'c_staff_fire_skill_02'};rejection='^Battle skill presentation does not match the imported graph for c3051\.s3\.$'},
+        @{name='native_binding_shared_graph_wrong_slot';mutate={Change-Skill 'c3041.s3' 'presentationId' 'c_magicbook_fire_skill_01'};rejection='^Battle skill presentation does not match the imported graph for c3041\.s3\.$'},
+        @{name='all_target_guard_wrong_condition';mutate={Change-Effect 'c3045.s2.1' 'condition' 'caster_buffed'};rejection='^Battle triggered effect arguments are invalid for c3045\.s2\.1\.$'},
+        @{name='all_target_guard_bad_value';mutate={Change-Effect 'c3045.s2.1' 'value' 3001};rejection=($reactiveError+'c3045\.s2\.1\.$')},
+        @{name='received_healing_wrong_recipient';mutate={Change-Effect 'c3055.s2.1' 'recipient' 'self'};rejection=($reactiveError+'c3055\.s2\.1\.$')},
+        @{name='received_healing_zero_value';mutate={Change-Effect 'c3055.s2.1' 'value' 0};rejection=($reactiveError+'c3055\.s2\.1\.$')},
+        @{name='nonattack_readiness_wrong_value';mutate={Change-Effect 'c3055.s2.2' 'value' 3000};rejection=($reactiveError+'c3055\.s2\.2\.$')},
+        @{name='other_ally_readiness_wrong_chance';mutate={Change-Effect 'c3043.s2.1' 'chanceBp' 5000};rejection=($reactiveError+'c3043\.s2\.1\.$')},
+        @{name='other_ally_readiness_wrong_condition';mutate={Change-Effect 'c3043.s2.1' 'condition' 'none'};rejection=($reactiveError+'c3043\.s2\.1\.$')},
+        @{name='ally_death_cooldown_wrong_value';mutate={Change-Effect 'c3043.s2.2' 'value' 4};rejection=($reactiveError+'c3043\.s2\.2\.$')},
+        @{name='attacked_group_wrong_cooldown';mutate={Change-Skill 'c3051.s2' 'cooldownTurns' 2};rejection='^Grouped attacked buffs require one-turn cooldown, original barrier coefficient and ordered pair for c3051\.s2\.$'},
+        @{name='attacked_group_wrong_barrier';mutate={Change-Skill 'c3051.s2' 'casterAttackBarrierBp' 5000};rejection='^Grouped attacked buffs require one-turn cooldown, original barrier coefficient and ordered pair for c3051\.s2\.$'},
+        @{name='attacker_burn_wrong_status';mutate={Change-Effect 'c3051.s2.3' 'status' 'Poison'};rejection=($reactiveError+'c3051\.s2\.3\.$')},
+        @{name='attacker_burn_dead_recipient';mutate={Change-Effect 'c3051.s2.3' 'recipient' 'dead_allies'};rejection='^Battle triggered effect arguments are invalid for c3051\.s2\.3\.$'},
+        @{name='group_cleanse_low_chance';mutate={Change-Effect 'c3053.s2.1' 'chanceBp' 7999};rejection=($reactiveError+'c3053\.s2\.1\.$')},
+        @{name='group_cleanse_multiple_recipients';mutate={Change-Effect 'c3053.s2.1' 'turns' 2};rejection=($reactiveError+'c3053\.s2\.1\.$')},
+        @{name='group_cleanse_multiple_debuffs';mutate={Change-Effect 'c3053.s2.1' 'value' 2};rejection=($reactiveError+'c3053\.s2\.1\.$')},
+        @{name='fact_healing_wrong_condition';mutate={Change-Effect 'c3041.s2.1' 'condition' 'recipient_started_alive'};rejection='^Battle source-derived effect arguments are invalid for c3041\.s2\.1\.$'},
+        @{name='fact_team_heal_wrong_skill_target';mutate={Change-Skill 'c3042.s2' 'target' 'one_ally'};rejection='^Battle attack-origin or mode condition is invalid for c3042\.s2\.2\.$'},
+        @{name='active_awakened_cooldown_wrong_phase';mutate={Change-Effect 'c3053.s3.2' 'phase' 'after_attack'};rejection=($reactiveError+'c3053\.s3\.2\.$')},
+        @{name='active_awakened_cooldown_wrong_value';mutate={Change-Effect 'c3053.s3.2' 'value' 2};rejection=($reactiveError+'c3053\.s3\.2\.$')}
+    )
+}
 $sourceHashes=[ordered]@{}
 $sourceBytes=0L
 foreach($name in $inputs){

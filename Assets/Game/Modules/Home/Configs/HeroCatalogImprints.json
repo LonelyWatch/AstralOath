@@ -879,6 +879,86 @@
       "release": "D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS  +120",
       "selfStat": "暴击率",
       "focus": "D  +4%    C  +6%    B  +8%    A  +9%    S  +10%    SS  +11%    SSS  +12%"
+    },
+    {
+      "id": "c3041",
+      "direction": "1234",
+      "stat": "攻击力",
+      "release": "D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS  +120",
+      "selfStat": "攻击力",
+      "focus": "D  +42    C  +63    B  +84    A  +105    S  +126    SS  +147    SSS  +168"
+    },
+    {
+      "id": "c3042",
+      "direction": "1234",
+      "stat": "防御力",
+      "release": "D  +16    C  +24    B  +32    A  +40    S  +48    SS  +56    SSS  +64",
+      "selfStat": "效果抗性",
+      "focus": "D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
+    },
+    {
+      "id": "c3043",
+      "direction": "1234",
+      "stat": "生命值",
+      "release": "D  +150    C  +225    B  +300    A  +375    S  +450    SS  +525    SSS  +600",
+      "selfStat": "效果命中",
+      "focus": "D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
+    },
+    {
+      "id": "c3044",
+      "direction": "1234",
+      "stat": "生命值",
+      "release": "D  +150    C  +225    B  +300    A  +375    S  +450    SS  +525    SSS  +600",
+      "selfStat": "生命值",
+      "focus": "D  +230    C  +345    B  +460    A  +575    S  +690    SS  +805    SSS  +920"
+    },
+    {
+      "id": "c3045",
+      "direction": "1234",
+      "stat": "防御力",
+      "release": "D  +16    C  +24    B  +32    A  +40    S  +48    SS  +56    SSS  +64",
+      "selfStat": "效果命中",
+      "focus": "D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
+    },
+    {
+      "id": "c3051",
+      "direction": "1234",
+      "stat": "攻击力",
+      "release": "D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS  +120",
+      "selfStat": "攻击力",
+      "focus": "D  +42    C  +63    B  +84    A  +105    S  +126    SS  +147    SSS  +168"
+    },
+    {
+      "id": "c3052",
+      "direction": "1234",
+      "stat": "攻击力",
+      "release": "D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS  +120",
+      "selfStat": "效果命中",
+      "focus": "D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
+    },
+    {
+      "id": "c3053",
+      "direction": "1234",
+      "stat": "速度",
+      "release": "D  +2    C  +3    B  +4    A  +5    S  +6    SS  +7    SSS  +8",
+      "selfStat": "生命值",
+      "focus": "D  +230    C  +345    B  +460    A  +575    S  +690    SS  +805    SSS  +920"
+    },
+    {
+      "id": "c3054",
+      "direction": "1234",
+      "stat": "防御力",
+      "release": "D  +16    C  +24    B  +32    A  +40    S  +48    SS  +56    SSS  +64",
+      "selfStat": "生命值",
+      "focus": "D  +230    C  +345    B  +460    A  +575    S  +690    SS  +805    SSS  +920"
+    },
+    {
+      "id": "c3055",
+      "direction": "1234",
+      "stat": "生命值",
+      "release": "D  +150    C  +225    B  +300    A  +375    S  +450    SS  +525    SSS  +600",
+      "selfStat": "效果命中",
+      "focus": "D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
     }
   ]
 }

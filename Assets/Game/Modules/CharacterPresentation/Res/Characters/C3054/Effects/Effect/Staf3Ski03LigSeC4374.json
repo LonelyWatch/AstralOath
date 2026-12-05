@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff3_casting_eff",
+      "ani": "sk3_light",
+      "z": "1",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/eff_magic_water.scsp/json",
+  "atlasAddress": "characterlab/source/effect/eff_magic_water.atlas",
+  "pages": [
+    {
+      "name": "eff_magic_water.sct",
+      "address": "characterlab/source/effect/eff_magic_water.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

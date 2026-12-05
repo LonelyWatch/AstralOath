@@ -1,0 +1,253 @@
+{
+  "id": "c_magicbook_fire_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      10
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "y": -20.0,
+        "curve": "0.03831417,0.5520833,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill2",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "scale": "1.25",
+        "curve": "0,0.5937499,1,1",
+        "time": 200,
+        "guid": 4,
+        "etty": "ZOOM"
+      },
+      {
+        "time": 200,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "guid": 6,
+        "etty": "IDLE"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "y": 30.0,
+        "curve": "0,0.6840277,0.7203065,0.9930555",
+        "time": 500,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "curve": "1,0,1,1",
+        "time": 300,
+        "guid": 9,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill2",
+        "name": "hit",
+        "handled": true,
+        "guid": 10,
+        "etty": "ONEVENT"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 11,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "delay": 1550,
+        "when": 1,
+        "Desc": "1550",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 11,
+        "delay": 1683,
+        "when": 1,
+        "Desc": "1683",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/book3_bidle_eff.atlas",
+      "address": "characterlab/source/effect/book3_bidle_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_bidle_eff.scsp",
+      "address": "characterlab/source/effect/book3_bidle_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_bidle_eff.sct",
+      "address": "characterlab/source/effect/book3_bidle_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/book3_sk2eff.atlas",
+      "address": "characterlab/source/effect/book3_sk2eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_sk2eff.scsp",
+      "address": "characterlab/source/effect/book3_sk2eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_sk2eff.sct",
+      "address": "characterlab/source/effect/book3_sk2eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/book3_sk4eff.atlas",
+      "address": "characterlab/source/effect/book3_sk4eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_sk4eff.scsp",
+      "address": "characterlab/source/effect/book3_sk4eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_sk6eff.atlas",
+      "address": "characterlab/source/effect/book3_sk6eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_sk6eff.scsp",
+      "address": "characterlab/source/effect/book3_sk6eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_skill_0304.atlas",
+      "address": "characterlab/source/effect/book3_skill_0304.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_skill_0304.sct",
+      "address": "characterlab/source/effect/book3_skill_0304.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/book3_skill_06.atlas",
+      "address": "characterlab/source/effect/book3_skill_06.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_skill_06.sct",
+      "address": "characterlab/source/effect/book3_skill_06.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/magicbook_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_skill_02.cfx",
+      "address": "characterlab/source/effect/magicbook_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_skill_04.cfx",
+      "address": "characterlab/source/effect/magicbook_skill_04.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_skill_06.cfx",
+      "address": "characterlab/source/effect/magicbook_skill_06.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/magicbook_fire.timeline",
+      "address": "characterlab/source/model/magicbook_fire.timeline",
+      "type": "timeline"
+    }
+  ],
+  "diagnostics": []
+}

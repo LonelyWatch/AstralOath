@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff3_casting_eff",
+      "ani": "sk2_fire",
+      "z": "1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1056"
+        }
+      ]
+    }
+  ]
+}

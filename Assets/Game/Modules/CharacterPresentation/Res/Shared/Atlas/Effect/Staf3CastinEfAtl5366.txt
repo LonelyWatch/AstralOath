@@ -1,0 +1,104 @@
+
+staff_casting_eff.sct
+size: 1220,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 176, 137
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 524, 137
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 848, 2
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 872, 98
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+mgwave_1
+  rotate: false
+  xy: 173, 2
+  size: 133, 133
+  orig: 133, 133
+  offset: 0, 0
+  index: -1
+mgwave_2
+  rotate: false
+  xy: 308, 2
+  size: 133, 133
+  orig: 133, 133
+  offset: 0, 0
+  index: -1
+mgwave_3
+  rotate: false
+  xy: 443, 2
+  size: 133, 133
+  orig: 133, 133
+  offset: 0, 0
+  index: -1
+mgwave_4
+  rotate: false
+  xy: 578, 2
+  size: 133, 133
+  orig: 133, 133
+  offset: 0, 0
+  index: -1
+mgwave_5
+  rotate: false
+  xy: 713, 2
+  size: 133, 133
+  orig: 133, 133
+  offset: 0, 0
+  index: -1
+staffbuff_1_1
+  rotate: true
+  xy: 53, 173
+  size: 79, 91
+  orig: 79, 91
+  offset: 0, 0
+  index: -1
+staffbuff_1_2
+  rotate: true
+  xy: 872, 192
+  size: 51, 66
+  orig: 51, 66
+  offset: 0, 0
+  index: -1
+staffbuff_1_3
+  rotate: false
+  xy: 2, 173
+  size: 49, 81
+  orig: 49, 81
+  offset: 0, 0
+  index: -1
+staffbuff_line
+  rotate: true
+  xy: 146, 173
+  size: 76, 28
+  orig: 76, 28
+  offset: 0, 0
+  index: -1

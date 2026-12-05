@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_skill_01_pati1",
+      "z": "5",
+      "scale": "1.0,0.7",
+      "format": "particle"
+    }
+  ]
+}

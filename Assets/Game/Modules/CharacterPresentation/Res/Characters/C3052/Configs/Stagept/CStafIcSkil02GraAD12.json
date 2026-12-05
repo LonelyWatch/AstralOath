@@ -1,0 +1,186 @@
+{
+  "id": "c_staff_ice_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 2
+    },
+    "eventlisteners": [
+      8
+    ],
+    "entities": [
+      {
+        "scale": "1.2",
+        "curve": "0,0.5972221,1,1",
+        "time": 300,
+        "guid": 1,
+        "etty": "ZOOM"
+      },
+      {
+        "state": "start",
+        "guid": 2,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 41,
+        "x": -100.0,
+        "y": -20.0,
+        "curve": "0,0.5555555,1,1",
+        "time": 300,
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill2",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "guid": 5,
+        "etty": "IDLE"
+      },
+      {
+        "time": 200,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "ani": "skill2",
+        "name": "hit",
+        "handled": true,
+        "guid": 8,
+        "etty": "ONEVENT"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 10.0,
+        "guid": 9,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 9,
+        "delay": 1056,
+        "when": 1,
+        "Desc": "1056",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/staff3_casting_eff.atlas",
+      "address": "characterlab/source/effect/staff3_casting_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/staff3_casting_eff.scsp",
+      "address": "characterlab/source/effect/staff3_casting_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/staff3_ice_sk1eff.atlas",
+      "address": "characterlab/source/effect/staff3_ice_sk1eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/staff3_ice_sk1eff.scsp",
+      "address": "characterlab/source/effect/staff3_ice_sk1eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/staff3_skill_01_ice.cfx",
+      "address": "characterlab/source/effect/staff3_skill_01_ice.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/staff3_skill_02_ice_self.cfx",
+      "address": "characterlab/source/effect/staff3_skill_02_ice_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/staff3_skill_03_ice_self.cfx",
+      "address": "characterlab/source/effect/staff3_skill_03_ice_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/staff_casting_eff.atlas",
+      "address": "characterlab/source/effect/staff_casting_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/staff_casting_eff.sct",
+      "address": "characterlab/source/effect/staff_casting_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/staff_eff_ice.atlas",
+      "address": "characterlab/source/effect/staff_eff_ice.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/staff_eff_ice.sct",
+      "address": "characterlab/source/effect/staff_eff_ice.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/staff_ice.timeline",
+      "address": "characterlab/source/model/staff_ice.timeline",
+      "type": "timeline"
+    }
+  ],
+  "diagnostics": []
+}

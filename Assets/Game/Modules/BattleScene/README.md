@@ -386,3 +386,8 @@ HealthBalanced作为绝对HP快照同步，不产生普通治疗/伤害反馈；
 BattleOnlineSession在既有MockArena入口校验服务端原英雄目录哈希，解析狂热阶段、累计回合、下一阶段及每单位MaximumHealth，拒绝非法远端阶段。这里仅提交兼容既有页面的客户端快照读取；新增观战界面接线、狂热HUD和胜利画面仍在工作区续验，不随本规则提交宣称视觉完成。
 
 实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批已受限采用十人Roster与新增资源字段，Main场景只在audioBanks插入日语voc2的GUID，其余场景字节、布局与节点保持。最终N同步Main23+B05合并规则24后编译、EditMode1/1、PlayMode2/2实际通过；此前25公开技能槽、24唯一主图和十人GPU本体的分项记录保留，卡萝02未充作主动技能。
+
+通用bank绑定回归1/1通过；NOSOUND实测24效果事件、24语音事件、48回调，未进行人工日文听感验收，也未穷举231 key/随机变体。本段是同提交源码验收，未发布Player。 [完整证据与边界](../../../../Docs/Delivery/HeroReleaseBatch5.md)。

@@ -53,7 +53,7 @@ namespace AstralOath.Shared.Battle
             string targetRule = BattleTargeting.PrimaryRule(program.Row, actor.Source, command.UseSoulBurn);
             if (!BattleTargeting.CanSelect(context.Snapshot, actor.Source, targetRule, command.TargetId)) return false;
             var modifiers = ModifiersFor(actor, program);
-            int cooldown = Math.Max(0, program.Row.cooldownTurns - modifiers.CooldownTurns);
+            int cooldown = EffectiveMaximumCooldown(actor, program, modifiers);
             if (command.UseSoulBurn)
             {
                 work.Changes.Add(BattleChange.Soul(actor.Id, actor.Side, -program.Row.soulBurnCost));
@@ -86,6 +86,10 @@ namespace AstralOath.Shared.Battle
 
         public static bool IsSkillVisibleInForm(BattleUnitSnapshot actor, string skillId) =>
             skillId != "c1067.s3" || actor.GetStatus(BattleStatusKind.Idol) == null;
+
+        private static int EffectiveMaximumCooldown(Unit unit, Program program, Modifiers modifiers) =>
+            Math.Max(0, program.Row.cooldownTurns - modifiers.CooldownTurns - (unit.Source.Awakenings >= 3
+                ? program.Effects.Where(effect => effect.operation == "awakened_cooldown_reduction").Sum(effect => effect.value) : 0));
 
         internal static bool CanUseSkill(BattleSnapshot snapshot, BattleUnitSnapshot actor,
             BattleCatalogData.SkillRow skill, bool useSoulBurn, int resourceDiscount = 0) =>
@@ -364,6 +368,10 @@ namespace AstralOath.Shared.Battle
                 var previousDeathGrowth = pendingDeathGrowth;
                 var previousReceivedDefense = pendingReceivedDefense;
                 var previousCasterAttack = pendingCasterAttack;
+                var previousCastFacts = castFacts;
+                var previousAttackAuras = currentAttackAuras;
+                castFacts = CaptureCastFacts();
+                currentAttackAuras = null;
                 pendingCasterAttack = null;
                 pendingDeathGrowth = new List<PendingDeathGrowth>();
                 pendingReceivedDefense = new Dictionary<Unit, BattleHitKind>();
@@ -578,7 +586,11 @@ namespace AstralOath.Shared.Battle
                             continue;
                     }
 
-                    if (effect.operation == "damage") attackAuras ??= new AttackAuras(this, multiTargetAttack);
+                    if (effect.operation == "damage")
+                    {
+                        attackAuras ??= new AttackAuras(this, multiTargetAttack, allTargetAttack);
+                        currentAttackAuras = attackAuras;
+                    }
 
                     foreach (var target in Recipients(effect.recipient, actor, targets))
                     {
@@ -681,6 +693,9 @@ namespace AstralOath.Shared.Battle
                 ResolveAttackedPassives(actor, targets, attacked, criticallyHit, hit);
                 ResolveAllyDamagedPassives(actor, targets, attacked, criticallyHit);
                 ResolveSingleAllyReadiness(actor, targets, attacked, multiTargetAttack);
+                ResolveOtherAllyAttackedReadiness(actor, targets, attacked);
+                if (skill.target != "passive" && !program.Effects.Any(effect => effect.operation == "damage"))
+                    ResolveEnemyNonAttackReadiness(actor);
                 if (origin == BattleActionOrigin.Primary) ResolveAllySkillEffects(actor);
                 if (origin != BattleActionOrigin.Passive) ResolveAllyAttackPassives(actor, targets, attacked);
                 ResolvePoisonResponse(actor);
@@ -749,6 +764,8 @@ namespace AstralOath.Shared.Battle
                     pendingDeathGrowth = previousDeathGrowth;
                     pendingReceivedDefense = previousReceivedDefense;
                     pendingCasterAttack = previousCasterAttack;
+                    castFacts = previousCastFacts;
+                    currentAttackAuras = previousAttackAuras;
                 }
             }
 
@@ -1012,7 +1029,7 @@ namespace AstralOath.Shared.Battle
                             foreach (var id in target.Source.Form.SkillIds)
                             {
                                 if (!owner.skills.TryGetValue(id, out var delayed) || delayed.Row.target == "passive" || IsCooldownImmune(id)) continue;
-                                int maximumCooldown = delayed.Row.cooldownTurns - owner.ModifiersFor(target, delayed).CooldownTurns;
+                                int maximumCooldown = EffectiveMaximumCooldown(target, delayed, owner.ModifiersFor(target, delayed));
                                 int increase = maximumCooldown - target.Cooldowns.GetValueOrDefault(id);
                                 if (increase > 0) ChangeCooldown(actor, target, id, increase);
                             }
@@ -1101,7 +1118,7 @@ namespace AstralOath.Shared.Battle
                         BattleEffectRejection.HealingPrevented));
                     return;
                 }
-                int healing = ScaleHealth(basis, rate, enhancement);
+                int healing = ReduceReceivedHealing(target, ScaleHealth(basis, rate, enhancement));
                 target.Health += Math.Min(BattleFrenzyMath.Healing(healing, target.Source.Frenzy), target.MaximumHealth - target.Health);
                 Changes.Add(BattleChange.Healing(source.Id, target.Id, healing));
             }

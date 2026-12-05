@@ -45,6 +45,11 @@ namespace AstralOath.Shared.Battle
                 foreach (var program in Passives(holder))
                 foreach (var effect in program.Effects.Where(effect => effect.phase == "after_unit_defeated"))
                 {
+                    if (effect.operation == "reduce_cooldown_ally_death")
+                    {
+                        ResolveAllyDefeatCooldown(holder, defeated, effect);
+                        continue;
+                    }
                     if (effect.operation != "death_growth")
                         throw new InvalidOperationException($"Unsupported defeat effect {effect.id}.");
                     int rate = effect.value + owner.ModifiersFor(holder, program).PassiveStatBp;

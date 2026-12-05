@@ -1,0 +1,97 @@
+
+book3_bidle_eff.sct
+size: 397,338
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bidle_1_1
+  rotate: true
+  xy: 190, 176
+  size: 158, 99
+  orig: 158, 99
+  offset: 0, 0
+  index: -1
+bidle_1_2
+  rotate: true
+  xy: 2, 182
+  size: 154, 186
+  orig: 154, 186
+  offset: 0, 0
+  index: -1
+bidle_2_1
+  rotate: true
+  xy: 291, 176
+  size: 149, 84
+  orig: 149, 84
+  offset: 0, 0
+  index: -1
+bidle_2_2
+  rotate: true
+  xy: 166, 2
+  size: 172, 162
+  orig: 172, 162
+  offset: 0, 0
+  index: -1
+bidle_2_3
+  rotate: true
+  xy: 364, 110
+  size: 36, 28
+  orig: 36, 28
+  offset: 0, 0
+  index: -1
+bidle_3_1
+  rotate: true
+  xy: 2, 2
+  size: 178, 162
+  orig: 178, 162
+  offset: 0, 0
+  index: -1
+bidle_3_2
+  rotate: true
+  xy: 330, 51
+  size: 50, 38
+  orig: 50, 38
+  offset: 0, 0
+  index: -1
+bidle_3_3
+  rotate: false
+  xy: 330, 103
+  size: 32, 49
+  orig: 32, 49
+  offset: 0, 0
+  index: -1
+bidle_3_4
+  rotate: false
+  xy: 330, 2
+  size: 42, 47
+  orig: 42, 47
+  offset: 0, 0
+  index: -1
+bidle_3_5
+  rotate: true
+  xy: 377, 2
+  size: 19, 16
+  orig: 19, 16
+  offset: 0, 0
+  index: -1
+bidle_4_1
+  rotate: false
+  xy: 374, 45
+  size: 21, 26
+  orig: 21, 26
+  offset: 0, 0
+  index: -1
+bidle_4_2
+  rotate: true
+  xy: 370, 73
+  size: 35, 24
+  orig: 35, 24
+  offset: 0, 0
+  index: -1
+bidle_4_3
+  rotate: true
+  xy: 377, 23
+  size: 20, 15
+  orig: 20, 15
+  offset: 0, 0
+  index: -1

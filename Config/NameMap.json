@@ -57895,6 +57895,1842 @@
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0006_d.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0006D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/effect/book3_sk4eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Effect/Book3Sk4EffSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/effect/book3_sk4eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Effect/Book3Sk4EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/model/magicbook_fire.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Model/MagicbooFiSkeletF431.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/model/magicbook_fire.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Model/MagicbookFireSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/portrait/c3041.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Portrait/C3041Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Animations/portrait/c3041.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Animations/Portrait/C3041Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas/effect/book3_sk4eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Effect/Book3Sk4EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas/model/magicbook_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Model/MagicbookFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Atlas/portrait/c3041.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Atlas/Portrait/C3041Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Configs/model/magicbook_fire.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Model/MagicbooFiTimeli3F97.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Configs/stagept/c_magicbook_fire_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Stagept/CMagicboFiSk01Gr2F27.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Configs/stagept/c_magicbook_fire_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Configs/Stagept/CMagicboFiSk02Gr54C6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Effects/effect/magicbook_skill_04.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Effects/Effect/MagicbookSkill04Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Textures/model/magicbook_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures/Model/MagicbookFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3041/Textures/portrait/c3041.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Textures/Portrait/C3041.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations/model/magicbook_ice.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Model/MagicbookIceSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations/model/magicbook_ice.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Model/MagicbookIceSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations/portrait/c3042.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Portrait/C3042Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Animations/portrait/c3042.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Animations/Portrait/C3042Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Atlas/model/magicbook_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas/Model/MagicbookIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Atlas/portrait/c3042.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Atlas/Portrait/C3042Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs/model/magicbook_ice.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Model/MagicbookIceTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs/stagept/c_magicbook_ice_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept/CMagicboISki01Gr609D.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs/stagept/c_magicbook_ice_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept/CMagicboISki02Gr3D1F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Configs/stagept/c_magicbook_ice_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Configs/Stagept/CMagicboISki03Gr1F6F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Textures/model/magicbook_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures/Model/MagicbookIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3042/Textures/portrait/c3042.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Textures/Portrait/C3042.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/camera",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Camera"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/camera/book3_sk2cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Camera/Book3Sk2CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/camera/book3_sk2cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Camera/Book3Sk2CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/model/magicbook_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Model/MagicbooWiSkelet31B9.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/model/magicbook_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Model/MagicbookWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/portrait/c3043.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Portrait/C3043Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Animations/portrait/c3043.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Animations/Portrait/C3043Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Atlas/model/magicbook_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas/Model/MagicbookWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Atlas/portrait/c3043.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Atlas/Portrait/C3043Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Configs/model/magicbook_wind.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Model/MagicbooWiTimeli4E48.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Configs/stagept/c_magicbook_wind_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Stagept/CMagicboWiSk01Gr62DC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Configs/stagept/c_magicbook_wind_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Configs/Stagept/CMagicboWiSk03Gr5033.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Textures/model/magicbook_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures/Model/MagicbookWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3043/Textures/portrait/c3043.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Textures/Portrait/C3043.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations/model/magicbook_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Model/MagicboLigSkelet6E40.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations/model/magicbook_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Model/MagicbookLightSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations/portrait/c3044.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Portrait/C3044Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Animations/portrait/c3044.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Animations/Portrait/C3044Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Atlas/model/magicbook_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas/Model/MagicbookLightAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Atlas/portrait/c3044.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Atlas/Portrait/C3044Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs/model/magicbook_light.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Model/MagicboLigTimeliDE39.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs/stagept/c_magicbook_light_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept/CMagicboLiSk01GrA71E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs/stagept/c_magicbook_light_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept/CMagicboLiSk02Gr5E41.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Configs/stagept/c_magicbook_light_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Configs/Stagept/CMagicboLiSk03Gr7670.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Textures/model/magicbook_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures/Model/MagicbookLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3044/Textures/portrait/c3044.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Textures/Portrait/C3044.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/effect/book3_sk6eff_target.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Effect/Bo3S6ETargSkelet31B7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/effect/book3_sk6eff_target.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Effect/Boo3S6EfTargeSpi7FAC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/model/magicbook_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Model/MagicbooDaSkeletB0C7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/model/magicbook_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Model/MagicbookDarkSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/portrait/c3045.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Portrait/C3045Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Animations/portrait/c3045.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Animations/Portrait/C3045Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas/effect/book3_sk6eff_target.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Effect/Boo3S6EfTargeAtl8335.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas/model/magicbook_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Model/MagicbookDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Atlas/portrait/c3045.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Atlas/Portrait/C3045Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Configs/model/magicbook_dark.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Model/MagicbooDaTimeliBB82.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Configs/stagept/c_magicbook_dark_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Stagept/CMagicboDaSk01GrB89B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Configs/stagept/c_magicbook_dark_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Configs/Stagept/CMagicboDaSk03GrFC50.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Effects/effect/magicbook_skill_06_target.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Effects/Effect/MagicboSki06TarC1477.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Textures/model/magicbook_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures/Model/MagicbookDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3045/Textures/portrait/c3045.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Textures/Portrait/C3045.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/effect/staff3_fire_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Effect/Staf3FiS1ESkelet33DF.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/effect/staff3_fire_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Effect/Staf3FirS1EfSpin47BE.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/model/staff_fire.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Model/StaffFireSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/model/staff_fire.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Model/StaffFireSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/portrait/c3051.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Portrait/C3051Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Animations/portrait/c3051.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Animations/Portrait/C3051Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/effect/staff_eff_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Effect/StaffEffFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/effect/staff3_fire_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Effect/Staf3FirS1EfAtla90CD.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/model/staff_fire.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Model/StaffFireAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Atlas/portrait/c3051.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Atlas/Portrait/C3051Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs/model/staff_fire.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Model/StaffFireTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs/stagept/c_staff_fire_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept/CStafFirSki01Gra3994.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs/stagept/c_staff_fire_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept/CStafFirSki02GraD637.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Configs/stagept/c_staff_fire_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Configs/Stagept/CStafFirSki03Gra3C78.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Effects/effect/eff_magic_fire1.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/EffMagicFire1Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Effects/effect/staff3_skill_01_fire.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/Staff3Skill01FireCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Effects/effect/staff3_skill_02_fire_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/Staf3Skil02FiSeC8A68.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Effects/effect/staff3_skill_03_fire_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Effects/Effect/Staf3Skil03FiSeC1946.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures/effect/staff_eff_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Effect/StaffEffFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures/model/staff_fire.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Model/StaffFire.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3051/Textures/portrait/c3051.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Textures/Portrait/C3051.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/effect/eff_magic_water.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/EfMagiWateSkelet6C73.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/effect/eff_magic_water.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/EffMagicWaterSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/effect/staff3_ice_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/Staf3IcS1ESkelet0D9E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/effect/staff3_ice_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Effect/Staff3IceSk1EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/model/staff_ice.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Model/StaffIceSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/model/staff_ice.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Model/StaffIceSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/portrait/c3052.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Portrait/C3052Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Animations/portrait/c3052.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Animations/Portrait/C3052Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/effect/eff_magic_water.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect/EffMagicWaterAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/effect/staff_eff_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect/StaffEffIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/effect/staff3_ice_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Effect/Staff3IceSk1EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/model/staff_ice.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Model/StaffIceAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Atlas/portrait/c3052.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Atlas/Portrait/C3052Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs/model/staff_ice.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Model/StaffIceTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs/stagept/c_staff_ice_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept/CStafIcSkil01GraBA61.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs/stagept/c_staff_ice_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept/CStafIcSkil02GraAD12.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Configs/stagept/c_staff_ice_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Configs/Stagept/CStafIcSkil03Gra2C65.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects/effect/eff_magic_water_burst.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/EfMagiWateBursCf14A9.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects/effect/eff_magic_waterblast_pati1.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/EMaWaterblP1Part4702.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects/effect/staff3_skill_01_ice.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/Staff3Skill01IceCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects/effect/staff3_skill_02_ice_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/Staf3Skil02IcSeC811D.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Effects/effect/staff3_skill_03_ice_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Effects/Effect/Staf3Skil03IcSeCD8F8.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/effect/eff_magic_water.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Effect/EffMagicWater.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/effect/staff_eff_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Effect/StaffEffIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/model/staff_ice.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Model/StaffIce.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3052/Textures/portrait/c3052.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Textures/Portrait/C3052.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/effect/eff_magic_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/EffMagicWindSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/effect/eff_magic_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/EffMagicWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/effect/staff3_wind_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/Staf3WiS1ESkeletA9F2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/effect/staff3_wind_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Effect/Staf3WinS1EfSpinFF54.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/model/staff_wind.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Model/StaffWindSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/model/staff_wind.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Model/StaffWindSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/portrait/c3053.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Portrait/C3053Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Animations/portrait/c3053.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Animations/Portrait/C3053Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/effect/eff_magic_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Effect/EffMagicWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/effect/staff3_wind_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Effect/Staf3WinS1EfAtlaBE9E.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/model/staff_wind.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Model/StaffWindAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Atlas/portrait/c3053.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Atlas/Portrait/C3053Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Configs/model/staff_wind.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Model/StaffWindTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Configs/stagept/c_staff_wind_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Stagept/CStafWinSki01GraA6E1.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Configs/stagept/c_staff_wind_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Configs/Stagept/CStafWinSki03Gra9225.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects/effect/eff_magic_wind_small.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/EffMagicWindSmallCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects/effect/genie_shot_wind_pati.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/GeniShWiPaParticA078.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects/effect/staff3_skill_01_wind.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/Staff3Skill01WindCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects/effect/staff3_skill_02_wind_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/Staf3Skil02WiSeC9B85.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Effects/effect/staff3_skill_03_wind_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Effects/Effect/Staf3Skil03WiSeC2D24.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/effect/eff_magic_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Effect/EffMagicWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/effect/staff3_wind_sk1eff.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Effect/Staff3WindSk1Eff.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/model/staff_wind.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Model/StaffWind.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3053/Textures/portrait/c3053.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Textures/Portrait/C3053.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/effect/magician_skill_02_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/MagicSk02LiSkeleE4AC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/effect/magician_skill_02_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/MagiciSki02LigSpDEC2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/effect/staff3_light_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/Sta3LigS1ESkelet96B4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/effect/staff3_light_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Effect/Staf3LighS1EfSpi3965.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/model/staff_light.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Model/StaffLightSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/model/staff_light.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Model/StaffLightSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/portrait/c3054.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Portrait/C3054Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Animations/portrait/c3054.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Animations/Portrait/C3054Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/effect/magician_skill_02_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect/MagiciSki02LigAt2A88.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/effect/staff_eff_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect/StaffEffLightAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/effect/staff3_light_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Effect/Staf3LighS1EfAtl2107.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/model/staff_light.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Model/StaffLightAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Atlas/portrait/c3054.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Atlas/Portrait/C3054Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs/model/staff_light.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Model/StaffLightTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs/stagept/c_staff_light_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept/CStafLigSki01Gra24F2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs/stagept/c_staff_light_skill_02.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept/CStafLigSki02Gra6067.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Configs/stagept/c_staff_light_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Configs/Stagept/CStafLigSki03GraDFCF.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects/effect/magician_skill_02_light_pati1.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/MagicSk02LP1PartD176.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects/effect/magician_skill_02_light.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/MagiciaSki02LigCD983.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects/effect/staff3_skill_01_light.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/Staf3Skil01LighC38D2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects/effect/staff3_skill_02_light_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/Staf3Ski02LigSeC2E0A.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Effects/effect/staff3_skill_03_light_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Effects/Effect/Staf3Ski03LigSeC4374.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/effect/magician_skill_02_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Effect/MagicianSkill02Light.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/effect/staff_eff_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Effect/StaffEffLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/model/staff_light.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Model/StaffLight.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3054/Textures/portrait/c3054.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Textures/Portrait/C3054.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/effect/magician_skill_02_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/MagiciSk02DSkele974E.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/effect/magician_skill_02_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/MagiciSki02DaSpiF96B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/effect/staff3_dark_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/Staf3DaS1ESkeletB668.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/effect/staff3_dark_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Effect/Staf3DarS1EfSpin5C6C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/model/staff_dark.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Model/StaffDarkSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/model/staff_dark.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Model/StaffDarkSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/portrait/c3055.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Portrait/C3055Skeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Animations/portrait/c3055.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Animations/Portrait/C3055Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/effect/magician_skill_02_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Effect/MagiciSki02DaAtlBBBF.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/effect/staff3_dark_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Effect/Staf3DarS1EfAtla7AAB.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/model/staff_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Model/StaffDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Atlas/portrait/c3055.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Atlas/Portrait/C3055Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Configs",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Configs/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Configs/model/staff_dark.timeline.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Model/StaffDarkTimeline.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Configs/stagept",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Stagept"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Configs/stagept/c_staff_dark_skill_01.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Stagept/CStafDarSki01GraA3A4.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Configs/stagept/c_staff_dark_skill_03.graph.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Configs/Stagept/CStafDarSki03Gra5783.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects/effect/genie_shot_dark_pati.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/GeniShDaPaParticD735.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects/effect/magician_skill_02_dark.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/MagiciaSkil02DaCEF26.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects/effect/staff3_skill_01_dark.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/Staff3Skill01DarkCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects/effect/staff3_skill_02_dark_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/Staf3Skil02DaSeC0DB8.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Effects/effect/staff3_skill_03_dark_self.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Effects/Effect/Staf3Skil03DaSeC91E5.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures/effect",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Effect"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures/effect/magician_skill_02_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Effect/MagicianSkill02Dark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures/model",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Model"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures/model/staff_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Model/StaffDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures/portrait",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Portrait"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Characters/c3055/Textures/portrait/c3055.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Textures/Portrait/C3055.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/book3_sk1cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk1CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/book3_sk1cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk1CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/book3_sk6cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk6CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/book3_sk6cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Book3Sk6CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/staff3_sk1cm.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Staff3Sk1CmSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/camera/staff3_sk1cm.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Camera/Staff3Sk1CmSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_bidle_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Boo3BidlEfSkeletB1A6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_bidle_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3BidleEffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk1eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk1EffSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk1eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk1EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk2eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk2EffSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk2eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk2EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk3eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk3EffSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk3eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk3EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk4eff_02.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Boo3S4Ef02Skelet1C5C.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk4eff_02.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk4Eff02Spine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk6eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk6EffSkeleton.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/book3_sk6eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Book3Sk6EffSpine.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/staff3_casting_eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Sta3CastiESkelet2227.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/staff3_casting_eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Staf3CastinEfSpi0CC7.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/staff3_dark_sk2eff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Staf3DaS2ESkeletCCA2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/staff3_dark_sk2eff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Staf3DarS2EfSpin0C73.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/staff3_skill_03lineeff.skeleton.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/St3Sk03LineSkele31B6.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/effect/staff3_skill_03lineeff.spine.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Animations/Effect/Sta3Ski03LineeSpDEEB.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_bidle_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3BidleEffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_sk1eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk1EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_sk2eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk2EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_sk3eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk3EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_sk4eff_02.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk4Eff02Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_sk6eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Sk6EffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_skill_0304.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Skill0304Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/book3_skill_06.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Book3Skill06Atlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/staff_casting_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/StaffCastingEffAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/staff_eff_dark.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/StaffEffDarkAtlas.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/staff3_casting_eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Staf3CastinEfAtl5366.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/staff3_dark_sk2eff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Staf3DarS2EfAtlaA1B9.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/effect/staff3_skill_03lineeff.atlas.txt",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Atlas/Effect/Sta3Ski03LineeAt91C4.txt"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/addturn_pati2.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/AddturnPati2Particle.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_b_idle_ready.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbooBIdlReaC70BC.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_01.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill01Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill02Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_03.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill03Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_04_02.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbooSki0402C3C53.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_04_pati1.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbSk04P1Part7E2F.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_04_pati2.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbSk04P2PartD86B.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/magicbook_skill_06.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/MagicbookSkill06Cfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/staff_skill_01_pati.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/StaffSkill01PatiCfx.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/staff_skill_01_pati1.particle.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/StaSki01Pa1Parti6AD2.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/staff3_skill_03lineeff.cfx.json",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/Effect/Staf3Ski03LineeC9696.json"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/book3_bidle_eff.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3BidleEff.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/book3_sk1eff.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Sk1Eff.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/book3_sk2eff.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Sk2Eff.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/book3_skill_0304.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Skill0304.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/book3_skill_06.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/Book3Skill06.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/staff_casting_eff.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/StaffCastingEff.png"
+    },
+    {
+      "From": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/effect/staff_eff_dark.png",
+      "To": "Assets/Game/Modules/CharacterPresentation/Res/Shared/Textures/Effect/StaffEffDark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3041_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3041S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3041_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3041Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3042_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3042S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3042_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3042Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3043_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3043S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3043_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3043Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3044_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3044S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3044_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3044Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3045_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3045S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3045_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3045Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3051_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3051S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3051_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3051Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3052_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3052S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3052_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3052Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3053_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3053S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3053_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3053Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3054_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3054S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3054_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3054Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3055_s.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3055S.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/c3055_su.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/C3055Su.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0009_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0009F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0020_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0020F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0027_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0027F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0009_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0009I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0027_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0027I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0009_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0009W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0010_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0010W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0009_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0009L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0027_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0027L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0009_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0009D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0010_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0010D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0003_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0003F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/pa_m0020_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/PaM0020F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0024_f.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0024F.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0003_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0003I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0024_i.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0024I.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0003_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0003W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0024_w.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0024W.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0003_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0003L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0024_l.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0024L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0003_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0003D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_m0024_d.png",
+      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkM0024D.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3041_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3041L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3042_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3042L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3043_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3043L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3044_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3044L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3045_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3045L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3051_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3051L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3052_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3052L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3053_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3053L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3054_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3054L.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/c3055_l.png",
+      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3055L.png"
     }
   ],
   "SourceNames": [
@@ -95657,6 +97493,1186 @@
     {
       "Name": "SkM0006D",
       "Source": "sk_m0006_d"
+    },
+    {
+      "Name": "AddturnPati2Particle",
+      "Source": "addturn_pati2.particle"
+    },
+    {
+      "Name": "Book3BidleEff",
+      "Source": "book3_bidle_eff"
+    },
+    {
+      "Name": "Book3BidleEffAtlas",
+      "Source": "book3_bidle_eff.atlas"
+    },
+    {
+      "Name": "Boo3BidlEfSkeletB1A6",
+      "Source": "book3_bidle_eff.skeleton"
+    },
+    {
+      "Name": "Book3BidleEffSpine",
+      "Source": "book3_bidle_eff.spine"
+    },
+    {
+      "Name": "Book3Sk1CmSkeleton",
+      "Source": "book3_sk1cm.skeleton"
+    },
+    {
+      "Name": "Book3Sk1CmSpine",
+      "Source": "book3_sk1cm.spine"
+    },
+    {
+      "Name": "Book3Sk1Eff",
+      "Source": "book3_sk1eff"
+    },
+    {
+      "Name": "Book3Sk1EffAtlas",
+      "Source": "book3_sk1eff.atlas"
+    },
+    {
+      "Name": "Book3Sk1EffSkeleton",
+      "Source": "book3_sk1eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk1EffSpine",
+      "Source": "book3_sk1eff.spine"
+    },
+    {
+      "Name": "Book3Sk2CmSkeleton",
+      "Source": "book3_sk2cm.skeleton"
+    },
+    {
+      "Name": "Book3Sk2CmSpine",
+      "Source": "book3_sk2cm.spine"
+    },
+    {
+      "Name": "Book3Sk2Eff",
+      "Source": "book3_sk2eff"
+    },
+    {
+      "Name": "Book3Sk2EffAtlas",
+      "Source": "book3_sk2eff.atlas"
+    },
+    {
+      "Name": "Book3Sk2EffSkeleton",
+      "Source": "book3_sk2eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk2EffSpine",
+      "Source": "book3_sk2eff.spine"
+    },
+    {
+      "Name": "Book3Sk3EffAtlas",
+      "Source": "book3_sk3eff.atlas"
+    },
+    {
+      "Name": "Book3Sk3EffSkeleton",
+      "Source": "book3_sk3eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk3EffSpine",
+      "Source": "book3_sk3eff.spine"
+    },
+    {
+      "Name": "Book3Sk4EffAtlas",
+      "Source": "book3_sk4eff.atlas"
+    },
+    {
+      "Name": "Book3Sk4EffSkeleton",
+      "Source": "book3_sk4eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk4EffSpine",
+      "Source": "book3_sk4eff.spine"
+    },
+    {
+      "Name": "Book3Sk4Eff02Atlas",
+      "Source": "book3_sk4eff_02.atlas"
+    },
+    {
+      "Name": "Boo3S4Ef02Skelet1C5C",
+      "Source": "book3_sk4eff_02.skeleton"
+    },
+    {
+      "Name": "Book3Sk4Eff02Spine",
+      "Source": "book3_sk4eff_02.spine"
+    },
+    {
+      "Name": "Book3Sk6CmSkeleton",
+      "Source": "book3_sk6cm.skeleton"
+    },
+    {
+      "Name": "Book3Sk6CmSpine",
+      "Source": "book3_sk6cm.spine"
+    },
+    {
+      "Name": "Book3Sk6EffAtlas",
+      "Source": "book3_sk6eff.atlas"
+    },
+    {
+      "Name": "Book3Sk6EffSkeleton",
+      "Source": "book3_sk6eff.skeleton"
+    },
+    {
+      "Name": "Book3Sk6EffSpine",
+      "Source": "book3_sk6eff.spine"
+    },
+    {
+      "Name": "Boo3S6EfTargeAtl8335",
+      "Source": "book3_sk6eff_target.atlas"
+    },
+    {
+      "Name": "Bo3S6ETargSkelet31B7",
+      "Source": "book3_sk6eff_target.skeleton"
+    },
+    {
+      "Name": "Boo3S6EfTargeSpi7FAC",
+      "Source": "book3_sk6eff_target.spine"
+    },
+    {
+      "Name": "Book3Skill0304",
+      "Source": "book3_skill_0304"
+    },
+    {
+      "Name": "Book3Skill0304Atlas",
+      "Source": "book3_skill_0304.atlas"
+    },
+    {
+      "Name": "Book3Skill06",
+      "Source": "book3_skill_06"
+    },
+    {
+      "Name": "Book3Skill06Atlas",
+      "Source": "book3_skill_06.atlas"
+    },
+    {
+      "Name": "C3041",
+      "Source": "c3041"
+    },
+    {
+      "Name": "C3041Atlas",
+      "Source": "c3041.atlas"
+    },
+    {
+      "Name": "C3041Skeleton",
+      "Source": "c3041.skeleton"
+    },
+    {
+      "Name": "C3041Spine",
+      "Source": "c3041.spine"
+    },
+    {
+      "Name": "C3042",
+      "Source": "c3042"
+    },
+    {
+      "Name": "C3042Atlas",
+      "Source": "c3042.atlas"
+    },
+    {
+      "Name": "C3042Skeleton",
+      "Source": "c3042.skeleton"
+    },
+    {
+      "Name": "C3042Spine",
+      "Source": "c3042.spine"
+    },
+    {
+      "Name": "C3043",
+      "Source": "c3043"
+    },
+    {
+      "Name": "C3043Atlas",
+      "Source": "c3043.atlas"
+    },
+    {
+      "Name": "C3043Skeleton",
+      "Source": "c3043.skeleton"
+    },
+    {
+      "Name": "C3043Spine",
+      "Source": "c3043.spine"
+    },
+    {
+      "Name": "C3044",
+      "Source": "c3044"
+    },
+    {
+      "Name": "C3044Atlas",
+      "Source": "c3044.atlas"
+    },
+    {
+      "Name": "C3044Skeleton",
+      "Source": "c3044.skeleton"
+    },
+    {
+      "Name": "C3044Spine",
+      "Source": "c3044.spine"
+    },
+    {
+      "Name": "C3045",
+      "Source": "c3045"
+    },
+    {
+      "Name": "C3045Atlas",
+      "Source": "c3045.atlas"
+    },
+    {
+      "Name": "C3045Skeleton",
+      "Source": "c3045.skeleton"
+    },
+    {
+      "Name": "C3045Spine",
+      "Source": "c3045.spine"
+    },
+    {
+      "Name": "C3051",
+      "Source": "c3051"
+    },
+    {
+      "Name": "C3051Atlas",
+      "Source": "c3051.atlas"
+    },
+    {
+      "Name": "C3051Skeleton",
+      "Source": "c3051.skeleton"
+    },
+    {
+      "Name": "C3051Spine",
+      "Source": "c3051.spine"
+    },
+    {
+      "Name": "C3052",
+      "Source": "c3052"
+    },
+    {
+      "Name": "C3052Atlas",
+      "Source": "c3052.atlas"
+    },
+    {
+      "Name": "C3052Skeleton",
+      "Source": "c3052.skeleton"
+    },
+    {
+      "Name": "C3052Spine",
+      "Source": "c3052.spine"
+    },
+    {
+      "Name": "C3053",
+      "Source": "c3053"
+    },
+    {
+      "Name": "C3053Atlas",
+      "Source": "c3053.atlas"
+    },
+    {
+      "Name": "C3053Skeleton",
+      "Source": "c3053.skeleton"
+    },
+    {
+      "Name": "C3053Spine",
+      "Source": "c3053.spine"
+    },
+    {
+      "Name": "C3054",
+      "Source": "c3054"
+    },
+    {
+      "Name": "C3054Atlas",
+      "Source": "c3054.atlas"
+    },
+    {
+      "Name": "C3054Skeleton",
+      "Source": "c3054.skeleton"
+    },
+    {
+      "Name": "C3054Spine",
+      "Source": "c3054.spine"
+    },
+    {
+      "Name": "C3055",
+      "Source": "c3055"
+    },
+    {
+      "Name": "C3055Atlas",
+      "Source": "c3055.atlas"
+    },
+    {
+      "Name": "C3055Skeleton",
+      "Source": "c3055.skeleton"
+    },
+    {
+      "Name": "C3055Spine",
+      "Source": "c3055.spine"
+    },
+    {
+      "Name": "CMagicboDaSk01GrB89B",
+      "Source": "c_magicbook_dark_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboDaSk03GrFC50",
+      "Source": "c_magicbook_dark_skill_03.graph"
+    },
+    {
+      "Name": "CMagicboFiSk01Gr2F27",
+      "Source": "c_magicbook_fire_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboFiSk02Gr54C6",
+      "Source": "c_magicbook_fire_skill_02.graph"
+    },
+    {
+      "Name": "CMagicboISki01Gr609D",
+      "Source": "c_magicbook_ice_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboISki02Gr3D1F",
+      "Source": "c_magicbook_ice_skill_02.graph"
+    },
+    {
+      "Name": "CMagicboISki03Gr1F6F",
+      "Source": "c_magicbook_ice_skill_03.graph"
+    },
+    {
+      "Name": "CMagicboLiSk01GrA71E",
+      "Source": "c_magicbook_light_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboLiSk02Gr5E41",
+      "Source": "c_magicbook_light_skill_02.graph"
+    },
+    {
+      "Name": "CMagicboLiSk03Gr7670",
+      "Source": "c_magicbook_light_skill_03.graph"
+    },
+    {
+      "Name": "CMagicboWiSk01Gr62DC",
+      "Source": "c_magicbook_wind_skill_01.graph"
+    },
+    {
+      "Name": "CMagicboWiSk03Gr5033",
+      "Source": "c_magicbook_wind_skill_03.graph"
+    },
+    {
+      "Name": "CStafDarSki01GraA3A4",
+      "Source": "c_staff_dark_skill_01.graph"
+    },
+    {
+      "Name": "CStafDarSki03Gra5783",
+      "Source": "c_staff_dark_skill_03.graph"
+    },
+    {
+      "Name": "CStafFirSki01Gra3994",
+      "Source": "c_staff_fire_skill_01.graph"
+    },
+    {
+      "Name": "CStafFirSki02GraD637",
+      "Source": "c_staff_fire_skill_02.graph"
+    },
+    {
+      "Name": "CStafFirSki03Gra3C78",
+      "Source": "c_staff_fire_skill_03.graph"
+    },
+    {
+      "Name": "CStafIcSkil01GraBA61",
+      "Source": "c_staff_ice_skill_01.graph"
+    },
+    {
+      "Name": "CStafIcSkil02GraAD12",
+      "Source": "c_staff_ice_skill_02.graph"
+    },
+    {
+      "Name": "CStafIcSkil03Gra2C65",
+      "Source": "c_staff_ice_skill_03.graph"
+    },
+    {
+      "Name": "CStafLigSki01Gra24F2",
+      "Source": "c_staff_light_skill_01.graph"
+    },
+    {
+      "Name": "CStafLigSki02Gra6067",
+      "Source": "c_staff_light_skill_02.graph"
+    },
+    {
+      "Name": "CStafLigSki03GraDFCF",
+      "Source": "c_staff_light_skill_03.graph"
+    },
+    {
+      "Name": "CStafWinSki01GraA6E1",
+      "Source": "c_staff_wind_skill_01.graph"
+    },
+    {
+      "Name": "CStafWinSki03Gra9225",
+      "Source": "c_staff_wind_skill_03.graph"
+    },
+    {
+      "Name": "EffMagicFire1Cfx",
+      "Source": "eff_magic_fire1.cfx"
+    },
+    {
+      "Name": "EffMagicWater",
+      "Source": "eff_magic_water"
+    },
+    {
+      "Name": "EffMagicWaterAtlas",
+      "Source": "eff_magic_water.atlas"
+    },
+    {
+      "Name": "EfMagiWateSkelet6C73",
+      "Source": "eff_magic_water.skeleton"
+    },
+    {
+      "Name": "EffMagicWaterSpine",
+      "Source": "eff_magic_water.spine"
+    },
+    {
+      "Name": "EfMagiWateBursCf14A9",
+      "Source": "eff_magic_water_burst.cfx"
+    },
+    {
+      "Name": "EMaWaterblP1Part4702",
+      "Source": "eff_magic_waterblast_pati1.particle"
+    },
+    {
+      "Name": "EffMagicWind",
+      "Source": "eff_magic_wind"
+    },
+    {
+      "Name": "EffMagicWindAtlas",
+      "Source": "eff_magic_wind.atlas"
+    },
+    {
+      "Name": "EffMagicWindSkeleton",
+      "Source": "eff_magic_wind.skeleton"
+    },
+    {
+      "Name": "EffMagicWindSpine",
+      "Source": "eff_magic_wind.spine"
+    },
+    {
+      "Name": "EffMagicWindSmallCfx",
+      "Source": "eff_magic_wind_small.cfx"
+    },
+    {
+      "Name": "GeniShDaPaParticD735",
+      "Source": "genie_shot_dark_pati.particle"
+    },
+    {
+      "Name": "GeniShWiPaParticA078",
+      "Source": "genie_shot_wind_pati.particle"
+    },
+    {
+      "Name": "MagicbooBIdlReaC70BC",
+      "Source": "magicbook_b_idle_ready.cfx"
+    },
+    {
+      "Name": "MagicbookDark",
+      "Source": "magicbook_dark"
+    },
+    {
+      "Name": "MagicbookDarkAtlas",
+      "Source": "magicbook_dark.atlas"
+    },
+    {
+      "Name": "MagicbooDaSkeletB0C7",
+      "Source": "magicbook_dark.skeleton"
+    },
+    {
+      "Name": "MagicbookDarkSpine",
+      "Source": "magicbook_dark.spine"
+    },
+    {
+      "Name": "MagicbooDaTimeliBB82",
+      "Source": "magicbook_dark.timeline"
+    },
+    {
+      "Name": "MagicbookFire",
+      "Source": "magicbook_fire"
+    },
+    {
+      "Name": "MagicbookFireAtlas",
+      "Source": "magicbook_fire.atlas"
+    },
+    {
+      "Name": "MagicbooFiSkeletF431",
+      "Source": "magicbook_fire.skeleton"
+    },
+    {
+      "Name": "MagicbookFireSpine",
+      "Source": "magicbook_fire.spine"
+    },
+    {
+      "Name": "MagicbooFiTimeli3F97",
+      "Source": "magicbook_fire.timeline"
+    },
+    {
+      "Name": "MagicbookIce",
+      "Source": "magicbook_ice"
+    },
+    {
+      "Name": "MagicbookIceAtlas",
+      "Source": "magicbook_ice.atlas"
+    },
+    {
+      "Name": "MagicbookIceSkeleton",
+      "Source": "magicbook_ice.skeleton"
+    },
+    {
+      "Name": "MagicbookIceSpine",
+      "Source": "magicbook_ice.spine"
+    },
+    {
+      "Name": "MagicbookIceTimeline",
+      "Source": "magicbook_ice.timeline"
+    },
+    {
+      "Name": "MagicbookLight",
+      "Source": "magicbook_light"
+    },
+    {
+      "Name": "MagicbookLightAtlas",
+      "Source": "magicbook_light.atlas"
+    },
+    {
+      "Name": "MagicboLigSkelet6E40",
+      "Source": "magicbook_light.skeleton"
+    },
+    {
+      "Name": "MagicbookLightSpine",
+      "Source": "magicbook_light.spine"
+    },
+    {
+      "Name": "MagicboLigTimeliDE39",
+      "Source": "magicbook_light.timeline"
+    },
+    {
+      "Name": "MagicbookSkill01Cfx",
+      "Source": "magicbook_skill_01.cfx"
+    },
+    {
+      "Name": "MagicbookSkill02Cfx",
+      "Source": "magicbook_skill_02.cfx"
+    },
+    {
+      "Name": "MagicbookSkill03Cfx",
+      "Source": "magicbook_skill_03.cfx"
+    },
+    {
+      "Name": "MagicbookSkill04Cfx",
+      "Source": "magicbook_skill_04.cfx"
+    },
+    {
+      "Name": "MagicbooSki0402C3C53",
+      "Source": "magicbook_skill_04_02.cfx"
+    },
+    {
+      "Name": "MagicbSk04P1Part7E2F",
+      "Source": "magicbook_skill_04_pati1.particle"
+    },
+    {
+      "Name": "MagicbSk04P2PartD86B",
+      "Source": "magicbook_skill_04_pati2.particle"
+    },
+    {
+      "Name": "MagicbookSkill06Cfx",
+      "Source": "magicbook_skill_06.cfx"
+    },
+    {
+      "Name": "MagicboSki06TarC1477",
+      "Source": "magicbook_skill_06_target.cfx"
+    },
+    {
+      "Name": "MagicbookWind",
+      "Source": "magicbook_wind"
+    },
+    {
+      "Name": "MagicbookWindAtlas",
+      "Source": "magicbook_wind.atlas"
+    },
+    {
+      "Name": "MagicbooWiSkelet31B9",
+      "Source": "magicbook_wind.skeleton"
+    },
+    {
+      "Name": "MagicbookWindSpine",
+      "Source": "magicbook_wind.spine"
+    },
+    {
+      "Name": "MagicbooWiTimeli4E48",
+      "Source": "magicbook_wind.timeline"
+    },
+    {
+      "Name": "MagicianSkill02Dark",
+      "Source": "magician_skill_02_dark"
+    },
+    {
+      "Name": "MagiciSki02DaAtlBBBF",
+      "Source": "magician_skill_02_dark.atlas"
+    },
+    {
+      "Name": "MagiciaSkil02DaCEF26",
+      "Source": "magician_skill_02_dark.cfx"
+    },
+    {
+      "Name": "MagiciSk02DSkele974E",
+      "Source": "magician_skill_02_dark.skeleton"
+    },
+    {
+      "Name": "MagiciSki02DaSpiF96B",
+      "Source": "magician_skill_02_dark.spine"
+    },
+    {
+      "Name": "MagicianSkill02Light",
+      "Source": "magician_skill_02_light"
+    },
+    {
+      "Name": "MagiciSki02LigAt2A88",
+      "Source": "magician_skill_02_light.atlas"
+    },
+    {
+      "Name": "MagiciaSki02LigCD983",
+      "Source": "magician_skill_02_light.cfx"
+    },
+    {
+      "Name": "MagicSk02LiSkeleE4AC",
+      "Source": "magician_skill_02_light.skeleton"
+    },
+    {
+      "Name": "MagiciSki02LigSpDEC2",
+      "Source": "magician_skill_02_light.spine"
+    },
+    {
+      "Name": "MagicSk02LP1PartD176",
+      "Source": "magician_skill_02_light_pati1.particle"
+    },
+    {
+      "Name": "Staf3CastinEfAtl5366",
+      "Source": "staff3_casting_eff.atlas"
+    },
+    {
+      "Name": "Sta3CastiESkelet2227",
+      "Source": "staff3_casting_eff.skeleton"
+    },
+    {
+      "Name": "Staf3CastinEfSpi0CC7",
+      "Source": "staff3_casting_eff.spine"
+    },
+    {
+      "Name": "Staf3DarS1EfAtla7AAB",
+      "Source": "staff3_dark_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3DaS1ESkeletB668",
+      "Source": "staff3_dark_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3DarS1EfSpin5C6C",
+      "Source": "staff3_dark_sk1eff.spine"
+    },
+    {
+      "Name": "Staf3DarS2EfAtlaA1B9",
+      "Source": "staff3_dark_sk2eff.atlas"
+    },
+    {
+      "Name": "Staf3DaS2ESkeletCCA2",
+      "Source": "staff3_dark_sk2eff.skeleton"
+    },
+    {
+      "Name": "Staf3DarS2EfSpin0C73",
+      "Source": "staff3_dark_sk2eff.spine"
+    },
+    {
+      "Name": "Staf3FirS1EfAtla90CD",
+      "Source": "staff3_fire_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3FiS1ESkelet33DF",
+      "Source": "staff3_fire_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3FirS1EfSpin47BE",
+      "Source": "staff3_fire_sk1eff.spine"
+    },
+    {
+      "Name": "Staff3IceSk1EffAtlas",
+      "Source": "staff3_ice_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3IcS1ESkelet0D9E",
+      "Source": "staff3_ice_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staff3IceSk1EffSpine",
+      "Source": "staff3_ice_sk1eff.spine"
+    },
+    {
+      "Name": "Staf3LighS1EfAtl2107",
+      "Source": "staff3_light_sk1eff.atlas"
+    },
+    {
+      "Name": "Sta3LigS1ESkelet96B4",
+      "Source": "staff3_light_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3LighS1EfSpi3965",
+      "Source": "staff3_light_sk1eff.spine"
+    },
+    {
+      "Name": "Staff3Sk1CmSkeleton",
+      "Source": "staff3_sk1cm.skeleton"
+    },
+    {
+      "Name": "Staff3Sk1CmSpine",
+      "Source": "staff3_sk1cm.spine"
+    },
+    {
+      "Name": "Staff3Skill01DarkCfx",
+      "Source": "staff3_skill_01_dark.cfx"
+    },
+    {
+      "Name": "Staff3Skill01FireCfx",
+      "Source": "staff3_skill_01_fire.cfx"
+    },
+    {
+      "Name": "Staff3Skill01IceCfx",
+      "Source": "staff3_skill_01_ice.cfx"
+    },
+    {
+      "Name": "Staf3Skil01LighC38D2",
+      "Source": "staff3_skill_01_light.cfx"
+    },
+    {
+      "Name": "Staff3Skill01WindCfx",
+      "Source": "staff3_skill_01_wind.cfx"
+    },
+    {
+      "Name": "Staf3Skil02DaSeC0DB8",
+      "Source": "staff3_skill_02_dark_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil02FiSeC8A68",
+      "Source": "staff3_skill_02_fire_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil02IcSeC811D",
+      "Source": "staff3_skill_02_ice_self.cfx"
+    },
+    {
+      "Name": "Staf3Ski02LigSeC2E0A",
+      "Source": "staff3_skill_02_light_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil02WiSeC9B85",
+      "Source": "staff3_skill_02_wind_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03DaSeC91E5",
+      "Source": "staff3_skill_03_dark_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03FiSeC1946",
+      "Source": "staff3_skill_03_fire_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03IcSeCD8F8",
+      "Source": "staff3_skill_03_ice_self.cfx"
+    },
+    {
+      "Name": "Staf3Ski03LigSeC4374",
+      "Source": "staff3_skill_03_light_self.cfx"
+    },
+    {
+      "Name": "Staf3Skil03WiSeC2D24",
+      "Source": "staff3_skill_03_wind_self.cfx"
+    },
+    {
+      "Name": "Sta3Ski03LineeAt91C4",
+      "Source": "staff3_skill_03lineeff.atlas"
+    },
+    {
+      "Name": "Staf3Ski03LineeC9696",
+      "Source": "staff3_skill_03lineeff.cfx"
+    },
+    {
+      "Name": "St3Sk03LineSkele31B6",
+      "Source": "staff3_skill_03lineeff.skeleton"
+    },
+    {
+      "Name": "Sta3Ski03LineeSpDEEB",
+      "Source": "staff3_skill_03lineeff.spine"
+    },
+    {
+      "Name": "Staff3WindSk1Eff",
+      "Source": "staff3_wind_sk1eff"
+    },
+    {
+      "Name": "Staf3WinS1EfAtlaBE9E",
+      "Source": "staff3_wind_sk1eff.atlas"
+    },
+    {
+      "Name": "Staf3WiS1ESkeletA9F2",
+      "Source": "staff3_wind_sk1eff.skeleton"
+    },
+    {
+      "Name": "Staf3WinS1EfSpinFF54",
+      "Source": "staff3_wind_sk1eff.spine"
+    },
+    {
+      "Name": "StaffCastingEff",
+      "Source": "staff_casting_eff"
+    },
+    {
+      "Name": "StaffCastingEffAtlas",
+      "Source": "staff_casting_eff.atlas"
+    },
+    {
+      "Name": "StaffDark",
+      "Source": "staff_dark"
+    },
+    {
+      "Name": "StaffDarkAtlas",
+      "Source": "staff_dark.atlas"
+    },
+    {
+      "Name": "StaffDarkSkeleton",
+      "Source": "staff_dark.skeleton"
+    },
+    {
+      "Name": "StaffDarkSpine",
+      "Source": "staff_dark.spine"
+    },
+    {
+      "Name": "StaffDarkTimeline",
+      "Source": "staff_dark.timeline"
+    },
+    {
+      "Name": "StaffEffDark",
+      "Source": "staff_eff_dark"
+    },
+    {
+      "Name": "StaffEffDarkAtlas",
+      "Source": "staff_eff_dark.atlas"
+    },
+    {
+      "Name": "StaffEffFire",
+      "Source": "staff_eff_fire"
+    },
+    {
+      "Name": "StaffEffFireAtlas",
+      "Source": "staff_eff_fire.atlas"
+    },
+    {
+      "Name": "StaffEffIce",
+      "Source": "staff_eff_ice"
+    },
+    {
+      "Name": "StaffEffIceAtlas",
+      "Source": "staff_eff_ice.atlas"
+    },
+    {
+      "Name": "StaffEffLight",
+      "Source": "staff_eff_light"
+    },
+    {
+      "Name": "StaffEffLightAtlas",
+      "Source": "staff_eff_light.atlas"
+    },
+    {
+      "Name": "StaffFire",
+      "Source": "staff_fire"
+    },
+    {
+      "Name": "StaffFireAtlas",
+      "Source": "staff_fire.atlas"
+    },
+    {
+      "Name": "StaffFireSkeleton",
+      "Source": "staff_fire.skeleton"
+    },
+    {
+      "Name": "StaffFireSpine",
+      "Source": "staff_fire.spine"
+    },
+    {
+      "Name": "StaffFireTimeline",
+      "Source": "staff_fire.timeline"
+    },
+    {
+      "Name": "StaffIce",
+      "Source": "staff_ice"
+    },
+    {
+      "Name": "StaffIceAtlas",
+      "Source": "staff_ice.atlas"
+    },
+    {
+      "Name": "StaffIceSkeleton",
+      "Source": "staff_ice.skeleton"
+    },
+    {
+      "Name": "StaffIceSpine",
+      "Source": "staff_ice.spine"
+    },
+    {
+      "Name": "StaffIceTimeline",
+      "Source": "staff_ice.timeline"
+    },
+    {
+      "Name": "StaffLight",
+      "Source": "staff_light"
+    },
+    {
+      "Name": "StaffLightAtlas",
+      "Source": "staff_light.atlas"
+    },
+    {
+      "Name": "StaffLightSkeleton",
+      "Source": "staff_light.skeleton"
+    },
+    {
+      "Name": "StaffLightSpine",
+      "Source": "staff_light.spine"
+    },
+    {
+      "Name": "StaffLightTimeline",
+      "Source": "staff_light.timeline"
+    },
+    {
+      "Name": "StaffSkill01PatiCfx",
+      "Source": "staff_skill_01_pati.cfx"
+    },
+    {
+      "Name": "StaSki01Pa1Parti6AD2",
+      "Source": "staff_skill_01_pati1.particle"
+    },
+    {
+      "Name": "StaffWind",
+      "Source": "staff_wind"
+    },
+    {
+      "Name": "StaffWindAtlas",
+      "Source": "staff_wind.atlas"
+    },
+    {
+      "Name": "StaffWindSkeleton",
+      "Source": "staff_wind.skeleton"
+    },
+    {
+      "Name": "StaffWindSpine",
+      "Source": "staff_wind.spine"
+    },
+    {
+      "Name": "StaffWindTimeline",
+      "Source": "staff_wind.timeline"
+    },
+    {
+      "Name": "C3041S",
+      "Source": "c3041_s"
+    },
+    {
+      "Name": "C3041Su",
+      "Source": "c3041_su"
+    },
+    {
+      "Name": "C3042S",
+      "Source": "c3042_s"
+    },
+    {
+      "Name": "C3042Su",
+      "Source": "c3042_su"
+    },
+    {
+      "Name": "C3043S",
+      "Source": "c3043_s"
+    },
+    {
+      "Name": "C3043Su",
+      "Source": "c3043_su"
+    },
+    {
+      "Name": "C3044S",
+      "Source": "c3044_s"
+    },
+    {
+      "Name": "C3044Su",
+      "Source": "c3044_su"
+    },
+    {
+      "Name": "C3045S",
+      "Source": "c3045_s"
+    },
+    {
+      "Name": "C3045Su",
+      "Source": "c3045_su"
+    },
+    {
+      "Name": "C3051S",
+      "Source": "c3051_s"
+    },
+    {
+      "Name": "C3051Su",
+      "Source": "c3051_su"
+    },
+    {
+      "Name": "C3052S",
+      "Source": "c3052_s"
+    },
+    {
+      "Name": "C3052Su",
+      "Source": "c3052_su"
+    },
+    {
+      "Name": "C3053S",
+      "Source": "c3053_s"
+    },
+    {
+      "Name": "C3053Su",
+      "Source": "c3053_su"
+    },
+    {
+      "Name": "C3054S",
+      "Source": "c3054_s"
+    },
+    {
+      "Name": "C3054Su",
+      "Source": "c3054_su"
+    },
+    {
+      "Name": "C3055S",
+      "Source": "c3055_s"
+    },
+    {
+      "Name": "C3055Su",
+      "Source": "c3055_su"
+    },
+    {
+      "Name": "SkM0009F",
+      "Source": "sk_m0009_f"
+    },
+    {
+      "Name": "SkM0020F",
+      "Source": "sk_m0020_f"
+    },
+    {
+      "Name": "SkM0027F",
+      "Source": "sk_m0027_f"
+    },
+    {
+      "Name": "SkM0009I",
+      "Source": "sk_m0009_i"
+    },
+    {
+      "Name": "SkM0027I",
+      "Source": "sk_m0027_i"
+    },
+    {
+      "Name": "SkM0009W",
+      "Source": "sk_m0009_w"
+    },
+    {
+      "Name": "SkM0010W",
+      "Source": "sk_m0010_w"
+    },
+    {
+      "Name": "SkM0009L",
+      "Source": "sk_m0009_l"
+    },
+    {
+      "Name": "SkM0027L",
+      "Source": "sk_m0027_l"
+    },
+    {
+      "Name": "SkM0009D",
+      "Source": "sk_m0009_d"
+    },
+    {
+      "Name": "SkM0010D",
+      "Source": "sk_m0010_d"
+    },
+    {
+      "Name": "SkM0003F",
+      "Source": "sk_m0003_f"
+    },
+    {
+      "Name": "PaM0020F",
+      "Source": "pa_m0020_f"
+    },
+    {
+      "Name": "SkM0024F",
+      "Source": "sk_m0024_f"
+    },
+    {
+      "Name": "SkM0003I",
+      "Source": "sk_m0003_i"
+    },
+    {
+      "Name": "SkM0024I",
+      "Source": "sk_m0024_i"
+    },
+    {
+      "Name": "SkM0003W",
+      "Source": "sk_m0003_w"
+    },
+    {
+      "Name": "SkM0024W",
+      "Source": "sk_m0024_w"
+    },
+    {
+      "Name": "SkM0003L",
+      "Source": "sk_m0003_l"
+    },
+    {
+      "Name": "SkM0024L",
+      "Source": "sk_m0024_l"
+    },
+    {
+      "Name": "SkM0003D",
+      "Source": "sk_m0003_d"
+    },
+    {
+      "Name": "SkM0024D",
+      "Source": "sk_m0024_d"
+    },
+    {
+      "Name": "C3041L",
+      "Source": "c3041_l"
+    },
+    {
+      "Name": "C3042L",
+      "Source": "c3042_l"
+    },
+    {
+      "Name": "C3043L",
+      "Source": "c3043_l"
+    },
+    {
+      "Name": "C3044L",
+      "Source": "c3044_l"
+    },
+    {
+      "Name": "C3045L",
+      "Source": "c3045_l"
+    },
+    {
+      "Name": "C3051L",
+      "Source": "c3051_l"
+    },
+    {
+      "Name": "C3052L",
+      "Source": "c3052_l"
+    },
+    {
+      "Name": "C3053L",
+      "Source": "c3053_l"
+    },
+    {
+      "Name": "C3054L",
+      "Source": "c3054_l"
+    },
+    {
+      "Name": "C3055L",
+      "Source": "c3055_l"
     }
   ],
   "Nodes": [

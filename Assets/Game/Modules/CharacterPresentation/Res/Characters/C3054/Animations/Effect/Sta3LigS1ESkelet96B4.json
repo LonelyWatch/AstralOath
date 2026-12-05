@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/staff3_light_sk1eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/staff3_light_sk1eff.atlas",
+  "pages": [
+    {
+      "name": "staff_eff_light.sct",
+      "address": "characterlab/source/effect/staff_eff_light.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

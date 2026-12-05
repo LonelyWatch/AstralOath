@@ -60,8 +60,14 @@ namespace AstralOath.Shared.Battle
             private void CleanseAtTurnStart(Unit actor)
             {
                 foreach (var passive in Passives(actor))
-                foreach (var row in passive.Effects.Where(e => e.phase == "turn_start" && e.operation == "cleanse"))
+                foreach (var row in passive.Effects.Where(e => e.phase == "turn_start" &&
+                    (e.operation == "cleanse" || e.operation == "cleanse_debuffed_ally_group")))
                 {
+                    if (row.operation == "cleanse_debuffed_ally_group")
+                    {
+                        CleanseDebuffedAllyGroup(actor, passive, row);
+                        continue;
+                    }
                     var candidates = Allies(actor).Where(unit => unit.Statuses.Any(s => IsHarmful(s.Kind))).ToList();
                     int count = Math.Min(2, candidates.Count);
                     for (int i = 0; i < count; ++i)

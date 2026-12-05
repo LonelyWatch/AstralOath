@@ -1,0 +1,482 @@
+{
+  "id": "c_magicbook_wind_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      16
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "y": -20.0,
+        "curve": "0.03831417,0.5520833,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.06896552,0.8437499,1,1",
+        "time": 500,
+        "guid": 3,
+        "etty": "ZOOM"
+      },
+      {
+        "time": 200,
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "guid": 5,
+        "etty": "IDLE"
+      },
+      {
+        "scale": "1.25",
+        "curve": "0,0.5937499,1,1",
+        "time": 200,
+        "guid": 6,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -100.0,
+        "y": -20.0,
+        "curve": "0,0.4583333,0.6896552,1",
+        "time": 500,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "blend_target": 55,
+        "color": "0,0,0,255",
+        "duration": -1,
+        "fadeIn": 50,
+        "fadeOut": 50,
+        "id": "1",
+        "guid": 9,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 300,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 50,
+        "fadeOut": 200,
+        "id": "2",
+        "guid": 10,
+        "etty": "DARK"
+      },
+      {
+        "source": "charge_03.cfx",
+        "y": 120.0,
+        "scale": 1.5,
+        "location": 5,
+        "guid": 11,
+        "etty": "EFFECT"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeOut": 200,
+        "id": "3",
+        "guid": 12,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "1",
+        "guid": 13,
+        "etty": "STOP"
+      },
+      {
+        "targetId": "3",
+        "guid": 14,
+        "etty": "STOP"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "book3_sk2cm",
+        "guid": 15,
+        "etty": "SHAKE"
+      },
+      {
+        "ani": "skill3",
+        "name": "hit",
+        "handled": true,
+        "guid": 16,
+        "etty": "ONEVENT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 100,
+        "rand_y": 100,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 17,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 100,
+        "rand_y": 100,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 18,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 100,
+        "rand_y": 100,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 19,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 100,
+        "rand_y": 100,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 20,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill3",
+        "guid": 21,
+        "etty": "ANI"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 100,
+        "rand_y": 100,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 22,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "delay": 1188,
+        "when": 1,
+        "Desc": "1188",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 17,
+        "delay": 1386,
+        "when": 1,
+        "Desc": "1386",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 18,
+        "delay": 1518,
+        "when": 1,
+        "Desc": "1518",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 19,
+        "delay": 1254,
+        "when": 1,
+        "Desc": "1254",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 20,
+        "delay": 1650,
+        "when": 1,
+        "Desc": "1650",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 22,
+        "delay": 1782,
+        "when": 1,
+        "Desc": "1782",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 4,
+        "delay": 500,
+        "Desc": "500",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 21,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/book3_sk2cm.scsp",
+      "address": "characterlab/source/camera/book3_sk2cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_bidle_eff.atlas",
+      "address": "characterlab/source/effect/book3_bidle_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_bidle_eff.scsp",
+      "address": "characterlab/source/effect/book3_bidle_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_bidle_eff.sct",
+      "address": "characterlab/source/effect/book3_bidle_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/book3_sk1eff.atlas",
+      "address": "characterlab/source/effect/book3_sk1eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_sk1eff.scsp",
+      "address": "characterlab/source/effect/book3_sk1eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_sk1eff.sct",
+      "address": "characterlab/source/effect/book3_sk1eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/book3_sk2eff.atlas",
+      "address": "characterlab/source/effect/book3_sk2eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_sk2eff.scsp",
+      "address": "characterlab/source/effect/book3_sk2eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_sk2eff.sct",
+      "address": "characterlab/source/effect/book3_sk2eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/cast_fire_01_pati.particle",
+      "address": "characterlab/source/effect/cast_fire_01_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/charge_03.atlas",
+      "address": "characterlab/source/effect/charge_03.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/charge_03.cfx",
+      "address": "characterlab/source/effect/charge_03.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/charge_03.scsp",
+      "address": "characterlab/source/effect/charge_03.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/charge_03.sct",
+      "address": "characterlab/source/effect/charge_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/magicbook_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/magicbook_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_skill_01.cfx",
+      "address": "characterlab/source/effect/magicbook_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_skill_02.cfx",
+      "address": "characterlab/source/effect/magicbook_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/magicbook_wind.timeline",
+      "address": "characterlab/source/model/magicbook_wind.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

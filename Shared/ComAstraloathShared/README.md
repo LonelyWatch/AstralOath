@@ -66,3 +66,8 @@
 新增不可变狂热阶段、快照及纯C#运算，BattleMatch按已完成角色行动机会计数；反击/夹攻不计，额外/跳过/回合开始死亡各计一次。攻击、效果命中、最大生命、治疗及新护盾按冻结阶段处理，普通未传profile的战斗关闭。RulesVersion为23，保留已提交第四批PvP模式与伤口顺序。配置原表事实和项目计数/运算策略分列于Config/ArenaFrenzy/README.md。
 
 实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批规则24已按Main23+B05的方法级增量接入主干，保留Mode、隐藏技能及frenzy/mode尾参。半血/减益事实与整攻减疗快照在嵌套施法后恢复，直接和持续治疗先减疗、再应用一次狂热、最后受缺血上限约束；投影与权威一致。初始化与max_cooldowns共用有效最大冷却，计入觉醒与强化。
+
+冷却/目录/机制选择集390/390和独立合并31场景789断言实际通过，686项公开API无差异。主干无数据库服务端1851通过、116数据库项跳过、0失败，完整MySQL和Foundation实际结果见[第五批记录](../../Docs/Delivery/HeroReleaseBatch5.md)。这是同提交源码验收，未发布Player。

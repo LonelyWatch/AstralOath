@@ -1,0 +1,160 @@
+
+magician_skill_02_light.sct
+size: 505,740
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bottom_circle
+  rotate: true
+  xy: 2, 493
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1
+bottom_smoke
+  rotate: false
+  xy: 2, 454
+  size: 131, 34
+  orig: 131, 34
+  offset: 0, 0
+  index: -1
+cloud_09
+  rotate: true
+  xy: 433, 644
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_10
+  rotate: true
+  xy: 90, 543
+  size: 50, 39
+  orig: 50, 39
+  offset: 0, 0
+  index: -1
+cloud_17
+  rotate: false
+  xy: 306, 579
+  size: 78, 44
+  orig: 78, 44
+  offset: 0, 0
+  index: -1
+eff_dust_blur_1
+  rotate: false
+  xy: 433, 493
+  size: 65, 53
+  orig: 65, 53
+  offset: 0, 0
+  index: -1
+energy_aura_bottom1
+  rotate: false
+  xy: 316, 332
+  size: 174, 50
+  orig: 174, 50
+  offset: 0, 0
+  index: -1
+energy_aura_bottom2
+  rotate: false
+  xy: 316, 439
+  size: 173, 52
+  orig: 173, 52
+  offset: 0, 0
+  index: -1
+energy_aura_bottom3
+  rotate: false
+  xy: 316, 384
+  size: 173, 53
+  orig: 173, 53
+  offset: 0, 0
+  index: -1
+energybolt_2
+  rotate: false
+  xy: 298, 625
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_8
+  rotate: false
+  xy: 433, 548
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 135, 454
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash_in
+  rotate: false
+  xy: 306, 493
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+fracture_1
+  rotate: false
+  xy: 90, 490
+  size: 42, 51
+  orig: 42, 51
+  offset: 0, 0
+  index: -1
+fracture_2
+  rotate: false
+  xy: 433, 604
+  size: 52, 38
+  orig: 52, 38
+  offset: 0, 0
+  index: -1
+fracture_3
+  rotate: true
+  xy: 2, 702
+  size: 34, 33
+  orig: 34, 33
+  offset: 0, 0
+  index: -1
+highlight_2-1
+  rotate: false
+  xy: 2, 2
+  size: 312, 224
+  orig: 312, 224
+  offset: 0, 0
+  index: -1
+highlight_2-3
+  rotate: false
+  xy: 2, 228
+  size: 312, 224
+  orig: 312, 224
+  offset: 0, 0
+  index: -1
+light_box
+  rotate: true
+  xy: 316, 2
+  size: 108, 187
+  orig: 108, 187
+  offset: 0, 0
+  index: -1
+light_box_frac
+  rotate: true
+  xy: 316, 112
+  size: 108, 187
+  orig: 108, 187
+  offset: 0, 0
+  index: -1
+light_box_frac_2
+  rotate: true
+  xy: 316, 222
+  size: 108, 187
+  orig: 108, 187
+  offset: 0, 0
+  index: -1
+light_pillar_1
+  rotate: true
+  xy: 90, 625
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1

@@ -109,3 +109,13 @@
 ,c3033,character.spear_wind.name,108,default,normal
 ,c3034,character.spear_light.name,109,default,normal
 ,c3035,character.spear_dark.name,110,default,normal
+,c3041,character.magicbook_fire.name,111,default,normal
+,c3042,character.magicbook_ice.name,112,default,normal
+,c3043,character.magicbook_wind.name,113,default,normal
+,c3044,character.magicbook_light.name,114,default,normal
+,c3045,character.magicbook_dark.name,115,default,normal
+,c3051,character.staff_fire.name,116,default,normal
+,c3052,character.staff_ice.name,117,default,normal
+,c3053,character.staff_wind.name,118,default,normal
+,c3054,character.staff_light.name,119,default,normal
+,c3055,character.staff_dark.name,120,default,normal

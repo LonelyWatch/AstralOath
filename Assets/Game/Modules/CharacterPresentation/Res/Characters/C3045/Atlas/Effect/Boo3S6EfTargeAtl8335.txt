@@ -1,0 +1,125 @@
+
+book3_skill_06.sct
+size: 656,495
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: true
+  xy: 350, 2
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: true
+  xy: 554, 2
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: true
+  xy: 460, 2
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+b_shock
+  rotate: false
+  xy: 173, 286
+  size: 151, 152
+  orig: 151, 152
+  offset: 0, 0
+  index: -1
+eff_adlight
+  rotate: false
+  xy: 2, 115
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_1
+  rotate: false
+  xy: 2, 286
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_4
+  rotate: false
+  xy: 173, 115
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_t
+  rotate: false
+  xy: 431, 456
+  size: 71, 34
+  orig: 71, 34
+  offset: 0, 0
+  index: -1
+r_wave_1
+  rotate: false
+  xy: 554, 348
+  size: 100, 130
+  orig: 100, 130
+  offset: 0, 0
+  index: -1
+r_wave_2
+  rotate: true
+  xy: 326, 418
+  size: 73, 103
+  orig: 73, 103
+  offset: 0, 0
+  index: -1
+r_wave_3
+  rotate: false
+  xy: 445, 350
+  size: 72, 104
+  orig: 72, 104
+  offset: 0, 0
+  index: -1
+r_wave_4
+  rotate: true
+  xy: 173, 440
+  size: 53, 93
+  orig: 53, 93
+  offset: 0, 0
+  index: -1
+rhombus
+  rotate: true
+  xy: 326, 350
+  size: 66, 117
+  orig: 66, 117
+  offset: 0, 0
+  index: -1
+toop_1
+  rotate: false
+  xy: 326, 286
+  size: 18, 38
+  orig: 18, 38
+  offset: 0, 0
+  index: -1
+toop_2
+  rotate: true
+  xy: 504, 456
+  size: 17, 31
+  orig: 17, 31
+  offset: 0, 0
+  index: -1
+toop_3
+  rotate: true
+  xy: 504, 475
+  size: 16, 28
+  orig: 16, 28
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,44 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "book3_sk4eff_02",
+      "z": "5",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1683"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_skill_04_pati1",
+      "x": "0",
+      "y": "656.48",
+      "z": "6",
+      "delay": "1650",
+      "format": "particle"
+    },
+    {
+      "source": "magicbook_skill_04_pati2",
+      "x": "0",
+      "y": "656.48",
+      "z": "7",
+      "scale": "0.45,1.0",
+      "rotate": "30~50",
+      "delay": "1650",
+      "format": "particle"
+    },
+    {
+      "source": "magicbook_skill_04_pati2",
+      "x": "0",
+      "y": "656.48",
+      "z": "7",
+      "scale": "0.25,1.0",
+      "rotate": "-40~-60",
+      "delay": "1650",
+      "format": "particle"
+    }
+  ]
+}

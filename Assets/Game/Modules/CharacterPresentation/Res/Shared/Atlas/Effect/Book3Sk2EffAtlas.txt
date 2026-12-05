@@ -1,0 +1,48 @@
+
+book3_sk2eff.sct
+size: 883,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+eff_adlight
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_1
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_2
+  rotate: false
+  xy: 344, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_3
+  rotate: false
+  xy: 515, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_4
+  rotate: false
+  xy: 686, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_p
+  rotate: false
+  xy: 857, 2
+  size: 24, 44
+  orig: 24, 44
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,97 @@
+
+eff_magic_water.sct
+size: 252,549
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 109, 344
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+water_01
+  rotate: false
+  xy: 173, 125
+  size: 71, 55
+  orig: 71, 55
+  offset: 0, 0
+  index: -1
+water_02
+  rotate: false
+  xy: 173, 286
+  size: 48, 43
+  orig: 48, 43
+  offset: 0, 0
+  index: -1
+water_03
+  rotate: false
+  xy: 173, 245
+  size: 67, 39
+  orig: 67, 39
+  offset: 0, 0
+  index: -1
+water_spray_01
+  rotate: false
+  xy: 2, 344
+  size: 105, 112
+  orig: 105, 112
+  offset: 0, 0
+  index: -1
+water_spray_02
+  rotate: false
+  xy: 173, 2
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: true
+  xy: 173, 182
+  size: 61, 63
+  orig: 61, 63
+  offset: 0, 0
+  index: -1
+water_spray_04
+  rotate: false
+  xy: 173, 72
+  size: 77, 51
+  orig: 77, 51
+  offset: 0, 0
+  index: -1
+water_spray_05
+  rotate: false
+  xy: 134, 453
+  size: 110, 94
+  orig: 110, 94
+  offset: 0, 0
+  index: -1
+water_spray_06
+  rotate: false
+  xy: 2, 458
+  size: 130, 86
+  orig: 130, 86
+  offset: 0, 0
+  index: -1
+waterball
+  rotate: false
+  xy: 223, 286
+  size: 27, 26
+  orig: 27, 26
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 2, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

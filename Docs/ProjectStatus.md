@@ -236,3 +236,10 @@ Unity 2022.3.62f3 / URP / UGUI / TMP；Common/AOT 通用设施；普通 C# UIBas
 源码Rules23在第四批7e497579基础上加入模拟战冻结狂热规则。独立最小服务端树真实MySQL全套1456/1456、零跳过；当前含购买/观战WIP的完整服务端另为1521/1521，两者不混作同一树。测试库已停止回收，现用试玩/玩家库未切换。客户端接口需重编；新UI、截图验收和包仍未完成，未打包、未部署。
 
 实际命令与原始TRX：`.artifacts/FrenzyReview/MinimalCommit/RunServer.ps1`、`Results/PureRule23.trx`；固定HEAD输入、候选SHA及依赖边界见同目录`Paths.json`、`ServerTreeManifest.json`。仅隔离MySQL验收，不触玩家库，未打包或部署。
+## 2026-12-05 第五批十名英雄（源码与验收）
+
+第五批已按837项基础闭包和4份模块文档补充完成841项主干受限采用。目录120人、规则24和047成长迁移已接入；同提交的精确源码树正式Generate排序修正后，BattleCatalog仍为冻结SHA71c8cd80…a36f7f。原生成顺序失败及后续修正证据保留。
+
+当前主干无数据库服务端1967总项中1851通过、116数据库项跳过、0失败。冷却修复后的目录/机制选择集390/390，纯Main23+B05合并31场景、789断言及686公开API一致性均已实际通过。最终N已同步本次合并源码，编译、EditMode 1/1、PlayMode 2/2通过。
+
+主干完整 MySQL：定向19/19、完整1967/1967，零失败、零跳过，含新增冷却四例；专属库、数据与临时凭据已清理（证据：.artifacts/HeroRelease/ToPolitis/B05/Database/FinalMergedStage/FinalReceipt.json）。同提交 Foundation 13 项门禁：13/13通过；源码门禁树e9cd14ab249d6191d4e58644b9732fd540e2a55f，随后仅本批验收文档状态更新（证据：.artifacts/HeroRelease/ToPolitis/B05/StageCI/Run2/FoundationReceipt.json）。 本段说明同提交源码的分项验收，未发布Player；现用试玩/玩家库未切换。Native音频为NOSOUND事件/回调验证，人工试听及全部231 key/随机变体不在通过范围。 [完整证据与边界](Delivery/HeroReleaseBatch5.md)。
