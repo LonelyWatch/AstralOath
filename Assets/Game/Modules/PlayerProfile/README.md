@@ -1,5 +1,9 @@
 # PlayerProfile
 
+2026-12-06 资料头像嵌套 Common 的 `PlayerAvatar.prefab`。资料保留 180×180 设计框和原金色 `PortraitFrame.png` 实例覆盖，由共享背景、独立裁剪和人脸绑定显示账号 `avatarId`。代表英雄卡与辅助槽仍读取各自的数据。依据为本轮原片第 60 秒 `.artifacts/DecReview/Reference/Frame60.jpg` 的本人资料右上角，以及本地固定版本 `user_profile.csb`。
+
+资料内的 Rank 使用主页的 `HeroRank.png`，服务端已知等级使用共享 `HeroLevelDigits.asset` 单独绘制；未知等级显示破折号。前缀尺寸 94.5×33.75 和 33.75 号数字来自 `user_profile.csb` 的 `n_my/n_lv` 原图 84×30、源比例 0.75 与项目 1.5 倍设计单位。本轮只调整头像与 Rank 对应的资料页展示。
+
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 
 11/28追加修订：公开玩家编号改为服务端分配的永久随机十位`uid`（JSON字符串），右上`serverId`绑定显示`UID 1234567890`，点击复制同一公开UID，不回退内部playerId或区服名称。`PlayerProfileApi.FindByUidAsync`接入鉴权`/api/profile/uids/{uid}`，供后续玩家查询使用，本轮未新增好友系统。资料大背景运行时关闭整板按压压暗。界面依赖新021身份初始化；本轮按用户要求不运行客户端回归，由用户验收新包。

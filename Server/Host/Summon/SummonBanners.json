@@ -213,6 +213,59 @@
           "basisPoints": 70
         }
       ]
+    },
+    {
+      "id": "ravi",
+      "title": "萝菲／席格勒赛斯",
+      "startUtc": "2026-12-02T19:00:00Z",
+      "featuredHero": "c1019",
+      "featuredArtifact": "efw01",
+      "bookmarksPerDraw": 5,
+      "pityMisses": 120,
+      "groups": [
+        {
+          "kind": "hero",
+          "stars": 3,
+          "selection": "elemental",
+          "basisPoints": 4125
+        },
+        {
+          "kind": "hero",
+          "stars": 4,
+          "selection": "elemental",
+          "basisPoints": 450
+        },
+        {
+          "kind": "hero",
+          "stars": 5,
+          "selection": "featured",
+          "basisPoints": 100
+        },
+        {
+          "kind": "artifact",
+          "stars": 3,
+          "selection": "all",
+          "basisPoints": 4500
+        },
+        {
+          "kind": "artifact",
+          "stars": 4,
+          "selection": "all",
+          "basisPoints": 650
+        },
+        {
+          "kind": "artifact",
+          "stars": 5,
+          "selection": "featured",
+          "basisPoints": 105
+        },
+        {
+          "kind": "artifact",
+          "stars": 5,
+          "selection": "other",
+          "basisPoints": 70
+        }
+      ]
     }
   ]
 }

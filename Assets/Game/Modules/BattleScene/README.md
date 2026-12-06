@@ -313,6 +313,8 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部关联状态与夹攻，按效果 ID 去重。战斗长按与公开资料页均交给 Common 的 InfoPanelBinder.ShowSkill，右侧每项单独一张 SkillEffectPanel。技能强化说明按项目全强化展示，每档均点亮；战力计算仍遵项目 CombatPowerCalculator 的已实现系数。
 
+2026-12-06 现有额外回合操作及额外回合魂燃在长按时共用 `SkillEffectPanel` 的金棕色机制卡，原技能和魂燃说明继续分别写明条件。原始简中 `pack-15-r4262` 的 `stic_addturn_skeffnm` / `stic_addturn_de` 为「额外回合」「令目标可以再行动一次。」由官方文本导入器和 Luban 生成两条文案快照。2026-12-05 录屏 02:53–04:36 查看了普通形态迪埃妮训练的状态与魂燃说明，未出现同状态的额外回合卡，采用既有机制卡色，未确认原卡的精确颜色。定向说明查询修前 2/6、修后 6/6，Unity EditMode 同样通过 6 项，覆盖直接、条件、概率及魂燃四种授予和两个无关技能。原片采样在 `.artifacts/TieriaFormation/SkillOriginal01.jpg` 至 `SkillOriginal04.jpg`，修前后回执在 `.artifacts/SkillExtraTurn/{Red,Green}.log`。[Unity EditMode 结果](../../../../.artifacts/DecReview/UnityEdit/Results.xml)
+
 ### 竞技场入场纹理内存调查（2026-12-03，基础绿灯通过，重复驻留待验证）
 
 脱敏 PriorEditor.log 记录 311 个不同纹理分配失败（8007000e）及 311 次对应资源视图失败（80070057），与 EventSystem 输入问题分开处理。旧生成器把全部 70 角色、217 技能图及 2,293 项技能资源写成场景强引用；修改前源场景直接 2,837 PNG，按原尺寸 RGBA8 单层计 7,122,410,632 B。该数值不是实际显存或进程峰值。在线预载先打开场景，再按双方 ID 预热 CPU 模型，因此后者不能阻止全部强引用提前装载。

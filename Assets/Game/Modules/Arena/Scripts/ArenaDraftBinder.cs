@@ -733,7 +733,7 @@ namespace AstralOath.Client.Arena
                 if (shownFormation[index] == id) { if (hero != null) item.Portrait.enabled = !item.Model.enabled; continue; }
                 shownFormation[index] = id;
                 if (hero == null) { modelSurfaces[index].Clear(); continue; }
-                item.Portrait.enabled = !modelSurfaces[index].Show(hero.MakeModel());
+                item.Portrait.enabled = !modelSurfaces[index].Show(hero.MakeModel(), hero.Element);
             }
         }
 
@@ -1168,7 +1168,6 @@ namespace AstralOath.Client.Arena
                     speed.enabled = true;
                     map.Require<GameText>("power").enabled = false;
                     map.Require<GameText>("rosterLevel").enabled = false;
-                    map.Require<Image>("rosterLevelMax").enabled = false;
                     grade = Enumerable.Range(0, 6).Select(index => map.Require<Image>("star" + index)).ToArray();
                     pickedIcon = map.Require<Image>("pickedIcon");
                     bannedIcon = map.Require<Image>("bannedIcon");

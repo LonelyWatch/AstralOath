@@ -23,10 +23,15 @@ namespace AstralOath.Editor
         public static void GenerateDialogs()
         {
             PopupUiBuilder.Generate();
-            Save(BuildWallet(), WalletPath);
+            GenerateWallet();
             Save(BuildPurchase(), PurchasePath);
-            UIViewRegistry.ValidatePrefab<WalletBuy>(Q.Load<GameObject>(WalletPath));
             UIViewRegistry.ValidatePrefab<ShopPurchase>(Q.Load<GameObject>(PurchasePath));
+        }
+
+        public static void GenerateWallet()
+        {
+            Save(BuildWallet(), WalletPath);
+            UIViewRegistry.ValidatePrefab<WalletBuy>(Q.Load<GameObject>(WalletPath));
         }
 
         static GameObject BuildWallet()
@@ -43,8 +48,12 @@ namespace AstralOath.Editor
             instruction.fontSharedMaterial = Font.material; // Original text_disc has no outline.
             bindings.Add(("instruction", instruction));
             Image(native, "ProductShade", "ProductShade", new Vector2(0, -12), new Vector2(1161, 161), false).color = new Color32(105, 183, 255, 38);
-            var line = Q.Box(native, "ChoiceDivider", new Vector2(0, -14), new Vector2(1, 130)).gameObject.AddComponent<Image>();
-            line.color = new Color32(101, 128, 155, 90); line.raycastTarget = false;
+            var line = Q.Box(native, "ChoiceDivider", new Vector2(0, -12.5f), new Vector2(127, 4)).gameObject.AddComponent<Image>();
+            line.sprite = Q.Load<Sprite>("Assets/Game/Common/Res/Textures/Popup/ZTileBar.png");
+            line.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
+            line.color = new Color32(255, 255, 255, 102);
+            line.raycastTarget = false;
+            const float tileCenterY = 14f;
             for (int i = 0; i < 2; i++)
             {
                 var choice = Q.Box(native, "Option" + i, new Vector2(i == 0 ? -140 : 140, -14), new Vector2(236, 132));
@@ -54,16 +63,16 @@ namespace AstralOath.Editor
                 var selected = Image(choice, "Selected", "Selection", Vector2.zero, new Vector2(236, 132), false);
                 selected.type = UnityEngine.UI.Image.Type.Sliced;
                 bindings.Add(("selected" + i, selected.gameObject)); bindings.Add(("option" + i, button));
-                PopupUiBuilder.Exchange(choice, new Vector2(0, 20));
+                PopupUiBuilder.Exchange(choice, new Vector2(0, tileCenterY));
                 for (int slot = 0; slot < 2; slot++)
                 {
                     string key = slot == 0 ? "cost" : "grant";
-                    var frame = Image(choice, key == "cost" ? "CostFrame" : "GrantFrame", "ItemBase", new Vector2(slot == 0 ? -64 : 64, 20), new Vector2(96, 96), true);
+                    var frame = Image(choice, key == "cost" ? "CostFrame" : "GrantFrame", "ItemBase", new Vector2(slot == 0 ? -64 : 64, tileCenterY), new Vector2(96, 96), true);
                     var icon = Image(frame.rectTransform, "Icon", slot == 0 ? "Friendship" : "Flags", Vector2.zero, new Vector2(84, 84), true);
                     bindings.Add((key + "Frame" + i, frame));
                     bindings.Add((key + "Icon" + i, icon));
-                    // Original count=(47,6) inside the96px card, anchored at its lower edge.
-                    var count = WalletLabel(frame.rectTransform, key == "cost" ? "Cost" : "Grant", new Vector2(-1, 6), new Vector2(92, 35), 24, Color.white);
+                    // Keep the displayed count baseline aligned while moving the card art down.
+                    var count = WalletLabel(frame.rectTransform, key == "cost" ? "Cost" : "Grant", new Vector2(-1, 12), new Vector2(92, 35), 24, Color.white);
                     count.rectTransform.anchorMin = count.rectTransform.anchorMax = new Vector2(.5f, 0);
                     bindings.Add((key + i, count));
                 }
@@ -217,7 +226,8 @@ namespace AstralOath.Editor
         internal static Image Image(RectTransform parent, string name, string art, Vector2 position, Vector2 size, bool aspect)
         {
             var image = Q.Box(parent, name, position, size).gameObject.AddComponent<Image>();
-            image.sprite = Q.Load<Sprite>(ArtPath + art + ".png"); image.preserveAspect = aspect; image.raycastTarget = false;
+            string path = art == "Leaf" ? "Assets/Game/Common/Res/Textures/ItemIcon/TokenLight.png" : ArtPath + art + ".png";
+            image.sprite = Q.Load<Sprite>(path); image.preserveAspect = aspect; image.raycastTarget = false;
             return image;
         }
 

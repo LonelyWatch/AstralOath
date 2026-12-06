@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -20,6 +21,7 @@ namespace AstralOath.Client.PlayerProfile
         private readonly PlayerProfile view;private readonly BindingScope scope;private readonly PlayerProfileSession session;
         private readonly WindowCoordinator windows;private readonly Action close;private readonly Action<string> unavailable;private readonly Action<string> copy;
         private readonly HomeHeroArt art;private readonly HeroPortraitSources sources;private readonly HeroRosterPortrait portrait;private readonly GameToastBinder toast;private readonly Func<string,string> realmName;
+        private readonly PlayerAvatar accountAvatar;
         private CancellationTokenSource read,check;private int generation,checkGeneration;private string checkedName;private bool saving,loading;
         private PlayerProfileData current;private HomeHeroArt.Hero shownHero;
         private bool Closed=>scope.Token.IsCancellationRequested;
@@ -31,6 +33,7 @@ namespace AstralOath.Client.PlayerProfile
             panels=new UIPanelBase.Panels(scope.Token);
             this.view=view;this.scope=scope;this.session=session;this.close=close;this.unavailable=unavailable;art=heroArt;sources=portraitSources;this.realmName=realmName;
             copy=copyId??(value=>GUIUtility.systemCopyBuffer=value);
+            accountAvatar = PlayerAvatar.FromInstance(Get<GameObject>("avatarRoot"));
             portrait=new HeroRosterPortrait(Get<RawImage>("portrait"),1024,true,positionOffset:720,framing:1.07f);
             toast=new GameToastBinder(GameToast.ForInstance(Get<GameObject>("messageChrome")));
             windows=new WindowCoordinator(scope.Token);windows.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();
@@ -77,7 +80,11 @@ namespace AstralOath.Client.PlayerProfile
             Get<GameObject>("profileContent").SetActive(true);
             Get<GameText>("serverId").text=L("uid")+" "+(current.uid??"—");
             Get<GameText>("displayName").text=current.displayName??"";
-            Get<GameText>("rank").text=current.rank?.available==true ? "Rank. "+current.rank.value : "Rank. —";
+            var rank = Get<GameText>("rank");
+            bool hasRank = current.rank?.available == true;
+            rank.text = hasRank ? current.rank.value.ToString(CultureInfo.InvariantCulture) : "";
+            rank.enabled = hasRank;
+            Get<GameText>("rankUnknown").enabled = !hasRank;
             Get<GameText>("greetingText").text=current.greetingIsDefault?L("greetingDefault"):current.greeting??"";
             Record("season",current.seasonRecord);Record("best",current.bestRecord);
             bool own=current.isSelf&&current.canEdit;
@@ -90,7 +97,8 @@ namespace AstralOath.Client.PlayerProfile
                 Get<Image>(prefix+"Private").enabled=!visible;Get<Image>(prefix+"Eye").color=visible?Color.white:Color.black;
             }
             foreach(string key in new[]{"nickname","support","representative","frame","customCard"})Get<GameButton>(key).interactable=CanEdit;
-            var hero=art?.heroes?.FirstOrDefault(h=>h.id==current.avatarId);Get<Image>("avatar").sprite=hero?.portrait;Get<Image>("avatar").enabled=hero?.portrait;
+            var hero = art?.heroes?.FirstOrDefault(h => h.id == current.avatarId);
+            accountAvatar.Set(hero?.portrait);
             // Representative and support are distinct selections. No support authority exists in this contract yet.
             Get<Image>("supportAvatar").sprite=null;Get<Image>("supportAvatar").transform.parent.gameObject.SetActive(false);
         }

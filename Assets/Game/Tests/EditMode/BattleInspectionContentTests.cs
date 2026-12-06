@@ -87,6 +87,24 @@ namespace AstralOath.Client.Tests
                 "其他我军人员以基本技能发动攻击时，若自己处于可行动的状态下，也会使用基本技能攻击相同的目标。\n反击时不会触发。"));
         }
 
+        [TestCase("c1012.s3", true)]
+        [TestCase("c1011.s2", true)]
+        [TestCase("c3074.s1", true)]
+        [TestCase("c1004.s1", true)]
+        [TestCase("c1001.s2", false)]
+        [TestCase("c1062.s3", false)]
+        public void SkillExplanationShowsExtraTurnOnlyWhenGranted(string skillId, bool grantsExtraTurn)
+        {
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var cards = Batch03Related(catalog, skillId).Where(card => card.Title == "额外回合").ToArray();
+            Assert.That(cards.Length, Is.EqualTo(grantsExtraTurn ? 1 : 0));
+            if (grantsExtraTurn)
+            {
+                Assert.That(cards[0].Description, Is.EqualTo("令目标可以再行动一次。"));
+                Assert.That(cards[0].Status, Is.Null, "Use the shared mechanic card, not a buff or debuff card.");
+            }
+        }
+
         [TestCase("c3011.s2", BattleStatusKind.Stealth, "隐身")]
         [TestCase("c3005.s2", BattleStatusKind.DefenseUp, "防御力提升")]
         public void Batch03PassivePublicBuffHasItsOriginalExplanationCard(

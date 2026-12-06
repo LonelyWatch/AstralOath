@@ -186,6 +186,10 @@ BP 角色目录已覆盖 50 人。随机状态候选分别进入实际增益或�
 开发GM邮件页本轮沿用Arena简体中文文案目录中的`gm.mail.*`稳定key，并新增真实行动力资源名称。Mail运行时仍独立于Arena；文案聚合由Foundation既有locale服务注入，不把Arena战斗作为Mail业务依赖。邮件类型/奖励/模板唯一源为Config/Mail/Catalog.json，具体行为和验收见Mail模块及本轮交付记录。
 ### 竞技场持久编队
 
+2026-12-06 黛莉亚 `c3021` 的普通竞技场阵位原先只显示地面阴影。原 `AxeFire` 骨骼的 `default` 只有辅助槽位，身体在 `fire` 皮肤。普通竞技场和模拟战的阵位缩影现使用现有英雄属性作为皮肤提示，由播放器仅在骨骼包含该皮肤时应用；沿用原 `idle`、资源引用与阵位逻辑。原版 2026-11-28 录像 03:26 及 2026-11-29 落位对照可见身体应跟随阵位，形态与本次黛莉亚夹具不同，游戏版本和倍速未标注。[原版 03:26](../../../../.artifacts/arena-tower-review/frame-206.jpg) · [落位对照](../../../../.artifacts/r55-verification/formation-reference.jpg)
+
+按 `ArenaDraftArt` 引用和角色目录 `battleSkin` 对照，独立 Spine 采样在两个入口分别核对 130 名角色各四个待机时点，15 人恢复非默认皮肤，115 人的几何与原默认保持一致。两个入口的黛莉亚在修前均为静止的 4 顶点阴影，修后为 669 顶点且随待机变化，全部采样与战斗皮肤吻合。复现记录为 `.artifacts/TieriaFormation/{Red,RedDraft,Green,GreenDraft}.log`。同一阵位与待机 0.40 秒的源骨骼投影用于核对角色网格。Unity PlayMode 已通过模拟战全名册 `EveryRosterMiniatureKeepsItsFeetAnchoredWithoutClipping`，普通竞技场夹具的首轮执行在阵位操作前遇到头像层级断言，已改按运行时相同的祖先查找绑定，待定向复测。[修前投影](../../../../.artifacts/TieriaFormation/TieriaProjectionBefore.png) · [修后投影](../../../../.artifacts/TieriaFormation/TieriaProjectionAfter.png) · [PlayMode 首轮结果](../../../../.artifacts/DecReview/UnityPlay/First.xml)
+
 在关卡页选取可挑战关卡后进入编队。03:26 原帧左侧为可滚动的队伍列表，活动队伍右侧有羽毛笔；下方固定添加入口。队伍按账号读取，初始十支空队，每支四个固定阵位。右侧使用英雄页和模拟战共用的 `HeroRosterCard` 与 `FocusedRosterScroll`，播放已有滚动音。滑动及点击卡面只改变焦点。焦点卡左侧可增删英雄；点击空阵位可以直接放入焦点英雄。点场上角色展开本人的移除、详情及其他位置的换位按钮。点目标阵位可交换或移入空位。战斗力左侧的阵型标志与连胜奖励旁的小加号都只显示图标。当前队伍、名称和四个位置自动保存，战斗开始前等待保存结束；请求失败保留待提交的最新状态，避免旧响应覆盖新操作。
 
 四种顶部货币、双方 Rank、玩家昵称与段位、连胜、首通奖励、队伍战斗力都来自服务端或本次选中的关卡和英雄。普通竞技场对手采用项目规定的机器人等级。返回、邮件、频道、背包、快捷菜单和旗帜费用按钮复用已有通用控件。页头问号说明编队操作及挑战规则。首次胜利放大镜继续显示历史快照。

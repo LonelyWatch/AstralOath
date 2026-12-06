@@ -316,7 +316,7 @@ namespace AstralOath.Client.Arena
                         SetElement(badge.Require<Image>("element"),definition?.Element);
                         var fallback = overlay.Require<Image>(side + "Face" + at);
                         SetPortrait(fallback, id);
-                        if (definition != null && surfaces[i].Show(definition.MakeModel()))
+                        if (definition != null && surfaces[i].Show(definition.MakeModel(), definition.Element))
                             fallback.enabled = false;
                         else surfaces[i].Clear();
                         if (id != null) HeroLevelBadgeBinder.Show(badge, member?.level ?? stage.level);

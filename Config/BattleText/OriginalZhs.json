@@ -18,6 +18,18 @@
       "text": "夹攻",
       "displaySha256": "a4a5625c72075894c41578127e9fc4b3aeaaef701e4d7e4720e6d0a8452b72e9"
     },
+    "battle.inspect.extra_turn.description": {
+      "sourceId": "stic_addturn",
+      "textId": "stic_addturn_de",
+      "text": "令目标可以再行动一次。",
+      "displaySha256": "480e5117674b5113c452898bab662e42a35577026ded3882c2fecd5a66ff9f22"
+    },
+    "battle.inspect.extra_turn.name": {
+      "sourceId": "stic_addturn",
+      "textId": "stic_addturn_skeffnm",
+      "text": "额外回合",
+      "displaySha256": "f323a8cc8870d683e96e6f6159d7d1c34b689a41e48525102bdac57b0a1d58e1"
+    },
     "battle.skill.c1001.s1.description": {
       "sourceId": "sk_c1001_1u",
       "textId": "sk_c1001_1u_de",

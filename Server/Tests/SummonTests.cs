@@ -26,6 +26,28 @@ public sealed class SummonTests
     }
 
     [Fact]
+    public void RaviPickupBeginsWhenIseriaEndsAndUsesItsOwnFeaturedPair()
+    {
+        var catalog = SummonCatalog.Load(AstralOath.Server.Battle.ArtifactCatalogReader.Load());
+        var handover = Assert.Single(catalog.Active(new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero)),
+            banner => banner.Id == "iseria").EndUtc!.Value;
+        Assert.DoesNotContain(catalog.Active(handover.AddTicks(-1)), banner => banner.Id == "ravi");
+        var active = catalog.Active(handover);
+        Assert.DoesNotContain(active, banner => banner.Id == "iseria");
+        var pickup = Assert.Single(active, banner => banner.Id == "ravi");
+        Assert.Equal(handover, pickup.StartUtc);
+        Assert.Equal("c1019", pickup.FeaturedHero);
+        Assert.Equal("efw01", pickup.FeaturedArtifact);
+        var entries = catalog.Entries(pickup, catalog.DefaultWishlist());
+        Assert.Equal(SummonCatalog.TotalWeight, entries.Sum(entry => entry.Weight));
+        Assert.Equal(1m, Assert.Single(entries, entry => entry.Kind == "hero" && entry.Featured).Probability);
+        Assert.Equal(1.05m, Assert.Single(entries, entry => entry.Kind == "artifact" && entry.Featured).Probability);
+        int misses = pickup.PityMisses;
+        Assert.Equal("c1019", SummonCatalog.Select(entries, pickup, ref misses, _ => throw new InvalidOperationException()).TemplateId);
+        Assert.Equal(0, misses);
+    }
+
+    [Fact]
     public void WeightedBoundariesAndPityFollowDrawOrder()
     {
         const int total = SummonCatalog.TotalWeight;

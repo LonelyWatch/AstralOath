@@ -173,7 +173,7 @@ namespace AstralOath.Editor
             if(string.IsNullOrWhiteSpace(name)) return null;
             var paths=AssetDatabase.FindAssets(SourceAssetKey.LabelFor(name)+" t:Sprite",new[]{"Assets/Game"})
                 .Select(AssetDatabase.GUIDToAssetPath).Where(path=>Path.GetFileNameWithoutExtension(AssetNamePaths.OriginalNative(path))==name)
-                .OrderBy(path=>path.StartsWith(AttendanceFolder,System.StringComparison.Ordinal)?0:1)
+                .OrderBy(path=>path.StartsWith(Common+"Textures/ItemIcon/",System.StringComparison.Ordinal)?0:1)
                 .ThenBy(path=>path,System.StringComparer.Ordinal);
             return paths.Select(AssetDatabase.LoadAssetAtPath<Sprite>).FirstOrDefault(sprite=>sprite);
         }

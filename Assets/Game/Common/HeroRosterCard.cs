@@ -45,7 +45,6 @@ namespace AstralOath.Client.Common
             power.enabled=true;
             Bindings.Require<GameText>("rosterLevel").enabled=false;
             Bindings.Require<GameText>("speed").enabled=false;
-            Bindings.Require<Image>("rosterLevelMax").enabled=false;
         }
         private static void PlaceLeft(RectTransform rect,float x)
         {

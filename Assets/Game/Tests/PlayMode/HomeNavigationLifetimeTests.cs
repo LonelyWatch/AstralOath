@@ -62,10 +62,9 @@ namespace AstralOath.Client.Tests
             {
                 Assert.That(overlay,Is.Null);
                 overlay=new BindingScope(screen.Token);
-                binder.HideArenaWhile(overlay);
                 new HomeMoreMenuBinder(menu,locale,_=>Task.CompletedTask,_=>Task.CompletedTask,()=>{
                     var closing=overlay;overlay=null;closing.Dispose();
-                }).Open(overlay,transitions);
+                }).Open(overlay,transitions,home.Root.GetComponent<BindingMap>().Require<RectTransform>("arenaNavigation"));
                 return Task.CompletedTask;
             }
             binder=new HomeWindowBinder(home,locale,_=>Visit("arena"),OpenMenu,_=>Task.CompletedTask,null);
@@ -77,22 +76,38 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.1f);
                 yield return Capture(canvas,"home-before-menu");
                 foreach(var route in counts.Keys.ToArray())Click(home.Feature(route));
+                var navigation = home.Root.GetComponent<BindingMap>().Require<RectTransform>("arenaNavigation");
+                var originalParent = navigation.parent;
+                var originalPosition = navigation.anchoredPosition;
                 for(int round=0;round<3;round++)
                 {
+                    var originalRight = home.Arena.transform.position.x;
                     Click(home.More);
+                    Assert.That(home.Arena.gameObject.activeInHierarchy,Is.True);
+                    Assert.That(home.Arena.transform.position.x, Is.EqualTo(originalRight).Within(1f),
+                        "The original navigation must remain at its shown position on the first opening frame.");
                     yield return new WaitForSecondsRealtime(.3f);
-                    Assert.That(home.Arena.gameObject.activeInHierarchy,Is.False,"The drawer replaces the home navigation.");
+                    Assert.That(navigation.parent,Is.SameAs(originalParent));
+                    Assert.That(home.Arena.transform.position.x,Is.LessThan(originalRight-10f));
+                    Assert.That(menu.Feature("arena").gameObject.activeInHierarchy,Is.False);
                     Assert.That(menu.Root.activeInHierarchy,Is.True);
+                    if (round == 0)
+                    {
+                        Click(home.Arena);
+                        Assert.That(counts["arena"], Is.EqualTo(2));
+                    }
                     yield return Capture(canvas,"menu-open-"+round);
                     Click(menu.Root.GetComponent<BindingMap>().Require<GameButton>("close"));
                     yield return new WaitForSecondsRealtime(.3f);
                     Assert.That(overlay,Is.Null);
                     Assert.That(menu.Root.activeInHierarchy,Is.False);
+                    Assert.That(navigation.parent,Is.SameAs(originalParent));
+                    Assert.That(navigation.anchoredPosition,Is.EqualTo(originalPosition));
                     yield return Capture(canvas,"home-after-close-"+round);
                     foreach(var route in counts.Keys.ToArray())
                     {
                         Click(home.Feature(route));
-                        Assert.That(counts[route],Is.EqualTo(round+2),route+" lost its navigation after menu close "+round);
+                        Assert.That(counts[route],Is.EqualTo(round+2+(route=="arena"?1:0)),route+" lost its navigation after menu close "+round);
                     }
                 }
                 screen.Dispose();
@@ -100,7 +115,7 @@ namespace AstralOath.Client.Tests
                 foreach(var route in counts.Keys.ToArray())
                 {
                     home.Feature(route).onClick.Invoke();
-                    Assert.That(counts[route],Is.EqualTo(4),"A disposed home scope must still release navigation.");
+                    Assert.That(counts[route],Is.EqualTo(route=="arena"?5:4),"A disposed home scope must still release navigation.");
                 }
             }
             finally {overlay?.Dispose();Object.Destroy(canvas);if(events)Object.Destroy(events);}

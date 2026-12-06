@@ -29,7 +29,8 @@ namespace AstralOath.Client.Tests
         private sealed class Api:IPlayerProfileApi
         {
             public TaskCompletionSource<PlayerProfileData> first;public int writes;
-            public Task<PlayerProfileData> MeAsync(CancellationToken token)=>Task.FromResult(Data("self",true));
+            public PlayerProfileData self;
+            public Task<PlayerProfileData> MeAsync(CancellationToken token)=>Task.FromResult(self ?? Data("self",true));
             public Task<PlayerProfileData> PlayerAsync(string id,CancellationToken token)=>id=="slow"?first.Task:Task.FromResult(Data(id,false));
             public Task<NicknameCheck> CheckNicknameAsync(string name,CancellationToken token)=>Task.FromResult(new NicknameCheck{available=true});
             public Task<PlayerProfileData> ActAsync(ProfileActionRequest request,CancellationToken token){writes++;return Task.FromResult(Data("self",true));}
@@ -38,6 +39,50 @@ namespace AstralOath.Client.Tests
         private static PlayerProfileData Data(string id,bool self)=>new PlayerProfileData{playerId=id,uid="1234567890",realmId="test",displayName="<b>"+id+"</b>",avatarId="c1001",isSelf=self,canEdit=self,version=1,greetingIsDefault=true,visibility=new ProfileVisibility(),seasonRecord=new ProfileRecord{visible=false},bestRecord=new ProfileRecord{visible=false}};
         private static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;if(task.IsFaulted)throw task.Exception.InnerException;Assert.That(task.IsCanceled,Is.False);}
         [UnityTest]public IEnumerator LateReadNeverReplacesNewSubjectAndOtherPlayerCannotEdit()=>Done(Late());
+
+#if UNITY_EDITOR
+        [UnityTest] public IEnumerator ProfileUsesAuthoritativeAvatarAndRankAndKeepsUnknownRankDistinct() => Done(VerifyRankAndAvatar());
+
+        private async Task VerifyRankAndAvatar()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var canvas = new GameObject("ProfileAvatarTest", typeof(RectTransform), typeof(Canvas));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            try
+            {
+                using var scope = new BindingScope(default);
+                var registry = new UIViewRegistry();
+                registry.Register<ProfileView>();
+                var view = await registry.CreateAsync<ProfileView>(new Assets { prefab = prefab }, canvas.transform, scope);
+                var data = Data("self", true);
+                data.avatarId = "c1019";
+                data.rank = new ProfileRank { available = true, value = 14 };
+                using var session = new PlayerProfileSession(new Api { self = data });
+                var binder = new PlayerProfileBinder(view, scope, session, () => {}, _ => {}, heroArt: art);
+                await binder.OpenAsync(null, default);
+                var rank = view.Map.Require<GameText>("rank");
+                var unknown = view.Map.Require<GameText>("rankUnknown");
+                var face = view.Map.Require<Image>("avatar");
+                rank.ForceMeshUpdate();
+                Assert.That(rank.text, Is.EqualTo("14"));
+                Assert.That(rank.textInfo.characterCount, Is.EqualTo(2));
+                for (int i = 0; i < 2; i++)
+                    Assert.That(rank.textInfo.characterInfo[i].fontAsset, Is.SameAs(rank.font));
+                Assert.That(rank.enabled && !unknown.enabled, Is.True);
+                Assert.That(SourceAssetKey.Of(face.sprite), Is.EqualTo("c1019_s"));
+                await Capture(canvas, "KnownRank", 1920, 1080);
+
+                await binder.OpenAsync("other", default);
+                Assert.That(!rank.enabled && unknown.enabled, Is.True);
+                Assert.That(unknown.text, Is.EqualTo("—"));
+                Assert.That(SourceAssetKey.Of(face.sprite), Is.EqualTo("c1001_s"));
+                await Capture(canvas, "UnknownRank", 1920, 1080);
+            }
+            finally { UnityEngine.Object.Destroy(canvas); }
+        }
+#endif
+
         private async Task Late()
         {
             GameObject prefab=null;

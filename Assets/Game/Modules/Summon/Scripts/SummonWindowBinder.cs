@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -19,7 +20,9 @@ namespace AstralOath.Client.Summon
     {
         private const string Prefix = "summon.";
         private const string Covenant = "covenant";
-        private const string Up = "iseria";
+        private const string Up = "iseria"; // Existing prefab binding for the featured slot.
+        private const string IseriaHero = "c1024";
+        private const string RaviHero = "c1019";
         private const string Bookmarks = "bookmarks";
         private const string EpicBookmarks = "epic_bookmarks";
         private const string Free = "free";
@@ -54,7 +57,11 @@ namespace AstralOath.Client.Summon
         private SummonStorage storage;
         private CancellationTokenSource playback;
         private TaskCompletionSource<bool> next;
-        private string bannerId = Up;
+        private string bannerId;
+        private Sprite iseriaBanner;
+        private Texture iseriaBackdrop;
+        private Rect iseriaBackdropUv;
+        private Vector2 covenantPosition;
         private bool busy, epic, wantsArtifacts, onlyUnowned, showingDetail;
 
         public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt,
@@ -77,6 +84,21 @@ namespace AstralOath.Client.Summon
         {
             screen = scope;
             notice = new GameToastBinder(GameToast.ForInstance(view.Panel("noticeToast")));
+            var covenantSlot = (RectTransform)view.Button(Covenant).transform;
+            var pickupPoster = view.Image(Up + "Poster");
+            var pickupBackdrop = view.Raw("featuredBackdropImage");
+            covenantPosition = covenantSlot.anchoredPosition;
+            iseriaBanner = pickupPoster.sprite;
+            iseriaBackdrop = pickupBackdrop.texture;
+            iseriaBackdropUv = pickupBackdrop.uvRect;
+            scope.Add(() =>
+            {
+                if (covenantSlot) covenantSlot.anchoredPosition = covenantPosition;
+                if (pickupPoster) pickupPoster.sprite = iseriaBanner;
+                if (!pickupBackdrop) return;
+                pickupBackdrop.texture = iseriaBackdrop;
+                pickupBackdrop.uvRect = iseriaBackdropUv;
+            });
             WatchBannerSchedule(scope);
             view.Show();
             view.BindCardLayout(scope);
@@ -116,7 +138,7 @@ namespace AstralOath.Client.Summon
 
             view.Button("back").BindBack(scope, () => busy ? Task.CompletedTask : layers.BackAsync(goHome));
             Hook("covenant", _ => ChooseBanner(Covenant));
-            Hook("iseria", _ => ChooseBanner(Up));
+            Hook(Up, _ => ChooseBanner(FeaturedBanner?.id));
             Hook("single", _ => Quote(1, epic ? EpicBookmarks : Bookmarks));
             Hook("ten", _ => Quote(10, epic ? EpicBookmarks : Bookmarks));
             Hook("free", _ => Quote(1, Free));
@@ -165,7 +187,8 @@ namespace AstralOath.Client.Summon
             });
             Hook("storageClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("resultClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
-            Hook("resultAgain", _ => Quote(lastReceipt.count, RepeatPayment(lastReceipt)));
+            Hook("resultAgain", _ => lastReceipt != null && Banner?.id == lastReceipt.bannerId
+                ? Quote(lastReceipt.count, RepeatPayment(lastReceipt)) : Task.CompletedTask);
             Hook("skip", _ => { playback?.Cancel(); return Task.CompletedTask; }, allowBusy: true);
             Hook("next", Next, allowBusy: true);
             Hook("revealDismiss", _ => { CloseRewardDialogue(); return Task.CompletedTask; }, allowBusy: true);
@@ -185,6 +208,7 @@ namespace AstralOath.Client.Summon
         }
 
         private SummonBanner Banner => state?.banners?.FirstOrDefault(item => item.id == bannerId);
+        private SummonBanner FeaturedBanner => state?.banners?.FirstOrDefault(item => !string.IsNullOrEmpty(item.featuredHero));
 
         private async Task ReadState(CancellationToken token, SummonState initial = null)
         {
@@ -193,10 +217,10 @@ namespace AstralOath.Client.Summon
                 state = initial ?? await api.GetAsync(token);
                 token.ThrowIfCancellationRequested();
                 if (Banner == null)
-                    bannerId = state.banners?.FirstOrDefault()?.id ?? Covenant;
+                    bannerId = FeaturedBanner?.id ?? Covenant;
                 SetStatus(null);
             }
-            catch (IOException error) when (!token.IsCancellationRequested)
+            catch (Exception error) when ((error is IOException or HttpRequestException) && !token.IsCancellationRequested)
             {
                 Debug.LogWarning("Could not read summon state: " + error.GetType().Name + ". " + error.Message);
                 SetStatus("status.error");
@@ -219,6 +243,8 @@ namespace AstralOath.Client.Summon
         private void RenderMain()
         {
             RefreshBannerSchedule();
+            if (Banner == null) bannerId = state?.banners?.FirstOrDefault()?.id ?? Covenant;
+            HideUnavailableBannerActions();
             var banner = Banner;
             void Balance(string key, int? value) =>
                 view.Text(key).text = value?.ToString("#,0", CultureInfo.InvariantCulture) ?? "—";
@@ -257,8 +283,7 @@ namespace AstralOath.Client.Summon
             for (int star = 0; star < 6; star++)
                 view.Panel("artifactStar" + star).SetActive(artifact != null && star < artifact.template.Stars);
             view.Panel("artifactFrame").SetActive(artifact != null && artifact.card);
-            StyleBanner(Covenant, covenant);
-            StyleBanner(Up, !covenant && banner != null);
+            RenderBannerTabs(covenant);
             UpdateFeaturedSkill();
             RenderWishRoster(covenant);
 
@@ -285,8 +310,34 @@ namespace AstralOath.Client.Summon
             int wishCount = (state?.wishHeroes?.Length ?? 0) + (state?.wishArtifacts?.Length ?? 0);
             string countText = wishCount.ToString(CultureInfo.CurrentCulture);
             view.Text("wishButtonLabel").text = F("wish.total", wishCount == 14 ? "<color=#9DCC49>" + countText + "</color>" : countText);
-            view.Button("covenant").interactable = state?.banners?.Any(item => item.id == Covenant) == true;
-            view.Button("iseria").interactable = state?.banners?.Any(item => item.id == Up) == true;
+        }
+
+        private void RenderBannerTabs(bool covenant)
+        {
+            var pickup = FeaturedBanner;
+            var pickupButton = view.Button(Up);
+            var covenantButton = view.Button(Covenant);
+            pickupButton.gameObject.SetActive(pickup != null);
+            pickupButton.interactable = pickup != null;
+            covenantButton.interactable = state?.banners?.Any(item => item.id == Covenant) == true;
+            ((RectTransform)covenantButton.transform).anchoredPosition = pickup == null
+                ? ((RectTransform)pickupButton.transform).anchoredPosition : covenantPosition;
+
+            var poster = view.Image(Up + "Poster");
+            var backdrop = view.Raw("featuredBackdropImage");
+            bool ravi = pickup?.featuredHero == RaviHero;
+            bool iseria = pickup?.featuredHero == IseriaHero;
+            poster.sprite = ravi ? view.Image("raviBanner").sprite : iseria ? iseriaBanner : null;
+            poster.enabled = poster.sprite != null;
+            backdrop.texture = ravi ? view.Image("raviBackdrop").sprite.texture : iseria ? iseriaBackdrop : null;
+            // The source background already contains the old left-side card. The current layout draws it on the right.
+            backdrop.uvRect = iseriaBackdropUv;
+            backdrop.enabled = backdrop.texture != null;
+            StyleBanner(Covenant, covenant);
+            StyleBanner(Up, pickup != null && bannerId == pickup.id);
+            string hero = pickup?.featuredHero;
+            bool ownershipKnown = state?.wishHeroCandidates?.Contains(hero) == true && state.ownedWishIds != null;
+            view.Panel("pickupUnowned").SetActive(ownershipKnown && !state.ownedWishIds.Contains(hero));
         }
 
         private void StyleBanner(string id, bool selected)
@@ -295,10 +346,6 @@ namespace AstralOath.Client.Summon
             button.transform.localScale = Vector3.one * (selected ? 1.1f : 1f);
             view.Image(id + "Poster").color = selected ? Color.white : new Color32(160, 160, 160, 255);
             view.Panel(id + "Selected").SetActive(selected);
-            if (id != Up) return;
-            string hero = state?.banners?.FirstOrDefault(item => item.id == id)?.featuredHero;
-            bool ownershipKnown = state?.wishHeroCandidates?.Contains(hero) == true && state.ownedWishIds != null;
-            view.Panel("pickupUnowned").SetActive(ownershipKnown && !state.ownedWishIds.Contains(hero));
         }
 
         private bool PreviewEnabled
@@ -311,7 +358,7 @@ namespace AstralOath.Client.Summon
             view.Text("previewState").text = L(PreviewEnabled ? "settings.preview_on" : "settings.preview_off");
 
         private void UpdateFeaturedSkill() =>
-            featuredSkill?.SetState(PreviewEnabled && bannerId == Up && Banner != null, !view.Panel("mainPage").activeSelf);
+            featuredSkill?.SetState(PreviewEnabled && Banner?.featuredHero == IseriaHero, !view.Panel("mainPage").activeSelf);
 
         private void RenderWishRoster(bool visible)
         {
@@ -826,7 +873,9 @@ namespace AstralOath.Client.Summon
             var banner = Banner;
             bool canRepeat = banner != null && banner.id == lastReceipt.bannerId;
             bool usesEpicBookmarks = canRepeat && RepeatPayment(lastReceipt) == EpicBookmarks;
-            view.Button("resultAgain").interactable = canRepeat;
+            var repeat = view.Button("resultAgain");
+            repeat.interactable = canRepeat;
+            repeat.gameObject.SetActive(canRepeat);
             view.Image("resultAgainCurrency").enabled = canRepeat && !usesEpicBookmarks;
             view.Image("resultAgainEpicCurrency").enabled = usesEpicBookmarks;
             view.Text("resultAgainPrice").text = canRepeat

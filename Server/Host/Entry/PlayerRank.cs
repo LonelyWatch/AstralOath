@@ -32,7 +32,7 @@ internal sealed class PlayerRank
     {
         long total = 0;
         for (int level = previousLevel + 1; level <= currentLevel; level++)
-            total += NaturalEnergyCap(level);
+            total += (NaturalEnergyCap(level) + 1L) / 2;
         return total;
     }
 

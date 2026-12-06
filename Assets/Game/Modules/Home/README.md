@@ -1,5 +1,9 @@
 # Home
 
+主页展开快捷菜单时把原导航随菜单向左移动，主页维持同一组按钮和绑定。退出或取消按原层级、原位置归还导航。其他页面打开快捷菜单时使用菜单内自己的导航。参考 2026-12-05 07-19-11 录像约 01:16–01:18，播放速度未确认。
+
+背包等级通过同一个 `GameText` 显示数字和满级字形 M，满级仍依据当前星级规则。道具图生成入口按图标键取得已注册资源，优先从 Common 的 ItemIcon 选取。
+
 ## 2026-12-05 强化复用数量条
 
 EquipmentEnhancement嵌套同一Common QuantitySelect（购买与强化保持相同预制GUID），原count/slider/最少/最多/加减别名指向同一组实际成员。上限仍由材料持有、剩余经验及强化规则决定，拖动不提交交易；确认/取消、材料余额、原音效触发和服务端事务归原Binder。EnhanceQuantity窄作者与完整生成hook同步，保持其它层级与资源身份。共享实例和真实整数输入回归及截图见[本轮验收](../../../../Docs/Delivery/CommerceSpectate.md)，未打包。
@@ -58,6 +62,8 @@ Root先实际跑AnchorRosterGrid失败，再通过核心合同，旧展开四比
 本轮源码与参考范围见[实施记录](../../../../Docs/Plans/HeroUiEntryFollowup.md)，动态验证回执、截图和版本身份见 [R60 交付记录](../../../../Docs/Delivery/R60UiFollowup.md)。新母包待构建，本节不代表 Player 已验证或已分发；下文 R59 证据仍只对应其历史版本。
 
 从主页进入英雄界面默认选中第二项装备页。英雄与装备两页签复用同一个名字、属性/职业/星座、等级/上限、经验和刻印信息头，不再各绘制一套不同的等级区。点击刻印只打开浮层并保持当前页签；面板内的点击由面板表面拦截，外侧关闭区才收起浮层。两种药、英雄总览和资料页的技能继续复用 `HeroSkillButton`，按源图透明边分别覆盖可见图标与边框，放大可见图形、收紧间距；长按说明经 `InspectionPanel` 对齐触发技能中心，边缘保留安全区避让。
+
+2026-12-06 英雄资料沿用通用金棕色机制卡展示「额外回合」及原始简中说明。隔离 Unity 的 `BuildHomeHeroArt` 因镜像缺 `sk_c2006_1.png` 中止，改由同一 `BattleInspectionContent` 生成窄增量。以英雄 ID、技能槽和现存技能名验证 390 个公开槽，采用恰好 40 条机制卡，保留同一资源 GUID 及其它保存字段。文案来自 `Config/BattleText/OriginalZhs.json`。增量校验回执为 `.artifacts/SkillExtraTurn/HeroAssetGreen.log`。
 
 12 月 2 日技能强化页背景按 `unit_skill_renewal.csb` 的 `_gradient` 黑色渐变、`_grow_s_white_2` 九宫格底图和 `line_crevice02` 边线生成，不再使用纯黑矩形。九宫格保留源 capInsets `(36,6,33,8)`，转换为边距 `(36,6,141,6)`；两图原色/透明度分别为黑色 `76/255` 和 `(8,14,23)`、`153/255`。共享左缘渐暗和 `top_bar.csb` 的顶栏 `seasonpass_bg_deco` 仅在养成实例添加；先创建这些背景层，再创建法阵与人物，人物 mesh 不调暗，脚部 `FootShade` 保留原前景 `204/255`。新增原图由 `Tools/Arena/ImportHeroGrowthArt.py --backdrops-only` 导入，`--check` 校验字节和九宫格边距。三项源层级/几何测试已先红，后续生成、图像和 Player 验证由本轮交付记录分别给出，不能把导入通过当成最终画面通过。
 
@@ -200,6 +206,10 @@ R57 按原片 01:43 的装备页压暗刻印底板，按 02:07.5 的选材画面
 `Scenes/GameHome.unity` 是游戏首场景。开发入口为 Unity 的 **Tools → 游戏主页 → 打开启动场景**。启动入口先登录并选服，校验并加载内容后，还需点击活动标题页进入主页；详见[游戏入口、账号与更新](../../../../Docs/Development/GameEntry.md)。主页按地址 `home/main` 显示 HomeWindow；点竞技场模拟战打开 Arena 模块。旧 FoundationDemo 场景继续用于 Echo 和启动诊断。
 
 `HomeWindow : UIBaseView` 和 `HomeWindowBinder` 分离组件与导航。主页使用原版 `bgpack/lobby_bg3.png` 和夏日夏绿蒂 c5009 的 Spine 3.8.99 立绘，来源见 `Res/Textures/SourceManifest.json`。预制体沿安全区锚定，采用高度匹配的 CanvasScaler。退出主页会回收立绘 Camera、RenderTexture 和 Spine 实例。
+
+2026-12-06 用户截图所示的鱼形武器尖端在 `C5009` 的 `fish_03` 原块内完整。对当前 `normal/idle` 按 60 Hz 采样，网格 X 范围为 −5.044 至 5.799，旧 1:1 立绘相机只覆盖 ±3.10，左侧 277 个采样时点越过旧范围。主页打开时由现有 `AspectRatioFitter` 把立绘横向扩到舞台可见宽度，离屏相机按同一宽高比输出。立绘中心、纵向尺度及 RenderTexture 生命周期沿用原值，超出设备纹理限制时两个轴按同一比例降采样。2026-11-17 原版 00:00–00:06 为同一夏日夏绿蒂，但未出现截图中鱼形武器相位，无法逐帧对照原版裁切。[原图块](../../../../.artifacts/TieriaFormation/FishAtlas.png) · [原版抽帧](../../../../.artifacts/TieriaFormation/HomeOriginal.jpg) · [骨骼采样](../../../../.artifacts/TieriaFormation/Home.log)
+
+同一 1920×1080 构图下，待机 6.50 秒时鱼形武器全不透明。以实际 Spine 网格和图集单独投影武器，旧方形边界裁掉鱼嘴，新范围恢复 7,754 个武器像素。Unity PlayMode 已通过 1080p、4K、4:3、宽屏和返回原尺寸的投影及资源释放检查，首轮画面停在武器几乎透明的 8.65 秒。[修前投影](../../../../.artifacts/TieriaFormation/FishProjectionBefore650.png) · [修后投影](../../../../.artifacts/TieriaFormation/FishProjectionAfter650.png) · [PlayMode 结果](../../../../.artifacts/DecReview/UnityPlay/First.xml)
 
 主页右上「更多」打开快捷浮层，点击「英雄」进入英雄详情及可展开的持有列表。右上「背包」按英雄分行展示等级、星级、六件装备与神器。普通装备和神器分页分别显示账户在当前区服的实例及容量。[账号与英雄背包](../../../../Docs/Plans/HeroInventory.md)
 

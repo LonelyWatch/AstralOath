@@ -258,12 +258,11 @@ namespace AstralOath.Client.FoundationDemo
             cancellation.ThrowIfCancellationRequested();
             windows.ShowOverlay(MoreOverlay, scope =>
             {
-                home.HideArenaWhile(scope);
                 var binder = new HomeMoreMenuBinder(view, locale, OpenHeroes, OpenSummon,
                     () => windows.CloseOverlay(MoreOverlay));
                 binder.ConfigureNavigation(OpenTower, OpenUnavailableAsync, ct => OpenInventory(false, ct));
                 binder.OpenShop = ct => OpenArenaShop(ct,ShowHome);
-                binder.Open(scope, menus);
+                binder.Open(scope, menus, home.ActiveNavigation);
             });
         }
 
@@ -280,14 +279,15 @@ namespace AstralOath.Client.FoundationDemo
             var view = await ShowSummonPageAsync(cancellation, isolatedGuest);
             var bindings = view.Root.GetComponent<BindingMap>();
             bool covenant = bindings.Require<GameButton>("covenant").interactable;
-            bool iseria = bindings.Require<GameButton>("iseria").interactable;
+            bool pickup = bindings.Require<GameButton>("iseria").IsInteractable();
             var published = await (isolatedGuest ?? summon).GetAsync(cancellation);
-            bool expectIseria = Array.Exists(published.banners, banner => banner.id == "iseria");
-            if (!view.Root.activeInHierarchy || !covenant || iseria != expectIseria)
-                throw new InvalidOperationException($"Packaged banner availability disagrees with the service. Active={view.Root.activeInHierarchy}, covenant={covenant}, iseria={iseria}, publishedIseria={expectIseria}.");
+            var featured = Array.Find(published.banners, banner => !string.IsNullOrEmpty(banner.featuredHero));
+            if (!view.Root.activeInHierarchy || !covenant || pickup != (featured != null) ||
+                bindings.Require<GameButton>("iseria").gameObject.activeInHierarchy != pickup)
+                throw new InvalidOperationException($"Packaged banner availability disagrees with the service. Active={view.Root.activeInHierarchy}, covenant={covenant}, pickup={pickup}, publishedPickup={featured?.id}.");
 
             var preview = bindings.Require<UnityEngine.UI.RawImage>("featuredSkillCanvas");
-            if (expectIseria)
+            if (featured?.featuredHero == "c1024")
             {
                 var poster = bindings.Require<CanvasGroup>("featuredActorLayer");
                 while (!preview.enabled || !preview.texture || poster.alpha > .05f || preview.color.a < .95f)
@@ -318,22 +318,49 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task<SummonWindow> ShowSummonPageAsync(CancellationToken cancellation, SummonApi isolatedGuest = null)
         {
-            var view = await pages.Summon.Get();
-            var art = await pages.Heroes.Get();
-            var artifactArt = await pages.Artifacts.Get();
-            var presentation = await pages.Presentation.Get();
-            var featuredLoop = await pages.SkillLoop.Get();
-            cancellation.ThrowIfCancellationRequested();
-            await ShowPageWithMail(scope =>
+            SummonWindow view = null;
+            await fade.RunAsync(async () =>
             {
-                var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, art, artifactArt, presentation, featuredLoop, locale, ShowHome, () => chatSession?.Channel ?? 1);
-                binder.OpenHelp=ct=>ShowHelpAsync("infogach_1",ct);
-                binder.FadePanel = WindowFade.ForPanels(scope.Token);
-                reconcileMailPage = binder.RefreshExternalAsync;
-                refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
-                scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
-                return binder.OpenAsync(scope, isolatedGuest == null ? firstReads.TakeSummon() : null);
-            });
+                var heroes = pages.Heroes.Get();
+                var artifacts = pages.Artifacts.Get();
+                var presentation = pages.Presentation.Get();
+                var featuredLoop = pages.SkillLoop.Get();
+                var window = pages.Summon.Get();
+                var ready = Task.WhenAll(heroes, artifacts, presentation, featuredLoop, window);
+                if (!ready.IsCompleted)
+                {
+                    // These loads belong to the login and can be reused after an abandoned entry.
+                    var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    using var registration = cancellation.Register(() => cancelled.TrySetResult(true));
+                    await Task.WhenAny(ready, cancelled.Task);
+                }
+                cancellation.ThrowIfCancellationRequested();
+                await ready;
+                view = await window;
+                var heroArt = await heroes;
+                var artifactArt = await artifacts;
+                var summonPresentation = await presentation;
+                var skillLoop = await featuredLoop;
+                await ShowPageWithMail(async scope =>
+                {
+                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, artifactArt, summonPresentation, skillLoop, locale, ShowHome, () => chatSession?.Channel ?? 1);
+                    binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
+                    binder.FadePanel = WindowFade.ForPanels(scope.Token);
+                    reconcileMailPage = binder.RefreshExternalAsync;
+                    refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
+                    scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
+                    await binder.OpenAsync(scope, isolatedGuest == null ? firstReads.TakeSummon() : null);
+                    scope.Token.ThrowIfCancellationRequested();
+                    Canvas.ForceUpdateCanvases();
+                    int readyFrame = Time.frameCount;
+                    // The old click token ends at the swap. Keep the opaque curtain for the new page's first frame.
+                    do
+                    {
+                        await Task.Yield();
+                        scope.Token.ThrowIfCancellationRequested();
+                    } while (Time.frameCount == readyFrame);
+                });
+            }, cancellation);
             return view;
         }
 
@@ -495,7 +522,10 @@ namespace AstralOath.Client.FoundationDemo
             if (returnToTower && !token.IsCancellationRequested)
             {
                 returnToTower=false;
+                var oldRank = profileSession.Self?.rank;
+                var oldCap = mailSession?.Summary?.energy?.naturalCap;
                 await OpenTower(token);
+                await RefreshRankNoticeAsync(oldRank, oldCap);
                 return;
             }
             if (token.IsCancellationRequested || string.IsNullOrEmpty(roomId)) return;

@@ -47,7 +47,7 @@ namespace AstralOath.Client.Tests
             internal readonly SummonWindowBinder binder;
             internal readonly BindingMap map;
             private readonly SummonApi api;
-            internal Page()
+            internal Page(Action<SummonState> configure = null)
             {
                 canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -63,16 +63,86 @@ namespace AstralOath.Client.Tests
                     AssetDatabase.LoadAssetAtPath<SummonSkillLoop>("Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset"),
                     new Locale(), () => Task.CompletedTask);
                 var ids = art.heroes.Take(7).Select(hero => hero.id).ToArray();
-                binder.OpenAsync(scope, new SummonState
+                var initial = new SummonState
                 {
                     banners = new[] { new SummonBanner { id = "covenant", title = "圣约召唤", usesWishlist = true, entries = Array.Empty<SummonEntry>() } },
                     wishHeroes = ids, wishArtifacts = Array.Empty<string>(), wishHeroCandidates = ids,
                     wishArtifactCandidates = Array.Empty<string>(), ownedWishIds = Array.Empty<string>()
-                }).GetAwaiter().GetResult();
+                };
+                configure?.Invoke(initial);
+                binder.OpenAsync(scope, initial).GetAwaiter().GetResult();
             }
             internal RawImage Image(int index) => map.Require<RawImage>("wishHero" + index);
             internal HeroRosterPortrait[] Portraits => (HeroRosterPortrait[])typeof(SummonWindowBinder).GetField("wishPortraits", Private).GetValue(binder);
             public void Dispose() { scope.Dispose(); api.Dispose(); Object.Destroy(canvas); }
+        }
+
+        [UnityTest]
+        public IEnumerator ExpiredPickupDisappearsAndCovenantRemainsReachable()
+        {
+            var serverTime = DateTimeOffset.UtcNow;
+            using var page = new Page(state =>
+            {
+                state.serverTimeUtc = serverTime.ToString("O");
+                state.banners = state.banners.Append(new SummonBanner
+                {
+                    id = "iseria", featuredHero = "c1024", entries = Array.Empty<SummonEntry>(),
+                    endUtc = serverTime.AddSeconds(.5).ToString("O"), bookmarksPerDraw = 5
+                }).ToArray();
+                state.bookmarks = 60;
+            });
+            var pickup = page.map.Require<GameButton>("iseria");
+            Assert.That(pickup.gameObject.activeInHierarchy, Is.True);
+            page.map.Require<GameButton>("ten").onClick.Invoke();
+            var confirmation = page.map.Require<GameObject>("confirmPanel");
+            Assert.That(confirmation.activeInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(.65f);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(pickup.gameObject.activeInHierarchy, Is.False, "An expired pool must leave the sidebar.");
+            Assert.That(confirmation.activeInHierarchy, Is.False, "A quote for an expired pool must close.");
+            Assert.That(page.map.Require<GameObject>("eventTimerRow").activeInHierarchy, Is.False);
+            Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
+            var covenant = page.map.Require<GameButton>("covenant");
+            Assert.That(covenant.IsInteractable(), Is.True);
+            Assert.That(((RectTransform)covenant.transform).anchoredPosition,
+                Is.EqualTo(((RectTransform)pickup.transform).anchoredPosition));
+        }
+
+        [UnityTest]
+        public IEnumerator ActiveRaviPickupUsesRaviArtAndNeverPlaysIseriaPreview()
+        {
+            using var page = new Page(state =>
+            {
+                state.banners = state.banners.Append(new SummonBanner
+                {
+                    id = "ravi", featuredHero = "c1019", featuredArtifact = "efw01", bookmarksPerDraw = 5,
+                    entries = Array.Empty<SummonEntry>()
+                }).ToArray();
+            });
+            yield return null;
+            var pickup = page.map.Require<GameButton>("iseria");
+            Assert.That(pickup.IsInteractable(), Is.True);
+            Assert.That(page.map.Require<GameObject>("upBackdrop").activeInHierarchy, Is.True);
+            Assert.That(page.map.Require<RawImage>("upPortrait").texture, Is.InstanceOf<RenderTexture>());
+            Assert.That(page.map.Require<Image>("iseriaPoster").sprite.name, Is.EqualTo("GachaC101901Banner"));
+            Assert.That(page.map.Require<RawImage>("featuredBackdropImage").texture.name, Is.EqualTo("GachaC101901Bg"));
+            Assert.That(page.map.Require<RawImage>("featuredSkillCanvas").enabled, Is.False);
+            Assert.That(page.map.Require<Image>("artifactArt").sprite, Is.Not.Null);
+            const string previewKey = "Summon.FeaturedSkillPreview";
+            int? prior = PlayerPrefs.HasKey(previewKey) ? PlayerPrefs.GetInt(previewKey) : (int?)null;
+            PlayerPrefs.SetInt(previewKey, 1);
+            try
+            {
+                typeof(SummonWindowBinder).GetMethod("UpdateFeaturedSkill", Private).Invoke(page.binder, null);
+                var player = typeof(SummonWindowBinder).GetField("featuredSkill", Private).GetValue(page.binder);
+                Assert.That(typeof(SummonSkillLoop.Player).GetField("selected", Private).GetValue(player), Is.False,
+                    "Ravi must not even schedule the Iseria reel after its poster delay.");
+            }
+            finally
+            {
+                if (prior.HasValue) PlayerPrefs.SetInt(previewKey, prior.Value);
+                else PlayerPrefs.DeleteKey(previewKey);
+            }
         }
 
         [UnityTest, Timeout(30000)]

@@ -22,7 +22,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     mismatches, manifest = [], []
-    template = (ROOT / "Assets/Game/Common/Res/Textures/SourceMessageBox.png.meta").read_text(encoding="utf-8")
+    template = (ROOT / "Assets/Game/Common/Res/Textures/Popup/SourceMessageBox.png.meta").read_text(encoding="utf-8")
     for name, source in FILES.items():
         data = (args.source / source).read_bytes()
         target = OUTPUT / name

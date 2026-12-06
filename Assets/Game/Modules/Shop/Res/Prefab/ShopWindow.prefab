@@ -1819,7 +1819,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 45663c6fd6225e76b3191ceef99eb409, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -14079,7 +14079,7 @@ PrefabInstance:
     - target: {fileID: 2287142701977992950, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 45663c6fd6225e76b3191ceef99eb409, type: 3}
+      objectReference: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
     - target: {fileID: 3951239617783092983, guid: b721fc96c35c294478871a241a18747b, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

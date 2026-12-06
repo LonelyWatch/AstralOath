@@ -69,7 +69,7 @@ namespace AstralOath.Editor
             layout.spacing=4f*HomeDesignScale;
             row.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;
             var icons = new[] { TowerArt("token_pvpkey"), ShopArt("token_pvpgold"),
-                Load<Sprite>("Assets/Game/Modules/Mail/Res/Textures/powder.png"), Load<Sprite>(Home+"Res/Attendance/ma_moragora1.png"),
+                Load<Sprite>("Assets/Game/Modules/Mail/Res/Textures/powder.png"), Load<Sprite>(Common+"Textures/ItemIcon/MaMoragora1.png"),
                 Load<Sprite>("Assets/Game/Modules/Mail/Res/Textures/to_stamina.png"), InventoryButtonArt("token_gold"),SummonArt("token_crystal") };
             for(int i=0;i<AccountHeader.WalletKeys.Length;i++)
             {

@@ -33,7 +33,7 @@
   ],
   "textures": [
     {
-      "path": "UiTouchRing.png",
+      "path": "Feedback/UiTouchRing.png",
       "region": "ring",
       "atlasRect": [
         2,
@@ -44,7 +44,7 @@
       "sha256": "297ab7d55858e70aa544ab8a2d759e670182af8464137a3588f2646a2c453565"
     },
     {
-      "path": "UiTouchGlow.png",
+      "path": "Feedback/UiTouchGlow.png",
       "region": "ring_glow",
       "atlasRect": [
         2,
@@ -55,7 +55,7 @@
       "sha256": "bed24f466b3f6345b8a4e0b6cbee9319be7228d3a01c6358910e7e17d3fcc3e4"
     },
     {
-      "path": "UiTouchSpark.png",
+      "path": "Feedback/UiTouchSpark.png",
       "sha256": "e82c7a7b39d307562a22335917117f67131a62db0f5e3f4c121fd6b6bff5c10c"
     }
   ],

@@ -1,0 +1,367 @@
+{
+  "sourceRoot": "D:\\sevenepic\\原始资源",
+  "assets": [
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Friendship.png",
+      "source": "item/token_friendpoint.png",
+      "sourceSha256": "a0c6a9a18736917111a7052f89def9cdeb6bc8d5e0e30ae2f21cde749890f54b",
+      "guid": "ed9e54fd8adb5e718f019fc087a06e2c",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Skystones.png",
+      "source": "item/token_crystal.png",
+      "sourceSha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",
+      "guid": "af7fcc824aa954e0aebd903d56a48f48",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenLight.png",
+      "source": "item/token_light.png",
+      "sourceSha256": "681da0f82c9f06e1e4d017142ccf3595a09f1441e04ed90f3db844c5e3d24845",
+      "guid": "52de8511db7740caa08d858c6292df41",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Flags.png",
+      "source": "item/token_pvpkey.png",
+      "sourceSha256": "ce43a37f2b6af5dc6351a3b185cca3dad301260bc9c7335c9e5f3d8887cf28bd",
+      "guid": "c3b94f4693735c938df57afbcae3ebc3",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Energy.png",
+      "source": "item/token_stamina.png",
+      "sourceSha256": "916dc5191ebbd66540a0c1d9b8304b1fa0a57cbb4aa59beb91325827e7242eb4",
+      "guid": "f6137a25b1935504a5f9fb443ae3de97",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Gold.png",
+      "source": "item/token_gold.png",
+      "sourceSha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
+      "guid": "59b51610d5f05f3bbdeeebbf7078d667",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Popup/Backdrop.png",
+      "source": "img/renew_popup_bg_2_alpha.png",
+      "sourceSha256": "5a6f560c1e9ca90bc466fa88b11ae1e4fc140e3da678e31fb2aef481186e8c20",
+      "guid": "73c86fd30e345e2ebec6cd73b2da247b",
+      "border": [
+        0,
+        30,
+        0,
+        30
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/CashFrame.png",
+      "source": "img/renew_popup_bg_alpha.png",
+      "sourceSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",
+      "guid": "7f2b907042b25391a1ff9bf24816c1b8",
+      "border": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/RewardBase.png",
+      "source": "img/_btn_white.png",
+      "sourceSha256": "2f10f52779fffafa5098d9bbecbdc314c566e2f95c4cc327dd3ea9fdc40969b3",
+      "guid": "f9b4269e5b905075b0aa8a20ff880db6",
+      "border": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Selection.png",
+      "source": "img/_select.png",
+      "sourceSha256": "1879890ab706e88cb65d005b4c428ce3a7e875fc5efe904d5e2f5311db681fe2",
+      "guid": "689ac6f58e6e5a3995307390e7a8a016",
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Popup/Exchange.png",
+      "source": "img/_cm_arrow.png",
+      "sourceSha256": "9ad79b7f39f09ea3e45ef4c027b334933dddabc1f087fe9f82b906613ce0122e",
+      "guid": "38ea0c40e5195272a9dd133c05dc92f9",
+      "border": [
+        0,
+        29,
+        22,
+        29
+      ]
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Popup/GreenRound.png",
+      "source": "img/_btn_green_r_2.png",
+      "sourceSha256": "225a05c81de08f57d930dff6d67d57cd29aef9d384a9c57c272002fd91d5bdbc",
+      "guid": "a76b5858644253d7b2eacf3d739425b3",
+      "border": [
+        100,
+        63,
+        99,
+        64
+      ]
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Popup/GreenRoundP.png",
+      "source": "img/_btn_green_r_p_2.png",
+      "sourceSha256": "09b9ed3c465af65605433d5168dc55e93a35d0fd42b4fa08ac23aaf4fd122a60",
+      "guid": "5aa165df17f05950bdaa78c6f3d4965e",
+      "border": [
+        100,
+        63,
+        99,
+        64
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ItemBase.png",
+      "source": "img/_itembg_stuff_1.png",
+      "sourceSha256": "63c4dfcc900938c8e69f93eb6e115175336f2aa388179c5decb24385c9867afa",
+      "guid": "0454768aa1285b1f87bb0cf40d2cab3a",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ItemBlue.png",
+      "source": "img/_itembg_stuff_3.png",
+      "sourceSha256": "c165dd77d8a632779d35005ba62b74889e79cfcf99a80a384834e635b3184ec7",
+      "guid": "de085695212852d8bc362ec19419b58c",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Popup/Rule.png",
+      "source": "img/_bar_23.png",
+      "sourceSha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
+      "guid": "8ae2947a7bf45c3390b5a4bd30ac4d88",
+      "border": [
+        30,
+        4,
+        30,
+        4
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ProductShade.png",
+      "source": "img/_gradient_side_2.png",
+      "sourceSha256": "b620beaeb81c3adc8e3237b86704847ca9ff34816b70e61de7bd19a03b4d04fd",
+      "guid": "d5571cf1668659ff82ba8bb9cea6bf69",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkySmall.png",
+      "source": "shop/shop_product_crystal_1.png",
+      "sourceSha256": "5bc6ada8999e0fe888a8d484296eedb19a71cae56658047236704507c10d78e3",
+      "guid": "9d8156ed690f51e3b345cae793df004c",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkyPile.png",
+      "source": "shop/shop_product_crystal_3.png",
+      "sourceSha256": "0a753de3a3e84afea21969e3654a1b212b0776103146b7c7bb6238973c35fdb5",
+      "guid": "52524d54d50a5984a92b6092e3f54278",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkyThree.png",
+      "source": "shop/shop_product_crystal_2.png",
+      "sourceSha256": "d84f1eec52cc6bb4dfde0bfcb0aac7daeeb1ea200161a8a1e153ac63f04e3d96",
+      "guid": "43e72a87c3cc57109a7929577da590ab",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkyBag.png",
+      "source": "shop/shop_product_crystal_4.png",
+      "sourceSha256": "519244f736ed83e7e1b0e23fcd8a0cd90d0850aa8e35ae763b0e9390c8708eff",
+      "guid": "b437510986d15ca488ab25b88afcf4ac",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkyCrate.png",
+      "source": "shop/shop_product_crystal_5.png",
+      "sourceSha256": "9961693d76a89498fe83412bfe48be9f3754fc4535dd0fc183334a115cb417e6",
+      "guid": "ce4dee925d6d583cbcd04f7f96b45911",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkyCase.png",
+      "source": "shop/shop_product_crystal_6.png",
+      "sourceSha256": "8679fb5f78c48719c59dfaff8d8e8331fbc26216f44dbcdac43de4b0721c71c8",
+      "guid": "27cbb9fc1eec53ad8814b28d6ee9aa67",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SkyChest.png",
+      "source": "shop/shop_product_crystal_7.png",
+      "sourceSha256": "cd12a4cd7f6e45613c37e2ae3e14b4834620c04765f038bde29b4671b53a2d40",
+      "guid": "591d020d99df594db957f35e17be8878",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/CashRibbon.png",
+      "source": "img/shop_titlebg2.png",
+      "sourceSha256": "58bea446f53f2c3f85dd7c3b015f64a757c4d76d9e2a6f6c6a730242d8db0e24",
+      "guid": "b159e4860045575ebba3a34bf33ceb6c",
+      "border": [
+        20,
+        10,
+        20,
+        10
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/FlagProduct.png",
+      "source": "shop/shop_product_pvpkey_b.png",
+      "sourceSha256": "233cf6cf5219d44af171113aed22a1eefa4957b054eae9be51161b100a2b072f",
+      "guid": "0755cd9e4f835321a3b602143aa66c6d",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/BonusLeft.png",
+      "source": "img/shop_bonus_bg_1.png",
+      "sourceSha256": "2df81abb00b929c99a8a7740ffcc2aa59c60866fa1974c82d59a69bcf953a0a0",
+      "guid": "f046fa3740f051d3a66c2f6d76c28ee3",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/BonusRight.png",
+      "source": "img/shop_bonus_bg_2.png",
+      "sourceSha256": "8c6ba649ffd7fa2a16ee1b4f1b7cec3b171051b4d0d364ba43deb62879049bb5",
+      "guid": "8fdf927078dd582d91b4776d428e69f0",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/BonusBadge.png",
+      "source": "img/shop_icon_bonus2.png",
+      "sourceSha256": "4163391fbf0f887a449270d383c42d5465f43efdbf78155bbf3dcd7bd4ee2c5d",
+      "guid": "6999355c91bd52f89e2beb0f598f9e9f",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/TabSelected.png",
+      "source": "img/_tap_select_blue2.png",
+      "sourceSha256": "4bc480a3b763dd5cbffa26216fdf46eee1ce1007da9ead93457d00275e5a6f30",
+      "guid": "ffed22006ae4550d89b9d54c3f56b2d5",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "references": "New recording2/10/20/30/82seconds, actually viewed; cash layout shop_popup_purchase4 and item.",
+  "limits": "Byte-identical sprites only; actual runtime rendering and animations require separate Unity verification."
+}

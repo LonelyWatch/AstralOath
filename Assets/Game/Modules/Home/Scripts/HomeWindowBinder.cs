@@ -5,6 +5,7 @@ using AstralOath.Client.Core;
 using AstralOath.Client.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 namespace AstralOath.Client.Home
 {
@@ -54,24 +55,45 @@ namespace AstralOath.Client.Home
             view.Show();
             screen.Add(() => { if (view.Root) view.Hide(); });
             var actor = view.LobbyPortrait;
+            var portraitRect = actor.rectTransform;
+            var stageRect = (RectTransform)portraitRect.parent;
+            var portraitFitter = actor.GetComponent<AspectRatioFitter>();
+            float originalAspect = portraitFitter.aspectRatio;
             void FitPortrait(ScriptableRenderContext _, Camera camera)
             {
                 var target = camera.targetTexture;
                 if (!target || target != actor.texture) return;
+                var height = portraitRect.rect.height;
+                if (height <= 0f || stageRect.rect.width <= 0f) return;
+
+                // The fish travels outside the old square. Match the stage width around
+                // the original portrait center while retaining the authored camera height.
+                float visibleWidth = stageRect.rect.width + 2f * Mathf.Abs(portraitRect.anchoredPosition.x);
+                float aspect = Mathf.Max(originalAspect, visibleWidth / height);
+                if (!Mathf.Approximately(portraitFitter.aspectRatio, aspect)) portraitFitter.aspectRatio = aspect;
                 var displaySize = UiRenderSurface.ScreenPixels(actor);
-                int size = Mathf.Clamp(Mathf.Max(displaySize.x, displaySize.y), 1, UiRenderSurface.MaxDimension);
-                if (target.width == size && target.height == size) return;
+                int maxSide = Mathf.Max(displaySize.x, displaySize.y);
+                if (maxSide <= 0) return;
+                float scale = Mathf.Min(1f, (float)UiRenderSurface.MaxDimension / maxSide);
+                int widthPixels = Mathf.Max(1, Mathf.RoundToInt(displaySize.x * scale));
+                int heightPixels = Mathf.Max(1, Mathf.RoundToInt(displaySize.y * scale));
+                camera.aspect = aspect;
+                if (target.width == widthPixels && target.height == heightPixels) return;
                 // The prefab's existing player releases this target when hidden. Keep its identity and framing.
                 camera.targetTexture = null;
                 target.Release();
-                target.width = target.height = size;
+                target.width = widthPixels;
+                target.height = heightPixels;
                 target.Create();
                 camera.targetTexture = target;
             }
             RenderPipelineManager.beginCameraRendering += FitPortrait;
-            screen.Add(() => RenderPipelineManager.beginCameraRendering -= FitPortrait);
-            // The quick menu temporarily disables this navigation group. Its
-            // actions belong to the home window, including after that group returns.
+            screen.Add(() =>
+            {
+                RenderPipelineManager.beginCameraRendering -= FitPortrait;
+                if (portraitFitter) portraitFitter.aspectRatio = originalAspect;
+            });
+            // The home window owns these actions while the same navigation moves with the drawer.
             void BindNavigation(GameButton navigation,Func<CancellationToken,Task> action) =>
                 navigation.BindBack(screen,()=>action(screen.Token));
             BindNavigation(view.Arena,openArena);
@@ -106,6 +128,8 @@ namespace AstralOath.Client.Home
         }
 
         private Task Unavailable(string id,CancellationToken token)=>unavailable?.Invoke(HomeFeatureLabels.Key(id),token)??Task.CompletedTask;
+
+        public RectTransform ActiveNavigation => view.Root && view.Root.activeInHierarchy ? view.ArenaNavigation : null;
 
         public void HideArenaWhile(BindingScope overlay)
         {

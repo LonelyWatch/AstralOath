@@ -710,6 +710,22 @@
       "height": 174
     },
     {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/GachaC101901Bg.png",
+      "source": "banner/gacha_c1019_01_bg.png",
+      "sourceSha256": "d3bc6e9c608b325e9d38de539e44c8cc61a63100d28f8078bd05dd7c43ebe5a8",
+      "outputSha256": "d3bc6e9c608b325e9d38de539e44c8cc61a63100d28f8078bd05dd7c43ebe5a8",
+      "width": 1600,
+      "height": 720
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/GachaC101901Banner.png",
+      "source": "banner/gacha_c1019_01_banner.png",
+      "sourceSha256": "9bf4b306d7faddce65f38f85dee52490fc7910c95b4af3982e8e678bf27adda7",
+      "outputSha256": "9bf4b306d7faddce65f38f85dee52490fc7910c95b4af3982e8e678bf27adda7",
+      "width": 342,
+      "height": 174
+    },
+    {
       "asset": "Assets/Game/Modules/Summon/Res/Textures/RenewPopupBgAlpha.png",
       "source": "img/renew_popup_bg_alpha.png",
       "sourceSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",

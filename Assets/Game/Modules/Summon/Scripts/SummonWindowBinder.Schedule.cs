@@ -47,13 +47,6 @@ namespace AstralOath.Client.Summon
                     bannerDeadlines.Remove(expired);
                 if (Banner == null)
                     bannerId = state.banners.FirstOrDefault()?.id ?? Covenant;
-                if (quote != null && state.banners.All(item => item.id != quote.bannerId))
-                {
-                    quote = null;
-                    _=ReturnFromConfirmation();
-                }
-                if (lastReceipt != null && state.banners.All(item => item.id != lastReceipt.bannerId))
-                    view.Button("resultAgain").interactable = false;
                 changed = true;
             }
 
@@ -71,6 +64,22 @@ namespace AstralOath.Client.Summon
                 nextScheduleUpdate = Math.Min(nextScheduleUpdate, now + left.TotalSeconds % 60d + .01d);
             }
             return changed;
+        }
+
+        private void HideUnavailableBannerActions()
+        {
+            bool Available(string id) => state?.banners?.Any(item => item.id == id) == true;
+            if (quote != null && !Available(quote.bannerId))
+            {
+                quote = null;
+                _ = ReturnFromConfirmation();
+            }
+            if (lastReceipt != null && !Available(lastReceipt.bannerId))
+            {
+                var repeat = view.Button("resultAgain");
+                repeat.interactable = false;
+                repeat.gameObject.SetActive(false);
+            }
         }
 
         private static bool ParseServerDate(string input, out DateTimeOffset result) =>

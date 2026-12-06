@@ -103,15 +103,21 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator ScrollsToCurrentStageAndRoutesClearTeamAndOwnedFormationIndependently()
+        public IEnumerator ScrollsToCurrentStageAndRoutesClearTeamAndOwnedFormationIndependently() => Exercise("c1062");
+
+        [UnityTest]
+        public IEnumerator TieriaShowsAnAnimatedModelAfterTakingAnOwnedSeat() => Exercise("c3021");
+
+        private static IEnumerator Exercise(string secondHeroId)
         {
-            var run = Exercise();
+            var run = ExerciseAsync(secondHeroId);
             while (!run.IsCompleted) yield return null;
             run.GetAwaiter().GetResult();
         }
 
-        private static async Task Exercise()
+        private static async Task ExerciseAsync(string secondHeroId)
         {
+            bool checkTieria = secondHeroId == "c3021";
             const string module = "Assets/Game/Modules/Arena/";
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(module + "Configs/ArenaDraftArt.asset");
             Assert.That(art, Is.Not.Null);
@@ -125,7 +131,7 @@ namespace AstralOath.Client.Tests
             table.highestCleared = 54; table.currentStage = 55; table.rankId = "master";
             table.playerRank=7;table.opponentRank=70;table.flags=5; table.playerName="test";
             foreach (var stage in table.stages) { stage.cleared = stage.stage < 55; stage.unlocked = stage.stage <= 55; }
-            var heroes = new[] { "c1001", "c1005", "c1062" }.Select((id, i) => new TowerHeroDto {
+            var heroes = new[] { "c1001", "c1005", secondHeroId }.Select((id, i) => new TowerHeroDto {
                 instanceId = "owned-" + i, heroId = id, level = 1, combatPower=1500+i*120,
                 stars = i == 0 ? 3 : 4, slot = i + 1 }).ToArray();
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena tower fixture"), typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -209,7 +215,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(visible.Length,Is.EqualTo(3), "The source shows three complete opponent plates.");
                 Assert.That(visible,Does.Contain(StageRow(55)));
                 Assert.That(rt.rect.height,Is.EqualTo(162).Within(1));
-                var badge=StageRow(55).Require<Image>("portrait0").transform.parent.GetComponent<BindingMap>();
+                var badge=StageRow(55).Require<Image>("portrait0").GetComponentInParent<BindingMap>(true);
+                Assert.That(badge, Is.Not.Null);
                 var numbers=badge.Require<BindingMap>("level");
                 Assert.That(badge.name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("HeroAvatar")));
                 Assert.That(numbers.name,Is.EqualTo(global::AstralOath.Client.Core.NodeLabel.Format("HeroLevelBadge")));
@@ -303,9 +310,24 @@ namespace AstralOath.Client.Tests
                     while(firstPlacement.enabled && Time.realtimeSinceStartup<deadline)await Task.Yield();
                     Assert.That(firstPlacement.enabled,Is.False,"The initial placement must finish before capturing the next hero.");
                 }
-                Focus(art.Heroes.Single(h=>h.Id=="c1062").Name);
+                Focus(art.Heroes.Single(h=>h.Id==secondHeroId).Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","owned-2","",""}));
+                if (checkTieria)
+                {
+                    await AdvanceFrames(1);
+                    await Capture("TieriaFormation");
+                    var image = overlay.Require<RawImage>("allyModel1");
+                    Assert.That(image.isActiveAndEnabled, Is.True);
+                    Assert.That(image.texture, Is.InstanceOf<RenderTexture>());
+                    var modelCamera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == image.texture);
+                    var mesh = modelCamera.transform.parent.GetComponentInChildren<MeshFilter>().sharedMesh;
+                    Assert.That(mesh.vertexCount, Is.GreaterThan(4), "Tieria's body must render with the floor shadow.");
+                    var firstPose = mesh.vertices;
+                    await AdvanceFrames(6);
+                    Assert.That(mesh.vertices.SequenceEqual(firstPose), Is.False, "Tieria must move while standing in formation.");
+                    return;
+                }
                 var footer=overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Formation information"));
                 foreach(string symbol in new[]{"Formation symbol","Win streak plus"})
                 {
@@ -429,6 +451,7 @@ namespace AstralOath.Client.Tests
 
             async Task Capture(string name)
             {
+                if (checkTieria && name != "TieriaFormation") return;
                 string folder=Environment.GetEnvironmentVariable("ASTRAL_TOWER_CAPTURE_DIR");
                 if (string.IsNullOrEmpty(folder) || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
                 Directory.CreateDirectory(folder);

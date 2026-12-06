@@ -1,4 +1,3 @@
-using File = global::AstralOath.Editor.NameFiles;
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
 using System.IO;
@@ -32,9 +31,9 @@ namespace AstralOath.Editor
             for (int index = 0; index < tokens.Length; index++)
             {
                 char token = tokens[index];
-                string source = Common + "Textures/EnhancementDigits/itxt_num" + (token == '+' ? "plus" : token.ToString()) + "_b.png";
+                string source = "itxt_num" + (token == '+' ? "plus" : token.ToString()) + "_b.png";
                 var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                if (!image.LoadImage(File.ReadAllBytes(source)) || image.width != 26 || image.height != 34)
+                if (!image.LoadImage(ReadNumberGlyph(source)) || image.width != 26 || image.height != 34)
                     throw new InvalidDataException("Unexpected original enhancement numeral dimensions: " + source);
                 int x = 2 + index * 28;
                 atlas.SetPixels(x, 2, 26, 34, image.GetPixels());

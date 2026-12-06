@@ -14,6 +14,38 @@ namespace AstralOath.Client.Tests
 {
     public sealed class PlayerProfilePrefabTests
     {
+        [Test] public void AccountAvatarReusesTheCommonMaskedFaceAndKeepsTheProfileRing()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            var map = prefab.GetComponent<BindingMap>();
+            var face = map.Require<Image>("avatar");
+            var source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(face);
+            Assert.That(AssetDatabase.GetAssetPath(source), Is.EqualTo("Assets/Game/Common/Res/Prefab/PlayerAvatar.prefab"));
+            var avatar = map.Require<GameObject>("avatarRoot");
+            Assert.That(face, Is.SameAs(avatar.GetComponent<BindingMap>().Require<Image>("portrait")));
+            var clip = face.GetComponentInParent<Mask>(true);
+            Assert.That(clip, Is.Not.Null);
+            Assert.That(clip.showMaskGraphic, Is.False);
+            Assert.That(((RectTransform)avatar.transform).sizeDelta, Is.EqualTo(Vector2.one * 180f));
+            var frame = avatar.GetComponent<BindingMap>().Require<Image>("frame");
+            Assert.That(AssetDatabase.GetAssetPath(frame.sprite),
+                Is.EqualTo("Assets/Game/Modules/PlayerProfile/Res/Textures/PortraitFrame.png"));
+        }
+
+        [Test] public void ProfileRankUsesTheHomePrefixSpriteAndSharedBitmapDigits()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            var map = prefab.GetComponent<BindingMap>();
+            var rank = map.Require<GameText>("rank");
+            Assert.That(AssetDatabase.GetAssetPath(rank.font), Is.EqualTo("Assets/Game/Common/Res/Fonts/HeroLevelDigits.asset"));
+            Assert.That(rank.fontSharedMaterial, Is.SameAs(rank.font.material));
+            Assert.That(rank.fontSize, Is.EqualTo(33.75f));
+            var prefix = map.Require<Image>("rankPrefix");
+            Assert.That(AssetDatabase.GetAssetPath(prefix.sprite), Is.EqualTo("Assets/Game/Modules/Home/Res/Textures/HeroRank.png"));
+            Assert.That(prefix.rectTransform.sizeDelta, Is.EqualTo(new Vector2(94.5f, 33.75f)));
+            Assert.That(map.Require<GameText>("rankUnknown").text, Is.EqualTo("—"));
+        }
+
         [Test] public void UsesOriginalFixedProfileCardAndPlainTextContract()
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");

@@ -50,6 +50,34 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [UnityTest, Timeout(45000)]
+        public IEnumerator SummonEntryKeepsTheCurtainOpaqueUntilTheFirstReadyPage()
+        {
+            yield return OpenHome();
+            CanvasGroup Curtain() => UnityEngine.Object.FindObjectsOfType<CanvasGroup>()
+                .FirstOrDefault(group => group.name == global::AstralOath.Client.Core.NodeLabel.Format("Home loading curtain"));
+            yield return Until(() => !Curtain(), "The home transition did not finish.");
+            Click(FindWindow("HomeWindow"), "more");
+            yield return Until(() => FindWindow("HomeMoreMenu"), "More did not open.");
+            Click(FindWindow("HomeMoreMenu"), "summon");
+            Assert.That(Curtain(), Is.Not.Null, "The normal Summon button must use the screen transition.");
+            yield return Until(() => FindWindow("SummonWindow"), "Summon did not become active.");
+            var curtain = Curtain();
+            Assert.That(curtain, Is.Not.Null);
+            Assert.That(curtain.alpha, Is.EqualTo(1f).Within(.001f));
+            yield return Until(() => !Curtain(), "The ready page did not release the screen transition.");
+            var summon = FindWindow("SummonWindow");
+            Assert.That(summon.Require<GameText>("status").text, Is.Empty);
+            string[] portraits = Panel(summon, "wishRoster")
+                ? Enumerable.Range(0, 7).Select(index => "wishHero" + index).ToArray()
+                : new[] { "upPortrait" };
+            foreach (string key in portraits)
+            {
+                var portrait = summon.Require<RawImage>(key);
+                Assert.That(portrait.isActiveAndEnabled && portrait.texture is RenderTexture target && target.IsCreated(), Is.True, key);
+            }
+        }
+
         [UnityTest, Timeout(165000)]
         public IEnumerator MoreOpensNativeSummonAndSkipShowsRecoverableTenResult()
         {
@@ -71,7 +99,8 @@ namespace AstralOath.Client.Tests
             Assert.That(summon.Require<GameButton>("resultAgain").transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native repeat price plate")).GetComponent<Image>().type,
                 Is.EqualTo(Image.Type.Sliced));
             var preview = summon.Require<RawImage>("featuredSkillCanvas");
-            if (summon.Require<GameButton>("iseria").interactable)
+            var pickup = summon.Require<GameButton>("iseria");
+            if (pickup.IsInteractable() && SourceAssetKey.Of(summon.Require<Image>("iseriaPoster").sprite) == "gacha_c1024_01_banner")
             {
                 Assert.That(summon.Require<GameText>("bannerTitle").text, Is.EqualTo("召唤几率UP"));
                 Assert.That(summon.Require<GameText>("featuredHero").text, Does.Contain("伊赛丽亚"));
@@ -111,8 +140,16 @@ namespace AstralOath.Client.Tests
                 yield return Capture("summon-iseria-return");
                 yield return Until(() => !preview.enabled && artifactLayer.alpha > .98f, "The poster did not return.");
             }
+            else if (pickup.IsInteractable())
+            {
+                Assert.That(summon.Require<GameText>("featuredHero").text, Is.EqualTo("萝菲"));
+                Assert.That(summon.Require<GameText>("featuredArtifact").text, Is.EqualTo("席格勒赛斯"));
+                Assert.That(preview.enabled, Is.False);
+                yield return Capture("summon-ravi-up");
+            }
             else
             {
+                Assert.That(pickup.gameObject.activeInHierarchy, Is.False);
                 Assert.That(summon.Require<GameObject>("eventTimerRow").activeInHierarchy, Is.False);
                 Assert.That(summon.Require<GameText>("bannerTitle").text, Does.Contain("誓约"));
             }

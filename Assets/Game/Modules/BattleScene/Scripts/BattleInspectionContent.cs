@@ -59,8 +59,10 @@ namespace AstralOath.Client.BattleScene
         {
             var shown = new HashSet<BattleStatusKind>();
             bool shownDual = false;
+            bool grantsExtraTurn = skill.soulBurnCost > 0 && skill.soulBurnKind == "extra_turn";
             foreach (var effect in effects[skill.id])
             {
+                grantsExtraTurn |= effect.operation is "grant_extra_turn" or "debuff_extra_turn";
                 if (effect.operation == "dual_attack" && !shownDual)
                 {
                     shownDual = true;
@@ -74,6 +76,12 @@ namespace AstralOath.Client.BattleScene
                     string title = StatusName(kind);
                     if (!string.IsNullOrEmpty(title)) yield return (title, StatusDescription(kind), kind);
                 }
+            }
+            if (grantsExtraTurn)
+            {
+                string title = Label("battle.inspect.extra_turn.name");
+                string description = Label("battle.inspect.extra_turn.description");
+                if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(description)) yield return (title, description, null);
             }
         }
 

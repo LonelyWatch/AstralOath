@@ -366,7 +366,7 @@ namespace AstralOath.Editor
             string key = preban ? "arena.draft.room_preban_" : "arena.draft.room_protection_";
             Text(panel, "Title", key + "title", 29, .04f, .057f, .92f, .125f, Color.white, TextAlignmentOptions.Center);
             if (preban) NativeRule(panel, "Divider", .063f, .218f, .874f, .044f, Gold, "_bar_2");
-            else Picture(panel, "Divider", Art("z_tile_bar"), .055f, .253f, .89f, .015f).color =
+            else Picture(panel, "Divider", Load<Sprite>(Common + "Textures/Popup/ZTileBar.png"), .055f, .253f, .89f, .015f).color =
                 new Color32(255, 255, 255, 178);
             Text(panel, "Description", key + "hint", 25, .055f, .311f, .89f, .205f,
                 preban ? Gold : new Color32(190, 190, 190, 255), TextAlignmentOptions.Center, wrap: true);

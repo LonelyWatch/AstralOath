@@ -187,7 +187,7 @@
       "height": 12
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/ZTileBar.png",
+      "asset": "Assets/Game/Common/Res/Textures/Popup/ZTileBar.png",
       "source": "img/z_tile_bar.png",
       "sourceSha256": "71bc4f474863e96eb4d15ecc0d4079e8af5931ff4eebca620a8d85112e20517b",
       "outputSha256": "71bc4f474863e96eb4d15ecc0d4079e8af5931ff4eebca620a8d85112e20517b",

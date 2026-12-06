@@ -1,21 +1,57 @@
 using File = global::AstralOath.Editor.NameFiles;
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using AstralOath.Client.Common;
 using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TextCore;
+using UnityEngine.UI;
 
 namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        public static byte[] ReadNumberGlyph(string filename) =>
+            File.ReadAllBytes(Path.Combine("D:/sevenepic/原始资源/img", filename));
+
         public static void GenerateNumberLabels()
         {
             EnhancementBitmapDigits();
             HeroLevelBitmapDigits();
+            RetireMaximumImage(Common + "Prefab/HeroRosterCard.prefab", "rosterLevelMax");
+            RetireMaximumImage(Home + "Res/Prefab/HeroInventory.prefab", "bagLevelMax");
             AssetDatabase.SaveAssets();
+        }
+
+        private static void RetireMaximumImage(string path, string key)
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(path)) return;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                bool changed = false;
+                foreach (var map in root.GetComponentsInChildren<BindingMap>(true))
+                {
+                    var serialized = new SerializedObject(map);
+                    var entries = serialized.FindProperty("entries");
+                    for (int i = 0; i < entries.arraySize; i++)
+                    {
+                        var entry = entries.GetArrayElementAtIndex(i);
+                        if (entry.FindPropertyRelative("key").stringValue != key) continue;
+                        var image = (Image)entry.FindPropertyRelative("component").objectReferenceValue;
+                        entries.DeleteArrayElementAtIndex(i);
+                        serialized.ApplyModifiedPropertiesWithoutUndo();
+                        Object.DestroyImmediate(image.gameObject);
+                        map.Validate();
+                        changed = true;
+                        break;
+                    }
+                }
+                if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         private static void NameNumberAssets(TMP_FontAsset asset, string path)
@@ -41,11 +77,12 @@ namespace AstralOath.Editor
         private static TMP_FontAsset BuildHeroLevelBitmapDigits(string path)
         {
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
-            if (existing && existing.faceInfo.pointSize == 30 && existing.characterTable.Count == 12 &&
+            if (existing && existing.faceInfo.pointSize == 30 && existing.characterTable.Count >= 12 &&
                 existing.material)
             {
                 UseSourceNumberShader(existing);
                 NameNumberAssets(existing, path);
+                AddHeroMaximumGlyph(existing);
                 return existing;
             }
 
@@ -61,13 +98,11 @@ namespace AstralOath.Editor
             for (int index = 0; index < tokens.Length; index++)
             {
                 char token = tokens[index];
-                string source = token == '/'
-                    ? Home + "Res/Textures/Inventory/Catalog/hero_lv_s.png"
-                    : Common + "Textures/HeroRoster/hero_lv_" + token + ".png";
+                string source = "hero_lv_" + (token == '/' ? "s" : token.ToString()) + ".png";
                 var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 try
                 {
-                    if (!image.LoadImage(File.ReadAllBytes(source)) || image.width != width || image.height != height)
+                    if (!image.LoadImage(ReadNumberGlyph(source)) || image.width != width || image.height != height)
                         throw new InvalidDataException("Unexpected original hero numeral dimensions: " + source);
                     int x = 2 + index * (width + 2);
                     // Keep the complete source quad: its dark outline and
@@ -131,9 +166,41 @@ namespace AstralOath.Editor
             AssetDatabase.AddObjectToAsset(atlas, fontAsset);
             AssetDatabase.AddObjectToAsset(material, fontAsset);
             NameNumberAssets(fontAsset, path);
+            AddHeroMaximumGlyph(fontAsset);
             EditorUtility.SetDirty(fontAsset);
             AssetDatabase.SaveAssetIfDirty(fontAsset);
             return fontAsset;
+        }
+
+        private static void AddHeroMaximumGlyph(TMP_FontAsset font)
+        {
+            if (font.characterLookupTable.ContainsKey('M')) return;
+            const int x = 320, y = 2, width = 61, height = 30;
+            var atlas = font.atlasTextures[0];
+            foreach (var glyph in font.glyphTable)
+            {
+                var rect = glyph.glyphRect;
+                if (rect.x < x + width && x < rect.x + rect.width && rect.y < y + height && y < rect.y + rect.height)
+                    throw new InvalidDataException("The reserved MAX glyph region is occupied.");
+            }
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!source.LoadImage(ReadNumberGlyph("hero_lv_max.png")) || source.width != width || source.height != height)
+                    throw new InvalidDataException("Unexpected MAX glyph dimensions: hero_lv_max.png");
+                atlas.SetPixels(x, y, width, height, source.GetPixels());
+                atlas.Apply(false, false);
+            }
+            finally { Object.DestroyImmediate(source); }
+
+            var maximum = new Glyph('M', new GlyphMetrics(width, height, 0, height, width),
+                new GlyphRect(x, y, width, height), 1, 0);
+            font.glyphTable.Add(maximum);
+            font.characterTable.Add(new TMP_Character('M', maximum));
+            font.ReadFontAssetDefinition();
+            EditorUtility.SetDirty(atlas);
+            EditorUtility.SetDirty(font);
+            AssetDatabase.SaveAssetIfDirty(font);
         }
 
         private static Shader SourceNumberShader()

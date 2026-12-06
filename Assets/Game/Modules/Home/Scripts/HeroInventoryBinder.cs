@@ -555,7 +555,6 @@ namespace AstralOath.Client.Home
             private readonly GameText name, level, numericLevel;
             private readonly Image portrait, selection, element, role;
             private readonly Image[] stars;
-            private readonly Image maximumLevel;
             private readonly EquipmentSlotBinder artifactSlot;
             private readonly CenteredRarityStars bagPortraitStars, artifactStars;
             private readonly Image artifactLock;
@@ -581,11 +580,10 @@ namespace AstralOath.Client.Home
                 Button = instance.GetComponent<GameButton>();
                 string prefix = roster ? "rosterLevel" : "bagLevel";
                 numericLevel = map.Require<GameText>(prefix);
-                maximumLevel = map.Require<Image>(prefix + "Max");
                 if (roster)
                 {
                     rosterCard = new HeroRosterCard(map);
-                    numericLevel.enabled = maximumLevel.enabled = false;
+                    numericLevel.enabled = false;
                 }
                 else
                 {
@@ -630,9 +628,8 @@ namespace AstralOath.Client.Home
                     SetSprite(element, art?.element);
                     SetSprite(role, art?.role);
                     bool max = item.level == (item.stars == 1 ? 15 : item.stars * 10);
-                    maximumLevel.enabled = max;
-                    numericLevel.text = item.level.ToString(CultureInfo.InvariantCulture);
-                    numericLevel.enabled = !max;
+                    numericLevel.text = max ? "M" : item.level.ToString(CultureInfo.InvariantCulture);
+                    numericLevel.enabled = true;
                 }
                 selection.enabled = selected;
                 for (int index = 0; index < stars.Length; ++index)

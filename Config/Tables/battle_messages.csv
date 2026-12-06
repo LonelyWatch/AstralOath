@@ -1278,3 +1278,5 @@ A计划：解除自身的所有弱化效果，在2回合内获得<color=#FFFFFF>
 ,battle.skill.c3075.s3.burn.description,伤害量提升。
 ,battle.status.revivebuff.name,苏醒
 ,battle.status.revivebuff.description,死亡时，以30%的生命值复活。
+,battle.inspect.extra_turn.description,令目标可以再行动一次。
+,battle.inspect.extra_turn.name,额外回合

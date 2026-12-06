@@ -12,10 +12,11 @@ namespace AstralOath.Client.PlayerProfile
         public override void Validate()
         {
             foreach(string key in new[]{"close","closeLabelButton","copyId","nickname","greeting","seasonPrivacy","bestPrivacy","support","representative","frame","customCard","nicknameCancel","nicknameCheck","nicknameSave","greetingCancel","greetingSave"})Bindings.Require<GameButton>(key);
-            foreach(string key in new[]{"serverId","displayName","rank","greetingText","seasonArena","seasonWorld","bestArena","bestWorld"})Bindings.Require<GameText>(key);
+            foreach(string key in new[]{"serverId","displayName","rank","rankUnknown","greetingText","seasonArena","seasonWorld","bestArena","bestWorld"})Bindings.Require<GameText>(key);
             foreach(string key in new[]{"nicknameInput","greetingInput"})Bindings.Require<TMP_InputField>(key);
             foreach(string key in new[]{"profileContent","selfActions","nicknameLayer","greetingLayer","messageChrome"})Bindings.Require<GameObject>(key);
-            Bindings.Require<RawImage>("portrait");Bindings.Require<Image>("avatar");
+            Bindings.Require<RawImage>("portrait");Bindings.Require<Image>("avatar");Bindings.Require<Image>("rankPrefix");
+            Bindings.Require<GameObject>("avatarRoot");
         }
     }
 }

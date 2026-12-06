@@ -137,7 +137,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(Startup.rect.size.y,Is.EqualTo(root.rect.height).Within(.1f));
                 Assert.That(Safe.rect.height,Is.EqualTo(safePixels.height/Scale).Within(.1f));
                 Assert.That(Hint.text,Is.EqualTo("轻触画面开始")); Assert.That(Hint.alpha,Is.EqualTo(1).Within(.001f));
-                Assert.That(Glow.color.a,Is.EqualTo(127f/255).Within(.001f)); Assert.That(Pending.IsCompleted,Is.False);
+                Assert.That(Glow.color.a,Is.EqualTo(165f/255).Within(.001f)); Assert.That(Pending.IsCompleted,Is.False);
                 Assert.That(Hint.rectTransform.sizeDelta,Is.EqualTo(new Vector2(181.5f,31.5f)));
                 Assert.That(Glow.rectTransform.sizeDelta,Is.EqualTo(new Vector2(720,270)));
                 Assert.That(Hint.fontSize,Is.EqualTo(28.5f)); Assert.That(Hint.fontStyle,Is.EqualTo(FontStyles.Normal));

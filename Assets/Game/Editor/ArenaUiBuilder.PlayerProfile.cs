@@ -50,13 +50,33 @@ namespace AstralOath.Editor
             // Retain a square RT and enlarge/reposition the square itself, never stretch the actor.
             const float portraitSquare=795.15f*1.3f;
             var portrait=ProfileFixed(card,"Representative hero",(538.65f-portraitSquare)*.5f,31,portraitSquare,portraitSquare).gameObject.AddComponent<RawImage>();portrait.raycastTarget=false;Link("portrait",portrait);
-            var avatar=ProfileAvatar(content,"Account avatar",684,67.5f,180);Link("avatar",avatar);
+            var avatar = Avatar(content, "Account avatar", 0, 0, 0, 0);
+            PlaceProfileHeader((RectTransform)avatar.transform, 684, 67.5f, 180, 180);
+            var avatarFace = avatar.Require<Image>("portrait");
+            avatarFace.sprite = null;
+            avatarFace.enabled = false;
+            var avatarFrame = avatar.Require<Image>("frame");
+            avatarFrame.sprite = ProfileArt("PortraitFrame");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(avatarFace);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(avatarFrame);
+            Link("avatarRoot", avatar.gameObject);
+            Link("avatar", avatarFace);
             var clan=Picture(content,"Unassigned guild",ProfileArt("Clan"),0,0,0,0,true);ProfilePlace(clan.rectTransform,919.62f,58.62f,95.76f,95.76f);clan.color=new Color32(136,136,136,255);
             Caption("clan",L("clan"),896,182,150,90,26,new Color32(180,180,180,255),TextAlignmentOptions.Center);
             var server=Caption("serverId","",1065,36,365,36,24,new Color32(180,180,180,255));
             var copy=Button(ProfileFixed(content,"Copy player identifier",1060,26,380,52),null,Color.clear);Link("copyId",copy);
             Caption("displayName","",1062,78,370,48,35,Color.white);
-            Caption("rank","Rank. —",1063,125,365,45,35,new Color32(255,137,0,255));
+            // user_profile.csb / n_my/n_lv uses the home tag and 21×30 bitmaps at .75 source scale.
+            const float rankX = 1063f, rankY = 103.5f, rankHeight = 33.75f, prefixWidth = 94.5f;
+            var prefix = Picture(content, "Original Rank prefix", Art("hero_rank", Home), 0, 0, 0, 0);
+            PlaceProfileHeader(prefix.rectTransform, rankX, rankY, prefixWidth, rankHeight);
+            Link("rankPrefix", prefix);
+            var rank = Caption("rank", "", rankX + prefixWidth, rankY, 108, rankHeight, rankHeight, Color.white);
+            PlaceProfileHeader((RectTransform)rank.transform.parent, rankX + prefixWidth, rankY, 108, rankHeight);
+            BitmapNumeralLabel(rank, Load<TMP_FontAsset>(Common + "Fonts/HeroLevelDigits.asset"));
+            var rankUnknown = Caption("rankUnknown", "—", rankX + prefixWidth, rankY, 108, rankHeight, rankHeight,
+                new Color32(255,137,0,255));
+            PlaceProfileHeader((RectTransform)rankUnknown.transform.parent, rankX + prefixWidth, rankY, 108, rankHeight);
             Caption("friends",L("friends"),1062,171,365,36,28,new Color32(166,204,210,255));
             Small("nickname",content,1063.5f,198,378,79.5f,L("nickname"),28);
             Section("season",676.5f,753,939,966);
@@ -82,7 +102,7 @@ namespace AstralOath.Editor
             var closeText=Text((RectTransform)closeLabel.transform,"Close text",null,26,.13f,0,.80f,1,new Color32(180,180,180,255));closeText.text=L("close");closeText.richText=false;
             Editor("nickname",new Vector2(859.5f,600),"NicknameFrame");Editor("greeting",new Vector2(834,609),"ProfileFrame");
             var toast=CreateDirectoryToast(root);Link("messageChrome",toast);toast.transform.SetAsLastSibling();
-            Bind(root,keys.ToArray());return root;
+            Bind(root,keys.ToArray());ProfileRectAuthor.ConfigureNew(root.GetComponent<BindingMap>(), expected: 15);return root;
 
             string L(string key)=>PlayerProfileLabels.Text(key);
             GameText Caption(string key,string value,float x,float y,float w,float h,float size,Color color,TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft,RectTransform host=null)
@@ -143,6 +163,14 @@ namespace AstralOath.Editor
         {var rect=Area(parent,name,0,0,0,0);ProfilePlace(rect,x,y,w,h);return rect;}
         private static void ProfilePlace(RectTransform rect,float x,float y,float w,float h)
         {rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);rect.anchoredPosition=new Vector2(x,-y);rect.sizeDelta=new Vector2(w,h);}
+        private static void PlaceProfileHeader(RectTransform rect, float x, float y, float width, float height)
+        {
+            var parent = (RectTransform)rect.parent;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+            rect.sizeDelta = new Vector2(width, height);
+            rect.anchoredPosition = new Vector2(x + width * .5f - parent.rect.width * .5f,
+                parent.rect.height * .5f - y - height * .5f);
+        }
         private static RectTransform ProfileDesign(RectTransform root,string name,Vector2 size)
         {
             var viewport=Area(root,name+" viewport",0,0,1,1);var fit=viewport.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=size.x/size.y;

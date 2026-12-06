@@ -82,11 +82,11 @@ namespace AstralOath.Client.Tests
             finally { Object.DestroyImmediate(artwork); }
         }
 
-        [TestCase(1, "1", false)]
-        [TestCase(9, "9", false)]
-        [TestCase(10, "10", false)]
-        [TestCase(60, "60", true)]
-        public void InventoryBagLevelUsesItsTextAndKeepsTheAuthoredMaximumMark(int level, string expected, bool maximum)
+        [TestCase(1, "1")]
+        [TestCase(9, "9")]
+        [TestCase(10, "10")]
+        [TestCase(60, "M")]
+        public void InventoryBagLevelUsesOneTextForNumericAndMaximumLevels(int level, string expected)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
             Assert.That(prefab, Is.Not.Null);
@@ -102,8 +102,11 @@ namespace AstralOath.Client.Tests
                 for (int i = 0; i < 3; i++) cardType.GetMethod("Display", Instance).Invoke(card,
                     new object[] { item, "拉斯", "Lv." + level, null, null, null, false, 1103 });
                 Assert.That(value.text, Is.EqualTo(expected));
-                Assert.That(value.enabled, Is.EqualTo(!maximum));
-                Assert.That(map.Require<Image>("bagLevelMax").enabled, Is.EqualTo(maximum));
+                Assert.That(value.enabled, Is.True);
+                item.level = 1;
+                cardType.GetMethod("Display", Instance).Invoke(card,
+                    new object[] { item, "拉斯", "Lv.1", null, null, null, false, 1103 });
+                Assert.That(value.text, Is.EqualTo("1"));
                 Assert.That(instance.GetComponentsInChildren<Transform>(true).Length, Is.EqualTo(nodes));
             }
             finally { Object.DestroyImmediate(instance); }
@@ -201,7 +204,7 @@ namespace AstralOath.Client.Tests
             var surface = new TextSurface("Roster card");
             surface.Button("button");
             foreach (string key in new[] { "portrait", "selection", "guard", "mark", "filled", "element", "role", "dim",
-                         "pickedIcon", "bannedIcon", "baseStar", "rosterLevelMax" }) surface.Picture(key);
+                         "pickedIcon", "bannedIcon", "baseStar" }) surface.Picture(key);
             for (int i = 0; i < 6; i++) surface.Picture("star" + i);
             foreach (string key in new[] { "name", "stars", "state", "rosterLevel", "power", "speed" }) surface.Label(key);
             return surface;

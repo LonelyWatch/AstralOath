@@ -216,7 +216,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(samples.Min(row => (float)row["textAlpha"]), Is.LessThan(.03f));
                 Assert.That(samples.Max(row => (float)row["textAlpha"]), Is.GreaterThan(.90f));
                 foreach (var period in periods) Assert.That((float)period, Is.EqualTo(1.9f).Within(.18f));
-                foreach (var row in samples) Assert.That((float)row["ellipseAlpha"], Is.EqualTo((float)row["textAlpha"] * 127 / 255).Within(.005f));
+                foreach (var row in samples) Assert.That((float)row["ellipseAlpha"], Is.EqualTo((float)row["textAlpha"] * 165 / 255).Within(.005f));
                 var bright = snapshots.OrderByDescending(row => (float)row["textAlpha"]).First();
                 var darkSnapshot = snapshots.OrderBy(row => (float)row["textAlpha"]).First();
                 Assert.That((int)bright["layers"]["Ellipse"]["changedPixels"], Is.GreaterThan(1000), "Independent blue ellipse did not render.");

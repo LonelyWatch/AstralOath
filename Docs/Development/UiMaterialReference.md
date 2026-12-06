@@ -31,7 +31,7 @@
 - `_grow_s` 原节点旋转为 Cocos -90°，映射 Unity Z 轴应为 +90°。首次实拍反向时出现右侧硬黑边；已以实拍修正。另一层 `_grow` 保留源范围。两层均使用原黑色渐变，按节点透明度及线性透射率转换用途副本，不叠矩形属性衬底。
 - 实拍证明直接使用 source 白色 10/255 alpha 会在 Unity Linear 形成亮灰块。管理页使用局部线性 tint/coverage，普通详情的白条也转换 coverage。只读源图不变，共享素材不批量改色。
 
-正式来源清单为 `Assets/Game/Common/Res/Textures/ArenaCommonSource.json`，以及 Home Inventory 下的 `material-restoration-source.json`、`Equipment/Management/source-manifest.json`、`ArtifactRestore/source-manifest.json`；包含源路径、SHA、用途切片与转换。允许同 PNG 因源节点 cap 不同保留独立用途副本，不能通过修改共享 border 破坏其他页面。
+正式来源清单为 `Assets/Game/Common/Res/Textures/ArenaCommonSource.json`，以及 Home Inventory 下的 `material-restoration-source.json`、`Equipment/Management/source-manifest.json`、`ArtifactRestore/source-manifest.json`。清单包含源路径、SHA、用途切片与转换。同一像素内容使用共用贴图，分别保留各用途的切片配置。既有副本迁移时先核对切片、平台导入输出和下游预制。
 
 ## 仍需区分的边界
 

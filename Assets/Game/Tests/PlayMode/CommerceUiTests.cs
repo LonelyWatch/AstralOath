@@ -10,6 +10,7 @@ using AstralOath.Client.Core;
 using AstralOath.Client.Shop;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -64,6 +65,41 @@ namespace AstralOath.Client.Tests
         {
             float deadline = Time.realtimeSinceStartup + 5;
             while (!done()) { Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline)); yield return null; }
+        }
+
+        [UnityTest]
+        public IEnumerator WalletOptionPressKeepsTheQuoteArtworkBright()
+        {
+            using var surface = new Surface("WalletBuy");
+            var friendship = Offer("flags.friendship");
+            friendship.material = "flags";
+            friendship.currency = "friendship";
+            var skystones = Offer("flags.skystones");
+            skystones.material = "flags";
+            skystones.currency = "skystones";
+            var binder = new WalletBuyBinder(new WalletBuy(surface.Map), new Labels(), new ShopIntents(),
+                (_, __) => Task.FromResult(Page("flags", friendship, skystones)),
+                (_, __) => throw new InvalidOperationException("Selecting an option must not purchase it."));
+            var opening = binder.OpenAsync(surface.Scope, "flags", () => Task.CompletedTask);
+            yield return Until(() => opening.IsCompleted);
+            opening.GetAwaiter().GetResult();
+
+            var option = surface.Map.Require<GameButton>("option1");
+            var payment = surface.Map.Require<Image>("costIcon1");
+            var reward = surface.Map.Require<Image>("grantIcon1");
+            var pointer = new PointerEventData(null);
+            Canvas.ForceUpdateCanvases();
+            var paymentColor = payment.canvasRenderer.GetColor();
+            var rewardColor = reward.canvasRenderer.GetColor();
+            option.OnPointerEnter(pointer);
+            option.OnPointerDown(pointer);
+            Assert.That(payment.canvasRenderer.GetColor(), Is.EqualTo(paymentColor));
+            Assert.That(reward.canvasRenderer.GetColor(), Is.EqualTo(rewardColor));
+            Assert.That(surface.Map.Require<GameObject>("selected1").activeSelf, Is.False);
+
+            option.OnPointerUp(pointer);
+            option.OnPointerClick(pointer);
+            Assert.That(surface.Map.Require<GameObject>("selected1").activeSelf, Is.True);
         }
 
         [UnityTest]

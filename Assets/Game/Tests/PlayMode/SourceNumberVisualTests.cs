@@ -9,6 +9,7 @@ using Directory = global::System.IO.Directory;
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -65,6 +66,8 @@ namespace AstralOath.Client.Tests
             Texture2D source = null, text = null, rgbaDifference = null, alphaDifference = null;
             Texture2D uniform = null, uiProbe = null, bitmapProbe = null;
             Sprite uniformSprite = null;
+            var sourceSprites = new List<Sprite>();
+            var sourceTextures = new List<Texture2D>();
             Material uiProbeMaterial = null, bitmapProbeMaterial = null;
             var previous = RenderTexture.active;
             Camera camera = null;
@@ -96,8 +99,16 @@ namespace AstralOath.Client.Tests
                 {
                     var node = Child("Original " + value[i], reference.transform);
                     var image = node.AddComponent<Image>();
-                    image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/EnhancementDigits/itxt_num" +
-                        (value[i] == '+' ? "plus" : value[i].ToString()) + "_b.png");
+                    var numberTexture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    sourceTextures.Add(numberTexture);
+                    string path = "itxt_num" + (value[i] == '+' ? "plus" : value[i].ToString()) + "_b.png";
+                    Assert.That(numberTexture.LoadImage(global::AstralOath.Editor.ArenaUiBuilder.ReadNumberGlyph(path)), Is.True);
+                    numberTexture.filterMode = FilterMode.Bilinear;
+                    numberTexture.wrapMode = TextureWrapMode.Clamp;
+                    var numberSprite = Sprite.Create(numberTexture, new Rect(0, 0, numberTexture.width, numberTexture.height),
+                        Vector2.one * .5f, 100f, 0, SpriteMeshType.FullRect);
+                    sourceSprites.Add(numberSprite);
+                    image.sprite = numberSprite;
                     Assert.That(image.sprite.rect.size, Is.EqualTo(new Vector2(26, 34)));
                     image.color = Color.white;
                     image.raycastTarget = false;
@@ -257,6 +268,8 @@ namespace AstralOath.Client.Tests
                 if (bitmapProbeMaterial) Object.Destroy(bitmapProbeMaterial);
                 if (uniformSprite) Object.Destroy(uniformSprite);
                 if (uniform) Object.Destroy(uniform);
+                foreach (var sprite in sourceSprites) Object.Destroy(sprite);
+                foreach (var texture in sourceTextures) Object.Destroy(texture);
             }
         }
 

@@ -26,7 +26,10 @@ public sealed class ArenaSquadTests
         Assert.Equal(150, rank.NaturalEnergyCap(4));
         Assert.Equal(161, rank.NaturalEnergyCap(5));
         Assert.Equal(312, rank.NaturalEnergyCap(70));
-        Assert.Equal(461L, rank.RankEnergyGrant(2, 5));
+        Assert.Equal(0L, rank.RankEnergyGrant(5, 5));
+        Assert.Equal(75L, rank.RankEnergyGrant(1, 2));
+        Assert.Equal(81L, rank.RankEnergyGrant(4, 5));
+        Assert.Equal(312L, rank.RankEnergyGrant(2, 6));
     }
 
     [MySqlFact]
@@ -45,7 +48,7 @@ public sealed class ArenaSquadTests
         Assert.Equal(77_000_000L, rank.Maximum);
         Assert.Equal(71, rank.Level(long.MaxValue));
         Assert.Equal(320, rank.NaturalEnergyCap(71));
-        Assert.Equal(632L, rank.RankEnergyGrant(69, 71));
+        Assert.Equal(316L, rank.RankEnergyGrant(69, 71));
         await tx.RollbackAsync();
     }
 

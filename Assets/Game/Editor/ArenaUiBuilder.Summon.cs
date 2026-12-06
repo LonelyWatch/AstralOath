@@ -97,6 +97,7 @@ namespace AstralOath.Editor
             // The old layout baked the artifact on the left. The current layout uses its separate original card at the right.
             forest.uvRect = new Rect(.263f, 0, .737f, 1);
             forest.raycastTarget = false;
+            binding.Add(("featuredBackdropImage", forest));
             binding.Add(("covenantBackdrop", covenantBackdrop.gameObject));
             binding.Add(("upBackdrop", upBackdrop.gameObject));
             var preview = Area(root, "Iseria native skill preview", 0, 0, 1, 1).gameObject.AddComponent<RawImage>();
@@ -125,6 +126,8 @@ namespace AstralOath.Editor
             BuildPickupPoster(actorLayer, offerLayer, binding);
             StoreSummonSprite(root, binding, "normalCoin", "token_ticket_rare");
             StoreSummonSprite(root, binding, "epicCoin", "token_rarecoin");
+            StoreSummonSprite(root, binding, "raviBanner", "GachaC101901Banner");
+            StoreSummonSprite(root, binding, "raviBackdrop", "GachaC101901Bg");
             BuildSummonSchedule(root, binding);
             AddSummonLabel(root, binding, "status", null, 30, .17f, .736f, .59f, .055f);
             SummonBannerButton(root, binding, "iseria", 134, "gacha_c1024_01_banner");

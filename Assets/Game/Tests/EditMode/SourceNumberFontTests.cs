@@ -96,26 +96,26 @@ namespace AstralOath.Client.Tests
             Assert.That(font.material.mainTexture, Is.SameAs(atlas));
             Assert.That(atlas.format, Is.EqualTo(TextureFormat.RGBA32));
             Assert.That(atlas.mipmapCount, Is.EqualTo(1));
-            string tokens = name == "HeroLevelDigits" ? "0123456789/" : "+0123456789";
+            string tokens = name == "HeroLevelDigits" ? "0123456789/M" : "+0123456789";
             foreach (char token in tokens)
             {
                 Assert.That(font.characterLookupTable.TryGetValue(token, out var character), Is.True, token.ToString());
                 var glyph = character.glyph;
-                Assert.That(glyph.metrics.width, Is.EqualTo(width));
+                int glyphWidth = token == 'M' ? 61 : width;
+                Assert.That(glyph.metrics.width, Is.EqualTo(glyphWidth));
                 Assert.That(glyph.metrics.height, Is.EqualTo(height));
                 Assert.That(glyph.metrics.horizontalBearingX, Is.Zero);
                 Assert.That(glyph.metrics.horizontalBearingY, Is.EqualTo(height));
-                Assert.That(glyph.metrics.horizontalAdvance, Is.EqualTo(token == '+' ? 15 : 16));
-                Assert.That(glyph.glyphRect.width, Is.EqualTo(width));
+                Assert.That(glyph.metrics.horizontalAdvance, Is.EqualTo(token == 'M' ? 61 : token == '+' ? 15 : 16));
+                Assert.That(glyph.glyphRect.width, Is.EqualTo(glyphWidth));
                 Assert.That(glyph.glyphRect.height, Is.EqualTo(height));
                 var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 try
                 {
                     string path = name == "HeroLevelDigits"
-                        ? token == '/' ? "Assets/Game/Modules/Home/Res/Textures/Inventory/Catalog/hero_lv_s.png"
-                            : Common + "Textures/HeroRoster/hero_lv_" + token + ".png"
-                        : Common + "Textures/EnhancementDigits/itxt_num" + (token == '+' ? "plus" : token.ToString()) + "_b.png";
-                    Assert.That(source.LoadImage(File.ReadAllBytes(path)), Is.True);
+                        ? "hero_lv_" + (token == '/' ? "s" : token == 'M' ? "max" : token.ToString()) + ".png"
+                        : "itxt_num" + (token == '+' ? "plus" : token.ToString()) + "_b.png";
+                    Assert.That(source.LoadImage(global::AstralOath.Editor.ArenaUiBuilder.ReadNumberGlyph(path)), Is.True);
                     var rect = glyph.glyphRect;
                     CollectionAssert.AreEqual(source.GetPixels32(), atlas.GetPixels(rect.x, rect.y, rect.width, rect.height)
                         .Select(pixel => (Color32)pixel).ToArray(), "Preserve source color, outline and transparent padding: " + token);
@@ -130,6 +130,7 @@ namespace AstralOath.Client.Tests
         }
 
         [TestCase("HeroLevelDigits", "1/30")]
+        [TestCase("HeroLevelDigits", "M")]
         [TestCase("HeroLevelDigits", "141102")]
         [TestCase("EquipmentEnhancementDigits", "01")]
         [TestCase("EquipmentEnhancementDigits", "+15")]

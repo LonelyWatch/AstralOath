@@ -21,6 +21,7 @@ namespace AstralOath.Client.Tests
     public sealed class EntryPromptTests
     {
         const string Evidence="D:/UnityProjects/AstralOath/.artifacts/entry-filter-review/TitlePromptFix";
+        const float GlowPeakAlpha = 165f / 255;
         [Serializable] sealed class GlyphRow {public string character,fontAsset,fontGuid,sourceFont,sourceFontGuid;public int unicode;public uint glyphIndex;}
         [Serializable] sealed class FontProof {public string scope="Actual Editor EntryScreen prompt after ForceMeshUpdate; no claim of Native or CN font override match.";public string fontStyle,primary;public GlyphRow[] glyphs;}
         sealed class Fixture:IDisposable
@@ -86,7 +87,7 @@ namespace AstralOath.Client.Tests
             var hint=fixture.Hint;Assert.That(glow.transform.parent,Is.SameAs(hint.transform.parent));Assert.That(glow.transform.GetSiblingIndex(),Is.LessThan(hint.transform.GetSiblingIndex()));
             Assert.That(glow.rectTransform.anchorMin,Is.EqualTo(new Vector2(.5f,0)));Assert.That(glow.rectTransform.anchorMax,Is.EqualTo(glow.rectTransform.anchorMin));
             Assert.That(glow.rectTransform.anchoredPosition,Is.EqualTo(new Vector2(0,187.5f)));
-            Assert.That(glow.rectTransform.sizeDelta,Is.EqualTo(new Vector2(720,270)));Assert.That(glow.color.a,Is.EqualTo(127f/255).Within(.001));
+            Assert.That(glow.rectTransform.sizeDelta,Is.EqualTo(new Vector2(720,270)));Assert.That(glow.color.a,Is.EqualTo(GlowPeakAlpha).Within(.001));
             yield return null;
         }
 
@@ -98,7 +99,7 @@ namespace AstralOath.Client.Tests
             {
                 Time.timeScale=0;yield return new WaitForSecondsRealtime(.75f);
                 Assert.That(fixture.Hint.alpha,Is.LessThan(.03f),"The original sequence has an invisible hold; a .56 minimum cosine is not that sequence.");
-                var glow=fixture.Find<Image>("StartGlow");Assert.That(glow,Is.Not.Null);Assert.That(glow.color.a,Is.EqualTo(fixture.Hint.alpha*127/255).Within(.005));
+                var glow=fixture.Find<Image>("StartGlow");Assert.That(glow,Is.Not.Null);Assert.That(glow.color.a,Is.EqualTo(fixture.Hint.alpha*GlowPeakAlpha).Within(.005));
                 Assert.That(fixture.Pending.IsCompleted,Is.False,"A pulse does not admit Home or complete the gesture.");
             }
             finally{Time.timeScale=previous;}

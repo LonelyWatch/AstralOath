@@ -251,15 +251,10 @@ namespace AstralOath.Editor
                 DraftSprite("TeamBadges/hero_lv"), Color.white);
             var bagLevel=BitmapNumeralLabel(Text(BagRowArea(row,"Level value",139,26.8f,48,19.2f),
                 "Level",null,19.2f,0,0,1,1,Color.white),HeroLevelBitmapDigits(),55f/6f);
-            var max = BagImage(BagRowArea(row, "Max level", 139, 26.8f, 39.04f, 19.2f),
-                BagArt("hero_lv_max"), Color.white);
-            max.enabled = false;
-
             var bindings = new List<(string Key, Object Target)>
             {
                 ("name", name), ("level", level), ("portrait", portrait), ("selection", selection),
-                ("element", element), ("role", role), ("bagLevel", bagLevel),
-                ("bagLevelMax", max)
+                ("element", element), ("role", role), ("bagLevel", bagLevel)
             };
             for (int index = 0; index < 6; ++index)
             {

@@ -146,7 +146,7 @@ namespace AstralOath.Client.Tests
                 if (row["frameSize"].Values<float>().Any(value => Math.Abs(value - 160) > .01f)) failures.Add(role + " source frame must render160x160: " + row["frameSize"]);
                 if (row["iconSize"].Values<float>().Any(value => Math.Abs(value - 140) > .01f)) failures.Add(role + " source icon must render140x140: " + row["iconSize"]);
                 if ((string)row["actualFrameSha"] != (string)row["expectedFrameSha"]) failures.Add(role + " visible token grade frame differs from its original source.");
-                if (!(bool)row["countBelongsToFrame"] || !row["countAnchorMin"].Values<float>().SequenceEqual(new[] { .5f, 0 }) || !row["countAnchorMax"].Values<float>().SequenceEqual(new[] { .5f, 0 }) || !row["countPosition"].Values<float>().SequenceEqual(new[] { -1f, 6 })) failures.Add(role + " quantity must keep the original47/6 point at the lower edge of its own96px frame.");
+                if (!(bool)row["countBelongsToFrame"] || !row["countAnchorMin"].Values<float>().SequenceEqual(new[] { .5f, 0 }) || !row["countAnchorMax"].Values<float>().SequenceEqual(new[] { .5f, 0 }) || !row["countPosition"].Values<float>().SequenceEqual(new[] { -1f, 12 })) failures.Add(role + " quantity must retain its baseline after lowering the 96px tile.");
                 if ((string)row["countMaterial"] != "Assets/Game/Common/Res/Materials/PopupCount.mat" || Math.Abs((float)row["countFace"] - .09f) > .000001f) failures.Add(role + " must use the chosen local .09 profile, leaving global RoundCaption unchanged.");
             }
             foreach (JObject row in colors)

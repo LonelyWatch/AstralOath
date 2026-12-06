@@ -92,13 +92,18 @@ shop_records = []
 for alias, (original, border) in assets.items():
     data = (RAW / original).read_bytes()
     shared = {'WalletFrame': 'Backdrop', 'PopupRule': 'Rule', 'Arrow': 'Exchange', 'GreenRound': 'GreenRound', 'GreenRoundP': 'GreenRoundP'}
-    target = popup / (shared[alias] + '.png') if alias in shared else shop / (alias + '.png')
+    if alias == 'Leaf':
+        target = ROOT / 'Assets/Game/Common/Res/Textures/ItemIcon/TokenLight.png'
+        if not target.exists():
+            raise FileNotFoundError('Missing shared currency icon: ' + str(target))
+    else:
+        target = popup / (shared[alias] + '.png') if alias in shared else shop / (alias + '.png')
     if target.exists() and target.read_bytes() != data:
         raise ValueError('Existing commerce art differs: ' + str(target))
     target.write_bytes(data)
     meta = target.with_name(target.name + '.meta')
     if not meta.exists():
-        importer = (ROOT / 'Assets/Game/Common/Res/Textures/BtnSmallBlack.png.meta').read_text(encoding='utf-8-sig')
+        importer = (ROOT / 'Assets/Game/Common/Res/Textures/Buttons/BtnSmallBlack.png.meta').read_text(encoding='utf-8-sig')
         importer = re.sub(r'(?m)^guid: [0-9a-f]{32}$', 'guid: ' + guid(target), importer)
         importer = re.sub(r'(?m)^  spriteID:.*$', '  spriteID: ' + uuid.uuid5(uuid.NAMESPACE_URL, 'Sprite/' + guid(target)).hex, importer)
         importer = re.sub(r'(?m)^  spriteBorder:.*$', '  spriteBorder: {x: %d, y: %d, z: %d, w: %d}' % border, importer)

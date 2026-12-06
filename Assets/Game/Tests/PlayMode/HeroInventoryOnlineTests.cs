@@ -312,8 +312,7 @@ namespace AstralOath.Client.Tests
                     string actual=power.text;
                     Assert.That(actual, Is.EqualTo(expected), hero.instanceId);
                     observed.Add(actual);
-                    Assert.That(row.Require<GameText>("rosterLevel").enabled ||
-                        row.Require<Image>("rosterLevelMax").enabled, Is.False, "Level and MAX must not cover combat power.");
+                    Assert.That(row.Require<GameText>("rosterLevel").enabled, Is.False, "Level and MAX must not cover combat power.");
                     Assert.That(power.font.material.shader.name,Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
                     Assert.That(row.Require<Image>("star0").sprite, Is.SameAs(hero.awakenings > 0 ? art.awakenedStar : art.star));
                 }

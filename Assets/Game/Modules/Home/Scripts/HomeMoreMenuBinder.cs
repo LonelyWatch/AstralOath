@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using UnityEngine;
 
 namespace AstralOath.Client.Home
 {
@@ -29,9 +30,10 @@ namespace AstralOath.Client.Home
         public void ConfigureNavigation(Func<CancellationToken,Task> arena,Func<string,CancellationToken,Task> unavailable,Func<CancellationToken,Task> bag=null)
         {openArena=arena;this.unavailable=unavailable;openBag=bag;}
 
-        public void Open(BindingScope scope, UIPanelBase.Panels panels)
+        public void Open(BindingScope scope, UIPanelBase.Panels panels, RectTransform homeNavigation = null)
         {
             view.OpenScoped(panels, scope);
+            if (homeNavigation) view.AttachHomeNavigation(homeNavigation, scope);
             GameUiFeedback.Play(view.Close, GameUiFeedback.Sound.QuickMenuOpen);
             scope.Add(() =>
             {
@@ -40,19 +42,22 @@ namespace AstralOath.Client.Home
             });
             view.Close.FeedbackSound = view.Outside.FeedbackSound = GameUiFeedback.Sound.Silent;
             view.Heroes.Bind(scope, openHeroes);
-            view.Summon.Bind(scope, openSummon);
-            view.Feature("shop").Bind(scope,OpenShop ?? (ct => Unavailable("shop",ct)));
-            view.Feature("arena").Bind(scope,openArena??(token=>Unavailable("arena",token)));
+            if (!homeNavigation)
+            {
+                view.Summon.Bind(scope, openSummon);
+                view.Feature("shop").Bind(scope,OpenShop ?? (ct => Unavailable("shop",ct)));
+                view.Feature("arena").Bind(scope,openArena??(token=>Unavailable("arena",token)));
+                foreach(var id in HomeFeatureLabels.Main)
+                {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
+            }
             view.Bag.FeedbackSound=GameUiFeedback.Sound.InventoryOpen;view.Bag.Bind(scope,openBag??(token=>Unavailable("bag",token)));
-            foreach(var id in HomeFeatureLabels.Main)
-            {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
             foreach(var id in HomeFeatureLabels.Drawer)
             {if(id=="heroes")continue;string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
             foreach(var id in HomeFeatureLabels.Bottom)
             {string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
             view.Close.Bind(scope, CloseAsync);
             view.Outside.Bind(scope, CloseAsync);
-            _ = view.AnimateOpeningAsync(scope.Token);
+            _ = view.AnimateOpeningAsync(scope.Token, homeNavigation);
         }
 
         private Task Unavailable(string id,CancellationToken token)=>unavailable?.Invoke(HomeFeatureLabels.Key(id),token)??Task.CompletedTask;

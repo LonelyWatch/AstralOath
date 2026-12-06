@@ -30,9 +30,7 @@ namespace AstralOath.Client.Tests
         {
             var map = Load(Common + "HeroRosterCard.prefab");
             foreach (string key in new[] { "rosterLevel", "power", "speed" }) BitmapText(map, key, 30);
-            Assert.That(map.Require<Image>("rosterLevelMax"), Is.Not.Null,
-                "The original MAX artwork is a static icon, separate from the number text.");
-            NoBindings(map, "^(rosterLevel(First|Second|Digit[0-9]+)|power[0-9]+|speed[0-9]+)$");
+            NoBindings(map, "^(rosterLevel(First|Second|Digit[0-9]+|Max)|power[0-9]+|speed[0-9]+)$");
             NoImageNames(map, "^(Level (units|tens)|Digit [0-9]+|Combat power digit [0-9]+|Speed digit [0-9]+)$");
         }
 
@@ -42,8 +40,7 @@ namespace AstralOath.Client.Tests
             var page = Load(Home + "HeroInventory.prefab");
             var row = page.Require<GameObject>("bagRow").GetComponent<BindingMap>();
             BitmapText(row, "bagLevel", 30);
-            Assert.That(row.Require<Image>("bagLevelMax"), Is.Not.Null);
-            NoBindings(row, "^bagLevel(First|Second|Digit[0-9]+)$");
+            NoBindings(row, "^bagLevel(First|Second|Digit[0-9]+|Max)$");
             NoImageNames(row, "^(First level digit|Second level digit|Level sprite [0-9]+)$");
         }
 

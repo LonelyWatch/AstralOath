@@ -67204,6 +67204,14 @@
       "zhCn": "死亡时，以30%的生命值复活。"
     },
     {
+      "key": "battle.inspect.extra_turn.description",
+      "zhCn": "令目标可以再行动一次。"
+    },
+    {
+      "key": "battle.inspect.extra_turn.name",
+      "zhCn": "额外回合"
+    },
+    {
       "key": "character.ras.name",
       "zhCn": "拉斯"
     },

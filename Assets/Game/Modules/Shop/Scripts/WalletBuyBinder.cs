@@ -46,7 +46,9 @@ namespace AstralOath.Client.Shop
             for (int i = 0; i < 2; i++)
             {
                 int index = i;
-                view.Get<GameButton>("option" + i).Bind(scope, _ => { Select(index); return Task.CompletedTask; },
+                var option = view.Get<GameButton>("option" + i);
+                option.KeepBrightnessOnPress = true;
+                option.Bind(scope, _ => { Select(index); return Task.CompletedTask; },
                     () => !sending && offers != null && !offers.Any(offer => intents.Pending(offer.id) != null));
             }
             Labels();

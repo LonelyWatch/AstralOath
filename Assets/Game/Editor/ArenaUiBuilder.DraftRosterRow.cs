@@ -93,9 +93,8 @@ namespace AstralOath.Editor
             var level=BitmapNumeralLabel(RosterText(root,"Level value",25.5f,
                 20.85f,62.7f,50.15f,25.5f,TextAlignmentOptions.MidlineRight),
                 HeroLevelBitmapDigits(),(13.73f-16f*.85f)/(25.5f*.01f));
-            var max=RosterPicture(root,"Max level",HeroBarArt("hero_lv_max"),20.85f,62.7f,51.85f,25.5f,true);
-            level.enabled=max.enabled=false;
-            keys.Add(("rosterLevel",level)); keys.Add(("rosterLevelMax",max));
+            level.enabled=false;
+            keys.Add(("rosterLevel",level));
             var library=Area(root,"Artwork references",0,0,0,0); library.gameObject.SetActive(false);
             keys.Add(("baseStar",Picture(library,"Base star",HeroBarArt("cm_icon_star"),0,0,0,0)));
             keys.Add(("awakenedStar",Picture(library,"Awakened star",HeroBarArt("cm_icon_star_j"),0,0,0,0)));

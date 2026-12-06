@@ -418,7 +418,7 @@ namespace AstralOath.Client.Bootstrap
             var glowRect = Box("StartGlow", panel);
             glowRect.anchoredPosition = Vector2.up * promptY;
             glowRect.sizeDelta = new Vector2(480, 180) * 1.5f;
-            var glow = Picture(glowRect, Art("StartGlow"), new Color32(255, 255, 255, 127));
+            var glow = Picture(glowRect, Art("StartGlow"), new Color32(255, 255, 255, 165));
             glow.enabled = glow.sprite;
             var glowInk = Resources.Load<Material>("Entry/StartGlowInk");
             if (glowInk) glow.material = glowInk;

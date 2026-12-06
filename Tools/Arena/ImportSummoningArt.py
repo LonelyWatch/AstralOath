@@ -161,6 +161,8 @@ def main():
                                      SUMMON / "Res/Textures" / (name + "_linear.png"), opts.check, linear_price=True))
     for name in ("gacha_wish_bg_2", "gacha_wish_bg_3", "banner_gacha_wish", "gacha_c1024_01_bg", "gacha_c1024_01_banner"):
         artwork.append(import_sprite(root, f"banner/{name}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check))
+    for source, name in (("gacha_c1019_01_bg", "GachaC101901Bg"), ("gacha_c1019_01_banner", "GachaC101901Banner")):
+        artwork.append(import_sprite(root, f"banner/{source}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check))
     for name in ("renew_popup_bg_alpha", "_btn_blue", "_btn_gold", "_box_w5", "gacha_title_flag", "gacha_wish_btn", "gacha_wish_btn_p", "gacha_wish_mask", "gacha_wish_bar"):
         artwork.append(import_sprite(root, f"img/{name}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check))
     for name in ("arti_frame_deco_1", "arti_frame_small"):

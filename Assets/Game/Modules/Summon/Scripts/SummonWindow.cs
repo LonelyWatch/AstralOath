@@ -27,7 +27,7 @@ namespace AstralOath.Client.Summon
             { "settingsPanel", "confirmPanel", "infoPanel", "wishPanel", "storagePanel", "resultPanel", "revealPanel" };
 
         private static readonly string[] ListKeys = { "infoItems", "wishItems", "wishSelectedItems", "wishSelectedHeroes", "wishSelectedArtifacts", "storageItems", "resultItems", "wishPortraitStrip", "wishCaptionStrip" };
-        private static readonly string[] ImageKeys = { "artifactArt", "artifactEmblem", "artifactRole", "revealArt", "singleCoin", "tenCoin", "confirmCoin", "confirmHeroPortrait", "featuredElement", "featuredRole" };
+        private static readonly string[] ImageKeys = { "artifactArt", "artifactEmblem", "artifactRole", "revealArt", "singleCoin", "tenCoin", "confirmCoin", "confirmHeroPortrait", "featuredElement", "featuredRole", "raviBanner", "raviBackdrop" };
 
         internal GameButton Button(string key) => Bindings.Require<GameButton>(key);
         internal GameText Text(string key) => Bindings.Require<GameText>(key);
@@ -187,6 +187,7 @@ namespace AstralOath.Client.Summon
             _ = Group("featuredActorLayer");
             _ = Group("featuredOfferLayer");
             _ = Group("featuredScenery");
+            _ = Raw("featuredBackdropImage");
             _ = Raw("featuredSkillCanvas");
             _ = FeaturedSkillAudio;
             _ = Items("confirmPriceRow");

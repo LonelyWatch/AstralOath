@@ -596,11 +596,14 @@ namespace AstralOath.Client.Tests
                 foreach (var hero in art.Heroes)
                 {
                     var source = typeof(ArenaDraftArt.Hero).GetMethod("MakeModel", flags).Invoke(hero, null);
-                    Assert.That((bool)type.GetMethod("Show", flags).Invoke(preview, new[] { source, null, null }), Is.True, hero.Id);
+                    Assert.That((bool)type.GetMethod("Show", flags).Invoke(preview, new[] { source, hero.Element, null }), Is.True, hero.Id);
                     var camera = (Camera)type.GetField("camera", flags).GetValue(preview);
                     var player = (ISkeletonPlayer)type.GetField("player", flags).GetValue(preview);
                     if (player.Animations.Any(clip => clip.Name == "idle"))
                         Assert.That(player.CurrentAnimation, Is.EqualTo("idle"), hero.Id + " formation pose");
+                    if (hero.Id == "c3021")
+                        Assert.That(player.Root.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.GreaterThan(4),
+                            "Tieria's body must render with the floor shadow.");
                     Vector3 foot = camera.WorldToViewportPoint(player.Root.transform.position);
                     Assert.That(foot.x, Is.EqualTo(.5f).Within(.001f), hero.Id);
                     Assert.That(foot.y, Is.EqualTo(50f / 240f).Within(.001f), hero.Id);

@@ -239,7 +239,7 @@ public sealed class RankEnergyTests
     }
 
     [MySqlFact]
-    public async Task ArenaSettlementPaysEachCrossedCapOnceAndKeepsExperienceAboveMaximumRank()
+    public async Task ArenaSettlementPaysHalfOfEachCrossedCapOnceAndKeepsExperienceAboveMaximumRank()
     {
         await using var fixture = await SocialFixture.Create();
         var (account, player) = await fixture.Guest();
@@ -260,7 +260,7 @@ public sealed class RankEnergyTests
             Assert.Equal(3800, rankFive.GetProperty("experience").GetInt64());
             var crossing = await Energy(client);
             Assert.Equal(161, crossing.GetProperty("naturalCap").GetInt32());
-            Assert.Equal(150 + 150 * 3 + 161, Balance(crossing));
+            Assert.Equal(456, Balance(crossing));
             Assert.True(await RecoveryPaused(db, player));
 
             await Execute(db, "UPDATE player_rank_level_config SET experience=3801 WHERE `rank`=5");
@@ -276,7 +276,7 @@ public sealed class RankEnergyTests
             Assert.Equal(70_503_099, maximum.GetProperty("experience").GetInt64());
             var maximumEnergy = await Energy(client);
             Assert.Equal(312, maximumEnergy.GetProperty("naturalCap").GetInt32());
-            Assert.Equal(Balance(crossing) + 312, Balance(maximumEnergy));
+            Assert.Equal(612, Balance(maximumEnergy));
         }
         finally
         {

@@ -20,6 +20,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.Bootstrap;
 using AstralOath.Client.Common;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Core;
@@ -28,6 +29,7 @@ using AstralOath.Client.ChannelChat;
 using AstralOath.Client.Mail;
 using AstralOath.Client.PlayerProfile;
 using AstralOath.Client.Home;
+using AstralOath.Client.Skeletons;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -419,19 +421,42 @@ namespace AstralOath.Client.Tests
                 var actor = view.Root.GetComponentsInChildren<RawImage>().Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format("Charlotte portrait"));
                 var target = (RenderTexture)actor.texture;
                 var portraitCamera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == target);
-                foreach (var height in new[] {1080, 2160, 1080})
+                var folder = Environment.GetEnvironmentVariable("ASTRAL_LOBBY_CAPTURE");
+                if (!string.IsNullOrEmpty(folder))
+                {
+                    var portrait = actor.GetComponent<UISkeletonPortrait>();
+                    var player = (ISkeletonPlayer)typeof(UISkeletonPortrait)
+                        .GetField("player", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(portrait);
+                    player.Pause(true);
+                    player.Seek(6.5f); // The fish is fully opaque here, with its snout already outside the old square.
+                }
+                foreach (var (width, height) in new[] {(1920, 1080), (3840, 2160), (1440, 1080), (3440, 1440), (1920, 1080)})
                 {
                     camera.targetTexture = null;
                     if (screen) RenderTexture.ReleaseTemporary(screen);
-                    screen = RenderTexture.GetTemporary(height * 16 / 9, height, 16);
+                    screen = RenderTexture.GetTemporary(width, height, 16);
                     camera.targetTexture = screen;
                     yield return null;
                     Canvas.ForceUpdateCanvases();
                     portraitCamera.Render();
                     Assert.That(portraitCamera.orthographicSize, Is.EqualTo(3.10f).Within(.001f));
                     Assert.That(portraitCamera.transform.localPosition, Is.EqualTo(new Vector3(0, 4.85f, -10)));
-                    var expected = Mathf.RoundToInt(height * 1.10f);
-                    var folder = Environment.GetEnvironmentVariable("ASTRAL_LOBBY_CAPTURE");
+                    var expectedHeight = Mathf.RoundToInt(height * 1.10f);
+                    var expectedCenter = new Vector2(width * .508f, height * .485f);
+                    var pixelsPerUnit = expectedHeight / 6.20f;
+                    // Sample the leftmost fish pose and two points in the original view.
+                    foreach (var point in new[] { new Vector2(-5.044f, 6.338f), new Vector2(0, 4.85f), new Vector2(1, 5.85f) })
+                    {
+                        var world = portraitCamera.transform.parent.TransformPoint(point);
+                        var viewport = (Vector2)portraitCamera.WorldToViewportPoint(world);
+                        Rect surface = actor.rectTransform.rect;
+                        var pixel = RectTransformUtility.WorldToScreenPoint(camera, actor.rectTransform.TransformPoint(
+                            surface.min + Vector2.Scale(surface.size, viewport)));
+                        var expectedPixel = expectedCenter + (point - new Vector2(0, 4.85f)) * pixelsPerUnit;
+                        Assert.That(Vector2.Distance(pixel, expectedPixel), Is.LessThan(1.0f), "Preserve the original world-to-screen transform.");
+                        if (expectedPixel.x > 0 && expectedPixel.x < width && expectedPixel.y > 0 && expectedPixel.y < height)
+                            Assert.That(viewport.x, Is.InRange(0f, 1f), "Visible source geometry must survive the portrait target.");
+                    }
                     if (!string.IsNullOrEmpty(folder))
                     {
                         camera.Render();
@@ -443,16 +468,18 @@ namespace AstralOath.Client.Tests
                             shot.ReadPixels(new Rect(0, 0, screen.width, screen.height), 0, 0);
                             shot.Apply();
                             Directory.CreateDirectory(folder);
-                            File.WriteAllBytes(Path.Combine(folder, $"lobby-{height}.png"), shot.EncodeToPNG());
+                            File.WriteAllBytes(Path.Combine(folder, $"lobby-{width}x{height}.png"), shot.EncodeToPNG());
                         }
                         finally { RenderTexture.active = active; Object.Destroy(shot); }
                     }
                     Assert.That(actor.texture, Is.SameAs(target), "The source actor must retain ownership of its target.");
-                    Assert.That(target.width, Is.EqualTo(expected).Within(1), $"Lobby portrait at {height}p");
-                    Assert.That(target.height, Is.EqualTo(target.width));
+                    Assert.That(target.height, Is.EqualTo(expectedHeight).Within(1), $"Lobby portrait at {height}p");
+                    Assert.That(target.width, Is.GreaterThan(target.height));
+                    Assert.That((float)target.width/target.height, Is.EqualTo(portraitCamera.aspect).Within(.002f));
                 }
                 page.Dispose();
                 Assert.That(actor.texture, Is.Null);
+                Assert.That(actor.GetComponent<AspectRatioFitter>().aspectRatio, Is.EqualTo(1f));
             }
             finally
             {

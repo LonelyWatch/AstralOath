@@ -180,6 +180,8 @@ def build_source(export, release, manifest_sha256):
 
     add("battle.inspect.dual_attack.name", "stic_coop_skeffnm", "stic_coop")
     add("battle.inspect.dual_attack.description", "stic_coop_de", "stic_coop")
+    add("battle.inspect.extra_turn.name", "stic_addturn_skeffnm", "stic_addturn")
+    add("battle.inspect.extra_turn.description", "stic_addturn_de", "stic_addturn")
     return {
         "schemaVersion": 1,
         "locale": "zh-CN",
@@ -211,7 +213,10 @@ def render(entry):
 
 
 def validate_coverage(entries):
-    expected = {"battle.inspect.dual_attack.name", "battle.inspect.dual_attack.description"}
+    expected = {
+        "battle.inspect.dual_attack.name", "battle.inspect.dual_attack.description",
+        "battle.inspect.extra_turn.name", "battle.inspect.extra_turn.description",
+    }
     expected.update(key for key, *_ in followup_graphs())
     for skill in read_csv(TABLES / "battle_skills.csv"):
         expected.update((skill["nameKey"], skill["descriptionKey"]))

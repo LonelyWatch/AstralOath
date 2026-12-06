@@ -208,6 +208,54 @@ namespace AstralOath.Client.FoundationDemo
         private Task OpenUnavailableAsync(string key, CancellationToken owner) =>
             ShowFeatureNoticeAsync(SocialLabels.Title(key),SocialLabels.Text("unavailable"),owner);
 
+        private async Task RefreshRankNoticeAsync(ProfileRank previous, long? previousCap)
+        {
+            if (previous?.available != true || token.IsCancellationRequested) return;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(5));
+            try
+            {
+                await Task.WhenAll(profileSession.ReadAsync(null, deadline.Token), RefreshAccountWalletAsync(deadline.Token));
+            }
+            catch (OperationCanceledException) { return; }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Account rank refresh: " + error.GetType().Name);
+                return;
+            }
+
+            var current = profileSession.Self?.rank;
+            if (current?.available != true || current.value <= previous.value || token.IsCancellationRequested) return;
+            var currentCap = mailSession?.Summary?.energy?.naturalCap;
+            var panel = new SocialPanel(parent, 220, token, fadePortal:false);
+            noticePanel = panel;
+            await panel.OpenAsync(async scope =>
+            {
+                var view = await views.CreateAsync<FeatureNotice>(assets, panel.Parent, scope);
+                scope.Token.ThrowIfCancellationRequested();
+                view.OpenScoped(new UIPanelBase.Panels(scope.Token), scope);
+                view.Title.text = SocialLabels.Text("rank.up");
+                view.Message.text = string.Format(SocialLabels.Text("rank.up.body"), current.value);
+                view.CloseLabel.text = SocialLabels.Text("rank.up.continue");
+                view.Dismiss.KeepBrightnessOnPress = true;
+                view.Dismiss.FeedbackSound = GameUiFeedback.Sound.Cancel;
+                bool showCap = previousCap.HasValue && currentCap.HasValue && currentCap.Value > previousCap.Value;
+                view.Dismiss.BindBack(scope, async () =>
+                {
+                    if (showCap)
+                    {
+                        showCap = false;
+                        view.Title.text = SocialLabels.Text("rank.up.cap");
+                        view.Message.text = string.Format(SocialLabels.Text("rank.up.cap.body"), previousCap, currentCap);
+                        view.CloseLabel.text = SocialLabels.Text("dismiss");
+                        return;
+                    }
+                    await view.SetVisibleAsync(false);
+                    panel.Dispose();
+                });
+            });
+        }
+
         private async Task ShowFeatureNoticeAsync(string title, string message, CancellationToken owner)
         {
             if (noticePanel?.IsOpen == true) return;
@@ -261,6 +309,11 @@ namespace AstralOath.Client.FoundationDemo
             ["unavailable"] = "功能尚未完成。", ["dismiss"] = "点击关闭", ["feature"] = "功能尚未完成",
             ["realm.undying-memory"] = "不凋零回忆", ["realm"] = "区服", ["chat.guild"] = "骑士团",
             ["chat.guildNotifications"] = "骑士团通知", ["chat.notices"] = "聊天通知",
+            ["rank.up"] = "账号等级提升",
+            ["rank.up.body"] = "Rank. {0}\n升级补充该等级行动力上限的一半，向上取整。",
+            ["rank.up.continue"] = "点击继续",
+            ["rank.up.cap"] = "行动力上限提升",
+            ["rank.up.cap.body"] = "{0} → {1}",
         };
         internal static string Text(string key) => Zh.TryGetValue(key ?? "", out var text) ? text : Zh["feature"];
         internal static string Realm(string id) => Zh.TryGetValue("realm." + id, out var name) ? name : Text("realm");
