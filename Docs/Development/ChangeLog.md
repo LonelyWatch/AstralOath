@@ -1,5 +1,9 @@
 # 变更与交接日志
 
+## 2026-12-07 保留导入脚本生成的 Unity 空字段分隔符
+
+竞技场徽章、战斗头像、状态图标和护盾导入使用同一精确格式规则，覆盖 `TextureImporter` 的五个空字段。暂存校验同步检查该写法。生成回归 4 项通过，实际核对 640 张战斗头像、65 项状态资源、盾牌依赖和 3 个竞技场队标。竞技场全量检查在前后同一个旧头像的压缩配置处报错。[生成回归](../../.artifacts/MetaFormat/WritersGreen.log) · [竞技场基线](../../.artifacts/MetaFormat/ArenaBaselineCheck.log)
+
 ## 2026-12-07 对齐 Unity 纹理元数据空字段格式
 
 原导入模板曾去掉 Unity 自带的 YAML 空值分隔空格，重导入时又由 Unity 写回。本机 686 个纹理 `.meta` 差异中，683 个仅含这一格式变化，另外 3 个包含实际压缩或覆盖设置。按五个已核验键对项目自有纹理的 4,371 个 `.meta` 执行一次格式对齐，逐字节核对所有其他内容。三个实际修改保留在本地。[原始差异核验](../../.artifacts/MetaFormat/Receipt.json) · [格式对齐范围](../../.artifacts/MetaFormat/Alignment.json)

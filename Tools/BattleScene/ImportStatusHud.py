@@ -21,6 +21,9 @@ import uuid
 
 from PIL import Image
 
+__names_sys.path.insert(0, str(__names_file.parent))
+from UnityMeta import native_texture_meta
+
 
 REPO = Path(__file__).resolve().parents[2]
 HUD = REPO / "Assets/Game/Modules/BattleScene/Res/Textures/Hud"
@@ -138,7 +141,7 @@ def glyph_sampling(meta, bilinear):
     settings = GLYPH_PLATFORM_COMPRESSION.findall(updated)
     if len(settings) != 4:
         raise ValueError("Missing required battle HUD glyph platform settings.")
-    return "\n".join(line.rstrip() for line in updated.splitlines()) + "\n"
+    return native_texture_meta(updated)
 
 
 def append_manifest(previous, generated):
@@ -171,7 +174,6 @@ def main():
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("The destination cannot be inside the read-only source.")
     template = (__name_paths.read_path(HUD / "game_hud_bar_split.png.meta")).read_text(encoding="utf-8-sig")
-    template = "\n".join(line.rstrip() for line in template.splitlines()) + "\n"
     sources = {f"buff/{glyph}.png": (28, 28) for _, _, glyph in STATUSES}
     sources.update({f"img/itxt_num{digit}.png": (12, 16) for digit in range(10)})
     rows = []
@@ -225,8 +227,7 @@ def main():
         for path in metadata:
             if path.name.endswith(".png.meta") and __name_paths.read_path(path).is_file():
                 existing = __name_paths.read_path(path).read_text(encoding="utf-8-sig")
-                normalized = "\n".join(line.rstrip() for line in existing.splitlines()) + "\n"
-                if normalized != glyph_sampling(existing, path.parent == OUTPUT):
+                if native_texture_meta(existing) != glyph_sampling(existing, path.parent == OUTPUT):
                     mismatches.append(str(path))
         if mismatches:
             parser.exit(1, "Missing or changed status assets: " + ", ".join(mismatches) + "\n")

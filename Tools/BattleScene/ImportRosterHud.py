@@ -22,6 +22,9 @@ from pathlib import Path
 
 from PIL import Image
 
+__names_sys.path.insert(0, str(__names_file.parent))
+from UnityMeta import native_texture_meta
+
 
 REPO = Path(__file__).resolve().parents[2]
 HUD = REPO / "Assets/Game/Modules/BattleScene/Res/Textures/Hud"
@@ -76,7 +79,7 @@ def import_art(source, files, check=False):
     registered = {__name_paths.logical_asset_path(HUD, row["asset"]):
                   {**row, "asset": __name_paths.asset_path(HUD, row["asset"])} for row in manifest["assets"]}
     template = (__name_paths.read_path(HUD / "Skills/sk_c1001_1.png.meta")).read_text(encoding="utf-8-sig")
-    template = "\n".join(line.rstrip() for line in template.splitlines()) + "\n"
+    template = native_texture_meta(template)
     additions = []
     outputs = []
     hud = HUD.resolve()

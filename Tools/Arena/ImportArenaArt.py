@@ -29,6 +29,7 @@ MODULES = REPO / "Assets/Game/Modules"
 SOURCE_FOLDER = "原始资源"
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/CharacterAssets"))))
 from Convert import decode_scsp, decode_sct
+from UnityMeta import native_texture_meta
 
 ARENA_IMAGES = """
 _bg_black_gold_c _bg_black_gold_s _box_black_gold _box_blue2 _box_w4 _box_r_w4 _box_r_op80
@@ -131,7 +132,7 @@ def texture_importer(path, sprite):
     else:
         template = MODULES / "CharacterPresentation/Res/Characters/c1031/Textures/portrait/c1031.png.meta"
     text = __name_paths.read_path(template).read_text(encoding="utf-8-sig")
-    result = "\n".join(line.rstrip() for line in text.splitlines()[2:]) + "\n"
+    result = native_texture_meta(text.split("\n", 2)[2])
     if (path.stem in UNCOMPRESSED_UI or "Draft" in path.relative_to(MODULES).parts):
         result = re.sub(r"(?m)^(\s+textureCompression:) \d+$", r"\1 0", result)
     if (path.stem in UNCOMPRESSED_UI or "Draft" in path.relative_to(MODULES).parts):

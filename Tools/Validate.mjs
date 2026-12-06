@@ -5,6 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
+export function hasNonNativeTextureMeta(contents) {
+  return /^TextureImporter:\r?$/m.test(contents) &&
+    /^(?:    indices|  (?:mipmapLimitGroupName|userData|assetBundleName|assetBundleVariant)):(?! \r?$)[ \t]*\r?$/m.test(contents);
+}
+
 export function validateAssemblyGraph(definitions, hotUpdateNames = []) {
   const errors = [];
   const byName = new Map();
@@ -80,6 +85,8 @@ export function validateProject(root, staged = false) {
       const contents = execFileSync('git', ['show', `:${name}`], { cwd: root, maxBuffer: 128 * 1024 * 1024 });
       if (contents.length > 95 * 1024 * 1024) errors.push(`Oversized staged file: ${name}`);
       if (!contents.includes(0) && /^-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----$/m.test(contents.toString('utf8'))) errors.push(`Private key in staged file: ${name}`);
+      if (name.startsWith('Assets/Game/') && name.endsWith('.meta') && hasNonNativeTextureMeta(contents.toString('utf8')))
+        errors.push(`纹理元数据空字段须使用 Unity 的单空格分隔符：${name}`);
     }
   }
   return { assemblies: definitions.length, errors };

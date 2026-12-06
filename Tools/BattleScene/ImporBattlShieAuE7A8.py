@@ -25,6 +25,7 @@ import uuid
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/CharacterAssets"))))
 from Convert import decode_scsp, decode_sct
+from UnityMeta import native_texture_meta
 
 OUTPUT = REPO / "Assets/Game/Modules/BattleScene/Res/Effects/Shield"
 STEM = "stse_protect"
@@ -111,10 +112,10 @@ def write_meta(path, template):
     if path == OUTPUT:
         content = header + "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n"
     elif path.suffix == ".png":
-        content = re.sub(r"guid: [a-f0-9]+", "guid: " + guid(path), template, count=1)
+        content = native_texture_meta(re.sub(r"guid: [a-f0-9]+", "guid: " + guid(path), template, count=1))
     else:
         content = header + "TextScriptImporter:\n  externalObjects: {}\n"
-    __name_paths.write_path(meta).write_text(content, encoding="utf-8")
+    __name_paths.write_path(meta).write_text(content, encoding="utf-8", newline="\n" if path.suffix == ".png" else None)
 
 
 def main():
@@ -139,7 +140,7 @@ def main():
             parser.exit(1, "Missing or changed shield assets: " + ", ".join(changed) + "\n")
     else:
         __name_paths.write_path(OUTPUT).mkdir(parents=True, exist_ok=True)
-        template = "\n".join(line.rstrip() for line in __name_paths.read_path(TEXTURE_META).read_text(encoding="utf-8-sig").splitlines()) + "\n"
+        template = __name_paths.read_path(TEXTURE_META).read_text(encoding="utf-8-sig")
         for name, content in payloads.items():
             path = OUTPUT / name
             if not __name_paths.read_path(path).exists() or __name_paths.read_path(path).read_bytes() != content:
