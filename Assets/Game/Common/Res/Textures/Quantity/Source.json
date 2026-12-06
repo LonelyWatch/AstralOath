@@ -1,0 +1,19 @@
+{
+  "sourceRoot": "D:\\sevenepic\\原始资源",
+  "assets": [
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Quantity/SliderTrack.png",
+      "source": "img/_slider_bg.png",
+      "sourceSha256": "d3861c097f7a0fe5bec6e060f46c5bb194943fac6a4f07b80c32bd6fd84ddd1f",
+      "guid": "2fe0c986a91752d683b04937097966a0"
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Quantity/SliderHandle.png",
+      "source": "img/option_bar_circle.png",
+      "sourceSha256": "2f9930f3cb5ac7ddd3b48181acb4642930f75ca51e658b5819dca816a07e1119",
+      "guid": "1aee9cba6f90525eaab6a163ed48fc6d"
+    }
+  ],
+  "layout": "wnd/pvp_config_buy_slidebar.csb",
+  "reference": "User-provided quantity screenshot, 1/88, inspected 2026-12-04. Original bytes; no redraw."
+}

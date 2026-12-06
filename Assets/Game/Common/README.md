@@ -8,6 +8,8 @@ Common 散图按按钮、弹板、HUD、物品卡、道具图标、反馈等用�
 
 `WhiteDigits` 保留 0–9、加号和 TMP 所需下划线，`HeroLevelDigits` 用 0–9、斜杠和 M 表达等级文本。M 对应 61×30 的整块 MAX 字形。字体工具从只读源图生成字形，强化源校验入口为 `Tools/Arena/ImporEnhancDigitB644.py --check`。
 
+`WhiteDigits` 和装备物品等级字体保留工作区已调整的零粗体额外字距。购买弹板数量材质保留现用的描边比例。装备按钮的小号黑、白普通及按下贴图保留各自的九宫格边界、Sprite 身份和导入配置。
+
 ## 2026-12-05 共用购买弹层与数量控件
 
 QuantitySelect供钱包、商品购买及强化嵌套，四按钮、整数Slider与计数文本只有一个显示/输入实现。PopupBackdrop/Rule/Title/Exchange组合原边框、分隔和淡变；大板拦截点击而不递归压暗，普通动作按钮保留按压，资源不足使用共用禁用态。现金仅配置同两枚按钮的皮肤，不复制业务弹板。

@@ -65,9 +65,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71c1514a6bd24e1e882cebbe1904ce04, type: 3}
   m_Name: WhiteDigits
   m_EditorClassIdentifier: 
-  hashCode: 37134806
+  hashCode: 957016387
   material: {fileID: -5472464950738906744}
-  materialHashCode: -2143676874
+  materialHashCode: 661526147
   m_Version: 1.1.0
   m_SourceFontFileGUID: 
   m_SourceFontFile_EditorRef: {fileID: 0}
@@ -96,21 +96,6 @@ MonoBehaviour:
     m_StrikethroughThickness: 0
     m_TabWidth: 0
   m_GlyphTable:
-  - m_Index: 100
-    m_Metrics:
-      m_Width: 26
-      m_Height: 2
-      m_HorizontalBearingX: 0
-      m_HorizontalBearingY: -2
-      m_HorizontalAdvance: 26
-    m_GlyphRect:
-      m_X: 320
-      m_Y: 2
-      m_Width: 26
-      m_Height: 2
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
   - m_Index: 0
     m_Metrics:
       m_Width: 26
@@ -276,11 +261,22 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  m_CharacterTable:
-  - m_ElementType: 1
-    m_Unicode: 95
-    m_GlyphIndex: 100
+  - m_Index: 100
+    m_Metrics:
+      m_Width: 26
+      m_Height: 2
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: -2
+      m_HorizontalAdvance: 26
+    m_GlyphRect:
+      m_X: 320
+      m_Y: 2
+      m_Width: 26
+      m_Height: 2
     m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 43
     m_GlyphIndex: 0
@@ -324,6 +320,10 @@ MonoBehaviour:
   - m_ElementType: 1
     m_Unicode: 57
     m_GlyphIndex: 10
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 95
+    m_GlyphIndex: 100
     m_Scale: 1
   m_AtlasTextures:
   - {fileID: 1907906009112874390}
@@ -408,7 +408,7 @@ MonoBehaviour:
   normalStyle: 0
   normalSpacingOffset: 0
   boldStyle: 0.75
-  boldSpacing: 7
+  boldSpacing: 0
   italicStyle: 35
   tabSize: 10
 --- !u!28 &1907906009112874390
