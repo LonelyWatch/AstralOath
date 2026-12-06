@@ -36,10 +36,11 @@ namespace AstralOath.Client.BattleScene.Editor
                 shade.raycastTarget = true;
                 var vignette = ImageAt(rect, "Vignette", Art + "_dim.png", center, 0, 0, 0, 0);
                 Stretch(vignette.rectTransform);
-                var band = ImageAt(rect, "Emblem Band", null, new Vector2(.5f, 520f / 720f), 0, 0, 0, 136);
+                float emblemY=1080f*(520f/720f-.5f);
+                var band = ImageAt(rect, "Emblem Band", null, center, 0, emblemY/1.5f, 0, 136);
                 band.color = new Color(0, 0, 0, .32f);
                 VerticalBand(band.rectTransform);
-                bindings["emblem"] = Rect(rect, "Emblem", new Vector2(.5f, 520f / 720f), 0, 0, 0, 0);
+                bindings["emblem"] = Rect(rect, "Emblem", center, 0, emblemY/1.5f, 0, 0);
 
                 // result_base/n_pvp/n_intimacy uses a single authored rail and four of its six positions.
                 var rail = ImageAt(rect, "Friendship Rail", Art + "_gradient.png", left, -14.5f, 0, 301, 0);

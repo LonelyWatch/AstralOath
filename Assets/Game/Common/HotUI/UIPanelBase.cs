@@ -115,18 +115,52 @@ namespace AstralOath.Client.Common
         internal static void ProtectPanelPress(GameObject root)
         {
             if (root.TryGetComponent<GameButton>(out var surface)) surface.KeepBrightnessOnPress = true;
+            if (!(root.transform is RectTransform page)) return;
+            var pageSize = page.rect.size;
+            if (pageSize.x <= 0 || pageSize.y <= 0) return;
+            var pageCorners = new Vector3[4];
+            var childCorners = new Vector3[4];
+            page.GetWorldCorners(pageCorners);
             foreach (Transform child in root.transform)
             {
                 if (!(child is RectTransform rect) || !rect.TryGetComponent<GameButton>(out var dismiss)) continue;
-                bool coversPage = rect.anchorMin == Vector2.zero && rect.anchorMax == Vector2.one &&
-                                  rect.offsetMin == Vector2.zero && rect.offsetMax == Vector2.zero;
-                var span = rect.anchorMax - rect.anchorMin;
+                var size = DisplayedSize(rect, page, childCorners);
+                bool coversPage = size.x > 0 && size.y > 0 && ContainsCorners(rect, pageCorners);
                 // Inset dialog plates also receive clicks to keep them inside the modal.
                 bool insetPlate = rect.childCount > 0 && dismiss.transition == Selectable.Transition.None &&
-                                  span.x > .5f && span.y > .5f;
+                                  size.x > pageSize.x * .5f && size.y > pageSize.y * .5f;
                 if (coversPage || insetPlate)
                     dismiss.KeepBrightnessOnPress = true;
             }
+        }
+
+        private static Vector2 DisplayedSize(RectTransform rect, RectTransform page, Vector3[] corners)
+        {
+            // Measure this input surface only; child artwork may extend outside it.
+            rect.GetWorldCorners(corners);
+            Vector2 min = page.InverseTransformPoint(corners[0]);
+            var max = min;
+            for (int i = 1; i < corners.Length; i++)
+            {
+                Vector2 point = page.InverseTransformPoint(corners[i]);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+            return max - min;
+        }
+
+        private static bool ContainsCorners(RectTransform rect, Vector3[] corners)
+        {
+            var bounds = rect.rect;
+            const float tolerance = .01f;
+            foreach (var corner in corners)
+            {
+                var point = rect.InverseTransformPoint(corner);
+                if (point.x < bounds.xMin - tolerance || point.x > bounds.xMax + tolerance ||
+                    point.y < bounds.yMin - tolerance || point.y > bounds.yMax + tolerance)
+                    return false;
+            }
+            return true;
         }
     }
 }

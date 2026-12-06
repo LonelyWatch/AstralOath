@@ -50,7 +50,13 @@
 
 原始录像文件为 `2026-12-05 07-19-11.mp4`，录制元数据为 12 月 5 日 07:19:11（北京时间），60 fps。所取片段的游戏内倍速与确切版本未确认。
 
-## 工作区保留的改动
+## 未暂存文件整理
+
+已保全整理前 146 项文件和逐项 SHA-256。实际字体字距、可验证的业务源码及相关回归分批入库。编辑器默认设置、一次性采图夹具、无引用的竞技场贴图、动态字体图集缓存及场景调试差异已退出工作区。可选奖励模糊当前缺少运行入口，连同着色器、材质与夹具一并归档。需进一步实看再改的三个纹理导入候选保留在备份。
+
+本次 Unity EditMode 52/52、PlayMode 19/19，另有资产导入检查 27/27。定向 .NET 83/83、独立 MySQL 26/26，Content 验证退出 0。现行签名包与真实安装仍依各自发布回执核对。[原始文件和哈希](../../.artifacts/UnstagedCleanup/Before.json) · [客户端检查](../../.artifacts/UnstagedCleanup/PlayMode.xml) · [服务端检查](../../.artifacts/UnstagedCleanup/ServerReview.md)
+
+## 上一轮的工作区保全记录
 
 - 提交后核对了暂存区之外的文件。只复原确认差异限于行尾空白的 1,383 份 `.meta`。四个布尔值探针和误放的商店截图及其 `.meta` 已移到本地备份目录。原始文件在 [.artifacts/DecReview/UnstagedBackup](../../.artifacts/DecReview/UnstagedBackup) 内可恢复。
 - 已验证关联的字体、购买文字材质和装备按钮切片单独提交。其余实质改动包括动态字体、纹理压缩、战斗头像的导入格式，以及其他模块的源码、测试、配置和文档。保留现有文件，待按所属需求核查。差异字段和保全哈希记录在 [UnstagedTriage.json](../../.artifacts/DecReview/UnstagedTriage.json) 与 [UnstagedProtectedHashes.json](../../.artifacts/DecReview/UnstagedProtectedHashes.json)。

@@ -59,10 +59,122 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<ScrollRect>("groupScroll").content.GetComponent<VerticalLayoutGroup>().padding.top,Is.EqualTo(51));
             Assert.That(map.Require<ScrollRect>("categoryScroll").content.GetComponent<VerticalLayoutGroup>().padding.top,Is.EqualTo(18));
             var group=map.Require<BindingMap>("groupTemplate").Require<GameText>("caption");
-            Assert.That((group.fontStyle & TMPro.FontStyles.Bold)!=0,Is.True);
-            Assert.That(group.fontSize,Is.EqualTo(52f*.41f*1.5f).Within(.01f));
+            // Regular glyphs plus the video-fitted local white ink; runtime use of the CSB stroke is unconfirmed.
+            Assert.That(group.fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
+            Assert.That(group.fontSize,Is.EqualTo(50f*.41f*1.5f).Within(.01f));
             var marker=map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame/TitleMarker"));
             Assert.That(marker.localEulerAngles.z,Is.EqualTo(270).Within(.01f),"Cocos clockwise 90deg is Unity counterclockwise -90deg.");
+        }
+
+        [Test]
+        public void HelpTextKeepsTheSourceFaceSizesAndSeparateWhiteAndDarkExternalOutlines()
+        {
+            var map=Panel();
+            var font=AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Game/Common/Res/Fonts/EpicSeven.asset");
+            Check(map.Require<GameText>("title"),26.5f,Color.white,true);
+            Check(map.Require<BindingMap>("groupTemplate").Require<GameText>("caption"),20.5f,Color.white,true);
+            Check(map.Require<BindingMap>("categoryTemplate").Require<GameText>("caption"),18,new Color32(26,26,26,255));
+            Check(map.Require<RectTransform>("menuTemplate").GetComponentInChildren<GameText>(true),18.96f,new Color32(26,26,26,255));
+            Check(map.Require<GameText>("pageTitle"),18,new Color32(26,26,26,255));
+            Assert.That((Color32)map.Require<GameText>("pageNumber").color,Is.EqualTo(new Color32(166,204,210,255)));
+
+            void Check(GameText text,float sourceSize,Color outline,bool white=false)
+            {
+                Assert.That(text.font,Is.SameAs(font),text.name);
+                Assert.That(text.fontStyle,Is.EqualTo(TMPro.FontStyles.Normal),text.name);
+                Assert.That(text.fontSize,Is.EqualTo(sourceSize*1.5f).Within(.01f),text.name);
+                var material=text.fontSharedMaterial;
+                Assert.That(material.IsKeywordEnabled("OUTLINE_ON"),Is.True,text.name);
+                Assert.That((Color32)material.GetColor(TMPro.ShaderUtilities.ID_OutlineColor).gamma,Is.EqualTo((Color32)outline),text.name);
+                float width=white ? .14f : font.faceInfo.pointSize/(24f*
+                    font.material.GetFloat(TMPro.ShaderUtilities.ID_GradientScale)*
+                    font.material.GetFloat(TMPro.ShaderUtilities.ID_ScaleRatio_A));
+                Assert.That(material.GetFloat(TMPro.ShaderUtilities.ID_OutlineWidth),Is.EqualTo(width).Within(.0001f),text.name);
+                Assert.That(material.GetFloat(TMPro.ShaderUtilities.ID_FaceDilate),
+                    Is.EqualTo(white?0:width).Within(.0001f),
+                    "The F white fit uses no FaceDilate; dark ink retains its recorded face compensation.");
+                Assert.That(material.IsKeywordEnabled("UNDERLAY_ON"),Is.False);
+            }
+        }
+
+        [Test]
+        public void HelpHasOnlyTheOriginalFaintRightDividerAndSourceRowInsets()
+        {
+            var map=Panel();var frame=map.Require<Image>("frame").rectTransform;
+            var dividers=frame.GetComponentsInChildren<Image>(true).Where(image=>image.sprite&&image.sprite.name=="HelpDivider").ToArray();
+            Assert.That(dividers.Length,Is.EqualTo(1),"help_base has one bar1_l; no bright line separates the image from the middle list.");
+            AssertRect(dividers[0].rectTransform,frame,new Rect(820,86,4,580));
+            Assert.That(((Color32)dividers[0].color).a,Is.EqualTo(102));
+            foreach(bool group in new[]{true,false})
+            {
+                var row=map.Require<BindingMap>(group?"groupTemplate":"categoryTemplate");
+                AssertRect(row.Require<Image>("selected").rectTransform,(RectTransform)row.transform,
+                    group?new Rect(3,0,233,57):new Rect(4,-2,213,48));
+                var caption=row.Require<GameText>("caption").rectTransform;
+                var bounds=LocalBounds(caption,(RectTransform)row.transform);
+                Assert.That(bounds.x,Is.EqualTo((group?23:20)*1.5f).Within(.05f));
+            }
+        }
+
+        [Test]
+        public void HelpPaginationUsesTheOriginalSmallArrowsAndAsymmetricContentCenters()
+        {
+            var map=Panel();
+            foreach(bool previous in new[]{true,false})
+            {
+                var button=map.Require<GameButton>(previous?"previous":"next");var parent=(RectTransform)button.transform;
+                var arrow=parent.Find("Arrow").GetComponent<Image>();
+                var caption=map.Require<GameText>(previous?"previousCaption":"nextCaption");
+                Assert.That(arrow.rectTransform.rect.size.x,Is.EqualTo(12*1.5f).Within(.01f));
+                Assert.That(arrow.rectTransform.rect.size.y,Is.EqualTo(19.2f*1.5f).Within(.01f));
+                var arrowBounds=LocalBounds(arrow.rectTransform,parent);var captionBounds=LocalBounds(caption.rectTransform,parent);
+                Assert.That(arrowBounds.center.x,Is.EqualTo((previous?23:115)*1.5f).Within(.05f));
+                Assert.That(arrowBounds.center.y,Is.EqualTo((50-(previous?27:26))*1.5f).Within(.05f));
+                Assert.That(captionBounds.center.x,Is.EqualTo((previous?81:56)*1.5f).Within(.05f));
+                Assert.That(captionBounds.center.y,Is.EqualTo(22*1.5f).Within(.05f));
+            }
+        }
+
+        [Test]
+        public void EverySourceHelpScrollOwnsItsDisplayOnlyIndicator()
+        {
+            var map=Panel();
+            foreach(string prefix in new[]{"body","category","group"})
+            {
+                var scroll=map.Require<ScrollRect>(prefix+"Scroll");
+                Assert.That(scroll.verticalScrollbar,Is.Not.Null,prefix+" is visible in the original 132.8/136.6/140.8 s frames.");
+                var hint=map.Require<CanvasGroup>(prefix+"ScrollHint");
+                Assert.That(scroll.verticalScrollbar.GetComponent<CanvasGroup>(),Is.SameAs(hint));
+                Assert.That(hint.blocksRaycasts,Is.False);
+            }
+        }
+
+        [Test]
+        public void HelpBodyBaselineRhythmMatchesTheMeasuredHeroHelpFrames()
+        {
+            var text=Panel().Require<GameText>("description");
+            // This is a measured target (132.817 s), not a serialized contents_scroll field.
+            float one=text.GetPreferredValues("英雄",1000,1000).y;
+            float two=text.GetPreferredValues("英雄\n英雄",1000,1000).y;
+            Assert.That(two-one,Is.EqualTo(23.4f*1.5f).Within(.3f),"Original five lines have a 23.11–23.41 native-unit baseline pitch.");
+        }
+
+        static Rect LocalBounds(RectTransform rect,RectTransform parent)
+        {
+            var corners=new Vector3[4];rect.GetWorldCorners(corners);
+            var points=corners.Select(point=>parent.InverseTransformPoint(point)).ToArray();
+            float left=points.Min(point=>point.x)-parent.rect.xMin;
+            float top=parent.rect.yMax-points.Max(point=>point.y);
+            return new Rect(left,top,points.Max(point=>point.x)-points.Min(point=>point.x),points.Max(point=>point.y)-points.Min(point=>point.y));
+        }
+
+        static void AssertRect(RectTransform rect,RectTransform parent,Rect source)
+        {
+            var actual=LocalBounds(rect,parent);
+            Assert.That(actual.x,Is.EqualTo(source.x*1.5f).Within(.05f));
+            Assert.That(actual.y,Is.EqualTo(source.y*1.5f).Within(.05f));
+            Assert.That(actual.width,Is.EqualTo(source.width*1.5f).Within(.05f));
+            Assert.That(actual.height,Is.EqualTo(source.height*1.5f).Within(.05f));
         }
 
         [Test]

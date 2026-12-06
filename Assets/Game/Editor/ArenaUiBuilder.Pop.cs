@@ -90,7 +90,7 @@ namespace AstralOath.Editor
             count.fontSharedMaterial=countInk;name.fontSharedMaterial=bodyInk;
             Bind(template,("frame",tile),("icon",tileIcon),("quantity",count),("caption",name));
             keys.Add(("itemTemplate",template.GetComponent<BindingMap>()));templates.gameObject.SetActive(false);
-            Bind(root,keys.ToArray());Save(root.gameObject,RewardNoticePath);
+            Bind(root,keys.ToArray());CommonMiniAuthor.ConfigureReward(root.GetComponent<BindingMap>());Save(root.gameObject,RewardNoticePath);
 
             void Label(string key,float size,float centerY,float height,Color color,RectTransform parent=null)
             {

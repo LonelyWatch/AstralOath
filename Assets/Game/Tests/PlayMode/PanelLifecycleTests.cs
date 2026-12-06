@@ -93,10 +93,12 @@ namespace AstralOath.Client.Tests
             {
                 var root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Panel"), typeof(RectTransform), typeof(Image), typeof(GameButton));
                 root.transform.SetParent(canvas.transform, false);
+                ((RectTransform)root.transform).sizeDelta = new Vector2(1920, 1080);
                 var label = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Contents"), typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 label.transform.SetParent(root.transform, false);
                 var confirm = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Confirm"), typeof(RectTransform), typeof(Image), typeof(GameButton)).GetComponent<GameButton>();
                 confirm.transform.SetParent(root.transform, false);
+                ((RectTransform)confirm.transform).sizeDelta = new Vector2(220, 90);
                 var card = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inset panel"), typeof(RectTransform), typeof(Image), typeof(GameButton)).GetComponent<GameButton>();
                 card.transform.SetParent(root.transform, false);
                 var inset = (RectTransform)card.transform;

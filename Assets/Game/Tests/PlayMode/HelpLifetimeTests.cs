@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -69,31 +70,38 @@ namespace AstralOath.Client.Tests
             try
             {
                 var map=view.Root.GetComponent<BindingMap>();
-                var scroll=map.Require<ScrollRect>("groupScroll");
-                Assert.That(scroll.verticalScrollbar,Is.Not.Null,"The source scroll indicator must be present before testing its fade.");
-                var hint=map.Require<CanvasGroup>("groupScrollHint");
-                yield return new WaitForSecondsRealtime(.3f);
-                Assert.That(hint.alpha,Is.Zero.Within(.01f),"136.6/140.8 s show the idle bar hidden.");
+                Assert.That((Color32)map.Require<GameText>("previousCaption").color,
+                    Is.EqualTo(new Color32(255,255,255,127)),"The source disables caption/arrow opacity without replacing their white face with RGB110.");
+                var body=map.Require<ScrollRect>("bodyScroll");
+                map.Require<GameText>("description").text=string.Join("\n",Enumerable.Repeat("可查看英雄的详细信息或故事。",18));
+                LayoutRebuilder.ForceRebuildLayoutImmediate(body.content);
                 Time.timeScale=0;
-                scroll.verticalNormalizedPosition=.25f;
-                Canvas.ForceUpdateCanvases();
-                yield return null;
-                Assert.That(hint.alpha,Is.GreaterThan(.1f),"A real directory scroll reveals the original thumb.");
-                Assert.That(scroll.verticalScrollbar.value,Is.EqualTo(.25f).Within(.02f));
-                Assert.That(scroll.verticalScrollbar.size,Is.InRange(.01f,.99f));
-                scroll.verticalNormalizedPosition=1;Canvas.ForceUpdateCanvases();yield return null;
-                CaptureScrollState(camera,target,"Scrolling");
-                yield return new WaitForSecondsRealtime(.3f);
-                Assert.That(hint.alpha,Is.Zero.Within(.01f),"Cocos 0.2 s idle fade must continue while game time is paused.");
-                CaptureScrollState(camera,target,"Idle");
-                scroll.verticalNormalizedPosition=.6f;
-                Canvas.ForceUpdateCanvases();yield return null;
-                Assert.That(hint.alpha,Is.GreaterThan(.1f));
+                foreach(string prefix in new[]{"group","category","body"})
+                {
+                    var scroll=map.Require<ScrollRect>(prefix+"Scroll");
+                    Assert.That(scroll.verticalScrollbar,Is.Not.Null,prefix+" has its own native scroll indicator.");
+                    var hint=map.Require<CanvasGroup>(prefix+"ScrollHint");
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Assert.That(hint.alpha,Is.Zero.Within(.01f),"The idle bar fades independently.");
+                    scroll.verticalNormalizedPosition=.25f;
+                    Canvas.ForceUpdateCanvases();yield return null;
+                    Assert.That(hint.alpha,Is.GreaterThan(.1f),prefix+" movement reveals its own thumb.");
+                    Assert.That(scroll.verticalScrollbar.value,Is.EqualTo(.25f).Within(.02f));
+                    Assert.That(scroll.verticalScrollbar.size,Is.InRange(.01f,.99f));
+                    CaptureScrollState(camera,target,prefix+"Scrolling");
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Assert.That(hint.alpha,Is.Zero.Within(.01f),"Cocos 0.2 s idle fade must continue while game time is paused.");
+                    CaptureScrollState(camera,target,prefix+"Idle");
+                }
                 binder.Dispose();
-                Assert.That(hint.alpha,Is.Zero);
-                scroll.onValueChanged.Invoke(Vector2.up);
-                yield return null;
-                Assert.That(hint.alpha,Is.Zero,"Closed panels release the scroll listener and pending fade.");
+                foreach(string prefix in new[]{"group","category","body"})
+                {
+                    var hint=map.Require<CanvasGroup>(prefix+"ScrollHint");
+                    Assert.That(hint.alpha,Is.Zero);
+                    map.Require<ScrollRect>(prefix+"Scroll").onValueChanged.Invoke(Vector2.up);
+                    yield return null;
+                    Assert.That(hint.alpha,Is.Zero,"Closed panels release every scroll listener and pending fade.");
+                }
             }
             finally
             {
@@ -106,14 +114,18 @@ namespace AstralOath.Client.Tests
 
         static void CaptureScrollState(Camera camera,RenderTexture target,string name)
         {
+            var folder=Environment.GetEnvironmentVariable("ASTRAL_HELP_SCROLL_OUTPUT");
+            if(string.IsNullOrWhiteSpace(folder))return;
             var prior=RenderTexture.active;
             var pixels=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
             try
             {
                 Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;
                 pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0);pixels.Apply();
-                var folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../help-review/Scrollbar/After"));
-                Directory.CreateDirectory(folder);File.WriteAllBytes(Path.Combine(folder,name+".png"),pixels.EncodeToPNG());
+                Directory.CreateDirectory(folder);
+                var data=pixels.EncodeToPNG();
+                using var file=new FileStream(Path.Combine(folder,name+".png"),FileMode.CreateNew);
+                file.Write(data,0,data.Length);
             }
             finally{RenderTexture.active=prior;Object.DestroyImmediate(pixels);}
         }

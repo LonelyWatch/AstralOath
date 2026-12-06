@@ -66,8 +66,15 @@ namespace AstralOath.Client.Home
 
         void BindScrollHint()
         {
-            var scroll=view.Map.Require<ScrollRect>("groupScroll");
-            var hint=view.Map.Require<CanvasGroup>("groupScrollHint");
+            scrollHintLifetime=CancellationTokenSource.CreateLinkedTokenSource(scope.Token);
+            foreach(string prefix in new[]{"group","category","body"})
+                BindScrollHint(prefix,scrollHintLifetime.Token);
+        }
+
+        void BindScrollHint(string prefix,CancellationToken lifetimeToken)
+        {
+            var scroll=view.Map.Require<ScrollRect>(prefix+"Scroll");
+            var hint=view.Map.Require<CanvasGroup>(prefix+"ScrollHint");
             var events=scroll.GetComponent<EventTrigger>();
             if(!events)events=scroll.gameObject.AddComponent<EventTrigger>();
             bool dragging=false;
@@ -90,8 +97,7 @@ namespace AstralOath.Client.Home
                 if(events){events.triggers.Remove(began);events.triggers.Remove(ended);}
                 if(hint)hint.alpha=0;
             });
-            scrollHintLifetime=CancellationTokenSource.CreateLinkedTokenSource(scope.Token);
-            _=FadeHint(scrollHintLifetime.Token);
+            _=FadeHint(lifetimeToken);
 
             async Task FadeHint(CancellationToken token)
             {
@@ -253,8 +259,10 @@ namespace AstralOath.Client.Home
         static void Pagination(GameButton button, bool enabled)
         {
             button.interactable = enabled;
-            foreach (var image in button.GetComponentsInChildren<Image>()) image.color = enabled ? Color.white : new Color32(110,110,110,255);
-            foreach (var text in button.GetComponentsInChildren<GameText>()) text.color = enabled ? Color.white : new Color32(110,110,110,255);
+            Color ink = enabled ? Color.white : (Color)new Color32(255,255,255,127);
+            foreach (var image in button.GetComponentsInChildren<Image>())
+                if(image!=button.targetGraphic)image.color=ink;
+            foreach (var text in button.GetComponentsInChildren<GameText>()) text.color=ink;
         }
 
         void Hook(GameButton button, Action action, BindingScope owner = null)

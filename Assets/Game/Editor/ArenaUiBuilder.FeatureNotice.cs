@@ -69,6 +69,7 @@ namespace AstralOath.Editor
             var arrow=Paint(arrowRect,Load<Sprite>(Common+"Textures/FeatureNotice/cm_icon_etcarrow.png"),Color.white);
             Bind(root,("dismiss",dismiss),("surface",surface),("dim",dim),("upperRule",upper),("lowerRule",lower),
                 ("title",title),("message",message),("closeLabel",close),("arrow",arrow));
+            BannerAnchorAuthor.ConfigureNotice(root.GetComponent<BindingMap>());
             Save(root.gameObject,FeatureNoticePath);
             UIViewRegistry.ValidatePrefab<FeatureNotice>(Load<GameObject>(FeatureNoticePath));
         }

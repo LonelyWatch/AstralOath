@@ -38,7 +38,7 @@ namespace AstralOath.Editor
                 var rect=Area(particles,"Source star "+i,0,0,0,0);rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
                 var image=Paint(rect,star,Color.white);image.material=material;image.raycastTarget=false;image.enabled=false;
             }
-            Bind(root,("effect",effect),("icon",icon),("quantity",quantity),("kind",kind),("text",text),("particles",particles));
+            Bind(root,("effect",effect),("icon",icon),("quantity",quantity),("kind",kind),("text",text),("particles",particles));CommonMiniAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
             Directory.CreateDirectory(Path.GetDirectoryName(SingleItemRewardPath));Save(root.gameObject,SingleItemRewardPath);
             UIViewRegistry.ValidatePrefab<SingleItemReward>(Load<GameObject>(SingleItemRewardPath));
             AssetDatabase.SaveAssets();

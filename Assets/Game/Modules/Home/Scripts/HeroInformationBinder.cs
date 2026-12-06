@@ -30,10 +30,7 @@ namespace AstralOath.Client.Home
             var name=map.Require<GameText>("name");
             name.text=hero.name;
             var stars=map.Require<RectTransform>("stars");
-            stars.anchorMin=new Vector2(.036f,stars.anchorMin.y);
-            stars.anchorMax=new Vector2(.036f,stars.anchorMax.y);
-            stars.offsetMin=new Vector2(Mathf.Min(520,name.preferredWidth)+10,0);
-            stars.offsetMax=new Vector2(stars.offsetMin.x+170,0);
+            view.PlaceRarity(name);
             level = Mathf.Clamp(level, 1, 60);
             int grade = instanceStars > 0 ? Mathf.Clamp(instanceStars, 1, 6) : Mathf.Max(hero.growth?.nativeStars ?? 5, (level+9)/10);
             map.Require<GameText>("currentLevel").text=level.ToString(System.Globalization.CultureInfo.InvariantCulture)+
@@ -92,10 +89,7 @@ namespace AstralOath.Client.Home
             }
             void Position(RectTransform rect,float left,float width)
             {
-                rect.anchorMin = new Vector2(0,rect.anchorMin.y);
-                rect.anchorMax = new Vector2(0,rect.anchorMax.y);
-                rect.offsetMin = new Vector2(left,0);
-                rect.offsetMax = new Vector2(left+width,0);
+                HeroInformation.PlaceTag(rect,left,width);
             }
             void Hook(GameButton button,UnityAction action)
             {

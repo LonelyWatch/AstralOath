@@ -36,6 +36,8 @@ namespace AstralOath.Client.BattleScene
             {
                 var view = new BattleResult();
                 view.Bind(instance);
+                Canvas.willRenderCanvases += view.FitEmblemLayout;
+                scope.Add(() => Canvas.willRenderCanvases -= view.FitEmblemLayout);
                 var map = view.Map;
                 var owner = parent.GetComponentInParent<Canvas>();
                 var canvas = instance.GetComponent<Canvas>();

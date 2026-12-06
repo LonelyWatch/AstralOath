@@ -1,5 +1,9 @@
 # 12 月 2 日入口、共用界面与回放复核
 
+## 本轮继续核验的实际结果
+
+以下是 2026-12-02 至 03 的历史验收。主工程曾在 Editor AssetDatabase 模式走通资源检查、标题、签到和主页。Windows 宿主曾成功下载 Hot60，随后因回放提示文件校验跨出内容根并错误拒绝系统目录联接而中断。故障构建已退役。原始回执分别位于 `.artifacts/entry-filter-review/MainEditorFinal/Receipt.json` 与 `.artifacts/battle-record-review/DesktopColdDiagnostic.log`。后续版本的签名包和分发状态以 [项目状态](../ProjectStatus.md) 为准。
+
 本轮仍在实施与验收。当前已分发入口仍为 R59；先前 `44e6372f5edb4a0bb1bddc2707612963` 是已撤回的未分发候选，不是这轮最终交付。关机指令已取消。
 
 用户追加询问前置版本号后，本轮正式候选改为 **App0.2.0 / R60**。项目PlayerSettings、构建默认值、保存/加载与命令、最低版本准入及交付合同统一；旧本机UserSettings不能继续把项目版本压回0.1.0。版本两项真实红加保存动作一项真实红已留存，`AppVersionGreen`4/4包含这三项及回放参数回归；包装合同`R60VersionReview`先78项37过41失败后78/78。旧R59/App0.1.28与本轮已失败的0.1.29尝试保留原身份，不改历史证据。

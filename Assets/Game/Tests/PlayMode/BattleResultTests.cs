@@ -52,7 +52,7 @@ namespace AstralOath.Client.Tests
                 {
                     var result = (BattleSnapshot)typeof(BattleSnapshot).GetConstructors(Members).Single().Invoke(new object[] {
                         original.BattleId, original.RulesVersion, 40UL, 95UL, 17, original.CurrentActorId, outcome,
-                        original.AllySoul, original.EnemySoul, original.Units.ToArray() });
+                        original.AllySoul, original.EnemySoul, original.Units.ToArray(), original.Frenzy, original.Mode });
                     var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleResultBinder", true);
                     int exits = 0;
                     using var panel = (IDisposable)Activator.CreateInstance(type, Members, null, new object[] {
