@@ -1,5 +1,7 @@
 # 商店
 
+2026-12-06 天空石装饰的来源与输出哈希保存在 `Res/Effects/Motion/Source.json`。同目录 `CashEffect.json` 保存只读原版 CFX 的转换结果，供复核源布局。运行时通过 `shop/motion` 加载已登记的骨骼、atlas 和纹理。
+
 竞技场商店及通用购买两组小 Sprite 各自分图集。商店右上栏共享通知、背包与更多预制，并保留已绑定的购物入口。
 
 旗帜、行动力购买选项在绑定时保留按下亮度。选项仍可切换，确认和取消按钮各自处理按压效果。旗帜选项的 PlayMode 回归复现图标亮度变为 0.7，修后两个图标为原亮度，松开点击切换选中项。叶子货币缩略图复用 Common 的 TokenLight。
@@ -25,9 +27,9 @@ ShopItem10候选仅规范7个自有矩形、Buy/Directory外根和价格局部�
 
 `Res/Prefab/ShopItem.prefab` 是通用商品卡。商品名称、插图、次数、周期和按钮采用原布局 `shop_item_short.csb` 的坐标。`Scripts/ShopItemBinder.cs` 用服务端回执刷新剩余购买次数。普通商品使用绿色共用按钮显示货币与价格，赛季目录使用蓝色共用按钮居中显示「确认目录」。目录上方标示当前收录的装备数量。十一个目录共收录 66 条装备，打开和关闭目录均不产生交易。[目录数据来源](../../../../Config/Shop/README.md)
 
-`GET /api/shop/arena` 返回征服点及商品列表。`POST /api/shop/arena/exchanges` 接受商品 ID 和本次兑换的请求 ID。扣点、限购、写入真实库存及操作记录在同一事务完成。行动力每次发放 40 点，强化石可直接用于相应装备或饰品。项目按 UTC+8 零点切换日限，每周一零点切换周限。
+`GET /api/shop/arena` 保留竞技场目录读取别名；新目录入口为 `GET /api/shop/catalog?category=arena|normal|skystones`。购买统一使用 `POST /api/shop/exchanges`，提交 `requestId/offerId/quantity/revision`，数量表示商品份数，回执以 `page` 返回余额及限购。旧购买 POST 已替换，预发行测试数据无需兼容。扣款、限购、真实库存、固定收据与操作审计同事务；项目按 UTC+8 零点切换日限，每周一零点切换周限。
 
-每个已登录玩家的导航会话持有一个 `ShopExchangeRequests`。同一商品遇到超时、断线、取消或无法识别的收据时，再次打开商店确认购买会复用当前请求 ID。收到有效收据或明确业务拒绝后，下一次主动购买才产生新 ID。凭此，服务端可以返回已经提交的兑换结果，避免重复扣点。等待中的请求由当前游戏进程和玩家会话持有。
+每个已登录玩家的导航会话持有一个 `ShopIntents`。超时、断线、取消或无法识别的收据后，跨弹窗重开保留原请求 ID、商品、份数与目录 revision，不能按新报价改写已派发意图。有效收据或明确业务拒绝后才释放；服务端校验同 ID 的完整命令指纹并恢复原收据。原 `ShopExchangeRequests` 只留给尚未配置新组合入口的隔离旧夹具，不承担新购买。
 
 原版商品位置及名称见用户提供的录像 02:13–02:16。所用商店背景、商品框、货币及商品图来自只读原素材，导入入口在 [ImportTowerShopArt.py](../../../../Tools/Arena/ImportTowerShopArt.py)。[实施及验收记录](../../../../Docs/Delivery/ArenaTowerShop.md)
 

@@ -1,5 +1,7 @@
 # 竞技场商店配表
 
+`Wallet.json` 定义页头快捷兑换，`Normal.json` 定义一般商品，`Skystones.json` 定义现金天空石目录。共享商品 ID 和每日次数按服务端配表核定。现金档展示价格和加赠，交易服务拒绝 `payment=cash`。文案从 `Labels.json` 经 `Tools/Shop/ImportCommerce.py` 更新到运行配置。
+
 ## 2026-12-05 样式与数据的最终核对
 
 三个行动力商品继续引用同一权威material=energy，显示角色用原商品大图，货币栏/钱包小图有独立映射。Labels.json是本轮通用数量和购买文案入口，ImportCommerce只更新所属稳定key并保留其它行。现金基础档与额外奖励的次数分别显示，payment=cash继续拒绝权威兑换；无支付或收据验证服务。[实际页面和事务核验](../../Docs/Delivery/CommerceSpectate.md)

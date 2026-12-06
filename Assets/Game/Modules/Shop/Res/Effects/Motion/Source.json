@@ -1,0 +1,105 @@
+{
+  "sourceRoot": "D:\\sevenepic\\原始资源\\effect",
+  "allowlist": [
+    {
+      "source": "uieff_shop_iap_crystal_deco.cfx",
+      "sourceSha256": "2673072b7735dc959e45c1049928c4eca8bc512923bc06ef04d9c6c350d63989"
+    },
+    {
+      "source": "uieff_shop_iap_crystal_deco.scsp",
+      "sourceSha256": "8d1133339e291dbc48813f4599afd491a3af925d7c51477c8aebc476f8d607bc"
+    },
+    {
+      "source": "uieff_shop_iap_crystal_deco.atlas",
+      "sourceSha256": "cb8a7eb82c78b1a5a8b01fbf59ed4c168d3154b7d6d817151a3654f6eb005533"
+    },
+    {
+      "source": "uieff_shop_iap_crystal_deco.sct",
+      "sourceSha256": "759e8feebfeb3e8aa9b0665342bc776e1c17a626bd7e30b57ddf755e3001d469"
+    }
+  ],
+  "atlasPageIdentity": "uieff_shop_iap_crystal_deco.sct",
+  "skeletonVersion": "3.8.99",
+  "animation": "animation",
+  "loop": true,
+  "texture": {
+    "width": 252,
+    "height": 364,
+    "encoding": "SCT2:40",
+    "alpha": "source-preserved"
+  },
+  "converter": {
+    "converterVersion": "astraloath-scsp/3",
+    "spineVersion": "3.8.99",
+    "bones": 29,
+    "slots": 52,
+    "renderAttachments": 51,
+    "animationCount": 1,
+    "animations": [
+      {
+        "name": "animation",
+        "duration": 9.0
+      }
+    ],
+    "binaryBytes": 36080,
+    "consumedBytes": 36080,
+    "opaqueFields": [
+      {
+        "offset": 0,
+        "size": 14,
+        "hex": "73637370317500004bfcca010000"
+      },
+      {
+        "offset": 22,
+        "size": 16,
+        "hex": "00000000000000000000000000000000"
+      },
+      {
+        "offset": 42,
+        "size": 32,
+        "hex": "1d00000000000000340000000000000001000000010000000000000001000000"
+      },
+      {
+        "offset": 82,
+        "size": 4,
+        "hex": "ffffffff"
+      },
+      {
+        "offset": 94,
+        "size": 4,
+        "hex": "ffffffff"
+      }
+    ],
+    "engineDrawOrder": {},
+    "sourceTimelineCounts": {},
+    "boneFlipTimelines": {},
+    "curveTimelines": {}
+  },
+  "premultipliedAlpha": "Original decoded RGB/alpha retained; importer alphaIsTransparency=false. Caller explicitly selects PMA.",
+  "placementEvidence": "shop_skystone_base_renew.csb n_skystone=(640,66),scale.9; n_eff_skystone=(143,598). Global anchor768.7/604.2,scale.9. CFX-to-anchor assignment is an inference pending actual visual comparison; not the full background starfield.",
+  "internalIdentityExceptions": [
+    "Original atlas page, bone, slot, attachment and animation identifiers preserved; project filenames are PascalCase."
+  ],
+  "assets": [
+    {
+      "path": "Assets/Game/Modules/Shop/Res/Effects/Motion/CashAtlas.txt",
+      "sha256": "cb8a7eb82c78b1a5a8b01fbf59ed4c168d3154b7d6d817151a3654f6eb005533",
+      "guid": "1ede0a1949c05453b122c086494c334b"
+    },
+    {
+      "path": "Assets/Game/Modules/Shop/Res/Effects/Motion/CashDeco.png",
+      "sha256": "91f06b65fbd9f52f30d5e7e184d3692fa5cd08b992b75868c6772ce83eddd915",
+      "guid": "2db118aa62ef5eb789d4b9c0e7c29cf4"
+    },
+    {
+      "path": "Assets/Game/Modules/Shop/Res/Effects/Motion/CashEffect.json",
+      "sha256": "65c125a2b2ca6806c570eafd5a1501fbfd65dd9aa2592f39ca5844d1f70adbd8",
+      "guid": "2da58c161ec1579eb17d2b126d553ea7"
+    },
+    {
+      "path": "Assets/Game/Modules/Shop/Res/Effects/Motion/CashSkeleton.json",
+      "sha256": "9b586fb7c4f50e0362165479b9ba38acfd848dca66cb76ebe65934da98557289",
+      "guid": "076deca481ea5d1292736a55fb84a93f"
+    }
+  ]
+}
