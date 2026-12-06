@@ -1,5 +1,9 @@
 # 变更与交接日志
 
+## 2026-12-07 对齐 Unity 纹理元数据空字段格式
+
+原导入模板曾去掉 Unity 自带的 YAML 空值分隔空格，重导入时又由 Unity 写回。本机 686 个纹理 `.meta` 差异中，683 个仅含这一格式变化，另外 3 个包含实际压缩或覆盖设置。按五个已核验键对项目自有纹理的 4,371 个 `.meta` 执行一次格式对齐，逐字节核对所有其他内容。三个实际修改保留在本地。[原始差异核验](../../.artifacts/MetaFormat/Receipt.json) · [格式对齐范围](../../.artifacts/MetaFormat/Alignment.json)
+
 ## 2026-12-06 修复 Windows 旧回放首次下载
 
 资源 65 的原生回放在归档未缓存时触发 IL2CPP 不支持的磁盘查询。历史下载现在复用启动层的平台磁盘空间接口，检查实际暂存的卷。真实签名下载回归先失败后通过，覆盖低空间阻止传输、可重试和缓存复用。该路径位于 AOT，本项随新 Windows 母包发布。[冷下载复现](../../.artifacts/R65h/ReplayCheck.json) · [归档回归](../../.artifacts/HistoricalReplay/NativeDiskSpace/ArchiveRegression.trx)

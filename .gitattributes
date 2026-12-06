@@ -12,6 +12,8 @@ Config/Tables/*.csv text eol=lf
 *.unity text eol=lf
 *.prefab text eol=lf
 *.meta text eol=lf
+# Unity's project metadata uses a separator space after serialized empty scalars.
+Assets/Game/**/*.meta whitespace=-blank-at-eol
 *.dll binary
 *.so binary
 *.ttf binary
