@@ -164,6 +164,8 @@ MySQL Windows监护父与服务子分别核PID、启动时间、完整参数/路
 当前 R52 归档共 163 项、2,477,335,591 字节，109 个签名资源逐项验 SHA256，ZIP 全部条目通过 CRC 校验。普通低权限桌面实际运行根目录的双击入口后，出现完整标题、登录按钮和 App 0.1.28。1440×1080 原图、五次采样及本次进程关闭回执在 `.artifacts/windows-r52/local/normal-8714efdad90d4baa892317f5253aa379/`。当时的 MySQL 在线；本轮真实启动了新 R52 后端和新资源服务，未实际停止既有 MySQL 演练离线恢复。
 ## 本机联机版本配对
 
+本机当前 Windows 开发版使用 `.artifacts/windows-r66/StartR66.cmd`。附加 `-NoClient` 会准备配套服务并写入普通 Unity Play 使用的签名配置。此版本使用 7863 API 和 5398 签名资源源。ZIP 的 `StartClient.cmd` 连接已就绪的本机配套服务，首次更新完成后退出并重开。[本机服务回执](../../.artifacts/PackageR66/LocalServices/RuntimeReceipt.json)
+
 开发试玩的启动器同时固定资源源、战斗 API 和服务端发布。客户端启动前验证签名 `ReplayIdentity`；新战斗要求 API 当前归档 ID 相等。服务端战斗配表须与实际 Windows 发行冻结源一致，启动成功或 `/health/ready` 成功只证明进程可访问。回放验收用同一隔离库先结算原发行对局，再启动新发行，保持原磁带、来源归档和结果。[R63 的版号与战斗配表错配](../../Docs/Delivery/EditorServerFix.md#版本配对复验)
 
 本机资源 65 用 `.artifacts/windows-r65/StartR65.cmd` 启动 Windows 客户端。附加 `-NoClient` 只准备配套服务和签名 Editor 配置，随后可以在 Unity 点 Play。两个入口使用 7858 游戏 API、5397 内容源及同一隔离试玩库。安装资源后退出并重新打开，下一进程激活新程序集。[本机服务回执](../../.artifacts/PackageR65/LocalServices/RuntimeReceipt.json)

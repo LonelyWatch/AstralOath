@@ -1,5 +1,13 @@
 # 当前项目状态
 
+## 2026-12-07 Windows 资源 66 开发包
+
+App 0.2.0 的 R66 Windows 母包和资源来自 `fffd440c`，母包 ID `d9bdbacde82d44c6bb5045eaf6a211dd`，签名归档 `9434a05e6afb4132989cd4daa2f9c5f6`。使用 `.artifacts/windows-r66/StartR66.cmd` 启动，配对游戏 API 7863 和只读签名资源源 5398。启用 `-NoClient` 后可在 Unity 执行 Play。原 7853 服务与账号库仍在原环境，R66 使用独立试玩库。[ZIP 和签名身份](../.artifacts/windows-r66/Delivery.json) · [配套 Host](../.artifacts/PackageR66/HostReceipt.json)
+
+普通 Windows 桌面实际首次安装资源 66 并重开，两次启动均已激活该版本。Windows 模拟战实际加载八名角色并接受权威指令。Unity 签名模式塔战实际加载三名我方和两名守方，英雄立绘与旧连击共五项定向回归通过。[Windows 首次安装和重开](../.artifacts/PackageR66/NativeSmoke.json) · [Windows 模拟战](../.artifacts/PackageR66/NativeRune58c6b83972940abb894d09e89953241/Arena.json) · [Unity 回归](../.artifacts/PackageR66/EditorR66.xml)
+
+Windows 已从空缓存下载并验签 R62 归档，真实竞技场 `00000006` 播放 25 段后与原完整快照一致，退出后重开通过。Windows 组合探针的当前塔战按钮自动命中失败，Unity 随后另走详情入口实际将该场 R66 塔战播放到原结局。[历史和当前回放结果](Delivery/EditorServerFix.md#真实历史战斗复验)
+
 ## 2026-12-06 Windows 资源 65 开发包
 
 资源 65 沿用 App 0.2.0 的 R64 Windows 母包 `54df42a58bdc453f84decb53ab8a9360`。签名归档 `e59c32f3951047208f9a5fdd4216eb39` 和配套 Host 均来自 `3a257d6c`，客户端 ZIP 和 1,010 个签名文件已核对。本机使用 `.artifacts/windows-r65/StartR65.cmd` 启动，配套服务使用 7858 游戏 API、5397 只读资源源及独立测试库。Unity Play 可以先通过同一个启动器的 `-NoClient` 参数准备配套服务和 Editor 配置。旧 7853 服务及原账号数据仍在原环境。[交付身份](../.artifacts/windows-r65/Delivery.json) · [同源 Host](../.artifacts/PackageR65/HostReceipt.json)

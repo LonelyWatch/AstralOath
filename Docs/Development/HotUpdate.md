@@ -1,5 +1,9 @@
 # 热更与强更构建
 
+## 2026-12-07 Windows 资源 66 最小母包
+
+`fffd440c` 构建 Windows x64 App 0.2.0 新母包 `d9bdbacde82d44c6bb5045eaf6a211dd`，可信源为本机 5398，游戏 API 为 7863。Unity 实际构建退出 0。R66 签名载荷逐文件校验通过，ZIP 的 CRC 和成员 SHA-256 已核对。Windows 桌面首次安装约 174 秒，暖重开约 33 秒，两个进程均报告资源 66 且退出 0。R65 和以前的母包须使用 R66 新客户端来启用此次 AOT 修复。[构建日志](../../.artifacts/PackageR66/Windows.log) · [签名回执](../../.artifacts/PackageR66/SignedReceipt.json) · [Windows 启动](../../.artifacts/PackageR66/NativeSmoke.json)
+
 ## 2026-12-06 历史回放初次下载的磁盘检查
 
 资源 65 的 Windows 实机可开战，已验签的历史内容可由回放业务读取。冷缓存下载在检查暂存目录可用空间时触发 IL2CPP `DriveInfo.GetDriveFormat` 不支持。启动层已有 Windows `GetDiskFreeSpaceExW` 和 Android 主线程 `StatFs`。新增注入将同一平台实现用于实际的归档暂存目录，保持签名校验、剩余空间保留和缓存重用。因为启动程序集和 Shared 内容安装代码属于稳定 AOT，Windows 需要新的母包。构建验证与原生冷回放分开记录。[Windows 冷缓存错误](../../.artifacts/R65h/ReplayCheck.json) · [签名下载红绿结果](../../.artifacts/HistoricalReplay/NativeDiskSpace/Green.log)

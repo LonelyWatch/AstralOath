@@ -18,6 +18,10 @@ R63 重新连接实际与其签名内容配对的隔离服务 `7856` 后，正�
 
 在 Unity 通过战斗记录打开 R62 签名归档 `9bf5c8f3…` 的真实塔战 `00000001`。修前先遇到旧 HUD 缺少新版倒计时字体，再遇到同一技能素材被分别嵌入不同资源包后引用身份不同。修后实际播放 5 段事件，末尾游标 41，与原记录的我方胜利一致。旧连击贴图按原坐标渲染，退出后释放历史资源，当前活动版本指针仍为 64。Unity 定向用例 1/1。Windows 与已装母包的升级验证独立执行。[缺字体复现](../../.artifacts/BattleCompat/EditorHistoryAssetRed.xml) · [技能依赖复现](../../.artifacts/BattleCompat/EditorHistoryRosterRed.xml) · [Unity 历史战斗结果](../../.artifacts/HeroPortraitFix/EditorHistory.xml)
 
+R65 Windows 从空缓存下载旧档时触发了 IL2CPP 不支持的磁盘查询。R66 新母包复用启动签名更新使用的平台磁盘接口。实际 Windows 冷缓存通过 5398 下载原 R62 archive `9bf5c8f3…`，与原签名清单和签名的 SHA-256 相符。竞技场 `00000006` 播放全部 25 段，最终完整战斗快照与服务端记录一致，返回后可重开旧战斗。只读中继记录 16 次读取、0 次写入。组合探针之后没能用模拟指针命中当前塔战 `00000012` 的结果按钮，第二段退出 1，网络中没有对第 12 条详情的请求。历史对局结果已单独核对。[R65 冷下载失败](../../.artifacts/R65h/ReplayCheck.json) · [R66 旧对局播放和组合探针结果](../../.artifacts/R66h/ReplayCheck.json) · [网络记录](../../.artifacts/R66h/Network.json)
+
+另在实际 Unity R66 以普通战斗记录入口点击第 `00000012` 条塔战结果，再点击详情弹板内的回放。当前签名资源按生产路径加载五名角色，播放全部五段磁带，末尾游标 54，原记录为我方胜利，完整快照相同。该定向验证 1/1。Windows 组合探针的第二段结果保留在原日志中。[Unity 当前塔战回放](../../.artifacts/BattleCompat/CurrentTower66/Results.xml)
+
 ## 原因与改动
 
 `Assets/Game/Editor/EditorPlayStartup.cs`的LocalEndpoint原固定7852，PrepareForPlay还会覆盖用户显式地址。当前7852拒连；7853的live、ready、版本接口实际200，最低应用版本0.2.0与当前工程相符。GameHome保存的7728仅是环境地址缺省时的旧场景字段，普通Play由适配器覆盖，本轮不改场景或Player。

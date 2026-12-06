@@ -1,8 +1,14 @@
 # 变更与交接日志
 
+## 2026-12-07 交付 Windows 资源 66
+
+按 `fffd440c` 构建包含平台磁盘查询修复的 Windows 最小母包，核对 80 份裁剪 AOT 程序集、1,010 份签名载荷及 ZIP 成员。普通 Windows 冷装和重开、Windows 八人模拟战指令以及 Unity 配套塔战通过。R66 继续保留同源旧档案和当前配套服务。[签名包及 ZIP](../../.artifacts/windows-r66/Delivery.json) · [Windows 与 Unity 开战](../ProjectStatus.md#2026-12-07-windows-资源-66-开发包)
+
 ## 2026-12-07 保留导入脚本生成的 Unity 空字段分隔符
 
 竞技场徽章、战斗头像、状态图标和护盾导入使用同一精确格式规则，覆盖 `TextureImporter` 的五个空字段。暂存校验同步检查该写法。生成回归 4 项通过，实际核对 640 张战斗头像、65 项状态资源、盾牌依赖和 3 个竞技场队标。竞技场全量检查在前后同一个旧头像的压缩配置处报错。[生成回归](../../.artifacts/MetaFormat/WritersGreen.log) · [竞技场基线](../../.artifacts/MetaFormat/ArenaBaselineCheck.log)
+
+Unity 2022.3.62f3 实际重写 `C1054Su` 和 `AlkiGlasses001` 两张样本的导入元数据，五个空字段与仓库字节相同，再次序列化后字节稳定。已扫描 5,964 个项目自有 `TextureImporter`，五个字段的旧格式已清零。[Unity 样本](../../.artifacts/MetaFormat/NativeRoot/Proof/Results.txt)
 
 ## 2026-12-07 对齐 Unity 纹理元数据空字段格式
 
