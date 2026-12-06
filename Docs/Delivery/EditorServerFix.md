@@ -2,6 +2,12 @@
 
 2026-12-06，源码基线f1ccc2ee；本轮只改Editor地址选择和回归，未重新打包、部署或改原数据库。用户要求取消跨会话协作后，本轮未与另一聊天通信。
 
+## Unity 竞技场塔开战被拒
+
+2026-12-06 核对到主工程 Editor 的实际连接为 `127.0.0.1:7853`，监听进程和启动时间与 R62 服务回执相符。Editor 日志显示 `release=builtin`。此模式从本地工程加载资源，挑战请求缺少签名演出归档 `X-Astral-Presentation`。关卡和队伍查询可以正常打开，挑战接口则会在创建战斗和扣除旗帜前返回 `409 battle_presentation_changed`。编队页将异常显示为「请求未完成，请重试」。截图底部的 `Cards` 提示来自 Sprite Atlas 绑定，属于独立的显示告警。
+
+现行隔离 MySQL 回归通过 1/1，覆盖缺归档身份时返回 409 且旗帜不变，身份匹配时成功创建战斗。R63 本机入口也连接 7853，其签名归档与该 R62 服务的归档身份不同。本机 R63 的冷启动和重开验证覆盖资源下载安装与程序集激活。联机开战依赖配套服务和签名演出归档，Editor 内置资源模式需要独立的开发验证链路。[本机连接与身份证据](../../.artifacts/EditorTowerCheck/Trace.json) · [隔离回归](../../.artifacts/EditorTowerCheck/ServerResults/ServerDatabase.trx)
+
 ## 原因与改动
 
 `Assets/Game/Editor/EditorPlayStartup.cs`的LocalEndpoint原固定7852，PrepareForPlay还会覆盖用户显式地址。当前7852拒连；7853的live、ready、版本接口实际200，最低应用版本0.2.0与当前工程相符。GameHome保存的7728仅是环境地址缺省时的旧场景字段，普通Play由适配器覆盖，本轮不改场景或Player。
