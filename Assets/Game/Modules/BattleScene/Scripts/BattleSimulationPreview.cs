@@ -46,7 +46,6 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, Sprite> sprites;
         private readonly Sprite targetBadgeArt;
         private readonly Sprite railTargetBadgeArt;
-        private readonly Sprite[] targetDigits = new Sprite[BattleSlot.PositionsPerSide];
         private BattleSkillPresentation skillPresentation;
         private readonly List<(BattleSkillPresentation Stage, float Duration)> recoveryStages = new List<(BattleSkillPresentation, float)>();
         private readonly BattleVoice voice;
@@ -110,8 +109,6 @@ namespace AstralOath.Client.BattleScene
             sprites = icons.ToDictionary(sprite => SourceAssetKey.Of(sprite), StringComparer.Ordinal);
             sprites.TryGetValue("game_hud_target1", out targetBadgeArt);
             sprites.TryGetValue("game_hud_target2", out railTargetBadgeArt);
-            for (int index = 0; index < targetDigits.Length; ++index)
-                sprites.TryGetValue($"itxt_num{index + 1}_b", out targetDigits[index]);
             if (match == null && online == null) throw new ArgumentNullException(nameof(match));
             this.match = match;
             this.online = online;
@@ -644,10 +641,10 @@ namespace AstralOath.Client.BattleScene
                 bool eligible = skill != null && IsTargetCandidate(skill.id, unit.InstanceId);
                 Sprite art = eligible ? targetBadgeArt : null;
                 int rank = eligible ? turnHud.GetTargetRank(unit.InstanceId) : 0;
-                Sprite digit = rank >= 1 && rank <= targetDigits.Length ? targetDigits[rank - 1] : null;
+                if (rank > BattleSlot.PositionsPerSide) rank = 0;
                 bool dimmed = skill != null && unit.IsAlive && !eligible && unit.InstanceId != snapshot.CurrentActorId;
-                views[unit.InstanceId].UpdateTargetSelection(art, digit, dimmed);
-                turnHud.ShowTargetNumber(unit.InstanceId, railTargetBadgeArt, digit);
+                views[unit.InstanceId].UpdateTargetSelection(art, rank, dimmed);
+                turnHud.ShowTargetNumber(unit.InstanceId, railTargetBadgeArt, rank);
             }
         }
 
@@ -1633,7 +1630,7 @@ namespace AstralOath.Client.BattleScene
                 // Preserve the digit offset from the original 40×39 hud_order badge artwork.
                 var digitOffset = new Vector2(-2f, 4f) * Mathf.Min(targetBadgeSize.x / 40f, targetBadgeSize.y / 39f);
                 targetBadge = new BattleTargetBadge((RectTransform)marker.transform, targetBadgeOffset,
-                    targetBadgeSize, targetClick, digitOffset);
+                    targetBadgeSize, profile.LevelFont, targetClick, digitOffset);
                 var wordFont = profile && profile.EffectWordFont ? profile.EffectWordFont : fontSource.font;
                 effectWords = new BattleEffectWords((RectTransform)marker.transform, wordFont,
                     profile ? profile.EffectWordOutline : null);
@@ -1710,9 +1707,9 @@ namespace AstralOath.Client.BattleScene
                 try { if (profile) death.ConfigureTimings(profile.DeathDarkenSeconds, profile.DeathHoldSeconds, profile.DeathFadeSeconds); }
                 catch { death.Dispose(); death = null; throw; }
             }
-            public void UpdateTargetSelection(Sprite art, Sprite number, bool dimmed)
+            public void UpdateTargetSelection(Sprite art, int rank, bool dimmed)
             {
-                targetBadge.Show(art, number);
+                targetBadge.Show(art, rank);
                 var parent = targetBadge.IsShown && deathStarted ? marker.transform.parent : marker.transform;
                 if (targetBadge.Root.parent != parent)
                 {
@@ -1751,7 +1748,7 @@ namespace AstralOath.Client.BattleScene
             public void BeginDeath()
             {
                 if (deathStarted) return;
-                UpdateTargetSelection(null, null, false);
+                UpdateTargetSelection(null, 0, false);
                 defeatStatusAnchor = StatusAnchor();
                 defeatTargetBounds = Actor.Bounds;
                 defeatTargetBounds.Expand(new Vector3(0.25f, 0.25f, 0.5f));
@@ -1977,7 +1974,7 @@ namespace AstralOath.Client.BattleScene
                 sleepSymbols.Dispose(); frostbite.Dispose();
                 statusIcons.Dispose();
                 effectWords.Dispose();
-                UpdateTargetSelection(null, null, false);
+                UpdateTargetSelection(null, 0, false);
                 targetBadge.RemoveClick();
                 levelBadge.Dispose();
                 if (slot) slot.gameObject.SetActive(true);

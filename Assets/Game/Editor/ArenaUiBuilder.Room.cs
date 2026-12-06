@@ -151,7 +151,7 @@ namespace AstralOath.Editor
             var leave = Button(Area(left, "Leave room", .024f, .012f, .077f, .065f), Art("_box_r_op80"), new Color32(184, 184, 184, 255));
             leave.FeedbackSound = GameUiFeedback.Sound.Back;
             PressSmallBlack(leave);
-            Picture((RectTransform)leave.transform, "Leave icon", Art("cm_hud_top_btn_esc"), 0, -.17f, 1, 1.34f, true);
+            Picture((RectTransform)leave.transform, "Leave icon", Load<Sprite>(Common + "Textures/Hud/CmHudTopBtnEsc.png"), 0, -.17f, 1, 1.34f, true);
             var roomHeading = Area(left, "Room heading", .12f, .007f, .80f, .074f);
             InlineHeading(roomHeading, 7f);
             var name = Text(roomHeading, "Room title", null, 40, 0, 0, 1, 1);
@@ -163,7 +163,7 @@ namespace AstralOath.Editor
             lockSize.preferredHeight = 47;
             roomLock.gameObject.SetActive(false);
             NativeRule(left, "Top rule", .024f, .079f, .954f, .023f, Gold, "_bar_2");
-            Picture(left, "Rule board", Art("_grow"), .330f, .128f, .35f, .190f).color
+            Picture(left, "Rule board", Load<Sprite>(Common + "Textures/Hud/Grow.png"), .330f, .128f, .35f, .190f).color
                 = new Color32(255, 255, 255, 107);
             Picture(left, "Battle rule icon", Art("icon_menu_battle"), .446f, .184f, .034f, .035f, true).color = Gold;
             Text(left, "Battle rule caption", "arena.rules", 27, .481f, .183f, .21f, .043f, Gold);
@@ -173,7 +173,7 @@ namespace AstralOath.Editor
             var guest = ArenaAvatar(left, "Guest avatar", .651f, .251f, .155f, .197f);
             Picture(host.transform as RectTransform, "Host rank", Art("icon_pvp_sa_league_place"), .943f, .326f, .52f, .49f, true);
             Picture(guest.transform as RectTransform, "Guest rank", Art("icon_pvp_sa_league_place"), .943f, .326f, .52f, .49f, true);
-            var vacant = Picture(left, "Vacant guest slot", Art("game_hud_target_c2"), .621f, .431f, .242f, .136f);
+            var vacant = Picture(left, "Vacant guest slot", Load<Sprite>(Common + "Textures/Hud/GameHudTargetC2.png"), .621f, .431f, .242f, .136f);
             var emptyInfo = Area(left, "Vacant details", .552f, .254f, .38f, .115f);
             Picture(emptyInfo, "Info", Art("cm_icon_etcinfor"), .42f, .02f, .16f, .37f, true).color = Mist * .68f;
             Text(emptyInfo, "Empty label", "arena.no_player", 28, 0, .42f, 1, .47f, Mist, TextAlignmentOptions.Center);
@@ -187,7 +187,7 @@ namespace AstralOath.Editor
             var guestReady = Text(left, "Guest ready", "arena.draft.room_ready_status", 22, .651f, .55f, .155f, .042f,
                 Green, TextAlignmentOptions.Center);
             guestReady.gameObject.SetActive(false);
-            Picture(left, "Member list shade", Art("_grow"), -.246f, .523f, 1.481f, .612f).color
+            Picture(left, "Member list shade", Load<Sprite>(Common + "Textures/Hud/Grow.png"), -.246f, .523f, 1.481f, .612f).color
                 = new Color32(255, 255, 255, 232);
             NativeRule(left, "Members divider", .024f, .628f, .954f, .026f, Gold);
             var members = Scroll(left, "Member list", .024f, .655f, .946f, .310f, horizontal: true);

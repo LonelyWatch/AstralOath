@@ -23,7 +23,7 @@ ARENA = ["img/base_pvp", "img/pvp_slot_select", "img/_box_r_w2", "img/cm_icon_et
          "item/token_pvpkey", "img/icon_menu_name_set", "img/hero_dedi_p_1", "img/hero_config_btn_detail",
          "img/hero_config_btn_add2", "img/hero_config_btn_remove", "img/_tap_select_blue3",
          "img/icon_menu_store", "img/battle_pvp_hud_bar_bg", "img/game_hud_bar_none",
-         "img/_btn_white", "img/icon_filter_knight", "img/cm_icon_etcbp"] + [
+         "img/_btn_white", "img/icon_filter_knight"] + [
              "img/game_hud_bar_" + element for element in ("fire","ice","wind","dark","light")] + [
              "emblem/icon_pvp_sa_league_" + rank for rank in
              ("bronze", "silver", "gold", "master", "challenger", "champion", "emperor", "legend")]
@@ -46,7 +46,7 @@ def import_formation_feedback(root, check):
     payloads = collect(root, cues)
     particle = "Particles/pati_01.png"
     shared = "../DraftFeedback/" + particle
-    if (__name_paths.read_path(output / shared)).read_bytes() != payloads.pop(particle):
+    if (__name_paths.read_path(output.parent / "DraftFeedback" / particle)).read_bytes() != payloads.pop(particle):
         raise ValueError(f"Shared particle texture differs from the source: {shared}")
     manifest = json.loads(payloads["source.json"])
     for entry in manifest["files"]:
@@ -69,9 +69,13 @@ def main():
     options = args.parse_args()
     root = options.source.resolve(strict=True)
     import_formation_feedback(root, options.check)
+    power_icon = MODULES.parent / "Common/Res/Textures/Hud/CmIconEtcbp.png"
+    write(power_icon, read_source(root, "img/cm_icon_etcbp.png"), True)
+    UNCOMPRESSED_UI.add(power_icon.stem)
+    metadata(power_icon, True, texture_importer(power_icon, True))
     BORDERS.update({"_box_r_w2": (14, 14, 14, 14), "pvp_slot_select": (77, 8, 77, 8), "_btn_white": (10, 10, 10, 10)})
     roster=["hero_bg_normal","hero_bg_selected","hero_bg_mask","cm_icon_check_b","cm_icon_st_banned","cm_icon_star_j",
-            "cm_icon_star","hero_lv_max"]+["hero_lv_"+str(i) for i in range(10)]
+            "cm_icon_star"]
     for name in roster:
         path=MODULES.parent/"Common/Res/Textures/HeroRoster"/(name+".png")
         UNCOMPRESSED_UI.add(name)

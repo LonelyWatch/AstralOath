@@ -614,9 +614,12 @@ namespace AstralOath.Editor
             });
             bool foundation = profile == CharacterLabBuildProfile.Foundation;
             var characterDependencies = foundation ? CreateBattleCharacterDependencies() : null;
+            var atlasDependencies = foundation ? CreateUiAtlasDependencies() : null;
             package.Groups.Add(collector);
             if (characterDependencies != null)
                 package.Groups.Add(characterDependencies);
+            if (atlasDependencies != null)
+                package.Groups.Add(atlasDependencies);
             try
             {
                 // Keep Unity's incremental output under the same project between releases.
@@ -657,8 +660,12 @@ namespace AstralOath.Editor
                 package.Groups.Remove(collector);
                 if (characterDependencies != null)
                     package.Groups.Remove(characterDependencies);
+                if (atlasDependencies != null)
+                    package.Groups.Remove(atlasDependencies);
             }
         }
+
+        private static AssetBundleCollectorGroup CreateUiAtlasDependencies() => UiAtlasPackRule.CreateGroup();
 
         private static AssetBundleCollectorGroup CreateBattleCharacterDependencies()
         {

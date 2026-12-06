@@ -3,7 +3,7 @@
   "source": "img/_box_equip_0.png",
   "sourceSha256": "ff9522fc341bd43fb08960cead5c15b32bc93d7857ab2187449e9a806de7239f",
   "outputSha256": "ff9522fc341bd43fb08960cead5c15b32bc93d7857ab2187449e9a806de7239f",
-  "output": "Assets/Game/Modules/Mail/Res/Textures/MailItemTooltipFrame.png",
+  "output": "Assets/Game/Common/Res/Textures/Popup/MailItemTooltipFrame.png",
   "layout": "wnd/item_tooltip_simple.csb",
   "layoutSha256": "f1068baf2a55a2b17a9df56e37e70991c54271d0679f8715925263812b9467ed",
   "sourceNode": "Layer/frame",

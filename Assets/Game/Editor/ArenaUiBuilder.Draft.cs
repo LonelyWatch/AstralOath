@@ -607,7 +607,7 @@ namespace AstralOath.Editor
                 Page = Load<Texture2D>(feedback + rig + ".png"),
                 Particles = particle == null ? null : Load<TextAsset>(feedback + "Particles/" + particle + ".particle.json")
             };
-            catalog.ScoreDigits = Enumerable.Range(0, 10).Select(digit => DraftSprite("Digits/score_" + digit)).ToArray();
+            catalog.ScoreDigits = Array.Empty<Sprite>();
             catalog.Heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
             {
                 string directory = chars + hero.id + "/";
@@ -631,6 +631,7 @@ namespace AstralOath.Editor
                 };
             }).ToArray();
             PopulateDraftFilterData(catalog);
+            UiDigitFonts.BindDraftScore(catalog, UiDigitFonts.Score());
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
         }

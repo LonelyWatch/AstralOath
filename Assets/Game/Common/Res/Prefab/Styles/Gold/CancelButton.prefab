@@ -95,7 +95,7 @@ PrefabInstance:
     - target: {fileID: 2287208563701039150, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 71e8a869dea458afae381a9e8860a72a, type: 3}
+      objectReference: {fileID: 21300000, guid: 71e8a869dea458afae381a9e8860a72a, type: 2}
     - target: {fileID: 3920147381063967586, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: entries.Array.data[0].key
       value: button
@@ -123,7 +123,7 @@ PrefabInstance:
     - target: {fileID: 7130270675199055979, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_SpriteState.m_PressedSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 179c92f193fc552a8e63738a20e68871, type: 3}
+      objectReference: {fileID: 21300000, guid: 179c92f193fc552a8e63738a20e68871, type: 2}
     - target: {fileID: 8949492793430205776, guid: a8855626cc6bd78459301f428f3768fb, type: 3}
       propertyPath: m_AnchorMax.x
       value: 1

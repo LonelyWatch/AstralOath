@@ -10,7 +10,7 @@
   },
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/TokenGold.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenGold.png",
       "source": "item/token_gold.png",
       "sourceSha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
       "outputSha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
@@ -82,55 +82,55 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/UpgradeBg.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/UpgradeBg.png",
       "region": "upgrade_bg",
       "source": "effect/itemupgrade_mainbg",
       "outputSha256": "c6750e9e51bf35f0d405520fe3fd17d20eaa7ee8529797570c2f1bbd20298aee"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/PantaBg.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/PantaBg.png",
       "region": "panta_bg",
       "source": "effect/itemupgrade_mainbg",
       "outputSha256": "0d1ff741e51b428caca0f09eef94f58dde336739c26e8abf4d3ae7df0de754bb"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Star01.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/Star01.png",
       "region": "star_01",
       "source": "effect/itemupgrade_mainbg",
       "outputSha256": "e349123e3a0e36788c7083fa9598151091f611c74a2bb38da7c82fe607ba5600"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Star02.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/Star02.png",
       "region": "star_02",
       "source": "effect/itemupgrade_mainbg",
       "outputSha256": "ac115fcc6a1c88f4f8d7b1f796b1ecd8175909c9d977cfba88616717a38f691e"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Star03.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/Star03.png",
       "region": "star_03",
       "source": "effect/itemupgrade_mainbg",
       "outputSha256": "23b25888216b97800503c05c9c58007f70dd03b2e9ed9cd8d1c86b4544509f97"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Stone.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/Stone.png",
       "region": "stone",
       "source": "effect/itemupgrade_main",
       "outputSha256": "7c0878acb0c914037e0b69d58a30cb798cffde9493b9797afc6594115b42a62f"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/StoneB.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/StoneB.png",
       "region": "stone_b",
       "source": "effect/itemupgrade_main",
       "outputSha256": "4efc533a18840f0657ca2045a8576c05b79677cdb5a335e214b98d3064a2270a"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/PantaIn.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/PantaIn.png",
       "region": "panta_in",
       "source": "effect/itemupgrade_main",
       "outputSha256": "7fb2b4d75665b85680360836c7522fb4e31b37ae0f55ab88d3e9e5342271888d"
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/StoneGlow.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/StoneGlow.png",
       "region": "stone_glow",
       "source": "effect/itemupgrade_main",
       "outputSha256": "c587add8bf8cbcc36241e676595ddace3d20cc13adb77955325a32d0f8487b4d"

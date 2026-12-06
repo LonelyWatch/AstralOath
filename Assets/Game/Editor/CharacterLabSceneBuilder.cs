@@ -31,7 +31,7 @@ namespace AstralOath.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
             AssetDatabase.Refresh();
             EnsureBlurMaterial();
-            var font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset");
+            var font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/FoundationFont.asset");
             if(!font) throw new InvalidOperationException("Foundation font must be imported first.");
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             var cameraObject=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Character Preview Camera"),typeof(Camera),typeof(AudioListener));

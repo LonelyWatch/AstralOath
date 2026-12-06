@@ -12,7 +12,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class CharacterLabFontTests
     {
-        private const string FontPath = "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset";
+        private const string FontPath = "Assets/Game/Common/Res/Fonts/FoundationFont.asset";
 
         [Test]
         public void SavedCharacterLabPrefabKeepsTheChineseFontAndItsMatchingMaterial()

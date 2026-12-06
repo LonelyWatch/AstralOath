@@ -27,7 +27,7 @@ namespace AstralOath.Editor
     {
         private const string Module = "Assets/Game/Modules/FoundationDemo";
         internal const string PrefabPath = Module + "/Res/Prefab/FoundationWindow.prefab";
-        private const string FontPath = Module + "/Res/Fonts/FoundationFont.asset";
+        private const string FontPath = "Assets/Game/Common/Res/Fonts/FoundationFont.asset";
         internal const string ScenePath = Module + "/Scenes/FoundationDemo.unity";
 
         [MenuItem("AstralOath/Foundation/Import TMP Essentials")]

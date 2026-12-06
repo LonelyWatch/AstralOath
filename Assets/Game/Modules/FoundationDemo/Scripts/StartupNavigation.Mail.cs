@@ -115,7 +115,7 @@ namespace AstralOath.Client.FoundationDemo
             }
         }
 
-        private async Task ShowPageWithMail(Func<BindingScope, Task> open)
+        private async Task ShowPageWithMail(Func<BindingScope, Task> open, bool waitForReadyFrame = false)
         {
             await windows.ShowPageAsync(async scope =>
             {
@@ -129,6 +129,14 @@ namespace AstralOath.Client.FoundationDemo
                 BindMailEntries(parent.gameObject, scope, bound);
                 BindChatEntries(parent.gameObject, scope, chatBound);
                 BindAccountHeaders(scope);
+                if (!waitForReadyFrame) return;
+                Canvas.ForceUpdateCanvases();
+                int readyFrame = Time.frameCount;
+                do
+                {
+                    await Task.Yield();
+                    scope.Token.ThrowIfCancellationRequested();
+                } while (Time.frameCount == readyFrame);
             });
         }
 

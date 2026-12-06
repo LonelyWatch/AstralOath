@@ -19,6 +19,8 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
 RAW=Path('D:/sevenepic/原始资源')
 OUT=ROOT/'Assets/Game/Modules/ChannelChat/Res'
+COMMON=ROOT/'Assets/Game/Common/Res/Textures'
+SHARED_ART={'Divider':'Popup/TooltipDivider.png','PortraitFrame':'HeroRoster/PortraitFrame.png','PortraitBackground':'HeroRoster/PortraitBackground.png'}
 ENTRIES={
  'DrawerFrame':('img/_box_big_gold_90.png',(54,54,52,48)),
  'BlackGoldFrame':('img/_box_black_gold.png',(44,44,24,24)),
@@ -82,9 +84,17 @@ def main():
  template=(__name_paths.read_path(ROOT/'Assets/Game/Modules/Mail/Res/Textures/_box_popup.png.meta')).read_text(encoding='utf-8')
  entries=[]
  for alias,(rel,cap) in ENTRIES.items():
-  src=RAW/rel;original=__name_paths.read_path(src).read_bytes();data=dark_coverage_variant(src) if alias=='DrawerFrame' else original;dest=OUT/'Textures'/(alias+'.png');__name_paths.write_path(dest).write_bytes(data);w,h=Image.open(__name_paths.read_path(src)).size
-  border=(cap[0],h-cap[1]-cap[3],w-cap[0]-cap[2],cap[1]) if cap else (0,0,0,0);meta(dest,template,border)
+  src=RAW/rel;original=__name_paths.read_path(src).read_bytes();data=dark_coverage_variant(src) if alias=='DrawerFrame' else original;w,h=Image.open(__name_paths.read_path(src)).size
+  dest=COMMON/SHARED_ART[alias] if alias in SHARED_ART else OUT/'Textures'/(alias+'.png')
+  border=(cap[0],h-cap[1]-cap[3],w-cap[0]-cap[2],cap[1]) if cap else (0,0,0,0)
+  if alias in SHARED_ART:
+   importer=__name_paths.read_path(dest.with_suffix('.png.meta')).read_text(encoding='utf-8')
+   if __name_paths.read_path(dest).read_bytes()!=data or '  spriteBorder: {x: %s, y: %s, z: %s, w: %s}'%border not in importer:
+    raise ValueError(f'Shared Chat artwork or slice changed: {dest}')
+  else:
+   __name_paths.write_path(dest).write_bytes(data);meta(dest,template,border)
   entry=dict(alias=alias,source=rel,sourceSha256=sha(original),outputSha256=sha(data),size=[w,h],sourceCapXywh=cap,unityBorderLbrt=border)
+  if alias in SHARED_ART:entry['output']=dest.relative_to(ROOT).as_posix()
   if alias=='DrawerFrame':entry.update(nodeOpacity=255,conversion='Neutral dark pixel alpha uses (1-linear(1-a+a*g))/(1-linear(g)); original RGB and colored gold pixels retained. No neutral backdrop pixels erased.')
   entries.append(entry)
  # Reference39.0/39.5 keeps a translucent full backdrop, not a color-keyed gold rim.

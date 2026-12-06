@@ -6,6 +6,7 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,16 +19,16 @@ namespace AstralOath.Client.Tests
         private static BattleStatusKind Kind(string value) => (BattleStatusKind)Enum.Parse(typeof(BattleStatusKind), value);
         private static Type ArtType => Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);
 
-        private static (object Art, Sprite[] Glyphs, Sprite[] Digits) RealArt()
+        private static (object Art, Sprite[] Glyphs, TMP_FontAsset Font) RealArt()
         {
             var manifest = AssetDatabase.LoadAssetAtPath<TextAsset>(Folder + "/Source.json");
             Assert.That(manifest, Is.Not.Null);
             var glyphs = AssetDatabase.FindAssets("t:Sprite", new[] { Folder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
-            var digits = Enumerable.Range(0, 10).Select(n => glyphs.Single(s => SourceAssetKey.Of(s) == "itxt_num" + n)).ToArray();
-            object art = Activator.CreateInstance(ArtType, manifest, glyphs, digits);
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Modules/BattleScene/Res/Fonts/BattleStatusDigits.asset");
+            object art = Activator.CreateInstance(ArtType, manifest, glyphs, font);
             ArtType.GetMethod("Validate").Invoke(art, null);
-            return (art, glyphs, digits);
+            return (art, glyphs, font);
         }
 
         [Test]
@@ -97,9 +98,9 @@ namespace AstralOath.Client.Tests
                 var native = fixture.Glyphs.Single(s => SourceAssetKey.Of(s) == "stic_bless");
                 var icon = frame.GetComponentsInChildren<Image>(true).Single(i => i.sprite == native);
                 Assert.That(icon.isActiveAndEnabled, Is.True);
-                var digits = icon.GetComponentsInChildren<Image>(true).Where(i => i != icon && i.isActiveAndEnabled)
-                    .Select(i => i.sprite).ToArray();
-                Assert.That(digits, Is.EqualTo(new[] { fixture.Digits[2] }));
+                var digits = icon.GetComponentsInChildren<GameText>(true).Single(text => text.isActiveAndEnabled);
+                Assert.That(digits.text, Is.EqualTo("2"));
+                Assert.That(digits.font, Is.SameAs(fixture.Font));
                 Assert.That(revive.RemainingTurns, Is.EqualTo(2));
                 Assert.That(revive.Strength, Is.EqualTo(3000));
                 Assert.That(focus.RemainingTurns, Is.EqualTo(1));

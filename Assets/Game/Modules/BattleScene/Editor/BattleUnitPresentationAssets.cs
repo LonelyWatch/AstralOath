@@ -75,8 +75,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 throw new InvalidOperationException("Missing native battle effect word font or localization.");
             profile.StatusGlyphs = Directory.GetFiles(status, "stic_*.png").OrderBy(path => path, StringComparer.Ordinal)
                 .Select(path => AssetDatabase.LoadAssetAtPath<Sprite>(path.Replace('\\', '/'))).ToArray();
-            profile.StatusDigits = Enumerable.Range(0, 10)
-                .Select(digit => AssetDatabase.LoadAssetAtPath<Sprite>(status + "itxt_num" + digit + ".png")).ToArray();
+            global::AstralOath.Editor.UiDigitFonts.BindBattleDigits(profile);
             profile.LevelFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
                 "Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset");
             profile.ShieldAura = LoadAura(shield, "stse_protect", out profile.ShieldAuraEffect);
@@ -89,7 +88,7 @@ namespace AstralOath.Client.BattleScene.Editor
             profile.FrostbiteApplication = LoadAura(Root + "Res/Effects/Frostbite/freezing", "freezing",
                 out profile.FrostbiteApplicationEffect, "deb_freezing");
             if (!profile.Shield || !profile.StatusManifest || profile.StatusGlyphs.Any(sprite => !sprite) ||
-                profile.StatusDigits.Any(sprite => !sprite) || !profile.LevelFont)
+                !profile.LevelFont)
                 throw new InvalidOperationException("Run ImportStatusHud.py before updating the unit profile.");
             profile.ValidateStatusArt();
         }

@@ -15,7 +15,9 @@ namespace AstralOath.Editor
     public static partial class ArenaUiBuilder
     {
         private const string InventoryButtonStyles = Common + "Prefab/Styles/";
-        private static Sprite InventoryButtonArt(string name) => Load<Sprite>(Common + "Textures/InventoryButtons/" + name + ".png");
+        private static Sprite InventoryButtonArt(string name) => Load<Sprite>(Common + (name == "token_gold"
+            ? "Textures/ItemIcon/TokenGold.png"
+            : "Textures/InventoryButtons/" + name + ".png"));
         private static string InventoryButtonPath(string style) => InventoryButtonStyles + style + "/" +
             (style == "Gold" ? "CancelButton" : "ConfirmButton") + ".prefab";
 

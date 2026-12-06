@@ -15,7 +15,9 @@ namespace AstralOath.Editor
     {
         public const string PlayerProfilePath="Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab";
         private const string ProfileRes="Assets/Game/Modules/PlayerProfile/Res/";
-        private static Sprite ProfileArt(string name)=>Load<Sprite>(ProfileRes+"Textures/"+name+".png");
+        private static Sprite ProfileArt(string name) => Load<Sprite>(name is "PortraitFrame" or "PortraitBackground"
+            ? Common + "Textures/HeroRoster/" + name + ".png"
+            : ProfileRes + "Textures/" + name + ".png");
         [MenuItem("Tools/游戏主页/生成玩家资料")]
         public static void BuildPlayerProfileAssets()
         {

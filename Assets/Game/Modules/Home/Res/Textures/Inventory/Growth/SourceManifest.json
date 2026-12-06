@@ -27,7 +27,7 @@
     },
     {
       "source": "img/vignetting.png",
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Vignetting.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Vignetting.png",
       "sha256": "bc40069ac43f31ac59f9e1ca5d8a0288af27f3d39265afd7251eaf2accf72b87",
       "sourceCapInsetsXYWH": [
         16,
@@ -43,12 +43,12 @@
     },
     {
       "source": "img/_grow_white.png",
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/GrowWhite.png",
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/GrowWhite.png",
       "sha256": "b63dd6ce5325599d3a9bc68201a8718cd0eb24d470f428f9764d8909e257f770"
     },
     {
       "source": "img/_grow.png",
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Grow.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/Grow.png",
       "sha256": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c"
     },
     {

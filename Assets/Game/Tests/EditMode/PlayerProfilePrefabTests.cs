@@ -29,7 +29,7 @@ namespace AstralOath.Client.Tests
             Assert.That(((RectTransform)avatar.transform).sizeDelta, Is.EqualTo(Vector2.one * 180f));
             var frame = avatar.GetComponent<BindingMap>().Require<Image>("frame");
             Assert.That(AssetDatabase.GetAssetPath(frame.sprite),
-                Is.EqualTo("Assets/Game/Modules/PlayerProfile/Res/Textures/PortraitFrame.png"));
+                Is.EqualTo("Assets/Game/Common/Res/Textures/HeroRoster/PortraitFrame.png"));
         }
 
         [Test] public void ProfileRankUsesTheHomePrefixSpriteAndSharedBitmapDigits()
@@ -41,7 +41,7 @@ namespace AstralOath.Client.Tests
             Assert.That(rank.fontSharedMaterial, Is.SameAs(rank.font.material));
             Assert.That(rank.fontSize, Is.EqualTo(33.75f));
             var prefix = map.Require<Image>("rankPrefix");
-            Assert.That(AssetDatabase.GetAssetPath(prefix.sprite), Is.EqualTo("Assets/Game/Modules/Home/Res/Textures/HeroRank.png"));
+            Assert.That(AssetDatabase.GetAssetPath(prefix.sprite), Is.EqualTo("Assets/Game/Modules/Home/Res/Textures/Header/HeroRank.png"));
             Assert.That(prefix.rectTransform.sizeDelta, Is.EqualTo(new Vector2(94.5f, 33.75f)));
             Assert.That(map.Require<GameText>("rankUnknown").text, Is.EqualTo("—"));
         }

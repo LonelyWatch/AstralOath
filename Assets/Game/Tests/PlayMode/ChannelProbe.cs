@@ -29,7 +29,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class ChannelProbe
     {
-        const string Asset="Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab",Portrait="Assets/Game/Modules/Arena/Res/Textures/C1001AvatarRoom.png";
+        const string Asset="Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab",Portrait="Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png";
         const BindingFlags Statics=BindingFlags.NonPublic|BindingFlags.Static;
         static string Folder=>Environment.GetEnvironmentVariable("ASTRAL_CHANNEL_ANCHOR_QA");
         sealed class Assets:IAssetService{public Task<T> LoadAsync<T>(string address,BindingScope scope)where T:Object{Assert.That(address,Is.EqualTo(ChatView.Address));return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>(Asset));}}

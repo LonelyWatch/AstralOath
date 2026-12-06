@@ -40,7 +40,7 @@ namespace AstralOath.Client.Tests
             "Assets/Game/Bootstrap/Resources/Entry/StartGlowInk.mat",
             "Assets/Game/Bootstrap/Resources/Entry/StartPromptInk.mat",
             "Assets/Game/Common/Res/Fonts/EpicSeven.asset",
-            "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset" };
+            "Assets/Game/Common/Res/Fonts/FoundationFont.asset" };
 
         sealed class Fixture : IDisposable
         {

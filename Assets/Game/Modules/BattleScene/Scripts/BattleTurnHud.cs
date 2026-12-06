@@ -32,6 +32,7 @@ namespace AstralOath.Client.BattleScene
         private readonly GameText textSource;
         private readonly GameText numberSource;
         private readonly TMP_FontAsset damageFont;
+        private readonly TMP_FontAsset comboFont, targetNumberFont;
         private readonly GameButton detailsButton;
         private readonly UnityAction toggleDetails;
         private readonly IReadOnlyDictionary<string, Sprite> sprites;
@@ -82,6 +83,8 @@ namespace AstralOath.Client.BattleScene
             this.damageFont = damageFont;
             textSource = map.Require<GameText>("wave");
             numberSource = map.Require<GameText>("activeHp");
+            comboFont = presentation ? presentation.ComboFont : null;
+            targetNumberFont = presentation ? presentation.LevelFont : numberSource.font;
             var hourglass = map.Require<Image>("orderHourglass");
             hourglassSprite = hourglass.sprite;
             var rail = (RectTransform)hourglass.transform.parent;
@@ -182,11 +185,11 @@ namespace AstralOath.Client.BattleScene
             return rank;
         }
 
-        internal void ShowTargetNumber(string id, Sprite art, Sprite digit)
+        internal void ShowTargetNumber(string id, Sprite art, int rank)
         {
             if (!portraits.TryGetValue(id, out var portrait)) return;
-            portrait.TargetNumber.Show(art, digit);
-            portrait.DetailTargetNumber.Show(art, digit);
+            portrait.TargetNumber.Show(art, rank);
+            portrait.DetailTargetNumber.Show(art, rank);
         }
 
         internal int SetReadiness(string id, int readinessBp)
@@ -258,7 +261,7 @@ namespace AstralOath.Client.BattleScene
             var root = Rect(portraitLayer, unit.InstanceId, new Vector2(track.anchoredPosition.x, TrackTop),
                 Vector2.zero);
             var highlight = CreateFace(root, unit);
-            return new Portrait(root, highlight, CreateDetailRow(unit));
+            return new Portrait(root, highlight, CreateDetailRow(unit), targetNumberFont);
         }
 
         private Image CreateFace(RectTransform root, BattleUnitSnapshot unit)
@@ -464,15 +467,15 @@ namespace AstralOath.Client.BattleScene
             private Vector2 railPosition, startPosition, shake;
             private float hitRemaining, advanceRemaining;
 
-            internal Portrait(RectTransform root, Image highlight, DetailRow detail)
+            internal Portrait(RectTransform root, Image highlight, DetailRow detail, TMP_FontAsset numberFont)
             {
                 Root = root;
                 Highlight = highlight;
                 var badgeOffset = new Vector2(45f, 0f);
                 var badgeSize = new Vector2(42f, 48f);
-                TargetNumber = new BattleTargetBadge(root, badgeOffset, badgeSize);
+                TargetNumber = new BattleTargetBadge(root, badgeOffset, badgeSize, numberFont);
                 detailPortrait = (RectTransform)detail.Root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Portrait"));
-                DetailTargetNumber = new BattleTargetBadge(detailPortrait, badgeOffset, badgeSize);
+                DetailTargetNumber = new BattleTargetBadge(detailPortrait, badgeOffset, badgeSize, numberFont);
                 Detail = detail;
                 railPosition = root.anchoredPosition;
                 flash = root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hit Flash")).GetComponent<Image>();

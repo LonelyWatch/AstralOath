@@ -406,10 +406,7 @@ namespace AstralOath.Client.Tests
             }).ToArray();
             Assert.That(art.Heroes[0].Id, Is.EqualTo("c1001"));
             art.GradeGold = Reference<Sprite>(source, "GradeGold", references, "Art"); art.GradeAwakened = Reference<Sprite>(source, "GradeAwakened", references, "Art");
-            string digits = Regex.Match(source, @"(?ms)^  ScoreDigits:\r?\n(.*?)(?=^  GradeGold:)").Groups[1].Value;
-            var digitRefs = Regex.Matches(digits, @"\{fileID: \d+, guid: [0-9a-f]{32}, type: \d+\}").Cast<Match>().ToArray();
-            Assert.That(digitRefs.Length, Is.EqualTo(10));
-            art.ScoreDigits = digitRefs.Select((row, i) => LoadRef<Sprite>(row.Value, references, "Score" + i)).ToArray();
+            Set(art, "scoreFont", Reference<TMP_FontAsset>(source, "scoreFont", references, "Score clock"));
             ArenaDraftArt.NativeEffect Effect(string block, string role)
             {
                 block = Regex.Replace(block, @"(?m)^(\s*)- (Skeleton:)", "$1$2");

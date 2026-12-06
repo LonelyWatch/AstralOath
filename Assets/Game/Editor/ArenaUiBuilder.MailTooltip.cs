@@ -48,13 +48,13 @@ namespace AstralOath.Editor
             var frameBounds=Area(card,"Original frame and shadow",0,0,1,1);
             frameBounds.offsetMin=new Vector2(-46.5f,-54);
             frameBounds.offsetMax=new Vector2(52.5f,46.5f);
-            var frame = Paint(frameBounds, MailArt("MailItemTooltipFrame"), Color.white, true, true);
+            var frame = Paint(frameBounds, Load<Sprite>(Common + "Textures/Popup/MailItemTooltipFrame.png"), Color.white, true, true);
             frame.pixelsPerUnitMultiplier = 1f / 1.5f;
 
             var item = Fixed("Item", 27, 27, 126, 126);
-            var itemBackground = Paint(item, MailArt("_itembg_stuff_1"), Color.white);
+            var itemBackground = Paint(item, Load<Sprite>(Common + "Textures/ItemCard/ItembgStuff1.png"), Color.white);
             refs.Add(("tooltipItemBackground", itemBackground));
-            var icon = Picture(item, "Icon", MailArt("to_stamina"), 0, 0, 1, 1, true);
+            var icon = Picture(item, "Icon", Load<Sprite>(Common + "Textures/ItemIcon/ToStamina.png"), 0, 0, 1, 1, true);
             refs.Add(("tooltipIcon", icon));
             Caption("tooltipKind", 174, 29, 276, 35, 27, Mist);
             Caption("tooltipName", 174, 65, 276, 85, 30, Color.white);
@@ -63,7 +63,7 @@ namespace AstralOath.Editor
 
             var owned = Fixed("Owned amount", 27, 282, 426, 61);
             refs.Add(("tooltipOwnedFrame", owned.gameObject));
-            var rule = Picture(owned, "Original divider", MailArt("_bar_2"), 0, 0, 1, .10f);
+            var rule = Picture(owned, "Original divider", Load<Sprite>(Common + "Textures/Popup/TooltipDivider.png"), 0, 0, 1, .10f);
             rule.type = Image.Type.Sliced;
             rule.pixelsPerUnitMultiplier = 1f / 1.5f;
             rule.color = new Color(1, 1, 1, .20f);

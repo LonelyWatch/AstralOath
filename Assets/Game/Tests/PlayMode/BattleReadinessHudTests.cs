@@ -167,9 +167,9 @@ namespace AstralOath.Client.Tests
 
             int initialRank = (int)Invoke("GetTargetRank", targets[0].InstanceId);
             var badgeArt = AssetDatabase.LoadAssetAtPath<Sprite>(Module + "Res/Textures/Hud/game_hud_target2.png");
-            var digit = AssetDatabase.LoadAssetAtPath<Sprite>($"{Module}Res/Textures/Hud/itxt_num{initialRank}_b.png");
-            Invoke("ShowTargetNumber", targets[0].InstanceId, badgeArt, digit);
-            Assert.That(portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(targets[0].InstanceId + "/Target Number/Number")).GetComponent<Image>().sprite, Is.SameAs(digit));
+            Invoke("ShowTargetNumber", targets[0].InstanceId, badgeArt, initialRank);
+            var label = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(targets[0].InstanceId + "/Target Number/Number")).GetComponent<GameText>();
+            Assert.That(label.text, Is.EqualTo(initialRank.ToString()));
             Assert.That(portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(targets[1].InstanceId + "/Target Number")).gameObject.activeSelf, Is.False);
 
             Invoke("SetReadiness", targets[0].InstanceId, 9900);

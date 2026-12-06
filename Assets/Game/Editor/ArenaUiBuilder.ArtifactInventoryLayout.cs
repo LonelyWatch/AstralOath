@@ -41,7 +41,7 @@ namespace AstralOath.Editor
             }
 
             var sortLabel = (GameText)bindings.Find(item => item.Key == "bagArtifactSortLabel").Target;
-            var sort = sortLabel.transform.parent.gameObject.AddComponent<GameButton>();
+            var sort = sortLabel.transform.parent.parent.gameObject.AddComponent<GameButton>();
             var sortImage = (Image)sortLabel.transform.parent.GetComponent<Graphic>();
             sortImage.raycastTarget = true;
             sort.targetGraphic = sortImage;

@@ -66,7 +66,7 @@ namespace AstralOath.Client.Tests
             string output=Path.Combine(Folder,phase);
             var proof=new AnchorRenderScope.Proof{phase=phase,prefabGuid=AssetDatabase.AssetPathToGUID(Source),method="Real21 serialized direct avatars, actual source RectTransform ancestor chains and layout/fitter axes. Directory/member/chat rows are attached to their real serialized ScrollRect content. Only resolved avatar sizes are relocated to a diagnostic board; no whole page/retail claim. Non-square and zero-axis source results are retained, not guessed from1920 or parent0."};
             var owners=new Owners{phase=phase,method=proof.method};
-            var face=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/C1001AvatarRoom.png");
+            var face=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png");
             var badge=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/CmIconEtcleader.png");
             // Resolve the current source asset identity if its project-safe filename differs.
             if(!badge)badge=original.GetComponent<BindingMap>().Require<Image>("owner").sprite;

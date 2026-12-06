@@ -48,11 +48,16 @@ namespace AstralOath.Client.FoundationDemo
             directory.OpenRecords = OpenBattleRecords;
         }
 
-        private async Task OpenTower(CancellationToken request)
+        private Task OpenTower(CancellationToken request) =>
+            fade.RunAsync(() => ShowTowerAsync(request, waitForReadyFrame: true), request);
+
+        private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame)
         {
-            var view = await towerView.Get();
-            var art = await towerArt.Get();
-            request.ThrowIfCancellationRequested();
+            var window = towerView.Get();
+            var artLoad = towerArt.Get();
+            await WaitForPageLoadAsync(Task.WhenAll(window, artLoad), request);
+            var view = await window;
+            var art = await artLoad;
             var byId = art.Heroes.ToDictionary(x=>x.Id);
             await ShowPageWithMail(scope =>
             {
@@ -75,7 +80,7 @@ namespace AstralOath.Client.FoundationDemo
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
                     ReadTowerRoster,
                     (stage,heroes,ct)=>StartTowerBattle(stage,heroes,Face,ct), Face,
-                    ShowHome, ReturnToDirectory, () => OpenArenaShop(scope.Token,()=>OpenTower(token)),
+                    ShowHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => ShowTowerAsync(token, waitForReadyFrame: false)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
                     (s,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/"+s.number,JsonUtility.ToJson(s),ct,HttpMethod.Put),
@@ -90,7 +95,7 @@ namespace AstralOath.Client.FoundationDemo
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
                 return binder.OpenAsync(scope);
-            });
+            }, waitForReadyFrame);
             Sprite Face(string id)=>id!=null && byId.TryGetValue(id,out var hero)?hero.Face:null;
         }
 
@@ -136,10 +141,14 @@ namespace AstralOath.Client.FoundationDemo
             finally { startingTower = false; }
         }
 
-        private async Task OpenArenaShop(CancellationToken request,Func<Task> back,string category="arena")
+        private Task OpenArenaShop(CancellationToken request,Func<Task> back,string category="arena") =>
+            fade.RunAsync(() => ShowArenaShopAsync(request, back, category), request);
+
+        private async Task ShowArenaShopAsync(CancellationToken request, Func<Task> back, string category)
         {
-            var view=await shopView.Get();
-            request.ThrowIfCancellationRequested();
+            var window = shopView.Get();
+            await WaitForPageLoadAsync(window, request);
+            var view = await window;
             await ShowPageWithMail(scope =>
             {
                 var binder=new ShopWindowBinder(view,locale,windows,shopRequests,
@@ -163,7 +172,21 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Add(()=>mailSession.Changed-=Wallet);
                 }
                 return binder.OpenAsync(scope);
-            });
+            }, waitForReadyFrame: true);
+        }
+
+        private static async Task WaitForPageLoadAsync(Task load, CancellationToken request)
+        {
+            if (!load.IsCompleted)
+            {
+                var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                using var registration = request.Register(() => cancelled.TrySetResult(true));
+                if (await Task.WhenAny(load, cancelled.Task) != load)
+                    _ = load.ContinueWith(failed => { _ = failed.Exception; }, CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+            }
+            request.ThrowIfCancellationRequested();
+            await load;
         }
 
         private Task<ShopPageDto> ReadShopCatalogAsync(string category,CancellationToken ct) =>

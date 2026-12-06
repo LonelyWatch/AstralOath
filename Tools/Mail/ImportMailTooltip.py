@@ -12,34 +12,40 @@ if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve()
     __names_spec.loader.exec_module(__name_paths)
 __name_paths.install_modules()
 from pathlib import Path
-import hashlib,json,re,uuid
+import hashlib,json,re
 
 ROOT=Path(__file__).resolve().parents[2]
 RAW=Path('D:/sevenepic/原始资源')
-OUT=ROOT/'Assets/Game/Modules/Mail/Res'
+MAIL=ROOT/'Assets/Game/Modules/Mail/Res'
+COMMON=ROOT/'Assets/Game/Common/Res'
+FRAME_GUID='0f0d9652b6f05298a5aafd3dddccd0af'
 
 def digest(data):return hashlib.sha256(data).hexdigest()
 
 def main():
  source=RAW/'img/_box_equip_0.png'
- target=OUT/'Textures/MailItemTooltipFrame.png'
+ target=COMMON/'Textures/Popup/MailItemTooltipFrame.png'
  data=__name_paths.read_path(source).read_bytes()
- __name_paths.write_path(target).write_bytes(data)
  meta=Path(str(target)+'.meta')
- guid=re.search(r'^guid: (.+)$',__name_paths.read_path(meta).read_text(encoding='utf8'),re.M).group(1) if __name_paths.read_path(meta).exists() else uuid.uuid5(uuid.NAMESPACE_URL,'AstralOath/'+target.relative_to(ROOT).as_posix()).hex
- template=(__name_paths.read_path(OUT/'Textures/_box_popup.png.meta')).read_text(encoding='utf8')
- template=re.sub(r'^guid: .*$', 'guid: '+guid,template,flags=re.M)
- template=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: 65, y: 60, z: 65, w: 60}',template,flags=re.M)
- template=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',template,flags=re.M)
- template=re.sub(r'textureFormat: -1', 'textureFormat: 4',template)
- template=re.sub(r'textureCompression: 1', 'textureCompression: 0',template)
- __name_paths.write_path(meta).write_text(template,encoding='utf8',newline='\n')
+ if __name_paths.read_path(meta).exists():
+  importer=__name_paths.read_path(meta).read_text(encoding='utf8')
+  if not re.search(r'^guid: '+FRAME_GUID+r'$',importer,re.M) or not re.search(r'^  spriteBorder: \{x: 65, y: 60, z: 65, w: 60\}$',importer,re.M):
+   raise ValueError('The shared item tooltip frame must keep its original GUID and slice border.')
+ else:
+  template=(__name_paths.read_path(MAIL/'Textures/_box_popup.png.meta')).read_text(encoding='utf8')
+  template=re.sub(r'^guid: .*$', 'guid: '+FRAME_GUID,template,flags=re.M)
+  template=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: 65, y: 60, z: 65, w: 60}',template,flags=re.M)
+  template=re.sub(r'^  userData:.*$', '  userData: AstralOath.ImportOverride',template,flags=re.M)
+  template=re.sub(r'textureFormat: -1', 'textureFormat: 4',template)
+  template=re.sub(r'textureCompression: 1', 'textureCompression: 0',template)
+  __name_paths.write_path(meta).write_text(template,encoding='utf8',newline='\n')
+ __name_paths.write_path(target).write_bytes(data)
  layout=RAW/'wnd/item_tooltip_simple.csb'
  manifest=dict(schemaVersion=1,source='img/_box_equip_0.png',sourceSha256=digest(data),outputSha256=digest(__name_paths.read_path(target).read_bytes()),
   output=target.relative_to(ROOT).as_posix(),layout='wnd/item_tooltip_simple.csb',layoutSha256=digest(__name_paths.read_path(layout).read_bytes()),
   sourceNode='Layer/frame',sourceCapXywh=[65,60,310,266],sourceSize=[440,386],unityBorder=[65,60,65,60],
   notes='Byte-identical original PNG; fixed-size item cards, no synthetic gradient or enlarged white centre frame. Original capture 2026-11-22 at 25/96/99 seconds; original app version and playback speed unconfirmed.')
- (__name_paths.write_path(OUT/'tooltip-source.json')).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
- print('Imported original Mail item-card frame (440 x 386), exact tooltip cap(65,60,310,266).')
+ (__name_paths.write_path(MAIL/'tooltip-source.json')).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+ print('Imported original shared item-card frame (440 x 386), exact tooltip cap(65,60,310,266).')
 
 if __name__=='__main__':main()

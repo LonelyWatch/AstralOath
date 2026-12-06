@@ -21,13 +21,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/Arena"))))
 from PIL import Image
 from io import BytesIO
-from ImportArenaArt import digest, metadata, read_source, texture_importer, write
+from ImportArenaArt import digest, existing_shared_hud, metadata, read_source, texture_importer, write
 
 OUTPUT = ROOT / "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud"
 NAMES = ("_battle_pvp_icon_vs", "game_hud_bar_pvplive", "game_hud_bar_hp",
          "game_hud_bar_hp_red", "game_hud_bar_split", "_hero_s_frame_enemy", "_hero_s_bg_ally",
          "time_progress_bg", "time_progress_bar_blue", "time_progress_bar_red", "_grow",
          "cm_ping_bg", "cm_ping_1", "cm_ping_2", "cm_ping_3")
+SHARED = {"_grow": "Grow.png", "cm_ping_bg": "CmPingBg.png",
+          "cm_ping_1": "CmPing1.png", "cm_ping_2": "CmPing2.png", "cm_ping_3": "CmPing3.png"}
 
 
 def main():
@@ -39,7 +41,7 @@ def main():
     rows = []
     descriptor = read_source(source, "font/score.fnt")
     page = read_source(source, "font/score_0.png")
-    sprites = [(name, "img/" + name + ".png", read_source(source, "img/" + name + ".png"), None) for name in NAMES]
+    sprites = [(name, "img/" + name + ".png", read_source(source, "img/" + name + ".png")) for name in NAMES]
     score_glyphs = []
     with Image.open(__name_paths.read_path(BytesIO(page))) as atlas:
         text = descriptor.decode("ascii")
@@ -57,29 +59,28 @@ def main():
             left, top, right, bottom = bounds
             score_glyphs.append(dict(xOffset=metrics["xoffset"], yOffset=metrics["yoffset"],
                                      advance=metrics["xadvance"], left=left, top=top, right=right, bottom=bottom))
-            output = BytesIO()
-            glyph.save(__name_paths.write_path(output), format="PNG")
-            sprites.append(("score_" + str(digit), "font/score_0.png", output.getvalue(), [x, y, w, h]))
-    for name, relative, data, crop in sprites:
-        target = OUTPUT / (name + ".png")
-        write(target, data, args.check)
-        importer = texture_importer(target, sprite=True)
-        importer = re.sub(r"(?m)^(\s+textureCompression:) \d+$", r"\1 0", importer)
-        importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
-        metadata(target, args.check, importer)
-        actual_meta = __name_paths.read_path(target.with_name(target.name + ".meta")).read_text(encoding="utf-8-sig")
-        if any(value != "0" for value in re.findall(r"(?m)^\s+textureCompression: (\d+)$", actual_meta)):
-            raise ValueError(f"Online HUD artwork must remain uncompressed: {target.name}")
-        if "userData: AstralOath.ImportOverride" not in actual_meta:
-            raise ValueError(f"Online HUD import override missing: {target.name}")
-        row = {"source": relative, "asset": __name_paths.read_path(target).relative_to(ROOT).as_posix(), "sha256": digest(data)}
-        if crop:
-            row.update(sourceSha256=digest(page), descriptor="font/score.fnt", descriptorSha256=digest(descriptor), crop=crop)
-        rows.append(row)
+    for name, relative, data in sprites:
+        if name in SHARED:
+            target = existing_shared_hud(SHARED[name], data)
+        else:
+            target = OUTPUT / (name + ".png")
+            write(target, data, args.check)
+            importer = texture_importer(target, sprite=True)
+            importer = re.sub(r"(?m)^(\s+textureCompression:) \d+$", r"\1 0", importer)
+            importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
+            metadata(target, args.check, importer)
+            actual_meta = __name_paths.read_path(target.with_name(target.name + ".meta")).read_text(encoding="utf-8-sig")
+            if any(value != "0" for value in re.findall(r"(?m)^\s+textureCompression: (\d+)$", actual_meta)):
+                raise ValueError(f"Online HUD artwork must remain uncompressed: {target.name}")
+            if "userData: AstralOath.ImportOverride" not in actual_meta:
+                raise ValueError(f"Online HUD import override missing: {target.name}")
+        rows.append({"source": relative, "asset": __name_paths.read_path(target).relative_to(ROOT).as_posix(), "sha256": digest(data)})
     layout = "wnd/pvplive_global_hp.csb"
     report = {"sourceRoot": str(source), "assets": rows, "scoreGlyphs": score_glyphs,
+              "scoreSource": {"page": "font/score_0.png", "pageSha256": digest(page),
+                              "descriptor": "font/score.fnt", "descriptorSha256": digest(descriptor)},
               "layout": {"source": layout, "sha256": digest(read_source(source, layout))},
-              "transfer": "Selected PNGs are byte-identical; score glyphs are cropped by the native descriptor. CSB is layout evidence only."}
+              "transfer": "Selected PNGs are byte-identical. ScoreClockDigits uses the original BMFont page; scoreGlyphs retains visible bounds and advances."}
     manifest = OUTPUT / "source.json"
     write(manifest, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), args.check)
     metadata(manifest, args.check, "TextScriptImporter:\n  externalObjects: {}\n")

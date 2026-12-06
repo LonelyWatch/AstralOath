@@ -74,7 +74,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(view.Require<GameText>("description").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(locale[demo.messageKey]));
                 Assert.That(scene.GetRootGameObjects().Select(go => go.GetComponent<Camera>())
                     .Count(camera => camera && camera.isActiveAndEnabled), Is.EqualTo(1));
-                const string fontPath = "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset";
+                const string fontPath = "Assets/Game/Common/Res/Fonts/FoundationFont.asset";
                 var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontPath);
                 Assert.That(font, Is.Not.Null);
                 var labels = scene.GetRootGameObjects()
@@ -137,7 +137,7 @@ namespace AstralOath.Client.Tests
                 foreach (var item in new[] { open, label, startup })
                     item.transform.SetParent(owner.transform, false);
 
-                var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Module + "Res/Fonts/FoundationFont.asset");
+                var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/FoundationFont.asset");
                 label.GetComponent<TMP_Text>().font = font;
                 startup.GetComponent<TMP_Text>().font = font;
                 var echo = new PendingEcho();

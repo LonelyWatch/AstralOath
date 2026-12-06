@@ -3,7 +3,7 @@
   "release": "pack-15-r4262",
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/RenewCmHudCoreloop.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenewCmHudCoreloop.png",
       "source": "img/renew_cm_hud_coreloop.png",
       "sourceSha256": "fffaa7c77f030ca951f8e48dcba00b0c379b89a08f140299d70d02ba3aea1277",
       "outputSha256": "fffaa7c77f030ca951f8e48dcba00b0c379b89a08f140299d70d02ba3aea1277",
@@ -11,7 +11,7 @@
       "height": 64
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/RenewCmHudEpicpass.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenewCmHudEpicpass.png",
       "source": "img/renew_cm_hud_epicpass.png",
       "sourceSha256": "da09cf5e30c8cefecb514c8d0d38e05c9e2a6dd11ba24f55990958793356ee96",
       "outputSha256": "da09cf5e30c8cefecb514c8d0d38e05c9e2a6dd11ba24f55990958793356ee96",
@@ -19,7 +19,7 @@
       "height": 64
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/RenewCmHudEvnet.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenewCmHudEvnet.png",
       "source": "img/renew_cm_hud_evnet.png",
       "sourceSha256": "e25e94ed1135e74e507132ad41e774dbb4e72f353f26de211292cec8aeb2df55",
       "outputSha256": "e25e94ed1135e74e507132ad41e774dbb4e72f353f26de211292cec8aeb2df55",
@@ -27,7 +27,7 @@
       "height": 64
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/RenewGaugeProfileBar.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/RenewGaugeProfileBar.png",
       "source": "img/renew_gauge_profile_bar.png",
       "sourceSha256": "63c8e0b2512a2ad06a932d883ab2725336b9cee9970d0e00bd642906af39b353",
       "outputSha256": "63c8e0b2512a2ad06a932d883ab2725336b9cee9970d0e00bd642906af39b353",
@@ -35,7 +35,7 @@
       "height": 9
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/RenewGaugeProfileBg.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/RenewGaugeProfileBg.png",
       "source": "img/renew_gauge_profile_bg.png",
       "sourceSha256": "6ecf127565c43f356b2d4d77f483d815f081411da82d3aaa859fc062e034c499",
       "outputSha256": "6ecf127565c43f356b2d4d77f483d815f081411da82d3aaa859fc062e034c499",
@@ -43,7 +43,7 @@
       "height": 9
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/ReneIcQuiSanctuaE3ED.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/ReneIcQuiSanctuaE3ED.png",
       "source": "img/renew_icon_quick_sanctuary.png",
       "sourceSha256": "6ffa6acc7cc0d1b402dd9b6866499f098bbfb13d69c59fadbe78a7b8fa96a7ef",
       "outputSha256": "6ffa6acc7cc0d1b402dd9b6866499f098bbfb13d69c59fadbe78a7b8fa96a7ef",
@@ -51,7 +51,7 @@
       "height": 64
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/RenIcQuiSecretsh5EAA.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenIcQuiSecretsh5EAA.png",
       "source": "img/renew_icon_quick_secretshop.png",
       "sourceSha256": "53a481d44d980f9d8e5f3887e03780d69be2009f2d30db21b9030a2f9f1bd3c6",
       "outputSha256": "53a481d44d980f9d8e5f3887e03780d69be2009f2d30db21b9030a2f9f1bd3c6",
@@ -59,7 +59,7 @@
       "height": 64
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnBunny.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnBunny.png",
       "source": "img/main_hud_btn_bunny.png",
       "sourceSha256": "5bd03e51f96a71882df6f5185949ea0e6cbfd16ff8fe60fcdea680854a0ff173",
       "outputSha256": "5bd03e51f96a71882df6f5185949ea0e6cbfd16ff8fe60fcdea680854a0ff173",
@@ -67,7 +67,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnRhianna.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnRhianna.png",
       "source": "img/main_hud_btn_rhianna.png",
       "sourceSha256": "8fdfedac0950ab296036e51f8cb06e72eda304a63ebb526500cb10ece3b1f5de",
       "outputSha256": "8fdfedac0950ab296036e51f8cb06e72eda304a63ebb526500cb10ece3b1f5de",
@@ -75,7 +75,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnArena.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnArena.png",
       "source": "img/main_hud_btn_arena.png",
       "sourceSha256": "b8439d3078185436443ac391e42413da67c22e6337e3a68e073bff05c5b76de6",
       "outputSha256": "b8439d3078185436443ac391e42413da67c22e6337e3a68e073bff05c5b76de6",
@@ -83,7 +83,7 @@
       "height": 120
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnArenaP.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnArenaP.png",
       "source": "img/main_hud_btn_arena_p.png",
       "sourceSha256": "6f73c49deae5dbd6959e1be42b94a6325900ba3dc7945ce6e02a02dbded06185",
       "outputSha256": "6f73c49deae5dbd6959e1be42b94a6325900ba3dc7945ce6e02a02dbded06185",
@@ -91,7 +91,7 @@
       "height": 120
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnMail.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnMail.png",
       "source": "img/cm_hud_top_btn_mail.png",
       "sourceSha256": "73d7a6ee2e1c6b6a37a93ec09e3a528a52d075100d045f9122afdac8d1db971d",
       "outputSha256": "73d7a6ee2e1c6b6a37a93ec09e3a528a52d075100d045f9122afdac8d1db971d",
@@ -99,7 +99,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnBag.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnBag.png",
       "source": "img/cm_hud_top_btn_bag.png",
       "sourceSha256": "aca9a069766ad9263664d8e0f4fbe54dfa59baee875b26f993f3d6b4726f3213",
       "outputSha256": "aca9a069766ad9263664d8e0f4fbe54dfa59baee875b26f993f3d6b4726f3213",
@@ -107,7 +107,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnAlarm.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnAlarm.png",
       "source": "img/cm_hud_top_btn_alarm.png",
       "sourceSha256": "6e5e7cba4298042d5d995f4537ef650c6d3621b1d5866c7763ff7e4b315a2c57",
       "outputSha256": "6e5e7cba4298042d5d995f4537ef650c6d3621b1d5866c7763ff7e4b315a2c57",
@@ -115,7 +115,7 @@
       "height": 72
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnChatting.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnChatting.png",
       "source": "img/cm_hud_top_btn_chatting.png",
       "sourceSha256": "873b84a9a7c53fcc5b220e4ada258dd95ff219c6f0a2314700eabfb331c31344",
       "outputSha256": "873b84a9a7c53fcc5b220e4ada258dd95ff219c6f0a2314700eabfb331c31344",
@@ -123,7 +123,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnQuick.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnQuick.png",
       "source": "img/cm_hud_top_btn_quick.png",
       "sourceSha256": "741493e1f205d749a6b61ba446196d95669fdd634a03a2d1f01c2b51c2beeb48",
       "outputSha256": "741493e1f205d749a6b61ba446196d95669fdd634a03a2d1f01c2b51c2beeb48",
@@ -131,7 +131,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/CmHudTopTitlebgRenew.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopTitlebgRenew.png",
       "source": "img/cm_hud_top_titlebg_renew.png",
       "sourceSha256": "994c463b3e1cf6e94b443bb927f51d06cd91d45c44d83d3eb82c0847c12211fb",
       "outputSha256": "994c463b3e1cf6e94b443bb927f51d06cd91d45c44d83d3eb82c0847c12211fb",
@@ -139,7 +139,7 @@
       "height": 85
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/HeroRank.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/HeroRank.png",
       "source": "img/hero_rank.png",
       "sourceSha256": "3fec972a378101de2bc7961f18719ef471cd917487ac0aa1ec3e248091d4942e",
       "outputSha256": "3fec972a378101de2bc7961f18719ef471cd917487ac0aa1ec3e248091d4942e",
@@ -155,7 +155,7 @@
       "height": 720
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/C5009S.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/C5009S.png",
       "source": "face/c5009_s.png",
       "sourceSha256": "9ce810de52f04e3bfaa0589a685d4da021b675537900d30ef9cd001c73d8e79c",
       "outputSha256": "9ce810de52f04e3bfaa0589a685d4da021b675537900d30ef9cd001c73d8e79c",
@@ -163,7 +163,7 @@
       "height": 112
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/IcBordPSeas20Ra36740.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Header/IcBordPSeas20Ra36740.png",
       "source": "item/border/icon_border_pvp_season20_rank_3.png",
       "sourceSha256": "2769f943f17edfb5fc2b91036ad9511ff6500374bcd7b059ee9469eddbe26eb0",
       "outputSha256": "2769f943f17edfb5fc2b91036ad9511ff6500374bcd7b059ee9469eddbe26eb0",
@@ -171,7 +171,7 @@
       "height": 148
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MaStickerEmo1.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyStickers/MaStickerEmo1.png",
       "source": "item/sticker/ma_sticker_emo1.png",
       "sourceSha256": "9bc339e857eabdab68d299ca345235a3c420fabde05903af56cc32432a0382b4",
       "outputSha256": "9bc339e857eabdab68d299ca345235a3c420fabde05903af56cc32432a0382b4",
@@ -179,7 +179,7 @@
       "height": 300
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MaStickerEmo2.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyStickers/MaStickerEmo2.png",
       "source": "item/sticker/ma_sticker_emo2.png",
       "sourceSha256": "f39045d352ccd43132b6c4f0e7769cbedccb1364ae39f81b882c4ced7a65e117",
       "outputSha256": "f39045d352ccd43132b6c4f0e7769cbedccb1364ae39f81b882c4ced7a65e117",
@@ -187,7 +187,7 @@
       "height": 300
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/MaStickerEmo3.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/LobbyStickers/MaStickerEmo3.png",
       "source": "item/sticker/ma_sticker_emo3.png",
       "sourceSha256": "ae4bbdf01e00468efbc882e09f8f26320b5724016f5cd896b4070eb3b3077bf4",
       "outputSha256": "ae4bbdf01e00468efbc882e09f8f26320b5724016f5cd896b4070eb3b3077bf4",

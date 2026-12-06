@@ -33,7 +33,7 @@ namespace AstralOath.Client.Tests
         const string Asset="Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab";
         const BindingFlags Statics=BindingFlags.NonPublic|BindingFlags.Static;
         static string Folder=>Environment.GetEnvironmentVariable("ASTRAL_RECORDS_ANCHOR_QA");
-        const string Labels="Assets/Game/Modules/Arena/Configs/BattleRecordText.json",Portrait="Assets/Game/Modules/Arena/Res/Textures/C1001AvatarRoom.png";
+        const string Labels="Assets/Game/Modules/Arena/Configs/BattleRecordText.json",Portrait="Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png";
         const BindingFlags Hidden=BindingFlags.NonPublic|BindingFlags.Instance;
         sealed class Assets:IAssetService
         {

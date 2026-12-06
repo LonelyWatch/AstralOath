@@ -21,6 +21,7 @@ namespace AstralOath.Editor
         static bool Axis(float a,float b)=>a==b&&(a==0||a==.5f||a==1)||a==0&&b==1;
         static bool Canonical(RectTransform r)=>Axis(r.anchorMin.x,r.anchorMax.x)&&Axis(r.anchorMin.y,r.anchorMax.y);
         static bool Own(Object o){var original=PrefabUtility.GetCorrespondingObjectFromOriginalSource(o);return !original||AssetDatabase.GetAssetPath(original)==Page;}
+        static bool SharedSort(Object o){var original=PrefabUtility.GetCorrespondingObjectFromOriginalSource(o);return original&&AssetDatabase.GetAssetPath(original)=="Assets/Game/Modules/Home/Res/Prefab/BagSortTrigger.prefab";}
         static RectTransform Field(BindingMap map,string key)
         {var value=map.Require<Object>(key);return (RectTransform)(value is GameObject go?go.transform:((Component)value).transform);}
         static RectTransform Child(Transform parent,string name)=>parent.Find(NodeLabel.Path(name)) as RectTransform??throw new InvalidDataException("BagPage child missing: "+name);
@@ -38,8 +39,8 @@ namespace AstralOath.Editor
             var count=(RectTransform)Field(bag,"capacity").parent;roles.Add(count);roles.Add(Child(count,"Equipment capacity icon"));roles.Add(Child(Field(bag,"sort"),"Sort icon"));roles.Add(Child(bag.transform,"Filter rule"));Caption(Field(bag,"retry"));
             Add(map,"bagSortLabel","bagSortAttack","capacity");roles.Add(Child(Field(map,"bagSortLabel").parent,"Native filter icon"));
             var header=Field(map,"inventoryHeader");var titleBar=Child(header,"Title bar");roles.Add(titleBar);roles.Add(Child(titleBar,"Header rule"));Add(map,"status","retry");Caption(Field(map,"retry"));
-            if(roles.Count!=44||roles.Distinct().Count()!=44||roles.Any(r=>!r||!r.IsChildOf(map.transform)||!Own(r)))throw new InvalidDataException("Expected44 distinct own bag page roles.");
-            int pending=roles.Count(r=>!Canonical(r));if(pending!=0&&pending!=44)throw new InvalidDataException("Partially migrated bag page roles: "+pending);return roles.ToArray();
+            if(roles.Count!=44||roles.Distinct().Count()!=44||roles.Any(r=>!r||!r.IsChildOf(map.transform)||!(Own(r)||SharedSort(r)&&Canonical(r))))throw new InvalidDataException("Expected44 distinct bag page roles.");
+            int pending=roles.Count(r=>!Canonical(r));if(pending!=0&&pending!=roles.Count(r=>!SharedSort(r)))throw new InvalidDataException("Partially migrated bag page roles: "+pending);return roles.ToArray();
         }
         static Dictionary<RectTransform,Vector2[]> Poses(BindingMap map,RectTransform[] targets)
         {

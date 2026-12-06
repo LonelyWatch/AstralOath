@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,11 +26,11 @@ namespace AstralOath.Client.BattleScene
         }
 
         private readonly Dictionary<BattleStatusKind, Entry> entries = new Dictionary<BattleStatusKind, Entry>();
-        public Sprite[] Digits { get; }
+        public TMP_FontAsset Font { get; }
 
-        public BattleStatusArt(TextAsset manifest, Sprite[] glyphs, Sprite[] digits)
+        public BattleStatusArt(TextAsset manifest, Sprite[] glyphs, TMP_FontAsset font)
         {
-            Digits = digits ?? Array.Empty<Sprite>();
+            Font = font;
             if (!manifest) return;
             var sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             foreach (var glyph in glyphs ?? Array.Empty<Sprite>())
@@ -58,9 +60,9 @@ namespace AstralOath.Client.BattleScene
             foreach (BattleStatusKind kind in Enum.GetValues(typeof(BattleStatusKind)))
                 if (IsDisplayed(kind) && !entries.ContainsKey(kind))
                     throw new InvalidOperationException("Missing battle status icon: " + kind);
-            if (Digits.Length != 10) throw new InvalidOperationException("Battle status digits require ten sprites.");
-            for (int digit = 0; digit < Digits.Length; digit++)
-                if (!Digits[digit]) throw new InvalidOperationException("Missing battle status digit: " + digit);
+            if (!Font) throw new InvalidOperationException("Missing battle status digit font.");
+            for (char digit = '0'; digit <= '9'; digit++)
+                if (!Font.HasCharacter(digit)) throw new InvalidOperationException("Missing battle status digit: " + digit);
         }
     }
 
@@ -177,13 +179,13 @@ namespace AstralOath.Client.BattleScene
                 {
                     int column = index % columns;
                     int row = index / columns;
-                    var slot = new Slot(root, new Vector2(column, row) * (SourceIconSize * glyphScale), glyphScale, inspect);
+                    var slot = new Slot(root, new Vector2(column, row) * (SourceIconSize * glyphScale), glyphScale, art.Font, inspect);
                     // Draw upper rows first so their tiles cannot cover lower-row turn digits.
                     slot.Icon.transform.SetSiblingIndex(column);
                     slots.Add(slot);
                 }
                 var item = statuses[index];
-                slots[index].Show(item.Status, item.Art.Icon, item.Art.IsBuff ? BuffDigit : OtherDigit, art.Digits, item.Art.HideTurns);
+                slots[index].Show(item.Status, item.Art.Icon, item.Art.IsBuff ? BuffDigit : OtherDigit, item.Art.HideTurns);
             }
             for (int index = statuses.Count; index < slots.Count; index++) slots[index].Icon.gameObject.SetActive(false);
         }
@@ -227,11 +229,14 @@ namespace AstralOath.Client.BattleScene
         private sealed class Slot
         {
             public readonly Image Icon;
-            private readonly Image firstDigit, secondDigit;
+            private readonly GameText turnsLabel;
+            private readonly Rect[] positions = new Rect[2];
+            private readonly Rect tens, ones;
             private readonly GameLongPress hold;
             private BattleStatusSnapshot status;
 
-            public Slot(Transform parent, Vector2 position, float scale, Action<BattleStatusSnapshot, Image> inspect)
+            public Slot(Transform parent, Vector2 position, float scale, TMP_FontAsset font,
+                Action<BattleStatusSnapshot, Image> inspect)
             {
                 Icon = CreateImage("Status", parent, position, Vector2.one * (SourceIconSize * scale));
                 if (inspect != null)
@@ -244,20 +249,26 @@ namespace AstralOath.Client.BattleScene
                     };
                 }
                 Vector2 digitSize = new Vector2(12f, 16f) * scale;
-                firstDigit = CreateImage("Remaining Turns", Icon.transform, new Vector2(-4f, 16f) * scale, digitSize);
-                secondDigit = CreateImage("Remaining Turns (ones)", Icon.transform, new Vector2(4f, 16f) * scale, digitSize);
+                var rect = CreateRect("Remaining Turns", Icon.transform, new Vector2(-4f, 16f) * scale, digitSize);
+                turnsLabel = rect.gameObject.AddComponent<GameText>();
+                BitmapDigitLayout.Configure(turnsLabel, font);
+                tens = new Rect(Vector2.zero, digitSize);
+                ones = new Rect(new Vector2(8f * scale, 0f), digitSize);
+                positions[1] = ones;
+                turnsLabel.OnPreRenderText += text => BitmapDigitLayout.Place(text, positions);
             }
 
-            public void Show(BattleStatusSnapshot status, Sprite icon, Color digitColor, Sprite[] digits, bool hideTurns)
+            public void Show(BattleStatusSnapshot status, Sprite icon, Color digitColor, bool hideTurns)
             {
                 if (hold && (this.status == null || !SameInstance(this.status, status))) hold.Cancel();
                 this.status = status;
                 int turns = status.RemainingTurns;
                 Icon.sprite = icon;
                 Icon.gameObject.SetActive(true);
-                bool twoDigits = turns >= 10;
-                SetDigit(firstDigit, digits, hideTurns ? -1 : twoDigits ? turns / 10 : turns, digitColor);
-                SetDigit(secondDigit, digits, !hideTurns && twoDigits ? turns % 10 : -1, digitColor);
+                positions[0] = turns >= 100 ? ones : tens;
+                turnsLabel.color = digitColor;
+                turnsLabel.enabled = !hideTurns && turns >= 0;
+                turnsLabel.text = turnsLabel.enabled ? (turns >= 100 ? turns % 10 : turns).ToString(CultureInfo.InvariantCulture) : "";
             }
 
             public void Dispose()
@@ -267,12 +278,6 @@ namespace AstralOath.Client.BattleScene
                 if (Icon) RemoveOwnedObject(Icon.gameObject);
             }
 
-            private static void SetDigit(Image image, Sprite[] digits, int value, Color color)
-            {
-                image.sprite = value >= 0 && value < digits.Length ? digits[value] : null;
-                image.color = color;
-                image.enabled = image.sprite;
-            }
         }
     }
 }

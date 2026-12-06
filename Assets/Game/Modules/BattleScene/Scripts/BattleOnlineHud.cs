@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
@@ -28,8 +29,8 @@ namespace AstralOath.Client.BattleScene
         private readonly Image clockProgress;
         private const float ScoreScale = .55f * 1.5f;
         private const float ScoreWidthLimit = 103f;
-        private readonly Image[] digits = new Image[3];
-        private readonly Sprite[] scoreDigits;
+        private readonly GameText score;
+        private readonly Rect[] scorePositions = new Rect[3];
         private readonly ScoreGlyph[] scoreGlyphs;
         private readonly Image[] localPing;
         private readonly GameObject localPingRoot;
@@ -64,10 +65,10 @@ namespace AstralOath.Client.BattleScene
                 "game_hud_bar_hp_red", "game_hud_bar_split", "_hero_s_frame_enemy", "_hero_s_bg_ally",
                 "time_progress_bg", "time_progress_bar_blue", "time_progress_bar_red" })
                 if (!art.ContainsKey(name)) throw new InvalidOperationException("Online battle HUD art is missing: " + name);
-            scoreDigits = Enumerable.Range(0, 10).Select(i => art["score_" + i]).ToArray();
+            if (!assets.hudScoreFont) throw new InvalidOperationException("Online HUD score clock font is missing.");
             var source = assets.hudScoreLayout;
             scoreGlyphs = source ? JsonUtility.FromJson<ScoreLayout>(source.text)?.scoreGlyphs : null;
-            if (scoreGlyphs?.Length != scoreDigits.Length || scoreGlyphs.Any(glyph =>
+            if (scoreGlyphs?.Length != 10 || scoreGlyphs.Any(glyph =>
                 glyph.advance <= 0 || glyph.right <= glyph.left || glyph.bottom <= glyph.top))
                 throw new InvalidOperationException("Online HUD score glyph metrics are missing or invalid.");
             var font = map.Require<GameText>("wave");
@@ -130,9 +131,10 @@ namespace AstralOath.Client.BattleScene
             clockProgress.fillMethod = Image.FillMethod.Radial360;
             clockProgress.fillOrigin = (int)Image.Origin360.Top;
             clockProgress.fillClockwise = false;
-            for (int i = 0; i < digits.Length; i++)
-                digits[i] = Picture(clockRoot, "Countdown digit " + (i + 1), scoreDigits[0], Vector2.one * .5f,
-                    Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            score = Text(clockRoot, "Countdown", font, Vector2.one * .5f, Vector2.zero, Vector2.one * 141f,
+                100f, TextAlignmentOptions.Center);
+            BitmapDigitLayout.Configure(score, assets.hudScoreFont);
+            score.OnPreRenderText += text => BitmapDigitLayout.Place(text, scorePositions);
             var pingAnchor = new Vector2(.5f, 1f);
             var ping = Rect(root, "Local Connection Quality", pingAnchor, pingAnchor, new Vector2(-507f, -27f), Vector2.zero);
             localPingRoot = ping.gameObject;
@@ -349,43 +351,35 @@ namespace AstralOath.Client.BattleScene
         {
             if (seconds == shownSeconds) return;
             shownSeconds = seconds;
-            int divisor = seconds >= 100 ? 100 : seconds >= 10 ? 10 : 1;
+            string value = (seconds % 1000).ToString(seconds >= 100 ? "D3" : "D", CultureInfo.InvariantCulture);
             int pen = 0;
             int left = int.MaxValue, right = int.MinValue;
             int top = int.MaxValue, bottom = int.MinValue;
-            foreach (var image in digits)
+            for (int index = 0; index < value.Length; index++)
             {
-                image.enabled = divisor > 0;
-                if (!image.enabled) continue;
-
-                int digit = seconds / divisor % 10;
+                int digit = value[index] - '0';
                 var metric = scoreGlyphs[digit];
-                var sprite = scoreDigits[digit];
-                image.sprite = sprite;
+                var glyph = score.font.characterLookupTable[value[index]].glyph.glyphRect;
                 int x = pen + metric.xOffset;
                 int y = metric.yOffset;
-                var rect = image.rectTransform;
-                rect.sizeDelta = sprite.rect.size;
-                rect.anchoredPosition = new Vector2(x, -y) + Vector2.Scale(rect.sizeDelta, new Vector2(.5f, -.5f));
+                scorePositions[index] = new Rect(x, -y - glyph.height, glyph.width, glyph.height);
                 left = Math.Min(left, x + metric.left);
                 right = Math.Max(right, x + metric.right);
                 top = Math.Min(top, y + metric.top);
                 bottom = Math.Max(bottom, y + metric.bottom);
                 pen += metric.advance;
-                divisor /= 10;
             }
 
             // Center the visible pixel union. The crop rectangles include transparent space,
             // and the source advance sets spacing rather than the glyph's visible center.
             var center = new Vector2((left + right) * .5f, -(top + bottom) * .5f);
             float scale = Mathf.Min(ScoreScale, ScoreWidthLimit / (right - left));
-            foreach (var image in digits)
+            for (int index = 0; index < value.Length; index++)
             {
-                if (!image.enabled) continue;
-                var rect = image.rectTransform;
-                rect.anchoredPosition = (rect.anchoredPosition - center) * scale;
-                rect.sizeDelta *= scale;
+                var rect = scorePositions[index];
+                scorePositions[index] = new Rect((rect.position - center) * scale, rect.size * scale);
             }
+            score.text = value;
         }
 
         private static float Ratio(long current, long maximum) => maximum > 0 ? Mathf.Clamp01((float)(current / (double)maximum)) : 0f;

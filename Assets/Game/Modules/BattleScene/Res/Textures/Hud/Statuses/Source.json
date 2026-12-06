@@ -5,8 +5,8 @@
     "wnd/hp_bar_r.csb"
   ],
   "iconTransfer": "Compensate original display-space transmittance for Unity Linear; preserve soft corners.",
-  "digitTransfer": "Byte-identical original PNG.",
-  "sampling": "Bilinear for projected overhead status icons and turn digits; no mipmaps or compression; explicit import override.",
+  "digitTransfer": "Byte-identical original PNG pixels packed into BattleStatusDigits.asset.",
+  "sampling": "Bilinear for projected overhead status icons and the numeric font; no mipmaps or compression.",
   "statuses": [
     {
       "kind": "AttackUp",
@@ -612,63 +612,53 @@
     },
     {
       "source": "原始资源/img/itxt_num0.png",
-      "asset": "ItxtNum0.png",
       "sourceSha256": "b3237b0e195ea5218be4819256b4b25b52de8b29daaf07284aa09edbd08e65af",
-      "assetSha256": "b3237b0e195ea5218be4819256b4b25b52de8b29daaf07284aa09edbd08e65af"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num1.png",
-      "asset": "ItxtNum1.png",
       "sourceSha256": "7d46703ede70c30cc91b96684a8688b84d7bb8a2b605b740ba649e14668ef908",
-      "assetSha256": "7d46703ede70c30cc91b96684a8688b84d7bb8a2b605b740ba649e14668ef908"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num2.png",
-      "asset": "ItxtNum2.png",
       "sourceSha256": "9a31eff6c969d3d49dec14a558ea952a338749399c957ec59b2e45d59323c6ea",
-      "assetSha256": "9a31eff6c969d3d49dec14a558ea952a338749399c957ec59b2e45d59323c6ea"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num3.png",
-      "asset": "ItxtNum3.png",
       "sourceSha256": "44ef98ed4ad421e0b89d8059263bc1322e2414ac5c1e91ba27e17e72ea2d7b6b",
-      "assetSha256": "44ef98ed4ad421e0b89d8059263bc1322e2414ac5c1e91ba27e17e72ea2d7b6b"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num4.png",
-      "asset": "ItxtNum4.png",
       "sourceSha256": "df219893335c598796b52e00de629566582d227b94a942e492537e04e6fd8865",
-      "assetSha256": "df219893335c598796b52e00de629566582d227b94a942e492537e04e6fd8865"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num5.png",
-      "asset": "ItxtNum5.png",
       "sourceSha256": "a3ae315ddf6424cc2ecfc079ce3375fb236200619e7ccf03c8f184d94e9ea734",
-      "assetSha256": "a3ae315ddf6424cc2ecfc079ce3375fb236200619e7ccf03c8f184d94e9ea734"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num6.png",
-      "asset": "ItxtNum6.png",
       "sourceSha256": "f3ea64c8159ae3f16e464ee17a59dbb76cbba0e31add8ee89d8251e5149572a5",
-      "assetSha256": "f3ea64c8159ae3f16e464ee17a59dbb76cbba0e31add8ee89d8251e5149572a5"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num7.png",
-      "asset": "ItxtNum7.png",
       "sourceSha256": "b20a10809ca2718a5488c2e8b4414ae4d1deeb0d88077c5622e99285ad46b152",
-      "assetSha256": "b20a10809ca2718a5488c2e8b4414ae4d1deeb0d88077c5622e99285ad46b152"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num8.png",
-      "asset": "ItxtNum8.png",
       "sourceSha256": "1376a2efbee4175cfefc0f8388ed82c87f55e1d7297d979bc2c97f6dc57ea80b",
-      "assetSha256": "1376a2efbee4175cfefc0f8388ed82c87f55e1d7297d979bc2c97f6dc57ea80b"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/img/itxt_num9.png",
-      "asset": "ItxtNum9.png",
       "sourceSha256": "9110c044f40690cc473f9d005ec9a26022febf59e54e7f36c742d6f6dcd22782",
-      "assetSha256": "9110c044f40690cc473f9d005ec9a26022febf59e54e7f36c742d6f6dcd22782"
+      "font": "BattleStatusDigits.asset"
     },
     {
       "source": "原始资源/buff/stic_bless.png",

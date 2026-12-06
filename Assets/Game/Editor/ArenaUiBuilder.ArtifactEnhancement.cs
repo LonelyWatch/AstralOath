@@ -14,7 +14,7 @@ namespace AstralOath.Editor
             var page = Area(root, "Artifact enhancement", 0, 0, 1, 1);
             var fields = new List<(string Key, Object Target)>();
             void Link(string key, Object target) => fields.Add((key, target));
-            Sprite ArtFor(string key) => InventoryArt("ArtifactEnhancement/" + key);
+            Sprite ArtFor(string key) => key == "token_gold" ? InventoryButtonArt(key) : InventoryArt("ArtifactEnhancement/" + key);
             var gold = new Color32(214, 173, 110, 255);
             var orange = new Color32(255, 135, 27, 255);
             GameText Label(string key, RectTransform parent, float x, float y, float w, float h, float size,
@@ -79,7 +79,8 @@ namespace AstralOath.Editor
                 const float scale = .75f * BagDesignScale;
                 layer.anchoredPosition = new Vector2(dx, dy) * scale;
                 layer.sizeDelta = new Vector2(width, height) * scale;
-                var image = Paint(layer, ArtFor(key), new Color32(255, 255, 255, alpha));
+                var sprite = key == "flash" ? ArtFor(key) : InventoryArt("EquipmentEnhancement/" + key);
+                var image = Paint(layer, sprite, new Color32(255, 255, 255, alpha));
                 Link(key, pivot);
                 return image;
             }

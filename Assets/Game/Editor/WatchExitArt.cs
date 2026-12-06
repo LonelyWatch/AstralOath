@@ -15,7 +15,6 @@ namespace AstralOath.Editor
     public static class WatchExitArt
     {
         const string Transition = "Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset";
-        const string Hud = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/";
         const string NormalGuid = "e261ac9a82525e444981fbcf22fe8d97";
         const string PressedGuid = "0fd343ec70bac5e4180bad14b991b18f";
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
@@ -23,9 +22,9 @@ namespace AstralOath.Editor
         [MenuItem("AstralOath/QA/Bind Observer Exit Art")]
         public static void Generate()
         {
-            var normal = ReadSprite("CmHudTopBtnEsc.png", NormalGuid,
+            var normal = ReadSprite("Assets/Game/Common/Res/Textures/Hud/CmHudTopBtnEsc.png", NormalGuid,
                 "fdfca32166e75a427776140ee17a3f022ff5c27017a1730a896f8d0562473c45");
-            var pressed = ReadSprite("CmHudTopBtnEscP.png", PressedGuid,
+            var pressed = ReadSprite("Assets/Game/Modules/BattleScene/Res/Textures/Hud/CmHudTopBtnEscP.png", PressedGuid,
                 "22fb0059c2c7b2a64488049544341282866d87260f11334e78e32472900e49c5");
             var asset = NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>(Transition);
             if (!asset) throw new InvalidDataException("The existing online transition is missing.");
@@ -98,12 +97,12 @@ namespace AstralOath.Editor
         }
 
         static string Entry(string guid, string newline) => "  - {fileID: 21300000, guid: " + guid + ", type: 3}" + newline;
-        static Sprite ReadSprite(string name, string guid, string hash)
+        static Sprite ReadSprite(string path, string guid, string hash)
         {
-            var sprite = NameAssetDb.LoadAssetAtPath<Sprite>(Hud + name);
+            var sprite = NameAssetDb.LoadAssetAtPath<Sprite>(path);
             if (!sprite || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string actualGuid, out long id) ||
                 actualGuid != guid || id != 21300000 || Hash(File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite))) != hash)
-                throw new InvalidDataException("Observer exit source identity changed: " + name);
+                throw new InvalidDataException("Observer exit source identity changed: " + path);
             return sprite;
         }
         static string Hash(byte[] bytes) { using var sha = SHA256.Create(); return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }

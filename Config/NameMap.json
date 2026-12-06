@@ -114,11 +114,11 @@
     },
     {
       "From": "Assets/Game/Common/Res/Textures/InventoryButtons/_btn_gold.png",
-      "To": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGold.png"
+      "To": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGold.asset"
     },
     {
       "From": "Assets/Game/Common/Res/Textures/InventoryButtons/_btn_gold_p.png",
-      "To": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGoldP.png"
+      "To": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGoldP.asset"
     },
     {
       "From": "Assets/Game/Common/Res/Textures/InventoryButtons/_btn_green.png",
@@ -154,7 +154,7 @@
     },
     {
       "From": "Assets/Game/Common/Res/Textures/InventoryButtons/token_gold.png",
-      "To": "Assets/Game/Common/Res/Textures/InventoryButtons/TokenGold.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemIcon/TokenGold.png"
     },
     {
       "From": "Assets/Game/Common/Res/Textures/MessageBoxButtons/_btn_blue_r_3.png",
@@ -885,46 +885,6 @@
       "To": "Assets/Game/Modules/Arena/Res/Textures/ChatStickers/ZiegGlasses001.png"
     },
     {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_0.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score0.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_1.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score1.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_3.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_4.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score4.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_5.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score5.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_6.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score6.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_7.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score7.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_8.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score8.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/score_9.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score9.png"
-    },
-    {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/_btn_small_black.png",
       "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/BtnSmallBlack.png"
     },
@@ -1002,19 +962,19 @@
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/cm_ping_1.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPing1.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/CmPing1.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/cm_ping_2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPing2.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/CmPing2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/cm_ping_3.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPing3.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/CmPing3.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/cm_ping_bg.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPingBg.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/CmPingBg.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/source-manifest.json",
@@ -1353,46 +1313,6 @@
       "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv.png"
     },
     {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_0.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv0.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_1.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv1.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_3.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_4.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv4.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_5.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv5.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_6.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv6.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_7.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv7.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_8.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv8.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/hero_lv_9.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv9.png"
-    },
-    {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/source-manifest.json",
       "To": "Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/SourceManifest.json"
     },
@@ -1697,10 +1617,6 @@
       "To": "Assets/Game/Modules/Arena/Res/Textures/Tower/BattlePvpHudBarBg.png"
     },
     {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/Tower/cm_icon_etcbp.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Tower/CmIconEtcbp.png"
-    },
-    {
       "From": "Assets/Game/Modules/Arena/Res/Textures/Tower/cm_icon_etcnpc_b.png",
       "To": "Assets/Game/Modules/Arena/Res/Textures/Tower/CmIconEtcnpcB.png"
     },
@@ -1818,31 +1734,31 @@
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bar_1.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Bar1.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar1.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bar_2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Bar2.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bar_23.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Bar23.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar23.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bar_4.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Bar4.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar4.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bar_5.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Bar5.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar5.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bar_9.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Bar9.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar9.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_battle_pvp_icon_vs.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconVs.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconVs.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_bg_black_gold_c.png",
@@ -1854,79 +1770,79 @@
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_box_black_gold.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BoxBlackGold.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxBlackGold.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_box_blue2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BoxBlue2.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxBlue2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_box_r_op80.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BoxROp80.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxROp80.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_box_r_w4.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BoxRW4.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxRW4.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_box_w4.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BoxW4.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxW4.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_btn_small_white.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BtnSmallWhite.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnSmallWhite.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_btn_small_white_p.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BtnSmallWhiteP.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnSmallWhiteP.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_btn_white_flat.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BtnWhiteFlat.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnWhiteFlat.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_btn_white_flat_p.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BtnWhiteFlatP.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnWhiteFlatP.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_dim.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Dim.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Dim.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_grow.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Grow.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/Grow.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_grow_s.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/GrowS.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/GrowS.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_select.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Select.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Select.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_select2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Select2.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Select2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_sorting2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Sorting2.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Sorting2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_tap_select.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/TapSelect.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/TapSelect.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_tap_select_p.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/TapSelectP.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/TapSelectP.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/_white.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/White.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/White.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/arena_avatar_frame.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/ArenaAvatarFrame.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/ArenaAvatarFrame.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/arena_create_dialog_bg.png",
@@ -1934,215 +1850,207 @@
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/battle_pvp_icon_draw.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconDraw.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconDraw.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/battle_pvp_icon_lose.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconLose.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconLose.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/battle_pvp_icon_win.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconWin.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconWin.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/c1001_avatar_room.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/C1001AvatarRoom.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_btn_sorting_down.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingDown.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingDown.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_btn_sorting_down_p.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingDownP.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingDownP.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_btn_sorting_up.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingUp.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingUp.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_btn_sorting_up_p.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingUpP.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/cm_hud_top_btn_back.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmHudTopBtnBack.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Arena/Res/Textures/cm_hud_top_btn_esc.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmHudTopBtnEsc.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingUpP.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_hud_top_btn_help.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmHudTopBtnHelp.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmHudTopBtnHelp.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etcarrow2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcarrow2.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcarrow2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etcback.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcback.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcback.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etcclose.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcclose.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcclose.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etcinfor.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcinfor.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcinfor.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etclock.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtclock.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtclock.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etcrepeat.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcrepeat.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcrepeat.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/cm_icon_etczoomer.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtczoomer.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtczoomer.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/directory_create.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/DirectoryCreate.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryCreate.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/directory_create_pressed.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/DirectoCreaPress9A5B.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/DirectoCreaPress9A5B.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/directory_refresh.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/DirectoryRefresh.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/DirectoryRefresh.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/directory_refresh_pressed.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/DirectoRefrePres9B43.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/DirectoRefrePres9B43.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/directory_rule.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/DirectoryRule.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryRule.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/directory_tab.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/DirectoryTab.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryTab.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/emoji_picker_frame.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/EmojiPickerFrame.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/EmojiPickerFrame.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/game_hud_target_c2.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/GameHudTargetC2.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/GameHudTargetC2.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_all.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuAll.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuAll.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_arena.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuArena.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuArena.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_banned.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBanned.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBanned.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_battle.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBattle.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBattle.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_battle_add.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBattleAdd.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBattleAdd.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_bgmusic.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBgmusic.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBgmusic.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_bgpack.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBgpack.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBgpack.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_emoji.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuEmoji.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuEmoji.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_global.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuGlobal.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuGlobal.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_invite.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuInvite.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuInvite.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_member.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuMember.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuMember.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_noti_setting.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuNotiSetting.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuNotiSetting.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_onlychat.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuOnlychat.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuOnlychat.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_opacity.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuOpacity.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuOpacity.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_pick.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuPick.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuPick.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_roundcard.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuRoundcard.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuRoundcard.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_safeguard.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuSafeguard.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuSafeguard.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_menu_talk.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconMenuTalk.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuTalk.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_pvp_sa_league_place.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconPvpSaLeaguePlace.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/IconPvpSaLeaguePlace.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_quick_setting.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconQuickSetting.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/IconQuickSetting.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/icon_rta_openingrule.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/IconRtaOpeningrule.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/IconRtaOpeningrule.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/pvp_rta_ss21_d.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/PvpRtaSs21D.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpRtaSs21D.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/pvplive_mod_01.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod01.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod01.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/pvplive_mod_02.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod02.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod02.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/pvplive_mod_03.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod03.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod03.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/pvplive_mod_04.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod04.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod04.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/pvplive_mod_05.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod05.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod05.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/renew_popup_bg_alpha.png",
@@ -2154,7 +2062,7 @@
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/room_protection_frame.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/RoomProtectionFrame.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/RoomProtectionFrame.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/source-manifest.json",
@@ -2162,11 +2070,11 @@
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/vignetting.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Vignetting.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Vignetting.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/vignetting4.png",
-      "To": "Assets/Game/Modules/Arena/Res/Textures/Vignetting4.png"
+      "To": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Vignetting4.png"
     },
     {
       "From": "Assets/Game/Modules/Arena/Res/Textures/z_tile_bar.png",
@@ -3153,32 +3061,12 @@
       "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/BattlePvpIconVs.png"
     },
     {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/_grow.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Grow.png"
-    },
-    {
       "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/_hero_s_bg_ally.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/HeroSBgAlly.png"
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/_hero_s_frame_enemy.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/HeroSFrameEnemy.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/cm_ping_1.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/CmPing1.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/cm_ping_2.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/CmPing2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/cm_ping_3.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/CmPing3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/cm_ping_bg.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/CmPingBg.png"
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/game_hud_bar_hp.png",
@@ -3195,46 +3083,6 @@
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/game_hud_bar_split.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/GameHudBarSplit.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_0.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score0.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_1.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score1.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_2.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_3.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_4.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score4.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_5.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score5.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_6.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score6.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_7.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score7.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_8.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score8.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/score_9.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/Score9.png"
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud/source.json",
@@ -3327,46 +3175,6 @@
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_hits.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgHits.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p0.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP0.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p1.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP1.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p2.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p3.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p4.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP4.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p5.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP5.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p6.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP6.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p7.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP7.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p8.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP8.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/game_eff_dmg_p9.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/GameEffDmgP9.png"
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Damage/source.json",
@@ -4913,46 +4721,6 @@
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/SkC10883.png"
     },
     {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num0.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum0.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num1.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum1.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num2.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num3.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num4.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum4.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num5.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum5.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num6.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum6.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num7.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum7.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num8.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum8.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/itxt_num9.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/ItxtNum9.png"
-    },
-    {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/source.json",
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/Source.json"
     },
@@ -5222,7 +4990,7 @@
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/cm_hud_top_btn_esc.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/CmHudTopBtnEsc.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/CmHudTopBtnEsc.png"
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/cm_hud_top_btn_esc_p.png",
@@ -5445,52 +5213,8 @@
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/GameHudTargetC1.png"
     },
     {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/game_hud_target_c2.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/GameHudTargetC2.png"
-    },
-    {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/game_wave_bg.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/GameWaveBg.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num0_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum0B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num1_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum1B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num2_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum2B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num3_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum3B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num4_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum4B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num5_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum5B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num6_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum6B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num7_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum7B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num8_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum8B.png"
-    },
-    {
-      "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/itxt_num9_b.png",
-      "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/ItxtNum9B.png"
     },
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/source-manifest.json",
@@ -5786,7 +5510,7 @@
     },
     {
       "From": "Assets/Game/Modules/ChannelChat/Res/Textures/DrawerFrameTransparent.png",
-      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/DrawFraTranspare4872.png"
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/DrawFraTranspare4872.png"
     },
     {
       "From": "Assets/Game/Modules/ChannelChat/Res/chat-source.json",
@@ -42277,32 +42001,8 @@
       "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/IconStoneArt3.png"
     },
     {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/panta_bg.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/PantaBg.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/panta_in.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/PantaIn.png"
-    },
-    {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/source-manifest.json",
       "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/SourceManifest.json"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/star_01.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Star01.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/star_02.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Star02.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/star_03.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Star03.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/stone.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/Stone.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/stone_art1_l.jpg",
@@ -42315,22 +42015,6 @@
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/stone_art3_l.jpg",
       "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/StoneArt3L.jpg"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/stone_b.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/StoneB.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/stone_glow.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/StoneGlow.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/token_gold.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/TokenGold.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/upgrade_bg.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactEnhancement/UpgradeBg.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/ArtifactRestore/_bar_4.png",
@@ -43302,7 +42986,7 @@
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/cm_icon_etcbp.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/CmIconEtcbp.png"
+      "To": "Assets/Game/Common/Res/Textures/Hud/CmIconEtcbp.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/cm_icon_etccompu.png",
@@ -43510,39 +43194,39 @@
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/c5009_s.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/C5009S.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/C5009S.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/cm_hud_top_btn_alarm.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnAlarm.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnAlarm.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/cm_hud_top_btn_bag.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnBag.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnBag.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/cm_hud_top_btn_chatting.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnChatting.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnChatting.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/cm_hud_top_btn_mail.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnMail.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnMail.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/cm_hud_top_btn_quick.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/CmHudTopBtnQuick.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnQuick.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/cm_hud_top_titlebg_renew.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/CmHudTopTitlebgRenew.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopTitlebgRenew.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/hero_rank.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/HeroRank.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/HeroRank.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/icon_border_pvp_season20_rank_3.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/IcBordPSeas20Ra36740.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/IcBordPSeas20Ra36740.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/lobby_bg3.png",
@@ -43550,59 +43234,59 @@
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/ma_sticker_emo1.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MaStickerEmo1.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyStickers/MaStickerEmo1.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/ma_sticker_emo2.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MaStickerEmo2.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyStickers/MaStickerEmo2.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/ma_sticker_emo3.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MaStickerEmo3.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyStickers/MaStickerEmo3.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/main_hud_btn_arena.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnArena.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnArena.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/main_hud_btn_arena_p.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnArenaP.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnArenaP.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/main_hud_btn_bunny.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnBunny.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnBunny.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/main_hud_btn_rhianna.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/MainHudBtnRhianna.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/MainHudBtnRhianna.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_cm_hud_coreloop.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/RenewCmHudCoreloop.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenewCmHudCoreloop.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_cm_hud_epicpass.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/RenewCmHudEpicpass.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenewCmHudEpicpass.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_cm_hud_evnet.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/RenewCmHudEvnet.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenewCmHudEvnet.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_gauge_profile_bar.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/RenewGaugeProfileBar.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/RenewGaugeProfileBar.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_gauge_profile_bg.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/RenewGaugeProfileBg.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/Header/RenewGaugeProfileBg.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_icon_quick_sanctuary.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/ReneIcQuiSanctuaE3ED.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/ReneIcQuiSanctuaE3ED.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/renew_icon_quick_secretshop.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/RenIcQuiSecretsh5EAA.png"
+      "To": "Assets/Game/Modules/Home/Res/Textures/LobbyActions/RenIcQuiSecretsh5EAA.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/source-manifest.json",
@@ -43610,23 +43294,23 @@
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_bar_1.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Bar1.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar1.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_bar_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Bar2.png"
+      "To": "Assets/Game/Common/Res/Textures/Popup/TooltipDivider.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_bar_23.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Bar23.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar23.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_bar_24.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Bar24.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar24.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_bar_5.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Bar5.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar5.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_box_big_blue.png",
@@ -43634,59 +43318,59 @@
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_box_black_white.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BoxBlackWhite.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/BoxBlackWhite.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_box_popup.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BoxPopup.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/BoxPopup.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_box_r_list.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BoxRList.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/BoxRList.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_blue_r_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueR2.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueR2.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_blue_r_3.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueR3.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueR3.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_blue_r_p_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueRP2.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueRP2.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_blue_r_p_3.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueRP3.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueRP3.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_gold.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnGold.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGold.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_gold_p.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnGoldP.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGoldP.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_gold_r_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnGoldR2.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGoldR2.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_gold_r_p_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnGoldRP2.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGoldRP2.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_green_r.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnGreenR.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGreenR.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_green_r_p.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnGreenRP.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGreenRP.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_btn_white_r_p.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BtnWhiteRP.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnWhiteRP.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_cm_popnoti_bg.png",
@@ -43698,95 +43382,95 @@
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_dim.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Dim.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/Dim.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_frame_s.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/FrameS.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/FrameS.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_itembg_stuff_1.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ItembgStuff1.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff1.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_itembg_stuff_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ItembgStuff2.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ItembgStuff2.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_notification_num.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/NotificationNum.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/NotificationNum.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_sorting.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Sorting.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/Sorting.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/_tap_select_blue.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/TapSelectBlue.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/TapSelectBlue.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/art3_1.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Art31.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Art31.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/base_menu.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/BaseMenu.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/BaseMenu.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/bottle.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Bottle.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Bottle.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/c1001_s.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/C1001S.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/C1001S.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/c1005_s.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/C1005S.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/C1005S.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/charm_artifact_1.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CharmArtifact1.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/CharmArtifact1.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/charm_artifact_2.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CharmArtifact2.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/CharmArtifact2.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/charm_artifact_3.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CharmArtifact3.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/CharmArtifact3.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_hud_top_btn_mail.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmHudTopBtnMail.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmHudTopBtnMail.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_hud_top_btn_mail_p.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmHudTopBtnMailP.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmHudTopBtnMailP.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_icon_etcdown.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmIconEtcdown.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconEtcdown.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_icon_etcinfor.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmIconEtcinfor.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconEtcinfor.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_icon_etctime_b.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmIconEtctimeB.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconEtctimeB.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_icon_gm.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmIconGm.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/CmIconGm.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_icon_mail.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmIconMail.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconMail.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cm_icon_mail_log.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/CmIconMailLog.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconMailLog.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/cover_gm_gift.png",
@@ -43794,31 +43478,31 @@
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/fx_pati_03.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/FxPati03.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/FxPati03.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/fx_zodiac_star1.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/FxZodiacStar1.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/FxZodiacStar1.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/gm_gift.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/GmGift.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/GmGift.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/helmet.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Helmet.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Helmet.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/npc1004_s.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Npc1004S.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/Npc1004S.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/npc1010_s.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Npc1010S.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Senders/Npc1010S.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/powder.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Powder.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Powder.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/renew_popup_bg.png",
@@ -43826,27 +43510,27 @@
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/renew_popup_bg_2_alpha.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/RenewPopupBg2Alpha.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Panels/RenewPopupBg2Alpha.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/supply_box.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/SupplyBox.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/SupplyBox.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_covenant.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToCovenant.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToCovenant.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_crystal.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToCrystal.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToCrystal.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_epic.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToEpic.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToEpic.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_galaxy.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToGalaxy.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToGalaxy.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_gold.png",
@@ -43854,19 +43538,19 @@
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_goldtransmit.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToGoldtransmit.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToGoldtransmit.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_mystic.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToMystic.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToMystic.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/to_stamina.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/ToStamina.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemIcon/ToStamina.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/Textures/weapon.png",
-      "To": "Assets/Game/Modules/Mail/Res/Textures/Weapon.png"
+      "To": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Weapon.png"
     },
     {
       "From": "Assets/Game/Modules/Mail/Res/mail-badge-source.json",
@@ -43886,31 +43570,31 @@
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_assassin.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleAssassin.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleAssassin.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_knight.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleKnight.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleKnight.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_mage.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleMage.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleMage.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_main.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleMain.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleMain.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_manauser.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleManauser.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleManauser.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_ranger.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleRanger.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleRanger.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Role_warrior.png",
-      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/RoleWarrior.png"
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/RoleWarrior.png"
     },
     {
       "From": "Assets/Game/Modules/PlayerProfile/Res/profile-source.json",
@@ -44642,235 +44326,219 @@
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_bar_23.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Bar23.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Bar23.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_box_w5.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BoxW5.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/BoxW5.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_blue.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnBlue.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_blue_r_3.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnBlueR3.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_blue_r_p_3.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnBlueRP3.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnBlue.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_circle_black_76.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnCircleBlack76.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnCircleBlack76.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_circle_black_76_linear.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtCirclBla76Line604F.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtCirclBla76Line604F.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_circle_black_76_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnCircleBlack76P.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnCircleBlack76P.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_circle_black_76_p_linear.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtCircBla76PLine25C9.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtCircBla76PLine25C9.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gacha_gold.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGachaGold.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGachaGold.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gacha_gold_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGachaGoldP.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGachaGoldP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gacha_gray.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGachaGray.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGachaGray.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gacha_gray_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGachaGrayP.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGachaGrayP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gold.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGold.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGold.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gold_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGoldP.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gold_r_2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGoldR2.png"
-    },
-    {
-      "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_gold_r_p_2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGoldRP2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGoldP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_green.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGreen.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGreen.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_green_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnGreenP.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGreenP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_small_black.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnSmallBlack.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnSmallBlack.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_small_black_linear.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnSmallBlackLinear.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnSmallBlackLinear.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_small_black_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnSmallBlackP.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnSmallBlackP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_small_black_p_linear.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnSmallBlackPLinear.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnSmallBlackPLinear.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_btn_white.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnWhite.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnWhite.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_checked.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Checked.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/Checked.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_grow_white.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GrowWhite.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GrowWhite.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_itembg_stuff_2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ItembgStuff2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Cards/ItembgStuff2.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/_itembg_stuff_3.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ItembgStuff3.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Cards/ItembgStuff3.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/arti_frame_deco_1.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ArtiFrameDeco1.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Cards/ArtiFrameDeco1.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/arti_frame_small.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ArtiFrameSmall.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Cards/ArtiFrameSmall.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/arti_gauge_bg.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ArtiGaugeBg.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Cards/ArtiGaugeBg.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/banner_cliping.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BannerCliping.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/BannerCliping.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/banner_cliping_outline.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BannerClipingOutline.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/BannerClipingOutline.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/banner_gacha_wish.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BannerGachaWish.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/BannerGachaWish.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/btn_minus.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/BtnMinus.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnMinus.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_ballonsm.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmBallonsm.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmBallonsm.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_ballonsm_arrow.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmBallonsmArrow.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmBallonsmArrow.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_ballonsm_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmBallonsmP.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmBallonsmP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_btn_helpd.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmBtnHelpd.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmBtnHelpd.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_hud_top_btn_plus.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmHudTopBtnPlus.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/CmHudTopBtnPlus.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_icon_etcarrow2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmIconEtcarrow2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconEtcarrow2.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_icon_etcshare.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmIconEtcshare.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconEtcshare.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_icon_etctime_b.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmIconEtctimeB.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconEtctimeB.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_icon_star_big.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmIconStarBig.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconStarBig.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_icon_tmp_inven.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmIconTmpInven.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconTmpInven.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/cm_talk_next1.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/CmTalkNext1.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/CmTalkNext1.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10bg_dark.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10BgDark.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10BgDark.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10bg_fire.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10BgFire.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10BgFire.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10bg_ice.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10BgIce.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10BgIce.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10bg_light.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10BgLight.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10BgLight.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10bg_wind.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10BgWind.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10BgWind.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10frame_dark.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10FrameDark.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10FrameDark.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10frame_fire.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10FrameFire.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10FrameFire.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10frame_ice.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10FrameIce.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10FrameIce.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10frame_light.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10FrameLight.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10FrameLight.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_10frame_wind.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/Gacha10FrameWind.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/Gacha10FrameWind.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_banner_title.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaBannerTitle.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaBannerTitle.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_c1024_01_banner.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaC102401Banner.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaC102401Banner.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_c1024_01_bg.png",
@@ -44886,7 +44554,7 @@
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_new.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaNew.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaNew.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_renew_select_bg.png",
@@ -44894,7 +44562,7 @@
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_title_arti_bg.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaTitleArtiBg.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaTitleArtiBg.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_title_bg.png",
@@ -44902,11 +44570,11 @@
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_title_flag.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaTitleFlag.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaTitleFlag.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_bar.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishBar.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBar.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_bg_2.png",
@@ -44918,115 +44586,115 @@
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_box_1.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishBox1.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBox1.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_box_2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishBox2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBox2.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_btn.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishBtn.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBtn.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_btn_p.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishBtnP.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBtnP.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_1.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco1.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco1.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco2.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_3.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco3.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco3.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_4.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco4.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco4.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_5.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco5.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco5.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_6.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco6.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco6.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_7.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco7.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco7.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_deco_8.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishDeco8.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishDeco8.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_mask.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishMask.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishMask.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_slot_arti.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishSlotArti.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishSlotArti.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/gacha_wish_slot_cir.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GachaWishSlotCir.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishSlotCir.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/glow_banner_right.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GlowBannerRight.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GlowBannerRight.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/glow_white_circle_2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/GlowWhiteCircle2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GlowWhiteCircle2.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_menu_bookmark.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconMenuBookmark.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuBookmark.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_menu_bookmarkmoon.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconMenuBookmarkmoon.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuBookmarkmoon.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_menu_change.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconMenuChange.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuChange.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_menu_good.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconMenuGood.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuGood.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_menu_info.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconMenuInfo.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuInfo.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_menu_mic.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconMenuMic.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuMic.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/icon_quick_tmp_inven.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/IconQuickTmpInven.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconQuickTmpInven.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/renew_icon_quick_setting.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ReneIcoQuicSettiF587.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/ReneIcoQuicSettiF587.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/renew_main_hud_btn_deco_pickup.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ReneMaiHuBDePick5B7A.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/ReneMaiHuBDePick5B7A.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/renew_popup_bg_2_alpha.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/RenewPopupBg2Alpha.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/RenewPopupBg2Alpha.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/renew_popup_bg_2_linear.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/RenewPopupBg2Linear.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/RenewPopupBg2Linear.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/renew_popup_bg_alpha.png",
@@ -45038,31 +44706,31 @@
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/token_crystal.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/TokenCrystal.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenCrystal.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/token_hero2.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/TokenHero2.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenHero2.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/token_rarecoin.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/TokenRarecoin.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenRarecoin.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/token_ticket_moon.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/TokenTicketMoon.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenTicketMoon.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/token_ticket_rare.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/TokenTicketRare.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenTicketRare.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/token_ticket_special.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/TokenTicketSpecial.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenTicketSpecial.png"
     },
     {
       "From": "Assets/Game/Modules/Summon/Res/Textures/z_tile_bar.png",
-      "To": "Assets/Game/Modules/Summon/Res/Textures/ZTileBar.png"
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/ZTileBar.png"
     },
     {
       "From": "Assets/UniversalRenderPipelineGlobalSettings.asset",
@@ -61311,6 +60979,230 @@
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/stic_bless.png",
       "To": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticBless.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/BlackGoldFrame.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/BlackGoldFrame.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/ChatDim.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/ChatDim.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/ChatHeaderShadow.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/ChatHeaderShadow.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/CheckBackground.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/CheckBackground.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/CheckMark.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/CheckMark.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/DrawerFrame.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/DrawerFrame.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Emoji.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Emoji.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Favorite.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Favorite.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/FavoriteDim.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/FavoriteDim.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/FavoriteShadow.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/FavoriteShadow.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/GreenJoin.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/GreenJoin.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/GreenJoinPressed.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/GreenJoinPressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/GreenSend.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/GreenSend.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/GreenSendPressed.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/GreenSendPressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Guild.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Messages/Guild.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/HeaderChat.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/HeaderChat.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/HeaderChatPressed.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/HeaderChatPressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Information.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Information.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/InputWhite.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/InputWhite.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Keyword.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Keyword.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/NoticeArrow.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Messages/NoticeArrow.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/NoticeSurface.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Messages/NoticeSurface.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Opacity.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Opacity.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/PublicTab.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/PublicTab.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Settings.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Settings.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/SettingsDivider.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/SettingsDivider.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/SettingsTab.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/SettingsTab.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/SmallBlack.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/SmallBlack.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/SmallBlackPressed.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/SmallBlackPressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/SmallWhite.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/SmallWhite.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/SmallWhitePressed.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/SmallWhitePressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Switch.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Controls/Switch.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/Talk.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Messages/Talk.png"
+    },
+    {
+      "From": "Assets/Game/Modules/ChannelChat/Res/Textures/TitleDivider.png",
+      "To": "Assets/Game/Modules/ChannelChat/Res/Textures/Panels/TitleDivider.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Clan.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Avatar/Clan.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Close.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/Close.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Divider.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/Divider.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Eye.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/Eye.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/GreetingDivider.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/GreetingDivider.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Letter.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/Letter.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/NameInput.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/NameInput.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/NicknameFrame.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/NicknameFrame.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/Pencil.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/Pencil.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/ProfileDim.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/ProfileDim.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/RecordColumnRule.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/RecordColumnRule.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/RecordShade.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/RecordShade.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/RecordWhite.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Panels/RecordWhite.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/SmallBlack.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/SmallBlack.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/SmallBlackPressed.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/SmallBlackPressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/SmallWhite.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/SmallWhite.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/SmallWhitePressed.png",
+      "To": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/SmallWhitePressed.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Summon/Res/Textures/GachaC101901Banner.png",
+      "To": "Assets/Game/Modules/Summon/Res/Textures/Panels/GachaC101901Banner.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Mail/Res/Textures/MailItemTooltipFrame.png",
+      "To": "Assets/Game/Common/Res/Textures/Popup/MailItemTooltipFrame.png"
+    },
+    {
+      "From": "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset",
+      "To": "Assets/Game/Common/Res/Fonts/FoundationFont.asset"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/PortraitBackground.png",
+      "To": "Assets/Game/Common/Res/Textures/HeroRoster/PortraitBackground.png"
+    },
+    {
+      "From": "Assets/Game/Modules/PlayerProfile/Res/Textures/PortraitFrame.png",
+      "To": "Assets/Game/Common/Res/Textures/HeroRoster/PortraitFrame.png"
     }
   ],
   "SourceNames": [

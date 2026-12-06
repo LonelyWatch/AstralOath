@@ -252,7 +252,8 @@ namespace AstralOath.Editor
             orderLabel.enableAutoSizing=true;
             orderLabel.fontSizeMin=14;orderLabel.fontSizeMax=23;
             keys.Add(("order",orderLabel));
-            keys.Add(("orderPowerIcon",Picture(order,"Combat power",TowerArt("cm_icon_etcbp"),.78f,.18f,.18f,.64f,true)));
+            var powerSymbol = Load<Sprite>(Common + "Textures/Hud/CmIconEtcbp.png");
+            keys.Add(("orderPowerIcon",Picture(order,"Combat power",powerSymbol,.78f,.18f,.18f,.64f,true)));
             var searchButton=Button(Area(directory,"Search heroes",.52f,.01f,.46f,.072f),CommonArt("_btn_small_black"),Color.white);
             PressSmallBlack(searchButton);
             var searchBar=(RectTransform)searchButton.transform;
@@ -284,7 +285,7 @@ namespace AstralOath.Editor
             Picture(symbol,"Formation",TowerArt("hero_dedi_p_1"),.13f,.13f,.74f,.74f,true);
             var powerBlue=new Color32(51,152,238,255);
             Text(footer,"Combat power","tower.team_power",26,.35f,.10f,.31f,.16f,powerBlue);
-            Picture(footer,"Team symbol",TowerArt("cm_icon_etcbp"),.326f,.098f,.025f,.13f,true).color=powerBlue;
+            Picture(footer,"Team symbol",powerSymbol,.326f,.098f,.025f,.13f,true).color=powerBlue;
             var power=Text(footer,"Team combat power",null,70,.326f,.218f,.40f,.26f,Color.white);
             power.font=FormationPowerFont();
             power.fontSharedMaterial=power.font.material;

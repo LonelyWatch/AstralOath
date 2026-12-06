@@ -26,7 +26,14 @@ namespace AstralOath.Editor
         private const string ArtifactArtPath = Home + "Configs/ArtifactArtCatalog.asset";
         private const string ArtifactCatalogSource = Home + "Configs/artifact-catalog.json";
 
-        private static Sprite SummonArt(string name) => Load<Sprite>(SummonPath + "Res/Textures/" + name + ".png");
+        private static Sprite SummonArt(string name) => Load<Sprite>(name switch
+        {
+            "_btn_blue_r_3" => Common + "Textures/MessageBoxButtons/BtnBlueR3.png",
+            "_btn_blue_r_p_3" => Common + "Textures/MessageBoxButtons/BtnBlueRP3.png",
+            "_btn_gold_r_2" => Common + "Textures/MessageBoxButtons/BtnGoldR2.png",
+            "_btn_gold_r_p_2" => Common + "Textures/MessageBoxButtons/BtnGoldRP2.png",
+            _ => SummonPath + "Res/Textures/" + name + ".png"
+        });
 
         [MenuItem("Tools/游戏主页/生成召唤和神器")]
         public static void GenerateSummon()

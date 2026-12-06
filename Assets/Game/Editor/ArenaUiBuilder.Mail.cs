@@ -23,7 +23,13 @@ namespace AstralOath.Editor
         public const string MailWindowPath = "Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab";
         public const string MailEntryPath = "Assets/Game/Modules/Mail/Res/Prefab/MailEntry.prefab";
         private const string MailRes = "Assets/Game/Modules/Mail/Res/";
-        private static Sprite MailArt(string name) => Load<Sprite>(MailRes + "Textures/" + name + ".png");
+        private static Sprite MailArt(string name) => Load<Sprite>(name switch
+        {
+            "_bar_2" => Common + "Textures/Popup/TooltipDivider.png",
+            "_itembg_stuff_1" => Common + "Textures/ItemCard/ItembgStuff1.png",
+            "to_stamina" => Common + "Textures/ItemIcon/ToStamina.png",
+            _ => MailRes + "Textures/" + name + ".png"
+        });
         [MenuItem("Tools/游戏主页/生成邮件")]
         public static void GenerateMail()
         {
@@ -133,8 +139,9 @@ namespace AstralOath.Editor
             void R(string k,Object o)=>fields.Add((k,o));
             var bg=Paint(row,MailArt("_box_r_list"),new Color32(70,84,103,255),true,true); bg.pixelsPerUnitMultiplier=1f/1.5f;
             var face=Area(row,"Face",.012f,.09f,.07f,.82f);
-            R("avatar",Picture(face,"Avatar",MailArt("npc1010_s"),.033f,.033f,.934f,.934f,true));
-            Picture(face,"Ring",CommonArt("_hero_s_frame_ally"),0,0,1,1,true);
+            var rowAvatar = NestFlatAvatar(face, false);
+            R("avatar", PlaceFlatAvatarArt(rowAvatar, "portrait", MailArt("npc1010_s"), .033f, .033f, .934f, .934f));
+            PlaceFlatAvatarArt(rowAvatar, "frame", CommonArt("_hero_s_frame_ally"), 0, 0, 1, 1);
             R("gm",Picture(face,"GM",MailArt("cm_icon_gm"),.56f,-.04f,.50f,.34f,true).gameObject);
             var sender=Text(row,"Sender",null,27,.087f,.13f,.49f,.29f,Mist);sender.richText=false;R("sender",sender);
             var title=Text(row,"Title",null,25,.087f,.41f,.49f,.43f,Color.white,TextAlignmentOptions.TopLeft,true);title.richText=false;R("title",title);
@@ -160,7 +167,9 @@ namespace AstralOath.Editor
             var close=Button(Area(detail,"Dismiss letter",0,0,1,1),null,Color.clear);Link("detailClose",close);
             var panel=Area(detail,"Letter",0,0,0,0);panel.anchorMin=panel.anchorMax=panel.pivot=Vector2.one*.5f;panel.sizeDelta=new Vector2(1440,765);panel.anchoredPosition=new Vector2(0,-15);Link("detailPanel",panel);
             var panelImg=Paint(panel,MailArt("_box_popup"),Color.white,true,true);panelImg.pixelsPerUnitMultiplier=1f/1.5f;
-            Image("detailAvatar",panel,"npc1010_s",.036f,.076f,.088f,.164f);Picture(panel,"Ring",CommonArt("_hero_s_frame_ally"),.033f,.07f,.094f,.175f,true);
+            var detailAvatar = NestFlatAvatar(panel, false);
+            Link("detailAvatar", PlaceFlatAvatarArt(detailAvatar, "portrait", MailArt("npc1010_s"), .036f, .076f, .088f, .164f));
+            PlaceFlatAvatarArt(detailAvatar, "frame", CommonArt("_hero_s_frame_ally"), .033f, .07f, .094f, .175f);
             Image("detailGm",panel,"cm_icon_gm",.086f,.067f,.045f,.055f);
             Label("detailSender",panel,.142f,.075f,.68f,.085f,34).color=Mist;
             Label("detailTime",panel,.142f,.18f,.65f,.065f,27);

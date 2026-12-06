@@ -516,7 +516,7 @@ namespace AstralOath.Client.FoundationDemo
             if (replayStopping || replayLaunch != null && !replayLaunch.IsCompleted) return;
             if (returnToRecords && !token.IsCancellationRequested)
             {
-                await OpenBattleRecords(token);
+                await ShowBattleRecordsAsync(token, waitForReadyFrame: false);
                 return;
             }
             if (returnToTower && !token.IsCancellationRequested)
@@ -524,7 +524,7 @@ namespace AstralOath.Client.FoundationDemo
                 returnToTower=false;
                 var oldRank = profileSession.Self?.rank;
                 var oldCap = mailSession?.Summary?.energy?.naturalCap;
-                await OpenTower(token);
+                await ShowTowerAsync(token, waitForReadyFrame: false);
                 await RefreshRankNoticeAsync(oldRank, oldCap);
                 return;
             }

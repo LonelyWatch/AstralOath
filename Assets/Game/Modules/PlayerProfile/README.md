@@ -1,5 +1,7 @@
 # PlayerProfile
 
+资料页头像、弹板和控件小 Sprite 分图集。共同使用的头像装饰迁入 Common，资料页保留自己的裁剪、大小及实例边框。
+
 2026-12-06 资料头像嵌套 Common 的 `PlayerAvatar.prefab`。资料保留 180×180 设计框和原金色 `PortraitFrame.png` 实例覆盖，由共享背景、独立裁剪和人脸绑定显示账号 `avatarId`。代表英雄卡与辅助槽仍读取各自的数据。依据为本轮原片第 60 秒 `.artifacts/DecReview/Reference/Frame60.jpg` 的本人资料右上角，以及本地固定版本 `user_profile.csb`。
 
 资料内的 Rank 使用主页的 `HeroRank.png`，服务端已知等级使用共享 `HeroLevelDigits.asset` 单独绘制；未知等级显示破折号。前缀尺寸 94.5×33.75 和 33.75 号数字来自 `user_profile.csb` 的 `n_my/n_lv` 原图 84×30、源比例 0.75 与项目 1.5 倍设计单位。本轮只调整头像与 Rank 对应的资料页展示。

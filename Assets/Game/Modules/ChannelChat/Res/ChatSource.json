@@ -311,7 +311,8 @@
         4,
         32,
         4
-      ]
+      ],
+      "output": "Assets/Game/Common/Res/Textures/Popup/TooltipDivider.png"
     },
     {
       "alias": "TitleDivider",
@@ -593,7 +594,8 @@
         0,
         0,
         0
-      ]
+      ],
+      "output": "Assets/Game/Common/Res/Textures/HeroRoster/PortraitFrame.png"
     },
     {
       "alias": "PortraitBackground",
@@ -610,7 +612,8 @@
         0,
         0,
         0
-      ]
+      ],
+      "output": "Assets/Game/Common/Res/Textures/HeroRoster/PortraitBackground.png"
     },
     {
       "alias": "NoticeArrow",

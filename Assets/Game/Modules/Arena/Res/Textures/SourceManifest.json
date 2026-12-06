@@ -19,7 +19,7 @@
       "height": 750
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BoxBlackGold.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxBlackGold.png",
       "source": "img/_box_black_gold.png",
       "sourceSha256": "74232c37f99a3ab675efc15cb8b4cd173ff8aed3308318e5f84c0a308e39bfa3",
       "outputSha256": "74232c37f99a3ab675efc15cb8b4cd173ff8aed3308318e5f84c0a308e39bfa3",
@@ -27,7 +27,7 @@
       "height": 116
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BoxBlue2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxBlue2.png",
       "source": "img/_box_blue2.png",
       "sourceSha256": "eb0cf4b782eb4fe18bd128d08bbd92f4d9c1490c0223068540daf01df3e543c5",
       "outputSha256": "eb0cf4b782eb4fe18bd128d08bbd92f4d9c1490c0223068540daf01df3e543c5",
@@ -35,7 +35,7 @@
       "height": 26
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BoxW4.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxW4.png",
       "source": "img/_box_w4.png",
       "sourceSha256": "fcbd98abaf22584390fc69a9edf9e75512cf1b24e21ec03ff1e680ac612081ba",
       "outputSha256": "fcbd98abaf22584390fc69a9edf9e75512cf1b24e21ec03ff1e680ac612081ba",
@@ -43,7 +43,7 @@
       "height": 35
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BoxRW4.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxRW4.png",
       "source": "img/_box_r_w4.png",
       "sourceSha256": "0ade392f8b01bb945363e0d88eb5425edd4d533bb27b2d8874bd65654629eea5",
       "outputSha256": "0ade392f8b01bb945363e0d88eb5425edd4d533bb27b2d8874bd65654629eea5",
@@ -51,7 +51,7 @@
       "height": 45
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BoxROp80.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxROp80.png",
       "source": "img/_box_r_op80.png",
       "sourceSha256": "c8136bc05cf3d3896081add5c9cc662714132c42841c7691c453cea82f5494a3",
       "outputSha256": "c8136bc05cf3d3896081add5c9cc662714132c42841c7691c453cea82f5494a3",
@@ -59,7 +59,7 @@
       "height": 44
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/TapSelect.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/TapSelect.png",
       "source": "img/_tap_select.png",
       "sourceSha256": "16f4271bcaebee2758a6385d6582f3f237b340f8b7f6989c1efa769790cdbbd0",
       "outputSha256": "16f4271bcaebee2758a6385d6582f3f237b340f8b7f6989c1efa769790cdbbd0",
@@ -67,7 +67,7 @@
       "height": 58
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/TapSelectP.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/TapSelectP.png",
       "source": "img/_tap_select_p.png",
       "sourceSha256": "22da00a1a736d9365e4ba902cbf0b51158d4757a08b527d30b89d4ece015ef28",
       "outputSha256": "22da00a1a736d9365e4ba902cbf0b51158d4757a08b527d30b89d4ece015ef28",
@@ -75,7 +75,7 @@
       "height": 58
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BtnSmallWhite.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnSmallWhite.png",
       "source": "img/_btn_small_white.png",
       "sourceSha256": "3b85ccabaa3c1c8de92be4aba6cb51f7ae3371bc96be84d4e9d0b9bfe090f077",
       "outputSha256": "3b85ccabaa3c1c8de92be4aba6cb51f7ae3371bc96be84d4e9d0b9bfe090f077",
@@ -83,7 +83,7 @@
       "height": 34
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BtnSmallWhiteP.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnSmallWhiteP.png",
       "source": "img/_btn_small_white_p.png",
       "sourceSha256": "e985671f76133703de319a0aa3dd8ef0b2d5d1d733c053d2d31f216ba8f71956",
       "outputSha256": "e985671f76133703de319a0aa3dd8ef0b2d5d1d733c053d2d31f216ba8f71956",
@@ -91,7 +91,7 @@
       "height": 34
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BtnWhiteFlat.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnWhiteFlat.png",
       "source": "img/_btn_white_flat.png",
       "sourceSha256": "59c18254231bc8451beea2573327933ee5e4d8f0d732fd2722365cff874c04e9",
       "outputSha256": "59c18254231bc8451beea2573327933ee5e4d8f0d732fd2722365cff874c04e9",
@@ -99,7 +99,7 @@
       "height": 74
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BtnWhiteFlatP.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnWhiteFlatP.png",
       "source": "img/_btn_white_flat_p.png",
       "sourceSha256": "d30928cf08b98b1b0cf8eb1c84d1400aed37a99232b884688c5fd9369d31974e",
       "outputSha256": "d30928cf08b98b1b0cf8eb1c84d1400aed37a99232b884688c5fd9369d31974e",
@@ -107,7 +107,7 @@
       "height": 74
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Select.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Select.png",
       "source": "img/_select.png",
       "sourceSha256": "1879890ab706e88cb65d005b4c428ce3a7e875fc5efe904d5e2f5311db681fe2",
       "outputSha256": "1879890ab706e88cb65d005b4c428ce3a7e875fc5efe904d5e2f5311db681fe2",
@@ -115,7 +115,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Select2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Select2.png",
       "source": "img/_select2.png",
       "sourceSha256": "21ade1b20347ce3b01a7406ceaea8d126de1c9e73b63a256354623341e32edaf",
       "outputSha256": "21ade1b20347ce3b01a7406ceaea8d126de1c9e73b63a256354623341e32edaf",
@@ -123,7 +123,7 @@
       "height": 112
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Sorting2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Sorting2.png",
       "source": "img/_sorting2.png",
       "sourceSha256": "7c18f0e6ba8d03c052bea37ab52ea9bcd6ac55088ba5b2b11d6e87f84d9eba6b",
       "outputSha256": "7c18f0e6ba8d03c052bea37ab52ea9bcd6ac55088ba5b2b11d6e87f84d9eba6b",
@@ -131,7 +131,7 @@
       "height": 27
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconVs.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconVs.png",
       "source": "img/_battle_pvp_icon_vs.png",
       "sourceSha256": "f9518e34b367b519db8666182e79e2159f978ba63123b09ae182030573eff0e3",
       "outputSha256": "f9518e34b367b519db8666182e79e2159f978ba63123b09ae182030573eff0e3",
@@ -139,7 +139,7 @@
       "height": 207
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Bar1.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar1.png",
       "source": "img/_bar_1.png",
       "sourceSha256": "ecfeb37e4bf3ad1994ea4a4c6a7cc753318e8e72aebe3516e668cd8651a11a67",
       "outputSha256": "ecfeb37e4bf3ad1994ea4a4c6a7cc753318e8e72aebe3516e668cd8651a11a67",
@@ -147,7 +147,7 @@
       "height": 14
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Bar2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar2.png",
       "source": "img/_bar_2.png",
       "sourceSha256": "81e716524df5b87bb2ab8422d14e6b6c348726d8e7f65ea1f844f27144678729",
       "outputSha256": "81e716524df5b87bb2ab8422d14e6b6c348726d8e7f65ea1f844f27144678729",
@@ -155,7 +155,7 @@
       "height": 10
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Bar4.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar4.png",
       "source": "img/_bar_4.png",
       "sourceSha256": "436229e4ee7cee3e9497edad167afa9ed826bca81e8223c29be62b71e34beb1a",
       "outputSha256": "436229e4ee7cee3e9497edad167afa9ed826bca81e8223c29be62b71e34beb1a",
@@ -163,7 +163,7 @@
       "height": 17
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Bar5.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar5.png",
       "source": "img/_bar_5.png",
       "sourceSha256": "06004d98df0583eb406cfe2268a98ee88eef38857cb3b79efe80c7954733db29",
       "outputSha256": "06004d98df0583eb406cfe2268a98ee88eef38857cb3b79efe80c7954733db29",
@@ -171,7 +171,7 @@
       "height": 10
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Bar9.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar9.png",
       "source": "img/_bar_9.png",
       "sourceSha256": "df5a6e253f6cfc80cbaefa7f0f15235d33d2e6894098800c3b8c6f7759f10f7e",
       "outputSha256": "df5a6e253f6cfc80cbaefa7f0f15235d33d2e6894098800c3b8c6f7759f10f7e",
@@ -179,7 +179,7 @@
       "height": 33
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Bar23.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar23.png",
       "source": "img/_bar_23.png",
       "sourceSha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
       "outputSha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
@@ -195,7 +195,7 @@
       "height": 4
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Dim.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Dim.png",
       "source": "img/_dim.png",
       "sourceSha256": "d0120d3ec050aebffa9882fe147ff45bf7ff6d1a13cc3c7bbcfee3ec712d28cf",
       "outputSha256": "d0120d3ec050aebffa9882fe147ff45bf7ff6d1a13cc3c7bbcfee3ec712d28cf",
@@ -203,7 +203,7 @@
       "height": 90
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/GrowS.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/GrowS.png",
       "source": "img/_grow_s.png",
       "sourceSha256": "603cfa0e72b427c33b02806a29faa5dc47d6edee1f47d69a0a928e54451c5e8b",
       "outputSha256": "603cfa0e72b427c33b02806a29faa5dc47d6edee1f47d69a0a928e54451c5e8b",
@@ -211,7 +211,7 @@
       "height": 113
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Grow.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/Grow.png",
       "source": "img/_grow.png",
       "sourceSha256": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c",
       "outputSha256": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c",
@@ -219,7 +219,7 @@
       "height": 167
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/White.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/White.png",
       "source": "img/_white.png",
       "sourceSha256": "cb800045f3248a8956eb2935805bb29fd189cb0d1c97c34d6533603cc09102fb",
       "outputSha256": "cb800045f3248a8956eb2935805bb29fd189cb0d1c97c34d6533603cc09102fb",
@@ -227,7 +227,7 @@
       "height": 40
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconWin.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconWin.png",
       "source": "img/battle_pvp_icon_win.png",
       "sourceSha256": "bdf24a23cf7795fb859da8cd32d769627a41298402b303dd39dd7c5c35c16edf",
       "outputSha256": "bdf24a23cf7795fb859da8cd32d769627a41298402b303dd39dd7c5c35c16edf",
@@ -235,7 +235,7 @@
       "height": 98
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconDraw.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconDraw.png",
       "source": "img/battle_pvp_icon_draw.png",
       "sourceSha256": "ee1edecab7959aa961859b9d456e210c76caf98af79aaade343c99716e09cf66",
       "outputSha256": "ee1edecab7959aa961859b9d456e210c76caf98af79aaade343c99716e09cf66",
@@ -243,7 +243,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/BattlePvpIconLose.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/BattlePvpIconLose.png",
       "source": "img/battle_pvp_icon_lose.png",
       "sourceSha256": "865155c70d382546f7deda69976740285f5a6cc071f27d109870e27966ee0997",
       "outputSha256": "865155c70d382546f7deda69976740285f5a6cc071f27d109870e27966ee0997",
@@ -251,7 +251,7 @@
       "height": 98
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingUp.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingUp.png",
       "source": "img/cm_btn_sorting_up.png",
       "sourceSha256": "d353ed066dc0ab19339c4b7f8859408ec36a9403800dbaf542f285d72479e10d",
       "outputSha256": "d353ed066dc0ab19339c4b7f8859408ec36a9403800dbaf542f285d72479e10d",
@@ -259,7 +259,7 @@
       "height": 52
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingDown.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingDown.png",
       "source": "img/cm_btn_sorting_down.png",
       "sourceSha256": "e3a8c40c0ffac11488dda147fef1275f4a3814e957f65840694d351b3b3724af",
       "outputSha256": "e3a8c40c0ffac11488dda147fef1275f4a3814e957f65840694d351b3b3724af",
@@ -267,7 +267,7 @@
       "height": 52
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingUpP.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingUpP.png",
       "source": "img/cm_btn_sorting_up_p.png",
       "sourceSha256": "6754f8411b0440929760f70e0af6ec6b8aa22cdb8111e87200a17d57d41593fd",
       "outputSha256": "6754f8411b0440929760f70e0af6ec6b8aa22cdb8111e87200a17d57d41593fd",
@@ -275,7 +275,7 @@
       "height": 52
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmBtnSortingDownP.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingDownP.png",
       "source": "img/cm_btn_sorting_down_p.png",
       "sourceSha256": "9f1c980d68f0dbd2e7e7475d10a98877d27b67f482c579f8bd5d035e73af4c6d",
       "outputSha256": "9f1c980d68f0dbd2e7e7475d10a98877d27b67f482c579f8bd5d035e73af4c6d",
@@ -283,7 +283,7 @@
       "height": 52
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmHudTopBtnEsc.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmHudTopBtnEsc.png",
       "source": "img/cm_hud_top_btn_esc.png",
       "sourceSha256": "fdfca32166e75a427776140ee17a3f022ff5c27017a1730a896f8d0562473c45",
       "outputSha256": "fdfca32166e75a427776140ee17a3f022ff5c27017a1730a896f8d0562473c45",
@@ -291,7 +291,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmHudTopBtnBack.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmHudTopBtnBack.png",
       "source": "img/cm_hud_top_btn_back.png",
       "sourceSha256": "570375639ffb04564904644f1f99572a84e9d63a076ef5a40e6499f4bd2f436e",
       "outputSha256": "570375639ffb04564904644f1f99572a84e9d63a076ef5a40e6499f4bd2f436e",
@@ -299,7 +299,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmHudTopBtnHelp.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmHudTopBtnHelp.png",
       "source": "img/cm_hud_top_btn_help.png",
       "sourceSha256": "6c4aa9a9fbef37eaa99ce2ca61e5f9c816a44552c01daa4b9fefdf048fa668c7",
       "outputSha256": "6c4aa9a9fbef37eaa99ce2ca61e5f9c816a44552c01daa4b9fefdf048fa668c7",
@@ -307,7 +307,7 @@
       "height": 66
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcarrow2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcarrow2.png",
       "source": "img/cm_icon_etcarrow2.png",
       "sourceSha256": "281ca6a7645e0bd58f81124d295a95dd4a28b5a578c4775679ebff8c0bc24bf2",
       "outputSha256": "281ca6a7645e0bd58f81124d295a95dd4a28b5a578c4775679ebff8c0bc24bf2",
@@ -315,7 +315,7 @@
       "height": 24
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcinfor.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcinfor.png",
       "source": "img/cm_icon_etcinfor.png",
       "sourceSha256": "96591c096eebcd71cb0e0cda2bac0c6e922d00b0746e06dacfab66268ba63f20",
       "outputSha256": "96591c096eebcd71cb0e0cda2bac0c6e922d00b0746e06dacfab66268ba63f20",
@@ -323,7 +323,7 @@
       "height": 27
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtclock.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtclock.png",
       "source": "img/cm_icon_etclock.png",
       "sourceSha256": "c7fa88439a65163fd7c32df64cd9913141c6aef6adf8b18f0d2d8527a987e650",
       "outputSha256": "c7fa88439a65163fd7c32df64cd9913141c6aef6adf8b18f0d2d8527a987e650",
@@ -331,7 +331,7 @@
       "height": 26
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcrepeat.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcrepeat.png",
       "source": "img/cm_icon_etcrepeat.png",
       "sourceSha256": "ee7bb957eb16005e04548c619374da33e9bc9c94ba2202e95f216af3768efeef",
       "outputSha256": "ee7bb957eb16005e04548c619374da33e9bc9c94ba2202e95f216af3768efeef",
@@ -339,7 +339,7 @@
       "height": 31
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtczoomer.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtczoomer.png",
       "source": "img/cm_icon_etczoomer.png",
       "sourceSha256": "87576aa380d083b0e98388e329c07a38bd573ab1e60201813010ab26b82bdea1",
       "outputSha256": "87576aa380d083b0e98388e329c07a38bd573ab1e60201813010ab26b82bdea1",
@@ -347,7 +347,7 @@
       "height": 31
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcclose.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcclose.png",
       "source": "img/cm_icon_etcclose.png",
       "sourceSha256": "fe1a6febd787400ae2febc905a07ad62c804eaf51764b94842d82293db368cfa",
       "outputSha256": "fe1a6febd787400ae2febc905a07ad62c804eaf51764b94842d82293db368cfa",
@@ -355,7 +355,7 @@
       "height": 20
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/CmIconEtcback.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcback.png",
       "source": "img/cm_icon_etcback.png",
       "sourceSha256": "ab3b78a8223ba2c35c076632e8829657129c4eb3f40dddead1d12ac944db237e",
       "outputSha256": "ab3b78a8223ba2c35c076632e8829657129c4eb3f40dddead1d12ac944db237e",
@@ -363,7 +363,7 @@
       "height": 33
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuAll.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuAll.png",
       "source": "img/icon_menu_all.png",
       "sourceSha256": "1dbcded45b17c264b70d4f40f85c6880dc67f0e3c8f897879d80c553fbdbbc57",
       "outputSha256": "1dbcded45b17c264b70d4f40f85c6880dc67f0e3c8f897879d80c553fbdbbc57",
@@ -371,7 +371,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBattle.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBattle.png",
       "source": "img/icon_menu_battle.png",
       "sourceSha256": "ae255164c5d10e66b461893ec5dfc5ff8731e2521fafcecd4ddd321823b90207",
       "outputSha256": "ae255164c5d10e66b461893ec5dfc5ff8731e2521fafcecd4ddd321823b90207",
@@ -379,7 +379,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBattleAdd.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBattleAdd.png",
       "source": "img/icon_menu_battle_add.png",
       "sourceSha256": "f8f50336a4285e3f6d5d406b48b053fc050c24c1de27e527b2eafa66958054ca",
       "outputSha256": "f8f50336a4285e3f6d5d406b48b053fc050c24c1de27e527b2eafa66958054ca",
@@ -387,7 +387,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuMember.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuMember.png",
       "source": "img/icon_menu_member.png",
       "sourceSha256": "df5b80c032850dc53f5654ee22c3c78c366d353a231a615124c8595b700f64b9",
       "outputSha256": "df5b80c032850dc53f5654ee22c3c78c366d353a231a615124c8595b700f64b9",
@@ -395,7 +395,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuGlobal.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuGlobal.png",
       "source": "img/icon_menu_global.png",
       "sourceSha256": "7ea3e081cbc93a03e73da087d2e66bb7ce8c245722b0d57643f6dbd6d2f9dd36",
       "outputSha256": "7ea3e081cbc93a03e73da087d2e66bb7ce8c245722b0d57643f6dbd6d2f9dd36",
@@ -403,7 +403,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuArena.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuArena.png",
       "source": "img/icon_menu_arena.png",
       "sourceSha256": "7d14febbf9852da9d45734eb7115c084567333dec3e15f28b5065e106662b828",
       "outputSha256": "7d14febbf9852da9d45734eb7115c084567333dec3e15f28b5065e106662b828",
@@ -411,7 +411,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuTalk.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuTalk.png",
       "source": "img/icon_menu_talk.png",
       "sourceSha256": "349915555c1b80f7cfef68c94780721202faab06950597f3b5ef5137da07d0d4",
       "outputSha256": "349915555c1b80f7cfef68c94780721202faab06950597f3b5ef5137da07d0d4",
@@ -419,7 +419,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuEmoji.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuEmoji.png",
       "source": "img/icon_menu_emoji.png",
       "sourceSha256": "aed1d27e0ed4d1e93a60ae06f2c2fc60fe17df8aaaeae52d09982c919c7cd099",
       "outputSha256": "aed1d27e0ed4d1e93a60ae06f2c2fc60fe17df8aaaeae52d09982c919c7cd099",
@@ -427,7 +427,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuOnlychat.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuOnlychat.png",
       "source": "img/icon_menu_onlychat.png",
       "sourceSha256": "b54d94315b905bedf94ca46434852b1cb7f3b5f082fbcee5e787615c48b6878e",
       "outputSha256": "b54d94315b905bedf94ca46434852b1cb7f3b5f082fbcee5e787615c48b6878e",
@@ -435,7 +435,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuNotiSetting.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuNotiSetting.png",
       "source": "img/icon_menu_noti_setting.png",
       "sourceSha256": "536a28abdc48ef6a71251ec41c12c6426c1cdc9fecf0a94c4c368629f989be66",
       "outputSha256": "536a28abdc48ef6a71251ec41c12c6426c1cdc9fecf0a94c4c368629f989be66",
@@ -443,7 +443,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuOpacity.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuOpacity.png",
       "source": "img/icon_menu_opacity.png",
       "sourceSha256": "fe575ba2b66f1297c58b287a17356fff569be2f5f2edd02c912447ea6ee35e65",
       "outputSha256": "fe575ba2b66f1297c58b287a17356fff569be2f5f2edd02c912447ea6ee35e65",
@@ -451,7 +451,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBanned.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBanned.png",
       "source": "img/icon_menu_banned.png",
       "sourceSha256": "3eb76f267f718a64f165287a9b1fdbd13d83a129dd8f872e6b435fcd91a275a6",
       "outputSha256": "3eb76f267f718a64f165287a9b1fdbd13d83a129dd8f872e6b435fcd91a275a6",
@@ -459,7 +459,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBgmusic.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBgmusic.png",
       "source": "img/icon_menu_bgmusic.png",
       "sourceSha256": "d47cd8eeb68d62db4fb08ad18c091f810994f8872c464bec05fdd77024a78021",
       "outputSha256": "d47cd8eeb68d62db4fb08ad18c091f810994f8872c464bec05fdd77024a78021",
@@ -467,7 +467,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuBgpack.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuBgpack.png",
       "source": "img/icon_menu_bgpack.png",
       "sourceSha256": "9ccb674ffd65c54b775b0fb0bf92075bd561660a854e97e641139b157442711a",
       "outputSha256": "9ccb674ffd65c54b775b0fb0bf92075bd561660a854e97e641139b157442711a",
@@ -475,7 +475,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuInvite.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuInvite.png",
       "source": "img/icon_menu_invite.png",
       "sourceSha256": "d253779ceaf74f9354b91e96c9029ec7a53a08be60d26fb6df35d4358aef9a92",
       "outputSha256": "d253779ceaf74f9354b91e96c9029ec7a53a08be60d26fb6df35d4358aef9a92",
@@ -483,7 +483,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuPick.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuPick.png",
       "source": "img/icon_menu_pick.png",
       "sourceSha256": "064f5d9e97764b6be1a08cb2c2f84f4cffd733c6b4bdd80f2fa458ea6051dbbd",
       "outputSha256": "064f5d9e97764b6be1a08cb2c2f84f4cffd733c6b4bdd80f2fa458ea6051dbbd",
@@ -491,7 +491,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuRoundcard.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuRoundcard.png",
       "source": "img/icon_menu_roundcard.png",
       "sourceSha256": "7dc4f9a8d2a5f209b67bdc7a06ee471603424daa877be6dc870b58c73d7ec502",
       "outputSha256": "7dc4f9a8d2a5f209b67bdc7a06ee471603424daa877be6dc870b58c73d7ec502",
@@ -499,7 +499,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconMenuSafeguard.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuSafeguard.png",
       "source": "img/icon_menu_safeguard.png",
       "sourceSha256": "43ec6de44a0678b1c930e3c1082b865103ca12c90eceaf8cb7543f3af22b4662",
       "outputSha256": "43ec6de44a0678b1c930e3c1082b865103ca12c90eceaf8cb7543f3af22b4662",
@@ -507,7 +507,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconQuickSetting.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/IconQuickSetting.png",
       "source": "img/icon_quick_setting.png",
       "sourceSha256": "826f4aa9b279a85364ca18b3664c86e71f3a340d18308529b66ee3b83c324081",
       "outputSha256": "826f4aa9b279a85364ca18b3664c86e71f3a340d18308529b66ee3b83c324081",
@@ -515,7 +515,7 @@
       "height": 74
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconRtaOpeningrule.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/IconRtaOpeningrule.png",
       "source": "img/icon_rta_openingrule.png",
       "sourceSha256": "d32b2db589387be7b352d9179c3285666d61afeab45de55cbedeba7862ad14a8",
       "outputSha256": "d32b2db589387be7b352d9179c3285666d61afeab45de55cbedeba7862ad14a8",
@@ -523,7 +523,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Vignetting.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Vignetting.png",
       "source": "img/vignetting.png",
       "sourceSha256": "bc40069ac43f31ac59f9e1ca5d8a0288af27f3d39265afd7251eaf2accf72b87",
       "outputSha256": "bc40069ac43f31ac59f9e1ca5d8a0288af27f3d39265afd7251eaf2accf72b87",
@@ -531,7 +531,7 @@
       "height": 90
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Vignetting4.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Vignetting4.png",
       "source": "img/vignetting4.png",
       "sourceSha256": "ee8a599d62f2e239321b1623758ff4ee1d987e156eed1740c4040b4c5afdab83",
       "outputSha256": "ee8a599d62f2e239321b1623758ff4ee1d987e156eed1740c4040b4c5afdab83",
@@ -539,7 +539,7 @@
       "height": 128
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/PvpRtaSs21D.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpRtaSs21D.png",
       "source": "img/pvp_rta_ss21_d.png",
       "sourceSha256": "43b96c8673da3bff50f3dae85dbc5dbd645992cf6797f5f43631c7d8f9febb9f",
       "outputSha256": "43b96c8673da3bff50f3dae85dbc5dbd645992cf6797f5f43631c7d8f9febb9f",
@@ -547,7 +547,7 @@
       "height": 144
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/GameHudTargetC2.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/GameHudTargetC2.png",
       "source": "img/game_hud_target_c2.png",
       "sourceSha256": "2626b51ff68a004f690723473ea174c29dd3aea1cf634069a4eb0dd893c9535d",
       "outputSha256": "2626b51ff68a004f690723473ea174c29dd3aea1cf634069a4eb0dd893c9535d",
@@ -563,7 +563,7 @@
       "height": 578
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod01.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod01.png",
       "source": "img/pvplive_mod_01.png",
       "sourceSha256": "412ad9aff674229080900f59aa5b692747365a0b1e08954892b4e9e40dc1b241",
       "outputSha256": "412ad9aff674229080900f59aa5b692747365a0b1e08954892b4e9e40dc1b241",
@@ -571,7 +571,7 @@
       "height": 190
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod02.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod02.png",
       "source": "img/pvplive_mod_02.png",
       "sourceSha256": "09f2af67debe40844cdd0d0317c317ca68e738277fdbde283b6cb70e8cc72f61",
       "outputSha256": "09f2af67debe40844cdd0d0317c317ca68e738277fdbde283b6cb70e8cc72f61",
@@ -579,7 +579,7 @@
       "height": 190
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod03.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod03.png",
       "source": "img/pvplive_mod_03.png",
       "sourceSha256": "3dc86833441e65100dbbcb1d2dbec7f778455f73ac85e568986d0169fbd0a7ca",
       "outputSha256": "3dc86833441e65100dbbcb1d2dbec7f778455f73ac85e568986d0169fbd0a7ca",
@@ -587,7 +587,7 @@
       "height": 190
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod04.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod04.png",
       "source": "img/pvplive_mod_04.png",
       "sourceSha256": "b24b483e31e69af281ad141109d5822d904e89c6504239cf123a3a17b17785c7",
       "outputSha256": "b24b483e31e69af281ad141109d5822d904e89c6504239cf123a3a17b17785c7",
@@ -595,7 +595,7 @@
       "height": 190
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/PvpliveMod05.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/PvpliveMod05.png",
       "source": "img/pvplive_mod_05.png",
       "sourceSha256": "3b0a15f8f5439b75a012266760702a3759a146f160d44204bcf4b758e15f38f1",
       "outputSha256": "3b0a15f8f5439b75a012266760702a3759a146f160d44204bcf4b758e15f38f1",
@@ -603,7 +603,7 @@
       "height": 190
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/IconPvpSaLeaguePlace.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/IconPvpSaLeaguePlace.png",
       "source": "emblem/icon_pvp_sa_league_place.png",
       "sourceSha256": "f9770f878f43f9871ea78aa3ac7634ae612c5cea8d104217a733f79b3f40ffdf",
       "outputSha256": "f9770f878f43f9871ea78aa3ac7634ae612c5cea8d104217a733f79b3f40ffdf",
@@ -800,7 +800,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/C1001AvatarRoom.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png",
       "sources": [
         {
           "source": "face/c1001_su.png",
@@ -822,7 +822,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/EmojiPickerFrame.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/EmojiPickerFrame.png",
       "sources": [
         {
           "source": "img/_box_black_gold.png",
@@ -848,7 +848,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/ArenaAvatarFrame.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/ArenaAvatarFrame.png",
       "sources": [
         {
           "source": "item/border/icon_border_pvp_season20_rank_3.png",
@@ -862,7 +862,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/RoomProtectionFrame.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/RoomProtectionFrame.png",
       "sources": [
         {
           "source": "img/_box_black_white.png",
@@ -911,7 +911,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/DirectoryCreate.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryCreate.png",
       "sources": [
         {
           "source": "img/_btn_gold.png",
@@ -931,7 +931,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/DirectoCreaPress9A5B.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/DirectoCreaPress9A5B.png",
       "sources": [
         {
           "source": "img/_btn_gold_p.png",
@@ -951,7 +951,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/DirectoryRefresh.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/DirectoryRefresh.png",
       "sources": [
         {
           "source": "img/_btn_small_black.png",
@@ -971,7 +971,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/DirectoRefrePres9B43.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/DirectoRefrePres9B43.png",
       "sources": [
         {
           "source": "img/_btn_small_black_p.png",
@@ -991,7 +991,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/DirectoryRule.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryRule.png",
       "sources": [
         {
           "source": "img/_bar_2.png",
@@ -1011,7 +1011,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/DirectoryTab.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryTab.png",
       "sources": [
         {
           "source": "img/_select2.png",
@@ -3666,246 +3666,6 @@
         "compression": "none",
         "width": 512,
         "height": 512
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score0.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "3c85674a437951fa05d2aa46dd3e695c076c6216d714fe6f3270fede0e60c599",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 46,
-        "crop": [
-          68,
-          105,
-          66,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score1.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "9b9ca41d2d04b837dee285ebcf24076871b858d52c3eee2e1747feeeb7e8e2a8",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 32,
-        "crop": [
-          316,
-          101,
-          52,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score2.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "16d792dcbb4af0bab8e239f92ae02c355dbcd8e22e6464c10540b7d7c36116cb",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 48,
-        "crop": [
-          71,
-          0,
-          69,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score3.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "5b2f1c57e809df5f367eb2e4db5e12afd7c96edf3deb45f8df75e8cf087e2457",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 46,
-        "crop": [
-          278,
-          0,
-          67,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score4.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "cf6ec98dcc27bd3fe18d97a962037b2cf91b8e798996477fc85eac535d1d2b29",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 46,
-        "crop": [
-          346,
-          0,
-          67,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score5.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "cea139f17cc62355dc2508bd6f6c8c75353e670cb886ce58e6e39405c2bb135c",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 46,
-        "crop": [
-          141,
-          0,
-          68,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score6.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "2bea6f31d7c38e0b846d5d0bb808abf7f1aac05ae680ad99c99d8914ecedf6fe",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 45,
-        "crop": [
-          135,
-          101,
-          63,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score7.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "364b4c1debd17509f01893943b909be97230d0fcd245688aec118efdeda90bd7",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 40,
-        "crop": [
-          414,
-          0,
-          67,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score8.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "0e891b16eff434c9443e3a72ec5dfb28f0bd8b4feda8bf3d6727b6260c8d5d94",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 46,
-        "crop": [
-          0,
-          105,
-          67,
-          100
-        ]
-      }
-    },
-    {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Digits/Score9.png",
-      "sources": [
-        {
-          "source": "font/score.fnt",
-          "sha256": "30f8c18c40c8d089fbb747ae0ccdd275909af388b164157937b4f25887224334"
-        },
-        {
-          "source": "font/score_0.png",
-          "sha256": "a1cce71b312e4cce0c50eb5d13628ba152437872b1ab69a491aa46b99203a6e5"
-        }
-      ],
-      "outputSha256": "04786ed882c0beec1ee52a360ec88e1ee13611a18d0e2c066a1ecfaaf865c4cb",
-      "conversion": {
-        "method": "native-bitmap-glyph-crop",
-        "xAdvance": 44,
-        "crop": [
-          199,
-          101,
-          62,
-          100
-        ]
       }
     },
     {

@@ -32,7 +32,6 @@ namespace AstralOath.Client.Arena
         private FocusedRosterScroll rosterScrollController;
         private int previewSequence;
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
-        private readonly Sprite[] scoreDigits;
         private readonly ArenaDraftArt artwork;
         private readonly bool observing;
         private readonly RectTransform gridViewport, recentGrid;
@@ -85,7 +84,6 @@ namespace AstralOath.Client.Arena
             rosterScroll = view.Scroll("roster");
             this.artwork = artwork;
             art = artwork.Heroes.ToDictionary(hero => hero.Id, StringComparer.Ordinal);
-            scoreDigits = artwork.ScoreDigits;
             gridViewport = view.Scroll("grid").viewport;
             prebanLayout = view.Scroll("grid").content.GetComponent<GridLayoutGroup>();
             recentGrid = (RectTransform)view.Node("recent").transform;
@@ -160,6 +158,7 @@ namespace AstralOath.Client.Arena
             view.Show();
             view.FitLayout();
             owner.Add(Close);
+            BindClocks(owner);
             view.Label("status").text = "";
             view.Search("search").SetTextWithoutNotify("");
             view.Search("preSearch").SetTextWithoutNotify("");
@@ -220,6 +219,7 @@ namespace AstralOath.Client.Arena
             owner.Add(view.UseWatchLayout().Dispose);
             view.Show();
             view.FitLayout();
+            BindClocks(owner);
             // The same cards remain visible. Disabled Selectables must not apply the
             // participant's recursive disabled tint, nor retain selection handlers.
             foreach (var button in view.Root.GetComponentsInChildren<GameButton>(true))
@@ -888,23 +888,41 @@ namespace AstralOath.Client.Arena
             int seconds = deadline == default ? -1 : Math.Max(0, (int)Math.Ceiling(remaining));
             if (seconds == lastSecond) return;
             lastSecond = seconds;
-            timerText.text = preTimerText.text = seconds < 0 ? "" : seconds.ToString(CultureInfo.InvariantCulture);
-            SetClock(digits, seconds);
-            SetClock(preDigits, seconds);
+            int shown = seconds < 100 ? seconds : 90 + seconds % 10;
+            timerText.text = preTimerText.text = seconds < 0 ? "" : shown.ToString(CultureInfo.InvariantCulture);
         }
 
-        private void SetClock(Image[] clock, int seconds)
+        private void BindClocks(BindingScope owner)
         {
-            bool doubleDigit = seconds >= 10;
-            SetDigit(clock[0], doubleDigit ? Math.Min(9, seconds / 10) : -1);
-            SetDigit(clock[1], doubleDigit ? seconds % 10 : -1);
-            SetDigit(clock[2], doubleDigit ? -1 : seconds);
-        }
+            var font = artwork.ScoreFont;
+            if (!font) throw new InvalidOperationException("Missing the draft score clock font.");
+            Bind(timerText, digits);
+            Bind(preTimerText, preDigits);
 
-        private void SetDigit(Image image, int digit)
-        {
-            image.enabled = digit >= 0 && digit < scoreDigits.Length;
-            if (image.enabled) image.sprite = scoreDigits[digit];
+            void Bind(GameText label, Image[] original)
+            {
+                BitmapDigitLayout.Configure(label, font);
+                var positions = new Rect[2];
+                foreach (var image in original) image.enabled = false;
+                void Fit(TMPro.TMP_TextInfo text)
+                {
+                    for (int index = 0; index < text.characterCount; index++)
+                    {
+                        var slot = original[text.characterCount == 1 ? 2 : index];
+                        var source = font.characterLookupTable[text.characterInfo[index].character].glyph.glyphRect;
+                        var bounds = slot.GetPixelAdjustedRect();
+                        float scale = Mathf.Min(bounds.width / source.width, bounds.height / source.height);
+                        var size = new Vector2(source.width, source.height) * scale;
+                        var corner = bounds.min + Vector2.Scale(bounds.size - size, slot.rectTransform.pivot);
+                        Vector2 lowerLeft = label.rectTransform.InverseTransformPoint(slot.rectTransform.TransformPoint(corner));
+                        Vector2 upperRight = label.rectTransform.InverseTransformPoint(slot.rectTransform.TransformPoint(corner + size));
+                        positions[index] = Rect.MinMaxRect(lowerLeft.x, lowerLeft.y, upperRight.x, upperRight.y);
+                    }
+                    BitmapDigitLayout.Place(text, positions);
+                }
+                label.OnPreRenderText += Fit;
+                owner.Add(() => { if (label) label.OnPreRenderText -= Fit; });
+            }
         }
 
         private static void FitGrid(GridLayoutGroup layout, float width)

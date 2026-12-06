@@ -36,7 +36,7 @@ namespace AstralOath.Client.Tests
                     var artwork=AnchorRenderScope.Box(root,"OwnerProbe",Vector2.one*126,Vector2.zero);
                     foreach(var child in children)child.SetParent(artwork,false);
                 }
-                var sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/C1001AvatarRoom.png");
+                var sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png");
                 Assert.That(sprite,Is.Not.Null);
                 var binder=new ArenaTowerBinder(view:null,locale:null,windows:null,list:null,clearTeam:null,inventory:null,
                     startBattle:null,portrait:_=>sprite,home:null,simulation:null,shop:null,notice:_=>{});

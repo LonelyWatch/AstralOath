@@ -120,6 +120,9 @@ def metadata(path, check, importer):
 
 
 UNCOMPRESSED_UI = {"emoji_picker_frame", "room_protection_frame", "z_tile_bar", "c1001_avatar_room", "arena_avatar_frame", "arena_create_dialog_bg", "directory_tab", "directory_rule", "directory_refresh", "directory_refresh_pressed", "directory_create", "directory_create_pressed", "_grow_s", "_grow"}
+SHARED_HUD = {"_grow.png": "Grow.png", "cm_hud_top_btn_esc.png": "CmHudTopBtnEsc.png",
+              "game_hud_target_c2.png": "GameHudTargetC2.png",
+              "cm_hud_top_btn_back.png": "CmHudTopBtnBack.png"}
 
 
 def texture_importer(path, sprite):
@@ -146,17 +149,33 @@ def source_pngs(module, sources, root, check):
     entries = []
     for source in sources:
         data = read_source(root, source)
-        path = MODULES / module / "Res/Textures" / Path(source).name
+        name = Path(source).name
+        shared = SHARED_HUD.get(name) if module == "Arena" else None
+        path = MODULES / module / "Res/Textures" / name
         with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
             if image.format != "PNG" or not image.convert("RGBA").getchannel("A").getbbox():
                 raise ValueError(f"Invalid source sprite: {source}")
             width, height = image.size
-        write(path, data, check)
-        metadata(path, check, texture_importer(path, sprite=True))
+        if shared:
+            path = existing_shared_hud(shared, data)
+        else:
+            write(path, data, check)
+            metadata(path, check, texture_importer(path, sprite=True))
         entries.append({"asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "source": source,
                         "sourceSha256": digest(data), "outputSha256": digest(data),
                         "width": width, "height": height})
     return entries
+
+
+def existing_shared_hud(name, data):
+    path = MODULES.parent / "Common/Res/Textures/Hud" / name
+    if __name_paths.read_path(path).read_bytes() != data:
+        raise ValueError(f"Shared HUD sprite differs from the original: {path}")
+    importer = __name_paths.read_path(path.with_suffix(".png.meta")).read_text(encoding="utf-8-sig")
+    if not (re.search(r"(?m)^guid: [0-9a-f]{32}$", importer) and
+            re.search(r"(?m)^  textureType: 8$", importer) and re.search(r"(?m)^  spriteMode: 1$", importer)):
+        raise ValueError(f"Shared HUD sprite importer is missing or invalid: {path}")
+    return path
 
 
 def write_converted(module, relative, data, sources, check, conversion):
@@ -360,29 +379,15 @@ def arena_draft_art(root, check):
 
 
 def draft_digits(root, check):
-    folder = MODULES / "Arena/Res/Textures/Draft/Digits"
-    if not check:
-        __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
-    metadata(folder, check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     descriptor, page = ("font/score.fnt", "font/score_0.png")
     data = read_source(root, descriptor)
-    page_data = read_source(root, page)
-    source = [{"source": entry, "sha256": digest(raw)} for entry, raw in ((descriptor, data), (page, page_data))]
-    original = Image.open(__name_paths.read_path(io.BytesIO(page_data))).convert("RGBA")
-    glyphs = re.findall(r"^char id=(\d+)\s+x=(\d+)\s+y=(\d+)\s+width=(\d+)\s+height=(\d+).*?xadvance=(\d+)", data.decode("utf-8-sig"), re.M)
-    outputs = [write_converted("Arena", "Textures/Draft/score.fnt.txt", data.replace(b"\r\n", b"\n"),
-                               source[:1], check, {"method": "original-bitmap-font-layout", "layout": "wnd/pvplive_ready_pre_ben.csb"})]
-    outputs.append(draft_png(root, check, page, "score_atlas.png"))
-    for code, x, y, w, h, advance in (map(int, row) for row in glyphs):
-        if not 48 <= code <= 57:
-            continue
-        glyph = original.crop((x, y, x + w, y + h))
-        outputs.append(write_converted("Arena", f"Textures/Draft/Digits/score_{code - 48}.png",
-                       png_bytes(glyph), source, check,
-                       {"method": "native-bitmap-glyph-crop", "xAdvance": advance, "crop": [x, y, w, h]}))
-    if len(outputs) != 12:
+    glyphs = [int(value) for value in re.findall(r"^char id=(\d+)\s", data.decode("utf-8-sig"), re.M)]
+    if sorted(code for code in glyphs if 48 <= code <= 57) != list(range(48, 58)):
         raise ValueError("Native draft timer is missing digit glyphs")
-    return outputs
+    return [write_converted("Arena", "Textures/Draft/score.fnt.txt", data.replace(b"\r\n", b"\n"),
+                            [{"source": descriptor, "sha256": digest(data)}], check,
+                            {"method": "original-bitmap-font-layout", "layout": "wnd/pvplive_ready_pre_ben.csb"}),
+            draft_png(root, check, page, "score_atlas.png")]
 
 
 def draft_slot_glows(root, check):
@@ -469,7 +474,6 @@ def draft_team_badges(root, check):
         __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
     metadata(folder, check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     names = ["hero_lv", "cm_icon_star", "cm_icon_star_j"]
-    names += [f"hero_lv_{digit}" for digit in range(10)]
     entries = [draft_png(root, check, f"img/{name}.png", f"TeamBadges/{name}.png") for name in names]
     layout = "wnd/pvplive_ready.csb"
     manifest_data = {"schemaVersion": 1, "assets": entries, "sourceLayout": layout,

@@ -66,7 +66,7 @@ namespace AstralOath.Client.BattleScene.Editor
             ImportOrderDetailsBorder();
             ImportSlimePage();
 
-            font = Asset<TMP_FontAsset>("Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset");
+            font = Asset<TMP_FontAsset>("Assets/Game/Common/Res/Fonts/FoundationFont.asset");
             healthFont = BuildHealthDigits();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var frameCamera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Frame Camera"), typeof(Camera)).GetComponent<Camera>();

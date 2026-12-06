@@ -15,7 +15,7 @@ from pathlib import Path
 import hashlib,json,re,uuid
 ROOT=Path(__file__).resolve().parents[2];RAW=Path('D:/sevenepic/原始资源');OUT=ROOT/'Assets/Game/Modules/Home/Res/Textures/Header'
 def main():
- __name_paths.write_path(OUT).mkdir(parents=True,exist_ok=True);template=(__name_paths.read_path(ROOT/'Assets/Game/Modules/PlayerProfile/Res/Textures/PortraitFrame.png.meta')).read_text(encoding='utf-8');records=[]
+ __name_paths.write_path(OUT).mkdir(parents=True,exist_ok=True);template=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Textures/HeroRoster/PortraitFrame.png.meta')).read_text(encoding='utf-8');records=[]
  for name,rel in {'ProfileBorderBase':'item/border/icon_border_base.png','BoosterIcon':'img/cm_icon_booster_arti.png',
                   'account_tier_btn':'img/account_tier_btn.png','account_tier3_icon':'img/account_tier3_icon.png'}.items():
   data=(__name_paths.read_path(RAW/rel)).read_bytes();dest=OUT/(name+'.png');__name_paths.write_path(dest).write_bytes(data);meta=Path(str(dest)+'.meta')

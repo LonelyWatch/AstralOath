@@ -18,6 +18,7 @@ from PIL import Image,ImageDraw
 ROOT=Path(__file__).resolve().parents[2]
 RAW=Path('D:/sevenepic/原始资源')
 OUT=ROOT/'Assets/Game/Modules/PlayerProfile/Res'
+SHARED_PORTRAITS=ROOT/'Assets/Game/Common/Res/Textures/HeroRoster'
 # Source cap rectangles are x,y,width,height; Unity border is left,bottom,right,top.
 ENTRIES={
  'ProfileFrame':('img/renew_popup_bg_alpha.png',(54,54,258,470)),
@@ -71,6 +72,14 @@ def main():
  for name,(rel,cap) in ENTRIES.items():
   source=RAW/rel;data=__name_paths.read_path(source).read_bytes();dest=OUT/'Textures'/(name+'.png');output=data
   conversion='byte-identical PNG; RGBA32 explicit UI import'
+  if name in ('PortraitFrame','PortraitBackground'):
+   dest=SHARED_PORTRAITS/(name+'.png')
+   importer=__name_paths.read_path(dest.with_suffix('.png.meta')).read_text(encoding='utf-8')
+   if __name_paths.read_path(dest).read_bytes()!=data or '  spriteBorder: {x: 0, y: 0, z: 0, w: 0}' not in importer:
+    raise ValueError(f'Shared Profile portrait artwork or slice changed: {dest}')
+   width,height=Image.open(__name_paths.read_path(source)).size
+   records.append({'source':rel,'sourceSha256':sha(data),'output':dest.relative_to(ROOT).as_posix(),'outputSha256':sha(data),'size':[width,height],'sourceCapXywh':cap,'unityBorder':(0,0,0,0),'conversion':conversion})
+   continue
   if name=='ProfileFrame':
    im=Image.open(__name_paths.read_path(io.BytesIO(data))).convert('RGBA')
    pixels=[]

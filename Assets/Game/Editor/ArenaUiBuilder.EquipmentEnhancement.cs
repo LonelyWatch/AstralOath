@@ -54,7 +54,7 @@ namespace AstralOath.Editor
             Label("title", header, .047f, 0, .30f, 1, 36, Color.white).fontStyle = FontStyles.Bold;
             Picture(header, "Help", Art("cm_hud_top_btn_help"), .155f, .12f, .042f, .76f, true);
             DrawNativeTopBarIcons(root, dimmed: true);
-            Picture(header, "Gold", InventoryArt("ArtifactEnhancement/token_gold"), .615f, .12f, .032f, .76f, true);
+            Picture(header, "Gold", InventoryButtonArt("token_gold"), .615f, .12f, .032f, .76f, true);
             Label("balance", header, .65f, 0, .125f, 1, 28, Color.white);
             Paint(Area(root, "Material shade", .648f, .092f, .352f, .908f), null, Black(.64f));
 

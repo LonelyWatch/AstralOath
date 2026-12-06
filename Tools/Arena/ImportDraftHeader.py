@@ -15,9 +15,10 @@ __name_paths.install_modules()
 
 import argparse
 import json
+import struct
 from pathlib import Path
 
-from ImportArenaArt import MODULES, REPO, SOURCE_FOLDER, digest, draft_png, metadata, read_source, write
+from ImportArenaArt import MODULES, REPO, SOURCE_FOLDER, digest, existing_shared_hud, metadata, read_source, write
 
 
 def main():
@@ -32,8 +33,17 @@ def main():
     if not args.check:
         __name_paths.write_path(folder).mkdir(parents=True, exist_ok=True)
     metadata(folder, args.check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
-    files = ("cm_ping_bg", "cm_ping_1", "cm_ping_2", "cm_ping_3")
-    entries = [draft_png(root, args.check, f"img/{name}.png", f"Header/{name}.png") for name in files]
+    files = {"cm_ping_bg": "CmPingBg", "cm_ping_1": "CmPing1", "cm_ping_2": "CmPing2", "cm_ping_3": "CmPing3"}
+    entries = []
+    for src, physical in files.items():
+        relative = f"img/{src}.png"
+        data = read_source(root, relative)
+        target = existing_shared_hud(physical + ".png", data)
+        width, height = struct.unpack(">II", data[16:24])
+        checksum = digest(data)
+        entries.append({"asset": target.relative_to(REPO).as_posix(), "sources": [{"source": relative, "sha256": checksum}],
+                        "outputSha256": checksum, "conversion": {"method": "original-asset", "compression": "none",
+                                                                 "width": width, "height": height}})
     layout = "wnd/pvplive_ready.csb"
     manifest = {"schemaVersion": 1, "assets": entries, "sourceLayout": layout,
                 "sourceLayoutSha256": digest(read_source(root, layout))}

@@ -20,7 +20,10 @@ namespace AstralOath.Editor
         public const string ChannelChatPath="Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab";
         public const string ChatEntryPath="Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab";
         private const string ChatRes="Assets/Game/Modules/ChannelChat/Res/";
-        private static Sprite ChatArt(string name)=>Load<Sprite>(ChatRes+"Textures/"+name+".png");
+        private static Sprite ChatArt(string name) => name == "Divider"
+            ? Load<Sprite>(Common + "Textures/Popup/TooltipDivider.png")
+            : Load<Sprite>(
+                (name is "PortraitBackground" or "PortraitFrame" ? Common + "Textures/HeroRoster/" : ChatRes + "Textures/") + name + ".png");
         [MenuItem("Tools/游戏主页/生成公共频道")]
         public static void GenerateChannelChat()
         {
@@ -68,9 +71,20 @@ namespace AstralOath.Editor
             var row=ChatBox(scroll.content,"Message source row",0,0,546,72);row.gameObject.AddComponent<LayoutElement>().preferredHeight=108;
             var rowKeys=new List<(string Key,Object Target)>();
             var avatar=Button(ChatBox(row,"Avatar",4.5f,2.5f,63,63),null,Color.clear);rowKeys.Add(("avatar",avatar));
-            ChatSurface(ChatBox((RectTransform)avatar.transform,"Portrait background",3.5f,1.5f,56,56),"PortraitBackground");
-            var face=Picture((RectTransform)avatar.transform,"Portrait",null,.055f,.025f,.89f,.89f,true);rowKeys.Add(("face",face));
-            ChatSurface(ChatBox((RectTransform)avatar.transform,"Portrait source ring",0,0,63,63),"PortraitFrame");
+            var sharedAvatar = NestFlatAvatar((RectTransform)avatar.transform, true, fixedClip: true);
+            var avatarBackground = SharedAvatarPlate(sharedAvatar);
+            ChatPlace(avatarBackground.rectTransform, 3.5f, 1.5f, 56, 56);
+            avatarBackground.preserveAspect = false;
+            avatarBackground.pixelsPerUnitMultiplier = 1 / 1.5f;
+            var face = PlaceFlatAvatarArt(sharedAvatar, "portrait", null, .055f, .025f, .89f, .89f);
+            rowKeys.Add(("face", face));
+            var avatarFrame = sharedAvatar.Require<Image>("frame");
+            ChatPlace(avatarFrame.rectTransform, 0, 0, 63, 63);
+            avatarFrame.sprite = CommonArt("_hero_s_frame_ally");
+            avatarFrame.preserveAspect = false;
+            avatarFrame.pixelsPerUnitMultiplier = 1 / 1.5f;
+            RecordFlatAvatarArt(avatarBackground);
+            RecordFlatAvatarArt(avatarFrame);
             var sender=ChatCaption(row,"Sender",72,5,340,28,"",29.25f,Color.white);rowKeys.Add(("sender",sender));
             var time=ChatCaption(row,"Time",160,5,160,28,"",29.25f,new Color32(118,94,64,255));rowKeys.Add(("time",time));
             var body=ChatCaption(row,"Plain message",74,32,462,40,"",28,new Color32(180,180,180,255));body.enableWordWrapping=true;body.overflowMode=TextOverflowModes.Overflow;body.alignment=TextAlignmentOptions.TopLeft;rowKeys.Add(("body",body));

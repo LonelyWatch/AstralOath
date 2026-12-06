@@ -186,15 +186,19 @@ def main():
             if img.format != "PNG" or img.size != dimensions or not img.convert("RGBA").getbbox():
                 raise ValueError(f"Unexpected source image: {original}, {img.format}, {img.size}")
             data = adapt_icon(img) if is_icon else source_bytes
+        source_digest = hashlib.sha256(source_bytes).hexdigest()
+        if not is_icon:
+            rows.append({"source": "原始资源/" + original, "sourceSha256": source_digest, "font": "BattleStatusDigits.asset"})
+            continue
         asset = OUTPUT / raw.name
         rows.append({"source": "原始资源/" + original, "asset": __name_paths.read_path(asset).name,
-                     "sourceSha256": hashlib.sha256(source_bytes).hexdigest(), "assetSha256": hashlib.sha256(data).hexdigest()})
+                     "sourceSha256": source_digest, "assetSha256": hashlib.sha256(data).hexdigest()})
         writes[asset] = data
 
     manifest = {"schemaVersion": 2, "layoutEvidence": ["wnd/hp_bar.csb", "wnd/hp_bar_r.csb"],
                 "iconTransfer": "Compensate original display-space transmittance for Unity Linear; preserve soft corners.",
-                "digitTransfer": "Byte-identical original PNG.",
-                "sampling": "Bilinear for projected overhead status icons and turn digits; no mipmaps or compression; explicit import override.",
+                "digitTransfer": "Byte-identical original PNG pixels packed into BattleStatusDigits.asset.",
+                "sampling": "Bilinear for projected overhead status icons and the numeric font; no mipmaps or compression.",
                 "statuses": [{"kind": kind, "group": group, "asset": __name_paths.asset_path(OUTPUT, glyph + ".png"),
                               **({"hideTurns": True} if kind in HIDE_TURNS else {})} for kind, group, glyph in STATUSES],
                 "files": rows}
@@ -210,7 +214,7 @@ def main():
             meta = asset.with_suffix(".png.meta")
             metadata[meta] = re.sub(r"(?m)^guid: [a-f0-9]+$", "guid: " + guid(asset), template, count=1)
     # These sprites already have source provenance in the HUD / Readiness manifests.
-    for asset in [*(HUD / f"itxt_num{digit}_b.png" for digit in range(10)), *sorted(__name_paths.logical_glob(HUD / "Readiness", "stic_*.png", False))]:
+    for asset in sorted(__name_paths.logical_glob(HUD / "Readiness", "stic_*.png", False)):
         meta = asset.with_suffix(".png.meta")
         if not __name_paths.read_path(asset).is_file() or not __name_paths.read_path(meta).is_file():
             raise ValueError(f"Missing existing battle HUD glyph: {asset}")
@@ -221,7 +225,8 @@ def main():
         for path in metadata:
             if path.name.endswith(".png.meta") and __name_paths.read_path(path).is_file():
                 existing = __name_paths.read_path(path).read_text(encoding="utf-8-sig")
-                if existing != glyph_sampling(existing, path.parent == OUTPUT):
+                normalized = "\n".join(line.rstrip() for line in existing.splitlines()) + "\n"
+                if normalized != glyph_sampling(existing, path.parent == OUTPUT):
                     mismatches.append(str(path))
         if mismatches:
             parser.exit(1, "Missing or changed status assets: " + ", ".join(mismatches) + "\n")
@@ -236,7 +241,7 @@ def main():
                 updated = glyph_sampling(existing or content, path.parent == OUTPUT) if path.name.endswith(".png.meta") else content
                 if existing != updated:
                     __name_paths.write_path(path).write_text(updated, encoding="utf-8", newline="\n")
-    print(f"{'Verified' if args.check else 'Imported'} {len(rows)} original status HUD PNGs.")
+    print(f"{'Verified' if args.check else 'Imported'} {len(rows)} original status HUD inputs.")
 
 
 if __name__ == "__main__":

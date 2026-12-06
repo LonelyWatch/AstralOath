@@ -37,26 +37,40 @@ namespace AstralOath.Client.FoundationDemo
             lifetime.Add(cancelled.Dispose);
         }
 
-        async Task OpenBattleRecords(CancellationToken request)
+        private Task OpenBattleRecords(CancellationToken request) =>
+            fade.RunAsync(() => ShowBattleRecordsAsync(request, waitForReadyFrame: true), request);
+
+        private async Task ShowBattleRecordsAsync(CancellationToken request, bool waitForReadyFrame)
         {
-            await (replayCleanup??Task.CompletedTask);
-            request.ThrowIfCancellationRequested();
+            await WaitForPageLoadAsync(replayCleanup ?? Task.CompletedTask, request);
             if(replayStopping)throw new OperationCanceledException(token);
-            var bearer=await socialBearer(request);
-            var art=await towerArt.Get();
-            request.ThrowIfCancellationRequested();
-            Sprite Face(string id)=>art.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
-            string Name(string id)=>art.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Name??id;
-            await ShowPageWithMail(async scope=>
+            var preparation = new BindingScope(token);
+            try
             {
-                var page=await views.CreateAsync<BattleRecords>(assets,parent,scope);
-                var labels=await BattleRecordLabels.LoadAsync(assets,scope,locale.TextLocale,locale.VoiceLocale);
-                var client=new BattleRecordApi(endpoint,bearer);scope.Add(client.Dispose);
-                bool Available(string id)=>!string.IsNullOrEmpty(id)&&(id==currentPresentation?.ArchiveId||replayArchives?.CanOpen(id)==true);
-                var binder=new BattleRecordsBinder(page,client,labels,Face,Name,ReturnToDirectory,
-                    (detail,tape,ct)=>PlayBattleRecord(detail,tape,labels,ct),Available);
-                await binder.OpenAsync(scope);
-            });
+                var bearerLoad = socialBearer(request);
+                var artLoad = towerArt.Get();
+                var windowLoad = views.CreateAsync<BattleRecords>(assets, parent, preparation);
+                var labelsLoad = BattleRecordLabels.LoadAsync(assets, preparation, locale.TextLocale, locale.VoiceLocale);
+                await WaitForPageLoadAsync(Task.WhenAll(bearerLoad, artLoad, windowLoad, labelsLoad), request);
+                var bearer = await bearerLoad;
+                var art = await artLoad;
+                var page = await windowLoad;
+                var labels = await labelsLoad;
+                Sprite Face(string id) => art.Heroes.FirstOrDefault(hero => hero.Id == id)?.Face;
+                string Name(string id) => art.Heroes.FirstOrDefault(hero => hero.Id == id)?.Name ?? id;
+                await ShowPageWithMail(async scope =>
+                {
+                    scope.Add(preparation.Dispose);
+                    preparation = null;
+                    var client = new BattleRecordApi(endpoint, bearer);
+                    scope.Add(client.Dispose);
+                    bool Available(string id) => !string.IsNullOrEmpty(id) && (id == currentPresentation?.ArchiveId || replayArchives?.CanOpen(id) == true);
+                    var binder = new BattleRecordsBinder(page, client, labels, Face, Name, ReturnToDirectory,
+                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available);
+                    await binder.OpenAsync(scope);
+                }, waitForReadyFrame);
+            }
+            finally { preparation?.Dispose(); }
         }
 
         async Task PlayBattleRecord(JObject detail,string tape,ILocaleService labels,CancellationToken request)

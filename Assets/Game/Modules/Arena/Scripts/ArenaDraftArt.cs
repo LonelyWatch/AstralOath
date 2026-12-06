@@ -1,5 +1,6 @@
 using System;
 using AstralOath.Client.Skeletons;
+using TMPro;
 using UnityEngine;
 
 namespace AstralOath.Client.Arena
@@ -42,6 +43,8 @@ namespace AstralOath.Client.Arena
         public Texture2D[] ParticleTextures = Array.Empty<Texture2D>();
         public Hero[] Heroes = Array.Empty<Hero>();
         public Sprite[] ScoreDigits = Array.Empty<Sprite>();
+        [SerializeField] private TMP_FontAsset scoreFont;
+        internal TMP_FontAsset ScoreFont => scoreFont;
         public Sprite GradeGold, GradeAwakened;
         public Sprite ActionGreen, ActionGreenPressed, ActionRed, ActionRedPressed;
     }

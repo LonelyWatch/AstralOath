@@ -194,7 +194,7 @@
       "source": "img/cm_icon_etcbp.png",
       "sourceSha256": "dd9cea9b6f9d5c54a90c08a8f2023d4368cf836c23ce6a7fedf4485f0d06a107",
       "outputSha256": "dd9cea9b6f9d5c54a90c08a8f2023d4368cf836c23ce6a7fedf4485f0d06a107",
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/CmIconEtcbp.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmIconEtcbp.png",
       "width": 27,
       "height": 26
     },

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPingBg.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmPingBg.png",
       "sources": [
         {
           "source": "img/cm_ping_bg.png",
@@ -18,7 +18,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPing1.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmPing1.png",
       "sources": [
         {
           "source": "img/cm_ping_1.png",
@@ -34,7 +34,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPing2.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmPing2.png",
       "sources": [
         {
           "source": "img/cm_ping_2.png",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Header/CmPing3.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/CmPing3.png",
       "sources": [
         {
           "source": "img/cm_ping_3.png",

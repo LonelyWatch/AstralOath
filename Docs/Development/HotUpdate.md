@@ -1,5 +1,9 @@
 # 热更与强更构建
 
+## 2026-12-06 业务界面资源整理
+
+Foundation 构建把每份 UI Sprite Atlas 和其精灵源资源分到同一个依赖包。页面原有的 Sprite 引用据此带入 YooAsset 资源级依赖，无需在业务代码里额外预载。合成素材 Windows Player 实验检查了隐式、单独及共同收集；未加载单独图集时页内贴图空白，共同收集时普通 AssetBundle 加载得到 packed Sprite。
+
 ## 2026-12-05 最小客户端与资源62交付
 
 新App0.2.0最小母包已完成Native构建，baseline a7c5a0ecc8ea45abb63d62d37cf9815e，最终资源62已签名及逐文件验证。冷启动首次下载/登录/召唤、五尺寸和退出重开均实际通过，healthy62；压缩包CRC和重新解压SHA通过。入口.artifacts/windows-r62/StartR62.cmd；ZIP约67.7MiB，客户端约172.6MiB，首次资源约5.67GiB。旧R59不兼容本轮AOT/Common变化，需更换母包。

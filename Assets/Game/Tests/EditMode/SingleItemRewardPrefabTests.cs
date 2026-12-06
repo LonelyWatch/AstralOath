@@ -32,16 +32,12 @@ namespace AstralOath.Client.Tests
             Assert.That(images.All(i=>!i.raycastTarget&&!i.enabled&&i.sprite&&i.material),Is.True);
             Assert.That(prefab.GetComponentsInChildren<ParticleSystem>(true),Is.Empty);
             Assert.That(prefab.GetComponentsInChildren<RawImage>(true),Is.Empty,"全部Canvas图片使用UGUI Image");
-            // The existing shared font has a legacy FoundationFont fallback in a module
-            // directory. Both font files have user edits outside this task. Reusing the
-            // shared face must not add a new Mail/other business dependency or rewrite it.
-            var inheritedFontDependencies=AssetDatabase.GetDependencies("Assets/Game/Common/Res/Fonts/EpicSeven.asset",true);
             foreach(var label in prefab.GetComponentsInChildren<GameText>(true))
                 Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(label.font)).StartsWith("Assets/Game/Common/Res/Fonts/"),Is.True);
             foreach(string dependency in AssetDatabase.GetDependencies(Prefab,true).Where(p=>p.StartsWith("Assets/")))
                 Assert.That(dependency.StartsWith("Assets/Game/Common/")||dependency.StartsWith("Assets/Game/Core/")||
-                    dependency.StartsWith("Assets/ThirdParty/Fonts/")||dependency.StartsWith("Assets/TextMesh Pro/")||
-                    inheritedFontDependencies.Contains(dependency),Is.True,"共享奖励不得新增业务素材依赖："+dependency);
+                    dependency.StartsWith("Assets/ThirdParty/Fonts/")||dependency.StartsWith("Assets/TextMesh Pro/"),
+                    Is.True,"共享奖励不得引用业务素材："+dependency);
         }
 
         [Test] public void SourceParticleContractPreservesBurstDelayFivePointArgbAndAcceleration()

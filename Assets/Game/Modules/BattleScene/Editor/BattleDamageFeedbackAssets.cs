@@ -1,6 +1,5 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Collections.Generic;
-using System.Globalization;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,8 +11,6 @@ namespace AstralOath.Client.BattleScene.Editor
 
         internal static IEnumerable<Sprite> Sprites()
         {
-            for (int digit = 0; digit < 10; digit++)
-                yield return SpriteAt("game_eff_dmg_p" + digit.ToString(CultureInfo.InvariantCulture));
             yield return SpriteAt("game_eff_dmg_hits");
             yield return SpriteAt("ef_blood03");
         }

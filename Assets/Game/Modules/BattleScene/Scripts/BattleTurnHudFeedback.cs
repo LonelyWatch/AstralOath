@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -239,30 +240,33 @@ namespace AstralOath.Client.BattleScene
         private void RecordComboHit()
         {
             hitCount++;
-            if (hitCount < 2 || !sprites.TryGetValue("game_eff_dmg_hits", out var caption) || !caption)
+            if (hitCount < 2 || !comboFont || !sprites.TryGetValue("game_eff_dmg_hits", out var caption) || !caption)
                 return;
             if (hitCombo == null)
             {
                 var root = Rect(feedbackLayer, "Hit Combo", Vector2.zero, Vector2.zero);
                 root.anchorMin = root.anchorMax = Vector2.up;
                 root.anchoredPosition = new Vector2(0f, -276f);
-                hitCombo = new HitCombo(root, AddFeedbackAlpha(root));
                 var backdrop = ComboImage(root, "Combo Backdrop", new Vector2(205f, 50f));
                 SetComboSprite(backdrop, sprites.GetValueOrDefault("ef_blood03"));
                 SetComboSprite(ComboImage(root, "Combo Caption", new Vector2(215f, 42f)), caption);
+                var digits = Rect(root, "Combo Digits", Vector2.zero, Vector2.zero).gameObject.AddComponent<GameText>();
+                BitmapDigitLayout.Configure(digits, comboFont);
+                // The original creates the ones Sprite first, then draws the tens over it.
+                digits.geometrySortingOrder = VertexSortingOrder.Reverse;
+                hitCombo = new HitCombo(root, AddFeedbackAlpha(root), digits);
             }
 
             string number = hitCount.ToString(CultureInfo.InvariantCulture);
             for (int index = 0; index < number.Length; index++)
             {
-                if (index == hitCombo.Digits.Count)
-                    hitCombo.Digits.Add(ComboImage(hitCombo.Root, "Combo Digit", new Vector2(130f - index * 40f, 42f)));
-                var digit = hitCombo.Digits[index];
-                SetComboSprite(digit, sprites.GetValueOrDefault("game_eff_dmg_p" + number[number.Length - index - 1]));
-                digit.gameObject.SetActive(true);
+                int fromRight = number.Length - index - 1;
+                var center = new Vector2(130f - fromRight * 40f, 42f) * SourceScale;
+                var glyph = comboFont.characterLookupTable[number[index]].glyph.glyphRect;
+                var size = new Vector2(glyph.width, glyph.height) * SourceScale;
+                hitCombo.Positions[index] = new Rect(center - size * .5f, size);
             }
-            for (int index = number.Length; index < hitCombo.Digits.Count; index++)
-                hitCombo.Digits[index].gameObject.SetActive(false);
+            hitCombo.Digits.text = number;
             hitCombo.Elapsed = 0f;
             hitCombo.Alpha.alpha = 1f;
             hitCombo.Root.localScale = Vector3.one * 1.13f;
@@ -328,15 +332,18 @@ namespace AstralOath.Client.BattleScene
 
         private sealed class HitCombo
         {
-            internal HitCombo(RectTransform root, CanvasGroup alpha)
+            internal HitCombo(RectTransform root, CanvasGroup alpha, GameText digits)
             {
                 Root = root;
                 Alpha = alpha;
+                Digits = digits;
+                digits.OnPreRenderText += text => BitmapDigitLayout.Place(text, Positions);
             }
 
             internal RectTransform Root { get; }
             internal CanvasGroup Alpha { get; }
-            internal List<Image> Digits { get; } = new List<Image>();
+            internal GameText Digits { get; }
+            internal Rect[] Positions { get; } = new Rect[10];
             internal float Elapsed;
         }
     }

@@ -56,11 +56,11 @@ namespace AstralOath.Client.Shop
                 "glory","trials","constellation","bell","bag","more","goldShop","crystalsShop"})
                 view.Get<GameButton>(key).Bind(scope,ct=>NavigateCommerce(key,ct));
             BindCommerce(scope);
-            await OpenMotionAsync(scope);
             var status=view.Get<GameText>("status");
             status.text=locale.Resolve("arena.loading");
             try
             {
+                await OpenMotionAsync(scope);
                 int generation=++catalogRead;
                 var result=await ReadPage(scope.Token);
                 scope.Token.ThrowIfCancellationRequested();

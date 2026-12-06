@@ -16,6 +16,7 @@ namespace AstralOath.Client.BattleScene
         public TextAsset StatusManifest, EffectWordCopy;
         public AudioClip ChainFlash;
         public TMP_FontAsset EffectWordFont, LevelFont;
+        [SerializeField] internal TMP_FontAsset StatusFont, ComboFont;
         public Material EffectWordOutline;
         public Sprite[] StatusGlyphs, StatusDigits;
         [Range(1, BattleStatusIcons.MaximumColumns)] public int StatusIconsPerRow = BattleStatusIcons.MaximumColumns;
@@ -36,7 +37,7 @@ namespace AstralOath.Client.BattleScene
         [Min(.001f)] public float DeathDarkenSeconds = BattleDeathPresentation.DefaultDarkenSeconds,
             DeathFadeSeconds = BattleDeathPresentation.DefaultFadeSeconds;
         [Min(0f)] public float DeathHoldSeconds = BattleDeathPresentation.DefaultHoldSeconds;
-        internal BattleStatusArt CreateStatusArt() => new BattleStatusArt(StatusManifest, StatusGlyphs, StatusDigits);
+        internal BattleStatusArt CreateStatusArt() => new BattleStatusArt(StatusManifest, StatusGlyphs, StatusFont);
 
         public void ValidateStatusArt() => CreateStatusArt().Validate();
 

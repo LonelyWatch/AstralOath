@@ -30,6 +30,39 @@ namespace AstralOath.Client.Tests
         {
             var scope=Scope();using var fixture=new Fixture("MockArena");fixture.Resize(1920,1080);fixture.Frame();var roles=fixture.Targets(scope);Assert.That(roles.Count,Is.EqualTo(22));foreach(var p in roles){Assert.That(Axis(p.Value.anchorMin.x,p.Value.anchorMax.x)&&Axis(p.Value.anchorMin.y,p.Value.anchorMax.y),Is.True,p.Key);}
         }
+
+        [TestCase(3)]
+        [TestCase(30)]
+        [TestCase(120)]
+        public void NativeTurnClockUsesOneLabelForEveryVisibleDigit(int seconds)
+        {
+            using var fixture = new Fixture("MockArena");
+            fixture.Resize(1920, 1080);
+            fixture.Surface.gameObject.SetActive(true);
+            fixture.Surface.GetComponent<Canvas>().enabled = true;
+            var clock = (RectTransform)Get(fixture.Online, "clockRoot");
+            clock.gameObject.SetActive(true);
+            Call(fixture.Online, "ShowSeconds", seconds);
+            fixture.Frame();
+
+            var label = clock.GetComponentsInChildren<GameText>().Single();
+            Assert.That(label.text, Is.EqualTo(seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(label.font.name, Is.EqualTo("ScoreClockDigits"));
+            Assert.That(clock.GetComponentsInChildren<Image>().Length, Is.EqualTo(2), "Keep the frame and radial progress Images.");
+            label.ForceMeshUpdate(true, true);
+            Assert.That(label.textInfo.characterCount, Is.EqualTo(label.text.Length));
+            var previousX = float.NegativeInfinity;
+            for (int i = 0; i < label.text.Length; i++)
+            {
+                var character = label.textInfo.characterInfo[i];
+                var vertices = label.textInfo.meshInfo[character.materialReferenceIndex].vertices;
+                int index = character.vertexIndex;
+                Assert.That(vertices[index].x, Is.GreaterThan(previousX));
+                Assert.That(vertices[index + 2].x - vertices[index].x, Is.GreaterThan(10f));
+                previousX = vertices[index].x;
+            }
+        }
+
         [UnityTest,Timeout(300000)] public IEnumerator MeasureActualOnlineHeaderRailAndArrivalAcrossExpandResize()
         {
             var scope=Scope();string output=Environment.GetEnvironmentVariable("ASTRAL_BATTLE_HUD_PROBE");Assert.That(Path.IsPathRooted(output),Is.True);Assert.That(!Directory.Exists(output)||!Directory.EnumerateFileSystemEntries(output).Any(),Is.True);Directory.CreateDirectory(output);var pins=new JObject();foreach(string field in new[]{"assetHashes","metaHashes"})foreach(var p in ((JObject)scope[field]).Properties()){Assert.That(Hash(p.Name),Is.EqualTo((string)p.Value),p.Name);pins[p.Name]=Hash(p.Name);}
@@ -73,7 +106,7 @@ namespace AstralOath.Client.Tests
                 {
                 Surface=(RectTransform)new GameObject("BattleHeaderProbe",typeof(RectTransform),typeof(Canvas)).transform;Surface.gameObject.SetActive(false);Surface.sizeDelta=new Vector2(1920,1080);Surface.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;Surface.GetComponent<Canvas>().enabled=false;
                 var original=AssetDatabase.LoadAssetAtPath<GameObject>(Hud);Assert.That(original,Is.Not.Null,Hud);var hud=(GameObject)PrefabUtility.InstantiatePrefab(original,Surface);foreach(var audio in hud.GetComponentsInChildren<AudioSource>(true))audio.enabled=false;var map=hud.GetComponent<BindingMap>();Assert.That(map.Require<GameText>("wave").font,Is.Not.Null,"Actual HUD wave font projection must resolve.");
-                var source=AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>(Assets);Assert.That(source,Is.Not.Null);projection=ScriptableObject.CreateInstance<BattleOnlineTransitionAssets>();foreach(string name in new[]{"hudSprites","hudScoreLayout","zhHans"})Set(projection,name,Get(source,name));var copyType=typeof(BattleOnlineTransitionAssets).GetNestedType("Copy",BindingFlags.NonPublic);var copy=copyType.GetMethod("Load",S).Invoke(null,new[]{Get(projection,"zhHans")});var art=((Sprite[])Get(projection,"hudSprites")).ToDictionary(SourceAssetKey.Of,StringComparer.Ordinal);var avatar=art["_hero_s_bg_ally"];
+                var source=AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>(Assets);Assert.That(source,Is.Not.Null);projection=ScriptableObject.CreateInstance<BattleOnlineTransitionAssets>();foreach(string name in new[]{"hudSprites","hudScoreLayout","hudScoreFont","zhHans"})Set(projection,name,Get(source,name));var copyType=typeof(BattleOnlineTransitionAssets).GetNestedType("Copy",BindingFlags.NonPublic);var copy=copyType.GetMethod("Load",S).Invoke(null,new[]{Get(projection,"zhHans")});var art=((Sprite[])Get(projection,"hudSprites")).ToDictionary(SourceAssetKey.Of,StringComparer.Ordinal);var avatar=art["_hero_s_bg_ally"];
                 Online=Activator.CreateInstance(OnlineType,I,null,new object[]{map,new BattleOnlinePlayers("本方节点","对方节点","","",avatar,avatar),copy,new Dictionary<string,Sprite>(),projection,null},null);
                 var effectType=typeof(BattleHudPreview).GetNestedType("SpineEffect",BindingFlags.NonPublic);Assert.That(effectType,Is.Not.Null,"Actual nested SpineEffect type");var effect=Activator.CreateInstance(effectType,true);effectType.GetField("skeleton",I).SetValue(effect,AssetDatabase.LoadAssetAtPath<TextAsset>(Effects+"Soul01Spine.json"));effectType.GetField("atlas",I).SetValue(effect,AssetDatabase.LoadAssetAtPath<TextAsset>(Effects+"Soul01Atlas.txt"));effectType.GetField("page",I).SetValue(effect,AssetDatabase.LoadAssetAtPath<Texture2D>(Effects+"Soul01.png"));foreach(string field in new[]{"skeleton","atlas","page"})Assert.That((Object)effectType.GetField(field,I).GetValue(effect),Is.Not.Null,"Soul01/"+field);var dot=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/GameHudSoulDot.png");Assert.That(dot,Is.Not.Null,"Main physical GameHudSoulDot.png Sprite");Rail=Activator.CreateInstance(RailType,I,null,new[]{(object)Surface,effect,dot},null);Call(Rail,"Restore",0);
                 var modeType=SessionType.GetProperty("Mode",I).PropertyType;Session=Activator.CreateInstance(SessionType,I,null,new object[]{new Uri("http://127.0.0.1:1"),"node-room","node-battle","node-content","node-fixture",true,Enum.Parse(modeType,mode),"node-catalog"},null);

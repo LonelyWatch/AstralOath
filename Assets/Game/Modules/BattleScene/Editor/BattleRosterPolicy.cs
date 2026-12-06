@@ -104,11 +104,11 @@ namespace AstralOath.Client.BattleScene.Editor
             var elements = battle["heroes"].Select(row => "cm_icon_prom" + (string)row["element"]).Distinct(StringComparer.Ordinal);
             return roles.Concat(elements).Concat(new[] { "fire", "ice", "wind", "light", "dark" }.Select(element => "game_hud_bar_" + element))
                 .Concat(new[] { "_hero_s_bg_ally", "_hero_s_bg_enemy", "_hero_s_frame_ally", "_hero_s_frame_enemy", "cm_hero_circool1", "game_hud_arrow", "game_hud_target1", "game_hud_target2", "game_hud_soul_dot", "Faces/pet_slime1_n_grade1_1_s" })
-                .Concat(Enumerable.Range(1, 4).Select(number => "itxt_num" + number + "_b")).Select(name => Hud + name + ".png")
+                .Select(name => Hud + name + ".png")
                 .Append(Module + "/Res/Effects/TurnEntry/focus.png")
                 .Concat(files(Hud + "Readiness", "*.png")).Concat(files(Hud + "Skills", "pa_*.png"))
                 .Concat(new[] { "_frame_passive", "cm_cool_skill", "cm_cool_skill_passive" }.Select(name => Hud + "Skills/" + name + ".png"))
-                .Concat(Enumerable.Range(0, 10).Select(number => "game_eff_dmg_p" + number).Concat(new[] { "game_eff_dmg_hits", "ef_blood03" }).Select(name => Hud + "Damage/" + name + ".png"))
+                .Concat(new[] { "game_eff_dmg_hits", "ef_blood03" }.Select(name => Hud + "Damage/" + name + ".png"))
                 .Concat(battle["heroes"].SelectMany(row => HeroSprites(battle, (string)row["id"])))
                 .Select(path => path.Replace('\\', '/')).Distinct(StringComparer.Ordinal).OrderBy(path => path, StringComparer.Ordinal).ToArray();
         }

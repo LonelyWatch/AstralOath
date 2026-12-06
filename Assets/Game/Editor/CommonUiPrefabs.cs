@@ -21,7 +21,7 @@ namespace AstralOath.Editor
         internal const string PanelPath = Root + "Prefab/InfoPanel.prefab";
         internal const string EffectPanelPath = Root + "Prefab/SkillEffectPanel.prefab";
         private const string PanelFontPath = Root + "Fonts/EpicSeven.asset";
-        private const string FontPath = "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset";
+        private const string FontPath = "Assets/Game/Common/Res/Fonts/FoundationFont.asset";
 
         [MenuItem("Tools/UI/生成通用预制体")]
         public static void Generate()

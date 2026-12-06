@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ImportArenaArt import REPO, SOURCE_FOLDER, decode_sct, digest, metadata, png_bytes, read_source, write
+from ImportArenaArt import REPO, SOURCE_FOLDER, UNCOMPRESSED_UI, decode_sct, digest, metadata, png_bytes, read_source, write
 from ImportSummoningArt import TEXT_IMPORTER, import_sprite, texture_importer
 
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/BattleScene"))))
@@ -38,8 +38,10 @@ def main():
     if not args.check:
         __name_paths.write_path(DEST).mkdir(parents=True, exist_ok=True)
     metadata(DEST, args.check, FOLDER_IMPORTER)
-    assets = []
-    for relative in ["item/token_gold.png", "item/icon_bottle_01.png", "img/game_eff_unit_expup.png"] + [
+    gold = REPO / "Assets/Game/Common/Res/Textures/ItemIcon/TokenGold.png"
+    UNCOMPRESSED_UI.add(gold.stem)
+    assets = [import_sprite(source, "item/token_gold.png", gold, True)]
+    for relative in ["item/icon_bottle_01.png", "img/game_eff_unit_expup.png"] + [
         f"item_arti/{filename}" for i in (1, 2, 3)
         for filename in (f"icon_stone_art{i}.png", f"stone_art{i}_l.jpg")
     ]:
@@ -60,15 +62,17 @@ def main():
             alpha = rgba[:, :, 3:4]
             rgba[:, :, :3] = np.divide(rgba[:, :, :3], alpha, out=np.zeros_like(rgba[:, :, :3]), where=alpha > 0)
             output = png_bytes(Image.fromarray(np.rint(255 * rgba.clip(0, 1)).astype("uint8")))
-            path = DEST / (name + ".png")
-            write(path, output, args.check)
+            owner = DEST if name == "flash" else DEST.parent / "EquipmentEnhancement"
+            verify = args.check or owner != DEST
+            path = owner / (name + ".png")
+            write(path, output, verify)
             importer = texture_importer(path, True).replace("textureCompression: 1", "textureCompression: 0")
             importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
-            metadata(path, args.check, importer)
+            metadata(path, verify, importer)
             meta = path.with_name(path.name + ".meta")
             content = __name_paths.read_path(meta).read_text(encoding="utf-8-sig")
             if "  userData: AstralOath.ImportOverride" not in content:
-                if args.check:
+                if verify:
                     raise ValueError(f"Rune atlas overrides missing in {meta}")
                 __name_paths.write_path(meta).write_text(re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", content), encoding="utf-8")
             assets.append({"asset": __name_paths.read_path(path).relative_to(REPO).as_posix(), "region": name, "source": base, "outputSha256": digest(output)})

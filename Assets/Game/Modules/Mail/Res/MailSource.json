@@ -5,7 +5,7 @@
       "id": "base_menu",
       "source": "img/base_menu.png",
       "sha256": "0227c4e15795cd1ba9da3884dc7dfc83700197e7aec29ac95364da916b2aa447",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BaseMenu.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/BaseMenu.png",
       "size": [
         256,
         144
@@ -21,7 +21,7 @@
       "id": "_box_r_list",
       "source": "img/_box_r_list.png",
       "sha256": "cdb27ec0a036f40188d698780d4dec578c195b13b179054ee41bbf27c5fe91e6",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BoxRList.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/BoxRList.png",
       "size": [
         56,
         56
@@ -37,7 +37,7 @@
       "id": "_box_popup",
       "source": "img/_box_popup.png",
       "sha256": "9dbb380a473bef29a13f761dec2f154e790b251c75fb74b998b4fdad80ddde10",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BoxPopup.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/BoxPopup.png",
       "size": [
         130,
         232
@@ -53,7 +53,7 @@
       "id": "_bar_24",
       "source": "img/_bar_24.png",
       "sha256": "7159c23dcff9289f607d83b0232c5b24e6b301767f9d7b08c2c6efc016c061d9",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Bar24.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar24.png",
       "size": [
         63,
         25
@@ -69,7 +69,7 @@
       "id": "_bar_1",
       "source": "img/_bar_1.png",
       "sha256": "ecfeb37e4bf3ad1994ea4a4c6a7cc753318e8e72aebe3516e668cd8651a11a67",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Bar1.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar1.png",
       "size": [
         98,
         14
@@ -85,7 +85,7 @@
       "id": "_bar_2",
       "source": "img/_bar_2.png",
       "sha256": "81e716524df5b87bb2ab8422d14e6b6c348726d8e7f65ea1f844f27144678729",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Bar2.png",
+      "path": "Assets/Game/Common/Res/Textures/Popup/TooltipDivider.png",
       "size": [
         98,
         10
@@ -101,7 +101,7 @@
       "id": "_bar_5",
       "source": "img/_bar_5.png",
       "sha256": "06004d98df0583eb406cfe2268a98ee88eef38857cb3b79efe80c7954733db29",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Bar5.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar5.png",
       "size": [
         98,
         10
@@ -117,7 +117,7 @@
       "id": "_tap_select_blue",
       "source": "img/_tap_select_blue.png",
       "sha256": "ab555a1d69626eb0bf71410f16d1c023d8419fa0399faedb0027686df2bb99fe",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/TapSelectBlue.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/TapSelectBlue.png",
       "size": [
         116,
         62
@@ -133,7 +133,7 @@
       "id": "_btn_green_r",
       "source": "img/_btn_green_r.png",
       "sha256": "75d3afda82ffd7635d3ce6b6f7bc8c6a395d553386fb9283c5edb8fd18682925",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnGreenR.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGreenR.png",
       "size": [
         152,
         61
@@ -149,7 +149,7 @@
       "id": "_btn_green_r_p",
       "source": "img/_btn_green_r_p.png",
       "sha256": "a313617d3ebbd7ebd39721b8157178f78b47a4b9f20133e5adb6d45915ec0841",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnGreenRP.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGreenRP.png",
       "size": [
         152,
         61
@@ -165,7 +165,7 @@
       "id": "_btn_white_r_p",
       "source": "img/_btn_white_r_p.png",
       "sha256": "79d885b7b4c8272a762687b5c072fc2b4f9804600e9e92f71489e29365102531",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnWhiteRP.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnWhiteRP.png",
       "size": [
         149,
         61
@@ -181,7 +181,7 @@
       "id": "_btn_blue_r_2",
       "source": "img/_btn_blue_r_2.png",
       "sha256": "2866a3f9e62e7e730eb03fd5ec22d3aa678f86967022ffd2e1a53acf1e616805",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueR2.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueR2.png",
       "size": [
         152,
         61
@@ -197,7 +197,7 @@
       "id": "_btn_blue_r_p_2",
       "source": "img/_btn_blue_r_p_2.png",
       "sha256": "e0d51353cccbf569c40d11296bfa4eccabaec4bffc0a4abb17dfd15e283a3e6e",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueRP2.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueRP2.png",
       "size": [
         152,
         61
@@ -213,7 +213,7 @@
       "id": "_btn_gold",
       "source": "img/_btn_gold.png",
       "sha256": "4c4861a4aae376a620c706ac2fa3c778f5bf221537187cac8f17a7f9e57d699b",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnGold.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGold.png",
       "size": [
         152,
         61
@@ -229,7 +229,7 @@
       "id": "_btn_gold_p",
       "source": "img/_btn_gold_p.png",
       "sha256": "d56ef788bbdb080bbfb92c5b5af10d1e026bf4d7a5b88642191d64f2daf5dfbf",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnGoldP.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGoldP.png",
       "size": [
         152,
         61
@@ -245,7 +245,7 @@
       "id": "cm_icon_gm",
       "source": "img/cm_icon_gm.png",
       "sha256": "1461a5ccd007a06d07fd2d98d74e035ba25d8f7be0f77a5d8075512eb13e1b78",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmIconGm.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/CmIconGm.png",
       "size": [
         41,
         28
@@ -261,7 +261,7 @@
       "id": "cm_icon_mail",
       "source": "img/cm_icon_mail.png",
       "sha256": "2dd821ef26f11b9bfc8c0ddf0fbbd06255ec958adf7dbba9557ff0ffba0683d0",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmIconMail.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconMail.png",
       "size": [
         33,
         27
@@ -277,7 +277,7 @@
       "id": "cm_icon_mail_log",
       "source": "img/cm_icon_mail_log.png",
       "sha256": "abf44544bdccbbbea50718e267c9dfc1d40bcf05dc88585c20500c59c4991c17",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmIconMailLog.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconMailLog.png",
       "size": [
         33,
         31
@@ -293,7 +293,7 @@
       "id": "cm_icon_etcdown",
       "source": "img/cm_icon_etcdown.png",
       "sha256": "df8b91a48190b38298247325fbe813355304b6f5869452de2316d3c8ccf54ecd",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmIconEtcdown.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconEtcdown.png",
       "size": [
         40,
         40
@@ -309,7 +309,7 @@
       "id": "cm_icon_etctime_b",
       "source": "img/cm_icon_etctime_b.png",
       "sha256": "18498283d251aca5e2aaf3af40c50b90dfd4a07be136c99c44cf46e3343e67b8",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmIconEtctimeB.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconEtctimeB.png",
       "size": [
         28,
         32
@@ -325,7 +325,7 @@
       "id": "_sorting",
       "source": "img/_sorting.png",
       "sha256": "af6636be567ea6ef58432679a4e9cbe00c4bbe8700582a50705e25cb96ac7c72",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Sorting.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/Sorting.png",
       "size": [
         28,
         23
@@ -341,7 +341,7 @@
       "id": "_itembg_stuff_1",
       "source": "img/_itembg_stuff_1.png",
       "sha256": "63c4dfcc900938c8e69f93eb6e115175336f2aa388179c5decb24385c9867afa",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ItembgStuff1.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff1.png",
       "size": [
         96,
         96
@@ -357,7 +357,7 @@
       "id": "_itembg_stuff_2",
       "source": "img/_itembg_stuff_2.png",
       "sha256": "41a85df7b0dc1209dacc41a3377540b29b2e5e5e3b51eb8e2819e5655155a5bf",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ItembgStuff2.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ItembgStuff2.png",
       "size": [
         96,
         96
@@ -373,7 +373,7 @@
       "id": "_box_black_white",
       "source": "img/_box_black_white.png",
       "sha256": "31af3c642dc2d6a665bc016e31ea33cf2d5f3006b63cf8b388c78818bb0e81b1",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BoxBlackWhite.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/BoxBlackWhite.png",
       "size": [
         116,
         116
@@ -405,7 +405,7 @@
       "id": "_frame_s",
       "source": "img/_frame_s.png",
       "sha256": "f6eea12d6353f697d98667aa9e5be971079f2016acbfc761754fcdb50c614282",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/FrameS.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/FrameS.png",
       "size": [
         225,
         148
@@ -437,7 +437,7 @@
       "id": "_dim",
       "source": "img/_dim.png",
       "sha256": "d0120d3ec050aebffa9882fe147ff45bf7ff6d1a13cc3c7bbcfee3ec712d28cf",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Dim.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/Dim.png",
       "size": [
         160,
         90
@@ -469,7 +469,7 @@
       "id": "cm_icon_etcinfor",
       "source": "img/cm_icon_etcinfor.png",
       "sha256": "96591c096eebcd71cb0e0cda2bac0c6e922d00b0746e06dacfab66268ba63f20",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmIconEtcinfor.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmIconEtcinfor.png",
       "size": [
         27,
         27
@@ -485,7 +485,7 @@
       "id": "cm_hud_top_btn_mail",
       "source": "img/cm_hud_top_btn_mail.png",
       "sha256": "73d7a6ee2e1c6b6a37a93ec09e3a528a52d075100d045f9122afdac8d1db971d",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmHudTopBtnMail.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmHudTopBtnMail.png",
       "size": [
         59,
         66
@@ -501,7 +501,7 @@
       "id": "cm_hud_top_btn_mail_p",
       "source": "img/cm_hud_top_btn_mail_p.png",
       "sha256": "37a61beab8ec80cd09bdef9d7a07ffc60a98610f8b30789e36519f6a5dab9ce8",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CmHudTopBtnMailP.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/CmHudTopBtnMailP.png",
       "size": [
         59,
         66
@@ -517,7 +517,7 @@
       "id": "_notification_num",
       "source": "img/_notification_num.png",
       "sha256": "a6bd8aa4d6022f8aceede6a9938de0a5d9888a5697c998bf7a8eae875035f9fc",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/NotificationNum.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/NotificationNum.png",
       "size": [
         31,
         30
@@ -533,7 +533,7 @@
       "id": "renew_popup_bg_2_alpha",
       "source": "img/renew_popup_bg_2_alpha.png",
       "sha256": "5a6f560c1e9ca90bc466fa88b11ae1e4fc140e3da678e31fb2aef481186e8c20",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/RenewPopupBg2Alpha.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/RenewPopupBg2Alpha.png",
       "size": [
         256,
         410
@@ -565,7 +565,7 @@
       "id": "_bar_23",
       "source": "img/_bar_23.png",
       "sha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Bar23.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Panels/Bar23.png",
       "size": [
         74,
         12
@@ -581,7 +581,7 @@
       "id": "_btn_blue_r_3",
       "source": "img/_btn_blue_r_3.png",
       "sha256": "ec74a45cc93b0a9b0813fceb0633d9b49d17ff2f1fc54171fd772164f48ca9f6",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueR3.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueR3.png",
       "size": [
         200,
         128
@@ -597,7 +597,7 @@
       "id": "_btn_blue_r_p_3",
       "source": "img/_btn_blue_r_p_3.png",
       "sha256": "3cfccfb1ed34de80ce970698ec4979f5fa25c9df6934c75b446b7f555e0e0add",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnBlueRP3.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnBlueRP3.png",
       "size": [
         200,
         128
@@ -613,7 +613,7 @@
       "id": "_btn_gold_r_2",
       "source": "img/_btn_gold_r_2.png",
       "sha256": "847723d45c50505b6eae321dea329e1aebc9b4dcdf8ac32867056fb414375a48",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnGoldR2.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGoldR2.png",
       "size": [
         200,
         128
@@ -629,7 +629,7 @@
       "id": "_btn_gold_r_p_2",
       "source": "img/_btn_gold_r_p_2.png",
       "sha256": "1162ea8b10105440656301cf213b3828a96114aeeb6b696099a06bebb4ae67d2",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/BtnGoldRP2.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Controls/BtnGoldRP2.png",
       "size": [
         200,
         128
@@ -645,7 +645,7 @@
       "id": "npc1010_s",
       "source": "face/npc1010_s.png",
       "sha256": "abddacfc97ae40ef3f8b8bc8164ee8fc8c2e963a64422363a94fdd9ac07570bd",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Npc1010S.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/Npc1010S.png",
       "size": [
         112,
         112
@@ -661,7 +661,7 @@
       "id": "npc1004_s",
       "source": "face/npc1004_s.png",
       "sha256": "382926278938ff06926202538ac248d44e0d025ea21c7b437c35b24e8254caf0",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Npc1004S.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/Npc1004S.png",
       "size": [
         112,
         112
@@ -677,7 +677,7 @@
       "id": "c1001_s",
       "source": "face/c1001_s.png",
       "sha256": "6ce6d389ace800dc8b123372c08ffa5145ebbd1bdda4218de3f3aea5a523842b",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/C1001S.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/C1001S.png",
       "size": [
         112,
         112
@@ -693,7 +693,7 @@
       "id": "c1005_s",
       "source": "face/c1005_s.png",
       "sha256": "1175c518974de77d3763c81918818fc502582b30bfd396c5a0f3ef7c5c9a5242",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/C1005S.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/C1005S.png",
       "size": [
         112,
         112
@@ -709,7 +709,7 @@
       "id": "to_stamina",
       "source": "item/token_stamina.png",
       "sha256": "916dc5191ebbd66540a0c1d9b8304b1fa0a57cbb4aa59beb91325827e7242eb4",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToStamina.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToStamina.png",
       "size": [
         84,
         84
@@ -725,7 +725,7 @@
       "id": "to_crystal",
       "source": "item/token_crystal.png",
       "sha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToCrystal.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToCrystal.png",
       "size": [
         84,
         84
@@ -741,7 +741,7 @@
       "id": "to_covenant",
       "source": "item/token_ticket_rare.png",
       "sha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToCovenant.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToCovenant.png",
       "size": [
         84,
         84
@@ -773,7 +773,7 @@
       "id": "to_epic",
       "source": "item/token_ticket_rare.png",
       "sha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToEpic.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToEpic.png",
       "size": [
         84,
         84
@@ -789,7 +789,7 @@
       "id": "to_galaxy",
       "source": "item/token_ticket_moon.png",
       "sha256": "78d28612dd8e5e6a15a86bec2f6d999e1b505f41688f402a2d92600348b5f077",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToGalaxy.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToGalaxy.png",
       "size": [
         84,
         84
@@ -805,7 +805,7 @@
       "id": "to_mystic",
       "source": "item/token_ticket_special.png",
       "sha256": "5d0b919fe8c7ae3dfc76cd98aa58f421c77baac36cacd829119af035696abeb6",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToMystic.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToMystic.png",
       "size": [
         84,
         84
@@ -821,7 +821,7 @@
       "id": "to_goldtransmit",
       "source": "item/token_rarecoin.png",
       "sha256": "205ae4d9f34fb483cb2a1156012a89e87e2f1c3ebd8b1119b2f3d90a7c1bc355",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToGoldtransmit.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToGoldtransmit.png",
       "size": [
         84,
         84
@@ -837,7 +837,7 @@
       "id": "charm_artifact_1",
       "source": "item/icon_stone_art1.png",
       "sha256": "2dd06e333955e2b992b8dac9b19f869f4f57b9ad6c3c51b1115a4543089f42a3",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CharmArtifact1.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/CharmArtifact1.png",
       "size": [
         116,
         128
@@ -853,7 +853,7 @@
       "id": "charm_artifact_2",
       "source": "item/icon_stone_art2.png",
       "sha256": "3739842dec12806cc5dc01614fb0220c733afe51dd68b5d8aab15047e6a29dd8",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CharmArtifact2.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/CharmArtifact2.png",
       "size": [
         116,
         128
@@ -869,7 +869,7 @@
       "id": "charm_artifact_3",
       "source": "item/icon_stone_art3.png",
       "sha256": "f2bfc160ebdddf71f17f8d33749f0230684d8a8da2d7cfacbf4fcda08e30caa2",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/CharmArtifact3.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/CharmArtifact3.png",
       "size": [
         116,
         128
@@ -885,7 +885,7 @@
       "id": "bottle",
       "source": "item/icon_bottle_01.png",
       "sha256": "3628133e8da8464359bba384045dacef068bae055638e6c04bbe5260a0b9d5f3",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Bottle.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Bottle.png",
       "size": [
         84,
         84
@@ -901,7 +901,7 @@
       "id": "powder",
       "source": "item/token_powder.png",
       "sha256": "080fc529255d145625ab4ec64eaa2d4068f771ea5c780401ecff4fb185a7287e",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Powder.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Powder.png",
       "size": [
         84,
         84
@@ -917,7 +917,7 @@
       "id": "gm_gift",
       "source": "item/sp_promotion_package.png",
       "sha256": "615d8e72972239917a58b07e82401072aff364e269edf3ea390a84354e6eb7b7",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/GmGift.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/GmGift.png",
       "size": [
         84,
         84
@@ -933,7 +933,7 @@
       "id": "supply_box",
       "source": "item/daily_reward_box.png",
       "sha256": "23677c5e0d2297b03802f19718d0e1639795308d1bcb78dd566cdb8f335ae1cf",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/SupplyBox.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/SupplyBox.png",
       "size": [
         84,
         84
@@ -949,7 +949,7 @@
       "id": "art3_1",
       "source": "item_arti/icon_art3_1.png",
       "sha256": "8516514bba6f8c54dd76806640c92059707754c5793f0890d4a6ecdccb418387",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Art31.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Art31.png",
       "size": [
         116,
         128
@@ -965,7 +965,7 @@
       "id": "weapon",
       "source": "item/icon_eq_weapon_arena001.png",
       "sha256": "3a865c2e519db54a8fd66a8d726385d0ecb3cacbef794f5f24e21a3b8bdec926",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Weapon.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Weapon.png",
       "size": [
         84,
         84
@@ -981,7 +981,7 @@
       "id": "helmet",
       "source": "item/icon_eq_helm_arena001.png",
       "sha256": "46cdbb269d09071bbb46dc92a148c89507314b660acfc836de8581b63ee11d84",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Helmet.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/Helmet.png",
       "size": [
         84,
         84
@@ -1085,14 +1085,14 @@
       "id": "fx_zodiac_star1",
       "source": "particle/zodiac_star1.sct",
       "sha256": "9f80904f690d2233af3390fc2aa9b406798758362d86e37d80d999fed5a84cee",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/FxZodiacStar1.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/FxZodiacStar1.png",
       "outputSha256": "4bb7595a4f506b6928ce6e7e384b990365353f79bdbe6751a94566ecb228f4d4"
     },
     {
       "id": "fx_pati_03",
       "source": "particle/pati_03.sct",
       "sha256": "5b0dea52e1fb929af01a0ed52cfd671d8632532336e98cfec7948b66b42d74b0",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/FxPati03.png",
+      "path": "Assets/Game/Modules/Mail/Res/Textures/Senders/FxPati03.png",
       "outputSha256": "2f9a947909dd408411a6e000e19b7e24d62f7e03e173423cad10aebdcc8ba692"
     },
     {

@@ -299,8 +299,8 @@ namespace AstralOath.Editor
             keys.Add(("manageQuoteDelta",Text(comparison,"Combat power delta",null,31,.465f,.43f,.19f,.24f,gainColor)));
             GrowthRectAuthor.ConfigureCombat(comparison);
             keys.Add(("manageChange",Text(panel,"Transaction notes",null,21,.30f,.71f,.40f,.07f,Mist,TextAlignmentOptions.Center,true)));
-            var gold = Load<Sprite>(SummonPath + "Res/Textures/_btn_gold_r_2.png");
-            var goldPressed = Load<Sprite>(SummonPath + "Res/Textures/_btn_gold_r_p_2.png");
+            var gold = Load<Sprite>(Common + "Textures/MessageBoxButtons/BtnGoldR2.png");
+            var goldPressed = Load<Sprite>(Common + "Textures/MessageBoxButtons/BtnGoldRP2.png");
             var cancel = Action(panel,"Cancel","home.gear.cancel",29,.36f,.807f,.135f,.145f,out _,gold,Color.white);
             var confirm = Action(panel,"Change equipment","home.gear.manageChange",29,.505f,.807f,.162f,.145f,out _,ManagementArt("_btn_green_r_2"),Color.white);
             PressSprites(cancel,gold,goldPressed);

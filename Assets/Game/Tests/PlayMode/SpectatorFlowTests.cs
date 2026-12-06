@@ -57,6 +57,10 @@ namespace AstralOath.Client.Tests
                 new GameAccountSession("fixture", "observer", "夹具观众", "c1001"), roomRead, new CurrentPresentation(Archive));
             var blocked = new PendingPage();
             var art = ScriptableObject.CreateInstance<ArenaDraftArt>(); art.Heroes = Array.Empty<ArenaDraftArt.Hero>();
+            var serializedArt = new UnityEditor.SerializedObject(art);
+            serializedArt.FindProperty("scoreFont").objectReferenceValue = UnityEditor.AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
+                "Assets/Game/Common/Res/Fonts/ScoreClockDigits.asset");
+            serializedArt.ApplyModifiedPropertiesWithoutUndo();
             Task reenter = null;
             try
             {

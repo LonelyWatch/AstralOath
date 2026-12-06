@@ -52,6 +52,7 @@ namespace AstralOath.Client.Tests
                 ["arena/directory"]="Arena/Res/Prefab/ArenaDirectory.prefab", ["arena/create-room"]="Arena/Res/Prefab/ArenaCreateRoom.prefab",
                 ["arena/room"]="Arena/Res/Prefab/ArenaRoom.prefab", ["home/more-menu"]="Home/Res/Prefab/HomeMoreMenu.prefab",
                 ["arena/draft"]="Arena/Res/Prefab/ArenaDraft.prefab", ["arena/draft-art"]="Arena/Configs/ArenaDraftArt.asset",
+                ["arena/tower"]="Arena/Res/Prefab/ArenaTower.prefab",
                 ["home/hero-inventory"]="Home/Res/Prefab/HeroInventory.prefab", ["summon/window"]="Summon/Res/Prefab/SummonWindow.prefab",
                 ["home/hero-art"]="Home/Configs/HomeHeroArt.asset", ["home/artifact-art"]="Home/Configs/ArtifactArtCatalog.asset",
                 ["summon/presentation"]="Summon/Res/Presentation/SummonPresentation.asset", ["summon/iseria-skill"]="Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset"
@@ -82,7 +83,9 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<bool> AllowResponse = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> SignalRoomChange = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> AllowDirectoryList = new TaskCompletionSource<bool>();
+            internal readonly TaskCompletionSource<bool> AllowTowerRead = new TaskCompletionSource<bool>();
             internal bool CrossFreeReset, FailFirstArtifact, KeepArenaRoom, SlowDirectory;
+            internal bool HoldTowerRead;
             internal int InventoryVersion;
             internal int EquipmentVersion = 1;
             internal bool RejectEquipment;
@@ -247,6 +250,11 @@ namespace AstralOath.Client.Tests
                         "{\"capacity\":" + (1000 + InventoryVersion) + ",\"used\":0,\"version\":1,\"items\":[],\"heroes\":[],\"artifacts\":[],\"materials\":{}}";
                     bool fail = FailFirstArtifact && line[1].EndsWith("/artifacts") && Calls.Count(x => x.EndsWith("/artifacts")) == 1;
                     string status = fail ? "503 Unavailable" : "200 OK";
+                    if (HoldTowerRead && line[1] == "/api/arena/tower")
+                    {
+                        await AllowTowerRead.Task.ConfigureAwait(false);
+                        body = "{\"rankId\":\"bronze\",\"currentStage\":1,\"stages\":[{\"stage\":1,\"level\":1,\"heroIds\":[],\"unlocked\":true}]}";
+                    }
                     if (line[1].StartsWith("/api/development/gm"))
                     {
                         var otherBalances = new[] { "epicBookmarks", "goldTransmitStones", "galaxyBookmarks", "mysticMedals",
@@ -326,6 +334,7 @@ namespace AstralOath.Client.Tests
                 AllowResponse.TrySetResult(true);
                 ReleaseGmFailure.TrySetResult(true);
                 AllowDirectoryList.TrySetResult(true);
+                AllowTowerRead.TrySetResult(true);
                 worker.GetAwaiter().GetResult();
             }
         }
@@ -584,6 +593,7 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest] public IEnumerator HomeReusesLoginResourcesForBagHeroesAndSummon() => Check(false, false);
+        [UnityTest, Timeout(30000)] public IEnumerator TowerFirstReadIsCoveredUntilReadyFrame() => Check(false, false, coverTower: true);
         [UnityTest, Timeout(120000)] public IEnumerator GmActionsRetryAndRefreshTheAccount() => Check(false, false, gm: true);
         [UnityTest] public IEnumerator CancellingLoginRemovesTheBlackScreen() => Check(true, false);
         [UnityTest] public IEnumerator FailedHomeLoadRemovesTheBlackScreen() => Check(false, true);
@@ -849,9 +859,9 @@ namespace AstralOath.Client.Tests
             Assert.That(summary.realmId, Is.EqualTo("test-realm")); Assert.That(summary.energy, Is.Not.Null); Assert.That(summary.balances, Is.Not.Null);
         }
 
-        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false)
+        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false)
         {
-            using var server = new ReadServer { CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory };
+            using var server = new ReadServer { CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower };
             using var owner = new BindingScope(default);
             using var services = new ServiceRegistry(owner.Token);
             using var entry = new FoundationEntry();
@@ -917,7 +927,26 @@ namespace AstralOath.Client.Tests
                 Assert.That(GameObject.Find(global::AstralOath.Client.Core.NodeLabel.Path("Home loading curtain")), Is.Null);
                 if (cancel || fail) { Assert.That(start.IsCanceled || start.IsFaulted, Is.True); yield break; }
                 start.GetAwaiter().GetResult();
-                Assert.That(Page("HomeWindow").gameObject.activeInHierarchy, Is.True);
+                var home = Page("HomeWindow");
+                Assert.That(home.gameObject.activeInHierarchy, Is.True);
+                if (coverTower)
+                {
+                    home.Require<GameButton>("arena").onClick.Invoke();
+                    yield return new WaitUntil(() => server.Calls.Contains("GET /api/arena/tower"));
+                    Assert.That(cover.activeInHierarchy, Is.True, "The first tower read is still pending.");
+                    Assert.That(fade.alpha, Is.EqualTo(1f), "The loading-only tower frame must stay behind black.");
+                    server.AllowTowerRead.SetResult(true);
+                    var tower = Page("ArenaTower");
+                    Assert.That(tower, Is.Not.Null);
+                    yield return new WaitUntil(() => tower.Require<GameButton>("challenge").interactable);
+                    Assert.That(fade.alpha, Is.EqualTo(1f), "The first populated tower frame is still covered.");
+                    yield return new WaitUntil(() => !cover.activeInHierarchy);
+                    Assert.That(tower.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(server.Calls.Count(call => call == "GET /api/arena/tower"), Is.EqualTo(1));
+                    tower.Require<GameButton>("back").onClick.Invoke();
+                    yield return new WaitUntil(() => home.gameObject.activeInHierarchy);
+                    yield break;
+                }
                 Assert.That(Page("DevelopmentGmWindow"), Is.Not.Null, "A signed-in Editor account must have a floating GM entry.");
                 Assert.That(Page("DevelopmentGmWindow").Require<GameObject>("panel").activeSelf, Is.False);
                 Assert.That(assets.Loaded.Distinct().Count(), Is.EqualTo(13), "The developer entry and seven first-open dependencies should be resident.");
@@ -926,10 +955,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(server.Calls.Count, Is.EqualTo(4), string.Join(", ", server.Calls));
                 Assert.That(server.Calls.All(x => x.StartsWith("GET ")), Is.True);
                 AssertSupplementaryReads(server, 1);
-                Assert.That(Page("HomeWindow").Require<GameText>("profile").text, Is.EqualTo("Prepared-test"),
+                Assert.That(home.Require<GameText>("profile").text, Is.EqualTo("Prepared-test"),
                     "The server's self profile must update the home header, rather than being swallowed as an optional read failure.");
                 int beforeClicks = assets.Loaded.Count;
-                var home = Page("HomeWindow");
                 if (gm)
                 {
                     var panel = Page("DevelopmentGmWindow");

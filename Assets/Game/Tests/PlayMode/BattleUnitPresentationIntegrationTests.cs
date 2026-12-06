@@ -319,8 +319,8 @@ namespace AstralOath.Client.Tests
             string[] VisibleIcons() => icons.Cast<Transform>().Where(x => x.gameObject.activeSelf)
                 .Select(x => global::AstralOath.Client.Common.SourceAssetKey.Of(x.GetComponent<Image>().sprite)).ToArray();
             CollectionAssert.AreEqual(new[] { "stic_protect", "stic_att_up", "stic_def_dn" }, VisibleIcons());
-            var digit = icons.GetChild(0).Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<Image>();
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num3"));
+            var digit = icons.GetChild(0).Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<GameText>();
+            Assert.That(digit.text, Is.EqualTo("3"));
             Present(BattleFlowEventKind.StatusApplied, 5000, BattleStatusKind.AttackUp, 4);
             Call("ShowDueFeedback");
             CollectionAssert.AreEqual(new[] { "stic_protect", "stic_att_up", "stic_def_dn" }, VisibleIcons());
@@ -528,18 +528,39 @@ namespace AstralOath.Client.Tests
             Deliver(BattleFlowEventKind.StatusApplied, 2);
             showDue.Invoke(simulation, null);
             var icon = icons.GetChild(0).GetComponent<Image>();
-            var digit = icon.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<Image>();
+            var digit = icon.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<GameText>();
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(icon.sprite), Is.EqualTo("stic_provoke"));
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num2"));
+            Assert.That(digit.text, Is.EqualTo("2"));
             simulation.GetType().GetField("hitTimes", Private).SetValue(simulation, new[] { 0.5f, 1f });
             Deliver(durationChanged, 1);
             elapsed.SetValue(simulation, 0.75f);
             showDue.Invoke(simulation, null);
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num2"));
+            Assert.That(digit.text, Is.EqualTo("2"));
             elapsed.SetValue(simulation, 1f);
             showDue.Invoke(simulation, null);
             Assert.That(icons.GetChild(0).GetComponent<Image>(), Is.SameAs(icon));
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(digit.sprite), Is.EqualTo("itxt_num1"));
+            Assert.That(digit.text, Is.EqualTo("1"));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator HitComboPaintsTheWholeCountWithOneBitmapLabel()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var turnHud = simulation.GetType().GetField("turnHud", Private).GetValue(simulation);
+            var feedback = (RectTransform)turnHud.GetType().GetField("feedbackLayer", Private).GetValue(turnHud);
+            var record = turnHud.GetType().GetMethod("RecordComboHit", Private);
+            var reset = turnHud.GetType().GetMethod("ResetFeedbackCombo", Private);
+            reset.Invoke(turnHud, null);
+            for (int i = 0; i < 12; i++) record.Invoke(turnHud, null);
+            var combo = feedback.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hit Combo"));
+            Assert.That(combo, Is.Not.Null);
+            Assert.That(combo.GetComponentsInChildren<Image>().Length, Is.EqualTo(2));
+            var count = combo.GetComponentsInChildren<GameText>().Single();
+            Assert.That(count.text, Is.EqualTo("12"));
+            Assert.That(count.font.name, Is.EqualTo("BattleComboDigits"));
+            reset.Invoke(turnHud, null);
+            Assert.That(combo.gameObject.activeSelf, Is.False);
             yield return null;
         }
 
@@ -596,9 +617,9 @@ namespace AstralOath.Client.Tests
             var late = NewStatus(11, 2);
             apply.Invoke(view, new object[] { early });
             apply.Invoke(view, new object[] { late });
-            CollectionAssert.AreEqual(new[] { "itxt_num1", "itxt_num2" }, Digits());
+            CollectionAssert.AreEqual(new[] { "1", "2" }, Digits());
             remove.Invoke(view, new object[] { early });
-            CollectionAssert.AreEqual(new[] { "itxt_num2" }, Digits());
+            CollectionAssert.AreEqual(new[] { "2" }, Digits());
             yield return null;
 
             BattleStatusSnapshot NewStatus(ulong id, int turns) =>
@@ -606,7 +627,7 @@ namespace AstralOath.Client.Tests
                     new object[] { BattleStatusKind.Poison, turns, 500, "ally-1", id }, null);
             string[] Digits() => icons.Cast<RectTransform>().Where(item => item.gameObject.activeSelf)
                 .OrderBy(item => item.anchoredPosition.x)
-                .Select(item => global::AstralOath.Client.Common.SourceAssetKey.Of(item.Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<Image>().sprite)).ToArray();
+                .Select(item => item.Find(global::AstralOath.Client.Core.NodeLabel.Path("Remaining Turns")).GetComponent<GameText>().text).ToArray();
         }
 
         [UnityTest]

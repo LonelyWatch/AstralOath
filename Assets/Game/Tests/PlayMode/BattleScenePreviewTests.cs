@@ -456,9 +456,11 @@ namespace AstralOath.Client.Tests
                     * (digitRect.rect.height / 34f);
                 Assert.That(Vector2.Distance(digitRect.anchoredPosition + inkCenter, faceCenter), Is.LessThan(1f),
                     $"Target rank {rank + 1} must sit in the red face.");
-                Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(badge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<Image>().sprite), Is.EqualTo($"itxt_num{rank + 1}_b"));
-                Assert.That(compactBadge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<Image>().sprite,
-                    Is.SameAs(badge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<Image>().sprite));
+                var number = badge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<GameText>();
+                var railNumber = compactBadge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<GameText>();
+                Assert.That(number.text, Is.EqualTo((rank + 1).ToString()));
+                Assert.That(railNumber.text, Is.EqualTo(number.text));
+                Assert.That(railNumber.font, Is.SameAs(number.font));
             }
             Assert.That(preview.TrySelectBattleTarget("ally-1"), Is.False);
             Assert.That(preview.SimulationSnapshot.LastCommandSequence, Is.Zero);

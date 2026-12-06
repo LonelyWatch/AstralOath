@@ -60,6 +60,12 @@ LAYOUTS = ("gacha_renew", "gacha_renew_covenant", "gacha_renew_pickup", "gacha_r
            "gacha_inven", "gacha_skip_btn", "inventory_artifact_popup", "artifact_detail")
 HOME = REPO / "Assets/Game/Modules/Home"
 SUMMON = REPO / "Assets/Game/Modules/Summon"
+SHARED_MESSAGE_BUTTONS = {
+    "_btn_blue_r_3": "BtnBlueR3",
+    "_btn_blue_r_p_3": "BtnBlueRP3",
+    "_btn_gold_r_2": "BtnGoldR2",
+    "_btn_gold_r_p_2": "BtnGoldRP2",
+}
 TEXT_IMPORTER = "TextScriptImporter:\n  externalObjects: {}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n"
 
 def linear_black_overlay(image):
@@ -126,6 +132,26 @@ def import_sprite(root, relative, dest, check, linear_price=False, linear_rules=
         record["conversion"] = "sRGB white top and bottom rules on the dark dialog to linear alpha"
     return record
 
+def import_native_sprite(root, name, check):
+    relative = f"img/{name}.png"
+    if name not in SHARED_MESSAGE_BUTTONS:
+        return import_sprite(root, relative, SUMMON / "Res/Textures" / (name + ".png"), check)
+
+    sprite = REPO / "Assets/Game/Common/Res/Textures/MessageBoxButtons" / (SHARED_MESSAGE_BUTTONS[name] + ".png")
+    exact = read_source(root, relative)
+    write(sprite, exact, check=True)
+    with Image.open(__name_paths.read_path(io.BytesIO(exact))) as image:
+        width, height = image.size
+    left, top, mid_width, mid_height = DRAW_CAP_RECTS[name]
+    border = f"{{x: {left}, y: {height - top - mid_height}, z: {width - left - mid_width}, w: {top}}}"
+    importer = __name_paths.read_path(sprite.with_suffix(".png.meta")).read_text(encoding="utf-8-sig")
+    for setting in ("  spriteMode: 1", "  textureType: 8", "  spritePixelsToUnits: 100", "  spriteBorder: " + border):
+        if setting not in importer.splitlines():
+            raise ValueError(f"Shared message button has a different importer setting: {sprite} ({setting})")
+    checksum = digest(exact)
+    return {"asset": sprite.relative_to(REPO).as_posix(), "source": relative, "sourceSha256": checksum,
+            "outputSha256": checksum, "width": width, "height": height}
+
 def manifest(dest, root, layouts, assets, check):
     recorded = {"assets": assets, "referenceLayouts": [
         {"source": f"wnd/{name}.csb", "sha256": digest(read_source(root, f"wnd/{name}.csb"))} for name in layouts
@@ -152,8 +178,7 @@ def main():
                   combat / (row["id"] + ".png"), opts.check) for row in rows]
     metadata(combat, opts.check, "folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n")
     manifest(HOME / "Res/Textures/Artifacts/source-manifest.json", root, LAYOUTS[-2:], portraits, opts.check)
-    artwork = [import_sprite(root, f"img/{name}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check)
-               for name in NATIVE_UI]
+    artwork = [import_native_sprite(root, name, opts.check) for name in NATIVE_UI]
     artwork.append(import_sprite(root, "img/renew_popup_bg_2_alpha.png",
                                  SUMMON / "Res/Textures/renew_popup_bg_2_linear.png", opts.check, linear_rules=True))
     for name in ("_btn_small_black", "_btn_small_black_p", "_btn_circle_black_76", "_btn_circle_black_76_p"):

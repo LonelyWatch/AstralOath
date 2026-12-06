@@ -1,6 +1,14 @@
 # 12 月 6 日待确认事项
 
-## 全项目同类问题复查
+## 优化后的实测边界
+
+- 六个业务模块的纹理根共移动 315 张散图，图与其 `.meta` 成对移动。Unity 生成八个业务模块的 47 份图集，验证 1,915 个精灵，并重建 11 份 Common 图集。后续将聊天分隔线和召唤圆钮归到已有共享图集，最终 58 份图集包含 2,002 个精灵。Foundation 将图集和源精灵放入同一依赖包。合成素材 Windows Player 验证了普通加载会使用打包纹理，主项目的实际 YooAsset 构建图也验证了购买预制的依赖。正式签名包及设备运行仍待分发前验证。[Unity 图集日志](../../.artifacts/UiOptimize/VerifyFinalPack.log) · [Player 对照](../../.artifacts/UiOptimize/NativeAtlasOutput/Player.log)
+- 合并 26 份同图同导入设置的副本，包含召唤四个圆钮和聊天分隔线。金色按钮普通、按下两种图各只保留一份 PNG，装备与普通 UI 使用各自的九宫格 Sprite。Windows 与 Android 导入目标下，三种尺寸、两种背景、两种按压状态的 UGUI 采样均一致。战斗血条以及刻度的线上与普通版本使用不同压缩或采样，保留分图。召唤金底按钮的实际页面采样还需单独验证，其他导入差异见优化前清单。[Windows 取样](../../.artifacts/CommonSpriteVariants/GoldSlice/First/Win64/Receipt.json) · [Android 取样](../../.artifacts/CommonSpriteVariants/GoldSlice/First/Android/Receipt.json)
+- 右上动作、聊天和邮件头像、背包排序触发条完成共享预制接入。数字改用五处文本入口，退役 60 张独立数字图，原 `.meta` 随图归档。定向 PlayMode 20/20，新增共享预制 EditMode 9/9。竞技场塔延迟首读的黑幕回归 1/1；商店和战斗记录的单独延迟实跑仍待完成。[界面回归](../../.artifacts/UiOptimize/VerifyPlay.xml) · [黑幕回归](../../.artifacts/UiOptimize/FadeGreen.xml)
+
+- 最终扩展回归中，EditMode 通过 29/31，PlayMode 通过 31 项、失败 4 项、跳过 26 项。六个失败分别涉及召唤再抽按钮价格牌的旧锚点断言、c2003 立绘引用、频道奖励条目计数，以及背包的槽位查找、名单卡片锚点和神器面板间距。把对应预制与角色目录换回本轮前的提交后，六项失败信息一致。真实召唤与部分背包联机用例需要本地开发服务。[最终 EditMode](../../.artifacts/UiOptimize/VerifyRoutesFinal.xml) · [最终 PlayMode](../../.artifacts/UiOptimize/VerifyFinalPlay.xml) · [召唤基线](../../.artifacts/UiOptimize/VerifySummonBaseline.xml) · [聊天与背包基线](../../.artifacts/UiOptimize/VerifyPlayBaseline.xml)
+
+## 优化前的全项目复查
 
 以主分支 `eeb0db4a` 为基准读取 Git 中的资源，覆盖 11 个业务模块、Common 和启动层。检查了 `Assets/Game` 中 6,052 张栅格图、299 个 Unity 文本序列化文件。其中预制和场景共 90 个。贴图用文件字节、导入器和实际序列化 GUID 交叉核对。界面复用检查实际的 `PrefabInstance`、绑定及生成入口。本次完成资源和源码复查，最终界面、按压动画及安装包行为仍需在对应改动后实测。数字和贴图的原始计数与文件路径见 [纹理清单](../../.artifacts/ProjectUiAudit/TextureInventory.json)、[图标引用](../../.artifacts/ProjectUiAudit/IconTraceSerializedRefs.json)、[控件预制清单](../../.artifacts/ProjectUiAudit/PrefabTraceInventory.json)和[数字引用清单](../../.artifacts/ProjectUiAudit/GlyphAuditRaw.json)。
 
@@ -27,9 +35,9 @@
 
 复查清单可从仓库根目录用 Python 运行 `.artifacts/ProjectUiAudit/Inventory.py`、`IconTraceScan.py`、`PrefabTrace.py` 和 `GlyphAudit.py` 重建，输入固定为该提交的 Git 对象。
 
-## Common 资源
+## 优化前的 Common 资源候选
 
-- **相同按钮贴图的图集采样。** 金、绿和小按钮有 7 对字节相同的 PNG。隔离 Unity 工程实际导入 Win64 与 Android，在两种源贴图导入方案上复跑。单份 PNG 的候选保留两套九宫格，在未打包取样中像素一致。打包后其中 6 对的覆盖范围改变，例如金色按下态从 147.85×56.85 变为 152×61。即使复用原 Sprite 网格，差异仍存在。小号白色正常态、奖励横板与购买底板两组在这次取样中像素一致，仍需在业务预制内核对实际材质和引用。暂时保留生产素材与切片。详见 [Win64 日志](../../.artifacts/CommonSpriteVariants/Win64.log) 和 [Android 日志](../../.artifacts/CommonSpriteVariants/Android.log)。
+- **相同按钮贴图的图集采样。** 金、绿和小按钮有 7 对字节相同的 PNG。隔离 Unity 工程实际导入 Win64 与 Android，在两种源贴图导入方案上复跑。单份 PNG 的候选保留两套九宫格，在未打包取样中像素一致。打包后其中 6 对的覆盖范围改变，例如金色按下态从 147.85×56.85 变为 152×61。即使复用原 Sprite 网格，差异仍存在。小号白色正常态 `BtnSmallWhite`、奖励横板与购买底板两组在这次取样中像素一致，仍需在业务预制内核对实际材质和引用。暂时保留生产素材与切片。详见 [Win64 日志](../../.artifacts/CommonSpriteVariants/Win64.log) 和 [Android 日志](../../.artifacts/CommonSpriteVariants/Android.log)。
 - **顶栏归属。** `AccountHeader` 的 7 处嵌套使用同一源预制。商店、邮件、召唤复用返回键和货币控件，各自组装顶层。整条顶栏迁入 Common 前，需要处理 AccountHeader 对业务邮件、聊天预制和本地货币图的引用。迁移必须保留稳定地址和各入口现有操作。
 - **图集的正式包加载。** Editor 实际打了 11 个图集，78 个贴图 GUID 均与目录一致，所有成员通过绑定检查。最小 Win64 AssetBundle 实验中，单独收集图集可以生成独立包，但两个只引用 Sprite 的预制都没有产生指向它的清单依赖。Editor 加载这组试验包时报告运行时版本不兼容。正式 Foundation 走 YooAsset 的 Builtin 管线，还需核对资源级依赖及安装包中的实际贴图绑定。详见 [最小构建日志](../../.artifacts/DecReview/AtlasBundleProbe.log)。
 
@@ -46,4 +54,4 @@
 
 - 提交后核对了暂存区之外的文件。只复原确认差异限于行尾空白的 1,383 份 `.meta`。四个布尔值探针和误放的商店截图及其 `.meta` 已移到本地备份目录。原始文件在 [.artifacts/DecReview/UnstagedBackup](../../.artifacts/DecReview/UnstagedBackup) 内可恢复。
 - 已验证关联的字体、购买文字材质和装备按钮切片单独提交。其余实质改动包括动态字体、纹理压缩、战斗头像的导入格式，以及其他模块的源码、测试、配置和文档。保留现有文件，待按所属需求核查。差异字段和保全哈希记录在 [UnstagedTriage.json](../../.artifacts/DecReview/UnstagedTriage.json) 与 [UnstagedProtectedHashes.json](../../.artifacts/DecReview/UnstagedProtectedHashes.json)。
-- 清理后保留 148 个工作区文件，81 个已跟踪修改和 67 个未跟踪文件。暂存区为空。
+- 上一轮清理后留下 148 个工作区文件，包括 81 个已跟踪修改和 67 个未跟踪文件。此次搬迁保全了其中三张竞技场贴图的用户压缩设置；Common 后备字体沿用原提交的字节入库，本机字体参数随物理移动保存在工作区。

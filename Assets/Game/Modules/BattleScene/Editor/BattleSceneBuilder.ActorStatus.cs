@@ -27,7 +27,10 @@ namespace AstralOath.Client.BattleScene.Editor
             marker.gameObject.SetActive(false);
             var frame = EnsureStatusPicture(marker, "Frame", "game_hud_bar_bg_n", 0, 0, 86, 26);
             EnsureStatusPicture(marker, "Element", "game_hud_bar_fire", -29, .5f, 24, 21);
-            EnsureStatusPicture(marker, "Level", "itxt_num5_b", -29, 0, 26 * .53f, 34 * .53f);
+            var level = EnsureStatusPicture(marker, "Level", null, -29, 0, 26 * .53f, 34 * .53f);
+            level.sprite = null;
+            level.enabled = false;
+            level.raycastTarget = false;
             var health = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP"))?.GetComponent<Image>();
             if (!health)
             {
@@ -78,7 +81,9 @@ namespace AstralOath.Client.BattleScene.Editor
                     throw new InvalidOperationException("Actor status template child requires Image: " + name);
                 return image;
             }
-            return Picture(parent, name, sprite, x, y, width, height);
+            return sprite == null
+                ? Item(parent, name, x, y, width, height).gameObject.AddComponent<Image>()
+                : Picture(parent, name, sprite, x, y, width, height);
         }
 
         [MenuItem("Tools/战斗场景/迁移角色状态模板")]

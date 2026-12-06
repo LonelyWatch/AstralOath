@@ -1,5 +1,7 @@
 # Common UI
 
+物品提示框的外框、分隔、物品底和默认行动力图现由 Common 持有，保留原素材 GUID、九宫格和显示行为。金币与行动力使用 ItemIcon。金色按钮的普通及按下贴图各只保留一份，装备侧的原九宫格由同一贴图生成的 Sprite 保留。两处倒计时引用同一个 ScoreClockDigits 位图字体。
+
 ## 通用贴图归属和艺术字
 
 Common 散图按按钮、弹板、HUD、物品卡、道具图标、反馈等用途分组。点击脉冲的 32 帧整图由程序逐帧采样，单独放在 `Res/Textures` 根目录。图集入口为 `CommonAtlases.Generate`，输出到 `Res/Atlas`。

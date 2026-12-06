@@ -1,4 +1,5 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using System.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Client.Mail;
 using NUnit.Framework;
@@ -61,6 +62,30 @@ namespace AstralOath.Client.Tests
             Assert.That(iconBackground, Is.Not.Null, "物品图必须保留方形原物品底板");
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(iconBackground.sprite), Is.EqualTo("_itembg_stuff_1"));
             Assert.That(icon.preserveAspect, Is.True);
+        }
+
+        [Test]
+        public void SharedItemTooltipUsesOriginalCommonArtworkOnly()
+        {
+            const string tooltip = "Assets/Game/Common/Res/Prefab/ItemTooltip.prefab";
+            const string common = "Assets/Game/Common/Res/Textures/";
+            var dependencies = global::UnityEditor.AssetDatabase.GetDependencies(tooltip, true);
+            Assert.That(dependencies.Where(path => path.StartsWith("Assets/Game/Modules/")), Is.Empty);
+
+            AssertArtwork("Popup/MailItemTooltipFrame.png", "0f0d9652b6f05298a5aafd3dddccd0af", new Vector4(65, 60, 65, 60));
+            AssertArtwork("Popup/TooltipDivider.png", "2e5f4a71784253e2bb194081d4880866", new Vector4(32, 4, 32, 4));
+            AssertArtwork("ItemCard/ItembgStuff1.png", "8dd1bf0d40755281a4fbd441fe9fde95", Vector4.zero);
+            AssertArtwork("ItemIcon/ToStamina.png", "0be413393eea5315afab5aa9406e99a1", Vector4.zero);
+
+            void AssertArtwork(string relative, string guid, Vector4 border)
+            {
+                string path = common + relative;
+                Assert.That(dependencies, Does.Contain(path));
+                Assert.That(global::UnityEditor.AssetDatabase.AssetPathToGUID(path), Is.EqualTo(guid));
+                var sprite = global::UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                Assert.That(sprite, Is.Not.Null);
+                Assert.That(sprite.border, Is.EqualTo(border));
+            }
         }
     }
 }

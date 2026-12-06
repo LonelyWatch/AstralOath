@@ -1,6 +1,7 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using NameImporter = global::AstralOath.Editor.NameImporter;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -18,7 +19,6 @@ namespace AstralOath.Client.Tests
         [TestCase("stic_protect")]
         [TestCase("stic_provoke")]
         [TestCase("stic_speed_up")]
-        [TestCase("itxt_num3")]
         public void OverheadStatusGlyphsKeepUncompressedBilinearSamplingAfterImport(string name)
         {
             AssertLosslessGlyph(Root + name + ".png", FilterMode.Bilinear);
@@ -33,8 +33,28 @@ namespace AstralOath.Client.Tests
         [Test]
         public void LevelUsesTheTenLosslessBoldSourceDigits()
         {
-            for (int digit = 0; digit < 10; digit++)
-                AssertLosslessGlyph(Hud + "itxt_num" + digit + "_b.png");
+            AssertLosslessFont("Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset", 26, 34);
+        }
+
+        [Test]
+        public void OverheadTurnFontKeepsTheTenLosslessSourceCells()
+        {
+            AssertLosslessFont("Assets/Game/Modules/BattleScene/Res/Fonts/BattleStatusDigits.asset", 12, 16);
+        }
+
+        private static void AssertLosslessFont(string path, int width, int height)
+        {
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            Assert.That(font, Is.Not.Null, path);
+            var atlas = font.atlasTexture;
+            Assert.That(atlas.format, Is.EqualTo(TextureFormat.RGBA32), path);
+            Assert.That(atlas.filterMode, Is.EqualTo(FilterMode.Bilinear), path);
+            Assert.That(atlas.mipmapCount, Is.EqualTo(1), path);
+            for (char digit = '0'; digit <= '9'; digit++)
+            {
+                var glyph = font.characterLookupTable[digit].glyph.glyphRect;
+                Assert.That((glyph.width, glyph.height), Is.EqualTo((width, height)), path);
+            }
         }
 
         private static void AssertLosslessGlyph(string path, FilterMode sampling = FilterMode.Point)

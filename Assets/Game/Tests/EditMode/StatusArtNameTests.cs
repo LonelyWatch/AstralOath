@@ -55,13 +55,12 @@ namespace AstralOath.Client.Tests
             Assert.That(manifest, Is.Not.Null);
             var glyphs = AssetDatabase.FindAssets("t:Sprite", new[] { folder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
-            var digits = Enumerable.Range(0, 10)
-                .Select(n => glyphs.Single(sprite => SourceAssetKey.Of(sprite) == "itxt_num" + n)).ToArray();
+            var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Game/Modules/BattleScene/Res/Fonts/BattleStatusDigits.asset");
             var phantomIcon = glyphs.Single(sprite => SourceAssetKey.Of(sprite) == "stic_illusion_aura");
             var attackIcon = glyphs.Single(sprite => SourceAssetKey.Of(sprite) == "stic_att_up");
             var artType = Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);
             var iconsType = Type.GetType("AstralOath.Client.BattleScene.BattleStatusIcons, AstralOath.Client.BattleScene", true);
-            object art = Activator.CreateInstance(artType, manifest, glyphs, digits);
+            object art = Activator.CreateInstance(artType, manifest, glyphs, font);
             artType.GetMethod("Validate").Invoke(art, null);
             var frame = (RectTransform)new GameObject("Status HUD integration fixture", typeof(RectTransform)).transform;
             frame.sizeDelta = new Vector2(86f, 20f);
@@ -71,10 +70,10 @@ namespace AstralOath.Client.Tests
                 icons = (IDisposable)Activator.CreateInstance(iconsType, frame, art, 3, null);
                 var apply = iconsType.GetMethod("Apply");
                 var remove = iconsType.GetMethod("Remove");
-                // Fill both real digit Images, then reuse their Slot for the permanent visible icon.
+                // Fill both glyph slots, then reuse their label for the permanent visible icon.
                 apply.Invoke(icons, new object[] { BattlePresentationWire.Status(BattleStatusKind.AttackUp, 12, 5000, "fixture", 1) });
                 var attack = frame.GetComponentsInChildren<Image>(true).Single(image => image.sprite == attackIcon);
-                Assert.That(VisibleStatusDigits(attack).Select(image => image.sprite), Is.EquivalentTo(new[] { digits[1], digits[2] }));
+                Assert.That(VisibleStatusDigits(attack).Single().text, Is.EqualTo("12"));
                 remove.Invoke(icons, new object[] { BattleStatusKind.AttackUp, 1UL });
 
                 // Shared uses a synthetic one-turn marker for its permanent Phantom lifetime.
@@ -89,7 +88,7 @@ namespace AstralOath.Client.Tests
                 // Ordinary timed buffs still display their native source digit after sorting/reusing slots.
                 apply.Invoke(icons, new object[] { BattlePresentationWire.Status(BattleStatusKind.AttackUp, 2, 5000, "fixture", 3) });
                 attack = frame.GetComponentsInChildren<Image>(true).Single(image => image.sprite == attackIcon);
-                Assert.That(VisibleStatusDigits(attack).Select(image => image.sprite), Is.EqualTo(new[] { digits[2] }));
+                Assert.That(VisibleStatusDigits(attack).Single().text, Is.EqualTo("2"));
                 phantomImage = frame.GetComponentsInChildren<Image>(true).Single(image => image.sprite == phantomIcon);
                 Assert.That(VisibleStatusDigits(phantomImage), Is.Empty, "Sorting cannot restore the hidden permanent-status numeral.");
             }
@@ -100,8 +99,8 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        private static Image[] VisibleStatusDigits(Image icon) => icon.GetComponentsInChildren<Image>(true)
-            .Where(image => image != icon && image.isActiveAndEnabled).ToArray();
+        private static GameText[] VisibleStatusDigits(Image icon) => icon.GetComponentsInChildren<GameText>(true)
+            .Where(text => text.isActiveAndEnabled).ToArray();
 
         [TestCase("SticAttUp.png")]
         [TestCase("stic_att_up.png")]
@@ -115,7 +114,7 @@ namespace AstralOath.Client.Tests
             try
             {
                 var type = Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);
-                object art = Activator.CreateInstance(type, manifest, new[] { icon }, Array.Empty<Sprite>());
+                object art = Activator.CreateInstance(type, manifest, new[] { icon }, null);
                 object[] arguments = { BattleStatusKind.AttackUp, null };
                 Assert.That(type.GetMethod("TryGet").Invoke(art, arguments), Is.True);
                 var actual = arguments[1].GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.Public).GetValue(arguments[1]);

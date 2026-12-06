@@ -74,7 +74,7 @@ namespace AstralOath.Editor
         private static GameButton DrawQuietHomeBell(RectTransform root, bool dimmed = false)
         {
             var rect = HomeRightRect(root, "Notifications", -272, 33, 48, 48, new Vector2(.5f, .5f));
-            return Button(rect, HomeMoreArt("cm_icon_account_alram"), dimmed ? new Color32(180, 180, 180, 100) : Color.white);
+            return PlaceHeaderAction(rect, "HeaderBell", true, dimmed ? new Color32(180, 180, 180, 100) : Color.white);
         }
 
         private static GameButton DrawNativeTopBarIcons(RectTransform root, bool dimmed = false, bool drawerOpen = false)
@@ -82,9 +82,15 @@ namespace AstralOath.Editor
             var bell=DrawQuietHomeBell(root, dimmed);
             DrawHomeTopIcon(root, "Mail", "cm_hud_top_btn_mail", -125, 59, 66, dimmed);
             DrawHomeTopIcon(root, "Chat", "cm_hud_top_btn_chatting", -68, 59, 66);
-            DrawHomeTopIcon(root, "Bag", "cm_hud_top_btn_bag", -184, 59, 66);
+            var bag = PlaceHeaderAction(HomeRightRect(root, "Bag", -184, 0, 59, 66, Vector2.one), "HeaderBag", drawerOpen, Color.white);
+            if (drawerOpen)
+            {
+                bag.targetGraphic.raycastTarget = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(bag.targetGraphic);
+            }
             if (!drawerOpen)
-                DrawHomeTopIcon(root, "More", "cm_hud_top_btn_quick", 0, 68, 66, dimmed);
+                PlaceHeaderAction(HomeRightRect(root, "More", 0, 0, 68, 66, Vector2.one), "HeaderMore", false,
+                    dimmed ? new Color32(255, 255, 255, 100) : Color.white);
             return bell;
         }
 
@@ -94,15 +100,8 @@ namespace AstralOath.Editor
             DrawHomeTopIcon(root, "Mail", "cm_hud_top_btn_mail", -125, 59, 66);
             DrawHomeTopIcon(root, "Chat", "cm_hud_top_btn_chatting", -68, 59, 66);
 
-            var moreRect = HomeRightRect(root, "More", 0, 0, 68, 66, Vector2.one);
-            var moreSprite = Art("cm_hud_top_btn_quick", Home);
-            var more = Button(moreRect, moreSprite, Color.white);
-            PressSprites(more, moreSprite, HomeMoreArt("cm_hud_top_btn_quick_p"));
-
-            var bagRect = HomeRightRect(root, "Bag", -184, 0, 59, 66, Vector2.one);
-            var bagSprite = Art("cm_hud_top_btn_bag", Home);
-            var bag = Button(bagRect, bagSprite, Color.white);
-            PressSprites(bag, bagSprite, HomeMoreArt("cm_hud_top_btn_bag_p"));
+            var more = PlaceHeaderAction(HomeRightRect(root, "More", 0, 0, 68, 66, Vector2.one), "HeaderMore", true, Color.white);
+            var bag = PlaceHeaderAction(HomeRightRect(root, "Bag", -184, 0, 59, 66, Vector2.one), "HeaderBag", true, Color.white);
             return (more, bag,bell);
         }
 
@@ -177,8 +176,8 @@ namespace AstralOath.Editor
 
             DrawHomeTopRule(root);
             var bell=DrawNativeTopBarIcons(root, drawerOpen: true);keys.Add(("feature.notifications",bell));
-            var bagImage=drawer.parent.GetComponentsInChildren<Image>(true).First(image=>image.name==global::AstralOath.Client.Core.NodeLabel.Format("Bag"));
-            var bag=bagImage.gameObject.AddComponent<GameButton>();bag.targetGraphic=bagImage;PressSprites(bag,Art("cm_hud_top_btn_bag",Home),HomeMoreArt("cm_hud_top_btn_bag_p"));keys.Add(("bag",bag));
+            var bag = root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Bag")).GetComponentInChildren<GameButton>(true);
+            keys.Add(("bag", bag));
             var closeRect = HomeRightRect(root, "Close more", -9, 0, 64, 66, Vector2.one);
             var closeIcon = InventoryArt("quick_esc");
             var close = Button(closeRect, closeIcon, new Color32(116, 171, 253, 255));
@@ -222,7 +221,7 @@ namespace AstralOath.Editor
             DrawMoreBottom(drawer,keys);
 
             keys.AddRange(new (string Key,Object Target)[]{("heroes",heroes),("heroesLabel",heroCaption),("close",close),("outside",outside),("drawer",drawer),("shade",shade)});
-            QuietUnavailableHomeButtons(keys);Bind(root,keys.ToArray());
+            QuietUnavailableHomeButtons(keys);Bind(root,keys.ToArray());HomeNavAuthor.ConfigureMore(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 

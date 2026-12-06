@@ -3794,17 +3794,8 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: 44205961e36e35d43accd2f93df14842, type: 3}
     PortraitPage: {fileID: 2800000, guid: f07b5bfc4f31c9d4fbc45c5ad7c6aec1, type: 3}
     ModelPage: {fileID: 2800000, guid: 13acffabdc93db84d979f38f38ea4622, type: 3}
-  ScoreDigits:
-  - {fileID: 21300000, guid: 81990abd4cad51e1b0d739066cc01859, type: 3}
-  - {fileID: 21300000, guid: 3cf74a1895b957289cc41c0d28d052e3, type: 3}
-  - {fileID: 21300000, guid: f811f8397a4552d7be289a3dba24333e, type: 3}
-  - {fileID: 21300000, guid: f6162cb902b15a53a24006112fbeff99, type: 3}
-  - {fileID: 21300000, guid: aab5af25c4bf5db9b5ed314e48d6343f, type: 3}
-  - {fileID: 21300000, guid: 6a7b6cab38e55343a70c1e329e56234c, type: 3}
-  - {fileID: 21300000, guid: 7c25b5fb1eec5a14a1d02df1ec4576dd, type: 3}
-  - {fileID: 21300000, guid: bd9cd0b6c3f55b129df68b2df6f4579f, type: 3}
-  - {fileID: 21300000, guid: 6fc484e6c656531d8e511323d71ddd17, type: 3}
-  - {fileID: 21300000, guid: abaa74d91bc45521859024ea35cd1a09, type: 3}
+  ScoreDigits: []
+  scoreFont: {fileID: 11400000, guid: ad93dd33fbc0aa74e84b8369f288ffd5, type: 2}
   GradeGold: {fileID: 21300000, guid: e93df5533bda5ca3ac9df9b4358c85cc, type: 3}
   GradeAwakened: {fileID: 21300000, guid: 7aa972b014fc5116940165e3336fde4a, type: 3}
   ActionGreen: {fileID: 21300000, guid: 326462678abf50649f449a0058fbd0e3, type: 3}

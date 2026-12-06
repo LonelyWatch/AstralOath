@@ -17,6 +17,8 @@ from io import BytesIO
 ROOT=Path(__file__).resolve().parents[2]
 RAW=Path('D:/sevenepic/原始资源')
 OUT=ROOT/'Assets/Game/Modules/Mail/Res'
+COMMON=ROOT/'Assets/Game/Common/Res/Textures'
+SHARED_ART={'_bar_2':'Popup/TooltipDivider.png','_itembg_stuff_1':'ItemCard/ItembgStuff1.png','to_stamina':'ItemIcon/ToStamina.png'}
 ART={n:'img/'+n+'.png' for n in ['base_menu','_box_r_list','_box_popup','_bar_24','_bar_1','_bar_2','_bar_5','_tap_select_blue','_btn_green_r','_btn_green_r_p','_btn_white_r_p','_btn_blue_r_2','_btn_blue_r_p_2','_btn_gold','_btn_gold_p','cm_icon_gm','cm_icon_mail','cm_icon_mail_log','cm_icon_etcdown','cm_icon_etctime_b','_sorting','_itembg_stuff_1','_itembg_stuff_2','_box_black_white','_box_big_blue','_frame_s','_cm_popup_bg','_dim','_cm_popnoti_bg','cm_icon_etcinfor','cm_hud_top_btn_mail','cm_hud_top_btn_mail_p','_notification_num','renew_popup_bg_2_alpha','renew_popup_bg','_bar_23','_btn_blue_r_3','_btn_blue_r_p_3','_btn_gold_r_2','_btn_gold_r_p_2']}
 ART.update({n:'face/'+n+'.png' for n in ['npc1010_s','npc1004_s','c1001_s','c1005_s']})
 ART.update({n:'item/'+p+'.png' for n,p in {'to_stamina':'token_stamina','to_crystal':'token_crystal','to_covenant':'token_ticket_rare','to_gold':'token_gold','to_epic':'token_ticket_rare','to_galaxy':'token_ticket_moon','to_mystic':'token_ticket_special','to_goldtransmit':'token_rarecoin','charm_artifact_1':'icon_stone_art1','charm_artifact_2':'icon_stone_art2','charm_artifact_3':'icon_stone_art3','bottle':'icon_bottle_01','powder':'token_powder','gm_gift':'sp_promotion_package','supply_box':'daily_reward_box'}.items()})
@@ -108,11 +110,18 @@ def main():
  template=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Textures/InventoryButtons/_btn_green.png.meta')).read_text()
  rows=[]
  for name,relative in ART.items():
-  src=RAW/relative;dst=OUT/'Textures'/(name+'.png');__name_paths.write_path(dst.parent).mkdir(parents=True,exist_ok=True)
+  src=RAW/relative
+  dst=COMMON/SHARED_ART[name] if name in SHARED_ART else OUT/'Textures'/(name+'.png')
   if not __name_paths.read_path(src).is_file(): raise FileNotFoundError(src)
-  shutil.copyfile(__name_paths.read_path(src),__name_paths.write_path(dst))
   w,h=struct.unpack('>II',__name_paths.read_path(src).read_bytes()[16:24]);border=BORDERS.get(name,(0,0,0,0))
   meta=template;mp=Path(str(dst)+'.meta')
+  if name in SHARED_ART:
+   if not __name_paths.read_path(mp).is_file() or sha(dst)!=sha(src):
+    raise ValueError(f'Shared Mail artwork must be imported with its existing Common metadata: {dst}')
+   rows.append(dict(id=name,source=relative,sha256=sha(src),path=dst.relative_to(ROOT).as_posix(),size=[w,h],border=border))
+   continue
+  __name_paths.write_path(dst.parent).mkdir(parents=True,exist_ok=True)
+  shutil.copyfile(__name_paths.read_path(src),__name_paths.write_path(dst))
   identifier=re.search(r'^guid: (\w+)',__name_paths.read_path(mp).read_text(),re.M)[1] if __name_paths.read_path(mp).exists() else guid(dst)
   meta=re.sub(r'^guid: .*$', 'guid: '+identifier,meta,flags=re.M)
   meta=re.sub(r'^  spriteBorder: .*$', '  spriteBorder: {x: %s, y: %s, z: %s, w: %s}'%border,meta,flags=re.M)

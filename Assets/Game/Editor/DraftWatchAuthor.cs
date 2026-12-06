@@ -43,7 +43,7 @@ namespace AstralOath.Editor
             background.sprite = Load<Sprite>("Assets/Game/Common/Res/Textures/_btn_small_black.png");
             background.color = Color.white; background.type = Image.Type.Sliced;
             background.pixelsPerUnitMultiplier = 2f / 3f; background.material = overlay; background.raycastTarget = true;
-            icon.sprite = Load<Sprite>("Assets/Game/Modules/Arena/Res/Textures/cm_hud_top_btn_esc.png");
+            icon.sprite = Load<Sprite>("Assets/Game/Common/Res/Textures/Hud/CmHudTopBtnEsc.png");
             icon.color = new Color32(255, 255, 255, 127); icon.material = overlay; icon.raycastTarget = false;
             icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = icon.rectTransform.pivot = Vector2.one * .5f;
             icon.rectTransform.sizeDelta = new Vector2(59, 66) * 1.5f;

@@ -1,4 +1,4 @@
-"""Restore the original battle combo sprites and verify the damage bitmap sources."""
+"""Import the original battle combo decoration and verify the bitmap font sources."""
 # AstralOath naming I/O boundary
 import importlib.util as __names_import
 import pathlib as __names_pathlib
@@ -19,8 +19,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 HUD = REPO / 'Assets/Game/Modules/BattleScene/Res/Textures/Hud'
 DEST = HUD / 'Damage'
-COMBO = [f'game_eff_dmg_p{number}.png' for number in range(10)] + ['game_eff_dmg_hits.png', 'ef_blood03.png']
-SOURCES = {f'img/{name}': DEST / name for name in COMBO}
+COMBO = ['game_eff_dmg_hits.png', 'ef_blood03.png']
+DIGITS = {f'img/game_eff_dmg_p{number}.png': None for number in range(10)}
+SOURCES = {**DIGITS, **{f'img/{name}': DEST / name for name in COMBO}}
 SOURCES.update({
     'font/damage.fnt': HUD / 'Fonts/damage.fnt.txt',
     'font/damage_0.png': HUD / 'Fonts/damage_0.png',
@@ -35,7 +36,7 @@ def main():
     args = parser.parse_args()
     manifest = {
         'sourceRoot': 'D:/sevenepic',
-        'transfer': 'Byte-identical PNG and BMFont copies. combo.csb is layout evidence only.',
+        'transfer': 'Byte-identical decoration and damage BMFont inputs. Original combo numerals are packed into BattleComboDigits.asset.',
         'comboLayout': {
             'layerSize': [320, 100],
             'tens': [90, 42],
@@ -50,6 +51,8 @@ def main():
     for name, target in SOURCES.items():
         data = (__name_paths.read_path(args.source / name)).read_bytes()
         row = {'source': f'原始资源/{name}', 'sha256': hashlib.sha256(data).hexdigest()}
+        if name in DIGITS:
+            row['font'] = 'BattleComboDigits.asset'
         if target is not None:
             row['asset'] = target.relative_to(HUD).as_posix()
             if args.check:
@@ -65,7 +68,7 @@ def main():
             raise ValueError(f'Original battle feedback manifest mismatch: {target}')
     else:
         __name_paths.write_path(target).write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print('Verified' if args.check else 'Imported', len(COMBO), 'combo sprites, 2 bitmap-font files and 1 layout hash.')
+    print('Verified' if args.check else 'Imported', len(COMBO), 'combo sprites, 12 font inputs and 1 layout hash.')
 
 
 if __name__ == '__main__':

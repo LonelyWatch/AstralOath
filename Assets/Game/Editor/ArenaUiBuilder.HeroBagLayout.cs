@@ -60,8 +60,10 @@ namespace AstralOath.Editor
             }
             var sort = BagSortPlate(filters, 26, 91, "sort_power");
             bindings.Add(("bagSortLabel", sort));
-            var sortPlate = (RectTransform)sort.transform.parent;
+            var sortPlate = (RectTransform)sort.transform.parent.parent;
             Place(sort.rectTransform, .27f, .04f, .49f, .88f);
+            CenterFixedUi(sort.rectTransform);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(sort.rectTransform);
             bindings.Add(("bagSortAttack", Picture(sortPlate, "Attack stat", InventoryArt("Equipment/cm_icon_stat_att"),
                 .75f, .24f, .17f, .50f, true)));
             bindings.Add(("bagSort", Button(Area(sortPlate, "Open sort and filters", 0, 0, 1, 1), null, Color.clear)));
@@ -215,10 +217,27 @@ namespace AstralOath.Editor
 
         private static GameText BagSortPlate(RectTransform parent, float right, float top, string key)
         {
-            Image plate = BagImage(BagRightArea(parent, "Sort", right, top, 139, 46), BagArt("_btn_small_black"), BagPlateTint, true);
-            Picture(plate.rectTransform, "Native filter icon", BagArt("_sorting2"), .082f, .23f, .16f, .50f, true);
-            return Text(plate.rectTransform, "Sort label", InventoryPrefix + key, 26, .27f, .04f, .70f, .88f,
+            var slot = BagRightArea(parent, "Sort", right, top, 139, 46);
+            var sort = NestBagSort(slot).Require<GameText>("label");
+            sort.text = labels[InventoryPrefix + key];
+            PrefabUtility.RecordPrefabInstancePropertyModifications(sort);
+            return sort;
+        }
+
+        private static void GenerateBagSortTrigger()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+            var root = Root("BagSortTrigger");
+            root.anchorMin = root.anchorMax = root.pivot = Vector2.one * .5f;
+            root.sizeDelta = new Vector2(139f, 46f) * BagDesignScale;
+            var plate = BagImage(root, BagArt("_btn_small_black"), BagPlateTint, true);
+            var icon = Picture(plate.rectTransform, "Native filter icon", BagArt("_sorting2"), .082f, .23f, .16f, .50f, true);
+            var caption = Text(plate.rectTransform, "Sort label", null, 26, .27f, .04f, .70f, .88f,
                 new Color32(227, 229, 230, 219));
+            CenterFixedUi(icon.rectTransform);
+            CenterFixedUi(caption.rectTransform);
+            Bind(root, ("plate", plate), ("icon", icon), ("label", caption));
+            Save(root.gameObject, BagSortTriggerPath);
         }
 
         private static GameObject BuildNativeBagRow(RectTransform parent)

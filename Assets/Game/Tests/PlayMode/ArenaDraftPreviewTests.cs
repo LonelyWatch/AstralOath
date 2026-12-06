@@ -112,6 +112,46 @@ namespace AstralOath.Client.Tests
 
         private const BindingFlags Internal = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        [TestCase(7)]
+        [TestCase(30)]
+        public void DraftTimersUseTheOriginalDigitBoxesWithOneLabel(int seconds)
+        {
+            using var screen = new DraftScreen();
+            using var lifetime = new BindingScope(CancellationToken.None);
+            using var windows = new WindowCoordinator(lifetime.Token);
+            var labels = ArenaLabels.LoadAsync(new DraftAssets(), lifetime, "zh-Hans", "ja").GetAwaiter().GetResult();
+            var binder = new ArenaDraftBinder(screen.View, null, labels, screen.Art, windows, null, null, null);
+            var binderType = typeof(ArenaDraftBinder);
+            binderType.GetMethod("BindClocks", Internal).Invoke(binder, new object[] { lifetime });
+            binderType.GetField("deadline", Internal).SetValue(binder, DateTimeOffset.UtcNow.AddSeconds(seconds - .25));
+            binderType.GetMethod("UpdateTimer", Internal).Invoke(binder, null);
+
+            foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(3440, 1440), new Vector2Int(1440, 1080) })
+            {
+                screen.Resize(size.x, size.y);
+                foreach (string name in new[] { "timer", "preTimer" })
+                {
+                    var label = screen.Map.Require<GameText>(name);
+                    Assert.That(label.text, Is.EqualTo(seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    Assert.That(label.font.name, Is.EqualTo("ScoreClockDigits"));
+                    foreach (string role in new[] { "Tens", "Units", "Single" })
+                        Assert.That(screen.Map.Require<Image>(name + role).enabled, Is.False);
+                    label.ForceMeshUpdate(true, true);
+                    Assert.That(label.textInfo.characterCount, Is.EqualTo(label.text.Length));
+                    for (int i = 0; i < label.text.Length; i++)
+                    {
+                        var role = label.text.Length == 1 ? "Single" : i == 0 ? "Tens" : "Units";
+                        var slot = screen.Map.Require<Image>(name + role).rectTransform;
+                        var character = label.textInfo.characterInfo[i];
+                        var vertices = label.textInfo.meshInfo[character.materialReferenceIndex].vertices;
+                        Vector3 center = (vertices[character.vertexIndex] + vertices[character.vertexIndex + 2]) * .5f;
+                        var fromFont = label.rectTransform.TransformPoint(center);
+                        Assert.That(Vector3.Distance(fromFont, slot.TransformPoint(slot.rect.center)), Is.LessThan(.01f), name + role);
+                    }
+                }
+            }
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void DraftPortraitTracksItsProjectedPrefabSlotAcrossWindowChanges(bool miniature)

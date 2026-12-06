@@ -62,12 +62,12 @@ namespace AstralOath.Editor
         {
             var root = Area(stage, side + " connection quality", (x - 17) / DraftStageWidth,
                 70 / DraftStageHeight, 34 / DraftStageWidth, 30 / DraftStageHeight);
-            Picture(root, "Connection background", DraftSprite("Header/cm_ping_bg"), 0, 0, 1, 1, true);
+            Picture(root, "Connection background", Load<Sprite>(Common + "Textures/Hud/CmPingBg.png"), 0, 0, 1, 1, true);
             if (mirrored) root.localScale = new Vector3(-1, 1, 1);
             refs.Add((side + "Ping", root.gameObject));
             for (int level = 1; level <= 3; level++)
             {
-                var levelImage = Picture(root, "Quality " + level, DraftSprite("Header/cm_ping_" + level),
+                var levelImage = Picture(root, "Quality " + level, Load<Sprite>(Common + "Textures/Hud/CmPing" + level + ".png"),
                     2.5f / 34, 2f / 30, 29f / 34, 26f / 30, true);
                 levelImage.enabled = false;
                 refs.Add((side + "Ping" + level, levelImage));

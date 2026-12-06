@@ -25,6 +25,8 @@ MonoBehaviour:
   ChainFlash: {fileID: 8300000, guid: 1d7c0b016be955f18240f8559b3b32bc, type: 3}
   EffectWordFont: {fileID: 11400000, guid: f88001289c690f945b4d49e8b3f4f9c6, type: 2}
   LevelFont: {fileID: 11400000, guid: 0651fa256f580e9459deea743c0cadc0, type: 2}
+  StatusFont: {fileID: 11400000, guid: e350cc47d6385554094eb8ae21d4dcd0, type: 2}
+  ComboFont: {fileID: 11400000, guid: ab567c4df5bf1c14d936411786a21e14, type: 2}
   EffectWordOutline: {fileID: 2100000, guid: ff93be1716644241af5ecf1f6189cf6f, type: 2}
   StatusGlyphs:
   - {fileID: 21300000, guid: 52f2ab71e0845ea8a43a96ee5fbc3b47, type: 3}
@@ -82,17 +84,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3ab1eb81380452c88536326fcb7b111d, type: 3}
   - {fileID: 21300000, guid: fcc80410d72050fb99bb7d0e1fad4787, type: 3}
   - {fileID: 21300000, guid: a03791c300ad0ce42b2ffeafb97daa97, type: 3}
-  StatusDigits:
-  - {fileID: 21300000, guid: 6cd7d19e8ddd599280e8b82a19a09ba9, type: 3}
-  - {fileID: 21300000, guid: e5a5e0cefc835535ab31ae475d0b17b2, type: 3}
-  - {fileID: 21300000, guid: c77471e75d8253fcb59342cbd9f09a11, type: 3}
-  - {fileID: 21300000, guid: 8d1464e0a2fc5604875b74d4fade2062, type: 3}
-  - {fileID: 21300000, guid: 431e7992dfec5003bcb9e374b1b117e3, type: 3}
-  - {fileID: 21300000, guid: 51f09aa42e3e594cbe6f9a4aa353fcde, type: 3}
-  - {fileID: 21300000, guid: 826020065830534797bed69a5bd11d78, type: 3}
-  - {fileID: 21300000, guid: 9b75e96114855016982838cd24fee111, type: 3}
-  - {fileID: 21300000, guid: 8295dff8e8075f93b6f92102acc9da71, type: 3}
-  - {fileID: 21300000, guid: 57f5a32a44a151028e125a0d822ce220, type: 3}
+  StatusDigits: []
   StatusIconsPerRow: 3
   ShieldAura:
     source: effect/stse_protect.scsp

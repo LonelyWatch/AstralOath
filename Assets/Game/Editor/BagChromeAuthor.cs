@@ -19,6 +19,7 @@ namespace AstralOath.Editor
         static bool Axis(float a,float b)=>a==b&&(a==0||a==.5f||a==1)||a==0&&b==1;
         static bool Canonical(RectTransform r)=>Axis(r.anchorMin.x,r.anchorMax.x)&&Axis(r.anchorMin.y,r.anchorMax.y);
         static bool Own(Object o){var original=PrefabUtility.GetCorrespondingObjectFromOriginalSource(o);return !original||AssetDatabase.GetAssetPath(original)==Page;}
+        static bool SharedSort(Object o){var original=PrefabUtility.GetCorrespondingObjectFromOriginalSource(o);return original&&AssetDatabase.GetAssetPath(original)=="Assets/Game/Modules/Home/Res/Prefab/BagSortTrigger.prefab";}
         static RectTransform Find(Transform root,string name)=>root.Find(NodeLabel.Path(name)) as RectTransform??throw new InvalidDataException("Bag chrome role missing: "+name);
         static RectTransform[] Roles(BindingMap map)
         {
@@ -33,8 +34,8 @@ namespace AstralOath.Editor
                 var chrome=map.Require<GameObject>(suffix=="Equipment"?"emptyEquipmentChrome":"emptyArtifactChrome");roles.Add(Find(chrome.transform,"Empty capacity/Capacity icon"));
             }
             roles.Add(map.Require<GameText>("artifactCapacity").rectTransform);
-            if(roles.Count!=26||roles.Distinct().Count()!=26||roles.Any(r=>!r||!r.IsChildOf(map.transform)||!Own(r)))throw new InvalidDataException("Expected26 distinct own fixed bag chrome roles.");
-            int pending=roles.Count(r=>!Canonical(r));if(pending!=0&&pending!=26)throw new InvalidDataException("Partially migrated bag chrome.");return roles.ToArray();
+            if(roles.Count!=26||roles.Distinct().Count()!=26||roles.Any(r=>!r||!r.IsChildOf(map.transform)||!(Own(r)||SharedSort(r)&&Canonical(r))))throw new InvalidDataException("Expected26 distinct fixed bag chrome roles.");
+            int pending=roles.Count(r=>!Canonical(r));if(pending!=0&&pending!=roles.Count(r=>!SharedSort(r)))throw new InvalidDataException("Partially migrated bag chrome.");return roles.ToArray();
         }
         static Vector2[] Pose(RectTransform r)
         {

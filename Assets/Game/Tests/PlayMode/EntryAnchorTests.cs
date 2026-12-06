@@ -204,7 +204,7 @@ namespace AstralOath.Client.Tests
             var content=new JObject();
             foreach(string asset in new[]{"Assets/Game/Bootstrap/Resources/Entry/StartGlow.png","Assets/Game/Bootstrap/Resources/Entry/StartGlowInk.mat",
                 "Assets/Game/Bootstrap/Resources/Entry/StartPromptInk.mat","Assets/Game/Common/Res/Fonts/EpicSeven.asset",
-                "Assets/Game/Modules/FoundationDemo/Res/Fonts/FoundationFont.asset","Assets/Game/Modules/Home/Res/Textures/Entry/N26HalloweenBg.jpg"}) content[asset]=Hash(asset);
+                "Assets/Game/Common/Res/Fonts/FoundationFont.asset","Assets/Game/Modules/Home/Res/Textures/Entry/N26HalloweenBg.jpg"}) content[asset]=Hash(asset);
             if(baseline!=null)Assert.That(JToken.DeepEquals(content,baseline["contentHashes"]),Is.True,"Same-content comparison must keep font, ink, sprite and theme files.");
             var proof=new JObject { ["phase"]=phase,["sourceSha256"]=Hash(SourcePath),["production"]=production.Proof,
                 ["contentHashes"]=content,

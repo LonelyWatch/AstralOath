@@ -49,28 +49,36 @@
       ]
     },
     {
-      "asset": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGold.png",
+      "asset": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGold.asset",
       "source": "img/_btn_gold.png",
       "sourceSha256": "4c4861a4aae376a620c706ac2fa3c778f5bf221537187cac8f17a7f9e57d699b",
-      "outputSha256": "4c4861a4aae376a620c706ac2fa3c778f5bf221537187cac8f17a7f9e57d699b",
+      "outputSha256": "3aab59cef02ab9e1785cfa42bf213730903d272dde07df833a963696569197f3",
       "unityBorderLbrt": [
         40,
         11,
         40,
         11
-      ]
+      ],
+      "spriteGuid": "71e8a869dea458afae381a9e8860a72a",
+      "sharedTexture": "Assets/Game/Common/Res/Textures/Buttons/BtnGold.png",
+      "sharedTextureGuid": "d9d3e9b8c6825a0eb2027c649cade485",
+      "sharedTextureSha256": "4c4861a4aae376a620c706ac2fa3c778f5bf221537187cac8f17a7f9e57d699b"
     },
     {
-      "asset": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGoldP.png",
+      "asset": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnGoldP.asset",
       "source": "img/_btn_gold_p.png",
       "sourceSha256": "d56ef788bbdb080bbfb92c5b5af10d1e026bf4d7a5b88642191d64f2daf5dfbf",
-      "outputSha256": "d56ef788bbdb080bbfb92c5b5af10d1e026bf4d7a5b88642191d64f2daf5dfbf",
+      "outputSha256": "ec389a489cd1a991191c19182cad05ce884a5aab3f1161451e305b17e2362ee5",
       "unityBorderLbrt": [
         40,
         11,
         40,
         11
-      ]
+      ],
+      "spriteGuid": "179c92f193fc552a8e63738a20e68871",
+      "sharedTexture": "Assets/Game/Common/Res/Textures/Buttons/BtnGoldP.png",
+      "sharedTextureGuid": "4fafda0f53b5582dbd7e80d48f59cd68",
+      "sharedTextureSha256": "d56ef788bbdb080bbfb92c5b5af10d1e026bf4d7a5b88642191d64f2daf5dfbf"
     },
     {
       "asset": "Assets/Game/Common/Res/Textures/InventoryButtons/BtnSmallBlack.png",
@@ -78,6 +86,12 @@
       "sourceSha256": "5d2458be3abf2d92a1f75d77b58d741d69c62571052ae80c4524c7ed0969a966",
       "outputSha256": "5d2458be3abf2d92a1f75d77b58d741d69c62571052ae80c4524c7ed0969a966",
       "unityBorderLbrt": [
+        13,
+        16,
+        15,
+        12
+      ],
+      "sourceBorderLbrt": [
         14,
         16,
         14,
@@ -90,6 +104,12 @@
       "sourceSha256": "a890885cd4d3c14f36114f4877771d47618eb31164ef388aaa298b03008f4df7",
       "outputSha256": "a890885cd4d3c14f36114f4877771d47618eb31164ef388aaa298b03008f4df7",
       "unityBorderLbrt": [
+        13,
+        14,
+        14,
+        14
+      ],
+      "sourceBorderLbrt": [
         14,
         16,
         14,
@@ -102,6 +122,12 @@
       "sourceSha256": "3b85ccabaa3c1c8de92be4aba6cb51f7ae3371bc96be84d4e9d0b9bfe090f077",
       "outputSha256": "3b85ccabaa3c1c8de92be4aba6cb51f7ae3371bc96be84d4e9d0b9bfe090f077",
       "unityBorderLbrt": [
+        13,
+        14,
+        14,
+        11
+      ],
+      "sourceBorderLbrt": [
         14,
         16,
         14,
@@ -114,6 +140,12 @@
       "sourceSha256": "e985671f76133703de319a0aa3dd8ef0b2d5d1d733c053d2d31f216ba8f71956",
       "outputSha256": "e985671f76133703de319a0aa3dd8ef0b2d5d1d733c053d2d31f216ba8f71956",
       "unityBorderLbrt": [
+        13,
+        13,
+        14,
+        14
+      ],
+      "sourceBorderLbrt": [
         14,
         16,
         14,
@@ -134,7 +166,7 @@
       "conversion": "Source node opacity127 integrated into alpha, then sRGB black transmission converted to linear alpha."
     },
     {
-      "asset": "Assets/Game/Common/Res/Textures/InventoryButtons/TokenGold.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenGold.png",
       "source": "item/token_gold.png",
       "sourceSha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
       "outputSha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
