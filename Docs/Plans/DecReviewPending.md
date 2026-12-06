@@ -2,10 +2,10 @@
 
 ## Common 资源
 
-- **相同按钮贴图的压缩和切片。** Common 的金、绿和小按钮有 7 对字节相同的 PNG。原目录与装备样式的切片和压缩导入设置存在差异。共享 PNG 的 Sprite 候选已准备，使用哪套共同导入配置要以实际图集采样和正常、按下态对照确定。奖励横板与购买底板另有一组相同 PNG，采用单份前也需检查压缩和材质效果。原 .meta 和现有引用暂时保留。
+- **相同按钮贴图的图集采样。** 金、绿和小按钮有 7 对字节相同的 PNG。隔离 Unity 工程实际导入 Win64 与 Android，在两种源贴图导入方案上复跑。单份 PNG 的候选保留两套九宫格，在未打包取样中像素一致。打包后其中 6 对的覆盖范围改变，例如金色按下态从 147.85×56.85 变为 152×61。即使复用原 Sprite 网格，差异仍存在。小号白色正常态、奖励横板与购买底板两组在这次取样中像素一致，仍需在业务预制内核对实际材质和引用。暂时保留生产素材与切片。详见 [Win64 日志](../../.artifacts/CommonSpriteVariants/Win64.log) 和 [Android 日志](../../.artifacts/CommonSpriteVariants/Android.log)。
 - **顶栏归属。** `AccountHeader` 的 7 处嵌套使用同一源预制。商店、邮件、召唤复用返回键和货币控件，各自组装顶层。整条顶栏迁入 Common 前，需要处理 AccountHeader 对业务邮件、聊天预制和本地货币图的引用。迁移必须保留稳定地址和各入口现有操作。
 - **其他模块的散图。** 按 PNG 文件头、精确 SHA-256 和 Unity 图集文件做了跨模块静态扫描。Arena、ChannelChat、Home、Mail、PlayerProfile、Summon 的纹理根都检出 256 像素及以下的图，部分模块也有同字节资源。尺寸只用于找候选。完整判定还需核对用途、取样方式、压缩和加载生命周期。详情见本地 [ResourceAudit.json](../../.artifacts/DecReview/ResourceAudit.json)。
-- **图集的正式包加载。** Editor 实际打了 11 个图集，检查所有成员可绑定，78 个贴图 GUID 均与目录一致。正式 Foundation 包走 YooAsset 的 Builtin 管线。仍需在隔离构建中核对生成清单、SpriteAtlas 依赖和已安装客户端的贴图绑定。
+- **图集的正式包加载。** Editor 实际打了 11 个图集，78 个贴图 GUID 均与目录一致，所有成员通过绑定检查。最小 Win64 AssetBundle 实验中，单独收集图集可以生成独立包，但两个只引用 Sprite 的预制都没有产生指向它的清单依赖。Editor 加载这组试验包时报告运行时版本不兼容。正式 Foundation 走 YooAsset 的 Builtin 管线，还需核对资源级依赖及安装包中的实际贴图绑定。详见 [最小构建日志](../../.artifacts/DecReview/AtlasBundleProbe.log)。
 
 ## 试玩画面
 
@@ -20,3 +20,4 @@
 
 - 提交后核对了暂存区之外的文件。只复原确认差异限于行尾空白的 1,383 份 `.meta`。四个布尔值探针和误放的商店截图及其 `.meta` 已移到本地备份目录。原始文件在 [.artifacts/DecReview/UnstagedBackup](../../.artifacts/DecReview/UnstagedBackup) 内可恢复。
 - 已验证关联的字体、购买文字材质和装备按钮切片单独提交。其余实质改动包括动态字体、纹理压缩、战斗头像的导入格式，以及其他模块的源码、测试、配置和文档。保留现有文件，待按所属需求核查。差异字段和保全哈希记录在 [UnstagedTriage.json](../../.artifacts/DecReview/UnstagedTriage.json) 与 [UnstagedProtectedHashes.json](../../.artifacts/DecReview/UnstagedProtectedHashes.json)。
+- 清理后保留 148 个工作区文件，81 个已跟踪修改和 67 个未跟踪文件。暂存区为空。
