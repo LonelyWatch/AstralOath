@@ -212,9 +212,13 @@ internal sealed partial class InventoryStore
                     ?? throw new EntryProblem(404, "artifact_not_found");
                 EnsureConsumable(copy);
                 var source = GetArtifactTemplate(copy.TemplateId);
-                experience += Catalog.MaterialExperience(source.Stars, copy.Experience);
                 if (copy.TemplateId == target.TemplateId)
                     ++breaks;
+                else if (target.Experience + experience >= Catalog.ExperienceForLevel(15 + 3 * breaks))
+                    throw new EntryProblem(409, "artifact_enhancement_cap");
+                if (breaks > 5)
+                    throw new EntryProblem(409, "artifact_break_cap");
+                experience += Catalog.MaterialExperience(source.Stars, copy.Experience);
             }
             else
             {
@@ -226,7 +230,17 @@ internal sealed partial class InventoryStore
                     breaks += count;
                 }
                 else
-                    experience += Catalog.CharmExperience(kind) * count;
+                {
+                    // One indivisible material may cross the cap; subsequent XP units have no benefit.
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (target.Experience + experience >= Catalog.ExperienceForLevel(15 + 3 * breaks))
+                            throw new EntryProblem(409, "artifact_enhancement_cap");
+                        experience += Catalog.CharmExperience(kind);
+                    }
+                }
+                if (breaks > 5)
+                    throw new EntryProblem(409, "artifact_break_cap");
             }
         }
         if (breaks > 5)

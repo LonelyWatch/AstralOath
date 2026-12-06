@@ -97,6 +97,8 @@ internal sealed partial class InventoryStore
 
         if (selected.Count != ids.Length)
             throw new EntryProblem(404, "trial_hero_not_found");
+        if (selected.Values.Select(hero => hero.HeroId).Distinct(StringComparer.Ordinal).Count() != ids.Length)
+            throw new EntryProblem(400, "trial_formation_invalid");
         return ids.Select(id => selected[id]).ToArray();
     }
 }

@@ -1,0 +1,143 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Threading.Tasks;
+using AstralOath.Client.Arena;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class SquadUniqueTests
+    {
+        private sealed class Assets : IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object => Task.FromResult(
+                AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Arena/" + (address == ArenaTower.Address
+                    ? "Res/Prefab/ArenaTower.prefab" : "Configs/ArenaZhHans.json")));
+        }
+
+        [UnityTest]
+        public IEnumerator AnotherCopyReplacesTheSameHeroInItsOriginalSlotEvenWhenTheSquadIsFull() => Run(async f =>
+        {
+            f.Focus("copy"); f.Click("rosterAction");
+            Assert.That(f.Slots, Is.EqualTo(new[] { "copy", "mercedes", "angelica", "rose" }));
+            f.Click("rosterAction");
+            Assert.That(f.Slots, Is.EqualTo(new[] { "", "mercedes", "angelica", "rose" }));
+        });
+
+        [UnityTest]
+        public IEnumerator PlacingAnotherCopyIntoAnEmptySlotMovesTheHeroAndKeepsTheRequestedInstance() => Run(async f =>
+        {
+            f.Click("position3"); f.Click("remove3");
+            f.Focus("copy"); f.Click("position3");
+            Assert.That(f.Slots, Is.EqualTo(new[] { "", "mercedes", "angelica", "copy" }));
+            Assert.That(f.Saves, Is.EqualTo(2));
+        });
+
+        [UnityTest]
+        public IEnumerator ExistingDuplicatePresetIsBlockedUntilThePlayerRepairsItWithoutAutomaticWrites() => Run(async f =>
+        {
+            f.Choose(2);
+            Assert.That(f.Overlay.Require<GameButton>("confirm").interactable, Is.False);
+            Assert.That(f.Overlay.Require<GameText>("feedback").text, Is.EqualTo(f.Locale.Resolve("tower.duplicate_hero")));
+            Assert.That(f.Saves, Is.Zero);
+            f.Click("confirm");
+            Assert.That(f.Starts, Is.Zero, "A disabled button's callback must also reject a programmatic launch.");
+            f.Click("position2"); f.Click("remove2");
+            Assert.That(f.Overlay.Require<GameButton>("confirm").interactable, Is.True);
+            f.Click("confirm");
+            Assert.That(f.Starts, Is.EqualTo(1));
+        });
+
+        [UnityTest]
+        public IEnumerator ReplacingACopyRepairsEveryExistingDuplicateOfThatDefinition() => Run(async f =>
+        {
+            f.Choose(3); f.Focus("fresh"); f.Click("rosterAction");
+            Assert.That(f.Slots, Is.EqualTo(new[] { "fresh", "", "", "mercedes" }));
+            Assert.That(f.Overlay.Require<GameButton>("confirm").interactable, Is.True);
+        });
+
+        private static IEnumerator Run(Func<Fixture, Task> exercise)
+        {
+            var work = Exercise();
+            while (!work.IsCompleted) yield return null;
+            work.GetAwaiter().GetResult();
+            async Task Exercise()
+            {
+                using var f = new Fixture();
+                await f.Open();
+                await exercise(f);
+            }
+        }
+
+        private sealed class Fixture : IDisposable
+        {
+            private readonly BindingScope life = new BindingScope(default);
+            private readonly GameObject canvas = new GameObject("SquadUniqueFixture", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            private readonly TowerSquadsDto squads = new TowerSquadsDto { selectedSquad = 1, squads = new[] {
+                new TowerSquadDto { number=1,name="one",heroInstanceIds=new[]{"ras","mercedes","angelica","rose"} },
+                new TowerSquadDto { number=2,name="two",heroInstanceIds=new[]{"ras","","copy",""} },
+                new TowerSquadDto { number=3,name="three",heroInstanceIds=new[]{"ras","copy","third","mercedes"} }
+            }};
+            private WindowCoordinator windows;
+            public BindingMap Overlay;
+            public ILocaleService Locale;
+            public int Saves, Starts;
+            public string[] Slots => squads.squads[squads.selectedSquad-1].heroInstanceIds;
+
+            public async Task Open()
+            {
+                canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+                var scaler=canvas.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution=new Vector2(1920,1080);
+                windows=new WindowCoordinator(life.Token);
+                var assets=new Assets();
+                var registry=new UIViewRegistry(); registry.Register<ArenaTower>();
+                var view=await registry.CreateAsync<ArenaTower>(assets,canvas.transform,life);
+                Locale=await ArenaLabels.LoadAsync(assets,life,"zh-Hans","ja");
+                var heroes=new[] { ("ras","c1001"),("copy","c1001"),("third","c1001"),("fresh","c1001"),
+                    ("mercedes","c1005"),("angelica","c1062"),("rose","c1003") }
+                    .Select((h,i)=>new TowerHeroDto {instanceId=h.Item1,heroId=h.Item2,displayName=h.Item1,
+                        level=1,stars=4,combatPower=2000-i}).ToArray();
+                var stage=new TowerStageDto {stage=1,level=1,unlocked=true,heroIds=new[]{"c1001"},heroStars=new[]{3}};
+                var page=new TowerPageDto {currentStage=1,flags=5,rankId="bronze",playerRank=1,stages=new[]{stage}};
+                var binder=new ArenaTowerBinder(view,Locale,windows,_=>Task.FromResult(page),
+                    (_,__)=>Task.FromResult(new TowerTeamDto()),_=>Task.FromResult(heroes),
+                    (_,__,___)=>{Starts++;return Task.CompletedTask;},_=>null,
+                    ()=>Task.CompletedTask,()=>Task.CompletedTask,()=>Task.CompletedTask,_=>{},
+                    loadSquads:_=>Task.FromResult(squads),
+                    saveSquad:(s,_)=>{squads.squads[s.number-1]=s;Saves++;return Task.CompletedTask;},
+                    selectSquad:(n,_)=>{squads.selectedSquad=n;return Task.CompletedTask;});
+                await windows.ShowPageAsync(binder.OpenAsync);
+                var map=view.Root.GetComponent<BindingMap>();
+                map.Require<GameButton>("challenge").onClick.Invoke();
+                Overlay=map.Require<GameObject>("overlay").GetComponent<BindingMap>();
+                await Task.Yield();
+                Canvas.ForceUpdateCanvases();
+                Assert.That(Overlay.Require<GameButton>("confirm").interactable,Is.True);
+            }
+
+            public void Focus(string instance)
+            {
+                var row=Overlay.Require<ScrollRect>("list").content.Cast<Transform>()
+                    .Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>())
+                    .Single(r=>r.Require<GameText>("name").text==instance);
+                row.GetComponent<GameButton>().onClick.Invoke();
+            }
+            public void Click(string key)=>Overlay.Require<GameButton>(key).onClick.Invoke();
+            public void Choose(int number)=>Overlay.Require<ScrollRect>("squads").content.GetChild(number-1)
+                .GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+            public void Dispose(){windows?.Dispose();life.Dispose();Object.DestroyImmediate(canvas);}
+        }
+    }
+}
+#endif

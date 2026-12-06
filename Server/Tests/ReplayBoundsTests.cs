@@ -25,6 +25,7 @@ public sealed class ReplayBoundsTests
         using var f = new Fixture(); using var tree = new JunctionTree(f.Root); tree.CopyStore();
         using var key = RSA.Create(); key.ImportParameters(f.PublicKey); using var http = new HttpClient();
         var release = new ContentUpdater(tree.Store, http, key, 1, 3).GetRelease(7, CancellationToken.None);
+        Assert.Equal(Path.GetFullPath(tree.Store), release.StorageRoot);
         Assert.Equal(f.Id, Hint(release, tree.Store));
     }
 
@@ -79,6 +80,8 @@ public sealed class ReplayBoundsTests
         };
         tree.ReplaceWithJunction(path);
         Assert.Throws<InvalidDataException>(() => ReplayArchiveCheck.ReadVerified(release, f.Id, f.Baseline, CancellationToken.None));
+        if (component is not ("package" or "manifest"))
+            Assert.Throws<InvalidDataException>(() => ReplayArchiveCheck.ReadHint(release));
     }
 
     [Theory]
@@ -97,6 +100,37 @@ public sealed class ReplayBoundsTests
         File.Delete(Path.Combine(f.Payload, "yooasset/ReplayArchive/sample.bundle"));
         Assert.Equal(f.Id, Hint(release, f.Root));
         Assert.Throws<InvalidDataException>(() => f.Updater.GetRelease(7, CancellationToken.None));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ReplayArchiveCheck.ReadHint(f.Root, 0));
+    }
+
+    [Fact]
+    public void CleanupTreeRejectsNestedLinksWithoutFollowingTheirTarget()
+    {
+        using var f = new Fixture();
+        using var tree = new JunctionTree(f.Root);
+        string outside = Path.Combine(tree.Physical, "Outside");
+        Directory.CreateDirectory(tree.PhysicalStore);
+        Directory.CreateDirectory(outside);
+        string sentinel = Path.Combine(outside, "Sentinel");
+        File.WriteAllText(sentinel, "keep");
+        tree.Link(Path.Combine(tree.PhysicalStore, "Nested"), outside);
+        Assert.Throws<InvalidDataException>(() => ContentPathGuard.CheckTree(tree.PhysicalStore, tree.PhysicalStore));
+        Assert.Equal("keep", File.ReadAllText(sentinel));
+        Assert.Throws<InvalidDataException>(() => ContentPathGuard.Check(tree.Alias, tree.Alias));
+    }
+
+    [Fact]
+    public void BrokenInternalJunctionIsRejectedBeforeFileOpen()
+    {
+        using var f = new Fixture();
+        using var tree = new JunctionTree(f.Root);
+        string target = Path.Combine(tree.Physical, "Gone");
+        Directory.CreateDirectory(tree.PhysicalStore);
+        Directory.CreateDirectory(target);
+        string link = Path.Combine(tree.PhysicalStore, "Dangling");
+        tree.Link(link, target);
+        Directory.Delete(target);
+        Assert.Throws<InvalidDataException>(() => ContentPathGuard.Check(tree.PhysicalStore, link));
     }
 
     [Fact]
@@ -126,7 +160,7 @@ public sealed class ReplayBoundsTests
         Assert.Throws<InvalidDataException>(() => f.Copy(info));
     }
 
-    private sealed class JunctionTree : IDisposable
+    internal sealed class JunctionTree : IDisposable
     {
         private readonly string root; private readonly List<(string Path, string Target)> links = new();
         internal readonly string Physical, Alias;

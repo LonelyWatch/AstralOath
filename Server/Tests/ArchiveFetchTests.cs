@@ -13,6 +13,60 @@ namespace AstralOath.Server.Tests;
 
 public sealed class ArchiveFetchTests
 {
+    [Theory]
+    [InlineData("root")]
+    [InlineData("pending")]
+    [InlineData("lock")]
+    [InlineData("installed")]
+    public async Task FetchRejectsLinksWithinItsOwnedBoundary(string component)
+    {
+        using var f = new Fixture();
+        using var tree = new ReplayBoundsTests.JunctionTree(f.Root);
+        using var feed = new Feed(f);
+        string store = tree.PhysicalStore;
+        string outside = Path.Combine(tree.Physical, "Outside");
+        Directory.CreateDirectory(outside);
+        string sentinel = Path.Combine(outside, "Sentinel");
+        File.WriteAllText(sentinel, "keep");
+        if (component != "root")
+            Directory.CreateDirectory(store);
+        string path = component switch
+        {
+            "root" => store,
+            "pending" => Path.Combine(store, "Pending"),
+            "lock" => Path.Combine(store, f.Id + ".lock"),
+            _ => Path.Combine(store, f.Id)
+        };
+        tree.Link(path, outside);
+        using var key = RSA.Create();
+        key.ImportParameters(f.PublicKey);
+        using var fetch = new ReplayArchiveFetch(store, feed.Manifest, key, f.Baseline, true);
+        await Assert.ThrowsAsync<InvalidDataException>(() => fetch.GetAsync(f.Id, CancellationToken.None));
+        Assert.Equal(0, feed.Hits);
+        Assert.Equal("keep", File.ReadAllText(sentinel));
+    }
+
+    [Fact]
+    public async Task CancellingAnOwnedStoreLockWaitLeavesRetryUsable()
+    {
+        using var f=new Fixture();using var feed=new Feed(f);using var key=RSA.Create();key.ImportParameters(f.PublicKey);
+        string store=Path.Combine(f.Root,"History");Directory.CreateDirectory(store);using var fetch=new ReplayArchiveFetch(store,feed.Manifest,key,f.Baseline,true);
+        using(var held=new FileStream(Path.Combine(store,f.Id+".lock"),FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None))
+        using(var cancel=new CancellationTokenSource(TimeSpan.FromMilliseconds(150)))
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>fetch.GetAsync(f.Id,cancel.Token));
+        Assert.Equal(0,feed.Hits);Assert.Equal(f.Id,(await fetch.GetAsync(f.Id,CancellationToken.None)).ArchiveId);
+    }
+    [Fact]
+    public async Task DisposingFetchCancelsItsWorkButDoesNotDisposeBorrowedTrustKey()
+    {
+        using var f=new Fixture();using var feed=new Feed(f){DelayPayload=true};using var key=RSA.Create();key.ImportParameters(f.PublicKey);
+        using var fetch=Create(f,feed,key);var task=fetch.GetAsync(f.Id,CancellationToken.None);
+        await feed.PayloadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));fetch.Dispose();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>task);
+        Assert.False(Directory.Exists(Path.Combine(f.Root,"History",f.Id)));
+        Assert.NotNull(key.ExportParameters(false).Modulus);
+        await Assert.ThrowsAsync<ObjectDisposedException>(()=>fetch.GetAsync(f.Id,CancellationToken.None));
+    }
     [Fact]
     public async Task DownloadsPinnedArchiveToIndependentStoreAndReusesItWithoutMainActivation()
     {
@@ -167,7 +221,7 @@ public sealed class ArchiveFetchTests
 
     private sealed class Feed:IDisposable
     {
-        private readonly HttpListener listener=new();private readonly CancellationTokenSource stop=new();private readonly Task loop;private readonly Fixture source;
+        private readonly TcpListener listener=new(IPAddress.Loopback,0);private readonly CancellationTokenSource stop=new();private readonly Task loop;private readonly Fixture source;
         private readonly ConcurrentBag<Task> requests=new();
         internal readonly TaskCompletionSource PayloadStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleasePayload=new(TaskCreationOptions.RunContinuationsAsynchronously),
             SignatureStarted=new(TaskCreationOptions.RunContinuationsAsynchronously),ReleaseSignature=new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -176,33 +230,43 @@ public sealed class ArchiveFetchTests
         internal Uri? RedirectTarget;
         internal Feed(Fixture source)
         {
-            this.source=source;var port=new TcpListener(IPAddress.Loopback,0);port.Start();int number=((IPEndPoint)port.LocalEndpoint).Port;port.Stop();
-            Manifest=new Uri("http://127.0.0.1:"+number+"/manifest.json");listener.Prefixes.Add(new Uri(Manifest,"/").AbsoluteUri);listener.Start();loop=Serve();
+            this.source=source;listener.Start();int number=((IPEndPoint)listener.LocalEndpoint).Port;
+            Manifest=new Uri("http://127.0.0.1:"+number+"/manifest.json");loop=Serve();
         }
         private async Task Serve()
         {
-            try{while(!stop.IsCancellationRequested){var context=await listener.GetContextAsync();requests.Add(Reply(context));}}
-            catch(Exception e)when(stop.IsCancellationRequested&&(e is HttpListenerException or ObjectDisposedException)){}
+            try{while(!stop.IsCancellationRequested){var client=await listener.AcceptTcpClientAsync(stop.Token);requests.Add(Reply(client));}}
+            catch(Exception e)when(stop.IsCancellationRequested&&(e is SocketException or ObjectDisposedException or OperationCanceledException)){}
         }
-        private async Task Reply(HttpListenerContext context)
+        private async Task Reply(TcpClient client)
         {
-            Interlocked.Increment(ref Hits);
+            using(client)
             try
             {
-                string path=context.Request.Url!.AbsolutePath;
-                if(path=="/trap"){Interlocked.Increment(ref TrapHits);context.Response.StatusCode=500;return;}
-                if(!path.StartsWith("/archives/"+source.Id+"/",StringComparison.Ordinal)){context.Response.StatusCode=404;return;}
-                string name=path[("/archives/"+source.Id+"/").Length..];
-                if(Redirect&&name=="manifest.json"){context.Response.StatusCode=302;context.Response.RedirectLocation=(RedirectTarget??new Uri(Manifest,"/trap")).AbsoluteUri;return;}
-                if(name=="manifest.sig"&&DelaySignature){SignatureStarted.TrySetResult();await ReleaseSignature.Task.WaitAsync(stop.Token);}
-                if(name.EndsWith("sample.bundle",StringComparison.Ordinal)&&DelayPayload){PayloadStarted.TrySetResult();await ReleasePayload.Task.WaitAsync(stop.Token);}
-                byte[] data=name=="manifest.json"||name=="manifest.sig"?await File.ReadAllBytesAsync(Path.Combine(source.Root,"releases/7",name),stop.Token):await File.ReadAllBytesAsync(Path.Combine(source.Payload,name),stop.Token);
-                if(BadSignature&&name=="manifest.sig")data=new byte[256];if(BadPayload&&name.EndsWith("sample.bundle",StringComparison.Ordinal))data=new byte[]{1,2,4};
-                context.Response.ContentLength64=data.Length;await context.Response.OutputStream.WriteAsync(data,stop.Token);
+                using var stream=client.GetStream();using var reader=new StreamReader(stream,System.Text.Encoding.ASCII,false,1024,true);
+                string? first=await reader.ReadLineAsync(stop.Token);if(first==null)return;
+                while(!string.IsNullOrEmpty(await reader.ReadLineAsync(stop.Token))){}
+                Interlocked.Increment(ref Hits);string path=new Uri(Manifest,first.Split(' ')[1]).AbsolutePath;
+                int status=200;string location="";byte[] data=Array.Empty<byte>();
+                if(path=="/trap"){Interlocked.Increment(ref TrapHits);status=500;}
+                else if(!path.StartsWith("/archives/"+source.Id+"/",StringComparison.Ordinal))status=404;
+                else
+                {
+                    string name=path[("/archives/"+source.Id+"/").Length..];
+                    if(Redirect&&name=="manifest.json"){status=302;location="Location: "+(RedirectTarget??new Uri(Manifest,"/trap")).AbsoluteUri+"\r\n";}
+                    else
+                    {
+                        if(name=="manifest.sig"&&DelaySignature){SignatureStarted.TrySetResult();await ReleaseSignature.Task.WaitAsync(stop.Token);}
+                        if(name.EndsWith("sample.bundle",StringComparison.Ordinal)&&DelayPayload){PayloadStarted.TrySetResult();await ReleasePayload.Task.WaitAsync(stop.Token);}
+                        data=name=="manifest.json"||name=="manifest.sig"?await File.ReadAllBytesAsync(Path.Combine(source.Root,"releases/7",name),stop.Token):await File.ReadAllBytesAsync(Path.Combine(source.Payload,name),stop.Token);
+                        if(BadSignature&&name=="manifest.sig")data=new byte[256];if(BadPayload&&name.EndsWith("sample.bundle",StringComparison.Ordinal))data=new byte[]{1,2,4};
+                    }
+                }
+                byte[] header=System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 "+status+" Test\r\n"+location+"Content-Length: "+data.Length+"\r\nConnection: close\r\n\r\n");
+                await stream.WriteAsync(header,stop.Token);await stream.WriteAsync(data,stop.Token);
             }
-            catch(Exception e)when(e is HttpListenerException or IOException or ObjectDisposedException or OperationCanceledException){}
-            finally{context.Response.Close();}
+            catch(Exception e)when(e is IOException or SocketException or ObjectDisposedException or OperationCanceledException){}
         }
-        public void Dispose(){stop.Cancel();ReleasePayload.TrySetResult();ReleaseSignature.TrySetResult();listener.Stop();loop.GetAwaiter().GetResult();Task.WhenAll(requests).GetAwaiter().GetResult();listener.Close();stop.Dispose();}
+        public void Dispose(){stop.Cancel();ReleasePayload.TrySetResult();ReleaseSignature.TrySetResult();listener.Stop();loop.GetAwaiter().GetResult();Task.WhenAll(requests).GetAwaiter().GetResult();stop.Dispose();}
     }
 }

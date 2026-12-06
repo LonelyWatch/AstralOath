@@ -8,6 +8,8 @@ CommerceCatalog统一钱包/一般/天空石目录的revision；兑换收据以�
 
 最终精确451业务树Run7十三门实际全过（Server1876通过/126DB条件跳过，State15/15为同TRX子集）；独立真MySQL首次2001通过/1Mail503失败，原因未定位，同源码同max100/redo16配置B复跑2002/2002零跳过仅说明未再现，不宣称修复或归因容量/死锁。下次复现保留最小错误码诊断，本轮不加新代码。历史工作区2032/2032与本次纯树分开记录，数据库已停并清理临时凭据。
 
+钱包用 `GET /api/wallet/exchanges` 读取旗帜和体力报价，商店用 `GET /api/shop/catalog?category=arena|normal|skystones` 读取目录。`POST /api/wallet/exchanges` 和 `POST /api/shop/exchanges` 接收 `requestId/offerId/quantity/revision`，返回固定收据和 `page`。重试读取原收据后才重新校验目录，旧 `GET /api/shop/arena` 保留为竞技场目录别名。[商店配表及回归](../Config/Shop/README.md)
+
 ## 英雄阶段开放
 
 `Config/HeroRelease/Timeline.json` 随 Host 嵌入，给英雄列表、新编队和挑战、竞技场选角、召唤、邮件和开发发放统一应用开放分界。角色实例、资产和冻结回放保留。[配置、双方阵容与来源](../Config/HeroRelease/README.md)
@@ -217,6 +219,20 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 真实战斗必须使用与部署BattleReplay:PresentationArchiveId一致的X-Astral-Presentation请求头；该值由客户端启动签名身份注入。房间创建时冻结ID，加入/选禁/真实战斗推进在锁内验证；爬塔重试不把旧attempt改标新版本。旧版本409要求重开，未配置503，离房和历史只读保持可用。没有修改既有037/038的结构或校验。
 
 2026-12-02实际验证：只在独立battle_record_<guid>库应用38份迁移与执行SQL；新准入运行先红后绿，完整.NET/SQL761通过、0失败、0跳过，证据.artifacts/battle-record-review/FullAdmission.trx/.log。此结果不代表主库已迁移、Player已打包分发或原生历史资源已验收。
+
+## 神器强化经验准入
+
+神器强化另按材料数组顺序逐单位检查经验准入：普通 XP 只能在累计经验尚低于当前 `15+3*breaks` 配表阈值时投入；最后一个不可拆材料可跨过阈值，后续普通 XP 拒绝 `409 artifact_enhancement_cap`。同模板副本先提升突破上限再计入自身 XP，合法瓶子先提升上限；后置突破不能追认前面已无意义的 XP。保留原经验/费用配表和最终经验截顶，不新增费用或溢出返还。失败时库存、金币、素材、operation 回执、账本和审计必须同事务回滚；成功 requestId 重试先走原幂等分支，不被新满经验状态误拒。
+
+本轮 `Server/Tests/ArtifactCapTests.cs` 在专用 squad QA 随机库实际 6 项先红（2过4败）后绿（6/6），相邻 ArtifactInventory/Catalog/OwnedArtifactBattle 联合14/14、0跳过；主库和真实服务未修改。原片未覆盖该边界，以用户明确契约和现行项目结算为准。命令、来源及最终状态见 `.artifacts/artifact-cap-review/Report.md`。
+
+## 同角色编队唯一规则
+
+2026-12-03 编队规则按配置身份 `inventory_hero.template_id`（`HeroId` / 战斗 `DefinitionId`）判定同一角色，不能用不同 `instance_id` 绕过。固定防守竞技场的预设保存、新挑战及持有英雄开发试战共用 `InventoryStore.ReadLockedFormation` 校验；非法队伍返回 `400 trial_formation_invalid`，校验在覆盖预设、扣旗和建立新战斗前完成。库存仍允许同角色副本，不同队伍可使用同一个实例，不同配置身份不因名字、立绘或光暗关系合并。
+
+既有重复预设不自动迁移、删槽或改库，读取保留原值供玩家修正；修正前的新挑战拒绝。已冻结对局、首通阵容、同请求的幂等恢复和只读历史回放保持既有记录，本项不修改规则版本或全局 `BattleFormation`。针对性 HTTP 用例为 `Server/Tests/SquadUniqueTests.cs`；专用随机隔离库实际先红（5 项 1 过 4 失败）后绿（5/5），最终相关 22 项全部通过、0 跳过。旧装备试战用例改用两个合法配置角色，各自冻结裸装基线后核对装备增量、转移和旧战斗快照；不再用两份同角色同时编队作为合法输入。命令、环境失败与行为红绿见 `.artifacts/squad-unique-review/Report.md` 与 [ArenaTower 合同](Host/ArenaTower/README.md)。共享 `DefaultHeroIds` 含历史重复角色的开发演练样本按本轮明确边界保留，不据此放宽玩家队伍规则。
+
+2026-12-06 使用新建 MySQL 8.4 实例复验神器和编队两组改动及相邻回归。26 项全部通过，含真实 HTTP、SQL 事务及服务重启，零跳过。实例仅监听随机回环端口，使用独立数据目录。命令及结果见 `.artifacts/UnstagedCleanup/RunServerChecks.ps1` 和 `ServerResults/ServerDatabase.trx`。
 
 ## 国际服缺失英雄首批十人接入
 

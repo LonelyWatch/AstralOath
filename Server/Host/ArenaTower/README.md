@@ -2,6 +2,14 @@
 
 新防守队伍按[国际服开放分界](../../../Config/HeroRelease/README.md)换上已开放的替补，沿用站位、等级和配装。新挑战和改编队拒绝尚未开放的英雄实例，返回 `409 hero_not_available`。已创建的挑战和首通记录保留冻结的阵容。
 
+## 同角色编队准入（2026-12-03）
+
+验收目标：队伍内每个非空实例必须属于当前玩家和区服，且其配置身份 `inventory_hero.template_id`（战斗中的 `HeroId` / `DefinitionId`）不能重复。不同实例、等级或配装不会把同一角色变成不同角色；不同配置 ID 不作形态合并。多份同角色库存和同一英雄用于不同预设队伍仍合法。
+
+保存与新开战共用 `InventoryStore.ReadLockedFormation` 权威校验；拒绝应返回 `400 trial_formation_invalid`，并在扣旗、建立战斗、权威审计或覆盖原预设前结束。已保存非法队伍的读取保留其原值，玩家手动修正后再保存；不能原样发起新战斗。历史对局的重读、同请求幂等恢复、首通阵容与只读回放沿用冻结记录，不作数据重建或静默改写。无需数据库迁移。
+
+调查和 HTTP 回归位于 `Server/Tests/SquadUniqueTests.cs`，包含拒绝不落库、不扣旗、合法空位与重启恢复、旧非法预设可修复，以及不同队伍复用。2026-12-03 在协调者新建并仅授权当前 schema 的随机隔离库实际 RED 为 5 项中 1 过 4 失败，修后 5/5、相邻回归最终 22/22、0 跳过；命令和结果见 `.artifacts/squad-unique-review/RunServerTests.ps1`、`FinalServer.trx` 与 `Report.md`。Windows 沙箱 TLS 凭据不可用的首轮环境失败单独保留，仅本地隔离库子进程使用 loopback 明文例外。共享战斗引擎 `DefaultHeroIds` 的历史演练样本不作为玩家编队规则，也未修改全局 `BattleFormation` 或历史规则版本。
+
 在当前区服按玩家永久保存首通。策划在[逐关阵容表](../../../Config/ArenaTower/Formations.csv)填写对手、站位、分工、觉醒、配装档和首通奖励。生成的 [catalog.json](../../../Config/ArenaTower/Catalog.json) 包含各位置实际穿戴的部位、套装、主副属性。服务端用共享装备计算器结算。前二十关空装，后续从单件未强化装备逐步增加到六件强化装备。攻方使用自己的英雄实例、等级、星级、觉醒、技能强化、装备和神器。
 
 开战时按新规则冻结双方队伍，包括攻方三个技能的实际加点和防守方逐件装备。升级前已经开始而未完成的旧规则对局返回 409，可从关卡列表发起新挑战。已有首通进度及当时的通关阵容仍可查询。[来源、选队及配装依据](../../../Docs/Development/ArenaDefenseSources.md)

@@ -193,13 +193,7 @@ namespace AstralOath.Shared.Updates
 
         private static void RejectReparsePoint(string path)
         {
-            try
-            {
-                if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                    throw new InvalidDataException("Content store contains a symbolic link or reparse point.");
-            }
-            catch (FileNotFoundException) { }
-            catch (DirectoryNotFoundException) { }
+            ContentPathGuard.RejectLink(path);
         }
 
         private static string SafeDirectory(string parent, string name)

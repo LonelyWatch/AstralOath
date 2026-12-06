@@ -36,20 +36,11 @@ public sealed class EquipmentTrialTests
         await db.OpenAsync(ct);
         try
         {
-            string first = InventoryTests.AssertStarters(await InventoryTests.Read(player, ct))[0];
-            string second = Guid.NewGuid().ToString("N");
-            using (var duplicate = new MySqlCommand("""
-                INSERT INTO inventory_hero (instance_id, player_id, realm_id, template_id, level, stars)
-                SELECT @new, player_id, realm_id, template_id, level, stars FROM inventory_hero
-                WHERE instance_id = @original AND player_id = @owner AND realm_id = @realm
-                """, db))
-            {
-                duplicate.Parameters.AddWithValue("@new", second);
-                duplicate.Parameters.AddWithValue("@original", first);
-                duplicate.Parameters.AddWithValue("@owner", owner);
-                duplicate.Parameters.AddWithValue("@realm", EntryEndpoints.RealmId);
-                Assert.Equal(1, await duplicate.ExecuteNonQueryAsync(ct));
-            }
+            string[] heroes = InventoryTests.AssertStarters(await InventoryTests.Read(player, ct));
+            string first = heroes[0], second = heroes[1];
+            var baseline = (await Start()).GetProperty("opening").GetProperty("snapshot");
+            var firstBasis = Stats(baseline, "ally-2");
+            var secondBasis = Stats(baseline, "ally-1");
             JsonElement inventory = await player.GetFromJsonAsync<JsonElement>(gear, ct);
             var pieces = inventory.GetProperty("items").EnumerateArray().Where(item =>
                 item.GetProperty("templateId").GetString() != "training_critical_weapon").ToArray();
@@ -62,11 +53,12 @@ public sealed class EquipmentTrialTests
             var opening = equipped.GetProperty("opening").GetProperty("snapshot");
             var bare = Stats(opening, "ally-2");
             var worn = Stats(opening, "ally-1");
-            int basisSpeed = bare.GetProperty("speed").GetInt32();
+            Assert.Equal(firstBasis.GetRawText(), bare.GetRawText());
+            int basisSpeed = secondBasis.GetProperty("speed").GetInt32();
             Assert.Equal(basisSpeed * 125 / 100 + 7, worn.GetProperty("speed").GetInt32());
-            int basisAttack = bare.GetProperty("attack").GetInt32();
+            int basisAttack = secondBasis.GetProperty("attack").GetInt32();
             Assert.Equal(basisAttack * 105 / 100 + 20, worn.GetProperty("attack").GetInt32());
-            Assert.Equal(bare.GetProperty("critChanceBp").GetInt32() + 1200, worn.GetProperty("critChanceBp").GetInt32());
+            Assert.Equal(secondBasis.GetProperty("critChanceBp").GetInt32() + 1200, worn.GetProperty("critChanceBp").GetInt32());
 
             var weapon = Assert.Single(pieces, item => item.GetProperty("slot").GetString() == "weapon");
             using var secondClient = app.CreateClient();
@@ -80,7 +72,7 @@ public sealed class EquipmentTrialTests
             Assert.Equal(equipped.GetProperty("contentHash").GetString(), resumed.GetProperty("contentHash").GetString());
             var next = (await Start()).GetProperty("opening").GetProperty("snapshot");
             Assert.Equal(basisSpeed + 5, Stats(next, "ally-1").GetProperty("speed").GetInt32());
-            Assert.Equal(basisSpeed + 2, Stats(next, "ally-2").GetProperty("speed").GetInt32());
+            Assert.Equal(firstBasis.GetProperty("speed").GetInt32() + 2, Stats(next, "ally-2").GetProperty("speed").GetInt32());
 
             async Task Equip(HttpClient client, JsonElement item, string wearer)
             {
