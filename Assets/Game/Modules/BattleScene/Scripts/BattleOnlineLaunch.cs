@@ -83,11 +83,11 @@ namespace AstralOath.Client.BattleScene
             internal bool IsDisposed => disposed;
             internal double SceneLoadSeconds { get; private set; }
 
-            internal Preparation(IAssetService assets, ISceneAssetService scenes, CancellationToken token)
+            internal Preparation(IAssetService assets, ISceneAssetService scenes, CancellationToken token, bool requireDecisionClock = true)
             {
                 scope = new BindingScope(token);
                 AssetCleanup = assets as IAssetCleanup;
-                Assets = BattleOnlineTransitionAssets.LoadAsync(assets, scope);
+                Assets = BattleOnlineTransitionAssets.LoadAsync(assets, scope, requireDecisionClock);
                 scene = StageSceneAsync(assets, scenes);
                 ObserveFault(Assets);
                 ObserveFault(scene);
@@ -278,7 +278,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidOperationException("A battle scene is already active or being prepared.");
             loading = true;
             home = SceneManager.GetActiveScene();
-            activePreparation = prepared ?? new Preparation(assets, scenes, cancellationToken);
+            activePreparation = prepared ?? new Preparation(assets, scenes, cancellationToken, requireDecisionClock: mode != OnlineBattleMode.Replay);
             pendingPreparation = null;
             BattleOnlineSession session = null;
             BattleOnlineGate gate = null;
@@ -312,7 +312,9 @@ namespace AstralOath.Client.BattleScene
                 if (artifactCueLookup != null) staged.Host.SetArtifactCueLookup(artifactCueLookup);
                 var catalog = staged.Host.AcceptOnlineSnapshot(session, response);
                 double authenticated = Time.realtimeSinceStartupAsDouble;
-                var roster = staged.Host.ConfigureOnlineRosterAsync(session.Snapshot, cancellationToken);
+                var roster = session.IsReplay
+                    ? staged.Host.ConfigureReplayRosterAsync(session.Snapshot, cancellationToken)
+                    : staged.Host.ConfigureOnlineRosterAsync(session.Snapshot, cancellationToken);
                 ObserveFault(roster);
                 while (!roster.IsCompleted)
                 {

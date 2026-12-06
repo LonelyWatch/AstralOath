@@ -2,7 +2,9 @@
 
 ## 2026-12-06 开战配对和历史档案兼容
 
-复现 R63 客户端激活资源 63 后连接资源 62 服务，开战返回 409 且未扣旗帜。隔离的配对服务通过真实塔战与模拟战结算，同时能读取先前 R62 结算的回放。Unity 图形回归通过原 R62 签名资源在 R63 Foundation 一侧的实际场景加载、卸载与当前资源复读。跨母包修订进入下一 Windows 最小客户端；实际构建与原生验证状态按最终包证据更新。[运行与验证边界](Delivery/EditorServerFix.md)
+本机 Windows 开发包更新为资源 **64**。App 0.2.0 新母包 `54df42a58bdc453f84decb53ab8a9360` 与签名内容 `249c8a1429474fee9af7e45aadd5b650`、配套 Host 均从 `05828306` 构建。Windows 冷启动和暖重开均 exit 0，实际激活资源 64。使用 `.artifacts/windows-r64/StartR64.cmd` 会启动匹配的 5397 资源源和 7857 游戏 API。它使用本机独立 QA 库；现有 7853 服务与实际游戏数据留在原环境。[启动回执](../.artifacts/PackageR64/NativeSmoke.json) · [ZIP 和签名产品身份](../.artifacts/windows-r64/Delivery.json)
+
+R63 更新源与 R62 服务之间有两处可独立复现的版本错配。归档 ID 不一致时开战返回 409 且未扣旗帜；只对齐 ID 时，原生客户端仍因战斗配表不同拒绝加载。用同源 Host 和 R64 签名内容后，Unity 的实际塔战以三名我方和两名守方进入并正常退出，Windows 模拟战实际加载八名角色。隔离 R64 服务读回的 R62 结算磁带保持原字节。[配表和开战验证](Delivery/EditorServerFix.md#版本配对复验)
 
 ## 2026-12-06 Windows 资源 63 本机开发包
 

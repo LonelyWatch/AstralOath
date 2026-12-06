@@ -132,7 +132,12 @@ namespace AstralOath.Client.FoundationDemo
                     var page=RecordsMap();await Capture(prefix+"Result");
                     var play=page.Require<GameButton>("detailReplay");
                     if(!play.interactable)throw new InvalidDataException("The real record is not available for its exact signed archive.");
-                    await ReplayClickAsync(play,ct);await Until(()=>BattleOnlineLaunch.IsActive&&SceneManager.GetActiveScene().path==BattleOnlineLaunch.ScenePath&&ReplayMap()!=null&&returnToRecords&&replayLaunch.IsCompleted);
+                    var previousLaunch=replayLaunch;
+                    await ReplayClickAsync(play,ct);
+                    await Until(()=>replayLaunch!=null&&replayLaunch!=previousLaunch&&
+                        (replayLaunch.IsFaulted||replayLaunch.IsCanceled||(BattleOnlineLaunch.IsActive&&SceneManager.GetActiveScene().path==BattleOnlineLaunch.ScenePath&&
+                         ReplayMap()!=null&&returnToRecords&&replayLaunch.IsCompleted)));
+                    await replayLaunch;
                     var hud=Hud();var replay=Replay(hud);var clock=(ReplayClock)Field(replay,"Clock");
                     var nativeActors=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(go=>go.GetComponentsInChildren<BattlePreviewActor>()).ToArray();
                     int meshes=nativeActors.SelectMany(actor=>actor.GetComponentsInChildren<MeshFilter>()).Count(mesh=>mesh.sharedMesh&&mesh.sharedMesh.vertexCount>0);
@@ -169,9 +174,14 @@ namespace AstralOath.Client.FoundationDemo
                         await Capture(prefix+"WaitFour");await ReplayClickAsync(bar.Require<GameButton>("speed"),ct);
                         if(clock.Speed!=1)throw new InvalidDataException("Waiting speed did not return to original timing.");
                         await ReplayClickAsync(bar.Require<GameButton>("pause"),ct);await Until(()=>!clock.Paused&&!hud.IsPaused);
+                        double resumed=clock.RemainingSeconds;
+                        // The replay clock starts counting only after the archived turn entry finishes.
+                        await Until(()=>Index(replay)!=index||clock.RemainingSeconds<resumed-.06);
+                        if(Index(replay)!=index||clock.RemainingSeconds<.55)
+                            throw new InvalidDataException("The recorded wait ended before its resumed timing sample.");
                         double started=Time.realtimeSinceStartupAsDouble,remaining=clock.RemainingSeconds;
-                        await Task.Delay(450,ct);double elapsed=Time.realtimeSinceStartupAsDouble-started,consumed=remaining-clock.RemainingSeconds;
-                        if(consumed<.15||consumed>elapsed+.25||Index(replay)!=index)
+                        await Task.Delay(350,ct);double elapsed=Time.realtimeSinceStartupAsDouble-started,consumed=remaining-clock.RemainingSeconds;
+                        if(consumed<.12||consumed>elapsed+.25||Index(replay)!=index)
                             throw new InvalidDataException("Original recorded waiting did not advance with native real time.");
                         evidence["wallSeconds"]=elapsed;evidence["waitConsumedSeconds"]=consumed;
                     }

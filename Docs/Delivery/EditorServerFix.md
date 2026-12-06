@@ -12,6 +12,12 @@
 
 R63 重新连接实际与其签名内容配对的隔离服务 `7856` 后，正常授权请求进入五角色塔战，模拟战结算生成记录。同时保留来源 R62 的塔战回放 `00000001`，在 R63 服务以原样读回六段磁带。错配反例返回 409，前后旗帜相同。两次测试使用隔离 MySQL 数据库。普通 Editor 由已启动的配对服务配置提供实际挂载的签名资源，默认未配对时仍可做本地界面开发；已有 `7853` 和其数据没有切换。[实际业务请求及旧磁带回执](../../.artifacts/BattleCompat/Runtime/Runf9ce14c5853646f0810dd73eac9efd81/BattleProof.json)
 
+原生 R63 进一步通过启动和模拟战选禁后，在加载战斗场景时触发 `Client and server battle data differ`。上述隔离 HTTP 战斗在旧服务上能结算，客户端还会用当前挂载的战斗配表校验服务端的配表哈希。R62 Host 嵌入的配表为 `c0da4f11…`，R63 Windows 源冻结使用 `539ae6fc…`。R64 客户端和 Host 都从 `05828306` 构建，已核对 Host 内嵌配表与 Windows 冻结输入字节一致。R64 启动器检查完整 Host 文件集合及配套签名内容后进入联机；两个校验均保留。[R63 原生失败位置](../../.artifacts/r63arena-4ff91730f87f4cbfadaa04f9d7c394cb-d3cf29c8255a4853b0d34c5b68777c06.log) · [同源服务回执](../../.artifacts/PackageR64/HostReceipt.json)
+
+### 真实历史战斗复验
+
+在 Unity 通过战斗记录打开 R62 签名归档 `9bf5c8f3…` 的真实塔战 `00000001`。修前先遇到旧 HUD 缺少新版倒计时字体，再遇到同一技能素材被分别嵌入不同资源包后引用身份不同。修后实际播放 5 段事件，末尾游标 41，与原记录的我方胜利一致。旧连击贴图按原坐标渲染，退出后释放历史资源，当前活动版本指针仍为 64。Unity 定向用例 1/1。Windows 与已装母包的升级验证独立执行。[缺字体复现](../../.artifacts/BattleCompat/EditorHistoryAssetRed.xml) · [技能依赖复现](../../.artifacts/BattleCompat/EditorHistoryRosterRed.xml) · [Unity 历史战斗结果](../../.artifacts/HeroPortraitFix/EditorHistory.xml)
+
 ## 原因与改动
 
 `Assets/Game/Editor/EditorPlayStartup.cs`的LocalEndpoint原固定7852，PrepareForPlay还会覆盖用户显式地址。当前7852拒连；7853的live、ready、版本接口实际200，最低应用版本0.2.0与当前工程相符。GameHome保存的7728仅是环境地址缺省时的旧场景字段，普通Play由适配器覆盖，本轮不改场景或Player。

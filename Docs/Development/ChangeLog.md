@@ -1,5 +1,13 @@
 # 变更与交接日志
 
+## 2026-12-06 兼容资源 62 的实际战斗回放
+
+旧签名资源继续使用它随包提供的状态回合数和连击数字贴图。录像显示独立的播放计时，历史场景可在缺少联机决策倒计时字体时加载。历史包中重复打入的同源技能素材按内容核对后复用。联机继续检查决策倒计时资源和角色包引用。资源 64 发现的旧回放失败已纳入回归。[兼容约定](../Architecture/Adr/BattleReplay.md) · [编辑器与 Windows 配对](../Delivery/EditorServerFix.md)
+
+## 2026-12-06 交付同源 Windows 资源 64
+
+按 `05828306` 构建并验签 Windows 资源 64。重新发布同源服务端并逐文件固定；其战斗配表与 Windows 构建冻结源一致。新入口连接独立 QA 服务及签名资源，原 Windows 缓存与原游戏服务数据保留。定向回归通过真实 Unity 塔战进场和退出，补齐英雄养成概览的放大立绘以及旧场景生产预加载路径。[Windows 构建及签名](../../.artifacts/windows-r64/Delivery.json) · [同源 Host](../../.artifacts/PackageR64/HostReceipt.json) · [Unity 塔战](../../.artifacts/HeroPortraitFix/EditorTower.xml)
+
 ## 2026-12-06 配对联机开战、兼容历史回放并修复英雄立绘裁切
 
 修复 R63 更新源与现有 R62 战斗服务错配。Windows 开发入口使用配套 API，普通 Editor Play 可以使用经验证的同版签名资源联机。历史回放按同平台的签名表现合同读取旧母包的独立资源包，按原权威事件播放。英雄详情的动态立绘随视口扩宽，保留原点及纵向比例。旧服务与玩家数据保持独立。重建母包是本轮 AOT 读取规则变更所需。[联机证据](../Delivery/EditorServerFix.md) · [兼容边界](../Architecture/Adr/BattleReplay.md)

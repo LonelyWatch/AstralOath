@@ -565,6 +565,54 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ArchivedHitComboUsesTheOriginalDigitSpritesAndPlacement()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var turnHud = simulation.GetType().GetField("turnHud", Private).GetValue(simulation);
+            var type = turnHud.GetType();
+            var feedback = (RectTransform)type.GetField("feedbackLayer", Private).GetValue(turnHud);
+            var sprites = (Dictionary<string, Sprite>)type.GetField("sprites", Private).GetValue(turnHud);
+            var record = type.GetMethod("RecordComboHit", Private);
+            var reset = type.GetMethod("ResetFeedbackCombo", Private);
+            float scale = (float)type.GetField("SourceScale", BindingFlags.Static | BindingFlags.NonPublic).GetRawConstantValue();
+            var texture = new Texture2D(16, 18);
+            var archived = new Sprite[10];
+            try
+            {
+                type.GetField("comboFont", Private).SetValue(turnHud, null);
+                for (int index = 0; index < archived.Length; index++)
+                {
+                    archived[index] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * .5f);
+                    sprites["game_eff_dmg_p" + index] = archived[index];
+                }
+                string path = global::AstralOath.Client.Core.NodeLabel.Path("Hit Combo");
+                record.Invoke(turnHud, null);
+                Assert.That(feedback.Find(path), Is.Null, "The first hit must not open the combo.");
+                for (int index = 1; index < 12; index++) record.Invoke(turnHud, null);
+                var combo = feedback.Find(path);
+                Assert.That(combo, Is.Not.Null, "The historical sprite set predates the bitmap font.");
+                Assert.That(combo.GetComponentsInChildren<GameText>(), Is.Empty);
+                var digits = combo.GetComponentsInChildren<Image>().Where(image => archived.Contains(image.sprite)).ToArray();
+                Assert.That(digits.Select(image => image.sprite), Is.EqualTo(new[] { archived[2], archived[1] }));
+                Assert.That(digits[0].rectTransform.anchoredPosition, Is.EqualTo(new Vector2(130, 42) * scale));
+                Assert.That(digits[1].rectTransform.anchoredPosition, Is.EqualTo(new Vector2(90, 42) * scale));
+                Assert.That(digits[0].rectTransform.sizeDelta, Is.EqualTo(new Vector2(16, 18) * scale));
+                reset.Invoke(turnHud, null);
+                Assert.That(combo.gameObject.activeSelf, Is.False);
+                record.Invoke(turnHud, null);
+                record.Invoke(turnHud, null);
+                Assert.That(combo.GetComponentsInChildren<Image>().Where(image => archived.Contains(image.sprite)).Single(), Is.SameAs(digits[0]));
+            }
+            finally
+            {
+                reset.Invoke(turnHud, null);
+                foreach (var sprite in archived) if (sprite) UnityEngine.Object.Destroy(sprite);
+                UnityEngine.Object.Destroy(texture);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator FiveOverheadStatusIconsWrapAfterThreeAndCompactWhenRemoved()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);

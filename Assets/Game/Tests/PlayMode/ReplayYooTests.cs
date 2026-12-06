@@ -2,14 +2,17 @@ using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
+using AstralOath.Client.BattleScene;
 using AstralOath.Client.Core;
 using AstralOath.Shared.Updates;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
@@ -128,9 +131,23 @@ namespace AstralOath.Client.Tests
                 using var playback = new BindingScope(scope.Token);
                 var old = await lease.Assets.LoadAsync<TextAsset>("code/manifest", playback);
                 Assert.That(HotUpdateManifest.Parse(old.bytes).baselineId, Is.Not.EqualTo(baseline.baselineId));
-                var scene = await lease.Scenes.LoadAdditiveAsync("battle/online-scene", playback.Token);
-                try { Assert.That(scene.Scene.isLoaded, Is.True); }
-                finally { await scene.UnloadAsync(); }
+                var prepared = BattleOnlineLaunch.BeginPreload(lease.Assets, lease.Scenes, playback.Token);
+                Assert.That(prepared, Is.Not.Null);
+                try
+                {
+                    double deadline = Time.realtimeSinceStartupAsDouble + 45;
+                    var scene = SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath);
+                    while (!scene.isLoaded && Time.realtimeSinceStartupAsDouble < deadline)
+                    {
+                        await Task.Yield();
+                        scene = SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath);
+                    }
+                    Assert.That(scene.isLoaded && scene.GetRootGameObjects().Length > 0, Is.True);
+                    Assert.That(scene.GetRootGameObjects().All(root => !root.activeSelf), Is.True,
+                        "Prepare the real historical scene without starting the standalone preview.");
+                }
+                finally { await BattleOnlineLaunch.ShutdownAsync(); }
+                Assert.That(SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath).isLoaded, Is.False);
             }
             finally
             {

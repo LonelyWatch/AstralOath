@@ -224,7 +224,8 @@ namespace AstralOath.Client.BattleScene
                 new Vector2(0, -46), new Vector2(720, 40), 24);
             if (online != null)
             {
-                onlineHud = new BattleOnlineHud(hud, online.Players, onlineCopy, sprites, onlineAssets, skillAssets);
+                onlineHud = new BattleOnlineHud(hud, online.Players, onlineCopy, sprites, onlineAssets, skillAssets,
+                    showDecisionClock: !online.IsReplay);
                 banner.rectTransform.anchoredPosition = new Vector2(0, -423f);
                 sprites.TryGetValue("game_hud_soul_dot", out var soulDot);
                 opponentSouls = new BattleOpponentSoulRail((RectTransform)hud.transform.parent, soulDisplay, soulDot);

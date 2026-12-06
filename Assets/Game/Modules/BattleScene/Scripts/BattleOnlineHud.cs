@@ -56,21 +56,26 @@ namespace AstralOath.Client.BattleScene
         }
 
         internal BattleOnlineHud(BindingMap map, BattleOnlinePlayers players, BattleOnlineTransitionAssets.Copy copy,
-            IReadOnlyDictionary<string, Sprite> roster, BattleOnlineTransitionAssets assets, BattleSkillPresentationAsset[] feedbackAssets = null)
+            IReadOnlyDictionary<string, Sprite> roster, BattleOnlineTransitionAssets assets, BattleSkillPresentationAsset[] feedbackAssets = null,
+            bool showDecisionClock = true)
         {
             this.copy = copy ?? throw new ArgumentNullException(nameof(copy));
             feedbackLibrary = new BattleNativeFeedbackEffect.Library(feedbackAssets);
             var art = assets.hudSprites.ToDictionary(item => SourceAssetKey.Of(item), StringComparer.Ordinal);
             foreach (string name in new[] { "_battle_pvp_icon_vs", "game_hud_bar_pvplive", "game_hud_bar_hp",
-                "game_hud_bar_hp_red", "game_hud_bar_split", "_hero_s_frame_enemy", "_hero_s_bg_ally",
-                "time_progress_bg", "time_progress_bar_blue", "time_progress_bar_red" })
+                "game_hud_bar_hp_red", "game_hud_bar_split", "_hero_s_frame_enemy", "_hero_s_bg_ally" })
                 if (!art.ContainsKey(name)) throw new InvalidOperationException("Online battle HUD art is missing: " + name);
-            if (!assets.hudScoreFont) throw new InvalidOperationException("Online HUD score clock font is missing.");
-            var source = assets.hudScoreLayout;
-            scoreGlyphs = source ? JsonUtility.FromJson<ScoreLayout>(source.text)?.scoreGlyphs : null;
-            if (scoreGlyphs?.Length != 10 || scoreGlyphs.Any(glyph =>
-                glyph.advance <= 0 || glyph.right <= glyph.left || glyph.bottom <= glyph.top))
-                throw new InvalidOperationException("Online HUD score glyph metrics are missing or invalid.");
+            if (showDecisionClock)
+            {
+                foreach (string name in new[] { "time_progress_bg", "time_progress_bar_blue", "time_progress_bar_red" })
+                    if (!art.ContainsKey(name)) throw new InvalidOperationException("Online battle HUD art is missing: " + name);
+                if (!assets.hudScoreFont) throw new InvalidOperationException("Online HUD score clock font is missing.");
+                var source = assets.hudScoreLayout;
+                scoreGlyphs = source ? JsonUtility.FromJson<ScoreLayout>(source.text)?.scoreGlyphs : null;
+                if (scoreGlyphs?.Length != 10 || scoreGlyphs.Any(glyph =>
+                    glyph.advance <= 0 || glyph.right <= glyph.left || glyph.bottom <= glyph.top))
+                    throw new InvalidOperationException("Online HUD score glyph metrics are missing or invalid.");
+            }
             var font = map.Require<GameText>("wave");
             // Sibling of the ordinary HUD: team identities remain visible during the entry HUD fade.
             root = Rect(map.transform.parent, "Online PvP HUD", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -120,21 +125,26 @@ namespace AstralOath.Client.BattleScene
             if (playerNameShadow) turn.fontSharedMaterial = playerNameShadow;
             turn.fontStyle = FontStyles.Bold;
             turn.gameObject.SetActive(false);
-            clockRoot = Rect(root, "Authoritative Turn Clock", new Vector2(.5f, 1f), new Vector2(.5f, 1f),
-                new Vector2(0, -325.5f), Vector2.one * 141f);
-            Picture(clockRoot, "Native Clock Background", art["time_progress_bg"], new Vector2(.5f, .5f),
-                new Vector2(.5f, .5f), Vector2.zero, Vector2.one * 141f);
-            clockBlue = art["time_progress_bar_blue"]; clockRed = art["time_progress_bar_red"];
-            clockProgress = Picture(clockRoot, "Native Clock Progress", clockBlue, new Vector2(.5f, .5f),
-                new Vector2(.5f, .5f), Vector2.zero, Vector2.one * 123f);
-            clockProgress.type = Image.Type.Filled;
-            clockProgress.fillMethod = Image.FillMethod.Radial360;
-            clockProgress.fillOrigin = (int)Image.Origin360.Top;
-            clockProgress.fillClockwise = false;
-            score = Text(clockRoot, "Countdown", font, Vector2.one * .5f, Vector2.zero, Vector2.one * 141f,
-                100f, TextAlignmentOptions.Center);
-            BitmapDigitLayout.Configure(score, assets.hudScoreFont);
-            score.OnPreRenderText += text => BitmapDigitLayout.Place(text, scorePositions);
+            if (showDecisionClock)
+            {
+                clockRoot = Rect(root, "Authoritative Turn Clock", new Vector2(.5f, 1f), new Vector2(.5f, 1f),
+                    new Vector2(0, -325.5f), Vector2.one * 141f);
+                Picture(clockRoot, "Native Clock Background", art["time_progress_bg"], new Vector2(.5f, .5f),
+                    new Vector2(.5f, .5f), Vector2.zero, Vector2.one * 141f);
+                clockBlue = art["time_progress_bar_blue"];
+                clockRed = art["time_progress_bar_red"];
+                clockProgress = Picture(clockRoot, "Native Clock Progress", clockBlue, new Vector2(.5f, .5f),
+                    new Vector2(.5f, .5f), Vector2.zero, Vector2.one * 123f);
+                clockProgress.type = Image.Type.Filled;
+                clockProgress.fillMethod = Image.FillMethod.Radial360;
+                clockProgress.fillOrigin = (int)Image.Origin360.Top;
+                clockProgress.fillClockwise = false;
+                score = Text(clockRoot, "Countdown", font, Vector2.one * .5f, Vector2.zero, Vector2.one * 141f,
+                    100f, TextAlignmentOptions.Center);
+                BitmapDigitLayout.Configure(score, assets.hudScoreFont);
+                score.OnPreRenderText += text => BitmapDigitLayout.Place(text, scorePositions);
+                clockRoot.gameObject.SetActive(false);
+            }
             var pingAnchor = new Vector2(.5f, 1f);
             var ping = Rect(root, "Local Connection Quality", pingAnchor, pingAnchor, new Vector2(-507f, -27f), Vector2.zero);
             localPingRoot = ping.gameObject;
@@ -143,7 +153,6 @@ namespace AstralOath.Client.BattleScene
             localPing = Enumerable.Range(1, 3).Select(i => Picture(ping, "Quality " + i, art["cm_ping_" + i],
                 Vector2.one * .5f, Vector2.one * .5f, Vector2.zero, new Vector2(43.5f, 39))).ToArray();
             localPingRoot.SetActive(false);
-            clockRoot.gameObject.SetActive(false);
             LayoutTeams();
 
             TeamBar Team(bool ally, string name, string avatarId, Sprite avatar)
@@ -326,6 +335,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void ShowTurn(BattleSide? side, bool visible, BattleTurnClockView clock = null, double elapsed = 0)
         {
+            if (!clockRoot) return;
             bool timed = visible && side.HasValue && clock?.DeadlineUnixMilliseconds.HasValue == true;
             turn.gameObject.SetActive(timed);
             clockRoot.gameObject.SetActive(timed);

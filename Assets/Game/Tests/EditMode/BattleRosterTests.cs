@@ -81,6 +81,7 @@ namespace AstralOath.Client.Tests
             }
             internal Task Prepare(params string[] ids) => Call(Roster, "PrepareAsync", ids, CancellationToken.None);
             internal Task Select(params string[] ids) => Call(Roster, "SelectAsync", ids, CancellationToken.None);
+            internal Task Replay(params string[] ids) => Call(Roster, "SelectReplayAsync", ids, CancellationToken.None);
             internal object Hero(string id) => Roster.GetType().GetMethod("GetHero").Invoke(Roster, new object[] { id });
             public void Dispose()
             {
@@ -217,6 +218,57 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReplayMergesDistinctCopiesWithIdenticalPixelsAndRejectsChangedBytes() => Complete(async () =>
+        {
+            using var fixture = new Fixture();
+            var original = new TextAsset("{}"){name = "shared"};
+            var copy = new TextAsset("{}"){name = "shared"};
+            var changed = new TextAsset("{\"different\":1}"){name = "shared"};
+            var red = MakeTexture(Color.red);
+            var identical = MakeTexture(Color.red);
+            var blue = MakeTexture(Color.blue);
+            try
+            {
+                Row(Shared, original, red);
+                Row(First, copy, identical);
+                Row(Second, copy, blue);
+                await RejectsAsync<InvalidOperationException>(() => fixture.Select("c1001"));
+                await fixture.Replay("c1001");
+                var assets = (IEnumerable)fixture.Roster.GetType().GetProperty("SkillAssets").GetValue(fixture.Roster);
+                Assert.That(assets.Cast<object>().Count(), Is.EqualTo(1));
+                await RejectsAsync<InvalidOperationException>(() => fixture.Replay("c1062"));
+                Row(Second, changed, identical);
+                await RejectsAsync<InvalidOperationException>(() => fixture.Replay("c1062"));
+            }
+            finally
+            {
+                foreach (var asset in new Object[] { original, copy, changed, red, identical, blue }) Object.DestroyImmediate(asset);
+            }
+
+            void Row(string address, TextAsset document, Texture2D texture)
+            {
+                var type = RequiredType("BattleSkillPresentationAsset");
+                var value = Activator.CreateInstance(type);
+                type.GetField("source").SetValue(value, "effect/shared.scsp");
+                type.GetField("document").SetValue(value, document);
+                type.GetField("pages").SetValue(value, new[] { texture });
+                type.GetField("pageNames").SetValue(value, new[] { "shared" });
+                var rows = Array.CreateInstance(type, 1);
+                rows.SetValue(value, 0);
+                var pack = fixture.Provider.Values[address];
+                pack.GetType().GetField("skillAssets", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).SetValue(pack, rows);
+            }
+
+            Texture2D MakeTexture(Color pixel)
+            {
+                var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false, true) { name = "shared" };
+                texture.SetPixel(0, 0, pixel);
+                texture.Apply(false);
+                return texture;
+            }
+        });
+
+        [UnityTest]
         public IEnumerator UnknownHeroFailsBeforeLoadingAnyPack() => Complete(UnknownHeroFailsBeforeLoadingAnyPackCore);
 
         private async Task UnknownHeroFailsBeforeLoadingAnyPackCore()
@@ -264,7 +316,8 @@ namespace AstralOath.Client.Tests
         }
         private static Task Call(object target, string name, string[] ids, CancellationToken token)
         {
-            var method = target.GetType().GetMethod(name, new[] { typeof(IEnumerable<string>), typeof(CancellationToken) });
+            var method = target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                null, new[] { typeof(IEnumerable<string>), typeof(CancellationToken) }, null);
             Assert.That(method, Is.Not.Null, "Missing cancellable roster preparation contract: " + name);
             try { return (Task)method.Invoke(target, new object[] { ids, token }); }
             catch (TargetInvocationException error) when (error.InnerException != null)

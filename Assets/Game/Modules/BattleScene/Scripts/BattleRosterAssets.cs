@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
@@ -45,10 +46,11 @@ namespace AstralOath.Client.BattleScene
             ? value : throw new InvalidOperationException("Incomplete battle roster address.");
         public Task PrepareAsync(IEnumerable<string> heroes, CancellationToken token) => Prepare(heroes, token, false);
         public Task SelectAsync(IEnumerable<string> heroes, CancellationToken token) => Prepare(heroes, token, true);
+        internal Task SelectReplayAsync(IEnumerable<string> heroes, CancellationToken token) => Prepare(heroes, token, true, true);
         public BattleHeroAssets GetHero(string id) => loaded.TryGetValue(id, out var entry) && entry.Pack
             ? entry.Pack : throw new InvalidOperationException("Battle hero is not prepared: " + id);
 
-        private async Task Prepare(IEnumerable<string> heroes, CancellationToken token, bool select)
+        private async Task Prepare(IEnumerable<string> heroes, CancellationToken token, bool select, bool replay = false)
         {
             var ids = (heroes ?? throw new ArgumentNullException(nameof(heroes))).Distinct(StringComparer.Ordinal).ToArray();
             foreach (string id in ids)
@@ -66,10 +68,13 @@ namespace AstralOath.Client.BattleScene
                 // Build/validate before publishing or releasing the previous selected closure.
                 var packs = new[] { GetHero("shared") }.Concat(ids.Select(GetHero)).ToArray();
                 var rows = new Dictionary<string, BattleSkillPresentationAsset>(StringComparer.Ordinal);
+                using var archive = replay ? new ArchivedAssetComparison() : null;
                 foreach (var row in packs.SelectMany(pack => pack.skillAssets ?? Array.Empty<BattleSkillPresentationAsset>()))
                 {
+                    deadline.Token.ThrowIfCancellationRequested();
                     if (row == null || string.IsNullOrWhiteSpace(row.source)) throw new InvalidOperationException("Invalid battle skill source.");
-                    if (rows.TryGetValue(row.source, out var previous) && !Same(previous, row))
+                    if (rows.TryGetValue(row.source, out var previous) && !Same(previous, row) &&
+                        (archive == null || !archive.SameSkill(previous, row)))
                         throw new InvalidOperationException("Conflicting battle skill source: " + row.source);
                     rows[row.source] = row;
                 }
@@ -114,6 +119,88 @@ namespace AstralOath.Client.BattleScene
             a.premultipliedAlpha == b.premultipliedAlpha && a.scale.Equals(b.scale) &&
             (a.pageNames ?? Array.Empty<string>()).SequenceEqual(b.pageNames ?? Array.Empty<string>()) &&
             (a.pages ?? Array.Empty<Texture2D>()).SequenceEqual(b.pages ?? Array.Empty<Texture2D>());
+
+        private sealed class ArchivedAssetComparison : IDisposable
+        {
+            private readonly Dictionary<Texture2D, byte[]> hashes = new Dictionary<Texture2D, byte[]>();
+            private readonly Dictionary<(int Width, int Height), Texture2D> readbacks = new Dictionary<(int, int), Texture2D>();
+            private readonly SHA256 sha = SHA256.Create();
+
+            internal bool SameSkill(BattleSkillPresentationAsset a, BattleSkillPresentationAsset b)
+            {
+                if (a.blackCurtainShader != b.blackCurtainShader || a.premultipliedAlpha != b.premultipliedAlpha || !a.scale.Equals(b.scale) ||
+                    !(a.pageNames ?? Array.Empty<string>()).SequenceEqual(b.pageNames ?? Array.Empty<string>()) ||
+                    !SameText(a.document, b.document) || !SameText(a.atlas, b.atlas) || !SameTexture(a.texture, b.texture))
+                    return false;
+                var left = a.pages ?? Array.Empty<Texture2D>();
+                var right = b.pages ?? Array.Empty<Texture2D>();
+                if (left.Length != right.Length) return false;
+                for (int index = 0; index < left.Length; index++)
+                    if (!SameTexture(left[index], right[index])) return false;
+                return true;
+            }
+
+            private static bool SameText(TextAsset a, TextAsset b) =>
+                a == b || (a && b && a.name == b.name && a.bytes.SequenceEqual(b.bytes));
+
+            private bool SameTexture(Texture2D a, Texture2D b)
+            {
+                if (a == b) return true;
+                if (!a || !b || a.name != b.name || a.width != b.width || a.height != b.height ||
+                    a.graphicsFormat != b.graphicsFormat || a.mipmapCount != b.mipmapCount || a.isReadable != b.isReadable ||
+                    a.filterMode != b.filterMode || a.wrapModeU != b.wrapModeU || a.wrapModeV != b.wrapModeV ||
+                    a.anisoLevel != b.anisoLevel || !a.mipMapBias.Equals(b.mipMapBias))
+                    return false;
+                if (!a.isReadable && (a.mipmapCount != 1 || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null ||
+                    !SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBFloat)))
+                    return false;
+                return Hash(a).SequenceEqual(Hash(b));
+            }
+
+            private byte[] Hash(Texture2D texture)
+            {
+                if (hashes.TryGetValue(texture, out var digest)) return digest;
+                digest = sha.ComputeHash(texture.isReadable ? texture.GetRawTextureData() : ReadPixels(texture));
+                hashes.Add(texture, digest);
+                return digest;
+            }
+
+            private byte[] ReadPixels(Texture2D texture)
+            {
+                // Legacy bundles serialize the same opaque atlas as independent Unity objects.
+                // Compare their decoded linear pixels without changing the signed source or its sampling state.
+                var size = (texture.width, texture.height);
+                if (!readbacks.TryGetValue(size, out var pixels))
+                {
+                    pixels = new Texture2D(size.Item1, size.Item2, TextureFormat.RGBAFloat, false, true);
+                    readbacks.Add(size, pixels);
+                }
+                var active = RenderTexture.active;
+                bool srgb = GL.sRGBWrite;
+                var target = RenderTexture.GetTemporary(size.Item1, size.Item2, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+                try
+                {
+                    GL.sRGBWrite = false;
+                    Graphics.Blit(texture, target);
+                    RenderTexture.active = target;
+                    pixels.ReadPixels(new Rect(0, 0, size.Item1, size.Item2), 0, 0, false);
+                    return pixels.GetRawTextureData();
+                }
+                finally
+                {
+                    RenderTexture.active = active;
+                    GL.sRGBWrite = srgb;
+                    RenderTexture.ReleaseTemporary(target);
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (var texture in readbacks.Values) UnityEngine.Object.Destroy(texture);
+                sha.Dispose();
+            }
+        }
+
         public void Dispose()
         {
             if (disposed) return;

@@ -273,10 +273,17 @@ namespace AstralOath.Client.BattleScene
             return requested;
         }
 
-        internal async Task ConfigureOnlineRosterAsync(BattleSnapshot snapshot, CancellationToken token)
+        internal Task ConfigureOnlineRosterAsync(BattleSnapshot snapshot, CancellationToken token) =>
+            ConfigureRosterAsync(snapshot, token, false);
+
+        internal Task ConfigureReplayRosterAsync(BattleSnapshot snapshot, CancellationToken token) =>
+            ConfigureRosterAsync(snapshot, token, true);
+
+        private async Task ConfigureRosterAsync(BattleSnapshot snapshot, CancellationToken token, bool replay)
         {
             var ids = snapshot.Units.Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
-            await RequireRoster().SelectAsync(ids, token);
+            var roster = RequireRoster();
+            await (replay ? roster.SelectReplayAsync(ids, token) : roster.SelectAsync(ids, token));
             token.ThrowIfCancellationRequested();
             ReadRoster(ids);
             preparedModels.Clear();

@@ -37,7 +37,12 @@ namespace AstralOath.Client.BattleScene
         [Min(.001f)] public float DeathDarkenSeconds = BattleDeathPresentation.DefaultDarkenSeconds,
             DeathFadeSeconds = BattleDeathPresentation.DefaultFadeSeconds;
         [Min(0f)] public float DeathHoldSeconds = BattleDeathPresentation.DefaultHoldSeconds;
-        internal BattleStatusArt CreateStatusArt() => new BattleStatusArt(StatusManifest, StatusGlyphs, StatusFont);
+        internal BattleStatusArt CreateStatusArt()
+        {
+            var art = new BattleStatusArt(StatusManifest, StatusGlyphs, StatusFont, StatusDigits);
+            if (!StatusFont && StatusManifest) art.ValidateDigits();
+            return art;
+        }
 
         public void ValidateStatusArt() => CreateStatusArt().Validate();
 

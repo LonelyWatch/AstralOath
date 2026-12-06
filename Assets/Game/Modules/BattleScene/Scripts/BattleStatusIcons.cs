@@ -27,10 +27,15 @@ namespace AstralOath.Client.BattleScene
 
         private readonly Dictionary<BattleStatusKind, Entry> entries = new Dictionary<BattleStatusKind, Entry>();
         public TMP_FontAsset Font { get; }
+        public Sprite[] LegacyDigits { get; }
 
         public BattleStatusArt(TextAsset manifest, Sprite[] glyphs, TMP_FontAsset font)
+            : this(manifest, glyphs, font, null) { }
+
+        public BattleStatusArt(TextAsset manifest, Sprite[] glyphs, TMP_FontAsset font, Sprite[] legacyDigits)
         {
             Font = font;
+            LegacyDigits = legacyDigits ?? Array.Empty<Sprite>();
             if (!manifest) return;
             var sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             foreach (var glyph in glyphs ?? Array.Empty<Sprite>())
@@ -60,9 +65,21 @@ namespace AstralOath.Client.BattleScene
             foreach (BattleStatusKind kind in Enum.GetValues(typeof(BattleStatusKind)))
                 if (IsDisplayed(kind) && !entries.ContainsKey(kind))
                     throw new InvalidOperationException("Missing battle status icon: " + kind);
-            if (!Font) throw new InvalidOperationException("Missing battle status digit font.");
-            for (char digit = '0'; digit <= '9'; digit++)
-                if (!Font.HasCharacter(digit)) throw new InvalidOperationException("Missing battle status digit: " + digit);
+            ValidateDigits();
+        }
+
+        internal void ValidateDigits()
+        {
+            if (Font)
+            {
+                for (char digit = '0'; digit <= '9'; digit++)
+                    if (!Font.HasCharacter(digit)) throw new InvalidOperationException("Missing battle status digit: " + digit);
+                return;
+            }
+            if (LegacyDigits.Length != 10)
+                throw new InvalidOperationException("Battle status digits require a font or ten archived sprites.");
+            for (int digit = 0; digit < LegacyDigits.Length; digit++)
+                if (!LegacyDigits[digit]) throw new InvalidOperationException("Missing archived battle status digit: " + digit);
         }
     }
 
@@ -179,7 +196,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     int column = index % columns;
                     int row = index / columns;
-                    var slot = new Slot(root, new Vector2(column, row) * (SourceIconSize * glyphScale), glyphScale, art.Font, inspect);
+                    var slot = new Slot(root, new Vector2(column, row) * (SourceIconSize * glyphScale), glyphScale, art, inspect);
                     // Draw upper rows first so their tiles cannot cover lower-row turn digits.
                     slot.Icon.transform.SetSiblingIndex(column);
                     slots.Add(slot);
@@ -230,12 +247,14 @@ namespace AstralOath.Client.BattleScene
         {
             public readonly Image Icon;
             private readonly GameText turnsLabel;
-            private readonly Rect[] positions = new Rect[2];
+            private readonly Image firstDigit, secondDigit;
+            private readonly Sprite[] legacyDigits;
+            private readonly Rect[] positions;
             private readonly Rect tens, ones;
             private readonly GameLongPress hold;
             private BattleStatusSnapshot status;
 
-            public Slot(Transform parent, Vector2 position, float scale, TMP_FontAsset font,
+            public Slot(Transform parent, Vector2 position, float scale, BattleStatusArt art,
                 Action<BattleStatusSnapshot, Image> inspect)
             {
                 Icon = CreateImage("Status", parent, position, Vector2.one * (SourceIconSize * scale));
@@ -249,11 +268,19 @@ namespace AstralOath.Client.BattleScene
                     };
                 }
                 Vector2 digitSize = new Vector2(12f, 16f) * scale;
+                if (!art.Font)
+                {
+                    legacyDigits = art.LegacyDigits;
+                    firstDigit = CreateImage("Remaining Turns", Icon.transform, new Vector2(-4f, 16f) * scale, digitSize);
+                    secondDigit = CreateImage("Remaining Turns (ones)", Icon.transform, new Vector2(4f, 16f) * scale, digitSize);
+                    return;
+                }
                 var rect = CreateRect("Remaining Turns", Icon.transform, new Vector2(-4f, 16f) * scale, digitSize);
                 turnsLabel = rect.gameObject.AddComponent<GameText>();
-                BitmapDigitLayout.Configure(turnsLabel, font);
+                BitmapDigitLayout.Configure(turnsLabel, art.Font);
                 tens = new Rect(Vector2.zero, digitSize);
                 ones = new Rect(new Vector2(8f * scale, 0f), digitSize);
+                positions = new Rect[2];
                 positions[1] = ones;
                 turnsLabel.OnPreRenderText += text => BitmapDigitLayout.Place(text, positions);
             }
@@ -265,6 +292,13 @@ namespace AstralOath.Client.BattleScene
                 int turns = status.RemainingTurns;
                 Icon.sprite = icon;
                 Icon.gameObject.SetActive(true);
+                if (legacyDigits != null)
+                {
+                    bool twoDigits = turns >= 10;
+                    SetDigit(firstDigit, hideTurns ? -1 : twoDigits ? turns / 10 : turns, digitColor);
+                    SetDigit(secondDigit, !hideTurns && twoDigits ? turns % 10 : -1, digitColor);
+                    return;
+                }
                 positions[0] = turns >= 100 ? ones : tens;
                 turnsLabel.color = digitColor;
                 turnsLabel.enabled = !hideTurns && turns >= 0;
@@ -278,6 +312,12 @@ namespace AstralOath.Client.BattleScene
                 if (Icon) RemoveOwnedObject(Icon.gameObject);
             }
 
+            private void SetDigit(Image image, int value, Color color)
+            {
+                image.sprite = value >= 0 && value < legacyDigits.Length ? legacyDigits[value] : null;
+                image.color = color;
+                image.enabled = image.sprite;
+            }
         }
     }
 }

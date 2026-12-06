@@ -58,7 +58,7 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        internal static async Task<BattleOnlineTransitionAssets> LoadAsync(IAssetService assets, BindingScope scope)
+        internal static async Task<BattleOnlineTransitionAssets> LoadAsync(IAssetService assets, BindingScope scope, bool requireDecisionClock = true)
         {
             var asset = await assets.LoadAsync<BattleOnlineTransitionAssets>(Address, scope);
             if (!asset || asset.skeletons == null || asset.skeletons.Length == 0 ||
@@ -66,7 +66,8 @@ namespace AstralOath.Client.BattleScene
                 asset.skeletons.Select(item => SourceAssetKey.Of(item.page)).Distinct(StringComparer.Ordinal).Count() != asset.skeletons.Length ||
                 !asset.closeCfx || !asset.openCfx || !asset.ignitionCfx || !asset.doorClose || !asset.doorOpen || !asset.soulBurnRelease ||
                 !asset.arenaBackdrop || !asset.zhHans ||
-                !asset.hudScoreLayout || !asset.hudScoreFont || asset.hudSprites == null || asset.hudSprites.Length == 0 || asset.hudSprites.Any(item => !item) ||
+                (requireDecisionClock && (!asset.hudScoreLayout || !asset.hudScoreFont)) ||
+                asset.hudSprites == null || asset.hudSprites.Length == 0 || asset.hudSprites.Any(item => !item) ||
                 IsIncomplete(asset.arrivalWarning) || IsIncomplete(asset.arrivalDust) ||
                 !asset.resultPrefab || IsIncomplete(asset.resultEmblem) || !asset.resultVictory || !asset.resultDefeat ||
                 asset.particles == null || asset.particles.Any(item => !item) ||

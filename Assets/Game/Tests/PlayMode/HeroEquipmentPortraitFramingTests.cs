@@ -159,10 +159,12 @@ namespace AstralOath.Client.Tests
                         if (id == "c1016" && width >= 1280)
                         {
                             var mesh = model.GetComponent<MeshFilter>().sharedMesh;
+                            portrait.SetOverview(true, animate: false);
                             var left = camera.WorldToViewportPoint(model.TransformPoint(mesh.bounds.min));
                             var right = camera.WorldToViewportPoint(model.TransformPoint(mesh.bounds.max));
-                            Assert.That(left.x, Is.GreaterThan(0f), "Yufine reaches the left portrait edge.");
-                            Assert.That(right.x, Is.LessThan(1f), "Yufine's axe reaches the right portrait edge.");
+                            portrait.SetOverview(false, animate: false);
+                            Assert.That(left.x, Is.GreaterThan(0f), "The enlarged portrait reaches the left edge.");
+                            Assert.That(right.x, Is.LessThan(1f), "The enlarged portrait cuts off Yufine's axe.");
                         }
                     }
                 }

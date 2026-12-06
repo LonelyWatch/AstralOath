@@ -18,7 +18,7 @@ namespace AstralOath.Client.Tests
     public sealed class EditorTowerTests
     {
         private const string HomePath = "Assets/Game/Modules/Home/Scenes/GameHome.unity";
-        private const string QaEndpoint = "http://127.0.0.1:7856";
+        private static readonly string[] QaEndpoints = { "http://127.0.0.1:7856", "http://127.0.0.1:7857" };
         private Scene home;
 
         [UnityTest, Timeout(300000)]
@@ -26,7 +26,7 @@ namespace AstralOath.Client.Tests
         {
             if (Environment.GetEnvironmentVariable("ASTRAL_EDITOR_TOWER_QA") != "1")
                 Assert.Ignore("Explicit isolated signed Editor and arena API verification.");
-            Assert.That(Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL"), Is.EqualTo(QaEndpoint),
+            Assert.That(QaEndpoints, Does.Contain(Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL")),
                 "This guest-writing fixture must run only against the private paired QA endpoint.");
             Assert.That(Environment.GetEnvironmentVariable("ASTRAL_EDITOR_CONTENT"), Is.Not.Null.And.Not.Empty);
             const string skipEntry = "ASTRAL_TEST_SKIP_ENTRY";
@@ -38,11 +38,10 @@ namespace AstralOath.Client.Tests
             try
             {
                 home = global::AstralOath.Editor.NameScenes.LoadSceneInPlayMode(HomePath, new LoadSceneParameters(LoadSceneMode.Additive));
+                yield return Wait(() => home.isLoaded, "The Editor Home scene did not finish loading.");
                 Assert.That(SceneManager.SetActiveScene(home), Is.True);
                 yield return Wait(() => Map("HomeWindow"), "Signed Home did not open.", 100);
                 yield return Click(Map("HomeWindow").Require<GameButton>("arena"), "Home Arena button never became ready.");
-                yield return Wait(() => Map("ArenaDirectory"), "Arena directory did not open.");
-                yield return Click(Map("ArenaDirectory").Require<GameButton>("tower"), "Arena tower tab never became ready.");
                 yield return Wait(() => Map("ArenaTower"), "The authoritative tower page did not open.");
                 var tower = Map("ArenaTower");
                 yield return Click(tower.Require<GameButton>("challenge"), "The new guest could not challenge the first stage.");

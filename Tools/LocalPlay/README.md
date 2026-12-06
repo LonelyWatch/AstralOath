@@ -162,3 +162,6 @@ MySQL Windows监护父与服务子分别核PID、启动时间、完整参数/路
 在 `release` 和 `backend` 发布完成后，执行 `Tools/LocalPlay/PackR52IsolatedTrial.ps1 -Action Prepare` 复制客户程序并校验母包内置公钥和资源源地址。`-Action Archive` 按签名清单校核每一项资源，生成 ZIP、SHA256 文件和 `archive.json`。默认读取 `.artifacts/arena-r52/final-build/Win64/player-v52-*`，`-BuildRoot` 接受具备同样目录结构的构建根。`R52IsolatedTrial.md` 是随包说明的源文件。
 
 当前 R52 归档共 163 项、2,477,335,591 字节，109 个签名资源逐项验 SHA256，ZIP 全部条目通过 CRC 校验。普通低权限桌面实际运行根目录的双击入口后，出现完整标题、登录按钮和 App 0.1.28。1440×1080 原图、五次采样及本次进程关闭回执在 `.artifacts/windows-r52/local/normal-8714efdad90d4baa892317f5253aa379/`。当时的 MySQL 在线；本轮真实启动了新 R52 后端和新资源服务，未实际停止既有 MySQL 演练离线恢复。
+## 本机联机版本配对
+
+开发试玩的启动器同时固定资源源、战斗 API 和服务端发布。客户端启动前验证签名 `ReplayIdentity`；新战斗要求 API 当前归档 ID 相等。服务端战斗配表须与实际 Windows 发行冻结源一致，启动成功或 `/health/ready` 成功只证明进程可访问。回放验收用同一隔离库先结算原发行对局，再启动新发行，保持原磁带、来源归档和结果。[R63 的版号与战斗配表错配](../../Docs/Delivery/EditorServerFix.md#版本配对复验)
