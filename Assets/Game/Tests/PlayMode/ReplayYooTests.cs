@@ -1,10 +1,13 @@
 using System;
 using System.Collections;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
 using AstralOath.Client.Core;
+using AstralOath.Shared.Updates;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -76,9 +79,76 @@ namespace AstralOath.Client.Tests
                 archive?.Dispose();
             }
         }
-        private static IEnumerator Wait(Task task)
+
+        [UnityTest]
+        public IEnumerator VerifiedHistoricalMotherCanLoadAndReleaseItsScene()
         {
-            double deadline=Time.realtimeSinceStartupAsDouble+45;
+            string source = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PACKAGE");
+            string store = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_HISTORY_STORE");
+            string key = Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PUBLIC_KEY");
+            if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(store) || string.IsNullOrEmpty(key))
+                Assert.Ignore("Requires a signed current Foundation package, a signed historical release store and the pinned public key.");
+            yield return Wait(OpenHistoricalScene(Path.GetFullPath(source), Path.GetFullPath(store), Path.GetFullPath(key)), 160);
+        }
+
+        private static async Task OpenHistoricalScene(string source, string store, string keyPath)
+        {
+            string cache = Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/HistoricalReplay", Guid.NewGuid().ToString("N")));
+            string pointerPath = Path.Combine(store, "active-release");
+            byte[] pointer = File.ReadAllBytes(pointerPath);
+            long version = long.Parse(File.ReadAllLines(pointerPath)[0], CultureInfo.InvariantCulture);
+            string archiveId = ReplayArchiveCheck.ReadHint(store, version);
+            string activeIdentity = Path.Combine(source, "../../", ReplayArchiveCheck.IdentityFile);
+            string activeId = JsonUtility.FromJson<ArchiveIdentity>(File.ReadAllText(activeIdentity)).archiveId;
+            Assert.That(archiveId, Is.Not.EqualTo(activeId));
+            var key = JsonUtility.FromJson<PublicKey>(File.ReadAllText(keyPath));
+            var publicKey = new RSAParameters
+            {
+                Modulus = Convert.FromBase64String(key.modulus),
+                Exponent = Convert.FromBase64String(key.exponent)
+            };
+
+            using var current = new YooAssetService();
+            using var scope = new BindingScope(default);
+            await current.InitializeAsync(scope.Token, source);
+            var before = await current.LoadAsync<TextAsset>("code/manifest", scope);
+            var currentManifest = HotUpdateManifest.Parse(before.bytes);
+            var baseline = new PlayerBaseline
+            {
+                baselineId = currentManifest.baselineId,
+                platform = currentManifest.platform,
+                architecture = currentManifest.architecture
+            };
+            using var archives = new ReplayArchives(current, new CurrentPresentation(activeId), store, baseline, publicKey, cache);
+            Assert.That(archives.CanOpen(archiveId), Is.True);
+            var lease = await archives.OpenAsync(archiveId, scope.Token);
+            try
+            {
+                Assert.That(lease.ArchiveId, Is.EqualTo(archiveId));
+                using var playback = new BindingScope(scope.Token);
+                var old = await lease.Assets.LoadAsync<TextAsset>("code/manifest", playback);
+                Assert.That(HotUpdateManifest.Parse(old.bytes).baselineId, Is.Not.EqualTo(baseline.baselineId));
+                var scene = await lease.Scenes.LoadAdditiveAsync("battle/online-scene", playback.Token);
+                try { Assert.That(scene.Scene.isLoaded, Is.True); }
+                finally { await scene.UnloadAsync(); }
+            }
+            finally
+            {
+                await lease.CloseAsync();
+                if (Directory.Exists(cache))
+                    Directory.Delete(cache);
+            }
+            var after = await current.LoadAsync<TextAsset>("code/manifest", scope);
+            Assert.That(after && after.text == before.text, Is.True);
+            Assert.That(File.ReadAllBytes(pointerPath), Is.EqualTo(pointer));
+        }
+
+        [Serializable] private sealed class ArchiveIdentity { public string archiveId; }
+        [Serializable] private sealed class PublicKey { public string modulus; public string exponent; }
+
+        private static IEnumerator Wait(Task task, double timeoutSeconds = 45)
+        {
+            double deadline=Time.realtimeSinceStartupAsDouble+timeoutSeconds;
             while(!task.IsCompleted&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
             Assert.That(task.IsCompleted,Is.True,"Native archive operation timed out.");task.GetAwaiter().GetResult();
         }

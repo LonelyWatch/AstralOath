@@ -94,3 +94,6 @@
 2026-12-06 整理回放验证时，`ContentStorage` 的叶段链接检查共用 `ContentPathGuard.RejectLink`，保留既有拒绝和缺失路径处理。`ReplayBoundsTests` 补被链接目录树、断链和提示边界，`ArchiveFetchTests` 补下载各自有段检查、锁等待取消、失败后重试和 RSA 所有权。定向 .NET 实际 83 项通过、零跳过，完整 Content console 退出 0。回放运行层仍由对应 AOT 母包提供，本轮只复验 .NET 内容与下载行为。命令和回执见 `.artifacts/UnstagedCleanup/RunServerChecks.ps1` 与 `ServerResults/ServerPure.trx`。
 
 ContentRelease/ReplayArchiveInfo携带原始存储边界，ReadHint不再接受任意文件路径。ReadVerified、Fetch与Copy复用ContentPathGuard，自有根与内部链接/逃逸仍拒，根外OS安装父目录不纳入拒绝范围；目录租约重试、取消、RSA/SHA与同源要求保持。有效RED2为16项5失败，修后新旧45/45、Content console和完整无DB2502项（2372通过/130条件跳过）通过。新母包尚待完成签名及Player验收。见[记录](../../Docs/Delivery/WindowsR61.md)。
+## 战斗回放跨母包读取
+
+历史档案用原签名、已记录的 archiveId、平台／架构和表现合同校验。相同回放表现合同允许来自较早母包，当前运行包的安装与启动仍要求匹配其母包。历史只读路径把档案清单绑定到 `ReplayArchive` 目录，复制资源时再次检查字节。详见 [战斗回放 ADR](../../Docs/Architecture/Adr/BattleReplay.md)。

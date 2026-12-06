@@ -107,7 +107,7 @@ namespace AstralOath.Client.Home
         }
 
         public HeroRosterPortrait(RawImage equipmentPortrait, HeroPortraitSources sources = null)
-            : this(equipmentPortrait, 768) { equipment = true; this.sources = sources; }
+            : this(equipmentPortrait, 768, matchSurfaceAspect: true) { equipment = true; this.sources = sources; }
 
         public HeroRosterPortrait(RawImage output, int renderSize, bool animated = true,
             int positionOffset = 0, float framing = 1.07f, float headFocus = 0f, HomeHeroArt.GrowthCircle growthCircle=null,

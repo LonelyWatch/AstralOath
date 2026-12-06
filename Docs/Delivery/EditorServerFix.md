@@ -8,6 +8,10 @@
 
 现行隔离 MySQL 回归通过 1/1，覆盖缺归档身份时返回 409 且旗帜不变，身份匹配时成功创建战斗。R63 本机入口也连接 7853，其签名归档与该 R62 服务的归档身份不同。本机 R63 的冷启动和重开验证覆盖资源下载安装与程序集激活。联机开战依赖配套服务和签名演出归档，Editor 内置资源模式需要独立的开发验证链路。[本机连接与身份证据](../../.artifacts/EditorTowerCheck/Trace.json) · [隔离回归](../../.artifacts/EditorTowerCheck/ServerResults/ServerDatabase.trx)
 
+### 版本配对复验
+
+R63 重新连接实际与其签名内容配对的隔离服务 `7856` 后，正常授权请求进入五角色塔战，模拟战结算生成记录。同时保留来源 R62 的塔战回放 `00000001`，在 R63 服务以原样读回六段磁带。错配反例返回 409，前后旗帜相同。两次测试使用隔离 MySQL 数据库。普通 Editor 由已启动的配对服务配置提供实际挂载的签名资源，默认未配对时仍可做本地界面开发；已有 `7853` 和其数据没有切换。[实际业务请求及旧磁带回执](../../.artifacts/BattleCompat/Runtime/Runf9ce14c5853646f0810dd73eac9efd81/BattleProof.json)
+
 ## 原因与改动
 
 `Assets/Game/Editor/EditorPlayStartup.cs`的LocalEndpoint原固定7852，PrepareForPlay还会覆盖用户显式地址。当前7852拒连；7853的live、ready、版本接口实际200，最低应用版本0.2.0与当前工程相符。GameHome保存的7728仅是环境地址缺省时的旧场景字段，普通Play由适配器覆盖，本轮不改场景或Player。

@@ -137,11 +137,16 @@ public sealed class ReplayBoundsTests
     public async Task FetchAllowsAnOsParentJunctionAndReusesItsVerifiedCache()
     {
         using var f = new Fixture(); using var tree = new JunctionTree(f.Root); using var feed = new TcpFeed(f);
+        f.Write(mother: Fixture.HistoricalMother);
         using var key = RSA.Create(); key.ImportParameters(f.PublicKey);
         using var fetch = new ReplayArchiveFetch(tree.Store, feed.Manifest, key, f.Baseline, true);
-        Assert.Equal(f.Id, (await fetch.GetAsync(f.Id, CancellationToken.None)).ArchiveId);
+        var downloaded = await fetch.GetAsync(f.Id, CancellationToken.None);
+        Assert.Equal(f.Id, downloaded.ArchiveId);
+        Assert.Equal(Fixture.HistoricalMother, downloaded.BaselineId);
         var hits = feed.Hits;
-        Assert.Equal(f.Id, (await fetch.GetAsync(f.Id, CancellationToken.None)).ArchiveId);
+        var cached = await fetch.GetAsync(f.Id, CancellationToken.None);
+        Assert.Equal(f.Id, cached.ArchiveId);
+        Assert.Equal(Fixture.HistoricalMother, cached.BaselineId);
         Assert.Equal(hits, feed.Hits);
         Assert.Equal("9\n7", File.ReadAllText(Path.Combine(f.Root, "active-release")));
     }

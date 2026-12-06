@@ -59,9 +59,9 @@ namespace AstralOath.Shared.Updates
                             var updater=new ContentUpdater(staged,http,key,protocol,schema);
                             string prefix="archives/"+archiveId+"/";
                             var installed=await updater.InstallAsync(new Uri(origin,prefix+"manifest.json"),new Uri(origin,prefix+"manifest.sig"),token,
-                                (candidate,ct)=>{ReplayArchiveCheck.ReadVerified(candidate,archiveId,baseline,ct);return Task.CompletedTask;}).ConfigureAwait(false);
+                                (candidate,ct)=>{ReplayArchiveCheck.ReadHistoricalVerified(candidate,archiveId,baseline,ct);return Task.CompletedTask;}).ConfigureAwait(false);
                             if(installed==null)throw new InvalidDataException("Replay archive did not install.");
-                            var verified=ReplayArchiveCheck.ReadVerified(installed,archiveId,baseline,token);
+                            var verified=ReplayArchiveCheck.ReadHistoricalVerified(installed,archiveId,baseline,token);
                             token.ThrowIfCancellationRequested();
                             if(Directory.Exists(target))
                             {
@@ -70,7 +70,7 @@ namespace AstralOath.Shared.Updates
                                 await RetryDirectoryAsync(()=>{RequirePath(target);RequirePath(isolated);Directory.Move(target,isolated);},token).ConfigureAwait(false);
                             }
                             await RetryDirectoryAsync(()=>{RequirePath(staged);RequirePath(target);Directory.Move(staged,target);},token).ConfigureAwait(false);
-                            return new ReplayArchiveInfo(verified.ArchiveId,verified.PackageVersion,
+                            return new ReplayArchiveInfo(verified.ArchiveId,verified.BaselineId,verified.PackageVersion,
                                 Path.Combine(target,"releases",installed.Version.ToString(CultureInfo.InvariantCulture),"files","yooasset",ReplayArchiveInfo.PackageName),verified.ManifestHash,store);
                         }
                         finally{await RemoveStagedAsync(staged,pending).ConfigureAwait(false);}
@@ -85,10 +85,9 @@ namespace AstralOath.Shared.Updates
             RequirePath(path);if(!Directory.Exists(path))return null;ContentRelease release;
             try{release=new ContentUpdater(path,http,key,protocol,schema).GetActiveRelease(token);}
             catch(IOException){return null;}
-            // A valid archive for another mother is incompatible, not a reason to redownload silently.
             if(release==null)return null;
-            var verified=ReplayArchiveCheck.ReadVerified(release,id,baseline,token);
-            return new ReplayArchiveInfo(verified.ArchiveId,verified.PackageVersion,verified.DirectoryPath,verified.ManifestHash,store);
+            var verified=ReplayArchiveCheck.ReadHistoricalVerified(release,id,baseline,token);
+            return new ReplayArchiveInfo(verified.ArchiveId,verified.BaselineId,verified.PackageVersion,verified.DirectoryPath,verified.ManifestHash,store);
         }
         private async Task<FileStream> LockAsync(string path,CancellationToken token)
         {

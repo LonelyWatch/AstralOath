@@ -2,6 +2,11 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +14,7 @@ using AstralOath.Client.Bootstrap;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
@@ -18,10 +24,12 @@ namespace AstralOath.Client.Tests
         private const string Endpoint = "ASTRAL_FOUNDATION_URL";
         private const string Skip = "ASTRAL_TEST_SKIP_ENTRY";
         private const string Account = "ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY";
+        private const string Content = "ASTRAL_EDITOR_CONTENT";
         private const string Home = "Assets/Game/Modules/Home/Scenes/GameHome.unity";
         private Type adapter;
-        private string oldEndpoint, oldSkip, oldAccount;
+        private string oldEndpoint, oldSkip, oldAccount, oldContent;
         private SceneAsset oldStartScene;
+        private static string DefaultProfile => Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/BattleCompat/EditorContent.json"));
 
         [SetUp]
         public void SaveEditorState()
@@ -29,11 +37,13 @@ namespace AstralOath.Client.Tests
             oldEndpoint = Environment.GetEnvironmentVariable(Endpoint);
             oldSkip = Environment.GetEnvironmentVariable(Skip);
             oldAccount = Environment.GetEnvironmentVariable(Account);
+            oldContent = Environment.GetEnvironmentVariable(Content);
             oldStartScene = EditorSceneManager.playModeStartScene;
             adapter = Type.GetType("AstralOath.Editor.EditorPlayStartup, AstralOath.Client.Editor");
             Assert.That(adapter, Is.Not.Null,
                 "Ordinary Editor Play needs an owned startup adapter; the scene still targets the retired 7728 endpoint.");
             Restore();
+            Environment.SetEnvironmentVariable(Content, null);
         }
 
         [TearDown]
@@ -43,6 +53,7 @@ namespace AstralOath.Client.Tests
             Environment.SetEnvironmentVariable(Endpoint, oldEndpoint);
             Environment.SetEnvironmentVariable(Skip, oldSkip);
             Environment.SetEnvironmentVariable(Account, oldAccount);
+            Environment.SetEnvironmentVariable(Content, oldContent);
             EditorSceneManager.playModeStartScene = oldStartScene;
         }
 
@@ -51,6 +62,7 @@ namespace AstralOath.Client.Tests
         [TestCase("  ")]
         public void OrdinaryPlayUsesTheHomeSceneAndCurrentGameServiceWithoutTestBypasses(string endpoint)
         {
+            if (File.Exists(DefaultProfile)) Assert.Ignore("The prepared signed profile has its own startup regression.");
             ArrangePreviousSettings();
             Environment.SetEnvironmentVariable(Endpoint, endpoint);
             Prepare(false);
@@ -77,6 +89,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void DefaultServerAddressIsReleasedAfterTheSerializedPlayLeaseEnds()
         {
+            if (File.Exists(DefaultProfile)) Assert.Ignore("The prepared signed profile has its own startup regression.");
             ArrangePreviousSettings();
             Environment.SetEnvironmentVariable(Endpoint, null);
             Prepare(false);
@@ -178,6 +191,80 @@ namespace AstralOath.Client.Tests
             Assert.That(Environment.GetEnvironmentVariable(Skip), Is.EqualTo("different-owner"));
             Assert.That(Environment.GetEnvironmentVariable(Account), Is.EqualTo("different-owner"));
             Assert.That(EditorSceneManager.playModeStartScene, Is.Null);
+        }
+
+        [Test]
+        public void OrdinaryPlayLeasesAReadyPairedProfileAndHonorsExplicitOverrides()
+        {
+            using var fixture = new DefaultPair();
+            Environment.SetEnvironmentVariable(Endpoint, null);
+            Prepare(false);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo(fixture.Endpoint));
+            Assert.That(Environment.GetEnvironmentVariable(Content), Is.EqualTo(DefaultProfile));
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.Null);
+            Assert.That(Environment.GetEnvironmentVariable(Content), Is.Null);
+
+            Environment.SetEnvironmentVariable(Endpoint, "https://game.example.test");
+            Prepare(false);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("https://game.example.test"));
+            Assert.That(Environment.GetEnvironmentVariable(Content), Is.Null);
+        }
+
+        [Test]
+        public void OrdinaryPlayIgnoresAProfileOnceItsOwnedFeedStopsListening()
+        {
+            using var fixture = new DefaultPair();
+            fixture.StopContentFeed();
+            Environment.SetEnvironmentVariable(Endpoint, null);
+            Prepare(false);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7853"));
+            Assert.That(Environment.GetEnvironmentVariable(Content), Is.Null);
+        }
+
+        private sealed class DefaultPair : IDisposable
+        {
+            private readonly TcpListener api = new TcpListener(IPAddress.Loopback, 0);
+            private readonly TcpListener feed = new TcpListener(IPAddress.Loopback, 0);
+            private readonly string settings;
+            internal string Endpoint { get; }
+
+            internal DefaultPair()
+            {
+                if (File.Exists(DefaultProfile)) Assert.Ignore("A live default profile already owns this path.");
+                api.Start();
+                feed.Start();
+                Endpoint = "http://127.0.0.1:" + ((IPEndPoint)api.LocalEndpoint).Port;
+                string origin = "http://127.0.0.1:" + ((IPEndPoint)feed.LocalEndpoint).Port;
+                using var process = Process.GetCurrentProcess();
+                string started = process.StartTime.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture);
+                settings = "{\"apiUrl\":\"" + Endpoint + "\",\"manifestUrl\":\"" + origin + "/manifest.json\"," +
+                    "\"signatureUrl\":\"" + origin + "/manifest.sig\",\"apiPid\":" + process.Id + ",\"feedPid\":" + process.Id +
+                    ",\"apiStartUtcTicks\":\"" + started + "\",\"feedStartUtcTicks\":\"" + started + "\"}";
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(DefaultProfile));
+                    using var target = new FileStream(DefaultProfile, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    using var writer = new StreamWriter(target);
+                    writer.Write(settings);
+                }
+                catch
+                {
+                    api.Stop();
+                    feed.Stop();
+                    throw;
+                }
+            }
+
+            internal void StopContentFeed() => feed.Stop();
+
+            public void Dispose()
+            {
+                api.Stop();
+                feed.Stop();
+                if (File.Exists(DefaultProfile) && File.ReadAllText(DefaultProfile) == settings)
+                    File.Delete(DefaultProfile);
+            }
         }
 
         private static void ArrangePreviousSettings()

@@ -91,11 +91,11 @@ namespace AstralOath.Client.Bootstrap
                 directory=await Task.Run(()=>Stage(info,deadline.Token),deadline.Token);
                 var packageRoot=Path.Combine(directory,ReplayArchiveInfo.PackageName);
                 assets=YooAssetService.CreateArchive(current);await assets.InitializeAsync(deadline.Token,packageRoot);
-                // Read the historical code manifest as data, never prepare/load its assemblies.
+                // Read the historical code manifest as data and bind it to the archive's signed source.
                 using(var verify=new BindingScope(deadline.Token))
                 {
                     var metadata=await assets.LoadAsync<TextAsset>(HotUpdateCodeLoader.ManifestAddress,verify);
-                    HotUpdateManifest.Parse(metadata.bytes).Validate(baseline.baselineId,baseline.platform,baseline.architecture);
+                    HotUpdateManifest.Parse(metadata.bytes).Validate(info.BaselineId,baseline.platform,baseline.architecture);
                 }
                 deadline.Token.ThrowIfCancellationRequested();
                 return active=new Lease(archiveId,assets,assets,directory,DeleteOwned,Release);

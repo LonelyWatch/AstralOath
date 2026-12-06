@@ -20,9 +20,13 @@
 
 采用公开构建API另外构建固定名 `ReplayArchive` 的资源包，在其构建期间暂用UniqueBundleName=true，finally恢复原收集器和设置；原Foundation包维持既有设置。只收battle地址、其完整依赖、原角色依赖分包、通用shader变体及code/manifest纯数据；不把历史业务DLL作为可执行入口。签名前校验独立包全部内部bundle名含replayarchive_前缀，连shader/share等特殊bundle也必须满足，不满足直接拒绝发行。主包和回放包各有对应冻结源索引；相同registry源再次出现必须字节一致。专用包增加发布体积，换取与当前包明确独立的Unity bundle身份。
 
-历史加载先通过ContentUpdater.GetRelease只读验签/路径/schema/全部SHA，不Activate、不改当前active pointer。ContentRelease同时封存本次已验签manifest指纹，identity/version读取及稍后的复制再次绑定该指纹，防止验签后合法清单替换或身份文件篡改。复制只取签名清单中ReplayArchive包条目，复制每段字节时重验大小/SHA；目标是独立受控GUID缓存，清理前再验证绝对路径和父目录。历史租约以独立asset/scene服务加载专用包，只读校验code/manifest和同母包平台/架构；绝不调用历史代码加载器或Assembly.Load。关闭须先卸回放场景/绑定，再CloseAsync；只DestroyAsync+RemovePackage此子包，不销毁当前Yoo全局owner。当前同archiveId走当前服务借用快路径。
+历史加载先通过ContentUpdater.GetRelease只读验签/路径/schema/全部SHA，不Activate、不改当前active pointer。ContentRelease同时封存本次已验签manifest指纹，identity/version读取及稍后的复制再次绑定该指纹，防止验签后合法清单替换或身份文件篡改。复制只取签名清单中ReplayArchive包条目，复制每段字节时重验大小/SHA；目标是独立受控GUID缓存，清理前再验证绝对路径和父目录。历史租约以独立asset/scene服务加载专用包。关闭须先卸回放场景/绑定，再CloseAsync；只DestroyAsync+RemovePackage此子包，不销毁当前Yoo全局owner。当前同archiveId走当前服务借用快路径。
 
-原生并存、场景卸载及当前资源继续可读仍由 `ReplayYooTests` 使用真实离线Foundation/ReplayArchive包验证；源代码和签名smoke不能代替该证据。其他母包、缺签名身份或未来不支持的表现合同明确拒绝。相同母包允许的表现合同也必须以两次不同构建的实际资源和事件画面验证，不承诺未经比较的逐像素一致。
+2026-12-06 按用户明确要求，本段更新历史资源的母包限制。新战斗仍用当前客户端和服务的同一签名演出身份。历史读档核对归档自身签名的来源母包、磁带的 archiveId、平台、架构及 `presentationContract`。当前运行母包变化时，仍可以读取相同表现合同的旧资产。归档内的 `code/manifest` 作为元数据与归档来源核对，不参与业务程序集激活。丢失签名身份、未发布 `ReplayArchive`、平台或架构不匹配及未知合同仍拒绝。旧磁带沿用已经录制的事件和等待时间，不按新版本规则重算。
+
+`ReplayYooTests` 在 Unity 加载真实 R63 Foundation 和较早 R62 的战斗场景，核对场景关闭后当前资产仍可读、旧资源临时目录释放、活动指针未改。本机原始分发 R59 的签名清单未包含回放包，其中没有可验证的旧战斗表现可以恢复。更早未记录事件磁带的对局同样没有可播放记录。[实际 R62 档案核验](../../../.artifacts/HistoricalReplay/Green.log) · [Unity 图形回归证据](../../../.artifacts/HeroPortraitFix/Green.xml)
+
+后续发行须保留已可播放对局的原始磁带、签名清单与资源。增加磁带格式或表现合同时，须保留旧格式读取路径，并用发布前真实结算的历史对局在新客户端回放到原结局。发布验证覆盖旧归档可取、播放界面可用及结束退出后新战斗仍可开始。
 
 本机缺档时，ReplayArchiveFetch只接受启动已pin源的authority，从不接受记录中的URL，固定请求同源 `/archives/<32hex>/manifest.json` 和 `.sig`。正式环境只HTTPS，开发只显式回环HTTP，禁用全部重定向。每个ID在独立archive store安装，进程锁防同机竞争；候选签名、全部SHA、ID、母包及表现合同验证通过后才原子提交到缓存，不切主active pointer、不执行旧DLL。失败/取消的独立stage清理，后续用户请求可重试；已验证缓存不再联网。本地静态feed只读不可变签名发行目录，路由和工具身份保护另由LocalPlay执行。真实HTTP/RSA的11项安全/重试测试通过；真实不同发行资源从本机feed下载、原生播放和普通窗口截图仍须整体验收。
 

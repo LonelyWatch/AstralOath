@@ -64,7 +64,9 @@ namespace AstralOath.Client.Bootstrap
         {
             try
             {
+#if !UNITY_EDITOR
                 if (ReleaseVersion.HasValue) journal.Confirm(ReleaseVersion.Value);
+#endif
             }
             finally { ReleaseStartupLease(); }
         }
@@ -84,6 +86,11 @@ namespace AstralOath.Client.Bootstrap
 #if UNITY_EDITOR
             if (remote)
                 throw new InvalidOperationException("远端 C# 热更必须使用 IL2CPP Player 验证；编辑器直接使用已编译的 C#，请清空演示场景更新地址。");
+#if UNITY_EDITOR_WIN
+            string editorProfile = Environment.GetEnvironmentVariable("ASTRAL_EDITOR_CONTENT");
+            if (!string.IsNullOrEmpty(editorProfile))
+                return await OpenEditorReleaseAsync(editorProfile, lifetime);
+#endif
             return await LoadAsync(null, null, null, lifetime);
 #else
             var asset = Resources.Load<TextAsset>(PlayerBaseline.ResourceName);
@@ -135,6 +142,104 @@ namespace AstralOath.Client.Bootstrap
             finally { lease?.Dispose(); }
 #endif
         }
+
+#if UNITY_EDITOR_WIN
+        [Serializable]
+        private sealed class EditorContentProfile
+        {
+            public string apiUrl, manifestUrl, signatureUrl;
+            public string storePath, baselinePath, publicKeyPath, replayCachePath;
+            public long contentVersion;
+        }
+
+        private static async Task<StartupContent> OpenEditorReleaseAsync(string profilePath, CancellationToken lifetime)
+        {
+            lifetime.ThrowIfCancellationRequested();
+            var profile = ReadEditorSettings<EditorContentProfile>(profilePath);
+            var api = EditorLoopback(profile.apiUrl);
+            if (api.AbsolutePath != "/" || api != EditorLoopback(Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL")))
+                throw new InvalidDataException("The Editor game endpoint differs from the signed content profile.");
+            var manifest = EditorLoopback(profile.manifestUrl);
+            var signature = EditorLoopback(profile.signatureUrl);
+            if (manifest.GetLeftPart(UriPartial.Authority) != signature.GetLeftPart(UriPartial.Authority))
+                throw new InvalidDataException("Editor manifest and signature must use the same content origin.");
+
+            var baseline = ReadEditorSettings<PlayerBaseline>(profile.baselinePath);
+            if (baseline.formatVersion != 1 || baseline.platform != "StandaloneWindows64" || baseline.architecture != "x64" ||
+                profile.contentVersion < Math.Max(1, baseline.contentVersion))
+                throw new InvalidDataException("Editor content requires a compatible Windows x64 baseline and release version.");
+            ReplayArchiveCheck.RequireId(baseline.baselineId);
+
+            var key = ReadEditorSettings<ContentSource>(profile.publicKeyPath);
+            using var rsa = RSA.Create();
+            rsa.ImportParameters(new RSAParameters
+            {
+                Modulus = Convert.FromBase64String(key.modulus), Exponent = Convert.FromBase64String(key.exponent)
+            });
+            string store = EditorLocalPath(profile.storePath);
+            string replayCache = EditorLocalPath(profile.replayCachePath);
+            string installed = ContentPathGuard.Check(store, Path.Combine(store, "releases",
+                profile.contentVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+            deadline.CancelAfter(TimeSpan.FromMinutes(20));
+            using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
+                { Timeout = TimeSpan.FromSeconds(20) };
+            var updater = new ContentUpdater(store, http, rsa, (int)FoundationProtocol.Version, SchemaVersion);
+
+            ReplayArchiveInfo VerifyPresentation(ContentRelease release, CancellationToken token)
+            {
+                if (release.Version != profile.contentVersion)
+                    throw new InvalidDataException("The signed Editor content version differs from its configured release.");
+                return ReplayArchiveCheck.ReadVerified(release, ReplayArchiveCheck.ReadHint(release), baseline, token);
+            }
+
+            var current = Directory.Exists(installed)
+                ? await Task.Run(() => updater.GetRelease(profile.contentVersion, deadline.Token), deadline.Token)
+                : await updater.InstallAsync(manifest, signature, deadline.Token,
+                    (release, token) => Task.Run(() => VerifyPresentation(release, token), token));
+            var identity = await Task.Run(() => VerifyPresentation(current, deadline.Token), deadline.Token);
+            var content = await LoadAsync(current, baseline, null, deadline.Token);
+            try
+            {
+                if (content.PackageVersion != identity.PackageVersion || content.Presentation.ArchiveId != identity.ArchiveId)
+                    throw new InvalidDataException("The mounted Editor Foundation package differs from its signed presentation.");
+                content.ReplayArchives = new ReplayArchives(content.Assets, content.Presentation, store, baseline,
+                    rsa.ExportParameters(false), replayCache, (int)FoundationProtocol.Version, SchemaVersion, manifest);
+                return content;
+            }
+            catch
+            {
+                content.Dispose();
+                throw;
+            }
+        }
+
+        private static Uri EditorLoopback(string value)
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || !uri.IsLoopback ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+                uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+                throw new InvalidDataException("Editor signed content requires explicit loopback URLs.");
+            return uri;
+        }
+
+        private static T ReadEditorSettings<T>(string path) where T : class
+        {
+            using var stream = File.OpenRead(EditorLocalPath(path));
+            if (stream.Length > 16 * 1024)
+                throw new InvalidDataException("Editor signed content settings exceed the size limit.");
+            using var reader = new StreamReader(stream);
+            return JsonUtility.FromJson<T>(reader.ReadToEnd()) ?? throw new InvalidDataException("Missing Editor signed content settings.");
+        }
+
+        private static string EditorLocalPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path.Length < 3 || path[1] != ':' || !char.IsLetter(path[0]) ||
+                (path[2] != Path.DirectorySeparatorChar && path[2] != Path.AltDirectorySeparatorChar))
+                throw new InvalidDataException("Editor signed content settings require absolute local paths.");
+            return ContentPathGuard.Check(path, path);
+        }
+#endif
 
 #if !UNITY_EDITOR
         private static async Task<StartupContent> OpenVersionedAsync(PlayerBaseline baseline, string storePath,

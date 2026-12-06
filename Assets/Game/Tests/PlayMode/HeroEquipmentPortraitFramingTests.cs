@@ -130,14 +130,16 @@ namespace AstralOath.Client.Tests
                 var page = map.Require<RectTransform>("rosterDetail");
                 var output = map.Require<RawImage>("detailPortrait");
                 using var portrait = new HeroRosterPortrait(output);
-                foreach (var width in new[] { 1280, 1478 })
+                foreach (var width in new[] { 960, 1280, 1478, 1720 })
                 {
                     var panel = (RectTransform)root.transform;
                     panel.anchorMin = panel.anchorMax = Vector2.one * .5f;
                     panel.sizeDelta = new Vector2(width, 720);
                     yield return null;
                     Canvas.ForceUpdateCanvases();
-                    foreach (var id in new[] { "c1001", "c1062" })
+                    Assert.That(output.rectTransform.rect.width, Is.EqualTo(page.rect.width).Within(.5f),
+                        "The portrait surface must reach the page edges instead of cropping at a fixed square.");
+                    foreach (var id in new[] { "c1001", "c1016", "c1062" })
                     {
                         Assert.That(portrait.Show(catalog.heroes.Single(hero => hero.id == id)), Is.True);
                         var camera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == output.texture);
@@ -146,7 +148,7 @@ namespace AstralOath.Client.Tests
                         {
                             Vector2 uv = camera.WorldToViewportPoint(model.TransformPoint(point));
                             var surface = output.rectTransform;
-                            return page.InverseTransformPoint(surface.TransformPoint(Rect.NormalizedToPoint(surface.rect, uv)));
+                            return page.InverseTransformPoint(surface.TransformPoint(surface.rect.min + Vector2.Scale(surface.rect.size, uv)));
                         }
                         float pixels = 720f / page.rect.height;
                         var origin = Project(Vector3.zero);
@@ -154,6 +156,14 @@ namespace AstralOath.Client.Tests
                         Assert.That((Project(Vector3.right) - origin).x * pixels, Is.EqualTo(80f).Within(1f), id);
                         Assert.That((origin.x - page.rect.center.x) * pixels, Is.EqualTo(20f).Within(1f), id);
                         Assert.That((origin.y - page.rect.yMin) * pixels, Is.EqualTo(0f).Within(1f), id);
+                        if (id == "c1016" && width >= 1280)
+                        {
+                            var mesh = model.GetComponent<MeshFilter>().sharedMesh;
+                            var left = camera.WorldToViewportPoint(model.TransformPoint(mesh.bounds.min));
+                            var right = camera.WorldToViewportPoint(model.TransformPoint(mesh.bounds.max));
+                            Assert.That(left.x, Is.GreaterThan(0f), "Yufine reaches the left portrait edge.");
+                            Assert.That(right.x, Is.LessThan(1f), "Yufine's axe reaches the right portrait edge.");
+                        }
                     }
                 }
             }

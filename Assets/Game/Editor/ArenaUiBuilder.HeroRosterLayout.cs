@@ -61,10 +61,7 @@ namespace AstralOath.Editor
             detailIllustration.preserveAspect = true;
 
             var portraitFrame = Area(detail, "Portrait frame", 0, 0, 1, 1);
-            var portraitRoot = Area(portraitFrame, "Native hero portrait", .5f, 0, 0, 1);
-            var aspect = portraitRoot.gameObject.AddComponent<AspectRatioFitter>();
-            aspect.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
-            aspect.aspectRatio = 1;
+            var portraitRoot = Area(portraitFrame, "Native hero portrait", 0, 0, 1, 1);
             var detailPortrait = portraitRoot.gameObject.AddComponent<RawImage>();
             detailPortrait.raycastTarget = false;
             detailPortrait.enabled = false;

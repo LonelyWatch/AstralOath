@@ -1,5 +1,7 @@
 # Bootstrap
 
+2026-12-06，普通 Windows Editor Play 可挂载本地开发服务配对的签名 Foundation。`ASTRAL_EDITOR_CONTENT` 显式指定配对文件，普通 Play 也可在 `.artifacts/BattleCompat/EditorContent.json` 发现由本机启动器发布且两个服务仍在运行的配对。已设置 `ASTRAL_FOUNDATION_URL` 时保留调用者选择；自动配对随 Play 停止归还。已配对的 Editor 和 Player 一样验证签名来源、母包与实际 Yoo 版本，再报告表现归档 ID。Editor 执行本地编译程序集。历史租约用原档案签名记录的母包校验归档元数据，只挂载独立的 ReplayArchive。[开战排查](../../../Docs/Delivery/EditorServerFix.md) · [回放安全边界](../../../Docs/Architecture/Adr/BattleReplay.md)
+
 2026-12-06 同步十五张启动界面贴图的现行平台导入设置，保留原 GUID、源图及切片。
 
 12 月 6 日按用户截图提高标题提示背光的峰值，采用已核对 CN 登录原始节点 `Layer/touch_zl/bg_0` 的 165/255，前一版为 127/255。原图片、字缘、构图和文字与底光的联合脉冲保持原设定。该资源位于 AOT 启动层。

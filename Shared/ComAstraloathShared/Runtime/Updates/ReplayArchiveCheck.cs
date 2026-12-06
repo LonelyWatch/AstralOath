@@ -14,12 +14,21 @@ namespace AstralOath.Shared.Updates
     public sealed class ReplayArchiveInfo
     {
         public string ArchiveId { get; }
+        public string BaselineId { get; }
         public string PackageVersion { get; }
         public string DirectoryPath { get; }
         public const string PackageName="ReplayArchive";
         internal string ManifestHash {get;}
         internal string StorageRoot {get;}
-        internal ReplayArchiveInfo(string id,string version,string directory,string manifestHash,string storageRoot){ArchiveId=id;PackageVersion=version;DirectoryPath=directory;ManifestHash=manifestHash;StorageRoot=storageRoot;}
+        internal ReplayArchiveInfo(string id, string baselineId, string version, string directory, string manifestHash, string storageRoot)
+        {
+            ArchiveId = id;
+            BaselineId = baselineId;
+            PackageVersion = version;
+            DirectoryPath = directory;
+            ManifestHash = manifestHash;
+            StorageRoot = storageRoot;
+        }
     }
 
     public static class ReplayArchiveCheck
@@ -43,9 +52,19 @@ namespace AstralOath.Shared.Updates
         {
             RequireId(archiveId);if(updater==null||baseline==null)throw new ArgumentNullException();
             var release=updater.GetRelease(releaseVersion,token); // Revalidates RSA, paths, schema and every payload SHA; no pointer switch.
-            return ReadVerified(release,archiveId,baseline,token);
+            return ReadHistoricalVerified(release, archiveId, baseline, token);
         }
-        public static ReplayArchiveInfo ReadVerified(ContentRelease release,string archiveId,PlayerBaseline baseline,CancellationToken token)
+
+        // Startup uses the current package identity, which must match the actual player baseline.
+        public static ReplayArchiveInfo ReadVerified(ContentRelease release, string archiveId, PlayerBaseline baseline, CancellationToken token) =>
+            ReadVerified(release, archiveId, baseline, token, requireCurrentMother: true);
+
+        // Historical assets retain their signed source identity and use only the supported presentation contract.
+        internal static ReplayArchiveInfo ReadHistoricalVerified(ContentRelease release, string archiveId, PlayerBaseline baseline, CancellationToken token) =>
+            ReadVerified(release, archiveId, baseline, token, requireCurrentMother: false);
+
+        private static ReplayArchiveInfo ReadVerified(ContentRelease release, string archiveId, PlayerBaseline baseline, CancellationToken token,
+            bool requireCurrentMother)
         {
             RequireId(archiveId);if(release==null||baseline==null)throw new ArgumentNullException();
             string manifestPath=Path.Combine(release.DirectoryPath,"../manifest.json");
@@ -53,13 +72,21 @@ namespace AstralOath.Shared.Updates
             if(string.IsNullOrEmpty(release.ManifestHash)||Digest(manifestBytes)!=release.ManifestHash)throw new InvalidDataException("Verified replay manifest changed.");
             ContentManifest manifest;using(var stream=new MemoryStream(manifestBytes))manifest=(ContentManifest)new DataContractJsonSerializer(typeof(ContentManifest)).ReadObject(stream);
             var identity=ParseIdentity(VerifiedFile(release,manifest,IdentityFile,4096));
-            if(identity.archiveId!=archiveId||identity.baselineId!=baseline.baselineId||identity.platform!=baseline.platform||
-                identity.architecture!=baseline.architecture||identity.presentationContract!=PresentationContract||identity.presentationPackage!=ReplayArchiveInfo.PackageName||!Version.IsMatch(identity.packageVersion??"")||identity.packageVersion!="foundation-"+release.Version.ToString(CultureInfo.InvariantCulture))
-                throw new InvalidDataException("Replay presentation is not compatible with the current mother package.");
+            bool supportedPlatform = (identity.platform == "StandaloneWindows64" && identity.architecture == "x64") ||
+                (identity.platform == "Android" && identity.architecture == "ARM64");
+            if (identity.archiveId != archiveId || !BuildId.IsMatch(identity.baselineId ?? "") || !supportedPlatform ||
+                identity.platform != baseline.platform || identity.architecture != baseline.architecture ||
+                identity.presentationContract != PresentationContract || identity.presentationPackage != ReplayArchiveInfo.PackageName ||
+                !Version.IsMatch(identity.packageVersion ?? "") ||
+                identity.packageVersion != "foundation-" + release.Version.ToString(CultureInfo.InvariantCulture))
+                throw new InvalidDataException("Replay presentation identity or contract is incompatible.");
+            if (requireCurrentMother && identity.baselineId != baseline.baselineId)
+                throw new InvalidDataException("Current replay presentation does not match the player baseline.");
             string root=Path.Combine(release.DirectoryPath,"yooasset",ReplayArchiveInfo.PackageName);
             string version=Encoding.UTF8.GetString(VerifiedFile(release,manifest,"yooasset/"+ReplayArchiveInfo.PackageName+"/"+ReplayArchiveInfo.PackageName+".version",128)).Trim();
             if(version!=identity.packageVersion)throw new InvalidDataException("Replay package version differs from its signed identity.");
-            token.ThrowIfCancellationRequested();return new ReplayArchiveInfo(archiveId,version,root,release.ManifestHash,release.StorageRoot);
+            token.ThrowIfCancellationRequested();
+            return new ReplayArchiveInfo(archiveId, identity.baselineId, version, root, release.ManifestHash, release.StorageRoot);
         }
         public static void RequireId(string id)
         {if(!BuildId.IsMatch(id??""))throw new InvalidDataException("Invalid replay archive identity.");}
