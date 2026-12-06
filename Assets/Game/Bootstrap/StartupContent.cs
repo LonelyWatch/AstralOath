@@ -93,6 +93,7 @@ namespace AstralOath.Client.Bootstrap
 #endif
             return await LoadAsync(null, null, null, lifetime);
 #else
+            var unityContext = SynchronizationContext.Current;
             var asset = Resources.Load<TextAsset>(PlayerBaseline.ResourceName);
             if (!asset) throw new InvalidDataException("Missing player baseline. Build using Tools/强更包.");
             var baseline = JsonUtility.FromJson<PlayerBaseline>(asset.text);
@@ -127,7 +128,8 @@ namespace AstralOath.Client.Bootstrap
                             cache="D:/AstralOathData/ReplayCache";
 #endif
                         content.ReplayArchives=new ReplayArchives(content.Assets,content.Presentation,storePath,baseline,
-                            replayKey.ExportParameters(false),cache,(int)FoundationProtocol.Version,SchemaVersion,replaySource.Item1);
+                            replayKey.ExportParameters(false),cache,(int)FoundationProtocol.Version,SchemaVersion,replaySource.Item1,
+                            directory=>AvailableBytes(directory,unityContext));
                     }
                     content.startupLease = lease;
                     lease = null;
@@ -204,7 +206,8 @@ namespace AstralOath.Client.Bootstrap
                 if (content.PackageVersion != identity.PackageVersion || content.Presentation.ArchiveId != identity.ArchiveId)
                     throw new InvalidDataException("The mounted Editor Foundation package differs from its signed presentation.");
                 content.ReplayArchives = new ReplayArchives(content.Assets, content.Presentation, store, baseline,
-                    rsa.ExportParameters(false), replayCache, (int)FoundationProtocol.Version, SchemaVersion, manifest);
+                    rsa.ExportParameters(false), replayCache, (int)FoundationProtocol.Version, SchemaVersion, manifest,
+                    directory => AvailableBytes(directory, null));
                 return content;
             }
             catch
@@ -391,12 +394,17 @@ namespace AstralOath.Client.Bootstrap
                 throw new IOException("Unable to read content disk space. Windows error " + Marshal.GetLastWin32Error());
             return checked((long)available);
 #elif UNITY_ANDROID && !UNITY_EDITOR
-            // The updater invokes this callback from a worker. Create/use the JNI object on Unity's main thread.
+            long ReadStat()
+            {
+                using var stat = new AndroidJavaObject("android.os.StatFs", directory);
+                return stat.Call<long>("getAvailableBytes");
+            }
+            // Create/use the JNI object on Unity's main thread, even when the updater is on a worker.
+            if (SynchronizationContext.Current == unityContext) return ReadStat();
             long available = 0;
             OnUnityThread(unityContext, () =>
             {
-                using var stat = new AndroidJavaObject("android.os.StatFs", directory);
-                available = stat.Call<long>("getAvailableBytes");
+                available = ReadStat();
                 return Task.CompletedTask;
             }).GetAwaiter().GetResult();
             return available;

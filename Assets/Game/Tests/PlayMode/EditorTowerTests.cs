@@ -18,7 +18,10 @@ namespace AstralOath.Client.Tests
     public sealed class EditorTowerTests
     {
         private const string HomePath = "Assets/Game/Modules/Home/Scenes/GameHome.unity";
-        private static readonly string[] QaEndpoints = { "http://127.0.0.1:7856", "http://127.0.0.1:7857" };
+        private static readonly string[] QaEndpoints =
+        {
+            "http://127.0.0.1:7856", "http://127.0.0.1:7857", "http://127.0.0.1:7858", "http://127.0.0.1:7863"
+        };
         private Scene home;
 
         [UnityTest, Timeout(300000)]

@@ -16,6 +16,7 @@ await fixture.BadSignatureAndTraversal();
 await fixture.BadHashAndShortBody();
 await fixture.ResumeAndFallback();
 await fixture.NoSpaceAndCancellation();
+await fixture.HistoricalArchiveUsesItsOwnSpaceProbe();
 await fixture.CompatibilityAndRollback();
 await fixture.UnsignedFileRejected();
 await fixture.CandidateRejectedBeforeActivation();
@@ -34,6 +35,7 @@ sealed partial class Fixture : IAsyncDisposable
 {
     private const string FilePath = "yooasset/demo.bundle";
     private static readonly byte[] Body = Enumerable.Range(0, 64).Select(value => (byte)value).ToArray();
+    private const string HistoricalArchiveId = "9bf5c8f32403449bb8f275f28e49195b";
     private readonly string store = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
     private readonly RSA key = RSA.Create(2048);
     private readonly HttpClient http = new();
@@ -41,6 +43,8 @@ sealed partial class Fixture : IAsyncDisposable
     private byte[] manifest, signature, body = Body;
     private bool interrupt, ignoreRange, badRange, oversized;
     private int rangeRequests, contentRequests;
+    private int historicalPayloadRequests;
+    private Dictionary<string, byte[]> historicalFiles;
     private CancellationTokenSource cancelOnContent;
 
     public static async Task<Fixture> StartAsync()
@@ -54,8 +58,84 @@ sealed partial class Fixture : IAsyncDisposable
         fixture.server.MapGet("/manifest.sig", async context => await context.Response.Body.WriteAsync(fixture.signature));
         fixture.server.MapGet("/" + FilePath, fixture.SendContent);
         fixture.server.MapGet("/replacement.bytes", fixture.SendContent);
+        fixture.server.MapGet("/archives/" + HistoricalArchiveId + "/{**member}", fixture.SendHistorical);
         await fixture.server.StartAsync();
         return fixture;
+    }
+
+    public async Task HistoricalArchiveUsesItsOwnSpaceProbe()
+    {
+        const int version = 62;
+        string storePath = Path.Combine(store, "historical");
+        var current = new PlayerBaseline
+        {
+            baselineId = "54df42a58bdc453f84decb53ab8a9360",
+            platform = "StandaloneWindows64",
+            architecture = "x64"
+        };
+        var payload = new Dictionary<string, byte[]>
+        {
+            ["ReplayIdentity.json"] = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                archiveId = HistoricalArchiveId, baselineId = "a7c5a0ecc8ea45abb63d62d37cf9815e",
+                current.platform, current.architecture, presentationContract = 1,
+                packageVersion = "foundation-62", presentationPackage = "ReplayArchive"
+            }),
+            ["yooasset/ReplayArchive/ReplayArchive.version"] = System.Text.Encoding.UTF8.GetBytes("foundation-62"),
+            ["yooasset/ReplayArchive/demo.bundle"] = Body
+        };
+        var index = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            version, protocolVersion = 1, schemaVersion = 3,
+            files = payload.Select(file => new
+            {
+                path = file.Key, size = file.Value.Length,
+                sha256 = Convert.ToHexString(SHA256.HashData(file.Value)).ToLowerInvariant()
+            })
+        });
+        historicalFiles = payload;
+        payload.Add("manifest.json", index);
+        payload.Add("manifest.sig", key.SignData(index, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1));
+
+        int probes = 0;
+        long freeBytes = 0;
+        long Probe(string path)
+        {
+            string pending = Path.Combine(storePath, "Pending");
+            Require(Path.GetDirectoryName(path) == pending && Directory.Exists(path),
+                "space callback addresses the owned replay staging volume");
+            probes++;
+            return freeBytes;
+        }
+        var origin = new Uri(server.Urls.Single() + "/manifest.json");
+        using var fetch = new ReplayArchiveFetch(storePath, origin, key, current, true, availableBytes: Probe);
+        await Expect<IOException>(() => fetch.GetAsync(HistoricalArchiveId, default));
+        Require(probes == 1 && historicalPayloadRequests == 0 &&
+            !Directory.Exists(Path.Combine(storePath, HistoricalArchiveId)),
+            "insufficient historical space fails before payload transfer or promotion");
+        freeBytes = 64 * 1024 * 1024;
+        var release = await fetch.GetAsync(HistoricalArchiveId, default);
+        Require(release.ArchiveId == HistoricalArchiveId && probes == 2 && historicalPayloadRequests == 3,
+            "same historical request can retry with available disk space");
+        freeBytes = 0;
+        var cached = await fetch.GetAsync(HistoricalArchiveId, default);
+        Require(cached.ArchiveId == HistoricalArchiveId && probes == 2 && historicalPayloadRequests == 3,
+            "verified historical cache reuse needs no write or free-space probe");
+        Console.WriteLine("Historical replay used the actual staging-volume probe, rejected low disk before transfer, and reused verified cache");
+    }
+
+    private async Task SendHistorical(HttpContext context)
+    {
+        string member = (string)context.Request.RouteValues["member"];
+        if (!historicalFiles.TryGetValue(member, out var bytes))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        if (member != "manifest.json" && member != "manifest.sig")
+            Interlocked.Increment(ref historicalPayloadRequests);
+        context.Response.ContentLength = bytes.Length;
+        await context.Response.Body.WriteAsync(bytes);
     }
 
     public async Task StartupLeaseSerializesCodeBoots()

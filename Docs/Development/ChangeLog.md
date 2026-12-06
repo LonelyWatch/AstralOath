@@ -1,5 +1,13 @@
 # 变更与交接日志
 
+## 2026-12-06 修复 Windows 旧回放首次下载
+
+资源 65 的原生回放在归档未缓存时触发 IL2CPP 不支持的磁盘查询。历史下载现在复用启动层的平台磁盘空间接口，检查实际暂存的卷。真实签名下载回归先失败后通过，覆盖低空间阻止传输、可重试和缓存复用。该路径位于 AOT，本项随新 Windows 母包发布。[冷下载复现](../../.artifacts/R65h/ReplayCheck.json) · [归档回归](../../.artifacts/HistoricalReplay/NativeDiskSpace/ArchiveRegression.trx)
+
+## 2026-12-06 交付 Windows 资源 65
+
+按 `3a257d6c` 重建签名资源并校验现有 R64 母包兼容性。已校验配套 Host 战斗配表、Windows ZIP 的 CRC 与成员 SHA-256，以及活跃资源源上保留的 R62 签名清单。入口使用独立本机试玩库。[R65 构建签名](../../.artifacts/windows-r65/Delivery.json) · [配套 Host](../../.artifacts/PackageR65/HostReceipt.json)
+
 ## 2026-12-06 兼容资源 62 的实际战斗回放
 
 旧签名资源继续使用它随包提供的状态回合数和连击数字贴图。录像显示独立的播放计时，历史场景可在缺少联机决策倒计时字体时加载。历史包中重复打入的同源技能素材按内容核对后复用。联机继续检查决策倒计时资源和角色包引用。资源 64 发现的旧回放失败已纳入回归。[兼容约定](../Architecture/Adr/BattleReplay.md) · [编辑器与 Windows 配对](../Delivery/EditorServerFix.md)

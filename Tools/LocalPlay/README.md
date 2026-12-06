@@ -165,3 +165,5 @@ MySQL Windows监护父与服务子分别核PID、启动时间、完整参数/路
 ## 本机联机版本配对
 
 开发试玩的启动器同时固定资源源、战斗 API 和服务端发布。客户端启动前验证签名 `ReplayIdentity`；新战斗要求 API 当前归档 ID 相等。服务端战斗配表须与实际 Windows 发行冻结源一致，启动成功或 `/health/ready` 成功只证明进程可访问。回放验收用同一隔离库先结算原发行对局，再启动新发行，保持原磁带、来源归档和结果。[R63 的版号与战斗配表错配](../../Docs/Delivery/EditorServerFix.md#版本配对复验)
+
+本机资源 65 用 `.artifacts/windows-r65/StartR65.cmd` 启动 Windows 客户端。附加 `-NoClient` 只准备配套服务和签名 Editor 配置，随后可以在 Unity 点 Play。两个入口使用 7858 游戏 API、5397 内容源及同一隔离试玩库。安装资源后退出并重新打开，下一进程激活新程序集。[本机服务回执](../../.artifacts/PackageR65/LocalServices/RuntimeReceipt.json)

@@ -1,5 +1,11 @@
 # 当前项目状态
 
+## 2026-12-06 Windows 资源 65 开发包
+
+资源 65 沿用 App 0.2.0 的 R64 Windows 母包 `54df42a58bdc453f84decb53ab8a9360`。签名归档 `e59c32f3951047208f9a5fdd4216eb39` 和配套 Host 均来自 `3a257d6c`，客户端 ZIP 和 1,010 个签名文件已核对。本机使用 `.artifacts/windows-r65/StartR65.cmd` 启动，配套服务使用 7858 游戏 API、5397 只读资源源及独立测试库。Unity Play 可以先通过同一个启动器的 `-NoClient` 参数准备配套服务和 Editor 配置。旧 7853 服务及原账号数据仍在原环境。[交付身份](../.artifacts/windows-r65/Delivery.json) · [同源 Host](../.artifacts/PackageR65/HostReceipt.json)
+
+Unity 已从记录页打开真实 R62 塔战并播放至原结局，核对全部事件帧、结局游标和归档退出卸载。Windows 从 R64 升级至 R65 并重开后实际进入八人模拟战，服务端接受操作。R65 的 Windows 冷缓存回放仍会遇到 IL2CPP 磁盘查询限制，修复随下一 Windows 母包构建。[Unity 历史战斗](Delivery/EditorServerFix.md#真实历史战斗复验) · [Windows 升级](../.artifacts/PackageR65/NativeSmoke.json) · [Windows 开战](../.artifacts/PackageR65/NativeRun85eefcbe9cf04cba977159d385593c6e/Arena.json) · [Windows 冷回放失败](../.artifacts/R65h/ReplayCheck.json)
+
 ## 2026-12-06 开战配对和历史档案兼容
 
 本机 Windows 开发包更新为资源 **64**。App 0.2.0 新母包 `54df42a58bdc453f84decb53ab8a9360` 与签名内容 `249c8a1429474fee9af7e45aadd5b650`、配套 Host 均从 `05828306` 构建。Windows 冷启动和暖重开均 exit 0，实际激活资源 64。使用 `.artifacts/windows-r64/StartR64.cmd` 会启动匹配的 5397 资源源和 7857 游戏 API。它使用本机独立 QA 库；现有 7853 服务与实际游戏数据留在原环境。[启动回执](../.artifacts/PackageR64/NativeSmoke.json) · [ZIP 和签名产品身份](../.artifacts/windows-r64/Delivery.json)

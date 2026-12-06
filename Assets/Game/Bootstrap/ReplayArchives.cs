@@ -33,7 +33,8 @@ namespace AstralOath.Client.Bootstrap
         public Task Cleanup {get;private set;}=Task.CompletedTask;
 
         public ReplayArchives(YooAssetService current,CurrentPresentation presentation,string storePath,
-            PlayerBaseline baseline,RSAParameters publicKey,string cacheRoot,int protocolVersion=1,int schemaVersion=3,Uri trustedManifestSource=null)
+            PlayerBaseline baseline,RSAParameters publicKey,string cacheRoot,int protocolVersion=1,int schemaVersion=3,
+            Uri trustedManifestSource=null,Func<string,long> availableBytes=null)
         {
             this.current=current??throw new ArgumentNullException(nameof(current));
             this.presentation=presentation??throw new ArgumentNullException(nameof(presentation));
@@ -42,7 +43,8 @@ namespace AstralOath.Client.Bootstrap
             store=Path.GetFullPath(storePath);cache=Path.GetFullPath(cacheRoot);protocol=protocolVersion;schema=schemaVersion;
             rsa=RSA.Create();rsa.ImportParameters(new RSAParameters{Modulus=publicKey.Modulus,Exponent=publicKey.Exponent});
             updater=new ContentUpdater(store,http,rsa,protocol,schema);
-            if(trustedManifestSource!=null)remote=new ReplayArchiveFetch(Path.Combine(cache,"Archives"),trustedManifestSource,rsa,this.baseline,Debug.isDebugBuild,protocol,schema);
+            if(trustedManifestSource!=null)remote=new ReplayArchiveFetch(Path.Combine(cache,"Archives"),trustedManifestSource,
+                rsa,this.baseline,Debug.isDebugBuild,protocol,schema,availableBytes);
             string releases=Path.Combine(store,"releases");
             if(!Directory.Exists(releases))return;
             RejectLink(releases);

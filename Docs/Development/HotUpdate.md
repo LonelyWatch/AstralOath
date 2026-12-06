@@ -1,8 +1,14 @@
 # 热更与强更构建
 
+## 2026-12-06 历史回放初次下载的磁盘检查
+
+资源 65 的 Windows 实机可开战，已验签的历史内容可由回放业务读取。冷缓存下载在检查暂存目录可用空间时触发 IL2CPP `DriveInfo.GetDriveFormat` 不支持。启动层已有 Windows `GetDiskFreeSpaceExW` 和 Android 主线程 `StatFs`。新增注入将同一平台实现用于实际的归档暂存目录，保持签名校验、剩余空间保留和缓存重用。因为启动程序集和 Shared 内容安装代码属于稳定 AOT，Windows 需要新的母包。构建验证与原生冷回放分开记录。[Windows 冷缓存错误](../../.artifacts/R65h/ReplayCheck.json) · [签名下载红绿结果](../../.artifacts/HistoricalReplay/NativeDiskSpace/Green.log)
+
 ## 2026-12-06 战斗回放资源兼容
 
 资源 64 已采用读取早期同平台表现合同的 Windows 母包 `54df42a58bdc453f84decb53ab8a9360`。旧数字贴图和重复技能源副本的修复位于热更业务程序集，下一版构建沿用这一母包。验收覆盖旧磁带引用的独立签名资源、旧归档实际结局和升级后新战斗，维修用的签名源与游戏 API 同时核对归档身份与战斗配表。[本机版本配对](../Delivery/EditorServerFix.md#版本配对复验)
+
+`3a257d6c` 的 Windows `HotWindows` 构建针对该母包完成。资源 65 的归档、签名和载荷校验通过。交付 ZIP 中 33 个客户端文件的 SHA-256 与 R64 母包清单一致，ZIP 总计 35 项。从 R63 进入此配对环境应使用 R65 包内客户端；已装 R64 母包可以升级资源。签名发布保留 R62 存档源。[Unity 构建日志](../../.artifacts/PackageR65/HotWindows.log) · [签名校验](../../.artifacts/PackageR65/SignedReceipt.json) · [客户端 ZIP](../../.artifacts/windows-r65/Delivery.json)
 
 ## 2026-12-06 Windows 资源 63
 

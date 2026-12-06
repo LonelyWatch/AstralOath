@@ -18,13 +18,14 @@ namespace AstralOath.Shared.Updates
         private readonly RSA key;
         private readonly PlayerBaseline baseline;
         private readonly HttpClient http;
+        private readonly Func<string, long> availableBytes;
         private readonly int protocol,schema;
         private readonly CancellationTokenSource lifetime=new CancellationTokenSource();
         private readonly SemaphoreSlim serial=new SemaphoreSlim(1,1);
         private bool disposed;
 
         public ReplayArchiveFetch(string archiveStore,Uri trustedManifestSource,RSA trustedKey,PlayerBaseline baseline,
-            bool allowDevelopmentLoopback=false,int protocolVersion=1,int schemaVersion=3)
+            bool allowDevelopmentLoopback=false,int protocolVersion=1,int schemaVersion=3,Func<string, long> availableBytes=null)
         {
             if(trustedManifestSource==null||!trustedManifestSource.IsAbsoluteUri||!string.IsNullOrEmpty(trustedManifestSource.UserInfo)||
                 !(trustedManifestSource.Scheme==Uri.UriSchemeHttps||allowDevelopmentLoopback&&trustedManifestSource.Scheme==Uri.UriSchemeHttp&&trustedManifestSource.IsLoopback))
@@ -32,6 +33,7 @@ namespace AstralOath.Shared.Updates
             key=trustedKey??throw new ArgumentNullException(nameof(trustedKey));
             if(key.KeySize<2048||baseline==null)throw new ArgumentException("Replay trust context is incomplete.");
             this.baseline=new PlayerBaseline{baselineId=baseline.baselineId,platform=baseline.platform,architecture=baseline.architecture};
+            this.availableBytes=availableBytes;
             protocol=protocolVersion;schema=schemaVersion;store=Path.GetFullPath(archiveStore);
             origin=new Uri(trustedManifestSource.GetLeftPart(UriPartial.Authority)+"/");
             http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=!origin.IsLoopback}){Timeout=TimeSpan.FromSeconds(20)};
@@ -56,7 +58,8 @@ namespace AstralOath.Shared.Updates
                         try
                         {
                             Directory.CreateDirectory(staged);
-                            var updater=new ContentUpdater(staged,http,key,protocol,schema);
+                            var updater=new ContentUpdater(staged,http,key,protocol,schema,
+                                availableBytes==null?null:()=>availableBytes(staged));
                             string prefix="archives/"+archiveId+"/";
                             var installed=await updater.InstallAsync(new Uri(origin,prefix+"manifest.json"),new Uri(origin,prefix+"manifest.sig"),token,
                                 (candidate,ct)=>{ReplayArchiveCheck.ReadHistoricalVerified(candidate,archiveId,baseline,ct);return Task.CompletedTask;}).ConfigureAwait(false);
