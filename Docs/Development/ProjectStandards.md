@@ -8,7 +8,7 @@
 
 - 客户端 `Assets/Game`；服务端 `Server/Host` / `Server/Tests` / `Server/Ops`；纯C#共享 `Shared/ComAstraloathShared/Runtime`。数据库、网络、Unity不得进入共享战斗逻辑。
 - Bootstrap 负责启动与组装，Core 负责契约/基础能力，Common 负责可复用组件；业务在 Modules/<Module>，Common 不反向依赖 Modules。
-- 模块默认 `Scripts/Configs/Editor/Tests/Res/{Atlas,Prefab,Textures,Sounds,Animations,Materials}`，需要时添加 Effects 等目录。用 Tools/NewModule.ps1 创建，禁止覆盖已有模块；模块 README 必须描述职责、依赖、公开接口、配置/资源地址、生命周期和验收。
+- 模块默认 `Scripts/Configs/Editor/Tests/Res/{Atlas,Prefab,Textures,Sounds,Animations,Materials}`，需要时添加 Effects 等目录。用 Tools/NewModule.ps1 创建，禁止覆盖已有模块；模块 README 描述职责、依赖、公开接口、配置/资源地址、生命周期及运行、检查入口。根 README 帮助首次接手者了解项目、准备环境并运行；逐批验收记录、测试数字、提交哈希、会话安排与临时调查写入 ChangeLog、ProjectStatus 或 Delivery，通过链接导航，不持续追加到 README。
 - 运行时、Editor、Tests 的 asmdef 按职责隔离；测试源码必须有测试程序集，不能直接落进业务编译。新增UI模块需引用 TMP/UGUI，不能依赖可传递引用的假设。
 - 新热更业务 asmdef 设 autoReferenced=false，并登记适用更新清单；Foundation 与 CharacterLab 使用不同清单/入口。AOT 不静态引用热更实现。
 - 工具链、Unity和依赖版本锁定；只在明确升级任务中修改锁文件、来源和补丁记录，并复验。禁止编辑Unity生成csproj或直接改第三方代码来绕过错误。

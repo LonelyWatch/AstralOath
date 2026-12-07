@@ -1,68 +1,43 @@
-# 新会话接手入口
+# 项目文档
 
-- [购买、公共数量条与观战验收](Delivery/CommerceSpectate.md)：原片/历史候选/最新Editor媒体、具体源码451路径与入口行号、实际看片范围及残差。精确纯树十三门实过；独立MySQL首次Mail503未定位，B复跑2002/2002零跳过仅未再现；StrictDraft8与新31图已更新。现金支付未接，声音/Player/部署/HTML浏览器交互未验。
+## 首次运行
 
+- [根 README](../README.md)：获取资源、初始化工具、启动服务端和运行 Unity。
+- [服务端开发与运维](Development/Server.md)：数据库、监听、HTTPS、备份与 Windows 服务。
+- [角色实验室](Development/CharacterLab.md)：离线角色预览与专用构建。
+- [本机资料与缓存](Development/LocalStorage.md)：项目缓存位置和已有迁移说明。
 
-[英雄养成、背包和竞技场的原片、R56 修前、R57 候选与 R58 对比报告](Delivery/N20261130HGroAArB3F6.html)
+## 架构与开发规范
 
-[R57–R58 素材、共享预制、签名包和逐状态复核](Delivery/R57Visual.md)
+- [客户端](Architecture/Client.md)、[服务端](Architecture/Server.md)、[配置与内容](Architecture/Content.md)。
+- [架构决策](Architecture/Adr)：HybridCLR、UI、战斗、回放和生命周期等选型。
+- [项目约定](../AGENTS.md)、[通用规范](Development/ProjectStandards.md)。
+- [UI View/Binder](Development/UiBinder.md)：预制命名、绑定与界面业务分层。
+- [开发工具与 MCP](Development/AiWorkflow.md)、[任务记录模板](Development/TaskTemplate.md)。
 
-[竞技场重做的原版、R49 修前及新版实拍对照](Delivery/ArenaVisualRework.md)
+## 功能模块
 
-[竞技场百关、商店和五星频道播报的配置、对照与实测](Delivery/ArenaTowerShop.md)
+- [服务端接口](../Server/README.md)：账号、背包、养成、召唤、竞技场、邮件与公共频道。
+- [主页](../Assets/Game/Modules/Home/README.md)、[竞技场](../Assets/Game/Modules/Arena/README.md)、[战斗场景](../Assets/Game/Modules/BattleScene/README.md)。
+- [配置源与生成](../Config/README.md)、[英雄开放与缺失列表](../Config/HeroRelease/README.md)。
+- [英雄养成初值](../Tools/HeroGrowth/README.md)、[战斗属性与等级](Development/BattleGrowth.md)、[战斗力](Development/CombatPower.md)。
+- [装备系统](Plans/EquipmentSystem.md)、[装备强化](Development/EquipmentEnhancement.md)、[装备界面参考](Development/EquipmentUiReference.md)。
+- [邮件](../Server/Host/Mail/README.md)、[资料与公共频道](../Server/Host/Social/README.md)、[普通竞技场](../Server/Host/ArenaTower/README.md)。
+- [角色资源导入](Development/CharacterAssetImport.md)、[角色表现模块](../Assets/Game/Modules/CharacterPresentation/README.md)、[实验室模块](../Assets/Game/Modules/CharacterLab/README.md)。
+- [战斗配表](Development/BattleCharacterData.md)、[演出编辑器](Development/BattSkiTimeliEdi41F1.md)、[回放契约](Architecture/Adr/BattleReplay.md)。
 
-这是现行文档入口。先理解当前实现和证据，再开始任务；不要从旧聊天或历史计划推断已完成状态。
+## 检查、构建与运维
 
-## 每次会话开始
+- [热更与强更](Development/HotUpdate.md)：母包、签名内容、平台构建和发布步骤。
+- [服务端开发与运维](Development/Server.md)：独立测试库、部署、备份和恢复。
+- [依赖锁](../Tools/dependencies.lock.json)与 [Unity 包清单](../Packages/manifest.json)：工具和包版本的编辑入口。
+- [操作留痕](Development/OperationAudit.md)：审计范围和数据约束。
 
-1. 读取根 [AGENTS.md](../AGENTS.md)、[当前状态](ProjectStatus.md)、[通用规范](Development/ProjectStandards.md)。
-2. 运行 `git status --short`、`git branch --show-current`、`git worktree list`、`git log -5 --oneline`。默认在已检出 main 的主工作区工作；不要在旧 detached worktree 修改并声称已同步。
-3. 根据任务读取模块 README、下列专题和相关源代码；先说明可观察的验收行为。
-4. 检查当前任务有无已有改动、在跑的测试/Editor 和资源占用，保留用户改动。记录本次文件所有权。
-5. 任务中同步维护文档，交付前完成[文档同步检查](Development/AiWorkflow.md)。未完成时按[交接模板](Development/TaskTemplate.md)写出阻塞和下一步，不依赖聊天记忆。
+## 现状与历史
 
-本机主工程目前在 `D:\UnityProjects\AstralOath`；`C:\Users\Admin\.codex\worktrees\astraloath-foundation\AstralOath` 为历史工作区。路径是本机事实，不是跨机器固定约束；以 Git worktree 列表为准。
+- [当前状态](ProjectStatus.md)：当前源码、分发版本、未完成项与已知限制。
+- [变更日志](Development/ChangeLog.md)：模块变更与相关文档索引。
+- [交付记录](Delivery)：特定版本的原片对照、执行结果和产物证据。
+- [计划](Plans)：设计及实施计划；完成情况以对应状态和交付记录为准。
 
-## 按任务阅读
-
-- 初次启动和目录：[根 README](../README.md)、[客户端架构](Architecture/Client.md)、[服务端 README](../Server/README.md)。
-- 新系统/模块：[通用规范](Development/ProjectStandards.md)、目标模块 README、[AI 开发流程](Development/AiWorkflow.md)。
-- UI：[UIBaseView / Binder / 控件](Development/UiBinder.md)、[控件决策](Architecture/Adr/N009UiControls.md)。
-- 账号和英雄背包：[录像、数据模型与验收](Plans/HeroInventory.md)、[服务端接口与迁移](../Server/README.md)。
-- 更新英雄或调整开放分界：[国际服推出顺序、缺失名单及更新方式](../Config/HeroRelease/README.md)。
-- 游戏内邮件：[玩家收件、开发 GM 自发、服务端名单与整区投递的设计](Plans/GameMail.md)。
-- 普通装备：[背包、单槽配戴和管理页的原版画面与时间点](Development/EquipmentUiReference.md)、[原作六部位、强化与套装规则及项目实施方案](Plans/EquipmentSystem.md)、[11 月 25 日普通强化、角标与验收方案](Plans/EquipmentEnhancement.md)。
-- 当前本机试玩为 R59 / Windows 0.1.28，原 R52 入口已升级且玩家进度保留。新包、四版本视觉对照、实测及剩余差异见 [R59 记录](Delivery/R59UiReview.md)，入口 `.artifacts/windows-r52/独立试玩.cmd`。11 月 28 日 R48 的召唤构图和当时免回归范围见[历史记录](Delivery/SummonRevealLayout.md)。
-- R41打不开：[旧R36占端口、启动助手安全切换与实际恢复验证](Delivery/R41StartupFix.md)。只更新本机助手，原游戏本体和签名内容不变。
-- 邮件UI复核：[提示自动消失、角标、固定物品卡与共享确认框](Delivery/MailUiFollowup.md)。43功能/包证据保留，用户复核文字视觉不通过，44候选已修灰度/字重而尚待Native/分发；不要把历史图录当新增系统完成。
-- 后续装备修订：[角标/按钮、累计次数、CP横板、固定卡与英雄总增加](Delivery/EquipmentFollowup.md)。本轮源码/Editor通过与签名包/原生/分发状态分别记录。
-- 角色战斗力：[历史公式、官方变更、原包系数与复算边界](Development/CombatPower.md)。CP 与装备分数、实际战斗强弱分别讨论。
-- 主页与竞技场：[启动、房间与聊天](Development/ArenaLobby.md)、[Arena](../Assets/Game/Modules/Arena/README.md)。
-- R44 阶段历史（非当前版本）：主页卡与公共频道：[原录像、最小素材和还原边界](Development/HoProfiChReferen9C52.md)、[11/28资料/频道/召唤交付记录](Delivery/HomeProfileChat.md)。44已签名打包，切服迁移待明确批准，现用43保留；Native与视觉缺口未完成。原版/修前/Editor候选、文件位置与未执行项分列，未录到的小卡子页按用户要求不做。
-- R46最终视觉修订：[提示/主页右灰/收藏/透明聊天与共享奖励粒子](Delivery/HomeSocialVisualFix.md)。原版、44修前、45候选与46原生状态分列；最终客户端d312f43b和复用后端R44分别固定来源，保留45发现的游客并发缺陷及46先红后绿，不重标旧截图。
-- 操作留痕：[规则和接口](Development/OperationAudit.md)、[窗口与交互 ADR](Architecture/Adr/N016WiFeedOperaACB74.md)。
-- 配表：[Config README](../Config/README.md)、[配置与内容更新](Architecture/Content.md)。
-- 热更/强更：[构建操作](Development/HotUpdate.md)、[更新能力核对](Delivery/FoundationReaudit.md)、[HybridCLR 决策](Architecture/Adr/N007Hybridclr.md)。
-- 服务端/数据库：[开发运维](Development/Server.md)、[服务端架构](Architecture/Server.md)。
-- 角色资源：[角色实验室](Development/CharacterLab.md)、[通用导入规则](Development/CharacterAssetImport.md)、[CharacterPresentation](../Assets/Game/Modules/CharacterPresentation/README.md)、[CharacterLab](../Assets/Game/Modules/CharacterLab/README.md)。
-- 技能演出编辑器：[操作、时钟与覆盖发布](Development/BattSkiTimeliEdi41F1.md)、[前十名技能演出基线](Delivery/SkiPresentatiFiTAD33.md)。
-- 八英雄战斗场景：[换人、通用 Prefab 与跟随回归](Delivery/EightHeroBattle.md)。
-- 十名角色：[操作与验收](Delivery/TenHeroRoster.md)、[源图和资源审计](Delivery/TenHeroSourceAudit.md)。
-- S1/S3当前修复：[镜头事件窗口、目标身体和信息条](Delivery/CamerVisibiliFixAC9C.md)、[原作参考范围](Delivery/CamVisibilRefereB668.md)。
-- 头顶状态与护盾：[排序、资源、事件和画面验证](Delivery/BattleStatusShield.md)、[原版六层护盾和底板校正](Delivery/BattShieRefineme685D.md)。
-- 血条与死亡：[跟随/分格/损血/消散及验收](Delivery/HealDeaPresentatA93E.md)、[近期原作画面证据](Delivery/HealthReferenceAudit.md)。
-- 战斗表现修复：[信息条、速度线与待机衔接](Delivery/BattPresentatiFiB2B9.md)、[BGHATCH 纹理编码审计](Delivery/HatchAlphaAudit.md)。
-- 战斗性能：[测量与操作](Delivery/BattlePerformance.md)、[缓存和诊断边界](Architecture/Adr/N013BattPerforma45BE.md)。
-- 本机磁盘与缓存：[D盘资料与启动规则](Development/LocalStorage.md)。
-- 战斗演出通用规则：[源数据、镜头与飘字](Development/BattSouPresentatABF0.md)、[逐角色的帧与镜头验收](Development/BattSouPresentatABF0.md#逐角色的帧与镜头验收)、[第 61–70 名角色交付](Delivery/Roster6170.md)、[第 51–60 名角色实测](Delivery/Roster5160.md)、[第 41–50 名角色实测](Delivery/Roster4150.md)、[第 31–40 名角色实测](Delivery/Roster3140.md)、[时钟与缓存决策](Architecture/Adr/N012BatPresentaCD244.md)、[安洁莉卡录像复核](Delivery/AngeliTimiRefere50B2.md)、[时序与试玩验收](Delivery/BattleTiming.md)。
-- 战斗：[场景模块](../Assets/Game/Modules/BattleScene/README.md)、[原作研究和截图](Development/EpSevBattReferen4159.md)、[角色配表](Development/BattleCharacterData.md)、[等级面板与战斗单位](Development/BattleGrowth.md)、[战斗第三步与双人验证](Development/BattleExecution.md)、[场景验收](Delivery/BattleScene.md)。
-- 最近发生了什么：[变更与交接日志](Development/ChangeLog.md)、[当前状态](ProjectStatus.md)。
-- 版本固定来源：`Tools/dependencies.lock.json`、`Packages/manifest.json`/`packages-lock.json`、各 .NET `packages.lock.json`。
-
-## 文档权威与维护
-
-用户最新指令优先。根 AGENTS 规定工作约束；通用规范和相关 ADR 规定现行约定；模块 README 说明实际职责和接入方式。当前状态给出事实快照及未完成项。源码/配置与文档矛盾时核对证据并在同一任务修正，不能只选方便的一份。
-
-`Docs/Plans` 是实施历史/待办，不是现行能力证明；`Docs/Delivery` 是特定时间和版本的证据，历史通过不能自动外推到新母包。旧计划中的 xLua、Lua Binder、开发分支规则均已被后来的 HybridCLR、C# Binder、main 规则替代。
-
-只记录必要信息，不复制私钥、密码、访问令牌或生产连接串。`.artifacts` 证据不进 Git；文档必须保留运行命令、结果摘要、代码基线、路径和限制，缺少原始日志时明确写历史记录而非重验。
+模块 README 说明职责和使用入口；开发规范与 ADR 记录现行约定。历史验收只证明其记录的版本和范围，不替代当前版本验证。
