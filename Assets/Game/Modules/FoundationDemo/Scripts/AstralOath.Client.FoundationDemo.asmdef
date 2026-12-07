@@ -6,6 +6,7 @@
     "AstralOath.Client.PlayerProfile",
     "AstralOath.Client.Mail",
     "AstralOath.Client.Core",
+    "AstralOath.Client.Skeletons",
     "AstralOath.Client.Common",
     "UnityEngine.UI",
     "Unity.TextMeshPro",

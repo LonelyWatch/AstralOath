@@ -1,4 +1,5 @@
 using AstralOath.Client.Common;
+using AstralOath.Client.FoundationDemo;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,29 +18,37 @@ namespace AstralOath.Client.Tests
             Assert.That(prefab, Is.Not.Null, "The existing FeatureNotice is a banner; Rank up needs its own full-screen view.");
             var map = prefab.GetComponent<BindingMap>();
             var root = (RectTransform)prefab.transform;
-            var background = map.Require<Image>("background");
-            Assert.That(background.color.a, Is.EqualTo(1));
+            var background = map.Require<RawImage>("background");
+            Assert.That(background.raycastTarget, Is.False);
             AssertStretch(root);
             AssertStretch(background.rectTransform);
             AssertStretch((RectTransform)map.Require<GameButton>("continue").transform);
-            var gradient = map.Require<Image>("gradient");
-            AssertStretch(gradient.rectTransform);
-            Assert.That(gradient.sprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
-                "Assets/Game/Common/Res/Textures/FeatureNotice/RenewPopupBg2.png")));
-            Assert.That(gradient.raycastTarget, Is.False);
-            var emblem = map.Require<Image>("emblem");
-            Assert.That(emblem.sprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
-                "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/UpgradeStar.png")));
-            Assert.That(emblem.preserveAspect, Is.True);
-            Assert.That(emblem.raycastTarget, Is.False);
-            var rank = map.Require<GameText>("rank");
-            Assert.That(rank.rectTransform.anchorMin, Is.EqualTo(new Vector2(.5f, .5f)));
-            Assert.That(rank.rectTransform.anchorMax, Is.EqualTo(rank.rectTransform.anchorMin));
-            Assert.That(rank.rectTransform.anchoredPosition, Is.EqualTo(emblem.rectTransform.anchoredPosition));
+            var arrow = map.Require<Image>("arrow");
+            Assert.That(arrow.sprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/Management/CmIconEtcarrow.png")));
+            Assert.That(arrow.raycastTarget, Is.False);
+            Assert.That(arrow.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-4.5f, 45)));
             var energy = map.Require<GameText>("energy").rectTransform;
             Assert.That(energy.anchorMin, Is.EqualTo(new Vector2(.5f, 0)));
             Assert.That(energy.anchorMax, Is.EqualTo(energy.anchorMin));
             Assert.That(energy.anchoredPosition.y, Is.GreaterThan(map.Require<GameText>("continueLabel").rectTransform.anchoredPosition.y));
+        }
+
+        [Test]
+        public void UsesTheOriginalRankSkeletonDigitsAndParticleAssets()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<RankUpArt>("Assets/Game/Modules/FoundationDemo/Res/RankUp/RankUpArt.asset");
+            Assert.That(art, Is.Not.Null);
+            Assert.That(art.backdrop.width, Is.EqualTo(128));
+            Assert.That(art.emblemPage.height, Is.EqualTo(1332));
+            Assert.That(art.emblemAtlas.text, Does.Contain("new_rankup.sct"));
+            Assert.That(art.emblemRig.text, Does.Contain("\"intro\"").And.Contain("\"loop\"").And.Contain("\"multiply\""));
+            Assert.That(art.digitAtlas.text, Does.Contain("new_rankup_number.sct"));
+            Assert.That(art.digitPage.width, Is.EqualTo(274));
+            Assert.That(art.particles.text, Does.Contain("particle/pati_01.sct"));
+            Assert.That(art.particlePage, Is.Not.Null);
+            Assert.That(art.backdropShader, Is.Not.Null);
+            Assert.That(art.cue.samples, Is.EqualTo(105666));
         }
 
         private static void AssertStretch(RectTransform rect)

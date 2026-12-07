@@ -4,7 +4,13 @@
 
 Windows 开发包回放探针从实际记录列表进入，等待该次回放的开场任务完成，直接报告加载失败。恢复播放后的计时采样在首段可见计时恢复后进行，最终核对完整权威快照、原磁带和钱包数据。验收用独立游戏服务和只读 HTTP 中继。[本机配对和回放验证](../../../../Tools/LocalPlay/README.md#本机联机版本配对)
 
-普通竞技场塔返回后，以当前战斗 ID 读取服务端结算收据，同时刷新已登录账号 Rank 和行动力余额。确认升 Rank 时打开独立全屏 `RankUp`，显示新等级和实际到账的点数。点击继续后，只有本次自然上限增加时才显示原上限横幅。旧服务未提供收据时，已确认的等级变化仍可显示，恢复量留空。读取有 5 秒超时。参考为 12 月 5 日录屏的 09:05（Rank 2，75 点）、10:00（Rank 5，81 点）和 10:05（上限 150 → 161）。全屏采用本项目文字、布局和配色。 [录像帧与记账依据](../../../../Config/PlayerRank/README.md#运行配置)
+普通竞技场塔返回后，以当前战斗 ID 读取服务端结算收据，同时刷新已登录账号 Rank 和行动力余额。确认升 Rank 时打开全屏 `RankUp`，显示新等级和实际到账的点数。点击继续后，只有本次自然上限增加时才显示上限横幅。旧服务未提供收据时，已确认的等级变化仍可显示，恢复量留空。读取有 5 秒超时。[录像帧与记账依据](../../../../Config/PlayerRank/README.md#运行配置)
+
+全屏按 `wnd/rankup.csb` 的 1280×720 源布局播放 `new_rankup` 白菱形与蓝叶的 `intro` 和 `loop`、`new_rankup_number` 的实际等级数字以及 `new_rankup_eff.cfx` 的两组原粒子。文字使用与 `font/daum.ttf` 字节相同的既有字体，箭头和顶部黑渐变复用同字节的项目素材。RankUp 按实际显示像素渲染明暗合成，先绘制 `dim_4`，再保留骨骼的普通、加色、正片叠底顺序。Foundation 直接引用现有 Skeletons 运行时，Home 继续持有原粒子组件，Foundation 负责本次窗口的动画时钟和关闭释放。打开时播放从 `ui1.bank` 解码的 `event:/ui/rankup`，原录屏 599.561 秒确定出现同一音效。[原始资源清单](Res/RankUp/SourceManifest.json) · [音轨比对数据](../../../../.artifacts/RankPopupRef/Native/AudioMatch.json)
+
+画面对照为 12 月 5 日原录屏 09:01.5–09:05.75 的 Rank 2 / 75，以及 09:59.5–10:01.75 的 Rank 5 / 81。10:05 为后续上限 150 → 161 页面。游戏内倍速及原客户端版本未确认。[Rank 2 连续帧](../../../../.artifacts/RankPopupRef/Native/FirstSequence.jpg) · [Rank 5 连续帧](../../../../.artifacts/RankPopupRef/Native/SecondSequence.jpg)
+
+Unity PlayMode 验证了两例实际到账文案、徽章位于画面上半部和关闭释放。原片与实机归一化后的数字高度均为 44 像素，当前实机渐变比录像稍暗偏蓝，粒子所在帧也有差异。原音效已做波形对应核验，尚未做主观听感验收。[原片与实机画面对照](../../../../.artifacts/RankPopupRef/Native/Comparison.jpg) · [联合 PlayMode 49 项结果](../../../../.artifacts/OriginalRestore/PlayAll.xml)
 
 ## 2026-12-05 顶栏购买与登录通知的组合入口
 

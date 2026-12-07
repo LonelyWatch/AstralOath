@@ -385,7 +385,15 @@ PMA/scale 初始化明确为：Skeleton 原 descriptor、ActionFeedback 原 true
 
 2026-12-03 ReplayBar14锚点改用原控件上的ReplayControlsLayout，原pause/speed/exit及其Gold共享来源保持；保存限定8原Rect四向量、3原实例上6根/标签的布局轴及一个原GO通用组件，无新GO/层级。原/宽/窄四比例与播放/暂停/禁用显示状态实际2/2，180记录/360矩形最大角点差0.000370像素。仅节点验证，未重新声明回放战斗、声音或像素验收。
 
-2026-12-07 回放底栏沿用现有 ReplayBar、ReplayIcon、ReplayArrow、播放与暂停 Sprite，各行为复用 Common 金色按钮预制。原版内置教学图显示按钮居中、进度在按钮上方。新版底栏用底边拉伸背景、标准中心锚点及右侧退出按钮。向左恢复上一条操作前的记录快照。向右结束当前演出并到达下条操作的起点，播放中跳过这一次决策等待，暂停中保持暂停。已停稳时向右到下一条操作的结束快照。跳转清理在播技能、镜头、字幕、血条反馈、音频与阵亡尾效。血量、状态、准备度和结果来自已保存快照，旧磁带和签名归档照原版本读取。生成入口 `ArenaUiBuilder.GenerateReplayBar`。[教学原图](../../../../.artifacts/battle-record-review/Reference/help_inforta_10_1_image.png)
+2026-12-07 回放底栏按原版 2022-12-22 公告成品图、内置教学图和 `wnd/inbattle_replay.csb`、`wnd/replay_bar.csb` 恢复。底边使用原透明渐变和分段条，橙色回合号显示当前和总回合，单箭头、暂停和双箭头沿用原图及原位置。五处透明点击区复用 Common 按钮，等待倍速和退出由右上暂停键打开既有战斗暂停菜单。倍速只作用于记录的等待时间，关闭菜单会恢复打开前的播放或暂停状态。[官方成品图](https://d2x8kymwjom7h7.cloudfront.net/live/application_no/96001/default/COMMUNITY/17b70f50f4b844d98e4665419b5c9688/d04108e33855495ab5a1052c9e752503.png) [教学原图](../../../../.artifacts/battle-record-review/Reference/help_inforta_10_1_image.png)
+
+单箭头按本项目需求在技能内也可即时操作，底栏提示使用当前行为。左键恢复上一操作的记录快照，右键可结束当前演出、跳过一次决策等待，暂停中保留暂停。稳定状态下向右到下一操作的结束快照。跳转清理技能、镜头、字幕、血条反馈、音频与阵亡尾效。血量、状态、准备度和结果由记录快照恢复，旧磁带与签名历史归档沿现有入口读取。生成入口 `ArenaUiBuilder.GenerateReplayBar`。九张回放原图进入同一个 `Replay.spriteatlasv2`，导入器依据各 Sprite 的现有 GUID 同步图集成员。`Tools/BattleScene/ImportReplayArt.py --check` 核对原图字节、来源清单和图集成员。图形验证由 `RecordUiTests` 及加载已签名历史归档的 `ReplayYooTests.MountedHistoricalBattleStepsInFlightAndRewindsAfterFinalSnapshot` 覆盖。
+
+外侧双箭头的图形、位置和命中区域已按原资源保留。原版成品图只展示开局可用状态，原版日文与简中配置只描述按回合移动。本轮未找到展示双箭头按下一刻和所到回合的原版录屏，外键的交互仍待确认。
+
+图形校准以官方 1600×900 成品图的实际像素为依据。Unity 以 1920×1080 参考尺寸截取同宽高比画面后归一对照，底栏沿原 CSB 内部尺寸整体下移 4.5 个设计单位，校正进度条、图标及提示原先约 3–4 像素的垂直差。共用 `EpicSeven.ttf` 与原 CSB 引用的 `font/daum.ttf` SHA-256 相同。
+
+最终归一对照中，进度条、四枚箭头和提示图标的垂直中心偏差均小于 1 像素。Unity 编辑模式 52/52，最终签名历史回放 1/1，回放在技能中暂停和单步，达到记录的终局快照并可退回。原始截图可继续核对两行提示、渐变透出角色、右上暂停菜单及终局。[底栏同视口对照](../../../../.artifacts/OriginalRestore/ReplayCompare.html) [图形实测](../../../../.artifacts/OriginalRestore/Replay/HistoricalReplayInFlight.png) [历史回放验证](../../../../.artifacts/OriginalRestore/Play.xml)
 
 2026-12-03：5个末尾弹层锚点已核对并采用：Directory选择框、Mail/Shop确认条和BattleResult徽标原点/背景条。复用原页面布局owner，结算View按实际父尺寸计算位置、Binder渲染订阅随scope释放；同步生成入口。4比例20组原根/父/完整子树前后矩形.003像素内，源仅3原PI/2原Rect四vectors，0新文档/GO且meta/GUID/其余原文不变。仅节点验收，未打包。
 

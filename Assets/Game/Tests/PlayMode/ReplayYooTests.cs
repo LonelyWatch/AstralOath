@@ -143,8 +143,49 @@ namespace AstralOath.Client.Tests
                 var previous=bar.Require<GameButton>("previous");
                 var next=bar.Require<GameButton>("next");
                 var pause=bar.Require<GameButton>("pause");
+                var hudBindings=(BindingMap)typeof(BattleHudPreview).GetField("hud",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(hud);
+                var pauseMenu=hudBindings.Require<GameButton>("pause");
+                var options=roots.SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).Single(item=>item.name=="ReplayOptions");
+                GameButton Option(string name)=>options.GetComponentsInChildren<GameButton>(true).Single(button=>button.name==name);
+                string capture=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                async Task Capture(string name,bool checkBackdrop=false)
+                {
+                    if(string.IsNullOrEmpty(capture))return;
+                    // CaptureBattle turns off the scaler while rendering an explicit target.
+                    var framesToRender=ArenaDraftOnlineTests.CaptureBattle(battle,hud,name,1920,1080,
+                        captureFolder:capture,checkBackdrop:checkBackdrop);
+                    using var enumerator=framesToRender as IDisposable;
+                    while(framesToRender.MoveNext())
+                    {
+                        timeout.Token.ThrowIfCancellationRequested();
+                        await Task.Yield();
+                    }
+                }
                 while(!hud.IsPlayingSkill) { timeout.Token.ThrowIfCancellationRequested();await Task.Yield(); }
+                Assert.That(pauseMenu.isActiveAndEnabled&&pauseMenu.interactable,Is.True,"The authored top-right Pause stays usable in replay.");
+                Assert.That(options.gameObject.activeInHierarchy,Is.False);
+                float originalTimeScale=Time.timeScale;
+                pauseMenu.onClick.Invoke();
+                Assert.That(options.gameObject.activeInHierarchy&&hud.IsPaused,Is.True);
+                var speed=Option("ReplayWaitSpeed");
+                string SpeedLabel()=>speed.GetComponentInChildren<GameText>(true).text;
+                Assert.That(SpeedLabel(),Is.EqualTo(string.Format(CultureInfo.InvariantCulture,copy["record.waitSpeed"],1)));
+                foreach(int multiplier in new[]{2,4,1})
+                {
+                    speed.onClick.Invoke();
+                    Assert.That(SpeedLabel(),Is.EqualTo(string.Format(CultureInfo.InvariantCulture,copy["record.waitSpeed"],multiplier)));
+                    Assert.That(hud.IsPaused,Is.True);
+                }
+                Assert.That(Time.timeScale,Is.EqualTo(originalTimeScale));
+                await Capture("HistoricalReplayOptions");
+                Option("ReplayContinue").onClick.Invoke();
+                Assert.That(options.gameObject.activeInHierarchy||hud.IsPaused,Is.False);
                 pause.onClick.Invoke();
+                pauseMenu.onClick.Invoke();
+                Assert.That(options.gameObject.activeInHierarchy,Is.True);
+                Option("ReplayContinue").onClick.Invoke();
+                Assert.That(hud.IsPaused,Is.True,"Returning to replay preserves the existing bottom-bar pause.");
+                await Capture("HistoricalReplayInFlight");
                 Assert.That(hud.IsPlayingSkill,Is.True,"Pause must preserve a genuinely in-flight skill.");
                 ulong Cursor(int index)=>(ulong)frames[index]["update"]["snapshot"]["lastEventSequence"];
                 int action=Enumerable.Range(1,frames.Count-1).First(i=>Cursor(i)==hud.SimulationSnapshot.LastEventSequence);
@@ -164,10 +205,11 @@ namespace AstralOath.Client.Tests
                 bool ResultVisible()=>battle.GetRootGameObjects().Any(root=>root.GetComponentsInChildren<BindingMap>()
                     .Any(map=>map.isActiveAndEnabled&&map.name==NodeLabel.Format("BattleResult")));
                 Assert.That(ResultVisible(),Is.True,"A paused step to the end still presents the recorded result.");
+                await Capture("HistoricalReplayTerminal");
                 previous.onClick.Invoke();
                 Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(frames.Count-2)));
                 Assert.That(ResultVisible(),Is.False,"Rewind releases the result overlay immediately.");
-                string capture=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                await Capture("HistoricalReplayRewind",checkBackdrop:true);
                 if(!string.IsNullOrEmpty(capture))
                 {
                     Directory.CreateDirectory(capture);
@@ -176,9 +218,12 @@ namespace AstralOath.Client.Tests
                         ["archiveId"]=lease.ArchiveId,["record"]=(string)detail["record"]["number"],
                         ["recordedFrames"]=frames.Count,["terminalCursor"]=Cursor(frames.Count-1),
                         ["rewindCursor"]=hud.SimulationSnapshot.LastEventSequence,["pausedResultVisible"]=true,
-                        ["rewindResultVisible"]=ResultVisible()
+                        ["rewindResultVisible"]=ResultVisible(),["topPauseMenuVerified"]=true
                     }.ToString());
                 }
+                pauseMenu.onClick.Invoke();
+                Option("ReplayExit").onClick.Invoke();
+                while(BattleOnlineLaunch.IsActive) { timeout.Token.ThrowIfCancellationRequested();await Task.Yield(); }
             }
             finally
             {

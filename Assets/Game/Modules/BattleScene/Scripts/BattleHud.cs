@@ -68,9 +68,30 @@ namespace AstralOath.Client.BattleScene
 
             internal void Show(bool visible)
             {
+                if (!root) return;
                 if (visible) root.transform.SetAsLastSibling();
                 root.SetActive(visible);
             }
+
+            internal GameButton ConfigureReplay()
+            {
+                root.name = "ReplayOptions";
+                root.GetComponent<Canvas>().sortingOrder = ReplayBar.OverlayOrder + 1;
+                var speed = UnityEngine.Object.Instantiate(Restart, Restart.transform.parent, false);
+                Position(Continue, "ReplayContinue", 38);
+                Position(speed, "ReplayWaitSpeed", -52);
+                Position(Restart, "ReplayExit", -142);
+                return speed;
+
+                static void Position(GameButton button, string name, float y)
+                {
+                    button.name = name;
+                    ((RectTransform)button.transform).anchoredPosition = new Vector2(0, y);
+                }
+            }
+
+            internal static void SetCaption(GameButton button, string caption) =>
+                button.GetComponentInChildren<GameText>(true).text = caption;
 
             private static void RaiseCanvas(GameObject item, Canvas owner, int order)
             {

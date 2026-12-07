@@ -94,7 +94,7 @@ namespace AstralOath.Client.FoundationDemo
             if(RectTransformUtility.ScreenPointToLocalPointInRectangle(portal,screen,null,out var point))
             {
                 rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.pivot=new Vector2(.5f,1);
-                rect.anchoredPosition=point+new Vector2(0,-10.5f);
+                rect.anchoredPosition=point;
             }
         }
     }

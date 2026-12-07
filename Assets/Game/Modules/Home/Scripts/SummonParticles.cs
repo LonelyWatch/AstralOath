@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace AstralOath.Client.Summon
 {
     // Summon owns the clock, anchors and borrowed textures. Reuses the existing HUD particle interpreter without changing source emitter parameters.
-    internal sealed class SummonParticles : IDisposable
+    public sealed class SummonParticles : IDisposable
     {
 #pragma warning disable 0649 // Fields are populated by JsonUtility from the source particle document.
         [Serializable]

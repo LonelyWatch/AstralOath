@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6487c8a143c14e79a5d3b47e1d3ae73a, type: 3}
+  m_Name: RankUpArt
+  m_EditorClassIdentifier: 
+  backdrop: {fileID: 2800000, guid: 3c40f488ace95b808f953ec79c3c9971, type: 3}
+  shade: {fileID: 2800000, guid: c1b1b5830ebf505da2eb2319edfb57c0, type: 3}
+  emblemPage: {fileID: 2800000, guid: 79a460b6a7755d669612da07e3de03e1, type: 3}
+  digitPage: {fileID: 2800000, guid: f1b3984ccb5d58d6833f2d6e48d8e12d, type: 3}
+  particlePage: {fileID: 2800000, guid: adff9150fa0c5bea828b5a4ac6f33c35, type: 3}
+  emblemRig: {fileID: 4900000, guid: ecdfdfd925d95dfc82a6217f9b427810, type: 3}
+  emblemAtlas: {fileID: 4900000, guid: ce45091e12d35c9180152d6b6ed5c61c, type: 3}
+  digitRig: {fileID: 4900000, guid: 3bd3259a25f6589791790b9bc35f59b5, type: 3}
+  digitAtlas: {fileID: 4900000, guid: 98ebd70e95cc56f595bfcd5d2599dee1, type: 3}
+  particles: {fileID: 4900000, guid: b01aa286519d56fdaa937813b2a84367, type: 3}
+  backdropShader: {fileID: 4800000, guid: ff6cb96875a747cbb65ba622f550a9af, type: 3}
+  cue: {fileID: 8300000, guid: 29897adcd3585a5ca8dcc93bc8a801f1, type: 3}

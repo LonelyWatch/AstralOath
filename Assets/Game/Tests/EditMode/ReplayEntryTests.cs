@@ -27,7 +27,7 @@ namespace AstralOath.Client.Tests
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
             Assert.That(prefab,Is.Not.Null);
             var map=prefab.GetComponent<BindingMap>();
-            foreach(var key in new[]{"pause","speed","exit"})Assert.That(map.Require<GameButton>(key),Is.Not.Null);
+            foreach(var key in new[]{"previousTurn","previous","pause","next","nextTurn"})Assert.That(map.Require<GameButton>(key),Is.Not.Null);
             Assert.That(map.Require<GameText>("progress"),Is.Not.Null);
             var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("AstralOath.Client.BattleScene.ReplayClock")).FirstOrDefault(t=>t!=null);
             Assert.That(type,Is.Not.Null,"Waiting is a separate read-only playback clock.");

@@ -235,6 +235,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/FoundationDemo/Res/RankUp/RankUpArt.asset
+        CollectorGUID: f6a5e0827e6e4534eb91a662590f43ad
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
       - CollectPath: Assets/Game/Common/Res/Prefab/RewardNotice.prefab
         CollectorGUID: c7b00b448cc93d4448935eda517206ce
         CollectorType: 0

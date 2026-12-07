@@ -11,10 +11,11 @@ namespace AstralOath.Client.ChannelChat
         public CanvasGroup Group=>Bindings.Require<CanvasGroup>("group");
         public RectTransform Surface=>Bindings.Require<RectTransform>("surface");
         public RectTransform Arrow=>Bindings.Require<RectTransform>("arrow");
+        public RectTransform Talk=>Bindings.Require<RectTransform>("talk");
         public GameText Sender=>Bindings.Require<GameText>("sender");
         public GameText Body=>Bindings.Require<GameText>("body");
         public Image Sticker=>Bindings.Require<Image>("sticker");
         public RectTransform StickerArt=>Bindings.Require<RectTransform>("stickerArt");
-        public override void Validate(){_=Group;_=Surface;_=Arrow;_=Sender;_=Body;_=Sticker;_=StickerArt;}
+        public override void Validate(){_=Group;_=Surface;_=Arrow;_=Talk;_=Sender;_=Body;_=Sticker;_=StickerArt;}
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using AstralOath.Client.Common;
 using NUnit.Framework;
@@ -77,7 +78,7 @@ namespace AstralOath.Client.Tests
             var footer = (RectTransform)Load(Replay).Require<GameText>("progress").transform.parent;
             Assert.That(footer.anchorMin.sqrMagnitude, Is.LessThan(.000000001f));
             Assert.That(footer.anchorMax, Is.EqualTo(Vector2.right));
-            Assert.That(footer.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Assert.That(footer.anchoredPosition, Is.EqualTo(new Vector2(0,-4.5f)));
             Assert.That(footer.sizeDelta, Is.EqualTo(new Vector2(0,180)));
         }
 
@@ -88,29 +89,85 @@ namespace AstralOath.Client.Tests
             var stripe = footer.Find("TurnBar");
             Assert.That(stripe, Is.Not.Null, "The 2x51 source strip cannot be stretched over the entire footer.");
             var rect = (RectTransform)stripe;
-            Assert.That(rect.anchorMin.y, Is.EqualTo(1));
-            Assert.That(rect.anchorMax.y, Is.EqualTo(1).Within(.00001f));
+            Assert.That(rect.anchorMin.y, Is.Zero);
+            Assert.That(rect.anchorMax.y, Is.Zero);
+            Assert.That(rect.anchoredPosition.y, Is.EqualTo(103.5f));
             Assert.That(rect.sizeDelta.y, Is.EqualTo(76.5f));
             var image = stripe.GetComponent<Image>();
             Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(image.sprite)),
                 Is.EqualTo("b5a9da7e47e8412d8d48d2a21c3d5ccc"));
+            Assert.That((Color32)image.color, Is.EqualTo((Color32)Color.white));
+            Assert.That(image.material.shader.name, Is.EqualTo("AstralOath/UI/SourceOverlay"));
             Assert.That(image.raycastTarget, Is.False);
+
+            var frame = footer.Find("TurnFrame").GetComponent<Image>();
+            Assert.That(frame.sprite, Is.SameAs(image.sprite));
+            Assert.That((Color32)frame.color, Is.EqualTo(new Color32(0,0,0,204)));
+            Assert.That(frame.rectTransform.anchoredPosition.y, Is.EqualTo(102));
+            Assert.That(frame.rectTransform.sizeDelta.y, Is.EqualTo(79.5f));
         }
 
         [Test]
-        public void ReplayCaptionsFitTheirControlsWithoutInheritedButtonOffsets()
+        public void ReplaySingleArrowsAndPauseMatchTheSourceLayout()
+        {
+            var map = Load(Replay);
+            foreach (var (key, x, width) in new[] { ("previous", -145.5f, 130.5f), ("pause", 0f, 138f), ("next", 147f, 130.5f) })
+            {
+                var button = map.Require<GameButton>(key);
+                var rect = (RectTransform)button.transform;
+                Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(.5f, 0)), key);
+                Assert.That(rect.anchorMax, Is.EqualTo(rect.anchorMin), key);
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(x, 60)), key);
+                Assert.That(rect.sizeDelta, Is.EqualTo(new Vector2(width, 114)), key);
+                Assert.That(((Image)button.targetGraphic).sprite.name, Is.EqualTo("ReplayBlank"));
+                var glyph = rect.Find(key == "pause" ? "PauseIcon" : "StepIcon").GetComponent<Image>();
+                Assert.That(glyph.rectTransform.sizeDelta, Is.EqualTo(key == "pause" ? new Vector2(67.5f, 67.5f) : new Vector2(22.5f, 36)));
+                Assert.That(glyph.rectTransform.localScale, Is.EqualTo(key == "previous" ? new Vector3(-1, -1, 1) : Vector3.one));
+                Assert.That(glyph.raycastTarget, Is.False);
+            }
+        }
+
+        [Test]
+        public void ReplayUsesBothSourceGradientsAndTheDoubleArrowPairs()
+        {
+            var map = Load(Replay);
+            foreach (var (name, y, height, alpha) in new[] { ("NearGradient", 124.5f, 271.2f, 204), ("FarGradient", 162f, 406.8f, 153) })
+            {
+                var gradient = map.transform.Find(name).GetComponent<Image>();
+                Assert.That(gradient.sprite.name, Is.EqualTo("ReplayGradient"));
+                Assert.That(gradient.material.shader.name, Is.EqualTo("AstralOath/UI/SourceOverlay"));
+                Assert.That(gradient.rectTransform.anchoredPosition.y, Is.EqualTo(y).Within(.001f));
+                Assert.That(gradient.rectTransform.sizeDelta.y, Is.EqualTo(height).Within(.001f));
+                Assert.That(gradient.rectTransform.localScale.y, Is.EqualTo(-1));
+                Assert.That(((Color32)gradient.color).a, Is.EqualTo(alpha));
+                Assert.That(gradient.raycastTarget, Is.False);
+            }
+            foreach (var (key, x) in new[] { ("previousTurn", -280.5f), ("nextTurn", 277.5f) })
+            {
+                var button = map.Require<GameButton>(key);
+                Assert.That(((RectTransform)button.transform).anchoredPosition, Is.EqualTo(new Vector2(x, 60)));
+                var glyphs = button.GetComponentsInChildren<Image>().Where(item => item.sprite && item.sprite.name == "ReplayArrow")
+                    .OrderBy(item => item.rectTransform.anchoredPosition.x).ToArray();
+                Assert.That(glyphs.Select(item => item.rectTransform.anchoredPosition.x), Is.EqualTo(new[] { -7.5f, 9f }));
+                Assert.That(glyphs.All(item => !item.raycastTarget), Is.True);
+            }
+        }
+
+        [Test]
+        public void ReplayFooterKeepsItsHintAndTurnNumberWithinTheSourceBand()
         {
             WithInstance(Replay, new Vector2(2464, 1200), map =>
             {
-                foreach (string key in new[] { "speed", "exit" })
-                {
-                    var button = (RectTransform)map.Require<GameButton>(key).transform;
-                    var label = map.Require<GameText>(key + "Label");
-                    Assert.That(label.rectTransform.offsetMin, Is.EqualTo(Vector2.zero), key);
-                    Assert.That(label.rectTransform.offsetMax, Is.EqualTo(Vector2.zero), key);
-                    Inside(label.rectTransform, button, 0);
-                    Assert.That(label.rectTransform.rect.height, Is.GreaterThanOrEqualTo(label.fontSize * 1.2f), key);
-                }
+                var progress = map.Require<GameText>("progress");
+                var hint = map.Require<GameText>("stepHint");
+                Assert.That(progress.rectTransform.anchoredPosition.y, Is.GreaterThan(hint.rectTransform.anchoredPosition.y));
+                Assert.That(progress.rectTransform.rect.height, Is.EqualTo(39f));
+                Assert.That(hint.rectTransform.rect.height, Is.GreaterThanOrEqualTo(hint.fontSize * 1.2f));
+                Assert.That(hint.text, Does.Contain("\n"));
+                hint.ForceMeshUpdate();
+                Assert.That(hint.isTextOverflowing, Is.False, "The full replay hint must fit in the original two-line band.");
+                CollectionAssert.AreEquivalent(new[] { "PreviousTurn", "Previous", "Pause", "Next", "NextTurn" },
+                    map.GetComponentsInChildren<GameButton>(true).Select(button => button.name));
             });
         }
 
@@ -118,12 +175,12 @@ namespace AstralOath.Client.Tests
         public void ReplayControlsKeepTheirSharedButtonGuidAndBindings()
         {
             var map = Load(Replay);
-            foreach (string key in new[] { "previous", "pause", "next", "speed", "exit" })
+            foreach (string key in new[] { "previousTurn", "previous", "pause", "next", "nextTurn" })
             {
                 var button = map.Require<GameButton>(key);
                 var source = PrefabUtility.GetCorrespondingObjectFromSource(button.gameObject);
                 Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(source)), Is.EqualTo(ButtonPrefab), key);
-                if(key!="previous"&&key!="next")
+                if(key=="pause")
                     Assert.That(button.GetComponent<BindingMap>().Require<GameText>("label"), Is.SameAs(map.Require<GameText>(key + "Label")));
             }
         }

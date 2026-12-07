@@ -8,13 +8,46 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "Assets/Game/Modules/BattleScene/Res/Textures/Replay"
+ATLAS = OUTPUT.parent.parent / "Atlas/Replay.spriteatlasv2"
 FILES = {
     "ReplayBar.png": "img/replay_bar.png",
     "ReplayIcon.png": "img/icon_menu_replay.png",
     "PauseIcon.png": "img/icon_menu_pause.png",
     "PlayIcon.png": "img/icon_menu_play_music.png",
     "ReplayArrow.png": "img/cm_icon_etcarrow2.png",
+    "ReplayBlank.png": "img/_blank.png",
+    "ReplayWhite.png": "img/_white.png",
+    "ReplayGradient.png": "img/_grow_s.png",
+    "ReplayInfo.png": "img/cm_icon_etcinfor.png",
 }
+REFERENCE = {
+    "published": "2022-12-22",
+    "layout": ["原始资源/wnd/inbattle_replay.csb", "原始资源/wnd/replay_bar.csb"],
+    "url": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/96001/default/COMMUNITY/17b70f50f4b844d98e4665419b5c9688/d04108e33855495ab5a1052c9e752503.png",
+}
+
+
+def sync_atlas(check):
+    source = ATLAS.read_bytes()
+    members = re.search(rb"(?m)^    packables:\r?\n(?:    - [^\r\n]*\r?\n)+(?=  m_IsVariant:)", source)
+    if members is None:
+        raise ValueError(f"Missing packable list in {ATLAS}")
+    newline = "\r\n" if b"\r\n" in members[0] else "\n"
+    lines = ["    packables:"]
+    for name in sorted(FILES):
+        meta = (OUTPUT / name).with_suffix(".png.meta")
+        guid = re.search(r"(?m)^guid: ([0-9a-f]{32})$", meta.read_text(encoding="utf-8-sig"))
+        if guid is None:
+            raise ValueError(f"Missing sprite GUID in {meta}")
+        lines.append(f"    - {{fileID: 21300000, guid: {guid[1]}, type: 3}}")
+    replacement = (newline.join(lines) + newline).encode("ascii")
+    if replacement == members[0]:
+        return True
+    if check:
+        return False
+    ATLAS.write_bytes(source[:members.start()] + replacement + source[members.end():])
+    return True
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -39,18 +72,22 @@ def main():
             else:
                 text = re.sub(r"guid: [0-9a-f]{32}", "guid: " + uuid.uuid4().hex, template, count=1)
                 text = re.sub(r"spriteBorder: \{[^\n]+\}", "spriteBorder: {x: 0, y: 0, z: 0, w: 0}", text)
+                if name in {"ReplayGradient.png", "ReplayInfo.png"}:
+                    text = re.sub(r"(?m)^    filterMode: \d+$", "    filterMode: 1", text)
                 meta.write_text(text, encoding="utf-8", newline="\n")
         manifest.append({"source": "原始资源/" + source, "asset": str(target.relative_to(ROOT)).replace("\\", "/"), "sha256": hashlib.sha256(data).hexdigest(), "conversion": "None; original PNG bytes"})
-    payload = (json.dumps({"files": manifest}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    payload = (json.dumps({"reference": REFERENCE, "files": manifest}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     manifest_path = OUTPUT / "Source.json"
     if args.check:
         if not manifest_path.exists() or manifest_path.read_bytes() != payload:
             mismatches.append("Source.json")
     else:
         manifest_path.write_bytes(payload)
+    if not mismatches and not sync_atlas(args.check):
+        mismatches.append(ATLAS.name)
     if mismatches:
         parser.exit(1, "Missing or changed replay assets: " + ", ".join(mismatches) + "\n")
-    print(("Verified" if args.check else "Imported") + " 5 native replay sprites and provenance manifest.")
+    print(f"{'Verified' if args.check else 'Imported'} {len(FILES)} native replay sprites, atlas membership and provenance manifest.")
 
 if __name__ == "__main__":
     main()

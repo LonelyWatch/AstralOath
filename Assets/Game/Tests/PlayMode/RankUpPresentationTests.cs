@@ -17,7 +17,12 @@ namespace AstralOath.Client.Tests
     public sealed class RankUpPresentationTests
     {
         [UnityTest,Timeout(10000)]
-        public IEnumerator FullscreenRankDisplaysTheCreditedEnergyAndClosesOnce()
+        public IEnumerator FullscreenRankDisplaysTheCreditedEnergyAndClosesOnce() => Display(2, 75);
+
+        [UnityTest,Timeout(10000)]
+        public IEnumerator OriginalRankFiveUsesTheSeparateCredit() => Display(5, 81);
+
+        private static IEnumerator Display(int rank, int credit)
         {
             const int width=1920,height=1080;
             var stage=new GameObject("RankStage",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
@@ -36,15 +41,21 @@ namespace AstralOath.Client.Tests
                 var opened=registry.CreateAsync<RankUp>(new RankAsset(),stage.transform,owner);
                 yield return new WaitUntil(()=>opened.IsCompleted);
                 var view=opened.GetAwaiter().GetResult();
+                var art=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<RankUpArt>(
+                    "Assets/Game/Modules/FoundationDemo/Res/RankUp/RankUpArt.asset");
+                Assert.That(art,Is.Not.Null);
                 int dismissed=0;
-                new RankUpBinder(view).Open(owner,2,75,()=>{dismissed++;return Task.CompletedTask;});
-                yield return new WaitUntil(()=>view.Root.GetComponent<CanvasGroup>().alpha>=.999f&&view.Continue.IsInteractable());
+                new RankUpBinder(view).Open(owner,rank,credit,art,()=>{dismissed++;return Task.CompletedTask;});
+                yield return new WaitUntil(()=>view.Background.texture is RenderTexture && view.Root.GetComponent<CanvasGroup>().alpha>=.999f&&view.Continue.IsInteractable());
                 Assert.That(view.Root.activeInHierarchy,Is.True);
-                Assert.That(view.Rank.text,Is.EqualTo("2"));
-                Assert.That(view.Energy.text,Is.EqualTo("恢复 75 点行动力"));
-                var bindings=view.Root.GetComponent<BindingMap>();
-                Assert.That(bindings.Require<Image>("gradient").sprite,Is.Not.Null);
-                Assert.That(bindings.Require<Image>("emblem").sprite,Is.Not.Null);
+                Assert.That(view.Energy.text,Is.EqualTo($"账号Rank提升，已恢复{credit}点行动力。"));
+                Assert.That(view.Arrow.sprite,Is.Not.Null);
+                Assert.That(view.Background.texture.width,Is.EqualTo(width).Within(1));
+                Assert.That(view.Background.texture.height,Is.EqualTo(height).Within(1));
+                yield return new WaitForSecondsRealtime(2);
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                AssertBrightEmblemInUpperHalf(output, width, height);
                 var folder=Environment.GetEnvironmentVariable("ASTRAL_RANK_CAPTURE_DIR");
                 if(!string.IsNullOrWhiteSpace(folder))
                 {
@@ -53,9 +64,9 @@ namespace AstralOath.Client.Tests
                     var capture=new Texture2D(width,height,TextureFormat.RGB24,false);
                     try
                     {
-                        Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=output;
+                        RenderTexture.active=output;
                         capture.ReadPixels(new Rect(0,0,width,height),0,0);capture.Apply();
-                        File.WriteAllBytes(Path.Combine(folder,"Rank2.png"),capture.EncodeToPNG());
+                        File.WriteAllBytes(Path.Combine(folder,$"Rank{rank}.png"),capture.EncodeToPNG());
                     }
                     finally{RenderTexture.active=oldTarget;Object.Destroy(capture);}
                 }
@@ -69,6 +80,31 @@ namespace AstralOath.Client.Tests
                 camera.targetTexture=null;RenderTexture.ReleaseTemporary(output);
                 Object.Destroy(stage);Object.Destroy(cameraObject);
             }
+        }
+
+        private static void AssertBrightEmblemInUpperHalf(RenderTexture output,int width,int height)
+        {
+            int left = (int)(width * .35f), span = (int)(width * .30f);
+            var saved = RenderTexture.active;
+            var sample = new Texture2D(span,height,TextureFormat.RGB24,false);
+            try
+            {
+                RenderTexture.active = output;
+                sample.ReadPixels(new Rect(left,0,span,height),0,0);
+                var pixels = sample.GetPixels32();
+                int upper = 0, lower = 0;
+                for (int y = (int)(height * .20f); y < height; y++)
+                for (int x = 0; x < span; x++)
+                {
+                    var pixel = pixels[y * span + x];
+                    if (pixel.r < 180 || pixel.g < 180 || pixel.b < 180) continue;
+                    if (y >= height * .52f) upper++;
+                    else if (y < height * .48f) lower++;
+                }
+                Assert.That(upper, Is.GreaterThan(Mathf.Max(1000, lower * 2)),
+                    "The original badge belongs above the center; a double Y flip puts its light below it.");
+            }
+            finally { RenderTexture.active = saved; Object.Destroy(sample); }
         }
 
         private sealed class RankAsset : IAssetService

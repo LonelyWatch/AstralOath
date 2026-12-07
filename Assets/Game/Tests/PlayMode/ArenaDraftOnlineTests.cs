@@ -780,10 +780,10 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        private static IEnumerator CaptureBattle(Scene scene, BattleHudPreview host, string label,
-            int width, int height, bool gateOverlay = false)
+        internal static IEnumerator CaptureBattle(Scene scene, BattleHudPreview host, string label,
+            int width, int height, bool gateOverlay = false, string captureFolder = null, bool checkBackdrop = true)
         {
-            string folder = Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR");
+            string folder = captureFolder ?? Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR");
             if (string.IsNullOrEmpty(folder)) yield break;
             Directory.CreateDirectory(folder);
             var canvas = host.GetComponent<Canvas>();
@@ -832,16 +832,19 @@ namespace AstralOath.Client.Tests
                 image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 image.Apply(false, false);
 
-                var samples = image.GetPixels32();
-                int illuminatedBackdropSamples = 0;
-                for (int y = height / 5; y < height * 4 / 5; y += 40)
-                for (int x = width / 5; x < width * 4 / 5; x += 40)
+                if (checkBackdrop)
                 {
-                    var sample = samples[y * width + x];
-                    if (sample.r + sample.g + sample.b > 96) illuminatedBackdropSamples++;
+                    var samples = image.GetPixels32();
+                    int illuminatedBackdropSamples = 0;
+                    for (int y = height / 5; y < height * 4 / 5; y += 40)
+                    for (int x = width / 5; x < width * 4 / 5; x += 40)
+                    {
+                        var sample = samples[y * width + x];
+                        if (sample.r + sample.g + sample.b > 96) illuminatedBackdropSamples++;
+                    }
+                    Assert.That(illuminatedBackdropSamples, Is.GreaterThan(80),
+                        "The battle capture must contain the rendered arena across the frame.");
                 }
-                Assert.That(illuminatedBackdropSamples, Is.GreaterThan(80),
-                    "The battle capture must contain the rendered arena across the frame.");
                 File.WriteAllBytes(Path.Combine(folder, label + ".png"), image.EncodeToPNG());
             }
             finally

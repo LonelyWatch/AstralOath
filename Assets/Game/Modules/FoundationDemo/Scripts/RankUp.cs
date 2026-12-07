@@ -1,4 +1,5 @@
 using AstralOath.Client.Common;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace AstralOath.Client.FoundationDemo
@@ -7,9 +8,9 @@ namespace AstralOath.Client.FoundationDemo
     {
         public const string Address = "profile/rank-up";
         public override string PrefabPath => Address;
-        public Image Background => Bindings.Require<Image>("background");
-        public GameText Title => Bindings.Require<GameText>("title");
-        public GameText Rank => Bindings.Require<GameText>("rank");
+        public RawImage Background => Bindings.Require<RawImage>("background");
+        public Image Arrow => Bindings.Require<Image>("arrow");
+        public AudioSource Audio => Bindings.Require<AudioSource>("audio");
         public GameText Energy => Bindings.Require<GameText>("energy");
         public GameText ContinueLabel => Bindings.Require<GameText>("continueLabel");
         public GameButton Continue => Bindings.Require<GameButton>("continue");
@@ -17,8 +18,8 @@ namespace AstralOath.Client.FoundationDemo
         public override void Validate()
         {
             _ = Background;
-            _ = Title;
-            _ = Rank;
+            _ = Arrow;
+            _ = Audio;
             _ = Energy;
             _ = ContinueLabel;
             _ = Continue;

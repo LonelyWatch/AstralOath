@@ -38,38 +38,52 @@ namespace AstralOath.Client.Tests
                 var quantityView=new QuantitySelect(quantity.GetComponent<BindingMap>());var binder=new QuantitySelectBinder(quantityView,new Labels(),life,_=>{});binder.SetRange(1,88,1);
                 Layers(canvasObject.transform);yield return null;Canvas.ForceUpdateCanvases();Capture("QuantityOne");
                 quantity.GetComponent<BindingMap>().Require<GameButton>("maximum").onClick.Invoke();Assert.That(binder.Value,Is.EqualTo(88));yield return null;Capture("QuantityMax");quantity.SetActive(false);
+
+                // The reference has a 1200px viewport; pin the offscreen scale independently of the Editor Game view.
+                scale.enabled=false;canvas.scaleFactor=target.height/1080f;
                 var entry=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab"),canvasObject.transform,false);Assert.That(entry,Is.Not.Null);
-                var entryRect=(RectTransform)entry.transform;entryRect.anchorMin=entryRect.anchorMax=entryRect.pivot=Vector2.one;entryRect.sizeDelta=new Vector2(90,90);entryRect.anchoredPosition=new Vector2(-90,-4);
+                var entryRect=(RectTransform)entry.transform;entryRect.anchorMin=entryRect.anchorMax=entryRect.pivot=Vector2.one;entryRect.sizeDelta=new Vector2(88.5f,99);entryRect.anchoredPosition=new Vector2(-44,-6);
                 var button=entry.GetComponent<BindingMap>().Require<GameButton>("button");
                 var root=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatNotice.prefab"),button.transform,false);Assert.That(root,Is.Not.Null);
+                // Position the fixture at the same visible icon edge used by the login notice host.
+                ((RectTransform)root.transform).anchoredPosition=new Vector2(0,entryRect.rect.height*15f/66f);
                 var view=new ChatNotice();typeof(UIBaseView).GetMethod("Attach",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(view,new object[]{root});var notice=new ChatNoticeBinder(view,life);Layers(canvasObject.transform);
                 var show=notice.ShowAsync("堂吉柯德777","吓哭了");yield return null;Capture("NoticeEnter");double until=Time.unscaledTimeAsDouble+.25;while(Time.unscaledTimeAsDouble<until)yield return null;
                 Assert.That(view.Group.alpha,Is.EqualTo(1).Within(.001));Assert.That(view.Group.blocksRaycasts,Is.False);Capture("NoticeShown");
                 var replacement=notice.ShowAsync("reince","给你了");until=Time.unscaledTimeAsDouble+.25;while(Time.unscaledTimeAsDouble<until)yield return null;Capture("NoticeReplace");
                 until=Time.unscaledTimeAsDouble+3.5;while(!replacement.IsCompleted&&Time.unscaledTimeAsDouble<until)yield return null;Assert.That(replacement.IsCompleted,Is.True);Assert.That(view.Group.alpha,Is.Zero);Capture("NoticeHidden");
+                _=notice.ShowAsync("木瓜有点甜","[表情]","c5128_yawn_001");yield return null;
+                Assert.That(SourceAssetKey.Of(view.Sticker.sprite),Is.EqualTo("c5128_yawn_001"));Capture("NoticeSticker");
+                _=notice.ShowAsync("reince","给你了");yield return null;
+                Assert.That(view.Sticker.gameObject.activeSelf,Is.False);Capture("NoticeStickerToText");
                 string framesFolder=Environment.GetEnvironmentVariable("ASTRAL_CHAT_FRAMES");
-                if(!string.IsNullOrEmpty(framesFolder))yield return ChatFrames(framesFolder,notice,view,entryRect);
+                if(!string.IsNullOrEmpty(framesFolder))
+                {
+                    yield return ChatFrames(framesFolder,notice,view,entryRect,false);
+                    yield return ChatFrames(Path.Combine(framesFolder,"Sticker"),notice,view,entryRect,true);
+                }
                 var pending=notice.ShowAsync("<b>Plain</b>","<color=red>Plain</color>");life.Dispose();yield return null;Assert.That(pending.IsCompleted,Is.True);Assert.That(view.Sender.richText,Is.False);Assert.That(view.Group.alpha,Is.Zero);
                 File.WriteAllText(Path.Combine(folder,"Capture.json"),"{\"renderer\":\"Unity camera\",\"width\":2464,\"height\":1200,\"scopeDisposed\":true,\"quantityMaximum\":88,\"noticePassThrough\":true}");
             }
             finally{life.Dispose();camera.targetTexture=null;RenderTexture.ReleaseTemporary(target);Object.DestroyImmediate(canvasObject);Object.DestroyImmediate(cameraObject);}
             void Layers(Transform node){node.gameObject.layer=30;foreach(Transform child in node)Layers(child);}
-            IEnumerator ChatFrames(string output,ChatNoticeBinder notice,ChatNotice view,RectTransform entry)
+            IEnumerator ChatFrames(string output,ChatNoticeBinder notice,ChatNotice view,RectTransform entry,bool sticker)
             {
                 output=Path.GetFullPath(output);
                 Assert.That(output.StartsWith("D:\\",StringComparison.OrdinalIgnoreCase),Is.True,"Chat frame evidence must use a fresh D-drive directory.");
                 Assert.That(!Directory.Exists(output)||Directory.GetFileSystemEntries(output).Length==0,Is.True,"Preserve previous chat frame evidence; use a fresh directory.");
                 Directory.CreateDirectory(output);
                 // Fixed bottom-left pixel ROI of the actual 2464x1200 camera, including the entry and full bubble.
-                var roi=new Rect(1728,960,736,240);const double rate=30;
+                var roi=new Rect(1728,840,736,360);const double rate=30;
                 var samples=new List<Dictionary<string,object>>();var watch=System.Diagnostics.Stopwatch.StartNew();
                 var pixels=new Texture2D((int)roi.width,(int)roi.height,TextureFormat.RGB24,false);
                 double start=Time.unscaledTimeAsDouble;int nextSlot=0,dropped=0;bool completed=false;
-                var sequence=notice.ShowAsync("堂吉柯德777","吓哭了");
+                var sequence=sticker?notice.ShowAsync("木瓜有点甜","[表情]","c5128_yawn_001"):notice.ShowAsync("堂吉柯德777","吓哭了");
                 try
                 {
                     Canvas.ForceUpdateCanvases();
-                    foreach(var rect in new[]{entry,view.Surface,view.Arrow,view.Sender.rectTransform,view.Body.rectTransform})
+                    foreach(var rect in new[]{entry,view.Surface,view.Arrow,view.Sender.rectTransform,
+                        sticker?view.Sticker.rectTransform:view.Body.rectTransform})
                     {
                         var corners=new Vector3[4];rect.GetWorldCorners(corners);
                         foreach(var corner in corners)
@@ -98,7 +112,7 @@ namespace AstralOath.Client.Tests
                 finally
                 {
                     Object.DestroyImmediate(pixels);watch.Stop();
-                    var evidence=new Dictionary<string,object>{["fixture"]="Existing real ChatNoticeBinder; fixed local text; no network",["renderer"]="Unity camera GPU ROI readback; no interpolation or duplicate scheduled frames",["sourceWidth"]=target.width,["sourceHeight"]=target.height,["roi"]=new[]{(int)roi.x,(int)roi.y,(int)roi.width,(int)roi.height},["roiOrigin"]="bottom-left; PNG stored upright by Texture2D.EncodeToPNG",["targetFramesPerSecond"]=rate,["expectedTimingSeconds"]=new[]{.12,2.5,.2},["completed"]=completed,["unscaledElapsedSeconds"]=Time.unscaledTimeAsDouble-start,["wallElapsedSeconds"]=watch.Elapsed.TotalSeconds,["droppedScheduledFrames"]=dropped,["frames"]=samples};
+                    var evidence=new Dictionary<string,object>{["fixture"]="Existing real ChatNoticeBinder; controlled text or original sticker; no network",["mode"]=sticker?"sticker":"text",["renderer"]="Unity camera GPU ROI readback; no interpolation or duplicate scheduled frames",["sourceWidth"]=target.width,["sourceHeight"]=target.height,["roi"]=new[]{(int)roi.x,(int)roi.y,(int)roi.width,(int)roi.height},["roiOrigin"]="bottom-left; PNG stored upright by Texture2D.EncodeToPNG",["targetFramesPerSecond"]=rate,["expectedTimingSeconds"]=new[]{0d,sticker?3:2.5,.17},["completed"]=completed,["unscaledElapsedSeconds"]=Time.unscaledTimeAsDouble-start,["wallElapsedSeconds"]=watch.Elapsed.TotalSeconds,["droppedScheduledFrames"]=dropped,["frames"]=samples};
                     File.WriteAllText(Path.Combine(output,"Frames.json"),Newtonsoft.Json.JsonConvert.SerializeObject(evidence,Newtonsoft.Json.Formatting.Indented));
                 }
                 void Frame(int slot,int skipped,bool terminal)

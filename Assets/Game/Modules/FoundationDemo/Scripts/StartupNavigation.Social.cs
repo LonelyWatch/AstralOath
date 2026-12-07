@@ -265,8 +265,9 @@ namespace AstralOath.Client.FoundationDemo
             await panel.OpenAsync(async scope =>
             {
                 var view = await panel.CreateViewAsync<RankUp>(views, assets, scope);
+                var art = await assets.LoadAsync<RankUpArt>(RankUpArt.Address, scope);
                 scope.Token.ThrowIfCancellationRequested();
-                new RankUpBinder(view).Open(scope, rank, credit, async () =>
+                new RankUpBinder(view).Open(scope, rank, credit, art, async () =>
                 {
                     panel.Dispose();
                     if (previousCap.HasValue && currentCap.HasValue && currentCap.Value > previousCap.Value && !token.IsCancellationRequested)
@@ -350,9 +351,8 @@ namespace AstralOath.Client.FoundationDemo
             ["unavailable"] = "功能尚未完成。", ["dismiss"] = "点击关闭", ["feature"] = "功能尚未完成",
             ["realm.undying-memory"] = "不凋零回忆", ["realm"] = "区服", ["chat.guild"] = "骑士团",
             ["chat.guildNotifications"] = "骑士团通知", ["chat.notices"] = "聊天通知",
-            ["rank.up"] = "账号等级提升",
-            ["rank.up.energy"] = "恢复 {0} 点行动力",
-            ["rank.up.continue"] = "点击继续",
+            ["rank.up.energy"] = "账号Rank提升，已恢复{0}点行动力。",
+            ["rank.up.continue"] = "请继续您的旅程吧！",
             ["rank.up.cap"] = "行动力上限提升",
             ["rank.up.cap.body"] = "{0} → {1}",
         };

@@ -28,23 +28,36 @@ namespace AstralOath.Client.ChannelChat
             if(scope.Token.IsCancellationRequested)return;
             int mine=++generation;
             var sprite=FindSticker(stickerId);
-            view.Sticker.sprite=sprite;view.Sticker.gameObject.SetActive(sprite!=null);
-            view.Sender.text=(sender??"")+":";view.Body.text=sprite?"":body??"";
-            view.Body.gameObject.SetActive(sprite==null);
-            float senderWidth=Mathf.Clamp(view.Sender.GetPreferredValues(view.Sender.text).x,24,300);
-            float bodyWidth=Mathf.Clamp(view.Body.GetPreferredValues(view.Body.text).x,30,360-senderWidth);
-            view.Sender.overflowMode=view.Body.overflowMode=TextOverflowModes.Ellipsis;
-            var senderRect=view.Sender.rectTransform;senderRect.sizeDelta=new Vector2(senderWidth,39);
-            var bodyRect=view.Body.rectTransform;bodyRect.sizeDelta=new Vector2(bodyWidth,39);
-            float width=sprite?Mathf.Max(264,senderWidth+63):Mathf.Max(126,senderWidth+bodyWidth+63);
-            view.Surface.sizeDelta=new Vector2(width,sprite?218f:61.5f);
-            senderRect.anchoredPosition=new Vector2(42,-27);
-            bodyRect.anchoredPosition=new Vector2(42+senderWidth,-27);
-            view.Group.alpha=0;
-            if(!await Fade(mine,1,.12f))return;
-            double until=Time.unscaledTimeAsDouble+2.5;
+            bool hasSticker=sprite!=null;
+            var sticker=view.Sticker;
+            var senderLabel=view.Sender;
+            var bodyLabel=view.Body;
+            sticker.sprite=sprite;
+            sticker.gameObject.SetActive(hasSticker);
+            senderLabel.text=hasSticker?(sender??"")+":":sender??"";
+            bodyLabel.text=hasSticker?"":":"+(body??"");
+            bodyLabel.gameObject.SetActive(!hasSticker);
+            float senderWidth=Mathf.Clamp(senderLabel.GetPreferredValues(senderLabel.text).x,24,300);
+            float bodyWidth=Mathf.Clamp(bodyLabel.GetPreferredValues(bodyLabel.text).x,30,360-senderWidth);
+            senderLabel.overflowMode=bodyLabel.overflowMode=TextOverflowModes.Ellipsis;
+            var senderRect=senderLabel.rectTransform;senderRect.sizeDelta=new Vector2(senderWidth,39);
+            var bodyRect=bodyLabel.rectTransform;bodyRect.sizeDelta=new Vector2(bodyWidth,39);
+
+            // Measured visible bounds at 1200px, including the surface sprite's transparent padding after slicing.
+            const float headerY=-25.2f;
+            float textLeft=hasSticker?45.3f:52.3f;
+            float width=hasSticker?Mathf.Max(275.4f,senderWidth+62.3f):Mathf.Max(126,senderWidth+bodyWidth+79.5f);
+            view.Surface.sizeDelta=new Vector2(width,hasSticker?223.8f:62.1f);
+            view.Surface.anchoredPosition=hasSticker?new Vector2(57.9f,-12.6f):new Vector2(72.7f,-13.5f);
+            view.Arrow.anchoredPosition=hasSticker?new Vector2(-2.25f,-18.3f):new Vector2(9.9f,-18.75f);
+            view.Talk.anchoredPosition=hasSticker?new Vector2(10.3f,-27):new Vector2(17.4f,-26.1f);
+            senderRect.anchoredPosition=new Vector2(textLeft,headerY);
+            bodyRect.anchoredPosition=new Vector2(textLeft+senderWidth,headerY);
+
+            view.Group.alpha=1;
+            double until=Time.unscaledTimeAsDouble+(hasSticker?3:2.5);
             while(Alive(mine)&&Time.unscaledTimeAsDouble<until)await Task.Yield();
-            if(Alive(mine))await Fade(mine,0,.2f);
+            if(Alive(mine))await Fade(mine,0,.17f);
         }
         Sprite FindSticker(string id)
         {

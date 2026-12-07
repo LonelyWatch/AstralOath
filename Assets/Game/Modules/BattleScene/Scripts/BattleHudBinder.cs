@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
@@ -30,6 +32,7 @@ namespace AstralOath.Client.BattleScene
         private readonly GameButton pause;
         private readonly GameButton auto;
         private readonly BattleHud.PauseControls pauseControls;
+        private readonly UnityAction restartBattle;
         private readonly GameButton burn;
         private readonly GameButton[] skills;
         private readonly Image[] selectedArtwork;
@@ -69,6 +72,7 @@ namespace AstralOath.Client.BattleScene
             this.burnPressed = burnPressed;
             this.cancelNormal = cancelNormal;
             this.cancelPressed = cancelPressed;
+            restartBattle = startBattle;
             scope = new BindingScope(CancellationToken.None);
 
             try
@@ -271,6 +275,56 @@ namespace AstralOath.Client.BattleScene
         }
 
         internal void SetAutoInteractable(bool interactable) => auto.interactable = interactable;
+
+        internal void ConfigureReplayMenu(ReplayBattleSession replay, Func<string, string> label)
+        {
+            ShowOnlineReturn();
+            pause.onClick.RemoveListener(PauseBattle);
+            pauseControls.Continue.onClick.RemoveListener(ResumeBattle);
+            if (restartBattle != null) pauseControls.Restart.onClick.RemoveListener(restartBattle);
+            var pauseCanvas = pause.GetComponent<Canvas>();
+            int previousOrder = pauseCanvas.sortingOrder;
+            pauseCanvas.sortingOrder = ReplayBar.OverlayOrder;
+            replay.Scope.Add(() =>
+            {
+                pauseControls.Show(false);
+                if (pauseCanvas) pauseCanvas.sortingOrder = previousOrder;
+            });
+            var speed = pauseControls.ConfigureReplay();
+            bool wasPaused = false;
+            BattleHud.PauseControls.SetCaption(pauseControls.Restart, label("record.exit"));
+            pause.BindBack(replay.Scope, () =>
+            {
+                wasPaused = replay.Clock.Paused;
+                SetPaused(true);
+                BattleHud.PauseControls.SetCaption(pauseControls.Continue, label(wasPaused ? "record.replay.back" : "record.resume"));
+                PaintSpeed();
+                pauseControls.Show(true);
+                return Task.CompletedTask;
+            });
+            pauseControls.Continue.BindBack(replay.Scope, () =>
+            {
+                pauseControls.Show(false);
+                SetPaused(wasPaused);
+                return Task.CompletedTask;
+            });
+            speed.BindBack(replay.Scope, () =>
+            {
+                replay.Clock.Speed = replay.Clock.Speed == 4 ? 1 : 2 * replay.Clock.Speed;
+                PaintSpeed();
+                return Task.CompletedTask;
+            });
+            pauseControls.Restart.BindBack(replay.Scope, BattleOnlineLaunch.ExitAsync);
+
+            void SetPaused(bool pauseValue)
+            {
+                replay.Clock.Paused = pauseValue;
+                Simulation.SetPaused(pauseValue);
+            }
+
+            void PaintSpeed() => BattleHud.PauseControls.SetCaption(speed,
+                string.Format(CultureInfo.InvariantCulture, label("record.waitSpeed"), replay.Clock.Speed));
+        }
 
         internal void SetAutoEnabled(bool enabled) =>
             auto.targetGraphic.color = enabled ? new Color32(255, 211, 112, 255) : Color.white;

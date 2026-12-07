@@ -193,16 +193,17 @@ namespace AstralOath.Client.Tests
                 new Action<bool>(p=>paused=p),new Func<int,bool>(d=>(bool)canMove.Invoke(session,new object[]{d,false})),
                 new Action<int>(d=>move.Invoke(session,new object[]{d,false}))},CultureInfo.InvariantCulture);
             var bar=stage.Root.GetComponentsInChildren<BindingMap>(true).Single(m=>m.name=="ReplayBar");
-            float timeScale=Time.timeScale;tick.Invoke(session,new object[]{0d,true,true});
+            tick.Invoke(session,new object[]{0d,true,true});
             Assert.That((int)type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(1));
+            yield return null;
+            Assert.That(bar.Require<GameText>("progress").text,Is.EqualTo(string.Format(CultureInfo.InvariantCulture,
+                locale.Resolve("record.replay.turn"),(int)detail["initial"]["turnNumber"],(int)detail["result"]["turnNumber"])));
             tick.Invoke(session,new object[]{0d,true,true});double remaining=clock.RemainingSeconds;
             Assert.That(remaining,Is.GreaterThan(0),"Use a real recorded decision delay, not a synthetic zero-wait tape.");
             Click(bar,"pause");Assert.That(clock.Paused,Is.True);Assert.That(paused,Is.True);
             Assert.That(tick.Invoke(session,new object[]{999d,true,true}),Is.Null);Assert.That(clock.RemainingSeconds,Is.EqualTo(remaining));
             yield return null;stage.Capture(output,"ReplayPaused");
             Click(bar,"pause");Assert.That(paused,Is.False);
-            foreach(double expected in new[]{2d,4d,1d}){Click(bar,"speed");Assert.That(clock.Speed,Is.EqualTo(expected));yield return null;}
-            Assert.That(Time.timeScale,Is.EqualTo(timeScale),"Waiting speed must not alter global battle/presentation time.");
             Assert.That(tick.Invoke(session,new object[]{999d,false,true}),Is.Null);Assert.That(clock.RemainingSeconds,Is.EqualTo(remaining));
             Click(bar,"pause");
             Click(bar,"next");

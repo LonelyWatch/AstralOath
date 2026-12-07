@@ -73,19 +73,27 @@ namespace AstralOath.Client.Tests
             fixture.Receive("ordinary baseline");
             yield return Visible(fixture, "ordinary baseline");
             var ordinarySize = fixture.View.Surface.sizeDelta;
+            Assert.That(ordinarySize.y, Is.EqualTo(62.1f));
+            Assert.That(fixture.View.Surface.anchoredPosition, Is.EqualTo(new Vector2(72.7f, -13.5f)));
+            Assert.That(fixture.View.Sender.rectTransform.anchoredPosition.y, Is.EqualTo(-25.2f));
+            Assert.That(fixture.View.Arrow.anchoredPosition, Is.EqualTo(new Vector2(9.9f, -18.75f)));
+            Assert.That(fixture.View.Arrow.rect.size, Is.EqualTo(new Vector2(36, 21)));
 
-            fixture.ReceiveSticker("c1001_smile_001");
+            fixture.ReceiveSticker("c5128_yawn_001");
             yield return Until(() => fixture.View.Group.alpha == 1f, "The replacement notice did not finish opening.");
             Assert.That(fixture.View.Body.gameObject.activeSelf, Is.False, "A known sticker must not show the text placeholder.");
             var sticker = fixture.View.Root.GetComponent<BindingMap>().Require<Image>("sticker");
             Assert.That(sticker.gameObject.activeInHierarchy, Is.True);
-            Assert.That(SourceAssetKey.Of(sticker.sprite), Is.EqualTo("c1001_smile_001"));
+            Assert.That(SourceAssetKey.Of(sticker.sprite), Is.EqualTo("c5128_yawn_001"));
+            Assert.That(fixture.View.Sender.text, Is.EqualTo("Fixture sender:"));
             Assert.That(sticker.preserveAspect, Is.True);
             Assert.That(sticker.raycastTarget, Is.False);
-            Assert.That(sticker.rectTransform.rect.width, Is.GreaterThan(140f));
-            Assert.That(sticker.rectTransform.anchoredPosition.x, Is.EqualTo(0f).Within(.01f));
+            Assert.That(sticker.rectTransform.rect.size, Is.EqualTo(new Vector2(205.5f, 165f)));
+            Assert.That(sticker.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-2.25f, -33.6f)));
             Assert.That(sticker.rectTransform.localPosition.y, Is.LessThan(fixture.View.Sender.rectTransform.localPosition.y));
-            Assert.That(fixture.View.Surface.sizeDelta.y, Is.GreaterThan(ordinarySize.y * 2f));
+            Assert.That(fixture.View.Surface.sizeDelta, Is.EqualTo(new Vector2(275.4f, 223.8f)));
+            Assert.That(fixture.View.Surface.anchoredPosition, Is.EqualTo(new Vector2(57.9f, -12.6f)));
+            Assert.That(fixture.View.Arrow.anchoredPosition, Is.EqualTo(new Vector2(-2.25f, -18.3f)));
 
             fixture.Receive("ordinary baseline");
             yield return Visible(fixture, "ordinary baseline");
@@ -131,7 +139,7 @@ namespace AstralOath.Client.Tests
             fixture.Reading = true;
             fixture.Receive("reading suppression");
             yield return HiddenFor(fixture, .15f);
-            Assert.That(fixture.View.Body.text, Is.EqualTo("current text"));
+            Assert.That(fixture.View.Body.text, Is.EqualTo(":current text"));
             Assert.That(fixture.Source.Calls, Is.EqualTo(1));
         }
 
@@ -199,10 +207,10 @@ namespace AstralOath.Client.Tests
 
         static IEnumerator Visible(Fixture fixture, string body)
         {
-            yield return Until(() => fixture.View != null && fixture.View.Body.text == body && fixture.View.Group.alpha == 1f,
+            yield return Until(() => fixture.View != null && fixture.View.Body.text == ":" + body && fixture.View.Group.alpha == 1f,
                 "The actual Binder must finish showing the requested message.");
             Assert.That(fixture.View.Root.activeInHierarchy, Is.True, "UIViewRegistry creates hidden roots; the notice owner must actually show its view.");
-            Assert.That(fixture.View.Sender.text, Is.EqualTo("Fixture sender:"));
+            Assert.That(fixture.View.Sender.text, Is.EqualTo("Fixture sender"));
             Assert.That(fixture.View.Sender.richText || fixture.View.Body.richText, Is.False);
         }
         static IEnumerator HiddenFor(Fixture fixture, float seconds)

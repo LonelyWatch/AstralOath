@@ -4,6 +4,7 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -163,6 +164,24 @@ namespace AstralOath.Client.Tests
                 var camera = Resources.FindObjectsOfTypeAll<Camera>().Single(camera => camera.targetTexture == surface);
                 Assert.That(camera.transform.parent.name,
                     Is.EqualTo(NodeLabel.Format("Offscreen skill preview c_ravi_skill_03")));
+                var capture=Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+                if(!string.IsNullOrEmpty(capture))
+                {
+                    Directory.CreateDirectory(capture);
+                    for(int frame=0;frame<6;frame++)
+                    {
+                        yield return new WaitForSecondsRealtime(.5f);
+                        var previous=RenderTexture.active;
+                        var picture=new Texture2D(surface.width,surface.height,TextureFormat.RGB24,false);
+                        try
+                        {
+                            RenderTexture.active=surface;
+                            picture.ReadPixels(new Rect(0,0,surface.width,surface.height),0,0);picture.Apply();
+                            File.WriteAllBytes(Path.Combine(capture,"RaviS3"+frame.ToString("00")+".png"),picture.EncodeToPNG());
+                        }
+                        finally{RenderTexture.active=previous;Object.Destroy(picture);}
+                    }
+                }
                 page.map.Require<GameButton>("covenant").onClick.Invoke();
                 Assert.That(preview.enabled, Is.False);
                 Assert.That(surface.IsCreated(), Is.False, "Leaving the featured banner must immediately release its preview target.");

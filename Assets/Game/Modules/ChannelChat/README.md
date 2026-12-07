@@ -6,9 +6,13 @@
 
 沿用ChannelChatSession：首次历史只建立基线，新的远端他人消息去重后通知，自己的消息和重复历史不弹出。ChatNoticeHost归登录生命周期所有，使用独立高层Canvas；隐藏主页或进入战斗后仍可显示，不继承页面/弹窗透明度。气泡不拦截鼠标，登出取消加载、动画与资源。通知载荷只用于显示，正文不进入操作审计。
 
-ChatNotice.prefab沿用共用GameText/UGUI资源；真实Binder以非缩放时间淡入0.12秒、停留2.5秒、淡出0.2秒，新消息替换、关闭不复活。实际GPU采得85帧、2.820245秒和1个漏采槽，保留原时间戳，无插帧；视频与时序图见[验收](../../../../Docs/Delivery/CommerceSpectate.md)。这是Editor固定本地消息证据，无音轨，不冒称自然在线Player或听感通过。
+12月5日版本的 ChatNotice 使用共用 GameText/UGUI，以非缩放时间淡入0.12秒、停留2.5秒、淡出0.2秒。历史 Editor GPU 录制有85帧、2.820245秒和1个漏采槽，保留原时间戳。[历史验收](../../../../Docs/Delivery/CommerceSpectate.md)
 
-原版用户录像 `Screenrecorder-2026-12-03-23-53-20-297.mp4` 在 02:09.25 可见右上通知的蓝色发送者行与下方独占一行的完整贴纸，06:16.80 可见普通文字单行通知。录制版本与游戏内倍速未确认。现有通知保留项目样式。已知贴纸 ID 从频道现用素材解析，在发送者下方居中等比显示；未知贴纸仍有 `[表情]` 提示。随后到达的文字清空贴纸引用并恢复单行。两类文本上提，通知尖角按聊天图标的可见下缘定位。[贴纸原片](../../../../.artifacts/ChatBubbleRef/Sticker129250.png) · [文字原片](../../../../.artifacts/ChatBubbleRef/Text376800.png)
+原版用户录像 `Screenrecorder-2026-12-03-23-53-20-297.mp4` 在 02:09.25 可见右上通知上方蓝色发送者行及下方完整贴纸，06:16.80 可见普通文字单行通知。原图 `cm_ballonsm`、箭头、蓝色频道图、`daum` 字体和现有 `c5128_yawn_001` 表情均已逐项核对源字节。录像高1200px，普通和贴纸气泡可见白板分别约高49px和230px。Unity 矩形按九宫图的透明留边及垂直边界缩放补偿到62.1和223.8设计单位。箭头使用24×14原图乘1.5。完整贴纸框为205.5×165，来自137×110原图乘1.5，保留图内原透明边。普通冒号接正文暖色，贴纸冒号留在蓝色发送者行。随后到达的文字清空贴纸引用并恢复单行，未知 ID 仍显示 `[表情]`。[素材和像素取样](NoticeSource.json) · [贴纸原片](../../../../.artifacts/ChatBubbleRef/Sticker129250.png) · [文字原片](../../../../.artifacts/ChatBubbleRef/Text376800.png)
+
+录像内两类通知均首个可见采样已亮，贴纸全亮约3.03秒，普通文字样例全亮约2.27至3.53秒，两类淡出约0.17秒。实现立即显示，贴纸保持3秒，普通通知沿用2.5秒停留，然后淡出0.17秒。媒体时间按1倍，客户端版本和游戏内倍速未确认。12月7日的等比例实图中，普通白板可见高度由35px调至50px，原片49px，底边比原片低2px。贴纸白板与原片同为230px，贴纸框四项位置及尺寸测量差均不超过1px。两态蓝字首行均与原片同高，箭尖距图标分别差1px和0px。文字替换后的实图无残留贴纸。[文字实图](../../../../.artifacts/OriginalRestore/ChatFinal2/NoticeShown.png) · [贴纸实图](../../../../.artifacts/OriginalRestore/ChatFinal2/NoticeSticker.png) · [替换实图](../../../../.artifacts/OriginalRestore/ChatFinal2/NoticeStickerToText.png)
+
+最终 Editor 固定本地消息取得文字82帧（2.672秒）及贴纸97帧（3.173秒），首帧全亮，末帧透明，均无漏采，录制无音轨。[文字采样](../../../../.artifacts/OriginalRestore/ChatFramesFinal2/Frames.json) · [贴纸采样](../../../../.artifacts/OriginalRestore/ChatFramesFinal2/Sticker/Frames.json) · [文字短片](../../../../.artifacts/ChatBubbleRef/UnityFinalText.mp4) · [贴纸短片](../../../../.artifacts/ChatBubbleRef/UnityFinalSticker.mp4)
 
 
 本轮17个自有节点候选已由独立/嵌入两profile、四比例112态的6800目标证明固定逻辑父尺寸：8个TextViewport用标准拉伸与边距，9个头像/公告图片用中心锚。`ChannelAnchorAuthor`只改原17组Rect四vector，保原父布局、Row动态测高、Drawer缩放、Map/GUID/meta、SharedToast和消费外根；不新增runtime组件。真实Before通过并取得canonical RED，After待统一Unity验证；仅本地固定消息与显示状态，不发送、不存偏好，物理IME/截图/字形/音效未验。

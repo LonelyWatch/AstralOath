@@ -57,7 +57,7 @@ namespace AstralOath.Client.Tests
         public void LocalCaptionAndPriceOwnersAreExcludedBeforeActivation()
         {
             Contract();const string home="Assets/Game/Modules/Home/Res/Prefab/";const string arena="Assets/Game/Modules/Arena/Res/Prefab/";
-            var replay=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab").GetComponent<BindingMap>();foreach(string key in new[]{"pause","speed","exit"})Excluded(replay.Require<GameButton>(key));
+            var replay=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab").GetComponent<BindingMap>();foreach(string key in new[]{"previousTurn","previous","pause","next","nextTurn"})Excluded(replay.Require<GameButton>(key));
             Excluded(AssetDatabase.LoadAssetAtPath<GameObject>(home+"EquipmentReview.prefab").GetComponent<BindingMap>().Require<GameButton>("refresh"));
             var tower=AssetDatabase.LoadAssetAtPath<GameObject>(arena+"ArenaTower.prefab").GetComponent<BindingMap>();var start=tower.Require<GameObject>("overlay").GetComponent<BindingMap>().Require<GameButton>("confirm");Excluded(start);
             foreach(var local in new[]{("costPlate",new Vector2(-80.136f,-1.35f),new Vector2(127.764f,65.34f)),("costIcon",new Vector2(-144.396f,1.782f),new Vector2(77.868f,80.676f)),("cost",new Vector2(-72.765f,-.54f),new Vector2(92.61f,75.6f))})

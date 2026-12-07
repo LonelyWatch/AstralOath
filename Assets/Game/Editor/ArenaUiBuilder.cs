@@ -55,6 +55,7 @@ namespace AstralOath.Editor
             (SourceTextVariantsPath, "common/source-text-variants"),
             (FeatureNoticePath, AstralOath.Client.FoundationDemo.FeatureNotice.Address),
             (RankUpBuilder.Path, AstralOath.Client.FoundationDemo.RankUp.Address),
+            (RankUpBuilder.ArtPath, AstralOath.Client.FoundationDemo.RankUpArt.Address),
             (RewardNoticePath, AstralOath.Client.Common.RewardNotice.Address),
             (SingleItemRewardPath, SingleItemReward.Address),
             ("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab", AstralOath.Client.PlayerProfile.PlayerProfile.Address),

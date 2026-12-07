@@ -2,6 +2,8 @@
 
 2026-12-07 源码已接入回放单步、实时 UP 技能预览及资料、领奖和按钮修订。竞技场新升级弹板读取服务端收据，发布配套 Host 时须应用迁移 `049RankUpReceipt.sql`。当前签名发行仍为下文资源 66。
 
+随后按原资源重新制作白菱形与蓝叶升级动画、五键回放底栏和聊天通知。升级页的原骨骼、粒子、数字及音效已接入，回放外侧双箭头的具体跳转目标尚未取得原版操作依据，暂不开放这两键。已确认的单步、暂停和右上菜单继续回归。源修改与当前 R66 发行分开，原图与实机差异记录在各模块 README。
+
 ## 2026-12-07 Windows 资源 66 开发包
 
 App 0.2.0 的 R66 Windows 母包和资源来自 `fffd440c`，母包 ID `d9bdbacde82d44c6bb5045eaf6a211dd`，签名归档 `9434a05e6afb4132989cd4daa2f9c5f6`。使用 `.artifacts/windows-r66/StartR66.cmd` 启动，配对游戏 API 7863 和只读签名资源源 5398。启用 `-NoClient` 后可在 Unity 执行 Play。原 7853 服务与账号库仍在原环境，R66 使用独立试玩库。[ZIP 和签名身份](../.artifacts/windows-r66/Delivery.json) · [配套 Host](../.artifacts/PackageR66/HostReceipt.json)

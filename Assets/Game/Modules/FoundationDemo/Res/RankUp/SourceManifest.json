@@ -1,0 +1,249 @@
+{
+  "sourceSha256": {
+    "wnd/rankup.csb": "9786c28d6603f8d67a4e3bff6140053d965ab0ff2c65b592940a36ea57f9c994",
+    "wnd/dlg_rankup_up.csb": "eb9fa5243663b289ecbcb94f30f24b209300d6be6a2f0ced9ef456b0ab981a82",
+    "img/dim_4.png": "2addc4013b6c2142c4e3b6b184d358bae7258494a4c19bb96abed7eebd138f3f",
+    "img/_grow.png": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c",
+    "img/cm_icon_etcarrow.png": "2eb0ae6e7e1b182e6e0811e496ba9778cbeaaf5d4d70369bfd5c0627cc5d18dd",
+    "font/daum.ttf": "2643979e008564e3b59455f7548aa6f844c155b21b3aa42d00dcba1903c3c1ab",
+    "effect/new_rankup_eff.cfx": "a3960e1bca82dcf71b9f89a1a41cc5531dd0d1d4837d21a4cfa42e7c3f7a7300",
+    "effect/new_rankup.scsp": "2a51e722862b09b6d8bb4d65d590f69f69c9c6a9a36bd8fb20d988dbcf4fab16",
+    "effect/new_rankup.atlas": "f12c7598f8c3fbc658df71543bdd4073ade939760d982d9a4e17ad579b7540f4",
+    "effect/new_rankup.sct": "f49a5e5157f6951475409bec01b6aa8c4cc3e78188cfd2705277818b2e82c2cc",
+    "effect/new_rankup_number.scsp": "70d4d0821ce07c16ec6a28209c3973a10ecc495b0c3369c361e9e46fc9157040",
+    "effect/new_rankup_number.atlas": "2a814ad91a2c9566c8bff543bdcadbec372b3685d967f9e1476f4ccdfb508463",
+    "effect/new_rankup_number.sct": "0aede8648237c19dd4d30205757dabadcf23aaeadeb8d2ecc9ce30089c6521a5",
+    "effect/new_rankup_pat.particle": "ef238fa4de2170e09e88bf6eea95ef4c1beb6bf3a6be274a862f0712acfe62f6",
+    "particle/pati_01.sct": "c54340504fd79d0844917fd4e69d46ba4261e31061c3f1edfaf005263410db59",
+    "sound/events.yml": "7d9103cb87155bebf22e90988c834ec553ba6853d4e5a68bfdc435ba2122c487",
+    "sound/ui1.bank": "005c2f5479c9bd7c9557f4fbda6cca0dc5fdfcce3d5b67ffe13a74198f23e804"
+  },
+  "assets": [
+    {
+      "source": "img/dim_4.png",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/Backdrop.png",
+      "sha256": "2addc4013b6c2142c4e3b6b184d358bae7258494a4c19bb96abed7eebd138f3f"
+    },
+    {
+      "source": "img/_grow.png",
+      "asset": "Assets/Game/Common/Res/Textures/Hud/Grow.png",
+      "sha256": "19406d4a55cadd82ca302b7f786ef3be6b9d451c9e0961c3cea6b37ce041ed9c",
+      "shared": true
+    },
+    {
+      "source": "img/cm_icon_etcarrow.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/Management/CmIconEtcarrow.png",
+      "sha256": "2eb0ae6e7e1b182e6e0811e496ba9778cbeaaf5d4d70369bfd5c0627cc5d18dd",
+      "shared": true
+    },
+    {
+      "source": "font/daum.ttf",
+      "asset": "Assets/Game/Common/Res/Fonts/EpicSeven.ttf",
+      "sha256": "2643979e008564e3b59455f7548aa6f844c155b21b3aa42d00dcba1903c3c1ab",
+      "shared": true
+    },
+    {
+      "source": "effect/new_rankup.scsp",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/EmblemRig.json",
+      "sha256": "798a197cee6f2debc1c646f0f7c38136660b866b42b99a9cfea8b22493433904"
+    },
+    {
+      "source": "effect/new_rankup.atlas",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/EmblemAtlas.txt",
+      "sha256": "f12c7598f8c3fbc658df71543bdd4073ade939760d982d9a4e17ad579b7540f4"
+    },
+    {
+      "source": "effect/new_rankup.sct",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/EmblemPage.png",
+      "sha256": "181c280e7696a39a99a32b2a931efbed770cdaf45a7d4d3ea4a99fb2a966e72c"
+    },
+    {
+      "source": "effect/new_rankup_number.scsp",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/DigitRig.json",
+      "sha256": "c013b8dff5f232c57ed062c38af9b3443f1157d1dd117fb0137dedafbc26e663"
+    },
+    {
+      "source": "effect/new_rankup_number.atlas",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/DigitAtlas.txt",
+      "sha256": "2a814ad91a2c9566c8bff543bdcadbec372b3685d967f9e1476f4ccdfb508463"
+    },
+    {
+      "source": "effect/new_rankup_number.sct",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/DigitPage.png",
+      "sha256": "54e1b377d5674ac67ec156ee04cbc6890bd856d6adf56359d871acdf079b9dae"
+    },
+    {
+      "source": "effect/new_rankup_pat.particle",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/Particles.json",
+      "sha256": "f6a68f3febfc97b0b6a1e6d5cfd610b16b24c9ca0d9abcfa5f9930f85922c771"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/ParticlePage.png",
+      "sha256": "b781ef81c5198b0e2f2124edba9756e7de944947f1edc54eba66672bf2251fd5"
+    },
+    {
+      "source": "sound/ui1.bank",
+      "asset": "Assets/Game/Modules/FoundationDemo/Res/RankUp/RankCue.wav",
+      "sha256": "28d911987677f8548c03e84e339859f01fd96f271c5f8bfbe57ebed576f83f7e"
+    }
+  ],
+  "effect": [
+    {
+      "source": "new_rankup",
+      "ani": "intro,loop",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "new_rankup_pat",
+      "x": "-400",
+      "scale": "1.2",
+      "format": "particle"
+    },
+    {
+      "source": "new_rankup_pat",
+      "x": "400",
+      "scale": "1.2",
+      "format": "particle"
+    }
+  ],
+  "audio": {
+    "event": "event:/ui/rankup",
+    "guid": "c3e32dd4-afa9-43ca-95d1-a66c110b79ee",
+    "pcmFrames": 105666
+  },
+  "sourceDesign": {
+    "size": [
+      1280.0,
+      720.0
+    ],
+    "effectOrigin": [
+      640.0,
+      460.0
+    ],
+    "background": {
+      "name": "dim_blue",
+      "path": "base/n_rankup/dim_blue",
+      "type": "ImageView",
+      "siblingOrder": 1,
+      "position": [
+        640.0,
+        0.0
+      ],
+      "size": [
+        1600.0,
+        720.0
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "rotationSkew": [
+        0.0,
+        0.0
+      ],
+      "anchor": [
+        0.5,
+        0.0
+      ],
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "structAlpha": 255,
+      "opacity": 178,
+      "zOrder": 0,
+      "visible": true,
+      "flipX": false,
+      "flipY": false,
+      "resources": [
+        "img/dim_4.png"
+      ],
+      "children": []
+    },
+    "shade": {
+      "name": "grow",
+      "path": "base/n_rankup/grow",
+      "type": "ImageView",
+      "siblingOrder": 2,
+      "position": [
+        650.002,
+        720.003
+      ],
+      "size": [
+        1457.0,
+        300.0
+      ],
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "rotationSkew": [
+        0.0,
+        0.0
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "structAlpha": 255,
+      "opacity": 165,
+      "zOrder": 0,
+      "visible": true,
+      "flipX": false,
+      "flipY": false,
+      "resources": [
+        "img/_grow.png"
+      ],
+      "children": []
+    },
+    "arrow": {
+      "name": "cm_icon_etcarrow2",
+      "path": "base/n_arrow/cm_icon_etcarrow2",
+      "type": "Sprite",
+      "siblingOrder": 0,
+      "position": [
+        637.0,
+        30.0
+      ],
+      "size": [
+        18.0,
+        12.0
+      ],
+      "scale": [
+        1.25,
+        1.25
+      ],
+      "rotationSkew": [
+        0.0,
+        0.0
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "structAlpha": 255,
+      "opacity": 165,
+      "zOrder": 0,
+      "visible": true,
+      "flipX": false,
+      "flipY": false,
+      "resources": [
+        "img/cm_icon_etcarrow.png"
+      ],
+      "children": []
+    }
+  }
+}

@@ -1,4 +1,12 @@
 {
+  "reference": {
+    "published": "2022-12-22",
+    "layout": [
+      "原始资源/wnd/inbattle_replay.csb",
+      "原始资源/wnd/replay_bar.csb"
+    ],
+    "url": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/96001/default/COMMUNITY/17b70f50f4b844d98e4665419b5c9688/d04108e33855495ab5a1052c9e752503.png"
+  },
   "files": [
     {
       "source": "原始资源/img/replay_bar.png",
@@ -28,6 +36,30 @@
       "source": "原始资源/img/cm_icon_etcarrow2.png",
       "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayArrow.png",
       "sha256": "281ca6a7645e0bd58f81124d295a95dd4a28b5a578c4775679ebff8c0bc24bf2",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/_blank.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayBlank.png",
+      "sha256": "05dec9c0353309a55af8c7a5b7ae9b5c693db189373af73cbb831ea10dd5190d",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/_white.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayWhite.png",
+      "sha256": "cb800045f3248a8956eb2935805bb29fd189cb0d1c97c34d6533603cc09102fb",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/_grow_s.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayGradient.png",
+      "sha256": "603cfa0e72b427c33b02806a29faa5dc47d6edee1f47d69a0a928e54451c5e8b",
+      "conversion": "None; original PNG bytes"
+    },
+    {
+      "source": "原始资源/img/cm_icon_etcinfor.png",
+      "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayInfo.png",
+      "sha256": "96591c096eebcd71cb0e0cda2bac0c6e922d00b0746e06dacfab66268ba63f20",
       "conversion": "None; original PNG bytes"
     }
   ]

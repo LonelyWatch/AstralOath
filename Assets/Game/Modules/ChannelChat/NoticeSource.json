@@ -1,0 +1,98 @@
+{
+  "recording": {
+    "name": "Screenrecorder-2026-12-03-23-53-20-297.mp4",
+    "sha256": "3ebbf78201926abb8cb96108d554efa66074cfb340e5e47d2e07a8a117d93f61",
+    "resolution": [2608, 1200],
+    "gameVersion": null,
+    "inGamePlaybackSpeed": null,
+    "crop": [1958, 30, 650, 360],
+    "referenceSeconds": { "text": 376.8, "sticker": 129.25 },
+    "thresholdBoundsInCrop": {
+      "visibleChatIcon": [524, 3, 579, 58],
+      "textSurface": [307, 81, 622, 129],
+      "textArrowApex": [562.5, 72],
+      "stickerSurface": [316, 81, 605, 310],
+      "stickerArrowApex": [549.5, 71],
+      "stickerUntrimmedRect": [348, 114, 227, 182]
+    },
+    "timing": {
+      "method": "Brightness of an unobscured surface patch, sampled from source media at 60 Hz for the two reference notifications; sampling may repeat an underlying source frame.",
+      "textFirstBright": 374.383,
+      "textLastBright": 377.9,
+      "textFadeEndsAbout": 378.083,
+      "additionalTextHoldSeconds": [2.27, 2.3, 2.43],
+      "stickerFirstBright": 127.617,
+      "stickerLastBright": 130.633,
+      "stickerFadeEndsAbout": 130.817,
+      "observedOpening": "Solid on the first visible sample in both modes."
+    }
+  },
+  "sourceLayout": {
+    "path": "wnd/chat_tip_noti.csb",
+    "sha256": "91f6bebd127892b900154bd4a0a8f1a1b956e34c72e362abb6108b36ab1874af",
+    "sourceCapXywh": [20, 18, 18, 18],
+    "textSize": 24,
+    "textNodeScale": 0.67,
+    "designTextSize": 24.12
+  },
+  "equalScaleCalibration": {
+    "cameraSize": [2464, 1200],
+    "designHeight": 1080,
+    "firstCapture": ".artifacts/OriginalRestore/Chat",
+    "firstCaptureTextVisibleHeight": 35,
+    "firstCaptureStickerVisibleHeight": 213,
+    "firstCaptureTextApexAfterVisibleIcon": 24,
+    "firstCaptureStickerApexAfterVisibleIcon": 26,
+    "adjustedDesignSurfaceHeights": [57.6, 223.8],
+    "adjustedCapture": ".artifacts/OriginalRestore/ChatFinal",
+    "adjustedTextSurface": [307, 82, 621, 126],
+    "adjustedStickerSurface": [317, 81, 605, 310],
+    "adjustedApexAfterVisibleIcon": [13, 13],
+    "adjustedStickerUntrimmedRect": [347, 113, 228, 183],
+    "finalDesignSurfaceHeights": [62.1, 223.8],
+    "finalCapture": ".artifacts/OriginalRestore/ChatFinal2",
+    "finalTextSurface": [307, 82, 621, 131],
+    "finalStickerSurface": [317, 81, 605, 310],
+    "finalApexAfterVisibleIcon": [13, 13],
+    "finalStickerUntrimmedRect": [347, 113, 228, 183],
+    "method": "Compare equal-height renders to source pixels. Account for transparent pixels in the authored sliced Image rather than treating its RectTransform as the visible surface."
+  },
+  "existingAssets": [
+    {
+      "role": "bubble nine-slice",
+      "source": "img/cm_ballonsm.png",
+      "asset": "Res/Textures/Messages/NoticeSurface.png",
+      "sha256": "4402c702c60c47d962270871f3ac055c70faf51f3dff25149f79e191495603dc",
+      "unityBorderLbrt": [20, 22, 20, 18]
+    },
+    {
+      "role": "bubble pointer",
+      "source": "img/cm_ballonsm_arrow.png",
+      "asset": "Res/Textures/Messages/NoticeArrow.png",
+      "sha256": "46d81572440c5e6e35a4d64768bb908bc872a899b557e5ee5229f5d149b1e70a",
+      "sourceSize": [24, 14],
+      "designSize": [36, 21]
+    },
+    {
+      "role": "public chat category icon",
+      "source": "img/icon_menu_talk.png",
+      "asset": "Res/Textures/Messages/Talk.png",
+      "sha256": "349915555c1b80f7cfef68c94780721202faab06950597f3b5ef5137da07d0d4"
+    },
+    {
+      "role": "recorded sticker sample",
+      "source": "emoticon_chat/c5128_yawn_001.png",
+      "asset": "Res/Stickers/C5128Yawn001.png",
+      "sha256": "1e7eb0c1057d65ee81e75d0443d5d27dc2a46defc81ee707fde09518ab4e05f2",
+      "sourceSize": [137, 110],
+      "sourceOpaqueBounds": [18, 6, 114, 110],
+      "designSize": [205.5, 165]
+    },
+    {
+      "role": "sender and body font",
+      "source": "font/daum.ttf",
+      "asset": "../../Common/Res/Fonts/EpicSeven.ttf",
+      "sha256": "2643979e008564e3b59455f7548aa6f844c155b21b3aa42d00dcba1903c3c1ab"
+    }
+  ]
+}

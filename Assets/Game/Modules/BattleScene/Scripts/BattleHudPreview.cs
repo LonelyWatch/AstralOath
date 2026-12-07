@@ -132,6 +132,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(online?.IsReplay!=true||simulation==null)throw new InvalidOperationException("Read-only playback must be installed before its controls.");
             new ReplayBarBinder(hud.transform,prefab,replay,label,simulation.SetPaused,simulation.CanStepReplay,simulation.StepReplay);
+            binder.ConfigureReplayMenu(replay,label);
         }
         public void ResumeBattle() => binder?.ResumeBattle();
         public void RestartBattle() => StartBattle();

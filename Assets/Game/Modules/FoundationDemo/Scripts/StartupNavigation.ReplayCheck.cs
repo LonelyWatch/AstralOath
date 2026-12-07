@@ -168,11 +168,15 @@ namespace AstralOath.Client.FoundationDemo
                         if(Math.Abs(clock.RemainingSeconds-held)>.04||Index(replay)!=index||hud.SimulationSnapshot.LastEventSequence!=seq)
                             throw new InvalidDataException("Pause did not freeze native waiting and event consumption.");
                         evidence["pausedSeconds"]=1.1;await Capture(prefix+"Paused");
-                        await ReplayClickAsync(bar.Require<GameButton>("speed"),ct);if(clock.Speed!=2)throw new InvalidDataException("Waiting speed did not become two.");
-                        await Capture(prefix+"WaitTwo");await ReplayClickAsync(bar.Require<GameButton>("speed"),ct);
+                        var options=await OpenReplayOptions(hud);
+                        var speed=ReplayOption(options,"ReplayWaitSpeed");
+                        await ReplayClickAsync(speed,ct);if(clock.Speed!=2)throw new InvalidDataException("Waiting speed did not become two.");
+                        await Capture(prefix+"WaitTwo");await ReplayClickAsync(speed,ct);
                         if(clock.Speed!=4)throw new InvalidDataException("Waiting speed did not become four.");
-                        await Capture(prefix+"WaitFour");await ReplayClickAsync(bar.Require<GameButton>("speed"),ct);
+                        await Capture(prefix+"WaitFour");await ReplayClickAsync(speed,ct);
                         if(clock.Speed!=1)throw new InvalidDataException("Waiting speed did not return to original timing.");
+                        await ReplayClickAsync(ReplayOption(options,"ReplayContinue"),ct);
+                        if(!clock.Paused||!hud.IsPaused)throw new InvalidDataException("The options menu changed the prior replay pause.");
                         await ReplayClickAsync(bar.Require<GameButton>("pause"),ct);await Until(()=>!clock.Paused&&!hud.IsPaused);
                         double resumed=clock.RemainingSeconds;
                         // The replay clock starts counting only after the archived turn entry finishes.
@@ -186,7 +190,9 @@ namespace AstralOath.Client.FoundationDemo
                         evidence["wallSeconds"]=elapsed;evidence["waitConsumedSeconds"]=consumed;
                     }
                     // Fast-forward is explicit and affects only the remaining recorded waits.
-                    while(clock.Speed!=4)await ReplayClickAsync(bar.Require<GameButton>("speed"),ct);
+                    var fastForward=await OpenReplayOptions(hud);
+                    while(clock.Speed!=4)await ReplayClickAsync(ReplayOption(fastForward,"ReplayWaitSpeed"),ct);
+                    await ReplayClickAsync(ReplayOption(fastForward,"ReplayContinue"),ct);
                     int count=(int)Property(Field(replay,"Data"),"Count");
                     await Until(()=>Index(replay)==count&&hud.SimulationSnapshot.Outcome!=(AstralOath.Shared.Battle.BattleOutcome)0&&!hud.IsPlayingSkill);
                     await Task.Delay(900,ct);await Capture(prefix+"Complete");
@@ -198,8 +204,10 @@ namespace AstralOath.Client.FoundationDemo
                     var nativeSnapshot=JObject.FromObject(hud.SimulationSnapshot,JsonSerializer.Create(new JsonSerializerSettings { ContractResolver=new CamelCasePropertyNamesContractResolver() }));
                     if(!JToken.DeepEquals(nativeSnapshot,detail["result"]))throw new InvalidDataException("The full native final snapshot differs from the recorded authoritative result.");
                     evidence["fullSnapshotMatched"]=true;
-                    var leave=bar.Require<GameButton>("exit");
-                    if(!ReplayHit(leave))
+                    GameButton leave;
+                    if(ReplayHit(ReplayTopPause(hud)))
+                        leave=ReplayOption(await OpenReplayOptions(hud),"ReplayExit");
+                    else
                     {
                         BindingMap terminal=null;
                         await Until(()=>(terminal=SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(go=>go.GetComponentsInChildren<BindingMap>()).FirstOrDefault(m=>m.name==NodeLabel.Format("BattleResult")))&&ReplayHit(terminal.Require<GameButton>("confirm")));
@@ -212,7 +220,8 @@ namespace AstralOath.Client.FoundationDemo
                     var reopened=Replay(Hud());
                     if(ReferenceEquals(replay,reopened)||Index(reopened)>=count&&count>1)
                         throw new InvalidDataException("Reopening reused an exhausted or disposed playback session.");
-                    await Capture(prefix+"Reopened");await ReplayClickAsync(ReplayMap().Require<GameButton>("exit"),ct);
+                    await Capture(prefix+"Reopened");
+                    await ReplayClickAsync(ReplayOption(await OpenReplayOptions(Hud()),"ReplayExit"),ct);
                     await Until(()=>!BattleOnlineLaunch.IsActive&&RecordsMap()!=null&&PageReady(RecordsMap()));
                     await (replayCleanup??Task.CompletedTask);evidence["reopened"]=true;
                 }
@@ -239,6 +248,17 @@ namespace AstralOath.Client.FoundationDemo
                 bool PageReady(BindingMap map)=>map&&map.Require<GameButton>("mine").interactable;
                 BindingMap ReplayMap()=>SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(go=>go.GetComponentsInChildren<BindingMap>()).FirstOrDefault(m=>m.gameObject.activeInHierarchy&&m.name=="ReplayBar");
                 BattleHudPreview Hud()=>SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(go=>go.GetComponentsInChildren<BattleHudPreview>()).Single();
+                GameButton ReplayTopPause(BattleHudPreview hud)=>((BindingMap)Field(hud,"hud")).Require<GameButton>("pause");
+                GameButton ReplayOption(Transform options,string name)=>options.GetComponentsInChildren<GameButton>()
+                    .Single(button=>button.name==name);
+                async Task<Transform> OpenReplayOptions(BattleHudPreview hud)
+                {
+                    await ReplayClickAsync(ReplayTopPause(hud),ct);
+                    Transform options=null;
+                    await Until(()=>(options=SceneManager.GetActiveScene().GetRootGameObjects()
+                        .SelectMany(go=>go.GetComponentsInChildren<Transform>()).FirstOrDefault(item=>item.name=="ReplayOptions")));
+                    return options;
+                }
                 async Task Until(Func<bool> ready){while(!ready()){ct.ThrowIfCancellationRequested();await Task.Delay(35,ct);}}
                 async Task Capture(string name)
                 {
