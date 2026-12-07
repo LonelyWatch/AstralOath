@@ -27,8 +27,23 @@ namespace AstralOath.Client.Tests
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private sealed class Assets : IAssetService
         {
-            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object =>
-                Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab"));
+            private const string Catalog = "Assets/Game/Modules/Summon/Res/Presentation/SkillPreviews.json";
+            private SummonSkillCatalog catalog;
+
+            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                scope.Token.ThrowIfCancellationRequested();
+                var path = address switch
+                {
+                    SummonWindow.Address => "Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab",
+                    SummonSkillCatalog.Address => Catalog,
+                    _ => (catalog ??= SummonSkillCatalog.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(Catalog)))
+                        .Entries.Single(row => row.address == address).loopPath
+                };
+                var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+                Assert.That(asset, Is.Not.Null, "Missing actual packaged asset for " + address);
+                return Task.FromResult(asset);
+            }
         }
         private sealed class Locale : ILocaleService
         {
@@ -52,7 +67,8 @@ namespace AstralOath.Client.Tests
                 canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var registry = new UIViewRegistry(); registry.Register<SummonWindow>();
-                view = registry.CreateAsync<SummonWindow>(new Assets(), canvas.transform, scope).GetAwaiter().GetResult();
+                var assets = new Assets();
+                view = registry.CreateAsync<SummonWindow>(assets, canvas.transform, scope).GetAwaiter().GetResult();
                 map = view.Root.GetComponent<BindingMap>();
                 foreach (var sound in view.Root.GetComponentsInChildren<AudioSource>(true)) sound.mute = true;
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
@@ -60,7 +76,7 @@ namespace AstralOath.Client.Tests
                 binder = new SummonWindowBinder(view, api, art,
                     AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<SummonPresentation>("Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset"),
-                    AssetDatabase.LoadAssetAtPath<SummonSkillLoop>("Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset"),
+                    assets,
                     new Locale(), () => Task.CompletedTask);
                 var ids = art.heroes.Take(7).Select(hero => hero.id).ToArray();
                 var initial = new SummonState
@@ -109,7 +125,7 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator ActiveRaviPickupUsesRaviArtAndNeverPlaysIseriaPreview()
+        public IEnumerator ActiveRaviPickupAutomaticallyRendersOwnS3AndReleasesOnSwitch()
         {
             using var page = new Page(state =>
             {
@@ -126,7 +142,8 @@ namespace AstralOath.Client.Tests
             Assert.That(page.map.Require<RawImage>("upPortrait").texture, Is.InstanceOf<RenderTexture>());
             Assert.That(page.map.Require<Image>("iseriaPoster").sprite.name, Is.EqualTo("GachaC101901Banner"));
             Assert.That(page.map.Require<RawImage>("featuredBackdropImage").texture.name, Is.EqualTo("GachaC101901Bg"));
-            Assert.That(page.map.Require<RawImage>("featuredSkillCanvas").enabled, Is.False);
+            var preview = page.map.Require<RawImage>("featuredSkillCanvas");
+            Assert.That(preview.enabled, Is.False, "The featured hero's poster should appear first.");
             Assert.That(page.map.Require<Image>("artifactArt").sprite, Is.Not.Null);
             const string previewKey = "Summon.FeaturedSkillPreview";
             int? prior = PlayerPrefs.HasKey(previewKey) ? PlayerPrefs.GetInt(previewKey) : (int?)null;
@@ -134,9 +151,21 @@ namespace AstralOath.Client.Tests
             try
             {
                 typeof(SummonWindowBinder).GetMethod("UpdateFeaturedSkill", Private).Invoke(page.binder, null);
-                var player = typeof(SummonWindowBinder).GetField("featuredSkill", Private).GetValue(page.binder);
-                Assert.That(typeof(SummonSkillLoop.Player).GetField("selected", Private).GetValue(player), Is.False,
-                    "Ravi must not even schedule the Iseria reel after its poster delay.");
+                double deadline = Time.realtimeSinceStartupAsDouble + 8d;
+                while (!preview.enabled && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    yield return null;
+                }
+                Assert.That(preview.enabled, Is.True, "The current Ravi UP must automatically start a live S3 preview.");
+                var surface = preview.texture as RenderTexture;
+                Assert.That(surface && surface.IsCreated(), Is.True);
+                var camera = Resources.FindObjectsOfTypeAll<Camera>().Single(camera => camera.targetTexture == surface);
+                Assert.That(camera.transform.parent.name,
+                    Is.EqualTo(NodeLabel.Format("Offscreen skill preview c_ravi_skill_03")));
+                page.map.Require<GameButton>("covenant").onClick.Invoke();
+                Assert.That(preview.enabled, Is.False);
+                Assert.That(surface.IsCreated(), Is.False, "Leaving the featured banner must immediately release its preview target.");
             }
             finally
             {

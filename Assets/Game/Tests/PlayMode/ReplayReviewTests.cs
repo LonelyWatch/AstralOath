@@ -187,7 +187,11 @@ namespace AstralOath.Client.Tests
             var clock=(ReplayClock)type.GetField("Clock",Members).GetValue(session);var tick=type.GetMethod("Tick",Members);
             var binder=type.Assembly.GetType("AstralOath.Client.BattleScene.ReplayBarBinder",true);
             bool? paused=null;var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");Assert.That(prefab,Is.Not.Null);
-            Activator.CreateInstance(binder,Members,null,new object[]{stage.Root.transform,prefab,session,new Func<string,string>(locale.Resolve),new Action<bool>(p=>paused=p)},CultureInfo.InvariantCulture);
+            var move=type.GetMethod("Step",Members);
+            var canMove=type.GetMethod("CanStep",Members);
+            Activator.CreateInstance(binder,Members,null,new object[]{stage.Root.transform,prefab,session,new Func<string,string>(locale.Resolve),
+                new Action<bool>(p=>paused=p),new Func<int,bool>(d=>(bool)canMove.Invoke(session,new object[]{d,false})),
+                new Action<int>(d=>move.Invoke(session,new object[]{d,false}))},CultureInfo.InvariantCulture);
             var bar=stage.Root.GetComponentsInChildren<BindingMap>(true).Single(m=>m.name=="ReplayBar");
             float timeScale=Time.timeScale;tick.Invoke(session,new object[]{0d,true,true});
             Assert.That((int)type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(1));
@@ -200,6 +204,13 @@ namespace AstralOath.Client.Tests
             foreach(double expected in new[]{2d,4d,1d}){Click(bar,"speed");Assert.That(clock.Speed,Is.EqualTo(expected));yield return null;}
             Assert.That(Time.timeScale,Is.EqualTo(timeScale),"Waiting speed must not alter global battle/presentation time.");
             Assert.That(tick.Invoke(session,new object[]{999d,false,true}),Is.Null);Assert.That(clock.RemainingSeconds,Is.EqualTo(remaining));
+            Click(bar,"pause");
+            Click(bar,"next");
+            Assert.That(type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(2));
+            Assert.That(clock.Paused,Is.True);
+            Click(bar,"previous");
+            Assert.That(type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(1));
+            Assert.That(bar.Require<GameButton>("previous").interactable,Is.False);
             yield return null;stage.Capture(output,"ReplayControls");
             owned.Dispose();yield return null;Assert.That(!bar,Is.True,"ReplayBar and render subscription must be owned by the playback scope.");
             Assert.That(clock.Tick(999,true),Is.False);

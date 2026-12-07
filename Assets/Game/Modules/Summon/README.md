@@ -6,7 +6,13 @@
 
 客户端只显示当前服务端返回的 UP 池。开页期间到期会立即隐藏该池入口、收起到期确认、停用重复抽取，并将誓约移到空出的首位。继续打开页面后收到的新一期以最新服务端状态为准。已结算回执仍可查看。
 
-下期配置使用普通萝菲 `c1019` 与席格勒赛斯 `efw01`。本轮只读查看了固定来源 `banner/gacha_c1019_01_banner.png`、`banner/gacha_c1019_01_bg.png` 和项目 `Efw01.png`，原背景显示同一张白发、黑甲、青色镰刀的神器图。两个新增 PNG 与原文件的 SHA-256 相同，依据记录在 [SourceManifest.json](Res/Textures/SourceManifest.json)。现有海报继续用独立神器卡，背景采样从左侧嵌入卡片之后开始。伊赛丽亚实时预览只绑定 `c1024`，萝菲页使用原横幅、背景和已接入的人物立绘。未找到同角色、同页面状态的实机萝菲技能参考，本轮未新增萝菲技能循环。
+普通萝菲 `c1019` 配对席格勒赛斯 `efw01`。横幅和背景来自 `banner/gacha_c1019_01_banner.png` 与 `banner/gacha_c1019_01_bg.png`，原始 SHA-256 记录在 [SourceManifest.json](Res/Textures/SourceManifest.json)。海报继续使用独立神器卡，背景采样从左侧嵌入卡片之后开始。
+
+实时技能预览按服务端 `featuredHero` 读取 [SkillPreviews.json](Res/Presentation/SkillPreviews.json)。页面先显示海报和现有 Spine 待机，按当前卡池加载一个预览。普通萝菲使用 `c_ravi_skill_03`「恶魔猛击」的已有骨骼、镜头、特效及原始 30 帧切入，伊赛丽亚继续使用 `summon/iseria-skill` 与既有音轨。萝菲的新地址是 `summon/skill/c1019`，使用当前召唤预览的一只史莱姆和独立战斗镜头。没有配置或者资源不可用时保留当前立绘。切池、关闭预览或退出页面会释放本次舞台和渲染目标。
+
+萝菲动作依据是本地普通形态战斗录像的 04:00.523 待机、04:04.523 切入和 04:06.523 冲击。召唤页面继续使用已有预览转场。录像里的三目标站位和召唤页的一目标预览是不同场景，现有参考未覆盖萝菲同页自动播放与预览声音。本次新视觉预览没有配萝菲音轨。[待机](../../../../.artifacts/roster70-local-s3/stage/frame-00482.jpg) · [切入](../../../../.artifacts/roster70-local-s3/stage/frame-00490.jpg) · [冲击](../../../../.artifacts/roster70-local-s3/stage/frame-00494.jpg)
+
+更新预览配置后，先运行 `SummonBattlePreviewBuilder.Generate` 生成技能依赖，再运行 `ArenaUiBuilder.GenerateSummonSkillLoops` 和 `ArenaUiBuilder.ConfigureTaskAssets`。索引、各预览分别打包。回归 `SummonClarityTests.ActiveRaviPickupAutomaticallyRendersOwnS3AndReleasesOnSwitch` 核对实际摄像机渲染与切换圣约后的释放。
 
 静态弹板70节点已实际迁移并采用：四比例280项、8个面板尺寸与20项动态边界的前后验证通过，角点欧氏差最大0.000273（容差0.003）；仅四组RectTransform向量值变化，原节点身份、绑定、字体样式与meta保持。滚动、模板、布局驱动和演出区域未纳入该批。
 

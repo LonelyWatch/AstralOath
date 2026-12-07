@@ -13,6 +13,8 @@ namespace AstralOath.Client.Summon
         public const string Address = "summon/iseria-skill";
         [SerializeField] private BattleSkillPreviewDefinition preview;
         [SerializeField] private AudioClip originalAudio;
+        public string HeroId => preview ? preview.HeroId : null;
+        public string GraphId => preview ? preview.GraphId : null;
 
         private const double PosterSeconds = 3.25d;
         private const double PosterFade = .375d;

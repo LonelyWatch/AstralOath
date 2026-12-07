@@ -63,5 +63,46 @@ namespace AstralOath.Client.Tests
             Assert.That(type.GetMethod("Tick").Invoke(clock,new object[]{1d,true}),Is.True);
             clock.Dispose();Assert.That(type.GetMethod("Tick").Invoke(clock,new object[]{99d,true}),Is.False);
         }
+
+        [Test]
+        public void StepRestoresRecordedSnapshotsDuringPausedAndUnfinishedPlayback()
+        {
+            var data=Sample();
+            for (int i=1;i<=3;i++)
+            {
+                var frame=(JObject)data.Tape[0].DeepClone();
+                frame["index"]=i;
+                frame["decisionMilliseconds"]=4000;
+                frame["totalWaitMilliseconds"]=4000*i;
+                frame["update"]["snapshot"]["lastCommandSequence"]=i;
+                frame["update"]["snapshot"]["turnNumber"]=i+1;
+                data.Tape.Add(frame);
+            }
+            data.Detail["result"]=data.Tape[3]["update"]["snapshot"].DeepClone();
+            const BindingFlags members=BindingFlags.Instance|BindingFlags.NonPublic;
+            var type=Find("ReplayBattleSession");
+            using var session=(IDisposable)Activator.CreateInstance(type,members,null,new[]{Parse(data)},null);
+            var step=type.GetMethod("Step",members);
+            Assert.That(step,Is.Not.Null,"The replay runtime needs a local step operation.");
+            var tick=type.GetMethod("Tick",members);
+            var clock=type.GetField("Clock",members).GetValue(session);
+            var paused=clock.GetType().GetProperty("Paused");
+            paused.SetValue(clock,true);
+            JObject Seek(int direction,bool presenting)=>(JObject)step.Invoke(session,new object[]{direction,presenting});
+            int Index()=>(int)type.GetProperty("CurrentIndex",members).GetValue(session);
+            Assert.That(Seek(-1,false),Is.Null);
+            Assert.That(JToken.DeepEquals(Seek(1,false),data.Tape[1]["update"]["snapshot"]),Is.True);
+            Assert.That(Index(),Is.EqualTo(2));
+            Assert.That(tick.Invoke(session,new object[]{999d,true,true}),Is.Null);
+            Assert.That(JToken.DeepEquals(Seek(-1,false),data.Tape[0]["update"]["snapshot"]),Is.True);
+            paused.SetValue(clock,false);
+            Assert.That(tick.Invoke(session,new object[]{4d,true,true}),Is.Not.Null);
+            Assert.That(JToken.DeepEquals(Seek(1,true),data.Tape[1]["update"]["snapshot"]),Is.True);
+            Assert.That(Index(),Is.EqualTo(2),"Finishing an in-flight skill must not also skip the following action.");
+            Assert.That(tick.Invoke(session,new object[]{0d,true,false}),Is.Not.Null,"Move immediately to the following operation.");
+            Assert.That(JToken.DeepEquals(Seek(1,false),data.Detail["result"]),Is.True);
+            Assert.That(Seek(1,false),Is.Null);
+            Assert.That(JToken.DeepEquals(Seek(-1,false),data.Tape[2]["update"]["snapshot"]),Is.True);
+        }
     }
 }

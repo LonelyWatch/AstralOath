@@ -8,6 +8,8 @@
 
 ChatNotice.prefab沿用共用GameText/UGUI资源；真实Binder以非缩放时间淡入0.12秒、停留2.5秒、淡出0.2秒，新消息替换、关闭不复活。实际GPU采得85帧、2.820245秒和1个漏采槽，保留原时间戳，无插帧；视频与时序图见[验收](../../../../Docs/Delivery/CommerceSpectate.md)。这是Editor固定本地消息证据，无音轨，不冒称自然在线Player或听感通过。
 
+原版用户录像 `Screenrecorder-2026-12-03-23-53-20-297.mp4` 在 02:09.25 可见右上通知的蓝色发送者行与下方独占一行的完整贴纸，06:16.80 可见普通文字单行通知。录制版本与游戏内倍速未确认。现有通知保留项目样式。已知贴纸 ID 从频道现用素材解析，在发送者下方居中等比显示；未知贴纸仍有 `[表情]` 提示。随后到达的文字清空贴纸引用并恢复单行。两类文本上提，通知尖角按聊天图标的可见下缘定位。[贴纸原片](../../../../.artifacts/ChatBubbleRef/Sticker129250.png) · [文字原片](../../../../.artifacts/ChatBubbleRef/Text376800.png)
+
 
 本轮17个自有节点候选已由独立/嵌入两profile、四比例112态的6800目标证明固定逻辑父尺寸：8个TextViewport用标准拉伸与边距，9个头像/公告图片用中心锚。`ChannelAnchorAuthor`只改原17组Rect四vector，保原父布局、Row动态测高、Drawer缩放、Map/GUID/meta、SharedToast和消费外根；不新增runtime组件。真实Before通过并取得canonical RED，After待统一Unity验证；仅本地固定消息与显示状态，不发送、不存偏好，物理IME/截图/字形/音效未验。
 

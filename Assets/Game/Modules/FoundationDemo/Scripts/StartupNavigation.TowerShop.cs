@@ -11,6 +11,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
 using AstralOath.Client.Shop;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -26,7 +27,10 @@ namespace AstralOath.Client.FoundationDemo
         private readonly ShopExchangeRequests shopRequests = new ShopExchangeRequests();
         private readonly ShopIntents shopIntents = new ShopIntents();
         private SocialPanel walletPanel;
-        private bool returnToTower;
+        private SocialPanel shopRewardPanel;
+        private Action<ShopCurrencyDto[]> shopCurrencies;
+        private string towerBattleToReturn;
+        private bool returnToTower => !string.IsNullOrEmpty(towerBattleToReturn);
         private bool startingTower;
 
         private void InstallTowerShop()
@@ -34,7 +38,9 @@ namespace AstralOath.Client.FoundationDemo
             views.Register<ArenaTower>();
             views.Register<ShopWindow>();
             views.Register<WalletBuy>();
+            views.Register<SingleItemReward>();
             lifetime.Add(() => walletPanel?.Dispose());
+            lifetime.Add(() => shopRewardPanel?.Dispose());
             towerView = new HomePagePreparation.Resource<ArenaTower>(() => views.CreateAsync<ArenaTower>(assets,parent,lifetime));
             towerArt = new HomePagePreparation.Resource<ArenaDraftArt>(() => assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,lifetime));
             shopView = new HomePagePreparation.Resource<ShopWindow>(() => views.CreateAsync<ShopWindow>(assets,parent,lifetime));
@@ -135,7 +141,7 @@ namespace AstralOath.Client.FoundationDemo
                 await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
                     bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation);
-                returnToTower = true;
+                towerBattleToReturn = invitation.roomId;
                 pending.Complete();
             }
             finally { startingTower = false; }
@@ -155,6 +161,7 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<ShopPageDto>("/api/shop/arena",null,ct),
                     (offer,id,ct) => throw new InvalidOperationException("Quantity-aware commerce must own this purchase."),back);
                 binder.ConfigureCommerce(shopIntents,ReadShopCatalogAsync,SubmitShopAsync,category);
+                binder.PurchaseReceived = grant => PresentShopGrantAsync(grant, scope.Token);
                 binder.ConfigureMotion(assets);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.Navigate=(key,ct) => key switch
@@ -163,8 +170,23 @@ namespace AstralOath.Client.FoundationDemo
                     "energyShop" => OpenWalletBuyAsync("energy",ct),
                     _ => ShowFeatureNoticeAsync(locale.Resolve("shop.nav."+key),SocialLabels.Text("unavailable"),ct)
                 };
-                void Wallet(AstralOath.Client.Mail.MailSummary summary) =>
-                    binder.ShowCurrencies(summary?.balances?.gold,summary?.balances?.crystals);
+                Action<ShopCurrencyDto[]> updateShop = binder.ApplyCommerceCurrencies;
+                shopCurrencies = updateShop;
+                scope.Add(() => { if (shopCurrencies == updateShop) shopCurrencies = null; });
+                void Wallet(MailSummary summary)
+                {
+                    binder.ShowCurrencies(summary?.balances?.gold, summary?.balances?.crystals);
+                    var balances = summary?.balances;
+                    var energy = summary?.energy;
+                    binder.ApplyCommerceCurrencies(new[]
+                    {
+                        energy == null ? null : new ShopCurrencyDto { id = "energy", balance = energy.balance,
+                            naturalCap = (int)energy.naturalCap, revision = energy.revision },
+                        balances == null ? null : new ShopCurrencyDto { id = "gold", balance = balances.gold, revision = balances.revision },
+                        balances == null ? null : new ShopCurrencyDto { id = "skystones", balance = balances.crystals, revision = balances.revision },
+                        balances == null ? null : new ShopCurrencyDto { id = "conquest_point", balance = balances.conquestPoints, revision = balances.revision },
+                    });
+                }
                 Wallet(mailSession?.Summary);
                 if(mailSession!=null)
                 {
@@ -196,7 +218,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             var receipt=await ReadFeature<ShopReceiptDto>("/api/shop/exchanges",JsonUtility.ToJson(command),ct);
             firstReads.ReconcileEquipment();
-            await RefreshAccountWalletAsync(ct);
+            _ = RefreshAccountWalletAsync(token);
             return receipt;
         }
 
@@ -210,8 +232,81 @@ namespace AstralOath.Client.FoundationDemo
                 var view=await views.CreateAsync<WalletBuy>(assets,panel.Parent,scope);
                 var binder=new WalletBuyBinder(view,locale,shopIntents,
                     (key,ct)=>ReadFeature<ShopPageDto>("/api/wallet/exchanges",null,ct),SubmitShopAsync);
-                await binder.OpenAsync(scope,resource,()=>{panel.Close();return Task.CompletedTask;});
+                await binder.OpenAsync(scope,resource,()=>{panel.Close();return Task.CompletedTask;}, grant =>
+                {
+                    shopCurrencies?.Invoke(grant.Receipt.page.currencies);
+                    return PresentShopGrantAsync(grant, owner);
+                });
             });
+        }
+
+        private Task PresentShopGrantAsync(ShopGrant grant, CancellationToken owner)
+        {
+            UpdateAccountFromShop(grant.Receipt.page.currencies);
+            if (!owner.IsCancellationRequested) _ = ShowShopRewardAsync(grant, owner);
+            return Task.CompletedTask;
+        }
+
+        private void UpdateAccountFromShop(ShopCurrencyDto[] currencies)
+        {
+            var current = mailSession?.Summary;
+            if (current == null) return;
+            ShopCurrencyDto Row(string id) => currencies.FirstOrDefault(row => row?.id == id);
+            var energy = Row("energy");
+            var gold = Row("gold");
+            var crystals = Row("skystones");
+            var flags = Row("flags");
+            var conquest = Row("conquest_point");
+            bool sameEnergyRules = energy != null && gold != null && current.energy != null && current.balances != null &&
+                energy.revision - gold.revision == current.energy.revision - current.balances.revision;
+            // Shop and mail expose the same server wallet revisions. Let the login session
+            // discard an old receipt when an idempotent retry returns its original snapshot.
+            // Only carry the existing absolute cap if the energy rules are still the same.
+            mailSession.ApplySummary(new MailSummary
+            {
+                version = current.version,
+                energy = sameEnergyRules ? new MailEnergy
+                {
+                    balance = energy.balance, naturalCap = energy.naturalCap,
+                    revision = energy.revision, absoluteCap = current.energy.absoluteCap,
+                } : null,
+                balances = gold != null && crystals != null && flags != null && conquest != null ? new MailBalances
+                {
+                    revision = gold.revision, gold = gold.balance, crystals = crystals.balance,
+                    flags = flags.balance, flagCap = flags.naturalCap, conquestPoints = conquest.balance,
+                } : null,
+            });
+        }
+
+        private async Task ShowShopRewardAsync(ShopGrant grant, CancellationToken owner)
+        {
+            SocialPanel panel = null;
+            try
+            {
+                shopRewardPanel?.Dispose();
+                panel = new SocialPanel(parent, 225, owner, fadePortal: false);
+                shopRewardPanel = panel;
+                SingleItemRewardBinder reward = null;
+                await panel.OpenAsync(async scope =>
+                {
+                    var view = await views.CreateAsync<SingleItemReward>(assets, panel.Parent, scope);
+                    reward = new SingleItemRewardBinder(view, scope);
+                    reward.Play(grant.Icon, grant.Quantity.ToString("N0"), grant.Kind, grant.Name);
+                });
+                double start = Time.unscaledTimeAsDouble;
+                while (!panel.Token.IsCancellationRequested && reward.IsPlaying)
+                {
+                    reward.Update((float)(Time.unscaledTimeAsDouble - start));
+                    await Task.Yield();
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception error) { Debug.LogWarning("Shop reward: " + error.GetType().Name); }
+            finally
+            {
+                panel?.Dispose();
+                if (ReferenceEquals(shopRewardPanel, panel)) shopRewardPanel = null;
+            }
         }
 
         private async Task<T> ReadFeature<T>(string path,string json,CancellationToken ct,HttpMethod method=null) where T:class

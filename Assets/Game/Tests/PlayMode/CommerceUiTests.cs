@@ -137,9 +137,12 @@ namespace AstralOath.Client.Tests
             using (var retry = new Surface("WalletBuy"))
             {
                 bool closed = false;
+                ShopGrant grant = null;
+                var changedSky = Offer(sky.id, 3); changedSky.currency = "skystones"; changedSky.quantity = 90;
                 var binder = new WalletBuyBinder(new WalletBuy(retry.Map), new Labels(), intents,
-                    (_, __) => Task.FromResult(Page("changed", leaf, sky)), Send);
-                var opening = binder.OpenAsync(retry.Scope, "energy", () => { closed = true; return Task.CompletedTask; });
+                    (_, __) => Task.FromResult(Page("changed", leaf, changedSky)), Send);
+                var opening = binder.OpenAsync(retry.Scope, "energy", () => { closed = true; return Task.CompletedTask; },
+                    reward => { grant = reward; return Task.CompletedTask; });
                 yield return Until(() => opening.IsCompleted); opening.GetAwaiter().GetResult();
                 Assert.That(retry.Map.Require<GameObject>("selected1").activeSelf, Is.True);
                 Assert.That(retry.Map.Require<GameButton>("option0").interactable, Is.False);
@@ -148,7 +151,10 @@ namespace AstralOath.Client.Tests
                 Assert.That(sent[1].requestId, Is.EqualTo(sent[0].requestId));
                 Assert.That(sent[1].revision, Is.EqualTo("first"));
                 reply.SetResult(new ShopReceiptDto { requestId = sent[1].requestId, offerId = sky.id, quantity = 1, page = quote });
-                yield return Until(() => closed);
+                yield return Until(() => closed && grant != null);
+                Assert.That(grant.Quantity, Is.EqualTo(60));
+                Assert.That(grant.Receipt.requestId, Is.EqualTo(sent[0].requestId));
+                Assert.That(grant.Icon, Is.SameAs(retry.Map.Require<Image>("art.energy").sprite));
                 Assert.That(intents.Pending(sky.id), Is.Null);
             }
         }

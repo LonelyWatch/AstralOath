@@ -44,6 +44,7 @@ namespace AstralOath.Client.FoundationDemo
             views.Register<HeroInformation>();
             views.Register<ArtifactInformation>();
             views.Register<FeatureNotice>();
+            views.Register<RankUp>();
             views.Register<MerurinAttendance>();
             loginPlayerId = account?.PlayerId;
             socialBearer = bearer;
@@ -208,48 +209,88 @@ namespace AstralOath.Client.FoundationDemo
         private Task OpenUnavailableAsync(string key, CancellationToken owner) =>
             ShowFeatureNoticeAsync(SocialLabels.Title(key),SocialLabels.Text("unavailable"),owner);
 
-        private async Task RefreshRankNoticeAsync(ProfileRank previous, long? previousCap)
+        [Serializable, UnityEngine.Scripting.Preserve]
+        private sealed class RankUpReceipt
         {
-            if (previous?.available != true || token.IsCancellationRequested) return;
+            public int previousRank, currentRank, previousCap, currentCap, energyCredit;
+
+            internal bool IsValid => previousRank > 0 && currentRank > previousRank &&
+                previousCap > 0 && currentCap > 0 && energyCredit >= 0;
+        }
+
+        private async Task RefreshRankNoticeAsync(string battleId, ProfileRank previous, long? previousCap)
+        {
+            if (token.IsCancellationRequested) return;
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
             deadline.CancelAfter(TimeSpan.FromSeconds(5));
+            var account = RefreshRankAccountAsync(deadline.Token);
+            RankUpReceipt receipt = null;
+            bool legacy = false;
             try
             {
-                await Task.WhenAll(profileSession.ReadAsync(null, deadline.Token), RefreshAccountWalletAsync(deadline.Token));
+                receipt = await ReadFeature<RankUpReceipt>("/api/arena/tower/battles/" + Uri.EscapeDataString(battleId) + "/rank-up",
+                    null, deadline.Token);
             }
-            catch (OperationCanceledException) { return; }
+            catch (System.IO.IOException error) when (error.Message == "rank_up_not_found") { }
+            catch (System.IO.IOException error) when (error.Message == "request_failed") { legacy = true; }
+            catch (OperationCanceledException) { }
             catch (Exception error)
             {
-                Debug.LogWarning("Account rank refresh: " + error.GetType().Name);
-                return;
+                Debug.LogWarning("Account rank receipt: " + error.GetType().Name);
             }
 
+            await account;
+            if (token.IsCancellationRequested) return;
+            if (receipt?.IsValid == true)
+            {
+                await ShowRankNoticeAsync(receipt.currentRank, receipt.energyCredit, receipt.previousCap, receipt.currentCap);
+                return;
+            }
             var current = profileSession.Self?.rank;
-            if (current?.available != true || current.value <= previous.value || token.IsCancellationRequested) return;
-            var currentCap = mailSession?.Summary?.energy?.naturalCap;
+            if (legacy && previous?.available == true && current?.available == true && current.value > previous.value)
+                await ShowRankNoticeAsync(current.value, null, previousCap, mailSession?.Summary?.energy?.naturalCap);
+        }
+
+        private async Task RefreshRankAccountAsync(CancellationToken request)
+        {
+            try { await Task.WhenAll(profileSession.ReadAsync(null, request), RefreshAccountWalletAsync(request)); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) { Debug.LogWarning("Account rank refresh: " + error.GetType().Name); }
+        }
+
+        private async Task ShowRankNoticeAsync(int rank, int? credit, long? previousCap, long? currentCap)
+        {
             var panel = new SocialPanel(parent, 220, token, fadePortal:false);
             noticePanel = panel;
             await panel.OpenAsync(async scope =>
             {
-                var view = await views.CreateAsync<FeatureNotice>(assets, panel.Parent, scope);
+                var view = await panel.CreateViewAsync<RankUp>(views, assets, scope);
+                scope.Token.ThrowIfCancellationRequested();
+                new RankUpBinder(view).Open(scope, rank, credit, async () =>
+                {
+                    panel.Dispose();
+                    if (previousCap.HasValue && currentCap.HasValue && currentCap.Value > previousCap.Value && !token.IsCancellationRequested)
+                        await ShowRankCapNoticeAsync(previousCap.Value, currentCap.Value);
+                });
+            });
+        }
+
+        private async Task ShowRankCapNoticeAsync(long previous, long current)
+        {
+            var panel = new SocialPanel(parent, 220, token, fadePortal:false);
+            noticePanel = panel;
+            await panel.OpenAsync(async scope =>
+            {
+                var view = await panel.CreateViewAsync<FeatureNotice>(views, assets, scope);
                 scope.Token.ThrowIfCancellationRequested();
                 view.OpenScoped(new UIPanelBase.Panels(scope.Token), scope);
-                view.Title.text = SocialLabels.Text("rank.up");
-                view.Message.text = string.Format(SocialLabels.Text("rank.up.body"), current.value);
-                view.CloseLabel.text = SocialLabels.Text("rank.up.continue");
+                view.Title.text = SocialLabels.Text("rank.up.cap");
+                view.Message.text = string.Format(SocialLabels.Text("rank.up.cap.body"), previous, current);
+                view.CloseLabel.text = SocialLabels.Text("dismiss");
                 view.Dismiss.KeepBrightnessOnPress = true;
                 view.Dismiss.FeedbackSound = GameUiFeedback.Sound.Cancel;
-                bool showCap = previousCap.HasValue && currentCap.HasValue && currentCap.Value > previousCap.Value;
                 view.Dismiss.BindBack(scope, async () =>
                 {
-                    if (showCap)
-                    {
-                        showCap = false;
-                        view.Title.text = SocialLabels.Text("rank.up.cap");
-                        view.Message.text = string.Format(SocialLabels.Text("rank.up.cap.body"), previousCap, currentCap);
-                        view.CloseLabel.text = SocialLabels.Text("dismiss");
-                        return;
-                    }
                     await view.SetVisibleAsync(false);
                     panel.Dispose();
                 });
@@ -310,7 +351,7 @@ namespace AstralOath.Client.FoundationDemo
             ["realm.undying-memory"] = "不凋零回忆", ["realm"] = "区服", ["chat.guild"] = "骑士团",
             ["chat.guildNotifications"] = "骑士团通知", ["chat.notices"] = "聊天通知",
             ["rank.up"] = "账号等级提升",
-            ["rank.up.body"] = "Rank. {0}\n升级补充该等级行动力上限的一半，向上取整。",
+            ["rank.up.energy"] = "恢复 {0} 点行动力",
             ["rank.up.continue"] = "点击继续",
             ["rank.up.cap"] = "行动力上限提升",
             ["rank.up.cap.body"] = "{0} → {1}",

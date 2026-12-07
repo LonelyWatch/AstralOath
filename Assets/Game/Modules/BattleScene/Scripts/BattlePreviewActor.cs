@@ -478,6 +478,15 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        internal void ResetReplayPose()
+        {
+            if(player==null||defeatPose)return;
+            playingBattleAnimation=false;
+            turnEntryPending=false;
+            sourceReaction=null;
+            PlayIdleLoop(0f);
+        }
+
         internal float GetBattleAnimationDuration(string animation)
         {
             if (player != null)

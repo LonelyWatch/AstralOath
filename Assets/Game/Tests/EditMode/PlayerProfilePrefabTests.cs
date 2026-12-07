@@ -46,6 +46,29 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameText>("rankUnknown").text, Is.EqualTo("—"));
         }
 
+        [Test] public void ProfileRankOccupiesItsOwnRowBetweenNicknameAndFriends()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            var map = prefab.GetComponent<BindingMap>();
+            var content = (RectTransform)map.Require<GameObject>("profileContent").transform;
+            var nickname = (RectTransform)map.Require<GameText>("displayName").transform.parent;
+            var friends = (RectTransform)map.Require<GameText>("friends").transform.parent;
+            var prefix = map.Require<Image>("rankPrefix").rectTransform;
+            var known = (RectTransform)map.Require<GameText>("rank").transform.parent;
+            var unknown = (RectTransform)map.Require<GameText>("rankUnknown").transform.parent;
+
+            Assert.That(Edge(nickname, false) - Edge(prefix, true), Is.GreaterThan(8f));
+            Assert.That(Edge(prefix, false), Is.GreaterThan(Edge(friends, true)));
+            Assert.That(Edge(known, true), Is.EqualTo(Edge(prefix, true)).Within(.01f));
+            Assert.That(Edge(unknown, true), Is.EqualTo(Edge(prefix, true)).Within(.01f));
+
+            float Edge(RectTransform rect, bool top)
+            {
+                float y = top ? rect.rect.yMax : rect.rect.yMin;
+                return content.InverseTransformPoint(rect.TransformPoint(new Vector3(0, y, 0))).y;
+            }
+        }
+
         [Test] public void UsesOriginalFixedProfileCardAndPlainTextContract()
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");

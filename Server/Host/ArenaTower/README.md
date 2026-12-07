@@ -21,6 +21,7 @@
 - `GET /api/arena/tower` 返回 `highestCleared/currentStage/rankId` 和顺序排列的 `stages`。全部通关后定位最后一关，历史关均可重打。
 - `POST /api/arena/tower/stages/{stage}/challenge` 接收无连字符的 UUID `requestId` 与一至四个按固定站位排列的 `heroInstanceIds`（空字符串占位，例如第 2 位留空时保留第 3、4 位）。仅可打已过关卡及下一关；跨关 409。相同请求重试返回同场，改变参数 409。返回试战形状的邀请，`roomId` 与 `opening.snapshot.battleId` 相同，`allyToken/enemyToken` 为空，玩家沿用自己会话进入手动战斗。未使用开发预览入口。
 - `GET /api/arena/tower/battles/{id}?after=…` 和 `POST /api/arena/tower/battles/{id}/commands` 共用在线战斗的快照、游标和技能指令。服务端只接收己方合法行动，敌方使用既有技能 AI。终局根据引擎判定，接口不接收客户端胜负或领币申报。
+- `GET /api/arena/tower/battles/{id}/rank-up` 返回该场终局可归属的 `previousRank`、`currentRank`、`previousCap`、`currentCap` 和实际到账 `energyCredit`。只有本人且有收据的终局可读，其他情况返回 404。迁移 `049RankUpReceipt.sql` 为新结算保存收据，已有对局不回填。
 - R54 中，若机器人先出手，首次以 `after=0` 读取可同时取得 `openingSnapshot`、连续 `events` 和最后的 `snapshot`。前者保留第一名机器人出手前的生命、阵位和事件游标，客户端从该游标往后播放技能与阵亡。已有玩家指令、继续读取游标或事件已截断时使用当前快照。战斗种子、扣旗和奖励规则沿用既有实现。本次修订无需数据库迁移。
 - `GET /api/arena/tower/stages/{stage}/clear-team` 返回第一次通关时已经冻结的 `heroes[{slot,instanceId,heroId,level,stars}]` 与敌方 `defenderHeroIds`。未通关返回 404。
 - `GET /api/arena/tower/squads` 返回选中编号和所有队伍。`PUT /squads/{number}` 保存整支队的名称与四个槽位，`PUT /squads/selected/{number}` 保存选中编号，`POST /squads` 以预期的下一编号添加空队。后三个路径均以 `/api/arena/tower` 为前缀。
@@ -33,7 +34,7 @@
 
 迁移 028 移除 027 引入的模式标记，保留战斗种子、阵容快照、战斗指令、首通阵容和已发奖励。竞技场只接受手动挑战；原快速挑战路径返回 404，调用不会消费旗帜。升级须与旧主机停止读写该库同步。
 
-每次新挑战扣一面旗帜，初始 5 面、上限 5 面，每小时恢复一面。相同请求只扣一次。胜利更新连胜和累计账号经验，跨级逐级返还新等级的自然体力上限，首次通关额外发放征服点。结算和重复回读共用既有幂等边界，失败结束连胜。防守方账号 Rank 取当前表中的最高等级，战场英雄的等级和装备由关卡表指定。[账号升级、体力与经验配置](../../../Config/PlayerRank/README.md#运行配置)
+每次新挑战扣一面旗帜，初始 5 面、上限 5 面，每小时恢复一面。相同请求只扣一次。胜利更新连胜和累计账号经验，每跨一级按新等级的自然体力上限的一半向上取整，累计后按保险上限裁剪实际入账值。Rank 收据与账本在同一事务保存。首次通关额外发放征服点。结算和重复回读共用既有幂等边界，失败结束连胜。防守方账号 Rank 取当前表中的最高等级，战场英雄的等级和装备由关卡表指定。[账号升级、体力与经验配置](../../../Config/PlayerRank/README.md#运行配置)
 
 迁移 `023_arena_tower.sql` 建立尝试、指令、首通和钱包表。首次开始、终局与首次奖励分别记录权威审计。不同请求可以重打，首通主键 `player_id/realm_id/stage` 锁定第一次胜利，重复挑战、并发胜利和重复提交指令都不会再次发放征服点。商店读取并扣减 `arena_tower_wallet` 中的 `conquest_point`。
 

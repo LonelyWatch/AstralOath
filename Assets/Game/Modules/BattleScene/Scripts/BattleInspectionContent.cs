@@ -11,6 +11,7 @@ namespace AstralOath.Client.BattleScene
         private readonly IReadOnlyDictionary<string, string> messages;
         private readonly ILookup<string, BattleCatalogData.EffectRow> effects;
         private readonly ILookup<string, BattleCatalogData.EnhancementRow> enhancements;
+        private readonly BattleCatalogData.HeroRow[] previewHeroes;
 
         public BattleInspectionContent(BattleCatalogData catalog)
         {
@@ -18,11 +19,18 @@ namespace AstralOath.Client.BattleScene
             messages = catalog.messages.ToDictionary(row => row.key, row => row.zhCn, StringComparer.Ordinal);
             effects = catalog.effects.OrderBy(row => row.order).ToLookup(row => row.skillId, StringComparer.Ordinal);
             enhancements = catalog.enhancements.OrderBy(row => row.step).ToLookup(row => row.skillId, StringComparer.Ordinal);
+            previewHeroes = catalog.heroes;
         }
 
         // The exported default description is the source text for the fully awakened roster.
         public string SkillDescription(BattleCatalogData.SkillRow skill) =>
             SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note");
+
+        public string SkillDescriptionAtAwakening(BattleCatalogData.SkillRow skill, int? awakenings) =>
+            ShowKarinBase(skill, awakenings) ? Label("battle.skill.c1011.s2.unawakened.description") : SkillDescription(skill);
+
+        internal int? PreviewAwakenings(string heroId) =>
+            previewHeroes?.FirstOrDefault(hero => hero.id == heroId)?.awakenings;
 
         internal string StatusName(BattleStatusKind kind) =>
             BattleStatusArt.IsDisplayed(kind) ? Label(StatusKey(kind) + ".name") : string.Empty;
@@ -55,14 +63,20 @@ namespace AstralOath.Client.BattleScene
             return string.Join("\n", lines);
         }
 
-        public IEnumerable<(string Title, string Description, BattleStatusKind? Status)> SkillAuxiliaryEffects(BattleCatalogData.SkillRow skill)
+        public IEnumerable<(string Title, string Description, BattleStatusKind? Status)> SkillAuxiliaryEffects(BattleCatalogData.SkillRow skill) =>
+            SkillAuxiliaryEffectsAtAwakening(skill, 3);
+
+        public IEnumerable<(string Title, string Description, BattleStatusKind? Status)> SkillAuxiliaryEffectsAtAwakening(
+            BattleCatalogData.SkillRow skill, int? awakenings)
         {
             var shown = new HashSet<BattleStatusKind>();
             bool shownDual = false;
             bool grantsExtraTurn = skill.soulBurnCost > 0 && skill.soulBurnKind == "extra_turn";
             foreach (var effect in effects[skill.id])
             {
-                grantsExtraTurn |= effect.operation is "grant_extra_turn" or "debuff_extra_turn";
+                if ((effect.operation is "grant_extra_turn" or "debuff_extra_turn") &&
+                    !(ShowKarinBase(skill, awakenings) && effect.condition == "attack_critical_after_skill_awakening"))
+                    grantsExtraTurn = true;
                 if (effect.operation == "dual_attack" && !shownDual)
                 {
                     shownDual = true;
@@ -84,6 +98,9 @@ namespace AstralOath.Client.BattleScene
                 if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(description)) yield return (title, description, null);
             }
         }
+
+        private static bool ShowKarinBase(BattleCatalogData.SkillRow skill, int? awakenings) =>
+            skill.id == "c1011.s2" && (awakenings ?? 0) < 3;
 
         private static string StatusKey(BattleStatusKind kind) => "battle.status." + kind.ToString().ToLowerInvariant();
 

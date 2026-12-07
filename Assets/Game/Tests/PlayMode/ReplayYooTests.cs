@@ -5,11 +5,14 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Shared.Updates;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -93,6 +96,98 @@ namespace AstralOath.Client.Tests
                 Assert.Ignore("Requires a signed current Foundation package, a signed historical release store and the pinned public key.");
             yield return Wait(OpenHistoricalScene(Path.GetFullPath(source), Path.GetFullPath(store), Path.GetFullPath(key)), 160);
         }
+
+#if UNITY_EDITOR_WIN
+        [UnityTest,Timeout(225000)]
+        public IEnumerator MountedHistoricalBattleStepsInFlightAndRewindsAfterFinalSnapshot()
+        {
+            string source=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PACKAGE");
+            string store=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_HISTORY_STORE");
+            string key=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_PUBLIC_KEY");
+            string tape=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_TOWER_TAPE");
+            string detail=Environment.GetEnvironmentVariable("ASTRAL_REPLAY_TEST_TOWER_DETAIL");
+            if(new[]{source,store,key,tape,detail}.Any(string.IsNullOrEmpty))
+                Assert.Ignore("Requires the signed historical media and the tape from an actual completed Tower battle.");
+            yield return Wait(StepHistoricalBattle(source,store,key,detail,tape),210);
+        }
+
+        private static async Task StepHistoricalBattle(string source,string store,string keyPath,string detailPath,string tapePath)
+        {
+            using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(202));
+            using var scope=new BindingScope(timeout.Token);
+            using var current=new YooAssetService();
+            await current.InitializeAsync(scope.Token,source);
+            var currentManifest=HotUpdateManifest.Parse((await current.LoadAsync<TextAsset>("code/manifest",scope)).bytes);
+            var baseline=new PlayerBaseline{baselineId=currentManifest.baselineId,platform=currentManifest.platform,architecture=currentManifest.architecture};
+            var active=JsonUtility.FromJson<ArchiveIdentity>(File.ReadAllText(Path.Combine(source,"../../",ReplayArchiveCheck.IdentityFile)));
+            var key=JsonUtility.FromJson<PublicKey>(File.ReadAllText(keyPath));
+            var publicKey=new RSAParameters{Modulus=Convert.FromBase64String(key.modulus),Exponent=Convert.FromBase64String(key.exponent)};
+            string cache=Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/ReplayStep",Guid.NewGuid().ToString("N")));
+            var detail=JObject.Parse(File.ReadAllText(detailPath));
+            var frames=JArray.Parse(File.ReadAllText(tapePath));
+            string oldId=(string)detail["presentation"]["archiveId"];
+            Assert.That(oldId,Is.Not.EqualTo(active.archiveId));
+            using var archives=new ReplayArchives(current,new CurrentPresentation(active.archiveId),store,baseline,publicKey,cache);
+            var lease=await archives.OpenAsync(oldId,scope.Token);
+            try
+            {
+                var prefab=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
+                var labels=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/BattleRecordText.json");
+                var copy=JArray.FromObject(JObject.Parse(labels.text)["rows"]).ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
+                var data=BattleReplayData.Parse(detail.ToString(),frames.ToString(),lease.ArchiveId);
+                await BattleOnlineLaunch.LoadReplayAsync(lease.Assets,lease.Scenes,data,prefab,id=>copy[id],scope.Token);
+                var battle=SceneManager.GetActiveScene();
+                var roots=battle.GetRootGameObjects();
+                var hud=roots.SelectMany(root=>root.GetComponentsInChildren<BattleHudPreview>()).Single();
+                var bar=roots.SelectMany(root=>root.GetComponentsInChildren<BindingMap>()).Single(map=>map.name=="ReplayBar");
+                var previous=bar.Require<GameButton>("previous");
+                var next=bar.Require<GameButton>("next");
+                var pause=bar.Require<GameButton>("pause");
+                while(!hud.IsPlayingSkill) { timeout.Token.ThrowIfCancellationRequested();await Task.Yield(); }
+                pause.onClick.Invoke();
+                Assert.That(hud.IsPlayingSkill,Is.True,"Pause must preserve a genuinely in-flight skill.");
+                ulong Cursor(int index)=>(ulong)frames[index]["update"]["snapshot"]["lastEventSequence"];
+                int action=Enumerable.Range(1,frames.Count-1).First(i=>Cursor(i)==hud.SimulationSnapshot.LastEventSequence);
+                next.onClick.Invoke();
+                Assert.That(hud.IsPlayingSkill,Is.False,"Single-step immediately ends the current skill presentation.");
+                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(action)));
+                previous.onClick.Invoke();
+                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(action-1)));
+                for(int i=action;i<frames.Count;i++)
+                {
+                    next.onClick.Invoke();
+                    Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(i)));
+                }
+                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo((ulong)detail["result"]["lastEventSequence"]));
+                Assert.That((int)hud.SimulationSnapshot.Outcome,Is.EqualTo((int)detail["result"]["outcome"]));
+                Assert.That(next.interactable,Is.False);
+                bool ResultVisible()=>battle.GetRootGameObjects().Any(root=>root.GetComponentsInChildren<BindingMap>()
+                    .Any(map=>map.isActiveAndEnabled&&map.name==NodeLabel.Format("BattleResult")));
+                Assert.That(ResultVisible(),Is.True,"A paused step to the end still presents the recorded result.");
+                previous.onClick.Invoke();
+                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(frames.Count-2)));
+                Assert.That(ResultVisible(),Is.False,"Rewind releases the result overlay immediately.");
+                string capture=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                if(!string.IsNullOrEmpty(capture))
+                {
+                    Directory.CreateDirectory(capture);
+                    File.WriteAllText(Path.Combine(capture,"HistoricalBattleStep.json"),new JObject
+                    {
+                        ["archiveId"]=lease.ArchiveId,["record"]=(string)detail["record"]["number"],
+                        ["recordedFrames"]=frames.Count,["terminalCursor"]=Cursor(frames.Count-1),
+                        ["rewindCursor"]=hud.SimulationSnapshot.LastEventSequence,["pausedResultVisible"]=true,
+                        ["rewindResultVisible"]=ResultVisible()
+                    }.ToString());
+                }
+            }
+            finally
+            {
+                await BattleOnlineLaunch.ShutdownAsync();
+                await lease.CloseAsync();
+                if(Directory.Exists(cache))Directory.Delete(cache);
+            }
+        }
+#endif
 
         private static async Task OpenHistoricalScene(string source, string store, string keyPath)
         {

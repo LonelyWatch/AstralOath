@@ -31,11 +31,11 @@ namespace AstralOath.Client.Shop
             view.Get<GameText>("gold").text=gold?.ToString("N0")??"—";
             view.Get<GameText>("crystals").text=crystals?.ToString("N0")??"—";
             if(commerceRead!=null)
-            {
-                view.Get<BindingMap>("currency.gold").Require<GameText>("value").text=gold?.ToString("N0")??"—";
-                view.Get<BindingMap>("currency.skystones").Require<GameText>("value").text=crystals?.ToString("N0")??"—";
-                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)view.Root.transform);
-            }
+                ApplyCommerceCurrencies(new[]
+                {
+                    gold.HasValue ? new ShopCurrencyDto { id = "gold", balance = gold.Value } : null,
+                    crystals.HasValue ? new ShopCurrencyDto { id = "skystones", balance = crystals.Value } : null,
+                });
         }
 
         public ShopWindowBinder(ShopWindow view, ILocaleService locale, WindowCoordinator windows, ShopExchangeRequests requests,
@@ -52,8 +52,14 @@ namespace AstralOath.Client.Shop
             view.Show();
             scope.Add(() => { rows?.Dispose(); view.Hide(); });
             view.Get<GameButton>("back").BindBack(scope, () => closeModal?.Invoke() ?? (windows.TryCloseOverlay() ? Task.CompletedTask : back()));
-            foreach(string key in new[]{"refresh","featured1","featured2","packages","charge","store","skin","events",
-                "glory","trials","constellation","bell","bag","more","goldShop","crystalsShop"})
+            foreach(string key in new[]{"featured1","featured2","packages","charge","store","skin","events"})
+            {
+                var button=view.Get<GameButton>(key);
+                button.KeepBrightnessOnPress=true;
+                button.Bind(scope,ct=>NavigateCommerce(key,ct));
+            }
+            if(commerceRead!=null)view.Get<GameButton>("exchange").KeepBrightnessOnPress=true;
+            foreach(string key in new[]{"refresh","glory","trials","constellation","bell","bag","more","goldShop","crystalsShop"})
                 view.Get<GameButton>(key).Bind(scope,ct=>NavigateCommerce(key,ct));
             BindCommerce(scope);
             var status=view.Get<GameText>("status");

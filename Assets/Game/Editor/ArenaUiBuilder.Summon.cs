@@ -21,7 +21,7 @@ namespace AstralOath.Editor
     public static partial class ArenaUiBuilder
     {
         private const string SummonPath = "Assets/Game/Modules/Summon/";
-        private const string FeaturedSkillAssetPath = SummonPath + "Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset";
+        private const string SummonSkillCatalogPath = SummonPath + "Res/Presentation/SkillPreviews.json";
         private const string SummonPrefabPath = SummonPath + "Res/Prefab/SummonWindow.prefab";
         private const string ArtifactArtPath = Home + "Configs/ArtifactArtCatalog.asset";
         private const string ArtifactCatalogSource = Home + "Configs/artifact-catalog.json";
@@ -55,7 +55,7 @@ namespace AstralOath.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(SummonPrefabPath));
             GenerateHeaderControls();
             SummonPresentationBuilder.Generate();
-            BuildFeaturedSkillLoop();
+            GenerateSummonSkillLoops();
             var source = Load<TextAsset>(ArtifactCatalogSource);
             var data = JsonUtility.FromJson<ArtifactCatalogData>(source.text);
             var catalog = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>(ArtifactArtPath);
@@ -72,18 +72,33 @@ namespace AstralOath.Editor
             Save(BuildSummonWindow(), SummonPrefabPath);
         }
 
-        private static void BuildFeaturedSkillLoop()
+        private static SummonSkillCatalog ReadSummonSkillCatalog() => SummonSkillCatalog.Parse(Load<TextAsset>(SummonSkillCatalogPath));
+
+        private static IEnumerable<(string Path, string Address)> SummonSkillAssets()
         {
-            const string directory = SummonPath + "Res/Presentation/IseriaSkillLoop/";
-            var skill = AssetDatabase.LoadAssetAtPath<SummonSkillLoop>(FeaturedSkillAssetPath);
-            if (!skill)
+            yield return (SummonSkillCatalogPath, SummonSkillCatalog.Address);
+            foreach (var entry in ReadSummonSkillCatalog().Entries)
+                yield return (entry.loopPath, entry.address);
+        }
+
+        public static void GenerateSummonSkillLoops()
+        {
+            foreach (var entry in ReadSummonSkillCatalog().Entries)
             {
-                skill = ScriptableObject.CreateInstance<SummonSkillLoop>();
-                AssetDatabase.CreateAsset(skill, FeaturedSkillAssetPath);
+                var definition = Load<BattleSkillPreviewDefinition>(entry.definitionPath);
+                if (definition.HeroId != entry.heroId || definition.GraphId != entry.graphId)
+                    throw new InvalidDataException("Mismatched summon skill definition for " + entry.heroId);
+                var audio = string.IsNullOrEmpty(entry.audioPath) ? null : Load<AudioClip>(entry.audioPath);
+                var skill = AssetDatabase.LoadAssetAtPath<SummonSkillLoop>(entry.loopPath);
+                if (!skill)
+                {
+                    skill = ScriptableObject.CreateInstance<SummonSkillLoop>();
+                    AssetDatabase.CreateAsset(skill, entry.loopPath);
+                }
+                skill.Configure(definition, audio);
+                EditorUtility.SetDirty(skill);
             }
-            skill.Configure(Load<BattleSkillPreviewDefinition>(directory + "BattleSkillPreviewDefinition.asset"),
-                Load<AudioClip>(directory + "native-audio.wav"));
-            EditorUtility.SetDirty(skill);
+            AssetDatabase.SaveAssets();
         }
 
         private static GameObject BuildSummonWindow()

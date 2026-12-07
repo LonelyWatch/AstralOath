@@ -106,6 +106,20 @@ namespace AstralOath.Client.BattleScene
             new Uri("http://replay.invalid"),data.BattleId,data.BattleId,data.ContentHash,"readonly",true,OnlineBattleMode.Replay,data.CatalogHash)
             {replay=new ReplayBattleSession(data)};
 
+        internal bool StepReplay(int direction,bool presenting)
+        {
+            if(disposed||Terminated||!IsReplay)return false;
+            try
+            {
+                var snapshot=replay.Step(direction,presenting);
+                if(snapshot==null)return false;
+                Snapshot=ReadSnapshot(snapshot);
+                return true;
+            }
+            catch(Exception error)when(error is InvalidDataException or JsonException or ArgumentException or InvalidOperationException)
+            {Healthy=false;Terminated=true;replay.Fail();return false;}
+        }
+
         private BattleOnlineSession(SpectatorSession spectator)
         {
             var current = spectator?.Current;

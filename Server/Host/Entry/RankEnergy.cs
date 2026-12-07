@@ -10,6 +10,8 @@ namespace AstralOath.Server.Entry;
 // The caller keeps the arena_player owner lock through the enclosing transaction.
 internal sealed class RankEnergy
 {
+    internal sealed record RankUpReceipt(int PreviousRank, int CurrentRank, int PreviousCap, int CurrentCap, int EnergyCredit);
+
     private sealed record Clock(DateTime? RecoveryAt, int NaturalCap, int AbsoluteCap,
         int Seconds, int Amount, long Revision, int GrantThrough);
 
@@ -142,7 +144,7 @@ internal sealed class RankEnergy
         if (before != clock) await SaveClock(ct);
     }
 
-    internal static async Task AwardArena(MySqlConnection db, MySqlTransaction tx, string player,
+    internal static async Task<RankUpReceipt?> AwardArena(MySqlConnection db, MySqlTransaction tx, string player,
         string attemptId, int stage, bool first, CancellationToken ct)
     {
         var rules = await PlayerRank.Read(db, tx, ct);
@@ -157,16 +159,18 @@ internal sealed class RankEnergy
         await write.ExecuteNonQueryAsync(ct);
 
         int level = rules.Level(total);
-        if (level <= previous) return;
+        if (level <= previous) return null;
         long grant = rules.RankEnergyGrant(Math.Max(previous, energy.clock.GrantThrough), level);
         energy.AlignRules(level);
         int room = Math.Max(0, energy.AbsoluteCap - energy.Balance);
-        if (grant > 0 && room > 0)
-            await energy.PostSystemCredit((int)Math.Min(grant, room), "arena:" + attemptId, ct);
+        int credited = (int)Math.Min(grant, room);
+        if (credited > 0)
+            await energy.PostSystemCredit(credited, "arena:" + attemptId, ct);
         energy.UpdateAnchor();
         await energy.SaveClock(ct);
         await OperationAudit.Record(db, tx, "account.rank_up", "arena_player", player, "account_rank",
             level.ToString(CultureInfo.InvariantCulture), null, ct);
+        return new RankUpReceipt(previous, level, rules.NaturalEnergyCap(previous), energy.NaturalCap, credited);
     }
 
     private void UpdateAnchor() => clock = clock with

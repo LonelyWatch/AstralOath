@@ -324,9 +324,8 @@ namespace AstralOath.Client.FoundationDemo
                 var heroes = pages.Heroes.Get();
                 var artifacts = pages.Artifacts.Get();
                 var presentation = pages.Presentation.Get();
-                var featuredLoop = pages.SkillLoop.Get();
                 var window = pages.Summon.Get();
-                var ready = Task.WhenAll(heroes, artifacts, presentation, featuredLoop, window);
+                var ready = Task.WhenAll(heroes, artifacts, presentation, window);
                 if (!ready.IsCompleted)
                 {
                     // These loads belong to the login and can be reused after an abandoned entry.
@@ -340,10 +339,9 @@ namespace AstralOath.Client.FoundationDemo
                 var heroArt = await heroes;
                 var artifactArt = await artifacts;
                 var summonPresentation = await presentation;
-                var skillLoop = await featuredLoop;
                 await ShowPageWithMail(async scope =>
                 {
-                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, artifactArt, summonPresentation, skillLoop, locale, ShowHome, () => chatSession?.Channel ?? 1);
+                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, artifactArt, summonPresentation, assets, locale, ShowHome, () => chatSession?.Channel ?? 1);
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
                     binder.FadePanel = WindowFade.ForPanels(scope.Token);
                     reconcileMailPage = binder.RefreshExternalAsync;
@@ -521,11 +519,12 @@ namespace AstralOath.Client.FoundationDemo
             }
             if (returnToTower && !token.IsCancellationRequested)
             {
-                returnToTower=false;
+                string battleId = towerBattleToReturn;
+                towerBattleToReturn = null;
                 var oldRank = profileSession.Self?.rank;
                 var oldCap = mailSession?.Summary?.energy?.naturalCap;
                 await ShowTowerAsync(token, waitForReadyFrame: false);
-                await RefreshRankNoticeAsync(oldRank, oldCap);
+                await RefreshRankNoticeAsync(battleId, oldRank, oldCap);
                 return;
             }
             if (token.IsCancellationRequested || string.IsNullOrEmpty(roomId)) return;

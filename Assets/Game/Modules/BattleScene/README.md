@@ -238,6 +238,8 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 卡琳 c1011 已接入角色内容；三技能、音频及已知缺项见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
+卡琳「拔刀：一闪」在 0–2 阶觉醒时依然在暴击后尝试施加一回合防御力降低。自 3 阶起暴击另授额外回合，破防被抵抗时仍授予。权威结算及录像协议沿用既有规则。本地战斗预览长按按其配表觉醒阶数显示。现行在线快照和旧录像未提供实例觉醒阶数，长按采用原未觉醒文案及破防说明。服务端门槛定向测试 13/13 通过。[原始文案](../../../../Config/BattleText/OriginalZhs.json) · [定向测试](../../../../.artifacts/DecFinish/BattleKarin.trx)
+
 萝菲 c1019 已接入三张演出图及原版日语。新增原版 voc3 银行，战斗按阵容选择；裂伤有效生命独立于基础面板。规则、表现诊断与音频来源见[角色扩充手册](../../../../Docs/Development/BattlRostExpansi6365.md)。
 
 ## 角色预制与回合反馈（2026-11-14）
@@ -382,6 +384,8 @@ PMA/scale 初始化明确为：Skeleton 原 descriptor、ActionFeedback 原 true
 本批接入10名英雄，战斗目录80人、240技能槽，资源按实际入场队伍加载。规则版本18，HealthSpent单独同步当前生命，不触发伤害数字或受击。精灵祝福使用原版图标。群体攻击的同次减伤和防御光环按受击前快照结算。逐人依据与验证见[接入记录](../../../../Docs/Delivery/HeroReleaseBatch1.md)。
 
 2026-12-03 ReplayBar14锚点改用原控件上的ReplayControlsLayout，原pause/speed/exit及其Gold共享来源保持；保存限定8原Rect四向量、3原实例上6根/标签的布局轴及一个原GO通用组件，无新GO/层级。原/宽/窄四比例与播放/暂停/禁用显示状态实际2/2，180记录/360矩形最大角点差0.000370像素。仅节点验证，未重新声明回放战斗、声音或像素验收。
+
+2026-12-07 回放底栏沿用现有 ReplayBar、ReplayIcon、ReplayArrow、播放与暂停 Sprite，各行为复用 Common 金色按钮预制。原版内置教学图显示按钮居中、进度在按钮上方。新版底栏用底边拉伸背景、标准中心锚点及右侧退出按钮。向左恢复上一条操作前的记录快照。向右结束当前演出并到达下条操作的起点，播放中跳过这一次决策等待，暂停中保持暂停。已停稳时向右到下一条操作的结束快照。跳转清理在播技能、镜头、字幕、血条反馈、音频与阵亡尾效。血量、状态、准备度和结果来自已保存快照，旧磁带和签名归档照原版本读取。生成入口 `ArenaUiBuilder.GenerateReplayBar`。[教学原图](../../../../.artifacts/battle-record-review/Reference/help_inforta_10_1_image.png)
 
 2026-12-03：5个末尾弹层锚点已核对并采用：Directory选择框、Mail/Shop确认条和BattleResult徽标原点/背景条。复用原页面布局owner，结算View按实际父尺寸计算位置、Binder渲染订阅随scope释放；同步生成入口。4比例20组原根/父/完整子树前后矩形.003像素内，源仅3原PI/2原Rect四vectors，0新文档/GO且meta/GUID/其余原文不变。仅节点验收，未打包。
 

@@ -31,7 +31,6 @@ namespace AstralOath.Client.FoundationDemo
         internal readonly Resource<HomeHeroArt> Heroes;
         internal readonly Resource<ArtifactArtCatalog> Artifacts;
         internal readonly Resource<SummonPresentation> Presentation;
-        internal readonly Resource<SummonSkillLoop> SkillLoop;
 
         internal HomePagePreparation(UIViewRegistry views, IAssetService assets, Transform parent, BindingScope owner)
         {
@@ -41,14 +40,13 @@ namespace AstralOath.Client.FoundationDemo
             Heroes = new Resource<HomeHeroArt>(() => assets.LoadAsync<HomeHeroArt>(HomeHeroArt.Address, owner));
             Artifacts = new Resource<ArtifactArtCatalog>(() => assets.LoadAsync<ArtifactArtCatalog>(ArtifactArtCatalog.Address, owner));
             Presentation = new Resource<SummonPresentation>(() => assets.LoadAsync<SummonPresentation>(SummonPresentation.Address, owner));
-            SkillLoop = new Resource<SummonSkillLoop>(() => assets.LoadAsync<SummonSkillLoop>(SummonSkillLoop.Address, owner));
         }
 
         internal async Task PrepareAsync(CancellationToken token)
         {
             try
             {
-                await Task.WhenAll(More.Get(), Inventory.Get(), Summon.Get(), Heroes.Get(), Artifacts.Get(), Presentation.Get(), SkillLoop.Get());
+                await Task.WhenAll(More.Get(), Inventory.Get(), Summon.Get(), Heroes.Get(), Artifacts.Get(), Presentation.Get());
             }
             catch (Exception error) when (!token.IsCancellationRequested)
             {

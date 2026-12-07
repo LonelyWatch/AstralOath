@@ -30,7 +30,8 @@ namespace AstralOath.Client.Shop
         }
 
         public void Open(BindingScope scope, ShopPageDto quote, ShopOfferDto offer, Sprite product, Sprite currency,
-            Func<Task> close, Func<ShopReceiptDto, Task> received, Func<CancellationToken, Task<ShopPageDto>> refresh)
+            Func<Task> close, Func<ShopReceiptDto, Task> received, Func<CancellationToken, Task<ShopPageDto>> refresh,
+            Func<ShopGrant, Task> present = null)
         {
             owner = scope; page = quote; this.offer = offer;
             scope.Token.ThrowIfCancellationRequested();
@@ -41,7 +42,8 @@ namespace AstralOath.Client.Shop
             view.Get<GameButton>("confirm").Bind(scope, async token =>
             {
                 if (sending || this.offer == null) return;
-                if (intents.DisplayOffer(this.offer).payment == "cash")
+                var confirmedQuote = intents.DisplayOffer(this.offer);
+                if (confirmedQuote.payment == "cash")
                 {
                     view.Get<GameText>("status").text = locale.Resolve("commerce.cash.unavailable");
                     return;
@@ -54,6 +56,7 @@ namespace AstralOath.Client.Shop
                     var receipt = await intents.SubmitOfferAsync(this.offer, Math.Max(1, quantity.Value), page.revision, submit, token);
                     token.ThrowIfCancellationRequested();
                     await close();
+                    if (present != null) await present(new ShopGrant(receipt, confirmedQuote, product, locale));
                     await received(receipt);
                 }
                 catch (IOException error)

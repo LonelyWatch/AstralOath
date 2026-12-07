@@ -33,12 +33,13 @@ namespace AstralOath.Client.FoundationDemo
         internal void Receive(ChatMessage message)
         {
             if(message==null||reading())return;
-            string body=message.kind=="sticker"?ChannelChatLabels.Text("stickerNotice"):message.IsReward?ChannelChatLabels.Text("rewardNotice"):message.text;
+            bool sticker=message.kind=="sticker";
+            string body=sticker?ChannelChatLabels.Text("stickerNotice"):message.IsReward?ChannelChatLabels.Text("rewardNotice"):message.text;
             if(string.IsNullOrEmpty(body))return;
-            _=Show(message.player?.displayName,body,++generation);
+            _=Show(message.player?.displayName,body,sticker?message.stickerId:null,++generation);
         }
         internal void Clear(){generation++;binder?.Hide();}
-        async Task Show(string sender,string body,int mine)
+        async Task Show(string sender,string body,string stickerId,int mine)
         {
             if(lifetime.Token.IsCancellationRequested)return;
             try
@@ -46,7 +47,7 @@ namespace AstralOath.Client.FoundationDemo
                 if(loading==null)loading=Create();
                 await loading;
                 if(mine==generation&&!reading()&&!lifetime.Token.IsCancellationRequested)
-                {Place();await binder.ShowAsync(sender,body);}
+                {Place();await binder.ShowAsync(sender,body,stickerId);}
                 async Task Create()
                 {
                     var opening=new BindingScope(lifetime.Token);
@@ -83,14 +84,17 @@ namespace AstralOath.Client.FoundationDemo
                 rect.anchorMin=rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
                 rect.anchoredPosition=new Vector2(-135,-80);return;
             }
-            var button=(RectTransform)entry.map.Require<GameButton>("button").transform;
-            var canvas=button.GetComponentInParent<Canvas>();
+            var button=entry.map.Require<GameButton>("button");
+            var icon=button.targetGraphic?button.targetGraphic.rectTransform:(RectTransform)button.transform;
+            var canvas=icon.GetComponentInParent<Canvas>();
             var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
-            Vector2 screen=RectTransformUtility.WorldToScreenPoint(camera,button.TransformPoint(new Vector3(button.rect.center.x,button.rect.yMin,0)));
+            // The normal ChatEntry art has 15 transparent pixels beneath the visible icon in its 66px source rect.
+            float iconBottom=icon.rect.yMin+icon.rect.height*15f/66f;
+            Vector2 screen=RectTransformUtility.WorldToScreenPoint(camera,icon.TransformPoint(new Vector3(icon.rect.center.x,iconBottom,0)));
             if(RectTransformUtility.ScreenPointToLocalPointInRectangle(portal,screen,null,out var point))
             {
                 rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.pivot=new Vector2(.5f,1);
-                rect.anchoredPosition=point+new Vector2(0,-6);
+                rect.anchoredPosition=point+new Vector2(0,-10.5f);
             }
         }
     }

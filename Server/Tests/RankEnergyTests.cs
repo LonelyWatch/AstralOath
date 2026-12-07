@@ -254,7 +254,8 @@ public sealed class RankEnergyTests
         try
         {
             await Execute(db, "UPDATE player_rank_rule SET victory_base=3000 WHERE id=1");
-            await WinStageOneAndReplayFinalCommand(client, heroIds);
+            string crossingBattle = await WinStageOneAndReplayFinalCommand(client, heroIds);
+            await AssertRankUpReceipt(client, crossingBattle, 1, 5, 150, 161, 306);
             var rankFive = await ProfileRank(client);
             Assert.Equal(5, rankFive.GetProperty("value").GetInt32());
             Assert.Equal(3800, rankFive.GetProperty("experience").GetInt64());
@@ -265,12 +266,14 @@ public sealed class RankEnergyTests
 
             await Execute(db, "UPDATE player_rank_level_config SET experience=3801 WHERE `rank`=5");
             Assert.Equal(4, (await ProfileRank(client)).GetProperty("value").GetInt32());
+            await AssertRankUpReceipt(client, crossingBattle, 1, 5, 150, 161, 306);
             await Execute(db, "UPDATE player_rank_level_config SET experience=3800 WHERE `rank`=5");
             Assert.Equal(5, (await ProfileRank(client)).GetProperty("value").GetInt32());
             Assert.Equal(Balance(crossing), Balance(await Energy(client)));
 
             await Execute(db, "UPDATE player_rank_progress SET experience=70499999 WHERE player_id=@player", ("@player", player));
-            await WinStageOneAndReplayFinalCommand(client, heroIds);
+            string maximumBattle = await WinStageOneAndReplayFinalCommand(client, heroIds);
+            await AssertRankUpReceipt(client, maximumBattle, 69, 70, 300, 312, 156);
             var maximum = await ProfileRank(client);
             Assert.Equal(70, maximum.GetProperty("value").GetInt32());
             Assert.Equal(70_503_099, maximum.GetProperty("experience").GetInt64());
@@ -283,6 +286,41 @@ public sealed class RankEnergyTests
             await Execute(db, "UPDATE player_rank_rule SET victory_base=@base WHERE id=1", ("@base", oldVictoryBase));
             await Execute(db, "UPDATE player_rank_level_config SET experience=3800 WHERE `rank`=5");
         }
+    }
+
+    [MySqlFact]
+    public async Task RankUpReceiptIsBoundToItsOwnerAndKeepsTheActualCappedCredit()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (account, player) = await fixture.Guest();
+        var (otherAccount, _) = await fixture.Guest();
+        using var client = account;
+        using var other = otherAccount;
+        await using var db = new MySqlConnection(Database);
+        await db.OpenAsync();
+        var heroIds = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
+        await Execute(db, "UPDATE inventory_hero SET stars=6,level=60 WHERE player_id=@player", ("@player", player));
+        await SetEnergy(client, 999_999_970);
+
+        string battle = await WinStageOneAndReplayFinalCommand(client, heroIds);
+        await AssertRankUpReceipt(client, battle, 1, 2, 150, 150, 30);
+        Assert.Equal(1_000_000_000, Balance(await Energy(client)));
+
+        await SetEnergy(client, 15);
+        await AssertRankUpReceipt(client, battle, 1, 2, 150, 150, 30);
+        using var denied = await other.GetAsync($"{TowerPath}/battles/{battle}/rank-up");
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, denied.StatusCode);
+    }
+
+    private static async Task AssertRankUpReceipt(HttpClient client, string battle, int previousRank, int currentRank,
+        int previousCap, int currentCap, int energyCredit)
+    {
+        var receipt = await SocialFixture.Get(client, $"{TowerPath}/battles/{battle}/rank-up");
+        Assert.Equal(previousRank, receipt.GetProperty("previousRank").GetInt32());
+        Assert.Equal(currentRank, receipt.GetProperty("currentRank").GetInt32());
+        Assert.Equal(previousCap, receipt.GetProperty("previousCap").GetInt32());
+        Assert.Equal(currentCap, receipt.GetProperty("currentCap").GetInt32());
+        Assert.Equal(energyCredit, receipt.GetProperty("energyCredit").GetInt32());
     }
 
     private static async Task<JsonElement> Energy(HttpClient client) =>
@@ -334,7 +372,7 @@ public sealed class RankEnergyTests
         return Convert.ToInt32(await query.ExecuteScalarAsync());
     }
 
-    private static async Task WinStageOneAndReplayFinalCommand(HttpClient client, string[] heroIds)
+    private static async Task<string> WinStageOneAndReplayFinalCommand(HttpClient client, string[] heroIds)
     {
         var invitation = await SocialFixture.Post(client, TowerPath + "/stages/1/challenge",
             new { requestId = SocialFixture.Id(), heroInstanceIds = heroIds });
@@ -364,10 +402,10 @@ public sealed class RankEnergyTests
             {
                 var replay = await SocialFixture.Post(client, path, command);
                 Assert.Equal((int)BattleOutcome.AllyVictory, replay.GetProperty("snapshot").GetProperty("outcome").GetInt32());
-                return;
+                return battleId;
             }
         }
-        Assert.Fail("The fully leveled starter formation did not complete stage one.");
+        throw new InvalidOperationException("The fully leveled starter formation did not complete stage one.");
     }
 }
 

@@ -66,6 +66,55 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator KnownStickerUsesItsCentredImageAndTextReplacesItWithoutResidue()
+        {
+            using var fixture = new Fixture();
+            fixture.BindHeader();
+            fixture.Receive("ordinary baseline");
+            yield return Visible(fixture, "ordinary baseline");
+            var ordinarySize = fixture.View.Surface.sizeDelta;
+
+            fixture.ReceiveSticker("c1001_smile_001");
+            yield return Until(() => fixture.View.Group.alpha == 1f, "The replacement notice did not finish opening.");
+            Assert.That(fixture.View.Body.gameObject.activeSelf, Is.False, "A known sticker must not show the text placeholder.");
+            var sticker = fixture.View.Root.GetComponent<BindingMap>().Require<Image>("sticker");
+            Assert.That(sticker.gameObject.activeInHierarchy, Is.True);
+            Assert.That(SourceAssetKey.Of(sticker.sprite), Is.EqualTo("c1001_smile_001"));
+            Assert.That(sticker.preserveAspect, Is.True);
+            Assert.That(sticker.raycastTarget, Is.False);
+            Assert.That(sticker.rectTransform.rect.width, Is.GreaterThan(140f));
+            Assert.That(sticker.rectTransform.anchoredPosition.x, Is.EqualTo(0f).Within(.01f));
+            Assert.That(sticker.rectTransform.localPosition.y, Is.LessThan(fixture.View.Sender.rectTransform.localPosition.y));
+            Assert.That(fixture.View.Surface.sizeDelta.y, Is.GreaterThan(ordinarySize.y * 2f));
+
+            fixture.Receive("ordinary baseline");
+            yield return Visible(fixture, "ordinary baseline");
+            Assert.That(fixture.View.Body.gameObject.activeInHierarchy, Is.True);
+            Assert.That(sticker.gameObject.activeSelf, Is.False);
+            Assert.That(sticker.sprite, Is.Null);
+            Assert.That(fixture.View.Surface.sizeDelta, Is.EqualTo(ordinarySize));
+            Assert.That(fixture.Source.Calls, Is.EqualTo(1), "Replacement must reuse the login-owned view and its resident art.");
+        }
+
+        [UnityTest]
+        public IEnumerator UnknownStickerKeepsTheFallbackAndClearsThePreviousImage()
+        {
+            using var fixture = new Fixture();
+            fixture.ReceiveSticker("missing_notice_art");
+            yield return Visible(fixture, ChannelChatLabels.Text("stickerNotice"));
+            var sticker = fixture.View.Root.GetComponent<BindingMap>().Require<Image>("sticker");
+            Assert.That(sticker.gameObject.activeSelf, Is.False);
+            Assert.That(sticker.sprite, Is.Null);
+
+            fixture.ReceiveSticker("c1001_smile_001");
+            yield return Until(() => sticker.gameObject.activeInHierarchy && fixture.View.Group.alpha == 1f, "The known sticker never opened.");
+            fixture.ReceiveSticker("missing_notice_art");
+            yield return Visible(fixture, ChannelChatLabels.Text("stickerNotice"));
+            Assert.That(sticker.gameObject.activeSelf, Is.False);
+            Assert.That(sticker.sprite, Is.Null);
+        }
+
+        [UnityTest]
         public IEnumerator ClearCancelsPendingAndVisibleGenerationsWithoutResurrection()
         {
             using var fixture = new Fixture { Source = { Delayed = true } };
@@ -222,6 +271,8 @@ namespace AstralOath.Client.Tests
             }
             internal void Receive(string body) => Call("Receive", new ChatMessage
             { id = Guid.NewGuid().ToString("N"), channel = 1, kind = "text", text = body, player = new ChatSender { id = "fixture-remote", displayName = "Fixture sender" } });
+            internal void ReceiveSticker(string stickerId) => Call("Receive", new ChatMessage
+            { id = Guid.NewGuid().ToString("N"), channel = 1, kind = "sticker", stickerId = stickerId, player = new ChatSender { id = "fixture-remote", displayName = "Fixture sender" } });
             internal void BindHeader()
             {
                 var prefab = Assets.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab");

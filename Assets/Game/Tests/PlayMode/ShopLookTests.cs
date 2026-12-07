@@ -8,7 +8,9 @@ using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Shop;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -115,6 +117,68 @@ namespace AstralOath.Client.Tests
                         Is.GreaterThan(Pixels(fixture.Root, (RectTransform)rows[i - 1]).center.y + 70), "Original sidebar order must remain distinct.");
                 Assert.That(Pixels(fixture.Root, (RectTransform)fixture.Map.Require<GameButton>("store").transform).center.y,
                     Is.EqualTo(636).Within(4), "The normal-store row returns to the original Frame80 y636, rather than y722 below a duplicate row.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SidebarPressKeepsItsArtAndChangesSelectionOnlyOnClick()
+        {
+            using var fixture = new Fixture(); yield return Wait(fixture.Open()); yield return Settle(fixture.Root);
+            var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+            AssertSelectedWeight("normal");
+            var arenaTitle = fixture.Map.Require<GameText>("railTitle.arena");
+            arenaTitle.fontStyle |= FontStyles.Italic;
+            foreach (var rail in new[] { ("arena", "exchange"), ("skystones", "charge"), ("normal", "store") })
+            {
+                var selected = fixture.Map.Require<GameObject>("selectedRail." + rail.Item1);
+                var selection = selected.GetComponent<Image>();
+                var title = fixture.Map.Require<GameText>("railTitle." + rail.Item1);
+                var icon = fixture.Map.Require<Image>("railIcon." + rail.Item1);
+                var button = fixture.Map.Require<GameButton>(rail.Item2);
+                Exercise(false);
+                button.OnPointerClick(pointer);
+                yield return WaitUntilSelected();
+                AssertSelectedWeight(rail.Item1);
+                Assert.That(arenaTitle.fontStyle & FontStyles.Italic, Is.EqualTo(FontStyles.Italic));
+                Exercise(true);
+
+                void Exercise(bool wasSelected)
+                {
+                    Assert.That(selected.activeInHierarchy, Is.EqualTo(wasSelected));
+                    Canvas.ForceUpdateCanvases();
+                    var titleColor = title.canvasRenderer.GetColor();
+                    var iconColor = icon.canvasRenderer.GetColor();
+                    var selectionColor = selection.canvasRenderer.GetColor();
+                    button.OnPointerEnter(pointer);
+                    button.OnPointerDown(pointer);
+                    Assert.That(title.canvasRenderer.GetColor(), Is.EqualTo(titleColor));
+                    Assert.That(icon.canvasRenderer.GetColor(), Is.EqualTo(iconColor));
+                    if (wasSelected) Assert.That(selection.canvasRenderer.GetColor(), Is.EqualTo(selectionColor));
+                    Assert.That(selected.activeInHierarchy, Is.EqualTo(wasSelected));
+                    button.OnPointerUp(pointer);
+                    button.OnPointerExit(pointer);
+                    Assert.That(selected.activeInHierarchy, Is.EqualTo(wasSelected));
+                }
+
+                IEnumerator WaitUntilSelected()
+                {
+                    float limit = Time.realtimeSinceStartup + 2f;
+                    while (!selected.activeInHierarchy && Time.realtimeSinceStartup < limit) yield return null;
+                    Assert.That(selected.activeInHierarchy, Is.True);
+                    Assert.That(title.color, Is.EqualTo(Color.white));
+                    Assert.That(icon.color, Is.EqualTo(Color.white));
+                }
+            }
+            Assert.That(fixture.Map.Require<GameButton>("refresh").KeepBrightnessOnPress, Is.False);
+
+            void AssertSelectedWeight(string expected)
+            {
+                foreach (string category in new[] { "arena", "normal", "skystones" })
+                {
+                    var label = fixture.Map.Require<GameText>("railTitle." + category);
+                    Assert.That(label.fontStyle & FontStyles.Bold,
+                        Is.EqualTo(category == expected ? FontStyles.Bold : FontStyles.Normal), category);
+                }
             }
         }
 

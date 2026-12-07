@@ -52,6 +52,11 @@ namespace AstralOath.Client.BattleScene
             if (dust.Time >= dust.Duration) dust.Root.SetActive(false);
         }
 
+        internal void Clear()
+        {
+            if(dust!=null)dust.Root.SetActive(false);
+        }
+
         public void Dispose()
         {
             if (dust == null) return;

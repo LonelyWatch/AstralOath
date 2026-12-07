@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -22,6 +23,7 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, string> readyVoices = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly HashSet<string> failedEvents = new HashSet<string>(StringComparer.Ordinal);
         private FmodCharacterAudioService service;
+        private readonly List<ICharacterAudioPlayback> replaySounds;
 
         public bool IsAvailable => service?.IsAvailable == true;
         public int StartedVoiceCount { get; private set; }
@@ -31,8 +33,9 @@ namespace AstralOath.Client.BattleScene
         public int StartedTurnReadyCount { get; private set; }
 
         public BattleVoice(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank = null,
-            IEnumerable<string> activeHeroIds = null)
+            IEnumerable<string> activeHeroIds = null, bool replay = false)
         {
+            if(replay)replaySounds=new List<ICharacterAudioPlayback>();
             try
             {
                 if (!audioCatalog)
@@ -175,7 +178,8 @@ namespace AstralOath.Client.BattleScene
             try
             {
                 // The audio service keeps the native instance alive until it finishes or is disposed.
-                service.PlayEvent(eventPath);
+                var sound=service.PlayEvent(eventPath);
+                replaySounds?.Add(sound);
                 return true;
             }
             catch (Exception error)
@@ -198,9 +202,18 @@ namespace AstralOath.Client.BattleScene
 
         public void Dispose()
         {
+            replaySounds?.Clear();
             var audio = service;
             service = null;
             audio?.Dispose();
+        }
+
+        internal void StopReplaySounds()
+        {
+            if(replaySounds==null)return;
+            foreach(var sound in replaySounds)sound.Stop();
+            replaySounds.Clear();
+            Tick();
         }
 
         private sealed class SceneBanks : IAssetService

@@ -51,6 +51,7 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<ShopPageDto> Refresh = new TaskCompletionSource<ShopPageDto>();
             internal int Submits;
             internal bool HoldRefresh;
+            internal ShopPageDto ReceiptQuote;
 
             internal Fixture(string category)
             {
@@ -85,7 +86,7 @@ namespace AstralOath.Client.Tests
                 Submits++;
                 Assert.That(command.offerId, Is.EqualTo("normal.energy")); Assert.That(command.quantity, Is.EqualTo(1));
                 return Task.FromResult(new ShopReceiptDto { requestId = command.requestId, offerId = command.offerId,
-                    quantity = command.quantity, page = Quote("normal") });
+                    quantity = command.quantity, page = ReceiptQuote ?? Quote("normal") });
             }
 
             internal Task Open() => Windows.ShowPageAsync(Binder.OpenAsync);
@@ -123,6 +124,33 @@ namespace AstralOath.Client.Tests
                 currencies = new[] { new ShopCurrencyDto { id = "friendship", balance = 100 }, new ShopCurrencyDto { id = "gold", balance = 100 },
                     new ShopCurrencyDto { id = "skystones", balance = 100 }, new ShopCurrencyDto { id = "energy", balance = 100, naturalCap = 150 },
                     new ShopCurrencyDto { id = "leaf", balance = 88 } } };
+        }
+
+        [UnityTest]
+        public IEnumerator PurchaseReceiptUpdatesEnergyAndLeafBeforeTheCatalogReturns()
+        {
+            using var fixture = new Fixture("normal");
+            fixture.HoldRefresh = true;
+            fixture.ReceiptQuote = Quote("normal");
+            var energy = fixture.ReceiptQuote.currencies.Single(currency => currency.id == "energy");
+            var leaf = fixture.ReceiptQuote.currencies.Single(currency => currency.id == "leaf");
+            energy.balance = 140;
+            leaf.balance = 87;
+            energy.revision = leaf.revision = 2;
+
+            yield return Wait(fixture.Open());
+            fixture.BeginPurchase();
+            yield return Until(() => fixture.Reads.Count == 2);
+            Assert.That(fixture.Refresh.Task.IsCompleted, Is.False);
+            Assert.That(Value("energy"), Is.EqualTo("140/150"));
+            Assert.That(Value("leaf"), Is.EqualTo("87"));
+
+            fixture.Refresh.SetResult(Quote("normal", "Old catalog"));
+            yield return Until(() => fixture.ItemName == "Old catalog");
+            Assert.That(Value("energy"), Is.EqualTo("140/150"));
+            Assert.That(Value("leaf"), Is.EqualTo("87"));
+
+            string Value(string key) => fixture.Map.Require<BindingMap>("currency." + key).Require<GameText>("value").text;
         }
 
         [UnityTest]

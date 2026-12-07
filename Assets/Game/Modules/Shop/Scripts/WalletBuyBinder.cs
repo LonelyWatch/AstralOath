@@ -21,6 +21,7 @@ namespace AstralOath.Client.Shop
         ShopOfferDto[] offers;
         BindingScope scope;
         Func<Task> close;
+        Func<ShopGrant, Task> received;
         string resource;
         int selected;
         bool sending;
@@ -33,13 +34,13 @@ namespace AstralOath.Client.Shop
             this.read = read; this.submit = submit;
         }
 
-        public async Task OpenAsync(BindingScope scope, string resource, Func<Task> close)
+        public async Task OpenAsync(BindingScope scope, string resource, Func<Task> close, Func<ShopGrant, Task> received = null)
         {
             if (resource != "flags" && resource != "energy") throw new ArgumentException("Wallet purchase resource must be flags or energy.", nameof(resource));
-            this.scope = scope; this.resource = resource; this.close = close;
+            this.scope = scope; this.resource = resource; this.close = close; this.received = received;
             scope.Token.ThrowIfCancellationRequested();
             view.Show();
-            scope.Add(() => { page = null; offers = null; this.close = null; if (view.Root) view.Hide(); });
+            scope.Add(() => { page = null; offers = null; this.close = null; this.received = null; if (view.Root) view.Hide(); });
             view.Get<GameButton>("cancel").BindBack(scope, close);
             view.Get<GameButton>("confirm").Bind(scope, Purchase, () => !sending && offers != null &&
                 (intents.Pending(offers[selected].id) != null || offers[selected].maxQuantity > 0));
@@ -124,6 +125,9 @@ namespace AstralOath.Client.Shop
             if (sending || offers == null) return;
             var offer = offers[selected];
             if (intents.Pending(offer.id) == null && offer.maxQuantity < 1) return;
+            var quote = intents.DisplayOffer(offer);
+            var icon = view.Get<Image>("art." + resource).sprite;
+            var present = received;
             sending = true;
             Paint();
             try
@@ -132,6 +136,7 @@ namespace AstralOath.Client.Shop
                 token.ThrowIfCancellationRequested();
                 Render(receipt.page);
                 await close();
+                if (present != null) await present(new ShopGrant(receipt, quote, icon, locale));
             }
             catch (IOException error)
             {

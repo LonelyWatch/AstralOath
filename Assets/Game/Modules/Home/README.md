@@ -99,6 +99,8 @@ R57 的背包材料格与右侧详情共用八列装备格和物品质量底图�
 
 飞翔与觉醒药选人复用英雄立绘和 `HeroRosterFilter`（GUID `35a816b11720e7641839f3379fefda41`）。立绘按容器实际比例取景，右缘使用单侧渐隐。飞翔药默认按星级分组，觉醒药默认按属性分组；长按某个技能时，浮窗跟随该技能的位置。取消后返回原药详情，实例养成状态与物品数量保持一致；确认后以服务端结果刷新。原片 00:46、00:50、00:51、01:02.7、01:08、01:10、01:11.5 和 01:13 对应两种药的选人、技能、筛选和取消。[飞翔选人](../../../../.artifacts/r57-visual/after/bag-potion-ascend.png) · [觉醒筛选](../../../../.artifacts/r57-visual/after/bag-filter-awaken.png) · [取消觉醒药](../../../../.artifacts/r57-visual/after/bag-potion-awaken-cancel.png)
 
+英雄资料长按卡琳「拔刀：一闪」按已传入的实例觉醒阶数解析说明。0–2 阶只显示暴击破防，3 阶起同时显示暴击获得额外回合和对应的机制卡。基础文案沿用未觉醒原始语言键，适配在资料 Binder 完成。 [原始文案](../../../../Config/BattleText/OriginalZhs.json)
+
 制作材料使用服务端 `subcategory=craft` 分栏；详情优先读取物品配置的 `typeLabel`。录像 00:26 展示的「亚图斯阿纳克外壳」直接使用原图 `item/ma_que006.png`，SHA-256 收录在 `Res/Textures/Inventory/Growth/SourceManifest.json`。该道具的数量、名称和两段用途说明来自服务端库存。[原片物品名称与说明](../../../../.artifacts/r57-visual/bag-compare/craft-name.jpg)
 
 [R56 逐项截图复核](../../../../Docs/Delivery/N20261130HGroAArB3F6.html)可分别查看背包、灵药选人、英雄养成与逐页顶栏。材料按 00:23 选中成长材料的原帧核对，长按技能按 00:50 的展开状态核对。

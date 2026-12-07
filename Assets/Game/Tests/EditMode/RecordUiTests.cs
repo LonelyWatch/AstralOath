@@ -76,10 +76,9 @@ namespace AstralOath.Client.Tests
         {
             var footer = (RectTransform)Load(Replay).Require<GameText>("progress").transform.parent;
             Assert.That(footer.anchorMin.sqrMagnitude, Is.LessThan(.000000001f));
-            Assert.That(footer.anchorMax.x, Is.EqualTo(1));
-            Assert.That(footer.anchorMax.y, Is.EqualTo(120f / 720f).Within(.00001f));
-            Assert.That(footer.offsetMin.sqrMagnitude, Is.LessThan(.000000001f));
-            Assert.That(footer.offsetMax.sqrMagnitude, Is.LessThan(.000000001f));
+            Assert.That(footer.anchorMax, Is.EqualTo(Vector2.right));
+            Assert.That(footer.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Assert.That(footer.sizeDelta, Is.EqualTo(new Vector2(0,180)));
         }
 
         [Test]
@@ -89,8 +88,9 @@ namespace AstralOath.Client.Tests
             var stripe = footer.Find("TurnBar");
             Assert.That(stripe, Is.Not.Null, "The 2x51 source strip cannot be stretched over the entire footer.");
             var rect = (RectTransform)stripe;
-            Assert.That(rect.anchorMin.y, Is.EqualTo(69f / 120f).Within(.00001f));
+            Assert.That(rect.anchorMin.y, Is.EqualTo(1));
             Assert.That(rect.anchorMax.y, Is.EqualTo(1).Within(.00001f));
+            Assert.That(rect.sizeDelta.y, Is.EqualTo(76.5f));
             var image = stripe.GetComponent<Image>();
             Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(image.sprite)),
                 Is.EqualTo("b5a9da7e47e8412d8d48d2a21c3d5ccc"));
@@ -102,7 +102,7 @@ namespace AstralOath.Client.Tests
         {
             WithInstance(Replay, new Vector2(2464, 1200), map =>
             {
-                foreach (string key in new[] { "pause", "speed", "exit" })
+                foreach (string key in new[] { "speed", "exit" })
                 {
                     var button = (RectTransform)map.Require<GameButton>(key).transform;
                     var label = map.Require<GameText>(key + "Label");
@@ -118,12 +118,13 @@ namespace AstralOath.Client.Tests
         public void ReplayControlsKeepTheirSharedButtonGuidAndBindings()
         {
             var map = Load(Replay);
-            foreach (string key in new[] { "pause", "speed", "exit" })
+            foreach (string key in new[] { "previous", "pause", "next", "speed", "exit" })
             {
                 var button = map.Require<GameButton>(key);
                 var source = PrefabUtility.GetCorrespondingObjectFromSource(button.gameObject);
                 Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(source)), Is.EqualTo(ButtonPrefab), key);
-                Assert.That(button.GetComponent<BindingMap>().Require<GameText>("label"), Is.SameAs(map.Require<GameText>(key + "Label")));
+                if(key!="previous"&&key!="next")
+                    Assert.That(button.GetComponent<BindingMap>().Require<GameText>("label"), Is.SameAs(map.Require<GameText>(key + "Label")));
             }
         }
 

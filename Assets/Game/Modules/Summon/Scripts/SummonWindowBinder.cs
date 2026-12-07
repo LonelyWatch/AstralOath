@@ -33,7 +33,7 @@ namespace AstralOath.Client.Summon
         private readonly Dictionary<string, HomeHeroArt.Hero> heroes;
         private readonly ArtifactArtCatalog artifactArt;
         private readonly SummonPresentation presentation;
-        private readonly SummonSkillLoop featuredLoop;
+        private readonly IAssetService assets;
         private readonly ILocaleService locale;
         private readonly Func<Task> goHome;
         private readonly HashSet<string> wishHeroes = new HashSet<string>(StringComparer.Ordinal);
@@ -44,6 +44,9 @@ namespace AstralOath.Client.Summon
         private HeroRosterPortrait featuredPortrait, revealPortrait;
         private SummonReward displayedReward;
         private SummonSkillLoop.Player featuredSkill;
+        private BindingScope featuredSkillScope;
+        private Task<SummonSkillCatalog> featuredSkillCatalog;
+        private string featuredSkillHero;
         private UIPageLayers layers;
         private GameObject openOverlay;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
@@ -65,13 +68,13 @@ namespace AstralOath.Client.Summon
         private bool busy, epic, wantsArtifacts, onlyUnowned, showingDetail;
 
         public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt,
-            ArtifactArtCatalog artifactArt, SummonPresentation presentation, SummonSkillLoop featuredLoop, ILocaleService locale, Func<Task> goHome, Func<int> currentChannel = null)
+            ArtifactArtCatalog artifactArt, SummonPresentation presentation, IAssetService assets, ILocaleService locale, Func<Task> goHome, Func<int> currentChannel = null)
         {
             this.view = view;
             this.api = api;
             this.artifactArt = artifactArt;
             this.presentation = presentation;
-            this.featuredLoop = featuredLoop;
+            this.assets = assets;
             this.locale = locale;
             this.goHome = goHome;
             this.currentChannel = currentChannel;
@@ -83,6 +86,7 @@ namespace AstralOath.Client.Summon
         public async Task OpenAsync(BindingScope scope, SummonState initial)
         {
             screen = scope;
+            scope.Add(ReleaseFeaturedSkill);
             notice = new GameToastBinder(GameToast.ForInstance(view.Panel("noticeToast")));
             var covenantSlot = (RectTransform)view.Button(Covenant).transform;
             var pickupPoster = view.Image(Up + "Poster");
@@ -107,9 +111,6 @@ namespace AstralOath.Client.Summon
                 new[] { view.Panel("confirmPanel"), view.Panel("infoPanel"), view.Panel("wishPanel"), view.Panel("storagePanel"), view.Panel("settingsPanel") });
             ShowPanel(null);
             player = presentation.CreatePlayer(view.Effects, view.Audio);
-            featuredSkill = featuredLoop.CreatePlayer(view.Raw("featuredSkillCanvas"), view.FeaturedSkillAudio, scope,
-                view.Group("featuredScenery"), view.Group("featuredActorLayer"),
-                view.Group("featuredOfferLayer"));
             featuredPortrait = new HeroRosterPortrait(view.Raw("upPortrait"), renderSize: 1024, positionOffset: 2000, framing: 1.04f, headFocus: .23f);
             revealPortrait = new HeroRosterPortrait(view.Raw("revealHero"), renderSize: 1024, positionOffset: 3000, framing: 1.20f, headFocus: .26f);
             wishPortraits = Enumerable.Range(0, 7).Select(index => new HeroRosterPortrait(view.Raw("wishHero" + index),
@@ -357,8 +358,72 @@ namespace AstralOath.Client.Summon
         private void RefreshSummonSettings() =>
             view.Text("previewState").text = L(PreviewEnabled ? "settings.preview_on" : "settings.preview_off");
 
-        private void UpdateFeaturedSkill() =>
-            featuredSkill?.SetState(PreviewEnabled && Banner?.featuredHero == IseriaHero, !view.Panel("mainPage").activeSelf);
+        private void UpdateFeaturedSkill()
+        {
+            string hero = PreviewEnabled ? Banner?.featuredHero : null;
+            if (hero != featuredSkillHero)
+            {
+                ReleaseFeaturedSkill();
+                featuredSkillHero = hero;
+                if (!string.IsNullOrEmpty(hero))
+                {
+                    featuredSkillScope = new BindingScope(screen.Token);
+                    _ = LoadFeaturedSkillAsync(hero, featuredSkillScope);
+                }
+            }
+            featuredSkill?.SetState(true, !view.Panel("mainPage").activeSelf);
+        }
+
+        private async Task LoadFeaturedSkillAsync(string hero, BindingScope owner)
+        {
+            try
+            {
+                var catalog = await (featuredSkillCatalog ??= ReadFeaturedSkillCatalogAsync());
+                owner.Token.ThrowIfCancellationRequested();
+                var entry = catalog?.Find(hero);
+                if (catalog != null && entry == null) return;
+
+                var loop = await assets.LoadAsync<SummonSkillLoop>(entry?.address ?? SummonSkillLoop.Address, owner);
+                owner.Token.ThrowIfCancellationRequested();
+                if (!loop || loop.HeroId != hero || (entry != null && loop.GraphId != entry.graphId))
+                {
+                    if (entry != null) throw new InvalidDataException("The indexed summon skill does not match its hero or graph.");
+                    return;
+                }
+                featuredSkill = loop.CreatePlayer(view.Raw("featuredSkillCanvas"), view.FeaturedSkillAudio, owner,
+                    view.Group("featuredScenery"), view.Group("featuredActorLayer"), view.Group("featuredOfferLayer"));
+                featuredSkill.SetState(true, !view.Panel("mainPage").activeSelf);
+            }
+            catch (Exception error)
+            {
+                if (!owner.Token.IsCancellationRequested)
+                    Debug.LogWarning("Summon skill preview unavailable: " + error.GetType().Name);
+            }
+            finally
+            {
+                if (featuredSkillScope == owner && featuredSkill == null) ReleaseFeaturedSkill();
+            }
+        }
+
+        private async Task<SummonSkillCatalog> ReadFeaturedSkillCatalogAsync()
+        {
+            TextAsset document;
+            try { document = await assets.LoadAsync<TextAsset>(SummonSkillCatalog.Address, screen); }
+            catch (InvalidOperationException) when (!screen.Token.IsCancellationRequested)
+            {
+                // Earlier content supplied one standalone loop without a catalog.
+                return null;
+            }
+            return SummonSkillCatalog.Parse(document);
+        }
+
+        private void ReleaseFeaturedSkill()
+        {
+            var previous = featuredSkillScope;
+            featuredSkillScope = null;
+            featuredSkill = null;
+            previous?.Dispose();
+        }
 
         private void RenderWishRoster(bool visible)
         {

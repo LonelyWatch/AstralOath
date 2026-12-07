@@ -187,14 +187,6 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
-      - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset
-        CollectorGUID: c3ed11a148d907241aebfa95ca1e0362
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackSeparately
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
       - CollectPath: Assets/Game/Modules/FoundationDemo/Res/Prefab/DevelopmentGmWindow.prefab
         CollectorGUID: c1a029901a9b35042a270c04b77305cf
         CollectorType: 0
@@ -229,6 +221,14 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/Game/Common/Res/Prefab/FeatureNotice.prefab
         CollectorGUID: 59d5961ce52148f48a493a9c0738a7ac
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/FoundationDemo/Res/Prefab/RankUp.prefab
+        CollectorGUID: 6e14e42ecbf98e7488dcb6b8813f6ec0
         CollectorType: 0
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackDirectory
@@ -347,22 +347,6 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
-      - CollectPath: Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab
-        CollectorGUID: e7a4b48d6480c3c47a0507fe8a080d43
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackDirectory
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
-      - CollectPath: Assets/Game/Modules/Shop/Res/Prefab/ShopWindow.prefab
-        CollectorGUID: 5fcc087e0d53e1842bff1d2bada012fd
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackDirectory
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
       - CollectPath: Assets/Game/Modules/ChannelChat/Res/Prefab/ChatNotice.prefab
         CollectorGUID: 1eeec3626fec7b34d8e2147bbf1dc88d
         CollectorType: 0
@@ -448,6 +432,46 @@ MonoBehaviour:
         CollectorType: 0
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab
+        CollectorGUID: e7a4b48d6480c3c47a0507fe8a080d43
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Shop/Res/Prefab/ShopWindow.prefab
+        CollectorGUID: 5fcc087e0d53e1842bff1d2bada012fd
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/SkillPreviews.json
+        CollectorGUID: e83ef70920604fd0aa8c126a103ecdd8
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset
+        CollectorGUID: c3ed11a148d907241aebfa95ca1e0362
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/RaviSkillLoop/RaviSkillLoop.asset
+        CollectorGUID: b9e90c9f1c2902245b8a7757110140f4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackSeparately
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
@@ -1351,14 +1375,6 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/Shared.asset
-        CollectorGUID: 6b1eba620ecd93f4aa223d1754af8fd5
-        CollectorType: 0
-        AddressRuleName: BattleRosterRule
-        PackRuleName: PackSeparately
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
       - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3021.asset
         CollectorGUID: d7d781275f08b4348a57f04f65270dcc
         CollectorType: 0
@@ -1593,6 +1609,14 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/C3075.asset
         CollectorGUID: ed8123f6e24bdaf4f81a966d0483a7e3
+        CollectorType: 0
+        AddressRuleName: BattleRosterRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/BattleScene/Res/Roster/Shared.asset
+        CollectorGUID: 6b1eba620ecd93f4aa223d1754af8fd5
         CollectorType: 0
         AddressRuleName: BattleRosterRule
         PackRuleName: PackSeparately

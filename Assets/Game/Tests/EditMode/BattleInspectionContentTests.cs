@@ -105,6 +105,30 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase(0, false)]
+        [TestCase(2, false)]
+        [TestCase(3, true)]
+        [TestCase(6, true)]
+        [TestCase(null, false)]
+        public void KarinFlashCardsRespectKnownAwakeningAndUseBaseWhenUnknown(int? awakenings, bool grantsExtraTurn)
+        {
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var skill = catalog.skills.Single(row => row.id == "c1011.s2");
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
+            var content = Activator.CreateInstance(type, catalog);
+            var descriptionMethod = type.GetMethod("SkillDescriptionAtAwakening");
+            Assert.That(descriptionMethod, Is.Not.Null, "Long-press descriptions need an awakening-aware lookup.");
+            var args = new object[] { skill, awakenings };
+            string description = (string)descriptionMethod.Invoke(content, args);
+            var cards = (IEnumerable<(string Title, string Description, BattleStatusKind? Status)>)type
+                .GetMethod("SkillAuxiliaryEffectsAtAwakening").Invoke(content, args);
+
+            Assert.That(description, Does.Contain("防御力降低"));
+            Assert.That(description.Contains("额外回合"), Is.EqualTo(grantsExtraTurn));
+            Assert.That(cards.Select(card => card.Title), Is.EqualTo(grantsExtraTurn
+                ? new[] { "防御力降低", "额外回合" } : new[] { "防御力降低" }));
+        }
+
         [TestCase("c3011.s2", BattleStatusKind.Stealth, "隐身")]
         [TestCase("c3005.s2", BattleStatusKind.DefenseUp, "防御力提升")]
         public void Batch03PassivePublicBuffHasItsOriginalExplanationCard(

@@ -49,12 +49,12 @@ namespace AstralOath.Editor
             (ArtifactArtPath, ArtifactArtCatalog.Address),
             (SummonPrefabPath, SummonWindow.Address),
             (SummonPresentationBuilder.AssetPath, SummonPresentation.Address),
-            (FeaturedSkillAssetPath, SummonSkillLoop.Address),
             (GmPath, AstralOath.Client.FoundationDemo.DevelopmentGmWindow.Address),
             (MailWindowPath, MailWindow.Address),
             (MailEntryPath, MailEntry.Address),
             (SourceTextVariantsPath, "common/source-text-variants"),
             (FeatureNoticePath, AstralOath.Client.FoundationDemo.FeatureNotice.Address),
+            (RankUpBuilder.Path, AstralOath.Client.FoundationDemo.RankUp.Address),
             (RewardNoticePath, AstralOath.Client.Common.RewardNotice.Address),
             (SingleItemRewardPath, SingleItemReward.Address),
             ("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab", AstralOath.Client.PlayerProfile.PlayerProfile.Address),
@@ -114,6 +114,7 @@ namespace AstralOath.Editor
             BuildSummonAssets();
             BuildInventoryAssets();
             GenerateChannelChat();
+            RankUpBuilder.Generate();
             BuildTowerShopAssets();
             BuildAttendanceAssets();
             ConfigureCollectors();
@@ -169,7 +170,12 @@ namespace AstralOath.Editor
                     throw new BuildFailedException("缺少 Foundation 资源地址 " + address);
         }
 
-        internal static string AddressFor(string path) => Assets.Single(item => item.Path == AssetNamePaths.Original(path)).Address;
+        internal static string AddressFor(string path)
+        {
+            var original = AssetNamePaths.Original(path);
+            return Assets.SingleOrDefault(item => item.Path == original).Address ??
+                SummonSkillAssets().Single(item => item.Path == original).Address;
+        }
 
         private static void SaveInventoryNavigation()
         {
@@ -182,19 +188,21 @@ namespace AstralOath.Editor
 
         private static void ConfigureCollectors()
         {
+            var summonSkills = SummonSkillAssets().ToArray();
+            var separateSummonSkills = summonSkills.Select(item => item.Path).ToHashSet(StringComparer.Ordinal);
             var settings = AssetBundleCollectorSettingData.Setting;
             var package = settings.Packages.Single(entry => entry.PackageName == "Foundation");
             var group = package.Groups.SingleOrDefault(entry => entry.GroupName == "HomeArena")
                 ?? AssetBundleCollectorSettingData.CreateGroup(package, "HomeArena");
             group.Collectors.Clear();
-            foreach (var (path, _) in Assets)
+            foreach (var (path, _) in Assets.Concat(summonSkills))
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
                     CollectPath = AssetNamePaths.Resolve(path),
                     CollectorGUID = AssetDatabase.AssetPathToGUID(path),
                     AddressRuleName = nameof(HomeArenaAddressRule),
                     PackRuleName = path == SourceTextVariantsPath ? nameof(PackShaderVariants) : path == OnlineBattleScene || path == SummonPresentationBuilder.AssetPath ||
-                        path == FeaturedSkillAssetPath ? nameof(PackSeparately) : nameof(PackDirectory)
+                        separateSummonSkills.Contains(path) ? nameof(PackSeparately) : nameof(PackDirectory)
                 });
             UiAudioCollector.Refresh();
             HelpImageRule.Configure(package);

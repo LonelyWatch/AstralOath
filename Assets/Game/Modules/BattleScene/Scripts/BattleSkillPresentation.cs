@@ -1543,7 +1543,7 @@ namespace AstralOath.Client.BattleScene
             foreach (var stop in stops) stop();
         }
 
-        private void EndAction() => EndAction(false);
+        internal void EndAction() => EndAction(false);
 
         private void EndAction(bool preserveHandoff, bool preserveAfterglow = false)
         {

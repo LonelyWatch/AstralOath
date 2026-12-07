@@ -565,6 +565,8 @@
     { "key": "home.catalog.imprint.bonus", "text": "额外效果" },
     { "key": "home.catalog.imprint.title", "text": "刻印记忆" },
     { "key": "home.catalog.health", "text": "生命值" },
+    { "key": "battle.skill.c1011.s2.unawakened.description", "text": "斩击敌人。暴击时，对目标在1回合内造成<color=#FFFFFF>防御力降低</color>效果。" },
+    { "key": "battle.inspect.extra_turn.name", "text": "额外回合" },
     { "key": "home.artifacts.catalogSkill", "text": "神器技能" },
     { "key": "home.artifacts.catalogStory", "text": "神器背景" },
     { "key": "home.artifacts.rarity5", "text": "传说神器级别" },

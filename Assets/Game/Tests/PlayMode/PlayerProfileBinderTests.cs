@@ -71,13 +71,28 @@ namespace AstralOath.Client.Tests
                     Assert.That(rank.textInfo.characterInfo[i].fontAsset, Is.SameAs(rank.font));
                 Assert.That(rank.enabled && !unknown.enabled, Is.True);
                 Assert.That(SourceAssetKey.Of(face.sprite), Is.EqualTo("c1019_s"));
+                AssertBelowNickname(rank);
                 await Capture(canvas, "KnownRank", 1920, 1080);
+                await Capture(canvas, "KnownRank900", 1600, 900);
+                await Capture(canvas, "KnownRankWide", 2464, 1200);
 
                 await binder.OpenAsync("other", default);
                 Assert.That(!rank.enabled && unknown.enabled, Is.True);
                 Assert.That(unknown.text, Is.EqualTo("—"));
                 Assert.That(SourceAssetKey.Of(face.sprite), Is.EqualTo("c1001_s"));
+                AssertBelowNickname(unknown);
                 await Capture(canvas, "UnknownRank", 1920, 1080);
+
+                void AssertBelowNickname(GameText rankLabel)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var displayName = view.Map.Require<GameText>("displayName");
+                    displayName.ForceMeshUpdate();
+                    rankLabel.ForceMeshUpdate();
+                    float nameBottom = displayName.transform.TransformPoint(displayName.textBounds.min).y;
+                    float rankTop = rankLabel.transform.TransformPoint(rankLabel.textBounds.max).y;
+                    Assert.That(rankTop, Is.LessThan(nameBottom), "Rendered Rank must clear the nickname.");
+                }
             }
             finally { UnityEngine.Object.Destroy(canvas); }
         }

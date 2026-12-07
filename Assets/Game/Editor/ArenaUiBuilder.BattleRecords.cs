@@ -134,38 +134,77 @@ namespace AstralOath.Editor
             // Native replay_bar is 1280x120, anchored to the bottom of the 1280x720 scene.
             var bar=Area(root,"Controls",0,1f-120f/720f,1,120f/720f);
             var art=Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Replay/ReplayBar.png");
-            // Preserve the original black 63/255 footer dim and the separate 51px source strip.
-            SourceOverlay.Apply(Paint(bar,null,Black(63f/255f),true));
+            SourceOverlay.Apply(Paint(bar,null,new Color32(8,14,25,202),false));
             var frame=Picture(bar,"TurnFrame",art,0,-1f/120f,1,53f/120f);
             frame.color=Black(204f/255f);SourceOverlay.Apply(frame);
-            Picture(bar,"TurnBar",art,0,0,1,51f/120f);
-            var keys=new List<(string,Object)>{("progress",Text(bar,"Progress",null,25,.20f,-10f/120f,.60f,32f/120f,new Color32(255,120,0,255),TextAlignmentOptions.Center))};
-            Picture(bar,"ReplayIcon",ReplayArt("ReplayIcon"),.17f,-6f/120f,.025f,26f/120f,true);
-            var pause=Control("record.pause",.46f,.08f);
-            var speed=Control("record.waitSpeed",.56f,.16f);
-            var exit=Control("record.exit",.82f,.15f);
+            Picture(bar,"TurnBar",art,0,0,1,51f/120f).color=new Color32(143,169,198,113);
+            var progress=Text(bar,"Progress",null,23,0,0,1,1,new Color32(244,161,61,255),TextAlignmentOptions.Center);
+            Fixed(progress.rectTransform,new Vector2(0,56),new Vector2(355,49));
+            var keys=new List<(string,Object)>{("progress",progress)};
+            var emblem=Picture(bar,"ReplayIcon",ReplayArt("ReplayIcon"),0,0,1,1,true);
+            Fixed(emblem.rectTransform,new Vector2(-195,56),new Vector2(28,28));
+            var previous=Control("Previous","record.pause",-119,103);
+            var pause=Control("Pause","record.pause",0,103);
+            var next=Control("Next","record.pause",119,103);
+            var speed=Control("Speed","record.waitSpeed",285,144);
+            var exit=Control("Exit","record.exit",-137,188,1);
+            keys.Add(("previous",previous));keys.Add(("next",next));
             RecordAction(keys,"pause",pause);RecordAction(keys,"speed",speed);RecordAction(keys,"exit",exit);
+            var previousIcon=Picture((RectTransform)previous.transform,"StepIcon",ReplayArt("ReplayArrow"),.26f,.20f,.48f,.58f,true);
+            previousIcon.rectTransform.localScale=new Vector3(-1,1,1);
+            Picture((RectTransform)next.transform,"StepIcon",ReplayArt("ReplayArrow"),.26f,.20f,.48f,.58f,true);
             var pauseRect=(RectTransform)pause.transform;
-            keys.Add(("pauseIcon",Picture(pauseRect,"PauseIcon",ReplayArt("PauseIcon"),.28f,.05f,.44f,.59f,true).gameObject));
-            var playIcon=Picture(pauseRect,"PlayIcon",ReplayArt("PlayIcon"),.28f,.05f,.44f,.59f,true);playIcon.gameObject.SetActive(false);keys.Add(("playIcon",playIcon.gameObject));
-            Place(pause.GetComponent<BindingMap>().Require<GameText>("label").rectTransform,0,.70f,1,.28f);
-            Picture((RectTransform)speed.transform,"WaitArrow",ReplayArt("ReplayArrow"),.02f,.20f,.14f,.52f,true);
-            Place(speed.GetComponent<BindingMap>().Require<GameText>("label").rectTransform,.19f,.02f,.79f,.96f);
-            Place(exit.GetComponent<BindingMap>().Require<GameText>("label").rectTransform,.04f,.10f,.92f,.80f);
+            keys.Add(("pauseIcon",Picture(pauseRect,"PauseIcon",ReplayArt("PauseIcon"),.26f,.20f,.48f,.58f,true).gameObject));
+            var playIcon=Picture(pauseRect,"PlayIcon",ReplayArt("PlayIcon"),.26f,.20f,.48f,.58f,true);playIcon.gameObject.SetActive(false);keys.Add(("playIcon",playIcon.gameObject));
+            foreach(var icon in new[]{previousIcon,((RectTransform)next.transform).Find("StepIcon").GetComponent<Image>(),
+                ((RectTransform)pause.transform).Find("PauseIcon").GetComponent<Image>(),playIcon})
+                Fixed(icon.rectTransform,Vector2.zero,new Vector2(34,34));
+            pause.GetComponent<BindingMap>().Require<GameText>("label").gameObject.SetActive(false);
+            foreach(var step in new[]{previous,next}) step.GetComponent<BindingMap>().Require<GameText>("label").gameObject.SetActive(false);
+            Place(speed.GetComponent<BindingMap>().Require<GameText>("label").rectTransform,0,0,1,1);
+            Place(exit.GetComponent<BindingMap>().Require<GameText>("label").rectTransform,0,0,1,1);
             foreach(var control in new[]{pause,speed,exit})
                 PrefabUtility.RecordPrefabInstancePropertyModifications(control.GetComponent<BindingMap>().Require<GameText>("label").rectTransform);
-            Bind(root,keys.ToArray());ReplayAnchorAuthor.Configure(root.GetComponent<BindingMap>());return root.gameObject;
+            // The background follows the bottom edge. Fixed controls group around the center and exit follows the right edge.
+            bar.anchorMin=Vector2.zero;bar.anchorMax=Vector2.right;
+            bar.pivot=new Vector2(.5f,0);bar.sizeDelta=new Vector2(0,180);bar.anchoredPosition=Vector2.zero;
+            foreach(var strip in new[]{frame.rectTransform,bar.Find("TurnBar").GetComponent<RectTransform>()})
+            {
+                strip.anchorMin=new Vector2(0,1);strip.anchorMax=Vector2.one;
+                strip.pivot=new Vector2(.5f,1);strip.anchoredPosition=Vector2.zero;strip.sizeDelta=new Vector2(0,76.5f);
+            }
+            Bind(root,keys.ToArray());return root.gameObject;
 
-            GameButton Control(string label,float x,float width)
+            GameButton Control(string name,string label,float x,float width,float anchor=.5f)
             {
                 // Reuse the common button lifecycle/feedback, with the icon-only native replay skin.
-                var button=CommonButton(bar,"Styles/Gold/CancelButton",label,x,42f/120f,width,76f/120f);
+                var button=CommonButton(bar,"Styles/Gold/CancelButton",label,0,0,1,1);
+                button.name=name;
+                var rect=(RectTransform)button.transform;
+                Fixed(rect,new Vector2(x,-33),new Vector2(width,85),anchor);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(button.gameObject);
                 CommonButtonAuthor.ExcludeDefault(button);
                 var image=(Image)button.targetGraphic;image.sprite=null;image.color=Color.clear;
                 button.transition=Selectable.Transition.None;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(image);PrefabUtility.RecordPrefabInstancePropertyModifications(button);
                 return button;
             }
+
+            static void Fixed(RectTransform rect,Vector2 position,Vector2 size,float anchor=.5f)
+            {
+                rect.anchorMin=rect.anchorMax=new Vector2(anchor,.5f);
+                rect.pivot=Vector2.one*.5f;rect.anchoredPosition=position;rect.sizeDelta=size;
+            }
+        }
+
+        public static void GenerateReplayBar()
+        {
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            labels=JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(x=>x.key,x=>x.text);
+            foreach(var row in JsonUtility.FromJson<LabelFile>(File.ReadAllText(BattleRecordTextPath)).rows)labels[row.key]=row.text;
+            Save(BuildReplayBar(),ReplayBarPath);
+            AssetDatabase.SaveAssets();
         }
         private static Sprite ReplayArt(string name)=>Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Replay/"+name+".png");
 

@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aaa6794cb7154c8a9aeff7b6a69f04a0, type: 3}
+  m_Name: RaviSkillLoop
+  m_EditorClassIdentifier: 
+  preview: {fileID: 11400000, guid: a5bfaba1d5ea4514cb30b11c2360c3b6, type: 2}
+  originalAudio: {fileID: 0}

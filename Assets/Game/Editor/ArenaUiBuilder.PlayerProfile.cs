@@ -67,9 +67,10 @@ namespace AstralOath.Editor
             Caption("clan",L("clan"),896,182,150,90,26,new Color32(180,180,180,255),TextAlignmentOptions.Center);
             var server=Caption("serverId","",1065,36,365,36,24,new Color32(180,180,180,255));
             var copy=Button(ProfileFixed(content,"Copy player identifier",1060,26,380,52),null,Color.clear);Link("copyId",copy);
-            Caption("displayName","",1062,78,370,48,35,Color.white);
-            // user_profile.csb / n_my/n_lv uses the home tag and 21×30 bitmaps at .75 source scale.
-            const float rankX = 1063f, rankY = 103.5f, rankHeight = 33.75f, prefixWidth = 94.5f;
+            const float nameY = 78f, nameHeight = 48f;
+            Caption("displayName","",1062,nameY,370,nameHeight,35,Color.white);
+            // The recorded Rank row starts below the full nickname slot and ends above the friends row.
+            const float rankX = 1063f, rankY = nameY + nameHeight + 10.5f, rankHeight = 33.75f, prefixWidth = 94.5f;
             var prefix = Picture(content, "Original Rank prefix", Art("hero_rank", Home), 0, 0, 0, 0);
             PlaceProfileHeader(prefix.rectTransform, rankX, rankY, prefixWidth, rankHeight);
             Link("rankPrefix", prefix);

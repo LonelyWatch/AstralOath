@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -18,6 +19,9 @@ namespace AstralOath.Client.Shop
         string commerceCategory = "arena";
         int catalogRead;
         RectTransform firstListAdornment;
+        readonly Dictionary<string, ShopCurrencyDto> commerceWallet = new Dictionary<string, ShopCurrencyDto>(StringComparer.Ordinal);
+
+        public Func<ShopGrant, Task> PurchaseReceived { private get; set; }
 
         public void ConfigureCommerce(ShopIntents intents,
             Func<string, CancellationToken, Task<ShopPageDto>> readCatalog,
@@ -99,9 +103,12 @@ namespace AstralOath.Client.Shop
             PaintMotion();
             foreach (string category in new[] { "arena", "normal", "skystones" })
             {
-                view.Get<GameObject>("selectedRail." + category).SetActive(category == commerceCategory);
-                Color tint = category == commerceCategory ? Color.white : (Color)new Color32(159, 164, 177, 160);
-                view.Get<GameText>("railTitle." + category).color = tint;
+                bool selected = category == commerceCategory;
+                view.Get<GameObject>("selectedRail." + category).SetActive(selected);
+                Color tint = selected ? Color.white : (Color)new Color32(159, 164, 177, 160);
+                var title = view.Get<GameText>("railTitle." + category);
+                title.color = tint;
+                title.fontStyle = selected ? title.fontStyle | TMPro.FontStyles.Bold : title.fontStyle & ~TMPro.FontStyles.Bold;
                 view.Get<Image>("railIcon." + category).color = tint;
             }
             view.Get<GameObject>("arenaCurrencies").SetActive(commerceCategory == "arena");
@@ -112,15 +119,7 @@ namespace AstralOath.Client.Shop
             view.Get<GameObject>("seasonNote").SetActive(commerceCategory == "arena");
             view.Get<GameObject>("seasonLabel").SetActive(commerceCategory == "arena");
             view.Get<GameObject>("inspectionNote").SetActive(commerceCategory == "normal");
-            foreach (string key in new[] { "friendship", "energy", "leaf", "gold", "skystones" })
-            {
-                var map = view.Get<BindingMap>("currency." + key);
-                bool show = commerceCategory == "normal" || key == "gold" || key == "skystones";
-                map.gameObject.SetActive(show);
-                var value = state.currencies?.FirstOrDefault(row => row.id == key);
-                map.Require<GameText>("value").text = value == null ? "—" : value.naturalCap > 0
-                    ? value.balance.ToString("N0") + "/" + value.naturalCap.ToString("N0") : value.balance.ToString("N0");
-            }
+            ApplyCommerceCurrencies(state.currencies);
             var scroll = view.Get<ScrollRect>("list");
             var layout = view.Root.GetComponent<ShopLayout>();
             bool cashCatalog = commerceCategory == "skystones";
@@ -144,6 +143,27 @@ namespace AstralOath.Client.Shop
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
             layout.SetListAdornment(cashCatalog ? firstListAdornment : null);
             BindCategoryActions();
+        }
+
+        public void ApplyCommerceCurrencies(ShopCurrencyDto[] currencies)
+        {
+            if (commerceRead == null || currencies == null) return;
+            foreach (var currency in currencies)
+                if (currency != null && !string.IsNullOrEmpty(currency.id) &&
+                    (!commerceWallet.TryGetValue(currency.id, out var current) || currency.revision >= current.revision))
+                    commerceWallet[currency.id] = currency;
+
+            foreach (string key in new[] { "friendship", "energy", "leaf", "gold", "skystones" })
+            {
+                var map = view.Get<BindingMap>("currency." + key);
+                map.gameObject.SetActive(commerceCategory == "normal" || key == "gold" || key == "skystones");
+                commerceWallet.TryGetValue(key, out var value);
+                map.Require<GameText>("value").text = value == null ? "—" : value.naturalCap > 0
+                    ? value.balance.ToString("N0") + "/" + value.naturalCap.ToString("N0") : value.balance.ToString("N0");
+            }
+            if (commerceWallet.TryGetValue("conquest_point", out var conquest))
+                view.Get<GameText>("balance").text = conquest.balance.ToString("N0");
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)view.Root.transform);
         }
 
         Sprite CurrencyArt(string currency) => string.IsNullOrEmpty(currency) || currency == "CNY"
@@ -175,7 +195,13 @@ namespace AstralOath.Client.Shop
                         if (page != purchasePage || generation != catalogRead) return;
                         Render(next);
                         view.Get<GameText>("status").text = string.Format(locale.Resolve("shop.received"), offer.name);
-                    }, token => commerceRead(commerceCategory, token));
+                    }, token => commerceRead(commerceCategory, token),
+                    async grant =>
+                    {
+                        if (purchasePage.Token.IsCancellationRequested || page != purchasePage) return;
+                        ApplyCommerceCurrencies(grant.Receipt.page.currencies);
+                        if (PurchaseReceived != null) await PurchaseReceived(grant);
+                    });
             });
             return Task.CompletedTask;
         }

@@ -1,6 +1,7 @@
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AstralOath.Client.ChannelChat
 {
@@ -12,6 +13,8 @@ namespace AstralOath.Client.ChannelChat
         public RectTransform Arrow=>Bindings.Require<RectTransform>("arrow");
         public GameText Sender=>Bindings.Require<GameText>("sender");
         public GameText Body=>Bindings.Require<GameText>("body");
-        public override void Validate(){_=Group;_=Surface;_=Arrow;_=Sender;_=Body;}
+        public Image Sticker=>Bindings.Require<Image>("sticker");
+        public RectTransform StickerArt=>Bindings.Require<RectTransform>("stickerArt");
+        public override void Validate(){_=Group;_=Surface;_=Arrow;_=Sender;_=Body;_=Sticker;_=StickerArt;}
     }
 }

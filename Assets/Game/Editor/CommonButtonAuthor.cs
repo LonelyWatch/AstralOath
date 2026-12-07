@@ -40,7 +40,7 @@ namespace AstralOath.Editor
         }
         public static void Generate()
         {
-            var styles=Plans();var consumers=new[]{("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab",GoldGuid,styles[0].Component,3),("Assets/Game/Modules/Home/Res/Prefab/EquipmentReview.prefab",GoldGuid,styles[0].Component,1),("Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab",CostGuid,styles[2].Component,1)};
+            var styles=Plans();var consumers=new[]{("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab",GoldGuid,styles[0].Component,5),("Assets/Game/Modules/Home/Res/Prefab/EquipmentReview.prefab",GoldGuid,styles[0].Component,1),("Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab",CostGuid,styles[2].Component,1)};
             var paths=styles.Select(p=>p.Asset).Concat(consumers.Select(c=>c.Item1)).ToArray();var originals=paths.ToDictionary(p=>p,File.ReadAllBytes);var metas=paths.ToDictionary(p=>p, p=>File.ReadAllBytes(p+".meta"));var candidates=new Dictionary<string,byte[]>();var receipts=new JArray();
             foreach(var plan in styles)
             {

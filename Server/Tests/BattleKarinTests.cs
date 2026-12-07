@@ -5,9 +5,13 @@ using Xunit;
 public sealed class BattleKarinTests
 {
     [Theory]
-    [InlineData(true, 6, 0, true, true)]
+    [InlineData(true, 0, 0, false, true)]
+    [InlineData(true, 1, 0, false, true)]
     [InlineData(true, 2, 0, false, true)]
-    [InlineData(true, 6, 20000, true, false)]
+    [InlineData(true, 3, 0, true, true)]
+    [InlineData(true, 3, 20000, true, false)]
+    [InlineData(false, 3, 0, false, false)]
+    [InlineData(true, 6, 0, true, true)]
     [InlineData(false, 6, 0, false, false)]
     public void FlashSeparatesCriticalDefenseBreakAndAwakenedExtraTurn(bool critical, int awakenings, int resistance,
         bool extraTurn, bool defenseDown)

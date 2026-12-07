@@ -194,6 +194,14 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         return result;
     }
 
+    internal async Task<RankEnergy.RankUpReceipt?> RankUp(string owner, string id, CancellationToken ct)
+    {
+        await using var db = await Open(owner, ct);
+        using var query = Sql(db, null, owner,
+            $"SELECT rank_up_receipt FROM arena_tower_battle WHERE {Owner} AND id=@id", ("@id", id));
+        return await query.ExecuteScalarAsync(ct) is string json ? Decode<RankEnergy.RankUpReceipt>(json) : null;
+    }
+
     private static async Task Finish(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, BattleOutcome outcome, CancellationToken ct)
     {
         if (outcome == BattleOutcome.InProgress) return;
@@ -205,7 +213,14 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         using var streak = Sql(db,tx,owner,"UPDATE arena_tower_player SET win_streak=IF(@won,win_streak+1,0) WHERE "+Owner,("@won",won));
         await streak.ExecuteNonQueryAsync(ct);
         if (!won) return;
-        await RankEnergy.AwardArena(db, tx, owner, a.Id, a.Stage.Stage, first, ct);
+        var rankUp = await RankEnergy.AwardArena(db, tx, owner, a.Id, a.Stage.Stage, first, ct);
+        if (rankUp is not null)
+        {
+            using var receipt = Sql(db, tx, owner,
+                $"UPDATE arena_tower_battle SET rank_up_receipt=@receipt WHERE {Owner} AND id=@id",
+                ("@receipt", Encode(rankUp)), ("@id", a.Id));
+            await receipt.ExecuteNonQueryAsync(ct);
+        }
         if (!first) return;
         using var clear = Sql(db, tx, owner, """
             INSERT INTO arena_tower_clear(player_id,realm_id,stage,first_battle_id,credited_points,cleared_at)

@@ -57,13 +57,18 @@ namespace AstralOath.Client.BattleScene
             ApplyPose(0f, 1f);
         }
 
+        internal void SnapTurn(Sprite sprite, string actorId, Action applyDetails)
+        {
+            currentActor=actorId;
+            Show(sprite);
+            applyDetails?.Invoke();
+        }
+
         public void ShowTurn(Sprite sprite, string actorId, Action applyDetails)
         {
             if (currentActor == null || actorId == null)
             {
-                currentActor = actorId;
-                Show(sprite);
-                applyDetails?.Invoke();
+                SnapTurn(sprite,actorId,applyDetails);
                 return;
             }
             if (actorId == currentActor)
