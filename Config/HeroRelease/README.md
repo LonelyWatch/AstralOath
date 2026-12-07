@@ -20,6 +20,10 @@
 & ./.tools/character-assets/Scripts/python.exe -X utf8 -B Tools/CharacterAssets/ReleaseQueue.py --output Config/HeroRelease/Missing.md --csv .artifacts/HeroRelease/Timeline.csv
 ```
 
+## 技能规则提问
+
+向用户询问某名英雄的技能规则时，附上对应版本、觉醒及强化条件的技能描述原文；状态或其他技能参与交互时一并附相关说明。先说明原资料不能确定的边界，再给具体场景和互斥选项，不能只问内部字段或抽象的触发编号。裁定写入本批记录并补回归；详细约定见[技能规则澄清](../../Docs/Development/ProjectStandards.md#技能规则澄清)。
+
 ## 项目开放分界
 
 分界选用火系 5 星佛里蒂丝 Politis `c1112`，2021-01-28 03:00 UTC 国际服首开，含分界同日。海上幽灵佛里蒂丝 `c2112` 和未知开拓者佛里蒂丝 `c5112` 是后续发布的独立英雄。[普通版开放公告](https://page.onstove.com/epicseven/global/view/6739999) · [普通版官方预告](https://www.youtube.com/watch?v=TA8MJaK-ZnY) · [海上幽灵公告](https://page.onstove.com/epicseven/global/view/10111857) · [未知开拓者官方预告](https://www.youtube.com/watch?v=XpCW93B138g)
