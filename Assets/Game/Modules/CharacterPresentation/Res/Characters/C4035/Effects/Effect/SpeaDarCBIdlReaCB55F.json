@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spear_dark_c_b_idleeff_b",
+      "ani": "b_idle_ready",
+      "z": "-30",
+      "format": "spine"
+    },
+    {
+      "source": "spear_dark_c_b_idleeff_f",
+      "ani": "b_idle_ready",
+      "z": "30",
+      "format": "spine"
+    }
+  ]
+}

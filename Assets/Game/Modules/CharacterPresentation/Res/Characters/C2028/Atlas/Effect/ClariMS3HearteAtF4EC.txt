@@ -1,0 +1,27 @@
+
+clarisa_m_sk3hearteff.sct
+size: 292,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+clrs_heart_1
+  rotate: false
+  xy: 173, 86
+  size: 96, 85
+  orig: 96, 85
+  offset: 0, 0
+  index: -1
+clrs_speech-bubble
+  rotate: false
+  xy: 173, 2
+  size: 117, 82
+  orig: 117, 82
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

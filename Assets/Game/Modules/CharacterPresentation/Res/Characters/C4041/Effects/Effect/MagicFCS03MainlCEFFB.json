@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_fire_c_mainlight",
+      "z": "10",
+      "format": "spine",
+      "lifeTime": "2498"
+    }
+  ]
+}

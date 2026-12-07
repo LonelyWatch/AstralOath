@@ -1,0 +1,55 @@
+
+stse_revive.sct
+size: 224,236
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+revive_ring
+  rotate: true
+  xy: 173, 2
+  size: 132, 48
+  orig: 132, 48
+  offset: 0, 0
+  index: -1
+revive_slide
+  rotate: true
+  xy: 98, 182
+  size: 22, 124
+  orig: 22, 124
+  offset: 0, 0
+  index: -1
+revive_wing_1
+  rotate: true
+  xy: 2, 173
+  size: 61, 65
+  orig: 61, 65
+  offset: 0, 0
+  index: -1
+revive_wing_2
+  rotate: false
+  xy: 173, 136
+  size: 45, 44
+  orig: 45, 44
+  offset: 0, 0
+  index: -1
+revive_wing_3
+  rotate: true
+  xy: 69, 173
+  size: 61, 27
+  orig: 61, 27
+  offset: 0, 0
+  index: -1
+revive_wing_4
+  rotate: false
+  xy: 98, 206
+  size: 29, 22
+  orig: 29, 22
+  offset: 0, 0
+  index: -1

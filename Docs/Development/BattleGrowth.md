@@ -35,13 +35,23 @@
 
 ```csharp
 BattleStats panel = HeroStatCalculator.Calculate(
-    hero.GrowthPreset, level, stars, awakenings, hero.AwakeningSteps);
+    hero.GrowthPreset, level, stars, awakenings, hero.AwakeningSteps, hero.SpecialtyStats);
 BattleUnit ally = BattleUnit.CreateHero("ally-1", hero,
     new BattleSlot(BattleSide.Ally, 1), level, stars, awakenings);
 BattleUnit boss = BattleUnit.CreateMonster("enemy-1", monster,
     new BattleSlot(BattleSide.Enemy, 1), encounterLevel, MonsterRank.Boss, encounterStats);
 var formation = new BattleFormation(new[] { ally, boss });
 ```
+
+## 独立转职形态的满树属性
+
+独立转职形态以自己的英雄 ID 配置，开发期发放时视为满技能树。普通等级、星级和觉醒仍取英雄实例；满树面板增量取 [BattleSpecialties.csv](../../Config/Tables/BattleSpecialties.csv)，由 `heroId` 关联英雄与其成长模板。未配置 profile 的英雄继续使用普通成长公式。
+
+`HeroSpecialtyStats` 仅承载攻击、生命、防御百分比与固定速度增量。计算时先按等级、星级取得并取整未觉醒基础值；转职百分比与已解锁觉醒百分比相加后，统一作用于该基础值，最后再加觉醒固定值。速度在模板速度上加觉醒和转职固定值。`battle_heroes.csv` 的面板锚点不包含此 profile，不能把满树结果写回成长系数或锚点后再次叠加。
+
+生成目录的 `specialties` 经 `BattleCatalogData` 写入 `HeroDefinition.SpecialtyStats`，`BattleUnit.CreateHero` 用它计算战斗初值。Home 的 `HomeHeroArt.GetSpecialty` 与 `OwnedHeroStats.BaseStats` 使用同一 profile，供背包、养成展示；塔战由同一共享英雄创建路径计算，装备与神器随后加入。新增调用 `HeroStatCalculator.Calculate` 时显式传入 `hero.SpecialtyStats`，旧无 profile 重载只计算普通成长。
+
+该数据表达已确认的满树形态，不提供转职任务、符文消耗或逐节点存档接口。源表生成和引用校验入口见[配置说明](../../Config/README.md#当前源表)。
 
 ## 怪物与形态
 

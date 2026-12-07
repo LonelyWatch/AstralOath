@@ -1,0 +1,65 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "krau_sk2eff_slide_f",
+      "x": "0~900",
+      "y": "-150~-100",
+      "z": "10",
+      "scale": "0.7~1.5",
+      "delay": "566",
+      "repeat": "9;80~120",
+      "format": "spine",
+      "timeScale": 1.01,
+      "actions": [
+        {
+          "action": "Move",
+          "interval": "500",
+          "from": "0,0",
+          "to": "-1100,0"
+        }
+      ]
+    },
+    {
+      "source": "krau_sk2eff_slide_b",
+      "x": "0~900",
+      "y": "100~150",
+      "z": "-1",
+      "opacity": "0.75",
+      "scale": "0.5~1",
+      "delay": "566",
+      "repeat": "9;80~120",
+      "format": "spine",
+      "globalZ": -10.0,
+      "timeScale": 1.01,
+      "actions": [
+        {
+          "action": "Move",
+          "interval": "500",
+          "from": "0,0",
+          "to": "-1100,0"
+        }
+      ]
+    },
+    {
+      "source": "krau_sk2eff_slide_f",
+      "x": "500~900",
+      "y": "-300~-2500",
+      "z": "10",
+      "opacity": "0.5",
+      "scale": "3~4",
+      "delay": "566",
+      "repeat": "9;100~150",
+      "format": "spine",
+      "timeScale": 1.01,
+      "actions": [
+        {
+          "action": "Move",
+          "interval": "500",
+          "from": "0,0",
+          "to": "-1100,0"
+        }
+      ]
+    }
+  ]
+}

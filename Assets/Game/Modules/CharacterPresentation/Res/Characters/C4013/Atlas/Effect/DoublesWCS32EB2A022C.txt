@@ -1,0 +1,27 @@
+
+doublesword_wind_c_sk3_2eff_b2.sct
+size: 809,308
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_d_c_moon
+  rotate: false
+  xy: 2, 2
+  size: 634, 304
+  orig: 634, 304
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 638, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 638, 173
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

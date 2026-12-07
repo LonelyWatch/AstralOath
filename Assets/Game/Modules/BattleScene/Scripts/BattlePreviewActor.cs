@@ -29,6 +29,27 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] private Vector3 shadowOffset;
         private bool shadowNormalized;
         private ISkeletonPlayer player;
+        private BattleSkillPresentation.ModelEffects modelEffects;
+        internal void EnsureModelEffects(BattleSkillPresentation stage)
+        {
+            if(modelEffects!=null||player==null)return;
+            modelEffects=stage.CreateModelEffects(this);
+            modelEffects.Animation(skeleton,player.CurrentAnimation,false);
+        }
+        internal void RemoveModelEffect(string id)=>modelEffects?.Remove(id);
+        private void PlaySourceClip(string animation,bool loop,float mixSeconds=0,bool stageOwnsTimeline=false)
+        {
+            player.Play(animation,loop,mixSeconds);
+            modelEffects?.Animation(skeleton,animation,stageOwnsTimeline);
+        }
+        private void AdvanceSource(float delta)
+        {
+            // Consume the old clip's authored timeline before body completion can select
+            // another clip. A 866ms primitive cannot disappear behind a 866.6ms ready end.
+            modelEffects?.Tick(delta);
+            player.Tick(delta);
+            modelEffects?.RefreshPose();
+        }
         private float battleDisplayScale = 1f;
         private string resolvedHeroId;
         private string idleAnimation;
@@ -267,7 +288,7 @@ namespace AstralOath.Client.BattleScene
         {
             BeginPresentationControl();
             if (GetBattleAnimationDuration("run") > 0f)
-                player.Play("run", true);
+                PlaySourceClip("run", true);
         }
 
         internal void EndArrivalPose()
@@ -286,7 +307,7 @@ namespace AstralOath.Client.BattleScene
         internal void AdvancePresentation(float delta)
         {
             if (player == null || paused || defeatPose || presentationPauseCount > 0) return;
-            player.Tick(delta);
+            AdvanceSource(delta);
         }
 
         internal bool IsDefeatPoseActive => defeatPose;
@@ -295,13 +316,14 @@ namespace AstralOath.Client.BattleScene
         {
             if (!playingBattleAnimation) PlayBattleAnimation("attacked");
             defeatPose = true;
+            modelEffects?.Reset();
         }
 
         internal void TickDefeatPose(float delta)
         {
             // Advance the accepted hit pose only while the body is darkening.
             if (delta > 0f && defeatPose && playingBattleAnimation && player != null && player.Time < player.Duration)
-                player.Tick(Mathf.Min(delta, player.Duration - player.Time));
+                AdvanceSource(Mathf.Min(delta, player.Duration - player.Time));
         }
 
         internal void EndDefeatPose()
@@ -451,7 +473,7 @@ namespace AstralOath.Client.BattleScene
             if (turnEntryPending)
             {
                 turnEntryPending = false;
-                player.Play(turnEntryAnimation, false, IdleRecoveryMixSeconds);
+                PlaySourceClip(turnEntryAnimation, false, IdleRecoveryMixSeconds);
             }
             else if (actionBlocked || !turnReady || !PlayingTurnEntry || player.Time >= player.Duration)
                 PlayIdleLoop();
@@ -461,7 +483,7 @@ namespace AstralOath.Client.BattleScene
         {
             string animation = actionBlocked ? incapacitatedAnimation ?? idleAnimation : turnReady ? turnIdleAnimation : idleAnimation;
             if (player.CurrentAnimation != animation)
-                player.Play(animation, true, mixSeconds);
+                PlaySourceClip(animation, true, mixSeconds);
         }
 
         internal void PlayBattleIdle()
@@ -503,14 +525,16 @@ namespace AstralOath.Client.BattleScene
                 ? value : -1f;
         }
 
-        public float PlayBattleAnimation(string animation)
+        public float PlayBattleAnimation(string animation)=>PlayAnimation(animation,false);
+        internal float PlayStageAnimation(string animation)=>PlayAnimation(animation,true);
+        private float PlayAnimation(string animation,bool stageOwnsTimeline)
         {
             if (player == null || defeatPose) return 0f;
             foreach (var clip in player.Animations)
                 if (clip.Name == animation && clip.Duration > 0)
                 {
                     sourceReaction = null;
-                    player.Play(animation, false);
+                    PlaySourceClip(animation, false, stageOwnsTimeline:stageOwnsTimeline);
                     playingBattleAnimation = true;
                     return clip.Duration;
                 }
@@ -528,7 +552,7 @@ namespace AstralOath.Client.BattleScene
                 if (clip.Name != animation) continue;
                 var ownership = new object();
                 sourceReaction = ownership;
-                instance.Play(animation, false);
+                PlaySourceClip(animation, false);
                 playingBattleAnimation = true;
                 return () =>
                 {
@@ -597,6 +621,7 @@ namespace AstralOath.Client.BattleScene
                 PreparePresentation();
                 player = instance;
                 player.Event += OnPlaybackEvent;
+                modelEffects?.Animation(skeleton,player.CurrentAnimation,false);
             }
             catch
             {
@@ -631,7 +656,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (player == null || paused || defeatPose || presentationPauseCount > 0 || presentationControlCount > 0) return;
             if (sourceReaction != null && player.Time >= player.Duration) return;
-            player.Tick(playingBattleAnimation ? battleDelta : idleDelta);
+            AdvanceSource(playingBattleAnimation ? battleDelta : idleDelta);
             if (sourceReaction == null && playingBattleAnimation && player.Time >= player.Duration)
                 PlayBattleIdle();
             else if (!playingBattleAnimation && PlayingTurnEntry && player.Time >= player.Duration)
@@ -653,15 +678,22 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        private void OnDestroy()
+        {
+            modelEffects?.Dispose();modelEffects=null;
+        }
+
         internal void ReleaseRosterModel()
         {
             OnDisable();
+            modelEffects?.Dispose();modelEffects=null;
             skeleton = null; atlas = null; page = null; pageName = null;
             forms = Array.Empty<BattleHudPreview.ModelForm>(); baseForm = null; warmedSource = null;
         }
 
         private void ReleasePlayer()
         {
+            modelEffects?.Reset();
             try
             {
                 if (player != null)

@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "axe_dark_c_skill3-2_front",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "axe_dark_c_skill3-2_particle",
+      "x": "920",
+      "z": "6",
+      "delay": "1432",
+      "format": "particle"
+    }
+  ]
+}

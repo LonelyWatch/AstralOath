@@ -1,0 +1,104 @@
+
+stse_attackpower_down.sct
+size: 221,576
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cross_02
+  rotate: false
+  xy: 83, 333
+  size: 65, 65
+  orig: 65, 65
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 168
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 104, 418
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: true
+  xy: 168, 2
+  size: 414, 28
+  orig: 414, 28
+  offset: 0, 0
+  index: -1
+sword_blade_broke_1
+  rotate: false
+  xy: 198, 103
+  size: 16, 37
+  orig: 16, 37
+  offset: 0, 0
+  index: -1
+sword_blade_broke_2
+  rotate: true
+  xy: 198, 142
+  size: 8, 12
+  orig: 8, 12
+  offset: 0, 0
+  index: -1
+sword_blade_broke_3
+  rotate: true
+  xy: 198, 152
+  size: 7, 9
+  orig: 7, 9
+  offset: 0, 0
+  index: -1
+sword_blade_broke_4
+  rotate: false
+  xy: 212, 142
+  size: 7, 12
+  orig: 7, 12
+  offset: 0, 0
+  index: -1
+sword_blade_broke_5
+  rotate: false
+  xy: 198, 66
+  size: 18, 35
+  orig: 18, 35
+  offset: 0, 0
+  index: -1
+sword_blade_light
+  rotate: false
+  xy: 2, 418
+  size: 100, 156
+  orig: 100, 156
+  offset: 0, 0
+  index: -1
+sword_blade_nomal
+  rotate: false
+  xy: 198, 2
+  size: 18, 62
+  orig: 18, 62
+  offset: 0, 0
+  index: -1
+sword_guard
+  rotate: false
+  xy: 104, 527
+  size: 37, 38
+  orig: 37, 38
+  offset: 0, 0
+  index: -1
+sword_spin
+  rotate: false
+  xy: 2, 333
+  size: 79, 79
+  orig: 79, 79
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 2, 2
+  size: 164, 164
+  orig: 164, 164
+  offset: 0, 0
+  index: -1

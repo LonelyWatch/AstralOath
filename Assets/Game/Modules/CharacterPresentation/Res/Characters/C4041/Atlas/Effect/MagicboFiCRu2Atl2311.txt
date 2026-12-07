@@ -1,0 +1,13 @@
+
+magicbook_fire_c_rune2.sct
+size: 301,337
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rune2
+  rotate: false
+  xy: 2, 2
+  size: 297, 333
+  orig: 297, 333
+  offset: 0, 0
+  index: -1

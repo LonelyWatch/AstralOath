@@ -1,0 +1,407 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C4041
+  m_EditorClassIdentifier:
+  heroId: c4041
+  label: "吉祥物海兹"
+  skin: default
+  model:
+    source: characterlab/source/model/magicbook_fire_c.scsp
+    document: {fileID: 4900000, guid: 2eec68fdc029ab54cb93082e838d0ab5, type: 3}
+    atlas: {fileID: 4900000, guid: 71bff6d650b7bc34190ff2e9893ca90e, type: 3}
+    pageNames:
+    - magicbook_fire_c.sct
+    pages:
+    - {fileID: 2800000, guid: 0214c4a562ab784499a149896bb59e62, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 07a07ddf48284f74ca24999a4aa7f813, type: 3}
+  - {fileID: 4900000, guid: 998fb4a337b1402418ca78e9ef225d59, type: 3}
+  - {fileID: 4900000, guid: a50e090ac662782439bafc8b125e430d, type: 3}
+  skillAssets:
+  - source: camera/book3_sk6cm.scsp
+    document: {fileID: 4900000, guid: f56258cc58030be4bb30fd1a212f07e5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c4041_3_1.webp
+    document: {fileID: 4900000, guid: 1cf5967bdc4c59e4baf2d3e7b96485a4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: e53bf904107ea7045b42a4a55c26513b, type: 3}
+    - {fileID: 2800000, guid: 71c3db94cc5f8ca4fb142ecb96f8f7ba, type: 3}
+    - {fileID: 2800000, guid: 967ce36a167a0864baf588ee886ab859, type: 3}
+    - {fileID: 2800000, guid: e9a403f812751d440bd240f86360f4ea, type: 3}
+    - {fileID: 2800000, guid: c23f0a5255f4d7144b2ba6b7943748c1, type: 3}
+    - {fileID: 2800000, guid: 72a2c9ff1871acb4f85c44aa3fc7e132, type: 3}
+    - {fileID: 2800000, guid: e735e3a5109d7e44e9ebad814cbceef3, type: 3}
+    - {fileID: 2800000, guid: 73590689f522a794696c5e1695b4b813, type: 3}
+    - {fileID: 2800000, guid: 359867c19faaf1e4fb362668508e24a1, type: 3}
+    - {fileID: 2800000, guid: ca82c018ba15b0a4a8b621be4357cb92, type: 3}
+    - {fileID: 2800000, guid: 1c2fb49c52442aa4ca7f134e767c8623, type: 3}
+    - {fileID: 2800000, guid: ee41f243e19e1a741a65323c55cddd5f, type: 3}
+    - {fileID: 2800000, guid: dd9474e9a74303e40891416bc387fb28, type: 3}
+    - {fileID: 2800000, guid: 921350f60bb1b1a41bf58410c98c4a71, type: 3}
+    - {fileID: 2800000, guid: 1bd32c06aa42cbf4b85be7f26fb61ca8, type: 3}
+    - {fileID: 2800000, guid: ee724e89febfe3245a7843f449a72e26, type: 3}
+    - {fileID: 2800000, guid: 64393894b905fe348bddbf8bbae46c20, type: 3}
+    - {fileID: 2800000, guid: bd539e1431bde604bad533345510272a, type: 3}
+    - {fileID: 2800000, guid: 6232b095a7604e649acac880601f7548, type: 3}
+    - {fileID: 2800000, guid: d3e2e1e8e1ada2b4f848ec0737824e68, type: 3}
+    - {fileID: 2800000, guid: 33f5a2fdcd607c54f92324e0d4d0310b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c4041_3_2.webp
+    document: {fileID: 4900000, guid: eeb87627b4e96674f9d7007a672a417b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 702b84d75b3585642a43244b498ff456, type: 3}
+    - {fileID: 2800000, guid: 386253a0647c37145b9b6b26e526bf2e, type: 3}
+    - {fileID: 2800000, guid: d5cce070c58e58c41801a53272f7646f, type: 3}
+    - {fileID: 2800000, guid: ba375301f94f12c4c9a5e484fefbdbfa, type: 3}
+    - {fileID: 2800000, guid: 038fb09ca50d13f4eb28258b1fb42d14, type: 3}
+    - {fileID: 2800000, guid: 6a76ca2615dac4a4fa10207ad944a517, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/book3_bidle_eff.scsp
+    document: {fileID: 4900000, guid: 982396013f7a6534b9d16ac3c76076c9, type: 3}
+    atlas: {fileID: 4900000, guid: ccb30def571249149bbfb7d4739d0e69, type: 3}
+    pageNames:
+    - book3_bidle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: fb97643136a358a4892d4dbae71453cb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: df164a7199f10d24998b0f327a17d013, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_backlight.scsp
+    document: {fileID: 4900000, guid: 594dce2de7e19af44a67b0cd590ccfd8, type: 3}
+    atlas: {fileID: 4900000, guid: 29cb0e35ffa36eb40a08ac7b2fa9fb0b, type: 3}
+    pageNames:
+    - magicbook_fire_c_backlight.sct
+    pages:
+    - {fileID: 2800000, guid: 9816d44cbe8f0354aaf4138344298e64, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_female.scsp
+    document: {fileID: 4900000, guid: 98d4b7db4065735489d7bbe2115350c7, type: 3}
+    atlas: {fileID: 4900000, guid: a6891fcadce766c4e9b645fb3b7b9258, type: 3}
+    pageNames:
+    - magicbook_fire_c_female.sct
+    pages:
+    - {fileID: 2800000, guid: acbe5d5bcdd3932418e138ff847b96f6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_fighting_front.scsp
+    document: {fileID: 4900000, guid: 32dfe721687e53a40a913314d9b52eed, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_fighting_one.scsp
+    document: {fileID: 4900000, guid: e57666027239cc646b01157badd7d170, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_fighting_two.scsp
+    document: {fileID: 4900000, guid: 853f80d90a895ed48b7f4d8beef1adb5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_mainlight.scsp
+    document: {fileID: 4900000, guid: 174b2b1b39a504a46ab43922777e07ac, type: 3}
+    atlas: {fileID: 4900000, guid: e4378339a571d3246ae9cf1149475da1, type: 3}
+    pageNames:
+    - magicbook_fire_c_mainlight.sct
+    pages:
+    - {fileID: 2800000, guid: ac032c03ea350cd438f82690c64b53c7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_mainlight_back.scsp
+    document: {fileID: 4900000, guid: 153e0d124389b7a49bb8d0bea2a96977, type: 3}
+    atlas: {fileID: 4900000, guid: fd9b6db5ce7485c46b19039904ee721c, type: 3}
+    pageNames:
+    - magicbook_fire_c_mainlight_back.sct
+    pages:
+    - {fileID: 2800000, guid: 31e36e4e2d6177746affa88d169edef2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_male1.scsp
+    document: {fileID: 4900000, guid: 4d0a0a42d227bc04ba2cfce8fdf71bdb, type: 3}
+    atlas: {fileID: 4900000, guid: 01214ccefd19e8f4e97a6700cb0f251b, type: 3}
+    pageNames:
+    - magicbook_fire_c_male1.sct
+    pages:
+    - {fileID: 2800000, guid: 0bf357177f759564ca2916cf585439b3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_male2.scsp
+    document: {fileID: 4900000, guid: 6d4cfff9ae6dc0b4aa25b36ff44a5737, type: 3}
+    atlas: {fileID: 4900000, guid: ffac0051161e11045b930fd03f0b7e46, type: 3}
+    pageNames:
+    - magicbook_fire_c_male2.sct
+    pages:
+    - {fileID: 2800000, guid: 8cd577a33b0b64d489ea3b6dda39096c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_rune.scsp
+    document: {fileID: 4900000, guid: e146d6b4399b0f64d9ddee0ea44ef034, type: 3}
+    atlas: {fileID: 4900000, guid: 3c4a06d92575ab546a2cd4603b563db5, type: 3}
+    pageNames:
+    - magicbook_fire_c_rune.sct
+    pages:
+    - {fileID: 2800000, guid: 069d093d56224c54d907851af0a8bfd1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_rune2.scsp
+    document: {fileID: 4900000, guid: 026821aa1a72be843ba8fc4790172573, type: 3}
+    atlas: {fileID: 4900000, guid: d5d517ede53f34d46ab80b5323c6d8a6, type: 3}
+    pageNames:
+    - magicbook_fire_c_rune2.sct
+    pages:
+    - {fileID: 2800000, guid: 0a451af67de1b3b478afe284c2e243b7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_skill01.cfx
+    document: {fileID: 4900000, guid: 5cbbed4822f364840bc398a6b4932a96, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill02.cfx
+    document: {fileID: 4900000, guid: abee3fdbfd6eab64c8d529721359b205, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_bottom_particle.particle
+    document: {fileID: 4900000, guid: 04b3f134a2704cb489ffe7e6423e37a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_drop_particle.particle
+    document: {fileID: 4900000, guid: c698cb6eca8eb3742af27de83aa54fa1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_end.particle
+    document: {fileID: 4900000, guid: 6ca39553918814946851a37c57939b32, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_end_particle.cfx
+    document: {fileID: 4900000, guid: af4cc32d89f2b3a499747be515982c91, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_fighting.cfx
+    document: {fileID: 4900000, guid: b498c1c791d4da5449c29d1c41b7eb3e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_mainlight.cfx
+    document: {fileID: 4900000, guid: 4ea1a82b4d91dde46b29ec4bd59d1a08, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_paper.particle
+    document: {fileID: 4900000, guid: 7ed13cef61ba34f4b8c0f69b86d3bc3a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill03_particle2.particle
+    document: {fileID: 4900000, guid: 9b6d2f12d6bd6924794639cbd3d52f2f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/magicbook_fire_c_skill1.scsp
+    document: {fileID: 4900000, guid: d44ccfd5347cce949bfe5744c65e9d16, type: 3}
+    atlas: {fileID: 4900000, guid: 28aeb117c3a583a40aa85be22f6b5bd0, type: 3}
+    pageNames:
+    - magicbook_fire_c_skill1.sct
+    pages:
+    - {fileID: 2800000, guid: a233ecd169837dc4d8ef9a62bad63c28, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/magicbook_fire_c_skill2.scsp
+    document: {fileID: 4900000, guid: 3986cd6e1784912459534bd7edd62771, type: 3}
+    atlas: {fileID: 4900000, guid: 61c5f17ca946381428e6a1b7a38d5111, type: 3}
+    pageNames:
+    - magicbook_fire_c_skill2.sct
+    pages:
+    - {fileID: 2800000, guid: 2ba23c57a25044f499ab585a31c22af5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/magicbook_fire_c.timeline
+    document: {fileID: 4900000, guid: 49c1dc94e8ec4f94d9ee75fb1d0420cb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/cross_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1ada3e3cdd9226f46918ffaaa4b1ab98, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/souldrop.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1d53495bcd4cb7348bfeac84335ed21f, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 43dc3c74ea94087438933e56c6684300, type: 3}
+  - {fileID: 21300000, guid: 3de9bfb05db7a7f42a8414e9625927c5, type: 3}
+  - {fileID: 21300000, guid: 887a3144143887046b5b75f635cd4462, type: 3}
+  - {fileID: 21300000, guid: a40dd8e43fbecbc4f86532880db6e748, type: 3}
+  - {fileID: 21300000, guid: 90fe6189a611b05478d2232fbf0198f6, type: 3}

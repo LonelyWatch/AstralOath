@@ -1,0 +1,55 @@
+
+doublesword_wind_c_b_idle_ready_eff.sct
+size: 502,231
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rzd_bir_1
+  rotate: false
+  xy: 173, 122
+  size: 242, 107
+  orig: 242, 107
+  offset: 0, 0
+  index: -1
+rzd_bir_2
+  rotate: false
+  xy: 173, 2
+  size: 245, 118
+  orig: 245, 118
+  offset: 0, 0
+  index: -1
+rzd_bir_3_1
+  rotate: true
+  xy: 420, 2
+  size: 112, 57
+  orig: 112, 57
+  offset: 0, 0
+  index: -1
+rzd_bir_3_2
+  rotate: true
+  xy: 2, 173
+  size: 56, 53
+  orig: 56, 53
+  offset: 0, 0
+  index: -1
+rzd_bir_4_1
+  rotate: false
+  xy: 417, 122
+  size: 83, 84
+  orig: 83, 84
+  offset: 0, 0
+  index: -1
+rzd_bir_4_2
+  rotate: false
+  xy: 57, 173
+  size: 69, 43
+  orig: 69, 43
+  offset: 0, 0
+  index: -1

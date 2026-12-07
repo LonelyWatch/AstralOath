@@ -1,0 +1,20 @@
+
+stse_silence.sct
+size: 156,86
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+buloon_01
+  rotate: false
+  xy: 2, 2
+  size: 96, 82
+  orig: 96, 82
+  offset: 0, 0
+  index: -1
+dont
+  rotate: false
+  xy: 100, 2
+  size: 54, 54
+  orig: 54, 54
+  offset: 0, 0
+  index: -1

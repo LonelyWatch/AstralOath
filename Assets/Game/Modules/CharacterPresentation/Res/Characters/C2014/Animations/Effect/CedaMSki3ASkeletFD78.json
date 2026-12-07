@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/cedars_m_skill_3_axe.scsp/json",
+  "atlasAddress": "characterlab/source/effect/cedars_m_skill_3_axe.atlas",
+  "pages": [
+    {
+      "name": "cedars_m_skill_3_axe.sct",
+      "address": "characterlab/source/effect/cedars_m_skill_3_axe.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

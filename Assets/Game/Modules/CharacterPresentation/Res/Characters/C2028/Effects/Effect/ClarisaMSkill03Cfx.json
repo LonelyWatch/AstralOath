@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "clarisa_m_sk3eff_b",
+      "format": "spine",
+      "globalZ": -10.0
+    },
+    {
+      "source": "clarisa_m_sk3eff_f",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "clarisa_m_skill_03_pati2",
+      "delay": "1100",
+      "format": "particle",
+      "globalZ": 8.0,
+      "lifeTime": "1000"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+clarisa_m_sk3zzzeff.sct
+size: 51,52
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+clrs_zzz
+  rotate: false
+  xy: 2, 2
+  size: 47, 48
+  orig: 47, 48
+  offset: 0, 0
+  index: -1

@@ -48,6 +48,11 @@ namespace AstralOath.Client.Home
         }
 
         public Hero[] heroes = Array.Empty<Hero>();
+        public BattleCatalogData.SpecialtyRow[] specialties = Array.Empty<BattleCatalogData.SpecialtyRow>();
+
+        public HeroSpecialtyStats GetSpecialty(string heroId) =>
+            Array.Find(specialties ?? Array.Empty<BattleCatalogData.SpecialtyRow>(),
+                row => row != null && StringComparer.Ordinal.Equals(row.heroId, heroId))?.ToStats();
         public Sprite star, awakenedStar;
         [Serializable] public sealed class GrowthCircle
         {

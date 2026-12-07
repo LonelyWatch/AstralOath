@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_immune_weak.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_immune_weak.atlas",
+  "pages": [
+    {
+      "name": "stse_immune_weak.sct",
+      "address": "characterlab/source/effect/stse_immune_weak.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,44 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "cedars_m_skill3_3",
+      "x": "800",
+      "y": "300",
+      "delay": "2500",
+      "format": "particle",
+      "globalZ": 1.0,
+      "lifeTime": "700"
+    },
+    {
+      "source": "cedars_m_skill_3_03",
+      "format": "spine",
+      "globalZ": 0.5
+    },
+    {
+      "source": "cedars_m_skill_3_02",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "cedars_m_skill_3_01",
+      "format": "spine",
+      "globalZ": 0.5
+    },
+    {
+      "source": "cedars_m_skill_3_02_back",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "cedars_m_skill_3_01_back",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "cedars_m_skill_3_03_back",
+      "format": "spine",
+      "globalZ": -0.5
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/onehanded_wind_m_falcon.scsp/json",
+  "atlasAddress": "characterlab/source/effect/onehanded_wind_m_falcon.atlas",
+  "pages": [
+    {
+      "name": "onehanded_wind_m_falcon.sct",
+      "address": "characterlab/source/effect/onehanded_wind_m_falcon.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

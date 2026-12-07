@@ -1,0 +1,27 @@
+
+doublesword_wind_c_sk3_2eff_b.sct
+size: 429,210
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_dk_1
+  rotate: false
+  xy: 2, 80
+  size: 425, 128
+  orig: 425, 128
+  offset: 0, 0
+  index: -1
+cloud_dk_2
+  rotate: false
+  xy: 2, 2
+  size: 132, 65
+  orig: 132, 65
+  offset: 0, 0
+  index: -1
+cloud_dk_3
+  rotate: false
+  xy: 136, 2
+  size: 199, 76
+  orig: 199, 76
+  offset: 0, 0
+  index: -1

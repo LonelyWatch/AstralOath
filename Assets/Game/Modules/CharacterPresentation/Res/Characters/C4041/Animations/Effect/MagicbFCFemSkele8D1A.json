@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/magicbook_fire_c_female.scsp/json",
+  "atlasAddress": "characterlab/source/effect/magicbook_fire_c_female.atlas",
+  "pages": [
+    {
+      "name": "magicbook_fire_c_female.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_female.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

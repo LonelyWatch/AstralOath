@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spear_dark_c_b_sk3_2eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "dark_boom_2",
+      "rotate": "-90",
+      "format": "particle"
+    }
+  ]
+}

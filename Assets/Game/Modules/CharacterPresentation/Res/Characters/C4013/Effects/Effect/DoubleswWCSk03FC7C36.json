@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "doublesword_wind_c_skill_03_02pati2",
+      "x": "0",
+      "y": "0",
+      "format": "particle",
+      "globalZ": 800.0,
+      "lifeTime": "500"
+    },
+    {
+      "source": "doublesword_wind_c_skill_03_02pati1",
+      "format": "particle",
+      "lifeTime": "400"
+    }
+  ]
+}

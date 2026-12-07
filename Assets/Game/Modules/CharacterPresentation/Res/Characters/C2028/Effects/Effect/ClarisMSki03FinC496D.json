@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "clarisa_m_skill_03_pati1",
+      "format": "particle",
+      "globalZ": 997.0,
+      "lifeTime": "1000"
+    }
+  ]
+}

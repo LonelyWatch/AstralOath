@@ -694,7 +694,9 @@ namespace AstralOath.Client.BattleScene
         }
 
         private bool CanPreviewSkill(BattleCatalogData.SkillRow skill) =>
-            skill.target != "passive" && BattleSkillResolver.IsSkillVisibleInForm(Actor, skill.id) && (online != null
+            skill.target != "passive" && BattleSkillResolver.IsSkillVisibleInForm(Actor, skill.id) &&
+            (skill.target != "one_other_ally" || Snapshot.Units.Any(unit =>
+                ai.IsTargetForSkill(Snapshot, skill.id, unit.InstanceId, useSoulBurn))) && (online != null
                 ? Snapshot.GetUnit(Snapshot.CurrentActorId).GetCooldown(skill.id) == 0
                 : IsSkillAvailable(skill, useSoulBurn));
 

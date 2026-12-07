@@ -1,0 +1,20 @@
+
+magicbook_fire_c_backlight.sct
+size: 104,534
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pillar_light
+  rotate: false
+  xy: 2, 144
+  size: 91, 388
+  orig: 91, 388
+  offset: 0, 0
+  index: -1
+spotlight_plus
+  rotate: false
+  xy: 2, 2
+  size: 100, 140
+  orig: 100, 140
+  offset: 0, 0
+  index: -1

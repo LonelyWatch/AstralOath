@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_stun.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_stun.atlas",
+  "pages": [
+    {
+      "name": "stse_stun.sct",
+      "address": "characterlab/source/effect/stse_stun.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

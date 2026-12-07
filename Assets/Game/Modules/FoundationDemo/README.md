@@ -1,5 +1,11 @@
 # FoundationDemo
 
+## 角色分包与收集配置
+
+本模块持有 Foundation 与 CharacterLab 的 YooAsset 收集配置。角色批次先生成 `BattleScene/Configs/BattleRoster.json` 及各英雄资源，再按该索引通过 `BattleRosterCollect.Configure` 更新 `BattleRoster` 组，继续使用 `BattleRosterRule` 和 `PackSeparately`。`battle/roster/index` 是稳定索引地址；不要以旧索引替换当前收集设置或移除无关组的条目。
+
+`BattleRosterRule.GetAssetAddress` 每次读取当前索引，不跨收集调用缓存地址；索引缺失、损坏或资产未登记时应直接失败。实验室模型、演出和音频则使用角色导入清单登记的地址，须与运行时目录一起生成。[导入与索引维护](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
+
 竞技场塔、商店和战斗记录首次打开时共用全屏黑幕，覆盖资源加载、首读和第一个已经完成布局的新页面帧。返回与页内切换沿用各自入口。通用回退字体由 Common 持有，原 GUID 保留。
 
 Windows 开发包回放探针从实际记录列表进入，等待该次回放的开场任务完成，直接报告加载失败。恢复播放后的计时采样在首段可见计时恢复后进行，最终核对完整权威快照、原磁带和钱包数据。验收用独立游戏服务和只读 HTTP 中继。[本机配对和回放验证](../../../../Tools/LocalPlay/README.md#本机联机版本配对)

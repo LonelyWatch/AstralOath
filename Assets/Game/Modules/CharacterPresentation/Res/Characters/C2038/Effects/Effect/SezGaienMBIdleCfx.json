@@ -1,0 +1,12 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sez_gaien_m_b_idle_readyeff_b",
+      "ani": "b_idle",
+      "z": "-30",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

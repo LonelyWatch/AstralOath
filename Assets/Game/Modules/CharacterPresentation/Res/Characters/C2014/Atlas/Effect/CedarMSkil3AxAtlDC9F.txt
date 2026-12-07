@@ -1,0 +1,34 @@
+
+cedars_m_skill_3_axe.sct
+size: 787,325
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+axe_circle2
+  rotate: true
+  xy: 592, 173
+  size: 150, 193
+  orig: 150, 193
+  offset: 0, 0
+  index: -1
+axe_circle3
+  rotate: false
+  xy: 592, 2
+  size: 193, 169
+  orig: 193, 169
+  offset: 0, 0
+  index: -1
+axe_fire2
+  rotate: true
+  xy: 317, 2
+  size: 274, 273
+  orig: 274, 273
+  offset: 0, 0
+  index: -1
+axe_fire3
+  rotate: true
+  xy: 2, 2
+  size: 316, 313
+  orig: 316, 313
+  offset: 0, 0
+  index: -1

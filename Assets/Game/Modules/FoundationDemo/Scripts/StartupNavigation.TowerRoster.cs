@@ -30,7 +30,8 @@ namespace AstralOath.Client.FoundationDemo
             foreach (var hero in heroes.Result.heroes)
             {
                 definitions.TryGetValue(hero.templateId,out var definition);
-                var basis = OwnedHeroStats.BaseStats(hero,definition?.growth,definition?.awakeningSteps);
+                var basis = OwnedHeroStats.BaseStats(hero,definition?.growth,definition?.awakeningSteps,
+                    heroArt.Result.GetSpecialty(hero.templateId));
                 if (basis == null) throw new InvalidDataException("Missing owned hero growth.");
                 int artifactStars = 0, artifactLevel = 0, attack = 0, health = 0;
                 if (wornArtifacts.TryGetValue(hero.instanceId,out var worn))

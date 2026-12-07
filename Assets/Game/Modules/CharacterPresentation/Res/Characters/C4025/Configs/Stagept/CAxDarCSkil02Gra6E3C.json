@@ -1,0 +1,375 @@
+{
+  "id": "c_axe_dark_c_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 17
+    },
+    "eventlisteners": [
+      13
+    ],
+    "entities": [
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "3",
+        "guid": 1,
+        "etty": "DARK"
+      },
+      {
+        "ani": "jump_forward",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "axe_dark_c_skill2_cm",
+        "guid": 3,
+        "etty": "SHAKE"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 4,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill2",
+        "guid": 5,
+        "etty": "ANI"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.4904214,0.9270833,1,1",
+        "guid": 6,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 7,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 8,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "source": "axe3_skill_05_red.cfx",
+        "x": -50.0,
+        "y": 230.0,
+        "scale": 1.1,
+        "location": 5,
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 41,
+        "style": 2,
+        "z": 100,
+        "guid": 10,
+        "etty": "MOVE"
+      },
+      {
+        "location": 41,
+        "x": 100.0,
+        "y": -50.0,
+        "curve": "0.4099617,0.9236111,0.8467433,0.9652778",
+        "guid": 11,
+        "etty": "CAM"
+      },
+      {
+        "ani": "jump_back",
+        "guid": 12,
+        "etty": "ANI"
+      },
+      {
+        "ani": "skill3",
+        "name": "hit",
+        "handled": true,
+        "guid": 13,
+        "etty": "ONEVENT"
+      },
+      {
+        "scale": "1.45",
+        "curve": "0,1.076389,1,1",
+        "time": 50,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 15,
+        "etty": "MOVE"
+      },
+      {
+        "guid": 16,
+        "etty": "IDLE"
+      },
+      {
+        "state": "start",
+        "guid": 17,
+        "etty": "ENTRY"
+      },
+      {
+        "targetId": "3",
+        "guid": 18,
+        "etty": "STOP"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0,1.076389,1,1",
+        "time": 100,
+        "guid": 19,
+        "etty": "ZOOM"
+      },
+      {
+        "time": 200,
+        "guid": 20,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 21,
+        "etty": "ZOOM"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "delay": 534,
+        "when": 1,
+        "Desc": "534",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 9,
+        "delay": 534,
+        "when": 1,
+        "Desc": "534",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 19,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/axe_dark_c_skill2_cm.scsp",
+      "address": "characterlab/source/camera/axe_dark_c_skill2_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/axe3_skill_05_red.cfx",
+      "address": "characterlab/source/effect/axe3_skill_05_red.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/spear3_sk6eff.atlas",
+      "address": "characterlab/source/effect/spear3_sk6eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear3_sk6eff.scsp",
+      "address": "characterlab/source/effect/spear3_sk6eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear3_sk6eff.sct",
+      "address": "characterlab/source/effect/spear3_sk6eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/twohanded_456.atlas",
+      "address": "characterlab/source/effect/twohanded_456.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/twohanded_456.sct",
+      "address": "characterlab/source/effect/twohanded_456.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/twohanded_sk5.atlas",
+      "address": "characterlab/source/effect/twohanded_sk5.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/twohanded_sk5.scsp",
+      "address": "characterlab/source/effect/twohanded_sk5.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

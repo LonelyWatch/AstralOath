@@ -114,7 +114,8 @@ namespace AstralOath.Shared.Battle
             if (change == null || change.SourceId == null || !byId.TryGetValue(change.SourceId, out var source))
                 return false;
             if (change.Kind == BattleFlowEventKind.SoulChanged)
-                return (change.Side == BattleSide.Ally || change.Side == BattleSide.Enemy) && source.Unit.Slot.Side == change.Side;
+                return (change.Side == BattleSide.Ally || change.Side == BattleSide.Enemy) &&
+                    (source.Unit.Slot.Side == change.Side || change.Amount < 0);
             if (change.Kind == BattleFlowEventKind.Action)
                 return (source.Unit.Form.SkillIds.Contains(change.SkillId) ||
                         change.Origin == BattleActionOrigin.ExtraAttack && source.Unit.Form.HiddenSkillIds.Contains(change.SkillId)) &&
@@ -394,7 +395,8 @@ namespace AstralOath.Shared.Battle
             HashSet<BattleStatusKind> refreshed = null)
         {
             foreach (var skill in unit.Unit.Form.SkillIds)
-                if (unit.Cooldowns.TryGetValue(skill, out int cooldown))
+                if (unit.Cooldowns.TryGetValue(skill, out int cooldown) &&
+                    !unit.TriggeredTurnEffects.Contains(BattleSkillResolver.AnyDefeatCooldownPrefix + skill))
                     ChangeCooldown(unit, unit.Id, skill, cooldown - 1, events);
             foreach (var status in previous)
             {
@@ -473,8 +475,15 @@ namespace AstralOath.Shared.Battle
                 actor = granted ?? living.OrderByDescending(unit => unit.Readiness).First();
                 turn++;
                 foreach (var unit in units)
-                    unit.TriggeredTurnEffects.RemoveWhere(key => !BattleSkillResolver.IsEnemyDefeatGate(key) || unit == actor);
+                    unit.TriggeredTurnEffects.RemoveWhere(key => !key.StartsWith(BattleSkillResolver.AnyDefeatCooldownPrefix, StringComparison.Ordinal) &&
+                        ((!BattleSkillResolver.IsEnemyDefeatGate(key) && !key.StartsWith(BattleSkillResolver.LightAttackGatePrefix, StringComparison.Ordinal)) || unit == actor));
                 Emit(events, BattleFlowEventKind.TurnStarted, actor.Id);
+                foreach (string skill in actor.Unit.Form.SkillIds)
+                {
+                    if (actor.TriggeredTurnEffects.Remove(BattleSkillResolver.AnyDefeatCooldownPrefix + skill) &&
+                        actor.Cooldowns.ContainsKey(skill))
+                        ChangeCooldown(actor, actor.Id, skill, 0, events);
+                }
                 int firstPeriodicEvent = events.Count;
                 ApplyStartOfTurnEffects(actor, events);
                 if (actor.Health == 0 || events.Skip(firstPeriodicEvent).Any(item =>
@@ -532,7 +541,7 @@ namespace AstralOath.Shared.Battle
                         break;
                     case BattleFlowEventKind.StatusApplied:
                         if (BattleSkillResolver.IsHarmful(statusKind.Value)) unit.Contribution.Debuffs++;
-                        else if (statusKind.Value != BattleStatusKind.KirisFocus) unit.Contribution.Buffs++;
+                        else if (!BattleSkillResolver.IsExclusiveTimedStatus(statusKind.Value)) unit.Contribution.Buffs++;
                         break;
                 }
             }

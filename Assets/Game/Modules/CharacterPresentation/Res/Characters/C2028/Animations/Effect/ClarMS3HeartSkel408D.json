@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/clarisa_m_sk3hearteff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/clarisa_m_sk3hearteff.atlas",
+  "pages": [
+    {
+      "name": "clarisa_m_sk3hearteff.sct",
+      "address": "characterlab/source/effect/clarisa_m_sk3hearteff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

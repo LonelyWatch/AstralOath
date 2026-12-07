@@ -1,0 +1,819 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_fire_c_fighting_one",
+      "ani": "intro,loop",
+      "y": "-200",
+      "z": "-1",
+      "format": "spine",
+      "loop": 1,
+      "lifeTime": "2498"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "z": "3",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_1",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "z": "3",
+      "color": "128,102,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_1"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "z": "3",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_2",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "z": "3",
+      "scale": "1",
+      "color": "128,102,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_2"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "z": "3",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_3",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "z": "3",
+      "scale": "1",
+      "color": "130,100,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_3"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "x": "0",
+      "y": "10",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_4",
+      "lifeTime": "766",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "37,21,0",
+          "to": "37,21,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "x": "0",
+      "y": "10",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "color": "37,21,0",
+      "delay": "765",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_4"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "0",
+      "y": "20",
+      "z": "1",
+      "scale": "-1.0,1.0",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_5",
+      "lifeTime": "680",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "37,21,0",
+          "to": "37,21,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "0",
+      "y": "20",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "color": "37,21,0",
+      "delay": "679",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_5"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_6",
+      "lifeTime": "766",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,61,0",
+          "to": "77,61,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "color": "77,61,0",
+      "delay": "765",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_6"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "0",
+      "z": "3",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_7",
+      "lifeTime": "700",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "130,100,0",
+          "to": "130,100,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "0",
+      "z": "3",
+      "scale": "1",
+      "color": "130,100,0",
+      "delay": "699",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_7"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "x": "0",
+      "z": "3",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_8",
+      "lifeTime": "690",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "128,102,0",
+          "to": "128,102,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "x": "0",
+      "z": "3",
+      "scale": "1",
+      "color": "128,102,0",
+      "delay": "689",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_8"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "0",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_9",
+      "lifeTime": "720",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "128,102,0",
+          "to": "128,102,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "0",
+      "z": "3",
+      "scale": "-1.0,1.0",
+      "color": "128,102,0",
+      "delay": "719",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_one/one_9"
+    },
+    {
+      "source": "magicbook_fire_c_fighting_two",
+      "ani": "intro,loop",
+      "y": "-200",
+      "z": "-2",
+      "format": "spine",
+      "loop": 1,
+      "lifeTime": "2498"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "z": "1",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_1",
+      "lifeTime": "718",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "z": "1",
+      "scale": "1",
+      "color": "77,62,0",
+      "delay": "717",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_1"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "z": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_2",
+      "lifeTime": "718",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "z": "1",
+      "color": "77,62,0",
+      "delay": "717",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_2"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "-50",
+      "y": "20",
+      "z": "1",
+      "scale": "-1,1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_3",
+      "lifeTime": "718",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "-50",
+      "y": "20",
+      "z": "1",
+      "scale": "-1,1",
+      "color": "77,62,0",
+      "delay": "717",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_3"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "x": "-130",
+      "z": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_4",
+      "lifeTime": "740",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "z": "1",
+      "color": "77,62,0",
+      "delay": "739",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_4"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "40",
+      "y": "0",
+      "z": "1",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_4",
+      "lifeTime": "750",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "-130",
+      "y": "0",
+      "z": "1",
+      "scale": "1",
+      "color": "77,62,0",
+      "delay": "749",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_4"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "z": "1",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_5",
+      "lifeTime": "900",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "z": "1",
+      "scale": "1",
+      "color": "77,62,0",
+      "delay": "899",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_5"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "z": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_6",
+      "lifeTime": "666",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "z": "1",
+      "color": "77,62,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_6"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "z": "1",
+      "scale": "-1,1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_7",
+      "lifeTime": "766",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "z": "1",
+      "scale": "-1,1",
+      "color": "77,62,0",
+      "delay": "765",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_7"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "0",
+      "y": "20",
+      "z": "1",
+      "scale": "-1,1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_8",
+      "lifeTime": "666",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "y": "20",
+      "z": "1",
+      "scale": "-1,1",
+      "color": "77,62,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_8"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "z": "1",
+      "scale": "1",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_9",
+      "lifeTime": "666",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "77,62,0",
+          "to": "77,62,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "z": "1",
+      "scale": "1",
+      "color": "77,62,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_two/two_9"
+    },
+    {
+      "source": "magicbook_fire_c_fighting_front",
+      "ani": "intro,loop",
+      "y": "-200",
+      "z": "5",
+      "format": "spine",
+      "loop": 1,
+      "lifeTime": "2498"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "-150",
+      "y": "0",
+      "z": "0",
+      "scale": "1.25",
+      "rotate": "45",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/left1",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "-150",
+      "y": "0",
+      "z": "0",
+      "scale": "1.25",
+      "rotate": "45",
+      "color": "128,83,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/left1"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "x": "-150",
+      "z": "1",
+      "scale": "1.25",
+      "rotate": "45",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/left2",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "x": "-150",
+      "z": "1",
+      "scale": "1.25",
+      "rotate": "45",
+      "color": "128,83,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/left2"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "x": "-170",
+      "scale": "1.25",
+      "rotate": "45",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/left3",
+      "lifeTime": "701",
+      "actions": [
+        {
+          "action": "Color",
+          "delay": "666",
+          "interval": "0",
+          "from": "128,83,0",
+          "to": "128,83,0"
+        }
+      ]
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "x": "-170",
+      "scale": "1.25",
+      "rotate": "45",
+      "color": "128,83,0",
+      "delay": "700",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/left3"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "idle",
+      "x": "150",
+      "z": "1",
+      "scale": "1.25",
+      "rotate": "-45",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/right2",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_male1",
+      "ani": "fighting",
+      "x": "150",
+      "z": "1",
+      "scale": "1.25",
+      "rotate": "-45",
+      "color": "128,83,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/right2"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "idle",
+      "x": "150",
+      "y": "0",
+      "z": "0",
+      "scale": "-1.25,1.25",
+      "rotate": "-45",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/right3",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_female",
+      "ani": "fighting",
+      "x": "150",
+      "y": "0",
+      "z": "0",
+      "scale": "-1.25,1.25",
+      "rotate": "-45",
+      "color": "128,83,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/right3"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "idle",
+      "x": "150",
+      "scale": "1.25",
+      "rotate": "-45",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/right4",
+      "lifeTime": "666"
+    },
+    {
+      "source": "magicbook_fire_c_male2",
+      "ani": "fighting",
+      "x": "150",
+      "scale": "1.25",
+      "rotate": "-45",
+      "color": "128,83,0",
+      "delay": "665",
+      "format": "spine",
+      "loop": 1,
+      "attach": "magicbook_fire_c_fighting_front/right4"
+    },
+    {
+      "source": "magicbook_fire_c_skill03_bottom_particle",
+      "y": "-200",
+      "z": "-5",
+      "delay": "666",
+      "format": "particle",
+      "loop": 1,
+      "lifeTime": "1832"
+    },
+    {
+      "source": "magicbook_fire_c_skill03_drop_particle",
+      "y": "0",
+      "z": "5",
+      "delay": "666",
+      "format": "particle",
+      "loop": 1,
+      "lifeTime": "1832"
+    },
+    {
+      "source": "magicbook_fire_c_skill03_particle2",
+      "z": "5",
+      "delay": "666",
+      "format": "particle",
+      "globalZ": -1.0,
+      "loop": 1,
+      "lifeTime": "1832"
+    },
+    {
+      "source": "magicbook_fire_c_skill03_paper",
+      "z": "3",
+      "delay": "666",
+      "format": "particle",
+      "globalZ": -1.0,
+      "lifeTime": "1832"
+    },
+    {
+      "source": "magicbook_fire_c_mainlight_back",
+      "z": "-1",
+      "delay": "0",
+      "format": "spine",
+      "lifeTime": "2498"
+    },
+    {
+      "source": "magicbook_fire_c_backlight",
+      "z": "-1",
+      "format": "spine",
+      "globalZ": -1.0,
+      "lifeTime": "2498"
+    },
+    {
+      "source": "magicbook_fire_c_rune",
+      "x": "-20",
+      "y": "-5",
+      "z": "-5",
+      "scale": "1.0,0.25",
+      "format": "spine",
+      "lifeTime": "2498"
+    },
+    {
+      "source": "magicbook_fire_c_rune2",
+      "x": "-20",
+      "y": "-5",
+      "z": "-5",
+      "scale": "1.0,0.25",
+      "format": "spine",
+      "lifeTime": "2498"
+    }
+  ]
+}

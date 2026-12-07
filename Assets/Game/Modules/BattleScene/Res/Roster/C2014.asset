@@ -1,0 +1,261 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2014
+  m_EditorClassIdentifier:
+  heroId: c2014
+  label: "杀手席德"
+  skin: default
+  model:
+    source: characterlab/source/model/cedars_m.scsp
+    document: {fileID: 4900000, guid: e6ca72e8310234344bf0264c27602bd5, type: 3}
+    atlas: {fileID: 4900000, guid: c0c14232a22c7564d906dbb36d7f2b05, type: 3}
+    pageNames:
+    - cedars_m.sct
+    pages:
+    - {fileID: 2800000, guid: 1ecbbb8f8f423fc4b8cdb33398f7e3b3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 381d7a0b0d86e414f9fd7fad4ad371a2, type: 3}
+  - {fileID: 4900000, guid: 6404780cd3955ab4f94b5cec42e1a4fc, type: 3}
+  - {fileID: 4900000, guid: fa23fbf6b67f6d64f9752d0929748085, type: 3}
+  skillAssets:
+  - source: camera/cedars_m_skill_3_cm.scsp
+    document: {fileID: 4900000, guid: aed916bb43ffaf04382b5a8664930510, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cedars_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: a74a493e1282b5948b472321c3d8c1c7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cedars_skill_02_cm.scsp
+    document: {fileID: 4900000, guid: 20d9bd3ad8e45614a831119d0144301e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2014_3.webp
+    document: {fileID: 4900000, guid: 39f58b3e7af8b9848aff83c9bce858ec, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 16c3ff7dbeed77d4694c7349dd107961, type: 3}
+    - {fileID: 2800000, guid: 803bf314273ef9c408bf868bda8555c5, type: 3}
+    - {fileID: 2800000, guid: de717b2c2c122094dbfd5a4bdc3da74e, type: 3}
+    - {fileID: 2800000, guid: 59556292322f29b48b6212ee71049a98, type: 3}
+    - {fileID: 2800000, guid: a1391f91bdaff0044bd0bc5cce7c6bc4, type: 3}
+    - {fileID: 2800000, guid: 1fca08fbc13fe204eba6528fd13f9335, type: 3}
+    - {fileID: 2800000, guid: 03b0a8c4de8da684aa2411197ee4d0b5, type: 3}
+    - {fileID: 2800000, guid: e1b4331f43b071d48940f7f77ab703c1, type: 3}
+    - {fileID: 2800000, guid: 915c27d8231611340af02e6ce5de9e0a, type: 3}
+    - {fileID: 2800000, guid: b211f5a5d5f440f458e35756d4d29c35, type: 3}
+    - {fileID: 2800000, guid: b2d70010486c93c4dbbc2f2d1dd0292e, type: 3}
+    - {fileID: 2800000, guid: 5a0b034c3b5e0fd4e91ab32019e5be24, type: 3}
+    - {fileID: 2800000, guid: 5f501da1468bb574d935c91d8641b687, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cedars_m_skill3_3.particle
+    document: {fileID: 4900000, guid: 2839002a1f95b8045a6847817ca0e463, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cedars_m_skill_03.cfx
+    document: {fileID: 4900000, guid: 10e863eba6088aa458d8b1e7ffc55fc8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cedars_m_skill_03_axe.cfx
+    document: {fileID: 4900000, guid: 66751c11044858445bbff5a48190c88c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cedars_m_skill_3_01.scsp
+    document: {fileID: 4900000, guid: dae921d8780e2684cad5745ce7548322, type: 3}
+    atlas: {fileID: 4900000, guid: cb71fb2a3b1ac37489491d7383baf950, type: 3}
+    pageNames:
+    - cedars_m_skill_3_01.sct
+    pages:
+    - {fileID: 2800000, guid: 62ba714e046cade42836a1badbbb03d9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cedars_m_skill_3_01_back.scsp
+    document: {fileID: 4900000, guid: 50f050d95809e2345aa0e2f6086b773c, type: 3}
+    atlas: {fileID: 4900000, guid: 2e5e7fe949a0d734cb6a9481acf82034, type: 3}
+    pageNames:
+    - cedars_m_skill_3_01_back.sct
+    pages:
+    - {fileID: 2800000, guid: 76079e0ce6697894a8c43b771ca5ba39, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cedars_m_skill_3_02.scsp
+    document: {fileID: 4900000, guid: 5c15fe34ee0709b4493d132fa9e2ffd6, type: 3}
+    atlas: {fileID: 4900000, guid: 98e08162fc7131e478802c96465c1627, type: 3}
+    pageNames:
+    - cedars_m_skill_3_02.sct
+    pages:
+    - {fileID: 2800000, guid: 721eb36f4cf4ecf49a9e5ee3df201852, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cedars_m_skill_3_02_back.scsp
+    document: {fileID: 4900000, guid: c1753958a50a8b24fa3fa51c4a104146, type: 3}
+    atlas: {fileID: 4900000, guid: f90c3ea33296e4e44858fd6fabf91ffb, type: 3}
+    pageNames:
+    - cedars_m_skill_3_02_back.sct
+    pages:
+    - {fileID: 2800000, guid: 059bc5eeb0cc0b54c92531d3ddd2a0ef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cedars_m_skill_3_03.scsp
+    document: {fileID: 4900000, guid: 22f554b31a1f6a34f811ea838a594124, type: 3}
+    atlas: {fileID: 4900000, guid: f76222e4d0dec904c8bfb4022ffd97ff, type: 3}
+    pageNames:
+    - cedars_m_skill_3_03.sct
+    pages:
+    - {fileID: 2800000, guid: 80cc910583625f4468ef8a178dd842f6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cedars_m_skill_3_03_back.scsp
+    document: {fileID: 4900000, guid: dee24387d57af9943a74f3e5e3cd7c0a, type: 3}
+    atlas: {fileID: 4900000, guid: 2d48875fc336f8e4a8cb496ad5eee798, type: 3}
+    pageNames:
+    - cedars_m_skill_3_03_back.sct
+    pages:
+    - {fileID: 2800000, guid: 225e34eb96150da4e85d70381d40d5ba, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/cedars_m_skill_3_axe.scsp
+    document: {fileID: 4900000, guid: 5543340834739a34886c33dccf441259, type: 3}
+    atlas: {fileID: 4900000, guid: 309a8ad7ca94f254c9daee686dd18711, type: 3}
+    pageNames:
+    - cedars_m_skill_3_axe.sct
+    pages:
+    - {fileID: 2800000, guid: 47b762bf99c43894096619108b525e61, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 66a766e40037676429f4db91ef271fd0, type: 3}
+  - {fileID: 21300000, guid: e7b41312c1f5e1743bb722d8b29f892b, type: 3}
+  - {fileID: 21300000, guid: 158be052552f711468b3efb0eba38711, type: 3}
+  - {fileID: 21300000, guid: f49699727c62a7b4eb0e06ebe43f784a, type: 3}
+  - {fileID: 21300000, guid: 8e7fb5ceb4a258d4a9006fd438f7e682, type: 3}

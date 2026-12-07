@@ -78,6 +78,17 @@ if (tables.BattleHeroes.DataList.Any(row => row.NameKey_Ref?.Key != row.NameKey 
     tables.BattleSkillEffects.DataList.Any(row => row.SkillId_Ref?.Id != row.SkillId) ||
     tables.BattleSkillEnhancements.DataList.Any(row => row.SkillId_Ref?.Id != row.SkillId))
     throw new InvalidDataException("Battle accessors could not resolve hero, skill or localization references.");
+var specialties = Read<BattleSpecialtyData>("battle_battlespecialties");
+using var runtimeBattle = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(args[1], "battle-catalog.json")));
+var runtimeSpecialties = runtimeBattle.RootElement.GetProperty("specialties").Deserialize<BattleSpecialtyData[]>(json);
+if (!specialties.SequenceEqual(tables.BattleSpecialties.DataList.Select(row => new BattleSpecialtyData(
+        row.HeroId, row.AttackPercentBp, row.HealthPercentBp, row.DefensePercentBp, row.SpeedFlat))) ||
+    runtimeSpecialties == null || !specialties.SequenceEqual(runtimeSpecialties) ||
+    tables.BattleSpecialties.DataList.Any(row => row.HeroId_Ref?.Id != row.HeroId))
+    throw new InvalidDataException("Battle specialty rows or references differ across binary, source JSON and the runtime catalog.");
+foreach (var row in specialties)
+    _ = new HeroSpecialtyStats(row.AttackPercentBp, row.HealthPercentBp, row.DefensePercentBp, row.SpeedFlat);
+
 foreach (var hero in tables.BattleHeroes.DataList)
 {
     var row = hero.GrowthPresetId_Ref;
@@ -133,3 +144,5 @@ record BattleGrowthPresetData(string Id, int NativeStars, string HeroClass, stri
 record BattleAwakeningStepData(string Id, string HeroId, int Rank, int AttackFlat, int HealthFlat,
     int AttackPercentBp, int HealthPercentBp, int DefensePercentBp, int SpeedFlat, int CritChanceBp,
     int CritDamageBp, int EffectivenessBp, int EffectResistanceBp);
+
+record BattleSpecialtyData(string HeroId, int AttackPercentBp, int HealthPercentBp, int DefensePercentBp, int SpeedFlat);

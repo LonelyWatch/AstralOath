@@ -1,5 +1,16 @@
 # AstralOath.Shared
 
+## 转职属性与技能规则
+
+`HeroSpecialtyStats` 表示独立转职形态的满技能树面板增量，由 `BattleCatalogData.specialties` 按英雄 ID 载入 `HeroDefinition.SpecialtyStats`。创建英雄时，`BattleUnit.CreateHero` 将该值传给 `HeroStatCalculator.Calculate`；无 profile 时沿用普通成长公式。百分比增量与觉醒百分比共用未觉醒基础值，固定值随后相加，不能对已含满树的面板再次叠加。客户端展示也应使用同一 profile。[配表与计算顺序](../../Docs/Development/BattleGrowth.md#独立转职形态的满树属性)
+
+- `one_other_ally` 仅允许选择其他存活已部署友军；没有合法目标时技能不可用。烈火汀果 S3 的指令、AI 和客户端预览均须保持这一口径。
+- `team_all_fire` 检查施法者一侧全部已部署角色，包含阵亡角色。吉祥物海兹队伍中已阵亡的非火角色仍会使条件不成立；治疗对象仍限存活角色。
+- PvP 中 仆人克萝爱 的 `additional_damage_reduction` 独立降低英雄来源的额外伤害。`Frostbite` 不绕过这项减免，减免前额外伤害为 200 时，50% 减免后为 100；霜冻既有的普通减伤与分摊绕过规则保持。
+- `Lovely` 是有持续回合的专属状态，走 `IsExclusiveTimedStatus` 分类，不参与普通强化的驱散、增减回合和计数；状态自身仍按专属持续回合更新。
+
+这些规则由共享内核结算，Unity 演出回调不改变权威结果。[技能配表口径](../../Docs/Development/BattleCharacterData.md#目标条件与专属状态)
+
 ## 2026-12-05 回放目录短暂占用修复
 
 前向安装、回放晋升和清理遇到Windows目录租约（低码5/32/33）时沿既有1秒/最多50毫秒间隔有界重试，每次重验路径；前向操作响应取消，rollback/cleanup独立完成自己的有界恢复。非Windows及其它异常不吞；签名、哈希、权威内容和提交顺序不改。超过预算仍失败的清理可继续抛IO异常，不能承诺所有永久错误均保留原异常。

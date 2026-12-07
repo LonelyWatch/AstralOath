@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sez_gaien_m_camping_eff_f",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "sez_gaien_m_camping_eff_b",
+      "z": "-20",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

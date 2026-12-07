@@ -133,16 +133,6 @@ namespace AstralOath.Editor
         {
             const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
             var source = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(battleCatalog));
-            var baseModels=ReadRosterBaseModels();
-            var growth = source.growthPresets.ToDictionary(preset => preset.id, StringComparer.Ordinal);
-            var filterData=ReadDraftFilterCatalog();
-            var effectsBySkill=filterData.effects.ToLookup(effect=>effect.skillId,StringComparer.Ordinal);
-            var filterEffects=filterData.skills.ToLookup(skill=>skill.heroId,StringComparer.Ordinal);
-            var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
-            var inspection = new BattleInspectionContent(source);
-            var imprints = JsonUtility.FromJson<ImprintTable>(File.ReadAllText(Home + "Configs/hero-catalog-imprints.json")).heroes.ToDictionary(row => row.id);
-            const string statusPath = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/";
-            var statusArt = JsonUtility.FromJson<StatusArtworkTable>(File.ReadAllText(statusPath + "source.json")).statuses.ToDictionary(row => row.kind);
             var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(HomeHeroArtPath);
             if (!catalog)
             {
@@ -172,6 +162,36 @@ namespace AstralOath.Editor
                     }).ToArray(),
                 particles=Load<TextAsset>(starPath+"pat.json"),fire=Load<Texture2D>(InventoryTextures+"Growth/fire.png")
             };
+            PopulateHomeHeroes(catalog, source);
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Hero releases update only the existing hero index and full specialty stat profiles.
+        public static void SyncHomeHeroes()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(HomeHeroArtPath);
+            if (!catalog) throw new InvalidOperationException("Existing HomeHeroArt is required for hero sync.");
+            const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
+            var source = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(battleCatalog));
+            PopulateHomeHeroes(catalog, source);
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssetIfDirty(catalog);
+        }
+
+        private static void PopulateHomeHeroes(HomeHeroArt catalog, BattleCatalogData source)
+        {
+            var baseModels=ReadRosterBaseModels();
+            var growth = source.growthPresets.ToDictionary(preset => preset.id, StringComparer.Ordinal);
+            var filterData=ReadDraftFilterCatalog();
+            var effectsBySkill=filterData.effects.ToLookup(effect=>effect.skillId,StringComparer.Ordinal);
+            var filterEffects=filterData.skills.ToLookup(skill=>skill.heroId,StringComparer.Ordinal);
+            var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
+            var inspection = new BattleInspectionContent(source);
+            var imprints = JsonUtility.FromJson<ImprintTable>(File.ReadAllText(Home + "Configs/hero-catalog-imprints.json")).heroes.ToDictionary(row => row.id);
+            const string statusPath = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/";
+            var statusArt = JsonUtility.FromJson<StatusArtworkTable>(File.ReadAllText(statusPath + "source.json")).statuses.ToDictionary(row => row.kind);
+            catalog.specialties = source.specialties ?? Array.Empty<BattleCatalogData.SpecialtyRow>();
             catalog.heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
             {
                 string role = hero.heroClass == "soul_weaver" ? "manauser" : hero.heroClass == "thief" ? "assassin" : hero.heroClass;
@@ -208,8 +228,6 @@ namespace AstralOath.Editor
                     role = HudSprite("cm_icon_role_" + role)
                 };
             }).ToArray();
-            EditorUtility.SetDirty(catalog);
-            AssetDatabase.SaveAssets();
 
             HomeHeroArt.Skill BuildSkill(BattleCatalogData.SkillRow skill)
             {

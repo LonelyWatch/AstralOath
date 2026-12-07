@@ -1,0 +1,132 @@
+
+cedars_m_skill_3_03_back.sct
+size: 243,851
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bb_back_1
+  rotate: false
+  xy: 146, 787
+  size: 72, 62
+  orig: 72, 62
+  offset: 0, 0
+  index: -1
+bb_back_2
+  rotate: true
+  xy: 2, 760
+  size: 82, 60
+  orig: 82, 60
+  offset: 0, 0
+  index: -1
+dust_c
+  rotate: false
+  xy: 146, 716
+  size: 72, 69
+  orig: 72, 69
+  offset: 0, 0
+  index: -1
+earth_rift_light
+  rotate: true
+  xy: 207, 2
+  size: 352, 34
+  orig: 352, 34
+  offset: 0, 0
+  index: -1
+pillar_dust_4_1
+  rotate: true
+  xy: 2, 121
+  size: 82, 198
+  orig: 82, 198
+  offset: 0, 0
+  index: -1
+pillar_dust_4_2
+  rotate: true
+  xy: 2, 205
+  size: 79, 196
+  orig: 79, 196
+  offset: 0, 0
+  index: -1
+pillar_dust_4_3
+  rotate: true
+  xy: 2, 286
+  size: 79, 194
+  orig: 79, 194
+  offset: 0, 0
+  index: -1
+pillar_dust_4_4
+  rotate: true
+  xy: 2, 367
+  size: 79, 194
+  orig: 79, 194
+  offset: 0, 0
+  index: -1
+pillar_dust_start_4
+  rotate: true
+  xy: 2, 57
+  size: 34, 202
+  orig: 34, 202
+  offset: 0, 0
+  index: -1
+pillar_dust_start_5
+  rotate: true
+  xy: 2, 2
+  size: 53, 203
+  orig: 53, 203
+  offset: 0, 0
+  index: -1
+pillar_dust_start_6
+  rotate: true
+  xy: 2, 93
+  size: 26, 202
+  orig: 26, 202
+  offset: 0, 0
+  index: -1
+pillar_n
+  rotate: false
+  xy: 198, 356
+  size: 36, 131
+  orig: 36, 131
+  offset: 0, 0
+  index: -1
+pillar_shock
+  rotate: true
+  xy: 64, 760
+  size: 81, 80
+  orig: 81, 80
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 560
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: false
+  xy: 2, 448
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 124, 609
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 2, 681
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 130, 489
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

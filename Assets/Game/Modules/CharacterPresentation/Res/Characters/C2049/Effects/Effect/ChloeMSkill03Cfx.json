@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chloe_m_sk3eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "chloe_m_sk3eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "chloe_m_skill_03_pati1",
+      "x": "250",
+      "y": "200",
+      "z": "1",
+      "delay": "2166",
+      "format": "particle"
+    }
+  ]
+}

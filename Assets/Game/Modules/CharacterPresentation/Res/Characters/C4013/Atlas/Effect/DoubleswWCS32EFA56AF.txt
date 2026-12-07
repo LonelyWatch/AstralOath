@@ -1,0 +1,48 @@
+
+doublesword_wind_c_sk3_2eff_f.sct
+size: 420,329
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_d_c_rock
+  rotate: false
+  xy: 2, 173
+  size: 385, 154
+  orig: 385, 154
+  offset: 0, 0
+  index: -1
+energy_lzd_b_1
+  rotate: false
+  xy: 359, 2
+  size: 59, 59
+  orig: 59, 59
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+wave_blur_1
+  rotate: true
+  xy: 173, 2
+  size: 54, 184
+  orig: 54, 184
+  offset: 0, 0
+  index: -1
+wave_blur_2
+  rotate: true
+  xy: 173, 58
+  size: 51, 184
+  orig: 51, 184
+  offset: 0, 0
+  index: -1
+wave_blur_3
+  rotate: true
+  xy: 173, 111
+  size: 45, 184
+  orig: 45, 184
+  offset: 0, 0
+  index: -1

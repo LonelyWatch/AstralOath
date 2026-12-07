@@ -9,10 +9,11 @@ using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using AstralOath.Client.Core.Rendering;
 namespace AstralOath.Client.CharacterLab
 {
     // A diagnostic preview, with raw documents retained and explicit opt-in for location mappings.
-    public sealed class CharacterEffectStage : IDisposable
+    public sealed partial class CharacterEffectStage : IDisposable
     {
         private readonly CharacterLabLaunchContext context;
         private readonly IAssetService assets;
@@ -31,6 +32,8 @@ namespace AstralOath.Client.CharacterLab
         private readonly List<ISkeletonPlayer> allies=new List<ISkeletonPlayer>();
         private readonly List<CharacterParticlePreview> particles=new List<CharacterParticlePreview>();
         private readonly Dictionary<string,List<ISkeletonPlayer>> named=new Dictionary<string,List<ISkeletonPlayer>>(StringComparer.Ordinal);
+        private readonly Dictionary<string,List<Action>> particleStops=new Dictionary<string,List<Action>>(StringComparer.Ordinal);
+        private HashSet<string> preparedParticleStops;
         private readonly List<(GameObject root,JObject descriptor,double start)> cutins=new List<(GameObject,JObject,double)>();
         private readonly Vector3 casterPosition,casterScale,cameraPosition;
         private readonly float cameraSize;
@@ -41,6 +44,7 @@ namespace AstralOath.Client.CharacterLab
         private int timelineGeneration;
         private bool disposed;
         private readonly CharacterScreenEffects screen;
+        private readonly SourceLayerOrder sourceLayers=new SourceLayerOrder();
         private bool assistTriggered;
         public CharacterEffectStage(CharacterLabLaunchContext context,BindingScope scope,ISkeletonPlayer caster,string skillId,bool experimental,Action<string> report,MeshRenderer cutinTemplate,CharacterBlurPreview blur=null)
         {
@@ -52,6 +56,8 @@ namespace AstralOath.Client.CharacterLab
         }
         public async Task PrepareAsync(JObject graph,CharacterRecord character,CharacterLabCatalog catalog,string modelTimeline=null)
         {
+            preparedParticleStops = new HashSet<string>((graph["source"]?["entities"]??new JArray()).OfType<JObject>()
+                .Where(node=>(string)node["etty"]=="STOP").Select(node=>(string)node["targetId"]).Where(id=>!string.IsNullOrEmpty(id)),StringComparer.Ordinal);
             foreach(var item in graph["assets"]??new JArray())
             {
                 string source=(string)item["source"],address=(string)item["address"],type=(string)item["type"];
@@ -110,6 +116,12 @@ namespace AstralOath.Client.CharacterLab
             string source=(string)node["source"];
             if(string.IsNullOrEmpty(source))return 0;
             string path=source.StartsWith("effect/",StringComparison.Ordinal)?source:"effect/"+source;
+            if(path.EndsWith(".particle",StringComparison.Ordinal))
+            {
+                double duration=DirectParticleDuration(path);
+                if(duration<0)throw new InvalidOperationException("Unverified direct particle completion for "+path+"; an authored named STOP cannot be replaced by a zero completion edge.");
+                return duration;
+            }
             if(!path.EndsWith(".cfx",StringComparison.Ordinal))path+=".cfx";
             if(!documents.TryGetValue(path,out var document))return 0;
             double end=0;
@@ -121,6 +133,22 @@ namespace AstralOath.Client.CharacterLab
                 end=Math.Max(end,Number(part["delay"],0)/1000d+life);
             }
             return end;
+        }
+        // Exact directly-authored particle completion; no inferred default lifetime for unlimited emission.
+        private double DirectParticleDuration(string path)
+        {
+            if(!documents.TryGetValue(path,out var document))return -1;
+            double end=0;bool unbounded=false;
+            foreach(var emitter in (document["emitters"]??new JArray()).OfType<JObject>().Where(item=>(bool?)item["disable"]!=true))
+            {
+                bool burst=(int?)emitter["burningType"]==1;float duration=Number(emitter["duration"],-1);
+                if(!burst&&duration<0){unbounded=true;continue;}
+                float start=Mathf.Max(0,Number(emitter["startDelay"],0)+Mathf.Abs(Number(emitter["startDelayVar"],0)));
+                float repeats=Mathf.Max(0,Number(emitter["repeat"],1)-1)*Number(emitter["interval"],0);
+                float life=Mathf.Max(.01f,Number(emitter["particleLifespan"],0)+Mathf.Abs(Number(emitter["particleLifespanVariance"],0)));
+                end=Math.Max(end,start+repeats+(burst?0:duration)+life);
+            }
+            return unbounded?-1:end;
         }
         private double PrimitiveLifetime(JObject part)
         {
@@ -222,8 +250,22 @@ namespace AstralOath.Client.CharacterLab
             int location=node["location"]?.Value<int>()??5;
             if(!experimental){report("Unverified location="+location+" for "+source);return;}
             string path=source.StartsWith("effect/",StringComparison.Ordinal)?source:"effect/"+source;
-            if(!path.EndsWith(".cfx",StringComparison.Ordinal))path+=".cfx";
-            if(!documents.TryGetValue(path,out var cfx)){report("Missing CFX "+path);return;}
+            JArray primitives;
+            if(path.EndsWith(".particle",StringComparison.Ordinal))
+            {
+                if(!documents.TryGetValue(path,out var particle)){report("Missing particle "+path);return;}
+                string id=(string)node["id"];
+                if(DirectParticleDuration(path)<0 && (string.IsNullOrEmpty(id) || preparedParticleStops!=null&&!preparedParticleStops.Contains(id)))
+                {report("Unverified direct particle lifetime for "+path+"; no named STOP. Effect withheld.");return;}
+                primitives=new JArray(new JObject{["format"]="particle",["source"]=path.Substring("effect/".Length,path.Length-"effect/".Length-".particle".Length),["$directParticle"]=true});
+            }
+            else
+            {
+                if(!path.EndsWith(".cfx",StringComparison.Ordinal))path+=".cfx";
+                if(!documents.TryGetValue(path,out var cfx)){report("Missing CFX "+path);return;}
+                primitives=(JArray)cfx["primitive"]??new JArray();
+            }
+            Transform groupAnchor=null;
             IEnumerable<Transform> targets;
             if(location==1||location==11)targets=new[]{caster.Root.transform};
             else if(location==5)targets=new[]{allies.Count>1?allies[1].Root.transform:caster.Root.transform};
@@ -237,19 +279,28 @@ namespace AstralOath.Client.CharacterLab
                 group.position=recipients.Length==0?caster.Root.transform.position:
                     recipients.Select(a=>a.Root.transform.position).Aggregate(Vector3.zero,(a,b)=>a+b)/recipients.Length;
                 group.localScale=caster.Root.transform.localScale;
-                scope.Add(()=>UnityEngine.Object.Destroy(group.gameObject));
+                groupAnchor=group;
                 targets=new[]{group};
             }
             else {report("Unsupported location "+location+" for "+path);return;}
-            foreach(JObject primitive in cfx["primitive"]??new JArray())
+            foreach(var target in targets)
             {
-                if(!TryValidatePrimitiveScalars(primitive,out string diagnostic)){report(diagnostic);continue;}
-                foreach(var target in targets)
+                var group=new CfxLinkGroup(primitives.OfType<JObject>(),report);
+                cfxLinks.Add(((string)node["id"],group));
+                group.EnableLayers(sourceLayers,sourceLayers.CreateOwner(target,()=>target?target.GetComponent<Renderer>():null,new SourceLayerAnchor(0,0,3000),report),node,false);
+                if(groupAnchor==target)OwnGroupAnchor(group,groupAnchor);
+                int sourceIndex=0;
+                foreach(JObject primitive in primitives)
                 {
+                    if(!TryValidatePrimitiveScalars(primitive,out string diagnostic)){report(diagnostic);sourceIndex++;continue;}
+                    group.AddLayer(primitive,sourceIndex++);
                     var captured=target;var part=primitive;
-                    pending.Add((time+Number(part["delay"],0)/1000d,()=>Spawn(part,captured,(string)node["id"],Number(node["scale"],1))));
+                    QueueCfx(time+Number(part["delay"],0)/1000d,group,()=>{
+                        SpawnOwned(part,captured,(string)node["id"],Number(node["scale"],1),group);
+                    });
                 }
             }
+            TickCfxLinks(); // Empty/fully rejected CFX still retire their owned group anchor.
         }
         public static bool TryValidatePrimitiveScalars(JObject primitive,out string diagnostic)
         {
@@ -270,15 +321,17 @@ namespace AstralOath.Client.CharacterLab
                 }
             }
             foreach(JObject action in primitive["actions"]??new JArray())
-                if(action["delay"]!=null&&!PresentationScalar.TryRead(action["delay"].ToString(),out _))
+                if((string)action["action"]!="Color"&&action["delay"]!=null&&!PresentationScalar.TryRead(action["delay"].ToString(),out _))
                 {
                     diagnostic="Unsupported CFX action delay "+primitive["source"]+"="+action["delay"]+"; primitive skipped.";
                     return false;
                 }
             diagnostic=null;return true;
         }
-        private void Spawn(JObject part,Transform anchor,string id,float scale)
+        private void Spawn(JObject part,Transform anchor,string id,float scale)=>SpawnOwned(part,anchor,id,scale,null);
+        private void SpawnOwned(JObject part,Transform anchor,string id,float scale,CfxLinkGroup links)
         {
+            if(links!=null){links.Resolve(part,out _,out bool expired);if(expired)return;}
             string source=(string)part["source"],format=(string)part["format"];
             if(format=="spine")
             {
@@ -294,44 +347,97 @@ namespace AstralOath.Client.CharacterLab
                 effect.Root.transform.localScale=PrimitiveScale(part["scale"])*scale*anchor.localScale.x;
                 effect.Root.transform.localRotation=Quaternion.Euler(0,0,-Number(part["rotate"],0));
                 float speed=Number(part["timeScale"],1);
-                scope.Add(effect.Dispose);active.Add(effect,speed);
+                active.Add(effect,speed);
                 if(!string.IsNullOrEmpty(id)){if(!named.TryGetValue(id,out var list))named.Add(id,list=new List<ISkeletonPlayer>());list.Add(effect);}
+                Action release=OwnSpine(effect,id,links);
                 var clips=effect.Animations.ToDictionary(a=>a.Name,a=>a.Duration,StringComparer.Ordinal);
                 string animation=InitialSpineClip(part,clips);
-                if(animation==null){report("Unresolved CFX animation "+part["ani"]+" in "+path);active.Remove(effect);effect.Root.SetActive(false);return;}
-                effect.Play(animation,false);
+                if(animation==null){report("Unresolved CFX animation "+part["ani"]+" in "+path);release();return;}
+                var updateTint=PrimitiveTint(part,effect.Root.GetComponent<MeshRenderer>());
+                if(updateTint!=null)primitiveTints.Add(effect,updateTint);
+                links?.RegisterLayerPlayer(part,effect);
+                var binding=links?.Bind(part,effect.Root.transform,new Vector3(Number(part["x"],0),Number(part["y"],0),0)*.01f,
+                    Quaternion.Euler(0,0,-Number(part["rotate"],0)),PrimitiveScale(part["scale"]),release);
+                RegisterSpineLayer(part,effect,links);
                 bool sequence=TrySpineLoop(part,clips,out string first,out string loop);
                 if(sequence)
-                    pending.Add((time+clips[first]/speed,()=>
+                    QueueCfx(time+clips[first]/speed,links,()=>
                     {
                         if(!disposed&&active.ContainsKey(effect)&&effect.Root&&effect.Root.activeSelf)effect.Play(loop,true);
-                    }));
+                    });
                 foreach(JObject action in part["actions"]??new JArray())
                 {
                     string name=(string)action["action"];
-                    if(effect.Animations.Any(a=>a.Name==name))pending.Add((time+Number(action["delay"],0)/1000d,()=>
+                    if(name=="Color")continue;
+                    if(effect.Animations.Any(a=>a.Name==name))QueueCfx(time+Number(action["delay"],0)/1000d,links,()=>
                     {
                         if(!disposed&&active.ContainsKey(effect)&&effect.Root&&effect.Root.activeSelf)effect.Play(name,false);
-                    }));
+                    });
                     else report("Unverified CFX action "+action.ToString(Newtonsoft.Json.Formatting.None));
                 }
                 double lifetime=PrimitiveLifetime(part);
+                bool finiteOwn=PresentationScalar.TryRead(part["lifeTime"]?.ToString(),out float ownMilliseconds)&&ownMilliseconds>=0f;
+                double? deadline=finiteOwn?time+(double)ownMilliseconds/1000d:null;
+                double parentDeadline=0d;
+                bool finiteParent=binding!=null&&links.TryParentDeadline(part,out parentDeadline);
+                if(finiteParent)deadline=deadline.HasValue?Math.Min(deadline.Value,parentDeadline):parentDeadline;
+                bool singleClip=!sequence&&((string)part["ani"]==animation||(part["ani"]==null&&clips.Count==1))&&
+                    !(part["actions"] as JArray??new JArray()).OfType<JObject>()
+                        .Any(action=>(string)action["action"] is string name&&clips.ContainsKey(name));
+                bool boundedLoop=(int?)part["loop"]==1&&singleClip&&deadline.HasValue;
                 bool held=sequence&&!string.IsNullOrEmpty(id)&&(int?)part["loop"]==1&&Number(part["lifeTime"],-1)<0;
-                if(lifetime>=0&&!held)pending.Add((time+lifetime,()=>{active.Remove(effect);if(effect.Root)effect.Root.SetActive(false);}));
+                if(boundedLoop)held=false;
+                else if((int?)part["loop"]==1&&!sequence)
+                    report("Unverified CFX loop lifetime for '"+source+
+                        "'; retaining finite single-play behavior without a verified single clip and own/attached-parent deadline.");
+                effect.Play(animation,boundedLoop);
+                // A failed attachment cannot establish a lifetime proof for descendants.
+                links?.Register(source,effect,string.IsNullOrEmpty((string)part["attach"])||binding!=null?deadline:null);
+                if(!held)
+                {
+                    if(boundedLoop)QueueCfx(deadline.Value,links,release);
+                    else if(lifetime>=0)QueueCfx(time+lifetime,links,release);
+                }
             }
             else if(format=="particle")
             {
                 string path="effect/"+source+".particle";
                 if(!documents.TryGetValue(path,out var doc)){report("Missing particle "+path);return;}
-                var particle=new CharacterParticlePreview(doc,part,anchor.position,textures,context.WorldRoot,report);
-                particles.Add(particle);scope.Add(particle.Dispose);
+                if(links!=null&&links.Resolve(part,out _,out _))
+                {
+                    var group=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Lab particle bone anchor")).transform;
+                    group.SetParent(context.WorldRoot,false);
+                    var particle=new CharacterParticlePreview(doc,part,Vector3.zero,textures,group,report,true);
+                    SkeletonBoneBind binding=null;
+                    Action release=OwnParticle(particle,group,links,()=>binding?.Dispose(),(bool?)part["$directParticle"]==true?id:null);
+                    binding=links.Bind(part,group,Vector3.zero,Quaternion.identity,Vector3.one,release);
+                    if(binding!=null)RegisterParticleLayers(part,particle,links);
+                    if(binding==null)
+                    {
+                        release();
+                        var fallback=new CharacterParticlePreview(doc,part,anchor.position,textures,context.WorldRoot,report);
+                        OwnParticle(fallback,null,links,id:(bool?)part["$directParticle"]==true?id:null);
+                        RegisterParticleLayers(part,fallback,links);
+                    }
+                }
+                else
+                {
+                    var particle=new CharacterParticlePreview(doc,part,anchor.position,textures,context.WorldRoot,report);
+                    OwnParticle(particle,null,links,id:(bool?)part["$directParticle"]==true?id:null);
+                    RegisterParticleLayers(part,particle,links);
+                }
             }
             else report("Unsupported CFX primitive "+part.ToString(Newtonsoft.Json.Formatting.None));
         }
         private void Remove(string id)
         {
-            if(id==null||!named.TryGetValue(id,out var values))return;
-            foreach(var value in values){active.Remove(value);if(value.Root)value.Root.SetActive(false);}named.Remove(id);
+            if(id==null)return;
+            CancelCfxLinks(id);
+            if(particleStops.TryGetValue(id,out var stops))
+            {particleStops.Remove(id);foreach(var stop in stops.ToArray())stop();}
+            if(named.TryGetValue(id,out var values))
+            {foreach(var value in values.ToArray())if(spineReleases.TryGetValue(value,out var release))release();named.Remove(id);}
+            TickCfxLinks();
         }
         private void Cutin(JObject node)
         {
@@ -378,7 +484,7 @@ namespace AstralOath.Client.CharacterLab
                 var due=pending.Where(item=>item.at<=time).OrderBy(item=>item.at).ToArray();
                 if(due.Length>0)
                 {
-                    var item=due[0];pending.Remove(item);item.action();continue;
+                    var item=due[0];pending.Remove(item);item.action();TickCfxLinks();continue;
                 }
                 if(time>=finish)break;
                 double next=pending.Count==0?finish:Math.Min(finish,pending.Min(item=>item.at));
@@ -386,8 +492,14 @@ namespace AstralOath.Client.CharacterLab
                 if(step>0)
                 {
                     foreach(var item in active.ToArray())
-                        if(item.Key.Root&&item.Key.Root.activeSelf)item.Key.Tick(step*item.Value);
-                    foreach(var item in particles)item.Tick(step);
+                        if(item.Key.Root&&item.Key.Root.activeSelf)
+                        {
+                            item.Key.Tick(step*item.Value);
+                            if(primitiveTints.TryGetValue(item.Key,out var updateTint))updateTint();
+                        }
+                    TickCfxLinks();
+                    foreach(var item in particles.ToArray())item.Tick(step);
+                    TickCfxLinks();
                 }
                 // A split frame must replace its previous camera offset, not accumulate each substep.
                 screen.BeginFrame();screen.Tick(step);
@@ -419,9 +531,9 @@ namespace AstralOath.Client.CharacterLab
                 ? new Vector3(x, y, 1f) : Vector3.one * Number(value, 1f);
         public void Dispose()
         {
-            if(disposed)return;disposed=true;screen.Dispose();pending.Clear();
+            if(disposed)return;disposed=true;screen.Dispose();pending.Clear();DisposeOwnedCfx();sourceLayers.Dispose();
             foreach(var item in active.Keys)if(item.Root)item.Root.SetActive(false);
-            active.Clear();named.Clear();cutins.Clear();
+            active.Clear();primitiveTints.Clear();named.Clear();particleStops.Clear();cutins.Clear();
             foreach(var item in particles)item.Dispose();particles.Clear();
             if(caster.Root){caster.Root.transform.localPosition=casterPosition;caster.Root.transform.localScale=casterScale;}
             if(context.PreviewCamera){context.PreviewCamera.orthographicSize=cameraSize;context.PreviewCamera.transform.position=cameraPosition;}

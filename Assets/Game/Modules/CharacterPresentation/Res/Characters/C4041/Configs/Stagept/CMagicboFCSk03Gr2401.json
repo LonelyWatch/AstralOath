@@ -1,0 +1,549 @@
+{
+  "id": "c_magicbook_fire_c_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "blend_target": 55,
+        "color": "0,0,0,255",
+        "duration": -1,
+        "alpha_channel": 0.0,
+        "id": "cb",
+        "guid": 2,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "ani": "skill3",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "guid": 4,
+        "etty": "IDLE"
+      },
+      {
+        "scale": "3.3",
+        "guid": 5,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 11,
+        "x": -20.0,
+        "y": -15.0,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "location": 11,
+        "curve": "0,0.6770833,0,0.9270833",
+        "time": 666,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.65",
+        "curve": "0,0.6770833,0,0.9270833",
+        "time": 666,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "magicbook_fire_c_skill03_fighting.cfx",
+        "z": -1,
+        "scale": 1.0,
+        "location": 11,
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "args": "sk_c4041_3_1",
+        "curtain_color": "0,0,0,255",
+        "guid": 10,
+        "etty": "CUTIN"
+      },
+      {
+        "source": "magicbook_fire_c_skill03_mainlight.cfx",
+        "z": 1,
+        "scale": 1.0,
+        "location": 11,
+        "guid": 11,
+        "etty": "EFFECT"
+      },
+      {
+        "args": "sk_c4041_3_2",
+        "curtain_color": "0,0,0,255",
+        "guid": 12,
+        "etty": "CUTIN"
+      },
+      {
+        "curve": "0.5095785,-0.003472252,0.5172414,1.003472",
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.5095785,-0.003472252,0.5172414,1.003472",
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "targetId": "cb",
+        "guid": 15,
+        "etty": "STOP"
+      },
+      {
+        "guid": 16,
+        "etty": "BGSHOW"
+      },
+      {
+        "show": true,
+        "guid": 17,
+        "etty": "BGSHOW"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 18,
+        "etty": "HIT"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 100,
+        "localZ": -1,
+        "globalZ": 999,
+        "fadeOut": 500,
+        "guid": 19,
+        "etty": "DARK"
+      },
+      {
+        "source": "magicbook_fire_c_skill03_end_particle.cfx",
+        "scale": 1.0,
+        "guid": 20,
+        "etty": "EFFECT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 6,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 13,
+        "delay": 100,
+        "when": 1,
+        "Desc": "100",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 19,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 18,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 20,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "cut/fhd/sk_c4041_3_1.webp",
+      "address": "characterlab/source/cut/fhd/sk_c4041_3_1.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "cut/fhd/sk_c4041_3_2.webp",
+      "address": "characterlab/source/cut/fhd/sk_c4041_3_2.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/book3_bidle_eff.atlas",
+      "address": "characterlab/source/effect/book3_bidle_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/book3_bidle_eff.scsp",
+      "address": "characterlab/source/effect/book3_bidle_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/book3_bidle_eff.sct",
+      "address": "characterlab/source/effect/book3_bidle_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/magicbook_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_fire_c_backlight.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_backlight.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_backlight.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_backlight.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_backlight.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_backlight.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_female.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_female.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_female.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_female.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_female.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_female.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_fighting_front.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_fighting_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_fighting_one.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_fighting_one.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_fighting_two.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_fighting_two.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_mainlight.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_mainlight.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_mainlight.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_mainlight_back.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_mainlight_back.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_mainlight_back.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_male1.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_male1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_male1.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_male1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_male1.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_male1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_male2.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_male2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_male2.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_male2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_male2.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_male2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_rune.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_rune.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_rune.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_rune2.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_rune2.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_rune2.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill01.cfx",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill02.cfx",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_bottom_particle.particle",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_bottom_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_drop_particle.particle",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_drop_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_end.particle",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_end.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_end_particle.cfx",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_end_particle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_fighting.cfx",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_fighting.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_mainlight.cfx",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_mainlight.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_paper.particle",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_paper.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill03_particle2.particle",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill03_particle2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill1.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill1.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill1.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill2.atlas",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill2.scsp",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_fire_c_skill2.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_skill2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/magicbook_fire_c.timeline",
+      "address": "characterlab/source/model/magicbook_fire_c.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/cross_01.sct",
+      "address": "characterlab/source/particle/cross_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/souldrop.sct",
+      "address": "characterlab/source/particle/souldrop.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/zodiac_star1.sct",
+      "address": "characterlab/source/particle/zodiac_star1.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

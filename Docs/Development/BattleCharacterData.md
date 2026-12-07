@@ -2,18 +2,28 @@
 
 ## 维护入口
 
-当前战斗目录包含 80 名普通形态英雄，按已接入批次排列。初始配置采用 **Lv60、六星、六觉醒、技能 +0**，不叠加装备、神器、刻印、专属装备、转职和剧情强化。角色的初始星级与这一面板档位分别保存。此档位用作验收锚点。任意合法等级、星级和觉醒档由共享公式计算，详细口径与证据见[等级面板与战斗单位](BattleGrowth.md)。
+战斗目录按已接入英雄 ID 维护。普通成长锚点采用 **Lv60、六星、六觉醒、技能 +0**，不预叠加装备、神器、刻印、专属装备、转职树和剧情强化。独立转职形态运行时另读取满树 profile；角色初始星级与锚点档位分别保存。任意合法等级、星级和觉醒档由共享公式计算，口径见[等级面板与战斗单位](BattleGrowth.md)。
 
 - `Config/Tables/battle_heroes.csv` 管理英雄的身份、属性、职业、星座、成长模板引用、验收面板和个人资源。名称键复用 CharacterLab 源表。
 - `Config/Tables/battle_growth_presets.csv` 维护可复用的成长系数，`battle_awakening_steps.csv` 按英雄记录各阶觉醒增量。
-- `Config/Tables/battle_skills.csv` 管理 240 个技能槽的目标类型、冷却、魂力、魂燃、个人资源获取／消耗与参考系数。技能 ID 为 `角色ID.s槽位`。`presentationId` 与本地导入的 STG 对应，`iconAsset` 为 Unity 源资源路径。
+- `Config/Tables/BattleSpecialties.csv` 按独立转职形态的英雄 ID 保存满技能树面板增量；计算和锚点去重见[满树属性](BattleGrowth.md#独立转职形态的满树属性)。
+- `Config/Tables/battle_skills.csv` 管理技能槽的目标类型、冷却、魂力、魂燃、个人资源获取／消耗与参考系数。技能 ID 为 `角色ID.s槽位`。`presentationId` 与本地导入的 STG 对应，`iconAsset` 为 Unity 源资源路径。
 - `Config/Tables/battle_skill_effects.csv` 定义有序技能行为与阶段，供共享规则内核执行。见[战斗第三步](BattleExecution.md)。
-- `Config/Tables/battle_skill_enhancements.csv` 管理 1,196 段已接入的技能强化的战斗属性增量。正的 `cooldown_turns` 表示减少的回合数；强化材料与费用属于成长系统。
+- `Config/Tables/battle_skill_enhancements.csv` 管理已接入技能强化的战斗属性增量。正的 `cooldown_turns` 表示减少的回合数；强化材料与费用属于成长系统。
 - `Config/Tables/battle_messages.csv` 保存同版本官方简中技能、燃魂和状态说明。导入工具校验本机原始来源，生成快照供界面读取。战斗逻辑应消费经核实的类型和参数，技能说明供人阅读。
 
 `Bp` 后缀使用万分比，10000 表示 100%。例如攻击倍率 0.9 写 9000，暴伤 150% 写 15000。技能 `powerBp` 是独立的技能系数；伤害公式中的全局常数、结算顺序、命中、抗性、取整与伤害修正另行验证。CSV 中可空倍率明确写 `null`。锁定版本的 Luban 会把空 CSV 数值单元格读作 0，伤害技能必须在源 CSV 显式填写攻击倍率和 Power，空白不能代替已填写系数。纯生命或防御缩放允许显式填写攻击倍率 0；不适用的可空倍率仍写 null。安洁莉卡 S2/S3 的攻击倍率与 Power 不适用。
 
-在仓库根运行 `& ./.tools/powershell/pwsh.exe -NoProfile -File Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`。客户端快照写入 `Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json`，包含 80 英雄、56 成长模板、480 觉醒节点、240 技能槽、852 条技能效果、1196 条技能强化和 874 条文案。同次生成 `.artifacts/config/json`、`bin` 与 `csharp`；C# 访问器已在 .NET 中逐字段读回二进制。客户端快照和 .NET 产物都由同一批 CSV 生成。试玩场景和开发服务使用同一份生成快照。正式发布时绑定所使用的内容版本。请勿手改生成文件。
+在仓库根运行 `& ./.tools/powershell/pwsh.exe -NoProfile -File Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`。客户端快照写入 `Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json`，包含英雄、成长模板、觉醒节点、满转职树 `specialties`、技能、效果、强化与文案。同次生成 `.artifacts/config/json`、`bin` 与 `csharp`；C# 访问器已在 .NET 中逐字段读回二进制。客户端快照和 .NET 产物都由同一批 CSV 生成。试玩场景和开发服务使用同一份生成快照。正式发布时绑定所使用的内容版本。请勿手改生成文件。
+
+## 目标条件与专属状态
+
+- 烈火汀果 S3 使用 `target=one_other_ally`：排除施法者，只接受其他存活已部署友军。没有合法目标时技能不可用，AI、本地/在线预览和服务端指令校验使用同一口径。
+- 吉祥物海兹的 `team_all_fire` 检查施法者一侧全部已部署角色，阵亡的非火角色也会使条件不成立；这不会把阵亡角色加入治疗目标。
+- `Frostbite` 保留对普通伤害减免和分摊的既有绕过；仆人克萝爱 的 `additional_damage_reduction` 是独立额外伤害减免，仍在 PvP 对英雄来源额外伤害生效。50% 减免将减免前的 200 点额外伤害降为 100，不受霜冻绕过。
+- `Lovely` 经 `IsExclusiveTimedStatus` 识别为有持续回合的专属状态。普通强化的驱散、增减回合与强化数量判定均排除它，专属条件读取施法者自身状态，持续时间仍按自身回合规则推进。
+
+这些条件与状态由共享内核执行，配表描述、客户端预览与服务端规则需同步维护。新增效果仍通过既有验证器与 Luban 生成，不以演出节点或动画回调决定结果。
 
 ## 十人目录扩充（2026-11-13）
 

@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_speed_down",
+      "z": "1",
+      "scale": "1.4",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_dizzy.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_dizzy.atlas",
+  "pages": [
+    {
+      "name": "stse_dizzy.sct",
+      "address": "characterlab/source/effect/stse_dizzy.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -30,6 +30,12 @@ namespace AstralOath.Client.Skeletons
             renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off; renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
         }
+        internal bool OwnsMaterial(Material material)
+        {
+            if (!material) return false;
+            foreach (var owned in cache.Values) if (ReferenceEquals(owned, material)) return true;
+            return false;
+        }
         internal void Clear()
         {
             vertices.Clear(); uvs.Clear(); colors.Clear(); darkColors.Clear(); materials.Clear();

@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sez_gaien_m_b_idle_readyeff_b",
+      "ani": "skill1",
+      "z": "-1",
+      "format": "spine"
+    }
+  ]
+}

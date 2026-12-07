@@ -1,0 +1,363 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C4013
+  m_EditorClassIdentifier:
+  heroId: c4013
+  label: "义贼鲁兹德"
+  skin: default
+  model:
+    source: characterlab/source/model/doublesword_wind_c.scsp
+    document: {fileID: 4900000, guid: 23dd9926d9fffb347bdedd7530c323fa, type: 3}
+    atlas: {fileID: 4900000, guid: 9f3a46204ee00ee48a82b74b8a07f9c9, type: 3}
+    pageNames:
+    - doublesword_wind_c.sct
+    pages:
+    - {fileID: 2800000, guid: d334bbb1eb406b44a84a0910f1feae15, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 33b57306f6c8fd940ae352620513cdd5, type: 3}
+  - {fileID: 4900000, guid: de93c2421ee82d748bb09e7a03e99bc5, type: 3}
+  - {fileID: 4900000, guid: d4d084e595d29364cadde5350135af2b, type: 3}
+  skillAssets:
+  - source: camera/doublesword_wind_c_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 30d2f0c75b7886349b02cb5f96b64048, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/doublesword_wind_c_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: 704edf27143dc1c4f8b80488ab129970, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/doublesword_wind_c_sk3eff_cm.scsp
+    document: {fileID: 4900000, guid: 0fe8c1033de881a43beae2d2a06a79c2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c4013_3.webp
+    document: {fileID: 4900000, guid: f76687a65c3d6c44c849256b22286a8d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: f0f86241ec5281c4c8c00665f06c7a90, type: 3}
+    - {fileID: 2800000, guid: b4a4f1b5e8506b14f9713a44b8aee0ee, type: 3}
+    - {fileID: 2800000, guid: caad6fdc2d1686a419c2c3a4be270b25, type: 3}
+    - {fileID: 2800000, guid: 55ed998506d49794a80f76a49907d568, type: 3}
+    - {fileID: 2800000, guid: 20afade82ed1aee48a7425924163a422, type: 3}
+    - {fileID: 2800000, guid: c0d662a85c0db3e46b9bb7901708da1d, type: 3}
+    - {fileID: 2800000, guid: 30cc1b20cb592b34f9244bc7ef4dad7d, type: 3}
+    - {fileID: 2800000, guid: 94dd553bac717e7439e82b767611f4d0, type: 3}
+    - {fileID: 2800000, guid: c44ee2e7df95a144aa79f75cf64e35cd, type: 3}
+    - {fileID: 2800000, guid: 2f43efd9945880a46934e721a8c809ca, type: 3}
+    - {fileID: 2800000, guid: 4033691288bcc054e879e9d865cfed0d, type: 3}
+    - {fileID: 2800000, guid: ad7812bb3326d844f9cca09a4e5b93ee, type: 3}
+    - {fileID: 2800000, guid: 33ee9c53884f77b4489868b924cc4af4, type: 3}
+    - {fileID: 2800000, guid: 346733481170b4d4a8d2182be7bf4ae9, type: 3}
+    - {fileID: 2800000, guid: 1ff05c1c8f9e01c4e82a29a1d7cdbdc8, type: 3}
+    - {fileID: 2800000, guid: 686957ac1bd535a4d85b7f4cb9d34fe5, type: 3}
+    - {fileID: 2800000, guid: de45e6b1b0697b54eb194c53702aaf3d, type: 3}
+    - {fileID: 2800000, guid: 2362ddfe453ae024aa1f4ac25174221e, type: 3}
+    - {fileID: 2800000, guid: 0c1735945f6fc774d98e63520fc6cfef, type: 3}
+    - {fileID: 2800000, guid: a53f137fb59ac1745a78cefdf52ff3e9, type: 3}
+    - {fileID: 2800000, guid: f5a224d571785ed46a06a7650007c4f1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 61d14f16ca9b29a489e5ac58325e89a3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_b_idle_ready_eff.scsp
+    document: {fileID: 4900000, guid: e6898fd4d0a43e1469777e1b218d9cff, type: 3}
+    atlas: {fileID: 4900000, guid: 0de0fe2e7a179b14fa6d809ea6893381, type: 3}
+    pageNames:
+    - doublesword_wind_c_b_idle_ready_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 9a901b95df4fd224c9c3525d1123a03f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: 225dc61649a6c754094e631177c91c07, type: 3}
+    atlas: {fileID: 4900000, guid: bd59bc5a8242caa4a98badc5c81bb359, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 94eb6b8cd2e174f46b33fd31427b3d76, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk1eff_f.scsp
+    document: {fileID: 4900000, guid: cdcb45eac6bc0444dac47b5f0422b77b, type: 3}
+    atlas: {fileID: 4900000, guid: fd7c502ff170bb14ea9a69f8056646b8, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 391e4601331d91847ac89f4497e22690, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk2eff.scsp
+    document: {fileID: 4900000, guid: aa4ce28ae824ab442a6de50ddde21ee6, type: 3}
+    atlas: {fileID: 4900000, guid: 0e4116d4def28d048a8e7002bf798e1f, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk2eff.sct
+    pages:
+    - {fileID: 2800000, guid: a39ac2ddb7b53ff46b1d9cfc312da364, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: bc12ab12e1806354ab67cd1aa6bb34dd, type: 3}
+    atlas: {fileID: 4900000, guid: 4a1f80ed46b9d0e48b2b78c9107c2c37, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk3_1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: c2a1688a15291b942b2bd43f7f1d9b53, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 86e64c27c067aab41a9351ec28425ffa, type: 3}
+    atlas: {fileID: 4900000, guid: 76ae315a9a2464744b3d4c7c9a22f7f3, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk3_1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: a59a5b28064174948a0b0cfb32a612bd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 6d56013e56fd54841a08dd68f6e61d81, type: 3}
+    atlas: {fileID: 4900000, guid: 460e4011cb6d25e459aa02bfb276af71, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: b34b4717af9475640b15ace768bab16b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk3_2eff_b2.scsp
+    document: {fileID: 4900000, guid: d3c9d6e335d71f74a9abeb2eb248a594, type: 3}
+    atlas: {fileID: 4900000, guid: 703abd1c3b6d30148922a38006fef722, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk3_2eff_b2.sct
+    pages:
+    - {fileID: 2800000, guid: 022130d3a5cad164aa768f3f04f546f9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: 055dba918ad7db54e89672e4293eb7cb, type: 3}
+    atlas: {fileID: 4900000, guid: fa86205be7e45134190b8bf9a970c5d6, type: 3}
+    pageNames:
+    - doublesword_wind_c_sk3_2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 9630f0106915baf4c854fc1bae1a5711, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/doublesword_wind_c_skill_01.cfx
+    document: {fileID: 4900000, guid: 3c455aaf5831c41459aa8306746b9a47, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_02.cfx
+    document: {fileID: 4900000, guid: 232f4a14f111cb94c8bd94f97c45b0a4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_03_01.cfx
+    document: {fileID: 4900000, guid: 5472fad659a65034a911ace59342e5c7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 0ec5e1b2ff0da6a48ad847414b6b6016, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_03_02pati1.particle
+    document: {fileID: 4900000, guid: 92b698df43a915a488d0deae88078947, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_03_02pati2.particle
+    document: {fileID: 4900000, guid: ce6b7dd9c5a27ad469d717bd67751606, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_03_02pati3.particle
+    document: {fileID: 4900000, guid: eef5fff72b5e4cd4ca9d7ad280b6403f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/doublesword_wind_c_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 01e792b9755de514f983cf9db9aab104, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/doublesword_wind_c.timeline
+    document: {fileID: 4900000, guid: 9b0ff8c8c4f4db54ead9f75e0dc116e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 32afec518f8668b4a8eac870d0b73b7b, type: 3}
+  - {fileID: 21300000, guid: dde5cb7a79929bb419078ccb32411224, type: 3}
+  - {fileID: 21300000, guid: dd9d7590c9f54c140b69f875d6ac04b5, type: 3}
+  - {fileID: 21300000, guid: f815b7ceedcd68d4c97ebda434011295, type: 3}
+  - {fileID: 21300000, guid: 7477de3cd51267f448e38b5d2096aae7, type: 3}

@@ -38,6 +38,7 @@ namespace AstralOath.Shared.Battle
                         case "passive_critical_resistance_fixed": unit.PassiveCriticalResistance += stat.value; break;
                         case "passive_effect_resistance_fixed": unit.FixedEffectResistance += stat.value; break;
                         case "passive_dual_chance": unit.NativeDualChance += bonus; break;
+                        case "passive_dual_chance_fixed": unit.NativeDualChance += stat.value; break;
                         case "passive_defense": unit.LowHealthDefense += bonus; break;
                         case "passive_critical_chance_fixed": unit.PassiveCriticalChance += stat.value; break;
                         case "passive_critical_chance": unit.PassiveCriticalChance += bonus; break;

@@ -11,7 +11,8 @@ $JsonDir = [IO.Path]::GetFullPath($JsonDir)
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 . (Join-Path $Repo 'Tools/Config/ValidatBattCatal7888.ps1')
 $inputs = @('battle_battleheroes.json','battle_battlegrowthpresets.json','battle_battleawakeningsteps.json',
-    'battle_battleskills.json','battle_battleskilleffects.json','battle_battleskillenhancements.json','battle_battlemessages.json')
+    'battle_battlespecialties.json','battle_battleskills.json','battle_battleskilleffects.json',
+    'battle_battleskillenhancements.json','battle_battlemessages.json')
 $catalogPath = Resolve-NamePath -Path (Join-Path $JsonDir 'characterlab-catalog-runtime.json')
 $messagesPath = Resolve-NamePath -Path (Join-Path $JsonDir 'characterlab_messages.json')
 $catalog = Get-Content -LiteralPath $catalogPath -Raw -Encoding UTF8 | ConvertFrom-Json

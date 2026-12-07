@@ -1,5 +1,7 @@
 # Core
 
+骨骼播放器通过可选的 `ISkeletonBoneMatrix`、`ISkeletonMaterialOwner` 提供只读矩阵与材质所有权证明。`SkeletonBoneBind` 保留完整仿射变换，`SourceLayerOrder` 仅管理调用者明确拥有的特效排序租约；业务自身持有并释放调用作用域，不把身体、共享或持久化材质转交给排序器。没有过场所有权的模型环境不提供外部 plane。接口与 shader 的母包边界见[源 CFX 决策](../../../Docs/Architecture/Adr/SourceCfxLayer.md)。
+
 场次作用域释放后，业务通过可选的 `IAssetCleanup` 交由资源提供者收尾。提供者跟踪尚未完成的场景回滚和迟到资源释放。仅 EditorSimulate 增加 Unity 未用资源清理。当前实现、场景回收和母包边界见 [ADR 019](../../../Docs/Architecture/Adr/AssetCleanup.md)。
 
 本轮增加不可变 `CurrentPresentation`、只读 `IReplayArchives` / `IReplayArchiveLease` 与 `IAppShutdown`。身份来自当前已验签内容；公共层不读取业务配置、不执行历史业务 DLL。`ServiceRegistry.AddBorrowed` 显式借用启动层拥有的资源服务，避免业务作用域结束时先销毁仍被战斗场景使用的包。正常退出先等待业务清理；强制 Editor Stop 有同步停显与所有权回收路径。失败卸载保留句柄允许重试，不以取消后的待机帧代替卸载成功。真实回归及尚未执行的原生验证见[本轮记录](../../../Docs/Delivery/EntryUiReview.md)。

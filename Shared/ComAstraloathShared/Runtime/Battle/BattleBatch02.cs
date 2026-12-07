@@ -7,6 +7,12 @@ namespace AstralOath.Shared.Battle
 {
     public sealed partial class BattleSkillResolver
     {
+        internal const string AnyDefeatCooldownPrefix = "defeat-cooldown:";
+        internal const string LightAttackGatePrefix = "light-attack:";
+
+        internal static bool IsExclusiveTimedStatus(BattleStatusKind kind) =>
+            kind == BattleStatusKind.KirisFocus || kind == BattleStatusKind.Lovely;
+
         internal static bool IsIntrinsicStatus(BattleStatusKind kind) => kind == BattleStatusKind.AttackGrowth ||
             kind == BattleStatusKind.Phantom || kind == BattleStatusKind.CriticalCharge || kind == BattleStatusKind.DeathGrowth ||
             kind == BattleStatusKind.DefenseGrowth || kind == BattleStatusKind.GuardHitCount ||
@@ -43,25 +49,41 @@ namespace AstralOath.Shared.Battle
                 // Capture eligible living listeners at the actual death, before any immediate revive.
                 foreach (var holder in units.Where(unit => unit.Alive))
                 foreach (var program in Passives(holder))
-                foreach (var effect in program.Effects.Where(effect => effect.phase == "after_unit_defeated"))
                 {
-                    if (effect.operation == "reduce_cooldown_ally_death")
+                    ResolveAnyDefeatPassive(holder, program);
+                    foreach (var effect in program.Effects.Where(effect => effect.phase == "after_unit_defeated"))
                     {
-                        ResolveAllyDefeatCooldown(holder, defeated, effect);
-                        continue;
+                        if (effect.operation == "reduce_cooldown_ally_death")
+                        {
+                            ResolveAllyDefeatCooldown(holder, defeated, effect);
+                            continue;
+                        }
+                        if (effect.operation == "death_team_heal" || effect.operation == "death_readiness")
+                        {
+                            ResolveEnemyDefeatGroup(holder, defeated, effect);
+                            continue;
+                        }
+                        if (effect.operation != "death_growth")
+                            throw new InvalidOperationException($"Unsupported defeat effect {effect.id}.");
+                        int rate = effect.value + owner.ModifiersFor(holder, program).PassiveStatBp;
+                        var growth = new PendingDeathGrowth(holder, rate, rate * effect.turns, Changes.Count);
+                        if (pendingDeathGrowth == null) ApplyDeathGrowth(growth);
+                        else pendingDeathGrowth.Add(growth);
                     }
-                    if (effect.operation == "death_team_heal" || effect.operation == "death_readiness")
-                    {
-                        ResolveEnemyDefeatGroup(holder, defeated, effect);
-                        continue;
-                    }
-                    if (effect.operation != "death_growth")
-                        throw new InvalidOperationException($"Unsupported defeat effect {effect.id}.");
-                    int rate = effect.value + owner.ModifiersFor(holder, program).PassiveStatBp;
-                    var growth = new PendingDeathGrowth(holder, rate, rate * effect.turns, Changes.Count);
-                    if (pendingDeathGrowth == null) ApplyDeathGrowth(growth);
-                    else pendingDeathGrowth.Add(growth);
                 }
+            }
+
+            private void ResolveAnyDefeatPassive(Unit holder, Program passive)
+            {
+                if (!CanActivateOffTurn(holder) || holder.Cooldowns.GetValueOrDefault(passive.Row.id) != 0 ||
+                    !passive.Effects.Any(effect => effect.phase == "after_any_unit_defeated")) return;
+                string key = AnyDefeatCooldownPrefix + passive.Row.id;
+                if (!holder.TriggeredTurnEffects.Add(key)) return;
+                Changes.Add(BattleChange.MarkTurnEffect(holder.Id, key));
+                ChangeCooldown(holder, holder, passive.Row.id, 1);
+                var modifiers = owner.ModifiersFor(holder, passive);
+                foreach (var effect in passive.Effects.Where(effect => effect.phase == "after_any_unit_defeated"))
+                    ApplyEffect(holder, holder, passive.Row, effect, modifiers, false, BattleHitKind.None, null, false);
             }
 
             private void FlushDeathGrowth()

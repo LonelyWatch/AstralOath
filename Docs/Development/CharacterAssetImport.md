@@ -1,5 +1,7 @@
 # 角色资源进入 Unity 的通用规则
 
+源 CFX 的 local z 与 globalZ 分域保留，排序只修改明确自有的运行时特效 renderer 和材质；外部 DARK 的可选映射由同一过场提供只读锚点。源 RGB 默认白色，经每个 renderer 的属性块写入并保留不透明度。未支持的颜色动作保持可见内容并报告诊断，其他校验拒绝规则不变。骨骼矩阵、排序及 shader 的稳定合同见[架构决策](../Architecture/Adr/SourceCfxLayer.md)。
+
 本规范适用于后续所有角色，不以首批三角色通过代表全部 E7 资源兼容。当前入口为 `Tools/CharacterAssets/Import.ps1` 和 `Tools/角色实验室/导入或更新角色资源`；原始目录只读。排查案例见 [梅赛德丝 S3 曲线修复](../Delivery/MercedCuCorrectnEC38.md)。
 
 ## 1. 来源与模块目录
@@ -12,6 +14,16 @@
 - 独占资源位于 `CharacterPresentation/Res/Characters/<id>/{Animations,Atlas,Textures,Sounds,Effects,Configs,Prefab,Materials}`，按实际类型建目录；共享依赖只保留在 `Res/Shared`。不重复拷贝 bank。已有依赖后来由多个角色引用时继续通过原稳定地址共用，保留原路径和 meta。对新共享依赖使用 Shared。
 - 清单记录原始相对路径、源 SHA256、输出 SHA256、稳定地址、依赖、转换器版本及语义审计。重复导入保持文件路径及已有 `.meta`；不删除重建 GUID。
 - 原始游戏可执行文件仅作本机只读格式分析，不执行、不修改、不提交；不读取账号配置。固定依赖和参考源码提交，不自动追踪国际服。
+
+## 角色索引与收集配置
+
+完成批准角色的定向导入与源表更新后，先执行 `Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`，使战斗与实验室目录同源。角色 ID、模型名和 STG 演出名分别保留，模型引用应从当前 CharacterLab 目录解析，不能按英雄 ID 猜测源文件名。
+
+只需同步既有 art 的角色数据时，在 Unity Editor 调用 `ArenaUiBuilder.SyncHomeHeroes` 和 `ArenaUiBuilder.SyncDraftHeroes`。前者更新 `HomeHeroArt.heroes/specialties`，后者更新 `ArenaDraftArt.Heroes` 及筛选数据，均使用 `SaveAssetIfDirty` 保存各自资产，不触发全局按钮、场景或预制生成。保留原资产与 `.meta`，不要从旧镜像整写 art 或 Scene。
+
+生成 `BattleScene/Configs/BattleRoster.json` 和各英雄资源后，用 `BattleRosterCollect.Configure` 更新角色分包收集组；`BattleRosterRule.GetAssetAddress` 在每次查询时读取当前索引。YooAsset 可复用规则实例，因此不得缓存上一次 `Addresses()` 结果；索引被删除或损坏、资产地址被移除时仍须失败。CharacterLab 的收集地址继续来自角色导入清单，两套目录与资源必须保持对应。
+
+依赖闭包与目录校验只证明输入和引用；新增角色的 CFX、尾效、正常速度声画和原作对照仍按下方验收顺序逐项执行，保留未支持语义的显式诊断。
 
 ## 2. 转换保留原始语义
 

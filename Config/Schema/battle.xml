@@ -54,6 +54,14 @@
     <var name="effectResistanceBp" type="int#range=[0,100000]"/>
   </bean>
 
+  <bean name="SpecialtyRow">
+    <var name="heroId" type="string#ref=battle.BattleHeroes"/>
+    <var name="attackPercentBp" type="int#range=[0,10000]"/>
+    <var name="healthPercentBp" type="int#range=[0,10000]"/>
+    <var name="defensePercentBp" type="int#range=[0,10000]"/>
+    <var name="speedFlat" type="int#range=[0,1000]"/>
+  </bean>
+
   <bean name="SkillRow">
     <var name="id" type="string"/>
     <var name="heroId" type="string#ref=battle.BattleHeroes"/>
@@ -138,6 +146,7 @@
   <table name="BattleHeroes" value="HeroRow" input="battle_heroes.csv"/>
   <table name="BattleGrowthPresets" value="GrowthPresetRow" input="battle_growth_presets.csv"/>
   <table name="BattleAwakeningSteps" value="AwakeningStepRow" input="battle_awakening_steps.csv"/>
+  <table name="BattleSpecialties" value="SpecialtyRow" input="BattleSpecialties.csv"/>
   <table name="BattleSkills" value="SkillRow" input="battle_skills.csv"/>
   <table name="BattleSkillEffects" value="SkillEffectRow" input="battle_skill_effects.csv"/>
   <table name="BattleSkillEnhancements" value="EnhancementRow" input="battle_skill_enhancements.csv"/>

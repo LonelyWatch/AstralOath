@@ -233,7 +233,8 @@ namespace AstralOath.Client.Home
             var steps=state.awakeningSteps.Select(s=>new HeroAwakeningStep(s.rank,s.attackFlat,s.healthFlat,s.attackPercentBp,
                 s.healthPercentBp,s.defensePercentBp,s.speedFlat,s.critChanceBp,s.critDamageBp,s.effectivenessBp,s.effectResistanceBp)).ToArray();
             var basis=HeroStatCalculator.Calculate(new HeroGrowthPreset(preset.id,preset.nativeStars,preset.attackCoefficientMilli,
-                preset.healthCoefficientMilli,preset.defenseCoefficientMilli,preset.speedMilli),level,stars,awakenings,steps);
+                preset.healthCoefficientMilli,preset.defenseCoefficientMilli,preset.speedMilli),level,stars,awakenings,steps,
+                heroArt.GetSpecialty(art.id));
             var wearer=state.instanceId;
             var (attack,health)=artifacts?.EquippedStats(wearer) ?? (0,0);
             var (artifactStars,artifactLevel)=artifacts?.EquippedProgress(wearer) ?? (0,0);

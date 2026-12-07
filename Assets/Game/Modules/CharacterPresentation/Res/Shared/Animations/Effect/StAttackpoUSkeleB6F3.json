@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_attackpower_up.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_attackpower_up.atlas",
+  "pages": [
+    {
+      "name": "stse_attackpower_up.sct",
+      "address": "characterlab/source/effect/stse_attackpower_up.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

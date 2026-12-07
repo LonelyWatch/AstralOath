@@ -22,6 +22,7 @@ namespace AstralOath.Client.Home
         private readonly Func<CancellationToken, Task<HeroInventorySnapshot>> fetch;
         private readonly Func<Task> goHome;
         private readonly Dictionary<string, HomeHeroArt.Hero> artwork;
+        private readonly HomeHeroArt heroArt;
         private readonly Sprite star, awakenedStar;
         private readonly float rosterBottomOutset;
         private readonly HomeHeroArt.GrowthCircle growthCircle;
@@ -63,6 +64,7 @@ namespace AstralOath.Client.Home
             this.goHome = goHome;
             this.growthApi = growthApi;
             this.portraitSources = portraitSources;
+            heroArt = art;
             artwork = art.heroes.ToDictionary(item => item.id, StringComparer.Ordinal);
             star = art.star;
             awakenedStar = art.awakenedStar;
@@ -489,7 +491,7 @@ namespace AstralOath.Client.Home
         private BattleStats BaseStats(HeroInventoryItem hero)
         {
             return hero != null && artwork.TryGetValue(hero.templateId,out var art)
-                ? OwnedHeroStats.BaseStats(hero,art.growth,art.awakeningSteps) : null;
+                ? OwnedHeroStats.BaseStats(hero,art.growth,art.awakeningSteps,heroArt.GetSpecialty(hero.templateId)) : null;
         }
 
         private int OwnedHeroPower(HeroInventoryItem hero)

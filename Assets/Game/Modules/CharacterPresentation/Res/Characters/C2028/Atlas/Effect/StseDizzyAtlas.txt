@@ -1,0 +1,27 @@
+
+stse_dizzy.sct
+size: 352,127
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 127, 2
+  size: 113, 113
+  orig: 113, 113
+  offset: 0, 0
+  index: -1
+honran_01
+  rotate: false
+  xy: 242, 2
+  size: 108, 108
+  orig: 108, 108
+  offset: 0, 0
+  index: -1
+honran_02
+  rotate: false
+  xy: 2, 2
+  size: 123, 123
+  orig: 123, 123
+  offset: 0, 0
+  index: -1

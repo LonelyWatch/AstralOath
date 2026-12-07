@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/angry_mark.scsp/json",
+  "atlasAddress": "characterlab/source/effect/angry_mark.atlas",
+  "pages": [
+    {
+      "name": "angry_mark.sct",
+      "address": "characterlab/source/effect/angry_mark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

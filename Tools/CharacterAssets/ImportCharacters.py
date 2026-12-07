@@ -16,6 +16,7 @@ if _name_paths is None or __names_pathlib.Path(_name_paths.__file__).resolve() !
     __names_spec.loader.exec_module(_name_paths)
 _name_paths.install_modules()
 import argparse
+import math
 from collections import Counter,defaultdict
 import hashlib,io,json,plistlib,re,shutil
 from pathlib import Path,PurePosixPath
@@ -174,6 +175,7 @@ SKILL_VARIANTS={("c3041",3):"c_magicbook_fire_skill_02",
                 ("c1009",3):"c_charlotte_skill_03_05",
                 **{("c1014",index):f"c_cedars_skill_{index:02}_new" for index in range(1,4)}}
 SKILL_VARIANTS.update({('c3065', 2): None, ('c3074', 2): None, ('c3075', 2): None, ('c3065', 3): 'c_bow_dark_skill_02'})
+SKILL_VARIANTS.update({('c4003', 2): None, ('c4035', 2): None, ('c2014', 2): None, ('c2049', 2): None})
 # Retain the three primary slots first; each additional graph names its own action.
 EXTRA_SKILL_GRAPHS = {
     "c3051": {"c_staff_fire_skill_02": "character.staff_fire.passive_source"},
@@ -190,6 +192,7 @@ EXTRA_SKILL_GRAPHS = {
     "c1035": {"c_fuzzies_skill_03_2": "character.fuzzies.counter"},
 }
 EXTRA_SKILL_GRAPHS.update({'c3065': {'c_bow_dark_skill_03': 'character.archer_dark.passive_source'}, 'c3075': {'m_banshee_dark_skill_02': 'character.banshee_dark.passive_source'}})
+EXTRA_SKILL_GRAPHS.update({'c2014': {'c_cedars_m_skill_02': 'character.cedars_m.passive_source'}, 'c2049': {'c_chloe_m_skill_02': 'character.chloe_m.passive_source'}})
 # Real MODEL_BODY state and the skills the original skill set selects in that state.
 STATUS_FORMS = {"c1067": {"Idol": ("tamarinne_t", ("c_tamarinne_skill_01_1","c_tamarinne_skill_02_2"))}}
 # Base S1 has an explicit skill1 listener and matching model timeline event.
@@ -211,6 +214,32 @@ ANIMATION_CUTINS={
     "stagept/c_clarisa_skill_03.stg": ("model/clarisa.scsp", "skill3", "cutin", "sk_c1028_3"),
 }
 
+
+SOURCE_VISUALS_BY_CHARACTER = {
+    'c4041': ('effect/stse_dizzy.cfx', 'effect/stse_attackpower_up.cfx', 'effect/heal_hp_01.cfx'),
+    'c2021': ('effect/stse_defense_down.cfx', 'effect/stse_invincible.cfx', 'effect/stse_attackpower_up.cfx'),
+
+    'c4003': ('effect/taunt_angry.cfx',),
+    'c2014': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_evade.cfx', 'effect/stse_silence.cfx'),
+    'c2049': ('effect/stse_revive.cfx', 'effect/stse_stun.cfx'),
+    'c4013': ('effect/stse_attackpower_down.cfx', 'effect/stse_attackpower_up.cfx', 'effect/stse_speed_down.cfx'),
+    'c2038': ('effect/stse_attackpower_up.cfx', 'effect/stse_stun.cfx'),
+    'c2028': ('effect/stse_dizzy.cfx', 'effect/stse_immune_weak.cfx'),
+}
+REVIEWED_CHARACTER_MODELS = {
+    'c4041': ('magicbook_fire_c', '吉祥物海兹'),
+    'c2021': ('dinggo_m', '烈火汀果'),
+
+    'c4003': ('onehanded_wind_c', '鹰猎人可露莉'),
+    'c4035': ('spear_dark_c', '指挥官萝里娜'),
+    'c2014': ('cedars_m', '杀手席德'),
+    'c2049': ('chloe_m', '仆人克萝爱'),
+    'c4025': ('axe_dark_c', '混沌教巨斧大将军'),
+    'c4013': ('doublesword_wind_c', '义贼鲁兹德'),
+    'c2038': ('sez_gaien_m', '实验体赛兹'),
+    'c2028': ('clarisa_m', '猫咪克莱莉莎'),
+}
+CHARACTERS.update(REVIEWED_CHARACTER_MODELS)
 
 def primary_graphs(cid):
     stem=SKILL_STEMS.get(cid, f"c_{CHARACTERS[cid][0]}_skill")
@@ -263,6 +292,20 @@ JAPANESE_BANK_BY_CHARACTER = {
     "c1046": "sound/ja/voc3.audio_ja.bank", "c1055": "sound/ja/voc5.audio_ja.bank",
 }
 
+
+JAPANESE_BANK_BY_CHARACTER.update({
+    'c4041': 'sound/ja/voc2.audio_ja.bank',
+    'c2021': 'sound/ja/voc3.audio_ja.bank',
+
+    'c4003': 'sound/ja/voc2.audio_ja.bank',
+    'c4035': 'sound/ja/voc2.audio_ja.bank',
+    'c2014': 'sound/ja/voc3.audio_ja.bank',
+    'c2049': 'sound/ja/voc4.audio_ja.bank',
+    'c4025': 'sound/ja/voc2.audio_ja.bank',
+    'c4013': 'sound/ja/voc2.audio_ja.bank',
+    'c2038': 'sound/ja/voc3.audio_ja.bank',
+    'c2028': 'sound/ja/voc3.audio_ja.bank',
+})
 
 def japanese_bank(character_id):
     return JAPANESE_BANK_BY_CHARACTER.get(character_id, DEFAULT_JAPANESE_BANK)
@@ -436,6 +479,7 @@ class Closure:
     def __init__(self,root):
         self.root=Path(root);self.dependencies={};self.structures={};self.owners=defaultdict(set);self.diagnostics=[]
         self.graph_additions={}
+        self.atlasless_parents = defaultdict(set)
 
     def resolve(self,name,folder,suffix,graph_source=None):
         relative=name if "/" in name else folder+"/"+name
@@ -464,6 +508,53 @@ class Closure:
             "connections":[{"from":listener,"to":listener+1}],
         }
         return self.resolve(clip,"cut/fhd",".webp")
+
+    def register_attachment_parents(self, source, document):
+        parts = document.get("primitive", [])
+        spine = [p for p in parts if p.get("format") == "spine" and p.get("source")]
+        rig_paths = {p["source"]: self.resolve(p["source"], "effect", ".scsp") for p in spine}
+        empty = set()
+        for name, path in rig_paths.items():
+            atlas = _name_paths.read_path(safe_source(self.root, str(PurePosixPath(path).with_suffix(".atlas"))))
+            if atlas.is_file() and atlas.stat().st_size == 0:
+                empty.add(name)
+        if not empty:
+            return
+
+        parents = {}
+        used = set()
+        for part in parts:
+            if not part.get("attach"):
+                continue
+            parent, separator, bone = part["attach"].rpartition("/")
+            if not separator or parent not in rig_paths or sum(p["source"] == parent for p in spine) != 1:
+                raise ValueError(f"Missing or ambiguous CFX attachment parent: {source}/{part['attach']}")
+            if parent not in parents:
+                path = _name_paths.read_path(safe_source(self.root, rig_paths[parent]))
+                model, audit = decode_scsp(path.read_bytes())
+                bones = {b["name"] for b in model["bones"]}
+                if not bones or len(bones) != len(model["bones"]):
+                    raise ValueError(f"Invalid CFX parent bones: {source}/{parent}")
+                if parent in empty:
+                    if audit["consumedBytes"] != audit["binaryBytes"] or audit["renderAttachments"]:
+                        raise ValueError(f"Incomplete or renderable atlasless CFX parent: {source}/{parent}")
+                    skins = model["skins"]
+                    layers = skins.values() if isinstance(skins, dict) else (s.get("attachments", {}) for s in skins)
+                    if any(layers):
+                        raise ValueError(f"Nonempty skin on atlasless CFX parent: {source}/{parent}")
+                    spec = next(p for p in spine if p["source"] == parent)
+                    clock = {a["name"]: a["duration"] for a in audit["animations"]}
+                    clips = spec.get("ani", "").split(",")
+                    if any(c not in clock or not math.isfinite(clock[c]) or clock[c] <= 0 for c in clips):
+                        raise ValueError(f"Invalid atlasless CFX animation clock: {source}/{parent}")
+                parents[parent] = bones
+            if bone not in parents[parent]:
+                raise ValueError(f"Unknown CFX attachment bone: {source}/{part['attach']}")
+            used.add(parent)
+        if not empty.issubset(used):
+            raise ValueError(f"Atlasless CFX spine without an attachment: {source}/{sorted(empty - used)}")
+        for parent in empty:
+            self.atlasless_parents[rig_paths[parent]].add(source)
 
     def direct(self,source):
         path=safe_source(self.root,source)
@@ -497,6 +588,7 @@ class Closure:
                 cutin=self.animation_cutin(source,document["entities"])
                 if cutin:deps.add(cutin)
             elif suffix==".cfx":
+                self.register_attachment_parents(source, document)
                 for item in walk(document):
                     if not item.get("source"):continue
                     fmt=item.get("format")
@@ -534,6 +626,11 @@ class Closure:
 
     def include(self,source,character,trail=()):
         if source in trail:raise ValueError("Cyclic dependency: "+" -> ".join(trail+(source,)))
+        parents = self.atlasless_parents.get(source)
+        if parents:
+            if not trail or trail[-1] not in parents:
+                raise ValueError(f"Atlasless skeleton requires its verified CFX parent context: {source}")
+            self.dependencies.setdefault(source, [])
         if character in self.owners[source]:return
         if source not in self.dependencies:self.dependencies[source]=self.direct(source)
         self.owners[source].add(character)
@@ -553,6 +650,7 @@ class Closure:
             timeline=f"model/{hero}.timeline"
             if _name_paths.read_path(safe_source(self.root,timeline)).is_file():roots.append(timeline)
             else:self.diagnostics.append({"severity":"info","source":timeline,"code":"timeline-not-provided","message":"Source uses STG and skeleton events independently."})
+            roots.extend(SOURCE_VISUALS_BY_CHARACTER.get(cid, ()))
             if include_banks:roots+=selected_banks([cid])
             for source in roots:self.include(source,cid)
         return self
@@ -722,6 +820,8 @@ JAPANESE_PROGRAMMER_ALIASES = {
     'event:/voc/skill/c_ken_m_skill_02': (('voc_c2047_skill2_1', 'voc_c2047_skill2_1J'), ('voc_c2047_skill2_2', 'voc_c2047_skill2_2J'), ('voc_c2047_skill2_3', 'voc_c2047_skill2_3J'), ('voc_c2047_skill2_4', 'voc_c2047_skill2_4J'), ('voc_c2047_skill2_5', 'voc_c2047_skill2_5J')),
     'event:/voc/skill/c_ken_m_skill_03': (('voc_c2047_skill3_1_1k', 'voc_c2047_skill3_1_1'), ('voc_c2047_skill3_1_2', 'voc_c2047_skill3_1_2J'), ('voc_c2047_skill3_1_2k', 'voc_c2047_skill3_1_2J'), ('voc_c2047_skill3_2_1', 'voc_c2047_skill3_2'), ('voc_c2047_skill3_2_1k', 'voc_c2047_skill3_2'), ('voc_c2047_skill3_2_2', 'voc_c2047_skill3_2'), ('voc_c2047_skill3_2_2k', 'voc_c2047_skill3_2')),
 
+    "event:/voc/skill/c_magicbook_fire_c_skill_03": tuple(
+        (key, key+"(J)") for key in (f"voc_c4041_skill3_{take}" for take in range(1, 4))),
     "event:/voc/skill/c_pavel_skill_02": (("voc_c1080_skill2_3", "voc_c1080_skill2_3(J)"),),
     "event:/voc/skill/c_luluka_skill_03": tuple(
         (key, key+"(J)") for key in (f"voc_c1082_skill3_{take}" for take in range(1, 4))),
@@ -772,6 +872,35 @@ def voice_display_keys(samples):
     return labels
 
 
+# The source table requests dark; this dedicated SC form has a single skin.
+BATTLE_SKIN_CHOICES = {
+    ("c4025", "model/axe_dark_c.scsp", "dark"):
+        ("911ca6950b1c28ca9966e5b8fa8ef6aeaf521e11899dedc573d404bff272c3e1", "default"),
+}
+
+def resolve_battle_skin(cid, source, requested, source_sha, skins):
+    if requested in skins:
+        return requested
+    choice = BATTLE_SKIN_CHOICES.get((cid, source, requested))
+    if choice and source_sha == choice[0] and list(skins) == [choice[1]]:
+        return choice[1]
+    raise ValueError(f"Unresolved battle skin: {cid}/{source}/{requested}")
+
+def apply_reviewed_battle_skin(record, root, model):
+    cid = record["id"]
+    for owner, source, requested in BATTLE_SKIN_CHOICES:
+        if owner != cid:
+            continue
+        if source != f"model/{model}.scsp":
+            raise ValueError(f"Reviewed battle skin refers to a different model: {cid}/{model}")
+        data = _name_paths.read_path(safe_source(root, source)).read_bytes()
+        decoded, _ = decode_scsp(data)
+        skins = decoded["skins"]
+        available = list(skins) if isinstance(skins, dict) else [item["name"] for item in skins]
+        digest = hashlib.sha256(data).hexdigest()
+        record["battleSkin"] = resolve_battle_skin(cid, source, requested, digest, available)
+        record["battleSkinSource"] = {"requested": requested, "model": source, "sourceSha256": digest}
+
 def build_catalog(closure,characters,include_banks):
     voice_tables = {}
     for bank in sorted({japanese_bank(cid) for cid in characters}):
@@ -793,6 +922,8 @@ def build_catalog(closure,characters,include_banks):
         bank = japanese_bank(cid)
         keys=sorted(key for key in voice_tables[bank][1] if key.startswith(f"voc_{cid}_"))
         timeline=f"model/{hero}.timeline"
+        if cid in REVIEWED_CHARACTER_MODELS:
+            keys = [key for key in keys if not re.match(rf"voc_{cid}_s[0-9]+_", key)]
         labels = voice_display_keys(keys)
         voices=[{"id":key,"audioTableKey":key,"eventPath":voice_events.get(key,""),"displayNameKey":label} for key,label in zip(keys,labels)]
         skills=[]
@@ -826,8 +957,9 @@ def build_catalog(closure,characters,include_banks):
             "battleSkeletonAddress":address(f"model/{hero}.scsp"),"portraitSkeletonAddress":address(f"portrait/{cid}.scsp"),
             "voiceBankAddress":address(bank) if include_banks else "",
             "timelineAddress":address(timeline) if timeline in closure.dependencies else "","voices":voices,"skills":skills})
+        apply_reviewed_battle_skin(records[-1], closure.root, hero)
         # Explicit native public entrypoints disambiguate shared graphs from residual inspection graphs.
-        if cid in {"c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055"} | {'c3061','c3062','c3063','c3064','c3065','c3071','c3072','c3073','c3074','c3075'}:
+        if cid in {"c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055"} | {'c3061','c3062','c3063','c3064','c3065','c3071','c3072','c3073','c3074','c3075'} | REVIEWED_CHARACTER_MODELS.keys():
             records[-1]["publicPrimaryGraphs"]={str(slot):graph for slot,graph in primary_graphs(cid).items()}
         if forms:records[-1]["statusForms"]=forms
     source_events = {}

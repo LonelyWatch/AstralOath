@@ -14,7 +14,7 @@
 
 普通装备强化的编辑入口为 `Tables/EquiEnhancProfil5ED7.csv`、`EquipEnhanceRollC21C.csv`、`EquiEnhanMateriaCEA4.csv` 和来源JSON。它们通过 `.tools/character-assets/Scripts/python.exe Tools/Config/GeneratEquiEnhan3CEA.py` 生成服务端 `EquipmentEnhancementSource.g.cs`，不手改生成C#；不是新增Luban表。`--import-export` 仅从选择性解析的D盘原表重建源CSV，精度/经济策略和官方概率边界见[强化专题](../Docs/Development/EquipmentEnhancement.md)。
 
-配置入口为 `Config/luban.conf`；`Config/Schema/` 定义字段和引用，`Config/Tables/*.csv` 是当前十二张表的唯一数据编辑源。新增表同时维护 schema、源表、生成校验及消费模块说明。不要手改生成 C#、二进制、客户端 JSON 快照或角色导入目录；未来改用 Excel 时，每张表仍只能保留一个权威编辑源。
+配置入口为 `Config/luban.conf`；`Config/Schema/` 定义字段和引用，`Config/Tables/*.csv` 是 Luban 配表的唯一数据编辑源。新增表同时维护 schema、源表、生成校验及消费模块说明。不要手改生成 C#、二进制、客户端 JSON 快照或角色导入目录；未来改用 Excel 时，每张表仍只能保留一个权威编辑源。
 
 ## 当前源表
 
@@ -33,7 +33,11 @@ CharacterLab 的两张表由 `Schema/characterlab.xml` 定义：
 
 `Config/CharacterAssets/CatalogGenerated.json` 是角色导入器生成的资源目录与声音事件，不是手工配表源。导表把角色行和文案合入该目录，生成运行时 catalog；角色数量、ID、名称引用或必要皮肤字段不一致会失败。增加角色先按[角色资源通用规则](../Docs/Development/CharacterAssetImport.md)扩展白名单、导入已批准依赖，再补齐角色源表。导表本身不读取 `D:/sevenepic`，也不触发外服追踪。
 
-Battle 的七张表由 `Schema/battle.xml` 定义。英雄通过 `battle_heroes.csv` 的 `growthPresetId` 引用 `battle_growth_presets.csv`，并按英雄 ID 在 `battle_awakening_steps.csv` 配置觉醒。现有面板列是导表的验收锚点。其余四张为 `battle_skills.csv`、`battle_skill_effects.csv`、`battle_skill_enhancements.csv`、`battle_messages.csv`。有序效果表定义技能的阶段、操作、目标和参数。导表检查模板、觉醒序列、槽位、角色、演出、图标、文案、魂燃和强化序列。见[等级与站位](../Docs/Development/BattleGrowth.md)和[技能配表](../Docs/Development/BattleCharacterData.md)。
+Battle 的源表由 `Schema/battle.xml` 定义。英雄通过 `battle_heroes.csv` 的 `growthPresetId` 引用 `battle_growth_presets.csv`，并按英雄 ID 在 `battle_awakening_steps.csv` 配置觉醒。现有面板列是导表的验收锚点。其余四张为 `battle_skills.csv`、`battle_skill_effects.csv`、`battle_skill_enhancements.csv`、`battle_messages.csv`。有序效果表定义技能的阶段、操作、目标和参数。导表检查模板、觉醒序列、槽位、角色、演出、图标、文案、魂燃和强化序列。见[等级与站位](../Docs/Development/BattleGrowth.md)和[技能配表](../Docs/Development/BattleCharacterData.md)。
+
+独立转职形态的满技能树面板增量在 [Tables/BattleSpecialties.csv](Tables/BattleSpecialties.csv) 维护。`heroId` 必须唯一且引用 `battle_heroes.csv`，成长模板仍由英雄的 `growthPresetId` 关联；`attackPercentBp`、`healthPercentBp`、`defensePercentBp` 使用万分比，`speedFlat` 是固定速度增量。未配置的英雄不叠加转职树属性。
+
+该表经 `Schema/battle.xml` 生成 Luban 数据，再由 [SpecialtyCatalog.ps1](../Tools/Config/SpecialtyCatalog.ps1) 的 `Read-BattleSpecialties` 校验并合入 `BattleCatalog.specialties`。使用下方统一生成命令；访问器检查比较源 JSON、二进制读回、英雄引用和运行时目录。`battle_heroes.csv` 的普通成长锚点不预叠加此增量，计算顺序见[转职属性](../Docs/Development/BattleGrowth.md#独立转职形态的满树属性)。
 
 主动程序按 `impact`、`after_hit`、`after_attack` 顺序执行。被动槽使用 `target=passive`，由规则内核按开战、自身回合结束、受击后、友军攻击后或伤害计算阶段触发。开战和回合结束只接受自身必定获得的增益；受击阶段可配置自身净化、提高行动值或反击；伤害修正通过 `impact` 的 `damage_bonus`、`defense_penetration` 或 `damage_guard` 的 `damage_reduction` 配置。触发攻击使用其被动槽的倍率、演出和冷却。条件、目标、操作和强化类型随导表和共享执行器同步扩充，文案由稳定键关联。
 
@@ -67,7 +71,7 @@ Luban 严格校验范围、引用和主键；脚本继续检查文案 key、非�
 
 ## 客户端快照
 
-`-SyncClient` 同步以下五份生成物。FoundationDemo 与 CharacterLab 使用各自 YooAsset 包；BattleScene 和 .NET 战斗入口共享生成快照，服务端构建时嵌入同一文件。
+`-SyncClient` 同步以下生成物。FoundationDemo 与 CharacterLab 使用各自 YooAsset 包；BattleScene 和 .NET 战斗入口共享生成快照，服务端构建时嵌入同一文件。
 
 - `demo_ui.json` → `Assets/Game/Modules/FoundationDemo/Configs/DemoConfig.json`。
 - `demo_localizationkeys.json` → `Assets/Game/Modules/FoundationDemo/Configs/DemoLocalization.json`。

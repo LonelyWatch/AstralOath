@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/spear_dark_c.scsp/json",
+  "atlasAddress": "characterlab/source/model/spear_dark_c.atlas",
+  "pages": [
+    {
+      "name": "spear_dark_c.sct",
+      "address": "characterlab/source/model/spear_dark_c.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

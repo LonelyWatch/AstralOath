@@ -9,7 +9,7 @@ namespace AstralOath.Shared.Battle
             soulBurn && skill.soulBurnKind == "all_enemies" ||
             skill.alternatePresentationStatus == nameof(BattleStatusKind.Idol) && skill.target == "one_enemy" &&
                 actor.GetStatus(BattleStatusKind.Idol) != null ||
-            skill.aoeWhenBuffed && actor.Statuses.Any(status => status.Kind != BattleStatusKind.Idol && status.Kind != BattleStatusKind.KirisFocus && !BattleSkillResolver.IsHarmful(status.Kind))
+            skill.aoeWhenBuffed && actor.Statuses.Any(status => status.Kind != BattleStatusKind.Idol && !BattleSkillResolver.IsExclusiveTimedStatus(status.Kind) && !BattleSkillResolver.IsHarmful(status.Kind))
                 ? "all_enemies" : skill.target;
 
         internal static BattleUnitSnapshot ActiveProvoker(BattleSnapshot snapshot, BattleUnitSnapshot actor)

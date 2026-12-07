@@ -7,7 +7,11 @@ namespace AstralOath.Client.Home
 {
     public static class OwnedHeroStats
     {
-        public static BattleStats BaseStats(HeroInventoryItem hero, BattleCatalogData.GrowthRow growth, BattleCatalogData.AwakeningRow[] awakeningSteps=null)
+        public static BattleStats BaseStats(HeroInventoryItem hero, BattleCatalogData.GrowthRow growth, BattleCatalogData.AwakeningRow[] awakeningSteps=null) =>
+            BaseStats(hero, growth, awakeningSteps, null);
+
+        public static BattleStats BaseStats(HeroInventoryItem hero, BattleCatalogData.GrowthRow growth,
+            BattleCatalogData.AwakeningRow[] awakeningSteps, HeroSpecialtyStats specialtyStats)
         {
             if (hero == null || growth == null || hero.stars < growth.nativeStars || hero.stars > 6 ||
                 hero.level < 1 || hero.level > (hero.stars == 1 ? 15 : hero.stars * 10)) return null;
@@ -17,7 +21,7 @@ namespace AstralOath.Client.Home
             var steps=hero.awakenings==0?Array.Empty<HeroAwakeningStep>():awakeningSteps.Select(s=>new HeroAwakeningStep(
                 s.rank,s.attackFlat,s.healthFlat,s.attackPercentBp,s.healthPercentBp,s.defensePercentBp,s.speedFlat,
                 s.critChanceBp,s.critDamageBp,s.effectivenessBp,s.effectResistanceBp)).ToArray();
-            return HeroStatCalculator.Calculate(preset,hero.level,hero.stars,hero.awakenings,steps);
+            return HeroStatCalculator.Calculate(preset,hero.level,hero.stars,hero.awakenings,steps,specialtyStats);
         }
 
         public static BattleStats Equipped(BattleStats basis, IReadOnlyList<EquipmentPiece> pieces, int artifactAttack, int artifactHealth)

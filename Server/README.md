@@ -26,6 +26,10 @@ CommerceCatalog统一钱包/一般/天空石目录的revision；兑换收据以�
 
 ## 英雄养成
 
+新增英雄的强化费用和觉醒说明通过 [050HeroRelease7.sql](Host/Foundation/Migrations/050HeroRelease7.sql) 追加到 `hero_growth_skill_cost_config` 与 `hero_growth_awakening_config`。部署配套 Host 前，先停止访问同一库的旧版服务，再通过既有 `migrate` 入口按序应用前序迁移及 050，随后启动与客户端战斗目录、共享规则配套的 Host。[迁移命令](../Docs/Development/Server.md#从源码启动)
+
+迁移由 `Tools/HeroGrowth/BuildSeed.py --hero-batch <批次JSON> --output <新迁移路径>` 生成，可附加 `--check` 校验。保持已应用的 013、032 及其他历史迁移原文；新增配置不覆盖目标库已有同键运营值，也不发放英雄或材料。运行时费用继续读 MySQL，客户端表现资源不承担养成价格配置。[追加配置说明](../Tools/HeroGrowth/README.md#英雄批次的追加养成配置)
+
 `GET /api/inventory/growth` 读取账号的物品分类、数量和金币。对 `/api/inventory/heroes/{instanceId}/growth` 发起 GET 可查询所选英雄的经验门槛、升星、六阶觉醒和各级技能价格。POST 接受 `level`、`promote`、`ascend`、`awaken` 或 `skill`，带唯一的 `requestId`。服务端检查归属、库存和条件，在同一事务中记录扣款、英雄状态和审计。背包、签到、邮件和开发 GM 使用同一份材料库存。
 
 迁移 031–034 新增配置与英雄实例状态，已有未训练英雄从零经验、零觉醒和零加点开始。数据库中修改经验、物品值、星级上限、用量或金币后，下次读写立即使用新值。逐阶战斗属性与机制来自双方同版的共享战斗表。[配置与原始资料](../Tools/HeroGrowth/README.md)

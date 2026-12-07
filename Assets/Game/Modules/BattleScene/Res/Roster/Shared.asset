@@ -16,7 +16,7 @@ MonoBehaviour:
   label: Shared
   skin: default
   model:
-    source:
+    source: 
     document: {fileID: 0}
     atlas: {fileID: 0}
     pageNames: []

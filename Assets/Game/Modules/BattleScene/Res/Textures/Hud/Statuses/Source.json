@@ -283,6 +283,11 @@
       "kind": "ReviveBuff",
       "group": "Buff",
       "asset": "SticBless.png"
+    },
+    {
+      "kind": "Lovely",
+      "group": "Buff",
+      "asset": "SticLovelyAura.png"
     }
   ],
   "files": [
@@ -665,6 +670,12 @@
       "asset": "SticBless.png",
       "sourceSha256": "870a1fdfc3981cc280b5cf8262dc87f6d7fff06a48bb78199cbb947e1dbd5697",
       "assetSha256": "2857f17888d686b24cd57f0cc25b64220518fb23ef9d51d8fe923949b7c311db"
+    },
+    {
+      "source": "原始资源/buff/stic_lovely_aura.png",
+      "asset": "SticLovelyAura.png",
+      "sourceSha256": "97b3628341fd61aebd060626a786eac61882eefc3b80828413e9b31f81a3363a",
+      "assetSha256": "dc923783bfde4b6818c5a10e0435952f3d6fd6d39f8eae270d184841b66b1135"
     }
   ]
 }

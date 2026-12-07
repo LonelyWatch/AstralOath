@@ -1,0 +1,62 @@
+
+onehanded_wind_m_mark.sct
+size: 572,511
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glow
+  rotate: false
+  xy: 377, 340
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+mark_complete
+  rotate: true
+  xy: 450, 232
+  size: 99, 98
+  orig: 99, 98
+  offset: 0, 0
+  index: -1
+ring_01
+  rotate: false
+  xy: 342, 2
+  size: 228, 228
+  orig: 228, 228
+  offset: 0, 0
+  index: -1
+rune_1
+  rotate: false
+  xy: 2, 342
+  size: 165, 165
+  orig: 165, 165
+  offset: 0, 0
+  index: -1
+rune_2
+  rotate: false
+  xy: 342, 232
+  size: 106, 106
+  orig: 106, 106
+  offset: 0, 0
+  index: -1
+rune_3
+  rotate: false
+  xy: 169, 342
+  size: 132, 135
+  orig: 132, 135
+  offset: 0, 0
+  index: -1
+rune_4
+  rotate: false
+  xy: 303, 342
+  size: 72, 132
+  orig: 72, 132
+  offset: 0, 0
+  index: -1
+scan_glow
+  rotate: false
+  xy: 2, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1

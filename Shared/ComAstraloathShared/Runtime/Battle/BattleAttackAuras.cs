@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static AstralOath.Shared.Battle.EpicSevenCombatMath;
 
 namespace AstralOath.Shared.Battle
 {
@@ -15,12 +16,20 @@ namespace AstralOath.Shared.Battle
                 private readonly Dictionary<string, (int Normal, int Critical, int Defense)> rows;
                 private readonly Dictionary<string, int> healingReduction;
                 private readonly Dictionary<string, int> outgoingHealing;
+                private readonly Dictionary<string, int> additionalDamageReduction;
+                private readonly Dictionary<string, (int Attack, int Effectiveness)> fireAuras;
 
                 public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets)
                 {
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
                     healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
                     outgoingHealing = execution.units.ToDictionary(unit => unit.Id, execution.OutgoingHealing, StringComparer.Ordinal);
+                    fireAuras = execution.units.Where(unit => unit.Source.Element == BattleElement.Fire)
+                        .ToDictionary(unit => unit.Id, unit => (execution.FireAura(unit, "fire_allied_attack_aura"),
+                            execution.FireAura(unit, "fire_allied_effectiveness_aura")), StringComparer.Ordinal);
+                    if (execution.mode == BattleMode.Pvp)
+                        additionalDamageReduction = execution.units.ToDictionary(unit => unit.Id,
+                            execution.AdditionalDamageReduction, StringComparer.Ordinal);
                     foreach (var unit in execution.units)
                     {
                         int defense = execution.units.Any(ally => ally.Alive && ally.Side == unit.Side &&
@@ -37,7 +46,43 @@ namespace AstralOath.Shared.Battle
 
                 public int HealingReduction(Unit target) => healingReduction[target.Id];
                 public int OutgoingHealing(Unit attacker) => outgoingHealing[attacker.Id];
+
+                public int AdditionalDamageReduction(Unit target) => additionalDamageReduction?.GetValueOrDefault(target.Id) ?? 0;
+
+                public int Attack(Unit target) => fireAuras.GetValueOrDefault(target.Id).Attack;
+                public int Effectiveness(Unit target) => fireAuras.GetValueOrDefault(target.Id).Effectiveness;
             }
+
+            private int AdditionalDamageReduction(Unit target)
+            {
+                int strongest = 0;
+                foreach (var holder in Allies(target))
+                foreach (var passive in Passives(holder))
+                foreach (var effect in passive.Effects.Where(e => e.phase == "damage_guard" && e.operation == "additional_damage_reduction"))
+                    if ((effect.recipient != "self" || holder == target) && ConditionMet(effect, holder, target, false))
+                        strongest = Math.Max(strongest, effect.value);
+                return Math.Min(strongest, Basis);
+            }
+
+            private int ProjectAdditionalDamage(Unit source, Unit target, int damage, AttackAuras auras,
+                Dictionary<string, int> limitedDamage = null)
+            {
+                int reduction = mode == BattleMode.Pvp && source.Source.IsHero
+                    ? auras?.AdditionalDamageReduction(target) ?? AdditionalDamageReduction(target)
+                    : 0;
+                return ProjectDamage(source, target, ScaleHealth(damage, Basis - reduction), BattleHitKind.None, limitedDamage).HealthLost;
+            }
+
+            private int FireAura(Unit target, string operation)
+            {
+                if (target.Source.Element != BattleElement.Fire) return 0;
+                return Allies(target).SelectMany(EquippedPrograms).SelectMany(program => program.Effects)
+                    .Where(effect => effect.phase == "passive" && effect.operation == operation)
+                    .Select(effect => effect.value).DefaultIfEmpty(0).Max();
+            }
+
+            private decimal EffectiveAttack(Unit target, AttackAuras auras) =>
+                target.AttackWithAura(auras?.Attack(target) ?? FireAura(target, "fire_allied_attack_aura"));
 
             private decimal EffectiveDefense(Unit target, AttackAuras auras) =>
                 auras == null ? EffectiveDefense(target) : target.DefenseWithAura(auras.Defense(target));

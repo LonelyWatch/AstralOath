@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/axe_dark_c_skill3-1.scsp/json",
+  "atlasAddress": "characterlab/source/effect/axe_dark_c_skill3-1.atlas",
+  "pages": [
+    {
+      "name": "axe_dark_c_skill3-1.sct",
+      "address": "characterlab/source/effect/axe_dark_c_skill3-1.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

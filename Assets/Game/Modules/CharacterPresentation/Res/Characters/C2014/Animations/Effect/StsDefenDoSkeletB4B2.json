@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_defense_down.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_defense_down.atlas",
+  "pages": [
+    {
+      "name": "stse_defense_down.sct",
+      "address": "characterlab/source/effect/stse_defense_down.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

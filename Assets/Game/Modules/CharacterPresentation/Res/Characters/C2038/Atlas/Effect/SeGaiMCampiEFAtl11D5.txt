@@ -1,0 +1,48 @@
+
+sez_gaien_m_camping_eff_f.sct
+size: 358,253
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sez_m_cp_1_1
+  rotate: false
+  xy: 162, 2
+  size: 73, 137
+  orig: 73, 137
+  offset: 0, 0
+  index: -1
+sez_m_cp_1_2
+  rotate: false
+  xy: 162, 141
+  size: 71, 110
+  orig: 71, 110
+  offset: 0, 0
+  index: -1
+sez_m_cp_1_3
+  rotate: false
+  xy: 2, 186
+  size: 57, 58
+  orig: 57, 58
+  offset: 0, 0
+  index: -1
+sez_m_cp_2_1
+  rotate: false
+  xy: 235, 141
+  size: 99, 103
+  orig: 99, 103
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 237, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
+using AstralOath.Client.Core.Rendering;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -70,6 +71,48 @@ namespace AstralOath.Client.BattleScene
 
         public void SetHatchTextures(Texture2D[] textures) => hatchTextures = textures;
         public void SetParticipants(Transform[] actors) => participants = actors;
+
+        // Only an explicit primitive global above every live owned DARK is proven here.
+        // No inherited/global aliases, actor mutation or general engine-Z reconstruction.
+        internal SourceLayerAnchor? ResolveSourceGlobalPlane(float global,Renderer effect,Func<Material,bool> owns)
+        {
+            if(!running)return null;
+            if(!float.IsFinite(global)||global<=0f)throw new InvalidOperationException("Unverified source primitive global depth.");
+            var candidates=layers.Where(layer=>(string)layer.Node?["etty"]=="DARK"&&layer.Node?["globalZ"]!=null&&Number(layer.Node,"globalZ")>0f&&layer.Root&&layer.Root.activeInHierarchy).ToArray();
+            if(candidates.Length==0)return null;
+            var values=candidates.Select(layer=>Number(layer.Node,"globalZ")).ToArray();
+            if(values.Any(value=>!float.IsFinite(value)||value<=0f))throw new InvalidOperationException("Unverified source DARK depth.");
+            if(global<values.Min())return null;
+            if(global<=values.Max())throw new InvalidOperationException("Equal/between source DARK planes have no proven external mapping.");
+            if(!effect||owns==null)throw new InvalidOperationException("Missing owned effect renderer for source plane.");
+            var effects=effect.sharedMaterials;
+            if(effects.Length==0||effects.Any(material=>!material||!owns(material)||!VerifiedPlaneShader(material,false)))
+                throw new InvalidOperationException("Effect material ownership/shader cannot prove source plane compatibility.");
+            SourceLayerAnchor? result=null;
+            foreach(var layer in candidates)
+            {
+                var renderer=layer.Root.GetComponent<MeshRenderer>();
+                var materials=renderer?renderer.sharedMaterials:Array.Empty<Material>();
+                if(!renderer||!renderer.enabled||materials.Length!=1||!ReferenceEquals(materials[0],layer.Material)||
+                    !VerifiedPlaneShader(layer.Material,true)||renderer.sortingLayerID!=effect.sortingLayerID||renderer.sortingOrder>=29999)
+                    throw new InvalidOperationException("Source DARK renderer/material/band is not independently verified.");
+                var anchor=new SourceLayerAnchor(renderer.sortingLayerID,renderer.sortingOrder,layer.Material.renderQueue);
+                if(result.HasValue&&!result.Value.Equals(anchor))throw new InvalidOperationException("Multiple source DARK planes have incompatible physical anchors.");
+                result=anchor;
+            }
+            return result;
+        }
+        static bool VerifiedPlaneShader(Material material,bool plane)
+        {
+            if(!material||!material.shader||material.renderQueue<2501||material.renderQueue>4999)return false;
+#if UNITY_EDITOR
+            if(UnityEditor.EditorUtility.IsPersistent(material))return false;
+#endif
+            string name=material.shader.name;
+            // These exact project shaders have independent URP Spine/particle queue evidence.
+            return plane?name=="AstralOath/CharacterLabUnlit":name=="AstralOath/Skeleton"||name=="AstralOath/CharacterLabUnlit";
+        }
+
 
         public void Begin(Transform actor, Transform[] recipients, bool hideHud)
         {

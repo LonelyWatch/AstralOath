@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/spear_dark_c_b_idleeff_f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/spear_dark_c_b_idleeff_f.atlas",
+  "pages": [
+    {
+      "name": "spear_dark_c_b_idle_skill1.sct",
+      "address": "characterlab/source/effect/spear_dark_c_b_idle_skill1.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

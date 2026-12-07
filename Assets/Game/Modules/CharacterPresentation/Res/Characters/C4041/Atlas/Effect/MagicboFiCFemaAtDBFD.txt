@@ -1,0 +1,20 @@
+
+magicbook_fire_c_female.sct
+size: 90,569
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+female1
+  rotate: false
+  xy: 2, 2
+  size: 86, 267
+  orig: 86, 267
+  offset: 0, 0
+  index: -1
+female2
+  rotate: false
+  xy: 2, 271
+  size: 80, 296
+  orig: 80, 296
+  offset: 0, 0
+  index: -1

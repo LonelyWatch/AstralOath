@@ -1,0 +1,41 @@
+
+axe_dark_c_skill3-1.sct
+size: 404,307
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 149, 136
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_edge2
+  rotate: false
+  xy: 2, 136
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+ring_wave_g1
+  rotate: false
+  xy: 2, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+ring_wave_g2
+  rotate: false
+  xy: 136, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+ring_wave_g3
+  rotate: false
+  xy: 270, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1

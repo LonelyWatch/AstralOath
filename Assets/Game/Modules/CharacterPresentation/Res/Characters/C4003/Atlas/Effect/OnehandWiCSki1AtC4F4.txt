@@ -1,0 +1,48 @@
+
+onehanded_wind_c_skill1.sct
+size: 232,206
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+obake_1-1
+  rotate: false
+  xy: 2, 2
+  size: 157, 104
+  orig: 157, 104
+  offset: 0, 0
+  index: -1
+obake_1-2
+  rotate: true
+  xy: 116, 108
+  size: 96, 42
+  orig: 96, 42
+  offset: 0, 0
+  index: -1
+obake_1-3
+  rotate: true
+  xy: 211, 170
+  size: 31, 17
+  orig: 31, 17
+  offset: 0, 0
+  index: -1
+obake_2-1
+  rotate: false
+  xy: 161, 2
+  size: 69, 166
+  orig: 69, 166
+  offset: 0, 0
+  index: -1
+obake_2-2
+  rotate: true
+  xy: 2, 108
+  size: 57, 112
+  orig: 57, 112
+  offset: 0, 0
+  index: -1
+obake_2-3
+  rotate: false
+  xy: 160, 170
+  size: 49, 27
+  orig: 49, 27
+  offset: 0, 0
+  index: -1

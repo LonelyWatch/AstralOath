@@ -570,11 +570,6 @@ namespace AstralOath.Editor
 
         private static void BuildDraftArt()
         {
-            const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
-            const string chars = "Assets/Game/Modules/CharacterPresentation/Res/Characters/";
-            var source = JsonUtility.FromJson<DraftCatalog>(File.ReadAllText(battleCatalog));
-            var baseModels=ReadRosterBaseModels();
-            var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
             var catalog = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(DraftArtPath);
             if (!catalog)
             {
@@ -608,6 +603,29 @@ namespace AstralOath.Editor
                 Particles = particle == null ? null : Load<TextAsset>(feedback + "Particles/" + particle + ".particle.json")
             };
             catalog.ScoreDigits = Array.Empty<Sprite>();
+            PopulateDraftHeroes(catalog);
+            UiDigitFonts.BindDraftScore(catalog, UiDigitFonts.Score());
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Hero releases update only the existing hero index, preserving authored UI artwork.
+        public static void SyncDraftHeroes()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(DraftArtPath);
+            if (!catalog) throw new InvalidOperationException("Existing ArenaDraftArt is required for hero sync.");
+            PopulateDraftHeroes(catalog);
+            EditorUtility.SetDirty(catalog);
+            AssetDatabase.SaveAssetIfDirty(catalog);
+        }
+
+        private static void PopulateDraftHeroes(ArenaDraftArt catalog)
+        {
+            const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
+            const string chars = "Assets/Game/Modules/CharacterPresentation/Res/Characters/";
+            var source = JsonUtility.FromJson<DraftCatalog>(File.ReadAllText(battleCatalog));
+            var baseModels=ReadRosterBaseModels();
+            var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
             catalog.Heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
             {
                 string directory = chars + hero.id + "/";
@@ -631,9 +649,6 @@ namespace AstralOath.Editor
                 };
             }).ToArray();
             PopulateDraftFilterData(catalog);
-            UiDigitFonts.BindDraftScore(catalog, UiDigitFonts.Score());
-            EditorUtility.SetDirty(catalog);
-            AssetDatabase.SaveAssets();
         }
     }
 }

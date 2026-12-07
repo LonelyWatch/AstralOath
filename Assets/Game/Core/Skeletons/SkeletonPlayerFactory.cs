@@ -120,9 +120,10 @@ namespace AstralOath.Client.Skeletons
         internal abstract void Draw(SkeletonMesh target);
         internal abstract bool TryGetBonePose(string bone, out SkeletonBonePose pose);
         internal abstract bool TryGetBoneSkeletonPosition(string bone, out Vector2 position);
+        internal abstract bool TryGetBoneSkeletonMatrix(string bone, out Matrix4x4 matrix);
         public abstract void Dispose();
     }
-    internal sealed class SkeletonPlayer : ISkeletonPlayer
+    internal sealed class SkeletonPlayer : ISkeletonPlayer, ISkeletonBoneMatrix, ISkeletonMaterialOwner
     {
         private readonly SkeletonRuntime runtime;
         private readonly SkeletonMesh mesh;
@@ -138,6 +139,7 @@ namespace AstralOath.Client.Skeletons
         public float Duration { get; private set; }
         public bool IsPaused { get; private set; }
         public event Action<SkeletonPlaybackEvent> Event;
+        public bool OwnsMaterial(Material material) => !disposed && mesh.OwnsMaterial(material);
         internal SkeletonPlayer(SkeletonRuntime runtime, bool pma, string version, Transform parent)
         {
             this.runtime = runtime; Version = version;
@@ -168,6 +170,11 @@ namespace AstralOath.Client.Skeletons
         {
             Check(); position = default;
             return !string.IsNullOrEmpty(bone) && runtime.TryGetBoneSkeletonPosition(bone, out position);
+        }
+        public bool TryGetBoneSkeletonMatrix(string bone, out Matrix4x4 matrix)
+        {
+            Check(); matrix = default;
+            return !string.IsNullOrEmpty(bone) && runtime.TryGetBoneSkeletonMatrix(bone, out matrix);
         }
         public void Pause(bool paused) { Check(); IsPaused = paused; }
         public void Stop()

@@ -1,5 +1,11 @@
 # CharacterPresentation
 
+## 新角色演出的维护边界
+
+角色使用导入目录登记的源模型、STG 图和依赖，英雄 ID、源文件名与演出 ID 分别保存。扩充角色时继续复用 `StgPlaybackSession` 与既有播放时钟，不添加按角色名称猜测资源或补偿画面的分支。图中的 `source`、补充节点和 `diagnostics` 保留来源与诊断含义；未支持的条件或原语应显式报告。[资源转换规则](../../../../Docs/Development/CharacterAssetImport.md)
+
+新增 CFX 语义必须先核源字段、调用位置和时间关系，再在共享演出路径实现。资源导入、调度执行、真实声音和原作画面对照分别验证；资源齐全或调度测试通过不能代替后两项。
+
 萝季、席可、维德瑞和亚敏的三技能从普通身体的 `skill3/cutin` 标记触发各自的 WebP，并沿用源帧时长。角色索引、形态辨认和可复查的录像时码见[三技能逐人核对](../../../../Docs/Delivery/S3VideoReview.md)。
 
 热更业务程序集 `AstralOath.Client.CharacterPresentation`，不结算战斗和奖励。

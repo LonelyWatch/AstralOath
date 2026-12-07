@@ -1,0 +1,90 @@
+
+cedars_m_skill_3_01_back.sct
+size: 1601,124
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+earth_rift_light
+  rotate: false
+  xy: 624, 2
+  size: 352, 34
+  orig: 352, 34
+  offset: 0, 0
+  index: -1
+earth_rift_normal
+  rotate: false
+  xy: 978, 2
+  size: 344, 19
+  orig: 344, 19
+  offset: 0, 0
+  index: -1
+shock_wind_b
+  rotate: false
+  xy: 926, 43
+  size: 228, 27
+  orig: 228, 27
+  offset: 0, 0
+  index: -1
+shock_wind_f
+  rotate: false
+  xy: 1324, 2
+  size: 275, 108
+  orig: 275, 108
+  offset: 0, 0
+  index: -1
+t_5_1
+  rotate: false
+  xy: 2, 2
+  size: 318, 120
+  orig: 318, 120
+  offset: 0, 0
+  index: -1
+t_5_1_r
+  rotate: false
+  xy: 1156, 43
+  size: 78, 72
+  orig: 78, 72
+  offset: 0, 0
+  index: -1
+t_6_1
+  rotate: false
+  xy: 322, 2
+  size: 300, 105
+  orig: 300, 105
+  offset: 0, 0
+  index: -1
+t_6_1_r
+  rotate: true
+  xy: 1236, 43
+  size: 76, 64
+  orig: 76, 64
+  offset: 0, 0
+  index: -1
+t_7_1
+  rotate: false
+  xy: 624, 38
+  size: 300, 77
+  orig: 300, 77
+  offset: 0, 0
+  index: -1
+t_7_1_r
+  rotate: false
+  xy: 926, 72
+  size: 83, 34
+  orig: 83, 34
+  offset: 0, 0
+  index: -1
+t_8_1
+  rotate: false
+  xy: 978, 23
+  size: 300, 18
+  orig: 300, 18
+  offset: 0, 0
+  index: -1
+t_8_1_r
+  rotate: false
+  xy: 322, 109
+  size: 87, 11
+  orig: 87, 11
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sez_gaien_m_sk3_1eff",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "sez_gaien_m_b_idle_readyeff_b",
+      "ani": "skill3",
+      "z": "-10",
+      "format": "spine"
+    }
+  ]
+}

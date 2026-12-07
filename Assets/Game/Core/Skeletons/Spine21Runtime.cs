@@ -334,6 +334,17 @@ namespace AstralOath.Client.Skeletons
             position = new Vector2(bone.WorldX, bone.WorldY);
             return true;
         }
+        internal override bool TryGetBoneSkeletonMatrix(string name, out Matrix4x4 matrix)
+        {
+            var bone = skeleton.FindBone(name);
+            if (bone == null) { matrix = default; return false; }
+            // Draw already evaluated official world transforms; do not advance IK when reading.
+            matrix = Matrix4x4.identity;
+            matrix.m00 = bone.M00; matrix.m01 = bone.M01;
+            matrix.m10 = bone.M10; matrix.m11 = bone.M11;
+            matrix.m03 = bone.WorldX; matrix.m13 = bone.WorldY;
+            return true;
+        }
         internal override void Draw(SkeletonMesh target)
         {
             skeleton.UpdateWorldTransform();

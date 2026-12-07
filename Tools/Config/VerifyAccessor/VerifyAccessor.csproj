@@ -12,5 +12,6 @@
     <Compile Include="../../../Shared/ComAstraloathShared/Runtime/Battle/BattleStats.cs" Link="Battle/BattleStats.cs" />
     <Compile Include="../../../Shared/ComAstraloathShared/Runtime/Battle/HeroGrowthPreset.cs" Link="Battle/HeroGrowthPreset.cs" />
     <Compile Include="../../../Shared/ComAstraloathShared/Runtime/Battle/HeroStatCalculator.cs" Link="Battle/HeroStatCalculator.cs" />
+    <Compile Include="../../../Shared/ComAstraloathShared/Runtime/Battle/HeroSpecialtyStats.cs" Link="Battle/HeroSpecialtyStats.cs" />
   </ItemGroup>
 </Project>

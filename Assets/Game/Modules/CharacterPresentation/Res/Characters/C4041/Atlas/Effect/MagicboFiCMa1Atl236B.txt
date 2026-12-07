@@ -1,0 +1,20 @@
+
+magicbook_fire_c_male1.sct
+size: 303,314
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+male1_1
+  rotate: false
+  xy: 168, 2
+  size: 133, 282
+  orig: 133, 282
+  offset: 0, 0
+  index: -1
+male1_2
+  rotate: false
+  xy: 2, 2
+  size: 164, 310
+  orig: 164, 310
+  offset: 0, 0
+  index: -1

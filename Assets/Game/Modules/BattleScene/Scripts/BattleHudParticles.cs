@@ -125,6 +125,8 @@ namespace AstralOath.Client.BattleScene
                 renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             }
 
+            public bool OwnsMaterial(Material value) => value && ReferenceEquals(material, value);
+
             public void Play(System.Random random)
             {
                 particles.Clear();
@@ -372,6 +374,13 @@ namespace AstralOath.Client.BattleScene
                 Dispose();
                 throw;
             }
+        }
+
+        internal bool OwnsMaterial(Material value)
+        {
+            if (disposed || !value) return false;
+            foreach (var emitter in emitters) if (emitter.OwnsMaterial(value)) return true;
+            return false;
         }
 
         public void Play()

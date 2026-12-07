@@ -1,0 +1,20 @@
+
+magicbook_fire_c_mainlight_back.sct
+size: 199,364
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glow_edge2
+  rotate: false
+  xy: 2, 217
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+spotlight
+  rotate: false
+  xy: 2, 2
+  size: 195, 213
+  orig: 195, 213
+  offset: 0, 0
+  index: -1

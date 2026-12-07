@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sez_gaien_m_sk3_2eff",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "sez_gaien_m_sk3_2eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

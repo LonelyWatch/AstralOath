@@ -7,6 +7,7 @@ Shader "AstralOath/Skeleton"
         [HideInInspector] _PmaSrgb("PMA authored in sRGB", Float) = 0
         [HideInInspector] _PresentationBrightness("Presentation brightness", Float) = 1
         [HideInInspector] _PresentationOpacity("Presentation opacity", Float) = 1
+        [HideInInspector] _PresentationTint("Presentation RGB tint", Color) = (1,1,1,1)
         [HideInInspector] _SkillBodyOpacity("Skill body opacity", Float) = 1
         [HideInInspector] _SrcBlend("Source", Float) = 1
         [HideInInspector] _DstBlend("Destination", Float) = 10
@@ -35,6 +36,7 @@ Shader "AstralOath/Skeleton"
                 float _PmaSrgb;
                 float _PresentationBrightness;
                 float _PresentationOpacity;
+                float4 _PresentationTint;
                 float _SkillBodyOpacity;
                 float _SrgbVertexTint;
                 float _SoftEmissionFalloff;
@@ -62,6 +64,7 @@ Shader "AstralOath/Skeleton"
                 if (_SrgbVertexTint > 0.5)
                     lightTint = SRGBToLinear(lightTint);
                 half3 rgb = (tex.rgb * lightTint + (tex.a - tex.rgb) * input.dark) * input.light.a;
+                rgb *= _PresentationTint.rgb;
                 if (_SoftEmissionFalloff > 0.5)
                     rgb *= sqrt(saturate(tex.a));
                 half opacity = saturate(_PresentationOpacity) * saturate(_SkillBodyOpacity);

@@ -1,0 +1,392 @@
+{
+  "timeline": {
+    "default": {
+      "attacked": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "b_idle_ready": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "ready",
+              "source": "sez_gaien_m_b_idle_ready",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "cp"
+            }
+          }
+        ]
+      },
+      "camping": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "cp",
+              "source": "sez_gaien_m_campingeff",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "down": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "flying": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "idle",
+              "source": "sez_gaien_m_idle",
+              "location": 1,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "groggy": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "rise": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "run": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "run_start": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          }
+        ]
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "sez_gaien_m_skill_01",
+              "location": 1,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "sez_gaien_m_skill1_bidle_b",
+              "location": 1,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "sez_gaien_m_skill_01_b",
+              "location": 1,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "cp"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "sez_gaien_m_skill_02_self",
+              "location": 1,
+              "locationBone": "root",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "cp"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "skill3_1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "cp"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "attacked_damage": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "flying_damage": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          }
+        ]
+      },
+      "knock_down": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "cp"
+            }
+          }
+        ]
+      },
+      "b_idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "idle"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "cp"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "b_idle",
+              "source": "sez_gaien_m_b_idle",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,5 +1,9 @@
 # 热更与强更构建
 
+## 源 CFX 渲染合同
+
+骨骼矩阵、材质所有权及 `SourceLayerOrder` 的可选外部排序接口属于 Core / Skeletons 的 AOT 能力；配套骨骼 shader 增加默认白色的 `_PresentationTint` 合同。这些变化需要新母包，不能只将新业务程序集分发给旧母包。发包时重新冻结对应平台的裁剪 AOT 归档、shader 与资源依赖，再分别验证原生冷启动和实际演出。[排序与所有权决策](../Architecture/Adr/SourceCfxLayer.md)
+
 ## 2026-12-07 Windows 资源 66 最小母包
 
 `fffd440c` 构建 Windows x64 App 0.2.0 新母包 `d9bdbacde82d44c6bb5045eaf6a211dd`，可信源为本机 5398，游戏 API 为 7863。Unity 实际构建退出 0。R66 签名载荷逐文件校验通过，ZIP 的 CRC 和成员 SHA-256 已核对。Windows 桌面首次安装约 174 秒，暖重开约 33 秒，两个进程均报告资源 66 且退出 0。R65 和以前的母包须使用 R66 新客户端来启用此次 AOT 修复。[构建日志](../../.artifacts/PackageR66/Windows.log) · [签名回执](../../.artifacts/PackageR66/SignedReceipt.json) · [Windows 启动](../../.artifacts/PackageR66/NativeSmoke.json)

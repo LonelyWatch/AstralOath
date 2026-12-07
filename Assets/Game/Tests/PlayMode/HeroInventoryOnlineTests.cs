@@ -306,7 +306,8 @@ namespace AstralOath.Client.Tests
                 {
                     var row = rows.Find(global::AstralOath.Client.Core.NodeLabel.Path(hero.instanceId)).GetComponent<BindingMap>();
                     var template = art.heroes.Single(source => source.id == hero.templateId);
-                    var basis = OwnedHeroStats.BaseStats(hero, template.growth, template.awakeningSteps);
+                    var basis = OwnedHeroStats.BaseStats(hero, template.growth, template.awakeningSteps,
+                        art.GetSpecialty(hero.templateId));
                     var expected = OwnedHeroStats.CombatPower(basis, 0, 0).ToString(System.Globalization.CultureInfo.InvariantCulture);
                     var power=row.Require<GameText>("power");
                     string actual=power.text;

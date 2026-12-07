@@ -1,0 +1,518 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2038
+  m_EditorClassIdentifier:
+  heroId: c2038
+  label: "实验体赛兹"
+  skin: default
+  model:
+    source: characterlab/source/model/sez_gaien_m.scsp
+    document: {fileID: 4900000, guid: a9c910d1d76312641aa72f12706378f9, type: 3}
+    atlas: {fileID: 4900000, guid: bf7121c631face9469e38e302d2d4600, type: 3}
+    pageNames:
+    - sez_gaien_m.sct
+    pages:
+    - {fileID: 2800000, guid: 45177f91656c8b6469777ee2f330aee1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 9b7becbd4c726e644b8dd04df3baa4a6, type: 3}
+  - {fileID: 4900000, guid: b6c23b696c9d2d241aface2eeceee025, type: 3}
+  - {fileID: 4900000, guid: 3e8a1fba627f2624886391bf98266f97, type: 3}
+  skillAssets:
+  - source: camera/Sez_Gaien_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: deb9d5841d3c6a244996e6cb0282b9a7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/Sez_Gaien_sk2eff_cm.scsp
+    document: {fileID: 4900000, guid: ced5cf018e175fb4082a8897064b554d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/sez_gaien_m_sk3_1eff_cm.scsp
+    document: {fileID: 4900000, guid: 6564dc3268983a949ae1b3bcf651d527, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/sez_gaien_m_sk3_2eff_cm.scsp
+    document: {fileID: 4900000, guid: e93626da84aa7664f9c425a9e8410d13, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2038_3.webp
+    document: {fileID: 4900000, guid: 4310f7f02df4d4b4e9018484634d5275, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: b5311be135c9a3b45b717b5a503aaae7, type: 3}
+    - {fileID: 2800000, guid: 2696e35384e1cca4c8c45672324dd592, type: 3}
+    - {fileID: 2800000, guid: af3f45765d16dba4ab242227ab7594c3, type: 3}
+    - {fileID: 2800000, guid: ca00585e6b805b147b901a72face6aaa, type: 3}
+    - {fileID: 2800000, guid: 8cbce9632918ad241864fd173d7720ad, type: 3}
+    - {fileID: 2800000, guid: 587089a8bc274a840aadf237a407a0ba, type: 3}
+    - {fileID: 2800000, guid: 5a188dc7d491e624db0c55084985178a, type: 3}
+    - {fileID: 2800000, guid: ea9482084232961449e9127ad7b06ad5, type: 3}
+    - {fileID: 2800000, guid: 22602171367dee247bd99068712055fe, type: 3}
+    - {fileID: 2800000, guid: 713208b8817a6a749afb868e3bdb30ab, type: 3}
+    - {fileID: 2800000, guid: 7738c9e23129a1442820d76f84cd2e79, type: 3}
+    - {fileID: 2800000, guid: 056754d822269244abcf0c91d088b8c6, type: 3}
+    - {fileID: 2800000, guid: 2ef3473b9a877c44f8196d47db54925e, type: 3}
+    - {fileID: 2800000, guid: e95b106733a800047a1142c02bb5e942, type: 3}
+    - {fileID: 2800000, guid: 57149885df002904cae9a561e15bd3cd, type: 3}
+    - {fileID: 2800000, guid: 7d7b234aa31df1040a760724e06276db, type: 3}
+    - {fileID: 2800000, guid: ab05da5635f33584c9cbd587e18813b3, type: 3}
+    - {fileID: 2800000, guid: da3c461e94b12074a946dc79a20ad006, type: 3}
+    - {fileID: 2800000, guid: 92820c35e1620834da3578a28c0350a4, type: 3}
+    - {fileID: 2800000, guid: f0cb6c726b7d11e43afb10de61799af0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_b_idle.cfx
+    document: {fileID: 4900000, guid: 78c578d6123666d41a12c374ec109773, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 25539a069d0f7d544ba5c8ab39777fc7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_b_idle_readyeff_b.scsp
+    document: {fileID: 4900000, guid: 50b6964f3e3064a4faae96cd10b438ef, type: 3}
+    atlas: {fileID: 4900000, guid: 3471e104fc05d904292db5046296da43, type: 3}
+    pageNames:
+    - sez_gaien_m_idle.sct
+    pages:
+    - {fileID: 2800000, guid: d2379ec6d6d9bfe4fa91b871cbffde5f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_b_idle_readyeff_f.scsp
+    document: {fileID: 4900000, guid: 20cad3b8b12d0e9459e9c614bd2463d8, type: 3}
+    atlas: {fileID: 4900000, guid: 7490ec1b7b50db24a852f90a199bae08, type: 3}
+    pageNames:
+    - sez_gaien_m_idle.sct
+    pages:
+    - {fileID: 2800000, guid: d2379ec6d6d9bfe4fa91b871cbffde5f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_camping_eff_b.scsp
+    document: {fileID: 4900000, guid: 1452d07ae44172f45b17418a59c4212f, type: 3}
+    atlas: {fileID: 4900000, guid: 33f2123d09e55a5449d03285f21cdcee, type: 3}
+    pageNames:
+    - sez_gaien_m_camping_eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 45ea041cd133e524cb8a46b8409087fb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_camping_eff_f.scsp
+    document: {fileID: 4900000, guid: 540557b309b380942bb78ed863714d53, type: 3}
+    atlas: {fileID: 4900000, guid: f730f97095530854cb760d1ca1215be1, type: 3}
+    pageNames:
+    - sez_gaien_m_camping_eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 68f02118c13396942af7d272022ee2ab, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_campingeff.cfx
+    document: {fileID: 4900000, guid: 6c7b15592cb03564c8c14b8cc5580da3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_idle.cfx
+    document: {fileID: 4900000, guid: 3f87dab8642f514459f0be4d1c00f75f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_sk1eff.scsp
+    document: {fileID: 4900000, guid: 3506fd94c647f2e48a6ebe91e890d3c8, type: 3}
+    atlas: {fileID: 4900000, guid: 310b31a7cfd65a2438b0b1427745fd93, type: 3}
+    pageNames:
+    - sez_gaien_m_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 7f05febeee6d7b44a9ebb9c0523ab6a3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: a1fc8bf0623c33b4e8cd0da8603e75ad, type: 3}
+    atlas: {fileID: 4900000, guid: c7de373403ff7444ca53addfd4c5d1d3, type: 3}
+    pageNames:
+    - sez_gaien_m_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 7f05febeee6d7b44a9ebb9c0523ab6a3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk2eff.scsp
+    document: {fileID: 4900000, guid: f9e37cd6a3aa8d444a7a4e200c8061fa, type: 3}
+    atlas: {fileID: 4900000, guid: 04744c090944b1e45910750f10a0b935, type: 3}
+    pageNames:
+    - sez_gaien_m_sk2eff.sct
+    pages:
+    - {fileID: 2800000, guid: 4a8784d2b6ac3aa43a9d2f8057c38073, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk2eff_target.scsp
+    document: {fileID: 4900000, guid: 4dd44a8fc72494648879b0ef83d02889, type: 3}
+    atlas: {fileID: 4900000, guid: 4ecc2ece9e809ea4fa1cafc5f332ca1f, type: 3}
+    pageNames:
+    - sez_gaien_m_sk2eff_target.sct
+    pages:
+    - {fileID: 2800000, guid: 46fd70a9d0246774babb72d92cdbdb92, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk3_1eff.scsp
+    document: {fileID: 4900000, guid: ebc147c21d60b2b49af7efb792a14341, type: 3}
+    atlas: {fileID: 4900000, guid: d52c53fd55ced894bbcd07e6fab3f2b1, type: 3}
+    pageNames:
+    - sez_gaien_m_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 45bb371e8385c424ca5bad5d8bbf2431, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk3_2eff.scsp
+    document: {fileID: 4900000, guid: e4850abb57d6edc4ba52f8a9fb75a7db, type: 3}
+    atlas: {fileID: 4900000, guid: bb9d96a2b8eb2e7458ad5f8e2eeea393, type: 3}
+    pageNames:
+    - sez_gaien_m_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 45bb371e8385c424ca5bad5d8bbf2431, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 86afa54bad2df8f40ba411cf829a6853, type: 3}
+    atlas: {fileID: 4900000, guid: 795c215091842d14191729d42d93cccf, type: 3}
+    pageNames:
+    - sez_gaien_m_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 45bb371e8385c424ca5bad5d8bbf2431, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_sk3_2eff_final.scsp
+    document: {fileID: 4900000, guid: c82f7f1cefee42545a2c6f0f792babbb, type: 3}
+    atlas: {fileID: 4900000, guid: eef2c7ce71e7b4940b64c6d61616d6da, type: 3}
+    pageNames:
+    - sez_gaien_m_sk3_2eff_final.sct
+    pages:
+    - {fileID: 2800000, guid: 6b1d6fe7e77a439439e32b08dc802266, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_m_skill1_bidle_b.cfx
+    document: {fileID: 4900000, guid: 4f5762f99b7675747a1d14a97876d47b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_01.cfx
+    document: {fileID: 4900000, guid: 30845987db5300f4c82c7744dc0ebd66, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_01_b.cfx
+    document: {fileID: 4900000, guid: c9a28c0a07efe5a41a8ff9f5dec0be28, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_02_self.cfx
+    document: {fileID: 4900000, guid: bfb62923f85bcb6479e153a0a84f4495, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_02_target.cfx
+    document: {fileID: 4900000, guid: 27880eba41d39bd4cbf1f6f740ed7ac3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_03_01.cfx
+    document: {fileID: 4900000, guid: ad2920fc752bdc141a743b5aa2b7c4c9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 49b5cde38cf61bf40881ea75672069e8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_03_02_final.cfx
+    document: {fileID: 4900000, guid: 36d8970a608962d4e8d57781ef7a7b52, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_m_skill_03_final_pati.particle
+    document: {fileID: 4900000, guid: 82eb710dd335c894c81f5f2f70119304, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sez_gaien_sk2eff_dust_b.scsp
+    document: {fileID: 4900000, guid: 980bff43b5edb4b4ea334912605f3085, type: 3}
+    atlas: {fileID: 4900000, guid: 2935a8a23829c504b92c542f78a05b09, type: 3}
+    pageNames:
+    - chimaera.sct
+    pages:
+    - {fileID: 2800000, guid: d1a8d815c3100bc44b842715bb02de9a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_sk2eff_dust_f.scsp
+    document: {fileID: 4900000, guid: 6fe5673a1ef883149b55211bf9990635, type: 3}
+    atlas: {fileID: 4900000, guid: e5b41e308fbe7fb40994209ec50ad129, type: 3}
+    pageNames:
+    - chimaera.sct
+    pages:
+    - {fileID: 2800000, guid: d1a8d815c3100bc44b842715bb02de9a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sez_gaien_skill_02_dust.cfx
+    document: {fileID: 4900000, guid: c0963df4dc22a0b4382a28e0b0cc5967, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/sez_gaien_m.timeline
+    document: {fileID: 4900000, guid: 4e8858c78b6d42f48871e1c0ef6313e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/sez_gaien_m_sk3eff_node.scsp
+    document: {fileID: 4900000, guid: a848040cc05779046b58eed434e6fb08, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 81edaee27877fd44a9e6234d430b92a2, type: 3}
+  - {fileID: 21300000, guid: 0c8c1f9fd4f1b5f4fa11fa6d42867958, type: 3}
+  - {fileID: 21300000, guid: dcbeea1fee4d1e04c9a3c46ff9e4116f, type: 3}
+  - {fileID: 21300000, guid: cf650f78160227742bf7f32c55f838c0, type: 3}
+  - {fileID: 21300000, guid: 25c83ad1781a2a94caec2c94fff2c0a6, type: 3}

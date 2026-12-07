@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_wind_m_falcon",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "onehanded_wind_c_falcon_particle",
+      "z": "6",
+      "delay": "832",
+      "format": "particle"
+    }
+  ]
+}

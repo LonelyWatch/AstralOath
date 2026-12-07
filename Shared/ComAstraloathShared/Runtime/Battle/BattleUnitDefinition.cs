@@ -93,11 +93,17 @@ namespace AstralOath.Shared.Battle
         public string Zodiac { get; }
         public HeroGrowthPreset GrowthPreset { get; }
         public IReadOnlyList<HeroAwakeningStep> AwakeningSteps { get; }
+        public HeroSpecialtyStats SpecialtyStats { get; }
         public BattleResourceDefinition Resource { get; }
 
         public HeroDefinition(string id, string nameKey, BattleElement element, string heroClass, string zodiac,
             BattleUnitForm initialForm, HeroGrowthPreset growthPreset, IEnumerable<HeroAwakeningStep> awakeningSteps,
             BattleResourceDefinition resource = null)
+            : this(id, nameKey, element, heroClass, zodiac, initialForm, growthPreset, awakeningSteps, resource, null) { }
+
+        public HeroDefinition(string id, string nameKey, BattleElement element, string heroClass, string zodiac,
+            BattleUnitForm initialForm, HeroGrowthPreset growthPreset, IEnumerable<HeroAwakeningStep> awakeningSteps,
+            BattleResourceDefinition resource, HeroSpecialtyStats specialtyStats)
             : base(id, nameKey, element, initialForm)
         {
             HeroClass = RequireKey(heroClass, nameof(heroClass));
@@ -107,6 +113,7 @@ namespace AstralOath.Shared.Battle
                 throw new ArgumentNullException(nameof(awakeningSteps));
             AwakeningSteps = Array.AsReadOnly(awakeningSteps.ToArray());
             Resource = resource;
+            SpecialtyStats = specialtyStats;
         }
     }
 

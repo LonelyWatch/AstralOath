@@ -1,0 +1,20 @@
+
+angry_mark.sct
+size: 167,234
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+angry_mark
+  rotate: true
+  xy: 2, 167
+  size: 65, 68
+  orig: 65, 68
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_silence.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_silence.atlas",
+  "pages": [
+    {
+      "name": "stse_silence.sct",
+      "address": "characterlab/source/effect/stse_silence.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

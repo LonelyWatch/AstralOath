@@ -1,0 +1,13 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_silence",
+      "x": "50",
+      "y": "0",
+      "z": "3",
+      "scale": "1.2",
+      "format": "spine"
+    }
+  ]
+}

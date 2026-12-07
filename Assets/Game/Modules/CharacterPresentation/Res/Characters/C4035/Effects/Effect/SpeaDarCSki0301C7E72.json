@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spear_dark_c_b_sk3_1eff_b",
+      "z": "-30",
+      "format": "spine"
+    },
+    {
+      "source": "spear_dark_c_b_sk3_1eff_b2",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "spear_dark_c_b_sk3_1eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

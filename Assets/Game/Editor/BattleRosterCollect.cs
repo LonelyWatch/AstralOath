@@ -35,10 +35,9 @@ namespace AstralOath.Editor
     }
     public sealed class BattleRosterRule : IAddressRule
     {
-        private Dictionary<string, string> addresses;
         public string GetAssetAddress(AddressRuleData data)
         {
-            addresses ??= BattleRosterCollect.Addresses();
+            var addresses = BattleRosterCollect.Addresses();
             return addresses.TryGetValue(AssetNamePaths.Resolve(data.AssetPath), out string address)
                 ? address : throw new InvalidOperationException("Unregistered battle roster asset: " + data.AssetPath);
         }

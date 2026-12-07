@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/magicbook_fire_c_mainlight_back.scsp/json",
+  "atlasAddress": "characterlab/source/effect/magicbook_fire_c_mainlight_back.atlas",
+  "pages": [
+    {
+      "name": "magicbook_fire_c_mainlight_back.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_mainlight_back.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

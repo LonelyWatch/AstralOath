@@ -50,7 +50,8 @@ namespace AstralOath.Shared.Battle
         {
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
-            var stats = HeroStatCalculator.Calculate(definition.GrowthPreset, level, stars, awakenings, definition.AwakeningSteps);
+            var stats = HeroStatCalculator.Calculate(definition.GrowthPreset, level, stars, awakenings,
+                definition.AwakeningSteps, definition.SpecialtyStats);
             if (equipment != null && equipment.Count > 0) stats = EquipmentStatCalculator.Calculate(stats, equipment);
             if ((artifact == null && artifactLevel != 0) || artifactLevel < 0 || artifactLevel > 30)
                 throw new ArgumentOutOfRangeException(nameof(artifactLevel));

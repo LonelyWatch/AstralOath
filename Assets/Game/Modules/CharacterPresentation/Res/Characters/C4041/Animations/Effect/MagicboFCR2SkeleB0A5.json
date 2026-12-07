@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/magicbook_fire_c_rune2.scsp/json",
+  "atlasAddress": "characterlab/source/effect/magicbook_fire_c_rune2.atlas",
+  "pages": [
+    {
+      "name": "magicbook_fire_c_rune2.sct",
+      "address": "characterlab/source/effect/magicbook_fire_c_rune2.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

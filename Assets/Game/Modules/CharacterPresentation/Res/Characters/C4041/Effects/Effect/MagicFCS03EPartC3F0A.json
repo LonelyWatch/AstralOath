@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_fire_c_skill03_end",
+      "z": "10",
+      "format": "particle",
+      "lifeTime": "750"
+    }
+  ]
+}

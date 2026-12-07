@@ -1,0 +1,146 @@
+
+magicbook_fire_c_skill2.sct
+size: 469,515
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+eff_adlight
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_1
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_2
+  rotate: false
+  xy: 2, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_3
+  rotate: false
+  xy: 173, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_4
+  rotate: false
+  xy: 2, 344
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_wave_p
+  rotate: false
+  xy: 443, 464
+  size: 24, 44
+  orig: 24, 44
+  offset: 0, 0
+  index: -1
+rhombus
+  rotate: false
+  xy: 273, 344
+  size: 66, 117
+  orig: 66, 117
+  offset: 0, 0
+  index: -1
+sk3_1_1
+  rotate: false
+  xy: 406, 340
+  size: 61, 122
+  orig: 61, 122
+  offset: 0, 0
+  index: -1
+sk3_1_2
+  rotate: false
+  xy: 344, 2
+  size: 119, 175
+  orig: 119, 175
+  offset: 0, 0
+  index: -1
+sk3_2_1
+  rotate: true
+  xy: 173, 452
+  size: 40, 98
+  orig: 40, 98
+  offset: 0, 0
+  index: -1
+sk3_2_2
+  rotate: false
+  xy: 344, 179
+  size: 91, 147
+  orig: 91, 147
+  offset: 0, 0
+  index: -1
+sk3_2_3
+  rotate: true
+  xy: 406, 464
+  size: 44, 35
+  orig: 44, 35
+  offset: 0, 0
+  index: -1
+sk3_3_1
+  rotate: true
+  xy: 273, 463
+  size: 28, 38
+  orig: 28, 38
+  offset: 0, 0
+  index: -1
+sk3_3_2
+  rotate: false
+  xy: 173, 344
+  size: 74, 106
+  orig: 74, 106
+  offset: 0, 0
+  index: -1
+sk3_3_3
+  rotate: true
+  xy: 313, 463
+  size: 30, 29
+  orig: 30, 29
+  offset: 0, 0
+  index: -1
+toop_1
+  rotate: true
+  xy: 173, 494
+  size: 18, 38
+  orig: 18, 38
+  offset: 0, 0
+  index: -1
+toop_2
+  rotate: true
+  xy: 213, 494
+  size: 17, 31
+  orig: 17, 31
+  offset: 0, 0
+  index: -1
+toop_3
+  rotate: true
+  xy: 246, 494
+  size: 16, 28
+  orig: 16, 28
+  offset: 0, 0
+  index: -1
+wave_at2
+  rotate: false
+  xy: 344, 328
+  size: 60, 185
+  orig: 60, 185
+  offset: 0, 0
+  index: -1
+wave_at3
+  rotate: false
+  xy: 437, 179
+  size: 26, 159
+  orig: 26, 159
+  offset: 0, 0
+  index: -1

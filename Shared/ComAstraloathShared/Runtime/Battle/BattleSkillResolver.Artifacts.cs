@@ -86,7 +86,7 @@ namespace AstralOath.Shared.Battle
                         {
                             ShowArtifact(actor);
                             int rate = actor.ArtifactValue;
-                            Heal(actor, actor, actor.Attack, 10L * actor.Health <= 3L * actor.MaximumHealth ? rate * 3 / 2 : rate, 0);
+                            Heal(actor, actor, EffectiveAttack(actor, currentAttackAuras), 10L * actor.Health <= 3L * actor.MaximumHealth ? rate * 3 / 2 : rate, 0);
                         }
                         break;
                     case "start_resistance_stack":

@@ -18,12 +18,17 @@ namespace AstralOath.Shared.Battle
 
         private sealed partial class Execution
         {
-            private IEnumerable<Program> Passives(Unit unit) => unit.Source.Form.SkillIds
-                .Select(id => owner.skills.GetValueOrDefault(id)).Where(program => program?.Row.target == "passive");
+            private IEnumerable<Program> EquippedPrograms(Unit unit) => unit.Source.Form.SkillIds
+                .Select(id => owner.skills.GetValueOrDefault(id)).Where(program => program != null);
+
+            private IEnumerable<Program> Passives(Unit unit) =>
+                EquippedPrograms(unit).Where(program => program.Row.target == "passive");
 
             public IReadOnlyList<BattleChange> ApplyLifecycle(string phase, string actorId)
             {
                 ApplyArtifactLifecycle(phase, actorId);
+                if (phase == "turn_end" && Get(actorId) is { } endingActor && endingActor.Source.Element == BattleElement.Light)
+                    ResolveLightEnemyTurnEnded(endingActor);
                 foreach (var actor in units)
                 {
                     if (!actor.Alive || (actorId != null && actorId != actor.Id)) continue;
@@ -32,6 +37,11 @@ namespace AstralOath.Shared.Battle
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != phase) continue;
+                        if (phase == "turn_end" && effect.operation == "readiness_roll")
+                        {
+                            if (Roll(random, effect.chanceBp)) ChangeReadiness(actor, actor, effect.value);
+                            continue;
+                        }
                         if (effect.recipient != "self" || (effect.chanceBp != Basis && effect.operation != "apply_status"))
                             throw new InvalidOperationException($"Unsupported lifecycle effect {effect.id}.");
                         if (!ConditionMet(effect, actor, actor, false)) continue;
@@ -92,10 +102,12 @@ namespace AstralOath.Shared.Battle
                 if (target.Alive)
                 {
                     foreach (var passive in Passives(target))
-                    foreach (var effect in passive.Effects)
-                        if (effect.phase == "turn_start" && effect.operation != "cleanse" && effect.operation != "cleanse_debuffed_ally_group" && ConditionMet(effect, target, target, false,
+                    foreach (var effect in passive.Effects.Where(effect => effect.phase == "turn_start" &&
+                        effect.operation != "cleanse" && effect.operation != "cleanse_debuffed_ally_group"))
+                    foreach (var recipient in Recipients(effect.recipient, target, Array.Empty<Unit>()))
+                        if (ConditionMet(effect, target, recipient, false,
                             fullResource: target.Source.Resource != null && target.ResourceAmount >= target.Source.Resource.Maximum))
-                            ApplyEffect(target, target, passive.Row, effect, owner.ModifiersFor(target, passive), false, BattleHitKind.None, null, false);
+                            ApplyEffect(target, recipient, passive.Row, effect, owner.ModifiersFor(target, passive), false, BattleHitKind.None, null, false);
                     StartArtifactTurn(target);
                 }
                 return Changes;
@@ -164,7 +176,7 @@ namespace AstralOath.Shared.Battle
                 {
                     if (!target.Alive || !attacked.Contains(target.Id)) continue;
                     ResolveReadyAttackedGroups(target);
-                    foreach (var passive in Passives(target))
+                    foreach (var passive in EquippedPrograms(target))
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != "on_attacked" || !ConditionMet(effect, target, target, false)) continue;
@@ -216,6 +228,43 @@ namespace AstralOath.Shared.Battle
                     var resource = target.Source.ResourceRules;
                     if (resource != null) ChangeResource(attacker, target, resource.AttackedGain - resource.AttackedSpend);
                 }
+            }
+
+            private void ResolveLightEnemyTurnEnded(Unit endingActor)
+            {
+                foreach (var holder in units.Where(unit => unit.Alive && unit.Side != endingActor.Side && CanActivateOffTurn(unit)))
+                foreach (var passive in EquippedPrograms(holder))
+                foreach (var effect in passive.Effects.Where(effect => effect.phase == "after_light_enemy_turn"))
+                    ChangeReadiness(holder, holder, effect.value);
+            }
+
+            private HashSet<string> ResolveLightAttackPassives(Unit attacker, HashSet<string> attacked,
+                BattleActionOrigin origin, bool counterSuppressed)
+            {
+                if (attacker.Source.Element != BattleElement.Light || attacked.Count == 0) return null;
+                HashSet<string> countered = null;
+                foreach (var holder in units.Where(unit => unit.Alive && unit.Side != attacker.Side && CanActivateOffTurn(unit)))
+                foreach (var passive in EquippedPrograms(holder))
+                foreach (var effect in passive.Effects)
+                {
+                    if (effect.phase == "on_light_attacked" && attacked.Contains(holder.Id))
+                    {
+                        string gate = LightAttackGatePrefix + effect.id;
+                        if (!holder.TriggeredTurnEffects.Add(gate)) continue;
+                        Changes.Add(BattleChange.MarkTurnEffect(holder.Id, gate));
+                        foreach (var ally in Allies(holder).Where(ally => ally != holder))
+                            ChangeReadiness(holder, ally, effect.value);
+                    }
+                    else if (effect.phase == "on_light_ally_attacked" && !counterSuppressed && attacker.Alive &&
+                        CanReact(holder) && (origin == BattleActionOrigin.Primary || origin == BattleActionOrigin.DualAttack) &&
+                        countered?.Contains(holder.Id) != true && Roll(random, effect.chanceBp))
+                    {
+                        countered ??= new HashSet<string>(StringComparer.Ordinal);
+                        countered.Add(holder.Id);
+                        Cast(holder, FindProgram(holder, effect.value), attacker, false, BattleActionOrigin.Counter);
+                    }
+                }
+                return countered;
             }
 
             private void ResolveAllyAttackPassives(Unit attacker, Unit[] targets, HashSet<string> attacked)
@@ -277,7 +326,7 @@ namespace AstralOath.Shared.Battle
                 int limit = target.Status(BattleStatusKind.DamageLimit)?.Strength ?? Basis;
                 foreach (var passive in Passives(target))
                 foreach (var effect in passive.Effects)
-                    if (effect.operation == "attack_damage_limit")
+                    if (effect.operation == "attack_damage_limit" && ConditionMet(effect, target, target, false))
                         limit = Math.Min(limit, effect.value - owner.ModifiersFor(target, passive).DamageLimitReductionBp);
                 return Math.Max(0, limit);
             }
@@ -390,9 +439,13 @@ namespace AstralOath.Shared.Battle
                     "recipient_started_asleep" => castFacts != null && castFacts[recipient.Id].Asleep,
                     "recipient_started_asleep_unawakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings < 3,
                     "recipient_started_asleep_awakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings >= 3,
+                    "caster_lovely" => caster.Has(BattleStatusKind.Lovely),
                     "caster_started_kiris_focus" => castFacts != null && castFacts[caster.Id].Focus,
                     "caster_not_started_kiris_focus" => castFacts == null || !castFacts[caster.Id].Focus,
                     "caster_health_at_least_eighty_percent" => 5L * caster.Health >= 4L * caster.MaximumHealth,
+                    "caster_health_at_least_9999_bp" => (long)Basis * caster.Health >= 9999L * caster.MaximumHealth,
+                    "caster_health_below_9999_bp" => (long)Basis * caster.Health < 9999L * caster.MaximumHealth,
+                    "caster_resistance_at_least_two_hundred_percent" => (long)caster.EffectResistance + ResistanceAura(caster) >= 20000,
                     "recipient_started_dead" => !recipient.Source.IsAlive,
                     "recipient_at_most_thirty_percent" => 10L * recipient.Health <= 3L * recipient.MaximumHealth,
                     "caster_stealthed" => caster.Has(BattleStatusKind.Stealth),
@@ -411,14 +464,22 @@ namespace AstralOath.Shared.Battle
                     "resource_full" => fullResource,
                     "resource_not_full" => !fullResource,
                     "resource_full_after_awakening" => fullResource && caster.Source.Awakenings >= 3,
-                    "caster_at_least_three_buffs" => caster.Statuses.Count(status => status.Kind != BattleStatusKind.KirisFocus && !IsIntrinsicStatus(status.Kind) && !IsHarmful(status.Kind)) >= 3,
-                    "caster_fewer_than_three_buffs" => caster.Statuses.Count(status => status.Kind != BattleStatusKind.KirisFocus && !IsIntrinsicStatus(status.Kind) && !IsHarmful(status.Kind)) < 3,
+                    "caster_at_least_three_buffs" => caster.Statuses.Count(status => !IsExclusiveTimedStatus(status.Kind) && !IsIntrinsicStatus(status.Kind) && !IsHarmful(status.Kind)) >= 3,
+                    "caster_fewer_than_three_buffs" => caster.Statuses.Count(status => !IsExclusiveTimedStatus(status.Kind) && !IsIntrinsicStatus(status.Kind) && !IsHarmful(status.Kind)) < 3,
                     "enemy_has_frostbite" => units.Any(unit => unit.Alive && unit.Side != caster.Side && unit.Has(BattleStatusKind.Frostbite)),
                     "recipient_not_elite_or_boss" => recipient.Source.MonsterRank != MonsterRank.Elite && recipient.Source.MonsterRank != MonsterRank.Boss,
                     "awakened_recipient_debuffed" => caster.Source.Awakenings >= 3 && recipient.Statuses.Any(status => IsHarmful(status.Kind)),
                     "recipient_fire" => recipient.Source.Element == BattleElement.Fire,
+                    "recipient_not_fire" => recipient.Source.Element != BattleElement.Fire,
+                    "recipient_not_caster" => recipient != caster,
+                    "team_all_fire" => units.Where(ally => ally.Side == caster.Side).All(ally => ally.Source.Element == BattleElement.Fire),
+                    "recipient_light" => recipient.Source.Element == BattleElement.Light,
+                    "caster_own_turn" => !caster.IsOffTurn,
+                    "caster_own_turn_recipient_light" => !caster.IsOffTurn && recipient.Source.Element == BattleElement.Light,
+                    "caster_own_turn_recipient_not_light" => !caster.IsOffTurn && recipient.Source.Element != BattleElement.Light,
                     "recipient_magic_nail" => recipient.Has(BattleStatusKind.MagicNail),
                     "recipient_bleeding" => recipient.Has(BattleStatusKind.Bleed),
+                    "recipient_stunned" => recipient.Has(BattleStatusKind.Stun),
                     "recipient_bound" => recipient.Has(BattleStatusKind.Bind),
                     "caster_has_vigor" => caster.Has(BattleStatusKind.Vigor),
                     "caster_enraged" => caster.Has(BattleStatusKind.Rage),
@@ -442,9 +503,13 @@ namespace AstralOath.Shared.Battle
                     "caster_indomitable" => caster.Has(BattleStatusKind.Indomitable),
                     "caster_not_indomitable" => !caster.Has(BattleStatusKind.Indomitable),
                     "caster_skill_awakened" => caster.Source.Awakenings >= 3,
+                    "caster_skill_awakened_recipient_fire" => caster.Source.Awakenings >= 3 && recipient.Source.Element == BattleElement.Fire,
+                    "caster_skill_awakened_recipient_not_fire" => caster.Source.Awakenings >= 3 && recipient.Source.Element != BattleElement.Fire,
+                    "caster_skill_not_awakened_recipient_fire" => caster.Source.Awakenings < 3 && recipient.Source.Element == BattleElement.Fire,
+                    "caster_skill_not_awakened_recipient_not_fire" => caster.Source.Awakenings < 3 && recipient.Source.Element != BattleElement.Fire,
                     "caster_skill_not_awakened" => caster.Source.Awakenings < 3,
                     "target_readiness_drained" => readinessDrained,
-                    "recipient_lower_attack" => recipient.Attack < caster.Attack,
+                    "recipient_lower_attack" => EffectiveAttack(recipient, currentAttackAuras) < EffectiveAttack(caster, currentAttackAuras),
                     "recipient_above_thirty_percent" => 10L * recipient.Health > 3L * recipient.MaximumHealth,
                     "recipient_low_thirty_awakened" => 10L * recipient.Health <= 3L * recipient.MaximumHealth && caster.Source.Awakenings >= 3,
                     "recipient_low_thirty_unawakened" => 10L * recipient.Health <= 3L * recipient.MaximumHealth && caster.Source.Awakenings < 3,

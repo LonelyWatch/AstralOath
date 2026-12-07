@@ -7,6 +7,10 @@ namespace AstralOath.Shared.Battle
     {
         public static BattleStats Calculate(HeroGrowthPreset preset, int level, int stars, int awakenings,
             IReadOnlyList<HeroAwakeningStep> steps)
+            => Calculate(preset, level, stars, awakenings, steps, null);
+
+        public static BattleStats Calculate(HeroGrowthPreset preset, int level, int stars, int awakenings,
+            IReadOnlyList<HeroAwakeningStep> steps, HeroSpecialtyStats specialtyStats)
         {
             if (preset == null) throw new ArgumentNullException(nameof(preset));
             if (steps == null) throw new ArgumentNullException(nameof(steps));
@@ -21,8 +25,10 @@ namespace AstralOath.Shared.Battle
             int attack = Math.Max(1, Unawakened(preset.AttackCoefficientMilli, level, 6d, starMultiplier));
             int health = Math.Max(1, Unawakened(preset.HealthCoefficientMilli, level, 3d, starMultiplier));
             int defense = Unawakened(preset.DefenseCoefficientMilli, level, 8d, starMultiplier);
-            long speed = Math.Max(1, preset.SpeedMilli / 1000);
-            long attackPercent = 0, healthPercent = 0, defensePercent = 0;
+            long speed = Math.Max(1, preset.SpeedMilli / 1000) + (specialtyStats?.SpeedFlat ?? 0);
+            long attackPercent = specialtyStats?.AttackPercentBp ?? 0;
+            long healthPercent = specialtyStats?.HealthPercentBp ?? 0;
+            long defensePercent = specialtyStats?.DefensePercentBp ?? 0;
             long attackFlat = 0, healthFlat = 0;
             long critChance = 1500, critDamage = 15000, effectiveness = 0, effectResistance = 0;
             for (int i = 0; i < steps.Count; i++)
@@ -61,7 +67,7 @@ namespace AstralOath.Shared.Battle
 
         private static int Awakened(int unawakened, long percentBp, long flat)
         {
-            // Percent bonuses scale the truncated pre-awakening value, excluding flat awakening bonuses.
+            // Awakening and specialty percentages share the pre-awakening basis, before adding flat bonuses.
             return checked((int)(unawakened + unawakened * percentBp / 10000L + flat));
         }
     }

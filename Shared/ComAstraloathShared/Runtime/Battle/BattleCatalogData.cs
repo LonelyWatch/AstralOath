@@ -12,6 +12,7 @@ namespace AstralOath.Shared.Battle
         public HeroRow[] heroes;
         public GrowthRow[] growthPresets;
         public AwakeningRow[] awakeningSteps;
+        public SpecialtyRow[] specialties;
         public SkillRow[] skills;
         public EffectRow[] effects;
         public EnhancementRow[] enhancements;
@@ -60,6 +61,16 @@ namespace AstralOath.Shared.Battle
             public string heroId;
             public int rank, attackFlat, healthFlat, attackPercentBp, healthPercentBp, defensePercentBp,
                 speedFlat, critChanceBp, critDamageBp, effectivenessBp, effectResistanceBp;
+        }
+
+        [Serializable]
+        public sealed class SpecialtyRow
+        {
+            public string heroId;
+            public int attackPercentBp, healthPercentBp, defensePercentBp, speedFlat;
+
+            public HeroSpecialtyStats ToStats() =>
+                new HeroSpecialtyStats(attackPercentBp, healthPercentBp, defensePercentBp, speedFlat);
         }
 
         [Serializable]
@@ -139,7 +150,7 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 25;
+        public const uint RulesVersion = 26;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 
@@ -182,6 +193,7 @@ namespace AstralOath.Shared.Battle
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (data.schemaVersion != 2) throw new ArgumentException("Unsupported battle catalog schema.", nameof(data));
             var heroes = data.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
+            var specialties = ReadSpecialties(data.specialties, heroes);
             var allies = allyHeroIds ?? DefaultHeroIds;
             var enemies = enemyHeroIds ?? (owned != null ? DefaultHeroIds.Take(allies.Count).ToArray() :
                 (duel ? allies : null));
@@ -235,8 +247,9 @@ namespace AstralOath.Shared.Battle
                     var form = new BattleUnitForm(row.variant, row.id,
                         data.skills.Where(skill => skill.heroId == row.id && !skill.hidden).OrderBy(skill => skill.slot).Select(skill => skill.id),
                         data.skills.Where(skill => skill.heroId == row.id && skill.hidden).OrderBy(skill => skill.slot).Select(skill => skill.id));
+                    specialties.TryGetValue(id, out var specialty);
                     hero = new HeroDefinition(row.id, row.nameKey, ReadElement(row.element),
-                        row.heroClass, row.zodiac, form, preset, steps, row.GetResourceDefinition());
+                        row.heroClass, row.zodiac, form, preset, steps, row.GetResourceDefinition(), specialty);
                     definitions.Add(id, hero);
                 }
                 if (ownedHero?.SkillRanks != null) skillRanks.Add(prefix + slot, ownedHero.SkillRanks);
@@ -244,6 +257,21 @@ namespace AstralOath.Shared.Battle
                     ownedHero?.Stars ?? row.stars, ownedHero?.Awakenings ?? row.awakenings, ownedHero?.Artifact,
                     ownedHero?.ArtifactLevel ?? 0, ownedHero?.Equipment);
             }
+        }
+
+        private static Dictionary<string, HeroSpecialtyStats> ReadSpecialties(BattleCatalogData.SpecialtyRow[] rows,
+            IReadOnlyDictionary<string, BattleCatalogData.HeroRow> heroes)
+        {
+            var result = new Dictionary<string, HeroSpecialtyStats>(StringComparer.Ordinal);
+            foreach (var row in rows ?? Array.Empty<BattleCatalogData.SpecialtyRow>())
+            {
+                if (row == null || string.IsNullOrWhiteSpace(row.heroId) || !heroes.ContainsKey(row.heroId))
+                    throw new ArgumentException($"Specialty profile refers to an unknown hero '{row?.heroId}'.", nameof(rows));
+                if (result.ContainsKey(row.heroId))
+                    throw new ArgumentException($"Duplicate specialty profile for '{row.heroId}'.", nameof(rows));
+                result.Add(row.heroId, row.ToStats());
+            }
+            return result;
         }
 
         private static BattleElement ReadElement(string element) =>

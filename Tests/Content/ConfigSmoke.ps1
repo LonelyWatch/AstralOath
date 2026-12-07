@@ -49,6 +49,7 @@ try {
     $env:UseSharedCompilation = 'false'
     Copy-Item -LiteralPath (Resolve-NamePath -Path (Join-Path $repo 'Config')) -Destination (Resolve-NamePath -Path $work -Write) -Recurse
     foreach ($file in @('Tools/Config/Generate.ps1', 'Tools/Config/ValidateBattleCatalog.ps1',
+        'Tools/Config/SpecialtyCatalog.ps1',
         'Tools/ProjectEnvironment.ps1', 'Tools/dependencies.lock.json',
         'Tools/Naming/NonCsRewrite.ps1',
         'Tools/Config/VerifyAccessor/Program.cs',
@@ -56,6 +57,7 @@ try {
         'Shared/com.astraloath.shared/Runtime/Battle/BattleStats.cs',
         'Shared/com.astraloath.shared/Runtime/Battle/HeroGrowthPreset.cs',
         'Shared/com.astraloath.shared/Runtime/Battle/HeroStatCalculator.cs',
+        'Shared/com.astraloath.shared/Runtime/Battle/HeroSpecialtyStats.cs',
         'Assets/Game/Modules/FoundationDemo/Res/Text/demo-resource.txt')) {
         $source = Resolve-NamePath -Path (Join-Path $repo $file)
         $destination = Join-Path $work ([IO.Path]::GetRelativePath($repo, $source))
@@ -172,6 +174,7 @@ function global:tar { throw 'System tar is unavailable: LZMA codec is unsupporte
         @{ Group = 'heroes'; File = 'battle_battleheroes.json' },
         @{ Group = 'growthPresets'; File = 'battle_battlegrowthpresets.json' },
         @{ Group = 'awakeningSteps'; File = 'battle_battleawakeningsteps.json' },
+        @{ Group = 'specialties'; File = 'battle_battlespecialties.json' },
         @{ Group = 'skills'; File = 'battle_battleskills.json' },
         @{ Group = 'effects'; File = 'battle_battleskilleffects.json' },
         @{ Group = 'enhancements'; File = 'battle_battleskillenhancements.json' },
