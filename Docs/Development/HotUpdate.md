@@ -1,5 +1,11 @@
 # 热更与强更构建
 
+## 2026-12-08 Windows 0.2.1 与资源 67 构建
+
+本轮打包目标为 App 0.2.1 / R67。相对 R66，稳定 Core / Skeletons 新增骨骼矩阵、材质所有权及排序接口，shader 增加 `_PresentationTint`，Bootstrap 的账号准入和 Common 的 GM 布局亦改变 AOT 合同，因此构建新的 Windows x64 最小母包及同源签名内容。应用版本同步修改 `ProjectSettings/ProjectSettings.asset`，不只改变标题文字。
+
+构建输入固定为本轮版本提交，使用独立 `UnityPackB06` 的增量缓存。原有六份未提交字体、材质及导入配置从提交对象取对应输入，保持用户工作区不动；签名的 `SourceRoot` 指向实际构建副本。游戏 API 计划沿用本任务 7728 的独立账号库，签名源使用 5399，保留三个已验证账号，邮件授权码不进入客户端包。构建、验签、冷安装、账号进入及重开结果待实际完成后更新，不把本段计划当作已分发。
+
 ## 源 CFX 渲染合同
 
 骨骼矩阵、材质所有权及 `SourceLayerOrder` 的可选外部排序接口属于 Core / Skeletons 的 AOT 能力；配套骨骼 shader 增加默认白色的 `_PresentationTint` 合同。这些变化需要新母包，不能只将新业务程序集分发给旧母包。发包时重新冻结对应平台的裁剪 AOT 归档、shader 与资源依赖，再分别验证原生冷启动和实际演出。[排序与所有权决策](../Architecture/Adr/SourceCfxLayer.md)
