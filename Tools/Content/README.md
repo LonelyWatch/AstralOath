@@ -1,0 +1,21 @@
+# 内容打包与签名
+
+本目录将 Unity 的 YooAsset 构建结果转换为可验签的内容发布目录，并校验来源、依赖和载荷。客户端安装与服务端部署属于后续步骤。[母包和热更流程](../../Docs/Development/HotUpdate.md)
+
+## 入口
+
+- `PackageUnity.ps1 -BuildOutput <完整构建目录> -SourceRoot <实际Unity工程> -Key <私钥路径> -Release <新发布目录>`：读取完成收据、Foundation 和 ReplayArchive 报告，以及该构建冻结的包来源。完整 HybridCLR 构建使用 schema 3；原始资源目录模式仅用于受控旧格式和测试。
+- `Release.ps1 -Action NewDevKey -Key <本机私有目录>`：创建开发签名密钥，不将私钥提交或装入客户端。
+- `Release.ps1 -Action Verify -SourceRoot <实际Unity工程> -Key <公钥PEM> -Release <发布目录> -SchemaVersion 3`：核对签名、文件长度、SHA-256、来源和依赖。发布目录必须是新路径，不能覆盖已有签名版本。
+
+先初始化 `Tools/ProjectEnvironment.ps1`，使用项目 PowerShell 7。隔离工程构建必须显式提供它自己的 `SourceRoot`，不能用主工作区同名路径的字节代替。签名来源包含构建时冻结的 registry 包输入，不能从后来变动的编辑器缓存重新推断。
+
+## 容量与信任边界
+
+本机 YooAsset `.report` 最多 16 MiB，解析前检查文件长度；仍验证包名、版本、最多 4093 个 Bundle、文件哈希、依赖、来源 GUID 和独立回放命名空间。这个上限只约束发布工具读取的本机构建报告，报告不作为客户端可信清单分发。
+
+包来源索引和签名来源审计分别保持 8 MiB 上限，客户端签名清单保持 1 MiB 上限。扩大本机构建报告容量不改变签名、载荷校验、路径守卫、客户端安装限制或母包兼容性要求。
+
+## 验证
+
+使用 `Tests/Content/ReleaseSmoke.ps1` 验证实际签名与验签、来源工程不匹配、超限报告及元数据拒绝。`Tests/Content/Content.Tests.csproj` 覆盖安装、回滚、生命周期及代码激活。源码检查通过后仍须对目标平台完成真实安装和下一进程重开。

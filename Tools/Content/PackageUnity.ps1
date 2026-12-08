@@ -114,7 +114,7 @@ $hashName = "${PackageName}_$packageVersion.hash"
 $null = Get-PackageFile $manifestName
 $null = Get-PackageFile $hashName
 $reportFile = Get-PackageFile "${PackageName}_$packageVersion.report"
-if ($reportFile.Length -gt 8MB) { throw 'Foundation build report exceeded its size limit.' }
+if ($reportFile.Length -gt 16MB) { throw 'Foundation build report exceeded its size limit.' }
 $report = Get-Content -LiteralPath (Resolve-NamePath -Path $reportFile.FullName) -Raw | ConvertFrom-Json
 if ($report.Summary.BuildPackageName -cne $PackageName -or $report.Summary.BuildPackageVersion -cne $packageVersion -or
     @($report.BundleInfos).Count -lt 1 -or @($report.BundleInfos).Count -gt 4093) {

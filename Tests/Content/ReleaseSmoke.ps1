@@ -156,6 +156,49 @@ try {
 } finally { $rsa.Dispose() }
 Write-Host 'YooAsset package wrapper layout and client public key passed with a report fixture.'
 
+# YooAsset's local diagnostic report may grow beyond the signed provenance limit.
+# Reuse the valid package above; JSON whitespace changes only the report size.
+$reportFixture = Join-Path $packageDir 'Foundation_foundation-1.report'
+$originalReport = [IO.File]::ReadAllBytes($reportFixture)
+$reportJson = (Get-Content -LiteralPath $reportFixture -Raw | ConvertFrom-Json -AsHashtable) | ConvertTo-Json -Depth 8 -Compress
+$wrongName = $reportJson | ConvertFrom-Json -AsHashtable
+$wrongName.Summary.BuildPackageName = 'OtherPackage'
+$wrongVersion = $reportJson | ConvertFrom-Json -AsHashtable
+$wrongVersion.Summary.BuildPackageVersion = 'foundation-2'
+$wrongBundle = $reportJson | ConvertFrom-Json -AsHashtable
+$wrongBundle.BundleInfos[0].FileHash = '00000000000000000000000000000000'
+$tooManyBundles = $reportJson | ConvertFrom-Json -AsHashtable
+$tooManyBundles.BundleInfos = @(1..4094 | ForEach-Object { $tooManyBundles.BundleInfos[0] })
+$reportCases = @(
+    @{ name='above-old-report-limit'; json=$reportJson; size=8MB+1; error=$null },
+    @{ name='at-report-limit'; json=$reportJson; size=16MB; error=$null },
+    @{ name='over-report-limit'; json=$reportJson; size=16MB+1; error='*build report exceeded its size limit*' },
+    @{ name='wrong-report-name'; json=($wrongName|ConvertTo-Json -Depth 8 -Compress); size=8MB+1; error='*build report does not describe*' },
+    @{ name='wrong-report-version'; json=($wrongVersion|ConvertTo-Json -Depth 8 -Compress); size=8MB+1; error='*build report does not describe*' },
+    @{ name='wrong-report-bundle-hash'; json=($wrongBundle|ConvertTo-Json -Depth 8 -Compress); size=8MB+1; error='*Bundle disagrees with the YooAsset build report*' },
+    @{ name='over-report-bundle-count'; json=($tooManyBundles|ConvertTo-Json -Depth 8 -Compress); size=8MB+1; error='*build report does not describe*' }
+)
+try {
+    foreach ($case in $reportCases) {
+        [IO.File]::WriteAllText($reportFixture,$case.json.PadRight($case.size),[Text.UTF8Encoding]::new($false))
+        if ((Get-Item -LiteralPath $reportFixture).Length -ne $case.size) { throw 'Report fixture byte size differs from its boundary.' }
+        $releasePath = Join-Path $staging $case.name
+        if ($null -eq $case.error) {
+            & ./Tools/Content/PackageUnity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release $releasePath -Version 42
+            & ./Tools/Content/Release.ps1 -Action Verify -Key "$staging/dev/public.pem" -Release $releasePath -SchemaVersion 2
+        } else {
+            $rejected = $false
+            try {
+                & ./Tools/Content/PackageUnity.ps1 -PackageDirectory $packageDir -Key "$staging/dev/private.key" -Release $releasePath -Version 42
+            } catch { $rejected = $_.Exception.Message -like $case.error }
+            if (-not $rejected -or (Test-Path -LiteralPath $releasePath)) { throw "Invalid YooAsset report was accepted: $($case.name)." }
+        }
+        Write-Host "YooAsset local report limit passed: $($case.name) bytes=$($case.size)"
+    }
+} finally {
+    [IO.File]::WriteAllBytes($reportFixture,$originalReport)
+}
+
 $build = Join-Path $staging 'completed-package-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $bundleOutput = Join-Path $build 'bundles/StandaloneWindows64/Foundation/foundation-1'
 $packageAsset = 'Packages/com.astral.fixture/Shaders/Foo.shader'
