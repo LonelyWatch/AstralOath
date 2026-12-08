@@ -63,19 +63,26 @@ namespace AstralOath.Client.Shop
                 view.Get<GameButton>(key).Bind(scope,ct=>NavigateCommerce(key,ct));
             BindCommerce(scope);
             var status=view.Get<GameText>("status");
-            status.text=locale.Resolve("arena.loading");
+            status.text="";
+            int generation=++catalogRead;
             try
             {
-                await OpenMotionAsync(scope);
-                int generation=++catalogRead;
-                var result=await ReadPage(scope.Token);
+                var result=await DelayedLoadingHint.RunAsync(async () =>
+                {
+                    await OpenMotionAsync(scope);
+                    scope.Token.ThrowIfCancellationRequested();
+                    return await ReadPage(scope.Token);
+                }, () =>
+                {
+                    if(page==scope&&generation==catalogRead)status.text=locale.Resolve("arena.loading");
+                }, scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
-                if(generation!=catalogRead)return;
+                if(page!=scope||generation!=catalogRead)return;
                 status.text="";
                 Render(result);
                 view.Get<ScrollRect>("list").horizontalNormalizedPosition=0;
             }
-            catch (System.IO.IOException) { if(!scope.Token.IsCancellationRequested) status.text=locale.Resolve("shop.network"); }
+            catch (System.IO.IOException) { if(!scope.Token.IsCancellationRequested&&page==scope&&generation==catalogRead) status.text=locale.Resolve("shop.network"); }
         }
 
         void Render(ShopPageDto next)

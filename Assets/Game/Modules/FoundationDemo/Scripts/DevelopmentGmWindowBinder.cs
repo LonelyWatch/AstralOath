@@ -38,6 +38,10 @@ namespace AstralOath.Client.FoundationDemo
         private bool pageChanged;
         private int fps;
         private bool inBattle;
+        private const string TowerKey = "towerStage";
+        private Func<string, string, Sprite> artwork;
+
+        internal void ConfigureArtwork(Func<string, string, Sprite> resolve) => artwork = resolve ?? throw new ArgumentNullException(nameof(resolve));
 
         internal DevelopmentGmWindowBinder(DevelopmentGmWindow view, WindowCoordinator windows, DevelopmentGmApi api,
             ILocaleService locale, Func<string, string, string> itemName, Action reconcile, Func<Task> refreshPage)
@@ -179,17 +183,25 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task FetchAsync(BindingScope scope, bool refreshData)
         {
-            if (reading == scope) return;
+            if (opening != scope || scope.Token.IsCancellationRequested || reading == scope) return;
             reading = scope;
             if (refreshData) Reconcile();
-            Status("loading");
+            view.Label("status").text = "";
             try
             {
-                if (write != null) await write;
+                var next = await DelayedLoadingHint.RunAsync(async () =>
+                {
+                    if (write != null) await write;
+                    scope.Token.ThrowIfCancellationRequested();
+                    return await api.SendAsync(null, scope.Token);
+                }, () =>
+                {
+                    if (opening == scope && reading == scope && kind != "mail") Status("loading");
+                }, scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
-                snapshot = await api.SendAsync(null, scope.Token);
-                scope.Token.ThrowIfCancellationRequested();
-                Draw();
+                if (opening != scope) return;
+                snapshot = next;
+                Draw(true);
                 if (kind != "mail") Status(pending == null ? "refreshed" : "uncertain", pending?.key, pending?.value);
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
@@ -214,14 +226,16 @@ namespace AstralOath.Client.FoundationDemo
             else if (pending == null)
             {
                 if (selected == null) { Status("select"); return; }
+                bool skipping = kind == "set" && selected == TowerKey;
                 if (!int.TryParse(view.Amount.text, NumberStyles.None, CultureInfo.InvariantCulture, out var amount) ||
-                    kind == "set" && amount > 1_000_000_000 ||
-                    kind != "set" && (amount < 1 || amount > 10))
+                    skipping && (amount < 1 || amount > snapshot.towerMaxStage) ||
+                    !skipping && (kind == "set" && amount > 1_000_000_000 || kind != "set" && (amount < 1 || amount > 10)))
                 {
-                    Status(kind == "set" ? "setAmount" : "grantAmount");
+                    Status(skipping ? "towerRange" : kind == "set" ? "setAmount" : "grantAmount", snapshot.towerMaxStage);
                     return;
                 }
-                pending = new GmAction { requestId = Guid.NewGuid().ToString("N"), action = kind, key = selected, value = amount };
+                pending = new GmAction { requestId = Guid.NewGuid().ToString("N"), action = skipping ? "towerSkip" : kind,
+                    key = skipping ? "stage" : selected, value = amount };
             }
 
             if (pending is GmForgeAction)
@@ -235,12 +249,12 @@ namespace AstralOath.Client.FoundationDemo
                 snapshot = await api.SendAsync(pending, scope.Token);
                 pending = null;
                 Reconcile();
-                if (opening == scope) { Draw(); Status("success"); }
+                if (opening == scope) { Draw(true); Status("success"); }
             }
             catch (GmRejectedException error)
             {
                 pending = null;
-                if (opening == scope) { Draw(); ShowRejection(error); }
+                if (opening == scope) { Draw(true); ShowRejection(error); }
             }
             catch (Exception)
             {
@@ -249,7 +263,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     try { snapshot = await api.SendAsync(null, scope.Token); }
                     catch (Exception) { /* The original POST still needs an idempotent retry. */ }
-                    if (opening == scope) { Draw(); Status("uncertain", pending.key, pending.value); }
+                    if (opening == scope) { Draw(true); Status("uncertain", pending.key, pending.value); }
                 }
             }
             finally
@@ -278,7 +292,7 @@ namespace AstralOath.Client.FoundationDemo
             else Status("rejected", error.Status);
         }
 
-        private void Draw()
+        private void Draw(bool preservePosition = false)
         {
             view.RequestLayout();
             bool diag = kind == "diagnostics";
@@ -304,17 +318,18 @@ namespace AstralOath.Client.FoundationDemo
             view.Label("amountLabel").text = T(kind == "set" ? "targetBalance" : "grantCount");
             if (forge) DrawForge();
             if (mail) DrawMail();
-            DrawRows();
+            DrawRows(preservePosition);
         }
 
-        private void DrawRows()
+        private void DrawRows(bool preservePosition = false)
         {
             view.RequestLayout();
+            float position = view.Items.verticalNormalizedPosition;
             ClearRows();
             if (snapshot == null || kind == "diagnostics" || kind == "forgeEquipment" || kind == "mail") return;
             IEnumerable<string> keys = kind switch
             {
-                "set" => snapshot.resources.Select(row => row.key),
+                "set" => snapshot.resources.Select(row => row.key).Concat(snapshot.towerMaxStage > 0 ? new[] { TowerKey } : Array.Empty<string>()),
                 "hero" => snapshot.heroes,
                 "artifact" => snapshot.artifacts,
                 _ => snapshot.equipment
@@ -328,11 +343,28 @@ namespace AstralOath.Client.FoundationDemo
                     label.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 var row = Object.Instantiate(view.Row, view.Items.content, false);
                 rows.Add((row, key));
-                row.GetComponentInChildren<GameText>(true).text = label;
-                row.onClick.AddListener(() => Select(key));
+                row.GetComponentInChildren<GameText>(true).text = name;
+                var icon = row.transform.Find(NodeLabel.Path("ItemIcon"))?.GetComponent<Image>();
+                if (icon)
+                {
+                    var resource = kind == "set" ? snapshot.resources.FirstOrDefault(item => item.key == key) : null;
+                    icon.sprite = artwork?.Invoke(kind, !string.IsNullOrEmpty(resource?.icon) ? resource.icon : key);
+                    icon.gameObject.SetActive(icon.sprite);
+                }
+                var quantity = row.transform.Find(NodeLabel.Path("Owned"))?.GetComponent<GameText>();
+                if (quantity)
+                {
+                    int? owned = kind == "set" ? Balance(key) : snapshot.owned == null ? (int?)null :
+                        snapshot.owned.FirstOrDefault(item => item.kind == kind && item.key == key)?.count ?? 0;
+                    quantity.text = key == TowerKey && kind == "set" ? T("cardStage", snapshot.towerStage, snapshot.towerMaxStage) :
+                        T("cardOwned", owned.HasValue ? owned.Value.ToString("N0") : "—");
+                }
+                row.GetComponent<GmRowLayout>()?.SetLayoutHorizontal();
+                row.onClick.AddListener(() => { if (selected != key) Select(key); });
                 row.gameObject.SetActive(true);
             }
-            view.Items.verticalNormalizedPosition = 1;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(view.Items.content);
+            view.Items.verticalNormalizedPosition = preservePosition ? Mathf.Clamp01(position) : 1;
             Select(rows.Any(row => row.key == selected) ? selected : rows.FirstOrDefault().key);
         }
 
@@ -346,10 +378,13 @@ namespace AstralOath.Client.FoundationDemo
             rows.Clear();
         }
 
-        private int Balance(string key) => snapshot.resources.First(row => row.key == key).value;
+        private int Balance(string key) => key == TowerKey ? snapshot.towerStage : snapshot.resources.First(row => row.key == key).value;
         private string Name(string key)
         {
             if (kind != "set") return itemName(kind, key) ?? key;
+            if (key == TowerKey) return T("towerStage");
+            var resource = snapshot?.resources.FirstOrDefault(row => row.key == key);
+            if (!string.IsNullOrEmpty(resource?.name)) return resource.name;
             if (key == "energy") return T("resource.energy");
             try { return T("res." + key); }
             catch (KeyNotFoundException) { return key; }
@@ -358,10 +393,23 @@ namespace AstralOath.Client.FoundationDemo
         private void Select(string key)
         {
             selected = key;
-            foreach (var row in rows) row.button.interactable = row.key != key;
+            foreach (var row in rows)
+            {
+                row.button.interactable = true;
+                var selectedOutline = row.button.GetComponent<Outline>();
+                if (selectedOutline) selectedOutline.enabled = row.key == key;
+            }
             view.Label("selection").text = key == null ? T("select") :
                 kind == "set" ? T("balance", Name(key), Balance(key)) : T("template", Name(key), key);
             view.Amount.SetTextWithoutNotify(key == null ? "" : kind == "set" ? Balance(key).ToString(CultureInfo.InvariantCulture) : "1");
+            view.Label("submitLabel").text = T(pending != null ? "retry" : kind == "set" ? "submit" : "grant");
+            view.Label("amountLabel").text = T(kind == "set" ? "targetBalance" : "grantCount");
+            if (key == TowerKey && kind == "set")
+            {
+                view.Label("selection").text = T("towerHint", snapshot.towerStage, snapshot.towerMaxStage);
+                view.Label("submitLabel").text = T(pending == null ? "towerSubmit" : "retry");
+                view.Label("amountLabel").text = T("towerTarget");
+            }
         }
 
         private string Report() => T("report", Application.version, Application.unityVersion, Application.platform,

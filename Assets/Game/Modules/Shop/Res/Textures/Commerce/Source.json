@@ -2,7 +2,7 @@
   "sourceRoot": "D:\\sevenepic\\原始资源",
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Friendship.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/Friendship.png",
       "source": "item/token_friendpoint.png",
       "sourceSha256": "a0c6a9a18736917111a7052f89def9cdeb6bc8d5e0e30ae2f21cde749890f54b",
       "guid": "ed9e54fd8adb5e718f019fc087a06e2c",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Skystones.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/Skystones.png",
       "source": "item/token_crystal.png",
       "sourceSha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",
       "guid": "af7fcc824aa954e0aebd903d56a48f48",
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Flags.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/Flags.png",
       "source": "item/token_pvpkey.png",
       "sourceSha256": "ce43a37f2b6af5dc6351a3b185cca3dad301260bc9c7335c9e5f3d8887cf28bd",
       "guid": "c3b94f4693735c938df57afbcae3ebc3",
@@ -50,7 +50,7 @@
       ]
     },
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Energy.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/Energy.png",
       "source": "item/token_stamina.png",
       "sourceSha256": "916dc5191ebbd66540a0c1d9b8304b1fa0a57cbb4aa59beb91325827e7242eb4",
       "guid": "f6137a25b1935504a5f9fb443ae3de97",
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Gold.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/Gold.png",
       "source": "item/token_gold.png",
       "sourceSha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
       "guid": "59b51610d5f05f3bbdeeebbf7078d667",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/CashFrame.png",
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Standalone/Commerce/CashFrame.png",
       "source": "img/renew_popup_bg_alpha.png",
       "sourceSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",
       "guid": "7f2b907042b25391a1ff9bf24816c1b8",

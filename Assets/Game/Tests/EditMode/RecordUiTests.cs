@@ -172,6 +172,30 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void RuntimeReplayHintKeepsClearOfTheArrowHitAreasAt1280()
+        {
+            WithInstance(Replay,new Vector2(1280,720),map=>
+            {
+                var parent=(RectTransform)map.transform.parent;
+                var canvas=parent.gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
+                parent.sizeDelta=new Vector2(1280,720);
+                var hint=map.Require<GameText>("stepHint");
+                var text=Newtonsoft.Json.Linq.JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/BattleRecordText.json").text);
+                hint.text=(string)text["rows"].Single(row=>(string)row["key"]=="record.replay.stepHint")["text"];
+                Canvas.ForceUpdateCanvases();hint.ForceMeshUpdate(true,true);
+                var visible=hint.textInfo.characterInfo.Take(hint.textInfo.characterCount).Where(character=>character.isVisible).ToArray();
+                Assert.That(visible,Is.Not.Empty,"Measure actual glyph geometry rather than an empty unrendered label.");
+                float right=visible.Max(character=>hint.rectTransform.TransformPoint(character.topRight).x);
+                var corners=new Vector3[4];
+                foreach(string key in new[]{"previousTurn","previous","pause","next","nextTurn"})
+                {
+                    ((RectTransform)map.Require<GameButton>(key).transform).GetWorldCorners(corners);
+                    Assert.That(right,Is.LessThanOrEqualTo(corners.Min(point=>point.x)-8),"Replay hint intrudes on "+key);
+                }
+            });
+        }
+
+        [Test]
         public void ReplayControlsKeepTheirSharedButtonGuidAndBindings()
         {
             var map = Load(Replay);

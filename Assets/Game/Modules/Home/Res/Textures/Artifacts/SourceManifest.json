@@ -1,7 +1,7 @@
 {
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef301.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef301.jpg",
       "source": "item_arti/art3_1_l.jpg",
       "sourceSha256": "134638f446d1205196226bab95a5d752c3f1789861e26cf3f5e4b67d60c7a9ad",
       "outputSha256": "134638f446d1205196226bab95a5d752c3f1789861e26cf3f5e4b67d60c7a9ad",
@@ -9,7 +9,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef302.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef302.jpg",
       "source": "item_arti/art3_2_l.jpg",
       "sourceSha256": "95a10f6a255655a6d7e55540dae3dc7772fb9f3c00c7bf13022512ba7f57dd4b",
       "outputSha256": "95a10f6a255655a6d7e55540dae3dc7772fb9f3c00c7bf13022512ba7f57dd4b",
@@ -17,7 +17,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef303.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef303.jpg",
       "source": "item_arti/art3_3_l.jpg",
       "sourceSha256": "3056f830d3b29df2b7c6d01821f20d541f3e4487c94380bcfb8813016294ec30",
       "outputSha256": "3056f830d3b29df2b7c6d01821f20d541f3e4487c94380bcfb8813016294ec30",
@@ -25,7 +25,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef304.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef304.jpg",
       "source": "item_arti/art3_4_l.jpg",
       "sourceSha256": "dc8957895817b75015952bab3dbd2d84e54720c09c2e14e4d16d61c38e937f39",
       "outputSha256": "dc8957895817b75015952bab3dbd2d84e54720c09c2e14e4d16d61c38e937f39",
@@ -33,7 +33,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef305.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef305.jpg",
       "source": "item_arti/art0026_l.jpg",
       "sourceSha256": "094aae7f1717c9cdcac59b5b78ebf8dd99db7ec4ac21376d31ea5d128a904e36",
       "outputSha256": "094aae7f1717c9cdcac59b5b78ebf8dd99db7ec4ac21376d31ea5d128a904e36",
@@ -41,7 +41,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef306.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef306.jpg",
       "source": "item_arti/art3_6_l.jpg",
       "sourceSha256": "9e58872789458ff313d3376479b39d5681cf2b4d06aed36afed626125995d529",
       "outputSha256": "9e58872789458ff313d3376479b39d5681cf2b4d06aed36afed626125995d529",
@@ -49,7 +49,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef307.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef307.jpg",
       "source": "item_arti/art3_7_l.jpg",
       "sourceSha256": "55051c23507ab6ce74c6faec227a007d6858ee14fe6294d9596affbe471f83d8",
       "outputSha256": "55051c23507ab6ce74c6faec227a007d6858ee14fe6294d9596affbe471f83d8",
@@ -57,7 +57,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef308.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef308.jpg",
       "source": "item_arti/art3_8_l.jpg",
       "sourceSha256": "39b553f7afca07b9458b41f620166e4e981de6ecad3ea87809de836ceda3d123",
       "outputSha256": "39b553f7afca07b9458b41f620166e4e981de6ecad3ea87809de836ceda3d123",
@@ -65,7 +65,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef309.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef309.jpg",
       "source": "item_arti/art3_9_l.jpg",
       "sourceSha256": "085ac724e3a51782910acb5d2b4a345589521983c9396c65efb1fe3765a68a1d",
       "outputSha256": "085ac724e3a51782910acb5d2b4a345589521983c9396c65efb1fe3765a68a1d",
@@ -73,7 +73,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef310.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef310.jpg",
       "source": "item_arti/art3_10_l.jpg",
       "sourceSha256": "b00a4d32a6b2a7005a48ba2102eb814be3c9869afad3e552972b436b6428ece2",
       "outputSha256": "b00a4d32a6b2a7005a48ba2102eb814be3c9869afad3e552972b436b6428ece2",
@@ -81,7 +81,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef311.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef311.jpg",
       "source": "item_arti/art3_11_l.jpg",
       "sourceSha256": "983efaeec2fe63a0fc3ea163449f8a9198be4e4b3a973dc9a18f209591d10069",
       "outputSha256": "983efaeec2fe63a0fc3ea163449f8a9198be4e4b3a973dc9a18f209591d10069",
@@ -89,7 +89,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef312.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef312.jpg",
       "source": "item_arti/art3_12_l.jpg",
       "sourceSha256": "906031cb554261ac88d045176193c066a34a96f9100a019492595c2da1e2d69f",
       "outputSha256": "906031cb554261ac88d045176193c066a34a96f9100a019492595c2da1e2d69f",
@@ -97,7 +97,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef313.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef313.jpg",
       "source": "item_arti/art3_13_l.jpg",
       "sourceSha256": "d4e44af3a11bd7927d8fd8617f6ee04ac8499183a697e66ae8a6303df4d7f815",
       "outputSha256": "d4e44af3a11bd7927d8fd8617f6ee04ac8499183a697e66ae8a6303df4d7f815",
@@ -105,7 +105,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef314.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef314.jpg",
       "source": "item_arti/art3_14_l.jpg",
       "sourceSha256": "8fc5103735f471c8a804da2ec7f6bb652c2c04f1c2e8c1befc56628f5ca4d974",
       "outputSha256": "8fc5103735f471c8a804da2ec7f6bb652c2c04f1c2e8c1befc56628f5ca4d974",
@@ -113,7 +113,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef315.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef315.jpg",
       "source": "item_arti/art3_15_l.jpg",
       "sourceSha256": "8b1d01a94e7da736b28c5f478dd42fefc6582f320c27151783fc1e8fd54f4eaa",
       "outputSha256": "8b1d01a94e7da736b28c5f478dd42fefc6582f320c27151783fc1e8fd54f4eaa",
@@ -121,7 +121,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef316.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef316.jpg",
       "source": "item_arti/art3_16_l.jpg",
       "sourceSha256": "77ab881b5222f93a265c3bbfb19d9a73bbdd6556fb9d1441abb16a82cafa1752",
       "outputSha256": "77ab881b5222f93a265c3bbfb19d9a73bbdd6556fb9d1441abb16a82cafa1752",
@@ -129,7 +129,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef317.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef317.jpg",
       "source": "item_arti/art3_17_l.jpg",
       "sourceSha256": "8e09877112267968be5b495dd1d7f49ce34899f0ab65b31531da2f48c7eb7d9e",
       "outputSha256": "8e09877112267968be5b495dd1d7f49ce34899f0ab65b31531da2f48c7eb7d9e",
@@ -137,7 +137,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef318.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef318.jpg",
       "source": "item_arti/art3_18_l.jpg",
       "sourceSha256": "b1649c9a1e968623f63f2ed33c6536b1e11ec7d7ac5eb266bc7bf1b7942ecba1",
       "outputSha256": "b1649c9a1e968623f63f2ed33c6536b1e11ec7d7ac5eb266bc7bf1b7942ecba1",
@@ -145,7 +145,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef319.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef319.jpg",
       "source": "item_arti/art3_19_l.jpg",
       "sourceSha256": "eeab3b9dfda79e0f0eb33457c60b39ac85f0f2a856fe2d9faa9e04923724f97d",
       "outputSha256": "eeab3b9dfda79e0f0eb33457c60b39ac85f0f2a856fe2d9faa9e04923724f97d",
@@ -153,7 +153,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef320.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef320.jpg",
       "source": "item_arti/art3_20_l.jpg",
       "sourceSha256": "895b4a4c4fa7e4527b05b87fab880d7b627ad04c83051ca45b59dc91ce009f31",
       "outputSha256": "895b4a4c4fa7e4527b05b87fab880d7b627ad04c83051ca45b59dc91ce009f31",
@@ -161,7 +161,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef321.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef321.jpg",
       "source": "item_arti/art3_21_l.jpg",
       "sourceSha256": "62e1e39cfeddbbb7935bce7d05ab2b44d60766336906c5630f49ad0e155f21b2",
       "outputSha256": "62e1e39cfeddbbb7935bce7d05ab2b44d60766336906c5630f49ad0e155f21b2",
@@ -169,7 +169,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Ef322.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Ef322.jpg",
       "source": "item_arti/art3_22_l.jpg",
       "sourceSha256": "d4957322f3d83942a0d4b54b2def4ffc91a7bf33e6e66c2fde2b9888f78e140d",
       "outputSha256": "d4957322f3d83942a0d4b54b2def4ffc91a7bf33e6e66c2fde2b9888f78e140d",
@@ -177,7 +177,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efw03.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw03.jpg",
       "source": "item_arti/art5_20_l.jpg",
       "sourceSha256": "687aafacbfbd96275116b9ad38602a150b3ceb2df0ad4ff4ded18907ebea54b7",
       "outputSha256": "687aafacbfbd96275116b9ad38602a150b3ceb2df0ad4ff4ded18907ebea54b7",
@@ -185,7 +185,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efw04.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw04.jpg",
       "source": "item_arti/art4_4_l.jpg",
       "sourceSha256": "b6690dcdf38e378feaafe2f227e7594c1c31f411abd9443eb9bb3f09edd5138f",
       "outputSha256": "b6690dcdf38e378feaafe2f227e7594c1c31f411abd9443eb9bb3f09edd5138f",
@@ -193,7 +193,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efk03.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk03.jpg",
       "source": "item_arti/art5_6_l.jpg",
       "sourceSha256": "e9b9e2e18783587c53c6edce8207b94c612a11de8b53ef5e31dba7677a8359e8",
       "outputSha256": "e9b9e2e18783587c53c6edce8207b94c612a11de8b53ef5e31dba7677a8359e8",
@@ -201,7 +201,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efk04.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk04.jpg",
       "source": "item_arti/art5_3_l.jpg",
       "sourceSha256": "44e6d66ab48adbd8e594f368ae08eebef2fe178caa11dc4684b80d6ea8eb4e87",
       "outputSha256": "44e6d66ab48adbd8e594f368ae08eebef2fe178caa11dc4684b80d6ea8eb4e87",
@@ -209,7 +209,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efr03.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr03.jpg",
       "source": "item_arti/art4_16_l.jpg",
       "sourceSha256": "46878f10dabc3d531e7bd23e0e4c235ec1b0109d6db1e3dde80992c45e11f147",
       "outputSha256": "46878f10dabc3d531e7bd23e0e4c235ec1b0109d6db1e3dde80992c45e11f147",
@@ -217,7 +217,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efr05.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr05.jpg",
       "source": "item_arti/art4_14_l.jpg",
       "sourceSha256": "27f9fab9e0fd20863403d994ad114893aa74f720794b88ac9874096567ad4f88",
       "outputSha256": "27f9fab9e0fd20863403d994ad114893aa74f720794b88ac9874096567ad4f88",
@@ -225,7 +225,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efa03.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa03.jpg",
       "source": "item_arti/art5_12_l.jpg",
       "sourceSha256": "3307cecaf99a2f870c540752ba9542f1b7da8ab68d10ead7ccced48c214866b0",
       "outputSha256": "3307cecaf99a2f870c540752ba9542f1b7da8ab68d10ead7ccced48c214866b0",
@@ -233,7 +233,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efa05.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa05.jpg",
       "source": "item_arti/art4_7_l.jpg",
       "sourceSha256": "83a6445384a0505d4061758e010a7306275a271c92cf9f7ff18283737fd2024d",
       "outputSha256": "83a6445384a0505d4061758e010a7306275a271c92cf9f7ff18283737fd2024d",
@@ -241,7 +241,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efm03.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm03.jpg",
       "source": "item_arti/art5_19_l.jpg",
       "sourceSha256": "22f0677052cfc4dd8c1385371c15f94ab41f1f6d40a1bd407726949b2cb19391",
       "outputSha256": "22f0677052cfc4dd8c1385371c15f94ab41f1f6d40a1bd407726949b2cb19391",
@@ -249,7 +249,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efm04.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm04.jpg",
       "source": "item_arti/art0004_l.jpg",
       "sourceSha256": "4a47aa1fa520a6a948da04da6195b203bc6513c1c85a9d07b9ca6f256b6f41e3",
       "outputSha256": "4a47aa1fa520a6a948da04da6195b203bc6513c1c85a9d07b9ca6f256b6f41e3",
@@ -257,7 +257,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efh04.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh04.jpg",
       "source": "item_arti/art4_13_l.jpg",
       "sourceSha256": "6d090134e9fff86833f4f2e625201bcbc97bb70d7901c6d5945a4aabb7963da0",
       "outputSha256": "6d090134e9fff86833f4f2e625201bcbc97bb70d7901c6d5945a4aabb7963da0",
@@ -265,7 +265,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efh05.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh05.jpg",
       "source": "item_arti/art5_18_l.jpg",
       "sourceSha256": "f1561a9bd7338ed29f954fe5ee5e09d0c7f4e38a6157424108fc0739f040c6d2",
       "outputSha256": "f1561a9bd7338ed29f954fe5ee5e09d0c7f4e38a6157424108fc0739f040c6d2",
@@ -273,7 +273,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efw01.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efw01.jpg",
       "source": "item_arti/art5_21_l.jpg",
       "sourceSha256": "194adfdc514b97878d676d5be32afa7788084d05ed74cbc498d6f45fb0ed25a4",
       "outputSha256": "194adfdc514b97878d676d5be32afa7788084d05ed74cbc498d6f45fb0ed25a4",
@@ -281,7 +281,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efk02.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efk02.jpg",
       "source": "item_arti/art5_1_l.jpg",
       "sourceSha256": "f8a0d5d5c23e369e6bbc13e3f9deda54e585cf966a64e2b90d939adc7c530ee8",
       "outputSha256": "f8a0d5d5c23e369e6bbc13e3f9deda54e585cf966a64e2b90d939adc7c530ee8",
@@ -289,7 +289,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efr02.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr02.jpg",
       "source": "item_arti/art5_2_l.jpg",
       "sourceSha256": "fb102978a8d01b66ae76f4d90154ce5092862369ddb0b308af694caf994b0173",
       "outputSha256": "fb102978a8d01b66ae76f4d90154ce5092862369ddb0b308af694caf994b0173",
@@ -297,7 +297,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efr01.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efr01.jpg",
       "source": "item_arti/art4_17_l.jpg",
       "sourceSha256": "2e0ecf3c2f46f792366e6f86fa820939e1ba26439a6d9efb1da18c71048eaf17",
       "outputSha256": "2e0ecf3c2f46f792366e6f86fa820939e1ba26439a6d9efb1da18c71048eaf17",
@@ -305,7 +305,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efa07.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa07.jpg",
       "source": "item_arti/art0036_l.jpg",
       "sourceSha256": "ad77a9bd4e2e2ac8e95358f148ef59f1f25d4df652af5349fb023bc061965e18",
       "outputSha256": "ad77a9bd4e2e2ac8e95358f148ef59f1f25d4df652af5349fb023bc061965e18",
@@ -313,7 +313,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efa01.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efa01.jpg",
       "source": "item_arti/art5_11_l.jpg",
       "sourceSha256": "79d014c6cebb419c30878a9b1b88635e01075114a3cea6a6499398a71020a504",
       "outputSha256": "79d014c6cebb419c30878a9b1b88635e01075114a3cea6a6499398a71020a504",
@@ -321,7 +321,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efm01.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efm01.jpg",
       "source": "item_arti/art5_5_l.jpg",
       "sourceSha256": "43acc36dda047a7ca08db7faf8bd8cb632834c4e3d9b9e94d5870dac8e875da4",
       "outputSha256": "43acc36dda047a7ca08db7faf8bd8cb632834c4e3d9b9e94d5870dac8e875da4",
@@ -329,7 +329,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Efh01.jpg",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Artifacts/Thumbnails/Efh01.jpg",
       "source": "item_arti/art0001_l.jpg",
       "sourceSha256": "9a8a9684b9c61c17f1df325e043579384822f4bbbbd44d8dcbfe66016f929ba2",
       "outputSha256": "9a8a9684b9c61c17f1df325e043579384822f4bbbbd44d8dcbfe66016f929ba2",

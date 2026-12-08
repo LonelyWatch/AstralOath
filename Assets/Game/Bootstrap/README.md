@@ -1,10 +1,20 @@
 # Bootstrap
 
+## 启动加载提示
+
+稳定层使用 `EntryHintDelay` 的 350 ms 门槛，游戏与角色实验室的资源初始化都由自己的 `BindingScope` 持有提示。读取立即开始，完成、关闭或转交业务入口时撤销提示；错误信息立即显示，不能被旧加载计时覆盖。账号检查和资源检查页遵守同一延迟。稳定层不引用热更 UI 程序集。
+
+## 启动资源校验
+
+已安装发行仍逐文件完整校验，快速重开也不能仅依赖本机大小、mtime 或旧的“校验成功”标记。Shared `ContentHash` 在 Windows 使用系统 SHA256 流式实现，其他平台沿用托管实现；签名、目录树、兼容性及损坏处理入口保持在 `ContentUpdater`。启动层不因此跳过资源准入。该共享 AOT 实现需与新母包一起进行 Player 冷启动及重开验证，Editor 耗时不能替代 Native 测量。
+
 `YooAssetService.LoadAsync` 在当前包清单中验证地址后才创建加载句柄；缺少地址仍抛出 `InvalidOperationException`。可选资源的调用方可以沿用其既有回退，而必需资源继续失败。此预检避免 SDK 为同一不存在的资源连续输出映射、加载与卸载错误，不改变有效资源的作用域和释放规则。
 
 Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpaceExW`，查询独立归档的真实暂存目录所在卷。Android 复用主线程 `StatFs`。资源 65 的 Windows Player 曾在首次下载触发 IL2CPP 不支持的 `DriveInfo.GetDriveFormat`，因此本项修复需要新的 Windows 母包。验签缓存命中时直接复用。[实际故障与修复](../../../Docs/Development/HotUpdate.md#2026-12-06-历史回放初次下载的磁盘检查)
 
 2026-12-06，普通 Windows Editor Play 可挂载本地开发服务配对的签名 Foundation。`ASTRAL_EDITOR_CONTENT` 显式指定配对文件，普通 Play 也可在 `.artifacts/BattleCompat/EditorContent.json` 发现由本机启动器发布且两个服务仍在运行的配对。已设置 `ASTRAL_FOUNDATION_URL` 时保留调用者选择；自动配对随 Play 停止归还。已配对的 Editor 和 Player 一样验证签名来源、母包与实际 Yoo 版本，再报告表现归档 ID。Editor 执行本地编译程序集。历史租约用原档案签名记录的母包校验归档元数据，只挂载独立的 ReplayArchive。[开战排查](../../../Docs/Delivery/EditorServerFix.md) · [回放安全边界](../../../Docs/Architecture/Adr/BattleReplay.md)
+
+默认 API 与签名配对使用相同端口时也必须发现该配对，不能因与默认端口相等而退回无表现身份的 EditorSimulate。显式指定的 API 与已准备配对同源且根路径一致时，会借用这份配对；不同显式地址保持原选择。自动发现仍同时要求 API 与 Feed 的原进程 PID、启动时间和双 listener 可达，后续仍完整验签、核母包与 Yoo 包身份。普通 Play 不借用开发者当前未验证的模拟资源代替历史回放。
 
 2026-12-06 同步十五张启动界面贴图的现行平台导入设置，保留原 GUID、源图及切片。
 
@@ -31,7 +41,7 @@ Play 的 SessionState 保存实际 AssignedEndpoint，停止／重载时仅归�
 
 早期字缘/脉冲Graphics RED4例为3fail/1pass/0skip，原PNG与字体保留纯文件合同为RED1fail/2pass→GREEN3/3，保留历史来源，不代替上述11项。ForceMeshUpdate逐字日志、原片身份与CN边界见[TitlePromptFix](../../../.artifacts/entry-filter-review/TitlePromptFix/Reference.md)。普通Main实际入口、真实设备safeArea、Native、新母包与分发仍未验；稳定AOT文件和Resources须随新母包验证，不外推旧Hot60通过。
 
-稳定 AOT 层负责已验签内容、资源服务及业务入口的所有权。回放身份从签名清单内 `ReplayIdentity.json` 读取；当前资源可以借用，历史资源经同母包、平台、契约和全部哈希检查后加载独立 `ReplayArchive` Yoo 包。
+稳定 AOT 层负责已验签内容、资源服务及业务入口的所有权。回放身份从签名清单内 `ReplayIdentity.json` 读取；当前资源严格匹配当前母包。历史资源保留其签名源母包身份，按相同平台、架构、受支持表现契约和全部哈希检查后加载独立 `ReplayArchive` Yoo 包，不执行旧业务 DLL。
 
 下载固定使用启动时可信内容源的同源 `/archives/<32hex>/`，不跟随重定向，不切换主版本，也不执行旧 DLL。缓存与更新锁独立。归档包需要独立 CAB 身份，简单重命名 manifest 不提供隔离。归档提供器附加失败时释放已经打开的内容，避免启动失败遗留资源。
 

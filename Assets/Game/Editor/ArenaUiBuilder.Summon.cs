@@ -25,6 +25,7 @@ namespace AstralOath.Editor
         private const string SummonPrefabPath = SummonPath + "Res/Prefab/SummonWindow.prefab";
         private const string ArtifactArtPath = Home + "Configs/ArtifactArtCatalog.asset";
         private const string ArtifactCatalogSource = Home + "Configs/artifact-catalog.json";
+        internal const float PickupPortraitAspect = 1.3f;
 
         private static Sprite SummonArt(string name) => Load<Sprite>(name switch
         {
@@ -97,8 +98,8 @@ namespace AstralOath.Editor
                 }
                 skill.Configure(definition, audio);
                 EditorUtility.SetDirty(skill);
+                AssetDatabase.SaveAssetIfDirty(skill);
             }
-            AssetDatabase.SaveAssets();
         }
 
         private static GameObject BuildSummonWindow()
@@ -202,13 +203,13 @@ namespace AstralOath.Editor
         private static void BuildPickupPoster(RectTransform actorLayer, RectTransform offerLayer, List<(string Key, Object Target)> bindings)
         {
             // gacha_renew_pickup.csb places n_pos1 at 1.5x. Match the upright half-body crop
-            // against the 720-high recording while keeping the native portrait camera square.
+            // against the 720-high recording. Widen sampling without changing that height or its face framing.
             var portrait = Area(actorLayer, "Featured original hero artwork", .158f, 0f, .516f, 1.575f)
                 .gameObject.AddComponent<RawImage>();
             portrait.raycastTarget = false;
             var portraitAspect = portrait.gameObject.AddComponent<AspectRatioFitter>();
             portraitAspect.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
-            portraitAspect.aspectRatio = 1f;
+            portraitAspect.aspectRatio = PickupPortraitAspect;
             bindings.Add(("upPortrait", portrait));
 
             var caption = Area(actorLayer, "Pickup hero caption", .168f, .502f, 0, 0);

@@ -37,13 +37,15 @@ namespace AstralOath.Client.BattleScene
             m.Require<GameText>("stepHint").text=label("record.replay.stepHint");
             previous.Bind(scope,_=>{step(-1);Paint();return Task.CompletedTask;},()=>canStep(-1));
             next.Bind(scope,_=>{step(1);Paint();return Task.CompletedTask;},()=>canStep(1));
+            previousTurn.Bind(scope,_=>{step(-1);Paint();return Task.CompletedTask;},()=>canStep(-1));
+            nextTurn.Bind(scope,_=>{step(1);Paint();return Task.CompletedTask;},()=>canStep(1));
             m.Require<GameButton>("pause").Bind(scope,_=>{replay.Clock.Paused=!replay.Clock.Paused;pause(replay.Clock.Paused);Paint();return Task.CompletedTask;});
             Canvas.willRenderCanvases+=Paint;scope.Add(()=>Canvas.willRenderCanvases-=Paint);view.Show();Paint();
             void Paint()
             {
                 if(!root)return;
                 PaintArrow(previous,left,canStep(-1));PaintArrow(next,right,canStep(1));
-                PaintArrow(previousTurn,farLeft,false);PaintArrow(nextTurn,farRight,false);
+                PaintArrow(previousTurn,farLeft,canStep(-1));PaintArrow(nextTurn,farRight,canStep(1));
                 string caption=replay.ErrorKey!=null?label(replay.ErrorKey):string.Format(CultureInfo.InvariantCulture,
                     label("record.replay.turn"),replay.CurrentTurn,totalTurns);
                 if(progress.text!=caption)

@@ -1,5 +1,11 @@
 # AstralOath.Shared
 
+## 内容完整校验
+
+`ContentUpdater` 仍在每次读取已安装发行时核对固定 RSA 签名、协议和 schema、路径与完整目录树、每个文件的长度和 SHA-256。Windows 的大文件摘要经系统 `bcrypt.dll` 的 SHA256 流式计算，避免 Unity Mono 的托管摘要成为启动瓶颈；其他平台保留 `IncrementalHash`。每个摘要调用单独拥有并释放算法及哈希句柄，每 64 KiB 检查取消，原生失败直接失败，不把未算完的数据当作可信文件。没有用修改时间、文件大小或上次通过记录跳过摘要。
+
+此实现不改变清单格式、签名算法、下载续传或损坏修复策略，也不更换玩家的当前／历史表现身份。Unity 共享程序集属于稳定 AOT 输入，必须随对应新母包验收；服务端同源编译继续使用相同摘要结果。
+
 ## 转职属性与技能规则
 
 `HeroSpecialtyStats` 表示独立转职形态的满技能树面板增量，由 `BattleCatalogData.specialties` 按英雄 ID 载入 `HeroDefinition.SpecialtyStats`。创建英雄时，`BattleUnit.CreateHero` 将该值传给 `HeroStatCalculator.Calculate`；无 profile 时沿用普通成长公式。百分比增量与觉醒百分比共用未觉醒基础值，固定值随后相加，不能对已含满树的面板再次叠加。客户端展示也应使用同一 profile。[配表与计算顺序](../../Docs/Development/BattleGrowth.md#独立转职形态的满树属性)

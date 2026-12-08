@@ -48,7 +48,7 @@ namespace AstralOath.Client.Bootstrap
             try
             {
                 if (!viewRoot || !worldRoot || !previewCamera) throw new InvalidOperationException("角色实验室场景缺少启动引用");
-                if (startupStatus) startupStatus.Bind(BootLocale, scope, "characterlab.boot.loading");
+                if (startupStatus) EntryHintDelay.BindLoading(startupStatus, BootLocale, scope, "characterlab.boot.loading");
                 var services = new ServiceRegistry(scope.Token);
                 scope.Add(services.Dispose);
                 var assets = new YooAssetService(PackageName);

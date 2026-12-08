@@ -47,7 +47,7 @@ namespace AstralOath.Client.Home
         private ArtifactInventoryItem selected;
         private HeroInventoryItem pickerHero;
         private Pending pending;
-        private bool bag, active, loading, failed, busy, pickingMaterial;
+        private bool bag, active, loading, loadingHint, failed, busy, pickingMaterial;
         private UIPanelBase.Panels panels;
         private int filter;
         private string failure;
@@ -289,13 +289,15 @@ namespace AstralOath.Client.Home
         {
             if (loading) return;
             loading = true;
+            loadingHint = false;
             failed = false;
             failure = null;
             try
             {
                 var read = initial == null ? fetch(token) : Task.FromResult(initial);
                 if (!read.IsCompleted) Refresh(reset: false);
-                snapshot = await read;
+                snapshot = await DelayedLoadingHint.RunAsync(()=>read,
+                    ()=>{loadingHint=true;Refresh(reset:false);},token);
                 unconfirmedProgressSnapshot = null;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
@@ -305,7 +307,7 @@ namespace AstralOath.Client.Home
                 failed = true;
                 InvalidateEquippedProgress();
             }
-            finally { loading = false; }
+            finally { loading = loadingHint = false; }
             if (token.IsCancellationRequested) return;
             Refresh(reset: true);
             onChanged();
@@ -345,8 +347,8 @@ namespace AstralOath.Client.Home
                 scroll.content.anchoredPosition = Vector2.zero;
             }
             var status = ui.Get<GameText>("Status");
-            status.gameObject.SetActive(loading || failed || visible.Length == 0 && (picker || (snapshot?.used ?? 0) != 0));
-            status.text = locale.Resolve(Prefix + (loading ? "loading" : failed ? "load_failed" : "no_matches"));
+            status.gameObject.SetActive(loading ? loadingHint : failed || visible.Length == 0 && (picker || (snapshot?.used ?? 0) != 0));
+            status.text = loading&&!loadingHint?"":locale.Resolve(Prefix + (loading ? "loading" : failed ? "load_failed" : "no_matches"));
             ui.Get<GameButton>("Retry").gameObject.SetActive(failed);
             UpdateDetail();
             DrawCards();

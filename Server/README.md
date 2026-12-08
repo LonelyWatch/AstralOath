@@ -266,3 +266,11 @@ pwsh -File Server/Ops/StartLocalTestStack.ps1 -ServerDll ".artifacts/local-game-
 ## 2026-12-05 第六批十名英雄（Rules25）
 
 规则25与048同批接入十名英雄；成长、费用、迁移及召唤走正式HTTP/DB验收。历史召唤回归保留精确旧名单前缀、去重和九组概率，允许后续合法追加。组合回归将全库UID迁移collection独占测试库，成长费用快照改读玩家与区域的真实余额并覆盖零行变化；产品接口与Assign不改。真实MySQL完整2486/2486零跳过通过，原失败记录保留。 [完整验收与边界](../Docs/Delivery/HeroReleaseBatch6.md)。
+
+### 开发 GM 资源目录与竞技场解锁
+
+`GET /api/development/gm` 的资源行在 `key/value` 外提供可选 `name/icon/rarity`，配置物品来自 `hero_growth_item_config`，包含三类零余额企鹅。快照另含 `towerStage/towerMaxStage`。`POST /api/development/gm/actions` 的 `towerSkip` 动作为 `{requestId,action:"towerSkip",key:"stage",value:<目标关卡>}`，当前 Bearer 决定唯一账号和区服，拒绝额外收件／账号字段；开发且回环监听的原门禁不变。
+
+执行前应用追加迁移 `051GmTowerUnlock.sql`。解锁记录与原 GM 请求指纹、玩家锁及审计同事务提交，重复请求不重复写入或审计，同请求改参数冲突。上限取 `TowerCatalog`；仅前进，不写战斗或首通记录，不改变排名、钱包、经验、旗帜，也不补发此前奖励。实际开战继续执行阵容、旗帜和签名演出准入。
+
+开发 GM 的卡片目录同时返回已有资源余额和 owned(kind,key,count) 实例计数；角色、神器、装备数量只按认证账号及当前 realm 从既有库存读取，保持现有事务与幂等约束。界面的可用模板和实际拥有量是两个数据概念。此扩展无新增迁移；此前关卡解锁表仍由051负责。

@@ -7,6 +7,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
+using AstralOath.Client.Mail;
 using AstralOath.Client.Summon;
 using UnityEngine;
 using UnityEngine.UI;
@@ -224,6 +225,10 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task InstallDevelopmentGmAsync(Func<CancellationToken, Task<string>> bearer)
         {
+            await Task.WhenAll(pages.Heroes.Get(), pages.Inventory.Get(), pages.Artifacts.Get());
+            // The same immutable source sprites already used by mail provide the base currencies.
+            // This login lease is independent of opening or closing a mail/GM window.
+            var gmResourceArt = await assets.LoadAsync<GameObject>(MailWindow.Address, lifetime);
             views.Register<DevelopmentGmWindow>();
             var gmView = await views.CreateAsync<DevelopmentGmWindow>(assets, parent, lifetime);
             var client = new DevelopmentGmApi(endpoint, bearer);
@@ -235,7 +240,7 @@ namespace AstralOath.Client.FoundationDemo
                 if (kind == "equipment" && id.StartsWith("training_", StringComparison.Ordinal))
                 {
                     var slot = id.Substring(id.LastIndexOf('_') + 1);
-                    try { return GameText.Format(locale, "home.gear.title", locale.Resolve("home.gear." + slot)); }
+                    try { return locale.Resolve(id.Contains("_critical_") ? "home.gear.criticalSet" : "home.gear.speedSet") + GameText.Format(locale, "home.gear.title", locale.Resolve("home.gear." + slot)); }
                     catch (System.Collections.Generic.KeyNotFoundException) { return id; }
                 }
                 return null;
@@ -247,6 +252,23 @@ namespace AstralOath.Client.FoundationDemo
             }
             var binder = new DevelopmentGmWindowBinder(gmView, windows, client, locale, Name, Reconcile,
                 () => refreshGmPage?.Invoke() ?? Task.CompletedTask);
+            Sprite Artwork(string kind, string id)
+            {
+                if (kind == "hero") return pages.Heroes.Loaded?.heroes.FirstOrDefault(item => item.id == id)?.portrait;
+                if (kind == "artifact") return pages.Artifacts.Loaded?.Find(id)?.combatIcon;
+                var inventoryRoot = pages.Inventory.Loaded?.Root;
+                if (!inventoryRoot) return null;
+                if (kind == "equipment")
+                {
+                    var browser = inventoryRoot.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+                    string key = id is "training_speed_weapon" or "training_critical_weapon" ? id : id.Substring(id.LastIndexOf('_') + 1);
+                    try { return browser.Require<Image>("icon_" + key).sprite; }
+                    catch (InvalidOperationException) { return null; }
+                }
+                return inventoryRoot.GetComponentsInChildren<Image>(true).Concat(gmResourceArt.GetComponentsInChildren<Image>(true)).Select(image => image.sprite)
+                    .FirstOrDefault(sprite => sprite && SourceAssetKey.Of(sprite) == id);
+            }
+            binder.ConfigureArtwork(Artwork);
             binder.ConfigureMail(mailSession, new DevelopmentGmMailApi(endpoint, bearer));
             binder.Install(lifetime);
         }

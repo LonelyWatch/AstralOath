@@ -17,11 +17,22 @@ namespace AstralOath.Client.FoundationDemo
         public GmBalance[] resources;
         public string[] heroes, artifacts, equipment;
         public GmForgeRules forgeRules;
+        public int towerStage, towerMaxStage;
+        public GmOwned[] owned;
+
+        [Serializable, Preserve]
+        internal sealed class GmOwned
+        {
+            public string kind, key;
+            public int count;
+        }
 
         [Serializable, Preserve]
         internal sealed class GmBalance
         {
             public string key;
+            public string name, icon;
+            public int rarity;
             public int value;
         }
     }

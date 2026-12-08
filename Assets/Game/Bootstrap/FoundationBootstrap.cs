@@ -55,12 +55,13 @@ namespace AstralOath.Client.Bootstrap
             var bootLocale = new LocaleService(BootMessages, "zh-Hans", "ja", "ja");
             lifetime = scope;
             StartupContent content = null;
+            Action stopLoading = null;
             try
             {
                 var services = new ServiceRegistry(scope.Token);
                 sessionServices = services;
                 scope.Add(services.Dispose);
-                startupStatus.Bind(bootLocale, scope, "foundation.loading");
+                stopLoading = EntryHintDelay.BindLoading(startupStatus, bootLocale, scope, "foundation.loading");
                 bool recovered = false;
                 string url = Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL");
                 var server = new GameServerEndpoint(string.IsNullOrWhiteSpace(url) ? baseUrl : url);
@@ -82,6 +83,7 @@ namespace AstralOath.Client.Bootstrap
                     }, confirm, report);
                 if (interactive)
                 {
+                    stopLoading();
                     startupStatus.gameObject.SetActive(false);
                     open.gameObject.SetActive(false);
                     if (entryFont) startupStatus.font = entryFont;
@@ -122,6 +124,7 @@ namespace AstralOath.Client.Bootstrap
                 services.Add<IEchoService>(new ProtobufEchoService(server.Address.AbsoluteUri));
                 entry = content.CreateEntry();
                 scope.Add(entry.Dispose);
+                stopLoading();
                 await entry.StartAsync(new GameLaunchContext(services, scope, viewRoot, open, openLabel,
                     startupStatus, textLocale, voiceLocale, recovered, showGameHome && !automation));
                 scope.Token.ThrowIfCancellationRequested();
@@ -156,6 +159,7 @@ namespace AstralOath.Client.Bootstrap
             {
                 if (scope.Token.IsCancellationRequested)
                     return;
+                stopLoading?.Invoke();
                 startupStatus.gameObject.SetActive(true);
                 startupStatus.Bind(bootLocale, scope, "foundation.load.error");
                 Debug.LogException(error, this);

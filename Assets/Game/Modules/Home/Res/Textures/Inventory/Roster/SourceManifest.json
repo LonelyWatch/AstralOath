@@ -26,7 +26,7 @@
       "source": "img/base_unit_blue.png",
       "sourceSha256": "2d387742c75c44fc3332816b1815cb1e41cc5d47318a0d9132ac06bc0fe86750",
       "outputSha256": "2d387742c75c44fc3332816b1815cb1e41cc5d47318a0d9132ac06bc0fe86750",
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/BaseUnitBlue.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Standalone/Roster/BaseUnitBlue.png",
       "width": 1600,
       "height": 720
     },

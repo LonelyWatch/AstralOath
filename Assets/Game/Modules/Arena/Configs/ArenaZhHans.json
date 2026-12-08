@@ -1724,6 +1724,13 @@
     {"key": "arena.draft.filter.native.common_27", "text": "防护罩转换"},
     {"key": "commerce.cash.firstBonus", "text": "首充2倍"},
     {"key": "commerce.cash.account", "text": "账号限定"},
-    {"key": "commerce.cash.bonusCounter", "text": "{0}/{1}"}
+    {"key": "commerce.cash.bonusCounter", "text": "{0}/{1}"},
+    {"key": "gm.towerStage", "text": "竞技场跳关"},
+    {"key": "gm.towerHint", "text": "当前可挑战第 {0} 关；配置上限 {1} 关。仅解锁，不补发奖励，不改变已通关记录。"},
+    {"key": "gm.towerSubmit", "text": "解锁关卡"},
+    {"key": "gm.towerTarget", "text": "目标可挑战关卡"},
+    {"key": "gm.towerRange", "text": "请输入 1 至 {0} 的关卡。"},
+    {"key": "gm.cardOwned", "text": "持有{0}"},
+    {"key": "gm.cardStage", "text": "可挑战{0}/{1}"}
   ]
 }

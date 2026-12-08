@@ -193,6 +193,35 @@ namespace AstralOath.Client.Tests
             Assert.That(EditorSceneManager.playModeStartScene, Is.Null);
         }
 
+        [Explicit("Requires the actual task-owned 7728 API and its signed-content feed; does not change their profile.")]
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LiveReadyProfileUsesSignedContentAtTheDefaultPort(bool explicitMatchingEndpoint)
+        {
+            Assert.That(File.Exists(DefaultProfile),Is.True);
+            var profile=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(DefaultProfile));
+            string endpoint=(string)profile["apiUrl"];
+            Assert.That(endpoint,Is.EqualTo("http://127.0.0.1:7728"));
+            foreach(var item in new[]{("apiUrl","apiPid","apiStartUtcTicks"),("manifestUrl","feedPid","feedStartUtcTicks")})
+            {
+                var address=new Uri((string)profile[item.Item1]);
+                using var process=Process.GetProcessById((int)profile[item.Item2]);
+                Assert.That(process.StartTime.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture),Is.EqualTo((string)profile[item.Item3]),"Only the live profile owner's actual process is acceptable.");
+                using var socket=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp);
+                var pending=socket.BeginConnect(IPAddress.Loopback,address.Port,null,null);
+                using var wait=pending.AsyncWaitHandle;
+                Assert.That(wait.WaitOne(TimeSpan.FromSeconds(1)),Is.True,"The actual paired listener must be ready.");socket.EndConnect(pending);
+            }
+            Environment.SetEnvironmentVariable(Endpoint,explicitMatchingEndpoint?endpoint:null);
+            Prepare(false);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint),Is.EqualTo(endpoint));
+            Assert.That(Environment.GetEnvironmentVariable(Content),Is.EqualTo(DefaultProfile),
+                "The default-port signed profile must not silently fall back to Editor simulation without replay identity or archive access.");
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Content),Is.Null);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint),Is.EqualTo(explicitMatchingEndpoint?endpoint:null));
+        }
+
         [Test]
         public void OrdinaryPlayLeasesAReadyPairedProfileAndHonorsExplicitOverrides()
         {

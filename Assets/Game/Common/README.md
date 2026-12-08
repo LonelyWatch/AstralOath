@@ -1,5 +1,15 @@
 # Common UI
 
+## 目录图集与跨页图标
+
+项目 Unity Sprite Atlas 使用 V2，`CommonAtlases.SynchronizeFolders` 维护目录 packable。每个精灵源目录只有一个图集所有者；添加同用途精灵到该目录后，无需编辑逐项精灵名单。`UiAtlasPackRule` 展开目录内真实 Sprite，并使精灵和图集进入同一个 YooAsset 依赖包，普通页面通过原 Sprite 引用取得图集，不增加页面私有预载。独立 Sprite `.asset` 的九宫格变体仍保留各自边界和身份。
+
+金币、天空石、行动力、旗帜等跨页道具图统一归 `Res/Textures/ItemIcon`，业务预制引用原 GUID；生成工具通过 NamePaths / NameMap 保持逻辑资源地址。大幅背景、整身立绘、手工采样帧表留在明确的 Standalone / Full 目录。骨骼 `.atlas`、TMP 字形页使用自身采样格式，不属于 Unity Sprite Atlas，不机械转换。目录归属改变需同时维护导入工具、作者、来源路径及图集依赖回归，不能把大背景误收进 UI 小图图集。
+
+本轮目录收集与图标移位的实际前后审计在 `.artifacts/AtlasReview`；该条是使用约定，最终打包和原生验证结果以本轮交付文档为准。Unity 2022.3 支持把文件夹拖入 Objects For Packing：[官方工作流](https://docs.unity3d.com/cn/2022.3/Manual/SpriteAtlasWorkflow.html)。
+
+普通业务读取提示复用 `DelayedLoadingHint.RunAsync`：操作立即开始，超过 350 ms 才显示 hint；关闭和代际变化由调用者 scope 管理。成功、错误、空结果仍由真实请求写入，不由定时器覆盖。该类位于热更 UI 程序集，稳定启动层不引用它。
+
 `GmPanelLayout` 将五个主分类放在左列，右侧为对应功能；库存子分类与底栏保持原归属。原生 ScrollRect、布局组和 fitter 继续负责内容与行，不以任意锚点编码固定矩形。作者刷新入口及 BindingMap 合同由 FoundationDemo 的 GM 维护。
 
 2026-12-06 通用弹窗按实际显示矩形判断整页遮罩和内嵌挡点击面板，按住这些空白区域时保持原亮度。操作按钮沿用各自的按压反馈。共享奖励提示的三个固定内件继续使用原测量位置，由作者同步中心锚点。

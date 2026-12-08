@@ -125,17 +125,63 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(45000)]
-        public IEnumerator MissingArchiveCannotScheduleAndOverlongListFailsClosed()
+        public IEnumerator ServerReplayIsActionableOnAClientWithoutALocalArchiveHint()
         {
             using var peer=new Peer(records,detail,tape);
             using var api=new BattleRecordApi(peer.Endpoint,"fixture-only-not-a-session");
             using var stage=new Stage();using var scope=new BindingScope(default);
+            var view=BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
+            var map=view.Root.GetComponent<BindingMap>();int plays=0;
+            yield return Await(Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>
+            {
+                plays++;
+                Assert.That(JToken.DeepEquals(d,detail),Is.True);
+                Assert.That(JToken.DeepEquals(JArray.Parse(t),tape),Is.True);
+                return Task.CompletedTask;
+            },_=>false).OpenAsync(scope));
+            Click(RowFor(map,(string)detail["record"]["id"]),"result");
+            yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy,"The cloud-backed result did not open.");
+            yield return new WaitForSecondsRealtime(.5f);
+            Assert.That(map.Require<GameButton>("detailReplay").IsInteractable(),Is.True,
+                "A local install hint is not proof that the immutable cloud archive cannot be downloaded.");
+            Click(map,"detailReplay");yield return Until(()=>plays==1,"The server tape was not passed to the archive loading owner.");
+            Assert.That(map.Require<GameButton>("detailReplay").IsInteractable(),Is.True);
+            AssertReadOnly(peer);
+        }
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator ClosingResultCancelsRemoteReplayPreparationBeforeTheSceneOpens()
+        {
+            using var peer=new Peer(records,detail,tape);
+            using var api=new BattleRecordApi(peer.Endpoint,"fixture-only-not-a-session");
+            using var stage=new Stage();using var scope=new BindingScope(default);
+            var view=BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
+            var map=view.Root.GetComponent<BindingMap>();bool preparing=false;CancellationToken borrowed=default;
+            yield return Await(Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>
+            {preparing=true;borrowed=c;return Task.Delay(Timeout.Infinite,c);},_=>false).OpenAsync(scope));
+            Click(RowFor(map,(string)detail["record"]["id"]),"result");
+            yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy&&map.Require<GameButton>("detailReplay").IsInteractable(),"Replay result did not finish opening.");
+            Click(map,"detailReplay");yield return Until(()=>preparing,"The original archive owner did not start preparation.");
+            Click(map,"detailClose");
+            Assert.That(borrowed.IsCancellationRequested,Is.True,"Closing a result must cancel the potentially long remote archive load, not open a scene after the player dismissed it.");
+            yield return Until(()=>!map.Require<GameObject>("detail").activeSelf,"Result did not close.");
+            yield return Until(()=>map.Require<GameButton>("mine").IsInteractable(),"Cancellation did not restore the list controls.");
+            AssertReadOnly(peer);
+        }
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator IncompleteServerArchiveCannotScheduleAndOverlongListFailsClosed()
+        {
+            var unavailable=(JObject)detail.DeepClone();unavailable["record"]["replayAvailable"]=false;
+            using var peer=new Peer(records,unavailable,tape);
+            using var api=new BattleRecordApi(peer.Endpoint,"fixture-only-not-a-session");
+            using var stage=new Stage();using var scope=new BindingScope(default);
             var view=BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));var map=view.Root.GetComponent<BindingMap>();int plays=0;
             yield return Await(Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>{plays++;return Task.CompletedTask;},_=>false).OpenAsync(scope));
-            Click(RowFor(map,(string)detail["record"]["id"]),"replay");yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy,"Unavailable archive should still show the real result.");
+            Click(RowFor(map,(string)detail["record"]["id"]),"result");yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy,"Unavailable server archive should still show the real result.");
             yield return new WaitForSecondsRealtime(.5f);
             Assert.That(map.Require<GameButton>("detailReplay").IsInteractable(),Is.False);
-            Assert.That(map.Require<GameText>("detailStatus").text,Is.EqualTo(locale.Resolve("record.replay.archiveMismatch")));
+            Assert.That(map.Require<GameText>("detailStatus").text,Is.EqualTo(locale.Resolve("record.replay.unavailable")));
             Assert.That(plays,Is.Zero);Assert.That(peer.Requests.Any(x=>x.Target.Contains("/replay?")),Is.False);
             stage.Capture(output,"RecordUnavailable");scope.Dispose();yield return null;
             peer.Overlong=true;using var second=new BindingScope(default);
@@ -175,6 +221,31 @@ namespace AstralOath.Client.Tests
                 Assert.That(read.IsCanceled||read.IsFaulted,Is.True);if(read.IsFaulted){var observed=read.Exception;}
             }
             finally{if(!disposed)peer.Dispose();if(read?.IsFaulted==true){var observed=read.Exception;}}
+        }
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator BothArrowPairsUseAdjacentRecordedOperations()
+        {
+            var data=BattleReplayData.Parse(detail.ToString(Formatting.None),tape.ToString(Formatting.None),(string)detail["presentation"]["archiveId"]);
+            var type=typeof(BattleReplayData).Assembly.GetType("AstralOath.Client.BattleScene.ReplayBattleSession",true);
+            var session=Activator.CreateInstance(type,Members,null,new object[]{data},CultureInfo.InvariantCulture);
+            using var owned=(IDisposable)session;using var stage=new Stage();
+            var clock=(ReplayClock)type.GetField("Clock",Members).GetValue(session);
+            var tick=type.GetMethod("Tick",Members);var move=type.GetMethod("Step",Members);var canMove=type.GetMethod("CanStep",Members);
+            var binder=type.Assembly.GetType("AstralOath.Client.BattleScene.ReplayBarBinder",true);
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
+            Activator.CreateInstance(binder,Members,null,new object[]{stage.Root.transform,prefab,session,new Func<string,string>(locale.Resolve),
+                new Action<bool>(_=>{}),new Func<int,bool>(d=>(bool)canMove.Invoke(session,new object[]{d,false})),
+                new Action<int>(d=>move.Invoke(session,new object[]{d,false}))},CultureInfo.InvariantCulture);
+            tick.Invoke(session,new object[]{0d,true,true});yield return null;Canvas.ForceUpdateCanvases();
+            var bar=stage.Root.GetComponentsInChildren<BindingMap>(true).Single(m=>m.name=="ReplayBar");
+            Assert.That(bar.Require<GameButton>("nextTurn").IsInteractable(),Is.True,"The forward double-arrow must execute the requested adjacent-step action.");
+            Click(bar,"nextTurn");Assert.That(type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(2));
+            Assert.That(clock.Paused,Is.True);
+            Click(bar,"next");Assert.That(type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(3));
+            Click(bar,"previousTurn");Assert.That(type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(2));
+            Click(bar,"previous");Assert.That(type.GetProperty("CurrentIndex",Members).GetValue(session),Is.EqualTo(1));
+            Assert.That(bar.Require<GameButton>("previousTurn").IsInteractable(),Is.False);
         }
 
         [UnityTest,Timeout(45000)]

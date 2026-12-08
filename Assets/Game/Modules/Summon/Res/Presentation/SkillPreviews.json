@@ -10,6 +10,7 @@
     },
     {
       "heroId": "c1019",
+      "sourceAudio": true,
       "graphId": "c_ravi_skill_03",
       "address": "summon/skill/c1019",
       "definitionPath": "Assets/Game/Modules/Summon/Res/Presentation/RaviSkillLoop/RaviSkillPreview.asset",

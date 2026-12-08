@@ -65,6 +65,35 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void InFlightStepAdvancesExactlyOneRecordedOperationAndHoldsThatSnapshot()
+        {
+            var data=Sample();
+            for(int i=1;i<=4;i++)
+            {
+                var frame=(JObject)data.Tape[0].DeepClone();frame["index"]=i;
+                frame["decisionMilliseconds"]=1000;frame["totalWaitMilliseconds"]=1000*i;
+                frame["update"]["snapshot"]["turnNumber"]=i+1;data.Tape.Add(frame);
+            }
+            data.Detail["result"]=data.Tape[4]["update"]["snapshot"].DeepClone();
+            const BindingFlags members=BindingFlags.Instance|BindingFlags.NonPublic;
+            var type=Find("ReplayBattleSession");
+            using var session=(IDisposable)Activator.CreateInstance(type,members,null,new[]{Parse(data)},null);
+            var tick=type.GetMethod("Tick",members);var step=type.GetMethod("Step",members);
+            tick.Invoke(session,new object[]{0d,true,true});
+            tick.Invoke(session,new object[]{1d,true,true}); // Operation 1 is now being presented.
+            var snapshot=(JObject)step.Invoke(session,new object[]{1,true});
+            Assert.That(JToken.DeepEquals(snapshot,data.Tape[2]["update"]["snapshot"]),Is.True,
+                "Next means the following saved operation, not finishing the current operation.");
+            var clock=type.GetField("Clock",members).GetValue(session);
+            Assert.That(clock.GetType().GetProperty("Paused").GetValue(clock),Is.True,
+                "A single-step must hold the selected saved snapshot until explicit resume.");
+            Assert.That(tick.Invoke(session,new object[]{999d,true,true}),Is.Null);
+            var previous=(JObject)step.Invoke(session,new object[]{-1,false});
+            Assert.That(JToken.DeepEquals(previous,data.Tape[1]["update"]["snapshot"]),Is.True);
+            Assert.That((int)type.GetProperty("CurrentIndex",members).GetValue(session),Is.EqualTo(2));
+        }
+
+        [Test]
         public void StepRestoresRecordedSnapshotsDuringPausedAndUnfinishedPlayback()
         {
             var data=Sample();
@@ -97,10 +126,12 @@ namespace AstralOath.Client.Tests
             Assert.That(JToken.DeepEquals(Seek(-1,false),data.Tape[0]["update"]["snapshot"]),Is.True);
             paused.SetValue(clock,false);
             Assert.That(tick.Invoke(session,new object[]{4d,true,true}),Is.Not.Null);
-            Assert.That(JToken.DeepEquals(Seek(1,true),data.Tape[1]["update"]["snapshot"]),Is.True);
-            Assert.That(Index(),Is.EqualTo(2),"Finishing an in-flight skill must not also skip the following action.");
-            Assert.That(tick.Invoke(session,new object[]{0d,true,false}),Is.Not.Null,"Move immediately to the following operation.");
-            Assert.That(JToken.DeepEquals(Seek(1,false),data.Detail["result"]),Is.True);
+            Assert.That(JToken.DeepEquals(Seek(1,true),data.Tape[2]["update"]["snapshot"]),Is.True);
+            Assert.That(Index(),Is.EqualTo(3),"In-flight next moves to the following recorded operation.");
+            Assert.That(paused.GetValue(clock),Is.True);
+            Assert.That(tick.Invoke(session,new object[]{999d,true,true}),Is.Null,"Single-step holds its chosen snapshot.");
+            paused.SetValue(clock,false);
+            Assert.That(tick.Invoke(session,new object[]{4d,true,true}),Is.Not.Null,"Explicit resume uses the next original decision delay.");
             Assert.That(Seek(1,false),Is.Null);
             Assert.That(JToken.DeepEquals(Seek(-1,false),data.Tape[2]["update"]["snapshot"]),Is.True);
         }

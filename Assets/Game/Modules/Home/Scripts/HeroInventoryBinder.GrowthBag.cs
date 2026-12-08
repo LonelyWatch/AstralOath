@@ -155,13 +155,14 @@ namespace AstralOath.Client.Home
             var requested=tab;
             materialFilter="all";bagItem=null;
             growthBag.Require<GameButton>("retry").gameObject.SetActive(false);
-            growthBag.Require<GameText>("status").text=locale.Resolve(TextPrefix+"loading");
+            growthBag.Require<GameText>("status").text="";
             ClearTiles(itemTiles);
             growthBag.Require<GameObject>("detail").SetActive(false);
             try
             {
                 if(growthApi==null)throw new InvalidOperationException();
-                var fresh=await growthApi.FetchGrowthBagAsync(token);
+                var fresh=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthBagAsync(token),
+                    ()=>{if(read==bagReadVersion&&tab==requested)growthBag.Require<GameText>("status").text=locale.Resolve(TextPrefix+"loading");},token);
                 token.ThrowIfCancellationRequested();
                 if(read!=bagReadVersion || tab!=requested)return;
                 growthBagState=fresh;PaintGrowthBag();
@@ -280,13 +281,14 @@ namespace AstralOath.Client.Home
             potionPicker.Require<GameText>("title").text=bagItem.name;
             potionPicker.Require<GameText>("hint").text=locale.Resolve("bag.growth."+bagItem.action);
             potionPicker.Require<GameButton>("confirm").interactable=false;
-            potionPicker.Require<GameText>("message").text=locale.Resolve(TextPrefix+"loading");
+            potionPicker.Require<GameText>("message").text="";
             var token=screen.Token;
             var read=++pickerReadVersion;
             var entering=fadePotion(potionPicker.gameObject,true);
             try
             {
-                var latest=await fetch(token);
+                var latest=await DelayedLoadingHint.RunAsync(()=>fetch(token),
+                    ()=>{if(read==pickerReadVersion&&potionPicker.gameObject.activeSelf)potionPicker.Require<GameText>("message").text=locale.Resolve(TextPrefix+"loading");},token);
                 if(!token.IsCancellationRequested && await entering && read==pickerReadVersion && potionPicker.gameObject.activeSelf)
                 {
                     snapshot=latest;

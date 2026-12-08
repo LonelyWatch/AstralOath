@@ -191,10 +191,11 @@ namespace AstralOath.Client.Tests
                 int action=Enumerable.Range(1,frames.Count-1).First(i=>Cursor(i)==hud.SimulationSnapshot.LastEventSequence);
                 next.onClick.Invoke();
                 Assert.That(hud.IsPlayingSkill,Is.False,"Single-step immediately ends the current skill presentation.");
-                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(action)));
+                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(action+1)));
+                Assert.That(hud.IsPaused,Is.True,"Single-step holds its selected operation until resume.");
                 previous.onClick.Invoke();
-                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(action-1)));
-                for(int i=action;i<frames.Count;i++)
+                Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(action)));
+                for(int i=action+1;i<frames.Count;i++)
                 {
                     next.onClick.Invoke();
                     Assert.That(hud.SimulationSnapshot.LastEventSequence,Is.EqualTo(Cursor(i)));

@@ -11,30 +11,5 @@ SpriteAtlasAsset:
   m_MasterAtlas: {fileID: 0}
   m_ImporterData:
     packables:
-    - {fileID: 21300000, guid: 1e914918ec3557a29e6972071e443bf0, type: 3}
-    - {fileID: 21300000, guid: 9dfb676d64c5586eaf54e0606457426e, type: 3}
-    - {fileID: 21300000, guid: e4a39c03c9e9565db9d6b9f67afd78b2, type: 3}
-    - {fileID: 21300000, guid: 3c5aeb52bc415325ae0d716ff0c08402, type: 3}
-    - {fileID: 21300000, guid: b211f39cee1f513bac186aa8f438ceb3, type: 3}
-    - {fileID: 21300000, guid: e533b2fcdb445cfe816165b3f835b608, type: 3}
-    - {fileID: 21300000, guid: 38792925ef7956a2834fed406d7e951d, type: 3}
-    - {fileID: 21300000, guid: 249b6999e8565299bee524480ff32ee6, type: 3}
-    - {fileID: 21300000, guid: 61b492ba50105bbda6cbc11639131be0, type: 3}
-    - {fileID: 21300000, guid: d5995cd7a9845ac7a1178b9db1ac54cb, type: 3}
-    - {fileID: 21300000, guid: df375081fa7a5d66a61fa3db09d9b58e, type: 3}
-    - {fileID: 21300000, guid: 8364fa6896e7536d9973a68c2cf6ba74, type: 3}
-    - {fileID: 21300000, guid: a85dac4fa20856649040c0e6330cf137, type: 3}
-    - {fileID: 21300000, guid: c7ad4ca2752a52b9a450b388351d5f50, type: 3}
-    - {fileID: 21300000, guid: 7e4d1c626c4b56748ad5440f5d23e428, type: 3}
-    - {fileID: 21300000, guid: 65404f77fda755ef8e1a58d9a6b5bc42, type: 3}
-    - {fileID: 21300000, guid: fd5be733e2375a5b967d6ce84a7c6bbd, type: 3}
-    - {fileID: 21300000, guid: f0d6f71e732c5280bc145c6cf7a6b7cb, type: 3}
-    - {fileID: 21300000, guid: feabda5319945f3a9f488af0ba8a6217, type: 3}
-    - {fileID: 21300000, guid: 875c59667f7c5b8eadb518f3b82bb117, type: 3}
-    - {fileID: 21300000, guid: cbad3fdd945e59519dff725b4cce0a64, type: 3}
-    - {fileID: 21300000, guid: b021dd03b96859cdb659866ac4242ce8, type: 3}
-    - {fileID: 21300000, guid: f3bc744c707157b18a5a6599c0dd7153, type: 3}
-    - {fileID: 21300000, guid: 333c8a2abb7f5311b9c9f6c3f000c752, type: 3}
-    - {fileID: 21300000, guid: e4d9fe8139ff5a11bc64e46befd1465e, type: 3}
-    - {fileID: 21300000, guid: 8dd632229661551c8f4f2e097e40fd8c, type: 3}
+    - {fileID: 102900000, guid: b0e804ab26045ed79cbba70fecd3cf60, type: 3}
   m_IsVariant: 0

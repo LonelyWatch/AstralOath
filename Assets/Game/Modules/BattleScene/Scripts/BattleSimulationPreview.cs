@@ -365,6 +365,7 @@ namespace AstralOath.Client.BattleScene
         internal void StepReplay(int direction)
         {
             if(!CanStepReplay(direction)||!online.StepReplay(direction,Busy))return;
+            SetPaused(true);
             CloseInspection();
             playback.Clear();
             pendingFeedback.Clear();

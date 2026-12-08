@@ -1,6 +1,7 @@
 {
   "name": "AstralOath.Client.Summon",
   "references": [
+    "AstralOath.Client.UI",
     "AstralOath.Client.Common", "AstralOath.Client.Core", "AstralOath.Client.Home",
     "AstralOath.Battle", "AstralOath.Client.BattleScene", "AstralOath.Client.Skeletons", "UnityEngine.UI", "Unity.TextMeshPro"
   ],

@@ -57,16 +57,19 @@ namespace AstralOath.Client.PlayerProfile
         public async Task OpenAsync(string playerId,CancellationToken token)
         {
             Cancel(ref read);int mine=++generation;current=null;shownHero=null;loading=true;saving=false;portrait.SetVisible(false);
-            Get<GameObject>("profileContent").SetActive(false);windows.TryCloseOverlay();view.Show();Notice("loading");
-            read=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);var reading=read;
+            Get<GameObject>("profileContent").SetActive(false);windows.TryCloseOverlay();view.Show();toast.Hide();
+            read=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);var reading=read;bool pendingNotice=false;
             try
             {
+                await DelayedLoadingHint.RunAsync(async()=>
+                {
                 if(string.IsNullOrEmpty(playerId)||session.Self?.playerId==playerId)
-                {try{await session.RetryPendingAsync(reading.Token);}catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation)Notice("pending");}}
+                {try{await session.RetryPendingAsync(reading.Token);}catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation){pendingNotice=true;Notice("pending");}}}
                 var data=await session.ReadAsync(playerId,reading.Token);reading.Token.ThrowIfCancellationRequested();
                 if(Closed||mine!=generation)return;current=data;loading=false;Render();
                 var hero=Hero(data);if(hero!=null&&sources!=null)await sources.PrepareAsync(hero,reading.Token);
                 if(Closed||mine!=generation)return;ShowPortrait(hero);if(session.HasPending)Notice("pending");else toast.Hide();
+                },()=>{if(!Closed&&mine==generation&&loading&&!pendingNotice)Notice("loading");},reading.Token);
             }
             catch(OperationCanceledException)when(reading.IsCancellationRequested){}
             catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation){loading=false;Notice("error");}}

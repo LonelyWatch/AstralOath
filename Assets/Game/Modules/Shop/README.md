@@ -46,3 +46,13 @@ ShopItem10候选仅规范7个自有矩形、Buy/Directory外根和价格局部�
 2026-12-03 ShopItem10（展开20）已实际2/2通过并严格采用：6520目标含612原生Grid行、8052矩形最大角点差0.000492像素；仅7原Rect、2嵌套按钮既有19值及Price所需2条布局覆盖、原GO一个通用组件。隐藏全窗原型和真实网格尺寸分别保留，原生Grid/报价/Binder/GUID不变。共享确认框原淡入采样alpha随时钟微变，仅记录为观察，不作为本批动画或颜色验收。
 
 2026-12-03：5个末尾弹层锚点已核对并采用：Directory选择框、Mail/Shop确认条和BattleResult徽标原点/背景条。复用原页面布局owner，结算View按实际父尺寸计算位置、Binder渲染订阅随scope释放；同步生成入口。4比例20组原根/父/完整子树前后矩形.003像素内，源仅3原PI/2原Rect四vectors，0新文档/GO且meta/GUID/其余原文不变。仅节点验收，未打包。
+
+## 共享货币与 V2 图集
+
+Friendship、Skystones、Flags、Energy、Gold 及竞技场征服点图标由 Common ItemIcon 持有，保留每个现用 Sprite 的 GUID 与导入设置；商品大图、骨骼和运动纹理仍归商店。CashFrame 与商店原独立背景保留在 `Textures/Standalone` 对应分类。两组 V2 图集按独占目录收集，`UiAtlasPackRule` 将新精灵与引用它的普通页面纳入同一图集包依赖。导入器与 NameMap 同步维护物理分组，界面资源地址保持稳定。
+
+购买获得物品提示复用既有 SingleReward 原始音效和 `ScopedUiAudio`，由提示窗口作用域持有声音资源并在关闭时收尾；交易发奖仍以服务端收据为准。
+
+`ShopGrant` 冻结已确认报价的 Resource、OfferId、数量及显示文案；它携带的旧 Sprite 对象不代表资源租约。组合层在获得物品提示的独立 BindingScope 中重新加载对应钱包或商品 Artwork 依赖，直到提示关闭后才释放，不能沿用已关闭购买窗口的资源所有权。
+
+商店和钱包开页复用 `DelayedLoadingHint`：先清旧提示并立即进入读取状态，持续等待超过共享 350 ms 后才显示加载文字；读取完成马上呈现结果。计时及终态回写核对当前作用域与请求代次，关闭或重开不能让旧请求覆盖新状态。

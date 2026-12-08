@@ -97,10 +97,11 @@ namespace AstralOath.Client.Mail
         {
             if(Closed)return false;
             int generation=++loadGeneration;bool requestedHistory=history;loading=true;
-            Message("loading");Get<ScrollRect>("scroll").verticalNormalizedPosition=1;
+            Message(null);Get<ScrollRect>("scroll").verticalNormalizedPosition=1;
             try
             {
-                var page=await session.ListAsync(requestedHistory,null,scope.Token);
+                var page=await DelayedLoadingHint.RunAsync(()=>session.ListAsync(requestedHistory,null,scope.Token),
+                    ()=>{if(!Closed&&generation==loadGeneration)Message("loading");},scope.Token);
                 if(Closed || generation!=loadGeneration)return false;
                 if(page==null) {loading=false;_ = LoadAsync();return false;}
                 letters=page.items ?? Array.Empty<MailLetter>();RenderRows();Message(null);

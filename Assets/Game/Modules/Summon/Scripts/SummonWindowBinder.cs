@@ -111,7 +111,7 @@ namespace AstralOath.Client.Summon
                 new[] { view.Panel("confirmPanel"), view.Panel("infoPanel"), view.Panel("wishPanel"), view.Panel("storagePanel"), view.Panel("settingsPanel") });
             ShowPanel(null);
             player = presentation.CreatePlayer(view.Effects, view.Audio);
-            featuredPortrait = new HeroRosterPortrait(view.Raw("upPortrait"), renderSize: 1024, positionOffset: 2000, framing: 1.04f, headFocus: .23f);
+            featuredPortrait = new HeroRosterPortrait(view.Raw("upPortrait"), renderSize: 1024, positionOffset: 2000, framing: 1.04f, headFocus: .23f, matchSurfaceAspect: true);
             revealPortrait = new HeroRosterPortrait(view.Raw("revealHero"), renderSize: 1024, positionOffset: 3000, framing: 1.20f, headFocus: .26f);
             wishPortraits = Enumerable.Range(0, 7).Select(index => new HeroRosterPortrait(view.Raw("wishHero" + index),
                 renderSize: 480, animated: true, positionOffset: 4000 + index * 1000, framing: .83f, headFocus: .30f)).ToArray();
@@ -202,8 +202,9 @@ namespace AstralOath.Client.Summon
             view.Text("resultTitle").text = L("result.title");
             view.Text("skipLabel").text = L("reveal.skip");
             if (view.Music) player.PlayTheme(view.Music, ceremony: false);
-            SetStatus("status.loading");
-            await ReadState(scope.Token, initial);
+            SetStatus(null);
+            await DelayedLoadingHint.RunAsync(()=>ReadState(scope.Token,initial),
+                ()=>SetStatus("status.loading"),scope.Token);
             if (api.Pending != null && !scope.Token.IsCancellationRequested)
                 SetStatus("status.recover");
         }

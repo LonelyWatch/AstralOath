@@ -26,13 +26,12 @@ namespace AstralOath.Client.BattleScene.Editor
                 var directory = Path.GetDirectoryName(path).Replace('\\', '/');
                 if (!AssetDatabase.IsValidFolder(directory))
                     AssetDatabase.CreateFolder(Path.GetDirectoryName(directory).Replace('\\', '/'), Path.GetFileName(directory));
-                GenerateOne(heroId, graphId, path, catalog, addresses);
+                GenerateOne(heroId, graphId, path, catalog, addresses, (bool?)recipe["sourceAudio"] == true);
             }
-            AssetDatabase.SaveAssets();
         }
 
         private static void GenerateOne(string heroId, string graphId, string path, JObject catalog,
-            IReadOnlyDictionary<string, string> addresses)
+            IReadOnlyDictionary<string, string> addresses, bool sourceAudio)
         {
             var character = catalog["characters"].Single(row => (string)row["id"] == heroId);
             var skill = character["skills"].Single(row => (string)row["id"] == graphId);
@@ -45,7 +44,8 @@ namespace AstralOath.Client.BattleScene.Editor
                 definition.Graph = BattleSkillPresentationAssets.Load<TextAsset>((string)skill["graphAddress"], addresses);
                 definition.TimelineOverrides = Load<TextAsset>(SkillTimelineOverrides.AssetPath);
                 definition.Background = Load<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/Forest2Stage.prefab");
-                definition.Shadow = Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/UnitShadow.png");
+                definition.Shadow = Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/UnitShadow.png");
+                if (sourceAudio) ConfigureAudio(definition, path, catalog, character, addresses);
                 definition.CasterSkin = (string)character["battleSkin"];
                 definition.CasterModel = new BattleSkillPresentationAsset();
                 definition.TargetSkin = "ice";
@@ -72,6 +72,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 {
                     EditorUtility.CopySerialized(definition, existing);
                     EditorUtility.SetDirty(existing);
+                    AssetDatabase.SaveAssetIfDirty(existing);
                 }
                 else
                     AssetDatabase.CreateAsset(definition, path);
@@ -82,6 +83,26 @@ namespace AstralOath.Client.BattleScene.Editor
                 if (!EditorUtility.IsPersistent(definition))
                     UnityEngine.Object.DestroyImmediate(definition);
             }
+        }
+
+        private static void ConfigureAudio(BattleSkillPreviewDefinition definition, string path, JObject catalog,
+            JToken character, IReadOnlyDictionary<string, string> addresses)
+        {
+            // The preview owns the same original FMOD events as battle, with only this hero's
+            // Japanese bank. It must not retain every hero's large voice bank for one banner.
+            var subset = (JObject)catalog.DeepClone();
+            var voiceBanks = catalog["characters"].Select(row => (string)row["voiceBankAddress"])
+                .Where(value => !string.IsNullOrEmpty(value)).ToHashSet(StringComparer.Ordinal);
+            string selected = (string)character["voiceBankAddress"];
+            var banks = catalog["sharedBanks"].Values<string>()
+                .Where(address => !voiceBanks.Contains(address) || address == selected).ToArray();
+            subset["characters"] = new JArray(character.DeepClone());
+            subset["sharedBanks"] = new JArray(banks);
+            string audioPath = Path.GetDirectoryName(path).Replace('\\', '/') + "/SkillAudio.json";
+            System.IO.File.WriteAllText(audioPath, subset.ToString());
+            AssetDatabase.ImportAsset(audioPath, ImportAssetOptions.ForceSynchronousImport);
+            definition.AudioCatalog = Load<TextAsset>(audioPath);
+            definition.AudioBanks = banks.Select(address => BattleSkillPresentationAssets.Load<TextAsset>(address, addresses)).ToArray();
         }
 
         private static T Load<T>(string path) where T : UnityEngine.Object =>

@@ -1,5 +1,11 @@
 # Arena
 
+## 战斗记录与跨端回放
+
+列表、结果和逐帧磁带由已登录区服会话读取服务器永久记录，本机缓存只保存下载后的表现资源。详情按服务端 `replayAvailable` 和固定签名 `archiveId` 开放回放；没有本机加载提示时仍可点击，由回放资源拥有者从启动时固定的可信源取得该场原资源并验签。缺少完整服务器档案的旧战斗只显示结果，不补造事件，也不以当前资源替代旧表现。下载或读取失败保留重试入口。战斗编号、结局与贡献不是本机 PlayerPrefs 数据。
+
+记录页、详情及回放准备共用 `DelayedLoadingHint`，耗时达到 350 ms 才显示进行中的提示；快速完成不闪“正在读取”。关闭结果或返回上级会取消该次回放资源准备，不在下载结束后重新打开已经关闭的场景；回放已经转交场景拥有者后由其退出生命周期收尾。分页仍有每页 20 条限制，所有记录请求为认证 GET，不触发实战操作、结算或发奖。[服务端永久记录合同](../../../../Server/Host/BattleRecords/README.md)
+
 ## 角色目录维护
 
 角色目录以生成的战斗表与 CharacterLab 目录为输入。仅追加或修正角色索引时调用 Editor 的 `ArenaUiBuilder.SyncDraftHeroes`，更新既有 `ArenaDraftArt.Heroes` 及筛选数据，并用 `SaveAssetIfDirty` 保存该资产；页面预制、按钮、数字、选禁与编队反馈资源不由此入口重建。主页目录使用对应的 `SyncHomeHeroes`。[资源同步顺序](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
@@ -299,3 +305,7 @@ BP资源扩为110人，本批只追加十个英雄资源块和十张原生_l卡�
 追加十名英雄原生BP卡图与Roster引用，生成资产只合并新增英雄字段，保留既有UI布局、节点及GUID。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。
 
 2026-12-07 英雄说明条目补充卡琳 S2 的基础文案和觉醒条件。卡琳暴击尝试施加一回合破防，第三阶觉醒才额外取得行动。回放控制条仍随当前 Foundation 资源加载，战斗演出继续由该对局自己的签名归档提供。[回放约定](../../../../Docs/Architecture/Adr/BattleReplay.md)
+
+## 图集目录归属
+
+`Res/Atlas` 的 V2 图集按独占目录收集；Draft 的通用小图在 `Textures/Draft/General`，头像在 `Draft/Heroes`，原完整 Fu 插图在 `Draft/Full` 独立取样。新增头像放入对应头像目录即可进入原图集，不把整图或字体输入页放进图标目录。旗帜图标 TokenPvpkey 由 Common ItemIcon 持有，原 GUID 与稳定地址通过 NameMap 保留。目录调整后由协调者执行 `CommonAtlases.SynchronizeFolders`，构建时 `UiAtlasPackRule` 展开目录内精灵依赖。

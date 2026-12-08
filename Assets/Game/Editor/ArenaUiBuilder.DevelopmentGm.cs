@@ -94,6 +94,8 @@ namespace AstralOath.Editor
             keys.Add(("items", items));
             var row = Action(body, "Item template", null, 24, 0, 0, .45f, .1f, out _, CommonArt("_btn_small_black"), Color.white);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 56;
+            GmIconAuthor.Configure(row);
+            GmIconAuthor.ConfigureGrid(items);
             row.gameObject.SetActive(false);
             keys.Add(("row", row));
             keys.Add(("selection", Text(body, "Selection", null, 29, .59f, .02f, .41f, .30f,

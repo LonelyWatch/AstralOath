@@ -286,10 +286,11 @@ namespace AstralOath.Client.Home
             var lifetime=screen;
             int read=++growthRead;
             controls.interactable=false;
-            Caption("status",L("loading"));
+            Caption("status","");
             try
             {
-                var state=await growthApi.FetchGrowthAsync(next.instanceId,lifetime.Token);
+                var state=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthAsync(next.instanceId,lifetime.Token),
+                    ()=>{if(read==growthRead&&screen==lifetime)Caption("status",L("loading"));},lifetime.Token);
                 if(read!=growthRead || screen!=lifetime)return;
                 growthState=state;selectedGrowthId=next.instanceId;
                 ingredients.Clear();promotionItemId=null;
@@ -348,13 +349,14 @@ namespace AstralOath.Client.Home
             G<GameButton>("submit").interactable=G<GameButton>("awakenSubmit").interactable=G<GameButton>("skillSubmit").interactable=false;
             Node("training").SetActive(false);Node("skillPage").SetActive(false);Node("awakeningPage").SetActive(false);
             G<RectTransform>("artLayer").gameObject.SetActive(false);
-            Caption("status",L("loading"));
+            Caption("status","");
             Caption("title",Name(selected));
             _=fadeGrowth(Node(panel),true);
             PlayGrowthSound("growthEnterSound");
             try
             {
-                var state=await growthApi.FetchGrowthAsync(id,opening.Token);
+                var state=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthAsync(id,opening.Token),
+                    ()=>{if(version==growthRead&&opening==screen&&selected?.instanceId==id)Caption("status",L("loading"));},opening.Token);
                 if(version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
                 selectedGrowthId=id;growthState=state;
                 if(section=="level" && state.level>=state.levelCap && state.stars<6) section="promotion";

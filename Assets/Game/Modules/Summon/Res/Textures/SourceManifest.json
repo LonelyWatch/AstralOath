@@ -814,7 +814,7 @@
       "height": 114
     },
     {
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenTicketRare.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenTicketRare.png",
       "source": "item/token_ticket_rare.png",
       "sourceSha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
       "outputSha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
@@ -822,7 +822,7 @@
       "height": 84
     },
     {
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenRarecoin.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenRarecoin.png",
       "source": "item/token_rarecoin.png",
       "sourceSha256": "205ae4d9f34fb483cb2a1156012a89e87e2f1c3ebd8b1119b2f3d90a7c1bc355",
       "outputSha256": "205ae4d9f34fb483cb2a1156012a89e87e2f1c3ebd8b1119b2f3d90a7c1bc355",
@@ -830,7 +830,7 @@
       "height": 84
     },
     {
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenHero2.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenHero2.png",
       "source": "item/token_hero2.png",
       "sourceSha256": "0cc5b52d23253fdf78bc9f185cdc45e520d085e9fd855e10c91c38ad5c50bc4a",
       "outputSha256": "0cc5b52d23253fdf78bc9f185cdc45e520d085e9fd855e10c91c38ad5c50bc4a",
@@ -838,7 +838,7 @@
       "height": 84
     },
     {
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenTicketMoon.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenTicketMoon.png",
       "source": "item/token_ticket_moon.png",
       "sourceSha256": "78d28612dd8e5e6a15a86bec2f6d999e1b505f41688f402a2d92600348b5f077",
       "outputSha256": "78d28612dd8e5e6a15a86bec2f6d999e1b505f41688f402a2d92600348b5f077",
@@ -846,7 +846,7 @@
       "height": 84
     },
     {
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenTicketSpecial.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenTicketSpecial.png",
       "source": "item/token_ticket_special.png",
       "sourceSha256": "5d0b919fe8c7ae3dfc76cd98aa58f421c77baac36cacd829119af035696abeb6",
       "outputSha256": "5d0b919fe8c7ae3dfc76cd98aa58f421c77baac36cacd829119af035696abeb6",
@@ -854,7 +854,7 @@
       "height": 84
     },
     {
-      "asset": "Assets/Game/Modules/Summon/Res/Textures/Hud/TokenCrystal.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemIcon/TokenCrystal.png",
       "source": "item/token_crystal.png",
       "sourceSha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",
       "outputSha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",

@@ -63,12 +63,15 @@ namespace AstralOath.Client.ChannelChat
         public async Task OpenAsync(CancellationToken token)
         {
             CancelOpening();int mine=++generation;opening=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);opening.CancelAfter(TimeSpan.FromSeconds(20));var request=opening;
-            opened=true;view.Show();loading=true;Notice("loading");Render();RenderPreferences();
+            opened=true;view.Show();loading=true;toast.Hide();Render();RenderPreferences();
             try
             {
+                await DelayedLoadingHint.RunAsync(async()=>
+                {
                 if(session.HasPendingPreferences)await session.RetryPendingPreferencesAsync(request.Token);
                 await Task.WhenAll(session.JoinAsync(session.Channel,request.Token),session.RefreshPreferencesAsync(request.Token));request.Token.ThrowIfCancellationRequested();
                 if(Closed||mine!=generation)return;loading=false;Render();RenderPreferences();if(session.HasPendingSend||session.HasPendingPreferences)Notice("pending");else toast.Hide();
+                },()=>{if(!Closed&&mine==generation&&loading)Notice("loading");},request.Token);
             }
             catch(OperationCanceledException)when(request.IsCancellationRequested){if(!Closed&&mine==generation){loading=false;Render();RenderPreferences();if(!token.IsCancellationRequested)Notice(session.HasPendingPreferences?"pending":"error");}}
             catch(Exception error)when(RequestError(error)){if(!Closed&&mine==generation){loading=false;Render();RenderPreferences();Error(error);}}

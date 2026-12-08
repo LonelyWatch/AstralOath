@@ -89,10 +89,11 @@ namespace AstralOath.Client.Arena
             challenge.interactable = false;
             view.Text("rank").text = view.Text("progress").text = "";
             view.RankIcon.enabled = false;
-            view.Text("status").text = locale.Resolve("arena.loading");
+            view.Text("status").text = "";
             try
             {
-                var state = await listing(scope.Token);
+                var state = await DelayedLoadingHint.RunAsync(()=>listing(scope.Token),
+                    ()=>view.Text("status").text=locale.Resolve("arena.loading"),scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
             }
@@ -236,7 +237,7 @@ namespace AstralOath.Client.Arena
                 overlay.Require<GameObject>("scene").SetActive(editable);
                 overlay.Require<GameObject>("history").SetActive(!editable);
                 var title = overlay.Require<GameText>(editable ? "title" : "historyTitle");
-                title.text = locale.Resolve("arena.loading");
+                title.text = "";
                 var close = overlay.Require<GameButton>(editable ? "back" : "historyBack");
                 close.KeepBrightnessOnPress = !editable;
                 close.BindBack(scope, () => closeRename?.Invoke() ?? closeTeam());
@@ -255,7 +256,8 @@ namespace AstralOath.Client.Arena
             {
                 if (!editable)
                 {
-                    var record = await clearTeam(stage.stage, scope.Token);
+                    var record = await DelayedLoadingHint.RunAsync(()=>clearTeam(stage.stage,scope.Token),
+                        ()=>title.text=locale.Resolve("arena.loading"),scope.Token);
                     scope.Token.ThrowIfCancellationRequested();
                     title.text = Format("tower.first_team", stage.stage);
                     for (int i = 0; i < 4; i++)
@@ -270,7 +272,8 @@ namespace AstralOath.Client.Arena
                 }
                 var rosterTask=inventory(scope.Token);
                 var squadsTask=loadSquads(scope.Token);
-                await Task.WhenAll(rosterTask,squadsTask);
+                await DelayedLoadingHint.RunAsync(()=>Task.WhenAll(rosterTask,squadsTask),
+                    ()=>title.text=locale.Resolve("arena.loading"),scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 var heroes=await rosterTask;
                 var squads=await squadsTask;

@@ -34,12 +34,11 @@ def sync_atlas(check):
         raise ValueError(f"Missing packable list in {ATLAS}")
     newline = "\r\n" if b"\r\n" in members[0] else "\n"
     lines = ["    packables:"]
-    for name in sorted(FILES):
-        meta = (OUTPUT / name).with_suffix(".png.meta")
-        guid = re.search(r"(?m)^guid: ([0-9a-f]{32})$", meta.read_text(encoding="utf-8-sig"))
-        if guid is None:
-            raise ValueError(f"Missing sprite GUID in {meta}")
-        lines.append(f"    - {{fileID: 21300000, guid: {guid[1]}, type: 3}}")
+    meta = OUTPUT.with_name(OUTPUT.name + '.meta')
+    guid = re.search(r'(?m)^guid: ([0-9a-f]{32})$', meta.read_text(encoding='utf-8-sig'))
+    if guid is None:
+        raise ValueError(f'Missing folder GUID in {meta}')
+    lines.append(f'    - {{fileID: 102900000, guid: {guid[1]}, type: 3}}')
     replacement = (newline.join(lines) + newline).encode("ascii")
     if replacement == members[0]:
         return True

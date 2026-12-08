@@ -12,3 +12,7 @@
 `ImportCommerce.py` 是本次原图与数量/购买文案的生成入口。先初始化 `Tools/ProjectEnvironment.ps1`，再执行 `.tools/character-assets/Scripts/python.exe -B Tools/Shop/ImportCommerce.py`。它只复制清单内原PNG字节、首次创建对应meta并保留已有GUID；原源 `D:/sevenepic/原始资源` 始终只读。`Config/Shop/Labels.json` 是41个稳定key编辑源，工具逐行更新 `ArenaZhHans.json` 的所属key，其余文案保持原文。
 
 Unity作者由协调者顺序执行：`QuantityUiBuilder.Generate` → `CommerceUiBuilder.GenerateDialogs` → `ShopUiAuthor.Generate` → `EnhanceQuantity.Generate`。只生成新共享条和购买弹层、更新当前商店两预制、窄替换强化数量区；不要调用整套HeroInventory生成。新界面以用户1/88截图和2026-12-03录像00:00–01:40为依据，现金支付保持未接入。生成不代表实际截图或动画验收通过。
+
+## 通用货币与图集目录
+
+`ImportCommerce.py` 将 Friendship、Skystones、Flags、Energy、Gold 的原图写到 Common ItemIcon，CashFrame 写到商店 Standalone/Commerce；其他商品图保留商店归属。工具先沿用现有文件与 `.meta`，来源记录输出实际物理路径，不能因目录调整新造 GUID。对应 V2 图集收集独占目录；新增大背景、整图或帧表应保持各自取样用途。迁移后的旧逻辑路径由 `Config/NameMap.json` 保留。

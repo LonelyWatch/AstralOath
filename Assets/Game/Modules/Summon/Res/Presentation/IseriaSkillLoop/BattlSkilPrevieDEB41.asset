@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 92ed57e67c1744f7a80fe83b3a945afd, type: 3}
   m_Name: BattleSkillPreviewDefinition
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   HeroId: c1024
   GraphId: c_iseria_skill_03
   CasterSkin: default
@@ -921,3 +921,5 @@ MonoBehaviour:
     scale: 0
   Background: {fileID: 8069187316828005085, guid: 804e0cc4549097c43a8257524736c8f6, type: 3}
   Shadow: {fileID: 21300000, guid: e88525371fc562c47a0d6993cbfe8e1f, type: 3}
+  AudioCatalog: {fileID: 0}
+  AudioBanks: []

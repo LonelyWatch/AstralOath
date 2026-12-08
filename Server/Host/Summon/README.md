@@ -54,3 +54,9 @@ Server/Tests/SummonTests.cs 的 GuaranteedDrawBroadcastsOnceToSelectedChannelAnd
 ## 2026-12-04 第三批十人接入（Rules20）
 
 本批十名三星进入原有召唤选择范围，白名单49→59；保持其他组率、原UP/保底和每类7愿望单规则。本批三星分组沿用4100bp/435bp；实际数据库发放、幂等和同名英雄独立实例由最终23/1140集合验证。 采用、提交和发布状态及完整证据见[第三批记录](../../../Docs/Delivery/HeroReleaseBatch3.md)。本批源码接入与现用试玩分开记录；未打包或切服。
+
+## 开发 GM 目录
+
+GM 状态投影在原资源余额外读取 `hero_growth_item_config` 的名称、图标与品质，保留零余额物品，使企鹅等配置材料可按中文名查找。`towerSkip` 复用原 GM 幂等操作和玩家事务锁，将当前账号目标交给独立 `GmTowerProgress`；它不调用召唤、发奖或库存发放。解锁表需追加迁移 `051GmTowerUnlock.sql`，目标和上限同时返回 GM 快照。
+
+开发 GM 响应追加 owned 数组，以 kind/key/count 表达当前认证账号、当前 realm 的角色、神器和装备实例数量。计数来自三张既有库存表，并在现有 owner 锁与发放/幂等审计同一事务内读取；资源仍使用 resources.value。目录包含某模板不代表拥有数量，也不能把本次请求的发放份数当作当前拥有量。此响应扩展不新增迁移或改变发放。

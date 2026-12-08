@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.U2D;
 using YooAsset.Editor;
 
 namespace AstralOath.Editor
@@ -26,28 +28,40 @@ namespace AstralOath.Editor
             {
                 string bundle = Path.ChangeExtension(atlas, null);
                 group.Collectors.Add(Collector(atlas, bundle, ECollectorType.StaticAssetCollector));
-                foreach (string source in AssetDatabase.GetDependencies(atlas, false).OrderBy(path => path, StringComparer.Ordinal))
+                foreach (string source in SpriteInputs(atlas))
                 {
-                    if (!AssetDatabase.LoadAssetAtPath<Sprite>(source)) continue;
                     if (!ownership.TryAdd(source, atlas))
                         throw new InvalidDataException($"Sprite {source} is packed in both {ownership[source]} and {atlas}.");
-                    // A view already depends on the Sprite. Keeping it in the atlas bundle carries that
-                    // dependency into YooAsset's asset-level manifest and binds the packed texture in Player.
                     group.Collectors.Add(Collector(source, bundle, ECollectorType.DependAssetCollector));
                 }
             }
-
             return group;
+        }
+
+        private static IEnumerable<string> SpriteInputs(string path)
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(path);
+            if (!atlas) throw new InvalidDataException("Missing imported atlas: " + path);
+            // V2's direct dependency list may contain the directory rather than every child.
+            // Expand its actual packable folders on every build so newly imported sprites get
+            // the same atlas bundle as an ordinary view that references them.
+            var sources = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var packable in atlas.GetPackables())
+            {
+                string input = AssetDatabase.GetAssetPath(packable);
+                if (AssetDatabase.IsValidFolder(input))
+                    foreach (string guid in AssetDatabase.FindAssets("t:Sprite", new[] { input })) sources.Add(AssetDatabase.GUIDToAssetPath(guid));
+                else sources.Add(input);
+            }
+            foreach (string dependency in AssetDatabase.GetDependencies(path, false)) sources.Add(dependency);
+            return sources.Where(source => AssetDatabase.LoadAssetAtPath<Sprite>(source)).OrderBy(source => source, StringComparer.Ordinal);
         }
 
         private static AssetBundleCollector Collector(string path, string bundle, ECollectorType type) =>
             new AssetBundleCollector
             {
-                CollectPath = path,
-                CollectorGUID = AssetDatabase.AssetPathToGUID(path),
-                CollectorType = type,
-                PackRuleName = nameof(UiAtlasPackRule),
-                UserData = bundle
+                CollectPath = path, CollectorGUID = AssetDatabase.AssetPathToGUID(path), CollectorType = type,
+                PackRuleName = nameof(UiAtlasPackRule), UserData = bundle
             };
     }
 }

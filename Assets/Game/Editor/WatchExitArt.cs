@@ -24,7 +24,7 @@ namespace AstralOath.Editor
         {
             var normal = ReadSprite("Assets/Game/Common/Res/Textures/Hud/CmHudTopBtnEsc.png", NormalGuid,
                 "fdfca32166e75a427776140ee17a3f022ff5c27017a1730a896f8d0562473c45");
-            var pressed = ReadSprite("Assets/Game/Modules/BattleScene/Res/Textures/Hud/CmHudTopBtnEscP.png", PressedGuid,
+            var pressed = ReadSprite("Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/CmHudTopBtnEscP.png", PressedGuid,
                 "22fb0059c2c7b2a64488049544341282866d87260f11334e78e32472900e49c5");
             var asset = NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>(Transition);
             if (!asset) throw new InvalidDataException("The existing online transition is missing.");

@@ -252,16 +252,8 @@ namespace AstralOath.Shared.Updates
             if (!File.Exists(path) || new FileInfo(path).Length != entry.Size)
                 return false;
             using (var stream = File.OpenRead(path))
-            using (var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
             {
-                var buffer = new byte[65536];
-                int read;
-                while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-                {
-                    token.ThrowIfCancellationRequested();
-                    hash.AppendData(buffer, 0, read);
-                }
-                return Hex(hash.GetHashAndReset()) == entry.Sha256;
+                return Hex(ContentHash.Compute(stream, token)) == entry.Sha256;
             }
         }
     }

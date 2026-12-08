@@ -19,16 +19,27 @@ namespace AstralOath.Client.Arena
         private void PaintFormationFooter(BindingMap ui,TowerStageDto stage)
         {
             void Set(string key,string value)=>ui.Require<GameText>(key).text=value;
-            Set("playerRank",Format("tower.rank_format",pageData.playerRank));
+            SetRank("playerRank",pageData.playerRank,false);
             Set("playerName",pageData.playerName??"");
             Set("playerTier",locale.Resolve("tower.rank."+pageData.rankId));
-            Set("opponentRank",Format("tower.rank_format",pageData.opponentRank));
+            SetRank("opponentRank",pageData.opponentRank,true);
             Set("title",locale.Resolve("tower.defense_team"));
             Set("enemyInfo",Format("tower.stage",stage.stage));
             Set("streak",Format("tower.streak",pageData.winStreak));
             Set("reward",stage.cleared?locale.Resolve("tower.cleared"):Format("tower.points",stage.reward));
             Set("flagCost",Format("tower.flag_cost",pageData.flags));
             Set("feedback","");
+
+            void SetRank(string key,int rank,bool right)
+            {
+                var value=ui.Require<GameText>(key);
+                value.text=rank.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if(right)
+                {
+                    var prefix=ui.Require<Image>("opponentRankPrefix").rectTransform;
+                    prefix.anchoredPosition=new Vector2(-value.GetPreferredValues(value.text,float.PositiveInfinity,float.PositiveInfinity).x,0);
+                }
+            }
         }
 
         private async Task BindFormation(BindingScope scope,BindingMap ui,TowerStageDto stage,TowerHeroDto[] heroes,

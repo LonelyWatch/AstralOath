@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 92ed57e67c1744f7a80fe83b3a945afd, type: 3}
-  m_Name: RaviSkillPreview
+  m_Name: BattleSkillPreviewDefinition
   m_EditorClassIdentifier: 
   HeroId: c1019
   GraphId: c_ravi_skill_03
@@ -366,3 +366,11 @@ MonoBehaviour:
     scale: 0
   Background: {fileID: 8069187316828005085, guid: 804e0cc4549097c43a8257524736c8f6, type: 3}
   Shadow: {fileID: 21300000, guid: e88525371fc562c47a0d6993cbfe8e1f, type: 3}
+  AudioCatalog: {fileID: 4900000, guid: 9723a81318516d04d9d3bbc54f7b8f4f, type: 3}
+  AudioBanks:
+  - {fileID: 4900000, guid: 8ce39ee0470274746bd7081d980abe12, type: 3}
+  - {fileID: 4900000, guid: 437dd1d997b4b6741b70487fe4084088, type: 3}
+  - {fileID: 4900000, guid: 00323a0bf0cdfa041813dad89dc16f72, type: 3}
+  - {fileID: 4900000, guid: 5eaad99642daaa24ab025119b4ffa32a, type: 3}
+  - {fileID: 4900000, guid: cec15ae2f14677a40a90efe9418cbb21, type: 3}
+  - {fileID: 4900000, guid: 7e9a2359d30d4bb2ba88ea36c02fbe52, type: 3}

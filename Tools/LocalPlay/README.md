@@ -1,5 +1,13 @@
 # Windows 本机试玩入口
 
+## Unity 与关机后的本机服务恢复
+
+普通交互 Play 在进入场景和修改环境前，检查当前本机 API 与签名资源服务是否仍由配对进程提供。默认地址或明确的 `http://localhost:7728`／`http://127.0.0.1:7728` 可调用 `EnsureServices.ps1` 恢复已经激活的本机版本，再读取刷新后的 `EditorContent.json`；这两个主机名可借用同一配对，但显式 API 原文不会被重写。已有就绪服务不重复启动，batch、隔离测试、其他端口、远端地址或不同显式 profile 不触发恢复。
+
+恢复入口只读取 `.artifacts/BattleCompat/ServiceStarter.json` 的五个字段：`formatVersion=1`、`starterPath`、`starterSha256`、`appVersion`、`contentVersion`。版本对应的本机 starter 由已完成激活的发布流程登记，必须是当前主工作区 `.artifacts` 下无链接的普通 `.ps1`，且完整 SHA-256 相符；不从网络获取脚本。该文件不存在时保留开发者原有的手动服务路径，不初始化数据库，也不自行选择旧版本。实际数据、加密凭据、迁移完成状态和进程归属由版本 starter 核对，普通恢复不执行迁移。
+
+Editor 的恢复等待上限为 120 秒，失败或超时取消本次 Play；超时只结束本次 helper，不结束其可能已经启动的数据库等服务。子进程输出被消费而不写入 Unity Console，私有运维日志由 starter 保存。源码用 fake runner 验证策略，实际关机后恢复与 Player 启动须由对应版本的交付记录证明。
+
 ## R60 ArchiveFeed 大文件
 
 只读资源Feed按现有签名合同支持每文件8GiB；manifest仍限1MiB、公开key8KiB、历史ReplayIdentity4KiB。128KiB分块完整核验SHA后，用同一打开句柄发送GET或单Range，HEAD同样先完整验证；保留RSA、签入白名单、严格URL/档案身份、NoReparse与文件变化拒绝。小元数据返回经过SHA核验的不可变字节，不重读未验证内容。

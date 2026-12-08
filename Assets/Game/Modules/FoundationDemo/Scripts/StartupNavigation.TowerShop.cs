@@ -14,6 +14,7 @@ using AstralOath.Client.Home;
 using AstralOath.Client.Mail;
 using AstralOath.Client.Shop;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Scripting;
 
 namespace AstralOath.Client.FoundationDemo
@@ -289,9 +290,15 @@ namespace AstralOath.Client.FoundationDemo
                 SingleItemRewardBinder reward = null;
                 await panel.OpenAsync(async scope =>
                 {
+                    var icon = await LoadShopRewardIconAsync(grant, scope);
+                    var sound = await assets.LoadAsync<AudioClip>(UiAudioPlayback.ClipAddress("SingleReward"), scope);
                     var view = await views.CreateAsync<SingleItemReward>(assets, panel.Parent, scope);
                     reward = new SingleItemRewardBinder(view, scope);
-                    reward.Play(grant.Icon, grant.Quantity.ToString("N0"), grant.Kind, grant.Name);
+                    reward.Play(icon, grant.Quantity.ToString("N0"), grant.Kind, grant.Name);
+                    var audio = view.Root.AddComponent<AudioSource>();
+                    audio.playOnAwake = false;
+                    audio.spatialBlend = 0;
+                    ScopedUiAudio.For(scope).Play(audio, sound);
                 });
                 double start = Time.unscaledTimeAsDouble;
                 while (!panel.Token.IsCancellationRequested && reward.IsPlaying)
@@ -307,6 +314,20 @@ namespace AstralOath.Client.FoundationDemo
                 panel?.Dispose();
                 if (ReferenceEquals(shopRewardPanel, panel)) shopRewardPanel = null;
             }
+        }
+
+        private async Task<Sprite> LoadShopRewardIconAsync(ShopGrant grant, BindingScope owner)
+        {
+            bool wallet = grant.Resource == "energy" || grant.Resource == "flags";
+            string address = wallet ? WalletBuy.Address : ShopWindow.Address;
+            // Reacquire the source prefab and its atlas dependency for this toast. The old popup's
+            // raw Sprite has already been released; retaining that Unity object cannot retain Yoo's bundle.
+            var source = await assets.LoadAsync<GameObject>(address, owner);
+            owner.Token.ThrowIfCancellationRequested();
+            string key = "art." + (wallet ? grant.Resource : grant.OfferId);
+            var icon = source.GetComponent<BindingMap>().Require<Image>(key).sprite;
+            if (!icon) throw new InvalidDataException("The confirmed shop reward is missing its source artwork: " + key);
+            return icon;
         }
 
         private async Task<T> ReadFeature<T>(string path,string json,CancellationToken ct,HttpMethod method=null) where T:class

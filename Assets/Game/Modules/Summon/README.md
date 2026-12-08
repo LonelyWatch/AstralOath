@@ -10,7 +10,11 @@
 
 实时技能预览按服务端 `featuredHero` 读取 [SkillPreviews.json](Res/Presentation/SkillPreviews.json)。页面先显示海报和现有 Spine 待机，按当前卡池加载一个预览。普通萝菲使用 `c_ravi_skill_03`「恶魔猛击」的已有骨骼、镜头、特效及原始 30 帧切入，伊赛丽亚继续使用 `summon/iseria-skill` 与既有音轨。萝菲的新地址是 `summon/skill/c1019`，使用当前召唤预览的一只史莱姆和独立战斗镜头。没有配置或者资源不可用时保留当前立绘。切池、关闭预览或退出页面会释放本次舞台和渲染目标。
 
-萝菲动作依据是本地普通形态战斗录像的 04:00.523 待机、04:04.523 切入和 04:06.523 冲击。召唤页面继续使用已有预览转场。录像里的三目标站位和召唤页的一目标预览是不同场景，现有参考未覆盖萝菲同页自动播放与预览声音。本次新视觉预览没有配萝菲音轨。[待机](../../../../.artifacts/roster70-local-s3/stage/frame-00482.jpg) · [切入](../../../../.artifacts/roster70-local-s3/stage/frame-00490.jpg) · [冲击](../../../../.artifacts/roster70-local-s3/stage/frame-00494.jpg)
+萝菲动作依据是本地普通形态战斗录像的 04:00.523 待机、04:04.523 切入和 04:06.523 冲击。召唤页面继续使用已有预览转场。录像里的三目标站位和召唤页的一目标预览是不同场景；同页自动预览的原作声音时间点尚无独立录像验收，不把战斗音轨当作该页面录音。[待机](../../../../.artifacts/roster70-local-s3/stage/frame-00482.jpg) · [切入](../../../../.artifacts/roster70-local-s3/stage/frame-00490.jpg) · [冲击](../../../../.artifacts/roster70-local-s3/stage/frame-00494.jpg)
+
+预览配置的 `sourceAudio` 使作者从同源角色目录生成 `SkillAudio.json`，只保留该角色的原 FMOD 技能／日文语音事件和必要共享库。萝菲 S3 使用 `c_ravi_skill_03` 与 `voc3.audio_ja.bank`；技能舞台创建后一起启动，暂停不重新播一遍，关页释放所有声音。生成文件不能手改，伊赛丽亚已有整段音轨保持独立以免叠播。
+
+UP 海报与技能 CUTIN 是两个渲染对象。萝菲头发原先被海报的方形离屏视口截断；海报保留原中心、1701 设计高度和人物视场，使用 1.3 宽高比及匹配采样面，布局作者和 resize owner 使用同一比例。该值依据实际全 idle 周期横向包围需求 1.2427 留出余量，不平移、缩小或拉伸人物；英雄卡等其他肖像继续其原配置。`SummonPortraitAuthor.Refresh` 为已有页做窄刷新，`BuildPickupPoster` 同步完整作者。
 
 更新预览配置后，先运行 `SummonBattlePreviewBuilder.Generate` 生成技能依赖，再运行 `ArenaUiBuilder.GenerateSummonSkillLoops` 和 `ArenaUiBuilder.ConfigureTaskAssets`。索引、各预览分别打包。回归 `SummonClarityTests.ActiveRaviPickupAutomaticallyRendersOwnS3AndReleasesOnSwitch` 核对实际摄像机渲染与切换圣约后的释放。
 
@@ -102,3 +106,7 @@ SummonWindowBinder 在确认单抽或十连时，从登录中的 ChannelChatSess
 ## 第二批十人召唤数据接入
 
 本批可召唤十人沿服务端适格白名单进入既有展示链，8名光暗四星、2名光暗五星仅扩候选，不改50bp/15bp总组与愿望单7项规则。目录和英雄展示资源由90人生成数据提供，客户端不结算抽卡；本节只说明入池数据依赖，不代表召唤UI样式或演出新增改动。
+
+## 顶栏货币图集归属
+
+召唤用 TokenCrystal、TokenHero2、TokenRarecoin 与三种票券图移入 Common ItemIcon，由同一个目录图集管理，原 Sprite GUID、SourceKey 与稳定资源地址不变。召唤本模块图集仍按控件、卡片、弹板和顶栏各自目录收集；大背景、骨骼纹理和演出帧表使用原独立取样入口。构建通过 `UiAtlasPackRule` 扩展目录精灵依赖，新增有效小图无需维护逐项 packables。

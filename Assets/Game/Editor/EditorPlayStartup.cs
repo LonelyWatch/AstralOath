@@ -36,7 +36,14 @@ namespace AstralOath.Editor
         private static void OnPlayModeChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.ExitingEditMode)
-                PrepareForPlay(Application.isBatchMode);
+            {
+                try { PrepareForPlay(Application.isBatchMode); }
+                catch (Exception error)
+                {
+                    EditorApplication.isPlaying = false;
+                    UnityEngine.Debug.LogError("Local startup failed; Play was cancelled. " + error.Message);
+                }
+            }
             else if (state == PlayModeStateChange.EnteredEditMode)
                 RestoreAfterPlay();
         }
@@ -63,6 +70,8 @@ namespace AstralOath.Editor
             session.HadAccountEntry = session.AccountEntry != null;
             session.AssignedEndpoint = session.Endpoint;
             session.AssignedContentProfile = session.ContentProfile;
+            EnsureLocalServices(batchMode || Application.isBatchMode, session.Endpoint, session.ContentProfile, session.SkipEntry,
+                () => TryReadReadyDefault(out _, out _), RunServiceStarter);
             if (string.IsNullOrWhiteSpace(session.AssignedEndpoint))
             {
                 session.AssignedEndpoint = LocalEndpoint;
@@ -77,6 +86,16 @@ namespace AstralOath.Editor
                     session.AssignedContentProfile = path;
                 }
             }
+            else if (string.IsNullOrEmpty(session.ContentProfile) &&
+                TryReadReadyDefault(out var matchingPath, out var pairedApi) &&
+                TryLoopback(session.AssignedEndpoint, out var selectedApi) && selectedApi.AbsolutePath == "/" &&
+                (selectedApi.GetLeftPart(UriPartial.Authority) == pairedApi.GetLeftPart(UriPartial.Authority) ||
+                 IsDefaultLocalApi(selectedApi) && IsDefaultLocalApi(pairedApi)))
+            {
+                // An explicit API selection still borrows its verified local content pairing.
+                // A different explicit endpoint retains priority and receives no guessed assets.
+                session.AssignedContentProfile = matchingPath;
+            }
 
             // SessionState survives the domain reload between ExitingEditMode and game startup.
             SessionState.SetString(SessionKey, JsonUtility.ToJson(session));
@@ -85,6 +104,62 @@ namespace AstralOath.Editor
             Environment.SetEnvironmentVariable(ContentProfileVariable, session.AssignedContentProfile);
             Environment.SetEnvironmentVariable(SkipEntryVariable, null);
             Environment.SetEnvironmentVariable(AccountEntryVariable, null);
+        }
+
+        private static bool EnsureLocalServices(bool batchMode, string endpoint, string profile, string skipEntry,
+            Func<bool> ready, Func<bool> start)
+        {
+            if (batchMode || skipEntry == "1" || !UsesDefaultProfile(profile) ||
+                !string.IsNullOrWhiteSpace(endpoint) && (!TryLoopback(endpoint, out var api) || !IsDefaultLocalApi(api)))
+                return false;
+            if (ready() || !start()) return false;
+            if (!ready()) throw new InvalidOperationException("Local services did not publish a ready signed-content pair.");
+            return true;
+        }
+
+        private static bool IsDefaultLocalApi(Uri api) => api.Scheme == Uri.UriSchemeHttp && api.Port == 7728 &&
+            api.AbsolutePath == "/" && api.UserInfo.Length == 0 && api.Query.Length == 0 && api.Fragment.Length == 0 &&
+            (api.Host == "localhost" || api.Host == IPAddress.Loopback.ToString());
+
+        private static string DefaultContentProfile =>
+            Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/BattleCompat/EditorContent.json"));
+
+        private static bool UsesDefaultProfile(string profile)
+        {
+            if (string.IsNullOrEmpty(profile)) return true;
+            try { return Path.IsPathRooted(profile) && string.Equals(Path.GetFullPath(profile), DefaultContentProfile, StringComparison.OrdinalIgnoreCase); }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
+        }
+
+        private static bool RunServiceStarter()
+        {
+            string repository = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            if (!File.Exists(Path.Combine(repository, ".artifacts/BattleCompat/ServiceStarter.json"))) return false;
+            string executable = Path.Combine(repository, ".tools/powershell/pwsh.exe");
+            string script = Path.Combine(repository, "Tools/LocalPlay/EnsureServices.ps1");
+            if (!File.Exists(executable) || !File.Exists(script))
+                throw new FileNotFoundException("The configured local-service launcher or project PowerShell runtime is missing.");
+            using var process = new Process { StartInfo = new ProcessStartInfo(executable,
+                "-NoProfile -NonInteractive -File \"" + script + "\"")
+            {
+                WorkingDirectory = repository, UseShellExecute = false, CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden, RedirectStandardOutput = true, RedirectStandardError = true
+            } };
+            // Consume both pipes without publishing private starter diagnostics in Unity's Console.
+            process.OutputDataReceived += (_, __) => { };
+            process.ErrorDataReceived += (_, __) => { };
+            process.Start();
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            if (!process.WaitForExit(120000))
+            {
+                if (!process.HasExited) process.Kill(); // Only this helper, never the services it may have started.
+                process.WaitForExit(5000);
+                throw new TimeoutException("Local-service recovery exceeded 120 seconds. Play was not started.");
+            }
+            if (process.ExitCode != 0)
+                throw new InvalidOperationException("Local-service recovery failed (exit " + process.ExitCode + "). See the local service logs.");
+            return true;
         }
 
         internal static void RestoreAfterPlay()
@@ -108,8 +183,8 @@ namespace AstralOath.Editor
 
         private static bool TryReadReadyDefault(out string path, out Uri api)
         {
-            path = Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/BattleCompat/EditorContent.json"));
-            return TryReadProfile(path, out var profile, out api) && api.Port != new Uri(LocalEndpoint).Port &&
+            path = DefaultContentProfile;
+            return TryReadProfile(path, out var profile, out api) &&
                 TryLoopback(profile.manifestUrl, out var content) && TryLoopback(profile.signatureUrl, out var signature) &&
                 content.GetLeftPart(UriPartial.Authority) == signature.GetLeftPart(UriPartial.Authority) &&
                 OwnedListener(api, profile.apiPid, profile.apiStartUtcTicks) &&

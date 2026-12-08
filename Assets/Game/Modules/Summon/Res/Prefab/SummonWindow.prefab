@@ -30601,7 +30601,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -161.28, y: -310.500031}
-  m_SizeDelta: {x: 1701, y: 1701}
+  m_SizeDelta: {x: 2211.2998, y: 1701}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2442522397153725118
 CanvasRenderer:
@@ -30651,7 +30651,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_AspectMode: 2
-  m_AspectRatio: 1
+  m_AspectRatio: 1.3
 --- !u!1 &6709458179817430438
 GameObject:
   m_ObjectHideFlags: 0

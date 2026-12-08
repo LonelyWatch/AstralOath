@@ -1031,7 +1031,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/BasePvpliveVs.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/BasePvpliveVs.png",
       "sources": [
         {
           "source": "img/base_pvplive_vs.png",
@@ -1047,7 +1047,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/BasePvpliveEff.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/BasePvpliveEff.png",
       "sources": [
         {
           "source": "img/base_pvplive_eff.png",
@@ -1079,7 +1079,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/CmIconStBanned.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/CmIconStBanned.png",
       "sources": [
         {
           "source": "img/cm_icon_st_banned.png",
@@ -1095,7 +1095,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Vignetting2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/Vignetting2.png",
       "sources": [
         {
           "source": "img/vignetting2.png",
@@ -1111,7 +1111,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/CmBannedRes.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/CmBannedRes.png",
       "sources": [
         {
           "source": "img/_cm_banned_res.png",
@@ -1127,7 +1127,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/CmSafeguard.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/CmSafeguard.png",
       "sources": [
         {
           "source": "img/_cm_safeguard.png",
@@ -1143,7 +1143,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/CmSafeguardGlow.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/CmSafeguardGlow.png",
       "sources": [
         {
           "source": "img/_cm_safeguard_glow.png",
@@ -1159,7 +1159,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/BtnRed.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/BtnRed.png",
       "sources": [
         {
           "source": "img/_btn_red.png",
@@ -1175,7 +1175,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/BtnRedP.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/BtnRedP.png",
       "sources": [
         {
           "source": "img/_btn_red_p.png",
@@ -1191,7 +1191,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/TapSelectBlue2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/TapSelectBlue2.png",
       "sources": [
         {
           "source": "img/_tap_select_blue2.png",
@@ -1207,7 +1207,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvplivSl3Safegua9B4E.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvplivSl3Safegua9B4E.png",
       "sources": [
         {
           "source": "img/pvplive_slot3_safeguard.png",
@@ -1223,7 +1223,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveHeroSlot.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveHeroSlot.png",
       "sources": [
         {
           "source": "img/pvplive_hero_slot.png",
@@ -1239,7 +1239,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveWinOff.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveWinOff.png",
       "sources": [
         {
           "source": "img/pvplive_win_off.png",
@@ -1255,7 +1255,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveWinOn.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveWinOn.png",
       "sources": [
         {
           "source": "img/pvplive_win_on.png",
@@ -1271,7 +1271,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvplivProgresBBl8677.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvplivProgresBBl8677.png",
       "sources": [
         {
           "source": "img/pvplive_progress_bar_blue.png",
@@ -1287,7 +1287,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvplivProgresBaRBA63.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvplivProgresBaRBA63.png",
       "sources": [
         {
           "source": "img/pvplive_progress_bar_red.png",
@@ -1319,7 +1319,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvplivProgreBBl22D1F.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvplivProgreBBl22D1F.png",
       "sources": [
         {
           "source": "img/pvplive_progress_bar_blue2.png",
@@ -1335,7 +1335,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvplivProgresBR21784.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvplivProgresBR21784.png",
       "sources": [
         {
           "source": "img/pvplive_progress_bar_red2.png",
@@ -1351,7 +1351,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveProgressBg2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveProgressBg2.png",
       "sources": [
         {
           "source": "img/pvplive_progress_bg2.png",
@@ -1367,7 +1367,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroConfigBg.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBg.png",
       "sources": [
         {
           "source": "img/hero_config_bg.png",
@@ -1383,7 +1383,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroConfigPanelback.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigPanelback.png",
       "sources": [
         {
           "source": "img/hero_config_panelback.png",
@@ -1399,7 +1399,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HerConfPanellead8777.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HerConfPanellead8777.png",
       "sources": [
         {
           "source": "img/hero_config_panelleader.png",
@@ -1415,7 +1415,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroConfigBtnChange.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBtnChange.png",
       "sources": [
         {
           "source": "img/hero_config_btn_change.png",
@@ -1431,7 +1431,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroConfigBtnAdd.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBtnAdd.png",
       "sources": [
         {
           "source": "img/hero_config_btn_add.png",
@@ -1447,7 +1447,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/CmHeroCirbg2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/CmHeroCirbg2.png",
       "sources": [
         {
           "source": "img/cm_hero_cirbg2.png",
@@ -1479,7 +1479,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/RenewPopupBg2Alpha.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/RenewPopupBg2Alpha.png",
       "sources": [
         {
           "source": "img/renew_popup_bg_2_alpha.png",
@@ -1495,7 +1495,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpRtaSs6D.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpRtaSs6D.png",
       "sources": [
         {
           "source": "img/pvp_rta_ss6_d.png",
@@ -1511,7 +1511,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroBgNormal.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroBgNormal.png",
       "sources": [
         {
           "source": "img/hero_bg_normal.png",
@@ -1527,7 +1527,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroBgSelected.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroBgSelected.png",
       "sources": [
         {
           "source": "img/hero_bg_selected.png",
@@ -1543,7 +1543,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroBgMask.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroBgMask.png",
       "sources": [
         {
           "source": "img/hero_bg_mask.png",
@@ -1559,7 +1559,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroBgSlot.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroBgSlot.png",
       "sources": [
         {
           "source": "img/hero_bg_slot.png",
@@ -1575,7 +1575,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/HeroBgSlotSelect.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroBgSlotSelect.png",
       "sources": [
         {
           "source": "img/hero_bg_slot_select.png",
@@ -1591,7 +1591,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot1.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot1.png",
       "sources": [
         {
           "source": "img/pvplive_slot1.png",
@@ -1607,7 +1607,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot1Blue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot1Blue.png",
       "sources": [
         {
           "source": "img/pvplive_slot1_blue.png",
@@ -1623,7 +1623,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot1Red.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot1Red.png",
       "sources": [
         {
           "source": "img/pvplive_slot1_red.png",
@@ -1639,7 +1639,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot1Select.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot1Select.png",
       "sources": [
         {
           "source": "img/pvplive_slot1_select.png",
@@ -1655,7 +1655,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot2.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot2.png",
       "sources": [
         {
           "source": "img/pvplive_slot2.png",
@@ -1671,7 +1671,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot2Blue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot2Blue.png",
       "sources": [
         {
           "source": "img/pvplive_slot2_blue.png",
@@ -1687,7 +1687,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot2Red.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot2Red.png",
       "sources": [
         {
           "source": "img/pvplive_slot2_red.png",
@@ -1703,7 +1703,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot2Select.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot2Select.png",
       "sources": [
         {
           "source": "img/pvplive_slot2_select.png",
@@ -1719,7 +1719,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot3.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot3.png",
       "sources": [
         {
           "source": "img/pvplive_slot3.png",
@@ -1735,7 +1735,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot3Blue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot3Blue.png",
       "sources": [
         {
           "source": "img/pvplive_slot3_blue.png",
@@ -1751,7 +1751,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot3Red.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot3Red.png",
       "sources": [
         {
           "source": "img/pvplive_slot3_red.png",
@@ -1767,7 +1767,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot3Select.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot3Select.png",
       "sources": [
         {
           "source": "img/pvplive_slot3_select.png",
@@ -1783,7 +1783,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot4.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot4.png",
       "sources": [
         {
           "source": "img/pvplive_slot4.png",
@@ -1799,7 +1799,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot4Blue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot4Blue.png",
       "sources": [
         {
           "source": "img/pvplive_slot4_blue.png",
@@ -1815,7 +1815,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot4Red.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot4Red.png",
       "sources": [
         {
           "source": "img/pvplive_slot4_red.png",
@@ -1831,7 +1831,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot4Select.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot4Select.png",
       "sources": [
         {
           "source": "img/pvplive_slot4_select.png",
@@ -1847,7 +1847,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot5.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot5.png",
       "sources": [
         {
           "source": "img/pvplive_slot5.png",
@@ -1863,7 +1863,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot5Blue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot5Blue.png",
       "sources": [
         {
           "source": "img/pvplive_slot5_blue.png",
@@ -1879,7 +1879,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot5Red.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot5Red.png",
       "sources": [
         {
           "source": "img/pvplive_slot5_red.png",
@@ -1895,7 +1895,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot5Select.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot5Select.png",
       "sources": [
         {
           "source": "img/pvplive_slot5_select.png",
@@ -2327,7 +2327,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1027Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1027Fu.png",
       "sources": [
         {
           "source": "face/c1027_fu.png",
@@ -2455,7 +2455,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1034Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1034Fu.png",
       "sources": [
         {
           "source": "face/c1034_fu.png",
@@ -2535,7 +2535,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1038Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1038Fu.png",
       "sources": [
         {
           "source": "face/c1038_fu.png",
@@ -2647,7 +2647,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1046Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1046Fu.png",
       "sources": [
         {
           "source": "face/c1046_fu.png",
@@ -2711,7 +2711,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1049Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1049Fu.png",
       "sources": [
         {
           "source": "face/c1049_fu.png",
@@ -2823,7 +2823,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1065Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1065Fu.png",
       "sources": [
         {
           "source": "face/c1065_fu.png",
@@ -2871,7 +2871,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1067Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1067Fu.png",
       "sources": [
         {
           "source": "face/c1067_fu.png",
@@ -2967,7 +2967,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1073Fu.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1073Fu.png",
       "sources": [
         {
           "source": "face/c1073_fu.png",
@@ -3669,7 +3669,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot1GlowBlue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot1GlowBlue.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_01.scsp",
@@ -3702,7 +3702,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot1GlowRed.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot1GlowRed.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_01.scsp",
@@ -3735,7 +3735,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot2GlowBlue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot2GlowBlue.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_02.scsp",
@@ -3768,7 +3768,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot2GlowRed.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot2GlowRed.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_02.scsp",
@@ -3801,7 +3801,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot3GlowBlue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot3GlowBlue.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_03.scsp",
@@ -3834,7 +3834,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot3GlowRed.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot3GlowRed.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_03.scsp",
@@ -3867,7 +3867,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot4GlowBlue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot4GlowBlue.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_04.scsp",
@@ -3900,7 +3900,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot4GlowRed.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot4GlowRed.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_04.scsp",
@@ -3933,7 +3933,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot5GlowBlue.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot5GlowBlue.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_05.scsp",
@@ -3966,7 +3966,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PvpliveSlot5GlowRed.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PvpliveSlot5GlowRed.png",
       "sources": [
         {
           "source": "effect/ui_livepvp_slot_eff_05.scsp",
@@ -3999,7 +3999,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PrebanBannedIcon.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PrebanBannedIcon.png",
       "sources": [
         {
           "source": "effect/preben_effect_spine.scsp",
@@ -4035,7 +4035,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PrebanIconGlow.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PrebanIconGlow.png",
       "sources": [
         {
           "source": "effect/preben_effect_spine.scsp",
@@ -4071,7 +4071,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/PrebanFlash.png",
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/PrebanFlash.png",
       "sources": [
         {
           "source": "effect/preben_effect_spine.scsp",

@@ -133,8 +133,9 @@ namespace AstralOath.Client.Home
             resultDisplay = new EquipmentEnhancementResultDisplay(target);
             resultSweepStart = -1;
             UpdateResultSweeps();
-            message = L("loading"); Refresh();
-            rules = await api.FetchEnhancementRulesAsync(token);
+            message = null; Refresh();
+            rules = await DelayedLoadingHint.RunAsync(()=>api.FetchEnhancementRulesAsync(token),
+                ()=>{if(ReferenceEquals(this.target,target)){message=L("loading");Refresh();}},token);
             token.ThrowIfCancellationRequested();
             profile = rules.profiles.FirstOrDefault(row => row.itemLevel == target.itemLevel && row.grade == target.grade &&
                 row.slot == target.slot && row.mainKind == target.mainStat.kind);

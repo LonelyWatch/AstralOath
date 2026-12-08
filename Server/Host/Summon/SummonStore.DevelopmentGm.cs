@@ -3,20 +3,37 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AstralOath.Server.Entry;
+using AstralOath.Server.ArenaTower;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Inventory;
 using MySqlConnector;
 
 namespace AstralOath.Server.Summon;
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record DevelopmentGmAction(string? RequestId, string? Action, string? Key, [property: JsonRequired] int Value,
     GmForgeInput? Forge = null);
-internal sealed record DevelopmentGmResource(string Key, int Value);
+internal sealed record DevelopmentGmResource(string Key, int Value, string Name = "", string Icon = "", int Rarity = 0);
+internal sealed record DevelopmentGmOwned(string Kind, string Key, int Count);
 internal sealed record DevelopmentGmState(string PlayerId, string RealmId, DevelopmentGmResource[] Resources,
-    string[] Heroes, string[] Artifacts, string[] Equipment, ForgeRules ForgeRules);
+    string[] Heroes, string[] Artifacts, string[] Equipment, ForgeRules ForgeRules, int TowerStage, int TowerMaxStage,
+    DevelopmentGmOwned[] Owned);
 
 internal sealed partial class SummonStore
 {
+    private static readonly IReadOnlyDictionary<string, (string Name, string Icon)> GmBasePresentation = ReadGmBasePresentation();
+
+    private static IReadOnlyDictionary<string, (string Name, string Icon)> ReadGmBasePresentation()
+    {
+        using var stream = typeof(SummonStore).Assembly.GetManifestResourceStream("AstralOath.MailCatalog")
+            ?? throw new InvalidDataException("Missing shared resource presentation catalog.");
+        using var source = JsonDocument.Parse(stream);
+        return source.RootElement.GetProperty("resources").EnumerateArray()
+            .Where(row => row.GetProperty("kind").GetString() is "currency" or "material" or "energy")
+            .ToDictionary(row => row.GetProperty("key").GetString()!, row =>
+                (row.GetProperty("name").GetString()!, row.GetProperty("icon").GetString()!), StringComparer.Ordinal);
+    }
+
     private static readonly string[] GmMaterials = new[] { "gold", "lesserCharm", "greaterCharm", "epicCharm", "bottle", "powder", "energy" }
         .Concat(EquipmentEnhancementCatalog.Rules.Materials.Select(material => material.Id)).ToArray();
     private static readonly Dictionary<string, string> GmWalletColumns = new(StringComparer.Ordinal)
@@ -43,6 +60,7 @@ internal sealed partial class SummonStore
                 "artifact" => input.Key != null && catalog.ArtifactGrades.ContainsKey(input.Key) && input.Value is >= 1 and <= 10,
                 "equipment" => InventoryStore.DevelopmentEquipmentIds.Contains(input.Key) && input.Value is >= 1 and <= 10,
                 "forgeEquipment" => input.Value is >= 1 and <= 10,
+                "towerSkip" => input.Key == "stage" && input.Value >= 1 && input.Value <= GmTowerProgress.MaxStage,
                 _ => false
             };
             if (!allowed) throw new EntryProblem(400, "invalid_gm_action");
@@ -70,11 +88,14 @@ internal sealed partial class SummonStore
             ["goldTransmitStones"] = wallet.GoldTransmitStones, ["galaxyBookmarks"] = wallet.GalaxyBookmarks,
             ["mysticMedals"] = wallet.MysticMedals, ["skystones"] = wallet.Skystones
         };
-        using (var query = new MySqlCommand("SELECT item_id FROM hero_growth_item_config",connection,tx))
+        var resourceInfo = GmBasePresentation.ToDictionary(pair => pair.Key,
+            pair => (pair.Value.Name, pair.Value.Icon, Rarity: 0), StringComparer.Ordinal);
+        using (var query = new MySqlCommand("SELECT item_id,display_name,icon,rarity FROM hero_growth_item_config ORDER BY sort_order,item_id",connection,tx))
         await using (var reader = await query.ExecuteReaderAsync(ct))
             while (await reader.ReadAsync(ct))
             {
                 string key = reader.GetString(0);
+                resourceInfo[key] = (reader.GetString(1), reader.GetString(2), reader.GetInt32(3));
                 if (!GmWalletColumns.ContainsKey(key)) resources[key] = materials.GetValueOrDefault(key);
             }
         foreach (string key in GmMaterials) resources[key] = materials.GetValueOrDefault(key);
@@ -93,7 +114,9 @@ internal sealed partial class SummonStore
                 string key = input.Key!;
                 if (input.Action == "hero" && !HeroLaunchPolicy.Current.Allows(key))
                     throw new EntryProblem(400, "invalid_gm_action");
-                if (input.Action == "set")
+                if (input.Action == "towerSkip")
+                    await GmTowerProgress.Unlock(connection, tx, player, input.Value, ct);
+                else if (input.Action == "set")
                 {
                     if (key == "energy" && input.Value > energy.AbsoluteCap)
                         throw new EntryProblem(409, "resource_overflow");
@@ -121,14 +144,29 @@ internal sealed partial class SummonStore
                         await Grant(connection, tx, player, input.Action!, key, stars, Guid.NewGuid().ToString("N"), ct, "development-gm");
                 }
                 await OperationAudit.Record(connection, tx, "development.gm." + input.Action, "arena_player", player,
-                    "gm_operation", request, null, ct);
+                    input.Action == "towerSkip" ? "arena_tower_stage" : "gm_operation",
+                    input.Action == "towerSkip" ? input.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : request, null, ct);
             }
         }
+        var owned = new List<DevelopmentGmOwned>();
+        foreach (var (kind, table) in new[] { ("hero", "inventory_hero"), ("artifact", "inventory_artifact"), ("equipment", "inventory_equipment") })
+        {
+            // Table names are a closed server-side list. The player and realm remain parameters
+            // under the same owner lock/transaction as the grant and its idempotent audit.
+            using var query = Command(connection, tx, player,
+                $"SELECT template_id,COUNT(*) FROM {table} WHERE player_id=@player AND realm_id=@realm GROUP BY template_id");
+            await using var reader = await query.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+                owned.Add(new DevelopmentGmOwned(kind, reader.GetString(0), checked((int)reader.GetInt64(1))));
+        }
+        int towerStage = await GmTowerProgress.Current(connection, tx, player, ct);
         await tx.CommitAsync(ct);
-        return new DevelopmentGmState(player, EntryEndpoints.RealmId, resources.Select(pair => new DevelopmentGmResource(pair.Key, pair.Value)).ToArray(),
+        return new DevelopmentGmState(player, EntryEndpoints.RealmId, resources.Select(pair => resourceInfo.TryGetValue(pair.Key, out var info)
+                ? new DevelopmentGmResource(pair.Key, pair.Value, info.Name, info.Icon, info.Rarity)
+                : new DevelopmentGmResource(pair.Key, pair.Value)).ToArray(),
             catalog.HeroGrades.Keys.Where(HeroLaunchPolicy.Current.Allows).Order(StringComparer.Ordinal).ToArray(),
             catalog.ArtifactGrades.Keys.Order(StringComparer.Ordinal).ToArray(),
-            InventoryStore.DevelopmentEquipmentIds, DevelopmentEquipmentForge.Rules);
+            InventoryStore.DevelopmentEquipmentIds, DevelopmentEquipmentForge.Rules, towerStage, GmTowerProgress.MaxStage, owned.ToArray());
     }
 
     private static async Task SetGmCurrency(MySqlConnection connection, MySqlTransaction tx, string player, string request,

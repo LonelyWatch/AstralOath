@@ -11,29 +11,5 @@ SpriteAtlasAsset:
   m_MasterAtlas: {fileID: 0}
   m_ImporterData:
     packables:
-    - {fileID: 21300000, guid: 6999355c91bd52f89e2beb0f598f9e9f, type: 3}
-    - {fileID: 21300000, guid: f046fa3740f051d3a66c2f6d76c28ee3, type: 3}
-    - {fileID: 21300000, guid: 8fdf927078dd582d91b4776d428e69f0, type: 3}
-    - {fileID: 21300000, guid: ade5da441ebd5250a6051271e96292d1, type: 3}
-    - {fileID: 21300000, guid: e5582754b78a599fbc645ca303805c8c, type: 3}
-    - {fileID: 21300000, guid: b159e4860045575ebba3a34bf33ceb6c, type: 3}
-    - {fileID: 21300000, guid: f6137a25b1935504a5f9fb443ae3de97, type: 3}
-    - {fileID: 21300000, guid: 0755cd9e4f835321a3b602143aa66c6d, type: 3}
-    - {fileID: 21300000, guid: c3b94f4693735c938df57afbcae3ebc3, type: 3}
-    - {fileID: 21300000, guid: ed9e54fd8adb5e718f019fc087a06e2c, type: 3}
-    - {fileID: 21300000, guid: 59b51610d5f05f3bbdeeebbf7078d667, type: 3}
-    - {fileID: 21300000, guid: 0454768aa1285b1f87bb0cf40d2cab3a, type: 3}
-    - {fileID: 21300000, guid: de085695212852d8bc362ec19419b58c, type: 3}
-    - {fileID: 21300000, guid: d5571cf1668659ff82ba8bb9cea6bf69, type: 3}
-    - {fileID: 21300000, guid: f9b4269e5b905075b0aa8a20ff880db6, type: 3}
-    - {fileID: 21300000, guid: 689ac6f58e6e5a3995307390e7a8a016, type: 3}
-    - {fileID: 21300000, guid: b437510986d15ca488ab25b88afcf4ac, type: 3}
-    - {fileID: 21300000, guid: 27cbb9fc1eec53ad8814b28d6ee9aa67, type: 3}
-    - {fileID: 21300000, guid: 591d020d99df594db957f35e17be8878, type: 3}
-    - {fileID: 21300000, guid: ce4dee925d6d583cbcd04f7f96b45911, type: 3}
-    - {fileID: 21300000, guid: 52524d54d50a5984a92b6092e3f54278, type: 3}
-    - {fileID: 21300000, guid: 9d8156ed690f51e3b345cae793df004c, type: 3}
-    - {fileID: 21300000, guid: 43e72a87c3cc57109a7929577da590ab, type: 3}
-    - {fileID: 21300000, guid: af7fcc824aa954e0aebd903d56a48f48, type: 3}
-    - {fileID: 21300000, guid: ffed22006ae4550d89b9d54c3f56b2d5, type: 3}
+    - {fileID: 102900000, guid: edd9ecfd6a0b50359ded053422c3466d, type: 3}
   m_IsVariant: 0

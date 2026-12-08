@@ -90,6 +90,18 @@ namespace AstralOath.Editor
         [Serializable] private sealed class MailParticleFile { public MailParticleEmitter[] emitters; }
         [Serializable] private sealed class MailParticleEmitter { public float emissionRate,duration; public string textureFileName; }
         private static (int Count,string Texture)[] MailEffectParticleDataForEditor() => JsonUtility.FromJson<MailParticleFile>(File.ReadAllText(MailRes+"reward-particles.json")).emitters.Select(e=>((int)Math.Ceiling(e.emissionRate*e.duration),"fx_"+Path.GetFileNameWithoutExtension(e.textureFileName))).ToArray();
+        private static IEnumerable<(string Id,Sprite Image)> MailArtwork()
+        {
+            var source=Newtonsoft.Json.Linq.JObject.Parse(Load<TextAsset>(MailRes+"mail-source.json").text);
+            var ids=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var row in source["assets"] ?? throw new InvalidDataException("Mail source artwork manifest is missing."))
+            {
+                string id=(string)row["id"],path=(string)row["path"];
+                if(string.IsNullOrEmpty(path)||!path.EndsWith(".png",StringComparison.OrdinalIgnoreCase)||id=="RewardTitleFrames"||id=="SingleRewardFrames")continue;
+                if(string.IsNullOrEmpty(id)||!ids.Add(id))throw new InvalidDataException("Mail artwork identity is missing or duplicated: "+id);
+                yield return (id,Load<Sprite>(path));
+            }
+        }
         private static RectTransform BuildMailWindow()
         {
             var root = Root("MailWindow"); var keys = new List<(string Key,Object Target)>();
@@ -234,8 +246,8 @@ namespace AstralOath.Editor
                 "tooltipName","tooltipBody","tooltipOwnedFrame","tooltipOwned"})
                 Link(key,sharedTooltip.Require<Object>(key));
             var artRoot=Area(root,"Artwork",0,0,0,0);
-            foreach(string file in Directory.GetFiles(MailRes+"Textures","*.png"))
-            {string id=Path.GetFileNameWithoutExtension(AssetNamePaths.OriginalNative(file));if(id=="RewardTitleFrames"||id=="SingleRewardFrames")continue;Link("art_"+id,Picture(artRoot,id,Load<Sprite>(file),0,0,1,1));}
+            foreach(var art in MailArtwork())
+                Link("art_"+art.Id,Picture(artRoot,art.Id,art.Image,0,0,1,1));
             artRoot.gameObject.SetActive(false);
             var audio=root.gameObject.AddComponent<AudioSource>();audio.playOnAwake=false;Link("audio",audio);
             foreach(string name in new[]{"MailOpen","SingleReward","BundleReward","RewardTitle"}) { var cue=Area(root,"Audio "+name,0,0,0,0).gameObject.AddComponent<AudioSource>();cue.playOnAwake=false;cue.clip=Load<AudioClip>(MailRes+"Sounds/"+name+".wav");Link("sound_"+name,cue); }

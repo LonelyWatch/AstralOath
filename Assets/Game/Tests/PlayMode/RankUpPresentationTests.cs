@@ -2,10 +2,13 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Reflection;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.FoundationDemo;
+using AstralOath.Client.Skeletons;
+using AstralOath.Client.Summon;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -21,6 +24,49 @@ namespace AstralOath.Client.Tests
 
         [UnityTest,Timeout(10000)]
         public IEnumerator OriginalRankFiveUsesTheSeparateCredit() => Display(5, 81);
+
+        [UnityTest,Timeout(10000)]
+        public IEnumerator SourcePlaybackCrossesIntroAndLoopsWithEveryRankActorAlive()
+        {
+            var root = new GameObject("RankActors", typeof(RectTransform), typeof(Canvas));
+            var surface = new GameObject("RankSurface", typeof(RectTransform), typeof(RawImage));
+            surface.transform.SetParent(root.transform, false);
+            var type = typeof(RankUp).Assembly.GetType("AstralOath.Client.FoundationDemo.RankUpPlayback", true);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var art = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<RankUpArt>(
+                "Assets/Game/Modules/FoundationDemo/Res/RankUp/RankUpArt.asset");
+            try
+            {
+                foreach (int rank in new[] { 2, 70, 150 })
+                {
+                    using var owner = new BindingScope(default);
+                    using var playback = (IDisposable)Activator.CreateInstance(type, flags, null,
+                        new object[] { art, surface.GetComponent<RawImage>(), rank, owner }, null);
+                    var emblem = (ISkeletonPlayer)type.GetField("emblem", flags).GetValue(playback);
+                    var digits = (ISkeletonPlayer[])type.GetField("digits", flags).GetValue(playback);
+                    var emitters = (SummonParticles[])type.GetField("emitters", flags).GetValue(playback);
+                    Assert.That(emblem, Is.Not.Null);
+                    Assert.That(digits.Length, Is.EqualTo(rank.ToString().Length));
+                    Assert.That(digits, Is.All.Not.Null);
+                    Assert.That(emitters.Length, Is.EqualTo(2));
+                    Assert.That(emitters, Is.All.Not.Null);
+                    float intro = emblem.Duration;
+                    Assert.That(intro, Is.GreaterThan(0));
+                    var step = type.GetMethod("Step", flags);
+                    foreach (float delta in new[] { 0f, intro * .5f, intro * .5f + .01f, .1f, 1f })
+                    {
+                        TestContext.WriteLine($"Rank {rank} before Step({delta}): emblem={emblem.CurrentAnimation} time={emblem.Time} duration={emblem.Duration}, digits={digits.Length}, emitters={emitters.Length}");
+                        step.Invoke(playback, new object[] { delta });
+                        Assert.That(emblem.Root.activeInHierarchy, Is.True);
+                        foreach (var digit in digits) Assert.That(digit.Root.activeInHierarchy, Is.True);
+                    }
+                    Assert.That(emblem.CurrentAnimation, Is.EqualTo("loop"));
+                    Assert.That(emblem.Time, Is.GreaterThan(0));
+                }
+                yield return null;
+            }
+            finally { Object.Destroy(root); }
+        }
 
         private static IEnumerator Display(int rank, int credit)
         {

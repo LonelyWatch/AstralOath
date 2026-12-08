@@ -30,6 +30,16 @@ namespace AstralOath.Client.FoundationDemo
             detach = context.Lifetime.Add(Dispose);
             try
             {
+                if (CloudReplayProbe.Requested(context))
+                {
+                    await CloudReplayProbe.RunAsync(context, scope);
+                    return;
+                }
+                if (RankUpProbe.Requested(context))
+                {
+                    await RankUpProbe.RunAsync(context, scope);
+                    return;
+                }
                 bool verifySummon = SummonPlayerSmoke.IsRequested();
                 bool verifyRoom = ArenaRoomPlayerSmoke.IsRequested();
                 bool verifyEquipment = EquipmentPlayerSmoke.IsRequested();

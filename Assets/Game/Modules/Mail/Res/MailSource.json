@@ -725,7 +725,7 @@
       "id": "to_crystal",
       "source": "item/token_crystal.png",
       "sha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToCrystal.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToCrystal.png",
       "size": [
         84,
         84
@@ -741,7 +741,7 @@
       "id": "to_covenant",
       "source": "item/token_ticket_rare.png",
       "sha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToCovenant.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToCovenant.png",
       "size": [
         84,
         84
@@ -757,7 +757,7 @@
       "id": "to_gold",
       "source": "item/token_gold.png",
       "sha256": "ca0605538c5670319765b091ae49661f196830f27f56bc600fd8b550df82b03a",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/ToGold.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToGold.png",
       "size": [
         84,
         84
@@ -773,7 +773,7 @@
       "id": "to_epic",
       "source": "item/token_ticket_rare.png",
       "sha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToEpic.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToEpic.png",
       "size": [
         84,
         84
@@ -789,7 +789,7 @@
       "id": "to_galaxy",
       "source": "item/token_ticket_moon.png",
       "sha256": "78d28612dd8e5e6a15a86bec2f6d999e1b505f41688f402a2d92600348b5f077",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToGalaxy.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToGalaxy.png",
       "size": [
         84,
         84
@@ -805,7 +805,7 @@
       "id": "to_mystic",
       "source": "item/token_ticket_special.png",
       "sha256": "5d0b919fe8c7ae3dfc76cd98aa58f421c77baac36cacd829119af035696abeb6",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToMystic.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToMystic.png",
       "size": [
         84,
         84
@@ -821,7 +821,7 @@
       "id": "to_goldtransmit",
       "source": "item/token_rarecoin.png",
       "sha256": "205ae4d9f34fb483cb2a1156012a89e87e2f1c3ebd8b1119b2f3d90a7c1bc355",
-      "path": "Assets/Game/Modules/Mail/Res/Textures/Rewards/ToGoldtransmit.png",
+      "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToGoldtransmit.png",
       "size": [
         84,
         84

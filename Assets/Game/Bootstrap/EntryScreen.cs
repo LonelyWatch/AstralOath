@@ -258,8 +258,8 @@ namespace AstralOath.Client.Bootstrap
         {
             ResetPanel();
             var dialog = Dialog("Authentication pending", L("entry.login"));
-            Label(Box("Authentication pending text", dialog),
-                L("entry.auth.pending"), 28, White, TextAlignmentOptions.Center);
+            DeferredLabel(Box("Authentication pending text", dialog),
+                L("entry.auth.pending"), 28, White);
         }
 
         public Task<bool> SelectRealmAsync(string realmName, CancellationToken token)
@@ -285,10 +285,14 @@ namespace AstralOath.Client.Bootstrap
             SetBackground(titleBackground);
             ResetPanel();
             RectTransform band = PatchBand(L("entry.patch"));
-            Label(Box("Checking message", band),
-                L("entry.patch.checking"), 32, White, TextAlignmentOptions.Center);
-            Label(Box("Checking status", band),
-                L("entry.patch.checking.status"), 26, Pale, TextAlignmentOptions.Center);
+            DeferredLabel(Box("Checking message", band), L("entry.patch.checking"), 32, White);
+            DeferredLabel(Box("Checking status", band), L("entry.patch.checking.status"), 26, Pale);
+        }
+
+        private void DeferredLabel(RectTransform parent, string message, int size, Color color)
+        {
+            var label = Label(parent, "", size, color, TextAlignmentOptions.Center);
+            label.gameObject.AddComponent<EntryHintDelay>().Initialize(label, message);
         }
 
         public Task<bool> ConfirmDownloadAsync(long bytes, CancellationToken token)

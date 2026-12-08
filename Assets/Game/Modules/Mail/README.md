@@ -142,3 +142,7 @@ HTTP普通响应以`StreamReader`解码后的JSON字符数限为8×1024×1024，
 
 
 2026-12-04 `MailEntry` 独立源根改用中心锚点并保留 88.5 × 99 设计尺寸，页面入口的明确布局覆盖及共享确认框的实际消费者位置保持；默认根联合 EditMode 2/2、70 个保存根/260 个入口/36 个横卡克隆比较通过，最大角点差 0.000244 px（阈值 0.003 px），GUID、meta 与原具体节点身份不变。未改邮件收取、奖励或弹板音画，证据见 `.artifacts/control-root-anchor/FinalDependency/ActualAuditCurrent.json`。
+
+## 图集目录与作者来源
+
+邮件的 V2 图集使用各自独占目录；跨页面使用的货币图位于 Common ItemIcon，原 GUID、SourceKey 与 `art_` 稳定绑定不变。`ArenaUiBuilder` 生成邮件 Artwork 时从 `Res/MailSource.json` 读取稳定 `id` 和当前物理 `path`，覆盖 Rewards 子目录及 Common 共享货币，不再只枚举 Textures 顶层。帧表仍由原动效采样入口管理，不作为 Artwork 图标。来源清单由 `Tools/Mail/ImportMailAssets.py` 维护。

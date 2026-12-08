@@ -146,7 +146,7 @@ namespace AstralOath.Client.Summon
             Box(wish,1696.464f,960.12f,((RectTransform)wish.parent).rect.width*-.0005f,24.2999763f);
 
             var portrait=R("upPortrait");float posterWidth=((RectTransform)portrait.parent).rect.width;
-            Box(portrait,1701,1701,posterWidth*-.084f,-310.500031f);
+            Box(portrait,1701*portrait.GetComponent<AspectRatioFitter>().aspectRatio,1701,posterWidth*-.084f,-310.500031f);
             var caption=(RectTransform)R("featuredHero").parent;
             Box(caption,459,210,posterWidth*-.332f,-2.15997219f);
             var artifact=R("artifactFrame");

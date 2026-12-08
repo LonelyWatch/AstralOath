@@ -12,7 +12,10 @@ namespace AstralOath.Client.BattleScene
         public BattleSkillPresentationAsset[] SkillAssets;
         public GameObject Background;
         public Sprite Shadow;
+        public TextAsset AudioCatalog;
+        public TextAsset[] AudioBanks;
 
         public BattleSkillPreviewSession Create(RawImage output) => new(this, output);
+        public BattleSkillPreviewSession Create(RawImage output, bool captureAudioDiagnostics) => new(this, output, captureAudioDiagnostics);
     }
 }

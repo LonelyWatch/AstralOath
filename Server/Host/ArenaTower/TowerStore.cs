@@ -59,6 +59,7 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         await using var db = await Open(owner, ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
         int highest = await Highest(db, tx, owner, ct);
+        int unlocked = Math.Max(highest + 1, await GmTowerProgress.Read(db, tx, owner, ct));
         var rank = await PlayerRank.Read(db, tx, ct);
         using var q = Sql(db,tx,owner,"""
             SELECT p.display_name,COALESCE(r.experience,0),COALESCE(t.win_streak,0),
@@ -75,8 +76,8 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         if(!await row.ReadAsync(ct)) throw new EntryProblem(401,"unauthorized");
         var result = new { playerName=row.GetString(0),playerRank=rank.Level(row.GetInt64(1)),opponentRank=rank.ExperienceAtRank.Length,
             winStreak=row.GetInt32(2),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
-            highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, highest + 1), rankId = tower.Rank(highest),
-            stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), heroAwakenings = s.Defenders.Select(d => d.Awakenings), s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= highest + 1 }) };
+            highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, unlocked), rankId = tower.Rank(highest),
+            stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), heroAwakenings = s.Defenders.Select(d => d.Awakenings), s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= unlocked }) };
         await row.DisposeAsync();
         await tx.CommitAsync(ct);
         return result;
@@ -122,7 +123,8 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         }
         else
         {
-            if (stage > await Highest(db, tx, owner, ct) + 1) throw new EntryProblem(409, "tower_stage_locked");
+            int unlocked = Math.Max(await Highest(db, tx, owner, ct) + 1, await GmTowerProgress.Read(db, tx, owner, ct));
+            if (stage > unlocked) throw new EntryProblem(409, "tower_stage_locked");
             var owned = await inventory.ReadLockedFormation(db, tx, owner, ids, ct);
             if (owned.Any(hero => !HeroLaunchPolicy.Current.Allows(hero.HeroId)))
                 throw new EntryProblem(409, "hero_not_available");

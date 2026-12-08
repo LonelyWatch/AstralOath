@@ -29,6 +29,110 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
+        private static Image ConfigureFormationRank(GameText value,bool right)
+        {
+            BitmapNumeralLabel(value,Load<TMP_FontAsset>(Common+"Fonts/HeroLevelDigits.asset"));
+            value.text="";value.fontSize=33.75f;value.color=Color.white;
+            value.alignment=right?TextAlignmentOptions.MidlineRight:TextAlignmentOptions.MidlineLeft;
+            value.margin=right?Vector4.zero:new Vector4(94.5f,0,0,0);
+            var child=value.transform.Find("RankPrefix");
+            var prefix=child?child.GetComponent<Image>():null;
+            if(!prefix)
+            {
+                var created=new GameObject("RankPrefix",typeof(RectTransform),typeof(Image));
+                created.transform.SetParent(value.transform,false);prefix=created.GetComponent<Image>();
+            }
+            prefix.sprite=Load<Sprite>(Home+"Res/Textures/Header/HeroRank.png");
+            prefix.color=Color.white;prefix.raycastTarget=false;prefix.preserveAspect=true;
+            var rect=prefix.rectTransform;
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(right?1:0,.5f);
+            rect.sizeDelta=new Vector2(94.5f,33.75f);rect.anchoredPosition=Vector2.zero;
+            return prefix;
+        }
+
+        // Refresh only the two existing label roles. Keep all unrelated saved bytes,
+        // original local IDs and the prefab meta rather than regenerating the page.
+        public static void RefreshTowerRankArtwork()
+        {
+            var path=AssetNamePaths.ResolveAsset(ArenaTowerPath);
+            var before=File.ReadAllBytes(path);var meta=File.ReadAllBytes(path+".meta");
+            string output=System.Environment.GetEnvironmentVariable("ASTRAL_RANK_AUTHOR");
+            var permitted=System.IO.Path.GetFullPath(".artifacts/RankFix")+System.IO.Path.DirectorySeparatorChar;
+            if(string.IsNullOrWhiteSpace(output)||!System.IO.Path.IsPathRooted(output)||
+                !System.IO.Path.GetFullPath(output).StartsWith(permitted,System.StringComparison.OrdinalIgnoreCase)||Directory.Exists(output))
+                throw new InvalidDataException("Use a fresh absolute ASTRAL_RANK_AUTHOR directory under .artifacts/RankFix.");
+            Directory.CreateDirectory(output);File.WriteAllBytes(System.IO.Path.Combine(output,"BeforeTower.prefab"),before);
+            File.WriteAllBytes(System.IO.Path.Combine(output,"BeforeTower.meta"),meta);
+            var original=Load<GameObject>(ArenaTowerPath).GetComponent<BindingMap>().Require<GameObject>("overlay").GetComponent<BindingMap>();
+            string Id(Object item)
+            {
+                if(!global::UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item,out string _,out long id))
+                    throw new InvalidDataException("Tower rank source identity is missing.");
+                return id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            var textIds=new[]{"playerRank","opponentRank"}.Select(key=>Id(original.Require<GameText>(key))).ToArray();
+            var rectIds=new[]{"playerRank","opponentRank"}.Select(key=>Id(original.Require<GameText>(key).rectTransform)).ToArray();
+            string mapId=Id(original);
+            GameObject loaded=null;
+            try
+            {
+                loaded=PrefabUtility.LoadPrefabContents(ArenaTowerPath);loaded.SetActive(false);
+                var ui=loaded.GetComponent<BindingMap>().Require<GameObject>("overlay").GetComponent<BindingMap>();
+                var additions=new[]{("playerRankPrefix",ConfigureFormationRank(ui.Require<GameText>("playerRank"),false)),
+                    ("opponentRankPrefix",ConfigureFormationRank(ui.Require<GameText>("opponentRank"),true))};
+                var serialized=new SerializedObject(ui);var entries=serialized.FindProperty("entries");
+                foreach(var pair in additions)
+                {
+                    SerializedProperty target=null;
+                    for(int i=0;i<entries.arraySize;i++)if(entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue==pair.Item1)
+                        target=entries.GetArrayElementAtIndex(i);
+                    if(target==null){int i=entries.arraySize;entries.arraySize++;target=entries.GetArrayElementAtIndex(i);}
+                    target.FindPropertyRelative("key").stringValue=pair.Item1;
+                    target.FindPropertyRelative("component").objectReferenceValue=pair.Item2;
+                }
+                serialized.ApplyModifiedPropertiesWithoutUndo();ui.Validate();
+                if(!PrefabUtility.SaveAsPrefabAsset(loaded,ArenaTowerPath))throw new InvalidDataException("Tower rank save failed.");
+                var encoding=new System.Text.UTF8Encoding(false);
+                var pattern=new System.Text.RegularExpressions.Regex(@"(?ms)^--- !u!(\d+) &(-?\d+)(?: stripped)?\r?\n.*?(?=^--- !u!|\z)");
+                string old=encoding.GetString(before),candidate=encoding.GetString(File.ReadAllBytes(path));
+                var oldDocs=pattern.Matches(old).Cast<System.Text.RegularExpressions.Match>().ToDictionary(m=>m.Groups[2].Value);
+                var nextDocs=pattern.Matches(candidate).Cast<System.Text.RegularExpressions.Match>().ToDictionary(m=>m.Groups[2].Value);
+                if(oldDocs.Keys.Except(nextDocs.Keys).Any())throw new InvalidDataException("Tower rank generation removed an existing local ID.");
+                var added=nextDocs.Keys.Except(oldDocs.Keys).ToArray();
+                if(added.Length!=0&&added.Length!=8)throw new InvalidDataException("Tower rank generation must add only two Image objects.");
+                var replacements=new Dictionary<string,string>();
+                foreach(string id in textIds)
+                {
+                    foreach(string field in new[]{"m_GameObject","m_Script"})
+                    {
+                        string Read(string doc)=>System.Text.RegularExpressions.Regex.Match(doc,@"(?m)^  "+field+@":.*$").Value.TrimEnd('\r');
+                        if(Read(oldDocs[id].Value)!=Read(nextDocs[id].Value))throw new InvalidDataException("Tower rank label binding identity changed.");
+                    }
+                    replacements[id]=nextDocs[id].Value;
+                }
+                foreach(string id in rectIds)
+                {
+                    const string children=@"(?ms)^  m_Children:.*?(?=^  m_Father:)";
+                    string block=System.Text.RegularExpressions.Regex.Match(nextDocs[id].Value,children).Value;
+                    if(string.IsNullOrEmpty(block))throw new InvalidDataException("Tower rank child block is missing.");
+                    replacements[id]=System.Text.RegularExpressions.Regex.Replace(oldDocs[id].Value,children,_=>block);
+                }
+                var oldEntries=System.Text.RegularExpressions.Regex.Matches(oldDocs[mapId].Value,@"(?m)^  - key:.*\r?\n    component:.*").Cast<System.Text.RegularExpressions.Match>();
+                foreach(var entry in oldEntries)if(!nextDocs[mapId].Value.Replace("\r\n","\n").Contains(entry.Value.Replace("\r\n","\n")))
+                    throw new InvalidDataException("Tower rank generation changed an original binding.");
+                replacements[mapId]=nextDocs[mapId].Value;
+                string merged=pattern.Replace(old,m=>replacements.TryGetValue(m.Groups[2].Value,out var value)?value:m.Value);
+                foreach(string id in added)merged+=nextDocs[id].Value;
+                byte[] result=encoding.GetBytes(merged);File.WriteAllBytes(path,result);
+                AssetDatabase.ImportAsset(ArenaTowerPath,ImportAssetOptions.ForceSynchronousImport);
+                if(!File.ReadAllBytes(path).SequenceEqual(result)||!File.ReadAllBytes(path+".meta").SequenceEqual(meta))
+                    throw new InvalidDataException("Tower rank import changed undeclared saved bytes or meta.");
+                File.WriteAllBytes(System.IO.Path.Combine(output,"AfterTower.prefab"),result);
+            }
+            catch{File.WriteAllBytes(path,before);File.WriteAllBytes(path+".meta",meta);throw;}
+            finally{if(loaded)PrefabUtility.UnloadPrefabContents(loaded);}
+        }
+
         private static void SetFormationEffects(ArenaDraftArt catalog)
         {
             const string folder=Arena+"Res/Animations/Formation/";
@@ -276,8 +380,8 @@ namespace AstralOath.Editor
             keys.Add(("addIcon",Picture(powerDigits,"Add",TowerArt("hero_config_btn_add2"),0,0,0,0)));
             keys.Add(("removeIcon",Picture(powerDigits,"Remove",TowerArt("hero_config_btn_remove"),0,0,0,0)));
             var footer=Area(scene,"Formation information",.109f,.693f,.701f,.297f);
-            var orange=new Color32(255,157,29,255);
-            keys.Add(("playerRank",Text(footer,"Player rank",null,36,.008f,.024f,.22f,.17f,orange)));
+            var playerRank=Text(footer,"Player rank",null,33.75f,.008f,.024f,.22f,.17f,Color.white);
+            keys.Add(("playerRank",playerRank));keys.Add(("playerRankPrefix",ConfigureFormationRank(playerRank,false)));
             keys.Add(("playerName",Text(footer,"Player name",null,29,.008f,.186f,.233f,.14f,Color.white)));
             keys.Add(("playerTier",Text(footer,"Player tier",null,26,.008f,.33f,.23f,.14f,Gold)));
             var symbol=Area(footer,"Formation symbol",.239f,.125f,.072f,.316f);
@@ -293,7 +397,8 @@ namespace AstralOath.Editor
             power.overflowMode=TextOverflowModes.Overflow;
             power.enableAutoSizing=false;
             keys.Add(("teamSize",power));
-            keys.Add(("opponentRank",Text(footer,"Opponent rank",null,36,.73f,.024f,.26f,.17f,orange,TextAlignmentOptions.MidlineRight)));
+            var opponentRank=Text(footer,"Opponent rank",null,33.75f,.73f,.024f,.26f,.17f,Color.white,TextAlignmentOptions.MidlineRight);
+            keys.Add(("opponentRank",opponentRank));keys.Add(("opponentRankPrefix",ConfigureFormationRank(opponentRank,true)));
             keys.Add(("title",Text(footer,"Opponent stage",null,29,.72f,.186f,.27f,.14f,Color.white,TextAlignmentOptions.MidlineRight)));
             keys.Add(("enemyInfo",Text(footer,"Opponent tier",null,26,.71f,.33f,.28f,.14f,Gold,TextAlignmentOptions.MidlineRight)));
             DirectoryRule(footer,"Footer divider",.511f,135);

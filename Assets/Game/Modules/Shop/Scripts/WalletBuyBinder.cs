@@ -25,6 +25,7 @@ namespace AstralOath.Client.Shop
         string resource;
         int selected;
         bool sending;
+        int readGeneration;
 
         public WalletBuyBinder(WalletBuy view, ILocaleService locale, ShopIntents intents,
             Func<string, CancellationToken, Task<ShopPageDto>> read,
@@ -38,9 +39,11 @@ namespace AstralOath.Client.Shop
         {
             if (resource != "flags" && resource != "energy") throw new ArgumentException("Wallet purchase resource must be flags or energy.", nameof(resource));
             this.scope = scope; this.resource = resource; this.close = close; this.received = received;
+            int generation = ++readGeneration;
+            page = null; offers = null; sending = false;
             scope.Token.ThrowIfCancellationRequested();
             view.Show();
-            scope.Add(() => { page = null; offers = null; this.close = null; this.received = null; if (view.Root) view.Hide(); });
+            scope.Add(() => { if (this.scope != scope) return; page = null; offers = null; this.close = null; this.received = null; this.scope = null; if (view.Root) view.Hide(); });
             view.Get<GameButton>("cancel").BindBack(scope, close);
             view.Get<GameButton>("confirm").Bind(scope, Purchase, () => !sending && offers != null &&
                 (intents.Pending(offers[selected].id) != null || offers[selected].maxQuantity > 0));
@@ -53,15 +56,20 @@ namespace AstralOath.Client.Shop
                     () => !sending && offers != null && !offers.Any(offer => intents.Pending(offer.id) != null));
             }
             Labels();
-            view.Get<GameText>("status").text = locale.Resolve("arena.loading");
+            var status = view.Get<GameText>("status");
+            status.text = "";
             try
             {
-                var next = await read(resource, scope.Token);
+                var next = await DelayedLoadingHint.RunAsync(() => read(resource, scope.Token), () =>
+                {
+                    if (this.scope == scope && generation == readGeneration) status.text = locale.Resolve("arena.loading");
+                }, scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
+                if (this.scope != scope || generation != readGeneration) return;
                 Render(next);
                 view.Get<GameText>("status").text = "";
             }
-            catch (IOException) { if (!scope.Token.IsCancellationRequested) view.Get<GameText>("status").text = locale.Resolve("shop.network"); }
+            catch (IOException) { if (!scope.Token.IsCancellationRequested && this.scope == scope && generation == readGeneration) status.text = locale.Resolve("shop.network"); }
         }
 
         void Labels()

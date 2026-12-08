@@ -158,8 +158,10 @@ namespace AstralOath.Client.CharacterLab
             Rows("voices",(character.voices??Array.Empty<CharacterVoiceRecord>()).Select(v=>(ResourceLabel(v.displayNameKey,v.id),(Func<Task>)(() => {PlayVoice(v);return Task.CompletedTask;}))));
             Rows("skills",(character.skills??Array.Empty<CharacterSkillRecord>()).Select(s=>(ResourceLabel(s.displayNameKey,s.id),(Func<Task>)(() => PlaySkill(s)))));
             if(string.IsNullOrWhiteSpace(address)) {Show("status","lab.missing",portrait?"portrait":"battle");return;}
-            Show("status","lab.loading",Name(character));
-            var loaded=await CharacterSkeletonLoader.LoadAsync(address,assets,context.Skeletons,context.WorldRoot,owner);
+            view.Text("status").text="";
+            var loaded=await DelayedLoadingHint.RunAsync(
+                ()=>CharacterSkeletonLoader.LoadAsync(address,assets,context.Skeletons,context.WorldRoot,owner),
+                ()=>{if(selectionScope==owner)Show("status","lab.loading",Name(character));},owner.Token);
             owner.Token.ThrowIfCancellationRequested();
             if(selectionScope!=owner) return;
             skinIndex=CharacterSkinSelection.Apply(character,portrait,loaded);

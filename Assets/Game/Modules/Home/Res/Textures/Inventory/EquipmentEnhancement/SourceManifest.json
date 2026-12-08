@@ -164,7 +164,7 @@
       "height": 100
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/RenewPopupBg.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Standalone/EquipmentEnhancement/RenewPopupBg.png",
       "source": "img/renew_popup_bg.png",
       "sourceSha256": "e8bf7aadd73b22b3e1cdfc5f52b9843c99a3cf4b6fe3af78668e0c415542bfbe",
       "outputSha256": "e8bf7aadd73b22b3e1cdfc5f52b9843c99a3cf4b6fe3af78668e0c415542bfbe",
@@ -188,7 +188,7 @@
       "height": 40
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/UpgradeBg.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Standalone/EquipmentEnhancement/UpgradeBg.png",
       "region": "upgrade_bg",
       "source": "effect/itemupgrade_mainbg_v2",
       "outputSha256": "c6750e9e51bf35f0d405520fe3fd17d20eaa7ee8529797570c2f1bbd20298aee"

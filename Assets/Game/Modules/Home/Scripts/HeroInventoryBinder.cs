@@ -45,7 +45,8 @@ namespace AstralOath.Client.Home
         private RectTransform rosterStage;
         private float RosterCardStageHeight => Mathf.Min(rosterStage.rect.height, rosterStage.rect.width * (10f / 16f));
         private ScrollRect Scroll { get; set; }
-        private bool roster, expanded, loading, failed;
+        private bool roster, expanded, loading, loadingHint, failed;
+        private int loadingRead;
         private Tab tab;
         private string classFilter;
         private HeroRosterPortrait portrait;
@@ -193,10 +194,11 @@ namespace AstralOath.Client.Home
 
         private async Task ReloadAsync(CancellationToken token, HeroInventorySnapshot initial)
         {
+            int read=++loadingRead;
             if (initial != null)
             {
                 snapshot = initial;
-                failed = loading = false;
+                failed = loading = loadingHint = false;
                 Refresh(resetScroll: true);
                 return;
             }
@@ -204,21 +206,26 @@ namespace AstralOath.Client.Home
             selected = null;
             failed = false;
             loading = true;
+            loadingHint = false;
             Refresh(resetScroll: true);
             try
             {
-                snapshot = await fetch(token);
+                var fresh = await DelayedLoadingHint.RunAsync(()=>fetch(token),
+                    ()=>{if(read==loadingRead){loadingHint=true;Refresh(resetScroll:false);}},token);
+                if(read!=loadingRead)return;
+                snapshot = fresh;
                 token.ThrowIfCancellationRequested();
                 failed = snapshot == null;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error)
             {
+                if(read!=loadingRead)return;
                 // The error body may contain service diagnostics. Only present a localized status.
                 Debug.LogWarning("Unable to load hero inventory: " + error.GetType().Name);
                 failed = true;
             }
-            loading = false;
+            loading = loadingHint = false;
             if (!token.IsCancellationRequested)
                 Refresh(resetScroll: true);
         }
@@ -371,7 +378,7 @@ namespace AstralOath.Client.Home
             view.EmptyEquipment.SetActive(!roster && tab == Tab.Equipment && equipment == null);
             view.EmptyArtifacts.SetActive(!roster && tab == Tab.Artifacts);
             string status = !heroes ? null
-                : loading ? "loading" : failed ? "load_failed" : visible.Length == 0 ? "empty_heroes" : null;
+                : loading ? (loadingHint?"loading":null) : failed ? "load_failed" : visible.Length == 0 ? "empty_heroes" : null;
             view.Status.gameObject.SetActive(status != null);
             if (status != null) view.Status.text = locale.Resolve(status == "empty_heroes" && roster && owned.Length > 0
                 ? "arena.draft.filter.empty" : TextPrefix + status);

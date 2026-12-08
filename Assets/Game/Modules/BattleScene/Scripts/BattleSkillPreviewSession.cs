@@ -22,6 +22,7 @@ namespace AstralOath.Client.BattleScene
         private RenderTexture surface;
         private BattlePreviewActor caster, target;
         private BattleSkillPresentation playback;
+        private BattleVoice voice;
         private int nextHit;
         private bool disposed;
 
@@ -29,7 +30,7 @@ namespace AstralOath.Client.BattleScene
         public float Elapsed { get; private set; }
         public bool IsComplete => Elapsed >= Duration;
 
-        internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output)
+        internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output, bool captureAudioDiagnostics = false)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
             if (!definition.Graph || string.IsNullOrEmpty(definition.GraphId) || !definition.Background)
@@ -62,6 +63,13 @@ namespace AstralOath.Client.BattleScene
                     camera, null, background, definition.TimelineOverrides);
                 float stageDuration = playback.Begin(definition.GraphId, caster, target, new[] { target }).Duration;
                 Duration = playback.WallDuration(caster, definition.GraphId, stageDuration);
+                if (definition.AudioCatalog)
+                {
+                    voice = new BattleVoice(definition.AudioCatalog, definition.AudioBanks,
+                        activeHeroIds: new[] { definition.HeroId }, captureDiagnostics: captureAudioDiagnostics);
+                    voice.Play(definition.GraphId);
+                    voice.Tick();
+                }
                 Render();
             }
             catch { Dispose(); throw; }
@@ -101,6 +109,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (disposed) return;
             if (!output) { Dispose(); return; }
+            voice?.Tick();
             if (!float.IsFinite(deltaSeconds) || deltaSeconds < 0f)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             bool resized = FitSurface();
@@ -186,11 +195,13 @@ namespace AstralOath.Client.BattleScene
             camera.Render();
         }
 
+        public void SetPaused(bool paused) => voice?.SetPaused(paused);
+
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
-            try { playback?.Dispose(); }
+            try { voice?.Dispose(); playback?.Dispose(); }
             finally
             {
                 if (camera) camera.targetTexture = null;

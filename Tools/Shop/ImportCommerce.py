@@ -96,6 +96,10 @@ for alias, (original, border) in assets.items():
         target = ROOT / 'Assets/Game/Common/Res/Textures/ItemIcon/TokenLight.png'
         if not target.exists():
             raise FileNotFoundError('Missing shared currency icon: ' + str(target))
+    elif alias == 'CashFrame':
+        target = ROOT / 'Assets/Game/Modules/Shop/Res/Textures/Standalone/Commerce/CashFrame.png'
+    elif alias in {'Friendship', 'Skystones', 'Flags', 'Energy', 'Gold'}:
+        target = ROOT / 'Assets/Game/Common/Res/Textures/ItemIcon' / (alias + '.png')
     else:
         target = popup / (shared[alias] + '.png') if alias in shared else shop / (alias + '.png')
     if target.exists() and target.read_bytes() != data:

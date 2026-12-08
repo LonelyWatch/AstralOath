@@ -99,6 +99,7 @@ namespace AstralOath.Client.Summon
                         resumeSample = -1;
                     }
                 }
+                if (battle != null && !clip.originalAudio) battle.SetPaused(pause);
                 selected = showFeaturedBanner;
                 paused = pause;
             }

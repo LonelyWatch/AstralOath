@@ -82,7 +82,7 @@
       "height": 92
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/UpgradeBg.png",
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Standalone/EquipmentEnhancement/UpgradeBg.png",
       "region": "upgrade_bg",
       "source": "effect/itemupgrade_mainbg",
       "outputSha256": "c6750e9e51bf35f0d405520fe3fd17d20eaa7ee8529797570c2f1bbd20298aee"

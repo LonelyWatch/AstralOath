@@ -199,7 +199,7 @@ namespace AstralOath.Client.Tests
                 yield return Wait(creating);var view=creating.GetAwaiter().GetResult();var map=view.Root.GetComponent<BindingMap>();
                 foreach(var button in map.GetComponentsInChildren<GameButton>(true))button.FeedbackSound=GameUiFeedback.Sound.Silent;
                 var product=Assets.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Shop/Res/Textures/Arena/ShopProductStaminaB.png");
-                var small=Assets.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Shop/Res/Textures/Commerce/Energy.png");
+                var small=Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/Energy.png");
                 Assert.That(product,Is.Not.Null);Assert.That(small,Is.Not.Null);
                 Assert.That(product.rect.size,Is.EqualTo(new Vector2(167,158)));Assert.That(small.rect.size,Is.EqualTo(new Vector2(84,84)));
                 string[] smallRoles={"art.currency.energy","art.token_stamina"};var originalSmall=smallRoles.Select(map.Require<Image>).ToArray();
