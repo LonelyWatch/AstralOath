@@ -12,6 +12,8 @@ CFX 附着在同一次调用内解析骨骼与父特效，使用完整矩阵并�
 
 STG 直接引用 `.particle` 时读取该粒子文档，不补造 CFX。有限发射按最后出生时间及最大存活时间计算完成；无限发射必须由独立可达的命名 STOP 证明结束。STOP 停止新粒子出生并保留有限尾迹，取消或关闭则立即释放。源图、原始资源与战斗结算不由表现回调改写。
 
+音频性能采样仅在 Editor 或 development Player 中可用。`BattleVoice` 在相同的 `UNITY_EDITOR || DEVELOPMENT_BUILD` 条件内设置 FMOD 采样开关，普通 release 热更脚本不访问该诊断成员；音频初始化、播放与释放继续沿用原生产路径。
+
 ## 目录与规则同步
 
 `Configs/BattleCatalog.json` 由配表生成，包含满转职树 `specialties`。`BattleCatalogData` 按英雄 ID 解析 profile，`BattleUnit.CreateHero` 统一计算权威初值；HUD、技能预览和演出读取该战斗状态，不在表现层再加转职数值。[成长口径](../../../../Docs/Development/BattleGrowth.md#独立转职形态的满树属性)

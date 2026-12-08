@@ -6,6 +6,8 @@
 
 原库 33591 保持原数据与权限，完整 80 表逐值摘要和 DPAPI 备份已取得、回读一致。日常恢复参数剔除首次初始化 `init-file`；当前凭据按原值封存为 Windows DPAPI，账号及 SMTP 不重置。独立 33594 克隆的最初 TCP 引导被 localhost／skip-name-resolve 合同拦住，失败保留，尚未迁移原库。脚本 Task 输出污染和 mysqldump 不支持的参数已分别用真实原生命令取得 RED→GREEN；这些不替代恢复、迁移和重启验收。实际打包、完整原生验收及最终状态见[本轮交付](../Delivery/Dec9Fixes.md)。
 
+后续真实构建已通过上述 stripped AOT 链接，尚未构出最终母包时，又在 release 热更编译发现 `BattleVoice` 无条件访问仅 Editor／development 存在的 FMOD 诊断属性。仅为该赋值补齐相同编译条件，不改变音频初始化或播放；真实发布编译 RED 后，11 个热更 DLL 及发布 Bootstrap 的实际程序集合同验证通过，合并旧延迟回归共 10/10。完整母包仍须重跑，不能把临时 strip Player 当成发行 Native。[发布编译证据](../../.artifacts/Dec9Delivery/ReleaseAudio/Completion.json)。
+
 ## 2026-12-09 资源、GM、购买与回放修复（验收进行中）
 
 58 个项目 SpriteAtlas V2 改为独占文件夹收集，228 对纹理及原 meta 按用途归属迁移，通用货币图归 Common；GUID、源像素和稳定地址保留。实际图集及打包依赖八项通过。GM 使用真实图的方形整卡网格，保留滚动与输入，补齐企鹅、持有量及本人竞技场目标关卡解锁；服务端真实 MySQL 专项 3/3、完整 2794/2794 通过。三比例 21 图复看另拦住选中卡被通用禁用色压暗的问题，正用真实失败回归收尾，不能以旧小图长行冒充完成。

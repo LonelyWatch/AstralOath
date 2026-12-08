@@ -100,7 +100,9 @@ namespace AstralOath.Client.BattleScene
                 }
                 var assets = new SceneBanks(addresses.ToArray(), bankAssets.ToArray());
                 service = new FmodCharacterAudioService(CancellationToken.None);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 service.CapturePerformanceDiagnostics = captureDiagnostics;
+#endif
                 // Scene banks are already loaded TextAssets; the asset adapter always completes inline.
                 service.InitializeAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys,
                     aliases).GetAwaiter().GetResult();

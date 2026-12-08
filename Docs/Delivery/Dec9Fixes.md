@@ -44,6 +44,8 @@ GM 按用户要求使用整项方形卡片，图像、名称、持有量分区�
 
 ## 重启、交付与剩余验证
 
+程序集修正后的实际构建通过了 stripped AOT 链接，但在正式母包之前的 release 热更编译又暴露诊断开关合同不一致。`BattleVoice` 现仅在 `UNITY_EDITOR || DEVELOPMENT_BUILD` 内设置 FMOD 采样开关；音效、语音的正常路径不变。真实 release 编译先 RED，修后 11 个热更 DLL、Bootstrap 属性合同及旧延迟测试共 10/10 通过。最终 IL2CPP 母包仍待构建，未把临时 strip Player 当成发行产物。[原始回归](../../.artifacts/Dec9Delivery/ReleaseAudio/Completion.json)。
+
 源码 `3e67eb183891486b04b4ab9ba703e16ca13647e5` 已推送，远端 Foundation [48170737316](https://github.com/LonelyWatch/AstralOath/actions/runs/48170737316) 实际成功。第一轮新母包因隔离 Library 尚未安装固定 HybridCLR 而失败；使用已锁定的离线源码安装 9.0.3／运行时 9.0.1 后独立检查通过，没有升级依赖。第二轮真正进入 CIL Linker，发现延迟提示 helper 虽处 Common 命名空间，却编入 HotUI，令原 AOT CharacterLab 新增对热更 UI 的引用而失败。helper 已连原 meta 移到 Common，程序集归属真实 RED 后与八项旧延迟回归共 9/9 通过；真实 DLL 确认 CharacterLab 不再引用热更 UI。修后原生链接尚待重跑，失败包未分发。[程序集边界证据](../../.artifacts/Dec9Delivery/AotBoundary/Completion.json)。
 
 当前账号库的完整 80 表已逐表取得行数与全值 canonical 摘要，并产生当前用户 DPAPI 加密备份，解密回读 SHA 相同；只完成备份，尚不等于克隆恢复或迁移通过。现运行的 MySQL 为 monitor 3096 与监听子进程 30568，同一 datadir／33591；它仍带首次配置的 `init-file`。新恢复参数明确剔除此项，普通启动不会再执行初始化。原值凭据已另封存为本机 DPAPI，原账号、密码和 SMTP 均未重置。克隆演练脚本暴露的 Task 返回值污染和 mysqldump 不支持的连接超时参数均保留真实失败，再作窄修；它们没有写原库。
