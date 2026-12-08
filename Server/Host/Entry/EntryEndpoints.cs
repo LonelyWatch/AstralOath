@@ -84,7 +84,7 @@ internal static class EntryEndpoints
             string name = request.Account?.Trim() ?? "";
             bool byEmail = name.Contains('@');
             string? account = byEmail ? Email(name) : ValidName(name) ? name.ToLowerInvariant() : null;
-            if (account is null || !ValidPassword(request.Password)) throw new EntryProblem(401, "invalid_credentials");
+            if (account is null || request.Password is not { Length: > 0 and <= 128 }) throw new EntryProblem(401, "invalid_credentials");
             return Results.Ok(await store.Login(account, byEmail, request.Password!, cancellation));
         }).RequireRateLimiting("entry-credentials");
 

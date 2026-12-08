@@ -35,11 +35,21 @@ GM／启动 EditMode 初次 19 通过、7 条环境条件跳过：已有签名�
 
 ## SMTP 与待办
 
-本机邮件捕获已验证完整注册流程；真实 QQ 邮箱 SMTP 尚未接通，需要用户开通客户端服务并通过本机隐藏输入脚本保存授权码。脚本仅完成语法、假凭据 DPAPI 往返与独立审查，没有重启服务或发送外网邮件。开通、配置和最终收件验收见 [SMTP 步骤](../Development/SmtpSetup.md)。
+本机邮件捕获已验证完整注册流程；随后真实 QQ 邮箱 SMTP 已配置并实际发送，用户确认收到。发送与外网注册的边界、凭据保存和启用步骤见 [SMTP 步骤](../Development/SmtpSetup.md)及下节本轮记录。
 
-稳定启动层与 Common 的布局控制器有改动，Player 必须使用新母包；本轮仅源码、本机 Host 与 Unity 验收，旧 R66 不会自动获得这些修改。新的全平台安装、真实邮件送达、听感与原生 Player 验收均未执行。
+稳定启动层与 Common 的布局控制器有改动，Player 必须使用新母包；本轮仅源码、本机 Host 与 Unity 验收，旧 R66 不会自动获得这些修改。新的全平台安装、外网验证码注册、听感与原生 Player 验收均未执行。
 
 工作区保全另有边界：验收期间原本干净的 HeroInventory 出现序列化重排、float32 等价格式变化及三个约 1.85e-6 的位置覆盖。已保存原／后字节、按 YAML 身份和 override 键审计，再恢复任务初始的干净 HEAD，不把它混入本轮。EpicSeven 字体当前 SHA 与任务初始不同，初始字节没有精确副本，写入来源未完整定位；保留当前用户工作区字体及观察副本，排除提交，不用旧镜像覆盖。其他五份既有资源的 SHA 仍一致。因此不声称所有外部资源字节不变，也不将这些截图外推为干净字体或 Player 验收。[保全审计](../../.artifacts/PreviewApiFix/WipAudit/Disposition.json)
+
+## 测试账号口令与真实发信
+
+按用户后续要求，三个 demo 账号的口令统一重置。仅修改本任务 33591 的独立 schema 中三个精确用户名／邮箱匹配的账号，保持身份及业务数据；使用各自随机盐与原 PBKDF2-SHA256 600000 次迭代，原入口及游戏会话同时撤销。私有凭据文件已同步，口令不写入本报告。[定点重置收据](../../.artifacts/AccountLoginFix/ResetReceipt.json)
+
+`Server/Host/Entry/EntryEndpoints.cs:87` 原先把注册的 12 字符下限用于登录，导致数据库中正确的六字符摘要也返回 401。现登录只校验非空及最多 128 字符，仍执行 `EntryStore.Login` 的真实摘要比较；注册的 12–128 字符策略未改。`Server/Tests/EntryAccountTests.cs:115` 新用例先正常注册随机账号，再在隔离库设置短摘要，覆盖正确登录／同身份选服、错误短口令、空值、超长输入及短口令注册拒绝，没有生产账号特例。
+
+实际 [RED](../../.artifacts/AccountLoginFix/ShortPassword/Red3/Red.trx) 为正确短口令收到 401；此前两次测试清理 FK 错误保留，未当作业务 RED。最终 [账号专项](../../.artifacts/AccountLoginFix/ShortPassword/Green/Green.trx) 6/6、[完整独立 MySQL](../../.artifacts/AccountLoginFix/ShortPassword/Full/Full.trx) 2791/2791、零跳过。重建并仅重启本任务 7728 Host 后，三个实际账号的用户名／邮箱登录、选服身份一致、背包读取、旧口令失效及注册边界合计 [23/23 断言](../../.artifacts/AccountLoginFix/ShortPassword/LiveReceipt.json) 通过。此次没有启动 Unity 或改 UI，按行为及数据验收，不复用旧截图冒充本轮口令验证。
+
+邮箱授权码以 Windows DPAPI 保存在本机 Private 下，仅通过子 Host 环境传入。正常验证码接口向用户指定邮箱发送一次，SMTP 接受后返回 204，挑战变为可用；用户随后确认实际收到。[发信收据](../../.artifacts/AccountLoginFix/RealSmtpReceipt.json)与[收件确认](../../.artifacts/AccountLoginFix/SmtpInboxConfirmation.json)。尚未用该外网验证码完成新账号注册，不读取或保存邮件正文及验证码，也未打包或部署其他环境。
 
 ## 文件入口
 

@@ -113,6 +113,67 @@ public sealed class EntryAccountTests
     }
 
     [MySqlFact]
+    public async Task LoginAcceptsAnExistingShortPasswordWithoutWeakeningRegistration()
+    {
+        string connection = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        var ct = deadline.Token;
+        await DatabaseMigrator.ApplyAsync(connection, ct);
+        using var smtp = new TcpListener(IPAddress.Loopback, 0);
+        smtp.Start(2);
+        await using var source = new WebApplicationFactory<Program>();
+        await using var app = Configure(source, new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:MySql"] = connection,
+            ["Entry:Smtp:Host"] = "127.0.0.1",
+            ["Entry:Smtp:Port"] = ((IPEndPoint)smtp.LocalEndpoint).Port.ToString(),
+            ["Entry:Smtp:From"] = "local@astraloath.example", ["Entry:Smtp:UseStartTls"] = "false"
+        });
+        using var client = app.CreateClient();
+        string username = "short_" + Guid.NewGuid().ToString("N")[..12];
+        string email = username + "@example.test";
+        const string shortPassword = "tiny42";
+        using var shortRegistration = await client.PostAsJsonAsync(Entry + "/register",
+            new { username, email, password = shortPassword, code = "000000" }, ct);
+        Assert.Equal(HttpStatusCode.BadRequest, shortRegistration.StatusCode);
+        Assert.Equal("invalid_registration", (await shortRegistration.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("code").GetString());
+        var mail = CaptureMailAsync(smtp, ct);
+        using var sent = await client.PostAsJsonAsync(Entry + "/email-code", new { email }, ct);
+        Assert.Equal(HttpStatusCode.NoContent, sent.StatusCode);
+        string code = Regex.Match(await mail, @"Your AstralOath verification code is (\d{6})\.").Groups[1].Value;
+        Assert.Equal(6, code.Length);
+        await Post(client, "/register", new { username, email, password = "original isolated long password", code }, ct);
+        await using var database = new MySqlConnection(connection);
+        await database.OpenAsync(ct);
+        using var lookup = new MySqlCommand("SELECT player_id FROM entry_account WHERE email=@email;", database);
+        lookup.Parameters.AddWithValue("@email", email);
+        string playerId = (string)(await lookup.ExecuteScalarAsync(ct))!;
+        try
+        {
+            byte[] salt = RandomNumberGenerator.GetBytes(16);
+            byte[] hash = Rfc2898DeriveBytes.Pbkdf2(shortPassword, salt, 600_000, HashAlgorithmName.SHA256, 32);
+            using var reset = new MySqlCommand("UPDATE entry_account SET password_salt=@salt,password_hash=@hash,password_iterations=600000 WHERE player_id=@id;", database);
+            reset.Parameters.AddWithValue("@salt", salt); reset.Parameters.AddWithValue("@hash", hash); reset.Parameters.AddWithValue("@id", playerId);
+            Assert.Equal(1, await reset.ExecuteNonQueryAsync(ct));
+            foreach (string? invalid in new[] { null, "", new string('x', 129), shortPassword + "!" })
+            {
+                using var rejected = await client.PostAsJsonAsync(Entry + "/login", new { account = username, password = invalid }, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+            }
+            var entry = await Post(client, "/login", new { account = username, password = shortPassword }, ct);
+            Authorize(client, entry);
+            var session = await Post(client, "/select-realm", new { realmId = RealmId }, ct);
+            Assert.Equal(playerId, session.GetProperty("player").GetProperty("id").GetString());
+        }
+        finally
+        {
+            using var cleanup = new MySqlCommand("DELETE FROM entry_account WHERE player_id=@id; DELETE FROM arena_player WHERE id=@id;", database);
+            cleanup.Parameters.AddWithValue("@id", playerId);
+            await cleanup.ExecuteNonQueryAsync();
+        }
+    }
+
+    [MySqlFact]
     public async Task VerifiedRegistrationAndRealmSelectionUseTheSameIdentityAcrossLogins()
     {
         string connection = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
