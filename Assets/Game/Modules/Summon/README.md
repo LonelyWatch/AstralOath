@@ -14,6 +14,8 @@
 
 更新预览配置后，先运行 `SummonBattlePreviewBuilder.Generate` 生成技能依赖，再运行 `ArenaUiBuilder.GenerateSummonSkillLoops` 和 `ArenaUiBuilder.ConfigureTaskAssets`。索引、各预览分别打包。回归 `SummonClarityTests.ActiveRaviPickupAutomaticallyRendersOwnS3AndReleasesOnSwitch` 核对实际摄像机渲染与切换圣约后的释放。
 
+Unity 的签名内容模式按所挂载的发行清单读取资源，不读取当前源 collector 的新增条目。R66 没有 `summon/skill-catalog` 与萝菲实时技能资源；当前 Binder 将缺少的可选目录交给既有预览回退。要验收新增萝菲预览须使用完整当前源码的 EditorSimulate 内容，或重新构建匹配的签名内容，不能修改旧发行清单冒充更新。
+
 静态弹板70节点已实际迁移并采用：四比例280项、8个面板尺寸与20项动态边界的前后验证通过，角点欧氏差最大0.000273（容差0.003）；仅四组RectTransform向量值变化，原节点身份、绑定、字体样式与meta保持。滚动、模板、布局驱动和演出区域未纳入该批。
 
 其后84个固定区节点与4个全宽背景已实际采用：四比例和两种实际View/Binder状态的704项、96项边界验证通过，角点欧氏差最大0.000173。全宽节点保留X轴拉伸与边距；4项非居中父pivot引起的浮点往返通过临时实例实际设置并读取原生值闭合，导入后API、序列化与原文仍按精确值校验。原70节点回归通过，模板、概率表及动态写入区继续单独测量。

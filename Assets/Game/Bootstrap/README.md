@@ -1,5 +1,7 @@
 # Bootstrap
 
+`YooAssetService.LoadAsync` 在当前包清单中验证地址后才创建加载句柄；缺少地址仍抛出 `InvalidOperationException`。可选资源的调用方可以沿用其既有回退，而必需资源继续失败。此预检避免 SDK 为同一不存在的资源连续输出映射、加载与卸载错误，不改变有效资源的作用域和释放规则。
+
 Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpaceExW`，查询独立归档的真实暂存目录所在卷。Android 复用主线程 `StatFs`。资源 65 的 Windows Player 曾在首次下载触发 IL2CPP 不支持的 `DriveInfo.GetDriveFormat`，因此本项修复需要新的 Windows 母包。验签缓存命中时直接复用。[实际故障与修复](../../../Docs/Development/HotUpdate.md#2026-12-06-历史回放初次下载的磁盘检查)
 
 2026-12-06，普通 Windows Editor Play 可挂载本地开发服务配对的签名 Foundation。`ASTRAL_EDITOR_CONTENT` 显式指定配对文件，普通 Play 也可在 `.artifacts/BattleCompat/EditorContent.json` 发现由本机启动器发布且两个服务仍在运行的配对。已设置 `ASTRAL_FOUNDATION_URL` 时保留调用者选择；自动配对随 Play 停止归还。已配对的 Editor 和 Player 一样验证签名来源、母包与实际 Yoo 版本，再报告表现归档 ID。Editor 执行本地编译程序集。历史租约用原档案签名记录的母包校验归档元数据，只挂载独立的 ReplayArchive。[开战排查](../../../Docs/Delivery/EditorServerFix.md) · [回放安全边界](../../../Docs/Architecture/Adr/BattleReplay.md)

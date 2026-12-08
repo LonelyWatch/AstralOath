@@ -263,6 +263,23 @@ namespace AstralOath.Tests
             }
         }
 
+        [Test]
+        public void PreviewSceneHooksBindToNativeUnitySceneManager()
+        {
+            var type = Type.GetType(PreviewTypeName, throwOnError: true);
+            foreach (string fieldName in new[]
+                     { "OpenPreviewScene", "SetTargetScene", "SetTargetSceneByHandle", "GetTargetScene", "ClearTargetScene" })
+            {
+                var field = type.GetField(fieldName, BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.That(field, Is.Not.Null, fieldName);
+                var method = field.GetValue(null) as MethodInfo;
+                Assert.That(method, Is.Not.Null, fieldName + " must resolve on the installed Unity editor.");
+                Assert.That(method.DeclaringType, Is.EqualTo(typeof(UnityEditor.SceneManagement.EditorSceneManager)),
+                    fieldName + " must not reflect the project naming adapter.");
+            }
+        }
+
+        [TestCase("c1001", "c_ras_skill_01", false)]
         [TestCase("c1001", "c_ras_skill_02", false)]
         [TestCase("c1005", "c_mercedes_skill_03", true)]
         public void IsolatedPreviewUsesAuthoredClocksAndReplaysTheSameFrame(string heroId, string skillId, bool hasCutin)

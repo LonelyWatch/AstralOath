@@ -178,6 +178,22 @@ namespace AstralOath.Client.BattleScene
             rosterProvider = assets;
         }
 
+#if UNITY_EDITOR
+        internal void PrepareEditorRoster(IEnumerable<string> heroIds, BindingScope owner)
+        {
+            if (Application.isPlaying || online != null)
+                throw new InvalidOperationException("The timeline roster belongs to an isolated Edit mode preview.");
+            if (rosterAssets == null) BindRosterAssets(new BattlePreviewAssets(rosterIndex), owner);
+            var ids = heroIds.Distinct(StringComparer.Ordinal).ToArray();
+            var pending = RequireRoster().SelectAsync(ids, owner.Token);
+            // The AssetDatabase adapter completes on this call stack. Never wait for a future Editor frame.
+            if (!pending.IsCompleted)
+                throw new InvalidOperationException("Editor battle roster loading must complete synchronously.");
+            pending.GetAwaiter().GetResult();
+            ReadRoster(ids);
+        }
+#endif
+
         public Task StartPreviewAsync(IAssetService assets, CancellationToken token)
         {
             if (previewTask != null && !previewTask.IsCompleted) throw new InvalidOperationException("The battle preview is already preparing.");

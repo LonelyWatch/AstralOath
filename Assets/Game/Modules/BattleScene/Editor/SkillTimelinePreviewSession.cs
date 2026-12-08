@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using AstralOath.Client.Core;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -22,14 +23,15 @@ namespace AstralOath.Client.BattleScene.Editor
         private const string PostEffectCamera = "Battle post-effect camera";
 
         // Unity 2022.3 exposes the preview scene lifetime API, but its scene-asset loader is internal.
+        // Reflect Unity itself: EditorSceneManager above is the project path adapter.
         private const BindingFlags SceneMethods = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly MethodInfo OpenPreviewScene = typeof(EditorSceneManager).GetMethod("OpenPreviewScene",
+        private static readonly MethodInfo OpenPreviewScene = typeof(global::UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
             SceneMethods, null, new[] { typeof(string) }, null);
-        private static readonly MethodInfo SetTargetScene = typeof(EditorSceneManager).GetMethod("SetTargetSceneForNewGameObjects",
+        private static readonly MethodInfo SetTargetScene = typeof(global::UnityEditor.SceneManagement.EditorSceneManager).GetMethod("SetTargetSceneForNewGameObjects",
             SceneMethods, null, new[] { typeof(Scene) }, null);
-        private static readonly MethodInfo GetTargetScene = typeof(EditorSceneManager).GetMethod("GetTargetSceneForNewGameObjects",
+        private static readonly MethodInfo GetTargetScene = typeof(global::UnityEditor.SceneManagement.EditorSceneManager).GetMethod("GetTargetSceneForNewGameObjects",
             SceneMethods, null, Type.EmptyTypes, null);
-        private static readonly MethodInfo ClearTargetScene = typeof(EditorSceneManager).GetMethod("ClearTargetSceneForNewGameObjects",
+        private static readonly MethodInfo ClearTargetScene = typeof(global::UnityEditor.SceneManagement.EditorSceneManager).GetMethod("ClearTargetSceneForNewGameObjects",
             SceneMethods, null, Type.EmptyTypes, null);
 
         // The runtime creates some effect objects before parenting them. Direct that allocation
@@ -60,7 +62,7 @@ namespace AstralOath.Client.BattleScene.Editor
                     SetTargetSceneByHandle.Invoke(null, new object[] { previousHandle });
             }
         }
-        private static readonly MethodInfo SetTargetSceneByHandle = typeof(EditorSceneManager).GetMethod("SetTargetSceneForNewGameObjects",
+        private static readonly MethodInfo SetTargetSceneByHandle = typeof(global::UnityEditor.SceneManagement.EditorSceneManager).GetMethod("SetTargetSceneForNewGameObjects",
             SceneMethods, null, new[] { typeof(int) }, null);
 
         private readonly List<BattlePreviewActor> initializedActors = new List<BattlePreviewActor>();
@@ -69,6 +71,7 @@ namespace AstralOath.Client.BattleScene.Editor
         private Camera camera;
         private GameObject background;
         private BattleHudPreview host;
+        private BindingScope rosterScope;
         private BattlePreviewActor caster;
         private BattlePreviewActor primaryTarget;
         private BattlePreviewActor[] recipients = Array.Empty<BattlePreviewActor>();
@@ -127,6 +130,13 @@ namespace AstralOath.Client.BattleScene.Editor
                 recipients = targetAll && !targetSelf
                     ? targetTeam.GetComponentsInChildren<BattlePreviewActor>(true)
                     : targetTwo && !targetSelf ? new[] { primaryTarget, ActorAt(targetTeam, 1) } : new[] { primaryTarget };
+                string targetId = targetHeroId ?? "c1001";
+                rosterScope ??= new BindingScope(default);
+                host.PrepareEditorRoster(recipients.Any(actor => actor != caster) && targetId != SlimeTarget
+                    ? new[] { heroId, targetId } : new[] { heroId }, rosterScope);
+                serializedHost.Update();
+                assets = Enumerable.Range(0, serializedHost.FindProperty("skillAssets").arraySize)
+                    .Select(index => ReadAsset(serializedHost.FindProperty("skillAssets").GetArrayElementAtIndex(index))).ToArray();
                 useHitReactions = !targetSelf && !targetAllies;
                 var active = new HashSet<BattlePreviewActor>(recipients) { caster };
                 foreach (var actor in world.GetComponentsInChildren<BattlePreviewActor>(true))
@@ -266,7 +276,8 @@ namespace AstralOath.Client.BattleScene.Editor
             if (OpenPreviewScene == null || SetTargetScene == null || SetTargetSceneByHandle == null ||
                 GetTargetScene == null || ClearTargetScene == null)
                 throw new InvalidOperationException("当前 Unity 缺少独立预览场景所需接口。");
-            try { scene = (Scene)OpenPreviewScene.Invoke(null, new object[] { BattleSceneBuilder.ScenePath }); }
+            try { scene = (Scene)OpenPreviewScene.Invoke(null,
+                new object[] { global::AstralOath.Editor.AssetNamePaths.Resolve(BattleSceneBuilder.ScenePath) }); }
             catch (TargetInvocationException error) when (error.InnerException != null)
             {
                 throw new InvalidOperationException("无法打开独立战斗预览场景。", error.InnerException);
@@ -280,8 +291,6 @@ namespace AstralOath.Client.BattleScene.Editor
             host.enabled = false;
             var data = new SerializedObject(host);
             background = Reference<GameObject>(data.FindProperty("stageBackground"));
-            var rows = data.FindProperty("skillAssets");
-            assets = Enumerable.Range(0, rows.arraySize).Select(index => ReadAsset(rows.GetArrayElementAtIndex(index))).ToArray();
 
             foreach (var root in roots)
             foreach (var other in root.GetComponentsInChildren<Camera>(true))
@@ -397,7 +406,7 @@ namespace AstralOath.Client.BattleScene.Editor
         private void ReleaseActors()
         {
             foreach (var actor in initializedActors)
-                if (actor) actor.DisableEditorPreview();
+                if (actor) actor.ReleaseRosterModel();
             initializedActors.Clear();
         }
 
@@ -405,6 +414,8 @@ namespace AstralOath.Client.BattleScene.Editor
         {
             ResetPlayback();
             ReleaseActors();
+            rosterScope?.Dispose();
+            rosterScope = null;
             if (camera) camera.targetTexture = null;
             if (Texture)
             {

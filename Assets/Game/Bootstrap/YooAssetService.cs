@@ -120,6 +120,8 @@ namespace AstralOath.Client.Bootstrap
             using var deadline = WithDeadline(scope.Token);
             deadline.Token.ThrowIfCancellationRequested();
             await WaitForCleanupAsync(deadline.Token);
+            if (!package.CheckLocationValid(address))
+                throw new InvalidOperationException($"YooAsset {address}: The location is invalid : {address}");
             var handle = package.LoadAssetAsync<T>(address);
             try
             {
