@@ -8,7 +8,7 @@
 
 本轮目录收集与图标移位的实际前后审计在 `.artifacts/AtlasReview`；该条是使用约定，最终打包和原生验证结果以本轮交付文档为准。Unity 2022.3 支持把文件夹拖入 Objects For Packing：[官方工作流](https://docs.unity3d.com/cn/2022.3/Manual/SpriteAtlasWorkflow.html)。
 
-普通业务读取提示复用 `DelayedLoadingHint.RunAsync`：操作立即开始，超过 350 ms 才显示 hint；关闭和代际变化由调用者 scope 管理。成功、错误、空结果仍由真实请求写入，不由定时器覆盖。该类位于热更 UI 程序集，稳定启动层不引用它。
+普通业务读取提示复用 `DelayedLoadingHint.RunAsync`：操作立即开始，超过 350 ms 才显示 hint；关闭和代际变化由调用者 scope 管理。成功、错误、空结果仍由真实请求写入，不由定时器覆盖。该类位于稳定 AOT 的 `AstralOath.Client.Common` 程序集，热更页面与保留的 AOT 调用方共用。`HotUI` 子目录仍属于独立热更程序集，命名空间不能代替程序集归属检查。
 
 `GmPanelLayout` 将五个主分类放在左列，右侧为对应功能；库存子分类与底栏保持原归属。原生 ScrollRect、布局组和 fitter 继续负责内容与行，不以任意锚点编码固定矩形。作者刷新入口及 BindingMap 合同由 FoundationDemo 的 GM 维护。
 
