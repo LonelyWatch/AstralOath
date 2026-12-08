@@ -76,18 +76,60 @@ namespace AstralOath.Editor
                 try{NameAssetDb.ImportAsset(Asset,ImportAssetOptions.ForceSynchronousImport);}finally{File.WriteAllBytes(path,original);File.WriteAllBytes(path+".meta",meta);}throw;
             }
         }
+        public static void RefreshLayout()
+        {
+            string path=AssetNamePaths.ResolveAsset(Asset);byte[] original=File.ReadAllBytes(path),meta=File.ReadAllBytes(path+".meta");var docs=Documents(original,out var order);
+            if(!docs.ContainsKey(ComponentId)||!docs.ContainsKey(RowComponent))throw new InvalidOperationException("Install the original GM139 layout before refreshing it.");
+            var edits=new Dictionary<string,Vector2[]>();var reference=new GameObject("GmReference",typeof(RectTransform));((RectTransform)reference.transform).sizeDelta=new Vector2(1920,1080);
+            try
+            {
+                var root=(GameObject)NamePrefabs.InstantiatePrefab(NameAssetDb.LoadAssetAtPath<GameObject>(Asset),reference.transform);Configure(root.GetComponent<BindingMap>());
+                foreach(var rect in root.GetComponent<GmPanelLayout>().OwnedRects())
+                {
+                    if(!Standard(rect.anchorMin)||!Standard(rect.anchorMax))throw new InvalidOperationException("GM layout refresh requires standard anchors.");
+                    edits.Add(Id(rect),new[]{rect.anchorMin,rect.anchorMax,rect.anchoredPosition,rect.sizeDelta});
+                }
+                string[] ids=edits.Keys.OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+                if(ids.Length!=139||Hash(Encoding.UTF8.GetBytes(string.Join("\n",ids)))!="4a4ba81c7a36b0db0b7b07411206d33789c939bac5ab95ea91143e33e6a4a032")throw new InvalidOperationException("Original139 GM role identities changed.");
+            }
+            finally{Object.DestroyImmediate(reference);}
+            RewriteRects(docs,edits);byte[] merged=new UTF8Encoding(false).GetBytes(string.Concat(order.Select(id=>docs[id])));
+            string folder=Environment.GetEnvironmentVariable("ASTRAL_GM_AUTHOR_QA");
+            if(string.IsNullOrWhiteSpace(folder))folder=Path.Combine(Directory.GetParent(Application.dataPath).FullName,".artifacts/GmLayoutFix/Author");
+            folder=Path.GetFullPath(folder);string normalized=folder.Replace('\\','/');
+            if(!normalized.StartsWith("D:/",StringComparison.OrdinalIgnoreCase)||normalized.IndexOf("/.artifacts/",StringComparison.OrdinalIgnoreCase)<0)throw new InvalidOperationException("GM refresh evidence requires an explicit D artifacts directory.");
+            folder=Path.Combine(folder,"Gm"+DateTime.UtcNow.ToString("yyyyMMddHHmmssfff",CultureInfo.InvariantCulture)+Guid.NewGuid().ToString("N").Substring(0,8));Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder,"Original.prefab"),original);File.WriteAllBytes(Path.Combine(folder,"Original.prefab.meta"),meta);File.WriteAllBytes(Path.Combine(folder,"Candidate.prefab"),merged);
+            if(!original.SequenceEqual(File.ReadAllBytes(path))||!meta.SequenceEqual(File.ReadAllBytes(path+".meta")))throw new InvalidOperationException("GM source changed during layout refresh.");
+            try
+            {
+                File.WriteAllBytes(path,merged);NameAssetDb.ImportAsset(Asset,ImportAssetOptions.ForceSynchronousImport);
+                if(!merged.SequenceEqual(File.ReadAllBytes(path))||!meta.SequenceEqual(File.ReadAllBytes(path+".meta")))throw new InvalidOperationException("GM refresh import changed strict Rect/meta bytes.");
+                File.WriteAllText(Path.Combine(folder,"Receipt.json"),"{\"rectOwners\":139,\"beforeSHA256\":\""+Hash(original)+"\",\"afterSHA256\":\""+Hash(merged)+"\",\"metaSHA256\":\""+Hash(meta)+"\",\"scope\":\"AnchorMin/AnchorMax/AnchoredPosition/SizeDelta only\"}");
+                Debug.Log("GM layout refreshed with original139 IDs and unchanged meta: "+folder);
+            }
+            catch
+            {
+                File.WriteAllBytes(path,original);File.WriteAllBytes(path+".meta",meta);
+                try{NameAssetDb.ImportAsset(Asset,ImportAssetOptions.ForceSynchronousImport);}finally{File.WriteAllBytes(path,original);File.WriteAllBytes(path+".meta",meta);}throw;
+            }
+        }
         static byte[] Merge(byte[] original,Dictionary<string,Vector2[]> edits,string go,string map,string row,string caption)
         {
             var docs=Documents(original,out var order);if(edits.Count!=139||docs.ContainsKey(ComponentId)||docs.ContainsKey(RowComponent)||!docs.TryGetValue(go,out string owner)||Header.Match(owner).Groups[1].Value!="1"||!docs.ContainsKey(map)||!docs.TryGetValue(row,out string rowOwner)||Header.Match(rowOwner).Groups[1].Value!="1"||!edits.ContainsKey(caption))throw new InvalidOperationException("GM transaction identity/scope changed.");
+            RewriteRects(docs,edits);
+            string nl=owner.Contains("\r\n")?"\r\n":"\n";if(Regex.Matches(owner,@"(?m)^  m_Layer:").Count!=1)throw new InvalidOperationException("Original GM root schema changed.");docs[go]=Regex.Replace(owner,@"(?m)^  m_Layer:","  - component: {fileID: "+ComponentId+"}"+nl+"  m_Layer:");
+            if(Regex.Matches(rowOwner,@"(?m)^  m_Layer:").Count!=1)throw new InvalidOperationException("Original GM row schema changed.");docs[row]=Regex.Replace(rowOwner,@"(?m)^  m_Layer:","  - component: {fileID: "+RowComponent+"}"+nl+"  m_Layer:");
+            string Component(string id,string gameObject,string script,string field,string target)=>string.Join(nl,new[]{"--- !u!114 &"+id,"MonoBehaviour:","  m_ObjectHideFlags: 0","  m_CorrespondingSourceObject: {fileID: 0}","  m_PrefabInstance: {fileID: 0}","  m_PrefabAsset: {fileID: 0}","  m_GameObject: {fileID: "+gameObject+"}","  m_Enabled: 1","  m_EditorHideFlags: 0","  m_Script: {fileID: 11500000, guid: "+script+", type: 3}","  m_Name: ","  m_EditorClassIdentifier: ","  "+field+": {fileID: "+target+"}",""});return new UTF8Encoding(false).GetBytes(string.Concat(order.Select(id=>docs[id]))+Component(ComponentId,go,ScriptGuid,"bindings",map)+Component(RowComponent,row,RowScript,"caption",caption));
+        }
+        static void RewriteRects(Dictionary<string,string> docs,Dictionary<string,Vector2[]> edits)
+        {
             const string fields=@"(?m)^  m_(?<field>AnchorMin|AnchorMax|AnchoredPosition|SizeDelta): \{x: [-+\d.eE]+, y: [-+\d.eE]+\}";
             foreach(var edit in edits)
             {
                 if(!docs.TryGetValue(edit.Key,out string doc)||Header.Match(doc).Groups[1].Value!="224"||Regex.Matches(doc,fields).Count!=4)throw new InvalidOperationException("Original GM Rect schema changed.");
                 docs[edit.Key]=Regex.Replace(doc,fields,m=>{var v=edit.Value[m.Groups["field"].Value=="AnchorMin"?0:m.Groups["field"].Value=="AnchorMax"?1:m.Groups["field"].Value=="AnchoredPosition"?2:3];return "  m_"+m.Groups["field"].Value+": {x: "+v.x.ToString("R",CultureInfo.InvariantCulture)+", y: "+v.y.ToString("R",CultureInfo.InvariantCulture)+"}";});
             }
-            string nl=owner.Contains("\r\n")?"\r\n":"\n";if(Regex.Matches(owner,@"(?m)^  m_Layer:").Count!=1)throw new InvalidOperationException("Original GM root schema changed.");docs[go]=Regex.Replace(owner,@"(?m)^  m_Layer:","  - component: {fileID: "+ComponentId+"}"+nl+"  m_Layer:");
-            if(Regex.Matches(rowOwner,@"(?m)^  m_Layer:").Count!=1)throw new InvalidOperationException("Original GM row schema changed.");docs[row]=Regex.Replace(rowOwner,@"(?m)^  m_Layer:","  - component: {fileID: "+RowComponent+"}"+nl+"  m_Layer:");
-            string Component(string id,string gameObject,string script,string field,string target)=>string.Join(nl,new[]{"--- !u!114 &"+id,"MonoBehaviour:","  m_ObjectHideFlags: 0","  m_CorrespondingSourceObject: {fileID: 0}","  m_PrefabInstance: {fileID: 0}","  m_PrefabAsset: {fileID: 0}","  m_GameObject: {fileID: "+gameObject+"}","  m_Enabled: 1","  m_EditorHideFlags: 0","  m_Script: {fileID: 11500000, guid: "+script+", type: 3}","  m_Name: ","  m_EditorClassIdentifier: ","  "+field+": {fileID: "+target+"}",""});return new UTF8Encoding(false).GetBytes(string.Concat(order.Select(id=>docs[id]))+Component(ComponentId,go,ScriptGuid,"bindings",map)+Component(RowComponent,row,RowScript,"caption",caption));
         }
         static Dictionary<string,string> Documents(byte[] bytes,out string[] order)
         {

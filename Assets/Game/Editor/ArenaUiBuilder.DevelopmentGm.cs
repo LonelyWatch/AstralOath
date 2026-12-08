@@ -65,13 +65,13 @@ namespace AstralOath.Editor
                 layout.childForceExpandHeight = false;
             }
 
-            Command(modal, "resources", .10f, .122f, .15f, .083f);
-            Command(modal, "inventory", .263f, .122f, .15f, .083f);
-            Command(modal, "forge", .426f, .122f, .15f, .083f);
-            var mailTab = Action(modal, "mail", "gm.mail.tab", 25, .589f, .122f, .15f, .083f, out _, CommonArt("_btn_small_black"), Color.white);
+            Command(modal, "resources", .04f, .145f, .16f, .095f);
+            Command(modal, "inventory", .04f, .270f, .16f, .095f);
+            Command(modal, "forge", .04f, .395f, .16f, .095f);
+            var mailTab = Action(modal, "mail", "gm.mail.tab", 25, .04f, .520f, .16f, .095f, out _, CommonArt("_btn_small_black"), Color.white);
             keys.Add(("mail", mailTab));
-            Command(modal, "diagnostics", .752f, .122f, .15f, .083f);
-            var editor = Area(modal, "Selected module", .145f, .22f, .71f, .59f);
+            Command(modal, "diagnostics", .04f, .645f, .16f, .095f);
+            var editor = Area(modal, "Selected module", .23f, .14f, .72f, .65f);
             keys.Add(("editor", editor.gameObject));
             Stack(editor);
             var kinds = Area(editor, "Inventory kinds", 0, 0, 1, 1);
@@ -105,7 +105,7 @@ namespace AstralOath.Editor
             keys.Add(("amount", amount));
             Command(body, "submit", .63f, .70f, .33f, .18f, "_btn_green").FeedbackSound = GameUiFeedback.Sound.Confirm;
 
-            var forge = Area(modal, "Equipment forge", .09f, .23f, .82f, .57f);
+            var forge = Area(modal, "Equipment forge", .23f, .14f, .72f, .65f);
             keys.Add(("forgePanel", forge.gameObject));
             void Choice(RectTransform parent, string key, float x, float y, float width, float height)
             {
@@ -147,9 +147,9 @@ namespace AstralOath.Editor
             Command(forge, "forgeMake", .67f, .83f, .33f, .16f, "_btn_green").FeedbackSound = GameUiFeedback.Sound.Confirm;
             forge.gameObject.SetActive(false);
             BuildGmMailPanel(modal, keys);
-            keys.Add(("report", Text(modal, "Diagnostics", null, 27, .17f, .26f, .66f, .39f,
+            keys.Add(("report", Text(modal, "Diagnostics", null, 27, .23f, .20f, .72f, .40f,
                 Color.white, TextAlignmentOptions.Center, true)));
-            Command(modal, "copy", .41f, .66f, .18f, .10f);
+            Command(modal, "copy", .49f, .66f, .20f, .10f);
             keys.Add(("status", Text(modal, "Status", null, 23, .10f, .815f, .80f, .06f, Mist, TextAlignmentOptions.Center, true)));
             Command(modal, "close", .31f, .883f, .18f, .09f, "_btn_gold").FeedbackSound = GameUiFeedback.Sound.Cancel;
             Command(modal, "refresh", .51f, .883f, .18f, .09f, "_btn_green");

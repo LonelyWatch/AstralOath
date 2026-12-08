@@ -12,6 +12,58 @@ namespace AstralOath.Client.Tests
     {
         private const string Prefab = "Assets/Game/Modules/FoundationDemo/Res/Prefab/DevelopmentGmWindow.prefab";
 
+        [TestCase(1920, 1080)]
+        [TestCase(2464, 1200)]
+        [TestCase(1280, 1024)]
+        public void MainCategoriesStayInOneLeftColumnBesideEveryFunction(int width, int height)
+        {
+            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("GM sidebar test"), typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+                float scale = height / 1080f;
+                var screen = (RectTransform)canvas.transform;
+                screen.sizeDelta = new Vector2(width / scale, 1080);
+                screen.localScale = Vector3.one * scale;
+                var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab), screen, false);
+                var map = root.GetComponent<BindingMap>();
+                map.Require<GameObject>("panel").SetActive(true);
+                foreach (string key in new[] { "editor", "forgePanel", "mailPanel" })
+                    map.Require<GameObject>(key).SetActive(true);
+                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)root.transform);
+                Canvas.ForceUpdateCanvases();
+                string[] categories = { "resources", "inventory", "forge", "mail", "diagnostics" };
+                var first = BoundsOf((RectTransform)map.Require<GameButton>(categories[0]).transform);
+                var previous = first;
+                foreach (string key in categories)
+                {
+                    var current = BoundsOf((RectTransform)map.Require<GameButton>(key).transform);
+                    Assert.That(current.center.x, Is.EqualTo(first.center.x).Within(.1f), key + " belongs in the left column.");
+                    Assert.That(current.width, Is.EqualTo(first.width).Within(.1f), key);
+                    Assert.That(current.height, Is.GreaterThanOrEqualTo(64 * scale), key);
+                    if (key != categories[0])
+                        Assert.That(current.yMax, Is.LessThanOrEqualTo(previous.yMin - 8 * scale), key + " must stay below the previous category.");
+                    previous = current;
+                }
+                foreach (string key in new[] { "editor", "forgePanel", "mailPanel" })
+                {
+                    var body = BoundsOf((RectTransform)map.Require<GameObject>(key).transform);
+                    Assert.That(body.xMin, Is.GreaterThanOrEqualTo(first.xMax + 20 * scale), key + " stays to the right of the navigation.");
+                    Assert.That(body.yMin, Is.GreaterThanOrEqualTo(BoundsOf(map.Require<GameText>("status").rectTransform).yMax + 8 * scale), key + " must clear the status bar.");
+                }
+                Assert.That(BoundsOf(map.Require<GameText>("report").rectTransform).xMin,
+                    Is.GreaterThanOrEqualTo(first.xMax + 20 * scale), "Diagnostics use the right function area.");
+                Assert.That(previous.yMin, Is.GreaterThanOrEqualTo(BoundsOf(map.Require<GameText>("status").rectTransform).yMax + 8 * scale));
+                var close = BoundsOf((RectTransform)map.Require<GameButton>("close").transform);
+                var refresh = BoundsOf((RectTransform)map.Require<GameButton>("refresh").transform);
+                Assert.That(close.xMax, Is.LessThan(refresh.xMin), "Footer commands must remain separate.");
+                Assert.That(BoundsOf(map.Require<GameText>("status").rectTransform).yMin,
+                    Is.GreaterThanOrEqualTo(Mathf.Max(close.yMax, refresh.yMax) + 4 * scale));
+                Assert.That(root.GetComponent<GmPanelLayout>().OwnedRects(), Has.Length.EqualTo(139));
+            }
+            finally { Object.DestroyImmediate(canvas); }
+        }
+
         [Test]
         public void ForgeTabOffersSixSelectorsAndFourEditableSubstatRows()
         {

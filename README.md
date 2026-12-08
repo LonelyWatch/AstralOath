@@ -57,7 +57,7 @@ $env:ASTRAL_FOUNDATION_URL = 'http://127.0.0.1:7728'
 & .\.tools\powershell\pwsh.exe -NoProfile -File .\Tools\Open-Unity.ps1
 ```
 
-Unity 中选择 **Tools → 游戏主页 → 打开启动场景**，打开 `Assets/Game/Modules/Home/Scenes/GameHome.unity` 后播放。当前 Editor 默认使用测试访客登录，点击标题页登录后进入资源检查和主页。
+Unity 中选择 **Tools → 游戏主页 → 打开启动场景**，打开 `Assets/Game/Modules/Home/Scenes/GameHome.unity` 后播放。点击标题页登录，使用账号完成认证和选服，资源检查通过后轻触进入主页。Editor 和开发构建不再默认使用游客。注册发码配置见 [SMTP 接入](Docs/Development/SmtpSetup.md)。
 
 环境变量需要在启动 Unity 前设置；编辑器已经打开时，先保存并正常退出，再从上述终端打开。`FoundationDemo.unity` 用于基础设施演示。在线对战与历史回放还需要客户端和 Host 使用匹配的表现归档，见[启动与内容配置](Assets/Game/Bootstrap/README.md)。
 

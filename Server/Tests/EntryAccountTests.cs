@@ -10,6 +10,7 @@ using AstralOath.Server.Foundation;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 using Xunit;
 
@@ -17,6 +18,32 @@ public sealed class EntryAccountTests
 {
     private const string Entry = "/api/entry";
     private const string RealmId = "undying-memory";
+
+    private sealed class AccountRequiredFactory(string environment) : WebApplicationFactory<Program>
+    {
+        protected override IHost CreateHost(IHostBuilder builder)
+        {
+            builder.ConfigureHostConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["environment"] = environment,
+                ["Server:CertificatePath"] = "testserver-only.pfx"
+            }));
+            return base.CreateHost(builder);
+        }
+    }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Production")]
+    public async Task DefaultServersRequireAnAccountBeforeCreatingAPlayer(string environment)
+    {
+        await using var app = new AccountRequiredFactory(environment);
+        using var client = app.CreateClient();
+        using var reply = await client.PostAsJsonAsync("/api/arena/sessions", new { displayName = "AccountRequired" });
+        Assert.Equal(HttpStatusCode.Forbidden, reply.StatusCode);
+        var problem = await reply.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("account_required", problem.GetProperty("code").GetString());
+    }
 
     [Fact]
     public async Task AnnouncesMinimumVersionAndRejectsInvalidInput()
@@ -39,6 +66,50 @@ public sealed class EntryAccountTests
         Assert.Equal("client_update_required", rejection.GetProperty("code").GetString());
         using var unauthorized = await client.PostAsJsonAsync(Entry + "/select-realm", new { realmId = RealmId, appVersion = "1.4.2" });
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
+    }
+
+    [MySqlFact]
+    public async Task AccountOnlyServersRejectPreviouslyIssuedGuestSessions()
+    {
+        string connection = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = deadline.Token;
+        await DatabaseMigrator.ApplyAsync(connection, ct);
+        await using var source = new WebApplicationFactory<Program>();
+        await using var legacy = Configure(source, new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true"
+        });
+        using var guest = legacy.CreateClient();
+        using var created = await guest.PostAsJsonAsync("/api/arena/sessions",
+            new { displayName = "legacy" + Guid.NewGuid().ToString("N")[..10] }, ct);
+        created.EnsureSuccessStatusCode();
+        var session = await created.Content.ReadFromJsonAsync<JsonElement>(ct);
+        string playerId = session.GetProperty("player").GetProperty("id").GetString()!;
+        try
+        {
+            await using var accountOnly = Configure(source, new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:MySql"] = connection
+            });
+            using var client = accountOnly.CreateClient();
+            Authorize(client, session);
+            foreach (string path in new[] { "/api/arena/rooms", "/api/inventory/heroes", "/api/development/gm" })
+            {
+                using var reply = await client.GetAsync(path, ct);
+                Assert.Equal(HttpStatusCode.Unauthorized, reply.StatusCode);
+            }
+            using var realm = await client.PostAsJsonAsync(Entry + "/select-realm", new { realmId = RealmId }, ct);
+            Assert.Equal(HttpStatusCode.Unauthorized, realm.StatusCode);
+        }
+        finally
+        {
+            await using var database = new MySqlConnection(connection);
+            await database.OpenAsync();
+            using var cleanup = new MySqlCommand("DELETE FROM arena_player WHERE id=@id;", database);
+            cleanup.Parameters.AddWithValue("@id", playerId);
+            await cleanup.ExecuteNonQueryAsync();
+        }
     }
 
     [MySqlFact]

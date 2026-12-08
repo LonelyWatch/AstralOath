@@ -35,7 +35,7 @@ public sealed class MailApiTests
         protected override IHost CreateHost(IHostBuilder builder)
         {
             builder.ConfigureHostConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?> { ["environment"] = environment, ["Server:BindAddress"] = bind, ["Server:CertificatePath"] = "testserver-only.pfx" }));
-            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = database, ["Arena:AllowGuestSessions"] = "true" }));
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:MySql"] = database, ["Entry:AllowLegacyArenaGuests"] = "true" }));
             return base.CreateHost(builder);
         }
     }

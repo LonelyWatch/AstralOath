@@ -10,13 +10,13 @@ Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpace
 
 12 月 6 日按用户截图提高标题提示背光的峰值，采用已核对 CN 登录原始节点 `Layer/touch_zl/bg_0` 的 165/255，前一版为 127/255。原图片、字缘、构图和文字与底光的联合脉冲保持原设定。该资源位于 AOT 启动层。
 
-## 2026-12-06 编辑器服务器连接
+## 编辑器连接与账号准入
 
-普通Editor Play由EditorPlayStartup临时选定GameHome。默认游戏API现为`http://127.0.0.1:7853`，与当前R62独立服务一致；显式`ASTRAL_FOUNDATION_URL`优先，空值采用该默认值。7852旧服务当前未监听，不能继续固定它。内容Feed5393与游戏API7853用途不同。
+普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，默认游戏 API 为 `http://127.0.0.1:7728`，显式 `ASTRAL_FOUNDATION_URL` 优先；可用的签名配对仍按明确的来源与进程身份读取。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均必须账号登录、选择区服，再检查资源并等待轻触进入；不根据 debug 构建或缺少测试标志跳过账号。
 
-Play的SessionState保存实际AssignedEndpoint，停止/重载时仅归还自己仍拥有的环境值和起始场景；已有旧在途会话按原7852租约恢复。batch测试不改场景或环境。此改动仅Editor，不修改Player、数据库、服务、场景/预制或已签名R62包。
+Play 的 SessionState 保存实际 AssignedEndpoint，停止／重载时仅归还自己仍拥有的环境值和起始场景。batch 不改场景或环境；隔离战斗测试可在 Editor 显式跳过入口，但正常启动没有游客路径。登录流程属于稳定启动层，Player 更新须重新构建母包，不能以旧签名包验收新行为。
 
-真实红绿12项、主工程普通Play→登录→轻触→主页→竞技场及具体源码位置见[连接验收](../../../Docs/Delivery/EditorServerFix.md)。
+注册保留邮箱验证码与服务端校验，配置入口见 [SMTP 接入](../../../Docs/Development/SmtpSetup.md)；本轮当前源码及实际账号验收见 [GM 与账号记录](../../../Docs/Delivery/GmAndAccount.md)，较早的端口连接调查见 [历史连接验收](../../../Docs/Delivery/EditorServerFix.md)。
 
 
 标题「轻触画面开始」只改提示本身，保留当前主题配置与轻触/取消准入。原`pre/ui/title.csb`为EpicSeven/Regular白字、RGB13/90/117的1px outline及独立`renew_pregrow_2.png`宽椭圆，非文字强Underlay。原daum.ttf与现EpicSeven.ttf逐字节相同；Root真实RED后的ForceMeshUpdate日志证实六字均走EpicSeven及原glyphIndex，未落入Noto Sans SC Thin fallback。因此局部取消合成Bold及蓝Underlay，不改两份已有脏font.asset或全局字体。

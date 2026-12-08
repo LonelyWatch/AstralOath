@@ -468,7 +468,8 @@ public sealed class ArenaRoomTests
     private static WebApplicationFactory<Program> WithDatabase(WebApplicationFactory<Program> source, string connection) =>
         source.WithWebHostBuilder(builder => builder.UseEnvironment("Development")
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive,
+                    ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
 
     private static async Task<string> Authorize(HttpClient client, string name)
     {

@@ -82,9 +82,9 @@ namespace AstralOath.Client.Common
             var overlay=Obj("panel");var dialog=Role(overlay,"Dialog");Box(dialog,overlay,0,.06f,1,.88f,true);
             Area(dialog,"Readable interior",.006f,.009f,.988f,.982f,true,true);
             Area(dialog,"Title",.23f,.014f,.54f,.082f);Area(dialog,"Title line",.21f,.105f,.58f,.0025f,true);
-            // Five navigation columns share the original content band.
-            string[] tabs={"resources","inventory","forge","mail","diagnostics"};for(int i=0;i<tabs.Length;i++)Box(Button(tabs[i]),dialog,.10f+i*.163f,.122f,.15f,.083f);
-            var editor=Obj("editor");Box(editor,dialog,.145f,.22f,.71f,.59f);
+            // Main categories share one left column; each module keeps its existing internal controls.
+            string[] tabs={"resources","inventory","forge","mail","diagnostics"};for(int i=0;i<tabs.Length;i++)Box(Button(tabs[i]),dialog,.04f,.145f+i*.125f,.16f,.095f);
+            var editor=Obj("editor");Box(editor,dialog,.23f,.14f,.72f,.65f);
             var kinds=Obj("kinds");
             // Existing VLayout owns the58-unit kinds row and the flexible body.
             Rebuild(editor);string[] types={"hero","artifact","equipment"};for(int i=0;i<types.Length;i++)Box(Button(types[i]),kinds,i*.35f,0,.30f,1);
@@ -92,7 +92,7 @@ namespace AstralOath.Client.Common
             Rebuild(candidates);Box(Button("row"),body,0,0,.45f,.1f);
             Box(Label("selection"),body,.59f,.02f,.41f,.30f);Box(Label("amountLabel"),body,.63f,.36f,.33f,.11f);Box(Field("amount"),body,.63f,.48f,.33f,.17f);Box(Button("submit"),body,.63f,.70f,.33f,.18f);
 
-            var forge=Obj("forgePanel");Box(forge,dialog,.09f,.23f,.82f,.57f);
+            var forge=Obj("forgePanel");Box(forge,dialog,.23f,.14f,.72f,.65f);
             Box(Button("forgeSlot"),forge,0,0,.19f,.15f);Box(Button("forgeTier"),forge,.20f,0,.19f,.15f);Box(Button("forgeGrade"),forge,0,.18f,.19f,.15f);Box(Button("forgeSet"),forge,.20f,.18f,.19f,.15f);Box(Button("forgeMain"),forge,0,.36f,.39f,.16f);
             Box(Heading(forge,"forgeEnhance"),forge,0,.56f,.185f,.10f);Box(Heading(forge,"forgeCount"),forge,.205f,.56f,.185f,.10f);Box(Field("forgeEnhance"),forge,0,.67f,.185f,.15f);Box(Field("forgeCount"),forge,.205f,.67f,.185f,.15f);
             var stats=Role(forge,"Substats");Box(stats,forge,.425f,0,.575f,1,false,true);
@@ -105,7 +105,7 @@ namespace AstralOath.Client.Common
             }
             Box(Label("forgeBudget"),forge,0,.84f,.56f,.15f);Box(Button("forgeMake"),forge,.67f,.83f,.33f,.16f);
 
-            var mail=Obj("mailPanel");Box(mail,dialog,.08f,.22f,.84f,.58f);Box(Label("mailRecipient"),mail,0,0,1,.065f,true);
+            var mail=Obj("mailPanel");Box(mail,dialog,.23f,.14f,.72f,.65f);Box(Label("mailRecipient"),mail,0,0,1,.065f,true);
             var compose=Obj("mailCompose");Box(compose,mail,0,.08f,1,.92f,true);
             Area(compose,"Templates heading",0,0,.235f,.075f);Box((RectTransform)bindings.Require<ScrollRect>("mailTemplates").transform,compose,0,.09f,.235f,.91f);
             var draft=Role(compose,"Draft");Box(draft,compose,.255f,0,.39f,1,false,true);
@@ -113,7 +113,7 @@ namespace AstralOath.Client.Common
             Area(draft,"Expiry label",0,.47f,.57f,.08f);Box(Field("mailExpiry"),draft,.6f,.47f,.4f,.09f);Area(draft,"Attachments heading",0,.58f,1,.07f,true);Box((RectTransform)bindings.Require<ScrollRect>("mailAttachments").transform,draft,0,.66f,1,.21f,true);Box(Button("mailPreviewMake"),draft,0,.89f,1,.11f,true);
             var catalog=Role(compose,"Reward catalog");Box(catalog,compose,.67f,0,.33f,1,false,true);Box(Button("mailCategory"),catalog,0,0,1,.11f,true);Box(Field("mailSearch"),catalog,0,.14f,1,.1f,true);Box((RectTransform)bindings.Require<ScrollRect>("mailResources").transform,catalog,0,.27f,1,.50f,true);Box(Field("mailQuantity"),catalog,0,.81f,.37f,.11f);Box(Button("mailAdd"),catalog,.41f,.81f,.59f,.11f);Area(catalog,"Catalog hint",0,.94f,1,.06f,true);
             var preview=Obj("mailPreview");Box(preview,mail,0,.08f,1,.92f,true);Box((RectTransform)bindings.Require<ScrollRect>("mailFrozen").transform,preview,0,0,1,.77f,true);Box(Label("mailReceipt"),preview,0,.79f,1,.075f,true);Box(Button("mailEdit"),preview,.16f,.89f,.30f,.11f);Box(Button("mailSend"),preview,.54f,.89f,.30f,.11f);Box(Button("mailAnother"),preview,.35f,.89f,.30f,.11f);
-            Box(Label("report"),dialog,.17f,.26f,.66f,.39f);Box(Button("copy"),dialog,.41f,.66f,.18f,.10f);Box(Label("status"),dialog,.10f,.815f,.80f,.06f);Box(Button("close"),dialog,.31f,.883f,.18f,.09f);Box(Button("refresh"),dialog,.51f,.883f,.18f,.09f);
+            Box(Label("report"),dialog,.23f,.20f,.72f,.40f);Box(Button("copy"),dialog,.49f,.66f,.20f,.10f);Box(Label("status"),dialog,.10f,.815f,.80f,.06f);Box(Button("close"),dialog,.31f,.883f,.18f,.09f);Box(Button("refresh"),dialog,.51f,.883f,.18f,.09f);
 
             // Normal scroll/fitter controllers keep ownership of content and row sizes.
             foreach(string key in new[]{"items","mailTemplates","mailResources","mailAttachments","mailFrozen"})Rebuild((RectTransform)bindings.Require<ScrollRect>(key).transform);

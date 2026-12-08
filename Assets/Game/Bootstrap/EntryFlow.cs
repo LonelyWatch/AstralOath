@@ -17,15 +17,13 @@ namespace AstralOath.Client.Bootstrap
         private readonly EntryWebClient web;
         private readonly EntryScreen screen;
         private readonly bool production;
-        private readonly bool guestEntry;
         private readonly string appVersion;
 
-        internal EntryFlow(EntryWebClient web, EntryScreen screen, string appVersion, bool production, bool guestEntry)
+        internal EntryFlow(EntryWebClient web, EntryScreen screen, string appVersion, bool production)
         {
             this.web = web;
             this.screen = screen;
             this.production = production;
-            this.guestEntry = guestEntry;
             this.appVersion = appVersion;
         }
 
@@ -39,34 +37,30 @@ namespace AstralOath.Client.Bootstrap
             while (true)
             {
                 await screen.WaitForLoginAsync(lifetime);
-                var admission = guestEntry ? null : await AuthenticateAsync(lifetime);
-                if (!guestEntry && admission == null) continue;
+                var admission = await AuthenticateAsync(lifetime);
+                if (admission == null) continue;
 
-                while (guestEntry || await screen.SelectRealmAsync("不凋零回忆", lifetime))
+                while (await screen.SelectRealmAsync("不凋零回忆", lifetime))
                 {
                     GameAccountSession session;
                     StartupContent content;
                     try
                     {
                         screen.ShowChecking();
-                        var policy = guestEntry
-                            ? await web.ReadGuestPolicyAsync(lifetime)
-                            : await web.ReadPolicyAsync(lifetime);
-                        if ((policy != null && policy.realmId != EntryWebClient.RealmId) || (policy == null && !guestEntry))
+                        var policy = await web.ReadPolicyAsync(lifetime);
+                        if (policy == null || policy.realmId != EntryWebClient.RealmId)
                             throw new EntryRequestException("invalid_realm");
                         if (EntryWebClient.RequiresNewPlayer(appVersion, policy?.minimumAppVersion))
                         {
                             // There is no continuation to game content on an obsolete installation.
                             await screen.ShowForceAsync(policy.minimumAppVersion, lifetime);
-                            if (guestEntry) break;
                             continue;
                         }
 
-                        session = guestEntry ? null : await web.SelectRealmAsync(admission, appVersion, lifetime);
+                        session = await web.SelectRealmAsync(admission, appVersion, lifetime);
                         content = await LoadContentAsync(openContent, lifetime);
                         if (content == null)
                         {
-                            if (guestEntry) break;
                             continue;
                         }
                     }

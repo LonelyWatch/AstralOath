@@ -23,8 +23,8 @@ namespace AstralOath.Editor
         private const string AccountEntryVariable = "ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY";
         private const string ContentProfileVariable = "ASTRAL_EDITOR_CONTENT";
         // Default Editor service; an explicitly configured endpoint retains priority.
-        private const string LocalEndpoint = "http://127.0.0.1:7853";
-        private const string PreviousLocalEndpoint = "http://127.0.0.1:7852";
+        private const string LocalEndpoint = "http://127.0.0.1:7728";
+        private const string PreviousLocalEndpoint = "http://127.0.0.1:7853";
 
         static EditorPlayStartup()
         {

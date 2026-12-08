@@ -169,7 +169,8 @@ public sealed class ArenaBattleClockIntegrationTests
     }
     private static WebApplicationFactory<Program> Configure(WebApplicationFactory<Program> source, string connection) =>
         source.WithWebHostBuilder(builder => builder.UseEnvironment("Development").ConfigureAppConfiguration((_, config) =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive,
+                ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
     private static string Key() => Guid.NewGuid().ToString("N");
     private static string Api(string route) => "/api/arena/" + route;
 }

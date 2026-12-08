@@ -29,7 +29,8 @@ public sealed class ArenaChatWaitTests
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = source.WithWebHostBuilder(builder => builder.UseEnvironment("Development")
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive,
+                    ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
         using var owner = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
         await Authorize(owner, "推送房主", token);
@@ -119,7 +120,8 @@ public sealed class ArenaChatWaitTests
         await using var source = new WebApplicationFactory<Program>();
         await using var factory = source.WithWebHostBuilder(builder => builder.UseEnvironment("Development")
             .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+                new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive,
+                    ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
         using var owner = factory.CreateBattleClient();
         using var guest = factory.CreateBattleClient();
         using var outsider = factory.CreateBattleClient();

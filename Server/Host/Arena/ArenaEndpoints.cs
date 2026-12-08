@@ -22,7 +22,7 @@ internal static class ArenaEndpoints
         {
             var settings = provider.GetRequiredService<IConfiguration>();
             return new ArenaStore(settings.GetConnectionString("MySql"), provider.GetRequiredService<ArenaRoomEvents>(),
-                settings.GetValue("Entry:AllowLegacyArenaGuests", true));
+                settings.GetValue("Entry:AllowLegacyArenaGuests", false));
         });
         services.AddHostedService<ArenaRoomLeaseWorker>();
         services.AddHostedService<ArenaMatchTick>();

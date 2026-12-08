@@ -68,10 +68,10 @@ namespace AstralOath.Client.Tests
             Prepare(false);
 
             Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene)), Is.EqualTo(Home));
-            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7853"));
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7728"));
             Assert.That(Environment.GetEnvironmentVariable(Skip), Is.Null);
             Assert.That(Environment.GetEnvironmentVariable(Account), Is.Null,
-                "Ordinary Play retains the development login flow rather than requiring an account test flag.");
+                "Account admission is unconditional and no longer needs this legacy test opt-in flag.");
         }
 
         [TestCase("http://127.0.0.1:7860")]
@@ -105,7 +105,7 @@ namespace AstralOath.Client.Tests
             ArrangePreviousSettings();
             SessionState.SetString("AstralOath.EditorPlayStartup.Session",
                 "{\"Endpoint\":\"http://127.0.0.4:7728\",\"HadEndpoint\":true}");
-            Environment.SetEnvironmentVariable(Endpoint, "http://127.0.0.1:7852");
+            Environment.SetEnvironmentVariable(Endpoint, "http://127.0.0.1:7853");
             Restore();
             Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.4:7728"));
         }
@@ -218,7 +218,7 @@ namespace AstralOath.Client.Tests
             fixture.StopContentFeed();
             Environment.SetEnvironmentVariable(Endpoint, null);
             Prepare(false);
-            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7853"));
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo("http://127.0.0.1:7728"));
             Assert.That(Environment.GetEnvironmentVariable(Content), Is.Null);
         }
 

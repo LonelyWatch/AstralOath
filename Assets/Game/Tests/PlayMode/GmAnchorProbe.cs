@@ -44,6 +44,61 @@ namespace AstralOath.Client.Tests
             foreach(var rect in source.GetComponentsInChildren<RectTransform>(true))if(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(rect,out string guid,out long id)&&guid==(string)contract["guid"]&&wanted.Contains(id.ToString(CultureInfo.InvariantCulture)))found.Add(id.ToString(CultureInfo.InvariantCulture),rect);
             Assert.That(found.Count,Is.EqualTo(139));foreach(var row in contract["targets"])Assert.That(PathOf(found[(string)row["id"]],source.transform),Is.EqualTo((string)row["path"]));return found;
         }
+        [UnityTest,Timeout(120000)] public IEnumerator CaptureGmSidebarStates()
+        {
+            string output=Environment.GetEnvironmentVariable("ASTRAL_GM_LAYOUT_QA");
+            if(string.IsNullOrWhiteSpace(output))Assert.Ignore("Set ASTRAL_GM_LAYOUT_QA to record the GM layout states.");
+            var source=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<GameObject>(Asset);
+            var proof=new AnchorRenderScope.Proof{phase=Path.GetFileName(output.TrimEnd('/','\\')),prefabGuid=AssetDatabase.AssetPathToGUID(Asset),method="Actual GM Binder and WindowCoordinator with the existing in-memory readonly catalog fixture; no grants, forge, send, clipboard or live server."};
+            foreach(var size in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(1280,1024)})
+            {
+                using var canvas=new AnchorRenderScope(size);canvas.Camera.enabled=false;
+                using var owner=new BindingScope(CancellationToken.None);using var windows=new WindowCoordinator(owner.Token);using var handler=new Replies();
+                using var generic=new DevelopmentGmApi(new Uri("http://gm-layout.invalid"),_=>Task.FromResult("fixture"));
+                var field=typeof(DevelopmentGmApi).GetField("http",Hidden);var old=(HttpClient)field.GetValue(generic);field.SetValue(generic,new HttpClient(handler,false));old.Dispose();
+                using var session=new MailSession(new EmptyMail());var mail=new DevelopmentGmMailApi(new Uri("http://gm-layout.invalid"),_=>Task.FromResult("fixture"),handler);
+                GameObject host=null,events=null;
+                try
+                {
+                    if(!EventSystem.current)events=new GameObject("GmLayoutEvents",typeof(EventSystem));
+                    host=Object.Instantiate(source,canvas.Root.transform,false);
+                    foreach(var button in host.GetComponentsInChildren<GameButton>(true))button.FeedbackSound=GameUiFeedback.Sound.Silent;
+                    var view=new DevelopmentGmWindow();typeof(UIBaseView).GetMethod("Attach",Hidden).Invoke(view,new object[]{host});
+                    var labels=JObject.Parse(global::AstralOath.Editor.NameFiles.ReadAllText("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json"))["rows"].ToDictionary(x=>(string)x["key"],x=>(string)x["text"]);
+                    var locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>>{["zh-Hans"]=labels},"zh-Hans","ja","ja");
+                    var binder=new DevelopmentGmWindowBinder(view,windows,generic,locale,(_,key)=>key,()=>throw new InvalidOperationException("Layout capture forbids economic reconciliation."),()=>throw new InvalidOperationException("Layout capture forbids page writes."));
+                    binder.ConfigureMail(session,mail);binder.Install(owner);canvas.Layer();var shown=windows.ShowPageAsync(_=>Task.CompletedTask);while(!shown.IsCompleted)yield return null;shown.GetAwaiter().GetResult();
+                    var map=host.GetComponent<BindingMap>();Click(map,"entry");
+                    yield return Wait(()=>map.Require<GameObject>("panel").activeInHierarchy&&Alpha(map.Require<GameObject>("panel").transform)>.99f,"GM open animation finishes");
+                    yield return Wait(()=>typeof(DevelopmentGmWindowBinder).GetField("snapshot",Hidden).GetValue(binder)!=null,"Readonly GM catalog loaded");
+                    yield return Settle();Record("Resources","resources");
+                    Click(map,"inventory");yield return Settle();Record("Heroes","inventory");
+                    var items=map.Require<ScrollRect>("items");items.verticalNormalizedPosition=0;yield return Settle();Record("HeroesScrolled","inventory");
+                    Assert.That(items.verticalNormalizedPosition,Is.LessThan(.01f));
+                    Click(map,"artifact");yield return Settle();Record("Artifacts","inventory");
+                    Click(map,"equipment");yield return Settle();Record("Equipment","inventory");
+                    Click(map,"forge");yield return Settle();Record("Forge","forge");
+                    Click(map,"diagnostics");yield return Settle();Record("Diagnostics","diagnostics");
+                    Click(map,"mail");yield return Wait(()=>map.Require<GameObject>("mailCompose").activeInHierarchy&&map.Require<GameButton>("mailPreviewMake").IsInteractable(),"Mail compose loaded");yield return Settle();Record("MailCompose","mail");
+                    Click(map,"mailPreviewMake");yield return Wait(()=>map.Require<GameObject>("mailPreview").activeInHierarchy,"Readonly frozen preview loaded");yield return Settle();Record("MailFrozen","mail");
+                    var frozen=map.Require<ScrollRect>("mailFrozen");frozen.verticalNormalizedPosition=0;yield return Settle();Record("MailScrolled","mail");
+                    Assert.That(frozen.content.rect.height,Is.GreaterThan(frozen.viewport.rect.height));Assert.That(frozen.verticalNormalizedPosition,Is.LessThan(.01f));
+                    Assert.That(handler.Writes,Is.Zero);Assert.That(handler.Previews,Is.EqualTo(1));
+                    void Record(string state,string selected)
+                    {
+                        canvas.Layer();
+                        foreach(string key in new[]{"resources","inventory","forge","mail","diagnostics"})
+                            Assert.That(map.Require<GameButton>(key).interactable,Is.EqualTo(key!=selected),state+" selected category "+key);
+                        var frame=new AnchorRenderScope.Frame{width=size.x,height=size.y,state=state,crop=new Rect(0,0,size.x,size.y)};
+                        foreach(string key in new[]{"resources","inventory","forge","mail","diagnostics","close","refresh"})canvas.Add(frame,key,(RectTransform)map.Require<GameButton>(key).transform);
+                        foreach(string key in new[]{"editor","forgePanel","mailPanel"})canvas.Add(frame,key,(RectTransform)map.Require<GameObject>(key).transform);
+                        canvas.Add(frame,"status",map.Require<GameText>("status").rectTransform);canvas.Capture(frame,output,null);proof.frames.Add(frame);AnchorRenderScope.Save(output,proof);
+                    }
+                }
+                finally{windows.Dispose();owner.Dispose();if(host)Object.DestroyImmediate(host);if(events)Object.DestroyImmediate(events);}
+            }
+            Assert.That(proof.frames.Count,Is.EqualTo(30));AnchorRenderScope.Save(output,proof);
+        }
         [Test] public void Own139GmSourceRectsUseStandardLayoutAnchors()
         {
             var c=Contract();foreach(var item in Sources(AssetDatabase.LoadAssetAtPath<GameObject>(Asset),c))foreach(float n in new[]{item.Value.anchorMin.x,item.Value.anchorMin.y,item.Value.anchorMax.x,item.Value.anchorMax.y})Assert.That(n==0||n==.5f||n==1,Is.True,"GM139 canonical contract: "+item.Key+"/"+item.Value.name);

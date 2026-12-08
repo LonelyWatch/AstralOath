@@ -357,7 +357,8 @@ public sealed class ArenaDraftTests
 
     private static WebApplicationFactory<Program> Configure(WebApplicationFactory<Program> factory, string connection) =>
         factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development").ConfigureAppConfiguration((_, config) =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive, ["ConnectionStrings:MySql"] = connection })));
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["BattleReplay:PresentationArchiveId"] = PresentationFixture.Archive,
+                ["ConnectionStrings:MySql"] = connection, ["Entry:AllowLegacyArenaGuests"] = "true" })));
     private static string Api(string route) => "/api/arena/" + route;
     private static int Version(JsonElement snapshot) => snapshot.GetProperty("version").GetInt32();
     private static string? Phase(JsonElement snapshot) => snapshot.GetProperty("phase").GetString();

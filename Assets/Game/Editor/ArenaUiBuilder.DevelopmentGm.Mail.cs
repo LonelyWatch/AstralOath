@@ -11,7 +11,7 @@ namespace AstralOath.Editor
     {
         private static void BuildGmMailPanel(RectTransform modal, List<(string Key, Object Target)> keys)
         {
-            var panel = Area(modal, "Mail module", .08f, .22f, .84f, .58f);
+            var panel = Area(modal, "Mail module", .23f, .14f, .72f, .65f);
             keys.Add(("mailPanel", panel.gameObject));
             var recipient = Text(panel, "Current recipient", null, 20, 0, 0, 1, .065f, Mist, TextAlignmentOptions.Center);
             recipient.richText = false; keys.Add(("mailRecipient", recipient));

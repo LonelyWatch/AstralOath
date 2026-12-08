@@ -30,6 +30,22 @@ namespace AstralOath.Client.Tests
         private string oldEndpoint, oldSkip, oldRequireAccount;
         private EntryServer server;
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator DefaultEditorLoginRequiresAccountBeforeRealmOrHome()
+        {
+            Boot("", requireAccount: false);
+            yield return Wait(() => Find<Button>("Login"), "Login entry did not show.");
+            Find<Button>("Login").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Submit account form") || Find<Button>("Tap to start"),
+                "Neither authentication nor a start prompt appeared.");
+            Assert.That(Find<Button>("Submit account form"), Is.Not.Null,
+                "Normal Editor login must authenticate even without an opt-in environment flag.");
+            Assert.That(Find<Button>("Tap to start"), Is.Null);
+            Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
+            Assert.That(server.AccountLogins, Is.Zero);
+            Assert.That(server.Selections, Is.Zero);
+        }
+
         [UnityTest, Timeout(90000)]
         public IEnumerator SupportedClientShowsConfiguredThemeAndWaitsForTapBeforeHome()
         {
@@ -62,57 +78,69 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator TestLoginWaitsForStartWhenAccountRoutesAreUnavailable()
+        public IEnumerator MissingVersionRouteCannotAdmitAnAuthenticatedAccount()
         {
             Boot("", requireAccount: false, hasVersionRoute: false);
-            yield return ClickTestLoginAndWaitFor(() => Find<Button>("Tap to start"));
-            AssertNoAccountOrRealmFlow();
+            yield return SignIn();
+            yield return Wait(() => Find<Button>("Select realm"), "Realm picker did not show.");
+            Find<Button>("Select realm").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Back after failure"), "Missing version must fail admission.");
             Assert.That(server.VersionChecks, Is.EqualTo(1));
-            var hint = Find<GameText>("Start prompt");
-            Assert.That(hint, Is.Not.Null);
-            Assert.That(hint.text, Is.EqualTo("轻触画面开始"));
-            float initialAlpha = hint.alpha;
-            float until = Time.realtimeSinceStartup + .35f;
-            while (Time.realtimeSinceStartup < until)
-            {
-                Assert.That(Find<BindingMap>("HomeWindow"), Is.Null,
-                    "Completing login must not enter Home without the player's start gesture.");
-                yield return null;
-            }
-            Assert.That(hint.alpha, Is.Not.EqualTo(initialAlpha).Within(.01f),
-                "The ready prompt must animate while waiting for the player's gesture.");
-            yield return CaptureReady("guest-ready");
-            Find<Button>("Tap to start").onClick.Invoke();
-            yield return Wait(() => Find<BindingMap>("HomeWindow"), "Home did not load after tapping.");
+            Assert.That(server.AccountLogins, Is.EqualTo(1));
+            Assert.That(server.Selections, Is.Zero);
+            Assert.That(Find<Button>("Tap to start"), Is.Null);
+            Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
         }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator TestLoginRespectsMandatoryUpdateFromAvailableVersionRoute()
+        public IEnumerator DefaultAccountLoginRespectsMandatoryUpdate()
         {
             Boot("999.0.0", requireAccount: false);
-            yield return ClickTestLoginAndWaitFor(() => Find<GameText>("QQ update instruction"));
+            yield return SignIn();
+            yield return Wait(() => Find<Button>("Select realm"), "Realm picker did not show.");
+            Find<Button>("Select realm").onClick.Invoke();
+            yield return Wait(() => Find<GameText>("QQ update instruction"), "Mandatory update did not show.");
 
             var instruction = Find<GameText>("QQ update instruction");
             Assert.That(instruction, Is.Not.Null);
             Assert.That(instruction.text, Does.Contain("QQ群"));
-            AssertNoAccountOrRealmFlow();
+            Assert.That(server.AccountLogins, Is.EqualTo(1));
+            Assert.That(server.Selections, Is.Zero);
             Assert.That(server.VersionChecks, Is.EqualTo(1));
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
         }
 
-        private IEnumerator ClickTestLoginAndWaitFor(Func<bool> completed)
+        [UnityTest, Timeout(60000)]
+        public IEnumerator BackFromRealmSelectionDoesNotSelectOrEnterHome()
         {
-            yield return Wait(() => Find<Button>("Login"), "Login entry did not show.");
-            Find<Button>("Login").onClick.Invoke();
-            yield return Wait(() => completed() || Find<Button>("Submit account form"),
-                "Test login reached neither the expected destination nor the account form.");
-            Assert.That(Find<Button>("Submit account form"), Is.Null, "Test login opened an account form.");
+            Boot("", requireAccount: false);
+            yield return SignIn();
+            yield return Wait(() => Find<Button>("Back from realm selection"), "Realm picker did not show.");
+            Find<Button>("Back from realm selection").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Login"), "Back must return to the login entry.");
+            Assert.That(server.Selections, Is.Zero);
+            Assert.That(Find<Button>("Tap to start"), Is.Null);
+            Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
         }
 
-        private void AssertNoAccountOrRealmFlow()
+        [UnityTest, Timeout(60000)]
+        public IEnumerator RegistrationBackClearsPasswordAndVerificationCode()
         {
-            Assert.That(Find<TMP_InputField>("entry.account"), Is.Null);
-            Assert.That(Find<Button>("Select realm"), Is.Null);
+            Boot("", requireAccount: false);
+            yield return Wait(() => Find<Button>("Login"), "Login entry did not show.");
+            Find<Button>("Login").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Open registration"), "Login form did not show.");
+            Find<Button>("Open registration").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Send code"), "Registration form did not show.");
+            var fields = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<TMP_InputField>()).ToArray();
+            Assert.That(fields.Length, Is.EqualTo(4));
+            fields.Single(x => x.contentType == TMP_InputField.ContentType.Password).text = "fixture-only-password";
+            fields.Single(x => x.contentType == TMP_InputField.ContentType.IntegerNumber).text = "123456";
+            Find<Button>("Return from account form").onClick.Invoke();
+            yield return Wait(() => Find<Button>("Open registration"), "Back must show the login form.");
+            fields = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<TMP_InputField>()).ToArray();
+            Assert.That(fields.Length, Is.EqualTo(2));
+            Assert.That(fields.Single(x => x.contentType == TMP_InputField.ContentType.Password).text, Is.Empty);
             Assert.That(server.AccountLogins, Is.Zero);
             Assert.That(server.Selections, Is.Zero);
         }

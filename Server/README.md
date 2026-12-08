@@ -168,7 +168,7 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 - `POST /api/entry/register` 使用 `{username,email,password,code}`，`POST /api/entry/login` 使用 `{account,password}`。账号名采用 3–24 位 ASCII 英文字母、数字或下划线，也可用注册邮箱登录。密码长度为 12–128 个字符。接口成功后返回短期入口令牌。
 - `POST /api/entry/select-realm` 使用入口 Bearer 和 `{realmId:"undying-memory",appVersion:"1.0.0"}`，返回现有竞技场会话结构 `{token,player}`。入口令牌有效期十五分钟，竞技场令牌有效期二十四小时。再次选服后生成的新令牌替换旧令牌，玩家 ID 保持一致。服务端配置最低版本时，选服会再次校验客户端报送版本，欠缺或过旧则返回 426 `client_update_required`。
 - 注册、登录和选服成功后在对应数据库事务内记入 `game_operation_audit`，记录内部账户 ID 与操作类型。凭据、邮箱地址、验证码和令牌均不进入审计内容。
-- 现有访客客户端仍可使用竞技场会话接口。所有客户端更新后，将 `Entry__AllowLegacyArenaGuests` 设置为 `false` 关闭新建和使用访客会话。
+- `Entry__AllowLegacyArenaGuests` 默认 `false`，新建游客会话返回 `403 account_required`，既有游客令牌也不能访问受保护业务。正常开发启动保持关闭；需要检验旧房间协议的隔离测试必须显式启用自己的受控配置，不能改变服务默认值。注册邮箱发码的参数与开通步骤见 [SMTP 接入](../Docs/Development/SmtpSetup.md)。
 
 SMTP 使用 `Entry__Smtp__Host`、`Entry__Smtp__Port`、`Entry__Smtp__From` 以及服务商要求的 `Entry__Smtp__Username`、`Entry__Smtp__Password`。端口默认 587，使用 STARTTLS。把凭据配置到服务器环境变量。测试 SMTP 可以在 Development 对回环 IP 显式设置 `Entry__Smtp__UseStartTls=false`，供本地捕获验证码邮件。
 
