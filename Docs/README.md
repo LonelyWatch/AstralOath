@@ -19,6 +19,7 @@
 - [项目约定](../AGENTS.md)、[通用规范](Development/ProjectStandards.md)。
 - [UI View/Binder](Development/UiBinder.md)：预制命名、绑定与界面业务分层。
 - [开发工具与 MCP](Development/AiWorkflow.md)、[任务记录模板](Development/TaskTemplate.md)。
+- [排障与交付流程](Development/ExecutionFlow.md)：最小复现、针对性验证、证据复用和发行范围。
 
 ## 功能模块
 
