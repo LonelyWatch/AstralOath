@@ -2,6 +2,10 @@
 
 本机主工作区为 D:/UnityProjects/AstralOath，main 的实际位置每次以 git worktree list 为准。新资源转换、中间文件、日志、截图、视频参考、测试镜像和工具下载写入主工作区 .artifacts 或 .tools；长期保留的外部安装包放 D:/AstralOathData/installers。禁止重新写入 C 盘历史工作区、Downloads 或用户 Temp。D:/sevenepic 保持只读。
 
+## 2026-12-09 C盘检查
+
+本次已知项目旧工作树、运行缓存和VS专属缓存仍为D盘联接，预览目录为空，未发现可确认无用的实体C盘项目缓存，实际删除0、释放0。仍保留正在使用的约6.13GiB聊天记录、8段共1.21GiB原版录像和归属／备份未完全确认的共享剪贴板截图；未把它们当垃圾删除，也未递归联接目标。用户要求的具体路径、大小和原因见[C盘清单](CCleanup.md)。
+
 ## 已完成迁移（2026-11-13）
 
 旧工作区 C:/Users/Admin/.codex/worktrees/astraloath-foundation/AstralOath 的 .artifacts 和 .tools 移到 D:/AstralOathData/legacy-worktree 下，旧路径是 NTFS junction。前者139185个文件、17542281188字节，后者14859个文件、2104091648字节。复制后逐文件 SHA-256、长度和源稳定性复核；源在首轮复制期间变化后重新全量核验，未直接删除活动源。
