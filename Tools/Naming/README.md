@@ -50,3 +50,9 @@ Roslyn 单次分析不等同于 Unity 的全部程序集/平台构建。工具�
 本目录的 `README.md` 使用项目约定文件名，作为命名规则的文档入口豁免。
 
 实际签名链复验：PowerShell调用方可启用Set-StrictMode Latest，SourceNames、PreservedPaths、NodePreserved均为可选数组；读取须经PSObject.Properties，不要求给现行NameMap补空字段。StrictModeTests.py在真实helper上覆盖缺省字段、主表缓存输出、非规范输出拒绝、精确例外、Entry/junction与D7只读。首轮8项3过5失败，修后8/8；真正PackageUnity/Release和新包验签另行执行，不能由这些路径用例外推。
+
+## 路径检查
+
+`node Tools/CheckPaths.mjs` 只读检查 tracked 自有路径名、Config 路径字段及已审来源清单；它区分物理路径、来源 ID、稳定资源地址和中文界面文案，不重写数据。`--files-from <JsonList> --root <ProjectRoot>` 可检查明确快照，`--json` 输出诊断。`Tools/Validate.mjs --staged` 通过 API 读取真实索引内容；完整 Foundation 同时运行 `Tests/Tools/PathRulesTests.mjs`。
+
+外部只读源使用 `Config/SourceOrigins.json` 的 ASCII 来源标识和可逆编码，实际根通过参数或 `ASTRAL_SOURCE_ROOT` 提供。固定个人目录不得写入配置；系统安装默认及既定的短缓存策略需显式覆盖。路径检查的结构化字段合同不等于全 C# 字符串分析，来源内部身份和合成反例按语义审查。

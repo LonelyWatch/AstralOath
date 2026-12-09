@@ -18,6 +18,10 @@ import json
 import sys
 from functools import lru_cache
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 
 import numpy as np
 from PIL import Image
@@ -45,7 +49,7 @@ def within(root, relative):
 
 @lru_cache(maxsize=None)
 def verified_read(root, relative, expected):
-    data = __name_paths.read_path(within(root, relative)).read_bytes()
+    data = __name_paths.read_path(SOURCE_ORIGINS.resolve(str(relative), root)).read_bytes()
     if sha256(data) != expected:
         raise ValueError(f"Source hash changed: {relative}")
     return data
@@ -91,10 +95,10 @@ def restore_background(source, entry, restore):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", default=Path(r"D:\sevenepic"), type=Path)
+    parser.add_argument("--source", default=None, type=Path)
     parser.add_argument("--restore", action="store_true", help="Reproduce textures instead of comparing existing files")
     args = parser.parse_args()
-    source = args.source.resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpic", args.source.absolute() if args.source is not None else None).resolve(strict=True)
 
     hud = read_manifest(TEXTURES / "Hud/source-manifest.json")["assets"]
     for asset in hud:
@@ -107,7 +111,7 @@ def main():
 
     cinematic = read_manifest(REPO / "Assets/Game/Modules/BattleScene/Res/Effects/Cinematic/source.json")["entries"]
     for entry in cinematic:
-        relative = Path(entry["source"]).relative_to(Path("D:/sevenepic"))
+        relative = entry["source"]
         data = verified_read(source, relative, entry["sha256"])
         if "destination" in entry:
             write_or_verify(within(REPO, entry["destination"]), data, entry["sha256"], args.restore)

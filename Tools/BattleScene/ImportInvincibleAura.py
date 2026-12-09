@@ -16,6 +16,10 @@ import argparse
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import plistlib
 import re
 
@@ -66,7 +70,7 @@ def make_payloads(raw):
     }
     payloads["source.json"] = json_bytes({
         "schemaVersion": 1,
-        "source": "原始资源/effect/" + STEM,
+        "source": "SevenEpicRaw/effect/" + STEM,
         "sourceMapping": {
             "cs_icon": "stic_invincible",
             "cs_effect": STEM + ".cfx",
@@ -80,7 +84,7 @@ def make_payloads(raw):
         "slots": slots,
         "texture": texture,
         "files": [{
-            "source": "原始资源/effect/" + STEM + extension,
+            "source": "SevenEpicRaw/effect/" + STEM + extension,
             "sourceSha256": sha256(raw[extension]).hexdigest(),
             "asset": __name_paths.asset_path(OUTPUT, name),
             "assetSha256": sha256(payloads[name]).hexdigest(),
@@ -101,10 +105,10 @@ def meta_content(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    root = (args.source / "原始资源").resolve(strict=True)
+    root = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(root):
         raise ValueError("Read-only sources cannot be overwritten.")
     raw = {extension: (__name_paths.read_path(root / "effect" / (STEM + extension))).read_bytes() for extension in SOURCES}

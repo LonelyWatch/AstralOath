@@ -51,3 +51,17 @@ R68 诊断构建 `hot-v68-e56868376b7e4265a2d35131bbf783c0` 真实 exit0。正�
 独立 MySQL 33593 的 GM 两项由真实失败变为通过，确认跳关仅解锁本人挑战目标，不伪造首通或发奖励；临时库及凭据已清理。实际玩家 33591 未改。原始 TRX 与哈希记录在 `.artifacts/GmUsability/Database`。
 
 为准备原生验证，仅退役 p66／p67 中与保留签名归档逐 SHA 相同的重复 bundles，16 份未分发小报告已另存并验哈希；原母包、AOT、客户端、源码和全部签名历史回放资源保留。回收约 14.17 GB，收据 `.artifacts/Dec9Fixes/BuildRetired/Receipt.json`。
+
+## 12 月 9 日原生构建与升级资源生命周期补查
+
+最终源码 0f90c282 的公开 Foundation 运行 48183932336 实际 Success（14m38s）。新最小母包 Unity 实际 exit0，App0.2.2、内部资源69、baseline ed2b040191a8426f9b3bce1d7aa74716，完整80 AOT与实际报告58图集已核。外围 PowerShell 包装未设置 LASTEXITCODE 而误退出1；保留真实原生日志及包装失败，按真实 completion/exit0补回执，不重写失败事实。后续脚本改为独立子 PowerShell，以真实退出码记录。七项导入／材质／URP／设置差异已逐字节和固定版本源码复核并由协调者明确批准，非笼统称为空白格式。
+
+RankCombined1 的四项实际图形测试为3通过／1夹具失败：同一 R67 provider 自然播放实际43、真实 SocialPanel/RankUpBinder、Returning 后卸载及生产清理、继续渲染3.5s、Continue一次均通过，亮像素8651，无错误且舞台释放。显式全局资源清理及 EditorSimulate 清理时，生成 Mesh/Material 虽原 HideFlags 为0仍存活，因此不支持随意补 DontSave、SceneMove 或 null guard。仅离线无 global 例在 intro 最初透明帧取图为0而失败，所有对象仍存活且无 NRE；夹具将改为等待原时钟自然显现，再单例重测。
+
+此处还区分真实路径：普通 Player CleanupAsync 只调用 package.UnloadUnusedAssetsAsync；服务层全局 Resources.UnloadUnusedAssets 限 EditorSimulate。SDK 历史包 DestroyAsync 另会发起全局清理且不等待其 AsyncOperation。新的原生43→Rank→历史关闭及44回放仍需实际执行，前述 Editor 负例不能证明原 Windows 根因已解决。原日志1826次 NRE 与唯一Play栈、实例状态／骨骼版别2.1→3.8及解码缓存审计均保留，未编造根因。
+
+## 原生复现：战斗卸载销毁升级舞台（修复验证中）
+
+资源70的真实Windows复现现已取得：原记录43 Returning期间舞台、相机和4个网格存活，战斗卸载后全部销毁，随后 `RankUpPlayback.Step` 在 `step.emblem.tick` 持续空引用。Editor的HideAndDontSave隐藏场景行为此前掩盖了错误归属，不能继续将其只记为‘未复现’。修复将独立升级舞台显式归入输出UI所在场景，保世界坐标、投影及资源scope；场景归属断言恢复为必要回归。当前尚未完成修后Editor／原生验证，资源70不是本问题的完成版。
+
+原始证据：`D:/AstralOathData/C166921bd/RankAfterBattle.json` 及 `.artifacts/Dec9Delivery/SmokeRun166921bdd0ce4ed5a414d852a1092941/Cloud.log`。此前3轮开发验收输出目录／路径长度及隔离状态恢复单独保留，不与本次真实产品失败混淆。用户已取消关机。

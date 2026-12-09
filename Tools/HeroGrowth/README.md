@@ -19,7 +19,7 @@
 
 ## 英雄详情的刻印资料
 
-`ImportHeroImprints.py` 从固定只读来源 `D:/sevenepic/原始资源` 读取 `character_player.db` 和 `devotion_skill.db`。角色的 `devotion_skill_slot` 决定阵位，`devotion_skill` 与 `devotion_skill_self` 分别引用团队释放和自身集中，按 `eff_grade_d` 至 `eff_grade_sss` 输出各阶数值。零值阶级隐藏，百分比使用 Decimal 保留原精度，未知属性和无效阵位拒绝生成。
+`ImportHeroImprints.py` 从逻辑来源 `SevenEpicRaw` 读取 `character_player.db` 和 `devotion_skill.db`。角色的 `devotion_skill_slot` 决定阵位，`devotion_skill` 与 `devotion_skill_self` 分别引用团队释放和自身集中，按 `eff_grade_d` 至 `eff_grade_sss` 输出各阶数值。零值阶级隐藏，百分比使用 Decimal 保留原精度，未知属性和无效阵位拒绝生成。
 
 导出名单与 `Config/Tables/battle_heroes.csv` 一致，输出 `Assets/Game/Modules/Home/Configs/HeroCatalogImprints.json`，供通用英雄资料生成器读取。新增英雄时先补权威表，再运行以下命令，保留已有资源的 `.meta`。
 
@@ -55,3 +55,7 @@
 第五批已向主干追加8组成长系数身份、150步技能强化、60阶觉醒及10份刻印；047HeroReleaseGrowth.sql只写本批费用与觉醒，44份既有迁移保持。三星Stigma沿既有ceil(Stigma/500)政策折算；两级技能仅c3051.s2、c3054.s3，三阶觉醒强化槽仅c3043/c3052为S2，其余为S3。
 
 独立金值与私有HTTP/MySQL已覆盖逐步扣费、重试幂等、重复047及同名多实例；冷却修复前私有树的定向121包含于该树完整1893，不累加。主干完整MySQL实际结果见[第五批记录](../../Docs/Delivery/HeroReleaseBatch5.md)。未向现用玩家库应用迁移，未发布Player。
+
+## 来源根配置
+
+`ImportHeroImprints.py --source` 和 `ImportGrowthAudio.py --raw` 继续直接接受原始资源根。省略参数时仅在实际读源前通过 `Tools/SourceOrigins.py` 解析 `ASTRAL_SOURCE_ROOT` 下的 `SevenEpicRaw`，目录映射集中在 `Config/SourceOrigins.json`；不回退到固定本机目录。模块导入和参数帮助不要求配置外部来源，音频捕获仍须显式提供既有 `--probe` 工具。

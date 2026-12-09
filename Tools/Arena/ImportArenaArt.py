@@ -26,7 +26,12 @@ from PIL import Image, ImageChops, ImageDraw
 
 REPO = Path(__file__).resolve().parents[2]
 MODULES = REPO / "Assets/Game/Modules"
-SOURCE_FOLDER = "原始资源"
+sys.path.insert(0, str(REPO / "Tools"))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins(project=REPO)
+SOURCE_ID = "SevenEpicRaw"
+# Legacy callers join this physical relative directory to their explicit dump root.
+SOURCE_FOLDER = SOURCE_ORIGINS.origins[SOURCE_ID]
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/CharacterAssets"))))
 from Convert import decode_scsp, decode_sct
 from UnityMeta import native_texture_meta
@@ -517,13 +522,13 @@ def draft_roster_filters(root, check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--team-badges-only", action="store_true", help="Import only native team slot level and star art.")
     group.add_argument("--draft-filters-only", action="store_true", help="Import only native draft roster filter artwork.")
     args = parser.parse_args()
-    root = (args.source / SOURCE_FOLDER).resolve(strict=True)
+    root = SOURCE_ORIGINS.resolve(SOURCE_ID, args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if REPO.resolve().is_relative_to(root):
         raise ValueError("The project must stay outside the source archive.")
     if args.draft_filters_only:

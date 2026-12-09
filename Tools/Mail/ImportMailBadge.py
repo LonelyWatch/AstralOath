@@ -22,7 +22,9 @@ import re
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = Path('D:/sevenepic/原始资源')
+import sys
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 RES = ROOT / 'Assets/Game/Modules/Mail/Res'
 
 
@@ -31,6 +33,7 @@ def sha(path):
 
 
 def main():
+    RAW = SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
     source = RAW / 'font/Dinmed Regular.TTF'
     target = RES / 'Fonts/MailCount.ttf'
     __name_paths.write_path(target.parent).mkdir(parents=True, exist_ok=True)

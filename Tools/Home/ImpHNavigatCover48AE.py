@@ -23,7 +23,10 @@ import uuid
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = Path('D:/sevenepic/原始资源/img/renew_glow_quick.png')
+import sys
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
+SOURCE_ID = 'SevenEpicRaw/img/renew_glow_quick.png'
 OUT = ROOT / 'Assets/Game/Modules/Home/Res/Textures/Inventory/More'
 NAME = 'renew_glow_quick_collapsed_linear.png'
 
@@ -141,6 +144,7 @@ def evidence(source, result, mask, destination, record):
 
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument('--evidence-dir'); args = parser.parse_args()
+    SOURCE = SourceOrigins(project=ROOT).resolve(SOURCE_ID)
     source = Image.open(__name_paths.read_path(SOURCE)).convert('RGBA'); result, mask, changed = derive(source)
     target = OUT / NAME; result.save(__name_paths.write_path(target)); source_meta(target)
     samples = []
@@ -148,7 +152,7 @@ def main():
         original = source.getpixel(xy); output = result.getpixel(xy)
         samples.append(dict(xy=xy, sourceRgba=original, outputRgba=output, sourceSrgbOverWhite=white_pixel(original, False),
                             beforeLinearOverWhite=white_pixel(original, True), afterLinearOverWhite=white_pixel(output, True)))
-    record = dict(source=SOURCE.as_posix(), sourceSha256=digest(SOURCE), asset=target.relative_to(ROOT).as_posix(),
+    record = dict(source=SOURCE_ID, sourceSha256=digest(SOURCE), asset=target.relative_to(ROOT).as_posix(),
                   outputSha256=digest(target), size=source.size, changedAlphaPixels=changed, rgbChangedPixels=0,
                   mask='x<462; 0<a<255; R<=G<=B; weight=(1-smoothstep(76,112,B))*(1-smoothstep(30,48,B-R)). Otherwise weight0.',
                   maskBasis='Visible source crop is461.484px; measured blue-gray backing maxRGB76/spread30. Feather to112/48 protects bright-gray ornament cores and colored art without hard palette contours. Offscreen x462+ unchanged.',

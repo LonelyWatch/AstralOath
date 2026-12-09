@@ -100,8 +100,8 @@ if errorlevel 1 (
 )
 exit /b 0
 '@
-    [IO.File]::WriteAllText((Join-Path $stage '独立试玩.cmd'),$cmd,[Text.UTF8Encoding]::new($false))
-    [IO.File]::WriteAllText((Join-Path $stage 'local/试玩说明.md'),"R60 / 0.2.0; baseline $BaselineId; build $buildId.`nUse the existing main player database via 7852 and signed feed 5392. Workspace toolchain/R38 existing-engine helpers are prerequisites. No database is included in this archive.`n",[Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path $stage 'StartTrial.cmd'),$cmd,[Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path $stage 'local/TrialGuide.md'),"R60 / 0.2.0; baseline $BaselineId; build $buildId.`nUse the existing main player database via 7852 and signed feed 5392. Workspace toolchain/R38 existing-engine helpers are prerequisites. No database is included in this archive.`n",[Text.UTF8Encoding]::new($false))
     $dependencies=@(foreach($logical in @('Tools/Naming/NonCsRewrite.ps1','Tools/ProjectEnvironment.ps1','Tools/LocalPlay/LocalUpgrade.Process.ps1','Tools/LocalPlay/R53Upgrade.Data.ps1','Tools/LocalPlay/MySqlProcessIdentity.ps1',
         '.artifacts/windows-r38/server/Cutover.Common.ps1','.artifacts/windows-r38/server/Runtime.Common.ps1','.artifacts/windows-r38/server/DetachedHostLauncher.cs','.artifacts/windows-r38/server/cutover-manifest.json','.artifacts/windows-r38/server/development.json',
         '.tools/dotnet/dotnet.exe','.tools/python/cpython-3.12.12-windows-x86_64-none/python.exe')) {

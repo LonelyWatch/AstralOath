@@ -22,6 +22,10 @@ import struct
 
 from PIL import Image, ImageDraw, ImageOps
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+
 
 LAYOUTS = (
     "pvplive_ready", "pvplive_ready_watching", "pvplive_ready_formation",
@@ -155,10 +159,10 @@ def contact_sheet(source, destination):
 def main():
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=repo / ".artifacts/arena-draft/revision")
     args = parser.parse_args()
-    source = (args.source / "原始资源").resolve(strict=True)
+    source = SourceOrigins(project=repo).resolve('SevenEpicRaw', args.source.absolute() if args.source is not None else None).resolve(strict=True)
     output = args.output.resolve()
     if output.is_relative_to(source):
         raise ValueError("Audit output must stay outside the original resource tree.")

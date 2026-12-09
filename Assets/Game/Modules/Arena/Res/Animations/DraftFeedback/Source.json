@@ -19,7 +19,7 @@
   ],
   "files": [
     {
-      "source": "原始资源/effect/pre_banned_pati_1.particle",
+      "source": "SevenEpicRaw/effect/pre_banned_pati_1.particle",
       "sourceSha256": "68bce338533f175807f5da9ee2273be75de0b06130e886b5dc09dbc2149edb69",
       "asset": "Particles/pre_banned_pati_1.particle.json",
       "dependencies": [
@@ -29,7 +29,7 @@
       "assetSha256": "696d59570d938d9786f7c4a9dc1f6bfc732333aecb91023682ed1870430b561a"
     },
     {
-      "source": "原始资源/effect/pre_banned_pati_2.particle",
+      "source": "SevenEpicRaw/effect/pre_banned_pati_2.particle",
       "sourceSha256": "908a633ef37e7e84002780e34e8919ea44f9fceef9a538f4b1a17b20d0048e44",
       "asset": "Particles/pre_banned_pati_2.particle.json",
       "dependencies": [
@@ -38,7 +38,7 @@
       "assetSha256": "7d115848dffc9558f48769c21727c06bab7b198f113c95a7438e5477bd3445d4"
     },
     {
-      "source": "原始资源/effect/preben_effect_spine.atlas",
+      "source": "SevenEpicRaw/effect/preben_effect_spine.atlas",
       "sourceSha256": "a125fbf322b17412b0480a1514848be313db45503e68d84dab7f8e4b3140faad",
       "asset": "preben_effect_spine.atlas.txt",
       "dependencies": [
@@ -47,7 +47,7 @@
       "assetSha256": "a125fbf322b17412b0480a1514848be313db45503e68d84dab7f8e4b3140faad"
     },
     {
-      "source": "原始资源/effect/preben_effect_spine.scsp",
+      "source": "SevenEpicRaw/effect/preben_effect_spine.scsp",
       "sourceSha256": "6c553cd987167fc9a7e30b2e5a64b6eb8c65fe3879b042f5aa59a0a16119b069",
       "asset": "preben_effect_spine.spine.json",
       "dependencies": [
@@ -73,7 +73,7 @@
       "assetSha256": "c04a15e3cf07a1824a6dd63532403155bf4f193a5a5897194ad475a0e05cdb11"
     },
     {
-      "source": "原始资源/effect/preben_effect_spine.sct",
+      "source": "SevenEpicRaw/effect/preben_effect_spine.sct",
       "sourceSha256": "caa562b90996061e7ca646f190d549898434fd56487efa3f524db067246bb7c2",
       "asset": "preben_effect_spine.png",
       "dependencies": [],
@@ -87,7 +87,7 @@
       "assetSha256": "bb8d1d22e2fccaafba0e1768af3f5086b9732b1f2aa83bd6b8d8e36a55e52e3c"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_blue.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_blue.atlas",
       "sourceSha256": "863b315dbab3a1f12c9f232252ec13a6fb7edab968a449c33ba4ff3175e98a16",
       "asset": "ui_livepvp_arrow_blue.atlas.txt",
       "dependencies": [
@@ -96,7 +96,7 @@
       "assetSha256": "863b315dbab3a1f12c9f232252ec13a6fb7edab968a449c33ba4ff3175e98a16"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_blue.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_blue.cfx",
       "sourceSha256": "caf47bbaf6deb1659a2196e689d6a2d5b2a019f8dd6f40c0a97bf9c52328b658",
       "asset": "ui_livepvp_arrow_blue.cfx.json",
       "dependencies": [
@@ -105,7 +105,7 @@
       "assetSha256": "d6398d0706ccc949e32e8e1a8c1929be36edd2b62ecc7bfbb14c00b2bf76428b"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_blue.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_blue.scsp",
       "sourceSha256": "285a6d452a586f625a3a554ad09da8a9652bde36b9c4232a9f4e28a7a316f33c",
       "asset": "ui_livepvp_arrow_blue.spine.json",
       "dependencies": [
@@ -131,7 +131,7 @@
       "assetSha256": "d1a3d7b2ef2a5c1e371f7978aa2fbefdd1832cec390653f7487b5ac5f36c4867"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_blue.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_blue.sct",
       "sourceSha256": "05384de8f9d9c0d597d5e996ad332ef8f5fb3c2c50e30b18d4d56d49ae9fffdd",
       "asset": "ui_livepvp_arrow_blue.png",
       "dependencies": [],
@@ -145,7 +145,7 @@
       "assetSha256": "6861281158ebb027aa787d52ecc94fda44b6eba99a12090ac8d7ca6905ae08f5"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_red.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_red.atlas",
       "sourceSha256": "2f6b4a1150984e7af34cfdf6eebc1152e92eb7ebabc2f07ced4610f1405c9bc0",
       "asset": "ui_livepvp_arrow_red.atlas.txt",
       "dependencies": [
@@ -154,7 +154,7 @@
       "assetSha256": "2f6b4a1150984e7af34cfdf6eebc1152e92eb7ebabc2f07ced4610f1405c9bc0"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_red.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_red.cfx",
       "sourceSha256": "d889101f14d052aedd3e2a63cc6457452984d9749d15e7ce4a49982cbe4a6728",
       "asset": "ui_livepvp_arrow_red.cfx.json",
       "dependencies": [
@@ -163,7 +163,7 @@
       "assetSha256": "46711ec6e2a905ef956dc29526fe4ba5edff868b56b6b45371bb99b549be5f70"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_red.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_red.scsp",
       "sourceSha256": "253effdbe4c71d50ef913437f08def2569c09304fcb44cae36944f7e85546458",
       "asset": "ui_livepvp_arrow_red.spine.json",
       "dependencies": [
@@ -189,7 +189,7 @@
       "assetSha256": "40498134a794dc89a6aee85f7316899691fad04b2ae288d1039d041d3ca304aa"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_arrow_red.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_arrow_red.sct",
       "sourceSha256": "05384de8f9d9c0d597d5e996ad332ef8f5fb3c2c50e30b18d4d56d49ae9fffdd",
       "asset": "ui_livepvp_arrow_red.png",
       "dependencies": [],
@@ -203,7 +203,7 @@
       "assetSha256": "6861281158ebb027aa787d52ecc94fda44b6eba99a12090ac8d7ca6905ae08f5"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_bann_eff.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_bann_eff.atlas",
       "sourceSha256": "43c130d3f8fde5c0f3edda6d252be252e5980a5eee5ebd2795cd12d37d7c0403",
       "asset": "ui_livepvp_bann_eff.atlas.txt",
       "dependencies": [
@@ -212,7 +212,7 @@
       "assetSha256": "43c130d3f8fde5c0f3edda6d252be252e5980a5eee5ebd2795cd12d37d7c0403"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_bann_eff.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_bann_eff.cfx",
       "sourceSha256": "eacd11dfb45617249b05b97775c8e3c2376d7cdfdba89e1ab28a59299e084107",
       "asset": "ui_livepvp_bann_eff.cfx.json",
       "dependencies": [
@@ -222,7 +222,7 @@
       "assetSha256": "be599c82e7e42eed09c29c77706f0d8aaf8ee576834af41efaf7b6054d2a441d"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_bann_eff.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_bann_eff.scsp",
       "sourceSha256": "08b74b33fdee9f1595771380e8843b3c8e471ee19f92a715d6369b6169e4dc2d",
       "asset": "ui_livepvp_bann_eff.spine.json",
       "dependencies": [
@@ -248,7 +248,7 @@
       "assetSha256": "787ec1730728a5bf2f7fb023a06ed47d293008b9ae503fe0404b1d18abb9e45f"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_bann_eff.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_bann_eff.sct",
       "sourceSha256": "6edf1961cd8b6a6d9df76470dc85adb3434f9a53bae3478f13ee16ffa2730101",
       "asset": "ui_livepvp_bann_eff.png",
       "dependencies": [],
@@ -262,7 +262,7 @@
       "assetSha256": "32682e88436bf2d691082911302e974568123afbe19c29668ff8011cee0e123d"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_bann_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_bann_pati1.particle",
       "sourceSha256": "266b8bbd3dc91b615f1db2ea7fa30fdd9eda94b93727788d053a3f859eefe761",
       "asset": "Particles/ui_livepvp_bann_pati1.particle.json",
       "dependencies": [
@@ -272,7 +272,7 @@
       "assetSha256": "ffbf2be0e944acb659663bb2317ecca20767e608a0d650efa8b0e3531cca14af"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue1_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue1_pati1.particle",
       "sourceSha256": "2d32f26ad18aebe73bf43e2020f567a0b9e73ebaf0a03aeee70f0ff0f00b33ee",
       "asset": "Particles/ui_livepvp_slot_blue1_pati1.particle.json",
       "dependencies": [
@@ -281,7 +281,7 @@
       "assetSha256": "c50366ecf1df3099518a98fefaa6aa3b8e6f9f9fbb7388bddd5d91bac470e851"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue1_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue1_set.cfx",
       "sourceSha256": "307736c6474c4499624442f22557e87ead9c4d017908149d531ff1bb6b889766",
       "asset": "ui_livepvp_slot_blue1_set.cfx.json",
       "dependencies": [
@@ -291,7 +291,7 @@
       "assetSha256": "560bfb6ca84ffdfbe0070d349bd8625e2c7675e228765725ef40c8287b04949b"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue2_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue2_pati1.particle",
       "sourceSha256": "6cff156b06be969f755cf3255633499b8114ac8bdb8750a10aac6f7cb3d2dbfd",
       "asset": "Particles/ui_livepvp_slot_blue2_pati1.particle.json",
       "dependencies": [
@@ -300,7 +300,7 @@
       "assetSha256": "e7f5b6c6b32514ec4b7eb5ba4a42a8bd17bdbb90b3bf909f1294f03c13c95d52"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue2_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue2_set.cfx",
       "sourceSha256": "6152896c808241bb3f6d0b2444396c819c1370a83e4e7f3f099ba08e5beb29ea",
       "asset": "ui_livepvp_slot_blue2_set.cfx.json",
       "dependencies": [
@@ -310,7 +310,7 @@
       "assetSha256": "5aa26253a38d91ce33e94c2c351434781c06328fea52b9b0a551e05a8d519f99"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue3_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue3_pati1.particle",
       "sourceSha256": "fa27a6241696310cb4afba12138eb65f18bdd887084bc6d49c7801dc36d69768",
       "asset": "Particles/ui_livepvp_slot_blue3_pati1.particle.json",
       "dependencies": [
@@ -319,7 +319,7 @@
       "assetSha256": "569c6e0ba047eb7939077388399436e0e3158e35b4c89b267d5c9f9af8de2823"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue3_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue3_set.cfx",
       "sourceSha256": "35107fc985885eb9d879f6c4e3f058ab54da36cbef48085a1a1f6596a5fa88bc",
       "asset": "ui_livepvp_slot_blue3_set.cfx.json",
       "dependencies": [
@@ -329,7 +329,7 @@
       "assetSha256": "857dfbbb10e8a0db2c4892a3a92f74e78d1429e881f69b9800dc64b9c2eb661d"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue4_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue4_pati1.particle",
       "sourceSha256": "7cbe61426e9a0910d7e07f7b08dae18e05543fa768f9ea0b0925659cb460a5fa",
       "asset": "Particles/ui_livepvp_slot_blue4_pati1.particle.json",
       "dependencies": [
@@ -338,7 +338,7 @@
       "assetSha256": "ae7c8305ae1977d737e5667489f218ea3d096d293a8ead5ad8646619be20ee60"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue4_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue4_set.cfx",
       "sourceSha256": "ec738137a6e5b16556fc257f5b4857c216b1caa269d51426888365c3e617f887",
       "asset": "ui_livepvp_slot_blue4_set.cfx.json",
       "dependencies": [
@@ -348,7 +348,7 @@
       "assetSha256": "dbfb4763f23391b6397c39a67ae75d70d8357608db2748f9f074dae75b292f18"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue5_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue5_pati1.particle",
       "sourceSha256": "6cff156b06be969f755cf3255633499b8114ac8bdb8750a10aac6f7cb3d2dbfd",
       "asset": "Particles/ui_livepvp_slot_blue5_pati1.particle.json",
       "dependencies": [
@@ -357,7 +357,7 @@
       "assetSha256": "e7f5b6c6b32514ec4b7eb5ba4a42a8bd17bdbb90b3bf909f1294f03c13c95d52"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_blue5_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_blue5_set.cfx",
       "sourceSha256": "ae2c0182be911bd5007504a1c4567dc5a0b613a76230d8c3c47ed12c71955cf2",
       "asset": "ui_livepvp_slot_blue5_set.cfx.json",
       "dependencies": [
@@ -367,7 +367,7 @@
       "assetSha256": "24a5c1f6f66d11347e20beb39e664337fa280ee664129ca8a8de66da40383bba"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_01.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_01.atlas",
       "sourceSha256": "4208d34854ffef9817efbddac5080597c109f919c0ff96303adbe86e45736696",
       "asset": "ui_livepvp_slot_eff_01.atlas.txt",
       "dependencies": [
@@ -376,7 +376,7 @@
       "assetSha256": "4208d34854ffef9817efbddac5080597c109f919c0ff96303adbe86e45736696"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_01.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_01.scsp",
       "sourceSha256": "2ed08436d9ff3dddb84e4a86458fdd1fa24f33c75b8a99128aa018914d41c759",
       "asset": "ui_livepvp_slot_eff_01.spine.json",
       "dependencies": [
@@ -416,7 +416,7 @@
       }
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_01.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_01.sct",
       "sourceSha256": "04d164d8b743841d3f42f9e875b307807f115a63421ba6657c9522ad2c79b10c",
       "asset": "ui_livepvp_slot_eff_01.png",
       "dependencies": [],
@@ -430,7 +430,7 @@
       "assetSha256": "1552b367ad33a93bf1d85f71954cee150a01542e2fdfc95b8497a133db739c67"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_02.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_02.atlas",
       "sourceSha256": "d2e148f52cba76b7de1f44a197eca9530ad1be7eb84a5dafdf43e6c44999f4c9",
       "asset": "ui_livepvp_slot_eff_02.atlas.txt",
       "dependencies": [
@@ -439,7 +439,7 @@
       "assetSha256": "d2e148f52cba76b7de1f44a197eca9530ad1be7eb84a5dafdf43e6c44999f4c9"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_02.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_02.scsp",
       "sourceSha256": "ff96deda7f105bcad04968918b64d22c0ebca0b05b82ca588c84501dcf7a1554",
       "asset": "ui_livepvp_slot_eff_02.spine.json",
       "dependencies": [
@@ -479,7 +479,7 @@
       }
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_02.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_02.sct",
       "sourceSha256": "247e536c71d3b88268c49cfa5a9e69449a43f155378a2b739417d183bc3fae8f",
       "asset": "ui_livepvp_slot_eff_02.png",
       "dependencies": [],
@@ -493,7 +493,7 @@
       "assetSha256": "989b8cb1ce541a322af271641a19c3283a0d1f030e5f6d2db7dea40561693124"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_03.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_03.atlas",
       "sourceSha256": "858d895d52a5f6ff715861b634d01267e2bc992c64654c4855fc1bbe7f10dc73",
       "asset": "ui_livepvp_slot_eff_03.atlas.txt",
       "dependencies": [
@@ -502,7 +502,7 @@
       "assetSha256": "858d895d52a5f6ff715861b634d01267e2bc992c64654c4855fc1bbe7f10dc73"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_03.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_03.scsp",
       "sourceSha256": "4eb48e0d4de3e83bf02327cb8a63878ca3407fe804b1d72d7ef7fea8855a3924",
       "asset": "ui_livepvp_slot_eff_03.spine.json",
       "dependencies": [
@@ -542,7 +542,7 @@
       }
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_03.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_03.sct",
       "sourceSha256": "a3349c8f216c1b9a2e9daba572bb8abdde49ef97c7635a168a0ce92e0eedbb0e",
       "asset": "ui_livepvp_slot_eff_03.png",
       "dependencies": [],
@@ -556,7 +556,7 @@
       "assetSha256": "c8226382589b6445dc3e7b638f441386ffaf97516b97c9cea8a4139040d25020"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_04.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_04.atlas",
       "sourceSha256": "cdf81202a2f37f1dad8ecd0137755962a2967d949e07fb07cbd0d6f22a8ce61a",
       "asset": "ui_livepvp_slot_eff_04.atlas.txt",
       "dependencies": [
@@ -565,7 +565,7 @@
       "assetSha256": "cdf81202a2f37f1dad8ecd0137755962a2967d949e07fb07cbd0d6f22a8ce61a"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_04.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_04.scsp",
       "sourceSha256": "1cedc634ea6d5ef994ddb4800b1df46800f41c107dd1155b38ad124930355c48",
       "asset": "ui_livepvp_slot_eff_04.spine.json",
       "dependencies": [
@@ -605,7 +605,7 @@
       }
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_04.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_04.sct",
       "sourceSha256": "e9d99052e765f465742464c7c92b14228de10e747a531a70679cd2fa11cbefa1",
       "asset": "ui_livepvp_slot_eff_04.png",
       "dependencies": [],
@@ -619,7 +619,7 @@
       "assetSha256": "401c7dabc13704e788418ab73a1a4de7f3e2ac3aad17b92001850b3abea42ff2"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_05.atlas",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_05.atlas",
       "sourceSha256": "f5038f7dbde1c5d885e82012783fa9e47e99837a9b5dbeddc6dcb1c653073d06",
       "asset": "ui_livepvp_slot_eff_05.atlas.txt",
       "dependencies": [
@@ -628,7 +628,7 @@
       "assetSha256": "f5038f7dbde1c5d885e82012783fa9e47e99837a9b5dbeddc6dcb1c653073d06"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_05.scsp",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_05.scsp",
       "sourceSha256": "c40399a348e7ff6e79c58306eade87885208d6479f11dad2833dbd1c17bc7807",
       "asset": "ui_livepvp_slot_eff_05.spine.json",
       "dependencies": [
@@ -668,7 +668,7 @@
       }
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_eff_05.sct",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_eff_05.sct",
       "sourceSha256": "57fbbdd529e57306f52539903c6a384aaf24796427ddcb6bea7d6b03836e1544",
       "asset": "ui_livepvp_slot_eff_05.png",
       "dependencies": [],
@@ -682,7 +682,7 @@
       "assetSha256": "ae8dc6ae28a1dcd5fa2ab94586645ffee03b60ab5efa312abd81589d92d513d2"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red1_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red1_pati1.particle",
       "sourceSha256": "0b3597a1beca0732f2c5505ebac84cd1c5f9a273cbf699b61f464fe7c2e45879",
       "asset": "Particles/ui_livepvp_slot_red1_pati1.particle.json",
       "dependencies": [
@@ -691,7 +691,7 @@
       "assetSha256": "8554b96bf392763bff1979509954c836a8f428036073041cd21f69eb434b0f17"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red1_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red1_set.cfx",
       "sourceSha256": "50c78518c54a489b4f3c72ea5c08fcb8a27dda2a9b733d47d01523a3f1e69884",
       "asset": "ui_livepvp_slot_red1_set.cfx.json",
       "dependencies": [
@@ -701,7 +701,7 @@
       "assetSha256": "49119b18da73116f28ecfde896893674471fe230d3f90d0c43840a3c696a2ad0"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red2_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red2_pati1.particle",
       "sourceSha256": "b699915f8c83bee8bdde624462c9971a3ac6aa46f4b73f8dceeb8a036e80c5dc",
       "asset": "Particles/ui_livepvp_slot_red2_pati1.particle.json",
       "dependencies": [
@@ -710,7 +710,7 @@
       "assetSha256": "443a883fc52c048e2642cef0f9aec60e8ccee5d7e4489c51a0f413328669eee7"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red2_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red2_set.cfx",
       "sourceSha256": "13abc78a67773e1979e6fef48b665a5fe447d203c615ea9d6d284c18a1da7b06",
       "asset": "ui_livepvp_slot_red2_set.cfx.json",
       "dependencies": [
@@ -720,7 +720,7 @@
       "assetSha256": "3ac77b184a5a6186f1035d2452c6330c8f59b51d4f58b67e3b09e3e706895055"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red3_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red3_pati1.particle",
       "sourceSha256": "0c2eee8c4262c1acb1e4e6b0a23e013191af8593e469b6f3854197a7de4eb4b6",
       "asset": "Particles/ui_livepvp_slot_red3_pati1.particle.json",
       "dependencies": [
@@ -729,7 +729,7 @@
       "assetSha256": "71788a7ffa90fa22551cd26678a76c527f7f389b8d0c5adeab11fb3dd22e3172"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red3_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red3_set.cfx",
       "sourceSha256": "984990ce22a3a40f75c8fc787e5c228a2fa1121bc042d9da9a58ad6a35858a7a",
       "asset": "ui_livepvp_slot_red3_set.cfx.json",
       "dependencies": [
@@ -739,7 +739,7 @@
       "assetSha256": "9d71e69283003ffc91a226ee985a945138abdb8d0fc9def3fe07948617a57f59"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red4_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red4_pati1.particle",
       "sourceSha256": "9079f89c1b67a6d56c4903f30f01b0a129375c8bb27bfb420cb1588f4ecdff1f",
       "asset": "Particles/ui_livepvp_slot_red4_pati1.particle.json",
       "dependencies": [
@@ -748,7 +748,7 @@
       "assetSha256": "5d99e38fdbb4c10f0eb850647837cf44e529ab15dd490734f09cedd7113abc3a"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red4_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red4_set.cfx",
       "sourceSha256": "f492538ca41172e0d6352518a129f12aaeec4d952a6aae84aa69bfb98b1eeafd",
       "asset": "ui_livepvp_slot_red4_set.cfx.json",
       "dependencies": [
@@ -758,7 +758,7 @@
       "assetSha256": "40a45a4664789cde2f7c3b51445d07868428ca32f697e6c3755b19203ebfa190"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red5_pati1.particle",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red5_pati1.particle",
       "sourceSha256": "a72a40ccc80da8b72de053a97864384e9d2d2044add18b847a79463573e24aaf",
       "asset": "Particles/ui_livepvp_slot_red5_pati1.particle.json",
       "dependencies": [
@@ -767,7 +767,7 @@
       "assetSha256": "e2b9faf50008ca508b601ad5f7de216b788035375610886fdc654e3aafd38404"
     },
     {
-      "source": "原始资源/effect/ui_livepvp_slot_red5_set.cfx",
+      "source": "SevenEpicRaw/effect/ui_livepvp_slot_red5_set.cfx",
       "sourceSha256": "9fab512881a093a71458c9b9c303cb7111b6680b4acd08909424d66eee34f96e",
       "asset": "ui_livepvp_slot_red5_set.cfx.json",
       "dependencies": [
@@ -777,7 +777,7 @@
       "assetSha256": "4b0190e3a56ca55141383f5f59e084f3426c14cf4ee7eeae5ac0504c92dfa4f7"
     },
     {
-      "source": "原始资源/effect/ui_pre_banned.cfx",
+      "source": "SevenEpicRaw/effect/ui_pre_banned.cfx",
       "sourceSha256": "a735dc79678208a2e0cd78a20e2f67db0de4cebc6966f87a265269ceab2c7229",
       "asset": "ui_pre_banned.cfx.json",
       "dependencies": [
@@ -788,7 +788,7 @@
       "assetSha256": "ccda5a350aa59b77423c8e1f97de236e884ce9dbbf23fc2324dafd0e30a494cf"
     },
     {
-      "source": "原始资源/particle/pati_01.sct",
+      "source": "SevenEpicRaw/particle/pati_01.sct",
       "sourceSha256": "c54340504fd79d0844917fd4e69d46ba4261e31061c3f1edfaf005263410db59",
       "asset": "Particles/pati_01.png",
       "dependencies": [],
@@ -802,7 +802,7 @@
       "assetSha256": "b781ef81c5198b0e2f2124edba9756e7de944947f1edc54eba66672bf2251fd5"
     },
     {
-      "source": "原始资源/particle/pati_03.sct",
+      "source": "SevenEpicRaw/particle/pati_03.sct",
       "sourceSha256": "5b0dea52e1fb929af01a0ed52cfd671d8632532336e98cfec7948b66b42d74b0",
       "asset": "Particles/pati_03.png",
       "dependencies": [],
@@ -816,7 +816,7 @@
       "assetSha256": "2f9a947909dd408411a6e000e19b7e24d62f7e03e173423cad10aebdcc8ba692"
     },
     {
-      "source": "原始资源/particle/ticle_02.sct",
+      "source": "SevenEpicRaw/particle/ticle_02.sct",
       "sourceSha256": "8f536d32d8984e0370e17ab9f1291be45b3908afce37ea8cb057ae1df4d2b9d2",
       "asset": "Particles/ticle_02.png",
       "dependencies": [],

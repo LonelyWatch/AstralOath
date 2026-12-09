@@ -21,6 +21,10 @@ from PIL import Image
 
 from ImportArenaArt import REPO, metadata, texture_importer, write
 
+import sys
+sys.path.insert(0, str(REPO / 'Tools'))
+from SourceOrigins import SourceOrigins
+
 
 CATALOGUE = REPO / "Server/Host/Arena/arena-chat-stickers.txt"
 DESTINATION = REPO / "Assets/Game/Modules/Arena/Res/Textures/ChatStickers"
@@ -28,10 +32,10 @@ DESTINATION = REPO / "Assets/Game/Modules/Arena/Res/Textures/ChatStickers"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / "原始资源/emoticon_chat").resolve(strict=True)
+    source = SourceOrigins(project=REPO).resolve('SevenEpicRaw/emoticon_chat', args.source.absolute() if args.source is not None else None).resolve(strict=True)
     files = {item.stem: item for item in __name_paths.logical_glob(source, "*.png", False) if __name_paths.read_path(item).is_file()}
     ids = __name_paths.read_path(CATALOGUE).read_text(encoding="utf-8").split()
     if sorted(files) != sorted(ids) or len(set(ids)) != len(ids):

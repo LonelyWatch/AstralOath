@@ -6,6 +6,9 @@ from pathlib import Path
 import sys
 import unittest
 ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 sys.path.insert(0, str(ROOT / "Tools/BattleScene"))
 sys.path.insert(0, str(ROOT / "Tools/CharacterAssets"))
 import NamePaths as name_paths
@@ -34,9 +37,9 @@ class ActionFeedbackImportTests(unittest.TestCase):
         from PIL import Image
         module = self.importer()
         manifest = json.loads(name_paths.read_path(module.OUTPUT / "source.json").read_text(encoding="utf-8"))
-        textures = [row for row in manifest["files"] if row["source"].startswith("原始资源/particle/")]
+        textures = [row for row in manifest["files"] if row["source"].startswith("SevenEpicRaw/particle/")]
         names = ("aura_02", "aura_03", "aura_04", "cross_02", "flash", "heal_cross_01", "pati_01", "ticle_02")
-        self.assertCountEqual([row["source"] for row in textures], [f"原始资源/particle/{name}.sct" for name in names])
+        self.assertCountEqual([row["source"] for row in textures], [f"SevenEpicRaw/particle/{name}.sct" for name in names])
         for row in textures:
             with self.subTest(source=row["source"]), Image.open(name_paths.read_path(module.OUTPUT / row["asset"])) as image:
                 rgba = image.convert("RGBA")
@@ -52,7 +55,7 @@ class ActionFeedbackImportTests(unittest.TestCase):
 
     def test_generated_payload_keeps_source_bytes_and_complete_dependencies(self):
         module = self.importer()
-        source = Path("D:/sevenepic/原始资源")
+        source = SourceOrigins(ROOT).resolve("SevenEpicRaw")
         self.assertTrue(source.is_dir(), "Read-only original resource evidence is required")
         payloads = {name_paths.logical_asset_path(module.OUTPUT, path): data
                     for path, data in module.collect(source, roots=module.ROOTS).items()}

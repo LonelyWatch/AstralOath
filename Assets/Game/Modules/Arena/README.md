@@ -309,3 +309,8 @@ BP资源扩为110人，本批只追加十个英雄资源块和十张原生_l卡�
 ## 图集目录归属
 
 `Res/Atlas` 的 V2 图集按独占目录收集；Draft 的通用小图在 `Textures/Draft/General`，头像在 `Draft/Heroes`，原完整 Fu 插图在 `Draft/Full` 独立取样。新增头像放入对应头像目录即可进入原图集，不把整图或字体输入页放进图标目录。旗帜图标 TokenPvpkey 由 Common ItemIcon 持有，原 GUID 与稳定地址通过 NameMap 保留。目录调整后由协调者执行 `CommonAtlases.SynchronizeFolders`，构建时 `UiAtlasPackRule` 展开目录内精灵依赖。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

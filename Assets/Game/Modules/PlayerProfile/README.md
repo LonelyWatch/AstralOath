@@ -77,3 +77,8 @@ R52 的 final-edit.xml 中两条大于 Int32 上限的经验反序列化用例�
 玩家自己的昵称与签名编辑弹层通过 `UIPanelBase.Panels.OpenScoped` 显示。取消编辑先取消校验请求，视觉退出复用页面公用淡出。
 
 2026-12-03：ProfileRectAuthor将16个实测固定父内件中心化，原1470设计层、原生AspectRatioFitter和AuthoredHeightLayout保持。资料/昵称/留言三个层状态四比例192条、624四边形最大位置差0.000030；Edit2/2及raw16四vector/meta校验通过。builder同步，不新增运行时组件；没有将节点验证声称为账号接口或音画验收。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

@@ -16,6 +16,10 @@ import json
 import re
 import sys
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/Arena"))))
@@ -34,9 +38,10 @@ SHARED = {"_grow": "Grow.png", "cm_ping_bg": "CmPingBg.png",
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.source is None: args.source = SOURCE_ORIGINS.resolve("SevenEpicRaw")
     source = args.source.resolve(strict=True)
     rows = []
     descriptor = read_source(source, "font/score.fnt")
@@ -76,7 +81,7 @@ def main():
                 raise ValueError(f"Online HUD import override missing: {target.name}")
         rows.append({"source": relative, "asset": __name_paths.read_path(target).relative_to(ROOT).as_posix(), "sha256": digest(data)})
     layout = "wnd/pvplive_global_hp.csb"
-    report = {"sourceRoot": str(source), "assets": rows, "scoreGlyphs": score_glyphs,
+    report = {"sourceRoot": "SevenEpicRaw", "assets": rows, "scoreGlyphs": score_glyphs,
               "scoreSource": {"page": "font/score_0.png", "pageSha256": digest(page),
                               "descriptor": "font/score.fnt", "descriptorSha256": digest(descriptor)},
               "layout": {"source": layout, "sha256": digest(read_source(source, layout))},

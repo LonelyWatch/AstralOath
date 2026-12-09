@@ -15,6 +15,10 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 
 REPO = Path(__file__).resolve().parents[2]
 HUD = REPO / 'Assets/Game/Modules/BattleScene/Res/Textures/Hud'
@@ -31,11 +35,12 @@ SOURCES.update({
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=Path('D:/sevenepic/原始资源'))
+    parser.add_argument('--source', type=Path, default=None)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    if args.source is None: args.source = SOURCE_ORIGINS.resolve("SevenEpicRaw")
     manifest = {
-        'sourceRoot': 'D:/sevenepic',
+        'sourceRoot': 'SevenEpic',
         'transfer': 'Byte-identical decoration and damage BMFont inputs. Original combo numerals are packed into BattleComboDigits.asset.',
         'comboLayout': {
             'layerSize': [320, 100],
@@ -50,7 +55,7 @@ def main():
     }
     for name, target in SOURCES.items():
         data = (__name_paths.read_path(args.source / name)).read_bytes()
-        row = {'source': f'原始资源/{name}', 'sha256': hashlib.sha256(data).hexdigest()}
+        row = {'source': f'SevenEpicRaw/{name}', 'sha256': hashlib.sha256(data).hexdigest()}
         if name in DIGITS:
             row['font'] = 'BattleComboDigits.asset'
         if target is not None:

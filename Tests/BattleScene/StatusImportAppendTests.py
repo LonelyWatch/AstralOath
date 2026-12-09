@@ -2,7 +2,8 @@
 from pathlib import Path
 import hashlib,importlib.util,json,os,sys,tempfile,unittest
 P=Path(os.environ.get('ASTRAL_HERO_IMPORT_PROJECT',Path(__file__).resolve().parents[2]))
-O=Path(tempfile.gettempdir())
+O=P/'.artifacts/PathReview/AppendFixture'
+sys.dont_write_bytecode=True
 sys.path[:0]=[str(P/'Tools/BattleScene'),str(P/'Tools/CharacterAssets')]
 def load(name,rel):
  p=P/rel;sp=importlib.util.spec_from_file_location(name,p);m=importlib.util.module_from_spec(sp);sys.modules[name]=m;sp.loader.exec_module(m)
@@ -25,11 +26,11 @@ class AppendOnlyGeneratorTests(unittest.TestCase):
   for new in [{'schemaVersion':2,'fixed':'keep','statuses':[],'files':[{'source':'old','hash':'changed'}]},{'schemaVersion':2,'fixed':'changed','statuses':[],'files':[{'source':'old','hash':'a'}]}]:
    with self.assertRaises(ValueError):status.append_manifest(old,new)
  def fixture(self):
-  tmp=Path(tempfile.gettempdir());tmp.mkdir(parents=True,exist_ok=True);ctx=tempfile.TemporaryDirectory(prefix='append-only-',dir=tmp);root=Path(ctx.name);self.assertTrue(root.resolve().is_relative_to(tmp.resolve()))
+  tmp=O;tmp.mkdir(parents=True,exist_ok=True);ctx=tempfile.TemporaryDirectory(prefix='Append',dir=tmp);root=Path(ctx.name);self.assertTrue(root.resolve().is_relative_to(tmp.resolve()))
   source=root/'source';output=root/'output';(source/'effect').mkdir(parents=True);output.mkdir()
   for name in ['old','new']:(source/f'effect/{name}.cfx').write_bytes(b'{}')
   oldpayload=b'{"converted":"historical-decoder"}';(output/'old.cfx.json').write_bytes(oldpayload)
-  old={'schemaVersion':1,'converterSha256':'historical-converter-kept','roots':['effect/old.cfx'],'files':[{'source':'原始资源/effect/old.cfx','sourceSha256':sha(b'{}'),'asset':'old.cfx.json','dependencies':[],'assetSha256':sha(oldpayload)}]}
+  old={'schemaVersion':1,'converterSha256':'historical-converter-kept','roots':['effect/old.cfx'],'files':[{'source':'SevenEpicRaw/effect/old.cfx','sourceSha256':sha(b'{}'),'asset':'old.cfx.json','dependencies':[],'assetSha256':sha(oldpayload)}]}
   (output/'source.json').write_text(json.dumps(old),encoding='utf-8')
   return ctx,source,output,old,oldpayload
  def test_feedback_only_converts_new_root_and_keeps_old_decoder_bytes_and_metadata(self):
@@ -39,7 +40,7 @@ class AppendOnlyGeneratorTests(unittest.TestCase):
    payloads=feedback.collect_incremental(source,roots=('effect/old.cfx','effect/new.cfx'),output=output)
    doc=json.loads(payloads['source.json']);self.assertEqual(doc['files'][:1],old['files']);self.assertEqual(doc['converterSha256'],old['converterSha256'])
    self.assertNotIn('old.cfx.json',payloads);self.assertEqual((output/'old.cfx.json').read_bytes(),oldpayload)
-   self.assertEqual(doc['files'][-1]['source'],'原始资源/effect/new.cfx');self.assertIn('converterSha256',doc['files'][-1])
+   self.assertEqual(doc['files'][-1]['source'],'SevenEpicRaw/effect/new.cfx');self.assertIn('converterSha256',doc['files'][-1])
    for rel,data in payloads.items():(output/rel).write_bytes(data)
    self.assertEqual(feedback.collect_incremental(source,roots=('effect/old.cfx','effect/new.cfx'),output=output),{})
   finally:ctx.cleanup()

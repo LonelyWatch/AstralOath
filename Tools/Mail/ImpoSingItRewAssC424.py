@@ -14,7 +14,8 @@ __name_paths.install_modules()
 from pathlib import Path
 import hashlib,json,plistlib,re,sys,uuid
 ROOT=Path(__file__).resolve().parents[2]
-RAW=Path('D:/sevenepic/原始资源')
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 MAIL=ROOT/'Assets/Game/Modules/Mail'
 COMMON=ROOT/'Assets/Game/Common/Res'
 OUT=COMMON/'SingleItemReward'
@@ -50,6 +51,7 @@ def migrate_legacy_assets():
  for name in ['SourceAdditive.shader','SourceAdditive.mat']:
   move_with_guid(MAIL/'Res/Materials'/name,COMMON/'Materials'/name)
 def main():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  migrate_legacy_assets()
  frames=OUT/'SingleRewardFrames.png'
  if not __name_paths.read_path(frames).exists():raise FileNotFoundError('Bake the original64 frame atlas with ImportMailAssets.py first.')

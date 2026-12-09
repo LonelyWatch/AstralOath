@@ -71,7 +71,19 @@ namespace AstralOath.Client.BattleScene.Editor
             JObject.Parse(read(Feedback + "Source.json"))["files"].Where(row => !((string)row["source"]).EndsWith(".atlas", StringComparison.Ordinal))
                 .Select(item =>
                 {
-                    string source = ((string)item["source"]).Substring("原始资源/".Length), suffix = Path.GetExtension(source);
+                    const string prefix = "SevenEpicRaw/";
+                    string identity = (string)item["source"];
+                    if (identity == null || !identity.StartsWith(prefix, StringComparison.Ordinal))
+                        throw new InvalidDataException("Feedback source must belong to SevenEpicRaw.");
+                    string source = string.Join("/", identity.Substring(prefix.Length).Split('/').Select(part =>
+                    {
+                        string decoded = Uri.UnescapeDataString(part);
+                        if (decoded.Length == 0 || decoded is "." or ".." ||
+                            decoded.Any(value => value < 32 || "/\\:".IndexOf(value) >= 0) || Uri.EscapeDataString(decoded) != part)
+                            throw new InvalidDataException("Feedback source has an unsafe source segment.");
+                        return decoded;
+                    }));
+                    string suffix = Path.GetExtension(source);
                     string path = Feedback + (string)item["asset"];
                     // Explicit original BattleActionFeedbackAssets.Load/AppendTo policy.
                     var row = new Row { Source = source, Pma = true, Scale = .01f };

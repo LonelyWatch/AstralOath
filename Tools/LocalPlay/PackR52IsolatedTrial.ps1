@@ -32,11 +32,13 @@ $client = Join-Path $trial 'client'
 $backend = Join-Path $trial 'backend'
 $release = Join-Path $trial 'release'
 $identity = Join-Path $local 'trial-identity.json'
-$cmd = Join-Path $trial '独立试玩.cmd'
+$cmd = Join-Path $trial 'StartTrial.cmd'
 [IO.Directory]::CreateDirectory((Resolve-NamePath -Path $local -Write)) | Out-Null
 Copy-Item -LiteralPath (Resolve-NamePath -Path (Join-Path $repo 'Tools/LocalPlay/R52-IsolatedTrial.cmd')) -Destination (Resolve-NamePath -Path $cmd -Write) -Force
 Copy-Item -LiteralPath (Resolve-NamePath -Path (Join-Path $repo 'Tools/LocalPlay/Start-R52IsolatedTrial.ps1')) -Destination (Resolve-NamePath -Path $local -Write) -Force
-Copy-Item -LiteralPath (Resolve-NamePath -Path (Join-Path $repo 'Tools/LocalPlay/R52-IsolatedTrial.md')) -Destination (Resolve-NamePath -Path (Join-Path $local '试玩说明.md') -Write) -Force
+$guide = [IO.File]::ReadAllText((Resolve-NamePath -Path (Join-Path $repo 'Tools/LocalPlay/R52-IsolatedTrial.md')))
+[IO.File]::WriteAllText((Resolve-NamePath -Path (Join-Path $local 'TrialGuide.md') -Write),
+    $guide.Replace('独立试玩.cmd', 'StartTrial.cmd'), [Text.UTF8Encoding]::new($false))
 if ($Action -eq 'Launcher') { return }
 
 $candidates = @(Get-NameChildItem -LiteralPath (Resolve-NamePath -Path (Join-Path $BuildRoot 'Win64')) -Directory -Filter 'player-v52-*' | Where-Object {
@@ -105,7 +107,7 @@ if ($Action -eq 'Prepare') { Write-Output "R52 已准备：$cmd"; return }
 $zip = Join-Path $trial 'AstralOath-R52-Windows.zip'
 if (Test-Path -LiteralPath (Resolve-NamePath -Path $zip)) { throw '已有归档，拒绝覆盖。' }
 $files = [Collections.Generic.List[IO.FileInfo]]::new()
-foreach ($name in @('独立试玩.cmd','local/Start-R52IsolatedTrial.ps1','local/试玩说明.md','local/trial-identity.json','release/manifest.json','release/manifest.sig')) {
+foreach ($name in @('StartTrial.cmd','local/Start-R52IsolatedTrial.ps1','local/TrialGuide.md','local/trial-identity.json','release/manifest.json','release/manifest.sig')) {
     $files.Add((Get-Item -LiteralPath (Resolve-NamePath -Path (Join-Path $trial $name))))
 }
 foreach ($entry in $manifest.files) {

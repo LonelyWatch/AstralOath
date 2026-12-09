@@ -117,3 +117,8 @@ R52 修订对照原片 10.0 秒的频道记录。裁去录像左侧 144 像素�
 
 
 2026-12-04 `ChatEntry` 独立源根改用中心锚点，保留原 88.5 × 99 设计尺寸、GUID、meta 及嵌套入口的明确拉伸/定位；默认根联合 EditMode 2/2、全部 70 个保存根/260 个入口/36 个横卡克隆比较通过，最大角点差 0.000244 px（阈值 0.003 px）。未改聊天业务、文案或音效，证据见 `.artifacts/control-root-anchor/FinalDependency/ActualAuditCurrent.json`。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

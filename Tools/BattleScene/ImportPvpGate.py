@@ -15,6 +15,10 @@ __name_paths.install_modules()
 import argparse
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import sys
 
 from ImportHudEffects import MODULE, RAW_DIRECTORY, TOOLS, collect, json_bytes
@@ -67,10 +71,10 @@ def import_gate(source, check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true", help="Verify generated assets without changing them.")
     args = parser.parse_args()
-    source = (args.source / RAW_DIRECTORY).resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("Gate assets must stay outside the read-only source directory.")
     import_gate(source, args.check)

@@ -83,7 +83,8 @@ namespace AstralOath.Client.Tests
                 "Assets/Game/Tests/PlayMode/FrenzyCapture.cs" })
                 files.Add(Pin(path));
             var art = JObject.Parse(File.ReadAllText(Path.Combine(sourceRoot, "Config/BattleFrenzy/Art.json")));
-            string originals = Environment.GetEnvironmentVariable("ASTRAL_FRENZY_ART_SOURCE") ?? (string)art["sourceDirectory"];
+            string originals = Environment.GetEnvironmentVariable("ASTRAL_FRENZY_ART_SOURCE");
+            if (string.IsNullOrWhiteSpace(originals)) originals = global::AstralOath.Editor.SourceOrigins.Resolve((string)art["sourceDirectory"]);
             var sprites = new JArray();
             foreach (JObject row in art["rows"])
             {

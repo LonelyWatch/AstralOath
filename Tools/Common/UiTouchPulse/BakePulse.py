@@ -28,6 +28,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/CharacterAssets"))))
 from Convert import decode_scsp, decode_sct
 
@@ -184,9 +186,11 @@ def bake(scratch, source):
 
 def main():
     argument = argparse.ArgumentParser()
-    argument.add_argument("--source", type=Path, default=Path("D:/sevenepic/原始资源"))
+    argument.add_argument("--source", type=Path, default=None)
     argument.add_argument("--check", action="store_true")
     args = argument.parse_args()
+    if args.source is None:
+        args.source = SourceOrigins(project=ROOT).resolve("SevenEpicRaw")
     scratch = ROOT / ".artifacts/ui-feedback"
     __name_paths.write_path(scratch).mkdir(parents=True, exist_ok=True)
     result = bake(scratch, args.source)

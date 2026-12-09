@@ -15,7 +15,7 @@
   ],
   "files": [
     {
-      "source": "原始资源/effect/hud_icon_burneff.atlas",
+      "source": "SevenEpicRaw/effect/hud_icon_burneff.atlas",
       "sourceSha256": "bf132ba6d7c0319b1275456d35617982fb82ffb440ab0bc006c115348f2efe4e",
       "asset": "hud_icon_burneff.atlas.txt",
       "dependencies": [
@@ -24,7 +24,7 @@
       "assetSha256": "bf132ba6d7c0319b1275456d35617982fb82ffb440ab0bc006c115348f2efe4e"
     },
     {
-      "source": "原始资源/effect/hud_icon_burneff.scsp",
+      "source": "SevenEpicRaw/effect/hud_icon_burneff.scsp",
       "sourceSha256": "4ceb8fedf01abb56debac20831dde55acaba12ce20a7f484c9af1abb03469687",
       "asset": "hud_icon_burneff.spine.json",
       "dependencies": [
@@ -46,7 +46,7 @@
       "assetSha256": "b8912376b359aff58174476bb2ca7bb5a54be05d3b89a9d5490f7314af421e42"
     },
     {
-      "source": "原始资源/effect/hud_icon_burneff.sct",
+      "source": "SevenEpicRaw/effect/hud_icon_burneff.sct",
       "sourceSha256": "857a849f4cb8470e54b3a3322af7e7d732040a9dfce506ab6de09fa1c9e4dbf1",
       "asset": "hud_icon_burneff.png",
       "dependencies": [],
@@ -59,7 +59,7 @@
       "assetSha256": "5e66ec53c306db243477ebf81e361349ed50db2fda175c713d77f78a17771c36"
     },
     {
-      "source": "原始资源/effect/hud_icon_select.atlas",
+      "source": "SevenEpicRaw/effect/hud_icon_select.atlas",
       "sourceSha256": "8bdab738bedbabd2bf897d8d9614b2e4e9c29bd1c9ae2bda71d42c410e9ea493",
       "asset": "hud_icon_select.atlas.txt",
       "dependencies": [
@@ -68,7 +68,7 @@
       "assetSha256": "8bdab738bedbabd2bf897d8d9614b2e4e9c29bd1c9ae2bda71d42c410e9ea493"
     },
     {
-      "source": "原始资源/effect/hud_icon_select.scsp",
+      "source": "SevenEpicRaw/effect/hud_icon_select.scsp",
       "sourceSha256": "b139179830b6c5da192dccaf24a88967321f316a92a445d44f1444868546c3da",
       "asset": "hud_icon_select.spine.json",
       "dependencies": [
@@ -94,7 +94,7 @@
       "assetSha256": "44cc61c37c3e1adb2bd0594ee77beb6d045d3a99403ac91416ab4d610a7ee11f"
     },
     {
-      "source": "原始资源/effect/hud_icon_select.sct",
+      "source": "SevenEpicRaw/effect/hud_icon_select.sct",
       "sourceSha256": "e2887cf91da3fcbc66616957cdaa7f14e3af48c11ac3d1a6df3061e35c61b6c1",
       "asset": "hud_icon_select.png",
       "dependencies": [],
@@ -107,7 +107,7 @@
       "assetSha256": "ab9be25a210c9faab5b1a577eb82a0bd8740316e5924d1a3be1da388b801c425"
     },
     {
-      "source": "原始资源/effect/hud_icon_select_pati1.particle",
+      "source": "SevenEpicRaw/effect/hud_icon_select_pati1.particle",
       "sourceSha256": "b47d9eee34c166982d42eac6fa2e4ef87fbd03838377f614ad852d802548a198",
       "asset": "Particles/hud_icon_select_pati1.particle.json",
       "dependencies": [
@@ -116,7 +116,7 @@
       "assetSha256": "ec557c7d467717bcc3f06551ee90f949a17b617e69798f3f902bd4e2529b96eb"
     },
     {
-      "source": "原始资源/effect/hud_icon_select_pati2.particle",
+      "source": "SevenEpicRaw/effect/hud_icon_select_pati2.particle",
       "sourceSha256": "25b5684bd90adae00aec78c3a823a625a51e66f5a658d479c9712131ad173ffa",
       "asset": "Particles/hud_icon_select_pati2.particle.json",
       "dependencies": [
@@ -125,7 +125,7 @@
       "assetSha256": "8c5dde0b1a9c499b4fc2979ad4cdb2862eb6fe657e1bb0353805a86504693484"
     },
     {
-      "source": "原始资源/effect/hud_icon_select_pati3.particle",
+      "source": "SevenEpicRaw/effect/hud_icon_select_pati3.particle",
       "sourceSha256": "b3934aec87f807f345edf238388301f125b29e04b1bc5cc6e696cb9f1b059a11",
       "asset": "Particles/hud_icon_select_pati3.particle.json",
       "dependencies": [
@@ -134,7 +134,7 @@
       "assetSha256": "346a77fcff7def65381a2986075c2f60af4fc3b037cd7b7c2d39a3c45748e6c5"
     },
     {
-      "source": "原始资源/effect/hud_icon_select_pati4.particle",
+      "source": "SevenEpicRaw/effect/hud_icon_select_pati4.particle",
       "sourceSha256": "1500b86facb37a3e76f234dcbcc8837dd12d0a12312c8b7150f761ad78eb2768",
       "asset": "Particles/hud_icon_select_pati4.particle.json",
       "dependencies": [
@@ -143,7 +143,7 @@
       "assetSha256": "cb7a1610a55d6a799c3ba540d8fe6477fdf6918620902d66c7fcc0a7c566e952"
     },
     {
-      "source": "原始资源/effect/hud_skill_select_burn.cfx",
+      "source": "SevenEpicRaw/effect/hud_skill_select_burn.cfx",
       "sourceSha256": "17e88d00dc13e8bf3ec08ce054195ce15bbaf46da62707d8f34ad4c205d802e0",
       "asset": "hud_skill_select_burn.cfx.json",
       "dependencies": [
@@ -157,7 +157,7 @@
       "assetSha256": "05cd362e54e5037d741544f2b3cc597d1c0d4243fc723d1fdb0e5f9ab385edaf"
     },
     {
-      "source": "原始资源/effect/hud_skill_select_nomal.cfx",
+      "source": "SevenEpicRaw/effect/hud_skill_select_nomal.cfx",
       "sourceSha256": "be44500f8ae0281f16c6757fabf319818448e2339938076b98ea4ccf563fe540",
       "asset": "hud_skill_select_nomal.cfx.json",
       "dependencies": [
@@ -168,7 +168,7 @@
       "assetSha256": "109e53e9e7e1c7568352f9191a27a54ddac65f03787306788b8ee1fea81e9f9d"
     },
     {
-      "source": "原始资源/effect/hud_soul_consume.cfx",
+      "source": "SevenEpicRaw/effect/hud_soul_consume.cfx",
       "sourceSha256": "3a4dce6672252da3d9e503caeb25547b320d86a0ab948fa09d4bcda4158e65bb",
       "asset": "hud_soul_consume.cfx.json",
       "dependencies": [
@@ -178,7 +178,7 @@
       "assetSha256": "df707fd8381a75f1c0b03d3e02a6b86dc531c8c5eaacdcc7e7de197e9c2be4ef"
     },
     {
-      "source": "原始资源/effect/soul_01.atlas",
+      "source": "SevenEpicRaw/effect/soul_01.atlas",
       "sourceSha256": "39c26a48ee57c1efe562afd11086ba2a1ec8f77ce7ee6c01ea267918aff4cffa",
       "asset": "soul_01.atlas.txt",
       "dependencies": [
@@ -187,7 +187,7 @@
       "assetSha256": "39c26a48ee57c1efe562afd11086ba2a1ec8f77ce7ee6c01ea267918aff4cffa"
     },
     {
-      "source": "原始资源/effect/soul_01.cfx",
+      "source": "SevenEpicRaw/effect/soul_01.cfx",
       "sourceSha256": "1aa6b760ec0885646913b67e37b1715dc10c3bc0b43400887b1bdc32f0187525",
       "asset": "soul_01.cfx.json",
       "dependencies": [
@@ -197,7 +197,7 @@
       "assetSha256": "c0815cb1feb7ef7a8e035bb6305b5b972397ffcfc9797257980d788ac6deecc8"
     },
     {
-      "source": "原始资源/effect/soul_01.scsp",
+      "source": "SevenEpicRaw/effect/soul_01.scsp",
       "sourceSha256": "7639cab2fdea17e51e0f5368f94d2d01540dd3fc8b14084d1b54258ba970bdcc",
       "asset": "soul_01.spine.json",
       "dependencies": [
@@ -223,7 +223,7 @@
       "assetSha256": "5de2c7b7b9427fe3d25646099747f8ef554444b491331414d426c7e112db967a"
     },
     {
-      "source": "原始资源/effect/soul_01.sct",
+      "source": "SevenEpicRaw/effect/soul_01.sct",
       "sourceSha256": "5dfb53a51bac438bfcdbc60e6bebcdd4ba124e963f2ee0cd8970a5b9603fa8a9",
       "asset": "soul_01.png",
       "dependencies": [],
@@ -236,7 +236,7 @@
       "assetSha256": "cf7c80478d3bed4d60e71b5138280f4b6a0a7c462ea3b6ad7973c7e27ac41eb4"
     },
     {
-      "source": "原始资源/effect/soul_burn_bt.atlas",
+      "source": "SevenEpicRaw/effect/soul_burn_bt.atlas",
       "sourceSha256": "c0ea9773a506f25bec6906b859b6dc4f68b60fe9a7d8da31818e833c033de7ed",
       "asset": "soul_burn_bt.atlas.txt",
       "dependencies": [
@@ -245,7 +245,7 @@
       "assetSha256": "c0ea9773a506f25bec6906b859b6dc4f68b60fe9a7d8da31818e833c033de7ed"
     },
     {
-      "source": "原始资源/effect/soul_burn_bt.scsp",
+      "source": "SevenEpicRaw/effect/soul_burn_bt.scsp",
       "sourceSha256": "51f3a053e6697ac9c069aa20b42d19749726ba7bdf71520342770a4d8f245dac",
       "asset": "soul_burn_bt.spine.json",
       "dependencies": [
@@ -275,7 +275,7 @@
       "assetSha256": "574169fe932bd855d31fbb30ee5b277d5eaa00cdfefcabf197556869a214616c"
     },
     {
-      "source": "原始资源/effect/soul_burn_bt.sct",
+      "source": "SevenEpicRaw/effect/soul_burn_bt.sct",
       "sourceSha256": "cd1a582e107f9fe3c703cb2d80728db10035585f4c3bacb5c3e354cdf08e03a6",
       "asset": "soul_burn_bt.png",
       "dependencies": [],
@@ -288,7 +288,7 @@
       "assetSha256": "5e6b8211f9b98273af7691a1c1d89c58fb804a844f9954e025917b77a80b5187"
     },
     {
-      "source": "原始资源/effect/soul_burn_loop_pati.particle",
+      "source": "SevenEpicRaw/effect/soul_burn_loop_pati.particle",
       "sourceSha256": "279c5eecccd6322b9210839f01adf59423c7dc902cf1d8a33c28a25e61a4cb67",
       "asset": "Particles/soul_burn_loop_pati.particle.json",
       "dependencies": [
@@ -298,7 +298,7 @@
       "assetSha256": "a67d4995e39b2b9a4bc123640cb438241f7c8976aaa52104fd56c86bbee7cf8e"
     },
     {
-      "source": "原始资源/effect/soul_burn_pati_01.particle",
+      "source": "SevenEpicRaw/effect/soul_burn_pati_01.particle",
       "sourceSha256": "b9024b12c6d3d6ddbcbca51fd0bc42eb26419f56352a5ed1d9ca834dbe8e83d6",
       "asset": "Particles/soul_burn_pati_01.particle.json",
       "dependencies": [
@@ -309,7 +309,7 @@
       "assetSha256": "85535c25a10f24a0e4f73463b7f3c059b34469086e45ec5059c093ef308f2bfd"
     },
     {
-      "source": "原始资源/effect/soul_consume_pati.particle",
+      "source": "SevenEpicRaw/effect/soul_consume_pati.particle",
       "sourceSha256": "dea96cfbfa18a14fb1df14ee2609bc2bf5012e081b21cf4a38c2c1126e5b47fc",
       "asset": "Particles/soul_consume_pati.particle.json",
       "dependencies": [
@@ -319,7 +319,7 @@
       "assetSha256": "e18e1c9b2785f5a21cb357771a992140067b4efbdb7f38d419070e192971ec5c"
     },
     {
-      "source": "原始资源/effect/soul_dorp_pati.particle",
+      "source": "SevenEpicRaw/effect/soul_dorp_pati.particle",
       "sourceSha256": "11fd5ee02a4afc8374193155ebc44fee116889360b7000f9cf70e22068b572a5",
       "asset": "Particles/soul_dorp_pati.particle.json",
       "dependencies": [
@@ -328,7 +328,7 @@
       "assetSha256": "3725bbefa42b78c0de8ff9c742cc4976df8b3a69b15ac57ab7260547ab0334ef"
     },
     {
-      "source": "原始资源/effect/soul_drop.atlas",
+      "source": "SevenEpicRaw/effect/soul_drop.atlas",
       "sourceSha256": "4b9c9d5d3a114c8c1fec5bd41ae950d1db03f119992e19521fc1a42fa5a98751",
       "asset": "soul_drop.atlas.txt",
       "dependencies": [
@@ -337,7 +337,7 @@
       "assetSha256": "4b9c9d5d3a114c8c1fec5bd41ae950d1db03f119992e19521fc1a42fa5a98751"
     },
     {
-      "source": "原始资源/effect/soul_drop.cfx",
+      "source": "SevenEpicRaw/effect/soul_drop.cfx",
       "sourceSha256": "effd4b45ec1ccf505d4689a7f305f09e067228959fd0c870d8c7c002b8e5fc7a",
       "asset": "soul_drop.cfx.json",
       "dependencies": [
@@ -347,7 +347,7 @@
       "assetSha256": "afb726b7799b0a2d8d12623b6960bb8921625deb80d37ea1c74c6cb1677c7a77"
     },
     {
-      "source": "原始资源/effect/soul_drop.scsp",
+      "source": "SevenEpicRaw/effect/soul_drop.scsp",
       "sourceSha256": "a861af7fc0c614eaba7590f5ab14f8d92d5c2bf0247774b28d8086f1a4be7928",
       "asset": "soul_drop.spine.json",
       "dependencies": [
@@ -373,7 +373,7 @@
       "assetSha256": "af8e8c53a206901ef9ce3cb71e66b3a97ebdd875efa33edc1afa505717bbd912"
     },
     {
-      "source": "原始资源/effect/soul_drop.sct",
+      "source": "SevenEpicRaw/effect/soul_drop.sct",
       "sourceSha256": "0121700dc17a559e4850f24d2d24d14047f4fe3eead047c7437a48400859293f",
       "asset": "soul_drop.png",
       "dependencies": [],
@@ -386,7 +386,7 @@
       "assetSha256": "5bd76baa89e9d908e30deafab4b18caaf78ea91534a5714bf02545f7bd1eaefb"
     },
     {
-      "source": "原始资源/effect/soul_gain.cfx",
+      "source": "SevenEpicRaw/effect/soul_gain.cfx",
       "sourceSha256": "222be0ca71aabb4d61b28342f6796ea43836831849e3a4816abdd83633968d95",
       "asset": "soul_gain.cfx.json",
       "dependencies": [
@@ -396,7 +396,7 @@
       "assetSha256": "c098ca2b481562edc102d16eaba1db514ff87f4e5d407e64a40f8160d67116ec"
     },
     {
-      "source": "原始资源/effect/soul_grow.atlas",
+      "source": "SevenEpicRaw/effect/soul_grow.atlas",
       "sourceSha256": "3271aeffd02158c36167e8c94f75c915e810187d1379088aeb66a8d78c9a4118",
       "asset": "soul_grow.atlas.txt",
       "dependencies": [
@@ -405,7 +405,7 @@
       "assetSha256": "3271aeffd02158c36167e8c94f75c915e810187d1379088aeb66a8d78c9a4118"
     },
     {
-      "source": "原始资源/effect/soul_grow.scsp",
+      "source": "SevenEpicRaw/effect/soul_grow.scsp",
       "sourceSha256": "36c813f2fc4944b5cf907f77b03e00c591a5ec76de24006f40cd42d8af01beb1",
       "asset": "soul_grow.spine.json",
       "dependencies": [
@@ -427,7 +427,7 @@
       "assetSha256": "b2f1281194628b1ea69dbefa36b4d27a7a8b1e0fbb9c0041d56a950294932acf"
     },
     {
-      "source": "原始资源/effect/soul_grow.sct",
+      "source": "SevenEpicRaw/effect/soul_grow.sct",
       "sourceSha256": "b0d903283015a2c351f6ecfc304fab47534a7bccf9da51204407a55f57ba9289",
       "asset": "soul_grow.png",
       "dependencies": [],
@@ -440,7 +440,7 @@
       "assetSha256": "7dcd12fa2eb39a27ec78f0b69f4c0d83a568da21b60266bb90713f60a000f074"
     },
     {
-      "source": "原始资源/effect/soul_hit.atlas",
+      "source": "SevenEpicRaw/effect/soul_hit.atlas",
       "sourceSha256": "901728d7d88338facf71d146df76eb95ffca683fcf9f59490f0b20687750e25a",
       "asset": "soul_hit.atlas.txt",
       "dependencies": [
@@ -449,7 +449,7 @@
       "assetSha256": "901728d7d88338facf71d146df76eb95ffca683fcf9f59490f0b20687750e25a"
     },
     {
-      "source": "原始资源/effect/soul_hit.scsp",
+      "source": "SevenEpicRaw/effect/soul_hit.scsp",
       "sourceSha256": "5fae3a2a5fbb309bcdecfb25839a4943a78b5f6602c6457f5daf7fa1b9e404a1",
       "asset": "soul_hit.spine.json",
       "dependencies": [
@@ -471,7 +471,7 @@
       "assetSha256": "7eeaa57e9a0644afe42e3aa7c36c3d4f1137ea8ab5bfdc1335c656e3a34fb39f"
     },
     {
-      "source": "原始资源/effect/soul_hit.sct",
+      "source": "SevenEpicRaw/effect/soul_hit.sct",
       "sourceSha256": "eb573db422786665b5d8d6c12b0aa1d0b6fd292d84f3f41ee530a2d5cc8ff683",
       "asset": "soul_hit.png",
       "dependencies": [],
@@ -484,7 +484,7 @@
       "assetSha256": "4de1fbd232a11feb4d09598b8924dbe0a6136fe5debd82c9714830f544e71b43"
     },
     {
-      "source": "原始资源/effect/soul_hit_pati.particle",
+      "source": "SevenEpicRaw/effect/soul_hit_pati.particle",
       "sourceSha256": "4e7fae7827606d3e4b90fcde6ef21d6e96fe67b92f16903a192e441d7c2a0781",
       "asset": "Particles/soul_hit_pati.particle.json",
       "dependencies": [
@@ -493,7 +493,7 @@
       "assetSha256": "7de5453e7fbba1236b8158856a50277f1b38cf854aa754b19207c2a41e42a62b"
     },
     {
-      "source": "原始资源/effect/soul_pati_01.particle",
+      "source": "SevenEpicRaw/effect/soul_pati_01.particle",
       "sourceSha256": "ad1a568318b238ac367e303a8881c0341946a0465ffe7aa1a3c3d8411c349bdb",
       "asset": "Particles/soul_pati_01.particle.json",
       "dependencies": [
@@ -503,7 +503,7 @@
       "assetSha256": "4075b9f95ea9f88784ff034b086c2dfefa6fd0672c7aa8708dc21b01a20d6ccb"
     },
     {
-      "source": "原始资源/effect/ui_soul_burn_use.atlas",
+      "source": "SevenEpicRaw/effect/ui_soul_burn_use.atlas",
       "sourceSha256": "f4a356ccb0cc556bf3ca81996f8a26b23c0850d384f137f327431a24b0de4060",
       "asset": "ui_soul_burn_use.atlas.txt",
       "dependencies": [
@@ -512,7 +512,7 @@
       "assetSha256": "f4a356ccb0cc556bf3ca81996f8a26b23c0850d384f137f327431a24b0de4060"
     },
     {
-      "source": "原始资源/effect/ui_soul_burn_use.cfx",
+      "source": "SevenEpicRaw/effect/ui_soul_burn_use.cfx",
       "sourceSha256": "1022e3b34def75c3044ef717de3d67992a23b992dff1d5a947ed16f624436d0b",
       "asset": "ui_soul_burn_use.cfx.json",
       "dependencies": [
@@ -522,7 +522,7 @@
       "assetSha256": "9a8a31d8e62cd249ffb548082167fc7ae907e6b4dfb283589b94003710fffaa6"
     },
     {
-      "source": "原始资源/effect/ui_soul_burn_use.scsp",
+      "source": "SevenEpicRaw/effect/ui_soul_burn_use.scsp",
       "sourceSha256": "86488fd9281f8788ccb03fd9faad1aa5ec31c3a3bb257e063a64d50b789f488a",
       "asset": "ui_soul_burn_use.spine.json",
       "dependencies": [
@@ -544,7 +544,7 @@
       "assetSha256": "984f2551e0758cb769a8ba9e4867ccdfd4aba7aa5ae9c64703d0a0dccfd11969"
     },
     {
-      "source": "原始资源/effect/ui_soul_burn_use.sct",
+      "source": "SevenEpicRaw/effect/ui_soul_burn_use.sct",
       "sourceSha256": "c5bbe5f8a5183da7d423dc86d5d032300177a209fd3d31adb7a045f0b94457f0",
       "asset": "ui_soul_burn_use.png",
       "dependencies": [],
@@ -557,7 +557,7 @@
       "assetSha256": "ecf12d805cd9839cc267dfe9f982e0e4ceaef9e9b142808a7ef7c0c476dee53e"
     },
     {
-      "source": "原始资源/effect/ui_soul_burn_use_pati.particle",
+      "source": "SevenEpicRaw/effect/ui_soul_burn_use_pati.particle",
       "sourceSha256": "7e096b72b678aa074d7ea230c52394f977a2c942f26b9dfcb000f16d3633530b",
       "asset": "Particles/ui_soul_burn_use_pati.particle.json",
       "dependencies": [
@@ -566,21 +566,21 @@
       "assetSha256": "f7e041db0548ce0094a43d6ebe7dd0ac76c84bc54aec5af7c905ef62703e25b8"
     },
     {
-      "source": "原始资源/img/game_hud_btn_burnc_d.png",
+      "source": "SevenEpicRaw/img/game_hud_btn_burnc_d.png",
       "sourceSha256": "a73ab5344d113f15c84432b8819ebb1376802061d5c604cac705d4b98f6303e4",
       "asset": "game_hud_btn_burnc_d.png",
       "dependencies": [],
       "assetSha256": "a73ab5344d113f15c84432b8819ebb1376802061d5c604cac705d4b98f6303e4"
     },
     {
-      "source": "原始资源/img/game_hud_btn_burnc_p.png",
+      "source": "SevenEpicRaw/img/game_hud_btn_burnc_p.png",
       "sourceSha256": "55d3334465b53497b28134b09f2c9c9b1ad075a179f16769ff11629ee0a919c7",
       "asset": "game_hud_btn_burnc_p.png",
       "dependencies": [],
       "assetSha256": "55d3334465b53497b28134b09f2c9c9b1ad075a179f16769ff11629ee0a919c7"
     },
     {
-      "source": "原始资源/particle/aura_04.sct",
+      "source": "SevenEpicRaw/particle/aura_04.sct",
       "sourceSha256": "64e3d4e72158a90a11eaac129ad00f0d6f9a22a0859fc04b2a27ffe15a9b63a1",
       "asset": "Particles/aura_04.png",
       "dependencies": [],
@@ -593,7 +593,7 @@
       "assetSha256": "27ea6b15b4f9f7b0fe98760741f7cd79061514d3b48029e10e0eb034a03da5f4"
     },
     {
-      "source": "原始资源/particle/ice_pati_01.sct",
+      "source": "SevenEpicRaw/particle/ice_pati_01.sct",
       "sourceSha256": "8b9f4b62393d3841beced88a335376d3a4cded353c75cace77f9e6685f9038eb",
       "asset": "Particles/ice_pati_01.png",
       "dependencies": [],
@@ -606,7 +606,7 @@
       "assetSha256": "89e7fcdfeb59fb332134240d2337da493cb78a6faae24cdd65650e49d6664e09"
     },
     {
-      "source": "原始资源/particle/orb_04.sct",
+      "source": "SevenEpicRaw/particle/orb_04.sct",
       "sourceSha256": "be1206ba0db3629e69e71c779fea6dad57eba6e93d59a61fa0638557562fd06c",
       "asset": "Particles/orb_04.png",
       "dependencies": [],
@@ -619,7 +619,7 @@
       "assetSha256": "b09133433c1b1232b1f4b47ff6b64426843bd5734d1c398ba5e2b00e9ce665a9"
     },
     {
-      "source": "原始资源/particle/pati_01.sct",
+      "source": "SevenEpicRaw/particle/pati_01.sct",
       "sourceSha256": "c54340504fd79d0844917fd4e69d46ba4261e31061c3f1edfaf005263410db59",
       "asset": "Particles/pati_01.png",
       "dependencies": [],
@@ -632,7 +632,7 @@
       "assetSha256": "b781ef81c5198b0e2f2124edba9756e7de944947f1edc54eba66672bf2251fd5"
     },
     {
-      "source": "原始资源/particle/ticle_02.sct",
+      "source": "SevenEpicRaw/particle/ticle_02.sct",
       "sourceSha256": "8f536d32d8984e0370e17ab9f1291be45b3908afce37ea8cb057ae1df4d2b9d2",
       "asset": "Particles/ticle_02.png",
       "dependencies": [],

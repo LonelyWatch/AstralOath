@@ -12,6 +12,8 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 TABLES = {"groups": "help_0_group", "shortcuts": "help_0_shortcut", "menus": "help_1_menu",
           "categories": "help_2_category", "contents": "help_3_contents"}
 CATALOG = Path("Assets/Game/Modules/Home/Configs/HelpCatalog.json")
@@ -195,11 +197,13 @@ def import_metadata(destination, logical, importer, check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--source-root", type=Path, default=None)
     parser.add_argument("--locale", type=Path, help="Existing decoded Chinese key/value export, never fetched online.")
     parser.add_argument("--output-root", type=Path, default=ROOT)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.source_root is None:
+        args.source_root = SourceOrigins(project=ROOT).resolve("SevenEpicRaw")
     output = args.output_root.resolve()
     require(output == ROOT or output.is_relative_to(ROOT / ".artifacts"), "Output must stay inside this project or its artifacts.")
     sys.path.insert(0, str(ROOT / "Tools/Arena"))

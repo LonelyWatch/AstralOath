@@ -15,6 +15,8 @@ from pathlib import Path
 import argparse
 import json
 
+__names_sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
 from ImportArenaArt import MODULES, BORDERS, UNCOMPRESSED_UI, metadata, read_source, texture_importer, write
 from ImportDraftFeedback import collect, json_bytes, texture_metadata, FOLDER, TEXT_ASSET
 
@@ -49,7 +51,9 @@ def import_formation_feedback(root, check):
     if (__name_paths.read_path(output.parent / "DraftFeedback" / particle)).read_bytes() != payloads.pop(particle):
         raise ValueError(f"Shared particle texture differs from the source: {shared}")
     manifest = json.loads(payloads["source.json"])
+    origins = SourceOrigins(project=Path(__file__).resolve().parents[2])
     for entry in manifest["files"]:
+        entry["source"] = origins.logical(entry["source"])
         if entry["asset"] == particle:
             entry["asset"] = shared
         entry["dependencies"] = [shared if ref == particle else ref for ref in entry["dependencies"]]
@@ -64,10 +68,10 @@ def import_formation_feedback(root, check):
 
 def main():
     args = argparse.ArgumentParser()
-    args.add_argument("--source", type=Path, default=Path("D:/sevenepic/原始资源"))
+    args.add_argument("--source", type=Path, default=None)
     args.add_argument("--check", action="store_true")
     options = args.parse_args()
-    root = options.source.resolve(strict=True)
+    root = (options.source if options.source is not None else SourceOrigins(project=Path(__file__).resolve().parents[2]).resolve('SevenEpicRaw')).resolve(strict=True)
     import_formation_feedback(root, options.check)
     power_icon = MODULES.parent / "Common/Res/Textures/Hud/CmIconEtcbp.png"
     write(power_icon, read_source(root, "img/cm_icon_etcbp.png"), True)

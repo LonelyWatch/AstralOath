@@ -3,10 +3,13 @@ from pathlib import Path
 import hashlib,re,uuid,json
 
 root=Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(root / 'Tools'))
+from SourceOrigins import SourceOrigins
 for original,name,expected,border in [
     ('z_tile_bar.png','CashDivider','71bc4f474863e96eb4d15ecc0d4079e8af5931ff4eebca620a8d85112e20517b',(1,0,1,0)),
     ('_white.png','CashLine','cb800045f3248a8956eb2935805bb29fd189cb0d1c97c34d6533603cc09102fb',(0,0,0,0))]:
-    source=Path('D:/sevenepic/原始资源/img')/original
+    source=SourceOrigins(project=root).resolve('SevenEpicRaw/img')/original
     target=root/('Assets/Game/Modules/Shop/Res/Textures/Commerce/'+name+'.png')
     data=source.read_bytes()
     if hashlib.sha256(data).hexdigest()!=expected:raise ValueError('Original cash rule changed: '+original)

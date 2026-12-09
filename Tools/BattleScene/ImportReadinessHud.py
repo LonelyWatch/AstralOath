@@ -17,6 +17,10 @@ import io
 import json
 import sys
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 from PIL import Image
 
 REPO = Path(__file__).resolve().parents[2]
@@ -31,14 +35,15 @@ LAYOUTS = ['wnd/inbattle_order_detail.csb', 'wnd/inbattle_detail.csb', 'wnd/hud_
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=Path('D:/sevenepic/原始资源'))
+    parser.add_argument('--source', type=Path, default=None)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    if args.source is None: args.source = SOURCE_ORIGINS.resolve("SevenEpicRaw")
     entries = []
     for relative in FILES + LAYOUTS:
         source = args.source / relative
         data = __name_paths.read_path(source).read_bytes()
-        item = {'source': '原始资源/' + relative, 'sha256': hashlib.sha256(data).hexdigest()}
+        item = {'source': 'SevenEpicRaw/' + relative, 'sha256': hashlib.sha256(data).hexdigest()}
         if relative in FILES:
             item['asset'] = Path(relative).name
             target = DEST / item['asset']
@@ -56,7 +61,7 @@ def main():
                 __name_paths.write_path(DEST).mkdir(parents=True, exist_ok=True)
                 __name_paths.write_path(target).write_bytes(data)
         entries.append(item)
-    manifest = {'sourceRoot': 'D:/sevenepic', 'transfer': 'Source PNGs retain their bytes unless a fitting is recorded. CSB files are evidence only.', 'assets': entries,
+    manifest = {'sourceRoot': 'SevenEpic', 'transfer': 'Source PNGs retain their bytes unless a fitting is recorded. CSB files are evidence only.', 'assets': entries,
                 'previewSlimeFaces': {'basis': 'Visual comparison of local slime skin attachments and original face PNGs; not decoded monster database records.',
                                       'fire': 'm0001_s.png', 'ice': 'm0002_s.png', 'wind': 'm0003_s.png', 'dark': 'm0005_s.png'}}
     target = DEST / 'source.json'

@@ -16,6 +16,10 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 from PIL import Image
 from ImportHudEffects import MODULE, RAW_DIRECTORY, collect, json_bytes
 
@@ -50,17 +54,17 @@ def panel_for_linear(source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source_root = (args.source / RAW_DIRECTORY).resolve(strict=True)
+    source_root = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     payloads = collect(source_root, ROOTS, output=OUTPUT)
     panel_source = "img/renew_popup_bg_alpha.png"
     panel_name = "result_stat_panel_linear.png"
     source = (__name_paths.read_path(source_root / panel_source)).read_bytes()
     payloads[panel_name] = panel_for_linear(source)
     manifest = json.loads(payloads["source.json"])
-    manifest["files"].append({"source":f"{RAW_DIRECTORY}/{panel_source}","sourceSha256":sha256(source).hexdigest(),
+    manifest["files"].append({"source":f"SevenEpicRaw/{panel_source}","sourceSha256":sha256(source).hexdigest(),
         "asset":__name_paths.asset_path(OUTPUT, panel_name),"assetSha256":sha256(payloads[panel_name]).hexdigest(),"dependencies":[],
         "conversion":"Linear coverage for the translucent silver frame on the recorded dark backdrop."})
     payloads["source.json"] = json_bytes(manifest)

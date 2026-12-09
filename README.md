@@ -1,6 +1,19 @@
 # AstralOath
 
+**Unity 客户端 · 服务端权威战斗 · 可复现的战斗回放**
+
+[启动项目](#启动) · [检查与构建](#检查与构建) · [文档导航](#文档导航) · [参与协作](Contributing.md) · [免责声明与素材](Notice.md)
+
 开发中的回合制角色养成项目，包含英雄背包与养成、召唤、竞技场选禁、服务端权威战斗和回放。Unity 客户端与 .NET 服务端共用纯 C# 战斗规则；客户端使用 HybridCLR 和 YooAsset 加载业务代码与资源。
+
+## 项目概览
+
+- **客户端与服务端分工**：界面负责交互与表现，账号、资源变更和战斗结算由项目服务端校验。
+- **战斗与回放同源**：共享规则保持纯 C#，战斗记录包含复现所需的数据与版本身份，历史表现资源按归档加载。
+- **独立资源流程**：角色实验室用于离线预览；正式客户端通过签名内容加载业务程序集与资源。
+- **按证据记录现状**：功能是否完成、实机验证和分发版本以[当前状态](Docs/ProjectStatus.md)与对应交付记录为准，源码能力不等同于已发布包能力。
+
+本项目用于非官方技术研究与开发验证，与《第七史诗》的开发商、发行商和运营方没有隶属或背书关系。仓库中的第三方游戏素材不因公开可见而获得自由使用许可；使用或分发前请阅读[免责声明与素材使用说明](Notice.md)。
 
 ## 环境
 
@@ -84,6 +97,8 @@ $env:ASTRALOATH_MYSQL_TEST = Read-Host '输入专用测试库连接串' -MaskInp
 
 修改 `Config/Tables` 后重新运行 `Generate.ps1 -VerifyAccessors -SyncClient`；提交前使用 `-VerifyAccessors -CheckClient` 检查快照。Unity 检查在 `.artifacts/UnityProject` 副本运行，日志写入 `.artifacts/unity`。
 
+`node Tools/CheckPaths.mjs` 检查项目自有文件名与配置／来源清单中的 ASCII 路径合同；常规 `Tools/Validate.mjs` 和提交前 `--staged` 已包含该检查。重新导入外部原资源时，使用明确参数或 `ASTRAL_SOURCE_ROOT` 指定只读来源根，来源 ID 的登记见 [SourceOrigins.json](Config/SourceOrigins.json)，不在配表写个人电脑目录。
+
 Windows、Android、最小强更包及签名热更包的命令见[热更与强更构建](Docs/Development/HotUpdate.md)。
 
 ## 文档导航
@@ -92,3 +107,15 @@ Windows、Android、最小强更包及签名热更包的命令见[热更与强�
 - [配置与生成](Config/README.md)、[服务端接口](Server/README.md)、[UI View/Binder](Docs/Development/UiBinder.md)。
 - [开发约定](AGENTS.md)与[通用规范](Docs/Development/ProjectStandards.md)。
 - [当前状态](Docs/ProjectStatus.md)与[版本交付记录](Docs/Delivery)：功能边界和各版本证据。
+
+## 反馈与协作
+
+问题反馈和功能建议通过 [Issues](https://github.com/LonelyWatch/AstralOath/issues) 提交，开发贡献通过 [Pull requests](https://github.com/LonelyWatch/AstralOath/pulls) 评审。较大改动先说明目标与范围，避免重复工作；提交问题时附版本、复现步骤及脱敏证据。
+
+代码、界面还原、测试、文档和原创替代素材均可参与。协作申请、问题模板、提交检查和使用许可申请见[参与协作](Contributing.md)。不要在公开反馈中附密码、授权码、令牌、完整玩家数据或未获授权的原始资源包。
+
+## 许可与免责声明
+
+项目自有代码沿用仓库现有的 [GNU GPL v3 许可证](LICENSE)，具体权利及分发义务以许可证正文为准。第三方组件保留各自许可；游戏画面、角色、美术、语音、字体与商标的权利另行说明，不因代码许可而一并授权。
+
+本项目仍在开发，不承诺正式运营、数据长期保存或与官方服务兼容；测试前请保留独立数据备份。第三方素材的使用边界、权利反馈与授权申请方式见 [Notice.md](Notice.md)，这份声明不替代权利人的许可或适用法律。

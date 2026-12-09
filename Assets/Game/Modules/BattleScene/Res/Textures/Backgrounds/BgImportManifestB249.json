@@ -16,9 +16,9 @@
         963,
         256
       ],
-      "source": "原始资源/bg/forest2.sct",
+      "source": "SevenEpicRaw/bg/forest2.sct",
       "sourceSha256": "9ecd5e7296dcea2d56d72f0aafaa05766bd4485c47328d323978fa130a58e5a8",
-      "atlasSource": "原始资源/bg/forest2.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest2.atlas",
       "atlasSha256": "55c242f3114483d013bba4285c1cfe3d6f03ae0d1d1725afb74bf4fc1a9b8a6e",
       "cropTopLeft": [
         1,
@@ -44,9 +44,9 @@
         444,
         375
       ],
-      "source": "原始资源/bg/forest2.sct",
+      "source": "SevenEpicRaw/bg/forest2.sct",
       "sourceSha256": "9ecd5e7296dcea2d56d72f0aafaa05766bd4485c47328d323978fa130a58e5a8",
-      "atlasSource": "原始资源/bg/forest2.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest2.atlas",
       "atlasSha256": "55c242f3114483d013bba4285c1cfe3d6f03ae0d1d1725afb74bf4fc1a9b8a6e",
       "cropTopLeft": [
         1,
@@ -72,9 +72,9 @@
         536,
         395
       ],
-      "source": "原始资源/bg/forest2.sct",
+      "source": "SevenEpicRaw/bg/forest2.sct",
       "sourceSha256": "9ecd5e7296dcea2d56d72f0aafaa05766bd4485c47328d323978fa130a58e5a8",
-      "atlasSource": "原始资源/bg/forest2.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest2.atlas",
       "atlasSha256": "55c242f3114483d013bba4285c1cfe3d6f03ae0d1d1725afb74bf4fc1a9b8a6e",
       "cropTopLeft": [
         1,
@@ -100,9 +100,9 @@
         493,
         112
       ],
-      "source": "原始资源/bg/forest2.sct",
+      "source": "SevenEpicRaw/bg/forest2.sct",
       "sourceSha256": "9ecd5e7296dcea2d56d72f0aafaa05766bd4485c47328d323978fa130a58e5a8",
-      "atlasSource": "原始资源/bg/forest2.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest2.atlas",
       "atlasSha256": "55c242f3114483d013bba4285c1cfe3d6f03ae0d1d1725afb74bf4fc1a9b8a6e",
       "cropTopLeft": [
         1,
@@ -128,9 +128,9 @@
         302,
         343
       ],
-      "source": "原始资源/bg/forest2.sct",
+      "source": "SevenEpicRaw/bg/forest2.sct",
       "sourceSha256": "9ecd5e7296dcea2d56d72f0aafaa05766bd4485c47328d323978fa130a58e5a8",
-      "atlasSource": "原始资源/bg/forest2.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest2.atlas",
       "atlasSha256": "55c242f3114483d013bba4285c1cfe3d6f03ae0d1d1725afb74bf4fc1a9b8a6e",
       "cropTopLeft": [
         539,
@@ -156,9 +156,9 @@
         467,
         161
       ],
-      "source": "原始资源/bg/forest2.sct",
+      "source": "SevenEpicRaw/bg/forest2.sct",
       "sourceSha256": "9ecd5e7296dcea2d56d72f0aafaa05766bd4485c47328d323978fa130a58e5a8",
-      "atlasSource": "原始资源/bg/forest2.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest2.atlas",
       "atlasSha256": "55c242f3114483d013bba4285c1cfe3d6f03ae0d1d1725afb74bf4fc1a9b8a6e",
       "cropTopLeft": [
         1,
@@ -184,9 +184,9 @@
         963,
         256
       ],
-      "source": "原始资源/bg/forest3.sct",
+      "source": "SevenEpicRaw/bg/forest3.sct",
       "sourceSha256": "01f9886ef2ab12a22d38e2d9b0a07a33b1ee34d6dbb60793feaa03d3d62b2b60",
-      "atlasSource": "原始资源/bg/forest3.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest3.atlas",
       "atlasSha256": "414c2c155e6aec103e27b3da6982c9a02b4b0c3b08f0b47a00c83303d03093c9",
       "cropTopLeft": [
         1,
@@ -212,9 +212,9 @@
         444,
         375
       ],
-      "source": "原始资源/bg/forest3.sct",
+      "source": "SevenEpicRaw/bg/forest3.sct",
       "sourceSha256": "01f9886ef2ab12a22d38e2d9b0a07a33b1ee34d6dbb60793feaa03d3d62b2b60",
-      "atlasSource": "原始资源/bg/forest3.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest3.atlas",
       "atlasSha256": "414c2c155e6aec103e27b3da6982c9a02b4b0c3b08f0b47a00c83303d03093c9",
       "cropTopLeft": [
         1,
@@ -240,9 +240,9 @@
         536,
         395
       ],
-      "source": "原始资源/bg/forest3.sct",
+      "source": "SevenEpicRaw/bg/forest3.sct",
       "sourceSha256": "01f9886ef2ab12a22d38e2d9b0a07a33b1ee34d6dbb60793feaa03d3d62b2b60",
-      "atlasSource": "原始资源/bg/forest3.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest3.atlas",
       "atlasSha256": "414c2c155e6aec103e27b3da6982c9a02b4b0c3b08f0b47a00c83303d03093c9",
       "cropTopLeft": [
         1,
@@ -268,9 +268,9 @@
         493,
         112
       ],
-      "source": "原始资源/bg/forest3.sct",
+      "source": "SevenEpicRaw/bg/forest3.sct",
       "sourceSha256": "01f9886ef2ab12a22d38e2d9b0a07a33b1ee34d6dbb60793feaa03d3d62b2b60",
-      "atlasSource": "原始资源/bg/forest3.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest3.atlas",
       "atlasSha256": "414c2c155e6aec103e27b3da6982c9a02b4b0c3b08f0b47a00c83303d03093c9",
       "cropTopLeft": [
         1,
@@ -296,9 +296,9 @@
         302,
         343
       ],
-      "source": "原始资源/bg/forest3.sct",
+      "source": "SevenEpicRaw/bg/forest3.sct",
       "sourceSha256": "01f9886ef2ab12a22d38e2d9b0a07a33b1ee34d6dbb60793feaa03d3d62b2b60",
-      "atlasSource": "原始资源/bg/forest3.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest3.atlas",
       "atlasSha256": "414c2c155e6aec103e27b3da6982c9a02b4b0c3b08f0b47a00c83303d03093c9",
       "cropTopLeft": [
         539,
@@ -324,9 +324,9 @@
         467,
         161
       ],
-      "source": "原始资源/bg/forest3.sct",
+      "source": "SevenEpicRaw/bg/forest3.sct",
       "sourceSha256": "01f9886ef2ab12a22d38e2d9b0a07a33b1ee34d6dbb60793feaa03d3d62b2b60",
-      "atlasSource": "原始资源/bg/forest3.atlas",
+      "atlasSource": "SevenEpicRaw/bg/forest3.atlas",
       "atlasSha256": "414c2c155e6aec103e27b3da6982c9a02b4b0c3b08f0b47a00c83303d03093c9",
       "cropTopLeft": [
         1,

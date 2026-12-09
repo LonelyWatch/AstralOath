@@ -6,6 +6,7 @@ using AstralOath.Client.Skeletons;
 using AstralOath.Client.Summon;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -49,6 +50,9 @@ namespace AstralOath.Client.FoundationDemo
             stage = new GameObject("RankUpStage") { hideFlags = HideFlags.HideAndDontSave };
             try
             {
+                // Returning runs while the battle is still active. The independent
+                // UI scope owns this stage, so unloading that battle must not destroy it.
+                SceneManager.MoveGameObjectToScene(stage, output.gameObject.scene);
                 camera = new GameObject("RankUpCamera", typeof(Camera)).GetComponent<Camera>();
                 camera.transform.SetParent(stage.transform, false);
                 camera.transform.localPosition = new Vector3(0, 0, -10);

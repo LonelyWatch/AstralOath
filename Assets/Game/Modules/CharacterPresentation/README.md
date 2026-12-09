@@ -79,3 +79,8 @@ SCT1 的中性白光遮罩按源 atlas 区域审计和登记，RGB 由未量化�
 ## 2026-12-05 第六批十名英雄（Rules25）
 
 本批普通形态包含27个主动公开技能图和两张仅检查图，表现目录9515地址；尼姆拉斯缺字CFX引用以指定原图及双哈希保护映射至原包pierce文件。 [完整验收与边界](../../../../Docs/Delivery/HeroReleaseBatch6.md)。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

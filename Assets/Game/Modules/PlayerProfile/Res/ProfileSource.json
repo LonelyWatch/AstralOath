@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRoot": "D:\\sevenepic\\原始资源",
+  "sourceRoot": "SevenEpicRaw",
   "layouts": [
     {
       "source": "wnd/user_profile.csb",

@@ -26,6 +26,8 @@ import tempfile
 import wave
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'Tools'))
+from SourceOrigins import SourceOrigins
 sys.path[:0] = [str(REPO / "Tools/CharacterAssets"), str(REPO / "Tools/Arena")]
 import Convert as convert
 from ImportCharacters import atlas_pages, resolve_atlas
@@ -321,13 +323,13 @@ def record_audio(source, dotnet, probe, rows, check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--dotnet", type=Path, default=REPO / ".tools/dotnet/dotnet.exe")
     parser.add_argument("--probe", type=Path, default=REPO / ".artifacts/summon-presentation/probe/AudioProbe.dll")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--visual-only", action="store_true", help="Preserve already archived audio while importing native visual dependencies.")
     args = parser.parse_args()
-    source = (args.source / "原始资源").resolve(strict=True)
+    source = SourceOrigins(project=REPO).resolve('SevenEpicRaw', args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if DEST.resolve().is_relative_to(source):
         raise ValueError("Original source is read-only.")
     graph, payloads, source_hashes = collect_visual(source)

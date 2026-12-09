@@ -6,11 +6,14 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = Path('D:/sevenepic/原始资源/img')
+import sys
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 FONTS = ROOT / 'Assets/Game/Common/Res/Fonts'
 
 
 def describe(token):
+    SOURCE = SourceOrigins(project=ROOT).resolve('SevenEpicRaw/img')
     filename = f'itxt_num{token}_b.png'
     bytes_ = (SOURCE / filename).read_bytes()
     return {

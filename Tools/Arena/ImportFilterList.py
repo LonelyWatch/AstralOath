@@ -5,9 +5,14 @@ import hashlib
 import importlib.util
 import json
 import re
+import sys
 import uuid
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'Tools'))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS=SourceOrigins(project=ROOT)
+SOURCE_ID='SevenEpicRaw'
 COMMON={
     'buff_remove':'effect_dispel','debuff_remove':'effect_cleanse','buff_down':'effect_reduce_buff',
     'debuff_down':'effect_reduce_debuff','coop':'effect_dual_attack','dhp':'effect_injury',
@@ -19,6 +24,10 @@ COMMON={
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def require(condition,message):
     if not condition:raise ValueError(message)
+
+def source_id(path,root):
+    relative=path.relative_to(root).as_posix()
+    return SOURCE_ORIGINS.logical(SOURCE_ORIGINS.origins[SOURCE_ID]+'/'+relative)
 
 def prepare(source,locale):
     spec=importlib.util.spec_from_file_location('filter_source',ROOT/'Tools/Help/ImportHelp.py')
@@ -50,10 +59,10 @@ def prepare(source,locale):
                 original=source/'buff'/(stem+'.png');raw=original.read_bytes()
                 require(raw.startswith(b'\x89PNG\r\n\x1a\n'),'Expected original PNG: '+stem)
                 target='Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/'+icon+'.png'
-                textures.append({'source':str(original),'sourceSha256':sha(raw),'target':target,'bytes':len(raw)})
+                textures.append({'source':source_id(original,source),'sourceSha256':sha(raw),'target':target,'bytes':len(raw)})
     require(len(choices)==82 and len(textures)==55,'Original filter source cardinality changed')
     require(len({(r['group'],r['key']) for r in choices})==82,'A source filter key collides')
-    return {'schemaVersion':1,'sources':[{'path':str(source/'db'/(n+'.db')),'sha256':sha((source/'db'/(n+'.db')).read_bytes())}
+    return {'schemaVersion':1,'sources':[{'path':source_id(source/'db'/(n+'.db'),source),'sha256':sha((source/'db'/(n+'.db')).read_bytes())}
         for n in ['skill_effectfilter','skill_effectexplain']], 'choices':choices,'textures':textures}
 
 def meta_text():
@@ -63,8 +72,8 @@ def import_combat(source,check):
     original=source/'img/cm_icon_etcbattle.png';raw=original.read_bytes()
     target=ROOT/'Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterCombat.png'
     meta=Path(str(target)+'.meta')
-    proof={'source':str(original),'sourceSha256':sha(raw),'target':target.relative_to(ROOT).as_posix(),
-        'bytes':len(raw),'targetSha256':sha(raw),'sourceLayout':str(source/'wnd/sorting_filter_stat_list.csb'),
+    proof={'source':source_id(original,source),'sourceSha256':sha(raw),'target':target.relative_to(ROOT).as_posix(),
+        'bytes':len(raw),'targetSha256':sha(raw),'sourceLayout':source_id(source/'wnd/sorting_filter_stat_list.csb',source),
         'layoutSha256':sha((source/'wnd/sorting_filter_stat_list.csb').read_bytes()),
         'sourceNode':'Node/n_stat_box/btn_sort1/icon','sourceSize':[40,40],'sourceScale':[.8,.8]}
     record=target.with_name('FilterCombatSrc.json')
@@ -81,7 +90,7 @@ def import_combat(source,check):
 def import_toggle(source,check):
     folder=ROOT/'Assets/Game/Modules/Arena/Res/Textures/Draft/Filters'
     layout=source/'wnd/filter_toggle_item.csb'
-    proof={'sourceLayout':str(layout),'layoutSha256':sha(layout.read_bytes()),'sourceRootSize':[266,62],
+    proof={'sourceLayout':source_id(layout,source),'layoutSha256':sha(layout.read_bytes()),'sourceRootSize':[266,62],
         'offBackgroundRgba':[136,136,136,127],'onBackgroundRgba':[107,193,27,255],'icons':[]}
     for stem,name in [('bg_toggle','FilterToggle'),('icon_menu_x','FilterToggleOff'),('icon_menu_one_select','FilterToggleOn')]:
         original=source/'img'/(stem+'.png');raw=original.read_bytes();target=folder/(name+'.png');meta=Path(str(target)+'.meta')
@@ -90,7 +99,7 @@ def import_toggle(source,check):
             target.write_bytes(raw)
             if not meta.exists():meta.write_text(meta_text(),encoding='utf-8')
         require(target.is_file() and meta.is_file() and target.read_bytes()==raw,'Missing original compact-toggle PNG: '+name)
-        proof['icons'].append({'source':str(original),'target':target.relative_to(ROOT).as_posix(),'sourceSha256':sha(raw),'targetSha256':sha(raw),'bytes':len(raw)})
+        proof['icons'].append({'source':source_id(original,source),'target':target.relative_to(ROOT).as_posix(),'sourceSha256':sha(raw),'targetSha256':sha(raw),'bytes':len(raw)})
     record=folder/'FilterToggleSrc.json'
     if not check:
         record.write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
@@ -99,10 +108,12 @@ def import_toggle(source,check):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-root',type=Path,default=Path('D:/sevenepic/原始资源'))
+    parser.add_argument('--source-root',type=Path,default=None)
     parser.add_argument('--locale',type=Path,default=ROOT/'.artifacts/roster-data/text.zhs.json')
     parser.add_argument('--check',action='store_true')
-    args=parser.parse_args();data=prepare(args.source_root,args.locale)
+    args=parser.parse_args()
+    if args.source_root is None:args.source_root=SOURCE_ORIGINS.resolve(SOURCE_ID)
+    data=prepare(args.source_root,args.locale)
     import_combat(args.source_root,args.check)
     import_toggle(args.source_root,args.check)
     config=ROOT/'Assets/Game/Modules/Arena/Configs/FilterChoices.json'
@@ -111,7 +122,7 @@ def main():
     require(config.is_file() and json.loads(config.read_text(encoding='utf-8'))==data,'Source-ordered FilterChoices data is missing or stale')
     proof=[]
     for image in data['textures']:
-        destination=ROOT/image['target'];meta=Path(str(destination)+'.meta');raw=Path(image['source']).read_bytes()
+        destination=ROOT/image['target'];meta=Path(str(destination)+'.meta');raw=(args.source_root/SOURCE_ORIGINS.relative(image['source'],SOURCE_ID)).read_bytes()
         if not args.check:
             destination.parent.mkdir(parents=True,exist_ok=True)
             require(not destination.exists() or destination.read_bytes()==raw,'Refusing to overwrite a changed UI import')

@@ -303,3 +303,8 @@ SourceKeys追加本批新资源的原身份映射，供Pascal物理文件名还�
 
 
 2026-12-04 `HeroLevelBadge`、`SourceConfirmation` 的独立源根改为中心锚点，现有消费者的明确定位覆盖保持；`RosterTemplateLayout` 只维护 3 处隐藏横卡模板的暂存尺寸，不随模板复制到真实卡片。最终 Main 原基线与候选实际 EditMode 2/2 通过，70 个保存根、260 个真实入口矩形及 36 个原生横卡克隆的最大角点差为 0.000244 px（阈值 0.003 px）；仅 7 个根及原父节点上的 3 份组件引用/3 个组件文档变化，GUID、meta、原具体节点身份不变，详见 `.artifacts/control-root-anchor/FinalDependency/ActualAuditCurrent.json`。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

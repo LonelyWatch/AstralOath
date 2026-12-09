@@ -20,6 +20,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/Common"))))
 from ImportInventoryAudio import rendered, trimmed
 from ImportArenaArt import metadata, write
@@ -30,10 +32,12 @@ OUTPUT = ROOT / "Assets/Game/Modules/Home/Res/Sounds/Growth"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--raw", type=Path, default=None)
     parser.add_argument("--probe", type=Path, required=True)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.raw is None:
+        args.raw = SourceOrigins(project=ROOT).resolve("SevenEpicRaw")
     index = (__name_paths.read_path(args.raw / "sound/events.yml")).read_text(encoding="utf-8-sig")
     template = (__name_paths.read_path(ROOT / "Assets/Game/Common/Res/Sounds/UiRosterScroll.wav.meta")).read_text()
     importer = "AudioImporter:" + template.split("AudioImporter:", 1)[1].replace("compressionFormat: 1", "compressionFormat: 0")

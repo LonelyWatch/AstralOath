@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "GardenReferencePhase",
-  "sourceDirectory": "原始资源",
+  "sourceDirectory": "SevenEpicRaw",
   "atlas": "bg/tireil_4_garden.atlas",
   "texture": "bg/tireil_4_garden.sct",
   "sourceHashes": {

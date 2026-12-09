@@ -29,7 +29,7 @@ namespace AstralOath.Client.FoundationDemo
         const string DetailSha="20d8122a1574a30f985b424745574974e14db0764ef9588bc06b639529e31207";
         const string TapeSha="6211752e8bc434c75fb38774b8e3f337cafcdf2b2a7bc40146ee1a340799e7c7";
         const string ProvenanceSha="4fd1ac5434cf5402bf684ac409bef31b72743bbaa7aff8b14009a8582afc3e38";
-        const string DefaultInput="D:/UnityProjects/AstralOath/.artifacts/RankFix/LiveContext";
+        const string DefaultInput="RankFix/LiveContext";
         const BindingFlags Fields=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
 
         internal static async Task<JObject> RunAsync(GameLaunchContext context,IReplayArchiveLease historical,
@@ -40,7 +40,7 @@ namespace AstralOath.Client.FoundationDemo
             Require(!BattleOnlineLaunch.IsActive&&historical.ArchiveId==Archive,"Load original43 before another battle, using the verified historical lease.");
             Require(!ReferenceEquals(historical.Assets,context.Services.Get<IAssetService>()),"Original43 must use independent historical assets.");
             string source=Environment.GetEnvironmentVariable("ASTRAL_RANK_CONTEXT_INPUT");
-            var input=Read43(string.IsNullOrWhiteSpace(source)?DefaultInput:source);
+            var input=Read43(string.IsNullOrWhiteSpace(source)?Path.Combine(CloudReplayProbe.ArtifactBase(),DefaultInput):source);
             var detail=(JObject)input["detail"];var tape=(JArray)input["steps"];
             string receipt=Path.Combine(output,"RankContext43.json");
             Require(!File.Exists(receipt),"Never overwrite original Rank context evidence.");
@@ -153,8 +153,10 @@ namespace AstralOath.Client.FoundationDemo
         {
             Require(!string.IsNullOrWhiteSpace(source)&&Path.IsPathRooted(source),"Use the actual absolute original43 input folder.");
             string folder=Path.GetFullPath(source);string normalized=folder.Replace('\\','/');
-            Require(normalized.StartsWith("D:/UnityProjects/AstralOath/.artifacts/RankFix/",StringComparison.OrdinalIgnoreCase)||
-                normalized.StartsWith("D:/AstralOathData/",StringComparison.OrdinalIgnoreCase),"Original43 input must stay in its D drive artifact scope.");
+            foreach(char character in normalized)Require(character<=127,"Original43 input paths must use ASCII directory names.");
+            Require(normalized.StartsWith("D:/AstralOathData/",StringComparison.OrdinalIgnoreCase)||
+                normalized.StartsWith(Path.Combine(CloudReplayProbe.ArtifactBase(),"RankFix").Replace('\\','/').TrimEnd('/')+"/",StringComparison.OrdinalIgnoreCase),
+                "Original43 input must stay in its configured D drive artifact scope.");
             for(string parent=folder;!string.IsNullOrEmpty(parent);parent=Path.GetDirectoryName(parent))
                 if(Directory.Exists(parent)||File.Exists(parent))Require((File.GetAttributes(parent)&FileAttributes.ReparsePoint)==0,"Refuse original43 reparse input.");
             JObject Read(string name,int limit,string expected)

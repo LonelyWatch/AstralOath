@@ -3,10 +3,13 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = Path('D:/sevenepic/原始资源')
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
+RAW = SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
 OUT = ROOT / 'Assets/Game/Common/Res/Textures/Quantity'
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -37,7 +40,7 @@ for alias, original, template in (
         meta.write_text(importer, encoding='utf-8')
     records.append({'asset': target.relative_to(ROOT).as_posix(), 'source': original,
                     'sourceSha256': hashlib.sha256(data).hexdigest(), 'guid': guid(target)})
-(OUT / 'Source.json').write_text(json.dumps({'sourceRoot': str(RAW), 'assets': records,
+(OUT / 'Source.json').write_text(json.dumps({'sourceRoot': 'SevenEpicRaw', 'assets': records,
     'layout': 'wnd/pvp_config_buy_slidebar.csb',
     'reference': 'User-provided quantity screenshot, 1/88, inspected 2026-12-04. Original bytes; no redraw.'},
     ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -119,7 +122,7 @@ for alias, (original, border) in assets.items():
         meta.write_text(importer, encoding='utf-8')
     shop_records.append({'asset': target.relative_to(ROOT).as_posix(), 'source': original,
                          'sourceSha256': hashlib.sha256(data).hexdigest(), 'guid': re.search(r'(?m)^guid: ([0-9a-f]{32})$', meta.read_text(encoding='utf-8-sig'))[1], 'border': border})
-(shop / 'Source.json').write_text(json.dumps({'sourceRoot': str(RAW), 'assets': shop_records,
+(shop / 'Source.json').write_text(json.dumps({'sourceRoot': 'SevenEpicRaw', 'assets': shop_records,
     'references': 'New recording2/10/20/30/82seconds, actually viewed; cash layout shop_popup_purchase4 and item.',
     'limits': 'Byte-identical sprites only; actual runtime rendering and animations require separate Unity verification.'},
     ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

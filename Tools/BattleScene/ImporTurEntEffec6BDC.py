@@ -16,6 +16,10 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import sys
 import uuid
 from PIL import Image
@@ -56,10 +60,10 @@ def write_meta(path, body):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / "原始资源").resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("Read-only sources cannot be overwritten")
     effect = source / "effect"
@@ -90,14 +94,14 @@ def main():
         focus_png = encoded.getvalue()
     manifest = {
         "schemaVersion": 1,
-        "turnFocus": {"source": "原始资源/img/focus.png", "sourceSha256": digest(original_focus),
+        "turnFocus": {"source": "SevenEpicRaw/img/focus.png", "sourceSha256": digest(original_focus),
                       "asset": __name_paths.asset_path(OUTPUT, "focus.png"), "assetSha256": digest(focus_png), "alpha": "straight-from-source-pma"},
-        "skeleton": {"source": "原始资源/effect/dust.scsp", "sourceSha256": digest(raw),
+        "skeleton": {"source": "SevenEpicRaw/effect/dust.scsp", "sourceSha256": digest(raw),
                      "asset": __name_paths.asset_path(OUTPUT, "dust.spine.json"), "assetSha256": digest(skeleton)},
-        "atlasAlias": {"source": "原始资源/effect/dust.atlas", "sourceSha256": digest(alias)},
-        "atlas": {"source": "原始资源/effect/" + atlas_name, "sourceSha256": digest(original_atlas),
+        "atlasAlias": {"source": "SevenEpicRaw/effect/dust.atlas", "sourceSha256": digest(alias)},
+        "atlas": {"source": "SevenEpicRaw/effect/" + atlas_name, "sourceSha256": digest(original_atlas),
                   "asset": __name_paths.project_path(ATLAS), "assetSha256": digest(imported_atlas)},
-        "page": {"source": "原始资源/effect/effect.sct", "sourceSha256": digest((__name_paths.read_path(effect / "effect.sct")).read_bytes()),
+        "page": {"source": "SevenEpicRaw/effect/effect.sct", "sourceSha256": digest((__name_paths.read_path(effect / "effect.sct")).read_bytes()),
                  "asset": __name_paths.project_path(PAGE), "assetSha256": digest((__name_paths.read_path(REPO / PAGE)).read_bytes())},
         "converterSha256": digest((__name_paths.read_path(REPO / "Tools/CharacterAssets/convert.py")).read_bytes()),
     }

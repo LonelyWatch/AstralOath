@@ -80,14 +80,25 @@ try {
     $titleTarget = Join-Path $titleTargetDirectory $titleSource[0].Name
     Copy-Item -LiteralPath (Resolve-NamePath -Path $titleSource[0].FullName) -Destination (Resolve-NamePath -Path $titleTarget -Write)
 
-    $battleSkills = Read-LubanRows (Join-Path $work 'Config/Tables/battle_skills.csv')
+    $skillIconDirectory = 'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills'
+    $skillTable = Join-Path $work 'Config/Tables/battle_skills.csv'
+    $battleSkills = @(Read-LubanRows $skillTable)
+    # Exercise compact source cells even when running this regression against the old full-path source table.
+    foreach ($skill in $battleSkills) {
+        foreach ($field in @('iconAsset', 'speedUpIconAsset', 'alternateIconAsset')) {
+            if (([string]$skill.($field)).StartsWith($skillIconDirectory + '/', [StringComparison]::Ordinal)) {
+                $skill.($field) = $skill.($field).Substring($skillIconDirectory.Length + 1)
+            }
+        }
+    }
+    Write-LubanRows $skillTable $battleSkills
     # Both the base skill and optional variant icons are required by the production validator.
     $skillIcons = @($battleSkills.iconAsset) + @($battleSkills.speedUpIconAsset) + @($battleSkills.alternateIconAsset)
     foreach ($icon in ($skillIcons | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique)) {
-        $source = Resolve-NamePath -Path (Join-Path $repo $icon)
+        $source = Resolve-NamePath -Path (Join-Path $repo "$skillIconDirectory/$icon")
         $destination = Join-Path $work ([IO.Path]::GetRelativePath($repo, $source))
         [void][IO.Directory]::CreateDirectory((Resolve-NamePath -Path ([IO.Path]::GetDirectoryName($destination)) -Write))
-        Copy-Item -LiteralPath (Resolve-NamePath -Path (Join-Path $repo $icon)) -Destination (Resolve-NamePath -Path $destination -Write)
+        Copy-Item -LiteralPath $source -Destination (Resolve-NamePath -Path $destination -Write)
     }
     $cachedTools = Join-Path $repo '.tools/luban-v5.1.0'
     if (Test-Path -LiteralPath (Resolve-NamePath -Path $cachedTools)) {
@@ -187,6 +198,18 @@ function global:tar { throw 'System tar is unavailable: LZMA codec is unsupporte
                 $rows += @($characterMessages | Where-Object key -CEQ $hero.nameKey)
             }
         }
+        if ($table.Group -eq 'skills') {
+            foreach ($skill in $rows) {
+                foreach ($field in @('iconAsset', 'speedUpIconAsset', 'alternateIconAsset')) {
+                    if ($skill.($field)) {
+                        if ($skill.($field) -cnotmatch '\A[a-z0-9_]+\.png\z') {
+                            throw "The source icon cell must contain an ASCII file name: $($skill.id).$field."
+                        }
+                        $skill.($field) = "$skillIconDirectory/$($skill.($field))"
+                    }
+                }
+            }
+        }
         $generated = ConvertTo-Json -InputObject $rows -Depth 20 -Compress
         $snapshot = ConvertTo-Json -InputObject @($battle.($table.Group)) -Depth 20 -Compress
         if ($generated -cne $snapshot) { throw "BattleScene '$($table.Group)' differs from the generated source table." }
@@ -201,6 +224,30 @@ function global:tar { throw 'System tar is unavailable: LZMA codec is unsupporte
     . (Resolve-NamePath -Path (Join-Path $work 'Tools/Config/ValidateBattleCatalog.ps1') -Executable)
     $characterCatalog = Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $work '.artifacts/config/json/characterlab-catalog-runtime.json')) -Raw | ConvertFrom-Json
     $characterMessages = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $work '.artifacts/config/json/characterlab_messages.json')) -Raw | ConvertFrom-Json)
+    $iconSource = [IO.File]::ReadAllText((Resolve-NamePath -Path (Join-Path $coefficientRoot 'battle_battleskills.json')))
+    $iconPublished = Join-Path $coefficientRoot 'battle-catalog.json'
+    $iconPublishedBytes = [IO.File]::ReadAllBytes((Resolve-NamePath -Path $iconPublished))
+    foreach ($field in @('iconAsset', 'speedUpIconAsset', 'alternateIconAsset')) {
+        foreach ($badIcon in @('../escape.png', '/outside.png', 'C:/outside.png', 'sub/icon.png', '图标.png', "sk_icon.png`n", 'sk_missing.png')) {
+            $iconRows = @($iconSource | ConvertFrom-Json)
+            $iconSkill = @($iconRows | Where-Object { $_.($field) })[0]
+            if (-not $iconSkill) { throw "The source fixture needs an optional $field icon." }
+            $iconSkill.($field) = $badIcon
+            [IO.File]::WriteAllText((Resolve-NamePath -Path (Join-Path $coefficientRoot 'battle_battleskills.json') -Write),
+                (ConvertTo-Json -InputObject $iconRows -Depth 80), [Text.UTF8Encoding]::new($false))
+            $rejected = $false
+            try {
+                Export-BattleCatalog -Repo $work -JsonDir $coefficientRoot -CharacterCatalog $characterCatalog -CharacterMessages $characterMessages
+            } catch {
+                if ($_.Exception.Message -notmatch 'Battle skill icon must be a file name|Battle skill icon does not match|Invalid alternate skill HUD|Battle speed-up variant') { throw }
+                $rejected = $true
+            }
+            if (-not $rejected) { throw "Invalid icon in $field was accepted: $badIcon" }
+            if ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-NamePath -Path $iconPublished))) -cne [Convert]::ToBase64String($iconPublishedBytes)) {
+                throw "A rejected $field changed the published battle catalog."
+            }
+        }
+    }
     foreach ($scaling in @('casterHealthDamageBp', 'casterDefenseDamageBp')) {
         $coefficientRows = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $work '.artifacts/config/json/battle_battleskills.json')) -Raw | ConvertFrom-Json)
         $coefficientRows[0].attackRateBp = 0

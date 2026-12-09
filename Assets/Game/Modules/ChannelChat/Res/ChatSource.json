@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRoot": "D:\\sevenepic\\原始资源",
+  "sourceRoot": "SevenEpicRaw",
   "sourceSchema": "https://raw.githubusercontent.com/cocos2d/cocos2d-x/v3/cocos/editor-support/cocostudio/CSParseBinary_generated.h",
   "assets": [
     {

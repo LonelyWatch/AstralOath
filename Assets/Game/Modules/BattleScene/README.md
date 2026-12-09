@@ -456,3 +456,8 @@ BattleOnlineSession在既有MockArena入口校验服务端原英雄目录哈希�
 ## HUD 图集输入
 
 HUD 的一般小图位于 `Res/Textures/Hud/General`，脸、技能、状态及行动条各用原独占目录作为 V2 图集输入。新增角色脸图和技能图不再依赖手工扩充静态 packables 列表。手动采样的伤害页、骨骼 atlas 和原始帧表保持各自取样用途；迁移路径继续由 NameMap 保留原逻辑资源身份。`UiAtlasPackRule` 在实际构建时展开目录精灵并校验唯一图集归属，普通预制的序列化精灵依赖随原图集包加载。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

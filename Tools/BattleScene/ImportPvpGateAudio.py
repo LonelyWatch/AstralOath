@@ -16,6 +16,10 @@ import argparse
 import io
 import os
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import re
 import subprocess
 import sys
@@ -72,12 +76,12 @@ def rendered(probe, source, temp, direction, native_name, event_id, output_frame
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--dotnet", type=Path, default=TOOLS.parent / ".tools/dotnet/dotnet.exe")
     parser.add_argument("--probe", type=Path, default=TOOLS.parent / ".artifacts/arena-draft/gate-audio-bin/AudioProbe.dll")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / RAW_DIRECTORY).resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("PvP audio must stay outside the read-only source directory.")
     project = TOOLS.parent

@@ -3,7 +3,9 @@ from pathlib import Path
 import hashlib,json,re,sys,uuid
 
 ROOT=Path(__file__).resolve().parents[2]
-RAW=Path('D:/sevenepic/原始资源/effect')
+sys.path.insert(0,str(ROOT/'Tools'))
+from SourceOrigins import SourceOrigins
+RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw/effect')
 OUT=ROOT/'Assets/Game/Modules/Shop/Res/Effects/Motion'
 def import_static():
     source=RAW.parent/'img/renew_shop_skystone_deco.png'
@@ -72,7 +74,7 @@ if not meta.exists():
     template=re.sub(r'(?m)^  spriteBorder:.*$','  spriteBorder: {x: 0, y: 0, z: 0, w: 0}',template)
     template=re.sub(r'(?m)^  alphaIsTransparency:.*$','  alphaIsTransparency: 0',template)
     meta.write_text(template,encoding='utf8')
-source={'sourceRoot':str(RAW),'allowlist':[{ 'source':stem+extension,'sourceSha256':hashlib.sha256((RAW/(stem+extension)).read_bytes()).hexdigest() } for extension in ['.cfx','.scsp','.atlas','.sct']],
+source={'sourceRoot':'SevenEpicRaw/effect','allowlist':[{ 'source':stem+extension,'sourceSha256':hashlib.sha256((RAW/(stem+extension)).read_bytes()).hexdigest() } for extension in ['.cfx','.scsp','.atlas','.sct']],
     'atlasPageIdentity':stem+'.sct','skeletonVersion':'3.8.99','animation':'animation','loop':True,'texture':texture,
     'converter':report,'premultipliedAlpha':'Original decoded RGB/alpha retained; importer alphaIsTransparency=false. Caller explicitly selects PMA.',
     'placementEvidence':'shop_skystone_base_renew.csb n_skystone=(640,66),scale.9; n_eff_skystone=(143,598). Global anchor768.7/604.2,scale.9. CFX-to-anchor assignment is an inference pending actual visual comparison; not the full background starfield.',

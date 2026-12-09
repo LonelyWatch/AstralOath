@@ -8,6 +8,8 @@ import sys
 import uuid
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 DEST=ROOT/'Assets/Game/Common/Res/RewardNotice'
 
 
@@ -15,7 +17,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
     sys.path.insert(0,str(ROOT/'Tools/Arena'))
     from ImportArenaArt import texture_importer,UNCOMPRESSED_UI
-    source=Path('D:/sevenepic/原始资源/img/renew_popup_bg_2_alpha.png')
+    source=SourceOrigins(project=ROOT).resolve('SevenEpicRaw/img/renew_popup_bg_2_alpha.png')
     dest=DEST/'RewardBanner.png';content=source.read_bytes()
     if args.check:
         assert dest.read_bytes()==content

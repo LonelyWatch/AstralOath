@@ -14,6 +14,8 @@ import sys
 import wave
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 sys.path[:0] = [str(ROOT / "Tools/CharacterAssets"), str(ROOT / "Tools/Arena")]
 from Convert import decode_scsp, decode_sct
 from ImportArenaArt import UNCOMPRESSED_UI, metadata, texture_importer, write
@@ -142,9 +144,11 @@ def make_import(source, probe, check):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--audio-probe", type=Path,
                         default=ROOT / ".artifacts/equipment-enhancement-reference/audio-probe/AudioProbe.dll")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.source is None:
+        args.source = SourceOrigins(project=ROOT).resolve("SevenEpicRaw")
     make_import(args.source.resolve(strict=True), args.audio_probe.resolve(strict=True), args.check)

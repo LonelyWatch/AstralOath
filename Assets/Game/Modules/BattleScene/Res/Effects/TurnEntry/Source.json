@@ -1,30 +1,30 @@
 {
   "schemaVersion": 1,
   "turnFocus": {
-    "source": "原始资源/img/focus.png",
+    "source": "SevenEpicRaw/img/focus.png",
     "sourceSha256": "827e5b6af81924fc9ae03be117603c603fbe2a40ba88d9d306785287bdc42450",
     "asset": "focus.png",
     "assetSha256": "7c565c5e930497be8a0b6edfeb09c11a0a1db40dbafa039ca094195913d0fdb9",
     "alpha": "straight-from-source-pma"
   },
   "skeleton": {
-    "source": "原始资源/effect/dust.scsp",
+    "source": "SevenEpicRaw/effect/dust.scsp",
     "sourceSha256": "24016c82efc466d5e2a0254223a024cdf4da67450250a18ad044c771ed710f4e",
     "asset": "dust.spine.json",
     "assetSha256": "b53c0e71e0f489d328ca54b56b9492210725e3336da63614330e35006adaccef"
   },
   "atlasAlias": {
-    "source": "原始资源/effect/dust.atlas",
+    "source": "SevenEpicRaw/effect/dust.atlas",
     "sourceSha256": "f3eb698b98e7cec1b2c9b488898b551cd0fd583efd6408f3ea1272b48afd1d6f"
   },
   "atlas": {
-    "source": "原始资源/effect/effect.atlas",
+    "source": "SevenEpicRaw/effect/effect.atlas",
     "sourceSha256": "09836c5449ad4aa4c3089b1dc5b340c5568205cc4bd8c3b336c49ac8ff18a588",
     "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1003/Atlas/Effect/EffectAtlas.txt",
     "assetSha256": "09836c5449ad4aa4c3089b1dc5b340c5568205cc4bd8c3b336c49ac8ff18a588"
   },
   "page": {
-    "source": "原始资源/effect/effect.sct",
+    "source": "SevenEpicRaw/effect/effect.sct",
     "sourceSha256": "d6543a42b3d537493547cb45d7da14fc1d4a8de479087c7c1acca198591e06b0",
     "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1003/Textures/Effect/Effect.png",
     "assetSha256": "3cbcd0375e969df6c5c10230abbaf2aab28c4950ffed1eccc189c2e443a672ba"

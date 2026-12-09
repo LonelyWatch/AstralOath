@@ -16,6 +16,10 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import re
 import uuid
 
@@ -167,10 +171,10 @@ def append_manifest(previous, generated):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / "原始资源").resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("The destination cannot be inside the read-only source.")
     template = (__name_paths.read_path(HUD / "game_hud_bar_split.png.meta")).read_text(encoding="utf-8-sig")
@@ -190,10 +194,10 @@ def main():
             data = adapt_icon(img) if is_icon else source_bytes
         source_digest = hashlib.sha256(source_bytes).hexdigest()
         if not is_icon:
-            rows.append({"source": "原始资源/" + original, "sourceSha256": source_digest, "font": "BattleStatusDigits.asset"})
+            rows.append({"source": "SevenEpicRaw/" + original, "sourceSha256": source_digest, "font": "BattleStatusDigits.asset"})
             continue
         asset = OUTPUT / raw.name
-        rows.append({"source": "原始资源/" + original, "asset": __name_paths.read_path(asset).name,
+        rows.append({"source": "SevenEpicRaw/" + original, "asset": __name_paths.read_path(asset).name,
                      "sourceSha256": source_digest, "assetSha256": hashlib.sha256(data).hexdigest()})
         writes[asset] = data
 

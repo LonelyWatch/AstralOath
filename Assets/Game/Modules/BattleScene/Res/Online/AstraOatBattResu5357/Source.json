@@ -27,7 +27,7 @@
   ],
   "files": [
     {
-      "source": "原始资源/effect/eff_pvp_outro_defeat.cfx",
+      "source": "SevenEpicRaw/effect/eff_pvp_outro_defeat.cfx",
       "sourceSha256": "427a8a93aab09c2f1cc264472334d16555b3cdcd3d78ab53b43e23494e7e3982",
       "asset": "eff_pvp_outro_defeat.cfx.json",
       "dependencies": [
@@ -36,7 +36,7 @@
       "assetSha256": "a9c790004b05ea0fdf1e97622d269d1625f4e5f4cca35eb856c5348fd3182f4f"
     },
     {
-      "source": "原始资源/effect/eff_pvp_outro_victory.atlas",
+      "source": "SevenEpicRaw/effect/eff_pvp_outro_victory.atlas",
       "sourceSha256": "d489cd93a1f58c3c65ee6f5860986a10ea515ef446a77d984a6bb6e28d0de438",
       "asset": "eff_pvp_outro_victory.atlas.txt",
       "dependencies": [
@@ -45,7 +45,7 @@
       "assetSha256": "d489cd93a1f58c3c65ee6f5860986a10ea515ef446a77d984a6bb6e28d0de438"
     },
     {
-      "source": "原始资源/effect/eff_pvp_outro_victory.cfx",
+      "source": "SevenEpicRaw/effect/eff_pvp_outro_victory.cfx",
       "sourceSha256": "0a3e2d082cac30acb1913aa828a40ec824e54da46e66506036f6e89c2f7d0c6f",
       "asset": "eff_pvp_outro_victory.cfx.json",
       "dependencies": [
@@ -54,7 +54,7 @@
       "assetSha256": "f2bddabef621cc29a11509d511c57e1a1cf7212ef864aa0cab6b74bca7eafd25"
     },
     {
-      "source": "原始资源/effect/eff_pvp_outro_victory.scsp",
+      "source": "SevenEpicRaw/effect/eff_pvp_outro_victory.scsp",
       "sourceSha256": "811b70a2fa8351ea6a181f7b6223bd9d776ed5e83736a8775117e69fbf6f07b0",
       "asset": "eff_pvp_outro_victory.spine.json",
       "dependencies": [
@@ -88,7 +88,7 @@
       "assetSha256": "a0f018adcb1fc88bb8d0008d2065562e7ec1ad8428afdc72882253ad4d2e4e9b"
     },
     {
-      "source": "原始资源/effect/eff_pvp_outro_victory.sct",
+      "source": "SevenEpicRaw/effect/eff_pvp_outro_victory.sct",
       "sourceSha256": "d7194ba9e8b6681112ff8cf3d750fd34c75db3435b6c79b6bc1a3ee79e12d2c6",
       "asset": "eff_pvp_outro_victory.png",
       "dependencies": [],
@@ -101,147 +101,147 @@
       "assetSha256": "176eb9dbe58c797d182542a50fdbc95dd5eae751c8008ebe67cf33b885350fad"
     },
     {
-      "source": "原始资源/img/_bar_6.png",
+      "source": "SevenEpicRaw/img/_bar_6.png",
       "sourceSha256": "2fc389ee41f3aed0b5145d9de33381d80ae01187aeb5a2cef63955dc128d1ee5",
       "asset": "_bar_6.png",
       "dependencies": [],
       "assetSha256": "2fc389ee41f3aed0b5145d9de33381d80ae01187aeb5a2cef63955dc128d1ee5"
     },
     {
-      "source": "原始资源/img/_battle_pvp_1kill.png",
+      "source": "SevenEpicRaw/img/_battle_pvp_1kill.png",
       "sourceSha256": "b6d4b162f28e75dc346d40a1eb7acc73160d64936298e9a804dd7d588cfefa21",
       "asset": "_battle_pvp_1kill.png",
       "dependencies": [],
       "assetSha256": "b6d4b162f28e75dc346d40a1eb7acc73160d64936298e9a804dd7d588cfefa21"
     },
     {
-      "source": "原始资源/img/_battle_pvp_2kill.png",
+      "source": "SevenEpicRaw/img/_battle_pvp_2kill.png",
       "sourceSha256": "d52237bb960c3890ad8402b21dd478a19e38948eb4ced15609e26cc72a097ce7",
       "asset": "_battle_pvp_2kill.png",
       "dependencies": [],
       "assetSha256": "d52237bb960c3890ad8402b21dd478a19e38948eb4ced15609e26cc72a097ce7"
     },
     {
-      "source": "原始资源/img/_battle_pvp_3kill.png",
+      "source": "SevenEpicRaw/img/_battle_pvp_3kill.png",
       "sourceSha256": "3650926e4d1c52b088623e6426cb7757a7b9095f82e23e7bde1f3c67991121b9",
       "asset": "_battle_pvp_3kill.png",
       "dependencies": [],
       "assetSha256": "3650926e4d1c52b088623e6426cb7757a7b9095f82e23e7bde1f3c67991121b9"
     },
     {
-      "source": "原始资源/img/_battle_pvp_4kill.png",
+      "source": "SevenEpicRaw/img/_battle_pvp_4kill.png",
       "sourceSha256": "4efd6712f31d9355efecb2248e9d87f7828cfdcd25800ec46122ada9cb26cd5a",
       "asset": "_battle_pvp_4kill.png",
       "dependencies": [],
       "assetSha256": "4efd6712f31d9355efecb2248e9d87f7828cfdcd25800ec46122ada9cb26cd5a"
     },
     {
-      "source": "原始资源/img/_battle_pvp_5kill.png",
+      "source": "SevenEpicRaw/img/_battle_pvp_5kill.png",
       "sourceSha256": "f0697e3d874205a82a858fd6c58715c3933168d3099bc77b71d00e1096dcf914",
       "asset": "_battle_pvp_5kill.png",
       "dependencies": [],
       "assetSha256": "f0697e3d874205a82a858fd6c58715c3933168d3099bc77b71d00e1096dcf914"
     },
     {
-      "source": "原始资源/img/_battle_pvp_6kill.png",
+      "source": "SevenEpicRaw/img/_battle_pvp_6kill.png",
       "sourceSha256": "1d1882799f374620c0163d82336b3b0aad3b4873322e899f96dd5bd002b7ceb7",
       "asset": "_battle_pvp_6kill.png",
       "dependencies": [],
       "assetSha256": "1d1882799f374620c0163d82336b3b0aad3b4873322e899f96dd5bd002b7ceb7"
     },
     {
-      "source": "原始资源/img/_dim.png",
+      "source": "SevenEpicRaw/img/_dim.png",
       "sourceSha256": "d0120d3ec050aebffa9882fe147ff45bf7ff6d1a13cc3c7bbcfee3ec712d28cf",
       "asset": "_dim.png",
       "dependencies": [],
       "assetSha256": "d0120d3ec050aebffa9882fe147ff45bf7ff6d1a13cc3c7bbcfee3ec712d28cf"
     },
     {
-      "source": "原始资源/img/_gradient.png",
+      "source": "SevenEpicRaw/img/_gradient.png",
       "sourceSha256": "ad6239607a225a4271eda8810d539dd4b5e3be047bee2fa853eadaa46c0b43ec",
       "asset": "_gradient.png",
       "dependencies": [],
       "assetSha256": "ad6239607a225a4271eda8810d539dd4b5e3be047bee2fa853eadaa46c0b43ec"
     },
     {
-      "source": "原始资源/img/_progress_bar2.png",
+      "source": "SevenEpicRaw/img/_progress_bar2.png",
       "sourceSha256": "2dd15234cd6f62a1e1288b28cc587661fd189cb62c1d389468f1ebe1b97259d1",
       "asset": "_progress_bar2.png",
       "dependencies": [],
       "assetSha256": "2dd15234cd6f62a1e1288b28cc587661fd189cb62c1d389468f1ebe1b97259d1"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_damage.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_damage.png",
       "sourceSha256": "5af6bcec2606e0d458e5143af7bb9d54e978dee14c9687e1e11d184074edaaf6",
       "asset": "battle_pvp_icon_damage.png",
       "dependencies": [],
       "assetSha256": "5af6bcec2606e0d458e5143af7bb9d54e978dee14c9687e1e11d184074edaaf6"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_def_plus.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_def_plus.png",
       "sourceSha256": "5fd2ac8b7f40c76a28121a1cdc6bb1eb2ebb1ede356b523838d3346650364013",
       "asset": "battle_pvp_icon_def_plus.png",
       "dependencies": [],
       "assetSha256": "5fd2ac8b7f40c76a28121a1cdc6bb1eb2ebb1ede356b523838d3346650364013"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_rebirth.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_rebirth.png",
       "sourceSha256": "196da0060d4e94bbfc3d2b8be22d339e1ed61c50145ade099f29987153af7b0c",
       "asset": "battle_pvp_icon_rebirth.png",
       "dependencies": [],
       "assetSha256": "196da0060d4e94bbfc3d2b8be22d339e1ed61c50145ade099f29987153af7b0c"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_recovery.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_recovery.png",
       "sourceSha256": "3ef0187299a0d5e69ad1c8ebd327be4e26b24c02831e6d01f05f7d5ded43f398",
       "asset": "battle_pvp_icon_recovery.png",
       "dependencies": [],
       "assetSha256": "3ef0187299a0d5e69ad1c8ebd327be4e26b24c02831e6d01f05f7d5ded43f398"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_strengthen.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_strengthen.png",
       "sourceSha256": "1ff0adbd160d88d9ab126e4a11381834087f15daffd15128afd64ea35060fd28",
       "asset": "battle_pvp_icon_strengthen.png",
       "dependencies": [],
       "assetSha256": "1ff0adbd160d88d9ab126e4a11381834087f15daffd15128afd64ea35060fd28"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_taken.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_taken.png",
       "sourceSha256": "19d089e73e8f95c61a9ab1986b7674efa687c42946840f816ed4c0d5c856b227",
       "asset": "battle_pvp_icon_taken.png",
       "dependencies": [],
       "assetSha256": "19d089e73e8f95c61a9ab1986b7674efa687c42946840f816ed4c0d5c856b227"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_weak.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_weak.png",
       "sourceSha256": "0ced84cdcf836eeeed29333906eedf9ead4cd01d68d887c9d5fff2b21ab3a483",
       "asset": "battle_pvp_icon_weak.png",
       "dependencies": [],
       "assetSha256": "0ced84cdcf836eeeed29333906eedf9ead4cd01d68d887c9d5fff2b21ab3a483"
     },
     {
-      "source": "原始资源/img/battle_pvp_icon_win_plus.png",
+      "source": "SevenEpicRaw/img/battle_pvp_icon_win_plus.png",
       "sourceSha256": "c3087dfcf399922068c8a49b0eba59e6bb87d6d5029677ec81c39e8e90c91d39",
       "asset": "battle_pvp_icon_win_plus.png",
       "dependencies": [],
       "assetSha256": "c3087dfcf399922068c8a49b0eba59e6bb87d6d5029677ec81c39e8e90c91d39"
     },
     {
-      "source": "原始资源/img/cm_icon_etctime3.png",
+      "source": "SevenEpicRaw/img/cm_icon_etctime3.png",
       "sourceSha256": "3985b2a94c62a94594b7edbbe7839af408f399dd4898d95287129697e012ebcd",
       "asset": "cm_icon_etctime3.png",
       "dependencies": [],
       "assetSha256": "3985b2a94c62a94594b7edbbe7839af408f399dd4898d95287129697e012ebcd"
     },
     {
-      "source": "原始资源/img/hero_love_icon_1.png",
+      "source": "SevenEpicRaw/img/hero_love_icon_1.png",
       "sourceSha256": "f90d0c8daab44558d577f4ba27102c17950af79c814eb205a59a7f9ccc6cade6",
       "asset": "hero_love_icon_1.png",
       "dependencies": [],
       "assetSha256": "f90d0c8daab44558d577f4ba27102c17950af79c814eb205a59a7f9ccc6cade6"
     },
     {
-      "source": "原始资源/img/renew_popup_bg_alpha.png",
+      "source": "SevenEpicRaw/img/renew_popup_bg_alpha.png",
       "sourceSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",
       "asset": "result_stat_panel_linear.png",
       "assetSha256": "2000a46a426f8c159619c83cd664d51e3d7f836826248da563f6d62e9a9f26a4",

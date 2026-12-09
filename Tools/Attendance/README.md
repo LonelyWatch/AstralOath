@@ -11,7 +11,7 @@ Initialize-AstralProjectEnvironment -RepositoryRoot (Get-Location).Path
 .tools/character-assets/Scripts/python.exe Tools/Attendance/ImportNotice.py --check
 ```
 
-`ImportAudio.py` 的默认来源为 `D:/sevenepic/原始资源/sound`。领取事件 `event:/effect/ui_calendar_eff` 的事件级离线捕获曾输出静音，不能把这个 WAV 当作成功素材。永久 `BankSample` 小工具严格核对 FSB5 表界、UTF-8 名称、原索引734、FMOD原生 subsound 数量及返回名 `se_ui_calendar_eff`，再解码该原样本；随后只提取四个真实有效 cue 区域，保留10毫秒前沿和20毫秒尾沿。音频包含原效应，不另外响度归一化。
+`ImportAudio.py` 的默认来源为逻辑来源 `SevenEpicRaw/sound`，通过 `Config/SourceOrigins.json` 和 `ASTRAL_SOURCE_ROOT` 解析；显式 `--source` 仍直接指 sound 根。领取事件 `event:/effect/ui_calendar_eff` 的事件级离线捕获曾输出静音，不能把这个 WAV 当作成功素材。永久 `BankSample` 小工具严格核对 FSB5 表界、UTF-8 名称、原索引734、FMOD原生 subsound 数量及返回名 `se_ui_calendar_eff`，再解码该原样本；随后只提取四个真实有效 cue 区域，保留10毫秒前沿和20毫秒尾沿。音频包含原效应，不另外响度归一化。
 
 日语语音复用既有 `Tools/Summon/AudioProbe`，四个 `event:/voc/npc/meruring_in_1..4` 分别核对原 GUID，程序音以 `voc.event|ja/voc1.audio_ja` 原 bank 解码，将同一key的 `(zhs)` 程序节点显式指向已选日语样本。原 GUI/DLL 路径、bankSHA、GUID、样本索引、trim帧范围和实际输出SHA在产品 `SourceManifest.json` 保存；没有 bank 随产品导入。影片与这四句的相关性不足以确认当时哪一句，不能称“完全对上原片语音”。
 
@@ -22,3 +22,7 @@ View 不发奖励。`MerurinAttendanceBinder` 只依据调用者已提交的 `ne
 `ImportNotice.py` 仅导入 `friend_calculate.csb` 使用的 `renew_popup_bg_2_alpha` 原横板，capInsets为0/30/256/350，对应0/30/0/30边框。21.520秒原片是友情点结果的内容，通用控件仅承载调用方传入的真实显示数据；不新增友情点后台，不默认填入原片+11。181.400秒是已有物品详情pop，继续复用 `ItemTooltipBinder`。旧FeatureNotice的不同框/高度不被这张图覆盖。
 
 实际回执在 `.artifacts/attendance-audio`：导入器初始5项红→5项绿；原生捕获、元数据、WaveformChecks、最终 `--check` 均分别保存。Unity字段/波形/生命周期、最终界面、实际听验及发布包身份由协调者的集中回归和交付报告记录，工具通过不等于这些步骤已经通过。
+
+## 来源根配置
+
+所有默认来源由 `Tools/SourceOrigins.py` 读取 `Config/SourceOrigins.json` 与 `ASTRAL_SOURCE_ROOT`。`ImportClaimEffect.py --source` 直接指原始资源根，省略时解析 `SevenEpicRaw`；`ImportNotice.py` 解析该来源中的单张既有横板。来源解析在实际读源前执行，模块导入和 `--help` 不依赖外部来源；缺少配置时拒绝捕获或写出，不回退到固定本机目录。

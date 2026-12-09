@@ -16,6 +16,10 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "Assets/Game/Modules/BattleScene/Res/Sounds"
@@ -28,10 +32,10 @@ def sha256(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = args.source.resolve(strict=True) / "原始资源"
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     source_bank = source / "sound/gerneal.bank"
     destination = ROOT / SHARED_IMPACT_BANK
     stg = json.loads((__name_paths.read_path(source / "stagept/m_slime_skill_01.stg")).read_text(encoding="utf-8"))
@@ -52,9 +56,9 @@ def main():
     manifest = {
         "schemaVersion": 1,
         "importerSha256": sha256(Path(__file__)),
-        "files": [{"source": "原始资源/sound/gerneal.bank", "sourceSha256": source_bank_hash,
+        "files": [{"source": "SevenEpicRaw/sound/gerneal.bank", "sourceSha256": source_bank_hash,
                    "asset": __name_paths.project_path(SHARED_IMPACT_BANK), "assetSha256": sha256(destination)}],
-        "evidence": [{"source": "原始资源/" + name, "sourceSha256": sha256(source / name)} for name in (
+        "evidence": [{"source": "SevenEpicRaw/" + name, "sourceSha256": sha256(source / name)} for name in (
             "stagept/m_slime_skill_01.stg", "model/slime.scsp", "sound/master.strings.bank", "sound/sfx1.bank",
             "sound/voc.event.bank", "sound/ja/voc1.audio_ja.bank", "sound/gerneal.yml", "sound/events.yml")],
         "events": {

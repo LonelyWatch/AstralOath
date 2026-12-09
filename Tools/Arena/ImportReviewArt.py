@@ -6,7 +6,10 @@ import re
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = Path('D:/sevenepic/原始资源/img/icon_menu_extract.png')
+import sys
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
+SOURCE_ID = 'SevenEpicRaw/img/icon_menu_extract.png'
 OUTPUT = ROOT / 'Assets/Game/Modules/Home/Res/Textures/Inventory/Bag/IconMenuExtract.png'
 TEMPLATE = ROOT / 'Assets/Game/Modules/Home/Res/Textures/Inventory/Bag/CmIconEtcbin.png.meta'
 
@@ -15,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     options = parser.parse_args()
+    SOURCE = SourceOrigins(project=ROOT).resolve(SOURCE_ID)
     data = SOURCE.read_bytes()
     if options.check:
         if not OUTPUT.is_file() or OUTPUT.read_bytes() != data:

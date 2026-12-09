@@ -14,6 +14,10 @@ __name_paths.install_modules()
 import argparse
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 from ImportHudEffects import MODULE, RAW_DIRECTORY, collect, asset_path, hash_file, safe_source
 
 OUTPUT = MODULE / "Res/Effects/ActionFeedback"
@@ -36,9 +40,9 @@ def collect_incremental(root, roots=ROOTS, *, output=OUTPUT):
         raise ValueError("Duplicate historical feedback source")
     output_root = __name_paths.read_path(output).resolve()
     for row in previous["files"]:
-        if not row["source"].startswith(RAW_DIRECTORY + "/"):
+        if not row["source"].startswith("SevenEpicRaw/"):
             raise ValueError("Feedback source prefix differs")
-        original = row["source"][len(RAW_DIRECTORY) + 1:]
+        original = SOURCE_ORIGINS.relative(row["source"], "SevenEpicRaw")
         target = __name_paths.read_path(output / row["asset"]).resolve()
         if not target.is_relative_to(output_root):
             raise ValueError("Feedback asset escaped its output root")
@@ -64,7 +68,7 @@ def collect_incremental(root, roots=ROOTS, *, output=OUTPUT):
             fresh["pages"] = [{**page, "asset": aliases.get(page["asset"], page["asset"])} for page in row["pages"]]
         fresh["converterSha256"] = added["converterSha256"]
         files.append(fresh)
-        original = row["source"][len(RAW_DIRECTORY) + 1:]
+        original = SOURCE_ORIGINS.relative(row["source"], "SevenEpicRaw")
         name = asset_path(original)
         result[name] = payloads[name]
     merged = {**previous, "roots": [*previous["roots"], *pending], "files": files}
@@ -74,10 +78,10 @@ def collect_incremental(root, roots=ROOTS, *, output=OUTPUT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / RAW_DIRECTORY).resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("Feedback assets cannot be written to the read-only source directory")
     mismatches = []

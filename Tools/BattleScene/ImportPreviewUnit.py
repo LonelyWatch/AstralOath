@@ -17,6 +17,10 @@ import json
 import shutil
 import sys
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(__name_paths.read_path(str(TOOLS / "CharacterAssets"))))
@@ -32,10 +36,10 @@ def sha256(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", default=r"D:\sevenepic", type=Path)
+    parser.add_argument("--source", default=None, type=Path)
     args = parser.parse_args()
-    root = args.source.resolve(strict=True)
-    model = root / "原始资源/model"
+    root = SOURCE_ORIGINS.resolve("SevenEpic", args.source.absolute() if args.source is not None else None).resolve(strict=True)
+    model = SOURCE_ORIGINS.resolve("SevenEpicRaw/model", root)
     __name_paths.write_path(OUTPUT).mkdir(parents=True, exist_ok=True)
     entries = []
     for name, output, converter in (
@@ -47,7 +51,7 @@ def main():
         target = OUTPUT / output
         converter(source, target)
         entries.append({
-            "source": source.relative_to(root).as_posix(),
+            "source": SOURCE_ORIGINS.logical(source, root),
             "sourceSha256": sha256(source),
             "asset": __name_paths.read_path(target).relative_to(MODULE).as_posix(),
             "assetSha256": sha256(target),

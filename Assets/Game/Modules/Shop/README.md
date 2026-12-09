@@ -56,3 +56,8 @@ Friendship、Skystones、Flags、Energy、Gold 及竞技场征服点图标由 Co
 `ShopGrant` 冻结已确认报价的 Resource、OfferId、数量及显示文案；它携带的旧 Sprite 对象不代表资源租约。组合层在获得物品提示的独立 BindingScope 中重新加载对应钱包或商品 Artwork 依赖，直到提示关闭后才释放，不能沿用已关闭购买窗口的资源所有权。
 
 商店和钱包开页复用 `DelayedLoadingHint`：先清旧提示并立即进入读取状态，持续等待超过共享 350 ms 后才显示加载文字；读取完成马上呈现结果。计时及终态回写核对当前作用域与请求代次，关闭或重开不能让旧请求覆盖新状态。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

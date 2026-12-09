@@ -7,6 +7,8 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 OUTPUT = ROOT / "Assets/Game/Modules/Home/Configs/HeroCatalogImprints.json"
 RANKS = ("D", "C", "B", "A", "S", "SS", "SSS")
 STAT_NAMES = {"att": "攻击力", "max_hp": "生命值", "def": "防御力", "speed": "速度",
@@ -66,9 +68,11 @@ def source_rows(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.source is None:
+        args.source = SourceOrigins(project=ROOT).resolve("SevenEpicRaw")
     heroes, skills = source_rows(args.source)
     with (ROOT / "Config/Tables/battle_heroes.csv").open(encoding="utf-8-sig", newline="") as stream:
         identifiers = [row["id"] for row in csv.DictReader(stream)]

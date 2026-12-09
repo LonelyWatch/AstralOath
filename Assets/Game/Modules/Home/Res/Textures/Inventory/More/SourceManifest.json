@@ -267,7 +267,7 @@
     "evidence": ".artifacts/home-social-visual-fix/before-contract.json",
     "validation": "Source-byte identity and old prefab static RED verified; new rendered and Native validation pending.",
     "coverageVariant": {
-      "source": "D:/sevenepic/原始资源/img/renew_glow_quick.png",
+      "source": "SevenEpicRaw/img/renew_glow_quick.png",
       "sourceSha256": "db0b769726e05b47aa067c770ed64ede9e75a05dccf492c5f81db1d29af7afe9",
       "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Standalone/More/RenGlQuCollapLin3D9A.png",
       "outputSha256": "44b07183b74d4d910b141efe3975dd9e37c269085f365078f91ee5c194365c33",

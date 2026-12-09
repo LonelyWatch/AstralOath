@@ -1,6 +1,6 @@
 # 角色资源白名单导入
 
-本工具接受显式白名单内的 50 名英雄，以各自的模型、立绘、基础技能及已确认的独立分支 STG 为根。递归收集实际引用的 atlas、纹理、CFX、particle、camera、cutin 及原有 timeline，FMOD bank 共用。外部目录 `D:/sevenepic/原始资源` 保持只读。角色顺序与纳入标准见[逐人接入规范](../../Docs/Development/BattlRostExpansi6365.md)。
+本工具接受显式白名单内的 50 名英雄，以各自的模型、立绘、基础技能及已确认的独立分支 STG 为根。递归收集实际引用的 atlas、纹理、CFX、particle、camera、cutin 及原有 timeline，FMOD bank 共用。外部原始来源保持只读，物理根由来源配置与显式参数提供。角色顺序与纳入标准见[逐人接入规范](../../Docs/Development/BattlRostExpansi6365.md)。
 
 额外技能图按源行动配置本地化键。法济斯的 `c_fuzzies_skill_03_2` 来自被动反击；光之瑞儿与伊赛丽亚的额外图来自燃魂。日语原始取样名可能含连字符或语言后缀，例如 `voc_c1034_skill1_1(J)`。保留取样 ID 与 FMOD 路径的大小写和标点，仅对界面文案键转小写并规范分隔符；同一角色的两个取样若生成相同文案键，导入失败。[第 31–40 名资源核验](../../Docs/Delivery/Roster3140Assets.md)
 
@@ -82,3 +82,9 @@ SCSP 2.1 的多条同骨骼 type2 位移轨按源记录顺序保留。标准 `bo
 ## 2026-12-05 第六批十名英雄（Rules25）
 
 本批原图缺字引用只在指定图及双哈希保护下修正，保原HIT及连接。状态/反馈仅转换新增根，先校验并保留旧输出与来源字段。 [完整验收与边界](../../Docs/Delivery/HeroReleaseBatch6.md)。
+
+## ASCII 来源身份与外部根
+
+`Config/SourceOrigins.json` 定义可逆的 ASCII 来源 ID；原始目录拼写仅以标准 UTF-8 percent 编码保存。总根由进程环境 `ASTRAL_SOURCE_ROOT` 配置，生成清单的 `sourceRoot` 写 `SevenEpicRaw`，不再保存导入机器的绝对目录。原相对源文件名、大小写、来源 SHA 与稳定 `characterlab/source/` 地址保持。
+
+`Import.ps1 -Source` 与 `ImportCharacters.py --source` 仍显式接受 raw 资源目录；省略时通过共享来源配置解析。请先运行 `Tools/ProjectEnvironment.ps1` 并设置外部总根再启动导入；未配置时明确失败，不猜测本机盘符或向外部来源写入。纯路径合同可用项目 Python 执行 `Tests/SourceCodecTests.py`。

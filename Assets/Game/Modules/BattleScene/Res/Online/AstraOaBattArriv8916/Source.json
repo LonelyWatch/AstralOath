@@ -7,7 +7,7 @@
   ],
   "files": [
     {
-      "source": "原始资源/effect/dust_landing.atlas",
+      "source": "SevenEpicRaw/effect/dust_landing.atlas",
       "sourceSha256": "5335e5fbcbbe114f3760861fe70b57e6db69b763dd01be6c6351af5e5fbc9282",
       "asset": "dust_landing.atlas.txt",
       "dependencies": [
@@ -16,7 +16,7 @@
       "assetSha256": "5335e5fbcbbe114f3760861fe70b57e6db69b763dd01be6c6351af5e5fbc9282"
     },
     {
-      "source": "原始资源/effect/dust_landing.scsp",
+      "source": "SevenEpicRaw/effect/dust_landing.scsp",
       "sourceSha256": "3f3e0e49f14cbc8146da019d7df22dc67fe08dedbd87bfd485947ec6dc189f16",
       "asset": "dust_landing.spine.json",
       "dependencies": [
@@ -38,7 +38,7 @@
       "assetSha256": "182e78e9563c99d82d129a984880e11edae9462594eee5829c5e1542c360a834"
     },
     {
-      "source": "原始资源/effect/dust_landing.sct",
+      "source": "SevenEpicRaw/effect/dust_landing.sct",
       "sourceSha256": "1c014d997a6e3c59dd66fdba1d396d4860cbe7a960cf09e109159ed467be6ea3",
       "asset": "dust_landing.png",
       "dependencies": [],
@@ -51,7 +51,7 @@
       "assetSha256": "4a52f3f1a7b161a91d50db052b75ed62e4b0ecd69b0aaa39a749531ef282be06"
     },
     {
-      "source": "原始资源/effect/encounter_01.atlas",
+      "source": "SevenEpicRaw/effect/encounter_01.atlas",
       "sourceSha256": "5c4fc919e0110ed9a13363cf5762de2c174484f207fdfdf20003b8cfc88c3f52",
       "asset": "encounter_01.atlas.txt",
       "dependencies": [
@@ -60,7 +60,7 @@
       "assetSha256": "5c4fc919e0110ed9a13363cf5762de2c174484f207fdfdf20003b8cfc88c3f52"
     },
     {
-      "source": "原始资源/effect/encounter_01.cfx",
+      "source": "SevenEpicRaw/effect/encounter_01.cfx",
       "sourceSha256": "1adb9ab97d413adfbfaad88164288ff0064bde4116747368edd890dc32636c62",
       "asset": "encounter_01.cfx.json",
       "dependencies": [
@@ -69,7 +69,7 @@
       "assetSha256": "f96bd1fd23cdfa244ff0537583e73fb971cac98068732200d55c2090beaa3b21"
     },
     {
-      "source": "原始资源/effect/encounter_01.scsp",
+      "source": "SevenEpicRaw/effect/encounter_01.scsp",
       "sourceSha256": "c08da51ce8beb8293d1ce951f909d5af692efc06e7bd8075fb7fc088c7b2d07c",
       "asset": "encounter_01.spine.json",
       "dependencies": [
@@ -91,7 +91,7 @@
       "assetSha256": "0bcda9055fb725204657e5d2b787ac2dbc862ff10bc1730cab260192acc236ba"
     },
     {
-      "source": "原始资源/effect/encounter_01.sct",
+      "source": "SevenEpicRaw/effect/encounter_01.sct",
       "sourceSha256": "ced1b97d723ab88924482892f0bfdf349e51c99ca833e2e894e5160069d2f54f",
       "asset": "encounter_01.png",
       "dependencies": [],

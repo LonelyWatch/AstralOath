@@ -1,10 +1,10 @@
 {
-  "source": "D:\\sevenepic\\原始资源\\img\\cm_icon_etcbattle.png",
+  "source": "SevenEpicRaw/img/cm_icon_etcbattle.png",
   "sourceSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931",
   "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterCombat.png",
   "bytes": 585,
   "targetSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931",
-  "sourceLayout": "D:\\sevenepic\\原始资源\\wnd\\sorting_filter_stat_list.csb",
+  "sourceLayout": "SevenEpicRaw/wnd/sorting_filter_stat_list.csb",
   "layoutSha256": "d4161946e3e049145ad335cbc050122cfe39945a6b065e72588fdf42a7f0cb84",
   "sourceNode": "Node/n_stat_box/btn_sort1/icon",
   "sourceSize": [

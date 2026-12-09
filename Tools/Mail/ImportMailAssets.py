@@ -15,7 +15,8 @@ from pathlib import Path
 import hashlib,json,re,struct,shutil,uuid,sys,subprocess,plistlib
 from io import BytesIO
 ROOT=Path(__file__).resolve().parents[2]
-RAW=Path('D:/sevenepic/原始资源')
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 OUT=ROOT/'Assets/Game/Modules/Mail/Res'
 COMMON=ROOT/'Assets/Game/Common/Res/Textures'
 SHARED_ART={'_bar_2':'Popup/TooltipDivider.png','_itembg_stuff_1':'ItemCard/ItembgStuff1.png','to_stamina':'ItemIcon/ToStamina.png'}
@@ -54,6 +55,7 @@ def raster_effect_frames(frames,atlases,width=1024,height=192):
  return sheet
 
 def import_effects(template):
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  import numpy as np
  from PIL import Image
  sys.path.insert(0,str(__name_paths.read_path(str(ROOT/'Tools/CharacterAssets'))))
@@ -105,6 +107,7 @@ class NoTexture:TextureLoader{public void Load(AtlasPage p,string path){}public 
  rows.append(dict(id='SingleRewardFrames',sources=[dict(path='effect/'+stem+ext,sha256=sha(source/(stem+ext)))for stem in single_names for ext in ['.scsp','.sct','.atlas']]+[dict(path='effect/'+stem+'.cfx',sha256=sha(source/(stem+'.cfx')))for stem in ['item_get_panel','item_get_panel_eff']],path=__name_paths.project_path(path),sha256=sha(path),frames=64,fps=30,cell=[768,192],layout=[4,16],sourceScale=.51,sampleTimes=[i/30 for i in range(64)]))
  return rows
 def main():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  from ImportSingleItemRewardAssets import migrate_legacy_assets
  migrate_legacy_assets()
  template=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Textures/InventoryButtons/_btn_green.png.meta')).read_text()

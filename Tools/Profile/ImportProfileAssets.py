@@ -16,7 +16,8 @@ import hashlib,io,json,re,uuid
 from PIL import Image,ImageDraw
 
 ROOT=Path(__file__).resolve().parents[2]
-RAW=Path('D:/sevenepic/原始资源')
+__names_sys.path.insert(0,str(ROOT/'Tools'))
+from SourceOrigins import SourceOrigins
 OUT=ROOT/'Assets/Game/Modules/PlayerProfile/Res'
 SHARED_PORTRAITS=ROOT/'Assets/Game/Common/Res/Textures/HeroRoster'
 # Source cap rectangles are x,y,width,height; Unity border is left,bottom,right,top.
@@ -59,6 +60,7 @@ def dark_coverage(r,g,b,alpha):
  gray=(r+g+b)/(3*255);a=alpha/255
  return round(255*max(0,min(1,(255-linear_coverage(255*(1-a+a*gray)))/(255-linear_coverage(255*gray)))))
 def layout_metadata():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  layouts=[{'source':'wnd/'+name+'.csb','sha256':sha((__name_paths.read_path(RAW/'wnd'/(name+'.csb'))).read_bytes())} for name in ['user_profile','user_profile_nickname','_z_input']]
  return {'layouts':layouts,
   'geometry':'user_profile main980x631 ->1470x946.5 fixed design; forest378x558 at .95*1.5. Nickname573x400: source frame364/558.382, title282/331, buttons85/57/153x65 and238/57/248x65; original PNG white rule is ~32px inside its transparent116px rectangle, cap unchanged. Greeting uses _z_input frame556x406 at642/137, n_topY26, both buttons192x61 at89/30 and278/30; top-left input text. Source record bg537x205 tint0/0/0 opacity63; lowerline537x1 opacity25; rotated z_tile_bar185x4 opacity76 cap32/1/1/2; source_grow_s_white20x113 scale30.89/4.73 tint8/14/23 opacity76 rotation-90.',
@@ -66,6 +68,7 @@ def layout_metadata():
   'darkLayerCoverage':{'method':'White-reference translation aLinear=(1-L(1-a+a*g))/(1-L(g)), where g=mean(source RGB)/255 and a includes source node opacity. Source RGB and geometry retained. This fixed-alpha translation approximates colored source compositing; it is not exact gamma blending against all backdrops.','ProfileFrame':'Only continuous blue pixels r<=g<=b,b>r and pure-black shadow pixels use dark coverage; original white-rule conversion and neutral-gray rules stay unchanged. Source blue alpha230 ->251/249/245 at x183,y60/289/518.','ProfileDim':{'source':'user_profile.csb dim_img','sourceNodeOpacity':255,'sourceNodeTintRgb':[255,255,255],'runtimeImageColor':'white; source radial texture fills the viewport, replacing the flat black.60 substitute'},'RecordShade':{'source':'user_profile.csb _grow_0','sourceNodeOpacity':76,'sourceNodeTintRgb':[8,14,23],'runtimeImageColor':'white; tint and node opacity folded into purpose PNG before dark coverage'},'RecordWhite':'Record bg keeps source black tint; Image opacity=1-L(1-63/255). Lower white rule is separately unchanged.'},
   'portraitComposition':{'reference':'11/28 recording 00:13; compared with profile-candidate/01-self-default.png at1080-height normalization','basis':'Measured runtime composition; actor is not stored in user_profile.csb. Not an original CSB actor constant.','squareSideRelativeToForestHeight':1.3,'topDesignUnits':31,'horizontalAlignment':'centered; square RenderTexture enlarged and clipped by forest RectMask2D, no nonuniform stretch'}}
 def main():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  (__name_paths.write_path(OUT/'Textures')).mkdir(parents=True,exist_ok=True)
  template=(__name_paths.read_path(ROOT/'Assets/Game/Modules/Mail/Res/Textures/_box_popup.png.meta')).read_text(encoding='utf-8')
  records=[]
@@ -119,7 +122,7 @@ def main():
   record={'source':rel,'sourceSha256':sha(data),'output':dest.relative_to(ROOT).as_posix(),'outputSha256':sha(__name_paths.read_path(dest).read_bytes()),'size':[width,height],'sourceCapXywh':cap,'unityBorder':border,'conversion':conversion}
   if name in NODE_OPACITY:record['sourceNodeOpacity']=NODE_OPACITY[name]
   records.append(record)
- (__name_paths.write_path(OUT/'profile-source.json')).write_text(json.dumps({'schemaVersion':1,'sourceRoot':str(RAW),**layout_metadata(),'assets':records,'reference':'11/28 recording 00:13 own profile, 00:04 nickname, 00:18 greeting; game version/publish date/speed unknown','limits':'No unviewed representative/support/frame/custom-card selector UI imported. Forest is presentation default, not a persisted chosen custom card.'},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ (__name_paths.write_path(OUT/'profile-source.json')).write_text(json.dumps({'schemaVersion':1,'sourceRoot':'SevenEpicRaw',**layout_metadata(),'assets':records,'reference':'11/28 recording 00:13 own profile, 00:04 nickname, 00:18 greeting; game version/publish date/speed unknown','limits':'No unviewed representative/support/frame/custom-card selector UI imported. Forest is presentation default, not a persisted chosen custom card.'},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  contact=ROOT/'.artifacts/identity-social-followup/profile/profile-minimal-assets.jpg';__name_paths.write_path(contact.parent).mkdir(parents=True,exist_ok=True)
  page=Image.new('RGB',(1200,((len(records)+5)//6)*170),(24,28,36));draw=ImageDraw.Draw(page)
  for i,row in enumerate(records):

@@ -63,3 +63,7 @@ YooAssetService实现战斗分包所需的显式清理与卸载失败重试门�
 ## 2026-12-05 内容61最小母包与回放路径边界
 
 新母包启动从ContentRelease取得可信存储边界，历史hint使用显式store与版本；hint只用于定位，实际加载仍重新验签及哈希。缓存stage、copy与cleanup检查限制在自有根，允许根外的合法OS父junction，拒绝根本身及内部链接。Bootstrap已在独立UnityPackB06编译及HybridCLR环境检查通过；Player打包与冷启动仍在执行。见[本轮构建](../../../Docs/Delivery/WindowsR61.md)。
+
+## 回放缓存位置
+
+`ASTRAL_REPLAY_CACHE` 优先指定回放缓存。未配置时沿用持久数据目录下的默认位置；当前 Windows 开发环境存在 D 盘时，按已确定的本机资料存储政策使用短 ASCII 根 `D:/AstralOathData/ReplayCache`，避免把历史下载和临时挂载放入很长的个人工作目录。该根属于显式的本机存储约束，不是个人项目路径，也不参与资产地址或回放身份。覆盖值应选择合适的短目录，并维持既有缓存、签名、边界和释放检查。

@@ -419,6 +419,17 @@ function Export-BattleCatalog {
     $growthPresets = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battlegrowthpresets.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
     $awakeningSteps = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battleawakeningsteps.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
     $skills = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battleskills.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $iconDir = 'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills'
+    foreach ($skill in $skills) {
+        foreach ($field in @('iconAsset', 'speedUpIconAsset', 'alternateIconAsset')) {
+            $icon = [string]$skill.($field)
+            if ($icon.Length -eq 0) { continue }
+            if ($icon -cnotmatch '\A[a-z0-9_]+\.png\z') {
+                throw "Battle skill icon must be a file name: $($skill.id).$field."
+            }
+            $skill.($field) = "$iconDir/$icon"
+        }
+    }
     $effects = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battleskilleffects.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
     $enhancements = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battleskillenhancements.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
     $messages = @(Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $JsonDir 'battle_battlemessages.json')) -Raw -Encoding UTF8 | ConvertFrom-Json)
@@ -503,7 +514,6 @@ function Export-BattleCatalog {
                     throw "Battle skill presentation does not match the imported graph for $key."
                 }
             }
-            $iconDir = 'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills'
             $sourceIcon = [string]$skillSource.entries.PSObject.Properties[$skill.nameKey].Value.sourceIcon
             if ($sourceIcon -cnotmatch '\A[a-z0-9_]+\z' -or $skill.iconAsset -cne "$iconDir/$sourceIcon.png" -or
                 -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.iconAsset)) -PathType Leaf)) {

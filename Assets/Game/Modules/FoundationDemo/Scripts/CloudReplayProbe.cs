@@ -28,7 +28,7 @@ namespace AstralOath.Client.FoundationDemo
         private const string DetailSha="a089c6739b07d55b18d281d6e2ac390ce26441fd5de1949b047b4378d1706b66";
         private const string TapeSha="753f5f036eaf729075efc36d356f2e22d86e01d03608a7aa462ac662250629f4";
         private const long MinimumFreeBytes=12L*1024*1024*1024;
-        private const string ArtifactRoot="D:/UnityProjects/AstralOath/.artifacts/Dec9Replay/";
+        private const string ArtifactRoot="Dec9Replay";
 
         internal static bool Requested(GameLaunchContext context)=>!Application.isEditor&&Debug.isDebugBuild&&!context.ShowHome&&
             Array.IndexOf(Environment.GetCommandLineArgs(),"-astral-startup-smoke")>=0&&
@@ -259,13 +259,29 @@ namespace AstralOath.Client.FoundationDemo
                 ["measurement"]="New empty cache completed HTTP payload file lengths; excludes retries, HTTP headers and temporary mount duplication.",
                 ["source"]="Production ReplayArchives.OpenAsync boot-pinned origin; RSA/identity/platform/tree/size/SHA verification unchanged."};
         }
+        // Explicit development configuration or the already-supplied immutable Cloud input chooses the workspace.
+        internal static string ArtifactBase()
+        {
+            string configured=Environment.GetEnvironmentVariable("ASTRAL_PROBE_ARTIFACTS");
+            string value=string.IsNullOrWhiteSpace(configured)?Environment.GetEnvironmentVariable("ASTRAL_CLOUD_REPLAY_INPUT"):configured;
+            Require(!string.IsNullOrWhiteSpace(value)&&Path.IsPathRooted(value),"Configure an absolute D drive artifact root or Cloud input.");
+            string root=Path.GetFullPath(value).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);
+            if(string.IsNullOrWhiteSpace(configured))
+                while(!string.IsNullOrEmpty(root)&&Path.GetFileName(root)!=".artifacts")root=Path.GetDirectoryName(root);
+            Require(!string.IsNullOrEmpty(root)&&Path.GetFileName(root)==".artifacts"&&root.Replace('\\','/').StartsWith("D:/",StringComparison.OrdinalIgnoreCase),
+                "Development probe roots must be explicit D drive .artifacts directories.");
+            return root;
+        }
         private static string RequireFreshDirectory(string path)
         {string folder=RequireArtifactPath(path);Require(!Directory.Exists(folder)&&!File.Exists(folder),"Cold probe directories must not already exist.");return folder;}
         private static string RequireArtifactPath(string path)
         {
             Require(!string.IsNullOrWhiteSpace(path)&&Path.IsPathRooted(path),"Use an absolute D drive probe path.");
             string full=Path.GetFullPath(path),normal=full.Replace('\\','/');
-            Require(normal.StartsWith(ArtifactRoot,StringComparison.OrdinalIgnoreCase)||normal.StartsWith("D:/AstralOathData/",StringComparison.OrdinalIgnoreCase),"Probe paths must stay in D drive task artifacts.");
+            foreach(char character in normal)Require(character<=127,"Probe paths must use ASCII directory names.");
+            Require(normal.StartsWith("D:/AstralOathData/",StringComparison.OrdinalIgnoreCase)||normal.StartsWith(
+                Path.Combine(ArtifactBase(),ArtifactRoot).Replace('\\','/').TrimEnd('/')+"/",StringComparison.OrdinalIgnoreCase),
+                "Probe paths must stay in the configured D drive task artifacts.");
             for(string part=full;!string.IsNullOrEmpty(part);part=Path.GetDirectoryName(part))
                 if(File.Exists(part)||Directory.Exists(part))Require((File.GetAttributes(part)&FileAttributes.ReparsePoint)==0,"Linked probe paths are not allowed.");
             return full;

@@ -13,6 +13,8 @@ import io
 import json
 import re
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
 
 REPO = next(folder for folder in Path(__file__).resolve().parents if (folder / "AGENTS.md").is_file())
 names_file = REPO / "Tools/CharacterAssets/NamePaths.py"
@@ -167,14 +169,14 @@ def metadata_for(asset, profile):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--profile", type=Path, default=REPO / "Config/BattleScene/GardenStage.json")
     parser.add_argument("--preview", type=Path, help="Generate only PNG/meta/proof under a workspace .artifacts directory.")
     parser.add_argument("--check", action="store_true", help="Re-render and compare existing PNG/GUID; no writes.")
     args = parser.parse_args()
     profile_bytes = names.read_path(args.profile).read_bytes()
     profile = json.loads(profile_bytes)
-    native = (args.source / profile["sourceDirectory"]).resolve(strict=True)
+    native = SourceOrigins(REPO).resolve(profile["sourceDirectory"], args.source.absolute() if args.source is not None else None).resolve(strict=True)
     canonical = REPO / profile["asset"]
     if not canonical.is_relative_to(REPO / "Assets/Game/Modules/BattleScene/Res/Textures"):
         raise ValueError("Unreviewed Garden output path")
@@ -185,7 +187,8 @@ def main():
         target = folder / canonical.name
     else:
         target = names.write_path(canonical)
-    if target.resolve().is_relative_to(args.source.resolve()):
+    source_base = SourceOrigins(REPO).resolve("SevenEpic", args.source.absolute() if args.source is not None else None)
+    if target.resolve().is_relative_to(source_base):
         raise ValueError("Cannot write the read-only native source")
     data = render(native, profile)
     meta = target.with_name(target.name + ".meta")

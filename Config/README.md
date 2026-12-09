@@ -121,3 +121,15 @@ publicPrimaryGraphs及两条永久NativeBinding拒绝回归区分原生公开图
 ## 2026-12-05 第六批十名英雄（Rules25）
 
 新增30公开技能、87效果、150强化、60觉醒与10成长参数；严格130人导出71项通过，新操作/条件保持有限类型约束。 [完整验收与边界](../Docs/Delivery/HeroReleaseBatch6.md)。
+
+## 技能图标源路径
+
+`Tables/battle_skills.csv` 的 `iconAsset`、`speedUpIconAsset`、`alternateIconAsset` 仅填写原始图标文件名，例如 `sk_c1001_1.png`；可选变体未使用时留空。不要填写目录、绝对路径或中文路径。原始文件名是受 NameMap 管理的来源身份，不随项目资源重命名。
+
+统一生成入口在读取 Luban 技能数据后补回唯一的技能 HUD 图标目录，再执行原有来源图标、变体归属和文件存在性校验。Luban JSON／二进制保留源表的短值，发布给客户端和服务端的 `BattleCatalog` 继续包含完整项目相对路径与稳定资源地址。修改后执行 `Tools/Config/Generate.ps1 -VerifyAccessors -CheckClient` 和 `Tests/Content/ConfigSmoke.ps1`；后者验证主图标、加速及状态变体的展开与非法路径拒绝。
+
+## 可移植的外部来源身份
+
+`SourceOrigins.json` 维护 ASCII 来源 ID 与原始目录身份的可逆映射；`relativeDirectory` 使用逐段标准 UTF-8 percent 编码。实际外部总根来自 `ASTRAL_SOURCE_ROOT` 或导入器的显式参数，不把个人工作区或主机盘符写入来源清单。`SevenEpic` 表示总根，`SevenEpicRaw`、`SevenEpicExtra/Startup` 与 `SevenEpicExtra/Online` 区分原始资源及两类附加素材；原相对源文件名、大小写、包身份、来源 SHA 与目标 GUID 保留。
+
+来源字段可保存完整逻辑引用，或在已声明的 `sourceRoot` 下保留原有 ASCII 相对 key；不要把普通中文文案、YooAsset address、FMOD event 路径和原始 Spine／CFX／STG 内部 ID 当作主机文件路径改写。原始媒体保持只读；生成清单需通过对应工具更新，来源表示变化不能顺带改媒体、地址或 GUID。

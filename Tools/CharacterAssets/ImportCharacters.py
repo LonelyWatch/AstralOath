@@ -20,6 +20,8 @@ import math
 from collections import Counter,defaultdict
 import hashlib,io,json,plistlib,re,shutil
 from pathlib import Path,PurePosixPath
+__names_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
 from PIL import Image
 from Convert import convert_scsp,convert_sct,decode_scsp
 
@@ -775,7 +777,7 @@ def import_assets(source_root,project,ids,include_banks=True):
             report={"status":"copied"}
         entry(source,relative,address(source),asset_type(source),deps,report)
         print(f"Imported {source}",flush=True)
-    manifest={"schemaVersion":1,"sourceRoot":str(closure.root.resolve()),"characters":list(characters),"entries":entries,"diagnostics":closure.diagnostics}
+    manifest={"schemaVersion":1,"sourceRoot":"SevenEpicRaw","characters":list(characters),"entries":entries,"diagnostics":closure.diagnostics}
     json_write(project/MANIFEST,manifest)
     artifacts=project/".artifacts/character-import"
     json_write(artifacts/"conversion-reports.json",conversion_reports)
@@ -1007,9 +1009,10 @@ def verify_manifest(project,manifest,source_root=None):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source",type=Path,default=Path("D:/sevenepic/原始资源"));parser.add_argument("--project",type=Path,default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--source",type=Path,default=None);parser.add_argument("--project",type=Path,default=Path(__file__).resolve().parents[2])
     parser.add_argument("--characters",nargs="+",default=list(CHARACTERS));parser.add_argument("--closure-only",action="store_true");parser.add_argument("--no-banks",action="store_true");parser.add_argument("--verify",action="store_true")
     args=parser.parse_args()
+    if args.source is None: args.source = SourceOrigins().resolve("SevenEpicRaw")
     _name_paths.configure_project(args.project)
     if args.verify:
         verify_manifest(args.project,json.loads((_name_paths.read_path(args.project/MANIFEST)).read_text(encoding="utf-8")),args.source);print("Manifest verified")

@@ -17,6 +17,10 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import plistlib
 import re
 import sys
@@ -75,9 +79,9 @@ def make_payloads(raw):
     }
     manifest = {
         "schemaVersion": 2,
-        "source": "原始资源/effect/" + STEM,
+        "source": "SevenEpicRaw/effect/" + STEM,
         "sourceMapping": {
-            "table": "原始资源/db/cs_player.db",
+            "table": "SevenEpicRaw/db/cs_player.db",
             "tableSha256": "c031c39f2a96af49d1b4240be6c60c37091289e5794300f7b6229369b06b026f",
             "record": "shield_caster_maxhp",
             "cs_icon": "stic_protect",
@@ -92,7 +96,7 @@ def make_payloads(raw):
         "converterSha256": sha256((__name_paths.read_path(REPO / "Tools/CharacterAssets/convert.py")).read_bytes()).hexdigest(),
         "files": [
             {
-                "source": "原始资源/effect/" + STEM + extension,
+                "source": "SevenEpicRaw/effect/" + STEM + extension,
                 "sourceSha256": sha256(raw[extension]).hexdigest(),
                 "asset": __name_paths.asset_path(OUTPUT, name),
                 "assetSha256": sha256(payloads[name]).hexdigest(),
@@ -120,10 +124,10 @@ def write_meta(path, template):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / "原始资源").resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("Read-only sources cannot be overwritten.")
     raw = {

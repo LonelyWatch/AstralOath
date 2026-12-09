@@ -1,6 +1,7 @@
 // AstralOath naming I/O boundary
 import { readNamePath as __names_read, writeNamePath as __names_write } from "./Naming/NonCsRewrite.mjs";
 import fs from 'node:fs';
+import { validatePathRules } from './CheckPaths.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -59,6 +60,11 @@ function files(directory) {
 
 export function validateProject(root, staged = false) {
   const errors = [];
+  const trackedPaths = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean);
+  const pathRules = validatePathRules(root, trackedPaths, { readText: staged
+    ? name => execFileSync('git', ['show', `:${name}`], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+    : undefined });
+  errors.push(...pathRules.errors.map(error => `${error.code}: ${error.file}${error.pointer} ${error.message}`));
   const definitions = [path.join(root, 'Assets/Game'), path.join(root, 'Assets/ThirdParty/FMOD'), path.join(root, 'Shared'), path.join(root, 'Packages/com.astraloath.spine21'), path.join(root, 'Packages/com.astraloath.spine38')].flatMap(files)
     .filter(name => name.endsWith('.asmdef'))
     .map(name => ({ ...JSON.parse(fs.readFileSync(__names_read(name), 'utf8').replace(/^\uFEFF/, '')), path: path.relative(root, name) }));

@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-from ImportArenaArt import MODULES, REPO, SOURCE_FOLDER, metadata, texture_importer, write
+from ImportArenaArt import MODULES, REPO, SOURCE_ORIGINS, SOURCE_ID, metadata, texture_importer, write
 
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / "Tools/BattleScene"))))
 from ImportHudEffects import collect, json_bytes
@@ -80,17 +80,18 @@ def fit_pick_bloom(assets, entry):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true", help="Verify assets and metadata without writing.")
     args = parser.parse_args()
 
-    source = (args.source / SOURCE_FOLDER).resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve(SOURCE_ID, args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source):
         raise ValueError("Draft feedback output must stay outside the original resource tree.")
 
     payloads = collect(source, ROOTS)
     manifest = json.loads(payloads["source.json"])
     for entry in manifest["files"]:
+        entry["source"] = SOURCE_ORIGINS.logical(entry["source"])
         if re.fullmatch(r"ui_livepvp_slot_eff_0[1-5]\.spine\.json", entry["asset"]):
             fit_pick_bloom(payloads, entry)
         if "texture" in entry:

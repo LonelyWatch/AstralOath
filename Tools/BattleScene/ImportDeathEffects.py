@@ -16,6 +16,10 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path, PurePosixPath
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import re
 import sys
 import uuid
@@ -41,7 +45,7 @@ def collect_effect(source, effect):
             relative=("Particles/" if suffix==".particle" else "")+raw.name+".json"
         else: raise ValueError("Unsupported death dependency: "+name)
         payloads[relative]=data
-        files.append(dict(source="原始资源/"+name,sourceSha256=hash_file(raw),asset=relative,assetSha256=sha256(data).hexdigest(),dependencies=sorted(closure.dependencies[name])))
+        files.append(dict(source="SevenEpicRaw/"+name,sourceSha256=hash_file(raw),asset=relative,assetSha256=sha256(data).hexdigest(),dependencies=sorted(closure.dependencies[name])))
     offline = effect == EFFECTS[0]
     selection = ("Project default; source-client default variant mapping is unconfirmed." if offline
         else "Online arena; red smoke and fragments matched to the supplied battle reference.")
@@ -53,11 +57,11 @@ def collect_effect(source, effect):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source",type=Path,default=Path("D:/sevenepic"))
+    parser.add_argument("--source",type=Path,default=None)
     parser.add_argument("--effect",choices=EFFECTS,help="Select one effect. The default imports both variants.")
     parser.add_argument("--check",action="store_true")
     args=parser.parse_args()
-    source=(args.source/"原始资源").resolve(strict=True)
+    source=SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if OUTPUT.resolve().is_relative_to(source): raise ValueError("Read-only sources cannot be overwritten")
     effects = (args.effect,) if args.effect else EFFECTS
     payloads = {}

@@ -89,11 +89,12 @@ namespace AstralOath.Client.Tests
             Assert.That(!!uiRoot,Is.True,"The UI still owns the open Rank overlay.");
             Assert.That(!!stage,Is.True,"An unrelated battle unload destroyed RankUpStage while its UI/scope remains open.");
             Assert.That(!!camera&&meshes.All(mesh=>mesh),Is.True,"The owned render tree must survive with the UI.");
-            // HideAndDontSave can detach a live Editor stage to scene handle0.
-            // Record ownership policy separately; it is not evidence of a render failure.
+            // Editor HideAndDontSave can mask an incorrect scene owner. Native
+            // unload actually destroys that stage, so require the intended UI owner.
             record["stageAfterHandle"]=stage.scene.handle;
             record["stageOwnedByUiScene"]=stage.scene==destination;
             Save(variant,record);
+            Assert.That(stage.scene,Is.EqualTo(destination),"The UI scene must own its unparented render stage.");
             Assert.That(stage.transform.parent,Is.Null,"Scene ownership must not parent this world-space rig to the Canvas.");
             Assert.That(stage.transform.localToWorldMatrix,Is.EqualTo(world));
             Assert.That(camera.transform.localPosition,Is.EqualTo(cameraLocal));

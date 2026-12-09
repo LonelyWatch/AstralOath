@@ -36,7 +36,7 @@ Push-Location $repo
 try {
     & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path 'Tools/Tests/project-environment.test.ps1')
     if ($LASTEXITCODE) { throw 'Project cache environment tests failed.' }
-    & (Resolve-NamePath -Path node -Executable) --test (Resolve-NamePath -Path 'Tools/Tests/validate.test.mjs') (Resolve-NamePath -Path 'Tools/Tests/check-docs.test.mjs')
+    & (Resolve-NamePath -Path node -Executable) --test (Resolve-NamePath -Path 'Tools/Tests/validate.test.mjs') (Resolve-NamePath -Path 'Tools/Tests/check-docs.test.mjs') (Resolve-NamePath -Path 'Tests/Tools/PathRulesTests.mjs')
     if ($LASTEXITCODE) { throw 'Validator tests failed.' }
     & (Resolve-NamePath -Path node -Executable) (Resolve-NamePath -Path 'Tools/validate.mjs')
     if ($LASTEXITCODE) { throw 'Project boundaries failed.' }

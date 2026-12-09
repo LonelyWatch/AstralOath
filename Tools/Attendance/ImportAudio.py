@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sys
 import re
 import shutil
 import subprocess
@@ -12,6 +13,8 @@ import uuid
 import wave
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+from SourceOrigins import SourceOrigins
 DEST=Path('Assets/Game/Modules/Home/Res/Sounds/Attendance')
 CACHE=ROOT/'.artifacts/attendance-audio/Raw'
 CLAIM_SAMPLE='se_ui_calendar_eff'
@@ -108,10 +111,12 @@ def capture(source):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source',type=Path,default=Path('D:/sevenepic/原始资源/sound'))
+    parser.add_argument('--source',type=Path,default=None)
     parser.add_argument('--capture',action='store_true')
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
+    if args.source is None:
+        args.source = SourceOrigins(project=ROOT).resolve("SevenEpicRaw/sound")
     require(not(args.capture and args.check),'Capture and validation are separate operations.')
     if args.capture:capture(args.source)
     rows=[]

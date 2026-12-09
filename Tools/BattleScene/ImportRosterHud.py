@@ -19,6 +19,9 @@ import json
 import re
 import uuid
 from pathlib import Path
+__names_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 
 from PIL import Image
 
@@ -55,14 +58,15 @@ def roster_art(heroes, skills, source):
         for field in ("iconAsset", "speedUpIconAsset", "alternateIconAsset"):
             if not skill.get(field):
                 continue
-            path = Path(skill[field]).relative_to(HUD.relative_to(REPO))
-            if path.parent != Path("Skills") or path.suffix != ".png":
-                raise ValueError(f"Skill icon must be a PNG under Skills: {path}")
+            leaf = skill[field]
+            if not re.fullmatch(r"[a-z0-9_]+\.png", leaf):
+                raise ValueError(f"Skill icon must be a PNG filename: {leaf}")
+            path = Path("Skills") / leaf
             files[path.as_posix()] = f"skill/{path.name}"
         if skill["target"] == "passive":
             name = f"pa_{skill['heroId']}_{skill['slot']}.png"
             original = f"skill/{name}"
-            if __name_paths.read_path(contained(source, f"原始资源/{original}")).is_file():
+            if __name_paths.read_path(SOURCE_ORIGINS.resolve(f"SevenEpicRaw/{original}", source)).is_file():
                 files[f"Skills/{name}"] = original
     return files
 
@@ -84,8 +88,8 @@ def import_art(source, files, check=False):
     outputs = []
     hud = HUD.resolve()
     for asset, original in sorted(files.items()):
-        relative = f"原始资源/{original}"
-        data = __name_paths.read_path(contained(source, relative)).read_bytes()
+        relative = f"SevenEpicRaw/{original}"
+        data = __name_paths.read_path(SOURCE_ORIGINS.resolve(relative, source)).read_bytes()
         with Image.open(__name_paths.read_path(io.BytesIO(data))) as image:
             if image.format != "PNG":
                 raise ValueError(f"Expected PNG: {relative}")
@@ -124,10 +128,10 @@ def import_art(source, files, check=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = args.source.resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpic", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     import_art(source, roster_art(table("battle_heroes"), table("battle_skills"), source), args.check)
 
 

@@ -17,7 +17,8 @@ from pathlib import Path
 import hashlib,io,json,re,uuid
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
-RAW=Path('D:/sevenepic/原始资源')
+__names_sys.path.insert(0,str(ROOT/'Tools'))
+from SourceOrigins import SourceOrigins
 OUT=ROOT/'Assets/Game/Modules/ChannelChat/Res'
 COMMON=ROOT/'Assets/Game/Common/Res/Textures'
 SHARED_ART={'Divider':'Popup/TooltipDivider.png','PortraitFrame':'HeroRoster/PortraitFrame.png','PortraitBackground':'HeroRoster/PortraitBackground.png'}
@@ -80,6 +81,7 @@ def meta(path,template,border=(0,0,0,0)):
  text=text.replace('textureFormat: -1','textureFormat: 4').replace('textureCompression: 1','textureCompression: 0')
  __name_paths.write_path(p).write_text(text,encoding='utf-8',newline='\n')
 def main():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  (__name_paths.write_path(OUT/'Textures')).mkdir(parents=True,exist_ok=True);(__name_paths.write_path(OUT/'Stickers')).mkdir(parents=True,exist_ok=True)
  template=(__name_paths.read_path(ROOT/'Assets/Game/Modules/Mail/Res/Textures/_box_popup.png.meta')).read_text(encoding='utf-8')
  entries=[]
@@ -111,7 +113,7 @@ def main():
  ids=(__name_paths.read_path(ROOT/'Server/Host/Arena/arena-chat-stickers.txt')).read_text(encoding='utf-8').split();stickers=[]
  for key in ids:
   src=RAW/'emoticon_chat'/(key+'.png');data=__name_paths.read_path(src).read_bytes();p=OUT/'Stickers'/(key+'.png');__name_paths.write_path(p).write_bytes(data);meta(p,template);stickers.append(dict(id=key,source='emoticon_chat/'+key+'.png',sha256=sha(data),size=Image.open(__name_paths.read_path(src)).size))
- manifest=dict(schemaVersion=1,sourceRoot=str(RAW),sourceSchema='https://raw.githubusercontent.com/cocos2d/cocos2d-x/v3/cocos/editor-support/cocostudio/CSParseBinary_generated.h',assets=entries,stickers=stickers,layouts=[dict(path='wnd/'+n+'.csb',sha256=sha((__name_paths.read_path(RAW/'wnd'/(n+'.csb'))).read_bytes())) for n in ['chat','chat_section','chat_favorite','chat_filter','chat_node_text','chat_node_emoji','chat_emoji_tip','chat_emoji_tip_item']],references=['2026-11-28 user recording32,37.5,39.5,42.5,45.5s','2026-11-14 user Arena original100,102s; version/publish date/speed unknown; common source message/picker only'],limits='Switch-channel uses the already viewed favorite-input layout. The unobserved n_channel_layer popup is deliberately not reconstructed. Keyword edits use same observed row; unobserved separate input popup not invented.')
+ manifest=dict(schemaVersion=1,sourceRoot='SevenEpicRaw',sourceSchema='https://raw.githubusercontent.com/cocos2d/cocos2d-x/v3/cocos/editor-support/cocostudio/CSParseBinary_generated.h',assets=entries,stickers=stickers,layouts=[dict(path='wnd/'+n+'.csb',sha256=sha((__name_paths.read_path(RAW/'wnd'/(n+'.csb'))).read_bytes())) for n in ['chat','chat_section','chat_favorite','chat_filter','chat_node_text','chat_node_emoji','chat_emoji_tip','chat_emoji_tip_item']],references=['2026-11-28 user recording32,37.5,39.5,42.5,45.5s','2026-11-14 user Arena original100,102s; version/publish date/speed unknown; common source message/picker only'],limits='Switch-channel uses the already viewed favorite-input layout. The unobserved n_channel_layer popup is deliberately not reconstructed. Keyword edits use same observed row; unobserved separate input popup not invented.')
  (__name_paths.write_path(OUT/'chat-source.json')).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print('Imported',len(entries),'chat art variants and',len(stickers),'allowlisted original stickers; existing GUIDs preserved.')
 if __name__=='__main__':main()

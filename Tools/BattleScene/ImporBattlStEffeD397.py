@@ -16,6 +16,10 @@ import argparse
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import plistlib
 import re
 
@@ -87,9 +91,9 @@ def make_payloads(source, status):
     }
     payloads["source.json"] = json_bytes({
         "schemaVersion": 1,
-        "source": "原始资源/effect/" + stem,
+        "source": "SevenEpicRaw/effect/" + stem,
         "sourceMapping": {
-            "table": "原始资源/" + SOURCE_TABLE,
+            "table": "SevenEpicRaw/" + SOURCE_TABLE,
             "tableSha256": SOURCE_TABLE_SHA256,
             "records": records,
             "cs_effect": stem + ".cfx",
@@ -104,7 +108,7 @@ def make_payloads(source, status):
             (__name_paths.read_path(REPO / "Tools/CharacterAssets/convert.py")).read_bytes().replace(b"\r\n", b"\n")
         ).hexdigest(),
         "files": [{
-            "source": "原始资源/effect/" + stem + extension,
+            "source": "SevenEpicRaw/effect/" + stem + extension,
             "sourceSha256": sha256(raw[extension]).hexdigest(),
             "asset": __name_paths.asset_path(EFFECTS / status.capitalize(), name),
             "assetSha256": sha256(payloads[name]).hexdigest(),
@@ -163,10 +167,10 @@ def meta_content(path, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--effect", choices=("stun", "sleep", "frostbite"), default="stun")
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    source = (args.source / "原始资源").resolve(strict=True)
+    source = SOURCE_ORIGINS.resolve("SevenEpicRaw", args.source.absolute() if args.source is not None else None).resolve(strict=True)
     output = EFFECTS / args.effect.capitalize()
     if output.resolve().is_relative_to(source):
         raise ValueError("Read-only sources cannot be overwritten.")

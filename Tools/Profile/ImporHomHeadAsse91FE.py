@@ -13,8 +13,12 @@ if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve()
 __name_paths.install_modules()
 from pathlib import Path
 import hashlib,json,re,uuid
-ROOT=Path(__file__).resolve().parents[2];RAW=Path('D:/sevenepic/原始资源');OUT=ROOT/'Assets/Game/Modules/Home/Res/Textures/Header'
+ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'Assets/Game/Modules/Home/Res/Textures/Header'
+import sys
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 def main():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  __name_paths.write_path(OUT).mkdir(parents=True,exist_ok=True);template=(__name_paths.read_path(ROOT/'Assets/Game/Common/Res/Textures/HeroRoster/PortraitFrame.png.meta')).read_text(encoding='utf-8');records=[]
  for name,rel in {'ProfileBorderBase':'item/border/icon_border_base.png','BoosterIcon':'img/cm_icon_booster_arti.png',
                   'account_tier_btn':'img/account_tier_btn.png','account_tier3_icon':'img/account_tier3_icon.png'}.items():

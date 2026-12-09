@@ -1,6 +1,6 @@
 # 原版帮助导入
 
-`ImportHelp.py` 只读取 `D:/sevenepic/原始资源` 的五个 help 表、严格解码所需的既有 `equip_stat.db` 样本、help 引用的 tutorial PNG 和七张帮助布局精灵。它不写外部来源、不联网、不执行原作跳转，也不导入整个解包目录。
+`ImportHelp.py` 只读取 `SevenEpicRaw` 来源下的五个 help 表、严格解码所需的既有 `equip_stat.db` 样本、help 引用的 tutorial PNG 和七张帮助布局精灵。它不写外部来源、不联网、不执行原作跳转，也不导入整个解包目录。
 
 首次更新中文使用已解码的原版文本字典：
 
@@ -21,3 +21,7 @@
 `ArenaUiBuilder.GenerateHelp()` 生成一份 `HelpPanel.prefab`。Runtime Binder 只为当前页按 `home/help-image/<source image id>` 加载一张图，换页和关闭释放其 scope，15 秒超时不让迟到图片覆盖新页。Collector 必须消费目录的 `images[].assetPath/address`，不能用 Unity Object.name 猜回原 ID。
 
 原片和源结构、验证回执及已知缺口见 [HelpSource](../../Docs/Delivery/HelpSource.md)。Python 实际红绿与 CLI 检验在 `.artifacts/help-review`；Unity 生成、Player、截图/音效与分发结论由本轮协调者补充，脚本测试不能替代这些验收。
+
+## 来源配置
+
+省略 `--source-root` 时，工具在实际读源前通过 `Tools/SourceOrigins.py` 解析 `ASTRAL_SOURCE_ROOT` 下的 `SevenEpicRaw`；显式参数仍直接指原始资源根。映射集中在 `Config/SourceOrigins.json`，缺少来源配置明确失败。模块导入和 `--help` 不要求存在外部来源，`derive_key`、`read_table` 与 `build_catalog` 继续使用调用方提供的显式输入。

@@ -23,6 +23,8 @@ import numpy as np
 from PIL import Image
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "Tools"))
+from SourceOrigins import SourceOrigins
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / 'Tools/CharacterAssets'))))
 sys.path.insert(0, str(__name_paths.read_path(str(REPO / 'Tools/Arena'))))
 from Convert import decode_scsp, decode_sct
@@ -74,9 +76,11 @@ def render(layers, atlas):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=Path('D:/sevenepic/原始资源'))
+    parser.add_argument('--source', type=Path, default=None)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    if args.source is None:
+        args.source = SourceOrigins(project=REPO).resolve("SevenEpicRaw")
     scratch = REPO / '.artifacts/badge-followup/buttons/result-effect-bake'
     __name_paths.write_path(scratch).mkdir(parents=True, exist_ok=True)
     raw = {suffix: (__name_paths.read_path(args.source / ('effect/itemupgrade_statup.' + suffix))).read_bytes() for suffix in ['scsp', 'atlas', 'sct']}

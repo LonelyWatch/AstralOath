@@ -15,7 +15,9 @@ from pathlib import Path
 import hashlib,json,re
 
 ROOT=Path(__file__).resolve().parents[2]
-RAW=Path('D:/sevenepic/原始资源')
+import sys
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
 MAIL=ROOT/'Assets/Game/Modules/Mail/Res'
 COMMON=ROOT/'Assets/Game/Common/Res'
 FRAME_GUID='0f0d9652b6f05298a5aafd3dddccd0af'
@@ -23,6 +25,7 @@ FRAME_GUID='0f0d9652b6f05298a5aafd3dddccd0af'
 def digest(data):return hashlib.sha256(data).hexdigest()
 
 def main():
+ RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  source=RAW/'img/_box_equip_0.png'
  target=COMMON/'Textures/Popup/MailItemTooltipFrame.png'
  data=__name_paths.read_path(source).read_bytes()

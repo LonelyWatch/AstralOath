@@ -24,6 +24,8 @@ import tempfile
 import wave
 
 PROJECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT / "Tools"))
+from SourceOrigins import SourceOrigins
 sys.path.insert(0, str(__name_paths.read_path(str(PROJECT / "Tools/BattleScene"))))
 from ImportPvpGateAudio import rendered
 from ImportArenaArt import guid, write
@@ -62,10 +64,12 @@ def trimmed(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--raw", type=Path, default=None)
     parser.add_argument("--probe", type=Path, default=PROJECT / ".artifacts/inventory-audio-tools/AudioProbe.dll")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.raw is None:
+        args.raw = SourceOrigins(project=PROJECT).resolve("SevenEpicRaw")
     index = (__name_paths.read_path(args.raw / "sound/events.yml")).read_text(encoding="utf-8-sig")
     manifest = SOUNDS.parent / "Textures/ui-feedback-source.json"
     original = __name_paths.read_path(manifest).read_text(encoding="utf-8-sig")

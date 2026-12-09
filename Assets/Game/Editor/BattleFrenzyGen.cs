@@ -25,7 +25,8 @@ namespace AstralOath.Editor
         public static void Generate()
         {
             var manifest = JObject.Parse(File.ReadAllText("Config/BattleFrenzy/Art.json"));
-            string source = Environment.GetEnvironmentVariable("ASTRAL_FRENZY_ART_SOURCE") ?? (string)manifest["sourceDirectory"];
+            string source = Environment.GetEnvironmentVariable("ASTRAL_FRENZY_ART_SOURCE");
+            if (string.IsNullOrWhiteSpace(source)) source = SourceOrigins.Resolve((string)manifest["sourceDirectory"]);
             var sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             Directory.CreateDirectory(ArtPath);
             Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));

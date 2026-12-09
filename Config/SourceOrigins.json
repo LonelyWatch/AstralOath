@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "environment": "ASTRAL_SOURCE_ROOT",
+  "origins": [
+    {
+      "id": "SevenEpic",
+      "relativeDirectory": ""
+    },
+    {
+      "id": "SevenEpicRaw",
+      "relativeDirectory": "%E5%8E%9F%E5%A7%8B%E8%B5%84%E6%BA%90"
+    },
+    {
+      "id": "SevenEpicExtra/Startup",
+      "relativeDirectory": "%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%99%84%E5%8A%A0%E8%B5%84%E6%BA%90/%E5%90%AF%E5%8A%A8%E5%8C%85"
+    },
+    {
+      "id": "SevenEpicExtra/Online",
+      "relativeDirectory": "%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%99%84%E5%8A%A0%E8%B5%84%E6%BA%90/%E5%9C%A8%E7%BA%BF%E7%B4%A0%E6%9D%90"
+    }
+  ]
+}

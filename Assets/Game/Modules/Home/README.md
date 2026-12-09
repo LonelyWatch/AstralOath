@@ -451,3 +451,8 @@ HomeHeroArt 只新增第五批十人的美术资源块，保留旧110人及现�
 ## 图集与独立纹理
 
 背包通用小图与神器缩略图分别在 `Textures/Inventory/General`、`Textures/Artifacts/Thumbnails`。各 V2 图集只收所属叶目录；原完整神器图继续使用 `Artifacts/Full`，原独立背景和特效保留在 `Inventory/Standalone` 对应分类。资源移动不重建 `.meta` 或切片，SourceKeys 名称与 NameMap 原始路径不随物理分组改变。新增 UI Sprite 放入所属图集目录；整图、骨骼纹理和手动采样页应按原用途单独导入。
+
+
+## ASCII 来源身份
+
+来源清单使用 [SourceOrigins.json](../../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。

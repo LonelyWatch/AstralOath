@@ -4,10 +4,13 @@ import argparse
 import hashlib
 import json
 import struct
+import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = Path("D:/sevenepic/原始资源/item")
+sys.path.insert(0, str(ROOT / 'Tools'))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins(project=ROOT)
 OUT = ROOT / "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters"
 SETS = [("att", "SetAttack"), ("def", "SetDefense"), ("max_hp", "SetHealth"),
         ("speed", None), ("cri", None), ("cri_dmg", "SetDestruction"), ("acc", "SetHit"),
@@ -36,6 +39,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    RAW = SOURCE_ORIGINS.resolve('SevenEpicRaw/item')
     table = ROOT / "Config/NameMap.json"
     source_keys = ROOT / "Assets/Game/Common/Resources/SourceKeys.json"
     persisted = json.loads(table.read_text(encoding="utf-8"))
@@ -75,7 +79,7 @@ def main():
             raise ValueError("Missing imported icon/meta: " + str(target))
         if name and target.read_bytes() != data:
             raise ValueError("Imported icon differs from the original: " + str(target))
-        manifest.append(dict(source=str(source), sourceSha256=digest(data), size=list(struct.unpack(">II", data[16:24])),
+        manifest.append(dict(source=SOURCE_ORIGINS.logical('SevenEpicRaw/item/'+source.name), sourceSha256=digest(data), size=list(struct.unpack(">II", data[16:24])),
                              target=str(target.relative_to(ROOT)).replace("\\", "/"), targetSha256=digest(target.read_bytes()),
                              reused=name is None, metaSha256=digest(Path(str(target) + ".meta").read_bytes())))
     if not args.check:

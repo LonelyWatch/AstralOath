@@ -14,7 +14,7 @@ namespace AstralOath.Editor
     public static partial class ArenaUiBuilder
     {
         public static byte[] ReadNumberGlyph(string filename) =>
-            File.ReadAllBytes(Path.Combine("D:/sevenepic/原始资源/img", filename));
+            File.ReadAllBytes(SourceOrigins.Resolve("SevenEpicRaw/img/" + filename));
 
         public static void GenerateNumberLabels()
         {

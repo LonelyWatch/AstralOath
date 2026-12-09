@@ -3,6 +3,10 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys as OriginSys
+OriginSys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from SourceOrigins import SourceOrigins
+SOURCE_ORIGINS = SourceOrigins()
 import re
 import uuid
 
@@ -22,7 +26,7 @@ FILES = {
 }
 REFERENCE = {
     "published": "2022-12-22",
-    "layout": ["原始资源/wnd/inbattle_replay.csb", "原始资源/wnd/replay_bar.csb"],
+    "layout": ["SevenEpicRaw/wnd/inbattle_replay.csb", "SevenEpicRaw/wnd/replay_bar.csb"],
     "url": "https://d2x8kymwjom7h7.cloudfront.net/live/application_no/96001/default/COMMUNITY/17b70f50f4b844d98e4665419b5c9688/d04108e33855495ab5a1052c9e752503.png",
 }
 
@@ -50,9 +54,10 @@ def sync_atlas(check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("D:/sevenepic/原始资源"))
+    parser.add_argument("--source", type=Path, default=None)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.source is None: args.source = SOURCE_ORIGINS.resolve("SevenEpicRaw")
     mismatches, manifest = [], []
     template = (ROOT / "Assets/Game/Common/Res/Textures/Popup/SourceMessageBox.png.meta").read_text(encoding="utf-8")
     for name, source in FILES.items():
@@ -74,7 +79,7 @@ def main():
                 if name in {"ReplayGradient.png", "ReplayInfo.png"}:
                     text = re.sub(r"(?m)^    filterMode: \d+$", "    filterMode: 1", text)
                 meta.write_text(text, encoding="utf-8", newline="\n")
-        manifest.append({"source": "原始资源/" + source, "asset": str(target.relative_to(ROOT)).replace("\\", "/"), "sha256": hashlib.sha256(data).hexdigest(), "conversion": "None; original PNG bytes"})
+        manifest.append({"source": "SevenEpicRaw/" + source, "asset": str(target.relative_to(ROOT)).replace("\\", "/"), "sha256": hashlib.sha256(data).hexdigest(), "conversion": "None; original PNG bytes"})
     payload = (json.dumps({"reference": REFERENCE, "files": manifest}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     manifest_path = OUTPUT / "Source.json"
     if args.check:
