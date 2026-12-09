@@ -1,0 +1,14 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_sk2eff_dust",
+      "x": "-30~30",
+      "y": "-20~20",
+      "z": "5",
+      "scale": "1.0~1.3",
+      "repeat": "2;50~80",
+      "format": "spine"
+    }
+  ]
+}

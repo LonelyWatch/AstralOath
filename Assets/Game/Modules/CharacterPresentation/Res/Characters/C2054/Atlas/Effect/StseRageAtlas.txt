@@ -1,0 +1,90 @@
+
+stse_rage.sct
+size: 252,809
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+blood_1
+  rotate: true
+  xy: 168, 2
+  size: 117, 80
+  orig: 117, 80
+  offset: 0, 0
+  index: -1
+blood_2
+  rotate: false
+  xy: 2, 486
+  size: 152, 93
+  orig: 152, 93
+  offset: 0, 0
+  index: -1
+blood_3
+  rotate: false
+  xy: 167, 309
+  size: 61, 60
+  orig: 61, 60
+  offset: 0, 0
+  index: -1
+cross_02
+  rotate: false
+  xy: 167, 242
+  size: 65, 65
+  orig: 65, 65
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 168
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+rage_bull
+  rotate: false
+  xy: 2, 333
+  size: 162, 151
+  orig: 162, 151
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 130, 581
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: false
+  xy: 2, 581
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 122, 702
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: true
+  xy: 168, 121
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 2, 693
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 2, 2
+  size: 164, 164
+  orig: 164, 164
+  offset: 0, 0
+  index: -1

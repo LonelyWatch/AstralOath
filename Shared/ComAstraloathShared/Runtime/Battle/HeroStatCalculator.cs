@@ -30,7 +30,10 @@ namespace AstralOath.Shared.Battle
             long healthPercent = specialtyStats?.HealthPercentBp ?? 0;
             long defensePercent = specialtyStats?.DefensePercentBp ?? 0;
             long attackFlat = 0, healthFlat = 0;
-            long critChance = 1500, critDamage = 15000, effectiveness = 0, effectResistance = 0;
+            long critChance = 1500L + (specialtyStats?.CritChanceBp ?? 0);
+            long critDamage = 15000;
+            long effectiveness = specialtyStats?.EffectivenessBp ?? 0;
+            long effectResistance = specialtyStats?.EffectResistanceBp ?? 0;
             for (int i = 0; i < steps.Count; i++)
             {
                 HeroAwakeningStep step = steps[i];

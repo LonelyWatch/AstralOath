@@ -1,0 +1,97 @@
+
+stse_blind.sct
+size: 636,249
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sprite/eye2
+  rotate: true
+  xy: 274, 2
+  size: 119, 48
+  orig: 119, 48
+  offset: 0, 0
+  index: -1
+sprite/eye3
+  rotate: true
+  xy: 324, 2
+  size: 119, 34
+  orig: 119, 34
+  offset: 0, 0
+  index: -1
+sprite/eye_back2
+  rotate: false
+  xy: 2, 167
+  size: 168, 59
+  orig: 168, 59
+  offset: 0, 0
+  index: -1
+sprite/eye_back3
+  rotate: false
+  xy: 172, 159
+  size: 165, 56
+  orig: 165, 56
+  offset: 0, 0
+  index: -1
+sprite/flash
+  rotate: false
+  xy: 2, 2
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+sprite/smoke_1
+  rotate: true
+  xy: 364, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+sprite/smoke_2
+  rotate: false
+  xy: 485, 2
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+sprite/smoke_3
+  rotate: true
+  xy: 167, 2
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+sprite/smoke_4
+  rotate: false
+  xy: 364, 159
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+sprite/smoke_5
+  rotate: true
+  xy: 524, 114
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+sprite/thrust_01
+  rotate: false
+  xy: 2, 228
+  size: 360, 19
+  orig: 360, 19
+  offset: 0, 0
+  index: -1
+sprite/thrust_02
+  rotate: false
+  xy: 167, 124
+  size: 355, 16
+  orig: 355, 16
+  offset: 0, 0
+  index: -1
+sprite/thrust_03
+  rotate: false
+  xy: 167, 142
+  size: 332, 15
+  orig: 332, 15
+  offset: 0, 0
+  index: -1

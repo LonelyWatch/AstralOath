@@ -1,0 +1,26 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fire_boom_2",
+      "rotate": "-50",
+      "format": "particle",
+      "globalZ": 999.0
+    },
+    {
+      "source": "fire_boom_2",
+      "x": "-500",
+      "rotate": "-30",
+      "format": "particle",
+      "globalZ": 998.0
+    },
+    {
+      "source": "fire_boom_2",
+      "x": "-500",
+      "rotate": "-30",
+      "delay": "1200",
+      "format": "particle",
+      "globalZ": 998.0
+    }
+  ]
+}

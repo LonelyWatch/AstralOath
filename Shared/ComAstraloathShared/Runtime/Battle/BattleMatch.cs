@@ -78,7 +78,9 @@ namespace AstralOath.Shared.Battle
             if (!resolver.TryResolve(new BattleActionContext(Snapshot), command, random, out var resolution))
                 return Reject(BattleCommandStatus.InvalidAction);
             if (resolution == null || resolution.Changes.Count > 512 || resolution.Changes.Any(change => !IsValid(change) ||
-                    (change.Kind == BattleFlowEventKind.ExtraTurnGranted && change.SourceId != actor.Id)))
+                    (change.Kind == BattleFlowEventKind.ExtraTurnGranted &&
+                        (!byId.TryGetValue(change.SourceId, out var grantee) || grantee.Health <= 0 ||
+                            grantee.Unit.Slot.Side != actor.Unit.Slot.Side))))
                 return Reject(BattleCommandStatus.InvalidResolution);
 
             var events = new List<BattleFlowEvent>();
@@ -129,7 +131,7 @@ namespace AstralOath.Shared.Battle
                 case BattleFlowEventKind.UnitRevived: return source.Unit.Slot.Side == target.Unit.Slot.Side && change.Amount > 0;
                 case BattleFlowEventKind.StatusDurationChanged:
                     return change.Status.HasValue && change.Turns > 0 && change.Turns <= 60;
-                case BattleFlowEventKind.CooldownChanged: return target.Unit.Form.SkillIds.Contains(change.SkillId);
+                case BattleFlowEventKind.CooldownChanged: return target.Unit.Form.SkillIds.Contains(change.SkillId) || target.Unit.Form.HiddenSkillIds.Contains(change.SkillId);
                 case BattleFlowEventKind.ResourceChanged: return target.Resource != null;
                 case BattleFlowEventKind.HealthSpent: return source == target && change.Amount >= 0;
                 case BattleFlowEventKind.HealthBalanced: return source.Unit.Slot.Side == target.Unit.Slot.Side && change.Amount > 0;
@@ -394,7 +396,7 @@ namespace AstralOath.Shared.Battle
         private void FinishTurn(State unit, BattleStatusSnapshot[] previous, List<BattleFlowEvent> events,
             HashSet<BattleStatusKind> refreshed = null)
         {
-            foreach (var skill in unit.Unit.Form.SkillIds)
+            foreach (var skill in unit.Unit.Form.SkillIds.Concat(unit.Unit.Form.HiddenSkillIds))
                 if (unit.Cooldowns.TryGetValue(skill, out int cooldown) &&
                     !unit.TriggeredTurnEffects.Contains(BattleSkillResolver.AnyDefeatCooldownPrefix + skill))
                     ChangeCooldown(unit, unit.Id, skill, cooldown - 1, events);

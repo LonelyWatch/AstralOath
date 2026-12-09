@@ -95,6 +95,21 @@ def followup_graphs():
             yield key, hero, parent["slot"], graph_slot["slot"]
 
 
+# The fixed r4262 hidden follow-up has no own ZHS description. Keep a dedicated
+# project key while recording the actual S1 text row and parameter owner.
+DESCRIPTION_SOURCE_ALIASES = {"sk_c2048_4": "sk_c2048_1"}
+
+
+def description_source(selected, skills, text):
+    if selected["sk_description"] in text:
+        return selected
+    alias_id = DESCRIPTION_SOURCE_ALIASES.get(selected["id"])
+    require(alias_id is not None, f"Missing original description: {selected['id']}/{selected['sk_description']}")
+    require(alias_id in skills and skills[alias_id]["sk_description"] in text,
+            f"Missing reviewed description source: {selected['id']} -> {alias_id}")
+    return skills[alias_id]
+
+
 def build_source(export, release, manifest_sha256):
     text = read_json(export / "text.zhs.json")
     skills = records(export, "skill_player")
@@ -128,7 +143,8 @@ def build_source(export, release, manifest_sha256):
         prefix = f"battle.skill.{skill['id']}"
         add(skill["nameKey"], selected["name"], selected["id"])
         entries[skill["nameKey"]]["sourceIcon"] = selected["sk_icon"]
-        add(skill["descriptionKey"], selected["sk_description"], selected["id"], selected)
+        description = description_source(selected, skills, text)
+        add(skill["descriptionKey"], description["sk_description"], description["id"], description)
         if awakened:
             add(prefix + ".unawakened.description", base["sk_description"], base_id, base)
         burn_id = selected["soulburn_skill"]

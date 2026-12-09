@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dizzy_skeff_sk1_target_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "dizzy_skeff_sk1_target_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "dizzy_pat_sk1",
+      "delay": "800",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

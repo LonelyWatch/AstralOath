@@ -1,0 +1,48 @@
+
+stse_weak.sct
+size: 283,252
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+uplight_1
+  rotate: false
+  xy: 231, 137
+  size: 50, 113
+  orig: 50, 113
+  offset: 0, 0
+  index: -1
+uplight_2
+  rotate: true
+  xy: 2, 173
+  size: 59, 127
+  orig: 59, 127
+  offset: 0, 0
+  index: -1
+weak_arm
+  rotate: true
+  xy: 173, 137
+  size: 67, 56
+  orig: 67, 56
+  offset: 0, 0
+  index: -1
+weak_body
+  rotate: false
+  xy: 173, 2
+  size: 97, 133
+  orig: 97, 133
+  offset: 0, 0
+  index: -1
+weak_head
+  rotate: false
+  xy: 131, 206
+  size: 42, 42
+  orig: 42, 42
+  offset: 0, 0
+  index: -1

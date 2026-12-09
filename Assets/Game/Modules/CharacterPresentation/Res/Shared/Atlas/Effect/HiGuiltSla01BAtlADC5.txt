@@ -1,0 +1,55 @@
+
+hit_guilty_slash_01_b.sct
+size: 914,54
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+slash_b_1_1
+  rotate: false
+  xy: 564, 2
+  size: 138, 39
+  orig: 138, 39
+  offset: 0, 0
+  index: -1
+slash_b_1_2
+  rotate: false
+  xy: 197, 2
+  size: 156, 44
+  orig: 156, 44
+  offset: 0, 0
+  index: -1
+slash_b_1_3
+  rotate: false
+  xy: 385, 2
+  size: 177, 42
+  orig: 177, 42
+  offset: 0, 0
+  index: -1
+slash_b_1_4
+  rotate: false
+  xy: 704, 2
+  size: 178, 38
+  orig: 178, 38
+  offset: 0, 0
+  index: -1
+slash_b_1_5
+  rotate: true
+  xy: 355, 2
+  size: 43, 28
+  orig: 43, 28
+  offset: 0, 0
+  index: -1
+slash_b_1_6
+  rotate: true
+  xy: 884, 2
+  size: 34, 28
+  orig: 34, 28
+  offset: 0, 0
+  index: -1
+slash_b_hit
+  rotate: false
+  xy: 2, 2
+  size: 193, 50
+  orig: 193, 50
+  offset: 0, 0
+  index: -1

@@ -6,6 +6,7 @@ namespace AstralOath.Shared.Battle
     internal static class BattleTargeting
     {
         internal static string PrimaryRule(BattleCatalogData.SkillRow skill, BattleUnitSnapshot actor, bool soulBurn) =>
+            soulBurn && skill.soulBurnKind == "all_allies" ? "all_allies" :
             soulBurn && skill.soulBurnKind == "all_enemies" ||
             skill.alternatePresentationStatus == nameof(BattleStatusKind.Idol) && skill.target == "one_enemy" &&
                 actor.GetStatus(BattleStatusKind.Idol) != null ||

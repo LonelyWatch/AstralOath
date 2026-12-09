@@ -1,0 +1,48 @@
+
+dizzy_sk3_bg_4.sct
+size: 832,1303
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg&filter/white
+  rotate: false
+  xy: 781, 758
+  size: 26, 15
+  orig: 26, 15
+  offset: 0, 0
+  index: -1
+dizzy/sk3_bg_01
+  rotate: false
+  xy: 2, 1118
+  size: 612, 183
+  orig: 612, 183
+  offset: 0, 0
+  index: -1
+dizzy/sk3_bg_02
+  rotate: false
+  xy: 2, 758
+  size: 777, 358
+  orig: 777, 358
+  offset: 0, 0
+  index: -1
+dizzy/sk3_bg_03
+  rotate: false
+  xy: 2, 2
+  size: 823, 380
+  orig: 823, 380
+  offset: 0, 0
+  index: -1
+dizzy/sk3_bg_04
+  rotate: false
+  xy: 2, 384
+  size: 821, 372
+  orig: 821, 372
+  offset: 0, 0
+  index: -1
+light_long
+  rotate: true
+  xy: 616, 1118
+  size: 90, 214
+  orig: 90, 214
+  offset: 0, 0
+  index: -1

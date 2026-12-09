@@ -18,7 +18,8 @@ namespace AstralOath.Shared.Battle
 
         private sealed partial class Execution
         {
-            private IEnumerable<Program> EquippedPrograms(Unit unit) => unit.Source.Form.SkillIds
+            private IEnumerable<Program> EquippedPrograms(Unit unit) => unit.Source.Form.SkillIds.Concat(
+                unit.Source.Form.HiddenSkillIds.Where(id => owner.skills.TryGetValue(id, out var program) && program.Row.target == "passive"))
                 .Select(id => owner.skills.GetValueOrDefault(id)).Where(program => program != null);
 
             private IEnumerable<Program> Passives(Unit unit) =>
@@ -27,19 +28,27 @@ namespace AstralOath.Shared.Battle
             public IReadOnlyList<BattleChange> ApplyLifecycle(string phase, string actorId)
             {
                 ApplyArtifactLifecycle(phase, actorId);
+                if (phase == "turn_end" && Get(actorId) is { } ending) ResolveOtherTurnEnded(ending);
                 if (phase == "turn_end" && Get(actorId) is { } endingActor && endingActor.Source.Element == BattleElement.Light)
                     ResolveLightEnemyTurnEnded(endingActor);
                 foreach (var actor in units)
                 {
                     if (!actor.Alive || (actorId != null && actorId != actor.Id)) continue;
                     if (phase == "battle_start") UpdateResourceNullifier(actor);
-                    foreach (var passive in actor.Source.Form.SkillIds.Select(id => owner.skills.GetValueOrDefault(id)).Where(program => program != null))
+                    foreach (var passive in EquippedPrograms(actor))
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != phase) continue;
                         if (phase == "turn_end" && effect.operation == "readiness_roll")
                         {
                             if (Roll(random, effect.chanceBp)) ChangeReadiness(actor, actor, effect.value);
+                            continue;
+                        }
+                        if (effect.recipient != "self" && effect.operation == "apply_status")
+                        {
+                            foreach (var recipient in Recipients(effect.recipient, actor, Array.Empty<Unit>()))
+                                if (ConditionMet(effect, actor, recipient, false))
+                                    ApplyEffect(actor, recipient, passive.Row, effect, owner.ModifiersFor(actor, passive), false, BattleHitKind.None, null, false);
                             continue;
                         }
                         if (effect.recipient != "self" || (effect.chanceBp != Basis && effect.operation != "apply_status"))
@@ -52,6 +61,11 @@ namespace AstralOath.Shared.Battle
                         }
                         else if (phase == "battle_start" && effect.operation == "opening_attack_from_health")
                             Changes.Add(BattleChange.OpeningAttackBonus(actor.Id, ScaleHealth(actor.MaximumHealth, effect.value)));
+                        else if (phase == "battle_start" && effect.operation == "opening_attack_from_effectiveness")
+                        {
+                            int bonus = ScaleHealth(actor.Effectiveness, effect.value);
+                            if (bonus > 0) Changes.Add(BattleChange.OpeningAttackBonus(actor.Id, bonus));
+                        }
                         else if (effect.operation == "apply_status")
                             ApplyEffect(actor, actor, passive.Row, effect, owner.ModifiersFor(actor, passive), false,
                                 BattleHitKind.None, null, false);
@@ -101,7 +115,7 @@ namespace AstralOath.Shared.Battle
                 }
                 if (target.Alive)
                 {
-                    foreach (var passive in Passives(target))
+                    foreach (var passive in EquippedPrograms(target))
                     foreach (var effect in passive.Effects.Where(effect => effect.phase == "turn_start" &&
                         effect.operation != "cleanse" && effect.operation != "cleanse_debuffed_ally_group"))
                     foreach (var recipient in Recipients(effect.recipient, target, Array.Empty<Unit>()))
@@ -395,19 +409,22 @@ namespace AstralOath.Shared.Battle
                 return false;
             }
 
-            private int DamageReduction(Unit recipient, bool allTargets, BattleHitKind hit, bool allEnemyTargets = false)
+            private int DamageReduction(Unit recipient, bool allTargets, BattleHitKind hit, bool allEnemyTargets = false, Unit attacker = null)
             {
                 int highest = recipient.ArtifactEffect == "received_attack_damage_reduction" ? recipient.ArtifactValue : 0;
                 if (hit == BattleHitKind.Critical)
                     highest = Math.Max(highest, Allies(recipient).Where(ally => ally.ArtifactEffect == "team_critical_reduction")
                         .Select(ally => ally.ArtifactValue).DefaultIfEmpty(0).Max());
                 foreach (var ally in Allies(recipient))
-                foreach (var passive in Passives(ally))
+                foreach (var passive in EquippedPrograms(ally))
                 foreach (var effect in passive.Effects)
                 {
                     if (effect.phase != "damage_guard" || effect.operation != "damage_reduction" ||
                         (effect.recipient == "self" && ally != recipient)) continue;
-                    if (ConditionMet(effect, ally, recipient, allTargets, allEnemyTargets: allEnemyTargets)) highest = Math.Max(highest, effect.value + owner.ModifiersFor(ally, passive).PassiveStatBp);
+                    bool eligible = effect.condition == "attacker_not_elite_or_boss"
+                        ? attacker != null && attacker.Source.MonsterRank != MonsterRank.Elite && attacker.Source.MonsterRank != MonsterRank.Boss
+                        : ConditionMet(effect, ally, recipient, allTargets, allEnemyTargets: allEnemyTargets);
+                    if (eligible) highest = Math.Max(highest, effect.value + owner.ModifiersFor(ally, passive).PassiveStatBp);
                 }
                 return Math.Min(highest, Basis);
             }
@@ -436,6 +453,7 @@ namespace AstralOath.Shared.Battle
                     "recipient_started_alive" => recipient.Source.IsAlive,
                     "recipient_started_below_half" => castFacts != null && castFacts[recipient.Id].BelowHalf,
                     "recipient_started_debuffed" => castFacts != null && castFacts[recipient.Id].Debuffed,
+                    "recipient_started_unbuffed" => castFacts != null && castFacts[recipient.Id].Unbuffed,
                     "recipient_started_asleep" => castFacts != null && castFacts[recipient.Id].Asleep,
                     "recipient_started_asleep_unawakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings < 3,
                     "recipient_started_asleep_awakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings >= 3,
@@ -450,6 +468,8 @@ namespace AstralOath.Shared.Battle
                     "recipient_at_most_thirty_percent" => 10L * recipient.Health <= 3L * recipient.MaximumHealth,
                     "caster_stealthed" => caster.Has(BattleStatusKind.Stealth),
                     "caster_debuff_free" => !caster.Statuses.Any(status => IsHarmful(status.Kind)),
+                    "caster_debuffed" => caster.Statuses.Any(status => IsHarmful(status.Kind)),
+                    "caster_resistance_at_least_one_hundred_percent" => (long)caster.EffectResistance + ResistanceAura(caster) >= 10000,
                     "caster_health_below_three_quarters" => 4L * caster.Health < 3L * caster.MaximumHealth,
                     "caster_health_below_half" => 2L * caster.Health < caster.MaximumHealth,
                     "caster_health_at_least_half" => 2L * caster.Health >= caster.MaximumHealth,

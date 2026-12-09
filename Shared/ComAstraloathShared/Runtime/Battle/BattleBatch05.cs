@@ -9,13 +9,13 @@ namespace AstralOath.Shared.Battle
     {
         private sealed partial class Execution
         {
-            private Dictionary<string, (bool BelowHalf, bool Debuffed, bool Asleep, bool Focus, BattleStatusSnapshot[] Debuffs)> castFacts;
+            private Dictionary<string, (bool BelowHalf, bool Debuffed, bool Asleep, bool Focus, BattleStatusSnapshot[] Debuffs, bool Unbuffed)> castFacts;
             private AttackAuras currentAttackAuras;
 
-            private Dictionary<string, (bool BelowHalf, bool Debuffed, bool Asleep, bool Focus, BattleStatusSnapshot[] Debuffs)> CaptureCastFacts() =>
+            private Dictionary<string, (bool BelowHalf, bool Debuffed, bool Asleep, bool Focus, BattleStatusSnapshot[] Debuffs, bool Unbuffed)> CaptureCastFacts() =>
                 units.ToDictionary(unit => unit.Id, unit => (2L * unit.Health < unit.MaximumHealth,
                     unit.Statuses.Any(status => IsHarmful(status.Kind)), unit.Has(BattleStatusKind.Sleep), unit.Has(BattleStatusKind.KirisFocus),
-                    unit.Statuses.Where(status => IsHarmful(status.Kind)).ToArray()), StringComparer.Ordinal);
+                    unit.Statuses.Where(status => IsHarmful(status.Kind)).ToArray(), !HasBuff(unit)), StringComparer.Ordinal);
 
             private int ReduceReceivedHealing(Unit target, int healing) =>
                 ScaleHealth(healing, Math.Max(0, Basis - (currentAttackAuras?.HealingReduction(target) ?? HealingReduction(target))));
@@ -33,6 +33,7 @@ namespace AstralOath.Shared.Battle
 
             private void ResolveEnemyNonAttackReadiness(Unit caster)
             {
+                ResolveReadyNonAttack(caster);
                 foreach (var holder in units.Where(unit => unit.Alive && unit.Side != caster.Side && CanActivateOffTurn(unit)))
                 foreach (var passive in Passives(holder))
                 foreach (var effect in passive.Effects.Where(effect => effect.phase == "after_enemy_non_attack"))

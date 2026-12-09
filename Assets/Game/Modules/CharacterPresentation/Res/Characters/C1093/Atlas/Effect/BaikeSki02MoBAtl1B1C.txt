@@ -1,0 +1,83 @@
+
+baiken_skill_02_moon_b.sct
+size: 948,1246
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 777, 564
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+in1
+  rotate: false
+  xy: 507, 2
+  size: 401, 279
+  orig: 401, 279
+  offset: 0, 0
+  index: -1
+in2
+  rotate: false
+  xy: 507, 283
+  size: 401, 279
+  orig: 401, 279
+  offset: 0, 0
+  index: -1
+in3
+  rotate: false
+  xy: 2, 507
+  size: 401, 279
+  orig: 401, 279
+  offset: 0, 0
+  index: -1
+ji1
+  rotate: false
+  xy: 2, 1068
+  size: 263, 176
+  orig: 263, 176
+  offset: 0, 0
+  index: -1
+ji2
+  rotate: false
+  xy: 654, 844
+  size: 263, 176
+  orig: 263, 176
+  offset: 0, 0
+  index: -1
+ji3
+  rotate: false
+  xy: 654, 1022
+  size: 263, 176
+  orig: 263, 176
+  offset: 0, 0
+  index: -1
+moon
+  rotate: false
+  xy: 2, 2
+  size: 503, 503
+  orig: 503, 503
+  offset: 0, 0
+  index: -1
+ten1
+  rotate: false
+  xy: 2, 788
+  size: 370, 278
+  orig: 370, 278
+  offset: 0, 0
+  index: -1
+ten2
+  rotate: true
+  xy: 374, 844
+  size: 370, 278
+  orig: 370, 278
+  offset: 0, 0
+  index: -1
+ten3
+  rotate: false
+  xy: 405, 564
+  size: 370, 278
+  orig: 370, 278
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,307 @@
+
+dizzy_skeff_sk2_1.sct
+size: 968,1188
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dizzy/sk2_lay_b_01
+  rotate: false
+  xy: 452, 2
+  size: 374, 152
+  orig: 374, 152
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_b_02
+  rotate: false
+  xy: 448, 206
+  size: 347, 57
+  orig: 347, 57
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_b_03
+  rotate: false
+  xy: 448, 265
+  size: 347, 57
+  orig: 347, 57
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_b_04
+  rotate: false
+  xy: 434, 324
+  size: 346, 31
+  orig: 346, 31
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_01
+  rotate: false
+  xy: 606, 647
+  size: 148, 188
+  orig: 148, 188
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_02
+  rotate: true
+  xy: 756, 688
+  size: 152, 174
+  orig: 152, 174
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_03
+  rotate: false
+  xy: 783, 377
+  size: 157, 217
+  orig: 157, 217
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_04
+  rotate: false
+  xy: 828, 2
+  size: 138, 197
+  orig: 138, 197
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_05
+  rotate: true
+  xy: 400, 993
+  size: 193, 214
+  orig: 193, 214
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_06
+  rotate: true
+  xy: 323, 725
+  size: 225, 193
+  orig: 225, 193
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_07
+  rotate: false
+  xy: 434, 395
+  size: 162, 256
+  orig: 162, 256
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_blast_08
+  rotate: false
+  xy: 598, 395
+  size: 157, 250
+  orig: 157, 250
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_01
+  rotate: false
+  xy: 434, 357
+  size: 345, 36
+  orig: 345, 36
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_02
+  rotate: false
+  xy: 452, 156
+  size: 366, 48
+  orig: 366, 48
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_03
+  rotate: true
+  xy: 74, 448
+  size: 346, 77
+  orig: 346, 77
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_04
+  rotate: true
+  xy: 214, 727
+  size: 292, 40
+  orig: 292, 40
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_05
+  rotate: false
+  xy: 2, 202
+  size: 444, 117
+  orig: 444, 117
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_06
+  rotate: true
+  xy: 111, 796
+  size: 331, 69
+  orig: 331, 69
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_07
+  rotate: false
+  xy: 111, 1129
+  size: 287, 57
+  orig: 287, 57
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_08
+  rotate: false
+  xy: 323, 952
+  size: 249, 39
+  orig: 249, 39
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_09
+  rotate: true
+  xy: 2, 448
+  size: 418, 70
+  orig: 418, 70
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_10
+  rotate: true
+  xy: 616, 920
+  size: 233, 55
+  orig: 233, 55
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_11
+  rotate: true
+  xy: 256, 727
+  size: 260, 65
+  orig: 260, 65
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_12
+  rotate: true
+  xy: 2, 868
+  size: 282, 107
+  orig: 282, 107
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_13
+  rotate: false
+  xy: 2, 321
+  size: 372, 125
+  orig: 372, 125
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_14
+  rotate: false
+  xy: 606, 837
+  size: 146, 81
+  orig: 146, 81
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_15
+  rotate: false
+  xy: 783, 596
+  size: 175, 90
+  orig: 175, 90
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_lgihtning_01
+  rotate: true
+  xy: 673, 920
+  size: 201, 36
+  orig: 201, 36
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_lgihtning_02
+  rotate: true
+  xy: 518, 653
+  size: 232, 86
+  orig: 232, 86
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_lgihtning_03
+  rotate: false
+  xy: 754, 842
+  size: 198, 102
+  orig: 198, 102
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_lgihtning_04
+  rotate: false
+  xy: 711, 946
+  size: 139, 117
+  orig: 139, 117
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_lgihtning_05
+  rotate: true
+  xy: 182, 727
+  size: 319, 30
+  orig: 319, 30
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_lgihtning_06
+  rotate: true
+  xy: 757, 395
+  size: 267, 24
+  orig: 267, 24
+  offset: 0, 0
+  index: -1
+dizzy/sk2_mcicle_01
+  rotate: false
+  xy: 153, 448
+  size: 144, 277
+  orig: 144, 277
+  offset: 0, 0
+  index: -1
+dizzy/sk2_mcicle_02
+  rotate: false
+  xy: 299, 448
+  size: 133, 275
+  orig: 133, 275
+  offset: 0, 0
+  index: -1
+eff_dust_line2
+  rotate: false
+  xy: 182, 1048
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1
+eff_dust_line3
+  rotate: false
+  xy: 711, 1065
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1
+eff_dust_line4
+  rotate: true
+  xy: 316, 993
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1
+energy_blast_beam_05
+  rotate: false
+  xy: 2, 2
+  size: 448, 198
+  orig: 448, 198
+  offset: 0, 0
+  index: -1
+energybolt_2
+  rotate: true
+  xy: 852, 946
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_4
+  rotate: false
+  xy: 434, 653
+  size: 80, 69
+  orig: 80, 69
+  offset: 0, 0
+  index: -1
+energybolt_7
+  rotate: false
+  xy: 845, 1081
+  size: 95, 92
+  orig: 95, 92
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 797, 206
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

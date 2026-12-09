@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baal_sezan_m_skill_03_last",
+      "z": "6",
+      "format": "spine",
+      "globalZ": 3.0
+    },
+    {
+      "source": "baal_sezan_m_skill_3_lazer",
+      "z": "7",
+      "delay": "1665",
+      "format": "particle"
+    }
+  ]
+}

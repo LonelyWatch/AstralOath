@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_sk2eff_finalhit_f1",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "sol_sk2eff_finalhit_f2",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

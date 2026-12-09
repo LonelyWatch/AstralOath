@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "hit_guilty_slash_01_b",
+      "z": "-30",
+      "rotate": "-20~20",
+      "format": "spine"
+    },
+    {
+      "source": "hit_guilty_slash_01_f",
+      "rotate": "-10~10",
+      "format": "spine",
+      "globalZ": 999.0
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+
+spear_light_c_skill3-3_text2.sct
+size: 424,468
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+text/text_1w
+  rotate: false
+  xy: 2, 2
+  size: 216, 240
+  orig: 216, 240
+  offset: 0, 0
+  index: -1
+text/text_2w
+  rotate: true
+  xy: 216, 244
+  size: 222, 206
+  orig: 222, 206
+  offset: 0, 0
+  index: -1
+text/text_3w
+  rotate: false
+  xy: 220, 2
+  size: 198, 230
+  orig: 198, 230
+  offset: 0, 0
+  index: -1
+text/text_4w
+  rotate: false
+  xy: 2, 244
+  size: 212, 218
+  orig: 212, 218
+  offset: 0, 0
+  index: -1

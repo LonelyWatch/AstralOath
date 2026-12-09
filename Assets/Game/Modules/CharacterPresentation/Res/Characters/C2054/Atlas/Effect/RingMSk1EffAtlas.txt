@@ -1,0 +1,90 @@
+
+ring_m_sk1eff.sct
+size: 118,940
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rg_3_1
+  rotate: true
+  xy: 65, 305
+  size: 205, 51
+  orig: 205, 51
+  offset: 0, 0
+  index: -1
+rg_3_2
+  rotate: true
+  xy: 56, 512
+  size: 190, 59
+  orig: 190, 59
+  offset: 0, 0
+  index: -1
+rg_3_3
+  rotate: true
+  xy: 71, 210
+  size: 93, 43
+  orig: 93, 43
+  offset: 0, 0
+  index: -1
+rgwing_1_1
+  rotate: false
+  xy: 2, 2
+  size: 67, 232
+  orig: 67, 232
+  offset: 0, 0
+  index: -1
+rgwing_1_2
+  rotate: false
+  xy: 2, 236
+  size: 61, 232
+  orig: 61, 232
+  offset: 0, 0
+  index: -1
+rgwing_1_3
+  rotate: false
+  xy: 2, 470
+  size: 52, 232
+  orig: 52, 232
+  offset: 0, 0
+  index: -1
+sez_idle_2_1
+  rotate: false
+  xy: 2, 865
+  size: 42, 73
+  orig: 42, 73
+  offset: 0, 0
+  index: -1
+sez_idle_2_2
+  rotate: true
+  xy: 46, 865
+  size: 41, 67
+  orig: 41, 67
+  offset: 0, 0
+  index: -1
+sez_idle_2_3
+  rotate: true
+  xy: 46, 908
+  size: 26, 46
+  orig: 26, 46
+  offset: 0, 0
+  index: -1
+weapon_eff
+  rotate: false
+  xy: 2, 704
+  size: 102, 102
+  orig: 102, 102
+  offset: 0, 0
+  index: -1
+weapon_other_eff
+  rotate: false
+  xy: 2, 808
+  size: 101, 55
+  orig: 101, 55
+  offset: 0, 0
+  index: -1
+widewind
+  rotate: true
+  xy: 71, 2
+  size: 206, 36
+  orig: 206, 36
+  offset: 0, 0
+  index: -1

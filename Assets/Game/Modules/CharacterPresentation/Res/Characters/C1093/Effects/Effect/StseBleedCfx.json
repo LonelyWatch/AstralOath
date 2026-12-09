@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_bleed",
+      "z": "3",
+      "format": "spine"
+    },
+    {
+      "source": "stse_bleed_pati",
+      "z": "5",
+      "delay": "100",
+      "format": "particle"
+    }
+  ]
+}

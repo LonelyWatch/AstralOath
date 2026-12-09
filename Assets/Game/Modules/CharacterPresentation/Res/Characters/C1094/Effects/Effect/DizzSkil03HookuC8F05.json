@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dizzy_skill_03_hookup",
+      "format": "spine",
+      "globalZ": 999.0,
+      "timeScale": 0.6
+    },
+    {
+      "source": "dizzy_skill_03_hookup_pati1",
+      "delay": "80",
+      "format": "particle",
+      "globalZ": 997.0
+    }
+  ]
+}

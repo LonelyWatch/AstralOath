@@ -1,0 +1,44 @@
+{
+  "timeline": {
+    "default": {
+      "b_idle_ready": {
+        "duration": 0,
+        "frames": []
+      },
+      "b_idle": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill_1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "magicbook_ice_c_skill_01",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill_3_1": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill_2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "magicbook_ice_c_skill_02",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

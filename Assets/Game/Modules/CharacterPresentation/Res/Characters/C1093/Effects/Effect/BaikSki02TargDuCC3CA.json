@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_sk2eff_dust",
+      "ani": "animation",
+      "x": "-50~50",
+      "y": "-30~30",
+      "z": "5",
+      "scale": "0.7~1.0",
+      "repeat": "2;70~90",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/arameenta_m_skill3_3_f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/arameenta_m_skill3_3_f.atlas",
+  "pages": [
+    {
+      "name": "arameenta_m_skill3_3_f.sct",
+      "address": "characterlab/source/effect/arameenta_m_skill3_3_f.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

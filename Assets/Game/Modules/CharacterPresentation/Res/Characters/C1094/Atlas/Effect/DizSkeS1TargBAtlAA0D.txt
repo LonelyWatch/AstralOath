@@ -1,0 +1,153 @@
+
+dizzy_skeff_sk1_target_b.sct
+size: 723,490
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dizzy/bottomglow
+  rotate: false
+  xy: 2, 2
+  size: 297, 312
+  orig: 297, 312
+  offset: 0, 0
+  index: -1
+dizzy/ice_b1_01
+  rotate: true
+  xy: 173, 316
+  size: 162, 285
+  orig: 162, 285
+  offset: 0, 0
+  index: -1
+dizzy/ice_b1_02
+  rotate: false
+  xy: 540, 288
+  size: 125, 194
+  orig: 125, 194
+  offset: 0, 0
+  index: -1
+dizzy/ice_b1_03
+  rotate: true
+  xy: 486, 156
+  size: 128, 189
+  orig: 128, 189
+  offset: 0, 0
+  index: -1
+dizzy/ice_b1_04
+  rotate: true
+  xy: 460, 2
+  size: 152, 253
+  orig: 152, 253
+  offset: 0, 0
+  index: -1
+dizzy/ice_b1_05
+  rotate: false
+  xy: 301, 2
+  size: 152, 245
+  orig: 152, 245
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_01
+  rotate: false
+  xy: 677, 251
+  size: 40, 35
+  orig: 40, 35
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_14
+  rotate: false
+  xy: 677, 251
+  size: 40, 35
+  orig: 40, 35
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_02
+  rotate: false
+  xy: 677, 156
+  size: 43, 38
+  orig: 43, 38
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_03
+  rotate: true
+  xy: 455, 208
+  size: 30, 27
+  orig: 30, 27
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_04
+  rotate: true
+  xy: 667, 288
+  size: 49, 54
+  orig: 49, 54
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_05
+  rotate: false
+  xy: 677, 196
+  size: 40, 53
+  orig: 40, 53
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_06
+  rotate: false
+  xy: 432, 249
+  size: 52, 61
+  orig: 52, 61
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_07
+  rotate: false
+  xy: 455, 181
+  size: 28, 25
+  orig: 28, 25
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_08
+  rotate: false
+  xy: 667, 339
+  size: 50, 50
+  orig: 50, 50
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_10
+  rotate: false
+  xy: 667, 428
+  size: 38, 60
+  orig: 38, 60
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_11
+  rotate: true
+  xy: 455, 156
+  size: 23, 29
+  orig: 23, 29
+  offset: 0, 0
+  index: -1
+dizzy/ice_shard_13
+  rotate: true
+  xy: 667, 391
+  size: 35, 46
+  orig: 35, 46
+  offset: 0, 0
+  index: -1
+dizzy/ice_start_1
+  rotate: true
+  xy: 301, 249
+  size: 63, 129
+  orig: 63, 129
+  offset: 0, 0
+  index: -1
+dizzy/ice_start_2
+  rotate: false
+  xy: 460, 312
+  size: 78, 176
+  orig: 78, 176
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 316
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

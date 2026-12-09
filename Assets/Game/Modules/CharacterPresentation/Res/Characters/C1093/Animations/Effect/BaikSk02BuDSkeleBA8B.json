@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/baiken_skill_02_burst_dust.scsp/json",
+  "atlasAddress": "characterlab/source/effect/baiken_skill_02_burst_dust.atlas",
+  "pages": [
+    {
+      "name": "baiken_skill_02_burst_dust.sct",
+      "address": "characterlab/source/effect/baiken_skill_02_burst_dust.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

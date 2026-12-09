@@ -1,0 +1,20 @@
+
+baiken_skill_02_moon_f.sct
+size: 747,80
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud1
+  rotate: false
+  xy: 362, 2
+  size: 383, 72
+  orig: 383, 72
+  offset: 0, 0
+  index: -1
+cloud2
+  rotate: false
+  xy: 2, 2
+  size: 358, 76
+  orig: 358, 76
+  offset: 0, 0
+  index: -1

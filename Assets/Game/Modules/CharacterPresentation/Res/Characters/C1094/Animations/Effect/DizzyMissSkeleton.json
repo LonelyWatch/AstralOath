@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/dizzy_miss.scsp/json",
+  "atlasAddress": "characterlab/source/effect/dizzy_miss.atlas",
+  "pages": [
+    {
+      "name": "dizzy_miss.sct",
+      "address": "characterlab/source/effect/dizzy_miss.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

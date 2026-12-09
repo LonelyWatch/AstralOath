@@ -1,0 +1,55 @@
+
+baiken_skill_02_b.sct
+size: 468,650
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_ring
+  rotate: false
+  xy: 268, 268
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+slash_dust1
+  rotate: true
+  xy: 2, 2
+  size: 161, 264
+  orig: 161, 264
+  offset: 0, 0
+  index: -1
+slash_dust2
+  rotate: false
+  xy: 268, 2
+  size: 161, 264
+  orig: 161, 264
+  offset: 0, 0
+  index: -1
+slash_dust3
+  rotate: true
+  xy: 2, 165
+  size: 161, 264
+  orig: 161, 264
+  offset: 0, 0
+  index: -1
+stomp_dust1_1
+  rotate: false
+  xy: 2, 328
+  size: 220, 159
+  orig: 220, 159
+  offset: 0, 0
+  index: -1
+stomp_dust1_2
+  rotate: false
+  xy: 224, 468
+  size: 220, 159
+  orig: 220, 159
+  offset: 0, 0
+  index: -1
+stomp_dust1_3
+  rotate: false
+  xy: 2, 489
+  size: 220, 159
+  orig: 220, 159
+  offset: 0, 0
+  index: -1

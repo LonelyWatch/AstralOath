@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ring_m_skill3-3_a",
+      "format": "spine",
+      "globalZ": 5.0
+    },
+    {
+      "source": "ring_m_skill3-3_b",
+      "format": "spine",
+      "globalZ": 5.0
+    },
+    {
+      "source": "ring_m_zoom",
+      "delay": "333",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,545 @@
+{
+  "id": "c_baiken_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill1",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 3,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.3831418,0.1006944,0.3218391,0.9375",
+        "guid": 4,
+        "etty": "ZOOM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "curve": "0.1417625,0.9583333,0.6168582,0.9583333",
+        "location": 16,
+        "style": 1,
+        "x": -10.0,
+        "guid": 5,
+        "etty": "MOVE"
+      },
+      {
+        "location": 12,
+        "x": -60.0,
+        "y": -30.0,
+        "curve": "0.3831418,0.1006944,0.3218391,0.9375",
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "guid": 7,
+        "etty": "IDLE"
+      },
+      {
+        "curve": "0.3793103,0.1180555,0.1532567,0.8888888",
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 9,
+        "etty": "MOVE"
+      },
+      {
+        "scale": "1",
+        "curve": "0.3793103,0.1180555,0.1532567,0.8888888",
+        "guid": 10,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump2",
+        "to": "landing2",
+        "guid": 11,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "effect": "hit_guilty_normal_02.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 12,
+        "etty": "HIT"
+      },
+      {
+        "source": "baiken_skill_01_slash.cfx",
+        "scale": 1.0,
+        "location": 6,
+        "locationParam": "target",
+        "guid": 13,
+        "etty": "EFFECT"
+      },
+      {
+        "effect": "hit_guilty_normal_02.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 14,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_guilty_normal_02.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 15,
+        "etty": "HIT"
+      },
+      {
+        "scale": "1.7",
+        "curve": "0.5670498,0.15625,0.5517241,0.9513889",
+        "time": 1267,
+        "guid": 16,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.1111111,0.6840277,0,0.8854166",
+        "time": 500,
+        "guid": 17,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -35.0,
+        "y": -30.0,
+        "curve": "0.2452107,0.1319444,0.5977011,0.8055555",
+        "time": 1267,
+        "guid": 18,
+        "etty": "CAM"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 19,
+        "etty": "HIT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "baiken_skill_01_cm",
+        "guid": 20,
+        "etty": "SHAKE"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 12,
+        "delay": 767,
+        "when": 1,
+        "Desc": "767",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 13,
+        "delay": 1100,
+        "when": 1,
+        "Desc": "1100",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 14,
+        "delay": 1434,
+        "when": 1,
+        "Desc": "1434",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 15,
+        "delay": 1900,
+        "when": 1,
+        "Desc": "1900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 16,
+        "delay": 534,
+        "when": 1,
+        "Desc": "534",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 17,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 19,
+        "delay": 1100,
+        "when": 1,
+        "Desc": "1100",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/baiken_skill_01_cm.scsp",
+      "address": "characterlab/source/camera/baiken_skill_01_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_flame.atlas",
+      "address": "characterlab/source/effect/baiken_flame.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/baiken_flame.cfx",
+      "address": "characterlab/source/effect/baiken_flame.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/baiken_flame.scsp",
+      "address": "characterlab/source/effect/baiken_flame.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_flame.sct",
+      "address": "characterlab/source/effect/baiken_flame.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/baiken_skill_01.atlas",
+      "address": "characterlab/source/effect/baiken_skill_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/baiken_skill_01.cfx",
+      "address": "characterlab/source/effect/baiken_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/baiken_skill_01.scsp",
+      "address": "characterlab/source/effect/baiken_skill_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_skill_01.sct",
+      "address": "characterlab/source/effect/baiken_skill_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/baiken_skill_01_dashdust.cfx",
+      "address": "characterlab/source/effect/baiken_skill_01_dashdust.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/baiken_skill_01_slash.cfx",
+      "address": "characterlab/source/effect/baiken_skill_01_slash.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/baiken_skill_02_b.atlas",
+      "address": "characterlab/source/effect/baiken_skill_02_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/baiken_skill_02_b.scsp",
+      "address": "characterlab/source/effect/baiken_skill_02_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_skill_02_b.sct",
+      "address": "characterlab/source/effect/baiken_skill_02_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/baiken_skill_02_f.atlas",
+      "address": "characterlab/source/effect/baiken_skill_02_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/baiken_skill_02_f.scsp",
+      "address": "characterlab/source/effect/baiken_skill_02_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_skill_02_f.sct",
+      "address": "characterlab/source/effect/baiken_skill_02_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/baiken_skill_02_slash.cfx",
+      "address": "characterlab/source/effect/baiken_skill_02_slash.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/baiken_skill_03_1.atlas",
+      "address": "characterlab/source/effect/baiken_skill_03_1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/baiken_skill_03_1.cfx",
+      "address": "characterlab/source/effect/baiken_skill_03_1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/baiken_skill_03_1.scsp",
+      "address": "characterlab/source/effect/baiken_skill_03_1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_skill_03_1.sct",
+      "address": "characterlab/source/effect/baiken_skill_03_1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/baiken_skill_03_1_pati1.particle",
+      "address": "characterlab/source/effect/baiken_skill_03_1_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/baiken_skill_03_line.atlas",
+      "address": "characterlab/source/effect/baiken_skill_03_line.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/baiken_skill_03_line.scsp",
+      "address": "characterlab/source/effect/baiken_skill_03_line.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/baiken_skill_03_line.sct",
+      "address": "characterlab/source/effect/baiken_skill_03_line.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/charles_skill_03_slide.cfx",
+      "address": "characterlab/source/effect/charles_skill_03_slide.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_guilty_normal_02.atlas",
+      "address": "characterlab/source/effect/hit_guilty_normal_02.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_guilty_normal_02.cfx",
+      "address": "characterlab/source/effect/hit_guilty_normal_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_guilty_normal_02.scsp",
+      "address": "characterlab/source/effect/hit_guilty_normal_02.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_guilty_normal_02.sct",
+      "address": "characterlab/source/effect/hit_guilty_normal_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_guilty_slash_01_b.atlas",
+      "address": "characterlab/source/effect/hit_guilty_slash_01_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_guilty_slash_01_b.scsp",
+      "address": "characterlab/source/effect/hit_guilty_slash_01_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_guilty_slash_01_b.sct",
+      "address": "characterlab/source/effect/hit_guilty_slash_01_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_guilty_slash_01_f.atlas",
+      "address": "characterlab/source/effect/hit_guilty_slash_01_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_guilty_slash_01_f.scsp",
+      "address": "characterlab/source/effect/hit_guilty_slash_01_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_guilty_slash_01_f.sct",
+      "address": "characterlab/source/effect/hit_guilty_slash_01_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/krau_sk2eff_slide_f.atlas",
+      "address": "characterlab/source/effect/krau_sk2eff_slide_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/krau_sk2eff_slide_f.scsp",
+      "address": "characterlab/source/effect/krau_sk2eff_slide_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/krau_skill_0203.atlas",
+      "address": "characterlab/source/effect/krau_skill_0203.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/krau_skill_0203.sct",
+      "address": "characterlab/source/effect/krau_skill_0203.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/sol_sk2eff_dust.atlas",
+      "address": "characterlab/source/effect/sol_sk2eff_dust.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/sol_sk2eff_dust.scsp",
+      "address": "characterlab/source/effect/sol_sk2eff_dust.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/sol_sk2eff_dust.sct",
+      "address": "characterlab/source/effect/sol_sk2eff_dust.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/sol_sk3eff_dust.atlas",
+      "address": "characterlab/source/effect/sol_sk3eff_dust.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/sol_sk3eff_dust.scsp",
+      "address": "characterlab/source/effect/sol_sk3eff_dust.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/sol_sk3eff_dust.sct",
+      "address": "characterlab/source/effect/sol_sk3eff_dust.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/baiken.timeline",
+      "address": "characterlab/source/model/baiken.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

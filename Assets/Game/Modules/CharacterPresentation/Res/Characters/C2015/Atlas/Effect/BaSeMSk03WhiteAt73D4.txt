@@ -1,0 +1,13 @@
+
+baal_sezan_m_skill_03_whiteout.sct
+size: 117,210
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+light_pillar_1
+  rotate: false
+  xy: 2, 2
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1

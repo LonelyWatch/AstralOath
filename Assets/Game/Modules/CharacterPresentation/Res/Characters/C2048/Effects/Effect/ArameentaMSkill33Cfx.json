@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "arameenta_m_skill3_3_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "arameenta_m_skill3_3_f",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

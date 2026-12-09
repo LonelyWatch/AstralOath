@@ -1,0 +1,265 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2010
+  m_EditorClassIdentifier:
+  heroId: c2010
+  label: "终结者杰拉图"
+  skin: default
+  model:
+    source: characterlab/source/model/zerato_m.scsp
+    document: {fileID: 4900000, guid: cbdacb779e3fd9b4087d28d0f4dee9b1, type: 3}
+    atlas: {fileID: 4900000, guid: 56cdfe3b9b241f048ba4e6e21d933c88, type: 3}
+    pageNames:
+    - zerato_m.sct
+    pages:
+    - {fileID: 2800000, guid: ec07f262907c9624089bce62e936c8a4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e4692d397718f9c40b630fd572a9f6ff, type: 3}
+  - {fileID: 4900000, guid: 94ddcde2d5003a744b5820aa1626bb26, type: 3}
+  skillAssets:
+  - source: camera/zerato_m_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 13d30fb9c8b2efa458c0a3495c9abc61, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/zerato_skeff_sk1_cm.scsp
+    document: {fileID: 4900000, guid: 667dd1671b26fe848a1bd39e20b059d3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2010_3.webp
+    document: {fileID: 4900000, guid: 50d2b3068171069419960fffaf4a6ec5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 2d3df4549acdff94582e22d66c8cb219, type: 3}
+    - {fileID: 2800000, guid: 15662a1a95d2fcb488cf872e92c5a4ea, type: 3}
+    - {fileID: 2800000, guid: fd59f77efe27a9149831ba956ebc7670, type: 3}
+    - {fileID: 2800000, guid: bedbf53eb22d55b4d8ef4595306f42c5, type: 3}
+    - {fileID: 2800000, guid: 748bbcce878d0f9479974f7ea917e36f, type: 3}
+    - {fileID: 2800000, guid: b7b92b843e541cb4fa56aceaeeb47669, type: 3}
+    - {fileID: 2800000, guid: 927c824706d000142a537249454048b6, type: 3}
+    - {fileID: 2800000, guid: 8c8c012ee4c6cb54c972be212c3893c8, type: 3}
+    - {fileID: 2800000, guid: 27eba29a8cdee1443aecf3db458afa59, type: 3}
+    - {fileID: 2800000, guid: 0ffda18d4c777f44a82b3b4ccc1904c0, type: 3}
+    - {fileID: 2800000, guid: 04f107b3f85573347b960b5db1351e3b, type: 3}
+    - {fileID: 2800000, guid: 3af01e56929eda743a8180f443261b13, type: 3}
+    - {fileID: 2800000, guid: 4560abff84f00ef42b8e8e941b49a40d, type: 3}
+    - {fileID: 2800000, guid: adae5bf5e623fdf4f8a2451ea66805a7, type: 3}
+    - {fileID: 2800000, guid: 7f2e1c227190623489e41572ecacae3f, type: 3}
+    - {fileID: 2800000, guid: 2ba26be4cfb152f49a9b63d301cd2ac2, type: 3}
+    - {fileID: 2800000, guid: 04d5e3b3549cf8d409f5b084b38ab8ff, type: 3}
+    - {fileID: 2800000, guid: d64fde6fc3fff17429c97e33a73a2a52, type: 3}
+    - {fileID: 2800000, guid: 69b84600c0d067844a185d191ad7b28a, type: 3}
+    - {fileID: 2800000, guid: 2a04df8dad8e72d4d86a41d2ed2249c2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/yupi_pat.particle
+    document: {fileID: 4900000, guid: 0736eb328b43a5741811de8eafbb682d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zerato_m_skeff_sk1_self.cfx
+    document: {fileID: 4900000, guid: ee4232e81c7e8974c9f20e3f6e305191, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zerato_m_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: f7dd148954d84c242ab971b8632511e9, type: 3}
+    atlas: {fileID: 4900000, guid: 007563ab8d47f0a41ac9d62eddbc06a2, type: 3}
+    pageNames:
+    - zerato_m_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 2357fb6a56252d341a5385f751f18fd5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zerato_m_skeff_sk1_target.cfx
+    document: {fileID: 4900000, guid: 179ec86eef5519744834cc65b3f9f65e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zerato_m_skeff_sk1_target.scsp
+    document: {fileID: 4900000, guid: e666f1a34da9a1f4dbb375bb9277783a, type: 3}
+    atlas: {fileID: 4900000, guid: 766db504dda495b469854fef993086af, type: 3}
+    pageNames:
+    - zerato_m_skeff_sk1_target.sct
+    pages:
+    - {fileID: 2800000, guid: 53533c4bd78f5284c8663bbb83732c3d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zerato_m_skeff_sk3_self.cfx
+    document: {fileID: 4900000, guid: c4d9d6a054fb7694b8531044a857054d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zerato_m_skeff_sk3_self_b.scsp
+    document: {fileID: 4900000, guid: 51b485f8e5881924391823b20f8ce768, type: 3}
+    atlas: {fileID: 4900000, guid: 837fec71bfe53cb4caa9e5b07d65ec9a, type: 3}
+    pageNames:
+    - zerato_m_skeff_sk3_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 21c5e6e5b3bf88443b5d78dd5f411292, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zerato_m_skeff_sk3_self_f.scsp
+    document: {fileID: 4900000, guid: a6e9861d9e970f84889c09d9fac80b8e, type: 3}
+    atlas: {fileID: 4900000, guid: 97f230389a481804294d6abbab8096e9, type: 3}
+    pageNames:
+    - zerato_m_skeff_sk3_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: 8e31ff2f50dac4b4ba1d96a9f528c18c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zerato_m_skeff_sk3_target.cfx
+    document: {fileID: 4900000, guid: b7fc0a3ab61dc074b8d6de0b1c21f0e2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/zerato_m_skeff_sk3_target_b.scsp
+    document: {fileID: 4900000, guid: 8f0845f270976a04fa86e0ffbd53ecf4, type: 3}
+    atlas: {fileID: 4900000, guid: 01e9a88ace1bdb24c85a4aeb6583f98a, type: 3}
+    pageNames:
+    - zerato_m_skeff_sk3_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 14509079578f13044a74f5ce7acff2e0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/zerato_m_skeff_sk3_target_f.scsp
+    document: {fileID: 4900000, guid: 33a50c2f874e3434590680bcf3baeeb8, type: 3}
+    atlas: {fileID: 4900000, guid: f19a590f7a9787f4ab4c7f72233f0aae, type: 3}
+    pageNames:
+    - zerato_m_skeff_sk3_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 36f97342453fea7449e22d8efe302510, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: efdfe233e7632994b9cdbcdab16a2fb2, type: 3}
+  - {fileID: 21300000, guid: d652b4fff97da6f47941f62bdc96b719, type: 3}
+  - {fileID: 21300000, guid: 4dd0b0bead3303e448d3864be60fe932, type: 3}
+  - {fileID: 21300000, guid: 00833e3b34328f9469892d084a9d8c8d, type: 3}
+  - {fileID: 21300000, guid: c6e3f3909373cb24fb1fb411021a64ee, type: 3}

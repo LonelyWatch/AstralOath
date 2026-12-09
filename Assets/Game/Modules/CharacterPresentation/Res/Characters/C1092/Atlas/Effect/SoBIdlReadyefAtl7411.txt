@@ -1,0 +1,27 @@
+
+sol_b_idle_readyeff.sct
+size: 753,240
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sol_bir_obk_1
+  rotate: false
+  xy: 2, 2
+  size: 317, 236
+  orig: 317, 236
+  offset: 0, 0
+  index: -1
+sol_bir_obk_2
+  rotate: true
+  xy: 321, 2
+  size: 228, 257
+  orig: 228, 257
+  offset: 0, 0
+  index: -1
+sol_bir_obk_3
+  rotate: false
+  xy: 580, 2
+  size: 171, 207
+  orig: 171, 207
+  offset: 0, 0
+  index: -1

@@ -75,7 +75,8 @@ class BattleTextExportTests(unittest.TestCase):
             original = "Attack {per(ps_refer)}%, speed {per(ps_refer2)}%."
             (root / "text.zhs.json").write_text(json.dumps({
                 "name": "Gloomyrain passive", "description": original,
-                "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack."}), encoding="utf-8")
+                "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed native text fixture")
             (root / "battle_skills.csv").write_text(
                 "id,heroId,slot,nameKey,descriptionKey,soulBurnCost,speedUpDescriptionKey,speedUpNameKey\n"
@@ -101,7 +102,8 @@ class BattleTextExportTests(unittest.TestCase):
             (root / "text.zhs.json").write_text(json.dumps({
                 "stic_bless_skeffnm": "再生", "stic_bless_de": "每回合恢复生命值。",
                 "stic_revival_skeffnm": "苏醒", "stic_revival_de": "死亡时，以30%的生命值复活。",
-                "stic_coop_skeffnm": "夹攻", "stic_coop_de": "一起攻击。"}), encoding="utf-8")
+                "stic_coop_skeffnm": "夹攻", "stic_coop_de": "一起攻击。",
+                "stic_addturn_skeffnm": "额外回合", "stic_addturn_de": "再行动一回合。"}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed native status explanation fixture")
             (root / "battle_skills.csv").write_text("id,heroId,slot\n", encoding="utf-8")
             (root / "battle_skill_effects.csv").write_text("id,skillId,operation,turns\n", encoding="utf-8")
@@ -117,6 +119,56 @@ class BattleTextExportTests(unittest.TestCase):
             self.assertEqual(description["textId"], "stic_revival_de")
             self.assertEqual(description["text"], "死亡时，以30%的生命值复活。")
             self.assertEqual(name["sourceId"], "stic_bless")
+
+
+    def test_hidden_description_alias_uses_real_parent_source(self):
+        hidden = {"id": "sk_c2048_4", "sk_description": "sk_c2048_4_de"}
+        parent = {"id": "sk_c2048_1", "sk_description": "sk_c2048_1_de"}
+        selected = text_import.description_source(hidden, {parent["id"]: parent}, {parent["sk_description"]: "Real parent text"})
+        self.assertIs(selected, parent)
+
+    def test_hidden_description_alias_prefers_real_own_text(self):
+        hidden = {"id": "sk_c2048_4", "sk_description": "sk_c2048_4_de"}
+        self.assertIs(text_import.description_source(hidden, {}, {hidden["sk_description"]: "Own native text"}), hidden)
+
+    def test_missing_other_description_is_rejected(self):
+        other = {"id": "sk_other_4", "sk_description": "missing"}
+        with self.assertRaisesRegex(ValueError, "Missing original description"):
+            text_import.description_source(other, {"sk_c2048_1": {}}, {})
+
+    def test_missing_alias_target_is_rejected(self):
+        hidden = {"id": "sk_c2048_4", "sk_description": "sk_c2048_4_de"}
+        with self.assertRaisesRegex(ValueError, "Missing reviewed description source"):
+            text_import.description_source(hidden, {}, {})
+
+    def test_hidden_description_import_repeats_parent_text_and_parameters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            columns = {"id": 0, "name": 1, "sk_description": 2, "sk_passive": 3,
+                       "soulburn_skill": 4, "sk_icon": 5, "sk_add_rate1": 6}
+            self.write(root, "skill_player", columns, {
+                "sk_c2048_1": ["sk_c2048_1", "parent_name", "sk_c2048_1_de", "", "", "sk_c2048_1", "0.65"],
+                "sk_c2048_4": ["sk_c2048_4", "hidden_name", "sk_c2048_4_de", "", "", "sk_c2048_1", "0.60"]})
+            self.write(root, "cs_player", {"id": 0}, {})
+            (root / "text.zhs.json").write_text(json.dumps({
+                "hidden_name": "Hidden follow-up", "sk_c2048_1_de": "Real parent {per(sk_add_rate1)}%.",
+                "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
+            (root / "text.zhs.raw").write_bytes(b"fixed native hidden description fixture")
+            (root / "battle_skills.csv").write_text(
+                "id,heroId,slot,nameKey,descriptionKey,soulBurnCost,speedUpDescriptionKey,speedUpNameKey\n"
+                "c2048.s4,c2048,4,battle.skill.c2048.s4.name,battle.skill.c2048.s4.description,0,,\n", encoding="utf-8")
+            (root / "battle_skill_effects.csv").write_text("id,skillId,operation,turns\n", encoding="utf-8")
+            statuses = root / "status-assets.json"; statuses.write_text('{"statuses": []}', encoding="utf-8")
+            with patch.object(text_import, "TABLES", root), patch.object(text_import, "STATUS_ASSETS", statuses):
+                one = text_import.build_source(root, "fixed-r4262", "0" * 64)
+                two = text_import.build_source(root, "fixed-r4262", "0" * 64)
+            self.assertEqual(one, two)
+            entry = one["entries"]["battle.skill.c2048.s4.description"]
+            self.assertEqual((entry["sourceId"], entry["textId"]), ("sk_c2048_1", "sk_c2048_1_de"))
+            self.assertEqual(entry["parameters"], {"sk_add_rate1": {"sourceField": "sk_c2048_1.sk_add_rate1", "value": "0.65"}})
+            self.assertEqual(text_import.render(entry), "Real parent 65%.")
+            self.assertEqual(one["entries"]["battle.skill.c2048.s4.name"]["sourceId"], "sk_c2048_4")
 
 if __name__ == "__main__":
     unittest.main()

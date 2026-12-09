@@ -1,0 +1,34 @@
+
+baiken_skill_02_burst_dust.sct
+size: 468,407
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_dust1
+  rotate: false
+  xy: 2, 2
+  size: 329, 133
+  orig: 329, 133
+  offset: 0, 0
+  index: -1
+burst_dust2
+  rotate: true
+  xy: 333, 2
+  size: 329, 133
+  orig: 329, 133
+  offset: 0, 0
+  index: -1
+burst_dust3
+  rotate: false
+  xy: 2, 137
+  size: 329, 133
+  orig: 329, 133
+  offset: 0, 0
+  index: -1
+burst_dust4
+  rotate: false
+  xy: 2, 272
+  size: 329, 133
+  orig: 329, 133
+  offset: 0, 0
+  index: -1

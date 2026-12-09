@@ -243,6 +243,13 @@ REVIEWED_CHARACTER_MODELS = {
 }
 CHARACTERS.update(REVIEWED_CHARACTER_MODELS)
 
+# B08 ordinary forms and native graph pointers traced from fixed pack-15-r4262.
+REVIEWED_CHARACTER_MODELS.update({'c2048': ('araminta_m', '白银刀刃的雅拉敏塔'), 'c4034': ('spear_light_c', '先锋队长里科黎司'), 'c1092': ('sol', '索尔'), 'c1093': ('baiken', '梅喧'), 'c2015': ('baal_sezan_m', '贤者巴尔＆塞尚'), 'c2054': ('ring_m', '新月舞姬铃儿'), 'c1094': ('dizzy', '蒂姬'), 'c4042': ('magicbook_ice_c', '守护天使蒙茉朗西'), 'c2002': ('cecilia_m', '堕落的赛西莉亚'), 'c2010': ('zerato_m', '终结者杰拉图')})
+CHARACTERS.update(REVIEWED_CHARACTER_MODELS)
+SKILL_VARIANTS.update({('c2048', 1): 'c_araminta_m_skill_01', ('c2048', 2): None, ('c2048', 3): 'c_araminta_m_skill_03', ('c4034', 1): 'c_spear_light_c_skill_01', ('c4034', 2): 'c_spear_light_c_skill_02', ('c4034', 3): 'c_spear_light_c_skill_03', ('c1092', 1): 'c_sol_skill_01', ('c1092', 2): None, ('c1092', 3): 'c_sol_skill_03', ('c1093', 1): 'c_baiken_skill_01', ('c1093', 2): 'c_baiken_skill_02', ('c1093', 3): 'c_baiken_skill_03', ('c2015', 1): 'c_baal_m_skill_01', ('c2015', 2): 'c_baal_m_skill_02', ('c2015', 3): 'c_baal_m_skill_03', ('c2054', 1): 'c_ring_m_skill_01', ('c2054', 2): 'c_ring_m_skill_02', ('c2054', 3): 'c_ring_m_skill_03', ('c1094', 1): 'c_dizzy_skill_01', ('c1094', 2): 'c_dizzy_skill_02', ('c1094', 3): 'c_dizzy_skill_03', ('c4042', 1): 'c_magicbook_ice_c_skill_01', ('c4042', 2): 'c_magicbook_ice_c_skill_02', ('c4042', 3): 'c_magicbook_ice_c_skill_03', ('c2002', 1): 'c_cecilia_m_01', ('c2002', 2): None, ('c2002', 3): 'c_cecilia_m_03', ('c2010', 1): 'c_jerato_m_skill_01', ('c2010', 2): None, ('c2010', 3): 'c_jerato_m_skill_03'})
+EXTRA_SKILL_GRAPHS.update({'c2048': {'c_araminta_m_skill_02': 'character.araminta_m.passive_source'}, 'c1092': {'c_sol_skill_02': 'character.sol.passive_source'}, 'c2002': {'c_cecilia_m_02': 'character.cecilia_m.passive_source'}})
+SOURCE_VISUALS_BY_CHARACTER.update({'c2048': ('effect/stse_burn.cfx', 'effect/stse_stun.cfx'), 'c4034': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_speed_up.cfx'), 'c1092': ('effect/stse_silence.cfx', 'effect/stse_weak.cfx'), 'c1093': ('effect/stse_bleed.cfx',), 'c2015': ('effect/stse_sleep.cfx',), 'c2054': ('effect/stse_rage.cfx', 'effect/stse_stun.cfx'), 'c1094': ('effect/stse_attackpower_down.cfx', 'effect/stse_blind.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_stun.cfx'), 'c4042': ('effect/heal_hp_01.cfx', 'effect/stse_immune_weak.cfx', 'effect/stse_sleep.cfx'), 'c2002': ('effect/stse_defense_up.cfx', 'effect/taunt_angry.cfx'), 'c2010': ('effect/stse_attackpower_down.cfx', 'effect/stse_blind.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_sleep.cfx', 'effect/stse_stun.cfx')})
+
 def primary_graphs(cid):
     stem=SKILL_STEMS.get(cid, f"c_{CHARACTERS[cid][0]}_skill")
     graphs={slot:SKILL_VARIANTS.get((cid,slot),f"{stem}_{slot:02}") for slot in range(1,4)}
@@ -308,6 +315,8 @@ JAPANESE_BANK_BY_CHARACTER.update({
     'c2038': 'sound/ja/voc3.audio_ja.bank',
     'c2028': 'sound/ja/voc3.audio_ja.bank',
 })
+
+JAPANESE_BANK_BY_CHARACTER.update({'c2048': 'sound/ja/voc4.audio_ja.bank', 'c4034': 'sound/ja/voc2.audio_ja.bank', 'c1092': 'sound/ja/voc3.audio_ja.bank', 'c1093': 'sound/ja/voc3.audio_ja.bank', 'c2015': 'sound/ja/voc3.audio_ja.bank', 'c2054': 'sound/ja/voc4.audio_ja.bank', 'c1094': 'sound/ja/voc3.audio_ja.bank', 'c4042': 'sound/ja/voc2.audio_ja.bank', 'c2002': 'sound/ja/voc3.audio_ja.bank', 'c2010': 'sound/ja/voc3.audio_ja.bank'})
 
 def japanese_bank(character_id):
     return JAPANESE_BANK_BY_CHARACTER.get(character_id, DEFAULT_JAPANESE_BANK)

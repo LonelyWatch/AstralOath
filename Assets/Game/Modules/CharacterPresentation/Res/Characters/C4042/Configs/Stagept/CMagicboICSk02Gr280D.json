@@ -1,0 +1,189 @@
+{
+  "id": "c_magicbook_ice_c_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [
+      9
+    ],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "y": -20.0,
+        "curve": "0.03831417,0.5520833,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill_2",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "rand_x": 100,
+        "rand_y": 100,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 4,
+        "etty": "HIT"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "y": 30.0,
+        "curve": "0,0.6840277,0.7203065,0.9930555",
+        "time": 500,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.25",
+        "curve": "0,0.5937499,1,1",
+        "time": 200,
+        "guid": 6,
+        "etty": "ZOOM"
+      },
+      {
+        "guid": 7,
+        "etty": "IDLE"
+      },
+      {
+        "time": 200,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill2",
+        "name": "hit",
+        "handled": true,
+        "guid": 9,
+        "etty": "ONEVENT"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 10,
+        "etty": "ZOOM"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "delay": 800,
+        "when": 1,
+        "Desc": "800",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "delay": 759,
+        "when": 1,
+        "Desc": "759",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/magicbook_ice_c_sk1.atlas",
+      "address": "characterlab/source/effect/magicbook_ice_c_sk1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_ice_c_sk1.scsp",
+      "address": "characterlab/source/effect/magicbook_ice_c_sk1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_ice_c_sk1.sct",
+      "address": "characterlab/source/effect/magicbook_ice_c_sk1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_ice_c_sk2.atlas",
+      "address": "characterlab/source/effect/magicbook_ice_c_sk2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/magicbook_ice_c_sk2.scsp",
+      "address": "characterlab/source/effect/magicbook_ice_c_sk2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/magicbook_ice_c_sk2.sct",
+      "address": "characterlab/source/effect/magicbook_ice_c_sk2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/magicbook_ice_c_skill_01.cfx",
+      "address": "characterlab/source/effect/magicbook_ice_c_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/magicbook_ice_c_skill_02.cfx",
+      "address": "characterlab/source/effect/magicbook_ice_c_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/magicbook_ice_c.timeline",
+      "address": "characterlab/source/model/magicbook_ice_c.timeline",
+      "type": "timeline"
+    }
+  ],
+  "diagnostics": []
+}

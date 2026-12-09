@@ -1,0 +1,227 @@
+{
+  "timeline": {
+    "default": {
+      "skill3_1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_03_1",
+              "location": 5,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 50,
+            "func": "effect",
+            "param": {
+              "source": "baiken_flame",
+              "location": 5,
+              "x": 80,
+              "y": 350,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 1200,
+            "func": "effect",
+            "param": {
+              "id": "slide",
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -100,
+              "y": -20,
+              "scale": 0.5
+            }
+          },
+          {
+            "time": 1250,
+            "func": "effect",
+            "param": {
+              "id": "slide",
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -50,
+              "scale": 0.7
+            }
+          },
+          {
+            "time": 1300,
+            "func": "effect",
+            "param": {
+              "id": "slide",
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -70,
+              "scale": 0.75
+            }
+          },
+          {
+            "time": 1350,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -100,
+              "scale": 0.7
+            }
+          },
+          {
+            "time": 1400,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -80,
+              "scale": 0.75
+            }
+          },
+          {
+            "time": 1450,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -100,
+              "scale": 0.8
+            }
+          }
+        ]
+      },
+      "skill3_2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "slide"
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_02_slash",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 267,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "locationBone": "root",
+              "x": -150,
+              "y": -20,
+              "scale": 0.7
+            }
+          },
+          {
+            "time": 367,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -190,
+              "y": -15,
+              "scale": 0.6
+            }
+          },
+          {
+            "time": 467,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -200,
+              "y": -10,
+              "scale": 0.65
+            }
+          },
+          {
+            "time": 567,
+            "func": "effect",
+            "param": {
+              "source": "charles_skill_03_slide",
+              "location": 5,
+              "x": -210,
+              "y": -20,
+              "scale": 0.8
+            }
+          }
+        ]
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "time": 290,
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_01_dashdust",
+              "location": 5,
+              "x": 50,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 330,
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_01_dashdust",
+              "location": 5,
+              "x": 50,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 370,
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_01_dashdust",
+              "location": 5,
+              "x": 50,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 420,
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_01_dashdust",
+              "location": 5,
+              "x": 50,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 500,
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_01_dashdust",
+              "location": 5,
+              "x": 50,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 1834,
+            "func": "effect",
+            "param": {
+              "source": "baiken_skill_01",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

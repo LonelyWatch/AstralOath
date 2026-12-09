@@ -1,0 +1,200 @@
+{
+  "id": "c_spear_light_c_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 2
+    },
+    "eventlisteners": [
+      8
+    ],
+    "entities": [
+      {
+        "scale": "1.2",
+        "curve": "0.4904214,0.9270833,1,1",
+        "time": 200,
+        "guid": 1,
+        "etty": "ZOOM"
+      },
+      {
+        "state": "start",
+        "guid": 2,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 31,
+        "x": -20.0,
+        "y": -20.0,
+        "curve": "0.4099617,0.9236111,0.8467433,0.9652778",
+        "time": 200,
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill_2",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "time": 200,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "source": "spear3_skill_03_f.cfx",
+        "x": 82.0,
+        "scale": 1.0,
+        "location": 1,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "spear3_skill_03_b.cfx",
+        "x": 82.0,
+        "y": -20.0,
+        "scale": 1.0,
+        "location": 1,
+        "guid": 7,
+        "etty": "EFFECT"
+      },
+      {
+        "ani": "skill2",
+        "name": "hit",
+        "handled": true,
+        "guid": 8,
+        "etty": "ONEVENT"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 9,
+        "etty": "ZOOM"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 10,
+        "etty": "HIT"
+      },
+      {
+        "guid": 11,
+        "etty": "IDLE"
+      }
+    ],
+    "connections": [
+      {
+        "from": 3,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "delay": 693,
+        "when": 1,
+        "Desc": "693",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 10,
+        "delay": 400,
+        "when": 1,
+        "Desc": "400",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/spear3_sk3eff_b.atlas",
+      "address": "characterlab/source/effect/spear3_sk3eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear3_sk3eff_b.scsp",
+      "address": "characterlab/source/effect/spear3_sk3eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear3_sk3eff_f.atlas",
+      "address": "characterlab/source/effect/spear3_sk3eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear3_sk3eff_f.scsp",
+      "address": "characterlab/source/effect/spear3_sk3eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear3_skill_03.atlas",
+      "address": "characterlab/source/effect/spear3_skill_03.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear3_skill_03.sct",
+      "address": "characterlab/source/effect/spear3_skill_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear3_skill_03_b.cfx",
+      "address": "characterlab/source/effect/spear3_skill_03_b.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear3_skill_03_f.cfx",
+      "address": "characterlab/source/effect/spear3_skill_03_f.cfx",
+      "type": "effect"
+    }
+  ],
+  "diagnostics": []
+}

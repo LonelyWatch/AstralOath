@@ -1,0 +1,125 @@
+
+baiken_skill_01.sct
+size: 1628,497
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dadami1
+  rotate: false
+  xy: 2, 339
+  size: 265, 152
+  orig: 265, 152
+  offset: 0, 0
+  index: -1
+dadami2
+  rotate: false
+  xy: 1212, 2
+  size: 127, 322
+  orig: 127, 322
+  offset: 0, 0
+  index: -1
+dadami3
+  rotate: true
+  xy: 2, 2
+  size: 335, 63
+  orig: 335, 63
+  offset: 0, 0
+  index: -1
+dadami_impact1
+  rotate: false
+  xy: 67, 2
+  size: 227, 330
+  orig: 227, 330
+  offset: 0, 0
+  index: -1
+dadami_impact2
+  rotate: false
+  xy: 296, 2
+  size: 227, 330
+  orig: 227, 330
+  offset: 0, 0
+  index: -1
+dadami_impact3
+  rotate: false
+  xy: 525, 2
+  size: 227, 330
+  orig: 227, 330
+  offset: 0, 0
+  index: -1
+dadami_impact4
+  rotate: false
+  xy: 754, 2
+  size: 227, 330
+  orig: 227, 330
+  offset: 0, 0
+  index: -1
+dadami_impact5
+  rotate: false
+  xy: 983, 2
+  size: 227, 330
+  orig: 227, 330
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1321, 326
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+stomp_dust1_1
+  rotate: false
+  xy: 713, 334
+  size: 220, 159
+  orig: 220, 159
+  offset: 0, 0
+  index: -1
+stomp_dust1_2
+  rotate: false
+  xy: 269, 334
+  size: 220, 159
+  orig: 220, 159
+  offset: 0, 0
+  index: -1
+stomp_dust1_3
+  rotate: false
+  xy: 491, 334
+  size: 220, 159
+  orig: 220, 159
+  offset: 0, 0
+  index: -1
+stomp_dust2_1
+  rotate: false
+  xy: 935, 334
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_2
+  rotate: false
+  xy: 1128, 334
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_3
+  rotate: true
+  xy: 1492, 2
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_4
+  rotate: true
+  xy: 1492, 195
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_5
+  rotate: true
+  xy: 1341, 2
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "hit_guilty_slash_01_f",
+      "rotate": "75~110",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "hit_guilty_slash_01_b",
+      "scale": "1.2~1.4",
+      "rotate": "30~45",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

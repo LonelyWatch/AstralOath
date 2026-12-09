@@ -133,3 +133,12 @@ publicPrimaryGraphs及两条永久NativeBinding拒绝回归区分原生公开图
 `SourceOrigins.json` 维护 ASCII 来源 ID 与原始目录身份的可逆映射；`relativeDirectory` 使用逐段标准 UTF-8 percent 编码。实际外部总根来自 `ASTRAL_SOURCE_ROOT` 或导入器的显式参数，不把个人工作区或主机盘符写入来源清单。`SevenEpic` 表示总根，`SevenEpicRaw`、`SevenEpicExtra/Startup` 与 `SevenEpicExtra/Online` 区分原始资源及两类附加素材；原相对源文件名、大小写、包身份、来源 SHA 与目标 GUID 保留。
 
 来源字段可保存完整逻辑引用，或在已声明的 `sourceRoot` 下保留原有 ASCII 相对 key；不要把普通中文文案、YooAsset address、FMOD event 路径和原始 Spine／CFX／STG 内部 ID 当作主机文件路径改写。原始媒体保持只读；生成清单需通过对应工具更新，来源表示变化不能顺带改媒体、地址或 GUID。
+
+
+## 战斗原文、隐藏槽与转职属性
+
+战斗原文源 `BattleText/OriginalZhs.json` 与 `battle_messages.csv` 只保存 `battle.*`；英雄姓名由 CharacterLab 文案表及角色导入目录维护。每个技能槽使用自己的 name/description key。原生隐藏描述缺失时，仅使用导入器明确登记的来源别名，保存实际 sourceId/textId 与参数拥有者，不制造不存在的原文。
+
+`BattleSpecialties.csv` 在攻击、生命、防御百分比和固定速度外，支持 `critChanceBp`、`effectivenessBp`、`effectResistanceBp` 三项固定万分比增量。普通成长锚点不预叠加满转职树；同一静态增量不得再写成重复被动效果。
+
+公开被动槽可以通过内部触发程序执行攻击，但不能直接作为手动技能使用。Sol 的公开 S2 仅承载强化阶数，隐藏 S4 使用该阶数，隐藏 S5/S6 分别维护两个原生冷却门。导表只接受这条完整的有限源合同，不允许其他空程序借用该例外。

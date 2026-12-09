@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_dust_target_b",
+      "x": "-200",
+      "y": "-200",
+      "opacity": "0.5",
+      "format": "spine",
+      "globalZ": -1.0,
+      "timeScale": 1.2
+    },
+    {
+      "source": "sol_dust_target_f",
+      "x": "-200",
+      "y": "-200",
+      "opacity": "0.5",
+      "format": "spine",
+      "globalZ": 1.0,
+      "timeScale": 1.2
+    }
+  ]
+}

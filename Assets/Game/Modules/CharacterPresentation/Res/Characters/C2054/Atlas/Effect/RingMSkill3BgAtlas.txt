@@ -1,0 +1,13 @@
+
+ring_m_skill3_bg.sct
+size: 1033,479
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fx_images/ring_background
+  rotate: false
+  xy: 2, 2
+  size: 1029, 475
+  orig: 1029, 475
+  offset: 0, 0
+  index: -1

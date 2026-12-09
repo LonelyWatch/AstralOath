@@ -17,6 +17,7 @@ $valid+=(Effect passive_critical_resistance_fixed passive none 0 7000)
 $valid+=(Effect passive_effect_resistance_fixed passive none 0 5000)
 $valid+=(Effect passive_dual_chance passive none 0 500)
 $row=Effect reduce_debuff_durations before_attack none 0 1;$row.recipient='allies';$valid+=$row
+foreach($sid in @('c2028.s3','c4034.s3')){$row=Effect reduce_debuff_durations before_attack none 0 2;$row.recipient='allies';$row|Add-Member skillId $sid;$valid+=$row}
 $row=Effect readiness after_caster_attack none 0 1000;$row.recipient='other_allies';$row.condition='attack_hit';$valid+=$row
 $row=Effect readiness after_caster_attack none 0 2500;$row.recipient='allies';$row.condition='dual_attack';$valid+=$row
 $valid+=(Effect stack_attack_momentum after_caster_attack AttackMomentum 5 1000)
@@ -42,6 +43,9 @@ $row=Effect passive_dual_chance passive none 0 500;$row.recipient='allies';$inva
 $row=Effect reduce_debuff_durations before_attack none 0 1;$row.recipient='targets';$invalid+=$row
 $row=Effect reduce_debuff_durations impact none 0 1;$row.recipient='allies';$invalid+=$row
 $row=Effect reduce_debuff_durations before_attack none 0 0;$row.recipient='allies';$invalid+=$row
+$row=Effect reduce_debuff_durations before_attack none 0 2;$row.recipient='allies';$row|Add-Member skillId 'c1001.s3';$invalid+=$row
+$row=Effect reduce_debuff_durations before_attack none 0 3;$row.recipient='allies';$row|Add-Member skillId 'c4034.s3';$invalid+=$row
+$row=Effect reduce_debuff_durations after_attack none 0 2;$row.recipient='allies';$row|Add-Member skillId 'c4034.s3';$invalid+=$row
 $row=Effect readiness after_caster_attack none 0 1000;$row.recipient='other_allies';$row.condition='none';$invalid+=$row
 $row=Effect readiness after_caster_attack none 0 2500;$row.recipient='enemies';$row.condition='dual_attack';$invalid+=$row
 $row=Effect readiness after_caster_attack none 0 2500;$row.recipient='allies';$row.condition='dual_attack';$row.chanceBp=5000;$invalid+=$row

@@ -58,3 +58,8 @@ var formation = new BattleFormation(new[] { ally, boss });
 本地 `character_monster_*`、`cs_monster_*` 分成多组表，数值未解码。暂由遭遇明确配置等级、面板和类别，能表达同怪物在不同关卡的强度。原作 `stagept/c_tamarinne_skill_03.stg` 通过 `MODEL_BODY` 切换演出模型，支持将形态与单位身份分开建模。状态继承和 Boss 阶段随技能或遭遇规则验收。[战斗单位决策](../Architecture/Adr/N010BattleUnits.md)
 
 本轮实现共享计算、单位创建与初始站位校验。第三步接入服务端对局和客户端显示。BattleScene 当前继续使用作者预设的站位与 HUD 数值。
+
+
+## 满树固定战斗属性
+
+满转职树除攻击、生命、防御百分比与固定速度，还可提供暴击率、效果命中和效果抗性的固定万分比增量。它们在共享属性公式中计算；源成长面板仍使用普通六觉、未叠加转职树的锚点。旧五个转职 profile 的新增三项均为零，避免把新两棵树的静态值再登记为被动属性而重复生效。

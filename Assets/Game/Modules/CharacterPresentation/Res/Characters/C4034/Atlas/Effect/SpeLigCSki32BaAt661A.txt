@@ -1,0 +1,69 @@
+
+spear_light_c_skill3-2_back.sct
+size: 708,244
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_12
+  rotate: false
+  xy: 300, 182
+  size: 96, 58
+  orig: 96, 58
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: false
+  xy: 398, 182
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+skill3/debris2
+  rotate: false
+  xy: 517, 2
+  size: 189, 115
+  orig: 189, 115
+  offset: 0, 0
+  index: -1
+skill3/dust_ky_1_3
+  rotate: false
+  xy: 175, 182
+  size: 123, 59
+  orig: 123, 59
+  offset: 0, 0
+  index: -1
+skill3/slash_smoke_b1
+  rotate: false
+  xy: 175, 2
+  size: 169, 178
+  orig: 169, 178
+  offset: 0, 0
+  index: -1
+skill3/slash_smoke_b2
+  rotate: false
+  xy: 346, 2
+  size: 169, 178
+  orig: 169, 178
+  offset: 0, 0
+  index: -1
+spear_main_b0
+  rotate: true
+  xy: 2, 2
+  size: 193, 171
+  orig: 193, 171
+  offset: 0, 0
+  index: -1
+spear_main_b1
+  rotate: true
+  xy: 2, 197
+  size: 45, 116
+  orig: 45, 116
+  offset: 0, 0
+  index: -1
+spear_main_b2
+  rotate: true
+  xy: 517, 119
+  size: 92, 124
+  orig: 92, 124
+  offset: 0, 0
+  index: -1

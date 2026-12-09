@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_b_idle_readyeff",
+      "z": "30",
+      "format": "spine"
+    }
+  ]
+}

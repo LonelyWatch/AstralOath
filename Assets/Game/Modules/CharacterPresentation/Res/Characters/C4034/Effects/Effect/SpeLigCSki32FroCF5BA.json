@@ -1,0 +1,60 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spear_light_c_skill3-2_front",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spear_light_c_skill3-2_explosion",
+      "y": "-100",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spear_light_c_skill3-2_explosion",
+      "x": "380",
+      "y": "60",
+      "scale": "-1,1",
+      "delay": "100",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spear_light_c_skill3-2_explosion",
+      "x": "-280",
+      "y": "70",
+      "scale": "-1,1",
+      "delay": "240",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spear_light_c_skill3-2_explosion",
+      "x": "250",
+      "y": "150",
+      "scale": "1",
+      "delay": "370",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spear_light_c_skill3-2_explosion",
+      "x": "-300",
+      "y": "-150",
+      "scale": "-1,1",
+      "delay": "500",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spear_light_c_particle",
+      "x": "230",
+      "y": "275",
+      "delay": "1565",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

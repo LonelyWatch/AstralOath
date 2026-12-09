@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "zerato_m_skeff_sk3_target_f",
+      "format": "spine",
+      "globalZ": 0.5
+    },
+    {
+      "source": "zerato_m_skeff_sk3_target_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "yupi_pat",
+      "delay": "3633",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

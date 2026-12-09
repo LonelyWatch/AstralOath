@@ -1,0 +1,76 @@
+
+dizzy_skeff_sk1_self.sct
+size: 457,170
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dizzy/dizzy_selflight_sk1_01
+  rotate: true
+  xy: 182, 85
+  size: 82, 89
+  orig: 82, 89
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_02
+  rotate: true
+  xy: 366, 85
+  size: 83, 89
+  orig: 83, 89
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_03
+  rotate: true
+  xy: 273, 85
+  size: 82, 91
+  orig: 82, 91
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_04
+  rotate: true
+  xy: 2, 2
+  size: 81, 90
+  orig: 81, 90
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_05
+  rotate: true
+  xy: 94, 2
+  size: 81, 89
+  orig: 81, 89
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_06
+  rotate: true
+  xy: 185, 2
+  size: 81, 89
+  orig: 81, 89
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_07
+  rotate: true
+  xy: 276, 2
+  size: 81, 89
+  orig: 81, 89
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_08
+  rotate: true
+  xy: 367, 2
+  size: 81, 88
+  orig: 81, 88
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_09
+  rotate: true
+  xy: 2, 85
+  size: 81, 88
+  orig: 81, 88
+  offset: 0, 0
+  index: -1
+dizzy/dizzy_selflight_sk1_10
+  rotate: true
+  xy: 92, 85
+  size: 81, 88
+  orig: 81, 88
+  offset: 0, 0
+  index: -1

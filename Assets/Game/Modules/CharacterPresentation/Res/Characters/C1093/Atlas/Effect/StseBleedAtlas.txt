@@ -1,0 +1,41 @@
+
+stse_bleed.sct
+size: 255,465
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bld_hit_1_1
+  rotate: true
+  xy: 121, 396
+  size: 67, 70
+  orig: 67, 70
+  offset: 0, 0
+  index: -1
+bld_t3_1_1
+  rotate: false
+  xy: 2, 2
+  size: 233, 129
+  orig: 233, 129
+  offset: 0, 0
+  index: -1
+bld_t3_1_2
+  rotate: false
+  xy: 2, 133
+  size: 232, 127
+  orig: 232, 127
+  offset: 0, 0
+  index: -1
+bld_t3_1_3
+  rotate: true
+  xy: 2, 262
+  size: 191, 117
+  orig: 191, 117
+  offset: 0, 0
+  index: -1
+bleed_01
+  rotate: false
+  xy: 121, 262
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+
+baiken_skill_03_line.sct
+size: 432,33
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1

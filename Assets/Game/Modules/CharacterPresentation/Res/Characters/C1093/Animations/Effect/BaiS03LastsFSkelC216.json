@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/baiken_skill_03_lastscene_ff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/baiken_skill_03_lastscene_ff.atlas",
+  "pages": [
+    {
+      "name": "baiken_skill_03_lastscene_ff.sct",
+      "address": "characterlab/source/effect/baiken_skill_03_lastscene_ff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_bleed.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_bleed.atlas",
+  "pages": [
+    {
+      "name": "stse_bleed.sct",
+      "address": "characterlab/source/effect/stse_bleed.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_ice_c_skill_03_2_front",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "magicbook_ice_c_skill_03_2_back",
+      "z": "-5",
+      "format": "spine"
+    },
+    {
+      "source": "magicbook_ice_c_particle_1",
+      "z": "5",
+      "delay": "400",
+      "format": "particle"
+    }
+  ]
+}

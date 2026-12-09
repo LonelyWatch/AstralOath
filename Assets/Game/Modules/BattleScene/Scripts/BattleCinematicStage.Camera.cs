@@ -169,6 +169,11 @@ namespace AstralOath.Client.BattleScene
         private float GroundOffset(int location)
         {
             if (location == 0) return 0f;
+            if (location == 32 && SharedFormationOrigin != null)
+            {
+                Vector3? center = SharedFormationOrigin();
+                return center.HasValue ? originalPosition.y - center.Value.y : 0f;
+            }
             float Offset(Transform item) => item && groundOffsets.TryGetValue(item, out float offset) ? offset : 0f;
             if (location == 1 || location == 11) return Offset(caster);
             var live = targets.Where(item => item).ToArray();

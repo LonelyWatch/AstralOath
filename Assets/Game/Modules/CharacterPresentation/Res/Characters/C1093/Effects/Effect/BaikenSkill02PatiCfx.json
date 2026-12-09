@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_02_pati1",
+      "rotate": "-16",
+      "format": "particle",
+      "globalZ": 15.0
+    }
+  ]
+}

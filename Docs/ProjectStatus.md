@@ -353,3 +353,32 @@ Unity 2022.3.62f3 / URP / UGUI / TMP；Common/AOT 通用设施；普通 C# UIBas
 ## 2026-12-05 资源61未交付与62必要热修
 
 R61母包Native exit0、双包952载荷/6085581819字节完整验签、80AOT一致。Codex MSIX进程视图首次锁路径失败；改用已核无package identity的Explorer桌面上下文后真实下载并加载代码。扩展召唤探针因愿望单关闭时序失败，暴露owner释放后借用关闭服务的CTS异常，未把61标完成。三个热更业务文件修订已真实2RED→新增2GREEN；加既有关闭等待和失败重试共4/4。原库仍37/74，独立clone47/80；测试服务已按精确PID/命令哈希停止以切新资源，原MySQL未停、旧入口未改。62按真实a7母包热更，角色接入仍B06后暂停，不关机。
+
+
+## 2026-12-09 第八批源码与画面收尾
+
+固定 pack-15-r4262 本批十人形成 150 英雄、457 技能（新增 30 个公开槽、4 个真实隐藏槽）、1533 效果、2246 强化、900 觉醒、95 成长模板及 7 个转职 profile。战斗源消息 1380、战斗原文 1337；运行目录消息 1530 含 150 个角色名，CharacterLab 为 150 人、10 个共享 bank。
+
+正式 Generate10 与 Lab 显示名窄修后的 Generate11、C#访问器均实际退出 0；关键 SDK 108/108 与独立 MySQL 全量 Server 2902/2902、零跳过通过。Native 真实导入及生成守卫得到 home/draft/lab/roster 各 150、转职 7、bank 10、状态字形 56，Scene/Unit、旧角色与收集器元数据保持。
+
+EditAssets 19/19、最终 EditorFinal 90/90 实际通过。历史 FullS3B 为 9 通过、c4034 1 失败，MiddleProbe 3/3、FinalVisualA 自动检查 3/3，但当时 c4034 的实际布局被协调者拒绝。Move32 初次逻辑回归为 6 RED 加 3 负控通过，随后 9 GREEN；该初次映射画面错误，未作为最终方案采用。最终有界 MOVE32 共用起点与 COLOR_BLEND 完成边修正后，LayoutProductFinal 1/1 实际通过。十人完整 S3 以原 FullS3B 九人与最终 c4034 聚合记录，不冒充一份单次十人全绿 TRX。
+
+颜色修正涉及 6 个有 completion 后继的源节点、7 条 completion 边；24 个无自身后继节点的展示 Duration 保持原 0。Luluka#18、c4034#67 的 At 因前置颜色链修正而正确后移，不宣称这 24 个 At 全部不变。展示 occupation 与颜色完成边分离，不把颜色链完成时间转成展示 Duration 延长。
+
+Layout32Final 和 Layout32FinalRetry 两次 SIGSEGV 的原因仍未定位，失败日志保留；其后独立九包只读加载成功、资产和meta字节稳定，正常产品路径最终通过，三项事实分别记录，不能称已永久修复 Unity 崩溃。最终 adapter 恢复原 e609516c…字节，临时 journal 未纳入产品。
+
+**c4034 最终产品路径复验通过**：有界 MOVE32 共同起点和 COLOR_BLEND 完成边修正已采用；最终 BSP 为 e8d8b7d815c221c90102a0954e7bebc1b314e6f7b1022901b3def02f38299f77，LayoutProductFinal 1/1、EditorFinal 90/90 通过。早期自动通过而画面错误的版本仍按失败历史保留。
+
+协调者已打开十人 contact 及上述中段效果采样；蓝手、鱼跃、爆柱与原有黑过渡均有实际观察依据，和最终 c4034 产品复验分范围记录。声音证据为实际 Native WASAPI 输出、映射 FMOD 事件及原始 voice/programmer sample 创建调用通过。未完成完整人工听感、随机变体或全序列音频验收；画面与音效不称逐像素一致，也不把 source 采样时间当作已确认的原版 1× 时序。未执行 Player 包验收、打包、签名或部署，不关机。
+
+本批按精确白名单维护，旧六份用户资源不回滚、不纳入本批；EpicSeven.asset 的外部工作区变化保留当前值，原保护基准的漂移事实保留在 MetaClosure。采用前仍由协调者做实时 CAS，不覆盖其他会话/工作区已有内容。
+
+按用户要求，本批完成后暂停，不启动 B09。余 57 名包含弗里蒂斯本人（c1112，配置名“佛里蒂丝”）及 2 名延期；离线 Missing.md 的分界前缺 56 名不含分界当天的 c1112，生成数和固定 Timeline 保持原样。
+
+实际结果、来源边界与失败保留见 [第八批记录](Delivery/HeroReleaseBatch8.md)。
+
+
+两项 legacy 空ID名称测试按现命名合同修正。
+
+
+独立库 2902/2902 是原冻结 Check 的实跑结果。采用前审计确认当前 Main 的 Server/Shared 373 项与该冻结输入语义相同：237 项逐字相同，136 项仅 CRLF 差异；051/052 迁移逐字相同。全 463 项输入的唯一语义变化是已授权的 Lab 额外动作显示名修正，不宣称当前 463 项逐字等同原 DB 输入。

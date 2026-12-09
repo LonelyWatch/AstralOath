@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/spear_light_c_skill3-3_spear.scsp/json",
+  "atlasAddress": "characterlab/source/effect/spear_light_c_skill3-3_spear.atlas",
+  "pages": [
+    {
+      "name": "spear_light_c_skill3-3_spear.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_spear.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

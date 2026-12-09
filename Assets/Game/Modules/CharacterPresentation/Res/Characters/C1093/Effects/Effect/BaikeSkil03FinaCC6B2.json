@@ -1,0 +1,38 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_03_lastscene_ff",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": 5.0
+    },
+    {
+      "source": "baiken_skill_03_lastscene_fb",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": 2.5
+    },
+    {
+      "source": "baiken_skill_03_lastscene_b",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "baiken_skill_03_cutting_slash",
+      "format": "spine",
+      "globalZ": 8.0
+    },
+    {
+      "source": "baiken_skill_03_slash_pati2",
+      "x": "-1.54",
+      "y": "106",
+      "scale": "1.0,0.2",
+      "rotate": "-12.11",
+      "delay": "1767",
+      "format": "particle",
+      "globalZ": 7.0
+    }
+  ]
+}

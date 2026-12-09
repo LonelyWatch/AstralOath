@@ -10,11 +10,19 @@ function Read-BattleSpecialties {
     $heroIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($hero in $Heroes) { [void]$heroIds.Add($hero.id) }
     $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    $maximums = [ordered]@{ attackPercentBp = 10000; healthPercentBp = 10000; defensePercentBp = 10000; speedFlat = 1000 }
+    $maximums = [ordered]@{
+        attackPercentBp = 10000; healthPercentBp = 10000; defensePercentBp = 10000; speedFlat = 1000
+        critChanceBp = 10000; effectivenessBp = 100000; effectResistanceBp = 100000
+    }
     foreach ($row in $table.rows) {
         $id = $row.heroId
         if ($id -isnot [string] -or -not $heroIds.Contains($id) -or -not $seen.Add($id)) {
             throw "Battle specialty must reference a unique known hero: $id."
+        }
+        foreach ($field in @('critChanceBp', 'effectivenessBp', 'effectResistanceBp')) {
+            if ($null -eq $row.PSObject.Properties[$field]) {
+                $row | Add-Member -NotePropertyName $field -NotePropertyValue 0
+            }
         }
         foreach ($field in $maximums.Keys) {
             $value = $row.$field

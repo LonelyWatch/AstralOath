@@ -1506,3 +1506,36 @@ Native资源61完整安装和代码加载后，探针在wishClose淡出期间立
 按用户新增要求，双端配置与来源记录采用ASCII路径合同：426个技能图源表值仅存文件名，读取边界补目录，七份正式运行快照SHA不变；43份来源／配置的1474个字符串位置转成统一SourceOrigins登记ID，媒体、GUID、稳定加载地址和非来源字段保留。Editor来源解析7项真实RED→GREEN，新增探针根8项4pass／4fail真RED→合并15/15 GREEN；Node路径及旧程序集图36/36通过。来源作者同时接显式外部根，纯import／help不触发读媒体，缺根真实读取明确拒绝；生产代码原中文源目录集中为可逆映射，未修改只读解包。
 
 通用规则已写AGENTS／ProjectStandards，Validate使用真实tracked清单及索引内容检查配置／来源路径。该结构化守卫不等于全C#字符串分析；原始身份反例、旧诊断fixture与既定短缓存策略的边界分别记录，不宣称全部绝对路径字面量归零。当前完整Foundation实际通过，数据库测试未配置而跳过；服务端业务／迁移无新增变更。用户已取消关机，仍保留配套服务。
+
+
+## 2026-12-09 第八批英雄：源码、数据合同与演出验收边界
+
+固定 pack-15-r4262 本批十人形成 150 英雄、457 技能（新增 30 个公开槽、4 个真实隐藏槽）、1533 效果、2246 强化、900 觉醒、95 成长模板及 7 个转职 profile。战斗源消息 1380、战斗原文 1337；运行目录消息 1530 含 150 个角色名，CharacterLab 为 150 人、10 个共享 bank。
+
+补齐两棵转职树的 Crit/EFF/RES 固定增量并避免重复被动；保留原四参属性构造，新增重载。修正战斗原文命名空间、隐藏 S4 独立描述 key 及真实 S1 来源别名、四个公开被动的直接演出入口、梅喧风属性的旧作者映射，以及 Sol 强化载体和有限原始形状的导表约束。三组本批效果按阶段稳定分组，保留阶段内语义与旧 1405 行字节；052 增量迁移、150 刻印及五名月光召唤准入同步维护，既有 051 保留。
+
+正式 Generate10 与 Lab 显示名窄修后的 Generate11、C#访问器均实际退出 0；关键 SDK 108/108 与独立 MySQL 全量 Server 2902/2902、零跳过通过。Native 真实导入及生成守卫得到 home/draft/lab/roster 各 150、转职 7、bank 10、状态字形 56，Scene/Unit、旧角色与收集器元数据保持。
+
+EditAssets 19/19、最终 EditorFinal 90/90 实际通过。历史 FullS3B 为 9 通过、c4034 1 失败，MiddleProbe 3/3、FinalVisualA 自动检查 3/3，但当时 c4034 的实际布局被协调者拒绝。Move32 初次逻辑回归为 6 RED 加 3 负控通过，随后 9 GREEN；该初次映射画面错误，未作为最终方案采用。最终有界 MOVE32 共用起点与 COLOR_BLEND 完成边修正后，LayoutProductFinal 1/1 实际通过。十人完整 S3 以原 FullS3B 九人与最终 c4034 聚合记录，不冒充一份单次十人全绿 TRX。
+
+颜色修正涉及 6 个有 completion 后继的源节点、7 条 completion 边；24 个无自身后继节点的展示 Duration 保持原 0。Luluka#18、c4034#67 的 At 因前置颜色链修正而正确后移，不宣称这 24 个 At 全部不变。展示 occupation 与颜色完成边分离，不把颜色链完成时间转成展示 Duration 延长。
+
+Layout32Final 和 Layout32FinalRetry 两次 SIGSEGV 的原因仍未定位，失败日志保留；其后独立九包只读加载成功、资产和meta字节稳定，正常产品路径最终通过，三项事实分别记录，不能称已永久修复 Unity 崩溃。最终 adapter 恢复原 e609516c…字节，临时 journal 未纳入产品。
+
+**c4034 最终产品路径复验通过**：有界 MOVE32 共同起点和 COLOR_BLEND 完成边修正已采用；最终 BSP 为 e8d8b7d815c221c90102a0954e7bebc1b314e6f7b1022901b3def02f38299f77，LayoutProductFinal 1/1、EditorFinal 90/90 通过。早期自动通过而画面错误的版本仍按失败历史保留。
+
+协调者已实际查看十人 contact：c2048 原参考 F0018 的黑/小目标过渡确实存在；c1093 source3.15 鱼跃、c2015 source2.0 蓝手球/新月与本体、c1094 source5.0 爆柱/环均可见。以上证明对应元素存在，不替代完整时序和全画面还原结论。Lab 同一稳定 key 的额外动作显示名已改为“烈火投放”，公开 S2“萨波瓦拉的火花”、图地址、Server/Shared 和 BattleCatalog 未变。
+
+声音证据为实际 Native WASAPI 输出、映射 FMOD 事件及原始 voice/programmer sample 创建调用通过。未完成完整人工听感、随机变体或全序列音频验收；画面与音效不称逐像素一致，也不把 source 采样时间当作已确认的原版 1× 时序。未执行 Player 包验收、打包、签名或部署，不关机。
+
+本批按精确白名单维护，旧六份用户资源不回滚、不纳入本批；EpicSeven.asset 的外部工作区变化保留当前值，原保护基准的漂移事实保留在 MetaClosure。采用前仍由协调者做实时 CAS，不覆盖其他会话/工作区已有内容。
+
+按用户要求，本批完成后暂停，不启动 B09。余 57 名包含弗里蒂斯本人（c1112，配置名“佛里蒂丝”）及 2 名延期；离线 Missing.md 的分界前缺 56 名不含分界当天的 c1112，生成数和固定 Timeline 保持原样。
+
+范围与完整证据见 [第八批记录](../Delivery/HeroReleaseBatch8.md)；当前画面边界见 [协调者自检](../../.artifacts/HeroRelease/ToPolitis/B08/Resume/Native/Validation/RootVisualReview.json)。
+
+
+两项 legacy 空ID名称测试按现命名合同修正。
+
+
+独立库 2902/2902 是原冻结 Check 的实跑结果。采用前审计确认当前 Main 的 Server/Shared 373 项与该冻结输入语义相同：237 项逐字相同，136 项仅 CRLF 差异；051/052 迁移逐字相同。全 463 项输入的唯一语义变化是已授权的 Lab 额外动作显示名修正，不宣称当前 463 项逐字等同原 DB 输入。

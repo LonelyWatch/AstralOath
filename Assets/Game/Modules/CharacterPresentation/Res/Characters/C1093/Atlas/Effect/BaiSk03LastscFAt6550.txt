@@ -1,0 +1,181 @@
+
+baiken_skill_03_lastscene_fb.sct
+size: 1633,504
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+candle
+  rotate: false
+  xy: 2, 2
+  size: 177, 322
+  orig: 177, 322
+  offset: 0, 0
+  index: -1
+candle_light
+  rotate: false
+  xy: 1213, 193
+  size: 82, 108
+  orig: 82, 108
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1462, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+house2
+  rotate: false
+  xy: 181, 2
+  size: 639, 244
+  orig: 639, 244
+  offset: 0, 0
+  index: -1
+house_b2
+  rotate: false
+  xy: 822, 2
+  size: 638, 189
+  orig: 638, 189
+  offset: 0, 0
+  index: -1
+house_t2
+  rotate: false
+  xy: 833, 310
+  size: 639, 190
+  orig: 639, 190
+  offset: 0, 0
+  index: -1
+left_blood_b
+  rotate: false
+  xy: 774, 248
+  size: 119, 60
+  orig: 119, 60
+  offset: 0, 0
+  index: -1
+left_blood_p
+  rotate: true
+  xy: 859, 193
+  size: 16, 28
+  orig: 16, 28
+  offset: 0, 0
+  index: -1
+left_blood_t
+  rotate: false
+  xy: 181, 248
+  size: 118, 76
+  orig: 118, 76
+  offset: 0, 0
+  index: -1
+left_door
+  rotate: true
+  xy: 2, 326
+  size: 176, 190
+  orig: 176, 190
+  offset: 0, 0
+  index: -1
+left_door_slice_bone_b
+  rotate: true
+  xy: 385, 325
+  size: 176, 112
+  orig: 176, 112
+  offset: 0, 0
+  index: -1
+left_door_slice_bone_t
+  rotate: true
+  xy: 499, 324
+  size: 176, 102
+  orig: 176, 102
+  offset: 0, 0
+  index: -1
+left_door_slice_frame_b
+  rotate: false
+  xy: 458, 248
+  size: 156, 74
+  orig: 156, 74
+  offset: 0, 0
+  index: -1
+left_door_slice_frame_t
+  rotate: false
+  xy: 895, 193
+  size: 156, 113
+  orig: 156, 113
+  offset: 0, 0
+  index: -1
+left_door_slice_paper_b
+  rotate: false
+  xy: 616, 248
+  size: 156, 73
+  orig: 156, 73
+  offset: 0, 0
+  index: -1
+left_door_slice_paper_t
+  rotate: false
+  xy: 1297, 193
+  size: 155, 107
+  orig: 155, 107
+  offset: 0, 0
+  index: -1
+right_blood_b
+  rotate: false
+  xy: 1474, 458
+  size: 36, 39
+  orig: 36, 39
+  offset: 0, 0
+  index: -1
+right_blood_t
+  rotate: true
+  xy: 822, 193
+  size: 53, 35
+  orig: 53, 35
+  offset: 0, 0
+  index: -1
+right_door
+  rotate: true
+  xy: 194, 326
+  size: 176, 189
+  orig: 176, 189
+  offset: 0, 0
+  index: -1
+right_door_slice_bone_b
+  rotate: true
+  xy: 688, 323
+  size: 174, 143
+  orig: 174, 143
+  offset: 0, 0
+  index: -1
+right_door_slice_bone_t
+  rotate: true
+  xy: 603, 324
+  size: 175, 83
+  orig: 175, 83
+  offset: 0, 0
+  index: -1
+right_door_slice_frame_b
+  rotate: false
+  xy: 1053, 193
+  size: 158, 109
+  orig: 158, 109
+  offset: 0, 0
+  index: -1
+right_door_slice_frame_t
+  rotate: true
+  xy: 1474, 299
+  size: 157, 79
+  orig: 157, 79
+  offset: 0, 0
+  index: -1
+right_door_slice_paper_b
+  rotate: false
+  xy: 1454, 193
+  size: 155, 104
+  orig: 155, 104
+  offset: 0, 0
+  index: -1
+right_door_slice_paper_t
+  rotate: false
+  xy: 301, 248
+  size: 155, 75
+  orig: 155, 75
+  offset: 0, 0
+  index: -1

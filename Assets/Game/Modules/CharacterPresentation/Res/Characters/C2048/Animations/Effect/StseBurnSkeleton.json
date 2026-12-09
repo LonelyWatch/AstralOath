@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_burn.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_burn.atlas",
+  "pages": [
+    {
+      "name": "stse_burn.sct",
+      "address": "characterlab/source/effect/stse_burn.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

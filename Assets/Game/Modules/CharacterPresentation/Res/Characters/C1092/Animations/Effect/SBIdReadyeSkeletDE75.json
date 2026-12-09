@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/sol_b_idle_readyeff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/sol_b_idle_readyeff.atlas",
+  "pages": [
+    {
+      "name": "sol_b_idle_readyeff.sct",
+      "address": "characterlab/source/effect/sol_b_idle_readyeff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

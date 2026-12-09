@@ -1,0 +1,623 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1093
+  m_EditorClassIdentifier:
+  heroId: c1093
+  label: "梅喧"
+  skin: default
+  model:
+    source: characterlab/source/model/baiken.scsp
+    document: {fileID: 4900000, guid: 4e0475ed2112291428519f7c0102ca35, type: 3}
+    atlas: {fileID: 4900000, guid: ee1c5896b0c502841912b1f0b9373f83, type: 3}
+    pageNames:
+    - baiken.sct
+    pages:
+    - {fileID: 2800000, guid: 19939e97bde59214e8c34074c7e8a00b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 28547418db055934292d8d1841202cc4, type: 3}
+  - {fileID: 4900000, guid: b58af47027ab22e4c8a68641fcaeaf03, type: 3}
+  - {fileID: 4900000, guid: c0d3dffafa6648b488b08b86cb19ede7, type: 3}
+  skillAssets:
+  - source: camera/baiken_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: 6419d66811e67ac4fb73571cc5637959, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/baiken_skill_03_lastscene_cm.scsp
+    document: {fileID: 4900000, guid: f071f680bca89834bb40166343a252e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_dn.scsp
+    document: {fileID: 4900000, guid: 71ae4c6831765da428ee8f23a671a5d7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_lf.scsp
+    document: {fileID: 4900000, guid: 41fc949063144e44b951c8263ff69bc3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_weak_up.scsp
+    document: {fileID: 4900000, guid: b1e56d69a2992884da99eaa33033c213, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1093_3.webp
+    document: {fileID: 4900000, guid: e594893cd2210b94eae4ff9342bfcae1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: e6405229e89f4c940b06309ce28c93f8, type: 3}
+    - {fileID: 2800000, guid: fcf5b4b96001f264fa08bc6cdabac131, type: 3}
+    - {fileID: 2800000, guid: e597bae07063fe54a9882b759274f74f, type: 3}
+    - {fileID: 2800000, guid: 4ee0b42b65b9b34458a5f1734026af8a, type: 3}
+    - {fileID: 2800000, guid: 204cc4b34172f8d469810441ca539653, type: 3}
+    - {fileID: 2800000, guid: f8ca2f8b7bfd8e4489b5edd35d842e2c, type: 3}
+    - {fileID: 2800000, guid: d31a66d0882392947b703e4119ff8575, type: 3}
+    - {fileID: 2800000, guid: 1fe9371a0ac1a154294465fee7641938, type: 3}
+    - {fileID: 2800000, guid: f449bf887f732e04bab0a62ebd750061, type: 3}
+    - {fileID: 2800000, guid: 605ebf63491030d4d889b2be8bc6a7b4, type: 3}
+    - {fileID: 2800000, guid: c4254e1136656ee45901cba267ebaf6b, type: 3}
+    - {fileID: 2800000, guid: 6f687bfd51c509749b6eced6033dda80, type: 3}
+    - {fileID: 2800000, guid: 5abf5232dace3c2438b0b0c272bb3f4d, type: 3}
+    - {fileID: 2800000, guid: 44c994d31aa587944af93266d4ae30ab, type: 3}
+    - {fileID: 2800000, guid: 579d9ded62c1c1a42beddf27be625453, type: 3}
+    - {fileID: 2800000, guid: a93ab8688bf700145a87fa23376a68b7, type: 3}
+    - {fileID: 2800000, guid: 1ce42b93f41d7c74e9537784a3ec742f, type: 3}
+    - {fileID: 2800000, guid: 14b231c244ce62e4ca1680520058161e, type: 3}
+    - {fileID: 2800000, guid: 4f1da31e77fb765479a77115b14c5a70, type: 3}
+    - {fileID: 2800000, guid: baad3897cf3a3ee4498344ec5c046e65, type: 3}
+    - {fileID: 2800000, guid: 7a4f113df9f1e6846a26998d8c39b146, type: 3}
+    - {fileID: 2800000, guid: 2019c60ccead4154c855d3943762fd60, type: 3}
+    - {fileID: 2800000, guid: 6d60338f3c770f5488ad7ba8047fd8c7, type: 3}
+    - {fileID: 2800000, guid: d71cccf8a446ddc4d88e7ad65e33842b, type: 3}
+    - {fileID: 2800000, guid: 95dd8f96fa80d674989f855b3bc709d5, type: 3}
+    - {fileID: 2800000, guid: a6d46efd9404b684f9bdd84c2b647dfb, type: 3}
+    - {fileID: 2800000, guid: 02787eec669fee741af82c769902b960, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_flame.cfx
+    document: {fileID: 4900000, guid: 89647b9bc277b7a4f9e3ad349d834468, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_flame.scsp
+    document: {fileID: 4900000, guid: 26373bf08631a0649b11f71044a530b9, type: 3}
+    atlas: {fileID: 4900000, guid: 406832d1b1b577e4c8ac5516a39017d4, type: 3}
+    pageNames:
+    - baiken_flame.sct
+    pages:
+    - {fileID: 2800000, guid: 7081b20810cb75941852a94d2e37e8d9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_01.cfx
+    document: {fileID: 4900000, guid: 95eee62fc464a3247883f84d42e9a159, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_01.scsp
+    document: {fileID: 4900000, guid: e7676cc39b23970469a4d7cd6b20b483, type: 3}
+    atlas: {fileID: 4900000, guid: 56098cad1d671324097a8d1312d942d6, type: 3}
+    pageNames:
+    - baiken_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 473d7b70a55eba2478ac01ee85f2097f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_01_dashdust.cfx
+    document: {fileID: 4900000, guid: c218e30ef995e0a4a83fc5804cb0253f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_01_slash.cfx
+    document: {fileID: 4900000, guid: b626dbd9fcfb0fb4f8ad74153a2d3a7b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_b.scsp
+    document: {fileID: 4900000, guid: a150ef96a1a089d41b3167ddfe3962c1, type: 3}
+    atlas: {fileID: 4900000, guid: 0332497bd9235424b83d3b655c0b537c, type: 3}
+    pageNames:
+    - baiken_skill_02_b.sct
+    pages:
+    - {fileID: 2800000, guid: 65b5e9c7ff61b1849a6675d88955c226, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_02_burst_dust.cfx
+    document: {fileID: 4900000, guid: 10c84b1a5dce24c4187bc8bb9a3388f7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_burst_dust.scsp
+    document: {fileID: 4900000, guid: 390b6dadda9a1f64bba52a9a5cf59f7d, type: 3}
+    atlas: {fileID: 4900000, guid: 94919d0b1c28d414e86b547a0f55f512, type: 3}
+    pageNames:
+    - baiken_skill_02_burst_dust.sct
+    pages:
+    - {fileID: 2800000, guid: 543473a97474e6446afdb4712bc921e6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_02_f.scsp
+    document: {fileID: 4900000, guid: 306252c189afbc3498da49b6bf57140d, type: 3}
+    atlas: {fileID: 4900000, guid: 05667a50e5a39ec46b349e515615a7f0, type: 3}
+    pageNames:
+    - baiken_skill_02_f.sct
+    pages:
+    - {fileID: 2800000, guid: 35da2b95eab8b4e40bb656cb09a805ea, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_02_moon.cfx
+    document: {fileID: 4900000, guid: 1175c0939fd22b54eae1464cdf48d5db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_moon_b.scsp
+    document: {fileID: 4900000, guid: 7ddac03084de4e44dbd1525db5cbe4a7, type: 3}
+    atlas: {fileID: 4900000, guid: a53e16ba6c607a446904325fe4b6721e, type: 3}
+    pageNames:
+    - baiken_skill_02_moon_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7be3c393c829d4a4589228755dd8651d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_02_moon_f.scsp
+    document: {fileID: 4900000, guid: 8bf632a56a6236e4892fe9e1e1e7e1a1, type: 3}
+    atlas: {fileID: 4900000, guid: 49c955b9ba625204c8f13af72360c57b, type: 3}
+    pageNames:
+    - baiken_skill_02_moon_f.sct
+    pages:
+    - {fileID: 2800000, guid: cc52749c07d39774993a6758a69aa3f8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_02_pati.cfx
+    document: {fileID: 4900000, guid: 690366aabfffbbb40b04071993929bcd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: 4198f25907794b94a947905af5c754e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_slash.cfx
+    document: {fileID: 4900000, guid: ef134edc80dabab4baa74ac906a3fd33, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_slash_dust.cfx
+    document: {fileID: 4900000, guid: 12d22eaee920a2c489ea7c45f1dd9ccb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_02_target_dust.cfx
+    document: {fileID: 4900000, guid: 95ceb989aa56c234cbd6c6f8857b2a3b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_1.cfx
+    document: {fileID: 4900000, guid: 5095c71da63582245a871d58bf7c2707, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_1.scsp
+    document: {fileID: 4900000, guid: 39c2d8132bec7bd4da31d815f08de166, type: 3}
+    atlas: {fileID: 4900000, guid: b4525b065077e8a40bb61a872eb54fe1, type: 3}
+    pageNames:
+    - baiken_skill_03_1.sct
+    pages:
+    - {fileID: 2800000, guid: 4f67b000097cddd4db080ae9a1af7c6d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_1_pati1.particle
+    document: {fileID: 4900000, guid: 5a9542f05672e2447a060d71d1714fc2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_cutting_slash.scsp
+    document: {fileID: 4900000, guid: b8d4cefd47ad9894e97dc95af57c83ac, type: 3}
+    atlas: {fileID: 4900000, guid: b88a73e684d53f743a97ef6144818004, type: 3}
+    pageNames:
+    - baiken_skill_03_cutting_slash.sct
+    pages:
+    - {fileID: 2800000, guid: fcdd43e4ead33ff4f87f35db440f7e14, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 8ab8423f9ddb8524fbd6a16ebb218ed3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_hookup.cfx
+    document: {fileID: 4900000, guid: 546c1ebec7e15eb488f0225e4bdb3dff, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_hookup.scsp
+    document: {fileID: 4900000, guid: f2a6384fa66df9c4b8d8b6f72378281f, type: 3}
+    atlas: {fileID: 4900000, guid: 7810a4fd65af7f84194e9a29ff5b2d5f, type: 3}
+    pageNames:
+    - baiken_skill_03_hookup.sct
+    pages:
+    - {fileID: 2800000, guid: 6c3b0e947d2e35342a20c7aeb4e50908, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_hookup_pati.particle
+    document: {fileID: 4900000, guid: fbe0ac4fbf37d7546866b898cefd7fec, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_hookup_pati2.particle
+    document: {fileID: 4900000, guid: 42cf242e6717dac4c8e198517bb73052, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/baiken_skill_03_lastscene_b.scsp
+    document: {fileID: 4900000, guid: 6c451b999cb62684ea96f3f8fd56cd76, type: 3}
+    atlas: {fileID: 4900000, guid: f2dabc3377a589741afb107936680891, type: 3}
+    pageNames:
+    - baiken_skill_03_lastscene_b.sct
+    pages:
+    - {fileID: 2800000, guid: ae157f5c8b13d9c4f87a62501bc4ab0a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_lastscene_fb.scsp
+    document: {fileID: 4900000, guid: 990afdb0f59eb7942aaae7029de83d14, type: 3}
+    atlas: {fileID: 4900000, guid: 21a1cd1969cb4a84aac5928ca88218d2, type: 3}
+    pageNames:
+    - baiken_skill_03_lastscene_fb.sct
+    pages:
+    - {fileID: 2800000, guid: db9179cdcc82a09418d17caf35e66cbe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_lastscene_ff.scsp
+    document: {fileID: 4900000, guid: 4f8cc523f0923c84b85537907c850c58, type: 3}
+    atlas: {fileID: 4900000, guid: 9bb8f64178bfc74429c3556ce69081b9, type: 3}
+    pageNames:
+    - baiken_skill_03_lastscene_ff.sct
+    pages:
+    - {fileID: 2800000, guid: fd49e5e25b1e35b4d8939ad0e90b6623, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_line.scsp
+    document: {fileID: 4900000, guid: e83ef461e4da27649aebf1366ac7916f, type: 3}
+    atlas: {fileID: 4900000, guid: bec71fa484fac9649840707ae51fa777, type: 3}
+    pageNames:
+    - baiken_skill_03_line.sct
+    pages:
+    - {fileID: 2800000, guid: 27d1df4fa1b774b4f9695ecc690863f0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/baiken_skill_03_slash_pati2.particle
+    document: {fileID: 4900000, guid: 8e93e5f90bd3ea94091cfbf177242bdc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/charles_skill_03_slide.cfx
+    document: {fileID: 4900000, guid: e7d91930152fbff49a529462e742699a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_guilty_normal.scsp
+    document: {fileID: 4900000, guid: 3413fb68ad929f54da2d15d5de1d2fb6, type: 3}
+    atlas: {fileID: 4900000, guid: 1f1f0d4266d296446bf2ccbdb5a9742c, type: 3}
+    pageNames:
+    - hit_guilty_normal.sct
+    pages:
+    - {fileID: 2800000, guid: 8c8dbe095e4e66c4eaa96bacbec6ae2e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_guilty_normal_01.cfx
+    document: {fileID: 4900000, guid: 0600d1d2672496b468b0208ca2037f50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_guilty_normal_02.cfx
+    document: {fileID: 4900000, guid: a7c85c374bafe2246a8cba950403cac3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_guilty_normal_02.scsp
+    document: {fileID: 4900000, guid: 4ac760ac69593cc4aad7a5ce47898085, type: 3}
+    atlas: {fileID: 4900000, guid: 247803c0df37f864fa559c487eddb489, type: 3}
+    pageNames:
+    - hit_guilty_normal_02.sct
+    pages:
+    - {fileID: 2800000, guid: d0e06d0e33fe7a145bc9bfc2eb90daa6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_guilty_slash_01_b.scsp
+    document: {fileID: 4900000, guid: 654312544d239a743ae555589b7a67d2, type: 3}
+    atlas: {fileID: 4900000, guid: 85ed81c070ff9e344be8a18e69ef2ed1, type: 3}
+    pageNames:
+    - hit_guilty_slash_01_b.sct
+    pages:
+    - {fileID: 2800000, guid: f94be174b830297449fabb3eab894350, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_guilty_slash_01_f.scsp
+    document: {fileID: 4900000, guid: 213ebd0932065e245bd9bb91f2b737a9, type: 3}
+    atlas: {fileID: 4900000, guid: 69cbed5e59f4db04a89a13db6a6ff6c6, type: 3}
+    pageNames:
+    - hit_guilty_slash_01_f.sct
+    pages:
+    - {fileID: 2800000, guid: 7575cba22639e12428990d5a9a245994, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/krau_sk2eff_slide_f.scsp
+    document: {fileID: 4900000, guid: 89f0c363780a9c140978f506523ee406, type: 3}
+    atlas: {fileID: 4900000, guid: ac11158f5618bc649bbb8445ce2fa705, type: 3}
+    pageNames:
+    - krau_skill_0203.sct
+    pages:
+    - {fileID: 2800000, guid: 17c0a42c76b7e4746a4dd69e8db25611, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sol_sk2eff_dust.scsp
+    document: {fileID: 4900000, guid: 79709edf300e9c6478905febe0501c0c, type: 3}
+    atlas: {fileID: 4900000, guid: 75dfa51a51154d8478e96ac1ec59e90f, type: 3}
+    pageNames:
+    - sol_sk2eff_dust.sct
+    pages:
+    - {fileID: 2800000, guid: 2e21d6ad1769f3848a571b6194588dc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/sol_sk3eff_dust.scsp
+    document: {fileID: 4900000, guid: b756b0f66709caf439e77344161ed8e1, type: 3}
+    atlas: {fileID: 4900000, guid: e89f2f35ba1b99d44a96a82666208c18, type: 3}
+    pageNames:
+    - sol_sk3eff_dust.sct
+    pages:
+    - {fileID: 2800000, guid: e8a8fdd8834c0aa46a8dfd76d80931dd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/baiken.timeline
+    document: {fileID: 4900000, guid: 84927a7d7cc637845b523145fea5a15e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/baiken_skill_02_node_self.scsp
+    document: {fileID: 4900000, guid: ab2c8cf5e1cfdc846a833b7aec416f50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/baiken_skill_02_node_target.scsp
+    document: {fileID: 4900000, guid: 95c8b677a44a2434f8c132f723c6afa1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/baiken_skill_03_node_self.scsp
+    document: {fileID: 4900000, guid: ca8b2f8947141734391e6e36d4f21ca8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/baiken_skill_03_node_target.scsp
+    document: {fileID: 4900000, guid: 6fe6838fe5e979048beafe6044884640, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 8eaf9cc4a11206b4f9c61e95197107af, type: 3}
+  - {fileID: 21300000, guid: 06a05548a9d350843816d1a965e14d7b, type: 3}
+  - {fileID: 21300000, guid: 957798e70031b554ca385a7691c139e4, type: 3}
+  - {fileID: 21300000, guid: 3dd7f14368053c0409bdab61c026288e, type: 3}
+  - {fileID: 21300000, guid: 7a8dc35a76406134cbc4f10f062139c3, type: 3}

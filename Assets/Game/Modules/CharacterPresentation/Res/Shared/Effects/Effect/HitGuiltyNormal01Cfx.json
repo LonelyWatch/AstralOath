@@ -1,0 +1,47 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "hit_guilty_normal",
+      "scale": "0.9~1.2",
+      "rotate": "0~360",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "hit_guilty_normal",
+      "ani": "animation2",
+      "rotate": "0~360",
+      "format": "spine",
+      "globalZ": 998.0
+    },
+    {
+      "source": "hit_guilty_normal",
+      "ani": "animation3",
+      "rotate": "15~75",
+      "format": "spine",
+      "globalZ": 997.0
+    },
+    {
+      "source": "hit_guilty_normal",
+      "ani": "animation4",
+      "rotate": "105~165",
+      "format": "spine",
+      "globalZ": 997.0
+    },
+    {
+      "source": "hit_guilty_normal",
+      "ani": "animation5",
+      "rotate": "195~255",
+      "format": "spine",
+      "globalZ": 997.0
+    },
+    {
+      "source": "hit_guilty_normal",
+      "ani": "animation3",
+      "rotate": "0~-90",
+      "format": "spine",
+      "globalZ": 997.0
+    }
+  ]
+}

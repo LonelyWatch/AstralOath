@@ -2123,6 +2123,117 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: 54fb3913c28269d4d89a9a9c4c1d27bc, type: 3}
     PortraitPage: {fileID: 2800000, guid: 1df6876551e500241a42e9cd4c7896f1, type: 3}
     ModelPage: {fileID: 2800000, guid: b97434c320e02104d80f6c7ab036f9b0, type: 3}
+  - Id: c1092
+    Name: "\u7D22\u5C14"
+    Element: fire
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1177
+    Defense: 553
+    Health: 5542
+    Speed: 119
+    FilterEffects:
+    - effect_dispel
+    - status_Unbuffable
+    - status_Silence
+    - effect_raise
+    Face: {fileID: 21300000, guid: 9013196692b013a47987df754a1bb5fa, type: 3}
+    Card: {fileID: 21300000, guid: 8e1e5355590a8fe4d8540ca6cb2cfe72, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 73eb7a3373cf112499aeeeca73f9fdc7, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 702af1ff5dee0ce44a6d3e689a49812a, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: be4bf635daa714640b7b808b1d6eb90c, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 29a83cc305a733b489561c23375df973, type: 3}
+    PortraitPage: {fileID: 2800000, guid: a4ab3b16ba1f85f40acd975294d7d43c, type: 3}
+    ModelPage: {fileID: 2800000, guid: f946c7d39339bb947be5a24b660b137d, type: 3}
+  - Id: c1093
+    Name: "\u6885\u55A7"
+    Element: wind
+    Class: thief
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1228
+    Defense: 473
+    Health: 6266
+    Speed: 113
+    FilterEffects:
+    - status_Bleed
+    - effect_reduce_cd
+    - effect_extra_turn
+    - effect_raise
+    Face: {fileID: 21300000, guid: 7a8dc35a76406134cbc4f10f062139c3, type: 3}
+    Card: {fileID: 21300000, guid: 510a1e341a512b941a0789775e5791e9, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: f1aed8049783f804893d49960a5b9ec8, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 000d0e3a4b5505144886184a3f5d7712, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 4e0475ed2112291428519f7c0102ca35, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: ee1c5896b0c502841912b1f0b9373f83, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 885e45205fca7e2468b67e209a00987e, type: 3}
+    ModelPage: {fileID: 2800000, guid: 19939e97bde59214e8c34074c7e8a00b, type: 3}
+  - Id: c1094
+    Name: "\u8482\u59EC"
+    Element: ice
+    Class: mage
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1039
+    Defense: 673
+    Health: 5299
+    Speed: 115
+    FilterEffects:
+    - status_Stun
+    - effect_reduce
+    Face: {fileID: 21300000, guid: f12dc8c9063d67240a8df04dd80f0668, type: 3}
+    Card: {fileID: 21300000, guid: 27e3b6db844bbe94f84ec926f22b90c6, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 1ccdc307c0b9dcf4eb9bf21f37fee8bc, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 3a24bf84242bf1145ab2057e39caad73, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 5cab143190a382346afddcde3ed5a510, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 4174dfcee797fc6459111948b4c3286f, type: 3}
+    PortraitPage: {fileID: 2800000, guid: bd85464088c2f3d409c3401645dbd392, type: 3}
+    ModelPage: {fileID: 2800000, guid: d64ff4edccf2b33419bff754a3150974, type: 3}
+  - Id: c2002
+    Name: "\u5815\u843D\u7684\u8D5B\u897F\u8389\u4E9A"
+    Element: dark
+    Class: knight
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 894
+    Defense: 694
+    Health: 6840
+    Speed: 104
+    FilterEffects:
+    - status_Provoke
+    - status_Barrier
+    - effect_dispel
+    - effect_cleanse
+    - status_SkillNullifier
+    Face: {fileID: 21300000, guid: 99acd61c477f6614697a95aa324b1864, type: 3}
+    Card: {fileID: 21300000, guid: 0a661a6a81b998c4fa8d095a9a7585ec, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 5079ff723eb85f34aa7e36dc94c13196, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 744e189f6d883c94785d2d08033c0dc0, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 1ed95f3cfec189a419019357ae741f4b, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 86cf60892f92bb44fafcfa3cfc827113, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 464d8ae79011d8c4ca433152d499939c, type: 3}
+    ModelPage: {fileID: 2800000, guid: 6b9012aff4e8bcf4c98f20890248e3b4, type: 3}
   - Id: c2003
     Name: "\u6697\u5F71\u841D\u5B63"
     Element: dark
@@ -2297,6 +2408,35 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: e37460ff792875445b15c2ef4b985631, type: 3}
     PortraitPage: {fileID: 2800000, guid: 0b639c4d163b4fe40a22605bb3a203b9, type: 3}
     ModelPage: {fileID: 2800000, guid: f771a5cfaffce0644905dce3a0d1b267, type: 3}
+  - Id: c2010
+    Name: "\u7EC8\u7ED3\u8005\u6770\u62C9\u56FE"
+    Element: dark
+    Class: mage
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 4
+    Attack: 1159
+    Defense: 627
+    Health: 4733
+    Speed: 104
+    FilterEffects:
+    - effect_heal
+    - effect_counter
+    - status_DefenseDown
+    - status_AttackDown
+    - status_DefenseUp
+    Face: {fileID: 21300000, guid: c6e3f3909373cb24fb1fb411021a64ee, type: 3}
+    Card: {fileID: 21300000, guid: d737601bc48c724448a0a4c70c1bdd4b, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: b69fa6d62d9e1fc47b443437af2165ad, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 2077f0ac40bdf3949a5ca53d3b82f774, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: cbdacb779e3fd9b4087d28d0f4dee9b1, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 56cdfe3b9b241f048ba4e6e21d933c88, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 756b8db4de37e2247b7d4b0d6a8d266d, type: 3}
+    ModelPage: {fileID: 2800000, guid: ec07f262907c9624089bce62e936c8a4, type: 3}
   - Id: c2011
     Name: "\u8840\u5251\u5361\u7433"
     Element: dark
@@ -2409,6 +2549,33 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: c0c14232a22c7564d906dbb36d7f2b05, type: 3}
     PortraitPage: {fileID: 2800000, guid: 8a8989f3b786e6f4eba73a031d7bdd4e, type: 3}
     ModelPage: {fileID: 2800000, guid: 1ecbbb8f8f423fc4b8cdb33398f7e3b3, type: 3}
+  - Id: c2015
+    Name: "\u8D24\u8005\u5DF4\u5C14\uFF06\u585E\u5C1A"
+    Element: light
+    Class: mage
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1039
+    Defense: 673
+    Health: 5299
+    Speed: 115
+    FilterEffects:
+    - status_Sleep
+    - effect_dispel
+    - effect_raise
+    Face: {fileID: 21300000, guid: 3017deb371df61c47834ae7cf87cf830, type: 3}
+    Card: {fileID: 21300000, guid: bee9ea5ee5d66b146b397fc520fcd958, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 88d929a3752e1784cb39840e41e3dc24, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 42617e12b188a8f4d89663b79bca6aaa, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 94a29bfeddf45c64dbfea9de4b3fd59b, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 1bc33c69e8aad8a4f880ad461891c0a3, type: 3}
+    PortraitPage: {fileID: 2800000, guid: a9a6918ce15631249b9f6157eaa3f7b2, type: 3}
+    ModelPage: {fileID: 2800000, guid: d78ed65eef1ab5549993a7e4e3d2aae5, type: 3}
   - Id: c2017
     Name: "\u6D41\u661F\u96C5\u5361\u6CF0\u4E1D"
     Element: dark
@@ -2775,6 +2942,34 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: f1b203aba0aa1b041a94a91e3e34b2e8, type: 3}
     PortraitPage: {fileID: 2800000, guid: 7184eec1fdda08a4c8161a7121eb3e55, type: 3}
     ModelPage: {fileID: 2800000, guid: 8bfd78fc6c3bbf3469419a685f8370f3, type: 3}
+  - Id: c2048
+    Name: "\u767D\u94F6\u5200\u5203\u7684\u96C5\u62C9\u654F\u5854"
+    Element: light
+    Class: mage
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1197
+    Defense: 683
+    Health: 4572
+    Speed: 106
+    FilterEffects:
+    - status_Burn
+    - effect_raise
+    - status_Stun
+    - effect_reduce
+    Face: {fileID: 21300000, guid: c7a45874a95c1ad44818c7a4ec191d0d, type: 3}
+    Card: {fileID: 21300000, guid: 179b68f09846fce4ca97a4d7e72fcbc4, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: bc0c73d58f03ae546aec5b0daa486203, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 87a8dd5de2fa70e4ab4ee6c6d1243c31, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 30caea2b7d9a1f3409f712b1dded2dc3, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: f928d72e49af53943aa25ece63946a16, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 5631428fe27a60d44b00838ed66f18fa, type: 3}
+    ModelPage: {fileID: 2800000, guid: 9d60780bf1a37f4479c9d975fefc62da, type: 3}
   - Id: c2049
     Name: "\u4EC6\u4EBA\u514B\u841D\u7231"
     Element: light
@@ -2834,6 +3029,34 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: 54f6d2aa19a1b604dac9b5a848eff057, type: 3}
     PortraitPage: {fileID: 2800000, guid: 92327a9d76f92b9469c0b282012d1ee4, type: 3}
     ModelPage: {fileID: 2800000, guid: ed1adb3de2baa5742a3b1636c178c449, type: 3}
+  - Id: c2054
+    Name: "\u65B0\u6708\u821E\u59EC\u94C3\u513F"
+    Element: dark
+    Class: thief
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 4
+    Attack: 1027
+    Defense: 469
+    Health: 5299
+    Speed: 126
+    FilterEffects:
+    - status_Stun
+    - effect_dispel
+    - status_CriticalDamageUp
+    - effect_extra_turn
+    Face: {fileID: 21300000, guid: c41b76e389bdfb54d8bd74083249f6fd, type: 3}
+    Card: {fileID: 21300000, guid: d6f6e4d352dd8974fb9b913a2dac695a, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: d5cd9ec96fc6cba4889f029791601dce, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 6e576be1fc5ceec499126f59ccbc0d29, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 8f817b4637ca9ed4e995591776b1ce21, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 0a1c8a377b2f3814bbc4d74117dca533, type: 3}
+    PortraitPage: {fileID: 2800000, guid: e8ea82bfce9326747b1677c08466d8ad, type: 3}
+    ModelPage: {fileID: 2800000, guid: 809261794d0c2194695b4e74291a069c, type: 3}
   - Id: c3001
     Name: "\u5C60\u6740\u90E8\u961F\u5458"
     Element: fire
@@ -4030,6 +4253,37 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: 3b7ada0921950a74d97a0a1b8795fff7, type: 3}
     PortraitPage: {fileID: 2800000, guid: 88a469382cebff443af149cc1e476ab1, type: 3}
     ModelPage: {fileID: 2800000, guid: db2973241faaef44aa303608215fc9d7, type: 3}
+  - Id: c4034
+    Name: "\u5148\u950B\u961F\u957F\u91CC\u79D1\u9ECE\u53F8"
+    Element: light
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 951
+    Defense: 583
+    Health: 5517
+    Speed: 104
+    FilterEffects:
+    - status_DefenseDown
+    - effect_heal
+    - status_AttackUp
+    - status_SpeedUp
+    - effect_reduce_cd
+    - status_SpeedDown
+    - status_Restrict
+    Face: {fileID: 21300000, guid: 84a8654ab62e768469930ec6ff3ecdf6, type: 3}
+    Card: {fileID: 21300000, guid: 8d97bd6cc2c58f140b25460727d7a909, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 71c1e608ef5e78e419dd2cc5b7624bb2, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 16a41715c7a3ae04e8e56b335e5b2c98, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 6ab9903a28a0a7345a48c8a4eeae6b5c, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 30e04ac7ea405ed44abe8dc4cbeee61a, type: 3}
+    PortraitPage: {fileID: 2800000, guid: d99764a7f203f60468aa5a1f96888ee6, type: 3}
+    ModelPage: {fileID: 2800000, guid: 3c6ade7c516a44848bd4e5a6ccef1c88, type: 3}
   - Id: c4035
     Name: "\u6307\u6325\u5B98\u841D\u91CC\u5A1C"
     Element: dark
@@ -4087,6 +4341,36 @@ MonoBehaviour:
     ModelAtlas: {fileID: 4900000, guid: 71bff6d650b7bc34190ff2e9893ca90e, type: 3}
     PortraitPage: {fileID: 2800000, guid: 70fea8ca43751ee40b5f01b201e82c72, type: 3}
     ModelPage: {fileID: 2800000, guid: 0214c4a562ab784499a149896bb59e62, type: 3}
+  - Id: c4042
+    Name: "\u5B88\u62A4\u5929\u4F7F\u8499\u8309\u6717\u897F"
+    Element: ice
+    Class: soul_weaver
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 540
+    Defense: 729
+    Health: 4900
+    Speed: 98
+    FilterEffects:
+    - status_Sleep
+    - effect_cleanse
+    - effect_heal
+    - effect_raise
+    - status_Immunity
+    - effect_reduce_cd
+    Face: {fileID: 21300000, guid: b122ee21e1c01eb47a27b32e80d16d74, type: 3}
+    Card: {fileID: 21300000, guid: 4c129ad5e75209543abe014b08354348, type: 3}
+    Illustration: {fileID: 0}
+    ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
+    PortraitSkeleton: {fileID: 4900000, guid: 5d7a5375f839ef24c97dee3ab9a015dc, type: 3}
+    PortraitAtlas: {fileID: 4900000, guid: 406350724d2d67546add5d5938b9200c, type: 3}
+    ModelSkeleton: {fileID: 4900000, guid: 1159ea062df1694448fab20dd56ab38e, type: 3}
+    ModelAtlas: {fileID: 4900000, guid: 736c300e26ad9204ca1da0f21e73fc16, type: 3}
+    PortraitPage: {fileID: 2800000, guid: 85dee79580b3ac84495a0acf5889a311, type: 3}
+    ModelPage: {fileID: 2800000, guid: 153959b376af90541921f671f223bc12, type: 3}
   ScoreDigits: []
   scoreFont: {fileID: 11400000, guid: ad93dd33fbc0aa74e84b8369f288ffd5, type: 2}
   GradeGold: {fileID: 21300000, guid: e93df5533bda5ca3ac9df9b4358c85cc, type: 3}

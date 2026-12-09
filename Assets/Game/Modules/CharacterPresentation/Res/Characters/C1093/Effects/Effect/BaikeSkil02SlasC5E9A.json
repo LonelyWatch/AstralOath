@@ -1,0 +1,34 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_02_f",
+      "format": "spine",
+      "globalZ": 5.0
+    },
+    {
+      "source": "baiken_skill_02_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "sol_sk3eff_dust",
+      "x": "25",
+      "y": "-20",
+      "scale": "-1.3,1.3",
+      "rotate": "-20",
+      "delay": "967",
+      "format": "spine",
+      "globalZ": 6.0
+    },
+    {
+      "source": "sol_sk3eff_dust",
+      "x": "-20",
+      "y": "-70",
+      "scale": "-1.0,1.0",
+      "delay": "967",
+      "format": "spine",
+      "globalZ": 7.0
+    }
+  ]
+}

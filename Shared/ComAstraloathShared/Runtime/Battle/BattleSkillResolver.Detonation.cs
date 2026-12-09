@@ -16,7 +16,7 @@ namespace AstralOath.Shared.Battle
                 detonations.Add((actor, target, kind, bonus));
             }
 
-            private void StealBuffs(Unit actor, Unit target, int count, int chance, BattleHitKind hit, bool ignoresResistance)
+            private void StealBuffs(Unit actor, Unit target, int count, int chance, BattleHitKind hit, bool ignoresResistance, bool team = false)
             {
                 var buffs = target.Statuses.Where(item => IsDispellableBuff(item.Kind)).Take(count).ToArray();
                 if (buffs.Length == 0 || !CheckEffect(actor, target, null, chance, hit, true, false, ignoresResistance)) return;
@@ -24,7 +24,8 @@ namespace AstralOath.Shared.Battle
                 {
                     target.Statuses.Remove(buff);
                     Changes.Add(BattleChange.RemoveStatus(actor.Id, target.Id, buff));
-                    ApplyStatus(actor, actor, buff.Kind, buff.RemainingTurns, buff.Strength);
+                    foreach (var recipient in team ? Allies(actor) : new[] { actor })
+                        ApplyStatus(actor, recipient, buff.Kind, buff.RemainingTurns, buff.Strength);
                 }
             }
 

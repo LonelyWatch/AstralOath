@@ -1,0 +1,146 @@
+
+sol_sk1eff.sct
+size: 1171,507
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 321
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_1_1
+  rotate: false
+  xy: 173, 321
+  size: 161, 161
+  orig: 161, 161
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_1_2
+  rotate: false
+  xy: 554, 2
+  size: 267, 269
+  orig: 267, 269
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_1_3
+  rotate: false
+  xy: 823, 2
+  size: 278, 258
+  orig: 278, 258
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_1_4
+  rotate: false
+  xy: 2, 2
+  size: 267, 317
+  orig: 267, 317
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_1_5
+  rotate: false
+  xy: 271, 2
+  size: 281, 301
+  orig: 281, 301
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_1_6
+  rotate: true
+  xy: 823, 262
+  size: 243, 291
+  orig: 243, 291
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_2_1
+  rotate: false
+  xy: 421, 435
+  size: 82, 70
+  orig: 82, 70
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_2_2
+  rotate: false
+  xy: 502, 305
+  size: 103, 104
+  orig: 103, 104
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_2_3
+  rotate: false
+  xy: 607, 273
+  size: 99, 90
+  orig: 99, 90
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_2_4
+  rotate: false
+  xy: 708, 360
+  size: 88, 82
+  orig: 88, 82
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_2_5
+  rotate: false
+  xy: 607, 365
+  size: 93, 69
+  orig: 93, 69
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_3_1
+  rotate: false
+  xy: 421, 305
+  size: 79, 128
+  orig: 79, 128
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_3_2
+  rotate: false
+  xy: 336, 305
+  size: 83, 138
+  orig: 83, 138
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_4_1
+  rotate: true
+  xy: 590, 436
+  size: 67, 82
+  orig: 67, 82
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_4_2
+  rotate: true
+  xy: 708, 273
+  size: 85, 97
+  orig: 85, 97
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_4_3
+  rotate: false
+  xy: 505, 411
+  size: 83, 94
+  orig: 83, 94
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_4_4
+  rotate: false
+  xy: 1103, 2
+  size: 66, 92
+  orig: 66, 92
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_4_5
+  rotate: false
+  xy: 1103, 96
+  size: 57, 80
+  orig: 57, 80
+  offset: 0, 0
+  index: -1
+sol_sk1_fire_5_1
+  rotate: false
+  xy: 1103, 178
+  size: 40, 53
+  orig: 40, 53
+  offset: 0, 0
+  index: -1

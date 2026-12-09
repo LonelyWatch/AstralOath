@@ -139,3 +139,13 @@
 ,c2028,character.clarisa_m.name,dark,warrior,virgo,warrior_virgo_4,4,60,6,6,standard,957,5057,592,112,2700,15000,1800,0,none,0,0,0,0,0
 ,c4041,character.magicbook_fire_c.name,fire,soul_weaver,aquarius,soul_weaver_aquarius_3,3,60,6,6,standard,849,4450,662,101,1500,15000,0,0,none,0,0,0,0,0
 ,c2021,character.dinggo_m.name,light,soul_weaver,sagittarius,soul_weaver_sagittarius_4,4,60,6,6,standard,885,4167,627,109,1500,15000,1200,1800,none,0,0,0,0,0
+,c2048,character.araminta_m.name,light,mage,gemini,mage_gemini_5,5,60,6,6,standard,1197,4572,683,106,1500,15000,3000,0,none,0,0,0,0,0
+,c4034,character.spear_light_c.name,light,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
+,c1092,character.sol.name,fire,warrior,sagittarius,warrior_sagittarius_5,5,60,6,6,standard,1177,5542,553,119,2700,15000,0,0,fighting_spirit,100,0,0,0,0
+,c1093,character.baiken.name,wind,thief,scorpio,thief_scorpio_5,5,60,6,6,standard,1228,6266,473,113,2300,15000,0,0,none,0,0,0,0,0
+,c2015,character.baal_sezan_m.name,light,mage,taurus,mage_taurus_5,5,60,6,6,standard,1039,5299,673,115,1500,15000,1800,1800,none,0,0,0,0,0
+,c2054,character.ring_m.name,dark,thief,taurus,thief_taurus_4,4,60,6,6,standard,1027,5299,469,126,1500,15000,0,0,none,0,0,0,0,0
+,c1094,character.dizzy.name,ice,mage,taurus,mage_taurus_5,5,60,6,6,standard,1039,5299,673,115,1500,15000,1800,1800,none,0,0,0,0,0
+,c4042,character.magicbook_ice_c.name,ice,soul_weaver,pisces,soul_weaver_pisces_3,3,60,6,6,standard,540,4900,729,98,1500,15000,0,1200,none,0,0,0,0,0
+,c2002,character.cecilia_m.name,dark,knight,sagittarius,knight_sagittarius_5,5,60,6,6,standard,894,6840,694,104,1500,15000,0,0,none,0,0,0,0,0
+,c2010,character.zerato_m.name,dark,mage,aries,mage_aries_4,4,60,6,6,standard,1159,4733,627,104,2700,15000,1800,0,none,0,0,0,0,0

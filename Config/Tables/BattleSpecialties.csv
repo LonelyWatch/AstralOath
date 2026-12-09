@@ -1,6 +1,8 @@
-##,heroId,attackPercentBp,healthPercentBp,defensePercentBp,speedFlat
-,c4003,0,0,500,9
-,c4013,0,2000,0,9
-,c4025,0,2500,1500,0
-,c4035,2000,0,0,0
-,c4041,0,2000,0,10
+##,heroId,attackPercentBp,healthPercentBp,defensePercentBp,speedFlat,critChanceBp,effectivenessBp,effectResistanceBp
+,c4003,0,0,500,9,0,0,0
+,c4013,0,2000,0,9,0,0,0
+,c4025,0,2500,1500,0,0,0,0
+,c4035,2000,0,0,0,0,0,0
+,c4041,0,2000,0,10,0,0,0
+,c4034,1500,0,0,0,1000,1000,0
+,c4042,0,2500,0,0,0,0,4000

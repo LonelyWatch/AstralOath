@@ -60,12 +60,15 @@
     <var name="healthPercentBp" type="int#range=[0,10000]"/>
     <var name="defensePercentBp" type="int#range=[0,10000]"/>
     <var name="speedFlat" type="int#range=[0,1000]"/>
+    <var name="critChanceBp" type="int#range=[0,10000]"/>
+    <var name="effectivenessBp" type="int#range=[0,100000]"/>
+    <var name="effectResistanceBp" type="int#range=[0,100000]"/>
   </bean>
 
   <bean name="SkillRow">
     <var name="id" type="string"/>
     <var name="heroId" type="string#ref=battle.BattleHeroes"/>
-    <var name="slot" type="int#range=[1,4]"/>
+    <var name="slot" type="int#range=[1,6]"/>
     <var name="nameKey" type="string#ref=battle.BattleMessages"/>
     <var name="descriptionKey" type="string#ref=battle.BattleMessages"/>
     <var name="presentationId" type="string"/>

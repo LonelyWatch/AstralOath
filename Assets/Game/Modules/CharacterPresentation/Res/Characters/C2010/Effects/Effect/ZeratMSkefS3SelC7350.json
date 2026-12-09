@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "zerato_m_skeff_sk3_self_f",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "zerato_m_skeff_sk3_self_b",
+      "format": "spine",
+      "globalZ": -0.5
+    }
+  ]
+}

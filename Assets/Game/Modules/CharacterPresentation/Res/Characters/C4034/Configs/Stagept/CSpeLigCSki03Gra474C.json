@@ -1,0 +1,1244 @@
+{
+  "id": "c_spear_light_c_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill_3_1",
+        "id": "633",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "location": 11,
+        "x": -50.0,
+        "y": 10.0,
+        "curve": "0.05363985,0.7465277,0.07662835,0.7708333",
+        "time": 666,
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0.05363985,0.7465277,0.07662835,0.7708333",
+        "time": 666,
+        "guid": 4,
+        "etty": "ZOOM"
+      },
+      {
+        "time": 100,
+        "self_x": -200.0,
+        "self_y": -15.0,
+        "guid": 5,
+        "etty": "LAYOUT"
+      },
+      {
+        "time": 566,
+        "guid": 6,
+        "etty": "BGSHOW"
+      },
+      {
+        "blend_target": 55,
+        "color": "0,0,0,255",
+        "duration": -1,
+        "fadeIn": 566,
+        "id": "cb_without_self",
+        "guid": 7,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "source": "spear_light_c_skill3-1.cfx",
+        "y": 216.0,
+        "scale": 1.0,
+        "id": "567",
+        "guid": 8,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "spear_light_c_skill3-2_front.cfx",
+        "y": -28.0,
+        "scale": 1.0,
+        "location": 42,
+        "id": "1934",
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "spear_light_c_skill3-2_back.cfx",
+        "scale": 1.0,
+        "location": 42,
+        "id": "1467",
+        "guid": 10,
+        "etty": "EFFECT"
+      },
+      {
+        "scale": "1.55",
+        "curve": "0,1,0,1",
+        "time": 500,
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 42,
+        "curve": "0,1,0,1",
+        "time": 500,
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "location": 42,
+        "time": 999,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.55",
+        "time": 999,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 42,
+        "x": 230.0,
+        "curve": "0,0.8194444,0,1",
+        "time": 400,
+        "guid": 15,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.15",
+        "curve": "0,0.8194444,0,1",
+        "time": 434,
+        "guid": 16,
+        "etty": "ZOOM"
+      },
+      {
+        "ani": "skill_3_2",
+        "guid": 17,
+        "etty": "ANI"
+      },
+      {
+        "ver": 2,
+        "time": 10,
+        "curve": "0,0.7951388,0,0.9236111",
+        "location": 42,
+        "style": 1,
+        "x": 720.0,
+        "y": -15.0,
+        "guid": 18,
+        "etty": "MOVE"
+      },
+      {
+        "args": "sk_c4034_3",
+        "curtain_color": "0,0,0,255",
+        "guid": 19,
+        "etty": "CUTIN"
+      },
+      {
+        "source": "spear_light_c_skill3-3.cfx",
+        "x": 826.0,
+        "y": -70.0,
+        "scale": 1.0,
+        "location": 32,
+        "id": "2500",
+        "guid": 20,
+        "etty": "EFFECT"
+      },
+      {
+        "blend_target": 66,
+        "duration": 1498,
+        "alpha_channel": 0.0,
+        "guid": 21,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "location": 32,
+        "x": 826.0,
+        "y": -80.0,
+        "guid": 22,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.75",
+        "guid": 23,
+        "etty": "ZOOM"
+      },
+      {
+        "ani": "skill_3_3",
+        "guid": 24,
+        "etty": "ANI"
+      },
+      {
+        "ani": "skill_3_4",
+        "guid": 25,
+        "etty": "ANI"
+      },
+      {
+        "source": "spear_light_c_skill3-3_text.cfx",
+        "y": 26.0,
+        "scale": 1.7,
+        "disableAutoFlipX": true,
+        "guid": 26,
+        "etty": "EFFECT"
+      },
+      {
+        "blend_target": 66,
+        "color": "0,0,0,255",
+        "duration": 99,
+        "guid": 27,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "location": 32,
+        "x": 826.0,
+        "y": -80.0,
+        "curve": "0.03831417,0.8888888,0.0651341,0.9548611",
+        "time": 333,
+        "guid": 28,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.75",
+        "curve": "0.03831417,0.8888888,0.0651341,0.9548611",
+        "time": 333,
+        "id": "10",
+        "guid": 29,
+        "etty": "ZOOM"
+      },
+      {
+        "ver": 2,
+        "location": 32,
+        "style": 3,
+        "x": 826.0,
+        "y": -150.0,
+        "guid": 30,
+        "etty": "MOVE"
+      },
+      {
+        "location": 32,
+        "x": 826.0,
+        "y": -80.0,
+        "curve": "1,0.4409722,1,0.8819444",
+        "time": 166,
+        "guid": 31,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.15",
+        "curve": "1,0.4409722,1,0.8819444",
+        "time": 166,
+        "id": "45",
+        "guid": 32,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.04214559,0.6562499,0,0.9722222",
+        "time": 350,
+        "guid": 33,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.04214559,0.6562499,0,0.9722222",
+        "time": 350,
+        "guid": 34,
+        "etty": "ZOOM"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "spear_light_c_skill3-2_cm",
+        "guid": 35,
+        "etty": "SHAKE"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "spear_light_c_skill3-3_cm",
+        "guid": 36,
+        "etty": "SHAKE"
+      },
+      {
+        "show": true,
+        "time": 100,
+        "guid": 37,
+        "etty": "BGSHOW"
+      },
+      {
+        "mode": 1,
+        "guid": 38,
+        "etty": "LAYOUT"
+      },
+      {
+        "targetId": "cb_target",
+        "without": true,
+        "guid": 39,
+        "etty": "STOP"
+      },
+      {
+        "duration": 33,
+        "alpha_channel": 0.0,
+        "id": "cb_self_white",
+        "guid": 40,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_self_white",
+        "guid": 41,
+        "etty": "STOP"
+      },
+      {
+        "guid": 42,
+        "etty": "IDLE"
+      },
+      {
+        "color": "0,0,0,255",
+        "duration": -1,
+        "fadeIn": 100,
+        "id": "cb",
+        "guid": 43,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_our",
+        "guid": 44,
+        "etty": "STOP"
+      },
+      {
+        "targetId": "cb_self",
+        "guid": 45,
+        "etty": "STOP"
+      },
+      {
+        "targetId": "cb_without_self",
+        "guid": 46,
+        "etty": "STOP"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "id": "dk",
+        "guid": 47,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "dk",
+        "guid": 48,
+        "etty": "STOP"
+      },
+      {
+        "target_node": 76,
+        "bone": "node",
+        "source": "spear_light_c_target_node.scsp",
+        "time_scale": "1",
+        "timeline": [
+          "1232,attacked_damage,1",
+          "1898,groggy,1",
+          "2131,attacked_damage,1",
+          "4995,knock_down,0"
+        ],
+        "guid": 49,
+        "etty": "NODE_ANI"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 50,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 51,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 52,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 53,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 54,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 55,
+        "etty": "HIT"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": 1,
+        "fadeIn": 500,
+        "fadeOut": 350,
+        "id": "dk_last",
+        "guid": 56,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "dk_last",
+        "guid": 57,
+        "etty": "STOP"
+      },
+      {
+        "ver": 2,
+        "location": 11,
+        "style": 3,
+        "guid": 58,
+        "etty": "MOVE"
+      },
+      {
+        "location": 32,
+        "x": 826.0,
+        "y": -50.0,
+        "curve": "0.9693487,0.03819441,0.9348659,-0.1666667",
+        "time": 999,
+        "guid": 59,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0.9693487,0.03819441,0.9348659,-0.1666667",
+        "time": 999,
+        "guid": 60,
+        "etty": "ZOOM"
+      },
+      {
+        "y": -80.0,
+        "guid": 61,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "guid": 62,
+        "etty": "ZOOM"
+      },
+      {
+        "color": "0,0,0,255",
+        "duration": -1,
+        "fadeIn": 499,
+        "id": "cb_self_2",
+        "without": true,
+        "guid": 63,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_self_2",
+        "guid": 64,
+        "etty": "STOP"
+      },
+      {
+        "target": 75,
+        "hide": true,
+        "guid": 65,
+        "etty": "HPHIDE"
+      },
+      {
+        "target": 75,
+        "guid": 66,
+        "etty": "HPHIDE"
+      },
+      {
+        "blend_target": 66,
+        "color": "255,255,255,255",
+        "duration": 1500,
+        "id": "cb_target",
+        "guid": 67,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "name": "u_range",
+        "duration": 350,
+        "power": 15.0,
+        "start_rad": 0.5,
+        "finish_rad": 1.0,
+        "guid": 68,
+        "etty": "SINE_VALUE"
+      },
+      {
+        "duration": 500,
+        "program": "sprite_blur",
+        "direction_y": 1.0,
+        "u_sample": 3.0,
+        "u_range": 15.0,
+        "guid": 69,
+        "etty": "PPEFFECT"
+      },
+      {
+        "color": "0,0,0,255",
+        "duration": -1,
+        "alpha_channel": 0.0,
+        "category": "",
+        "id": "cb_self",
+        "guid": 70,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb",
+        "guid": 71,
+        "etty": "STOP"
+      },
+      {
+        "source": "spear_light_c_skill3-3_text2.cfx",
+        "y": -10.0,
+        "scale": 1.25,
+        "disableAutoFlipX": true,
+        "guid": 72,
+        "etty": "EFFECT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 17,
+        "delay": 1132,
+        "Desc": "1132",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "delay": 366,
+        "when": 1,
+        "Desc": "366",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 23,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 25,
+        "delay": 1196,
+        "Desc": "1196",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 19,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 22,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 28,
+        "to": 29,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 28,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 30,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 31,
+        "to": 32,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 27,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 33,
+        "to": 34,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 35,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 36,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 21,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 40,
+        "delay": 1498,
+        "Desc": "1498",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 25,
+        "to": 42,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 45,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 40,
+        "to": 41,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 47,
+        "delay": 1498,
+        "Desc": "1498",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 27,
+        "to": 48,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 43,
+        "delay": 433,
+        "when": 1,
+        "Desc": "433",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 50,
+        "to": 51,
+        "delay": 180,
+        "Desc": "180",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 51,
+        "to": 52,
+        "delay": 180,
+        "Desc": "180",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 52,
+        "to": 53,
+        "delay": 180,
+        "Desc": "180",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 50,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "delay": 980,
+        "Desc": "980",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 55,
+        "delay": 1598,
+        "when": 1,
+        "Desc": "1598",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 57,
+        "delay": 200,
+        "Desc": "200",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 44,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 39,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 37,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 59,
+        "to": 60,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 28,
+        "to": 31,
+        "delay": 999,
+        "Desc": "999",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 31,
+        "to": 59,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 56,
+        "delay": 2000,
+        "when": 1,
+        "Desc": "2000",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 38,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 58,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 61,
+        "to": 62,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 59,
+        "to": 61,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 63,
+        "delay": 1998,
+        "Desc": "1998",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 64,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 65,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 57,
+        "to": 66,
+        "delay": 200,
+        "when": 1,
+        "Desc": "200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 56,
+        "to": 33,
+        "delay": 180,
+        "Desc": "180",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 27,
+        "to": 67,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 49,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 69,
+        "to": 68,
+        "when": 2,
+        "Desc": "",
+        "Style": 2,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 25,
+        "to": 69,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 70,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 71,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 46,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 72,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/spear_light_c_skill3-2_cm.scsp",
+      "address": "characterlab/source/camera/spear_light_c_skill3-2_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "camera/spear_light_c_skill3-3_cm.scsp",
+      "address": "characterlab/source/camera/spear_light_c_skill3-3_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "cut/fhd/sk_c4034_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c4034_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/hit_new_slash_01.atlas",
+      "address": "characterlab/source/effect/hit_new_slash_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_slash_01.scsp",
+      "address": "characterlab/source/effect/hit_new_slash_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.sct",
+      "address": "characterlab/source/effect/hit_new_slash_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_slash_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_slash_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_slash_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_slash_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/spear_light_c_end.particle",
+      "address": "characterlab/source/effect/spear_light_c_end.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/spear_light_c_particle.particle",
+      "address": "characterlab/source/effect/spear_light_c_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-1.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-1.cfx",
+      "address": "characterlab/source/effect/spear_light_c_skill3-1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-1.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-1.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_back.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_back.cfx",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_back.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_back.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_back.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_explosion.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_explosion.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_explosion.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_explosion.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_explosion.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_explosion.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_front.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_front.cfx",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_front.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_front.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-2_front.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3.cfx",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_spear.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_spear.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_spear.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_spear.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_spear.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_spear.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text.cfx",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text2.atlas",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text2.cfx",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text2.scsp",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spear_light_c_skill3-3_text2.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-3_text2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/piece_of_wood.sct",
+      "address": "characterlab/source/particle/piece_of_wood.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/spear_light_c_target_node.scsp",
+      "address": "characterlab/source/spani/spear_light_c_target_node.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

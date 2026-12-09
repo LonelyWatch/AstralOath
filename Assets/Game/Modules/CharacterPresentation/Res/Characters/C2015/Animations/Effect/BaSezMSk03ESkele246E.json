@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/baal_sezan_m_skill_03_eyes.scsp/json",
+  "atlasAddress": "characterlab/source/effect/baal_sezan_m_skill_03_eyes.atlas",
+  "pages": [
+    {
+      "name": "baal_sezan_m_skill_03_eyes.sct",
+      "address": "characterlab/source/effect/baal_sezan_m_skill_03_eyes.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

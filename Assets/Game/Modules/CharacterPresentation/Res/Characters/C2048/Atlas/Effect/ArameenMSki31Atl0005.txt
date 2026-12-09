@@ -1,0 +1,90 @@
+
+arameenta_m_skill3_1.sct
+size: 1072,502
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_1
+  rotate: false
+  xy: 283, 355
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+eff_sprite/circle_light1
+  rotate: false
+  xy: 386, 2
+  size: 314, 314
+  orig: 314, 314
+  offset: 0, 0
+  index: -1
+eff_sprite/circle_light2
+  rotate: false
+  xy: 33, 2
+  size: 351, 351
+  orig: 351, 351
+  offset: 0, 0
+  index: -1
+eff_sprite/flare/prismlight_02
+  rotate: true
+  xy: 702, 2
+  size: 233, 204
+  orig: 233, 204
+  offset: 0, 0
+  index: -1
+eff_sprite/flash
+  rotate: false
+  xy: 564, 318
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 564, 318
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_sprite/line_light
+  rotate: true
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+eff_sprite/ring_flash
+  rotate: false
+  xy: 136, 355
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: false
+  xy: 904, 237
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: false
+  xy: 735, 237
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+glow_pillar1
+  rotate: true
+  xy: 2, 432
+  size: 26, 132
+  orig: 26, 132
+  offset: 0, 0
+  index: -1
+ring_plus
+  rotate: false
+  xy: 908, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1

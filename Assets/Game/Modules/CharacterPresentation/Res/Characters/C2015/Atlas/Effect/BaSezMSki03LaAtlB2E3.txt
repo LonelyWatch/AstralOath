@@ -1,0 +1,111 @@
+
+baal_sezan_m_skill_03_last.sct
+size: 256,832
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bottom1
+  rotate: true
+  xy: 2, 2
+  size: 264, 81
+  orig: 264, 81
+  offset: 0, 0
+  index: -1
+bottom2
+  rotate: true
+  xy: 2, 268
+  size: 264, 81
+  orig: 264, 81
+  offset: 0, 0
+  index: -1
+center1
+  rotate: true
+  xy: 85, 358
+  size: 132, 113
+  orig: 132, 113
+  offset: 0, 0
+  index: -1
+energybolt_2
+  rotate: true
+  xy: 133, 2
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_4
+  rotate: true
+  xy: 173, 492
+  size: 80, 69
+  orig: 80, 69
+  offset: 0, 0
+  index: -1
+energybolt_5
+  rotate: true
+  xy: 133, 137
+  size: 125, 103
+  orig: 125, 103
+  offset: 0, 0
+  index: -1
+energybolt_7
+  rotate: false
+  xy: 133, 264
+  size: 95, 92
+  orig: 95, 92
+  offset: 0, 0
+  index: -1
+energybolt_8
+  rotate: true
+  xy: 200, 358
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+energybolt_9
+  rotate: false
+  xy: 173, 651
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+ex_center
+  rotate: false
+  xy: 173, 574
+  size: 57, 75
+  orig: 57, 75
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 2, 534
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+laydrop_02a
+  rotate: true
+  xy: 2, 794
+  size: 36, 204
+  orig: 36, 204
+  offset: 0, 0
+  index: -1
+laydrop_09a
+  rotate: false
+  xy: 85, 2
+  size: 46, 206
+  orig: 46, 206
+  offset: 0, 0
+  index: -1
+splash1
+  rotate: true
+  xy: 2, 705
+  size: 87, 231
+  orig: 87, 231
+  offset: 0, 0
+  index: -1
+spot_light
+  rotate: false
+  xy: 85, 210
+  size: 46, 146
+  orig: 46, 146
+  offset: 0, 0
+  index: -1

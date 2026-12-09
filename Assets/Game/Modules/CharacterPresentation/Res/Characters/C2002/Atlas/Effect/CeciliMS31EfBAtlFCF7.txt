@@ -1,0 +1,160 @@
+
+cecilia_m_sk3_1eff_b.sct
+size: 1662,254
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 2, 115
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 505, 2
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 505, 98
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+fire_clm_2_1
+  rotate: true
+  xy: 1283, 162
+  size: 89, 103
+  orig: 89, 103
+  offset: 0, 0
+  index: -1
+fire_clm_2_2
+  rotate: true
+  xy: 1448, 2
+  size: 129, 123
+  orig: 129, 123
+  offset: 0, 0
+  index: -1
+fire_clm_2_3
+  rotate: false
+  xy: 1482, 133
+  size: 138, 113
+  orig: 138, 113
+  offset: 0, 0
+  index: -1
+fire_clm_3_1
+  rotate: false
+  xy: 770, 192
+  size: 72, 44
+  orig: 72, 44
+  offset: 0, 0
+  index: -1
+fire_clm_3_2
+  rotate: false
+  xy: 1388, 162
+  size: 92, 87
+  orig: 92, 87
+  offset: 0, 0
+  index: -1
+fire_clm_3_3
+  rotate: false
+  xy: 1178, 162
+  size: 103, 90
+  orig: 103, 90
+  offset: 0, 0
+  index: -1
+fire_clm_3_4
+  rotate: true
+  xy: 1573, 2
+  size: 88, 87
+  orig: 88, 87
+  offset: 0, 0
+  index: -1
+fire_clm_5_1
+  rotate: false
+  xy: 1178, 2
+  size: 133, 158
+  orig: 133, 158
+  offset: 0, 0
+  index: -1
+fire_clm_5_2
+  rotate: false
+  xy: 1313, 2
+  size: 133, 158
+  orig: 133, 158
+  offset: 0, 0
+  index: -1
+fire_clm_5_3
+  rotate: true
+  xy: 853, 72
+  size: 116, 152
+  orig: 116, 152
+  offset: 0, 0
+  index: -1
+fire_clm_7_1
+  rotate: true
+  xy: 662, 192
+  size: 54, 106
+  orig: 54, 106
+  offset: 0, 0
+  index: -1
+fire_clm_7_2
+  rotate: true
+  xy: 851, 2
+  size: 68, 150
+  orig: 68, 150
+  offset: 0, 0
+  index: -1
+fire_clm_7_3
+  rotate: true
+  xy: 1003, 2
+  size: 68, 145
+  orig: 68, 145
+  offset: 0, 0
+  index: -1
+fire_clm_f_1
+  rotate: false
+  xy: 885, 190
+  size: 111, 62
+  orig: 111, 62
+  offset: 0, 0
+  index: -1
+fire_clm_f_2
+  rotate: true
+  xy: 505, 192
+  size: 46, 155
+  orig: 46, 155
+  offset: 0, 0
+  index: -1
+fire_clm_p_1
+  rotate: false
+  xy: 844, 192
+  size: 39, 44
+  orig: 39, 44
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1007, 72
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ice_pt2
+  rotate: false
+  xy: 350, 2
+  size: 153, 218
+  orig: 153, 218
+  offset: 0, 0
+  index: -1

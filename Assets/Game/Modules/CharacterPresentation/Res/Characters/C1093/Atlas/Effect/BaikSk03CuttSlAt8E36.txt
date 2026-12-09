@@ -1,0 +1,27 @@
+
+baiken_skill_03_cutting_slash.sct
+size: 439,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 268, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+pierce_ray1
+  rotate: false
+  xy: 2, 49
+  size: 264, 43
+  orig: 264, 43
+  offset: 0, 0
+  index: -1
+pierce_ray_g
+  rotate: false
+  xy: 2, 2
+  size: 264, 45
+  orig: 264, 45
+  offset: 0, 0
+  index: -1

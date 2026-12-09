@@ -1,0 +1,209 @@
+
+zerato_m_skeff_sk3_target_b.sct
+size: 511,1366
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+axe_fire2
+  rotate: false
+  xy: 2, 885
+  size: 274, 273
+  orig: 274, 273
+  offset: 0, 0
+  index: -1
+axe_fire3
+  rotate: false
+  xy: 2, 366
+  size: 316, 313
+  orig: 316, 313
+  offset: 0, 0
+  index: -1
+cloud_09
+  rotate: true
+  xy: 401, 1262
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_big_04
+  rotate: false
+  xy: 314, 1280
+  size: 85, 84
+  orig: 85, 84
+  offset: 0, 0
+  index: -1
+cloud_big_06
+  rotate: false
+  xy: 221, 1282
+  size: 91, 75
+  orig: 91, 75
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: true
+  xy: 452, 807
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: true
+  xy: 460, 1142
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+cloud_crack_05
+  rotate: false
+  xy: 462, 523
+  size: 43, 48
+  orig: 43, 48
+  offset: 0, 0
+  index: -1
+crack_1
+  rotate: false
+  xy: 2, 250
+  size: 343, 114
+  orig: 343, 114
+  offset: 0, 0
+  index: -1
+crack_2
+  rotate: false
+  xy: 2, 777
+  size: 298, 106
+  orig: 298, 106
+  offset: 0, 0
+  index: -1
+crack_glow_2
+  rotate: false
+  xy: 2, 681
+  size: 315, 94
+  orig: 315, 94
+  offset: 0, 0
+  index: -1
+crack_layer
+  rotate: false
+  xy: 278, 1062
+  size: 218, 78
+  orig: 218, 78
+  offset: 0, 0
+  index: -1
+crack_shadow
+  rotate: false
+  xy: 2, 2
+  size: 472, 246
+  orig: 472, 246
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 347, 250
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+sand/sand_02
+  rotate: true
+  xy: 319, 728
+  size: 120, 131
+  orig: 120, 131
+  offset: 0, 0
+  index: -1
+sand/sand_03
+  rotate: false
+  xy: 349, 1142
+  size: 109, 118
+  orig: 109, 118
+  offset: 0, 0
+  index: -1
+sand/sand_04
+  rotate: true
+  xy: 2, 1160
+  size: 125, 112
+  orig: 125, 112
+  offset: 0, 0
+  index: -1
+sand/sand_06
+  rotate: true
+  xy: 123, 1282
+  size: 75, 96
+  orig: 75, 96
+  offset: 0, 0
+  index: -1
+sand/sand_14
+  rotate: false
+  xy: 278, 956
+  size: 218, 104
+  orig: 218, 104
+  offset: 0, 0
+  index: -1
+sand/sand_19
+  rotate: false
+  xy: 452, 741
+  size: 57, 64
+  orig: 57, 64
+  offset: 0, 0
+  index: -1
+sand/sand_part_4
+  rotate: true
+  xy: 320, 523
+  size: 124, 140
+  orig: 124, 140
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 116, 1160
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 2, 1287
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 237, 1160
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: false
+  xy: 302, 868
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1
+zerato/zerato_rock_01
+  rotate: true
+  xy: 320, 649
+  size: 77, 140
+  orig: 77, 140
+  offset: 0, 0
+  index: -1
+zerato/zerato_rock_08
+  rotate: false
+  xy: 462, 573
+  size: 41, 70
+  orig: 41, 70
+  offset: 0, 0
+  index: -1
+zerato/zerato_rock_ground_01
+  rotate: true
+  xy: 462, 645
+  size: 94, 40
+  orig: 94, 40
+  offset: 0, 0
+  index: -1
+zerato/zerato_rock_ground_03
+  rotate: true
+  xy: 476, 2
+  size: 50, 20
+  orig: 50, 20
+  offset: 0, 0
+  index: -1

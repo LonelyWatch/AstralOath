@@ -1,0 +1,391 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C4034
+  m_EditorClassIdentifier:
+  heroId: c4034
+  label: "先锋队长里科黎司"
+  skin: default
+  model:
+    source: characterlab/source/model/spear_light_c.scsp
+    document: {fileID: 4900000, guid: 6ab9903a28a0a7345a48c8a4eeae6b5c, type: 3}
+    atlas: {fileID: 4900000, guid: 30e04ac7ea405ed44abe8dc4cbeee61a, type: 3}
+    pageNames:
+    - spear_light_c.sct
+    pages:
+    - {fileID: 2800000, guid: 3c6ade7c516a44848bd4e5a6ccef1c88, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: e474126b5498a5a40b1620ff04b5ad96, type: 3}
+  - {fileID: 4900000, guid: 6b3093f57eaaa4c4e9a027c3d363942c, type: 3}
+  - {fileID: 4900000, guid: dc37359b989f46d4b997849d6b77fdae, type: 3}
+  skillAssets:
+  - source: camera/spear3_sk1cm.scsp
+    document: {fileID: 4900000, guid: 572189709841d264cbcf19919033c812, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spear_light_c_skill3-2_cm.scsp
+    document: {fileID: 4900000, guid: 47ecf2909754f4d448af0883a7e071dd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spear_light_c_skill3-3_cm.scsp
+    document: {fileID: 4900000, guid: 8cce83eb24c8a814588651615c0604aa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c4034_3.webp
+    document: {fileID: 4900000, guid: 4f669aa7165ae6b438cee826ff3a317a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: a494239959ef8624a931e8a09c624f55, type: 3}
+    - {fileID: 2800000, guid: c4bca4cb846a6784da804820844a1ec2, type: 3}
+    - {fileID: 2800000, guid: 230ec21b1195f0c4695bf071293ad751, type: 3}
+    - {fileID: 2800000, guid: c89a08810ef06d943b61fcf09924e7eb, type: 3}
+    - {fileID: 2800000, guid: f6dfd09b8d434ae428d60ac35d87c4ec, type: 3}
+    - {fileID: 2800000, guid: 1c9d7eb78bea1cb49890b974dd0d42c5, type: 3}
+    - {fileID: 2800000, guid: 6091611b4111ad5409420d5ee400f2ea, type: 3}
+    - {fileID: 2800000, guid: f504637b7050a2643ad55ebbb4f42462, type: 3}
+    - {fileID: 2800000, guid: fad9a632d4c199b47a5c9d48cd6f136c, type: 3}
+    - {fileID: 2800000, guid: b4c03b8e748a08944bf3474e907d2732, type: 3}
+    - {fileID: 2800000, guid: 072bf2aaf81c6a246b2c68fb09bde582, type: 3}
+    - {fileID: 2800000, guid: 52db823ec8acb33408f13d9143de22b4, type: 3}
+    - {fileID: 2800000, guid: bbb4fdfd2e74e8544909ad4e48dfd928, type: 3}
+    - {fileID: 2800000, guid: ba895ee578cf301428a95b50f01a5573, type: 3}
+    - {fileID: 2800000, guid: e14ad8ef218da0f43998908ef364e416, type: 3}
+    - {fileID: 2800000, guid: 229b43ab3b720bf4d9e73dd0d6a7eca3, type: 3}
+    - {fileID: 2800000, guid: 9f1f80634d49a784c86ac20f2b5e3b68, type: 3}
+    - {fileID: 2800000, guid: 00ec8bc886a90224dadca550f2d46e27, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_sk1eff_b.scsp
+    document: {fileID: 4900000, guid: ebdd9cf61731f9c4d833894538f012f7, type: 3}
+    atlas: {fileID: 4900000, guid: 3472ced007d50e14fa2d578c54e8a2fb, type: 3}
+    pageNames:
+    - spear3_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 56a050b0e4d038c4499a20696e20a280, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_sk1eff_f.scsp
+    document: {fileID: 4900000, guid: b3aa6162921fb8f41b79dbbbf91945cb, type: 3}
+    atlas: {fileID: 4900000, guid: c0b8b78d2f92ddc4f8fdf99c60bcaa47, type: 3}
+    pageNames:
+    - spear3_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 56a050b0e4d038c4499a20696e20a280, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_sk3eff_b.scsp
+    document: {fileID: 4900000, guid: 74cdb9b0b133c29498bf88bd9125dfd9, type: 3}
+    atlas: {fileID: 4900000, guid: 89ab0338ee64a2448b014dcc30c30a03, type: 3}
+    pageNames:
+    - spear3_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: c416dddc11d6941408127a13ecadfc6a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_sk3eff_f.scsp
+    document: {fileID: 4900000, guid: a113c702ad1c33f4ba483e79976561b8, type: 3}
+    atlas: {fileID: 4900000, guid: 2ee9a9e7f45ec6d4b99ddcf7a5f58580, type: 3}
+    pageNames:
+    - spear3_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: c416dddc11d6941408127a13ecadfc6a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear3_skill_01.cfx
+    document: {fileID: 4900000, guid: 1f68153f20107cc45adb66da28e64cea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_skill_03_b.cfx
+    document: {fileID: 4900000, guid: 93676863ed64e8e449ee2e3887ffb25f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear3_skill_03_f.cfx
+    document: {fileID: 4900000, guid: d2d85b7fdd36ef043835e5e4b764dc2a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_end.particle
+    document: {fileID: 4900000, guid: 17363f9da487e49469cb23e755f60c83, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_particle.particle
+    document: {fileID: 4900000, guid: 5897e889525b1854ba26cee5281c2a9c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-1.cfx
+    document: {fileID: 4900000, guid: 9a3d51241415f644fb193f1b8a3f6991, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-1.scsp
+    document: {fileID: 4900000, guid: 6d16fa1cc5f22304ead42dab23635f51, type: 3}
+    atlas: {fileID: 4900000, guid: 2645cfb9a5644eb4594e52410f6bbd91, type: 3}
+    pageNames:
+    - spear_light_c_skill3-1.sct
+    pages:
+    - {fileID: 2800000, guid: 1dee0dc0d475d804e9348e8f39f2f724, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear_light_c_skill3-2_back.cfx
+    document: {fileID: 4900000, guid: b73d294cb2d22bc46b9e005592e78d18, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-2_back.scsp
+    document: {fileID: 4900000, guid: 3550d10ddcc50574ab05d344d6a8e125, type: 3}
+    atlas: {fileID: 4900000, guid: ff4f22b22fd055e44916f1d38734ae0e, type: 3}
+    pageNames:
+    - spear_light_c_skill3-2_back.sct
+    pages:
+    - {fileID: 2800000, guid: ef8ec1e09fcc48748900cbd673da44ba, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear_light_c_skill3-2_explosion.scsp
+    document: {fileID: 4900000, guid: 1130a5cfafff48047b296b48ac2ee9de, type: 3}
+    atlas: {fileID: 4900000, guid: faef1b451d4f7594383188a0ab71ada4, type: 3}
+    pageNames:
+    - spear_light_c_skill3-2_explosion.sct
+    pages:
+    - {fileID: 2800000, guid: cb849a2017495e641af0781be4d05be0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear_light_c_skill3-2_front.cfx
+    document: {fileID: 4900000, guid: 1514ccd614b143e48b263697a025501d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-2_front.scsp
+    document: {fileID: 4900000, guid: 2fd6ff48e59c5c940bb2a8d69cf107d6, type: 3}
+    atlas: {fileID: 4900000, guid: aa8a202db03894e4186f48843dfd53d3, type: 3}
+    pageNames:
+    - spear_light_c_skill3-2_front.sct
+    pages:
+    - {fileID: 2800000, guid: 0dfbfe3ddf279d14997f75d459488489, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear_light_c_skill3-3.cfx
+    document: {fileID: 4900000, guid: 2c2902e93b40c444b9544d9ff7026331, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-3_spear.scsp
+    document: {fileID: 4900000, guid: dd226cebe73c34743953d57f4e36da33, type: 3}
+    atlas: {fileID: 4900000, guid: 179c68ca7ddb89c42a37a28de1dd177e, type: 3}
+    pageNames:
+    - spear_light_c_skill3-3_spear.sct
+    pages:
+    - {fileID: 2800000, guid: 2b09f1fc4199b9c4d92f8c45c4d209d1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear_light_c_skill3-3_text.cfx
+    document: {fileID: 4900000, guid: 21746bccb76c7ff4e97cb6f57957b52b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-3_text.scsp
+    document: {fileID: 4900000, guid: d73e2715800af4f4496180a0e0b429d6, type: 3}
+    atlas: {fileID: 4900000, guid: f36333f06796afd42a26dc9a5ece3701, type: 3}
+    pageNames:
+    - spear_light_c_skill3-3_text.sct
+    pages:
+    - {fileID: 2800000, guid: e602b303c92c2364a873c16475ac4524, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spear_light_c_skill3-3_text2.cfx
+    document: {fileID: 4900000, guid: 46a2fd631a1ceb34bac5770ae497b2f6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spear_light_c_skill3-3_text2.scsp
+    document: {fileID: 4900000, guid: ca6236db8d8b3874fbf716c44125157c, type: 3}
+    atlas: {fileID: 4900000, guid: c4685a63422bd6a4c86c4b9ccf800f74, type: 3}
+    pageNames:
+    - spear_light_c_skill3-3_text2.sct
+    pages:
+    - {fileID: 2800000, guid: ece4fa2ec98175e448bf7e313341bfc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: particle/piece_of_wood.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 2a7b66058cb82344486358ab1a7f37fd, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/spear_light_c_target_node.scsp
+    document: {fileID: 4900000, guid: cbf5fb86c5858614ca260b0cf8e456d2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: f63e8f21fcd92b54297a588256171bcb, type: 3}
+  - {fileID: 21300000, guid: 775b70d38ecdce746847413f39c83557, type: 3}
+  - {fileID: 21300000, guid: 5a34692e9473e2140a95cb0506dc3b85, type: 3}
+  - {fileID: 21300000, guid: 544d0df000710cc4cac795058c30fa0c, type: 3}
+  - {fileID: 21300000, guid: 84a8654ab62e768469930ec6ff3ecdf6, type: 3}

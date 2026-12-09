@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_rage_loop.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_rage_loop.atlas",
+  "pages": [
+    {
+      "name": "stse_rage_loop.sct",
+      "address": "characterlab/source/effect/stse_rage_loop.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

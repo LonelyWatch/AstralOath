@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spear_light_c_end",
+      "delay": "1595",
+      "format": "particle",
+      "globalZ": -1.0
+    },
+    {
+      "source": "spear_light_c_skill3-3_spear",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_01",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk2eff_dust",
+      "x": "550",
+      "y": "-26",
+      "z": "9",
+      "scale": "0.8,1.0",
+      "delay": "67",
+      "format": "spine"
+    }
+  ]
+}

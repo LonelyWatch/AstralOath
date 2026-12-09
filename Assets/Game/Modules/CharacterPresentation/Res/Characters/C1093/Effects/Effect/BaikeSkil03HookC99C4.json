@@ -1,0 +1,37 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_03_hookup_pati",
+      "x": "100",
+      "y": "-500",
+      "rotate": "-14",
+      "format": "particle",
+      "globalZ": 900.0
+    },
+    {
+      "source": "baiken_skill_03_hookup_pati",
+      "x": "-100",
+      "y": "500",
+      "scale": "-1.0,1.0",
+      "rotate": "-14",
+      "format": "particle",
+      "globalZ": 900.0
+    },
+    {
+      "source": "baiken_skill_03_hookup",
+      "y": "80",
+      "scale": "0.8",
+      "format": "spine",
+      "globalZ": 905.0
+    },
+    {
+      "source": "baiken_skill_03_hookup_pati2",
+      "y": "86",
+      "scale": "1.0,0.2",
+      "rotate": "-15.5",
+      "delay": "100",
+      "format": "particle"
+    }
+  ]
+}

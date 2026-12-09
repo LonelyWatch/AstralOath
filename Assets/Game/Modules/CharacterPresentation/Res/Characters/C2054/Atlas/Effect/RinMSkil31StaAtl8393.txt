@@ -1,0 +1,20 @@
+
+ring_m_skill3-1_start.sct
+size: 572,381
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash2
+  rotate: false
+  xy: 381, 2
+  size: 189, 189
+  orig: 189, 189
+  offset: 0, 0
+  index: -1
+flash_ring
+  rotate: false
+  xy: 2, 2
+  size: 377, 377
+  orig: 377, 377
+  offset: 0, 0
+  index: -1

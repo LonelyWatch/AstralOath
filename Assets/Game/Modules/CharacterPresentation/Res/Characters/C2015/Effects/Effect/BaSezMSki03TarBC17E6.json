@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baal_sezan_m_skill_03_target_bg",
+      "z": "4",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

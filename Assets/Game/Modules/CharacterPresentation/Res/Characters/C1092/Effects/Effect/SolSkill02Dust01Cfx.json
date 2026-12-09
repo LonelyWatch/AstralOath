@@ -1,0 +1,35 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_sk2eff_dust",
+      "ani": "animation2",
+      "z": "30",
+      "scale": "0.8",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk2eff_dust",
+      "x": "150",
+      "z": "30",
+      "scale": "0.9",
+      "delay": "66",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk2eff_dust",
+      "ani": "animation2",
+      "x": "300",
+      "z": "30",
+      "delay": "150",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk2eff_dust",
+      "x": "500",
+      "z": "30",
+      "delay": "300",
+      "format": "spine"
+    }
+  ]
+}

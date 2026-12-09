@@ -1,0 +1,237 @@
+
+spear_light_c_skill3-1.sct
+size: 958,1000
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_04
+  rotate: true
+  xy: 761, 800
+  size: 111, 81
+  orig: 111, 81
+  offset: 0, 0
+  index: -1
+cloud_05
+  rotate: true
+  xy: 890, 688
+  size: 127, 61
+  orig: 127, 61
+  offset: 0, 0
+  index: -1
+cloud_09
+  rotate: false
+  xy: 609, 933
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: true
+  xy: 890, 817
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+cloud_17
+  rotate: true
+  xy: 844, 795
+  size: 78, 44
+  orig: 78, 44
+  offset: 0, 0
+  index: -1
+cloud_18
+  rotate: true
+  xy: 700, 921
+  size: 75, 53
+  orig: 75, 53
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 348, 803
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: false
+  xy: 331, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+skill3/drop_spear
+  rotate: false
+  xy: 668, 437
+  size: 288, 92
+  orig: 288, 92
+  offset: 0, 0
+  index: -1
+skill3/drop_spear_inner
+  rotate: false
+  xy: 659, 531
+  size: 288, 92
+  orig: 288, 92
+  offset: 0, 0
+  index: -1
+skill3/m_smoke1
+  rotate: false
+  xy: 2, 504
+  size: 153, 377
+  orig: 153, 377
+  offset: 0, 0
+  index: -1
+skill3/m_smoke2
+  rotate: true
+  xy: 2, 883
+  size: 115, 344
+  orig: 115, 344
+  offset: 0, 0
+  index: -1
+skill3/m_smoke3
+  rotate: false
+  xy: 157, 504
+  size: 160, 278
+  orig: 160, 278
+  offset: 0, 0
+  index: -1
+skill3/m_smoke4
+  rotate: false
+  xy: 609, 801
+  size: 71, 130
+  orig: 71, 130
+  offset: 0, 0
+  index: -1
+skill3/m_smoke5
+  rotate: false
+  xy: 319, 519
+  size: 222, 190
+  orig: 222, 190
+  offset: 0, 0
+  index: -1
+skill3/m_smoke6
+  rotate: false
+  xy: 579, 693
+  size: 78, 106
+  orig: 78, 106
+  offset: 0, 0
+  index: -1
+skill3/m_smoke7
+  rotate: true
+  xy: 761, 913
+  size: 84, 91
+  orig: 84, 91
+  offset: 0, 0
+  index: -1
+skill3/m_smoke8
+  rotate: true
+  xy: 600, 2
+  size: 185, 319
+  orig: 185, 319
+  offset: 0, 0
+  index: -1
+skill3/m_smoke9
+  rotate: true
+  xy: 319, 711
+  size: 90, 258
+  orig: 90, 258
+  offset: 0, 0
+  index: -1
+skill3/spear_add1
+  rotate: true
+  xy: 157, 784
+  size: 93, 158
+  orig: 93, 158
+  offset: 0, 0
+  index: -1
+skill3/spear_add1_inner
+  rotate: false
+  xy: 921, 2
+  size: 34, 100
+  orig: 34, 100
+  offset: 0, 0
+  index: -1
+skill3/spear_add2
+  rotate: true
+  xy: 331, 298
+  size: 156, 282
+  orig: 156, 282
+  offset: 0, 0
+  index: -1
+skill3/spear_add2_inner
+  rotate: true
+  xy: 615, 279
+  size: 156, 282
+  orig: 156, 282
+  offset: 0, 0
+  index: -1
+skill3/spear_add3
+  rotate: false
+  xy: 2, 2
+  size: 327, 249
+  orig: 327, 249
+  offset: 0, 0
+  index: -1
+skill3/spear_add3_inner
+  rotate: false
+  xy: 2, 253
+  size: 327, 249
+  orig: 327, 249
+  offset: 0, 0
+  index: -1
+skill3/spear_add4
+  rotate: true
+  xy: 543, 519
+  size: 172, 114
+  orig: 172, 114
+  offset: 0, 0
+  index: -1
+skill3/spear_add4_inner
+  rotate: true
+  xy: 519, 803
+  size: 174, 88
+  orig: 174, 88
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 779, 688
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: true
+  xy: 682, 800
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 659, 688
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+speed/speed_01
+  rotate: true
+  xy: 600, 189
+  size: 88, 322
+  orig: 88, 322
+  offset: 0, 0
+  index: -1
+speed/speed_04
+  rotate: true
+  xy: 331, 456
+  size: 61, 335
+  orig: 61, 335
+  offset: 0, 0
+  index: -1
+speed/speed_06
+  rotate: true
+  xy: 659, 625
+  size: 61, 289
+  orig: 61, 289
+  offset: 0, 0
+  index: -1

@@ -67,10 +67,12 @@ namespace AstralOath.Shared.Battle
         public sealed class SpecialtyRow
         {
             public string heroId;
-            public int attackPercentBp, healthPercentBp, defensePercentBp, speedFlat;
+            public int attackPercentBp, healthPercentBp, defensePercentBp, speedFlat,
+                critChanceBp, effectivenessBp, effectResistanceBp;
 
             public HeroSpecialtyStats ToStats() =>
-                new HeroSpecialtyStats(attackPercentBp, healthPercentBp, defensePercentBp, speedFlat);
+                new HeroSpecialtyStats(attackPercentBp, healthPercentBp, defensePercentBp, speedFlat,
+                    critChanceBp, effectivenessBp, effectResistanceBp);
         }
 
         [Serializable]
@@ -150,7 +152,7 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 26;
+        public const uint RulesVersion = 27;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 

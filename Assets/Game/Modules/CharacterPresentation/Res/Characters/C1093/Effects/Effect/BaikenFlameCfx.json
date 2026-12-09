@@ -1,0 +1,28 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_flame",
+      "x": "-140~140",
+      "y": "-50~150",
+      "z": "-5",
+      "scale": "1.2~2.0",
+      "rotate": "0~360",
+      "repeat": "4~5;100~180",
+      "format": "spine",
+      "timeScale": 0.8
+    },
+    {
+      "source": "baiken_flame",
+      "x": "-140~140",
+      "y": "-50~150",
+      "z": "-5",
+      "scale": "1.2~2.0",
+      "rotate": "0~360",
+      "delay": "70",
+      "repeat": "3~4;100~200",
+      "format": "spine",
+      "timeScale": 0.8
+    }
+  ]
+}

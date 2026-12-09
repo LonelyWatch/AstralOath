@@ -1,0 +1,230 @@
+
+arameenta_m_skill3_2_m.sct
+size: 504,1206
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_14_dark
+  rotate: true
+  xy: 258, 1117
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+cloud_crack_04_dark
+  rotate: true
+  xy: 452, 566
+  size: 93, 49
+  orig: 93, 49
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 2, 383
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 278, 721
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+eff_sprite/dust_soft_2
+  rotate: true
+  xy: 278, 721
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+eff_sprite/axe_fire2
+  rotate: false
+  xy: 2, 529
+  size: 274, 273
+  orig: 274, 273
+  offset: 0, 0
+  index: -1
+eff_sprite/cloud_15
+  rotate: true
+  xy: 183, 1114
+  size: 89, 73
+  orig: 89, 73
+  offset: 0, 0
+  index: -1
+eff_sprite/cloud_big_06
+  rotate: false
+  xy: 81, 911
+  size: 91, 75
+  orig: 91, 75
+  offset: 0, 0
+  index: -1
+eff_sprite/cloud_crack_01
+  rotate: true
+  xy: 452, 661
+  size: 19, 20
+  orig: 19, 20
+  offset: 0, 0
+  index: -1
+eff_sprite/cloud_crack_03
+  rotate: true
+  xy: 468, 334
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+eff_sprite/dust_soft_3
+  rotate: false
+  xy: 2, 271
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+eff_sprite/flame_s_1
+  rotate: true
+  xy: 314, 1101
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+eff_sprite/global_glow
+  rotate: false
+  xy: 2, 1117
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+eff_sprite/smoke_1
+  rotate: true
+  xy: 2, 994
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+eff_sprite/smoke_5
+  rotate: true
+  xy: 123, 994
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+eff_sprite/wind_b_1_1
+  rotate: false
+  xy: 298, 170
+  size: 198, 162
+  orig: 198, 162
+  offset: 0, 0
+  index: -1
+flame_piece3
+  rotate: true
+  xy: 235, 994
+  size: 100, 76
+  orig: 100, 76
+  offset: 0, 0
+  index: -1
+flame_piece4
+  rotate: true
+  xy: 81, 804
+  size: 105, 79
+  orig: 105, 79
+  offset: 0, 0
+  index: -1
+flame_piece5
+  rotate: true
+  xy: 88, 1116
+  size: 88, 93
+  orig: 88, 93
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: true
+  xy: 298, 2
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: false
+  xy: 283, 505
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 297, 334
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: true
+  xy: 2, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+meteor/m_head_highlight
+  rotate: true
+  xy: 424, 1117
+  size: 79, 63
+  orig: 79, 63
+  offset: 0, 0
+  index: -1
+meteor/m_head_lf
+  rotate: false
+  xy: 2, 804
+  size: 77, 132
+  orig: 77, 132
+  offset: 0, 0
+  index: -1
+meteor/m_head_r
+  rotate: false
+  xy: 430, 983
+  size: 64, 132
+  orig: 64, 132
+  offset: 0, 0
+  index: -1
+meteor/m_smoke2
+  rotate: true
+  xy: 430, 849
+  size: 132, 65
+  orig: 132, 65
+  offset: 0, 0
+  index: -1
+meteor/m_trail1
+  rotate: false
+  xy: 468, 399
+  size: 22, 165
+  orig: 22, 165
+  offset: 0, 0
+  index: -1
+meteor/m_trail2
+  rotate: false
+  xy: 474, 661
+  size: 18, 165
+  orig: 18, 165
+  offset: 0, 0
+  index: -1
+meteor/m_trail3
+  rotate: false
+  xy: 452, 682
+  size: 17, 165
+  orig: 17, 165
+  offset: 0, 0
+  index: -1
+meteor/meteor3
+  rotate: false
+  xy: 174, 804
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 314, 994
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,139 @@
+
+sol_sk3_2eff_b.sct
+size: 994,251
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+depictingline
+  rotate: false
+  xy: 271, 173
+  size: 145, 26
+  orig: 145, 26
+  offset: 0, 0
+  index: -1
+eng_3_1_1
+  rotate: false
+  xy: 271, 201
+  size: 176, 39
+  orig: 176, 39
+  offset: 0, 0
+  index: -1
+eng_3_1_2
+  rotate: false
+  xy: 703, 87
+  size: 216, 42
+  orig: 216, 42
+  offset: 0, 0
+  index: -1
+eng_3_1_3
+  rotate: false
+  xy: 716, 2
+  size: 248, 41
+  orig: 248, 41
+  offset: 0, 0
+  index: -1
+eng_3_1_4
+  rotate: false
+  xy: 442, 2
+  size: 272, 44
+  orig: 272, 44
+  offset: 0, 0
+  index: -1
+eng_3_1_5
+  rotate: false
+  xy: 442, 48
+  size: 259, 40
+  orig: 259, 40
+  offset: 0, 0
+  index: -1
+eng_3_1_6
+  rotate: false
+  xy: 442, 133
+  size: 230, 41
+  orig: 230, 41
+  offset: 0, 0
+  index: -1
+eng_3_1_7
+  rotate: false
+  xy: 442, 90
+  size: 232, 41
+  orig: 232, 41
+  offset: 0, 0
+  index: -1
+eng_3_1_8
+  rotate: false
+  xy: 716, 45
+  size: 230, 40
+  orig: 230, 40
+  offset: 0, 0
+  index: -1
+eng_3_1_p_1
+  rotate: false
+  xy: 418, 176
+  size: 110, 23
+  orig: 110, 23
+  offset: 0, 0
+  index: -1
+eng_3_1_p_2
+  rotate: false
+  xy: 530, 176
+  size: 104, 16
+  orig: 104, 16
+  offset: 0, 0
+  index: -1
+eng_3_1_p_3
+  rotate: false
+  xy: 449, 201
+  size: 78, 20
+  orig: 78, 20
+  offset: 0, 0
+  index: -1
+eng_3_1_p_4
+  rotate: false
+  xy: 636, 176
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+eng_3_1_p_5
+  rotate: true
+  xy: 676, 90
+  size: 34, 20
+  orig: 34, 20
+  offset: 0, 0
+  index: -1
+eng_rdy_1
+  rotate: false
+  xy: 676, 131
+  size: 104, 104
+  orig: 104, 104
+  offset: 0, 0
+  index: -1
+eng_rdy_2
+  rotate: false
+  xy: 782, 131
+  size: 104, 104
+  orig: 104, 104
+  offset: 0, 0
+  index: -1
+eng_rdy_3
+  rotate: false
+  xy: 888, 131
+  size: 104, 104
+  orig: 104, 104
+  offset: 0, 0
+  index: -1
+eng_rdy_p
+  rotate: true
+  xy: 2, 2
+  size: 247, 267
+  orig: 247, 267
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 271, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

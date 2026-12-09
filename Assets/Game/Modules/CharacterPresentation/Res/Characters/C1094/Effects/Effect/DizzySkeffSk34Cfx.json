@@ -1,0 +1,30 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "dizzy_sk3_bg_4",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "dizzy_skeff_sk3_4_b_1",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "dizzy_skeff_sk3_4_b_2",
+      "z": "40",
+      "format": "spine"
+    },
+    {
+      "source": "dizzy_skeff_sk3_4_m",
+      "z": "60",
+      "format": "spine"
+    },
+    {
+      "source": "dizzy_skeff_sk3_4_f",
+      "z": "80",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+
+zerato_m_skeff_sk3_self_b.sct
+size: 499,842
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+axe_fire2
+  rotate: false
+  xy: 2, 487
+  size: 274, 273
+  orig: 274, 273
+  offset: 0, 0
+  index: -1
+axe_fire3
+  rotate: false
+  xy: 2, 64
+  size: 316, 313
+  orig: 316, 313
+  offset: 0, 0
+  index: -1
+b_wave_1_1
+  rotate: false
+  xy: 320, 64
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 320, 235
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 302, 406
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+bg&filter/white
+  rotate: true
+  xy: 473, 406
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+burst_sphear
+  rotate: false
+  xy: 278, 708
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+crack_2
+  rotate: false
+  xy: 2, 379
+  size: 298, 106
+  orig: 298, 106
+  offset: 0, 0
+  index: -1
+crack_layer
+  rotate: false
+  xy: 2, 762
+  size: 218, 78
+  orig: 218, 78
+  offset: 0, 0
+  index: -1
+glow_bg_1
+  rotate: false
+  xy: 2, 2
+  size: 495, 60
+  orig: 495, 60
+  offset: 0, 0
+  index: -1
+lay/laydrop_01
+  rotate: true
+  xy: 278, 665
+  size: 41, 206
+  orig: 41, 206
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: false
+  xy: 278, 577
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1

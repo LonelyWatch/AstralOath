@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/zerato_m_skeff_sk3_target_f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/zerato_m_skeff_sk3_target_f.atlas",
+  "pages": [
+    {
+      "name": "zerato_m_skeff_sk3_target_f.sct",
+      "address": "characterlab/source/effect/zerato_m_skeff_sk3_target_f.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

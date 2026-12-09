@@ -129,9 +129,9 @@ namespace AstralOath.Tests
                 Call(stage, "TickCutin", .3f);
                 Assert.That(camera.transform.position, Is.EqualTo(new Vector3(0, 0, -10)));
                 var meshes = root.GetComponentsInChildren<MeshRenderer>();
-                Assert.That(Array.Exists(meshes, item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("DARK ")), Is.True,
+                Assert.That(Array.Exists(meshes, item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("DARK ")), Is.True,
                     "World layers must retain their source-clock lifetime during Cut-in.");
-                var overlay = Array.Find(meshes, item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "));
+                var overlay = Array.Find(meshes, item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("CUTIN "));
                 Assert.That(overlay.sharedMaterial.mainTexture, Is.SameAs(Texture2D.blackTexture));
                 var remaining = StageType.GetProperty("CutinRemainingSeconds");
                 Assert.That(remaining, Is.Not.Null);

@@ -1,0 +1,55 @@
+
+sol_sk3eff_dust.sct
+size: 255,118
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+r_dust_1_1
+  rotate: false
+  xy: 2, 58
+  size: 100, 53
+  orig: 100, 53
+  offset: 0, 0
+  index: -1
+r_dust_1_2
+  rotate: false
+  xy: 126, 2
+  size: 101, 68
+  orig: 101, 68
+  offset: 0, 0
+  index: -1
+r_dust_1_3
+  rotate: true
+  xy: 229, 2
+  size: 33, 24
+  orig: 33, 24
+  offset: 0, 0
+  index: -1
+r_dust_1_4
+  rotate: false
+  xy: 2, 2
+  size: 122, 54
+  orig: 122, 54
+  offset: 0, 0
+  index: -1
+r_dust_1_5
+  rotate: false
+  xy: 203, 72
+  size: 46, 40
+  orig: 46, 40
+  offset: 0, 0
+  index: -1
+r_dust_1_6
+  rotate: false
+  xy: 155, 72
+  size: 46, 44
+  orig: 46, 44
+  offset: 0, 0
+  index: -1
+r_dust_1_7
+  rotate: true
+  xy: 104, 72
+  size: 31, 49
+  orig: 31, 49
+  offset: 0, 0
+  index: -1

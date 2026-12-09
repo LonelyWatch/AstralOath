@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "hit_guilty_normal_03",
+      "rotate": "0",
+      "format": "spine",
+      "globalZ": 999.0
+    }
+  ]
+}

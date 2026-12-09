@@ -1,0 +1,279 @@
+
+ring_m_skill3-3_b.sct
+size: 1749,995
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fx_images/3-3/s3_back_1-1
+  rotate: true
+  xy: 389, 613
+  size: 176, 213
+  orig: 176, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_back_1-2
+  rotate: false
+  xy: 1571, 217
+  size: 176, 213
+  orig: 176, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_back_1-3
+  rotate: true
+  xy: 1064, 670
+  size: 176, 213
+  orig: 176, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_back_2-1
+  rotate: false
+  xy: 1480, 2
+  size: 255, 213
+  orig: 255, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_back_2-2
+  rotate: true
+  xy: 604, 261
+  size: 255, 213
+  orig: 255, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_back_2-3
+  rotate: false
+  xy: 819, 217
+  size: 255, 213
+  orig: 255, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_back_2-4
+  rotate: false
+  xy: 1076, 217
+  size: 255, 213
+  orig: 255, 213
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_1-1
+  rotate: true
+  xy: 776, 2
+  size: 213, 350
+  orig: 213, 350
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_1-2
+  rotate: true
+  xy: 2, 779
+  size: 213, 350
+  orig: 213, 350
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_1-3
+  rotate: true
+  xy: 1128, 2
+  size: 213, 350
+  orig: 213, 350
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_1-4
+  rotate: false
+  xy: 389, 261
+  size: 213, 350
+  orig: 213, 350
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_2-1
+  rotate: true
+  xy: 1333, 217
+  size: 223, 236
+  orig: 223, 236
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_2-2
+  rotate: false
+  xy: 604, 518
+  size: 223, 236
+  orig: 223, 236
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_2-3
+  rotate: false
+  xy: 829, 432
+  size: 223, 236
+  orig: 223, 236
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_2-4
+  rotate: false
+  xy: 1054, 432
+  size: 223, 236
+  orig: 223, 236
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_3-1
+  rotate: true
+  xy: 1263, 921
+  size: 72, 101
+  orig: 72, 101
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_3-2
+  rotate: true
+  xy: 1366, 921
+  size: 72, 101
+  orig: 72, 101
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_3-3
+  rotate: true
+  xy: 1617, 832
+  size: 72, 101
+  orig: 72, 101
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_4-1
+  rotate: true
+  xy: 1194, 848
+  size: 143, 67
+  orig: 143, 67
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_4-2
+  rotate: false
+  xy: 1263, 852
+  size: 143, 67
+  orig: 143, 67
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_4-3
+  rotate: false
+  xy: 1469, 912
+  size: 143, 67
+  orig: 143, 67
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_5-1
+  rotate: true
+  xy: 1617, 432
+  size: 198, 125
+  orig: 198, 125
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_5-2
+  rotate: true
+  xy: 1617, 632
+  size: 198, 125
+  orig: 198, 125
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_5-3
+  rotate: true
+  xy: 559, 791
+  size: 198, 125
+  orig: 198, 125
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_5-4
+  rotate: true
+  xy: 686, 756
+  size: 198, 125
+  orig: 198, 125
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_6-1
+  rotate: true
+  xy: 354, 791
+  size: 190, 203
+  orig: 190, 203
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_6-2
+  rotate: false
+  xy: 1279, 442
+  size: 190, 203
+  orig: 190, 203
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_6-3
+  rotate: false
+  xy: 1279, 647
+  size: 190, 203
+  orig: 190, 203
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_7-1
+  rotate: false
+  xy: 2, 2
+  size: 385, 257
+  orig: 385, 257
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_7-2
+  rotate: false
+  xy: 2, 261
+  size: 385, 257
+  orig: 385, 257
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_7-3
+  rotate: false
+  xy: 389, 2
+  size: 385, 257
+  orig: 385, 257
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_7-4
+  rotate: false
+  xy: 2, 520
+  size: 385, 257
+  orig: 385, 257
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_8-1
+  rotate: true
+  xy: 829, 670
+  size: 144, 233
+  orig: 144, 233
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_8-2
+  rotate: false
+  xy: 1471, 442
+  size: 144, 233
+  orig: 144, 233
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_8-3
+  rotate: false
+  xy: 1471, 677
+  size: 144, 233
+  orig: 144, 233
+  offset: 0, 0
+  index: -1
+fx_images/3-3/s3_splash_8-4
+  rotate: true
+  xy: 813, 816
+  size: 144, 233
+  orig: 144, 233
+  offset: 0, 0
+  index: -1
+fx_images/bg_filter/bg_02
+  rotate: false
+  xy: 776, 217
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1
+fx_images/flash
+  rotate: false
+  xy: 1048, 848
+  size: 144, 144
+  orig: 144, 144
+  offset: 0, 0
+  index: -1
+fx_images/glow_pillar2
+  rotate: false
+  xy: 604, 756
+  size: 74, 22
+  orig: 74, 22
+  offset: 0, 0
+  index: -1

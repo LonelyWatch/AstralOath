@@ -1,0 +1,286 @@
+
+baiken_skill_03_lastscene_ff.sct
+size: 1742,963
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bubble1
+  rotate: false
+  xy: 929, 759
+  size: 201, 201
+  orig: 201, 201
+  offset: 0, 0
+  index: -1
+bubble2
+  rotate: false
+  xy: 230, 520
+  size: 264, 398
+  orig: 264, 398
+  offset: 0, 0
+  index: -1
+bubble3
+  rotate: false
+  xy: 1310, 908
+  size: 34, 34
+  orig: 34, 34
+  offset: 0, 0
+  index: -1
+color_mask
+  rotate: false
+  xy: 1028, 668
+  size: 66, 66
+  orig: 66, 66
+  offset: 0, 0
+  index: -1
+denamu_badak
+  rotate: false
+  xy: 1287, 662
+  size: 98, 44
+  orig: 98, 44
+  offset: 0, 0
+  index: -1
+denamu_mirror1
+  rotate: true
+  xy: 1012, 2
+  size: 258, 168
+  orig: 258, 168
+  offset: 0, 0
+  index: -1
+denamu_mirror2
+  rotate: true
+  xy: 1096, 668
+  size: 65, 189
+  orig: 65, 189
+  offset: 0, 0
+  index: -1
+denamu_pil1
+  rotate: true
+  xy: 230, 920
+  size: 37, 153
+  orig: 37, 153
+  offset: 0, 0
+  index: -1
+denamu_pil2
+  rotate: true
+  xy: 385, 920
+  size: 34, 142
+  orig: 34, 142
+  offset: 0, 0
+  index: -1
+denamu_tong
+  rotate: true
+  xy: 677, 271
+  size: 220, 132
+  orig: 220, 132
+  offset: 0, 0
+  index: -1
+dol_fr
+  rotate: true
+  xy: 139, 2
+  size: 516, 91
+  orig: 516, 91
+  offset: 0, 0
+  index: -1
+fish
+  rotate: true
+  xy: 398, 2
+  size: 282, 114
+  orig: 282, 114
+  offset: 0, 0
+  index: -1
+fish_water_01
+  rotate: true
+  xy: 529, 785
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_02
+  rotate: true
+  xy: 729, 785
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_03
+  rotate: false
+  xy: 811, 268
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_04
+  rotate: false
+  xy: 989, 268
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_05
+  rotate: false
+  xy: 1028, 468
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_06
+  rotate: false
+  xy: 1167, 262
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_07
+  rotate: false
+  xy: 1206, 462
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_08
+  rotate: false
+  xy: 1132, 735
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_09
+  rotate: false
+  xy: 1310, 708
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_10
+  rotate: false
+  xy: 1182, 2
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_11
+  rotate: false
+  xy: 1345, 202
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_12
+  rotate: false
+  xy: 1360, 2
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+fish_water_13
+  rotate: false
+  xy: 1384, 402
+  size: 176, 198
+  orig: 176, 198
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1488, 728
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sucdung
+  rotate: false
+  xy: 2, 520
+  size: 226, 416
+  orig: 226, 416
+  offset: 0, 0
+  index: -1
+sucdung_b
+  rotate: false
+  xy: 1523, 202
+  size: 177, 192
+  orig: 177, 192
+  offset: 0, 0
+  index: -1
+sucdung_t
+  rotate: false
+  xy: 514, 2
+  size: 230, 267
+  orig: 230, 267
+  offset: 0, 0
+  index: -1
+water_dol
+  rotate: true
+  xy: 2, 2
+  size: 516, 135
+  orig: 516, 135
+  offset: 0, 0
+  index: -1
+water_fall
+  rotate: true
+  xy: 2, 938
+  size: 9, 193
+  orig: 9, 193
+  offset: 0, 0
+  index: -1
+water_fall2
+  rotate: true
+  xy: 2, 949
+  size: 8, 132
+  orig: 8, 132
+  offset: 0, 0
+  index: -1
+water_pump
+  rotate: false
+  xy: 398, 286
+  size: 277, 231
+  orig: 277, 231
+  offset: 0, 0
+  index: -1
+water_ring1
+  rotate: false
+  xy: 496, 519
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+water_ring2
+  rotate: false
+  xy: 746, 2
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+water_ring3
+  rotate: false
+  xy: 762, 493
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+water_spl1
+  rotate: false
+  xy: 1538, 2
+  size: 164, 178
+  orig: 164, 178
+  offset: 0, 0
+  index: -1
+water_spl2
+  rotate: true
+  xy: 1562, 396
+  size: 164, 178
+  orig: 164, 178
+  offset: 0, 0
+  index: -1
+water_spl3
+  rotate: true
+  xy: 1562, 562
+  size: 164, 178
+  orig: 164, 178
+  offset: 0, 0
+  index: -1
+wood
+  rotate: true
+  xy: 232, 2
+  size: 496, 164
+  orig: 496, 164
+  offset: 0, 0
+  index: -1

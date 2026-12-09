@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baal_sezan_m_skill_03_intro",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "baal_sezan_m_skill_3_intro",
+      "x": "210",
+      "y": "430",
+      "z": "10",
+      "delay": "1831",
+      "format": "particle"
+    }
+  ]
+}

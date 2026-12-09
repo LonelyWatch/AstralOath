@@ -1,0 +1,106 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_03_1",
+      "z": "3",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "0~90",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "0~90",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "90~180",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "90~180",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "180~270",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "180~270",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "270~360",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_line",
+      "x": "95",
+      "y": "352",
+      "z": "5",
+      "scale": "0.7~1.6",
+      "rotate": "270~360",
+      "delay": "800",
+      "repeat": "3~4;50~100",
+      "format": "spine"
+    },
+    {
+      "source": "baiken_skill_03_1_pati1",
+      "x": "95",
+      "y": "352",
+      "z": "7",
+      "delay": "950",
+      "format": "particle"
+    }
+  ]
+}

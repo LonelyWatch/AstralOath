@@ -1,0 +1,69 @@
+
+baiken_flame.sct
+size: 51,389
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flame1
+  rotate: false
+  xy: 2, 2
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame2
+  rotate: false
+  xy: 2, 45
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame3
+  rotate: false
+  xy: 2, 88
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame4
+  rotate: false
+  xy: 2, 131
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame5
+  rotate: false
+  xy: 2, 174
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame6
+  rotate: false
+  xy: 2, 217
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame7
+  rotate: false
+  xy: 2, 260
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame8
+  rotate: false
+  xy: 2, 303
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1
+flame9
+  rotate: false
+  xy: 2, 346
+  size: 47, 41
+  orig: 47, 41
+  offset: 0, 0
+  index: -1

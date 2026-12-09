@@ -71,6 +71,7 @@ namespace AstralOath.Client.BattleScene
 
         public void SetHatchTextures(Texture2D[] textures) => hatchTextures = textures;
         public void SetParticipants(Transform[] actors) => participants = actors;
+        internal Func<Vector3?> SharedFormationOrigin { get; set; }
 
         // Only an explicit primitive global above every live owned DARK is proven here.
         // No inherited/global aliases, actor mutation or general engine-Z reconstruction.
@@ -384,6 +385,13 @@ namespace AstralOath.Client.BattleScene
             if (location == 0) return originalPosition;
             Vector3 casterAnchor = parkedCasterAnchor ?? (caster ? caster.position : originalPosition);
             if ((location == 1 || location == 11) && caster) return casterAnchor;
+            if (location == 32 && SharedFormationOrigin != null)
+            {
+                Vector3? center = SharedFormationOrigin();
+                if (center.HasValue) return center.Value;
+                Debug.LogWarning("Unoccupied cinematic CAM location 32");
+                return casterAnchor;
+            }
             var live = targets.Where(item => item).ToArray();
             if (live.Length == 0) return casterAnchor;
             if (location == 2 && targets.Length == 1) return live[0].position;

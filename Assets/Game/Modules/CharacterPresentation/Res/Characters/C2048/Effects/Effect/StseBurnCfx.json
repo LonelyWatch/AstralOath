@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_burn",
+      "x": "-30",
+      "y": "-30",
+      "z": "3",
+      "scale": "0.7",
+      "format": "spine"
+    },
+    {
+      "source": "stse_burn_pati",
+      "z": "5",
+      "format": "particle",
+      "lifeTime": "1000"
+    }
+  ]
+}

@@ -264,6 +264,17 @@ namespace AstralOath.Client.BattleScene
                 Warn(presentationId + ": source MOVE timing, offsets and authored curves are used. Default movement curves and jump arcs are reconstructed.");
             Prepare(actor, presentationId);
             var cues = cache.Cues[(actor, presentationId)];
+            // Only an explicit simultaneous MOVE/CAM/EFFECT32 coordinate group shares
+            // the original formation origin. Other CAM32 graphs retain recipient anchoring.
+            hasFormationHome = cues.Any(move => Kind(move.Node) == "MOVE" && (int?)move.Node["location"] == 32 &&
+                move.Node["x"] != null && Number(move.Node, "x") != 0f &&
+                cues.Any(cam => Kind(cam.Node) == "CAM" && (int?)cam.Node["location"] == 32 &&
+                    Mathf.Abs(cam.At - move.At) < .001f && Number(cam.Node, "x") == Number(move.Node, "x")) &&
+                cues.Any(effect => Kind(effect.Node) == "EFFECT" && (int?)effect.Node["location"] == 32 &&
+                    Mathf.Abs(effect.At - move.At) < .001f && Number(effect.Node, "x") == Number(move.Node, "x")));
+            cinematic.SharedFormationOrigin = hasFormationHome
+                ? () => TryGetCasterFormationCenter(item => item.transform.position, out Vector3 center) ? center : (Vector3?)null
+                : (Func<Vector3?>)null;
             var main = cues.First(cue => Kind(cue.Node) == "ANI" &&
                 ((string)cue.Node["ani"]).StartsWith("skill", StringComparison.Ordinal));
             string animation = (string)main.Node["ani"];
@@ -494,7 +505,12 @@ namespace AstralOath.Client.BattleScene
                     else Warn("Missing source ANI_SCOPE end event " + animation + "/" + node["to"]);
                     if (start >= 0f && end >= start) jumpStart = Mathf.Clamp(animationStart + start, at, finish);
                 }
-                earliest[id] = (at, ordinal++, duration < 0f ? duration : finish - at);
+                float displayDuration = duration < 0f ? duration : finish - at;
+                // Tint completion schedules successors even while its rendering is unsupported.
+                // It must not acquire presentation ownership that the original cue did not have.
+                if (Kind(node) == "COLOR_BLEND" && !IsTargetHide(node) && Number(node, "duration") > 0f)
+                    displayDuration = Seconds(node, "time");
+                earliest[id] = (at, ordinal++, displayDuration);
                 path.Add(id);
                 foreach (var edge in edges[id])
                 {
@@ -599,7 +615,7 @@ namespace AstralOath.Client.BattleScene
                 case "ANI_POS": return Seconds(node, "delay");
                 case "CUTIN": return 0f; // Wall-clock suspension; source successors remain at the same stage time.
                 case "DARK": return Number(node, "duration", -1f) < 0f ? 0f : Seconds(node, "duration") + Seconds(node, "fadeOut");
-                case "COLOR_BLEND" when IsTargetHide(node) && Number(node, "duration") > 0f:
+                case "COLOR_BLEND" when Number(node, "duration") > 0f:
                     return Seconds(node, "duration") + Seconds(node, "fadeOut");
                 case "EFFECT": return EffectDuration((string)node["source"]);
                 case "SHAKE": return ShakeDuration(node);
@@ -953,6 +969,8 @@ namespace AstralOath.Client.BattleScene
                 float separation = Mathf.Clamp(horizontal, -gap, gap);
                 destination = caster.transform.parent.InverseTransformPoint(target - Vector3.right * separation);
             }
+            else if (location == 32 && TryGetCasterFormationCenter(actor => actor.transform.position, out Vector3 formationCenter))
+                destination = caster.transform.parent.InverseTransformPoint(formationCenter);
             else if (location == 12 && primary)
                 destination = caster.transform.parent.InverseTransformPoint(primary.transform.position);
             else if (location == 31 && primary)
@@ -1746,6 +1764,8 @@ namespace AstralOath.Client.BattleScene
             if (caster && casterShadow) ShadowInSlot = shadowHome;
             casterShadow = null;
             caster = null;
+            hasFormationHome = false;
+            if (cinematic != null) cinematic.SharedFormationOrigin = null;
             motion = null;
             choreographyEnd = null;
             pending.Clear();

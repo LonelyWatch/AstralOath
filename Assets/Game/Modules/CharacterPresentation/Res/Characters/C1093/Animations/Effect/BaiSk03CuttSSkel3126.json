@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/baiken_skill_03_cutting_slash.scsp/json",
+  "atlasAddress": "characterlab/source/effect/baiken_skill_03_cutting_slash.atlas",
+  "pages": [
+    {
+      "name": "baiken_skill_03_cutting_slash.sct",
+      "address": "characterlab/source/effect/baiken_skill_03_cutting_slash.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

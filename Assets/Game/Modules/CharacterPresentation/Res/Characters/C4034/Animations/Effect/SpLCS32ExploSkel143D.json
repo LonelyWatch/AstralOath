@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/spear_light_c_skill3-2_explosion.scsp/json",
+  "atlasAddress": "characterlab/source/effect/spear_light_c_skill3-2_explosion.atlas",
+  "pages": [
+    {
+      "name": "spear_light_c_skill3-2_explosion.sct",
+      "address": "characterlab/source/effect/spear_light_c_skill3-2_explosion.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

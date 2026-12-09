@@ -1,0 +1,97 @@
+
+baal_sezan_m_skill_03_lazer.sct
+size: 460,385
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glow
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_edge2
+  rotate: false
+  xy: 173, 2
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+laydrop_01
+  rotate: false
+  xy: 271, 149
+  size: 41, 206
+  orig: 41, 206
+  offset: 0, 0
+  index: -1
+laydrop_02
+  rotate: false
+  xy: 354, 111
+  size: 36, 204
+  orig: 36, 204
+  offset: 0, 0
+  index: -1
+laydrop_03
+  rotate: false
+  xy: 392, 111
+  size: 32, 204
+  orig: 32, 204
+  offset: 0, 0
+  index: -1
+laydrop_04
+  rotate: false
+  xy: 117, 173
+  size: 51, 208
+  orig: 51, 208
+  offset: 0, 0
+  index: -1
+laydrop_05
+  rotate: true
+  xy: 223, 357
+  size: 26, 203
+  orig: 26, 203
+  offset: 0, 0
+  index: -1
+laydrop_06
+  rotate: false
+  xy: 426, 111
+  size: 32, 205
+  orig: 32, 205
+  offset: 0, 0
+  index: -1
+laydrop_07
+  rotate: false
+  xy: 314, 149
+  size: 38, 206
+  orig: 38, 206
+  offset: 0, 0
+  index: -1
+laydrop_08
+  rotate: false
+  xy: 170, 173
+  size: 51, 207
+  orig: 51, 207
+  offset: 0, 0
+  index: -1
+laydrop_09
+  rotate: false
+  xy: 223, 149
+  size: 46, 206
+  orig: 46, 206
+  offset: 0, 0
+  index: -1
+light_pillar_1
+  rotate: false
+  xy: 2, 173
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1
+lightning_core
+  rotate: false
+  xy: 320, 2
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1

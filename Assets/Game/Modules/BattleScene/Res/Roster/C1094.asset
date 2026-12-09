@@ -1,0 +1,504 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1094
+  m_EditorClassIdentifier:
+  heroId: c1094
+  label: "蒂姬"
+  skin: default
+  model:
+    source: characterlab/source/model/dizzy.scsp
+    document: {fileID: 4900000, guid: 5cab143190a382346afddcde3ed5a510, type: 3}
+    atlas: {fileID: 4900000, guid: 4174dfcee797fc6459111948b4c3286f, type: 3}
+    pageNames:
+    - dizzy.sct
+    pages:
+    - {fileID: 2800000, guid: d64ff4edccf2b33419bff754a3150974, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: d2546f7d97aa632428b9103cb8a9f155, type: 3}
+  - {fileID: 4900000, guid: 2a5baf164a354404ebef5faa8cf9f927, type: 3}
+  - {fileID: 4900000, guid: 7285f19870a8c3b47a7fc91cffb55327, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dizzy_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 075c92cff242a0d4283af526c9eca257, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dizzy_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 015de2371c752234c8e235daf6fa453a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dizzy_cm_sk3_1.scsp
+    document: {fileID: 4900000, guid: c300ace82edd59f449c84ecb4acace03, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dizzy_cm_sk3_3.scsp
+    document: {fileID: 4900000, guid: d3b06253fd8cee242a53e6d74f60a6b2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/dizzy_cm_sk3_4.scsp
+    document: {fileID: 4900000, guid: 1770bb45921988f4eaee79098a0ca88e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1094_3.webp
+    document: {fileID: 4900000, guid: e906ab904c2d54e47ab28d37209ca05d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: ad8d7a860ee166e4e85c46103f1a8781, type: 3}
+    - {fileID: 2800000, guid: 9c168e0ee3c1464488533cfc664533de, type: 3}
+    - {fileID: 2800000, guid: 848ea5ab469990e4791d96a91fca5425, type: 3}
+    - {fileID: 2800000, guid: 676f35b54b7f1f64c8d289938da4608a, type: 3}
+    - {fileID: 2800000, guid: 463f34dd589c21545a993778bac58611, type: 3}
+    - {fileID: 2800000, guid: e1fef0693e55e7e4d8fee16c59dd3a1e, type: 3}
+    - {fileID: 2800000, guid: 3c5ff063094c09e44a9e982e3606b995, type: 3}
+    - {fileID: 2800000, guid: f4f2acb92ed4f5041ba4e6e22903cce5, type: 3}
+    - {fileID: 2800000, guid: 54329a09517838140a5ece305e2dc3cc, type: 3}
+    - {fileID: 2800000, guid: dd90c6c118694454cb8329fdaebe6a58, type: 3}
+    - {fileID: 2800000, guid: 051d886ee5c82034ea4001adb06b5785, type: 3}
+    - {fileID: 2800000, guid: ac4dfb94691e35140b8928587321f7ce, type: 3}
+    - {fileID: 2800000, guid: fad225e5eafdd95498d23afb722e3fc9, type: 3}
+    - {fileID: 2800000, guid: c475de9ba12179c43b1ffdc160cf6846, type: 3}
+    - {fileID: 2800000, guid: 4a7440c2d0022bf4a95443be213d06b9, type: 3}
+    - {fileID: 2800000, guid: f628f9c98f0b950458dd93c0702fa1ef, type: 3}
+    - {fileID: 2800000, guid: 6a485768fa8e32a4a9d8a594ed13896c, type: 3}
+    - {fileID: 2800000, guid: 4158cf558b9b35e488a2bc42f70af045, type: 3}
+    - {fileID: 2800000, guid: ea18639d2de4f2d42a70e717e0d46dc1, type: 3}
+    - {fileID: 2800000, guid: 453cdbf258d608044b418a4708470685, type: 3}
+    - {fileID: 2800000, guid: 7d5650f8932105e45bd56f8c9a1bbe73, type: 3}
+    - {fileID: 2800000, guid: d8b789d321961e646a080eae708d9f9e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_miss.cfx
+    document: {fileID: 4900000, guid: 7d354039e84f40441b27d88ed28f5ab0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_miss.scsp
+    document: {fileID: 4900000, guid: de22db1a9a33b38479394cccb7a35bfb, type: 3}
+    atlas: {fileID: 4900000, guid: 6b7fe550b8a3f1c47a665e3ada053315, type: 3}
+    pageNames:
+    - dizzy_miss.sct
+    pages:
+    - {fileID: 2800000, guid: c014d8ec3657c844e8344b3cac79e58e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_pat_sk1.particle
+    document: {fileID: 4900000, guid: b77a31d034fa17e4c84ce28e4353b1d5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_pat_sk2.particle
+    document: {fileID: 4900000, guid: 30f004da4ed6b4d46a364a14454cfe94, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_sk3_bg_1.scsp
+    document: {fileID: 4900000, guid: 45a2fde20a0aa8342b92a172aa258e3d, type: 3}
+    atlas: {fileID: 4900000, guid: cd2e0c1cb0b8d97419c6c61e17f0ff08, type: 3}
+    pageNames:
+    - dizzy_sk3_bg_1.sct
+    pages:
+    - {fileID: 2800000, guid: 85ecd78d3fd7de047a7a0f188b1abecf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_sk3_bg_2.scsp
+    document: {fileID: 4900000, guid: d6c635521b1b159409e16ab8f2defbd6, type: 3}
+    atlas: {fileID: 4900000, guid: 5ab06e2e7bc5b4246b9cb27678c4feb8, type: 3}
+    pageNames:
+    - dizzy_sk3_bg_2.sct
+    pages:
+    - {fileID: 2800000, guid: 6e8dc5321f3c4e240aea78fb8ebca46e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_sk3_bg_4.scsp
+    document: {fileID: 4900000, guid: 024dc2f79a880ca4f8bf2dbb3b1a9c3c, type: 3}
+    atlas: {fileID: 4900000, guid: 38b03e00c1c182a4b963ee68cc78211a, type: 3}
+    pageNames:
+    - dizzy_sk3_bg_4.sct
+    pages:
+    - {fileID: 2800000, guid: a3566ea65d933ac4884ebc713aca8df2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk1_self.cfx
+    document: {fileID: 4900000, guid: c4147d0a11cb09f41a69e1a7c7875b44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: 9a2d6bda79eead049a737d321156d4af, type: 3}
+    atlas: {fileID: 4900000, guid: e3e243aef664d0748b1f198821cb0915, type: 3}
+    pageNames:
+    - dizzy_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 8afd290671fa0264a8714229d780d4fb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk1_target.cfx
+    document: {fileID: 4900000, guid: faca159197df79743b220e8be96dddbc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk1_target_b.scsp
+    document: {fileID: 4900000, guid: 2aefda196c7c2ef438744bb3f0be9f47, type: 3}
+    atlas: {fileID: 4900000, guid: 683cd08c39937404aa1a2ecf51ce2e63, type: 3}
+    pageNames:
+    - dizzy_skeff_sk1_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7368c6364000489488384814f35c804e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk1_target_f.scsp
+    document: {fileID: 4900000, guid: 91acb5b054da49340b7e45a379800b10, type: 3}
+    atlas: {fileID: 4900000, guid: 6055cf05fffee044280f19a05ccca834, type: 3}
+    pageNames:
+    - dizzy_skeff_sk1_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: fbc1df8ac5b901449bdb6ae1531af3bd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk2.cfx
+    document: {fileID: 4900000, guid: 1c0aa3fadb5b6ef4f9c16d895b9cd178, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk2_1.scsp
+    document: {fileID: 4900000, guid: 9daf56b28ce29074bb107d3a133ef91b, type: 3}
+    atlas: {fileID: 4900000, guid: 5c03645e067dee94c85ef308a2cc2c4d, type: 3}
+    pageNames:
+    - dizzy_skeff_sk2_1.sct
+    pages:
+    - {fileID: 2800000, guid: 4afcddbfa5483394bae696e1b23ff8e4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk2_2.scsp
+    document: {fileID: 4900000, guid: ea0c1512c6888d4488ee623f2a831ddc, type: 3}
+    atlas: {fileID: 4900000, guid: afcd1fd6ae1eeaf468ee2d991b2faa90, type: 3}
+    pageNames:
+    - dizzy_skeff_sk2_2.sct
+    pages:
+    - {fileID: 2800000, guid: 5ce9bfc782bc35548935f38a4be3dfb2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_1.scsp
+    document: {fileID: 4900000, guid: 569f289f27d285d43957c14bf335c866, type: 3}
+    atlas: {fileID: 4900000, guid: a05c2c14167303d498142ebb5cee8d2f, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_1.sct
+    pages:
+    - {fileID: 2800000, guid: 7c220d5d70820ee4db5b909baebf03a9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_1_bg.cfx
+    document: {fileID: 4900000, guid: e89eac94f234e91409f91a3a9a7cdc44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk3_1_self.cfx
+    document: {fileID: 4900000, guid: 03fb6168a90270d4a85f61d75f97ebb0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk3_2.cfx
+    document: {fileID: 4900000, guid: d34cf92a74f772e4bb928dc78efd8aa0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk3_2.scsp
+    document: {fileID: 4900000, guid: bc10169f4e19347468201723537e1584, type: 3}
+    atlas: {fileID: 4900000, guid: 4b2d09cbb9f6efc48be72f56f76909f0, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_2.sct
+    pages:
+    - {fileID: 2800000, guid: df97ac029a8905343bf24d71478eac51, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_2_bg.cfx
+    document: {fileID: 4900000, guid: 518cfe084be00624f89de11c0f589d38, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk3_3.scsp
+    document: {fileID: 4900000, guid: a928b0a5a8899dc4f84df10ee62e9f4c, type: 3}
+    atlas: {fileID: 4900000, guid: 2bb8c346851f80b48993d7f832d7ca14, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_3.sct
+    pages:
+    - {fileID: 2800000, guid: 99ae34dfb8f6f6d4cbca096d47dc6760, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_3_target.cfx
+    document: {fileID: 4900000, guid: f76984ba5b2e880448232955e52029ad, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk3_4.cfx
+    document: {fileID: 4900000, guid: b625244182994bd41b6ff6c921f4bb7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skeff_sk3_4_b_1.scsp
+    document: {fileID: 4900000, guid: f2a80791e8c218c4e9f3c12416abc02a, type: 3}
+    atlas: {fileID: 4900000, guid: 6293021bf2cb9404e9c94829aaf0b6fe, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_4_b_1.sct
+    pages:
+    - {fileID: 2800000, guid: bb1d8fc2d30ebb94885aa734a7eedc5b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_4_b_2.scsp
+    document: {fileID: 4900000, guid: 09a021d13319c0642839bb3b7e00e30f, type: 3}
+    atlas: {fileID: 4900000, guid: 57515948b17a2344db2a559fa62be0d9, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_4_b_2.sct
+    pages:
+    - {fileID: 2800000, guid: 023e52fd1be679c4da112a84b578eb62, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_4_f.scsp
+    document: {fileID: 4900000, guid: 0901e9bc5560d6e47b27eec85d2b43d2, type: 3}
+    atlas: {fileID: 4900000, guid: 4573cbb1e9344814babe55df42b96bca, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_4_f.sct
+    pages:
+    - {fileID: 2800000, guid: 28b3f55ef6389d140a37f5086a1432df, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skeff_sk3_4_m.scsp
+    document: {fileID: 4900000, guid: 8e652c51d3c325f4f92d7ee9dd8c413b, type: 3}
+    atlas: {fileID: 4900000, guid: c21be5ac1b7324e45b79c05f6391df83, type: 3}
+    pageNames:
+    - dizzy_skeff_sk3_4_m.sct
+    pages:
+    - {fileID: 2800000, guid: eaab91ffa895a7a489eddf4bdfd842dd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skill_03_hookup.cfx
+    document: {fileID: 4900000, guid: e515f862c40b5b643ae1270119e054a3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dizzy_skill_03_hookup.scsp
+    document: {fileID: 4900000, guid: ad4ebe4c5c0483841aee927dea90f43f, type: 3}
+    atlas: {fileID: 4900000, guid: 3d47434e649641b4d990c5dccbdb725a, type: 3}
+    pageNames:
+    - dizzy_skill_03_hookup.sct
+    pages:
+    - {fileID: 2800000, guid: 72f5dbdf5ce4f404cbe42855301fb240, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dizzy_skill_03_hookup_pati1.particle
+    document: {fileID: 4900000, guid: e9863a2185804714a8eb7b2d67bc435e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_guilty_normal.scsp
+    document: {fileID: 4900000, guid: 3413fb68ad929f54da2d15d5de1d2fb6, type: 3}
+    atlas: {fileID: 4900000, guid: 1f1f0d4266d296446bf2ccbdb5a9742c, type: 3}
+    pageNames:
+    - hit_guilty_normal.sct
+    pages:
+    - {fileID: 2800000, guid: 8c8dbe095e4e66c4eaa96bacbec6ae2e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_guilty_normal_04.cfx
+    document: {fileID: 4900000, guid: 2938424316b094d46a491da06b12ea62, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pat_dizzy_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f96552bdd2ec5304a84cd820b7f39dd8, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pat_dizzy_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e4b70890fb693fc4eb981b9cbb55f48d, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: d16f8d0418b98a34fb7013241f3553b1, type: 3}
+  - {fileID: 21300000, guid: c903ea5e4dd2b7f47a7adefbc9bd9742, type: 3}
+  - {fileID: 21300000, guid: f36f147060cc39c49ae069a8dbd1c949, type: 3}
+  - {fileID: 21300000, guid: 26b8f858cb82c9947acd0eb3dd590fc0, type: 3}
+  - {fileID: 21300000, guid: f12dc8c9063d67240a8df04dd80f0668, type: 3}

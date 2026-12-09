@@ -1,0 +1,97 @@
+
+baal_sezan_m_skill_03_intro.sct
+size: 755,250
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+a1
+  rotate: false
+  xy: 544, 135
+  size: 98, 108
+  orig: 98, 108
+  offset: 0, 0
+  index: -1
+a2
+  rotate: false
+  xy: 562, 2
+  size: 105, 129
+  orig: 105, 129
+  offset: 0, 0
+  index: -1
+d1
+  rotate: false
+  xy: 2, 173
+  size: 145, 71
+  orig: 145, 71
+  offset: 0, 0
+  index: -1
+d2
+  rotate: false
+  xy: 149, 173
+  size: 145, 71
+  orig: 145, 71
+  offset: 0, 0
+  index: -1
+d3
+  rotate: false
+  xy: 296, 173
+  size: 145, 71
+  orig: 145, 71
+  offset: 0, 0
+  index: -1
+drain_1-1
+  rotate: false
+  xy: 669, 2
+  size: 84, 49
+  orig: 84, 49
+  offset: 0, 0
+  index: -1
+drain_1-2
+  rotate: false
+  xy: 669, 53
+  size: 84, 49
+  orig: 84, 49
+  offset: 0, 0
+  index: -1
+drain_2-1
+  rotate: true
+  xy: 491, 2
+  size: 131, 69
+  orig: 131, 69
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_edge2
+  rotate: false
+  xy: 344, 2
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+p1
+  rotate: false
+  xy: 443, 149
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+p2
+  rotate: false
+  xy: 644, 133
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

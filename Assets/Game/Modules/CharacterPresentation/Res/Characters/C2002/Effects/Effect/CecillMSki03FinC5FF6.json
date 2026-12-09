@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "cecilia_m_sk3_2eff_final",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "cecilla_m_skill_03_final_pati",
+      "format": "particle",
+      "globalZ": 10.0
+    }
+  ]
+}

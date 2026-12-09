@@ -1,0 +1,62 @@
+
+cecilia_m_sk3_2eff_final.sct
+size: 253,710
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 317
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ice_pt2
+  rotate: true
+  xy: 2, 2
+  size: 153, 218
+  orig: 153, 218
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 186, 157
+  size: 46, 46
+  orig: 46, 46
+  offset: 0, 0
+  index: -1
+p_rock_1
+  rotate: false
+  xy: 123, 488
+  size: 128, 108
+  orig: 128, 108
+  offset: 0, 0
+  index: -1
+p_rock_2
+  rotate: true
+  xy: 2, 610
+  size: 90, 79
+  orig: 90, 79
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 157
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 2, 488
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 123, 598
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

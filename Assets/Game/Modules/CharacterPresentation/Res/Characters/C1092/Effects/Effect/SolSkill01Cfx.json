@@ -1,0 +1,33 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sol_sk1eff",
+      "ani": "animation2",
+      "scale": "0.9",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk1eff",
+      "x": "180",
+      "scale": "0.9",
+      "delay": "200",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk1eff",
+      "ani": "animation2",
+      "x": "360",
+      "scale": "0.9",
+      "delay": "400",
+      "format": "spine"
+    },
+    {
+      "source": "sol_sk1eff",
+      "x": "540",
+      "scale": "0.9",
+      "delay": "600",
+      "format": "spine"
+    }
+  ]
+}

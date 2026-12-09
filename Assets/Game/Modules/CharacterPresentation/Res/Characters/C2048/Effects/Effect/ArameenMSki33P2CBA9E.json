@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "arameenta_m_pat2",
+      "delay": "900",
+      "format": "particle",
+      "globalZ": 1.2
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "cecilia_m_bidle_eff_b",
+      "z": "-30",
+      "format": "spine"
+    },
+    {
+      "source": "cecilia_m_bidle_eff_f",
+      "z": "30",
+      "format": "spine"
+    }
+  ]
+}

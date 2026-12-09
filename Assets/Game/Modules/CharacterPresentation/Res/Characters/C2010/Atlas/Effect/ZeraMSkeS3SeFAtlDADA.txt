@@ -1,0 +1,62 @@
+
+zerato_m_skeff_sk3_self_f.sct
+size: 215,844
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+center_smoke
+  rotate: false
+  xy: 2, 164
+  size: 211, 156
+  orig: 211, 156
+  offset: 0, 0
+  index: -1
+cr_m_4_1
+  rotate: false
+  xy: 2, 2
+  size: 211, 160
+  orig: 211, 160
+  offset: 0, 0
+  index: -1
+cr_m_4_2
+  rotate: false
+  xy: 2, 460
+  size: 165, 158
+  orig: 165, 158
+  offset: 0, 0
+  index: -1
+cr_m_4_3
+  rotate: true
+  xy: 2, 620
+  size: 119, 160
+  orig: 119, 160
+  offset: 0, 0
+  index: -1
+flame_s_1
+  rotate: true
+  xy: 2, 741
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+force_03
+  rotate: true
+  xy: 164, 668
+  size: 65, 30
+  orig: 65, 30
+  offset: 0, 0
+  index: -1
+lay/laydrop_01
+  rotate: false
+  xy: 169, 460
+  size: 41, 206
+  orig: 41, 206
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 2, 322
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1

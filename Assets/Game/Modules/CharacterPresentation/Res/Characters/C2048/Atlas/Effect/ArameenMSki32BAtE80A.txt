@@ -1,0 +1,76 @@
+
+arameenta_m_skill3_2_b.sct
+size: 510,483
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg/bg_arameent_1
+  rotate: false
+  xy: 2, 2
+  size: 462, 213
+  orig: 462, 213
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_2
+  rotate: true
+  xy: 2, 217
+  size: 264, 51
+  orig: 264, 51
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_3
+  rotate: true
+  xy: 466, 2
+  size: 163, 34
+  orig: 163, 34
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_3-2
+  rotate: false
+  xy: 55, 391
+  size: 165, 86
+  orig: 165, 86
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_3-2b
+  rotate: false
+  xy: 222, 388
+  size: 165, 86
+  orig: 165, 86
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_5
+  rotate: true
+  xy: 439, 217
+  size: 131, 69
+  orig: 131, 69
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_5-2b
+  rotate: true
+  xy: 387, 217
+  size: 132, 50
+  orig: 132, 50
+  offset: 0, 0
+  index: -1
+bg/bg_arameent_5b
+  rotate: true
+  xy: 439, 350
+  size: 131, 69
+  orig: 131, 69
+  offset: 0, 0
+  index: -1
+eff_sprite/flash
+  rotate: false
+  xy: 216, 217
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+eff_sprite/heal_1
+  rotate: false
+  xy: 55, 217
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1

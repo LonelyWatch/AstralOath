@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_rage",
+      "z": "1",
+      "scale": "1.5",
+      "format": "spine"
+    },
+    {
+      "source": "stse_rage_loop",
+      "scale": "1.7",
+      "format": "spine",
+      "timeScale": 0.8,
+      "loop": 1
+    }
+  ]
+}

@@ -158,7 +158,7 @@ namespace AstralOath.Tests
             {
                 Call("Begin", root.transform, Array.Empty<Transform>(), true);
                 Call("PlayCutin", asset);
-                var overlay = root.GetComponentsInChildren<MeshRenderer>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "));
+                var overlay = root.GetComponentsInChildren<MeshRenderer>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("CUTIN "));
                 Assert.That(overlay.gameObject.layer, Is.EqualTo(5), "CUTIN must be composited once above world blur.");
             }
             finally { UnityEngine.Object.DestroyImmediate(descriptor); }

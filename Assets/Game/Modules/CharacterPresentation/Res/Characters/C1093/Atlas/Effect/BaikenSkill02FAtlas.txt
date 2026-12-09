@@ -1,0 +1,181 @@
+
+baiken_skill_02_f.sct
+size: 1012,1053
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 600, 548
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+slash1_1
+  rotate: true
+  xy: 852, 2
+  size: 331, 158
+  orig: 331, 158
+  offset: 0, 0
+  index: -1
+slash1_2
+  rotate: false
+  xy: 793, 800
+  size: 180, 51
+  orig: 180, 51
+  offset: 0, 0
+  index: -1
+slash1_3
+  rotate: true
+  xy: 962, 335
+  size: 98, 41
+  orig: 98, 41
+  offset: 0, 0
+  index: -1
+slash1_4
+  rotate: true
+  xy: 483, 279
+  size: 27, 36
+  orig: 27, 36
+  offset: 0, 0
+  index: -1
+slash1s_1
+  rotate: false
+  xy: 521, 222
+  size: 293, 105
+  orig: 293, 105
+  offset: 0, 0
+  index: -1
+slash1s_2
+  rotate: true
+  xy: 525, 548
+  size: 268, 73
+  orig: 268, 73
+  offset: 0, 0
+  index: -1
+slash1s_3
+  rotate: true
+  xy: 816, 222
+  size: 102, 30
+  orig: 102, 30
+  offset: 0, 0
+  index: -1
+slash2_1
+  rotate: false
+  xy: 483, 329
+  size: 277, 114
+  orig: 277, 114
+  offset: 0, 0
+  index: -1
+slash2_2
+  rotate: false
+  xy: 483, 445
+  size: 284, 101
+  orig: 284, 101
+  offset: 0, 0
+  index: -1
+slash2_3
+  rotate: true
+  xy: 428, 550
+  size: 279, 95
+  orig: 279, 95
+  offset: 0, 0
+  index: -1
+slash2_4
+  rotate: false
+  xy: 762, 335
+  size: 185, 55
+  orig: 185, 55
+  offset: 0, 0
+  index: -1
+slash2_5
+  rotate: true
+  xy: 946, 853
+  size: 153, 51
+  orig: 153, 51
+  offset: 0, 0
+  index: -1
+slash3_1
+  rotate: false
+  xy: 521, 2
+  size: 329, 218
+  orig: 329, 218
+  offset: 0, 0
+  index: -1
+slash3_2
+  rotate: true
+  xy: 211, 550
+  size: 315, 215
+  orig: 315, 215
+  offset: 0, 0
+  index: -1
+slash3_3
+  rotate: false
+  xy: 2, 279
+  size: 479, 269
+  orig: 479, 269
+  offset: 0, 0
+  index: -1
+slash3_4
+  rotate: false
+  xy: 2, 2
+  size: 517, 275
+  orig: 517, 275
+  offset: 0, 0
+  index: -1
+slash3_5
+  rotate: true
+  xy: 2, 550
+  size: 494, 207
+  orig: 494, 207
+  offset: 0, 0
+  index: -1
+slash3_6
+  rotate: false
+  xy: 211, 867
+  size: 516, 184
+  orig: 516, 184
+  offset: 0, 0
+  index: -1
+stomp_dust2_1
+  rotate: false
+  xy: 600, 719
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_2
+  rotate: true
+  xy: 729, 855
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_3
+  rotate: false
+  xy: 769, 392
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_4
+  rotate: false
+  xy: 771, 528
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+stomp_dust2_5
+  rotate: false
+  xy: 793, 664
+  size: 191, 134
+  orig: 191, 134
+  offset: 0, 0
+  index: -1
+sword_aura
+  rotate: false
+  xy: 865, 853
+  size: 79, 142
+  orig: 79, 142
+  offset: 0, 0
+  index: -1

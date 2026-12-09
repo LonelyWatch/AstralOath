@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "arameenta_m_skill3_2_b",
+      "y": "80",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "arameenta_m_skill3_2_f",
+      "y": "80",
+      "z": "100",
+      "format": "spine"
+    },
+    {
+      "source": "arameenta_m_skill3_2_m",
+      "y": "80",
+      "z": "50",
+      "format": "spine"
+    }
+  ]
+}

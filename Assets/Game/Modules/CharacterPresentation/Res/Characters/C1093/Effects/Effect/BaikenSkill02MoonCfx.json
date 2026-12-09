@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "baiken_skill_02_moon_f",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "baiken_skill_02_moon_b",
+      "format": "spine",
+      "globalZ": -5.0
+    }
+  ]
+}

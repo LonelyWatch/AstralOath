@@ -1,0 +1,13 @@
+
+dizzy_miss.sct
+size: 172,115
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dizzy/miss
+  rotate: false
+  xy: 2, 2
+  size: 168, 111
+  orig: 168, 111
+  offset: 0, 0
+  index: -1

@@ -17,15 +17,17 @@ namespace AstralOath.Shared.Battle
                 private readonly Dictionary<string, int> healingReduction;
                 private readonly Dictionary<string, int> outgoingHealing;
                 private readonly Dictionary<string, int> additionalDamageReduction;
+                private readonly Dictionary<string, int> resistance;
                 private readonly Dictionary<string, (int Attack, int Effectiveness)> fireAuras;
 
-                public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets)
+                public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets, Unit attacker)
                 {
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
                     healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
                     outgoingHealing = execution.units.ToDictionary(unit => unit.Id, execution.OutgoingHealing, StringComparer.Ordinal);
-                    fireAuras = execution.units.Where(unit => unit.Source.Element == BattleElement.Fire)
-                        .ToDictionary(unit => unit.Id, unit => (execution.FireAura(unit, "fire_allied_attack_aura"),
+                    resistance = execution.units.ToDictionary(unit => unit.Id, execution.ResistanceAura, StringComparer.Ordinal);
+                    fireAuras = execution.units
+                        .ToDictionary(unit => unit.Id, unit => (execution.FireAura(unit, "fire_allied_attack_aura") + execution.AlliedAura(unit, "allied_attack_aura"),
                             execution.FireAura(unit, "fire_allied_effectiveness_aura")), StringComparer.Ordinal);
                     if (execution.mode == BattleMode.Pvp)
                         additionalDamageReduction = execution.units.ToDictionary(unit => unit.Id,
@@ -34,8 +36,8 @@ namespace AstralOath.Shared.Battle
                     {
                         int defense = execution.units.Any(ally => ally.Alive && ally.Side == unit.Side &&
                             ally.ArtifactEffect == "aurius") ? 1000 : 0;
-                        rows.Add(unit.Id, (execution.DamageReduction(unit, allTargets, BattleHitKind.Normal, allEnemyTargets),
-                            execution.DamageReduction(unit, allTargets, BattleHitKind.Critical, allEnemyTargets), defense));
+                        rows.Add(unit.Id, (execution.DamageReduction(unit, allTargets, BattleHitKind.Normal, allEnemyTargets, attacker),
+                            execution.DamageReduction(unit, allTargets, BattleHitKind.Critical, allEnemyTargets, attacker), defense));
                     }
                 }
 
@@ -46,6 +48,7 @@ namespace AstralOath.Shared.Battle
 
                 public int HealingReduction(Unit target) => healingReduction[target.Id];
                 public int OutgoingHealing(Unit attacker) => outgoingHealing[attacker.Id];
+                public int Resistance(Unit target) => resistance[target.Id];
 
                 public int AdditionalDamageReduction(Unit target) => additionalDamageReduction?.GetValueOrDefault(target.Id) ?? 0;
 
@@ -82,7 +85,7 @@ namespace AstralOath.Shared.Battle
             }
 
             private decimal EffectiveAttack(Unit target, AttackAuras auras) =>
-                target.AttackWithAura(auras?.Attack(target) ?? FireAura(target, "fire_allied_attack_aura"));
+                target.AttackWithAura(auras?.Attack(target) ?? (FireAura(target, "fire_allied_attack_aura") + AlliedAura(target, "allied_attack_aura")));
 
             private decimal EffectiveDefense(Unit target, AttackAuras auras) =>
                 auras == null ? EffectiveDefense(target) : target.DefenseWithAura(auras.Defense(target));

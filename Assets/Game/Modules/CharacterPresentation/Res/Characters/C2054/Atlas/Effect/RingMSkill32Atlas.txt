@@ -1,0 +1,258 @@
+
+ring_m_skill3-2.sct
+size: 1572,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_filter/bg_02
+  rotate: false
+  xy: 725, 878
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 763, 878
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 897, 281
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1044, 853
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+skill3-2/left_shine
+  rotate: false
+  xy: 1453, 744
+  size: 81, 226
+  orig: 81, 226
+  offset: 0, 0
+  index: -1
+skill3-2/lift_01
+  rotate: true
+  xy: 271, 2
+  size: 354, 332
+  orig: 354, 332
+  offset: 0, 0
+  index: -1
+skill3-2/lift_02
+  rotate: true
+  xy: 2, 559
+  size: 403, 292
+  orig: 403, 292
+  offset: 0, 0
+  index: -1
+skill3-2/lift_03
+  rotate: true
+  xy: 1153, 2
+  size: 265, 214
+  orig: 265, 214
+  offset: 0, 0
+  index: -1
+skill3-2/lift_04
+  rotate: true
+  xy: 1092, 551
+  size: 102, 240
+  orig: 102, 240
+  offset: 0, 0
+  index: -1
+skill3-2/lift_05
+  rotate: true
+  xy: 1092, 660
+  size: 189, 230
+  orig: 189, 230
+  offset: 0, 0
+  index: -1
+skill3-2/lift_06
+  rotate: false
+  xy: 1369, 2
+  size: 194, 244
+  orig: 194, 244
+  offset: 0, 0
+  index: -1
+skill3-2/lift_07
+  rotate: false
+  xy: 1368, 410
+  size: 202, 248
+  orig: 202, 248
+  offset: 0, 0
+  index: -1
+skill3-2/lift_08
+  rotate: false
+  xy: 1184, 269
+  size: 182, 242
+  orig: 182, 242
+  offset: 0, 0
+  index: -1
+skill3-2/lift_09
+  rotate: true
+  xy: 602, 358
+  size: 194, 293
+  orig: 194, 293
+  offset: 0, 0
+  index: -1
+skill3-2/lift_10
+  rotate: false
+  xy: 860, 554
+  size: 230, 297
+  orig: 230, 297
+  offset: 0, 0
+  index: -1
+skill3-2/lift_11
+  rotate: false
+  xy: 646, 2
+  size: 101, 288
+  orig: 101, 288
+  offset: 0, 0
+  index: -1
+skill3-2/lift_12
+  rotate: false
+  xy: 636, 892
+  size: 125, 128
+  orig: 125, 128
+  offset: 0, 0
+  index: -1
+skill3-2/lift_13
+  rotate: true
+  xy: 2, 2
+  size: 555, 267
+  orig: 555, 267
+  offset: 0, 0
+  index: -1
+skill3-2/lift_14-1
+  rotate: true
+  xy: 1324, 744
+  size: 263, 127
+  orig: 263, 127
+  offset: 0, 0
+  index: -1
+skill3-2/lift_14-2
+  rotate: true
+  xy: 1049, 281
+  size: 268, 133
+  orig: 268, 133
+  offset: 0, 0
+  index: -1
+skill3-2/lift_15
+  rotate: true
+  xy: 749, 2
+  size: 277, 133
+  orig: 277, 133
+  offset: 0, 0
+  index: -1
+skill3-2/lift_up_ring
+  rotate: true
+  xy: 271, 358
+  size: 194, 329
+  orig: 194, 329
+  offset: 0, 0
+  index: -1
+skill3-2/lift_up_ring2
+  rotate: true
+  xy: 1369, 248
+  size: 160, 192
+  orig: 160, 192
+  offset: 0, 0
+  index: -1
+skill3-2/right_shine
+  rotate: true
+  xy: 1324, 660
+  size: 82, 242
+  orig: 82, 242
+  offset: 0, 0
+  index: -1
+skill3-2/scene_change
+  rotate: true
+  xy: 1019, 2
+  size: 277, 132
+  orig: 277, 132
+  offset: 0, 0
+  index: -1
+skill3-2/scene_shadow
+  rotate: true
+  xy: 884, 2
+  size: 277, 133
+  orig: 277, 133
+  offset: 0, 0
+  index: -1
+speed/speed_01
+  rotate: false
+  xy: 725, 554
+  size: 88, 322
+  orig: 88, 322
+  offset: 0, 0
+  index: -1
+speed/speed_02
+  rotate: false
+  xy: 296, 554
+  size: 61, 342
+  orig: 61, 342
+  offset: 0, 0
+  index: -1
+speed/speed_03
+  rotate: false
+  xy: 605, 2
+  size: 39, 293
+  orig: 39, 293
+  offset: 0, 0
+  index: -1
+speed/speed_04
+  rotate: true
+  xy: 296, 898
+  size: 61, 335
+  orig: 61, 335
+  offset: 0, 0
+  index: -1
+speed/speed_05
+  rotate: false
+  xy: 677, 554
+  size: 46, 327
+  orig: 46, 327
+  offset: 0, 0
+  index: -1
+speed/speed_06
+  rotate: true
+  xy: 345, 961
+  size: 61, 289
+  orig: 61, 289
+  offset: 0, 0
+  index: -1
+speed/speed_07
+  rotate: false
+  xy: 506, 554
+  size: 169, 336
+  orig: 169, 336
+  offset: 0, 0
+  index: -1
+speed/speed_08
+  rotate: false
+  xy: 359, 554
+  size: 145, 341
+  orig: 145, 341
+  offset: 0, 0
+  index: -1
+speed/speed_09
+  rotate: false
+  xy: 815, 554
+  size: 43, 306
+  orig: 43, 306
+  offset: 0, 0
+  index: -1
+speed/speed_10
+  rotate: true
+  xy: 2, 964
+  size: 56, 341
+  orig: 56, 341
+  offset: 0, 0
+  index: -1
