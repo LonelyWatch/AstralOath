@@ -1,7 +1,10 @@
 #if UNITY_EDITOR_WIN
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -32,6 +35,75 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ATrustedManifestForAnotherMotherPackageCannotActivateEditorPresentation() =>
             RejectRelease(ArchiveId, false, "Current replay presentation does not match the player baseline.");
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ColdEditorDownloadCanBeDeclinedBeforeAnyPayloadRequest()
+        {
+            using var fixture = new ColdRelease();
+            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            int confirmations = 0, unityThread = Thread.CurrentThread.ManagedThreadId;
+            var load = Open(lifetime.Token, (bytes, token) =>
+            {
+                confirmations++;
+                Assert.That(Thread.CurrentThread.ManagedThreadId, Is.EqualTo(unityThread));
+                Assert.That(bytes, Is.EqualTo(fixture.PayloadBytes));
+                return Task.FromResult(false);
+            });
+            while (!load.IsCompleted) yield return null;
+            Assert.That(confirmations, Is.EqualTo(1), "Cold Editor installation must ask the existing download confirmation.");
+            load.GetAwaiter().GetResult();
+            Assert.That(ReadResult(load), Is.Null);
+            Assert.That(fixture.PayloadRequests, Is.Zero);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ColdEditorDownloadReportsRealBytesAndHonorsLifetimeCancellation()
+        {
+            using var fixture = new ColdRelease();
+            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            int confirmations = 0, unityThread = Thread.CurrentThread.ManagedThreadId;
+            var progress = new List<ContentDownloadProgress>();
+            var load = Open(lifetime.Token, (bytes, token) =>
+            {
+                confirmations++;
+                Assert.That(Thread.CurrentThread.ManagedThreadId, Is.EqualTo(unityThread));
+                Assert.That(bytes, Is.EqualTo(fixture.PayloadBytes));
+                return Task.FromResult(true);
+            }, status =>
+            {
+                progress.Add(status);
+                if (status.Received == status.Total && status.Total > 0) lifetime.Cancel();
+            });
+            while (!load.IsCompleted) yield return null;
+            Assert.That(confirmations, Is.EqualTo(1), "Cold Editor installation must pass through approval.");
+            if (load.IsFaulted && !lifetime.IsCancellationRequested) throw load.Exception.GetBaseException();
+            Assert.That(progress.Count, Is.GreaterThan(1));
+            Assert.That(progress[0].Received, Is.Zero);
+            Assert.That(progress[progress.Count - 1].Received, Is.EqualTo(fixture.PayloadBytes));
+            Assert.That(progress[progress.Count - 1].Total, Is.EqualTo(fixture.PayloadBytes));
+            Assert.Catch<OperationCanceledException>(() => load.GetAwaiter().GetResult());
+            Assert.That(fixture.PayloadRequests, Is.EqualTo(2));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ColdEditorApprovalWaitIsCancelledWithItsLifetime()
+        {
+            using var fixture = new ColdRelease();
+            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            bool confirming = false;
+            var load = Open(lifetime.Token, async (bytes, token) =>
+            {
+                confirming = true;
+                await Task.Delay(Timeout.Infinite, token);
+                return true;
+            });
+            while (!confirming && !load.IsCompleted) yield return null;
+            Assert.That(confirming, Is.True, "Cold Editor installation must wait for confirmation.");
+            lifetime.Cancel();
+            while (!load.IsCompleted) yield return null;
+            Assert.Catch<OperationCanceledException>(() => load.GetAwaiter().GetResult());
+            Assert.That(fixture.PayloadRequests, Is.Zero);
+        }
 
         [UnityTest]
         public IEnumerator RealSignedReleaseMountsTheExpectedFoundationAndReplayIdentity()
@@ -103,11 +175,91 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        private static Task Open(CancellationToken token)
+        private static Task Open(CancellationToken token,
+            Func<long, CancellationToken, Task<bool>> approve = null, Action<ContentDownloadProgress> progress = null)
         {
             var type = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.StartupContent", true);
             var open = type.GetMethod("OpenAsync", BindingFlags.Static | BindingFlags.NonPublic);
-            return (Task)open.Invoke(null, new object[] { null, null, null, token, null, null, null });
+            return (Task)open.Invoke(null, new object[] { null, null, null, token, null, approve, progress });
+        }
+
+        private sealed class ColdRelease : IDisposable
+        {
+            private readonly string root = Path.GetFullPath(Path.Combine(Application.dataPath,
+                "../.artifacts/ColdEditor", Guid.NewGuid().ToString("N").Substring(0, 12)));
+            private readonly string previousProfile = Environment.GetEnvironmentVariable(ProfileVariable);
+            private readonly string previousEndpoint = Environment.GetEnvironmentVariable(EndpointVariable);
+            private readonly TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            private readonly CancellationTokenSource stop = new CancellationTokenSource();
+            private readonly Task serving;
+            private readonly string source;
+            private int payloadRequests;
+            public int PayloadRequests => Volatile.Read(ref payloadRequests);
+            public long PayloadBytes { get; }
+
+            internal ColdRelease()
+            {
+                // A mismatched mother prevents an unfixed updater from reaching YooAsset after silently downloading.
+                WriteRelease(root, ArchiveId, false);
+                source = Path.Combine(root, "Source");
+                Directory.Move(Path.Combine(root, "Store", "releases", "63"), source);
+                foreach (string path in Directory.GetFiles(Path.Combine(source, "files"), "*", SearchOption.AllDirectories))
+                    PayloadBytes += new FileInfo(path).Length;
+                listener.Start();
+                string endpoint = "http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port;
+                string profilePath = Path.Combine(root, "Profile.json");
+                var profile = JsonUtility.FromJson<EditorContentProfile>(File.ReadAllText(profilePath));
+                profile.apiUrl = endpoint;
+                profile.manifestUrl = endpoint + "/manifest.json";
+                profile.signatureUrl = endpoint + "/manifest.sig";
+                File.WriteAllText(profilePath, JsonUtility.ToJson(profile));
+                Environment.SetEnvironmentVariable(ProfileVariable, profilePath);
+                Environment.SetEnvironmentVariable(EndpointVariable, endpoint);
+                serving = ServeAsync();
+            }
+
+            private async Task ServeAsync()
+            {
+                try
+                {
+                    while (!stop.IsCancellationRequested)
+                    {
+                        using var client = await listener.AcceptTcpClientAsync().ConfigureAwait(false);
+                        using var stream = client.GetStream();
+                        var header = new StringBuilder();
+                        var buffer = new byte[4096];
+                        while (!header.ToString().EndsWith("\r\n\r\n", StringComparison.Ordinal))
+                        {
+                            int read = await stream.ReadAsync(buffer, 0, buffer.Length, stop.Token).ConfigureAwait(false);
+                            if (read == 0) throw new EndOfStreamException();
+                            header.Append(Encoding.ASCII.GetString(buffer, 0, read));
+                        }
+                        string path = header.ToString().Split(' ')[1].TrimStart('/');
+                        bool metadata = path == "manifest.json" || path == "manifest.sig";
+                        if (!metadata) Interlocked.Increment(ref payloadRequests);
+                        string local = Path.Combine(metadata ? source : Path.Combine(source, "files"), path);
+                        ContentPathGuard.Check(source, local);
+                        byte[] bytes = File.ReadAllBytes(local);
+                        byte[] response = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: " + bytes.Length +
+                            "\r\nConnection: close\r\n\r\n");
+                        await stream.WriteAsync(response, 0, response.Length, stop.Token).ConfigureAwait(false);
+                        await stream.WriteAsync(bytes, 0, bytes.Length, stop.Token).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception) when (stop.IsCancellationRequested) { }
+            }
+
+            public void Dispose()
+            {
+                Environment.SetEnvironmentVariable(ProfileVariable, previousProfile);
+                Environment.SetEnvironmentVariable(EndpointVariable, previousEndpoint);
+                stop.Cancel();
+                listener.Stop();
+                serving.GetAwaiter().GetResult();
+                stop.Dispose();
+                ContentPathGuard.CheckTree(root, root);
+                Directory.Delete(root, true);
+            }
         }
 
         private static object ReadResult(Task task) => task.GetType().GetProperty("Result").GetValue(task);

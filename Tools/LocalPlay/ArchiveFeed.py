@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import stat
+from types import MappingProxyType
 
 IDENTITY = re.compile(r"[a-f0-9]{32}\Z")
 SEGMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
@@ -116,6 +117,8 @@ def child(root, relative):
 
 class Store:
     def __init__(self, current, archives, trust):
+        # One most-recent root per Store: never retain an unbounded archive cache.
+        self._index_cache = None
         self.current = no_links(current)
         self.archives = no_links(archives)
         if not self.current.is_dir() or not self.archives.is_dir():
@@ -143,9 +146,21 @@ class Store:
             raise ValueError("Release signature differs from pinned key")
 
     def index(self, root):
+        root = no_links(root)
+        root_info = os.lstat(root)
+        if not stat.S_ISDIR(root_info.st_mode):
+            raise ValueError("Release root is not an ordinary directory")
+        identity = (root, root_info.st_dev, root_info.st_ino)
         data = read_bytes(child(root, "manifest.json"), MAX_MANIFEST)
         signature = read_bytes(child(root, "manifest.sig"), self.key_size)
+        # Read actual bytes and verify RSA on every request, including cache hits.
         self.verify(data, signature)
+        current_root = os.lstat(no_links(root))
+        if (current_root.st_dev, current_root.st_ino) != identity[1:]:
+            raise ValueError("Release root changed during verification")
+        cached = self._index_cache
+        if cached is not None and cached[:3] == (identity, data, signature):
+            return cached[3]
         manifest = decode_json(data)
         if type(manifest.get("version")) is not int or not 1 <= manifest["version"] <= 9223372036854775807 or type(manifest.get("protocolVersion")) is not int or manifest["protocolVersion"] != 1 or manifest.get("schemaVersion") != 3:
             raise ValueError("Unexpected signed manifest contract")
@@ -166,8 +181,17 @@ class Store:
             info = os.lstat(target)
             if not stat.S_ISREG(info.st_mode) or info.st_size != row["size"]:
                 raise ValueError("Signed release is incomplete")
-            entries[name] = row
-        return data, signature, manifest, entries
+            entries[name] = MappingProxyType(dict(row))
+        current_root = os.lstat(no_links(root))
+        if (current_root.st_dev, current_root.st_ino) != identity[1:]:
+            raise ValueError("Release root changed during preflight")
+        # Complete-tree existence checks belong to first selection or changed
+        # signed bytes/root. Every requested payload still validates its own
+        # ancestry, open identity and complete SHA in open_payload, on every read.
+        manifest["files"] = tuple(entries.values())
+        result = data, signature, MappingProxyType(manifest), MappingProxyType(entries)
+        self._index_cache = identity, data, signature, result
+        return result
 
     @staticmethod
     @contextmanager

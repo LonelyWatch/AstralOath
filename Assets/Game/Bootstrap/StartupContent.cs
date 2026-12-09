@@ -89,7 +89,7 @@ namespace AstralOath.Client.Bootstrap
 #if UNITY_EDITOR_WIN
             string editorProfile = Environment.GetEnvironmentVariable("ASTRAL_EDITOR_CONTENT");
             if (!string.IsNullOrEmpty(editorProfile))
-                return await OpenEditorReleaseAsync(editorProfile, lifetime);
+                return await OpenEditorReleaseAsync(editorProfile, lifetime, approveDownload, downloadProgress);
 #endif
             return await LoadAsync(null, null, null, lifetime);
 #else
@@ -154,9 +154,11 @@ namespace AstralOath.Client.Bootstrap
             public long contentVersion;
         }
 
-        private static async Task<StartupContent> OpenEditorReleaseAsync(string profilePath, CancellationToken lifetime)
+        private static async Task<StartupContent> OpenEditorReleaseAsync(string profilePath, CancellationToken lifetime,
+            Func<long, CancellationToken, Task<bool>> approveDownload, Action<ContentDownloadProgress> downloadProgress)
         {
             lifetime.ThrowIfCancellationRequested();
+            var unityContext = SynchronizationContext.Current ?? throw new InvalidOperationException("Start content on the Unity main thread.");
             var profile = ReadEditorSettings<EditorContentProfile>(profilePath);
             var api = EditorLoopback(profile.apiUrl);
             if (api.AbsolutePath != "/" || api != EditorLoopback(Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL")))
@@ -198,7 +200,9 @@ namespace AstralOath.Client.Bootstrap
             var current = Directory.Exists(installed)
                 ? await Task.Run(() => updater.GetRelease(profile.contentVersion, deadline.Token), deadline.Token)
                 : await updater.InstallAsync(manifest, signature, deadline.Token,
-                    (release, token) => Task.Run(() => VerifyPresentation(release, token), token));
+                    (release, token) => Task.Run(() => VerifyPresentation(release, token), token),
+                    approveDownload == null ? null : ConfirmAsync, downloadProgress);
+            if (current == null) return null;
             var identity = await Task.Run(() => VerifyPresentation(current, deadline.Token), deadline.Token);
             var content = await LoadAsync(current, baseline, null, deadline.Token);
             try
@@ -214,6 +218,17 @@ namespace AstralOath.Client.Bootstrap
             {
                 content.Dispose();
                 throw;
+            }
+
+            async Task<bool> ConfirmAsync(long bytes, CancellationToken token)
+            {
+                bool approved = false;
+                await OnUnityThread(unityContext, async () =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    approved = await approveDownload(bytes, token);
+                }).ConfigureAwait(false);
+                return approved;
             }
         }
 

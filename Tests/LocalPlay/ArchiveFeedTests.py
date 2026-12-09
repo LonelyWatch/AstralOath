@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import tracemalloc
 import unittest
 from unittest import mock
@@ -441,6 +442,162 @@ class ArchiveFeedTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=3)
+
+    def test_metadata_requests_do_not_restat_the_complete_signed_inventory(self):
+        manifest_path = self.current / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        for number in range(1040):
+            name = f"yooasset/Foundation/Index{number:04}.bundle"
+            (self.current / name).write_bytes(b"x")
+            manifest["files"].append({"path": name, "size": 1, "sha256": hashlib.sha256(b"x").hexdigest()})
+        data = json.dumps(manifest, separators=(",", ":")).encode()
+        manifest_path.write_bytes(data)
+        signature = self.sign(data)
+        (self.current / "manifest.sig").write_bytes(signature)
+        server = self.module.make_server(self.current, self.archives, self.trust, ("127.0.0.1", 0))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        counts, milliseconds = [], []
+        try:
+            original_stat = os.lstat
+            for _ in range(3):
+                with mock.patch.object(self.module.os, "lstat", wraps=original_stat) as stat_calls:
+                    connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                    started = time.perf_counter()
+                    connection.request("GET", "/manifest.sig")
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.read(), signature)
+                    milliseconds.append((time.perf_counter() - started) * 1000)
+                    connection.close()
+                    counts.append(stat_calls.call_count)
+            self.__class__.index_stat_counts = counts
+            self.__class__.index_elapsed_ms = milliseconds
+            self.assertLess(max(counts), 200, "A metadata response must check its own paths, not all 1043 payloads")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+            self.assertFalse(thread.is_alive())
+
+    def test_cached_metadata_changes_are_rejected_even_with_original_size_and_mtime(self):
+        for name in ("manifest.json", "manifest.sig"):
+            with self.subTest(name=name):
+                path = self.current / name
+                original, info = path.read_bytes(), path.stat()
+                store = self.store()
+                self.assertEqual(store.read("/" + name), original)
+                changed = bytearray(original)
+                changed[-1] ^= 1
+                path.write_bytes(changed)
+                os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+                try:
+                    with self.assertRaises((OSError, ValueError)):
+                        store.read("/" + name)
+                finally:
+                    path.write_bytes(original)
+
+    def test_changed_signed_manifest_requires_a_new_complete_preflight(self):
+        store = self.store()
+        path = self.current / "manifest.json"
+        original = path.read_bytes()
+        manifest = json.loads(original)
+        manifest["files"][1]["path"] = "yooasset/Foundation/Lost.bundle"
+        data = json.dumps(manifest, separators=(",", ":")).encode()
+        self.assertEqual(len(data), len(original))
+        info = path.stat()
+        path.write_bytes(data)
+        os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+        (self.current / "manifest.sig").write_bytes(self.sign(data))
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/manifest.json")
+
+    def test_cached_payload_still_hashes_bytes_when_size_and_mtime_are_unchanged(self):
+        store = self.store()
+        path = self.current / "yooasset/Foundation/Test.bundle"
+        info = path.stat()
+        original = path.read_bytes()
+        self.assertEqual(store.read("/yooasset/Foundation/Test.bundle"), original)
+        path.write_bytes(b"x" * len(original))
+        os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/yooasset/Foundation/Test.bundle")
+
+    def test_cached_root_replacement_requires_a_new_complete_preflight(self):
+        store = self.store()
+        before = self.root / "Before"
+        self.current.rename(before)
+        shutil.copytree(before, self.current)
+        (self.current / "yooasset/Foundation/Test.bundle").unlink()
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/manifest.json")
+
+    def test_root_replaced_during_metadata_verification_is_refused(self):
+        store = self.store()
+        replacement = self.root / "Replacement"
+        shutil.copytree(self.current, replacement)
+        original_verify = store.verify
+
+        def replace_after_verifying(data, signature):
+            original_verify(data, signature)
+            self.current.rename(self.root / "Before")
+            replacement.rename(self.current)
+
+        with mock.patch.object(store, "verify", side_effect=replace_after_verifying):
+            with self.assertRaises((OSError, ValueError)):
+                store.read("/manifest.json")
+
+    def test_cached_root_and_later_requested_payload_junctions_are_refused(self):
+        store = self.store()
+        original = self.current / "yooasset"
+        outside = self.root / "Outside"
+        original.rename(outside)
+        self.junction(original, outside)
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/yooasset/Foundation/Test.bundle")
+        os.rmdir(original)
+        outside.rename(original)
+        self.current.rename(outside)
+        self.junction(self.current, outside)
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/manifest.json")
+
+    def test_cached_inventory_never_admits_an_unsigned_file(self):
+        store = self.store()
+        (self.current / "yooasset/Foundation/Unsigned.bundle").write_bytes(b"not signed")
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/yooasset/Foundation/Unsigned.bundle")
+
+    def test_cached_archive_selection_still_refuses_new_ambiguity(self):
+        store = self.store()
+        target = "/archives/" + self.identity + "/manifest.json"
+        self.assertEqual(store.read(target), (self.history / "manifest.json").read_bytes())
+        self.write_release(self.archives / ("hot-v60-" + self.identity), self.identity)
+        with self.assertRaises((OSError, ValueError)):
+            store.read(target)
+
+    def test_cached_index_does_not_allow_callers_to_change_the_signed_inventory(self):
+        store = self.store()
+        _, _, manifest, entries = store.index(self.current)
+        with self.assertRaises(TypeError):
+            entries["yooasset/Foundation/Test.bundle"]["sha256"] = "0" * 64
+        with self.assertRaises(TypeError):
+            manifest["files"][0]["size"] = 1
+
+    def test_cached_signed_generation_is_replaced_as_one_complete_index(self):
+        store = self.store()
+        manifest_path = self.current / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        new_path = self.current / "yooasset/Foundation/Next.bundle"
+        new_path.write_bytes(b"next signed bytes")
+        manifest["files"][1] = {"path": "yooasset/Foundation/Next.bundle", "size": new_path.stat().st_size,
+                                "sha256": hashlib.sha256(new_path.read_bytes()).hexdigest()}
+        data = json.dumps(manifest, separators=(",", ":")).encode()
+        manifest_path.write_bytes(data)
+        (self.current / "manifest.sig").write_bytes(self.sign(data))
+        self.assertEqual(store.read("/yooasset/Foundation/Next.bundle"), b"next signed bytes")
+        with self.assertRaises((OSError, ValueError)):
+            store.read("/yooasset/Foundation/Test.bundle")
 
 
 if __name__ == "__main__":
