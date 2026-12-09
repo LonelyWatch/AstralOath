@@ -97,6 +97,9 @@ namespace AstralOath.Client.Tests
         [TestCase("Modules/Arena/Res/Textures/room_courtyard.png")]
         [TestCase("Modules/Arena/Res/Textures/icon_menu_arena.png")]
         [TestCase("Modules/BattleScene/Res/Textures/Hud/Faces/c1001_s.png")]
+        [TestCase("Modules/CharacterPresentation/Res/Characters/c2007/Textures/portrait/c2007.png", Category = "AnimatedPortrait")]
+        [TestCase("Modules/CharacterPresentation/Res/Characters/C1019/Textures/Portrait/C1019.png", Category = "AnimatedPortrait")]
+        [TestCase("Modules/CharacterPresentation/Res/Characters/C2011/Textures/Portrait/C2011.png", Category = "AnimatedPortrait")]
         public void DesktopNavigationAndPortraitsKeepSourceColorAfterReimport(string relativePath)
         {
             string path = "Assets/Game/" + relativePath;

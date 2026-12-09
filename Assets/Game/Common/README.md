@@ -1,5 +1,9 @@
 # Common UI
 
+## 下拉选择与数字步进
+
+`OptionDropdown` 与 `NumberStepper` 是普通 View，分别由同名 Binder 管理交互，预制只保存 `BindingMap`。已有按钮或输入框嵌套这两个控件即可复用，不要求重建页面。下拉选择接受当前有效选项、显示转换与选择回调，弹出列表可滚动，外侧关闭区拦截点击，关闭作用域销毁列表并解绑。数字控件保留手动输入，左右减加按调用方的最小值、最大值和步长提交；失焦校正，编辑中的字符串不因刷新被覆盖，端点使用通用按钮禁用状态。
+
 ## 目录图集与跨页图标
 
 项目 Unity Sprite Atlas 使用 V2，`CommonAtlases.SynchronizeFolders` 维护目录 packable。每个精灵源目录只有一个图集所有者；添加同用途精灵到该目录后，无需编辑逐项精灵名单。`UiAtlasPackRule` 展开目录内真实 Sprite，并使精灵和图集进入同一个 YooAsset 依赖包，普通页面通过原 Sprite 引用取得图集，不增加页面私有预载。独立 Sprite `.asset` 的九宫格变体仍保留各自边界和身份。

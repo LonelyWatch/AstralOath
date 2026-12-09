@@ -723,6 +723,7 @@ namespace AstralOath.Editor
             GrowthResultAuthor.ConfigureNew(host.GetComponent<BindingMap>());
             GrowthImprintAuthor.ConfigureNew(host.GetComponent<BindingMap>());
             GrowthPageAuthor.ConfigureNew(host.GetComponent<BindingMap>());
+            GrowthNumberAuthor.Configure(host.GetComponent<BindingMap>());
             outer.Add(("growth",host.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);result.gameObject.SetActive(false);modal.gameObject.SetActive(false);
         }

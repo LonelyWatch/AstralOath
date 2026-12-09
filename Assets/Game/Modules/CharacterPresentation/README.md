@@ -1,5 +1,9 @@
 # CharacterPresentation
 
+## 动态立绘采样
+
+英雄立绘由原始骨骼和图集实时绘制到独立 RenderTexture，再交给 UGUI RawImage 显示；离屏尺寸至少覆盖实际屏幕像素，随视口调整，最大边受 4096 与设备纹理上限约束。它不是视频或逐帧截图。Windows 立绘图集统一保留 RGBA32，避免 DXT5 对细线和透明边缘的额外损失；`GameAssetImportRules` 同时识别原路径与规范化路径，新资源导入沿用这条规则。其他平台编码保持原策略，源图、图集坐标与骨骼不因清晰度修订改变。源分辨率仍限制放大后的细节。
+
 ## 新角色演出的维护边界
 
 角色使用导入目录登记的源模型、STG 图和依赖，英雄 ID、源文件名与演出 ID 分别保存。扩充角色时继续复用 `StgPlaybackSession` 与既有播放时钟，不添加按角色名称猜测资源或补偿画面的分支。图中的 `source`、补充节点和 `diagnostics` 保留来源与诊断含义；未支持的条件或原语应显式报告。[资源转换规则](../../../../Docs/Development/CharacterAssetImport.md)

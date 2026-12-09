@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## GM 装备编辑
+
+装备部位、等级、品质、套装、主属性和副属性使用 Common 的 `OptionDropdown` 嵌套预制直接选择，不再逐项轮换。数值输入嵌套 `NumberStepper`，支持手输及左右减加，范围由当前配方计算；90 级装备固定强化等级，副属性不能重复。切换选项只更新依赖字段，保持数量和滚动位置。完整布局作者与 `GmControlAuthor.Generate` 共用这些预制，后者用于已有 GM 页的窄更新。
+
 ## 角色分包与收集配置
 
 本模块持有 Foundation 与 CharacterLab 的 YooAsset 收集配置。角色批次先生成 `BattleScene/Configs/BattleRoster.json` 及各英雄资源，再按该索引通过 `BattleRosterCollect.Configure` 更新 `BattleRoster` 组，继续使用 `BattleRosterRule` 和 `PackSeparately`。`battle/roster/index` 是稳定索引地址；不要以旧索引替换当前收集设置或移除无关组的条目。

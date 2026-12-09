@@ -25,6 +25,10 @@ namespace AstralOath.Editor
             int slash = path.LastIndexOf('/');
             string directory = path.Substring(0, slash);
             string name = path.Substring(slash + 1);
+            if (directory.StartsWith("Assets/Game/Modules/CharacterPresentation/Res/Characters/", StringComparison.Ordinal) &&
+                (directory.EndsWith("/Textures/portrait", StringComparison.Ordinal) ||
+                 directory.EndsWith("/Textures/Portrait", StringComparison.Ordinal)))
+                return true;
             switch (directory)
             {
                 case "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces":

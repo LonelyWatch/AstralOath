@@ -60,20 +60,24 @@ namespace AstralOath.Client.FoundationDemo
             Edit("mailExpiry", value => { if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int days)) mailDraft.expiresInDays = days; });
             Edit("mailQuantity", _ => { });
             Edit("mailSearch", _ => { mailResource = null; DrawMail(); });
-            Listen(view.Button("mailType"), scope, () =>
+            Choice(scope, "mailType", () => mailCatalog?.letterTypes?.Select(row => row.id).ToArray() ?? Array.Empty<string>(),
+                value => MT("type." + value), () => mailDraft.letterType, value =>
             {
                 if (mailIntent?.FormLocked != false || mailCatalog == null) return;
-                mailDraft.letterType = Next(mailCatalog.letterTypes.Select(row => row.id).ToArray(), mailDraft.letterType); DrawMail();
+                mailDraft.letterType = value; RedrawMailChoices();
             });
-            Listen(view.Button("mailSender"), scope, () =>
+            Choice(scope, "mailSender", () => mailCatalog?.senders?.Select(row => row.id).ToArray() ?? Array.Empty<string>(),
+                value => mailCatalog.senders.First(row => row.id == value).name, () => mailDraft.senderId, value =>
             {
                 if (mailIntent?.FormLocked != false || mailCatalog == null) return;
-                mailDraft.senderId = Next(mailCatalog.senders.Select(row => row.id).ToArray(), mailDraft.senderId); DrawMail();
+                mailDraft.senderId = value; RedrawMailChoices();
             });
-            Listen(view.Button("mailCategory"), scope, () =>
+            Choice(scope, "mailCategory", () => mailCatalog == null ? Array.Empty<string>() :
+                new[] { "all" }.Concat(mailCatalog.resources.Select(row => row.kind)).Concat(new[] { "bundle" }).Distinct().ToArray(),
+                value => MT("kind." + value), () => mailCategory ?? "all", value =>
             {
                 if (mailCatalog == null) return;
-                mailCategory = Next(new[] { "all" }.Concat(mailCatalog.resources.Select(row => row.kind)).Concat(new[] { "bundle" }).Distinct().ToArray(), mailCategory); mailResource = null; DrawMail();
+                mailCategory = value; mailResource = null; RedrawMailChoices();
             });
             Listen(view.Button("mailAdd"), scope, AddMailAttachment);
             // These regions are hidden within one opening. Their actions belong to the opening,
@@ -85,7 +89,18 @@ namespace AstralOath.Client.FoundationDemo
             if (mailCatalog == null) _ = LoadMailCatalogAsync(scope);
             else SetMailFields();
         }
-        private static string Next(string[] values, string current) => values.Length == 0 ? current : values[(Array.IndexOf(values, current) + 1) % values.Length];
+        void RedrawMailChoices()
+        {
+            string[] keys = { "mailTemplates", "mailResources", "mailAttachments" };
+            var positions = keys.Select(key => view.MailList(key).verticalNormalizedPosition).ToArray();
+            DrawMail();
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var list = view.MailList(keys[i]);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+                list.verticalNormalizedPosition = positions[i];
+            }
+        }
         private async Task LoadMailCatalogAsync(BindingScope scope)
         {
             if (mailApi == null) { MailStatus("unavailable"); return; }
@@ -196,6 +211,10 @@ namespace AstralOath.Client.FoundationDemo
             foreach (var control in view.MailCompose.GetComponentsInChildren<Selectable>(true)) control.interactable = editable;
             view.Button("mailPreviewMake").interactable = editable;
             if (mailCatalog == null) { MailStatus("unavailable"); return; }
+            Range("mailExpiry", 1, mailCatalog.limits.maxExpiryDays);
+            var quantityResource = mailCatalog.resources.FirstOrDefault(row => row.kind + ":" + row.key == mailResource);
+            Range("mailQuantity", 1, quantityResource?.maxQuantity > 0 ? Math.Min(mailCatalog.limits.maxQuantity, quantityResource.maxQuantity) : mailCatalog.limits.maxQuantity);
+            RefreshNumbers();
             SetCaption("mailType", MT("type", MT("type." + (mailDraft.letterType ?? "standard"))));
             SetCaption("mailSender", MT("sender", mailCatalog.senders.FirstOrDefault(row => row.id == mailDraft.senderId)?.name ?? ""));
             SetCaption("mailCategory", MT("category", MT("kind." + (mailCategory ?? "all"))));

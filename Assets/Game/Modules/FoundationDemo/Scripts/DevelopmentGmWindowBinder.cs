@@ -127,6 +127,7 @@ namespace AstralOath.Client.FoundationDemo
             });
             void Tab(string button, string next) => Listen(view.Button(button), scope, () =>
             {
+                CloseChoices();
                 kind = next;
                 view.Filter.SetTextWithoutNotify("");
                 Select(null);
@@ -149,6 +150,7 @@ namespace AstralOath.Client.FoundationDemo
                 if (reading != scope && (write == null || write.IsCompleted)) write = SubmitAsync(scope);
             }
             Listen(view.Button("submit"), scope, Submit);
+            BindGmControls(scope);
             BindForge(scope);
             BindMail(scope);
             Listen(view.Button("forgeMake"), scope, Submit);
@@ -243,6 +245,11 @@ namespace AstralOath.Client.FoundationDemo
                 sendingForge = true;
                 DrawForge();
             }
+            else
+            {
+                view.Amount.interactable = false;
+                RefreshNumbers();
+            }
             Status("sending");
             try
             {
@@ -294,6 +301,7 @@ namespace AstralOath.Client.FoundationDemo
 
         private void Draw(bool preservePosition = false)
         {
+            CloseChoices();
             view.RequestLayout();
             bool diag = kind == "diagnostics";
             bool forge = kind == "forgeEquipment";
@@ -410,6 +418,7 @@ namespace AstralOath.Client.FoundationDemo
                 view.Label("submitLabel").text = T(pending == null ? "towerSubmit" : "retry");
                 view.Label("amountLabel").text = T("towerTarget");
             }
+            AmountRange();
         }
 
         private string Report() => T("report", Application.version, Application.unityVersion, Application.platform,

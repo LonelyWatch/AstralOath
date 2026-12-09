@@ -296,6 +296,16 @@ namespace AstralOath.Client.Home
                 Region(Field(entry.Item1),(entry.Item3+43*.8f)/1280f,levelTop,64f/1280f,24f/720f);
             }
             Region(Child(levels,"ResultLevelArrow"),(731f-15*.51f*.5f)/1280f,(720f-412.5f-24*.51f*.5f)/720f,15*.51f/1280f,24*.51f/720f);
+            if(!Child(levels,"ResultLevelBeforeTag").gameObject.activeSelf)
+            {
+                // Promotion shows the cap values without Lv. prefixes. Keep
+                // the before/arrow/after columns aligned through resize.
+                Region(Field("resultLevelBefore"),.469f,.390f,.078f,.077f);
+                growth.Require<GameText>("resultLevelBefore").alignment=TMPro.TextAlignmentOptions.MidlineRight;
+                Region(Field("resultLevelAfter"),.568f,.390f,.073f,.077f);
+                Region(Child(levels,"ResultLevelArrow"),.556f,.412f,.009f,.025f);
+            }
+            else growth.Require<GameText>("resultLevelBefore").alignment=TMPro.TextAlignmentOptions.MidlineLeft;
             Region(Field("resultRankArrow"),.630f,.412f,.009f,.025f);
             Region(Field("resultRankGain"),.646f,.390f,.093f,.077f);
             for(int i=0;i<4;i++)

@@ -21,6 +21,7 @@ namespace AstralOath.Client.FoundationDemo
         internal GameText Label(string key) => Bindings.Require<GameText>(key);
         internal GameObject ForgePanel => Bindings.Require<GameObject>("forgePanel");
         internal TMP_InputField Field(string key) => Bindings.Require<TMP_InputField>(key);
+        internal BindingMap Control(string key) => Bindings.Require<BindingMap>(key + "Control");
         internal CanvasGroup ForgeRow(int index) => Bindings.Require<CanvasGroup>("forgeRow" + index);
         internal GameObject MailPanel => Bindings.Require<GameObject>("mailPanel");
         internal GameObject MailCompose => Bindings.Require<GameObject>("mailCompose");

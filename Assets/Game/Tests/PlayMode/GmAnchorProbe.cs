@@ -136,8 +136,8 @@ namespace AstralOath.Client.Tests
                     var states=new JArray();var entry=new JObject{["width"]=size.x,["height"]=size.y,["states"]=states,["bindingReferencesVerified"]=bindings};owners.Add(entry);
                     yield return Settle();Record("Resources");Click(map,"inventory");yield return Settle();Record("Heroes");
                     Click(map,"artifact");yield return Settle();Record("Artifacts");Click(map,"equipment");yield return Settle();Record("Equipment");
-                    Click(map,"forge");yield return Settle();Record("ForgeEpic");Click(map,"forgeGrade");yield return Settle();Record("ForgeNormal");
-                    map.Require<TMP_InputField>("forgeEnhance").text="3";yield return Settle();Record("ForgeNormal3");Click(map,"forgeGrade");yield return Settle();Record("ForgeRare");Click(map,"forgeGrade");yield return Settle();Record("ForgeHeroic");
+                    Click(map,"forge");yield return Settle();Record("ForgeEpic");Choose(map,"forgeGrade",0);yield return Settle();Record("ForgeNormal");
+                    map.Require<TMP_InputField>("forgeEnhance").text="3";yield return Settle();Record("ForgeNormal3");Choose(map,"forgeGrade",1);yield return Settle();Record("ForgeRare");Choose(map,"forgeGrade",2);yield return Settle();Record("ForgeHeroic");
                     map.Require<TMP_InputField>("forgeEnhance").text="15";yield return Settle();Record("ForgeHeroic15");Click(map,"diagnostics");yield return Settle();Record("Diagnostics");
                     Click(map,"mail");yield return Wait(()=>map.Require<GameObject>("mailCompose").activeInHierarchy&&map.Require<GameButton>("mailPreviewMake").IsInteractable(),"Real mailcompose");yield return Settle();Record("MailCompose");
                     Click(map,"mailPreviewMake");yield return Wait(()=>map.Require<GameObject>("mailPreview").activeInHierarchy,"In-memory frozenpreview");yield return Settle();Record("MailFrozen");
@@ -199,6 +199,7 @@ namespace AstralOath.Client.Tests
         static IEnumerator Settle(){Canvas.ForceUpdateCanvases();yield return null;Canvas.ForceUpdateCanvases();}
         static IEnumerator Wait(Func<bool> condition,string reason){double end=Time.realtimeSinceStartupAsDouble+3;while(!condition()&&Time.realtimeSinceStartupAsDouble<end)yield return null;Assert.That(condition(),Is.True,reason);}
         static void Click(BindingMap map,string key){var b=map.Require<GameButton>(key);Assert.That(b.gameObject.activeInHierarchy&&b.IsInteractable(),Is.True,key);b.FeedbackSound=GameUiFeedback.Sound.Silent;b.onClick.Invoke();}
+        static void Choose(BindingMap map,string key,int index){Click(map,key);map.Require<GameObject>("panel").transform.Find("DropdownOverlay").GetComponentsInChildren<GameButton>().Single(button=>button.name=="Option"+index).onClick.Invoke();}
         static float Alpha(Transform node){float value=1;for(var t=node;t;t=t.parent){bool stop=false;foreach(var g in t.GetComponents<CanvasGroup>()){value*=g.alpha;stop|=g.ignoreParentGroups;}if(stop)break;}return value;}
         static RectTransform At(Transform source,Transform clone,Transform node)=>(RectTransform)typeof(RosterPageProbe).GetMethod("At",Statics).Invoke(null,new object[]{source,clone,node});
         static string PathOf(Transform node,Transform root){var names=new Stack<string>();for(var t=node;t!=root;t=t.parent)names.Push(t.name);return string.Join("/",names);}

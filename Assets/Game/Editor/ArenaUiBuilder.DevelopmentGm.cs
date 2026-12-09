@@ -158,6 +158,7 @@ namespace AstralOath.Editor
             panel.gameObject.SetActive(false);
             Bind(root, keys.ToArray());
             GmAnchorAuthor.Configure(root.GetComponent<BindingMap>());
+            GmControlAuthor.Configure(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
     }

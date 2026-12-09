@@ -33,6 +33,12 @@ namespace AstralOath.Client.Tests
             Action releaseLostResponse)
         {
             void Click(string key) => panel.Require<GameButton>(key).onClick.Invoke();
+            void Grade(int index)
+            {
+                Click("forgeGrade");
+                var overlay = panel.Require<GameObject>("panel").transform.Find("DropdownOverlay");
+                overlay.GetComponentsInChildren<GameButton>().Single(button => button.name == "Option" + index).onClick.Invoke();
+            }
             TMP_InputField Input(string key) => panel.Require<TMP_InputField>(key);
             var make = panel.Require<GameButton>("forgeMake");
             int before = requests.Count;
@@ -45,13 +51,13 @@ namespace AstralOath.Client.Tests
             Assert.That(panel.Require<GameText>("forgeBudget").text, Does.Contain("5%").And.Contain("7%"));
             Click("forgeMake"); // The submission path must also reject an invalid recipe.
             Assert.That(requests.Count, Is.EqualTo(before));
-            Click("forgeGrade");
+            Grade(0);
             Assert.That(panel.Require<CanvasGroup>("forgeRow0").interactable, Is.False);
             Input("forgeEnhance").text = "3";
             Assert.That(panel.Require<CanvasGroup>("forgeRow0").interactable, Is.True);
             Assert.That(panel.Require<CanvasGroup>("forgeRow1").interactable, Is.False);
             Assert.That(panel.Require<GameButton>("forgeMain").GetComponentInChildren<GameText>().text, Does.Contain("158"));
-            Click("forgeGrade");
+            Grade(1);
             Assert.That(panel.Require<CanvasGroup>("forgeRow1").interactable, Is.True);
             Assert.That(panel.Require<CanvasGroup>("forgeRow2").interactable, Is.False);
             Input("forgeEnhance").text = "15";
@@ -60,12 +66,12 @@ namespace AstralOath.Client.Tests
             Input("forgeRolls2").text = "2"; Input("forgeValue2").text = "150";
             Input("forgeRolls3").text = "2"; Input("forgeValue3").text = "6";
             Assert.That(make.interactable, Is.False, "Rare +15 has only one shared upgrade for its two late rows.");
-            Click("forgeGrade");
+            Grade(2);
             Input("forgeRolls3").text = "3"; Input("forgeValue3").text = "9";
             Assert.That(make.interactable, Is.False, "Heroic +15 row four can roll at most twice.");
-            Click("forgeGrade");
+            Grade(3);
             Input("forgeEnhance").text = "3";
-            Assert.That(Input("forgeRolls0").text, Is.EqualTo("2"));
+            Assert.That(Input("forgeRolls0").text, Is.EqualTo("1"), "Changing grade keeps a valid user allocation.");
             Input("forgeRolls0").text = "1";
             Input("forgeValue0").text = "6";
             Assert.That(make.interactable, Is.False);

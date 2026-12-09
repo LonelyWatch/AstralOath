@@ -123,8 +123,13 @@ namespace AstralOath.Client.Bootstrap
         public Task InitializeAsync(IAssetService assets, IEnumerable<string> addresses, IEnumerable<string> absentJapaneseKeys) =>
             InitializeAsync(assets, addresses, absentJapaneseKeys, null);
 
+        public Task InitializeAsync(IAssetService assets, IEnumerable<string> addresses,
+            IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases) =>
+            InitializeAsync(assets, addresses, absentJapaneseKeys, aliases, 0);
+
+        // Zero preserves the native default for battles and replays. Independent previews opt in.
         public async Task InitializeAsync(IAssetService assets, IEnumerable<string> addresses,
-            IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases)
+            IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed)
         {
             if (disposed) throw new ObjectDisposedException(nameof(FmodCharacterAudioService));
             if (initializationStarted) throw new InvalidOperationException("FMOD 初始化只能执行一次");
@@ -146,6 +151,11 @@ namespace AstralOath.Client.Bootstrap
                     Check(core.getVersion(out uint version), "getVersion");
                     if (version != FMOD.VERSION.number)
                         throw new InvalidOperationException($"FMOD 版本不符：{version:x8}，需要 {FMOD.VERSION.number:x8}");
+                    if (randomSeed != 0)
+                    {
+                        var settings = new FMOD.ADVANCEDSETTINGS { randomSeed = randomSeed };
+                        Check(core.setAdvancedSettings(ref settings), "set random seed");
+                    }
                     Check(studio.initialize(128, FMOD.Studio.INITFLAGS.SYNCHRONOUS_UPDATE,
                         FMOD.INITFLAGS.NORMAL, IntPtr.Zero), "initialize");
                 }

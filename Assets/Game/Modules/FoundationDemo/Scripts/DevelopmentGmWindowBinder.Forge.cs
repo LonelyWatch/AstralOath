@@ -12,7 +12,7 @@ namespace AstralOath.Client.FoundationDemo
     internal sealed partial class DevelopmentGmWindowBinder
     {
         private string forgeSlot = "weapon", forgeGrade = "epic", forgeSet = "speed", forgeMain;
-        private int forgeLevel = 85, lastBudget = -1;
+        private int forgeLevel = 85;
         private bool sendingForge;
         private readonly string[] subKinds = new string[4];
         private GmForgeRules Rules => snapshot?.forgeRules;
@@ -22,18 +22,13 @@ namespace AstralOath.Client.FoundationDemo
         private Tier CurrentTier => Rules.tiers.First(t => t.itemLevel == forgeLevel);
         private Slot CurrentSlot => Rules.slots.First(s => s.slot == forgeSlot);
 
-        private static T Next<T>(IEnumerable<T> options, T current)
-        {
-            var values = options.ToArray();
-            return values[(Array.IndexOf(values, current) + 1) % values.Length];
-        }
-
         private void BindForge(BindingScope scope)
         {
-            void Cycle(string key, Action change) => Listen(view.Button(key), scope, () =>
+            void Select(string key, Func<string[]> options, Func<string, string> caption, Func<string> current, Action<string> change) =>
+                Choice(scope, key, () => HasRules && pending == null ? options() : Array.Empty<string>(), caption, current, value =>
             {
                 if (!HasRules || pending != null) return;
-                change();
+                change(value);
                 DrawForge();
             });
             void Watch(string field, UnityAction<string> callback)
@@ -42,28 +37,29 @@ namespace AstralOath.Client.FoundationDemo
                 input.onValueChanged.AddListener(callback);
                 scope.Add(() => input.onValueChanged.RemoveListener(callback));
             }
-            Cycle("forgeSlot", () => forgeSlot = Next(Rules.slots.Select(x => x.slot), forgeSlot));
-            Cycle("forgeTier", () =>
+            Select("forgeSlot", () => Rules.slots.Select(x => x.slot).ToArray(), Gear, () => forgeSlot, value => forgeSlot = value);
+            Select("forgeTier", () => Rules.tiers.Select(x => x.itemLevel.ToString()).ToArray(), value => value, () => forgeLevel.ToString(), value =>
             {
-                forgeLevel = Next(Rules.tiers.Select(x => x.itemLevel), forgeLevel);
+                forgeLevel = int.Parse(value, CultureInfo.InvariantCulture);
                 var tier = CurrentTier;
                 int.TryParse(view.Field("forgeEnhance").text, out int current);
                 view.Field("forgeEnhance").SetTextWithoutNotify(Math.Clamp(current, tier.minEnhance, tier.maxEnhance).ToString());
-                lastBudget = -1;
             });
-            Cycle("forgeGrade", () => forgeGrade = Next(Rules.grades.Select(x => x.grade), forgeGrade));
-            Cycle("forgeSet", () => forgeSet = Next(Rules.sets, forgeSet));
-            Cycle("forgeMain", () => forgeMain = Next(CurrentSlot.mainKinds, forgeMain));
+            Select("forgeGrade", () => Rules.grades.Select(x => x.grade).ToArray(), Gear, () => forgeGrade, value => forgeGrade = value);
+            Select("forgeSet", () => Rules.sets, value => Gear(value + "Set"), () => forgeSet, value => forgeSet = value);
+            Select("forgeMain", () => CurrentSlot.mainKinds, StatName, () => forgeMain, value => forgeMain = value);
             Watch("forgeEnhance", _ => DrawForge());
             Watch("forgeCount", _ => UpdateForgeValues());
             for (int i = 0; i < 4; i++)
             {
                 int row = i;
-                Cycle("forgeSub" + row, () =>
+                Select("forgeSub" + row, () =>
                 {
-                    var allowed = CurrentSlot.subKinds.Where(key => key != forgeMain &&
-                        !subKinds.Where((_, index) => index != row).Contains(key));
-                    subKinds[row] = Next(allowed, subKinds[row]);
+                    return CurrentSlot.subKinds.Where(key => key != forgeMain &&
+                        !subKinds.Where((_, index) => index != row).Contains(key)).ToArray();
+                }, StatName, () => subKinds[row], value =>
+                {
+                    subKinds[row] = value;
                     view.Field("forgeValue" + row).SetTextWithoutNotify("");
                 });
                 Watch("forgeRolls" + row, _ => UpdateForgeValues());
@@ -98,6 +94,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 for (int index = 0; index < subKinds.Length; index++) SetRowEnabled(index, false);
                 view.Label("forgeBudget").text = T("forgeUnavailable");
+                RefreshNumbers();
                 return;
             }
             if (!Rules.tiers.Any(x => x.itemLevel == forgeLevel)) forgeLevel = Rules.tiers[0].itemLevel;
@@ -106,6 +103,8 @@ namespace AstralOath.Client.FoundationDemo
             if (!Rules.sets.Contains(forgeSet)) forgeSet = Rules.sets[0];
             var slot = CurrentSlot;
             var tier = CurrentTier;
+            Range("forgeCount", 1, 10);
+            Range("forgeEnhance", tier.minEnhance, tier.maxEnhance);
             if (!slot.mainKinds.Contains(forgeMain)) forgeMain = slot.mainKinds[0];
             var main = tier.stats.First(x => x.kind == forgeMain);
             bool validEnhance = Number(view.Field("forgeEnhance").text, out int enhance) &&
@@ -145,10 +144,9 @@ namespace AstralOath.Client.FoundationDemo
                 if (replace) subKinds[i] = slot.subKinds.First(k => !used.Contains(k));
                 used.Add(subKinds[i]);
                 Caption("forgeSub" + i, StatName(subKinds[i]));
-                bool reset = budget != lastBudget;
-                if (reset) view.Field("forgeRolls" + i).SetTextWithoutNotify((i == 0 ? 1 + budget - count : 1).ToString());
+                if (view.Field("forgeRolls" + i).text == "") view.Field("forgeRolls" + i).SetTextWithoutNotify("1");
                 var valueField = view.Field("forgeValue" + i);
-                if (reset || replace || valueField.text == "")
+                if (replace || valueField.text == "")
                 {
                     var rule = tier.stats.First(s => s.kind == subKinds[i]);
                     Number(view.Field("forgeRolls" + i).text, out int rolls);
@@ -156,7 +154,6 @@ namespace AstralOath.Client.FoundationDemo
                         (Percent(rule.kind) ? 100 : 1)).ToString());
                 }
             }
-            lastBudget = budget;
             UpdateForgeValues();
         }
 
@@ -170,9 +167,30 @@ namespace AstralOath.Client.FoundationDemo
         private void UpdateForgeValues()
         {
             if (kind != "forgeEquipment" || !HasRules) return;
+            RefreshForgeRanges();
             ForgeRequest(out string error, false);
             if (error != null) view.Label("forgeBudget").text = error;
             view.Button("forgeMake").interactable = !sendingForge && (pending != null || error == null);
+            RefreshNumbers();
+        }
+
+        void RefreshForgeRanges()
+        {
+            if (!Number(view.Field("forgeEnhance").text, out int enhance)) return;
+            if (enhance < CurrentTier.minEnhance || enhance > CurrentTier.maxEnhance) return;
+            var grade = Rules.grades.First(x => x.grade == forgeGrade);
+            int count = grade.unlockEnhancements.Count(at => at <= enhance), later = 0;
+            for (int i = count - 1; i >= 0; i--)
+            {
+                int unlock = grade.unlockEnhancements[i];
+                int maximum = Math.Max(1, 1 + (enhance - unlock) / 3 - grade.unlockEnhancements.Count(at => at > unlock && at <= enhance) - later);
+                Range("forgeRolls" + i, 1, maximum);
+                Number(view.Field("forgeRolls" + i).text, out int rolls);
+                rolls = Math.Clamp(rolls, 1, maximum); later += rolls - 1;
+                var stat = CurrentTier.stats.First(x => x.kind == subKinds[i]);
+                var range = RollRange(stat); int unit = Percent(stat.kind) ? 100 : 1;
+                Range("forgeValue" + i, (range.rollMin * rolls + unit - 1) / unit, range.rollMax * rolls / unit, Math.Max(1, range.step / unit));
+            }
         }
 
         private GmForgeAction ForgeRequest(out string error, bool create = true)

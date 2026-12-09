@@ -33,7 +33,8 @@ namespace AstralOath.Client.BattleScene
         public int StartedTurnReadyCount { get; private set; }
 
         public BattleVoice(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank = null,
-            IEnumerable<string> activeHeroIds = null, bool replay = false, bool captureDiagnostics = false)
+            IEnumerable<string> activeHeroIds = null, bool replay = false, bool captureDiagnostics = false,
+            uint randomSeed = 0)
         {
             if(replay)replaySounds=new List<ICharacterAudioPlayback>();
             try
@@ -105,7 +106,7 @@ namespace AstralOath.Client.BattleScene
 #endif
                 // Scene banks are already loaded TextAssets; the asset adapter always completes inline.
                 service.InitializeAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys,
-                    aliases).GetAwaiter().GetResult();
+                    aliases, randomSeed).GetAwaiter().GetResult();
             }
             catch (Exception error)
             {

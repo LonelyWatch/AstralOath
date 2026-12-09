@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -66,13 +67,25 @@ namespace AstralOath.Client.BattleScene
                 if (definition.AudioCatalog)
                 {
                     voice = new BattleVoice(definition.AudioCatalog, definition.AudioBanks,
-                        activeHeroIds: new[] { definition.HeroId }, captureDiagnostics: captureAudioDiagnostics);
+                        activeHeroIds: new[] { definition.HeroId }, captureDiagnostics: captureAudioDiagnostics,
+                        randomSeed: CreateAudioSeed());
                     voice.Play(definition.GraphId);
                     voice.Tick();
                 }
                 Render();
             }
             catch { Dispose(); throw; }
+        }
+
+        private static uint CreateAudioSeed()
+        {
+            // Each preview owns a fresh native system; seed its original event playlists once.
+            // A local provider is thread-safe by ownership and does not consume Unity's global RNG.
+            using var random = RandomNumberGenerator.Create();
+            var bytes = new byte[sizeof(uint)];
+            uint seed;
+            do { random.GetBytes(bytes); seed = BitConverter.ToUInt32(bytes, 0); } while (seed == 0);
+            return seed;
         }
 
         private static Transform Child(string name, Transform parent)

@@ -16,6 +16,7 @@ namespace AstralOath.Client.Home
 {
     public sealed partial class HeroInventoryBinder
     {
+        TMP_FontAsset resultWhiteDigits;
         static string Num(long value)=>value.ToString("N0",CultureInfo.InvariantCulture);
         void PaintGrowth()
         {
@@ -103,6 +104,7 @@ namespace AstralOath.Client.Home
         void PaintTraining(HomeHeroArt.Hero art)
         {
             bool promote=section=="promotion";
+            Node("training").transform.Find("TrainingShade").gameObject.SetActive(!promote);
             var materials=TrainingMaterials();
             var state=growthState;
             var item=state.items.FirstOrDefault(i=>i.itemId==(promotionItemId??state.promotion?.itemId));
@@ -128,9 +130,11 @@ namespace AstralOath.Client.Home
             nextGrade.gameObject.SetActive(newStars!=state.stars);
             G<Image>("gradeArrow").enabled=newStars!=state.stars;
             if(newStars!=state.stars)HeroGradeStars.Show(nextGrade,newStars,state.awakenings,star,awakenedStar);
-            Caption("level","Lv."+state.level);
+            Caption("level",state.level.ToString(CultureInfo.InvariantCulture));
+            G<GameText>("level").transform.Find("LevelPrefix").GetComponent<Image>().enabled=true;
             G<Image>("levelArrow").enabled=preview.level!=state.level;
-            Caption("levelAfter",preview.level==state.level?"":"Lv."+preview.level);
+            Caption("levelAfter",preview.level==state.level?"":preview.level.ToString(CultureInfo.InvariantCulture));
+            G<GameText>("levelAfter").transform.Find("LevelPrefix").GetComponent<Image>().enabled=preview.level!=state.level;
             int nextCap=promote && state.starLevelCaps!=null && newStars>=1 && newStars<=state.starLevelCaps.Length
                 ?state.starLevelCaps[newStars-1]:state.levelCap;
             bool higherCap=promote && nextCap!=state.levelCap;
@@ -479,8 +483,20 @@ namespace AstralOath.Client.Home
             if(action!="level") previousRank="<color=#FFFFFF>"+previousRank+"</color>";
             Caption("resultRank",previousRank+"  ›  "+prefix+to);
             bool levelResult=action=="level";
-            Node("resultLevelArt").SetActive(levelResult);
-            G<GameText>("resultRank").gameObject.SetActive(!levelResult);
+            bool numericResult=levelResult || action=="promote";
+            Node("resultLevelArt").SetActive(numericResult);
+            G<GameText>("resultRank").gameObject.SetActive(!numericResult);
+            var previousNumber=G<GameText>("resultLevelBefore");
+            if(!resultWhiteDigits)resultWhiteDigits=previousNumber.font;
+            previousNumber.font=levelResult?G<GameText>("resultLevelAfter").font:resultWhiteDigits;
+            previousNumber.fontSharedMaterial=previousNumber.font.material;
+            foreach(var key in new[]{"resultLevelBefore","resultLevelAfter"})
+            {
+                var number=G<GameText>(key);
+                string tag=key=="resultLevelBefore"?"ResultLevelBeforeTag":"ResultLevelAfterTag";
+                number.transform.parent.Find(tag).gameObject.SetActive(levelResult);
+                number.color=Color.white;
+            }
             Caption("resultLevelBefore",from.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Caption("resultLevelAfter",to.ToString(System.Globalization.CultureInfo.InvariantCulture));
             bool showRankGain=action!="level" && to>from;

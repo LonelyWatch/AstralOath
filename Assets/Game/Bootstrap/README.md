@@ -1,5 +1,9 @@
 # Bootstrap
 
+## 原生音频随机初始化
+
+`FmodCharacterAudioService.InitializeAsync` 保留既有入口，并提供接受 `uint randomSeed` 的重载。非零种子在原生系统初始化前设置 `FMOD.ADVANCEDSETTINGS.randomSeed`；零值保留原默认行为。种子由具体预览所有者生成，服务不维护全局随机单例。新增重载改变稳定 AOT 输入，不能仅向旧母包分发调用该重载的业务程序集。
+
 ## 启动加载提示
 
 稳定层使用 `EntryHintDelay` 的 350 ms 门槛，游戏与角色实验室的资源初始化都由自己的 `BindingScope` 持有提示。读取立即开始，完成、关闭或转交业务入口时撤销提示；错误信息立即显示，不能被旧加载计时覆盖。账号检查和资源检查页遵守同一延迟。稳定层不引用热更 UI 程序集。`DelayedLoadingHint` 归稳定 `AstralOath.Client.Common`，供热更页面与保留的 AOT 模块共用；`EntryHintDelay` 继续独立维护启动提示，两者遵守相同的 350 ms 门槛。

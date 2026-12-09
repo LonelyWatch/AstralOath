@@ -1,5 +1,9 @@
 # Home
 
+## 养成数字与提示暗底
+
+企鹅升等、花升星预览与成功页的等级、上限和增量复用 `HeroLevelDigits`；白色旧值使用现有白色数字，`Lv.` 使用原前缀图，避免缺字回退。预览战力与属性按原 CSB 各自的描边设置显示，成功页新值保留原来的无描边样式。企鹅材料和提示背后复用 `SourceShadows/Grow` 原图，放在人物之后、交互之前。`GrowthNumberAuthor.Generate` 只投影数字样式和新节点，保留旧矩形、节点身份与其他序列化字段；完整页面作者同步这些设置。
+
 ## 英雄目录与转职属性
 
 `HomeHeroArt` 按英雄模板 ID 提供图像、成长和觉醒资料；`specialties` 保存战斗目录生成的满转职树 profile，使用 `GetSpecialty(hero.templateId)` 交给 `OwnedHeroStats.BaseStats` 和养成面板计算。普通英雄缺省不叠加 profile，装备与神器继续在基础面板之后计算。目录更新调用 Editor 的 `ArenaUiBuilder.SyncHomeHeroes`，仅保存既有 art 的英雄数据与 `specialties`，不重生成页面。[源表与计算口径](../../../../Docs/Development/BattleGrowth.md#独立转职形态的满树属性)
