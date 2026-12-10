@@ -38,6 +38,7 @@
 - Unity 2022.3.62f3隔离Editor、D3D11：53／53覆盖选择、预制、流程、在线模式、统计及主页入口。最后奖励页底部遮罩／名字颜色调整后，13／13预制契约复跑；最后导航取消令牌修正后，4／4组合及主页入口复跑。各轮范围不重复相加冒充独立用例总数，详见 `.artifacts/DungeonUi/Completion.json`、`.artifacts/DungeonDelivery/LastGlueCompletion.json`。
 - 最后只读审查发现：服务器已接受开场而客户端入场失败时，旧代码会留下副本返回标识。新增用例实际RED，修正为失败清除活动路由、保留同次请求号后，组合与主页5／5通过；用例连续两次模拟已接受后的失败，确认请求号复用。证据为 `.artifacts/DungeonDelivery/LaunchFailureRed.xml`、`LaunchFailureGreen.xml`；没有据此声称真实断网整场人工验收。
 - [原片与当前画面对照](Dungeons.html)包含目录、准备、奖励的同视口对照及30张Editor状态截图；覆盖1280×960、1920×1080、2560×1080及2348×1320。截图使用显示夹具，不是在线账户的真实奖励录像。最终2348目录／准备／奖励图已经实际查看；其余实际查看范围按图片收据记录，不将所有生成图片都称为人工复核。
+- 最后核对发现旧隔离Editor的两份字体数据与已提交版本不同；已仅在隔离工程换回提交 `615cec305` 的原始字体资产及meta，重新生成全部30图，并复跑预制13／13通过。原始TTF、face／style和既有字形行不变；运行时正常追加动态字形与hash／图集缓存，未把缓存变化冒称原始文件不变。对照页现已切到这组图片，默认2348三页再次逐张查看；旧图和旧收据仍保留。最终图片、字体前后指纹及用例见 `.artifacts/DungeonDelivery/CommittedVisualCompletion.json`，没有将主工程原有字体WIP混入提交。
 - 新页实际嵌套引用现有 `AccountHeader`、`HeaderBackButton`、`HeroRosterCard`、`HeroAvatar`、`HeroLevelBadge`、`EquipmentItemCard` 和按钮变体，具体GUID、实例数量见UI收据。资源收集连续两次执行幂等；主工程仅新增副本的5条collector，旧组内容保留，见 `.artifacts/DungeonDelivery/CollectorAdopt.json`。
 - 隔离MySQL已正常停止，所属端口和进程退出，仅其可重建Data目录清理；103份证据文件摘要不变，未控制原玩家库、现用服务或用户Unity。清理结果见同一数据库Case的 `StopCompletion.json`。
 
