@@ -77,18 +77,19 @@ namespace AstralOath.Client.Tests
                     foreach(var system in instance.GetComponentsInChildren<ParticleSystem>(true)){var main=system.main;main.playOnAwake=false;}
                     // A cached UI sprite exercises actual sprite-size arithmetic without loading actors/catalogs.
                     var sprite=sourceMap.Require<GameObject>("resultCardTemplate").GetComponent<BindingMap>().Require<Image>("frame_fire").sprite;
-                    Assert.That(sprite,Is.Not.Null);art.heroes=new[]{new HomeHeroArt.Hero{id="ProbeShort",name="拉斯",heroClass="knight",elementId="fire",zodiac="libra",portrait=sprite,cardPortrait=sprite,element=sprite,cardElement=sprite,role=sprite,zodiacIcon=sprite},
-                        new HomeHeroArt.Hero{id="ProbeLong",name="伊赛丽亚测量名字",heroClass="ranger",elementId="light",zodiac="leo",portrait=sprite,cardPortrait=sprite,element=sprite,cardElement=sprite,role=sprite,zodiacIcon=sprite}};
+                    Assert.That(sprite,Is.Not.Null);art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="拉斯",heroClass="knight",elementId="fire",zodiac="libra",element=sprite,cardElement=sprite,role=sprite,zodiacIcon=sprite},
+                        new HomeHeroArt.Hero{id="c1002",name="伊赛丽亚测量名字",heroClass="ranger",elementId="light",zodiac="leo",element=sprite,cardElement=sprite,role=sprite,zodiacIcon=sprite}};
                     Set(artifacts,"entries",new Dictionary<string,ArtifactArtCatalog.Entry>(StringComparer.Ordinal));
                     var viewType=Module("SummonWindow");Assert.That(typeof(UIBaseView).IsAssignableFrom(viewType),Is.True);var view=Activator.CreateInstance(viewType);
                     Invoke(typeof(UIBaseView),view,"Attach",instance);Invoke(viewType,view,"BindCardLayout",binding);Invoke(viewType,view,"LayoutConfirmation",count==10);
-                    var binderType=Module("SummonWindowBinder");var binder=Activator.CreateInstance(binderType,new object[]{view,null,art,artifacts,null,null,new Labels(),null,null});
+                    var binderType=Module("SummonWindowBinder");var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(binding);var binder=Activator.CreateInstance(binderType,new object[]{view,null,art,imageArt,artifacts,null,null,new Labels(),null,null});
+                    Set(binder,"images",new HeroArtImages(imageArt,binding));
                     var pages=new[]{"mainPage","resultPanel","revealPanel"}.Select(k=>map.Require<GameObject>(k)).ToArray();
                     var overlays=new[]{"confirmPanel","infoPanel","wishPanel","storagePanel","settingsPanel"}.Select(k=>map.Require<GameObject>(k)).ToArray();
                     var layers=new UIPageLayers(pages,overlays);layers.ShowPage(pages[0]);Set(binder,"layers",layers);Set(binder,"screen",binding);
-                    var rewards=new JArray(Enumerable.Range(1,count).Select(i=>Reward(i,i%2==0?"artifact":"hero",i%3+3,count==1?"ProbeShort":"ProbeLong")));
+                    var rewards=new JArray(Enumerable.Range(1,count).Select(i=>Reward(i,i%2==0?"artifact":"hero",i%3+3,count==1?"c1001":"c1002")));
                     var banner=new JObject{["id"]="iseria",["bookmarksPerDraw"]=5,["entries"]=new JArray(
-                        new JObject{["kind"]="hero",["templateId"]="ProbeShort",["stars"]=3,["weight"]=500},new JObject{["kind"]="hero",["templateId"]="ProbeLong",["stars"]=5,["weight"]=100},
+                        new JObject{["kind"]="hero",["templateId"]="c1001",["stars"]=3,["weight"]=500},new JObject{["kind"]="hero",["templateId"]="c1002",["stars"]=5,["weight"]=100},
                         new JObject{["kind"]="artifact",["templateId"]="ProbeArtifact",["stars"]=4,["weight"]=400})};
                     Set(binder,"state",Dto("SummonState",new JObject{["banners"]=new JArray(banner),["wishHeroes"]=new JArray(),["wishArtifacts"]=new JArray()}));
                     Set(binder,"lastReceipt",Dto("SummonReceipt",new JObject{["bannerId"]="iseria",["payment"]="bookmarks",["count"]=count,["results"]=rewards}));
@@ -100,7 +101,7 @@ namespace AstralOath.Client.Tests
                     foreach(string list in new[]{"wishItems","wishSelectedHeroes","wishSelectedArtifacts"})
                     {
                         bool chosen=list!="wishItems";Invoke(binderType,binder,"ResizeWishGrid",list,chosen);
-                        Invoke(binderType,binder,"AddWishCard",list,list=="wishSelectedArtifacts"?"artifact":"hero",list=="wishSelectedArtifacts"?"ProbeArtifact":"ProbeShort",count==10,chosen);
+                        Invoke(binderType,binder,"AddWishCard",list,list=="wishSelectedArtifacts"?"artifact":"hero",list=="wishSelectedArtifacts"?"ProbeArtifact":"c1001",count==10,chosen);
                     }
                     Flush();
                     foreach(string list in new[]{"wishItems","wishSelectedHeroes","wishSelectedArtifacts"})
@@ -127,14 +128,14 @@ namespace AstralOath.Client.Tests
                     map.Require<GameObject>("infoPanel").SetActive(true);Invoke(binderType,binder,"ShowRateTab",true);Flush();MeasureStatic("RatesStatic","Rates/"+count);
                     foreach(string key in new[]{"infoHeroColumn","infoArtifactColumn"})
                     {var column=map.Require<RectTransform>(key);Assert.That(column.childCount,Is.GreaterThan(0));for(int i=0;i<column.childCount;i++)MeasureRole("RateRow",sourceMap.Require<GameObject>("infoRowTemplate").transform,column.GetChild(i),key+"/"+count+"/"+i);}
-                    Set(binder,"storage",Dto("SummonStorage",new JObject{["capacity"]=50,["items"]=new JArray(Reward(1,"hero",5,"ProbeShort"),Reward(2,"artifact",4,"ProbeArtifact"))}));
+                    Set(binder,"storage",Dto("SummonStorage",new JObject{["capacity"]=50,["items"]=new JArray(Reward(1,"hero",5,"c1001"),Reward(2,"artifact",4,"ProbeArtifact"))}));
                     map.Require<GameObject>("storagePanel").SetActive(true);Invoke(binderType,binder,"RenderStorage");Flush();var storage=map.Require<RectTransform>("storageItems");
                     Assert.That(storage.childCount,Is.EqualTo(2));for(int i=0;i<storage.childCount;i++)MeasureRole("StorageRow",sourceMap.Require<GameObject>("rowTemplate").transform,storage.GetChild(i),"Storage/"+count+"/"+i);
                     MeasureStatic("CurrencyCaption","Confirmation/"+count);
-                    portrait=new HeroRosterPortrait(map.Require<RawImage>("revealHero"),64,animated:false);Set(binder,"revealPortrait",portrait);
-                    map.Require<GameObject>("revealPanel").SetActive(true);Invoke(binderType,binder,"FillReveal",Dto("SummonReward",Reward(1,"hero",5,count==1?"ProbeShort":"ProbeLong")));Flush();
+                    portrait=new HeroRosterPortrait(null,64,animated:false);portrait.Attach(imageArt,binding);Set(binder,"revealPortrait",portrait);
+                    map.Require<GameObject>("revealPanel").SetActive(true);Invoke(binderType,binder,"FillReveal",Dto("SummonReward",Reward(1,"hero",5,count==1?"c1001":"c1002")));Flush();
                     MeasureStatic("RevealGrade","Name/"+count);
-                    Assert.That(map.Require<RawImage>("revealHero").texture,Is.Null,"No skeleton/page/atlas means the real portrait wrapper must allocate no render target.");
+                    Assert.That(map.Require<RawImage>("revealHero").texture,Is.Null,"The geometry fixture supplies no portrait output surface.");
                     void Flush(){LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)instance.transform);Canvas.ForceUpdateCanvases();}
                     void MeasureStatic(string role,string context){foreach(var e in entries.Where(e=>e.Role==role)){var r=(RectTransform)At(instance.transform,Address(source.transform,e.Source));Record(e,r,context,(RectTransform)r.parent);}}
                     void MeasureRole(string role,Transform prototype,Transform clone,string context)

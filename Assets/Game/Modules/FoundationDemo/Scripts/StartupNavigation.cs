@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,7 +31,6 @@ namespace AstralOath.Client.FoundationDemo
         private readonly ILocaleService locale;
         private readonly HomePagePreparation pages;
         private readonly HomeFirstReads firstReads;
-        private readonly HeroPortraitSources portraits = new HeroPortraitSources();
         private const string MoreOverlay = "home-more";
         private readonly ArenaApi api;
         private readonly HeroInventoryApi heroInventory;
@@ -68,7 +68,6 @@ namespace AstralOath.Client.FoundationDemo
             this.locale = locale;
             pages = new HomePagePreparation(views, assets, parent, lifetime);
             firstReads = new HomeFirstReads(inventory, artifacts, equipment, lifetime.Token);
-            lifetime.Add(portraits.Clear);
             summon.InventoryGranted += firstReads.ApplyGrants;
             summon.InventoryUncertain += firstReads.ReconcileInventories;
             artifacts.InventoryMayChange += firstReads.InvalidateArtifacts;
@@ -200,19 +199,6 @@ namespace AstralOath.Client.FoundationDemo
             await Task.WhenAll(navigation.pages.PrepareAsync(owner.Token),
                 navigation.firstReads.PrepareAsync(Bearer, summon, owner.Token), navigation.PrepareMailAsync(), navigation.PrepareSocialAsync());
             navigation.ApplyProfileHeader(navigation.profileSession.Self);
-            var first = navigation.firstReads.Heroes?.heroes?.OrderByDescending(hero => hero.level).FirstOrDefault();
-            if (first != null)
-            {
-                try
-                {
-                    var catalog = await navigation.pages.Heroes.Get();
-                    await navigation.portraits.PrepareAsync(catalog.heroes.FirstOrDefault(hero => hero.id == first.templateId), owner.Token);
-                }
-                catch (Exception error) when (!owner.Token.IsCancellationRequested)
-                {
-                    Debug.LogWarning("Initial hero portrait preparation: " + error.GetType().Name);
-                }
-            }
             owner.Token.ThrowIfCancellationRequested();
             await navigation.ShowHome();
             if (Application.isEditor || Debug.isDebugBuild)
@@ -254,7 +240,7 @@ namespace AstralOath.Client.FoundationDemo
                 () => refreshGmPage?.Invoke() ?? Task.CompletedTask);
             Sprite Artwork(string kind, string id)
             {
-                if (kind == "hero") return pages.Heroes.Loaded?.heroes.FirstOrDefault(item => item.id == id)?.portrait;
+                if (kind == "hero") return null;
                 if (kind == "artifact") return pages.Artifacts.Loaded?.Find(id)?.combatIcon;
                 var inventoryRoot = pages.Inventory.Loaded?.Root;
                 if (!inventoryRoot) return null;
@@ -269,6 +255,7 @@ namespace AstralOath.Client.FoundationDemo
                     .FirstOrDefault(sprite => sprite && SourceAssetKey.Of(sprite) == id);
             }
             binder.ConfigureArtwork(Artwork);
+            binder.ConfigureCharacterArtwork(await pages.CharacterArt.Get());
             binder.ConfigureMail(mailSession, new DevelopmentGmMailApi(endpoint, bearer));
             binder.Install(lifetime);
         }
@@ -347,7 +334,8 @@ namespace AstralOath.Client.FoundationDemo
                 var artifacts = pages.Artifacts.Get();
                 var presentation = pages.Presentation.Get();
                 var window = pages.Summon.Get();
-                var ready = Task.WhenAll(heroes, artifacts, presentation, window);
+                var characterLoad = pages.CharacterArt.Get();
+                var ready = Task.WhenAll(heroes, artifacts, presentation, window, characterLoad);
                 if (!ready.IsCompleted)
                 {
                     // These loads belong to the login and can be reused after an abandoned entry.
@@ -359,11 +347,12 @@ namespace AstralOath.Client.FoundationDemo
                 await ready;
                 view = await window;
                 var heroArt = await heroes;
+                var characterArt = await characterLoad;
                 var artifactArt = await artifacts;
                 var summonPresentation = await presentation;
                 await ShowPageWithMail(async scope =>
                 {
-                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, artifactArt, summonPresentation, assets, locale, ShowHome, () => chatSession?.Channel ?? 1);
+                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ShowHome, () => chatSession?.Channel ?? 1);
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
                     binder.FadePanel = WindowFade.ForPanels(scope.Token);
                     reconcileMailPage = binder.RefreshExternalAsync;
@@ -402,17 +391,18 @@ namespace AstralOath.Client.FoundationDemo
             var view = await pages.Inventory.Get();
             var art = await pages.Heroes.Get();
             var artifactArt = await pages.Artifacts.Get();
+            var characterArt = await pages.CharacterArt.Get();
             cancellation.ThrowIfCancellationRequested();
-            await ShowPageWithMail(scope =>
+            await ShowPageWithMail(async scope =>
             {
-                var binder = new HeroInventoryBinder(view, art, locale, firstReads.ReadHeroesAsync, ShowHome,
-                    artifactArt, artifacts, firstReads.ReadArtifactsAsync, portraits, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory);
+                var binder = new HeroInventoryBinder(view, art, characterArt, locale, firstReads.ReadHeroesAsync, ShowHome,
+                    artifactArt, artifacts, firstReads.ReadArtifactsAsync, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory);
                 helpShortcut=()=>binder.HelpShortcut;
                 scope.Add(()=>helpShortcut=null);
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                 scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
-                return binder.OpenAsync(roster, scope, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
+                await binder.OpenAsync(roster, scope, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
             });
         }
 
@@ -444,6 +434,7 @@ namespace AstralOath.Client.FoundationDemo
                 // Wait for the draft art without adding its model pages to initial home loading.
                 var draftView = await views.CreateAsync<ArenaDraft>(assets, parent, loading);
                 var draftArt = await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address, loading);
+                var characterArt = await pages.CharacterArt.Get();
                 loading.Token.ThrowIfCancellationRequested();
                 if (roomId != state.roomId) return;
                 await ShowPageWithMail(scope =>
@@ -451,7 +442,7 @@ namespace AstralOath.Client.FoundationDemo
                     activeDraftId = state.id;
                     scope.Add(loading.Dispose);
                     scope.Add(release);
-                    var draft = new ArenaDraftBinder(draftView, api, locale, draftArt, windows, assets, scenes, ReopenRoomAsync);
+                    var draft = new ArenaDraftBinder(draftView, api, locale, draftArt, characterArt, windows, assets, scenes, ReopenRoomAsync);
                     scope.Add(draft.Dispose);
                     return draft.OpenAsync(state, scope);
                 });
@@ -482,7 +473,9 @@ namespace AstralOath.Client.FoundationDemo
             bool pageOwnsLoading = false, opened = false;
             try
             {
-                await SpectatorFlow.OpenAsync(observer, assets, scenes, parent, locale, open =>
+                var characterArt = await pages.CharacterArt.Get();
+                loading.Token.ThrowIfCancellationRequested();
+                await SpectatorFlow.OpenAsync(observer, assets, scenes, characterArt, parent, locale, open =>
                 {
                     loading.Token.ThrowIfCancellationRequested();
                     if (pendingSpectator != loading || roomId != current.RoomId)

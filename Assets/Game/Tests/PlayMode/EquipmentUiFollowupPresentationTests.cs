@@ -284,7 +284,7 @@ namespace AstralOath.Client.Tests
                     (Func<CancellationToken, Task<EquipmentInventorySnapshot>>)(_ => Task.FromResult(snapshot)),
                     (Func<HeroInventoryItem[]>)(() => new[] { hero }), (Func<HeroInventoryItem>)(() => hero),
                     (Func<string, string>)(_ => heroArt.name), (Func<HeroInventoryItem, BattleStats>)(_ => new BattleStats(100, 1000, 100, 100)),
-                    (Func<string, (int attack, int health)>)(_ => (0, 0)), (Func<string, Sprite>)(_ => heroArt.portrait), (Action)(() => { }),
+                    (Func<string, (int attack, int health)>)(_ => (0, 0)), (Action<Image,string>)((image,id)=>{image.sprite=id==null?null:global::AstralOath.Editor.TestCharacterArt.Thumb(heroArt.id);image.enabled=image.sprite;}), (Action)(() => { }),
                     homeArt.star, homeArt.awakenedStar }, null);
                 Call(binder, "Bind", scope);
                 ((Task)Call(binder, "LoadAsync", snapshot, scope.Token)).GetAwaiter().GetResult();

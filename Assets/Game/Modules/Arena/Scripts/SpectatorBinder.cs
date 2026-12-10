@@ -52,7 +52,8 @@ namespace AstralOath.Client.Arena
                     {
                         if (returning) return;
                         token.ThrowIfCancellationRequested();
-                        var art = display.ObserverPlayers(state);
+                        using var art = await display.ObserverPlayersAsync(state);
+                        token.ThrowIfCancellationRequested();
                         display.BeginObservedBattle();
                         await launch(session, art, token);
                         token.ThrowIfCancellationRequested();

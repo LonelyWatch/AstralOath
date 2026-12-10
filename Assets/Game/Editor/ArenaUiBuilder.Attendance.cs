@@ -43,7 +43,7 @@ namespace AstralOath.Editor
             const string equipment = Home + "Res/Textures/Inventory/EquipmentEnhancement/";
             var art = AssetDatabase.LoadAssetAtPath<MerurinAttendanceArt>(AttendanceArtPath);
             if (!art) { art = ScriptableObject.CreateInstance<MerurinAttendanceArt>(); AssetDatabase.CreateAsset(art, AttendanceArtPath); }
-            art.courier = new HomeHeroArt.Hero { id = "npc1004", skeleton = Load<TextAsset>(AttendanceFolder + "npc1004.spine.json"),
+            art.courier = new MerurinAttendanceArt.Courier { id = "npc1004", skeleton = Load<TextAsset>(AttendanceFolder + "npc1004.spine.json"),
                 atlas = Load<TextAsset>(AttendanceFolder + "npc1004.atlas.txt"), page = Load<Texture2D>(AttendanceFolder + "npc1004.png") };
             art.fallbackIcon=MailArt("supply_box");
             // Client art catalog. The server supplies the chosen icon, item and amount for each day.

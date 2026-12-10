@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 00992de16d2cf9f48ba3751e2b385d2f, type: 3}
+  atlas: {fileID: 4900000, guid: 266a92fb1f0c22a4f91613c3014f2982, type: 3}
+  pageNames:
+  - rose.sct
+  pages:
+  - {fileID: 2800000, guid: cbca2fe6093fc9a418b4bc91b3892097, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

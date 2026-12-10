@@ -86,12 +86,15 @@ namespace AstralOath.Client.Tests
                         var view=new HeroInventory();typeof(UIBaseView).GetProperty("Root",Members).SetValue(view,canvasObject);
                         typeof(UIBaseView).GetProperty("Bindings",Members).SetValue(view,map);
                         art=ScriptableObject.CreateInstance<HomeHeroArt>();
-                        art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="拉斯",cardPortrait=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1001L.png"),
+                        art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="拉斯",
                             role=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuWarrior.png"),
                             cardElement=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Tower/GameHudBarFire.png")}};
                         art.star=prefab.GetComponent<BindingMap>().Require<Image>("baseStar").sprite;
                         art.awakenedStar=prefab.GetComponent<BindingMap>().Require<Image>("awakenedStar").sprite;
-                        var binder=new HeroInventoryBinder(view,art,new Texts(),_=>Task.FromResult(new HeroInventorySnapshot()),()=>Task.CompletedTask);
+                        var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                        var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                        var binder=new HeroInventoryBinder(view, art, imageArt,new Texts(),_=>Task.FromResult(new HeroInventorySnapshot()),()=>Task.CompletedTask);
+                        typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));
                         Set(binder,"roster",true);Set(binder,"expanded",true);typeof(HeroInventoryBinder).GetProperty("Scroll",Members).SetValue(binder,scroll);
                         Set(binder,"visible",Enumerable.Range(0,12).Select(index=>new HeroInventoryItem{instanceId="GridHero"+index,templateId="c1001",level=60,stars=6,awakenings=6}).ToArray());
                         Canvas.ForceUpdateCanvases();Invoke(binder,"ShowCards");

@@ -138,7 +138,7 @@ namespace AstralOath.Client.Tests
                 Task<string> Bearer(CancellationToken _) => Task.FromResult("unused-controlled-read");
                 gearApi = new EquipmentInventoryApi(endpoint, Bearer, Scope.Token);
                 artifactApi = new ArtifactInventoryApi(endpoint, Bearer, Scope.Token);
-                Binder = new HeroInventoryBinder(View, heroArt, new Labels(), _ => Task.FromResult(Heroes), () => Task.CompletedTask,
+                Binder = new HeroInventoryBinder(View, heroArt, global::AstralOath.Editor.TestCharacterArt.Open(Scope), new Labels(), _ => Task.FromResult(Heroes), () => Task.CompletedTask,
                     artifactArt, artifactApi, fetchArtifacts: _ => Task.FromResult(Artifacts), equipmentApi: gearApi,
                     readEquipment: _ => Task.FromResult(Gear));
                 Binder.OpenAsync(roster, Scope, Heroes, Artifacts, Gear).GetAwaiter().GetResult();

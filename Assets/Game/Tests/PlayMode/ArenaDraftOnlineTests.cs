@@ -17,6 +17,8 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 using AstralOath.Client.Arena;
+using AstralOath.Client.CharacterPresentation;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
@@ -326,7 +328,7 @@ namespace AstralOath.Client.Tests
                         var draftArt = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
                         var previewArt = draftArt.Heroes.Single(hero => hero.Id == opponentPreview);
                         var central = draft.Require<Image>("featuredFallback");
-                        var previewSprite = previewArt.Illustration ? previewArt.Illustration : previewArt.Card;
+                        var previewSprite = TestArt.Sprite(previewArt.Id, CharacterSpriteUse.Detail);
                         yield return Wait(() => central.sprite == previewSprite,
                             "The opponent candidate must also replace the central hero portrait.", 3f);
                         Assert.That(opponentCard.Require<GameButton>("button").interactable, Is.False);
@@ -623,14 +625,16 @@ namespace AstralOath.Client.Tests
             chips.transform.SetParent(root.transform, false);
             var type = typeof(ArenaDraft).Assembly.GetType("AstralOath.Client.Arena.ArenaPrebanReveal", true);
             const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            using var owner = new AstralOath.Client.Core.BindingScope(default);
             var reveal = type.GetConstructor(instance, null, new[] { typeof(GameObject), typeof(GameObject) }, null)
                 .Invoke(new object[] { root, chips });
             try
             {
                 type.GetMethod("Start", instance).Invoke(reveal, new object[]
                 {
-                    new[] { new ArenaDraftArt.Hero { Id = "fixture" } }, Array.Empty<ArenaDraftArt.Hero>(), null, null
+                    new[] { new ArenaDraftArt.Hero { Id = "c1001" } }, Array.Empty<ArenaDraftArt.Hero>(), null, null, TestArt.Open(owner), owner
                 });
+                type.GetMethod("Tick", instance).Invoke(reveal, new object[] { 0f });
                 Assert.That(root.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
                 UnityEngine.Object.Destroy(root);
                 yield return null;

@@ -15,14 +15,7 @@ namespace AstralOath.Client.Arena
             public string Id, Name, Element, Class;
             public int Level, Stars, Awakenings, BaseStars, Attack, Defense, Health, Speed;
             public string[] FilterEffects = Array.Empty<string>();
-            public Sprite Face, Card, Illustration, ElementIcon, ClassIcon;
-            public TextAsset PortraitSkeleton, PortraitAtlas, ModelSkeleton, ModelAtlas;
-            public Texture2D PortraitPage, ModelPage;
-            private SkeletonPlayerSource portraitSource, modelSource;
-            internal SkeletonPlayerSource MakePortrait() =>
-                portraitSource ??= ArenaDraftPortrait.CreateSource(PortraitSkeleton, PortraitAtlas, PortraitPage);
-            internal SkeletonPlayerSource MakeModel() =>
-                modelSource ??= ArenaDraftPortrait.CreateSource(ModelSkeleton, ModelAtlas, ModelPage);
+            public Sprite ElementIcon, ClassIcon;
         }
 
         [Serializable]

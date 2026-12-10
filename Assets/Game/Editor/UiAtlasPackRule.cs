@@ -19,9 +19,10 @@ namespace AstralOath.Editor
         {
             var group = new AssetBundleCollectorGroup { GroupName = "UiAtlasDependencies" };
             var ownership = new Dictionary<string, string>(StringComparer.Ordinal);
+            var heroGuids = File.Exists(HeroUiAuthor.IndexPath) ? HeroUiCollect.SpriteGuids(HeroUiAuthor.ReadIndex()) : new HashSet<string>();
             var paths = AssetDatabase.FindAssets("t:SpriteAtlas", new[] { "Assets/Game" })
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => path.Contains("/Res/Atlas/") && path.EndsWith(".spriteatlasv2", StringComparison.Ordinal))
+                .Where(path => (path.Contains("/Res/Atlas/") || (path.StartsWith(HeroUiAuthor.Res, StringComparison.Ordinal) && path.Contains("/Ui/Atlas/"))) && path.EndsWith(".spriteatlasv2", StringComparison.Ordinal))
                 .OrderBy(path => path, StringComparer.Ordinal);
 
             foreach (string atlas in paths)
@@ -32,7 +33,12 @@ namespace AstralOath.Editor
                 {
                     if (!ownership.TryAdd(source, atlas))
                         throw new InvalidDataException($"Sprite {source} is packed in both {ownership[source]} and {atlas}.");
-                    group.Collectors.Add(Collector(source, bundle, ECollectorType.DependAssetCollector));
+                    bool hero = heroGuids.Contains(AssetDatabase.AssetPathToGUID(source)) ||
+                        source.StartsWith(HeroUiAuthor.Characters, StringComparison.OrdinalIgnoreCase) &&
+                        source.IndexOf("/Ui/List/", StringComparison.OrdinalIgnoreCase) >= 0;
+                    var item = Collector(source, bundle, hero ? ECollectorType.MainAssetCollector : ECollectorType.DependAssetCollector);
+                    if (hero) item.AddressRuleName = nameof(HeroUiCollect);
+                    group.Collectors.Add(item);
                 }
             }
             return group;

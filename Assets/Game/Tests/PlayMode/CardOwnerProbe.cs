@@ -73,7 +73,7 @@ namespace AstralOath.Client.Tests
                         (Func<CancellationToken,Task<EquipmentInventorySnapshot>>)(_ => Task.FromResult(snapshot)),
                         (Func<HeroInventoryItem[]>)(() => new[] { hero }),(Func<HeroInventoryItem>)(() => hero),
                         (Func<string,string>)(_ => "Card hero"),(Func<HeroInventoryItem,BattleStats>)(_ => new BattleStats(100,1000,100,100)),
-                        (Func<string,(int attack,int health)>)(_ => (0,0)),(Func<string,Sprite>)(_ => portrait),(Action)(() => { }),null,null },null);
+                        (Func<string,(int attack,int health)>)(_ => (0,0)),(Action<Image,string>)((image,id)=>{image.sprite=id==null?null:portrait;image.enabled=image.sprite;}),(Action)(() => { }),null,null },null);
                     Call(gear,"AcceptSnapshot",snapshot);
 
                     // Management: the hidden author template must be cloned into its real driven items content.
@@ -111,11 +111,14 @@ namespace AstralOath.Client.Tests
                     // Native six-slot row: ShowCards supplies the real217.5 row and DisplayGear paints all six items.
                     var rowTemplate = page.Require<GameObject>("bagRow"); var rowMap = rowTemplate.GetComponent<BindingMap>();
                     art = ScriptableObject.CreateInstance<HomeHeroArt>();
-                    art.heroes = new[] { new HomeHeroArt.Hero { id = "c1001",name = "Card hero",portrait = portrait,cardPortrait = portrait,
+                    art.heroes = new[] { new HomeHeroArt.Hero { id = "c1001",name = "Card hero",
                         element = rowMap.Require<Image>("element").sprite,role = rowMap.Require<Image>("role").sprite } };
                     var rosterMap = page.Require<GameObject>("rosterRow").GetComponent<BindingMap>();
                     art.star = rosterMap.Require<Image>("baseStar").sprite; art.awakenedStar = rosterMap.Require<Image>("awakenedStar").sprite;
-                    heroBinder = new HeroInventoryBinder(view,art,new Labels(),_ => Task.FromResult(new HeroInventorySnapshot()),() => Task.CompletedTask);
+                    var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                    var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                    heroBinder = new HeroInventoryBinder(view, art, imageArt,new Labels(),_ => Task.FromResult(new HeroInventorySnapshot()),() => Task.CompletedTask);
+                    typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(heroBinder,new HeroArtImages(imageArt,imageScope));
                     Set(heroBinder,"equipment",gear); Set(heroBinder,"snapshot",new HeroInventorySnapshot { heroes = new[] { hero } });
                     Set(heroBinder,"visible",new[] { hero }); Set(heroBinder,"screen",lifetime);
                     var scroll = page.Require<ScrollRect>("bagScroll"); Activate(scroll.transform,heroRoot.transform);

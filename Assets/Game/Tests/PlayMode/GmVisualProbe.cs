@@ -110,14 +110,13 @@ namespace AstralOath.Client.Tests
                         locale.Resolve(id.Contains("_critical_") ? "home.gear.criticalSet" : "home.gear.speedSet") + GameText.Format(locale, "home.gear.title", locale.Resolve("home.gear.weapon"));
                     Sprite Artwork(string kind, string id)
                     {
-                        if (kind == "hero") return art.heroes.First(hero => hero.id == id).portrait;
                         if (kind == "artifact") return artifact.Find(id).combatIcon;
                         if (kind == "equipment") return inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser").Require<Image>("icon_" + id).sprite;
                         return id == "token_gold" ? Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/TokenGold.png") : id == "token_crystal" ? Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/TokenCrystal.png") :
                             Assets.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/" + SourceAssetKey.LabelFor(id) + ".png");
                     }
                     var binder = new DevelopmentGmWindowBinder(view, windows, api, locale, Name, () => { }, () => Task.CompletedTask);
-                    binder.ConfigureArtwork(Artwork); binder.Install(owner); canvas.Layer();
+                    binder.ConfigureArtwork(Artwork); binder.ConfigureCharacterArtwork(global::AstralOath.Editor.TestCharacterArt.Open(owner)); binder.Install(owner); canvas.Layer();
                     var page = windows.ShowPageAsync(_ => Task.CompletedTask); yield return Wait(() => page.IsCompleted); page.GetAwaiter().GetResult();
                     void Click(string key) => map.Require<GameButton>(key).onClick.Invoke();
                     GameButton[] Cards() => map.Require<ScrollRect>("items").content.GetComponentsInChildren<GameButton>().Where(button => button.gameObject.activeSelf).ToArray();

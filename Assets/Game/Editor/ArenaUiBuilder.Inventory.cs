@@ -181,7 +181,6 @@ namespace AstralOath.Editor
 
         private static void PopulateHomeHeroes(HomeHeroArt catalog, BattleCatalogData source)
         {
-            var baseModels=ReadRosterBaseModels();
             var growth = source.growthPresets.ToDictionary(preset => preset.id, StringComparer.Ordinal);
             var filterData=ReadDraftFilterCatalog();
             var effectsBySkill=filterData.effects.ToLookup(effect=>effect.skillId,StringComparer.Ordinal);
@@ -195,8 +194,6 @@ namespace AstralOath.Editor
             catalog.heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
             {
                 string role = hero.heroClass == "soul_weaver" ? "manauser" : hero.heroClass == "thief" ? "assassin" : hero.heroClass;
-                string portrait = "Assets/Game/Modules/CharacterPresentation/Res/Characters/" + hero.id + "/";
-                string model=baseModels[hero.id];
                 return new HomeHeroArt.Hero
                 {
                     id = hero.id,
@@ -213,16 +210,6 @@ namespace AstralOath.Editor
                     imprintFormation = InventoryArt("Catalog/hero_dedi_p_" + imprints[hero.id].direction),
                     skills = source.skills.Where(skill => skill.heroId == hero.id && !skill.hidden).OrderBy(skill => skill.slot)
                         .Select(BuildSkill).ToArray(),
-                    modelSkeleton = Load<TextAsset>(portrait + "Animations/model/" + model + ".spine.json"),
-                    modelAtlas = Load<TextAsset>(portrait + "Atlas/model/" + model + ".atlas.txt"),
-                    modelPage = Load<Texture2D>(portrait + "Textures/model/" + model + ".png"),
-                    skeleton = Load<TextAsset>(portrait + "Animations/portrait/" + hero.id + ".spine.json"),
-                    atlas = Load<TextAsset>(portrait + "Atlas/portrait/" + hero.id + ".atlas.txt"),
-                    page = Load<Texture2D>(portrait + "Textures/portrait/" + hero.id + ".png"),
-                    portrait = HudSprite("Faces/" + hero.id + "_s"),
-                    cardPortrait = AssetDatabase.LoadAssetAtPath<Sprite>(Arena + "Res/Textures/Draft/Heroes/" + hero.id + "_l.png"),
-                    illustration = AssetDatabase.LoadAssetAtPath<Sprite>(Arena + "Res/Textures/Draft/Heroes/" + hero.id + "_fu.png")
-                        ?? AssetDatabase.LoadAssetAtPath<Sprite>(Arena + "Res/Textures/Draft/Heroes/" + hero.id + "_l.png"),
                     element = HudSprite("cm_icon_prom" + hero.element),
                     cardElement = HeroCardElementArt(hero.element),
                     role = HudSprite("cm_icon_role_" + role)
@@ -234,8 +221,7 @@ namespace AstralOath.Editor
                 string upgrades = inspection.SkillEnhancements(skill);
                 return new HomeHeroArt.Skill
                 {
-                    name = names[skill.nameKey], description = inspection.SkillDescription(skill),
-                    icon = Load<Sprite>(skill.iconAsset),
+                    id = skill.id, name = names[skill.nameKey], description = inspection.SkillDescription(skill),
                     soul = skill.soulGain > 0 ? string.Format(names["battle.inspect.soul_gain"], skill.soulGain) : null,
                     cooldown = skill.cooldownTurns > 0 ? string.Format(names["battle.inspect.cooldown"], skill.cooldownTurns) : null,
                     burnTitle = skill.soulBurnCost > 0 ? names["battle.inspect.burn_header"] : null,

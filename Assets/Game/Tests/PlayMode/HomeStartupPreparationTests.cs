@@ -41,6 +41,8 @@ namespace AstralOath.Client.Tests
 {
     public class HomeStartupPreparationTests
     {
+        private const string TestArchiveId = "33333333333333333333333333333333";
+
         private sealed class Art : IAssetService, ISceneAssetService
         {
             internal readonly List<string> Loaded = new List<string>();
@@ -49,6 +51,7 @@ namespace AstralOath.Client.Tests
             {
                 ["arena/zh-hans"]="Arena/Configs/arena-zh-hans.json", ["home/main"]="Home/Res/Prefab/HomeWindow.prefab",
                 ["development/gm-window"]="FoundationDemo/Res/Prefab/DevelopmentGmWindow.prefab",
+                ["mail/window"]="Mail/Res/Prefab/MailWindow.prefab",
                 ["arena/directory"]="Arena/Res/Prefab/ArenaDirectory.prefab", ["arena/create-room"]="Arena/Res/Prefab/ArenaCreateRoom.prefab",
                 ["arena/room"]="Arena/Res/Prefab/ArenaRoom.prefab", ["home/more-menu"]="Home/Res/Prefab/HomeMoreMenu.prefab",
                 ["arena/draft"]="Arena/Res/Prefab/ArenaDraft.prefab", ["arena/draft-art"]="Arena/Configs/ArenaDraftArt.asset",
@@ -63,6 +66,8 @@ namespace AstralOath.Client.Tests
                 using var cancel = scope.Token.Register(() => Gate.TrySetCanceled());
                 await Gate.Task;
                 scope.Token.ThrowIfCancellationRequested();
+                if (address.StartsWith("character/ui/", StringComparison.Ordinal))
+                    return global::AstralOath.Editor.TestCharacterArt.Read<T>(address);
                 return AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/" + Files[address]);
             }
             public Task<ILoadedScene> LoadAdditiveAsync(string address, CancellationToken token) => throw new NotSupportedException();
@@ -98,6 +103,7 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<bool> ReleaseGmFailure =
                 new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             internal string GmAuthorization;
+            internal readonly ConcurrentQueue<(string bearer,string archive)> SeatRequests = new ConcurrentQueue<(string,string)>();
             internal volatile string DraftId = "settled-draft";
             internal volatile bool BattleEnded;
             private volatile bool stopping;
@@ -113,7 +119,8 @@ namespace AstralOath.Client.Tests
                     message.StartsWith("Mail preparation:", StringComparison.Ordinal))) PreparationWarnings.Enqueue(message);
             }
             private static bool IsSupplementary(string path) => path.StartsWith("/api/mail/", StringComparison.Ordinal) ||
-                path.StartsWith("/api/profile/", StringComparison.Ordinal) || path.StartsWith("/api/chat/", StringComparison.Ordinal);
+                path.StartsWith("/api/profile/", StringComparison.Ordinal) || path.StartsWith("/api/chat/", StringComparison.Ordinal) ||
+                path.StartsWith("/api/attendance/", StringComparison.Ordinal);
             private static string ProfileId(string authorization)
             {
                 const string prefix = "Bearer test-token-";
@@ -144,7 +151,8 @@ namespace AstralOath.Client.Tests
                     else if (path == "/api/mail/inbox" || path == "/api/mail/history") body = "{\"items\":[],\"nextCursor\":null,\"summary\":" + MailSummary(player) + "}";
                     else if (path == "/api/profile/me") body = "{\"playerId\":\"" + player + "\",\"realmId\":\"test-realm\",\"displayName\":\"Prepared-" + player +
                         "\",\"avatarId\":\"c1001\",\"version\":1,\"isSelf\":true,\"canEdit\":true,\"greetingIsDefault\":true,\"greeting\":\"\",\"representativeConfigured\":false,\"representativeHero\":null," +
-                        "\"visibility\":{\"seasonVisible\":true,\"bestVisible\":true},\"rank\":{\"available\":false,\"value\":null},\"seasonRecord\":{\"available\":false,\"visible\":true,\"data\":null},\"bestRecord\":{\"available\":false,\"visible\":true,\"data\":null}}";
+                        "\"visibility\":{\"seasonVisible\":true,\"bestVisible\":true},\"rank\":{\"available\":false,\"value\":0},\"seasonRecord\":{\"available\":false,\"visible\":true,\"data\":null},\"bestRecord\":{\"available\":false,\"visible\":true,\"data\":null}}";
+                    else if (path == "/api/attendance/merurin") body = "{\"cycle\":1,\"claimedDays\":0,\"consecutiveDays\":0,\"serviceDay\":\"2030-01-01\",\"canClaim\":false,\"rewards\":[]}";
                     else if (path == "/api/chat/preferences") body = "{\"version\":1,\"favoriteChannel\":null,\"notifications\":{\"hero5\":true,\"artifact5\":true,\"guildPromotion\":true,\"generalChat\":true},\"keywords\":[],\"transparentBackground\":false}";
                     else if (path.StartsWith("/api/chat/channels/", StringComparison.Ordinal) && path.EndsWith("/messages", StringComparison.Ordinal) &&
                         int.TryParse(path.Split('/')[4], out int channel) && channel >= 1 && channel <= 9999)
@@ -185,7 +193,7 @@ namespace AstralOath.Client.Tests
                     var line = (await reader.ReadLineAsync()).Split(' ');
                     if (IsSupplementary(line[1])) SupplementaryCalls.Enqueue(line[0] + " " + line[1]);
                     else Calls.Enqueue(line[0] + " " + line[1]);
-                    string validator = null, field, authorization = null;
+                    string validator = null, field, authorization = null, presentation = null;
                     int contentLength = 0;
                     bool sendContinue = false;
                     while (!string.IsNullOrEmpty(field = await reader.ReadLineAsync()))
@@ -195,6 +203,8 @@ namespace AstralOath.Client.Tests
                             authorization = field.Substring("Authorization: ".Length);
                             if (line[1].StartsWith("/api/development/gm")) GmAuthorization = authorization;
                         }
+                        if (field.StartsWith("X-Astral-Presentation:", StringComparison.OrdinalIgnoreCase))
+                            presentation = field.Substring("X-Astral-Presentation:".Length).Trim();
                         if (field.StartsWith("If-None-Match:", StringComparison.OrdinalIgnoreCase))
                             validator = field.Substring("If-None-Match:".Length).Trim();
                         else if (field.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
@@ -250,9 +260,9 @@ namespace AstralOath.Client.Tests
                         "{\"capacity\":" + (1000 + InventoryVersion) + ",\"used\":0,\"version\":1,\"items\":[],\"heroes\":[],\"artifacts\":[],\"materials\":{}}";
                     bool fail = FailFirstArtifact && line[1].EndsWith("/artifacts") && Calls.Count(x => x.EndsWith("/artifacts")) == 1;
                     string status = fail ? "503 Unavailable" : "200 OK";
-                    if (HoldTowerRead && line[1] == "/api/arena/tower")
+                    if (line[1] == "/api/arena/tower")
                     {
-                        await AllowTowerRead.Task.ConfigureAwait(false);
+                        if (HoldTowerRead) await AllowTowerRead.Task.ConfigureAwait(false);
                         body = "{\"rankId\":\"bronze\",\"currentStage\":1,\"stages\":[{\"stage\":1,\"level\":1,\"heroIds\":[],\"unlocked\":true}]}";
                     }
                     if (line[1].StartsWith("/api/development/gm"))
@@ -306,15 +316,21 @@ namespace AstralOath.Client.Tests
                             await AllowDirectoryList.Task.ConfigureAwait(false);
                             body = "{\"rooms\":[]}";
                         }
+                        else if (line[1].Contains("/spectate?"))
+                        {
+                            SeatRequests.Enqueue((authorization,presentation));
+                            status = "403 Forbidden";
+                            body = "{\"code\":\"spectator_seated\"}";
+                        }
                         else if (line[1].Contains("/messages?")) body = "{\"messages\":[]}";
                         else if (line[1].EndsWith("/draft"))
                         {
                             string phase = BattleEnded && DraftId == "settled-draft" ? "battle" : "preban";
                             body = "{\"id\":\"" + DraftId + "\",\"roomId\":\"surviving-room\",\"phase\":\"" + phase +
-                                "\",\"battleId\":\"finished-battle\",\"firstPick\":\"host\",\"mySide\":\"guest\",\"eligibleHeroIds\":[],\"host\":{\"player\":" +
+                                "\",\"battleId\":\"finished-battle\",\"firstPick\":\"host\",\"prebanCount\":2,\"mySide\":\"guest\",\"eligibleHeroIds\":[],\"host\":{\"player\":" +
                                 host + ",\"prebans\":[],\"picks\":[],\"formation\":[]},\"guest\":{\"player\":" + guest + ",\"prebans\":[],\"picks\":[],\"formation\":[]}}";
                         }
-                        else body = "{\"room\":{\"id\":\"surviving-room\",\"name\":\"Recovered room\",\"rule\":\"basic\",\"firstPick\":\"host\",\"capacity\":2,\"memberCount\":2,\"host\":" + host + "},\"members\":[" + host + "," + guest + "]}";
+                        else body = "{\"room\":{\"id\":\"surviving-room\",\"name\":\"Recovered room\",\"rule\":\"basic\",\"firstPick\":\"host\",\"prebanCount\":2,\"capacity\":2,\"memberCount\":2,\"host\":" + host + "},\"members\":[" + host + "," + guest + "]}";
                     }
                     byte[] data = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: " + body.Length + "\r\n\r\n" + body);
                     await stream.WriteAsync(data, 0, data.Length);
@@ -859,6 +875,13 @@ namespace AstralOath.Client.Tests
             Assert.That(summary.realmId, Is.EqualTo("test-realm")); Assert.That(summary.energy, Is.Not.Null); Assert.That(summary.balances, Is.Not.Null);
         }
 
+        private static IEnumerator WaitForState(Func<bool> condition, string message)
+        {
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(condition(), Is.True, message);
+        }
+
         private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false)
         {
             using var server = new ReadServer { CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower };
@@ -879,6 +902,7 @@ namespace AstralOath.Client.Tests
             services.Add<ISceneAssetService>(assets);
             services.Add(new GameServerEndpoint(server.Address.AbsoluteUri));
             services.Add(new GameAccountSession("sample-test-session", "test", "test", "c1001"));
+            if (recoverRoom || slowDirectory) services.Add(new CurrentPresentation(TestArchiveId));
             var status = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Status"), typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
             var open = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Open"), typeof(RectTransform), typeof(GameButton)).GetComponent<GameButton>();
             open.transform.SetParent(canvas.transform, false);
@@ -949,7 +973,7 @@ namespace AstralOath.Client.Tests
                 }
                 Assert.That(Page("DevelopmentGmWindow"), Is.Not.Null, "A signed-in Editor account must have a floating GM entry.");
                 Assert.That(Page("DevelopmentGmWindow").Require<GameObject>("panel").activeSelf, Is.False);
-                Assert.That(assets.Loaded.Distinct().Count(), Is.EqualTo(13), "The developer entry and seven first-open dependencies should be resident.");
+                Assert.That(assets.Loaded.Where(address => !address.StartsWith("character/ui/", StringComparison.Ordinal)).Distinct().Count(), Is.EqualTo(13), "The developer entry and seven first-open dependencies should be resident.");
                 Assert.That(server.Calls.Count(x => x == "GET /api/inventory/equipment"), Is.EqualTo(1),
                     "Equipment must load during the login curtain, before the first page opens.");
                 Assert.That(server.Calls.Count, Is.EqualTo(4), string.Join(", ", server.Calls));
@@ -957,7 +981,11 @@ namespace AstralOath.Client.Tests
                 AssertSupplementaryReads(server, 1);
                 Assert.That(home.Require<GameText>("profile").text, Is.EqualTo("Prepared-test"),
                     "The server's self profile must update the home header, rather than being swallowed as an optional read failure.");
-                int beforeClicks = assets.Loaded.Count;
+                Assert.That(assets.Loaded.Count(address => address == "character/ui/index"), Is.EqualTo(1));
+                Assert.That(assets.Loaded.Where(address => address.StartsWith("character/ui/", StringComparison.Ordinal)),
+                    Has.All.Matches<string>(address => address == "character/ui/index" || address.StartsWith("character/ui/thumbs/", StringComparison.Ordinal)),
+                    "Initial home may load its account thumbnail, never every hero's detailed art.");
+                int beforeClicks = assets.Loaded.Count(address => !address.StartsWith("character/ui/", StringComparison.Ordinal));
                 if (gm)
                 {
                     var panel = Page("DevelopmentGmWindow");
@@ -983,7 +1011,9 @@ namespace AstralOath.Client.Tests
                     Click("submit");
                     yield return new WaitUntil(() => panel.Require<GameText>("submitLabel").text == "重试原请求");
                     Click("close");
-                    Assert.That(panel.Require<GameObject>("panel").activeSelf, Is.False);
+                    var gmPanel = panel.Require<GameObject>("panel");
+                    Assert.That(gmPanel.GetComponent<CanvasGroup>().interactable, Is.False);
+                    yield return WaitForState(() => !gmPanel.activeSelf,"GM panel did not finish its close transition.");
                     Click("entry");
                     yield return new WaitUntil(() => panel.Require<GameText>("status").text.Contains("尚未确认"));
                     Click("submit");
@@ -1013,30 +1043,50 @@ namespace AstralOath.Client.Tests
                     Assert.That(Page("DevelopmentGmWindow"), Is.Null);
                     yield break;
                 }
+                IEnumerator ClickReady(BindingMap map,string key)
+                {
+                    var button = map.Require<GameButton>(key);
+                    yield return WaitForState(() => button.isActiveAndEnabled && button.IsInteractable(),key+" did not become interactive.");
+                    button.onClick.Invoke();
+                }
+
+                if (waitInArena || recoverRoom || slowDirectory)
+                {
+                    yield return ClickReady(home,"arena");
+                    yield return WaitForState(() => Page("ArenaTower")?.Require<GameButton>("challenge").interactable == true &&
+                        !cover.activeInHierarchy,"Tower never revealed its populated controls.");
+                    yield return ClickReady(Page("ArenaTower"),"simulation");
+                }
                 if (waitInArena)
                 {
-                    home.Require<GameButton>("arena").onClick.Invoke();
                     yield return new WaitUntil(() => Page("ArenaDirectory")?.Require<GameButton>("create").interactable == true &&
                         server.Calls.Any(call => call.StartsWith("GET /api/arena/rooms?")));
                     yield return new WaitForSecondsRealtime(30.25f);
                     Page("ArenaDirectory").Require<GameButton>("back").onClick.Invoke();
-                    yield return new WaitUntil(() => home.gameObject.activeInHierarchy);
+                    yield return WaitForState(() => home.gameObject.activeInHierarchy,"Home did not reopen after leaving the room list.");
+                    var arenaLoads = assets.Loaded.Where(address => !address.StartsWith("character/ui/",StringComparison.Ordinal)).Skip(beforeClicks);
+                    Assert.That(arenaLoads,Is.EquivalentTo(new[]{"arena/tower","arena/draft-art"}));
+                    beforeClicks += 2;
                 }
                 if (recoverRoom || slowDirectory)
                 {
-                    home.Require<GameButton>("arena").onClick.Invoke();
-                    yield return new WaitUntil(() => Page("ArenaDraft") && Page("ArenaDraft").gameObject.activeInHierarchy);
+                    yield return WaitForState(() => Page("ArenaDraft")?.Require<GameObject>("preban").activeInHierarchy == true &&
+                        server.Calls.Contains("GET /api/arena/rooms/current"),"Initial seated preban did not open.");
+                    Assert.That(server.SeatRequests.TryPeek(out var firstSeatRequest), Is.True);
+                    Assert.That(firstSeatRequest.bearer, Is.EqualTo("Bearer sample-test-session"));
+                    Assert.That(firstSeatRequest.archive, Is.EqualTo(TestArchiveId));
                     server.BattleEnded = true;
                     var returning = BattleOnlineLaunch.ExitAsync();
                     if (slowDirectory)
                     {
                         yield return new WaitUntil(() => server.Calls.Any(x => x.StartsWith("GET /api/arena/rooms?")));
-                        yield return null;
-                        Assert.That(returning.IsCompleted, Is.True, "Returning must finish once the service confirms no current room.");
+                        yield return WaitForState(() => returning.IsCompleted,"Returning must finish while the room listing response is held.");
+                        Assert.That(server.AllowDirectoryList.Task.IsCompleted, Is.False);
                         returning.GetAwaiter().GetResult();
                         Assert.That(Page("ArenaDirectory").gameObject.activeInHierarchy, Is.True);
                         Page("ArenaDirectory").Require<GameButton>("back").onClick.Invoke();
-                        Assert.That(home.gameObject.activeInHierarchy, Is.True);
+                        yield return WaitForState(() => home.gameObject.activeInHierarchy,"Back must return home while the room listing is held.");
+                        Assert.That(server.AllowDirectoryList.Task.IsCompleted, Is.False);
                         server.AllowDirectoryList.SetResult(true);
                         yield return null;
                         yield break;
@@ -1057,46 +1107,52 @@ namespace AstralOath.Client.Tests
                     Assert.That(assets.Loaded.Count(x => x == "arena/draft"), Is.EqualTo(2));
                     yield break;
                 }
-                home.Require<GameButton>("bag").onClick.Invoke();
-                yield return new WaitUntil(() => Page("HeroInventory") && Page("HeroInventory").gameObject.activeInHierarchy);
+                yield return ClickReady(home,"bag");
+                yield return WaitForState(() => Page("HeroInventory")?.Require<GameObject>("bag").activeInHierarchy == true,
+                    "The bag did not open.");
                 var inventory = Page("HeroInventory");
                 if (failFirstArtifact)
                 {
                     yield return new WaitUntil(() => server.Calls.Count == 5);
                     Assert.That(server.Calls.Count(x => x.EndsWith("/artifacts")), Is.EqualTo(2));
-                    inventory.Require<GameButton>("back").onClick.Invoke();
-                    home.Require<GameButton>("more").onClick.Invoke();
-                    Page("HomeMoreMenu").Require<GameButton>("heroes").onClick.Invoke();
-                    yield return new WaitForSecondsRealtime(.15f);
+                    yield return ClickReady(inventory,"back");
+                    yield return ClickReady(home,"more");
+                    yield return ClickReady(Page("HomeMoreMenu"),"heroes");
+                    yield return WaitForState(() => inventory.Require<GameObject>("roster").activeInHierarchy && !cover.activeInHierarchy,
+                        "Hero roster did not reopen after the initial retry.");
                     Assert.That(server.Calls.Count(x => x.EndsWith("/artifacts")), Is.EqualTo(2),
                         "A successful retry must be retained for the next page in this login.");
                     yield break;
                 }
-                inventory.Require<GameButton>("back").onClick.Invoke();
-                home.Require<GameButton>("more").onClick.Invoke();
-                Page("HomeMoreMenu").Require<GameButton>("heroes").onClick.Invoke();
+                yield return ClickReady(inventory,"back");
+                yield return ClickReady(home,"more");
+                var drawer = Page("HomeMoreMenu");
+                yield return ClickReady(drawer,"heroes");
                 Assert.That(cover.activeInHierarchy, Is.True, "The hero route must reuse the login curtain.");
-                Assert.That(Page("HomeMoreMenu").gameObject.activeInHierarchy, Is.False, "Dismiss the quick menu before the lobby fades.");
-                yield return new WaitUntil(() => !cover.activeInHierarchy);
+                Assert.That(drawer.GetComponent<CanvasGroup>().interactable, Is.False,"The closing drawer must release input immediately.");
+                yield return WaitForState(() => !drawer.gameObject.activeInHierarchy,"The drawer did not finish its exit.");
+                yield return WaitForState(() => inventory.Require<GameObject>("roster").activeInHierarchy && !cover.activeInHierarchy,
+                    "The queued hero route did not reveal the roster.");
                 Assert.That(inventory.gameObject.activeInHierarchy, Is.True);
                 Assert.That(Page("HeroInventory"), Is.SameAs(inventory));
                 if (waitInArena)
                 {
                     yield return new WaitForSecondsRealtime(.15f);
-                    Assert.That(assets.Loaded.Count, Is.EqualTo(beforeClicks));
+                    Assert.That(assets.Loaded.Count(address => !address.StartsWith("character/ui/", StringComparison.Ordinal)), Is.EqualTo(beforeClicks));
                     Assert.That(server.Calls.Count(x => x == "GET /api/inventory/heroes"), Is.EqualTo(1));
                     Assert.That(server.Calls.Count(x => x == "GET /api/inventory/artifacts"), Is.EqualTo(1));
                     Assert.That(server.Calls.Count(x => x == "GET /api/inventory/equipment"), Is.EqualTo(1));
                     yield break;
                 }
-                inventory.Require<GameButton>("back").onClick.Invoke();
-                home.Require<GameButton>("more").onClick.Invoke();
-                Page("HomeMoreMenu").Require<GameButton>("summon").onClick.Invoke();
+                yield return ClickReady(inventory,"back");
+                yield return ClickReady(home,"more");
+                // The drawer shares the visible home navigation. Its duplicate summon button is hidden.
+                yield return ClickReady(home,"summon");
                 yield return new WaitUntil(() => Page("SummonWindow") && Page("SummonWindow").gameObject.activeInHierarchy);
                 if (crossFreeReset) yield return new WaitUntil(() => server.Calls.Count == 5);
                 Assert.That(Page("SummonWindow").Require<GameButton>("covenant").interactable, Is.True);
                 Assert.That(server.Calls.Count, Is.EqualTo(crossFreeReset ? 5 : 4), string.Join(", ", server.Calls));
-                Assert.That(assets.Loaded.Count, Is.EqualTo(beforeClicks));
+                Assert.That(assets.Loaded.Count(address => !address.StartsWith("character/ui/", StringComparison.Ordinal)), Is.EqualTo(beforeClicks));
                 Debug.Log("Home warm login: " + beforeClicks + " asset loads, " + string.Join(", ", server.Calls) + "; bag, heroes and summon reused all reads.");
             }
             finally { owner.Dispose(); Object.Destroy(canvas); }

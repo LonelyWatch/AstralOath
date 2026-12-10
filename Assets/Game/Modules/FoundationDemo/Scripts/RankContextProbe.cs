@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -33,7 +34,7 @@ namespace AstralOath.Client.FoundationDemo
         const BindingFlags Fields=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
 
         internal static async Task<JObject> RunAsync(GameLaunchContext context,IReplayArchiveLease historical,
-            GameObject controls,ArenaDraftArt portraits,Func<string,string> label,string output,
+            GameObject controls,CharacterUiArt characterArt,Func<string,string> label,string output,
             Func<Task> closeHistory,CancellationToken token)
         {
             Require(CloudReplayProbe.Requested(context),"Original Rank context requires the explicit development cloud entry.");
@@ -65,11 +66,19 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var record=detail["record"];
                 string ally=(string)record["ally"]["avatarId"],enemy=(string)record["enemy"]["avatarId"];
-                Sprite Face(string id)=>portraits.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
+                var avatarOwner=new BindingScope(CancellationToken.None);
+                BattleOnlinePlayers playerOffer = null;
+                try
+                {
+                var faces=await characterArt.AcquireThumbnailsAsync(new[]{ally,enemy},avatarOwner);
+                Sprite Face(string id)=>faces.Get(id);
                 Require(Face(ally)&&Face(enemy),"Original43 recorded avatars must resolve from current UI assets.");
-                var players=new BattleOnlinePlayers((string)record["ally"]["name"],(string)record["enemy"]["name"],ally,enemy,Face(ally),Face(enemy));
+                var players=playerOffer=new BattleOnlinePlayers((string)record["ally"]["name"],(string)record["enemy"]["name"],ally,enemy,Face(ally),Face(enemy)).OwnArtwork(avatarOwner);
+                avatarOwner=null;
                 var data=BattleReplayData.Parse(detail.ToString(),tape.ToString(),historical.ArchiveId);
                 await BattleOnlineLaunch.LoadReplayAsync(historical.Assets,historical.Scenes,data,controls,label,owner.Token,players);
+                }
+                finally { playerOffer?.Dispose(); avatarOwner?.Dispose(); }
                 var scene=SceneManager.GetActiveScene();
                 var roots=scene.GetRootGameObjects();
                 var hud=roots.SelectMany(root=>root.GetComponentsInChildren<BattleHudPreview>()).Single();

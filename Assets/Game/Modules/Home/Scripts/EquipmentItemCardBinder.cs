@@ -32,6 +32,12 @@ namespace AstralOath.Client.Home
             badge.Set(false, enhancement);
         }
 
+        internal void BindWearer(string hero,System.Action<Image,string> bind)
+        {
+            view.Wearer.gameObject.SetActive(!string.IsNullOrEmpty(hero));
+            bind(view.WearerIcon,hero);
+        }
+
         public static void SetQuantity(BindingMap card, long quantity)
         {
             var label = card.Require<GameText>("stat");

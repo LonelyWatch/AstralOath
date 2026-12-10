@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -49,14 +50,15 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var bearerLoad = socialBearer(request);
                 var artLoad = towerArt.Get();
+                var characterLoad = pages.CharacterArt.Get();
                 var windowLoad = views.CreateAsync<BattleRecords>(assets, parent, preparation);
                 var labelsLoad = BattleRecordLabels.LoadAsync(assets, preparation, locale.TextLocale, locale.VoiceLocale);
-                await WaitForPageLoadAsync(Task.WhenAll(bearerLoad, artLoad, windowLoad, labelsLoad), request);
+                await WaitForPageLoadAsync(Task.WhenAll(bearerLoad, artLoad, windowLoad, labelsLoad, characterLoad), request);
                 var bearer = await bearerLoad;
                 var art = await artLoad;
                 var page = await windowLoad;
                 var labels = await labelsLoad;
-                Sprite Face(string id) => art.Heroes.FirstOrDefault(hero => hero.Id == id)?.Face;
+                var characterArt = await characterLoad;
                 string Name(string id) => art.Heroes.FirstOrDefault(hero => hero.Id == id)?.Name ?? id;
                 await ShowPageWithMail(async scope =>
                 {
@@ -65,8 +67,8 @@ namespace AstralOath.Client.FoundationDemo
                     var client = new BattleRecordApi(endpoint, bearer);
                     scope.Add(client.Dispose);
                     bool Available(string id) => !string.IsNullOrEmpty(id) && (id == currentPresentation?.ArchiveId || replayArchives?.CanOpen(id) == true);
-                    var binder = new BattleRecordsBinder(page, client, labels, Face, Name, ReturnToDirectory,
-                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available);
+                    var binder = new BattleRecordsBinder(page, client, labels, null, Name, ReturnToDirectory,
+                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt);
                     await binder.OpenAsync(scope);
                 }, waitForReadyFrame);
             }
@@ -110,11 +112,13 @@ namespace AstralOath.Client.FoundationDemo
                 owner.Add(mediaWork.Dispose);
                 launching.Token.ThrowIfCancellationRequested();
                 var controls=await assets.LoadAsync<GameObject>(ReplayBar.Address,owner);
-                var portraits=await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,owner);
-                Sprite Face(string id)=>portraits.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
+                var characterArt = await pages.CharacterArt.Get();
                 var record=detail["record"];
                 string ally=(string)record["ally"]?["avatarId"],enemy=(string)record["enemy"]?["avatarId"];
-                var players=new BattleOnlinePlayers((string)record["ally"]?["name"],(string)record["enemy"]?["name"],ally,enemy,Face(ally),Face(enemy));
+                var avatarOwner = new BindingScope(CancellationToken.None);
+                owner.Add(avatarOwner.Dispose);
+                var faces = await characterArt.AcquireThumbnailsAsync(new[] { ally, enemy }.Where(id => !string.IsNullOrEmpty(id)), avatarOwner);
+                using var players=new BattleOnlinePlayers((string)record["ally"]?["name"],(string)record["enemy"]?["name"],ally,enemy,faces.Get(ally),faces.Get(enemy)).OwnArtwork(avatarOwner);
                 launching.Token.ThrowIfCancellationRequested();sceneAttempted=true;
                 await BattleOnlineLaunch.LoadReplayAsync(media,sceneMedia,data,controls,labels.Resolve,launching.Token,players);
                 launching.Token.ThrowIfCancellationRequested();

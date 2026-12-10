@@ -1,3 +1,4 @@
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using UnityEngine;
@@ -31,7 +32,7 @@ namespace AstralOath.Client.Summon
         }
 
         internal static void Present(BindingMap row, SummonReward reward, string name,
-            HomeHeroArt.Hero hero, ArtifactArtCatalog.Entry artifact)
+            HomeHeroArt.Hero hero, ArtifactArtCatalog.Entry artifact, HeroArtImages images)
         {
             bool isArtifact = reward.kind == "artifact";
             string element = hero?.elementId;
@@ -45,10 +46,9 @@ namespace AstralOath.Client.Summon
             row.Require<GameObject>("artifact").SetActive(isArtifact);
             var heroArtwork = row.Require<Image>("icon");
             var artifactArtwork = row.Require<Image>("artifactArtwork");
-            SetImage(heroArtwork, isArtifact ? null : hero != null && hero.cardPortrait ? hero.cardPortrait : hero?.portrait);
-            // gacha_unit_bar.csb scales each face_l sprite by 1.1 on the 720-high design canvas.
-            if (heroArtwork.sprite)
-                heroArtwork.rectTransform.sizeDelta = heroArtwork.sprite.rect.size * (1.1f * 1080f / 720f);
+            // gacha_unit_bar.csb scales face_l by 1.1 on the 720-high canvas.
+            images.Sprite(heroArtwork,isArtifact?null:hero?.id,CharacterSpriteUse.Card,
+                image=>image.rectTransform.sizeDelta=image.sprite.rect.size * (1.1f * 1080f / 720f));
             SetImage(artifactArtwork, artifact?.portrait);
             SetImage(row.Require<Image>("artifactBadge"), artifact?.combatIcon);
             SetImage(row.Require<Image>("element"), hero != null && hero.cardElement ? hero.cardElement : hero?.element);

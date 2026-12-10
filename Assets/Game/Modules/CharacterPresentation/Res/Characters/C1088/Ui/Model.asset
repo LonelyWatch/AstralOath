@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 8529d35e1b172da4ca8b578015068b30, type: 3}
+  atlas: {fileID: 4900000, guid: 54fb3913c28269d4d89a9a9c4c1d27bc, type: 3}
+  pageNames:
+  - vivian.sct
+  pages:
+  - {fileID: 2800000, guid: b97434c320e02104d80f6c7ab036f9b0, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

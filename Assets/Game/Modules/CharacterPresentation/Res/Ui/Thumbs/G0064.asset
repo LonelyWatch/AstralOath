@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4879543f8ff344aab3c203a5c4fe3ab2, type: 3}
+  m_Name: G0064
+  m_EditorClassIdentifier: 
+  heroes:
+  - id: c2049
+    sprite: {fileID: 21300000, guid: 417ace826956f374ab24fd35d9760eda, type: 3}
+  - id: c2050
+    sprite: {fileID: 21300000, guid: 7e0566acd504575881dbb3f4b1624629, type: 3}
+  - id: c2054
+    sprite: {fileID: 21300000, guid: c41b76e389bdfb54d8bd74083249f6fd, type: 3}

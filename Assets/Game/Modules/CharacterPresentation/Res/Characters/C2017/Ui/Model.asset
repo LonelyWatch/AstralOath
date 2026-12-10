@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 7dd4233577c18434e8902df4083d5a5c, type: 3}
+  atlas: {fileID: 4900000, guid: cf05a9adb6e06a340aa0e91e3da79dd1, type: 3}
+  pageNames:
+  - achates_m.sct
+  pages:
+  - {fileID: 2800000, guid: 6199011ef4ee48e43be7673e46261f3e, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

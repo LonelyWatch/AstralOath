@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -26,6 +27,8 @@ namespace AstralOath.Client.FoundationDemo
         private string loginPlayerId;
         private Func<CancellationToken, Task<string>> socialBearer;
         private bool openedHome;
+        private CharacterArtBinding<Sprite> headerAvatar;
+        private Sprite headerSprite;
 
         private async Task OpenHomeWithProfileAsync(BindingScope scope)
         {
@@ -68,10 +71,28 @@ namespace AstralOath.Client.FoundationDemo
             });
             home.ConfigureNavigation(ct => OpenPlayerProfileAsync(null, ct), OpenSummon, OpenUnavailableAsync);
             home.OpenAttendance = ct => OpenAttendanceAsync(ct, automatic: false);
-            home.ApplyPlayerHeader(account?.DisplayName, Avatar(account?.AvatarId));
+            home.ApplyPlayerHeader(account?.DisplayName, null);
+            headerAvatar = new CharacterArtBinding<Sprite>(lifetime, image =>
+            {
+                headerSprite = image;
+                var data = profileSession.Self;
+                home.ApplyPlayerHeader(data?.displayName ?? account?.DisplayName, image,
+                    rank: data?.rank?.available == true ? data.rank.value : (int?)null, experience: data?.rank?.Progress);
+            }, error => Debug.LogWarning("Header avatar: " + error.GetType().Name));
+            BindHeaderAvatar(account?.AvatarId);
         }
 
-        private Sprite Avatar(string id) => pages.Heroes.Loaded?.heroes?.FirstOrDefault(hero => hero.id == id)?.portrait;
+        private void BindHeaderAvatar(string id)
+        {
+            if (string.IsNullOrEmpty(id)) { headerAvatar?.Clear(); return; }
+            _ = headerAvatar.BindAsync(id, async scope =>
+            {
+                var art = await pages.CharacterArt.Get();
+                var images = await art.AcquireThumbnailsAsync(new[] { id }, scope);
+                images.BeforeRelease(() => { if (headerAvatar.IsCurrent(scope)) headerAvatar.Clear(); });
+                return images.Get(id);
+            });
+        }
 
         private void StartRoomNotices(string id)
         {
@@ -91,8 +112,9 @@ namespace AstralOath.Client.FoundationDemo
         {
             if (token.IsCancellationRequested || data == null) return;
             loginPlayerId = data.playerId;
-            home.ApplyPlayerHeader(data.displayName, Avatar(data.avatarId), rank:
+            home.ApplyPlayerHeader(data.displayName, headerSprite, rank:
                 data.rank?.available == true ? data.rank.value : (int?)null, experience: data.rank?.Progress);
+            BindHeaderAvatar(data.avatarId);
         }
 
         private async Task PrepareSocialAsync()
@@ -130,9 +152,10 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var view = await panel.CreateViewAsync<ProfileView>(views, assets, scope);
                 var art = await pages.Heroes.Get();
+                var characterArt = await pages.CharacterArt.Get();
                 scope.Token.ThrowIfCancellationRequested();
                 var binder = new PlayerProfileBinder(view, scope, profileSession, panel.Close,
-                    key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)), art, portraits,
+                    key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)), art, characterArt,
                     realmName: SocialLabels.Realm);
                 await binder.OpenAsync(playerId, scope.Token);
             });
@@ -147,12 +170,12 @@ namespace AstralOath.Client.FoundationDemo
             await panel.OpenAsync(async scope =>
             {
                 var view = await panel.CreateViewAsync<ChatView>(views, assets, scope);
-                await Task.WhenAll(pages.Heroes.Get(),pages.Artifacts.Get());
+                await Task.WhenAll(pages.Heroes.Get(),pages.Artifacts.Get(),pages.CharacterArt.Get());
                 scope.Token.ThrowIfCancellationRequested();
                 var binder = new ChannelChatBinder(view, scope, chatSession, panel.Close,
                     key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)),
                     id => ObserveSocial(OpenPlayerProfileAsync(id, scope.Token)),
-                    () => loginPlayerId, Avatar);
+                    () => loginPlayerId, characterArt: pages.CharacterArt.Loaded);
                 ConfigureRewardLinks(binder,scope);
                 await binder.OpenAsync(scope.Token);
             });
@@ -161,12 +184,12 @@ namespace AstralOath.Client.FoundationDemo
         private async Task OpenRoomChannelAsync(BindingScope scope, RectTransform host)
         {
             var view = await views.CreateAsync<ChatView>(assets, host, scope);
-            await Task.WhenAll(pages.Heroes.Get(),pages.Artifacts.Get());
+            await Task.WhenAll(pages.Heroes.Get(),pages.Artifacts.Get(),pages.CharacterArt.Get());
             scope.Token.ThrowIfCancellationRequested();
             var binder = new ChannelChatBinder(view, scope, chatSession, null,
                 key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)),
                 id => ObserveSocial(OpenPlayerProfileAsync(id, scope.Token)),
-                () => loginPlayerId, Avatar, embedded: true);
+                () => loginPlayerId, embedded: true, characterArt: pages.CharacterArt.Loaded);
             ConfigureRewardLinks(binder,scope);
             await binder.OpenAsync(scope.Token);
         }
@@ -174,7 +197,7 @@ namespace AstralOath.Client.FoundationDemo
         private void ConfigureRewardLinks(ChannelChatBinder binder,BindingScope scope)
         {
             HomeHeroArt.Hero Hero(string id)=>pages.Heroes.Loaded?.heroes.FirstOrDefault(h=>h.id==id);
-            binder.RewardIcon=(kind,id)=>kind=="hero5"?Hero(id)?.portrait:pages.Artifacts.Loaded?.Find(id)?.combatIcon;
+            binder.RewardIcon=(kind,id)=>kind=="hero5"?null:pages.Artifacts.Loaded?.Find(id)?.combatIcon;
             binder.RewardName=(kind,id)=>kind=="hero5"?Hero(id)?.name:pages.Artifacts.Loaded?.Find(id)?.template.Name;
             binder.RewardSelected=(kind,id)=>ObserveSocial(OpenCatalogInformationAsync(kind=="hero5",id,scope.Token));
         }
@@ -192,8 +215,9 @@ namespace AstralOath.Client.FoundationDemo
                     var hero=art.heroes.FirstOrDefault(item=>item.id==id);
                     if(hero==null) throw new InvalidOperationException("Unknown hero template.");
                     var view=await panel.CreateViewAsync<HeroInformation>(views,assets,scope);
+                    var characterArt = await pages.CharacterArt.Get();
                     scope.Token.ThrowIfCancellationRequested();
-                    new HeroInformationBinder(view,hero,locale,scope,panel.Close,heroLevel,heroStars,awakenings);
+                    new HeroInformationBinder(view,hero,characterArt,locale,scope,panel.Close,heroLevel,heroStars,awakenings);
                 }
                 else
                 {

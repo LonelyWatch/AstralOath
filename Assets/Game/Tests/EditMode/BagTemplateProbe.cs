@@ -42,9 +42,12 @@ namespace AstralOath.Client.Tests
                 foreach(var p in instance.GetComponentsInChildren<ParticleSystem>(true)){var main=p.main;main.playOnAwake=false;}
                 var view=new HeroInventory();Invoke(typeof(UIBaseView),view,"Attach",instance);var map=instance.GetComponent<BindingMap>();map.Require<GameObject>("bag").SetActive(true);map.Require<GameObject>("roster").SetActive(false);
                 var cardArt=map.Require<GameObject>("rosterRow").GetComponent<BindingMap>();art.star=cardArt.Require<Image>("baseStar").sprite;art.awakenedStar=cardArt.Require<Image>("awakenedStar").sprite;Assert.That(art.star&&art.awakenedStar,Is.True);
-                art.heroes=new[]{new HomeHeroArt.Hero{id="BagProbe",name="BagNodeProbe",portrait=art.star,element=art.star,role=art.star}};
-                var binder=new HeroInventoryBinder(view,art,new Labels(),null,null);var scroll=map.Require<ScrollRect>("bagScroll");typeof(HeroInventoryBinder).GetProperty("Scroll",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(binder,scroll);
-                surface.gameObject.SetActive(true);var item=new HeroInventoryItem{instanceId="BagNodeProbe",templateId="BagProbe"};Set(binder,"visible",new[]{item});
+                art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="BagNodeProbe",element=art.star,role=art.star}};
+                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                var binder=new HeroInventoryBinder(view, art, imageArt,new Labels(),null,null);
+                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));var scroll=map.Require<ScrollRect>("bagScroll");typeof(HeroInventoryBinder).GetProperty("Scroll",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(binder,scroll);
+                surface.gameObject.SetActive(true);var item=new HeroInventoryItem{instanceId="BagNodeProbe",templateId="c1001"};Set(binder,"visible",new[]{item});
                 foreach(var viewport in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(2464,1080),new Vector2Int(1280,1080)})
                 {
                     float scale=viewport.y/1080f;surface.sizeDelta=new Vector2(viewport.x/scale,1080);surface.localScale=new Vector3(scale,scale,1);Invoke(typeof(HeroInventory),view,"FitInventoryLayout",true);Invoke(typeof(HeroInventory),view,"FitInventoryLayout",false);Invoke(typeof(HeroInventory),view,"FitEquipmentLayout");

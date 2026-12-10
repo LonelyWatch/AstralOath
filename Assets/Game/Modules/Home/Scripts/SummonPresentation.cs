@@ -212,13 +212,12 @@ namespace AstralOath.Client.Summon
                 if (playCue) Play("Summary");
             }
 
-            public void ShowRewardDetail(bool artifact, RectTransform artwork, HomeHeroArt.Hero hero)
+            public void ShowRewardDetail(bool artifact, RectTransform artwork)
             {
                 ThrowIfDisposed();
                 if (artifact) SetScenes("3_b", "3_artifact_bone", "3_f");
                 else SetScenes("3_b", "3_character_bone", "3_portrait_bone", "3_f");
                 AttachReward(artwork, artifact);
-                if (hero != null) ShowHeroMiniature(hero.modelSkeleton, hero.modelAtlas, hero.modelPage);
                 Advance(2.4f);
                 // A detail can open after this camera rendered. Publish the final hall and actor together.
                 camera.Render();
@@ -397,20 +396,14 @@ namespace AstralOath.Client.Summon
                 stage.SetActive(false);
             }
 
-            public void ShowHeroMiniature(TextAsset skeleton, TextAsset atlas, Texture2D page)
+            public void ShowHeroMiniature(SkeletonPlayerSource source)
             {
                 ThrowIfDisposed();
-                if (!skeleton || !atlas || !page || rewardMiniature != null) return;
+                if (source == null) { ClearMiniature(); return; }
+                if (rewardMiniature != null) return;
                 miniatureTrack = active.Find(candidate => candidate.id == "3_character_bone");
                 if (miniatureTrack == null) return;
 
-                using var atlasText = new StringReader(atlas.text);
-                string pageName;
-                do { pageName = atlasText.ReadLine()?.Trim().TrimStart('\uFEFF'); }
-                while (pageName != null && pageName.Length == 0);
-                if (string.IsNullOrEmpty(pageName)) return;
-                var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal) { [pageName] = page };
-                var source = new SkeletonPlayerSource(skeleton.text, atlas.text, textures, true, PixelScale);
                 rewardMiniature = factory.Create(source, scene.transform);
                 if (rewardMiniature.Skins.Contains("normal")) rewardMiniature.SetSkin("normal");
                 if (rewardMiniature.Animations.Any(clip => clip.Name == "idle")) rewardMiniature.Play("idle", true);
@@ -497,12 +490,17 @@ namespace AstralOath.Client.Summon
                 rewardArt.anchoredPosition = rewardOrigin + (Vector2)rewardArt.parent.InverseTransformVector(worldOffset);
             }
 
-            private void ClearScene()
+            private void ClearMiniature()
             {
                 rewardMiniature?.Dispose();
                 rewardMiniature = null;
                 miniatureMesh = null;
                 miniatureTrack = null;
+            }
+
+            private void ClearScene()
+            {
+                ClearMiniature();
                 if (rewardArt) rewardArt.anchoredPosition = rewardOrigin;
                 rewardArt = null;
                 rewardTrack = null;

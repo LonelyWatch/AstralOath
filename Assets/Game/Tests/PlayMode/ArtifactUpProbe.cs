@@ -244,7 +244,7 @@ namespace AstralOath.Client.Tests
                 Task<string> NoRequest(CancellationToken token) { Requests++; return Task.FromException<string>(new IOException("Artifact anchor probe forbids network requests.")); }
                 api = new ArtifactInventoryApi(new Uri("http://artifact-anchor.invalid"), NoRequest, scope.Token);
                 var heroArt = heroOverride ? heroOverride : global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-                binder = new HeroInventoryBinder(view, heroArt, locale, _ => Task.FromResult(account), () => Task.CompletedTask, art, api, fetchArtifacts: _ => Task.FromResult(inventory));
+                binder = new HeroInventoryBinder(view, heroArt, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), locale, _ => Task.FromResult(account), () => Task.CompletedTask, art, api, fetchArtifacts: _ => Task.FromResult(inventory));
                 await binder.OpenAsync(false, scope, account, inventory);
                 Root.GetComponent<BindingMap>().Require<GameButton>("tabArtifacts").onClick.Invoke();
                 artifacts = typeof(HeroInventoryBinder).GetField("artifacts", Hidden).GetValue(binder); type = artifacts.GetType();

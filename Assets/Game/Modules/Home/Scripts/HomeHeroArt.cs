@@ -11,8 +11,7 @@ namespace AstralOath.Client.Home
         [Serializable]
         public sealed class Skill
         {
-            public string name, description, soul, cooldown, burnTitle, burnCost, burnDescription, upgrades;
-            public Sprite icon;
+            public string id, name, description, soul, cooldown, burnTitle, burnCost, burnDescription, upgrades;
             public RelatedEffect[] effects;
         }
 
@@ -34,11 +33,7 @@ namespace AstralOath.Client.Home
             public Skill[] skills;
             public Imprint imprint;
             public Sprite imprintFormation;
-            public Sprite portrait, cardPortrait, illustration, element, cardElement, role, zodiacIcon;
-            public TextAsset skeleton, atlas;
-            public Texture2D page;
-            public TextAsset modelSkeleton, modelAtlas;
-            public Texture2D modelPage;
+            public Sprite element, cardElement, role, zodiacIcon;
         }
 
         [Serializable]

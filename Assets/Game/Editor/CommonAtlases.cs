@@ -68,7 +68,7 @@ namespace AstralOath.Editor
             .Select(AssetDatabase.GUIDToAssetPath).Distinct(StringComparer.Ordinal).OrderBy(path => path, StringComparer.Ordinal)
             .SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<Sprite>().ToArray();
 
-        private static void SetFolders(string path, string[] folders)
+        internal static void SetFolders(string path, string[] folders)
         {
             var existing = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(path);
             bool existed = existing;

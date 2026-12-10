@@ -110,10 +110,13 @@ namespace AstralOath.Client.Tests
                             {
                                 var page=host.GetComponent<BindingMap>();template=(RectTransform)page.Require<GameObject>("bagRow").transform;var map=template.GetComponent<BindingMap>();
                                 art=ScriptableObject.CreateInstance<HomeHeroArt>();var portrait=AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath("9202a49f69995d947b4cd2718f213774"));Assert.That(portrait,Is.Not.Null);
-                                art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="Skill geometry",portrait=portrait,cardPortrait=portrait,element=map.Require<Image>("element").sprite,role=map.Require<Image>("role").sprite}};
+                                art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="Skill geometry",element=map.Require<Image>("element").sprite,role=map.Require<Image>("role").sprite}};
                                 var roster=page.Require<GameObject>("rosterRow").GetComponent<BindingMap>();art.star=roster.Require<Image>("baseStar").sprite;art.awakenedStar=roster.Require<Image>("awakenedStar").sprite;
                                 var texts=(ILocaleService)Activator.CreateInstance(typeof(FilterSortLife).GetNestedType("Texts",BindingFlags.NonPublic),true);
-                                var binder=new HeroInventoryBinder(view,art,texts,_=>throw new InvalidOperationException("Geometry fixture forbids inventory requests."),()=>Task.CompletedTask);
+                                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                                var binder=new HeroInventoryBinder(view, art, imageArt,texts,_=>throw new InvalidOperationException("Geometry fixture forbids inventory requests."),()=>Task.CompletedTask);
+                                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));
                                 var hero=new HeroInventoryItem{instanceId="SkillGeometry",templateId="c1001",level=1,stars=3};Set(binder,"snapshot",new HeroInventorySnapshot{heroes=new[]{hero}});Set(binder,"visible",new[]{hero});Set(binder,"screen",scope);
                                 var scroll=page.Require<ScrollRect>("bagScroll");Activate(scroll.transform,host.transform);typeof(HeroInventoryBinder).GetProperty("Scroll",Hidden).SetValue(binder,scroll);
                                 Canvas.ForceUpdateCanvases();Call(binder,"ResizeGridContent");Call(binder,"ShowCards");var cards=((IEnumerable)Field(binder,"bagCards")).Cast<object>().ToArray();Assert.That(cards.Length,Is.EqualTo(1));liveRow=(RectTransform)Field(cards[0],"Root");

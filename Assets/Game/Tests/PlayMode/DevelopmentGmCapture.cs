@@ -103,8 +103,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(hits[0].gameObject.transform.IsChildOf(gm.transform), Is.True, "Modal touches must hit GM ahead of the battle HUD.");
                 Assert.That(host.IsPaused, Is.EqualTo(paused));
                 yield return Frame(host.gameObject, "battle-diagnostics");
+                var panel = gm.Require<GameObject>("panel");
+                var fade = panel.GetComponent<CanvasGroup>();
                 gm.Require<GameButton>("close").onClick.Invoke();
-                Assert.That(gm.Require<GameObject>("panel").activeSelf, Is.False);
+                Assert.That(fade.interactable, Is.False, "Closing the modal must disable its controls immediately.");
+                float deadline = Time.realtimeSinceStartup + 5f;
+                while (panel.activeSelf && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(panel.activeSelf, Is.False, "The battle scene must stay active until the GM exit fade hides its panel.");
+                Assert.That(fade.alpha, Is.EqualTo(0f));
+                Assert.That(host.IsPaused, Is.EqualTo(paused));
             }
             finally
             {

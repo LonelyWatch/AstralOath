@@ -56,7 +56,7 @@ namespace AstralOath.Client.Tests
                     (Func<HeroInventoryItem>)(() => null), (Func<string, string>)(id => id),
                     (Func<HeroInventoryItem, BattleStats>)(_ => null),
                     (Func<string, (int attack, int health)>)(_ => (777, 888)),
-                    (Func<string, Sprite>)(_ => null), (Action)(() => { })
+                    (Action<Image,string>)((image,id)=>{image.sprite=null;image.enabled=false;}), (Action)(() => { })
                 }, null);
                 type.GetField("targetId", Hidden).SetValue(binder, "target-hero");
             }

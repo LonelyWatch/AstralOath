@@ -94,7 +94,7 @@ namespace AstralOath.Client.Tests
                 var view = await registry.CreateAsync<HeroInventory>(assets, canvas.transform, scope);
                 var locale = await ArenaLabels.LoadAsync(assets, scope, "zh-Hans", "ja");
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-                Binder = new HeroInventoryBinder(view, art, locale, _ => { Fetches++; return Task.FromResult(account); }, () => Task.CompletedTask);
+                Binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), locale, _ => { Fetches++; return Task.FromResult(account); }, () => Task.CompletedTask);
                 await Binder.OpenAsync(false, scope, account, null);
                 var page = view.Root.GetComponent<BindingMap>(); bag = page.Require<BindingMap>("bagGrowth"); Picker = page.Require<BindingMap>("bagPotionPicker");
                 // Seed only the read-only inventory input. Production BindGrowthBag, painting,

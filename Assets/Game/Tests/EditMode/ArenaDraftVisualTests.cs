@@ -1,6 +1,7 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using File = global::AstralOath.Editor.NameFiles;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -33,27 +34,37 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        [TestCase("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset", "Heroes", "Id", "Face", "Card", "PortraitSkeleton", "ModelSkeleton")]
-        [TestCase("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset", "heroes", "id", "portrait", "cardPortrait", "skeleton", "modelSkeleton")]
-        public void RosterArtworkCoversEveryBattleHero(string asset, string rows, string idField, params string[] artFields)
+        [TestCase("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset", "Heroes", "Id")]
+        [TestCase("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset", "heroes", "id")]
+        public void RosterArtworkCoversEveryBattleHero(string asset, string rows, string idField)
         {
             var source = JObject.Parse(File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
             var expected = source["heroes"].Select(row => (string)row["id"]).ToArray();
             var heroes = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(asset)).FindProperty(rows);
-            var ids = Enumerable.Range(0, heroes.arraySize).Select(index =>
-            {
-                var row = heroes.GetArrayElementAtIndex(index);
-                string id = row.FindPropertyRelative(idField).stringValue;
-                foreach (string field in artFields)
-                {
-                    Assert.That(row.FindPropertyRelative(field).objectReferenceValue, Is.Not.Null, id + "/" + field);
-                    if(id=="c1067"&&field.Equals("modelSkeleton",System.StringComparison.OrdinalIgnoreCase))
-                        Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(row.FindPropertyRelative(field).objectReferenceValue)),
-                            Does.EndWith("/model/tamarinne.spine.json"),"Inventory and draft must start in the ordinary form.");
-                }
-                return id;
-            }).ToArray();
+            var index = CharacterArtIndex.Parse(File.ReadAllText("Assets/Game/Modules/CharacterPresentation/Res/Ui/Index.json"));
+            var ids = Enumerable.Range(0, heroes.arraySize).Select(i => heroes.GetArrayElementAtIndex(i)
+                .FindPropertyRelative(idField).stringValue).ToArray();
             Assert.That(ids, Is.EquivalentTo(expected));
+            foreach (string id in ids)
+            {
+                var entry = index.Get(id);
+                foreach (string address in new[] { entry.cardAddress, entry.detailAddress, entry.wideAddress })
+                {
+                    string guid = address.Substring("character/ui/sprite/".Length);
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid));
+                    Assert.That(sprite, Is.Not.Null, id + "/" + address);
+                }
+                string folder = "Assets/Game/Modules/CharacterPresentation/Res/Characters/" + id.ToUpperInvariant() + "/Ui/";
+                foreach (string use in new[] { "Model", "Portrait" })
+                {
+                    var data = AssetDatabase.LoadAssetAtPath<CharacterSkeletonArt>(folder + use + ".asset");
+                    Assert.That(data, Is.Not.Null, id + "/" + use);
+                    Assert.That(data.skeleton, Is.Not.Null, id + "/" + use);
+                    if (id == "c1067" && use == "Model")
+                        Assert.That(global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(data.skeleton)),
+                            Does.EndWith("/model/tamarinne.spine.json"), "Inventory and draft must start in the ordinary form.");
+                }
+            }
         }
 
         [TestCase("c1054", "status_GreaterAttackUp", "status_CriticalChanceUp", "status_CriticalDamageUp", "status_DefenseUp", "status_ContinuousHealing", "status_EvasionUp", "status_Immunity")]

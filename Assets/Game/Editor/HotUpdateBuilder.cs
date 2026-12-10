@@ -613,8 +613,14 @@ namespace AstralOath.Editor
                 PackRuleName = nameof(HotUpdatePackRule)
             });
             bool foundation = profile == CharacterLabBuildProfile.Foundation;
-            var characterDependencies = foundation ? CreateBattleCharacterDependencies() : null;
+            var priorAtlas = package.Groups.SingleOrDefault(g => g.GroupName == "UiAtlasDependencies");
+            int priorAtlasSlot = priorAtlas == null ? -1 : package.Groups.IndexOf(priorAtlas);
+            var characterDependencies = foundation && !package.Groups.Any(g => g.GroupName == "BattleCharacterDependencies")
+                ? CreateBattleCharacterDependencies() : null;
             var atlasDependencies = foundation ? CreateUiAtlasDependencies() : null;
+            if (foundation && !package.Groups.Any(g => g.GroupName == "HeroUi"))
+                throw new BuildFailedException("Generate the character UI catalog before building Foundation.");
+            if (atlasDependencies != null && priorAtlas != null) package.Groups.RemoveAt(priorAtlasSlot);
             package.Groups.Add(collector);
             if (characterDependencies != null)
                 package.Groups.Add(characterDependencies);
@@ -662,16 +668,17 @@ namespace AstralOath.Editor
                     package.Groups.Remove(characterDependencies);
                 if (atlasDependencies != null)
                     package.Groups.Remove(atlasDependencies);
+                if (atlasDependencies != null && priorAtlas != null) package.Groups.Insert(priorAtlasSlot, priorAtlas);
             }
         }
 
         private static AssetBundleCollectorGroup CreateUiAtlasDependencies() => UiAtlasPackRule.CreateGroup();
 
-        private static AssetBundleCollectorGroup CreateBattleCharacterDependencies()
+        internal static AssetBundleCollectorGroup CreateBattleCharacterDependencies()
         {
             const string characterRes = "Assets/Game/Modules/CharacterPresentation/Res/";
             var group = new AssetBundleCollectorGroup { GroupName = "BattleCharacterDependencies" };
-            group.Collectors.Add(CharacterDependencyCollector(characterRes + "Characters", nameof(PackTopDirectory)));
+            group.Collectors.Add(CharacterDependencyCollector(characterRes + "Characters", nameof(HeroPartPackRule)));
             group.Collectors.Add(CharacterDependencyCollector(characterRes + "Shared", nameof(PackDirectory)));
             return group;
         }
@@ -682,7 +689,7 @@ namespace AstralOath.Editor
                 CollectPath = AssetNamePaths.Resolve(path),
                 CollectorGUID = AssetDatabase.AssetPathToGUID(path),
                 CollectorType = ECollectorType.DependAssetCollector,
-                PackRuleName = packRule
+                FilterRuleName = nameof(HeroUiFilter), PackRuleName = packRule
             };
 
         private sealed class FoundationBundleBuildParameters : BuiltinBuildParameters

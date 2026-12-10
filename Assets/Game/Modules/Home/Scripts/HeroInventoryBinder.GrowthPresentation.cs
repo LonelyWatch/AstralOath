@@ -42,8 +42,7 @@ namespace AstralOath.Client.Home
                 float portraitCentre=HeroOwnLayout.PortraitCentre(skills);
                 trainingPortrait.FrameToStage((RectTransform)Node("page").transform,720,
                     new Vector2(portraitCentre,0),new Vector2(6,0));
-                bool animated=trainingPortrait.Show(art);
-                Icon("portrait",animated?null:art.illustration);
+                trainingPortrait.ShowWithFallback(art,images,G<Image>("portrait"));
             }
             else trainingPortrait.SetVisible(false);
             if(training) PaintTraining(art);
@@ -252,17 +251,17 @@ namespace AstralOath.Client.Home
             for(int i=0;i<3;i++)
             {
                 var entry=art.skills.ElementAtOrDefault(i);
-                var icon=entry?.icon;
+
                 var button=G<GameButton>("skill"+i);
-                button.gameObject.SetActive(icon && i<growthState.skills.Length);
-                Icon("skillIcon"+i,icon);
+                button.gameObject.SetActive(entry != null && i<growthState.skills.Length);
+                images.Skill(G<Image>("skillIcon"+i),art.id,entry?.id);
                 G<Image>("skillSelection"+i).enabled=i==chosenSkill;
                 G<Image>("skillBurn"+i).enabled=!string.IsNullOrWhiteSpace(entry?.burnTitle);
                 button.interactable=pendingCommand==null;
             }
             if(chosenSkill>=growthState.skills.Length || chosenSkill>=art.skills.Length) return;
             var skill=art.skills[chosenSkill];var track=growthState.skills[chosenSkill];
-            Icon("currentIcon",skill.icon);
+            images.Skill(G<Image>("currentIcon"),art.id,skill.id);
             Caption("skillName",skill.name+(track.rank>0?" +"+track.rank:""));
             Caption("skillSoul",skill.soul??"");
             Caption("skillCooldown",skill.cooldown??"");
@@ -338,7 +337,7 @@ namespace AstralOath.Client.Home
             HeroGradeStars.Show(grade,growthState.stars,growthState.awakenings,star,awakenedStar);
             Caption("awakeningSignName",DetailLabel("zodiac",art.zodiac));
             Caption("awakeningIdentity",DetailLabel("element",art.elementId)+"   "+DetailLabel("role",art.heroClass));
-            Icon("awakeningFace",art.portrait);Icon("awakeningSign",art.zodiacIcon);
+            images.Thumb(G<Image>("awakeningFace"),art.id);Icon("awakeningSign",art.zodiacIcon);
             string tint=art.elementId switch{"fire"=>"red","ice"=>"blue","light"=>"yellow","dark"=>"purple",_=>"green"};
             var stone=G<Image>("stone"+tint).sprite;
             for(int i=0;i<6;i++)
@@ -352,7 +351,7 @@ namespace AstralOath.Client.Home
                 if(i==2 && step!=null)
                 {
                     var skill=Array.FindIndex(growthState.skills,s=>s.skillId==step.skillId);
-                    Icon("nodeSkill",skill<0?null:art.skills.ElementAtOrDefault(skill)?.icon);
+                    images.Skill(G<Image>("nodeSkill"),art.id,skill<0?null:art.skills.ElementAtOrDefault(skill)?.id);
                 }
             }
             var node=growthState.awakeningSteps.ElementAtOrDefault(chosenNode);
@@ -436,15 +435,14 @@ namespace AstralOath.Client.Home
             var prelude=Node("potionPrelude");
             var art=artwork[after.heroId];
             var potion=before.items.First(x=>x.action==action);
-            resultPortrait.Show(art);
-            resultPortrait.SetVisible(false);
             bool alreadySending=sending;
             sending=true;
             try
             {
                 prelude.SetActive(true);
                 Icon("potionItem",GrowthItemIcon(potion));
-                potionPortrait.Show(art);
+                await potionPortrait.ShowAsync(art);
+                lifetime.Token.ThrowIfCancellationRequested();
                 potionPortrait.ShowPromotionStar(promotionStar,G<RawImage>("potionLight"));
                 _=fadeGrowth(prelude,true);
                 double resultStart=await PlayPromotionLight(potionPortrait,lifetime.Token);
@@ -518,7 +516,7 @@ namespace AstralOath.Client.Home
             var result=Node("result");
             result.SetActive(true);
             view.LayoutGrowthResult(growth);
-            Icon("resultFace",resultPortrait.Show(art)?null:art.illustration?art.illustration:art.portrait);
+            resultPortrait.ShowWithFallback(art,images,G<Image>("resultFace"));
             var lightOrigin=G<RectTransform>("resultLightOrigin");
             var bounds=((RectTransform)result.transform).rect;
             if(bounds.width>0 && bounds.height>0)
@@ -553,13 +551,6 @@ namespace AstralOath.Client.Home
                 var updated=await growthApi.ApplyGrowthAsync(id,request,token);
                 token.ThrowIfCancellationRequested();
                 if(selected?.instanceId!=id || updated.instanceId!=id)return;
-                if(request.action!="skill")
-                {
-                    // Parse and allocate the result portrait before the success cue starts.
-                    // Cold allocation must not postpone the source animation's result entrance.
-                    resultPortrait.Show(art);
-                    resultPortrait.SetVisible(false);
-                }
                 double? resultStart=null;
                 if(request.action=="promote")
                     resultStart=await PlayPromotionLight(trainingPortrait,token);

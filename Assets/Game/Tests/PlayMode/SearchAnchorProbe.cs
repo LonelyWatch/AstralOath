@@ -221,7 +221,7 @@ namespace AstralOath.Client.Tests
                 if(kind=="Home")
                 {
                     var account=new HeroInventorySnapshot{capacity=10,used=0,heroes=Array.Empty<HeroInventoryItem>()};
-                    var binder=new HeroInventoryBinder((HeroInventory)view,art,locale,_=>Task.FromResult(account),()=>Task.CompletedTask);
+                    var binder=new HeroInventoryBinder((HeroInventory)view, art, global::AstralOath.Editor.TestCharacterArt.Open(((HeroInventory)view).Root),locale,_=>Task.FromResult(account),()=>Task.CompletedTask);
                     var work=binder.OpenAsync(true,scope,account,null);while(!work.IsCompleted)yield return null;work.GetAwaiter().GetResult();
                     Method="FilterSortLife.Fixture actualHeroInventory + realBinder.OpenAsync(true,emptyAccount) -> rosterSearchButton; emptyTransientArt avoids unused13.9MB metadata.";
                 }
@@ -232,7 +232,7 @@ namespace AstralOath.Client.Tests
                     var heroes=new[]{new TowerHeroDto{instanceId="SearchHero",heroId="c1001",displayName="SearchHero",level=1,stars=3,combatPower=1}};
                     var squads=new TowerSquadsDto{selectedSquad=1,squads=new[]{new TowerSquadDto{number=1,name="SearchSquad",heroInstanceIds=new[]{"","","",""}}}};
                     Task NoWrite(){Writes++;throw new InvalidOperationException("Search geometry cannot write/start/select squads.");}
-                    var binder=new ArenaTowerBinder((ArenaTower)view,locale,windows,_=>Task.FromResult(page),(_,__)=>Task.FromResult(new TowerTeamDto()),_=>Task.FromResult(heroes),(_,__,___)=>NoWrite(),_=>null,()=>Task.CompletedTask,()=>Task.CompletedTask,()=>Task.CompletedTask,_=>{},loadSquads:_=>Task.FromResult(squads),saveSquad:(_,__)=>NoWrite(),selectSquad:(_,__)=>NoWrite());
+                    var binder=new ArenaTowerBinder((ArenaTower)view,locale,windows,_=>Task.FromResult(page),(_,__)=>Task.FromResult(new TowerTeamDto()),_=>Task.FromResult(heroes),(_,__,___)=>NoWrite(),global::AstralOath.Editor.TestCharacterArt.Open(scope),()=>Task.CompletedTask,()=>Task.CompletedTask,()=>Task.CompletedTask,_=>{},loadSquads:_=>Task.FromResult(squads),saveSquad:(_,__)=>NoWrite(),selectSquad:(_,__)=>NoWrite());
                     var work=windows.ShowPageAsync(binder.OpenAsync);while(!work.IsCompleted)yield return null;work.GetAwaiter().GetResult();
                     Host.GetComponent<BindingMap>().Require<GameButton>("challenge").onClick.Invoke();
                     var ui=Host.GetComponent<BindingMap>().Require<GameObject>("overlay").GetComponent<BindingMap>();float deadline=Time.realtimeSinceStartup+5;

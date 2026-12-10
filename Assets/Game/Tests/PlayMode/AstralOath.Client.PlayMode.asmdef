@@ -1,6 +1,7 @@
 {
   "name": "AstralOath.Client.PlayMode",
   "references": [
+    "AstralOath.Client.CharacterPresentation",
     "AstralOath.Client.Editor",
     "AstralOath.Client.UI",
     "AstralOath.Client.ChannelChat",

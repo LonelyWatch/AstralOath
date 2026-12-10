@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -19,6 +22,7 @@ namespace AstralOath.Client.Arena
         private readonly Graphic divider, stampSurface;
         private int pairCount;
         private float elapsed;
+        private Task ready;
         private bool disposed;
 
         internal ArenaPrebanReveal(GameObject root, GameObject legacyChips)
@@ -49,16 +53,16 @@ namespace AstralOath.Client.Arena
         internal bool IsPlaying => pairCount > 0;
 
         internal void Start(ArenaDraftArt.Hero[] local, ArenaDraftArt.Hero[] remote, ArenaDraftArt.NativeEffect effect,
-            IReadOnlyDictionary<string, Texture2D> particles)
+            IReadOnlyDictionary<string, Texture2D> particles, CharacterUiArt art, BindingScope owner)
         {
             if (disposed || !root || !opacity) return;
             Clear();
             pairCount = Mathf.Max(local.Length, remote.Length);
             if (!IsPlaying) return;
-            opacity.alpha = 1f;
+            opacity.alpha = 0f;
             root.SetActive(true);
-            own.Prepare(local);
-            opponent.Prepare(remote);
+            ready = Task.WhenAll(own.Prepare(local, art, owner), opponent.Prepare(remote, art, owner));
+            if (ready.IsCompleted) opacity.alpha = 1f;
             own.Update(0f, 0f);
             opponent.Update(0f, 0f);
             if (effect != null && stamp.PlayOneShot(effect.MakeSource(), "intro", loopAfter: "loop"))
@@ -74,6 +78,8 @@ namespace AstralOath.Client.Arena
                 Clear();
                 return false;
             }
+            if (!ready.IsCompleted) return false;
+            if (elapsed == 0f) opacity.alpha = 1f;
             // Loading the battle scene can stall a frame long enough to skip an entire pair.
             seconds = Mathf.Min(seconds, .10f);
             elapsed += seconds;
@@ -97,6 +103,7 @@ namespace AstralOath.Client.Arena
         {
             if (disposed) return;
             pairCount = 0;
+            ready = null;
             elapsed = 0f;
             own.Clear();
             opponent.Clear();
@@ -160,7 +167,7 @@ namespace AstralOath.Client.Arena
                 internal RawImage Surface;
                 internal Image Fallback;
                 internal ArenaDraftPortrait Player;
-                internal bool HasSkeleton;
+                internal ArenaHeroSurface Art;
             }
 
             internal Portrait(RectTransform root, string side, bool upper)
@@ -174,23 +181,25 @@ namespace AstralOath.Client.Arena
                 mask = shape.rectTransform;
             }
 
-            internal void Prepare(ArenaDraftArt.Hero[] heroes)
+            internal Task Prepare(ArenaDraftArt.Hero[] heroes, CharacterUiArt art, BindingScope owner)
             {
                 Vector2 min = upper ? new Vector2(-.10f, -.005f) : new Vector2(.20f, -.48f);
                 Vector2 max = upper ? new Vector2(.70f, 1.30f) : new Vector2(1.14f, .81f);
+                var requests = new List<Task>(heroes.Length);
                 foreach (var hero in heroes)
                 {
                     var surface = Child<RawImage>(mask, side + " reveal portrait " + hero?.Id, min, max);
                     var fallback = Child<Image>(mask, side + " fallback illustration", min, max);
                     fallback.raycastTarget = false;
                     fallback.preserveAspect = true;
-                    fallback.sprite = hero != null ? hero.Illustration ? hero.Illustration : hero.Card : null;
                     var player = new ArenaDraftPortrait(surface);
                     player.SetRenderCameraActive(false);
-                    bool ready = player.Show(hero?.MakePortrait());
+                    var binding = new ArenaHeroSurface(art, owner, player, fallback, CharacterSkeletonUse.Portrait);
+                    layers.Add(new Layer { Surface = surface, Fallback = fallback, Player = player, Art = binding });
+                    requests.Add(binding.ShowAsync(hero?.Id, null));
                     surface.enabled = fallback.enabled = false;
-                    layers.Add(new Layer { Surface = surface, Fallback = fallback, Player = player, HasSkeleton = ready });
                 }
+                return Task.WhenAll(requests);
             }
 
             internal void Update(float time, float seconds)
@@ -201,8 +210,8 @@ namespace AstralOath.Client.Arena
                     float local = time - index * PairSeconds;
                     bool visible = local >= 0 && local < PairSeconds + CrossSeconds;
                     layer.Player.SetRenderCameraActive(visible);
-                    layer.Surface.enabled = visible && layer.HasSkeleton;
-                    layer.Fallback.enabled = visible && !layer.HasSkeleton && layer.Fallback.sprite;
+                    layer.Surface.enabled = visible && layer.Art.HasSkeleton;
+                    layer.Fallback.enabled = visible && !layer.Art.HasSkeleton && layer.Fallback.sprite;
                     if (!visible) continue;
                     float x = Slide.Evaluate(local) * mask.rect.width * (upper ? 1f : -1f);
                     layer.Surface.rectTransform.anchoredPosition = layer.Fallback.rectTransform.anchoredPosition = new Vector2(x, 0f);
@@ -217,6 +226,7 @@ namespace AstralOath.Client.Arena
             {
                 foreach (var layer in layers)
                 {
+                    layer.Art.Dispose();
                     layer.Player.Dispose();
                     if (layer.Surface) Object.Destroy(layer.Surface.gameObject);
                     if (layer.Fallback)

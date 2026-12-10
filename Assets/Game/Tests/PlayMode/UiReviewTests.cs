@@ -114,7 +114,7 @@ namespace AstralOath.Client.Tests
                 using(var opening=new BindingScope(scope.Token))
                 {
                     presenter.Open(opening,new RewardNoticeBinder.Presentation{Title="获得奖励",Message="共享提示布局验收",CloseLabel="点击关闭",
-                        Avatar=hero.portrait,Level=1,Stars=3,AvatarCaption=hero.name,ItemCaption="验收物品",
+                        Avatar=global::AstralOath.Editor.TestCharacterArt.Thumb(hero.id),Level=1,Stars=3,AvatarCaption=hero.name,ItemCaption="验收物品",
                         Items=new[]{new RewardNoticeBinder.Item{
                             Icon=gold,
                             Quantity="100,000",Caption="金币"}}},()=>{});

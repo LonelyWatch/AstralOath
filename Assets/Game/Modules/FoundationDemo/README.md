@@ -1,5 +1,7 @@
 # FoundationDemo
 
+登录预备持有 Home／Arena 的轻量元数据与 CharacterUiArt 字符串索引，具体窗口和行持有角色美术。头像提供器在登录内复用，战斗使用的图像单独交给 BattleOnlineLaunch，直到卸载完成。维护与 AOT 母包边界见[角色美术](../../../../Docs/Development/HeroArt.md)。
+
 ## GM 装备编辑
 
 装备部位、等级、品质、套装、主属性和副属性使用 Common 的 `OptionDropdown` 嵌套预制直接选择，不再逐项轮换。数值输入嵌套 `NumberStepper`，支持手输及左右减加，范围由当前配方计算；90 级装备固定强化等级，副属性不能重复。切换选项只更新依赖字段，保持数量和滚动位置。完整布局作者与 `GmControlAuthor.Generate` 共用这些预制，后者用于已有 GM 页的窄更新。

@@ -44,7 +44,7 @@ namespace AstralOath.Client.Tests
                     frame.Invoke(portrait,new object[]{root,470f,Vector2.zero,new Vector2(469,-200)});
                     foreach(var id in new[]{"c1001","c1002","c1024","c1062"})
                     {
-                        Assert.That(portrait.Show(art.heroes.Single(h=>h.id==id)),Is.True,id);
+                        Assert.That(portrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(id)),Is.True,id);
                         portrait.Tick();
                         var camera=Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==output.texture);
                         var model=camera.transform.parent.GetComponentInChildren<MeshFilter>().transform;
@@ -70,49 +70,31 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator PreparedPortraitIsSharedAcrossWindowsAndClearedWithItsSession()
+        public IEnumerator ReopeningPortraitCreatesOnlyTheCurrentWindowActor()
         {
-            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
-            var sources = new HeroPortraitSources();
-            var catalog = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            var hero = catalog.heroes.Single(row => row.id == "c1001");
-            var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait session test"), typeof(Canvas));
-            var surface = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            surface.transform.SetParent(canvas.transform, false);
-            SkeletonPlayerSource Source() => (SkeletonPlayerSource)typeof(HeroPortraitSources)
-                .GetMethod("Get", members).Invoke(sources, new object[] { hero });
-            var parsed = typeof(SkeletonPlayerSource).GetField("ParsedData", members);
+            var hero = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset").heroes.Single(h=>h.id=="c1001");
+            var canvas=new GameObject("Portrait scope",typeof(Canvas));
+            var output=new GameObject("Portrait",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            output.transform.SetParent(canvas.transform,false);
+            using var login=new AstralOath.Client.Core.BindingScope(CancellationToken.None);
+            var art=global::AstralOath.Editor.TestCharacterArt.Open(login);
             try
             {
-                var preparation = sources.PrepareAsync(hero, CancellationToken.None);
-                while (!preparation.IsCompleted) yield return null;
-                preparation.GetAwaiter().GetResult();
-                var prepared = Source();
-                var data = parsed.GetValue(prepared);
-                Assert.That(data, Is.Not.Null);
-                for (int opening = 0; opening < 2; opening++)
+                for(int opening=0;opening<2;opening++)
                 {
-                    Camera camera;
-                    using (var portrait = new HeroRosterPortrait(surface, sources))
-                    {
-                        Assert.That(portrait.Show(hero), Is.True);
-                        camera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == surface.texture);
-                        // Inspect the data actually backing this live Spine skeleton.
-                        var player = typeof(HeroRosterPortrait).GetField("player", members).GetValue(portrait);
-                        var runtime = player.GetType().GetField("runtime", members).GetValue(player);
-                        var skeleton = runtime.GetType().GetField("skeleton", members).GetValue(runtime);
-                        Assert.That(skeleton.GetType().GetProperty("Data").GetValue(skeleton), Is.SameAs(data));
-                    }
+                    using var window=new AstralOath.Client.Core.BindingScope(login.Token);
+                    using var portrait=new HeroRosterPortrait(output);
+                    portrait.Attach(art,window);
+                    portrait.Show(hero);
                     yield return null;
-                    Assert.That(camera == null && surface.texture == null, Is.True, "Window disposal must release its camera and render target.");
-                    Assert.That(Source(), Is.SameAs(prepared));
+                    Assert.That(output.texture,Is.Not.Null);
+                    var camera=Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==output.texture);
+                    window.Dispose();
+                    yield return null;
+                    Assert.That(camera==null && output.texture==null,Is.True);
                 }
-                sources.Clear();
-                var replacement = Source();
-                Assert.That(replacement, Is.Not.SameAs(prepared));
-                Assert.That(parsed.GetValue(replacement), Is.Null);
             }
-            finally { sources.Clear(); Object.Destroy(canvas); }
+            finally { Object.Destroy(canvas); }
         }
 
         [UnityTest]
@@ -141,7 +123,7 @@ namespace AstralOath.Client.Tests
                         "The portrait surface must reach the page edges instead of cropping at a fixed square.");
                     foreach (var id in new[] { "c1001", "c1016", "c1062" })
                     {
-                        Assert.That(portrait.Show(catalog.heroes.Single(hero => hero.id == id)), Is.True);
+                        Assert.That(portrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(id)), Is.True);
                         var camera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == output.texture);
                         var model = camera.transform.parent.GetComponentInChildren<MeshFilter>().transform;
                         Vector2 Project(Vector3 point)

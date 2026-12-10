@@ -67,7 +67,7 @@ namespace AstralOath.Client.Tests
             }
             string run=Path.Combine(Folder,phase+DateTime.UtcNow.ToString("yyyyMMddHHmmss",CultureInfo.InvariantCulture)+System.Guid.NewGuid().ToString("N").Substring(0,8));Directory.CreateDirectory(run);
             var owners=new JArray();var proof=new JObject{["phase"]=phase,["complete"]=false,["sourceSha256"]=Hash(Hero),["sourceMetaSha256"]=Hash(Hero+".meta"),["scopeSha256"]=ScopeSha,["owners"]=owners,
-                ["method"]="Actual HeroInventory.Attach/Validate, real Binder.OpenAsync(true) with readonly complete memory inventory; actual FitInventoryLayout and natural overview/expand/card-selection callbacks. Four height-scaled Canvas ratios. A runtime-only deep copy of actual HomeHeroArt clears page before Open to prevent GPU skeleton upload; original text/icons/portraits/stars/data remain, native preview stage Rect and AspectRatioFitter are measured. Geometry only: no original/fullpage/portrait rendering claim, no PNG/audio/network/API write/prewarm or alpha override."};
+                ["method"]="Actual HeroInventory.Attach/Validate, real Binder.OpenAsync(true) with readonly complete memory inventory; actual FitInventoryLayout and natural overview/expand/card-selection callbacks. Four height-scaled Canvas ratios. A runtime-only metadata copy uses the real indexed character-art service. The native preview stage Rect and AspectRatioFitter are measured. Geometry only: no original/fullpage/portrait rendering claim, no PNG/audio/network/API write/prewarm or alpha override."};
             var assetHashes=new[]{Hero,Hero+".meta",Art,Art+".meta"}.ToDictionary(p=>p,Hash);string manifest=Path.Combine(run,phase+".json");Save(manifest,proof);
             foreach(var size in Sizes)
             {
@@ -77,7 +77,7 @@ namespace AstralOath.Client.Tests
                 int references=VerifyMap(saved.GetComponent<BindingMap>(),host.GetComponent<BindingMap>(),saved.transform,host.transform);
                 var artwork=Object.Instantiate(AssetDatabase.LoadAssetAtPath<HomeHeroArt>(Art));
                 Assert.That(ReferenceEquals(artwork.heroes[0],AssetDatabase.LoadAssetAtPath<HomeHeroArt>(Art).heroes[0]),Is.False,"Only an isolated art data copy may suppress skeleton upload.");
-                foreach(var hero in artwork.heroes)hero.page=null;
+                Assert.That(typeof(HomeHeroArt.Hero).GetField("page"),Is.Null);
                 using var scope=new BindingScope(CancellationToken.None);
                 try
                 {
@@ -89,10 +89,10 @@ namespace AstralOath.Client.Tests
                         new HeroInventoryItem{instanceId="RosterFive",templateId="c1001",level=25,stars=5,awakenings=3},
                         new HeroInventoryItem{instanceId="RosterSix",templateId="c1062",level=60,stars=6,awakenings=6}}};
                     int requests=0;
-                    var binder=new HeroInventoryBinder(view,artwork,locale,_=>{requests++;throw new InvalidOperationException("Complete probe snapshot must not request inventory.");},()=>Task.CompletedTask);
+                    var binder=new HeroInventoryBinder(view, artwork, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),locale,_=>{requests++;throw new InvalidOperationException("Complete probe snapshot must not request inventory.");},()=>Task.CompletedTask);
                     var opening=binder.OpenAsync(true,scope,account,null);while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
                     Assert.That(requests,Is.Zero);host.SetActive(true);canvas.Layer();yield return Settle(host,view);
-                    var states=new JArray();var owner=new JObject{["width"]=size.x,["height"]=size.y,["states"]=states,["identityReferencesChecked"]=references,["nativeAnimationSuppressed"]=true};
+                    var states=new JArray();var owner=new JObject{["width"]=size.x,["height"]=size.y,["states"]=states,["identityReferencesChecked"]=references,["nativeAnimationSuppressed"]=false};
                     Record("InitialEquipment");
                     Click(host,"growthHeroTab");yield return Settle(host,view);Record("Overview");Assert.That(host.GetComponent<BindingMap>().Require<GameObject>("growthOverview").activeInHierarchy,Is.True);
                     Click(host,"expand");yield return Settle(host,view);Record("ExpandedOverview");Assert.That((bool)Field(binder,"expanded"),Is.True);

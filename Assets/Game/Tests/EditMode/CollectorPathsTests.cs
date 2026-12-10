@@ -55,12 +55,16 @@ namespace AstralOath.Client.Tests
         [Test]
         public void EveryConfiguredAddressRuleHasARealAssetStabilityCase()
         {
-            Assert.That(Collectors().Select(item => item.Collector.AddressRuleName).Distinct(), Is.EquivalentTo(new[]
+            Assert.That(Collectors().Where(item => item.Collector.CollectorType == ECollectorType.MainAssetCollector)
+                .Select(item => item.Collector.AddressRuleName).Distinct(), Is.EquivalentTo(new[]
             {
-                "FoundationDemoAddressRule", "HomeArenaAddressRule", "CharacterLabAddressRule", "EntryThemeAddressRule", "UiAudioClipAddress"
+                "FoundationDemoAddressRule", "HomeArenaAddressRule", "CharacterLabAddressRule", "EntryThemeAddressRule", "UiAudioClipAddress", "HeroUiCollect", "HelpImageRule", "BattleRosterRule"
             }), "A new rule needs an independent stable-address case, not just a successful path remap.");
         }
 
+        [TestCase("f23d68a2300f5921a379d4f35facc33d", "HelpImageRule", "home/help-image/autoslayer_1_1_image")]
+        [TestCase("029d186c6b349de4a9879e70f1bcc432", "BattleRosterRule", "battle/roster/c1001")]
+        [TestCase("92600f9bb7e552ef9707afb242624ba4", "HeroUiCollect", "character/ui/sprite/92600f9bb7e552ef9707afb242624ba4")]
         [TestCase("752ddc5cce1848643b83c3a44848698c", "FoundationDemoAddressRule", "foundation/demo-config")]
         [TestCase("8efd66b481424c15a6ea69aa63578e02", "FoundationDemoAddressRule", "foundation/demo-localization")]
         [TestCase("251e24655c7c41e49b0865a0fa747c5b", "FoundationDemoAddressRule", "foundation/demo-resource")]
@@ -97,6 +101,9 @@ namespace AstralOath.Client.Tests
                 case "HomeArenaAddressRule": return new HomeArenaAddressRule();
                 case "CharacterLabAddressRule": return new CharacterLabAddressRule();
                 case "EntryThemeAddressRule": return new EntryThemeAddressRule();
+                case "HeroUiCollect": return new HeroUiCollect();
+                case "HelpImageRule": return new HelpImageRule();
+                case "BattleRosterRule": return new BattleRosterRule();
                 case "UiAudioClipAddress": return new UiAudioClipAddress();
                 default: throw new ArgumentOutOfRangeException(nameof(name), name, "Uncovered address rule.");
             }

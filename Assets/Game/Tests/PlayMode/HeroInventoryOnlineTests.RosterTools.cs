@@ -23,23 +23,67 @@ namespace AstralOath.Client.Tests
 {
     public sealed partial class HeroInventoryOnlineTests
     {
-        [Test]
-        public void WornArtifactDetailReservesSpaceAroundBodyTabsAndActions()
+        // Compare rendered edges in one owner's coordinate system, independent of anchor encoding.
+        private static Rect NormalizedBounds(RectTransform target, RectTransform owner)
         {
-            var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
-            var popup = root.GetComponent<BindingMap>().Require<BindingMap>("artifactHeroEquipment");
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            var bounds = owner.rect;
+            Assert.That(bounds.width,Is.GreaterThan(0f),owner.name);
+            Assert.That(bounds.height,Is.GreaterThan(0f),owner.name);
+            var bottomLeft = (Vector2)owner.InverseTransformPoint(corners[0]) - bounds.min;
+            var topRight = (Vector2)owner.InverseTransformPoint(corners[2]) - bounds.min;
+            return Rect.MinMaxRect(bottomLeft.x / bounds.width, bottomLeft.y / bounds.height,
+                topRight.x / bounds.width, topRight.y / bounds.height);
+        }
+
+        [UnityTest]
+        public IEnumerator WornArtifactDetailReservesSpaceAroundBodyTabsAndActions()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            using var scope = new BindingScope(CancellationToken.None);
+            var open = OpenWornArtifactSample(art,art.Catalog.Templates.First().Id,scope);
+            yield return new WaitUntil(() => open.IsCompleted);
+            var popup = open.GetAwaiter().GetResult();
             var body = popup.Require<GameText>("popupBody").rectTransform;
-            var scroll = body.GetComponentInParent<ScrollRect>(true);
+            var scroll = body.GetComponentInParent<ScrollRect>();
             Assert.That(scroll, Is.Not.Null);
             var viewport = scroll.viewport;
             var contents = (RectTransform)viewport.parent;
             var tabs = (RectTransform)popup.Require<GameButton>("skillTab").transform;
             var remove = (RectTransform)popup.Require<GameButton>("remove").transform;
-            Assert.That(contents.anchorMin.x, Is.GreaterThanOrEqualTo(.06f));
-            Assert.That(1f - contents.anchorMax.x, Is.GreaterThanOrEqualTo(.06f));
-            Assert.That(tabs.anchorMin.y - viewport.anchorMax.y, Is.GreaterThanOrEqualTo(.018f));
-            Assert.That(viewport.anchorMin.y - remove.anchorMax.y, Is.GreaterThanOrEqualTo(.019f));
+            yield return Wait(() => {
+                Canvas.ForceUpdateCanvases();
+                return viewport.gameObject.activeInHierarchy && viewport.rect.height > 0f &&
+                    contents.rect.width > 0f && tabs.rect.height > 0f && remove.rect.height > 0f;
+            }, "The opened artifact dialog did not finish layout.");
+            var inner = NormalizedBounds(contents,(RectTransform)contents.parent);
+            var view = NormalizedBounds(viewport,contents);
+            Assert.That(inner.xMin, Is.GreaterThanOrEqualTo(.06f));
+            Assert.That(1f - inner.xMax, Is.GreaterThanOrEqualTo(.06f));
+            Assert.That(NormalizedBounds(tabs,contents).yMin - view.yMax, Is.GreaterThanOrEqualTo(.018f));
+            Assert.That(view.yMin - NormalizedBounds(remove,contents).yMax, Is.GreaterThanOrEqualTo(.019f));
             Assert.That(body.GetComponent<ContentSizeFitter>().verticalFit, Is.EqualTo(ContentSizeFitter.FitMode.PreferredSize));
+        }
+
+        private async Task<BindingMap> OpenWornArtifactSample(ArtifactArtCatalog art, string templateId, BindingScope scope)
+        {
+            var account = new HeroInventorySnapshot { heroes = new [] {
+                new HeroInventoryItem { instanceId="hero-test", templateId="c1001", level=1, stars=3 } }, used=1, capacity=100 };
+            var inventory = new ArtifactInventorySnapshot { capacity=100, used=1, materials = new ArtifactInventoryMaterials(),
+                artifacts=new [] { new ArtifactInventoryItem { instanceId="artifact-test", templateId=templateId,
+                    heroInstanceId="hero-test" } } };
+            var url = new System.Uri("http://127.0.0.1:7728");
+            Task<string> NoRequest(CancellationToken _) => throw new System.InvalidOperationException("The snapshots are complete.");
+            var heroes = new HeroInventoryApi(url,NoRequest,scope.Token);
+            scope.Add(heroes.Dispose);
+            var artifacts = new ArtifactInventoryApi(url,NoRequest,scope.Token);
+            scope.Add(artifacts.Dispose);
+            var page = await OpenArtifactWindow(true,scope,heroes,artifacts,art,initialHeroes:account,initialArtifacts:inventory);
+            var popup = page.Require<BindingMap>("artifactHeroEquipment");
+            Click(page,"artifactSlot");
+            Assert.That(popup.Require<GameObject>("popup").activeInHierarchy,Is.True);
+            return popup;
         }
 
         [UnityTest]
@@ -47,22 +91,10 @@ namespace AstralOath.Client.Tests
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
             var longestSkill = art.Catalog.Templates.OrderByDescending(t => t.DescriptionAt(0).Length).First();
-            var account = new HeroInventorySnapshot { heroes = new [] {
-                new HeroInventoryItem { instanceId="hero-test", templateId="c1001", level=1, stars=3 } }, used=1, capacity=100 };
-            var inventory = new ArtifactInventorySnapshot { capacity=100, used=1, materials = new ArtifactInventoryMaterials(),
-                artifacts=new [] { new ArtifactInventoryItem { instanceId="artifact-test", templateId=longestSkill.Id,
-                    heroInstanceId="hero-test" } } };
             using var scope = new BindingScope(CancellationToken.None);
-            var url = new System.Uri("http://127.0.0.1:7728");
-            Task<string> NoRequest(CancellationToken _) => throw new System.InvalidOperationException("The snapshots are complete.");
-            using var heroes = new HeroInventoryApi(url,NoRequest,scope.Token);
-            using var artifacts = new ArtifactInventoryApi(url,NoRequest,scope.Token);
-            var open = OpenArtifactWindow(true,scope,heroes,artifacts,art,initialHeroes:account,initialArtifacts:inventory);
+            var open = OpenWornArtifactSample(art,longestSkill.Id,scope);
             yield return new WaitUntil(() => open.IsCompleted);
-            var page = open.GetAwaiter().GetResult();
-            var popup = page.Require<BindingMap>("artifactHeroEquipment");
-            Click(page,"artifactSlot");
-            Assert.That(popup.Require<GameObject>("popup").activeInHierarchy,Is.True);
+            var popup = open.GetAwaiter().GetResult();
             yield return null;
             var body = popup.Require<GameText>("popupBody");
             var scroll = body.GetComponentInParent<ScrollRect>();
@@ -139,7 +171,7 @@ namespace AstralOath.Client.Tests
                         }).ToArray()
                 };
                 var locale = AstralOath.Client.Arena.ArenaLabels.LoadAsync(new InventoryPrefab(), scope, "zh-Hans", "ja").GetAwaiter().GetResult();
-                var binder = new HeroInventoryBinder(view, art, locale, _ => Task.FromResult(account),
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), locale, _ => Task.FromResult(account),
                     () => { exits++; return Task.CompletedTask; }, equipmentApi: equipmentApi);
                 binder.OpenAsync(true, scope, account, null, gear).GetAwaiter().GetResult();
                 yield return null;

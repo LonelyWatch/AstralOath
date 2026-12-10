@@ -1,5 +1,7 @@
 # CharacterPresentation
 
+角色 UI 美术按 ID 和用途加载，列表小头像固定分组，窗口与显示项持有租约。生成入口、GUID 搬迁、显示清理顺序与 Foundation AOT 母包边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
+
 ## 动态立绘采样
 
 英雄立绘由原始骨骼和图集实时绘制到独立 RenderTexture，再交给 UGUI RawImage 显示；离屏尺寸至少覆盖实际屏幕像素，随视口调整，最大边受 4096 与设备纹理上限约束。它不是视频或逐帧截图。Windows 立绘图集统一保留 RGBA32，避免 DXT5 对细线和透明边缘的额外损失；`GameAssetImportRules` 同时识别原路径与规范化路径，新资源导入沿用这条规则。其他平台编码保持原策略，源图、图集坐标与骨骼不因清晰度修订改变。源分辨率仍限制放大后的细节。
@@ -12,7 +14,7 @@
 
 萝季、席可、维德瑞和亚敏的三技能从普通身体的 `skill3/cutin` 标记触发各自的 WebP，并沿用源帧时长。角色索引、形态辨认和可复查的录像时码见[三技能逐人核对](../../../../Docs/Delivery/S3VideoReview.md)。
 
-热更业务程序集 `AstralOath.Client.CharacterPresentation`，不结算战斗和奖励。
+`AstralOath.Client.CharacterPresentation` 不结算战斗和奖励。Foundation 将其编入 AOT；独立 CharacterLab profile 使用自己的热更清单。新增类型按各 profile 的实际母包和裁剪归档验证，不能仅凭程序集名称判定热更兼容。
 
 `PresentationClock` 统一管理播放时间、速度和有声资格。暂停不推进时间；seek、逐帧和速度变化会锁定静音，只有从零 reset 恢复正常 1x 声画播放。`PresentationGraphScheduler` 是已验证时序数据的独立纯 C# 调度器，支持并行、延迟和按 actor/name 匹配的事件相对时序；未验证节点不会执行。
 

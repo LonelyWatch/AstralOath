@@ -112,7 +112,7 @@ namespace AstralOath.Client.Tests
                 var page=new TowerPageDto {currentStage=1,flags=5,rankId="bronze",playerRank=1,stages=new[]{stage}};
                 var binder=new ArenaTowerBinder(view,Locale,windows,_=>Task.FromResult(page),
                     (_,__)=>Task.FromResult(new TowerTeamDto()),_=>Task.FromResult(heroes),
-                    (_,__,___)=>{Starts++;return Task.CompletedTask;},_=>null,
+                    (_,__,___)=>{Starts++;return Task.CompletedTask;},global::AstralOath.Editor.TestCharacterArt.Open(life),
                     ()=>Task.CompletedTask,()=>Task.CompletedTask,()=>Task.CompletedTask,_=>{},
                     loadSquads:_=>Task.FromResult(squads),
                     saveSquad:(s,_)=>{squads.squads[s.number-1]=s;Saves++;return Task.CompletedTask;},

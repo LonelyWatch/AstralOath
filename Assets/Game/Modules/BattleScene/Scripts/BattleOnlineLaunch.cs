@@ -18,6 +18,8 @@ namespace AstralOath.Client.BattleScene
         public const string SceneAddress = "battle/online-scene";
         private static Scene onlineScene, home;
         private static ILoadedScene sceneHandle;
+        private static IDisposable playerArtwork;
+
         private static Preparation pendingPreparation, activePreparation;
         private static IAssetCleanup pendingAssetCleanup;
 
@@ -31,6 +33,7 @@ namespace AstralOath.Client.BattleScene
             onlineScene = default;
             home = default;
             sceneHandle = null;
+            ReleasePlayerArtwork();
             pendingPreparation = activePreparation = null;
             pendingAssetCleanup = null;
             SuspendedHome.Clear();
@@ -38,7 +41,7 @@ namespace AstralOath.Client.BattleScene
             Exited = null;
         }
 
-        public static bool IsActive => loading || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded;
+        public static bool IsActive => loading || sceneHandle != null || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded;
 
         // The additive scene owns UI outside the startup canvas. TMP must disable its
         // submeshes while the application's asset scope still owns their materials.
@@ -236,7 +239,11 @@ namespace AstralOath.Client.BattleScene
             CancellationToken cancellationToken, BattleOnlinePlayers players = null)
         {
             var state = spectator?.Current;
-            if (state?.Phase != "battle" || state.Battle == null) throw new ArgumentException("A current observed battle is required.");
+            if (state?.Phase != "battle" || state.Battle == null)
+            {
+                players?.Dispose();
+                throw new ArgumentException("A current observed battle is required.");
+            }
             return LoadCoreAsync(assets, scenes, spectator.Endpoint, spectator.RoomId, state.DraftId, state.ContentHash,
                 "observer", true, cancellationToken, players, null, OnlineBattleMode.Spectator, state.ContentHash, null,
                 spectator: spectator);
@@ -250,14 +257,25 @@ namespace AstralOath.Client.BattleScene
 
         public static Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
-            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null) =>
-            LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
-                cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup, presentation: presentation);
+            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null)
+        {
+            if (battleContentHash == null)
+            {
+                players?.Dispose();
+                throw new ArgumentNullException(nameof(battleContentHash));
+            }
+            return LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
+                cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup, presentation: presentation);
+        }
 
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
             GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
         {
-            if(replay==null||!controlPrefab||label==null)throw new ArgumentException("Replay requires validated data and owned controls.");
+            if(replay==null||!controlPrefab||label==null)
+            {
+                players?.Dispose();
+                throw new ArgumentException("Replay requires validated data and owned controls.");
+            }
             return LoadCoreAsync(assets,scenes,new Uri("http://replay.invalid"),replay.BattleId,replay.BattleId,replay.ContentHash,
                 "readonly",true,token,players,null,OnlineBattleMode.Replay,replay.CatalogHash,null,replay,controlPrefab,label);
         }
@@ -269,6 +287,8 @@ namespace AstralOath.Client.BattleScene
             GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null,
             SpectatorSession spectator=null)
         {
+            // Validation can reject this offer while a different battle remains active.
+            using var offeredPlayers = players;
             cancellationToken.ThrowIfCancellationRequested();
             if (assets == null || scenes == null)
                 throw new ArgumentException("The active Foundation package must supply battle assets and scenes.");
@@ -277,15 +297,16 @@ namespace AstralOath.Client.BattleScene
             if (IsActive || pendingPreparation != prepared || (prepared == null && SceneManager.GetSceneByPath(ScenePath).isLoaded))
                 throw new InvalidOperationException("A battle scene is already active or being prepared.");
             loading = true;
-            home = SceneManager.GetActiveScene();
-            activePreparation = prepared ?? new Preparation(assets, scenes, cancellationToken, requireDecisionClock: mode != OnlineBattleMode.Replay);
-            pendingPreparation = null;
             BattleOnlineSession session = null;
             BattleOnlineGate gate = null;
             BattleOnlineTransitionAssets transition = null;
             double started = Time.realtimeSinceStartupAsDouble;
             try
             {
+                home = SceneManager.GetActiveScene();
+                activePreparation = prepared ?? new Preparation(assets, scenes, cancellationToken, requireDecisionClock: mode != OnlineBattleMode.Replay);
+                pendingPreparation = null;
+                AcceptPlayerArtwork(players);
                 session = spectator != null ? BattleOnlineSession.ForSpectator(spectator) :
                     replay==null?new BattleOnlineSession(endpoint, roomId, battleId, contentHash, bearer, localIsHost, mode, battleContentHash, presentation):BattleOnlineSession.ForReplay(replay);
                 session.Players=players;
@@ -461,6 +482,19 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        private static void AcceptPlayerArtwork(BattleOnlinePlayers players)
+        {
+            if (playerArtwork != null) throw new InvalidOperationException("The previous battle still owns its HUD art.");
+            playerArtwork = players?.TakeArtwork();
+        }
+
+        private static void ReleasePlayerArtwork()
+        {
+            var owned = playerArtwork;
+            playerArtwork = null;
+            owned?.Dispose();
+        }
+
         private static async Task UnloadAsync(bool finishAssets = true)
         {
             if (home.IsValid() && home.isLoaded) SceneManager.SetActiveScene(home);
@@ -470,6 +504,7 @@ namespace AstralOath.Client.BattleScene
             // preparation/assets. A later explicit exit can retry that owner.
             onlineScene = default;
             sceneHandle = null;
+            ReleasePlayerArtwork();
             foreach (var item in SuspendedHome)
                 if (item) item.enabled = true;
             SuspendedHome.Clear();

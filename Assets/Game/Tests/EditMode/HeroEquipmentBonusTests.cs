@@ -52,7 +52,7 @@ namespace AstralOath.Client.Tests
                 typeof(UIBaseView).GetMethod("Attach", Hidden).Invoke(view, new object[] { instance });
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
                 var artifactArt = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
-                var binder = new HeroInventoryBinder(view, art, new Text(), null, () => Task.CompletedTask,
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), new Text(), null, () => Task.CompletedTask,
                     artifactArt, artifactApi, equipmentApi: equipmentApi);
                 var hero = new HeroInventoryItem { instanceId = "bonus-hero", templateId = "c1001", level = 30, stars = 3 };
                 Set(binder, "selected", hero);

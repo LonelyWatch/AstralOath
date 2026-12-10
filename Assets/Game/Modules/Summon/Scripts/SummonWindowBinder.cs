@@ -6,6 +6,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Skeletons;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
@@ -28,6 +30,9 @@ namespace AstralOath.Client.Summon
         private const string Free = "free";
         public Func<CancellationToken,Task> OpenHelp { get; set; }
 
+        private readonly CharacterUiArt characterArt;
+        private HeroArtImages images;
+        private CharacterArtBinding<SkeletonPlayerSource> miniature;
         private readonly SummonWindow view;
         private readonly SummonApi api;
         private readonly Dictionary<string, HomeHeroArt.Hero> heroes;
@@ -67,9 +72,10 @@ namespace AstralOath.Client.Summon
         private Vector2 covenantPosition;
         private bool busy, epic, wantsArtifacts, onlyUnowned, showingDetail;
 
-        public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt,
+        public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt, CharacterUiArt characterArt,
             ArtifactArtCatalog artifactArt, SummonPresentation presentation, IAssetService assets, ILocaleService locale, Func<Task> goHome, Func<int> currentChannel = null)
         {
+            this.characterArt=characterArt ?? throw new ArgumentNullException(nameof(characterArt));
             this.view = view;
             this.api = api;
             this.artifactArt = artifactArt;
@@ -86,6 +92,7 @@ namespace AstralOath.Client.Summon
         public async Task OpenAsync(BindingScope scope, SummonState initial)
         {
             screen = scope;
+            images=new HeroArtImages(characterArt,scope);
             scope.Add(ReleaseFeaturedSkill);
             notice = new GameToastBinder(GameToast.ForInstance(view.Panel("noticeToast")));
             var covenantSlot = (RectTransform)view.Button(Covenant).transform;
@@ -115,6 +122,10 @@ namespace AstralOath.Client.Summon
             revealPortrait = new HeroRosterPortrait(view.Raw("revealHero"), renderSize: 1024, positionOffset: 3000, framing: 1.20f, headFocus: .26f);
             wishPortraits = Enumerable.Range(0, 7).Select(index => new HeroRosterPortrait(view.Raw("wishHero" + index),
                 renderSize: 480, animated: true, positionOffset: 4000 + index * 1000, framing: .83f, headFocus: .30f)).ToArray();
+            featuredPortrait.Attach(characterArt,scope);
+            revealPortrait.Attach(characterArt,scope);
+            foreach(var portrait in wishPortraits) portrait.Attach(characterArt,scope);
+            miniature=new CharacterArtBinding<SkeletonPlayerSource>(scope,player.ShowHeroMiniature,Debug.LogException);
             Canvas.willRenderCanvases += featuredPortrait.Tick;
             Canvas.willRenderCanvases += revealPortrait.Tick;
             foreach (var portrait in wishPortraits) Canvas.willRenderCanvases += portrait.Tick;
@@ -130,6 +141,7 @@ namespace AstralOath.Client.Summon
                     Canvas.willRenderCanvases -= portrait.Tick;
                     portrait.Dispose();
                 }
+                miniature.Dispose();
                 player.Dispose();
                 if (!view.Root) return;
                 foreach (string list in new[] { "infoHeroColumn", "infoArtifactColumn", "wishItems", "wishSelectedHeroes", "wishSelectedArtifacts", "storageItems", "resultItems" })
@@ -269,7 +281,9 @@ namespace AstralOath.Client.Summon
             view.Text("bannerTitle").gameObject.SetActive(!covenant);
             bool selectedUp = !covenant && !string.IsNullOrEmpty(banner?.featuredHero);
             HomeHeroArt.Hero featured = null;
-            if (selectedUp && heroes.TryGetValue(banner.featuredHero, out featured)) featuredPortrait.Show(featured);
+            if (selectedUp) heroes.TryGetValue(banner.featuredHero,out featured);
+            bool mainVisible=view.Panel("mainPage").activeInHierarchy;
+            if (mainVisible && featured!=null) featuredPortrait.Show(featured);
             else featuredPortrait.SetVisible(false);
             view.Panel("featuredBadges").SetActive(featured != null);
             SetImage(view.Image("featuredElement"), featured?.element);
@@ -287,7 +301,7 @@ namespace AstralOath.Client.Summon
             view.Panel("artifactFrame").SetActive(artifact != null && artifact.card);
             RenderBannerTabs(covenant);
             UpdateFeaturedSkill();
-            RenderWishRoster(covenant);
+            RenderWishRoster(mainVisible && covenant);
 
             int perDraw = banner?.bookmarksPerDraw ?? 0;
             view.Text("singleLabel").text = L("draw.single");
@@ -485,7 +499,7 @@ namespace AstralOath.Client.Summon
             SetImage(view.Image("confirmCoin"), payment == Free ? null : view.Coin(payment == EpicBookmarks));
             bool showFeatured = !string.IsNullOrEmpty(banner.featuredHero);
             view.Panel("confirmHeroRow").SetActive(showFeatured);
-            SetImage(view.Image("confirmHeroPortrait"), showFeatured && heroes.TryGetValue(banner.featuredHero, out var previewHero) ? previewHero.portrait : null);
+            images.Thumb(view.Image("confirmHeroPortrait"),showFeatured?banner.featuredHero:null);
             view.Text("confirmHeroName").text = showFeatured ? Name("hero", banner.featuredHero) : "";
             view.Text("confirmHeroPity").text = showFeatured ?
                 F("remaining", Math.Max(0, banner.guaranteeAfter - banner.misses)) : "";
@@ -657,7 +671,8 @@ namespace AstralOath.Client.Summon
             heroes.TryGetValue(id, out var hero);
             var artifact = isArtifact ? artifactArt.Find(id) : null;
             var icon = bindings.Require<Image>("icon");
-            SetImage(icon, isArtifact ? artifact?.combatIcon : hero?.portrait);
+            if (isArtifact) SetImage(icon,artifact?.combatIcon);
+            else images.Thumb(icon,hero?.id);
             bindings.Require<Image>("heroFrame").enabled = !isArtifact;
             icon.color = selected ? new Color32(150, 150, 150, 255) : Color.white;
             var role = isArtifact && artifact != null
@@ -717,12 +732,12 @@ namespace AstralOath.Client.Summon
                 AddRow("storageItems", L("storage.empty"), "", null, null);
             foreach (var item in items)
                 AddRow("storageItems", Name(item.kind, item.templateId), F("entry.stars", item.stars) + "   " + L("storage.claim"),
-                    SpriteFor(item.kind, item.templateId), async token =>
+                    item.kind=="artifact" ? artifactArt.Find(item.templateId)?.portrait : null, async token =>
                     {
                         storage = await api.ClaimAsync(new[] { item.instanceId }, token);
                         token.ThrowIfCancellationRequested();
                         RenderStorage();
-                    });
+                    },item.kind=="hero"?item.templateId:null);
         }
 
         private async Task ShowReceipt(SummonReceipt receipt, CancellationToken windowToken, bool recovered = false)
@@ -773,7 +788,7 @@ namespace AstralOath.Client.Summon
                         FillReveal(result);
                         player.PlayCardFlip(result.stars >= 4, result.isNew);
                         if (hero != null)
-                            player.ShowHeroMiniature(hero.modelSkeleton, hero.modelAtlas, hero.modelPage);
+                            BindMiniature(hero);
                     }, view.Image("revealArt").rectTransform, hero?.heroClass,
                         opacity => view.Group("revealCaptionFade").alpha = opacity,
                         moonlight: EffectGrade(result) == SummonEffectGrade.VioletStars);
@@ -835,6 +850,8 @@ namespace AstralOath.Client.Summon
 
         private void ResetReveal()
         {
+            miniature?.Clear();
+            images.Clear(view.Image("revealArt"));
             displayedReward = null;
             CloseRewardDialogue();
             view.Panel("revealCaption").SetActive(false);
@@ -881,9 +898,9 @@ namespace AstralOath.Client.Summon
                 view.Text("revealCV").text = L("reveal." + hero.id + ".cv");
             }
 
-            bool animated = isHero && revealPortrait.Show(hero);
-            if (!animated) revealPortrait.SetVisible(false);
-            SetImage(view.Image("revealArt"), animated ? null : SpriteFor(reward.kind, reward.templateId, fullArt: true));
+            var artwork=view.Image("revealArt");
+            if (isHero) revealPortrait.ShowWithFallback(hero,images,artwork);
+            else { revealPortrait.SetVisible(false); images.Clear(artwork); SetImage(artwork,artifact?.card); }
         }
 
         private Task ShowRewardDialogue(bool voice)
@@ -920,13 +937,14 @@ namespace AstralOath.Client.Summon
                 heroes.TryGetValue(result.templateId, out var hero);
                 var artifact = result.kind == "artifact" ? artifactArt.Find(result.templateId) : null;
                 SummonResultCard.Place((RectTransform)row.transform, ++position, lastReceipt.count);
-                SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact);
+                SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact, images);
                 bindings.Require<GameButton>("button").onClick.AddListener(() => RunClick(_ =>
                 {
                     showingDetail = true;
                     player.PlayCardFlip(result.stars >= 4, isNew: false);
                     ShowPanel("revealPanel");
-                    player.ShowRewardDetail(result.kind == "artifact", view.Image("revealArt").rectTransform, hero);
+                    player.ShowRewardDetail(result.kind == "artifact", view.Image("revealArt").rectTransform);
+                    BindMiniature(hero);
                     FillReveal(result);
                     view.Button("skip").gameObject.SetActive(false);
                     view.Button("next").gameObject.SetActive(true);
@@ -950,7 +968,7 @@ namespace AstralOath.Client.Summon
 
         private static string RepeatPayment(SummonReceipt receipt) => receipt.payment == Free ? Bookmarks : receipt.payment;
 
-        private RectTransform AddRow(string parent, string name, string detail, Sprite icon, Func<CancellationToken, Task> click)
+        private RectTransform AddRow(string parent, string name, string detail, Sprite icon, Func<CancellationToken, Task> click, string hero = null)
         {
             var instance = Object.Instantiate(view.RowTemplate, view.Items(parent));
             var bindings = instance.GetComponent<BindingMap>();
@@ -961,6 +979,7 @@ namespace AstralOath.Client.Summon
             button.interactable = click != null;
             if (click != null) button.onClick.AddListener(() => RunClick(click, allowBusy: false));
             instance.SetActive(true);
+            if(hero!=null) images.Sprite(bindings.Require<Image>("icon"),hero,CharacterSpriteUse.Card);
             return (RectTransform)instance.transform;
         }
 
@@ -1061,7 +1080,12 @@ namespace AstralOath.Client.Summon
                     break;
             }
             UpdateFeaturedSkill();
-            if (active != "revealPanel") revealPortrait?.SetVisible(false);
+            if (active != "revealPanel") { revealPortrait?.SetVisible(false); miniature?.Clear(); }
+            if(active=="revealPanel" || active=="resultPanel")
+            {
+                featuredPortrait?.SetVisible(false);
+                if(wishPortraits!=null) foreach(var portrait in wishPortraits) portrait.SetVisible(false);
+            }
         }
 
         private async Task ReturnFromConfirmation()
@@ -1077,16 +1101,16 @@ namespace AstralOath.Client.Summon
             return L("entry.unknown");
         }
 
-        private Sprite SpriteFor(string kind, string id, bool fullArt = false)
+        private void BindMiniature(HomeHeroArt.Hero hero)
         {
-            if (string.IsNullOrEmpty(id)) return null;
-            if (kind == "artifact")
+            if(hero==null) { miniature.Clear(); return; }
+            var slot=miniature;
+            _=slot.BindAsync(hero.id,async owner =>
             {
-                var entry = artifactArt.Find(id);
-                return fullArt ? entry?.card : entry?.portrait;
-            }
-            if (!heroes.TryGetValue(id, out var hero)) return null;
-            return fullArt && hero.illustration ? hero.illustration : hero.cardPortrait ? hero.cardPortrait : hero.portrait;
+                var lease=await characterArt.AcquireSkeletonAsync(hero.id,CharacterSkeletonUse.Model,owner);
+                lease.BeforeRelease(() => { if (slot.IsCurrent(owner)) slot.Clear(); });
+                return lease.Value;
+            });
         }
 
         private static void SetImage(Image image, Sprite sprite)

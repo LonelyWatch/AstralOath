@@ -49,12 +49,15 @@ namespace AstralOath.Client.Tests
                 var view=new HeroInventory();Invoke(typeof(UIBaseView),view,"Attach",instance);var growth=instance.GetComponent<BindingMap>().Require<BindingMap>("growth");
                 growth.gameObject.SetActive(true);growth.Require<GameObject>("page").SetActive(false);
                 var icon=growth.Require<Image>("goldIcon").sprite;Assert.That(icon,Is.Not.Null);
-                var hero=new HomeHeroArt.Hero{id="GeometryOnly",name="结果测量",illustration=icon};
+                var hero=new HomeHeroArt.Hero{id="c1001",name="结果测量"};
                 var presetField=typeof(HomeHeroArt.Hero).GetField("growth");var preset=Activator.CreateInstance(presetField.FieldType);
                 foreach(var v in new[]{("nativeStars",3),("attackCoefficientMilli",150000),("healthCoefficientMilli",250000),("defenseCoefficientMilli",70000),("speedMilli",100000)})preset.GetType().GetField(v.Item1).SetValue(preset,v.Item2);
-                preset.GetType().GetField("id").SetValue(preset,"GeometryOnly");presetField.SetValue(hero,preset);art.heroes=new[]{hero};
-                var binder=new HeroInventoryBinder(view,art,new Labels(),null,null);Set(binder,"growth",growth);
-                portrait=new HeroRosterPortrait(growth.Require<RawImage>("resultLive"),32,false);Set(binder,"resultPortrait",portrait);
+                preset.GetType().GetField("id").SetValue(preset,"c1001");presetField.SetValue(hero,preset);art.heroes=new[]{hero};
+                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                var binder=new HeroInventoryBinder(view, art, imageArt,new Labels(),null,null);
+                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));Set(binder,"growth",growth);
+                portrait=new HeroRosterPortrait(null,32,false);portrait.Attach(imageArt,imageScope);Set(binder,"resultPortrait",portrait);
                 Set(binder,"enterGrowthResult",new Func<float,double?,Task<bool>>((seconds,start)=>{callbacks++;growth.Require<GameObject>("resultBackdrop").SetActive(true);return Task.FromResult(true);}));
                 surface.gameObject.SetActive(true);
                 foreach(var viewport in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(2464,1080),new Vector2Int(1280,1080)})
@@ -63,11 +66,11 @@ namespace AstralOath.Client.Tests
                     Invoke(typeof(HeroInventory),view,"FitInventoryLayout",true);Invoke(typeof(HeroInventory),view,"FitInventoryLayout",false);Invoke(typeof(HeroInventory),view,"FitEquipmentLayout");
                     foreach(string action in new[]{"level","promote","ascend","awaken"})
                     {
-                        HeroGrowthState Snapshot(int level,int stars,int awakening,int cap)=>new HeroGrowthState{instanceId="GeometryOnly",heroId=hero.id,level=level,stars=stars,awakenings=awakening,levelCap=cap,awakeningSteps=Enumerable.Range(1,6).Select(i=>new HeroGrowthAwakening{rank=i,attackFlat=3,healthFlat=5}).ToArray()};
+                        HeroGrowthState Snapshot(int level,int stars,int awakening,int cap)=>new HeroGrowthState{instanceId="c1001",heroId=hero.id,level=level,stars=stars,awakenings=awakening,levelCap=cap,awakeningSteps=Enumerable.Range(1,6).Select(i=>new HeroGrowthAwakening{rank=i,attackFlat=3,healthFlat=5}).ToArray()};
                         var before=Snapshot(action=="level"?14:30,3,0,30);var after=Snapshot(action=="level"?17:30,action=="promote"||action=="ascend"?4:3,action=="awaken"?1:0,action=="promote"||action=="ascend"?40:30);
                         Set(binder,"growthState",before);var task=(Task)Invoke(typeof(HeroInventoryBinder),binder,"DisplayGrowthResult",before,after,action,null);Assert.That(task.IsCompleted,Is.True,"Pure metadata result display must not schedule external work");task.GetAwaiter().GetResult();
                         // The real entry synchronously parses its existing title-light asset; stop it before any frame/render. No visual effect, sound or model is played by this node-only fixture.
-                        growth.Require<MerurinClaimEffect>("resultLight").Stop();Assert.That(hero.skeleton,Is.Null);
+                        growth.Require<MerurinClaimEffect>("resultLight").Stop();Assert.That(typeof(HomeHeroArt.Hero).GetField("skeleton"),Is.Null);
                         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)instance.transform);Canvas.ForceUpdateCanvases();
                         foreach(var e in entries)
                         {

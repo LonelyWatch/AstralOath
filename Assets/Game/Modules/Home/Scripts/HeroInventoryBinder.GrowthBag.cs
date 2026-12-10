@@ -50,6 +50,7 @@ namespace AstralOath.Client.Home
             pickerGrid=potionPicker.Require<GridLayoutGroup>("grid");
             fadePotion=panels.SetVisibleAsync;
             pickerPortrait=new HeroRosterPortrait(potionPicker.Require<RawImage>("live"),1024,true,38000,1.12f,.14f,matchSurfaceAspect:true);
+            pickerPortrait.Attach(characterArt,owner);
             // unit_max_level_upgrad: 680×470 clipping stage; portrait origin (469,-200).
             pickerPortrait.FrameToStage((RectTransform)potionPicker.Require<RawImage>("live").transform.parent.parent,
                 470,Vector2.zero,new Vector2(469,-200));
@@ -81,7 +82,7 @@ namespace AstralOath.Client.Home
                     hold=HoldTooltipBinding.Bind(icon.gameObject,owner,()=>
                     {
                         if(potionTarget==null||!artwork.TryGetValue(potionTarget.templateId,out var art)||slot>=art.skills.Length)return;
-                        HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art.skills[slot],hold);
+                        HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art.skills[slot],hold,potionPicker.Require<Image>("skillIcon"+slot).sprite);
                     });
                 }
             }
@@ -345,7 +346,7 @@ namespace AstralOath.Client.Home
             {
                 var tile=UnityEngine.Object.Instantiate(template,pickerGrid.transform,false);tile.name=global::AstralOath.Client.Core.NodeLabel.Format(hero.instanceId);tile.gameObject.SetActive(true);potionTiles.Add(tile.gameObject);
                 artwork.TryGetValue(hero.templateId,out var art);var avatar=tile.Require<BindingMap>("avatar");
-                SetSprite(avatar.Require<Image>("face"),art?.portrait);SetSprite(avatar.Require<Image>("role"),art?.role);
+                images.Thumb(avatar.Require<Image>("face"),art?.id);SetSprite(avatar.Require<Image>("role"),art?.role);
                 HeroAvatarBinder.ShowStars(avatar, hero.stars, hero.awakenings);
                 var badge=avatar.Require<BindingMap>("level");
                 if(art!=null)SetSprite(badge.Require<Image>("element"),growthBag.Require<Image>("element."+art.elementId).sprite);
@@ -380,11 +381,11 @@ namespace AstralOath.Client.Home
             HeroGradeStars.Show(starRoot, potionTarget?.stars ?? 0, potionTarget?.awakenings ?? 0, star, awakenedStar);
             var intro=potionPicker.Require<GameText>("intro");intro.text="";
             if(art!=null)try{intro.text=locale.Resolve("summon.reveal."+art.id+".intro");}catch(KeyNotFoundException){}
-            SetSprite(potionPicker.Require<Image>("illustration"),pickerPortrait.Show(art)?null:art?.illustration);
+            pickerPortrait.ShowWithFallback(art,images,potionPicker.Require<Image>("illustration"));
             for(int i=0;i<3;i++)
             {
                 var skill=art?.skills!=null && i<art.skills.Length?art.skills[i]:null;
-                SetSprite(potionPicker.Require<Image>("skillIcon"+i),skill?.icon);
+                images.Skill(potionPicker.Require<Image>("skillIcon"+i),art?.id,skill?.id);
                 potionPicker.Require<Image>("skillSoul"+i).enabled=!string.IsNullOrEmpty(skill?.burnCost);
             }
             int power=OwnedHeroPower(potionTarget);

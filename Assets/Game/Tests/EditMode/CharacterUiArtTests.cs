@@ -1,0 +1,223 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Core;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class CharacterUiArtTests
+    {
+        const string Index = "character/ui/index", Group = "character/ui/thumbs/g0031";
+        const string GuidB = "22222222222222222222222222222222";
+        const string SpriteA = "character/ui/sprite/" + CharacterArtIndexTests.GuidA, SpriteB = "character/ui/sprite/" + GuidB;
+        readonly Dictionary<string, Object> values = new Dictionary<string, Object>();
+        readonly List<Object> owned = new List<Object>();
+        readonly List<string> requests = new List<string>(), releases = new List<string>();
+        BindingScope lifetime, owner;
+        GateAssets assets;
+        Sprite first, second;
+
+        sealed class GateAssets : IAssetService
+        {
+            readonly CharacterUiArtTests test;
+            internal string block;
+            internal readonly TaskCompletionSource<bool> gate = new TaskCompletionSource<bool>();
+            internal GateAssets(CharacterUiArtTests test) { this.test = test; }
+            public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                test.requests.Add(address);
+                if (address == block) await gate.Task;
+                T value = (T)test.values[address];
+                scope.Add(() => test.releases.Add(address));
+                return value;
+            }
+        }
+
+        T Own<T>(T item) where T : Object { owned.Add(item); return item; }
+
+        [SetUp]
+        public void SetUp()
+        {
+            lifetime = new BindingScope(default);
+            owner = new BindingScope(default);
+            assets = new GateAssets(this);
+            var texture = Own(new Texture2D(2, 2));
+            first = Own(Sprite.Create(texture, new Rect(0, 0, 1, 1), Vector2.zero));
+            second = Own(Sprite.Create(texture, new Rect(1, 1, 1, 1), Vector2.zero));
+            string skill = "{\"id\":\"c1001.s1\",\"variant\":\"speedUp\",\"address\":\"" + SpriteB + "\"}";
+            string row = CharacterArtIndexTests.Row("c1001").Replace("[]", "[" + skill + "]")
+                .Replace("\"detailAddress\":\"" + SpriteA, "\"detailAddress\":\"character/ui/sprite/33333333333333333333333333333333")
+                .Replace("\"wideAddress\":\"" + SpriteA, "\"wideAddress\":\"character/ui/sprite/44444444444444444444444444444444");
+            values[Index] = Own(new TextAsset(CharacterArtIndexTests.Index(row, CharacterArtIndexTests.Row("c1002").Replace(CharacterArtIndexTests.GuidA, GuidB),
+                CharacterArtIndexTests.Row("c1062").Replace("g0031", "g0033"))));
+            values[SpriteA] = first;
+            values[SpriteB] = second;
+            var group = Own(ScriptableObject.CreateInstance<CharacterThumbGroup>());
+            group.heroes = new[] { new CharacterThumbGroup.Entry { id = "c1001", sprite = first }, new CharacterThumbGroup.Entry { id = "c1002", sprite = second } };
+            values[Group] = group;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            owner.Dispose(); lifetime.Dispose();
+            for (int i = owned.Count - 1; i >= 0; i--) Object.DestroyImmediate(owned[i]);
+            owned.Clear(); values.Clear(); releases.Clear(); requests.Clear();
+        }
+
+        [UnityTest]
+        public IEnumerator OpeningLoadsOnlyLightweightIndex() => Complete(OpeningLoadsOnlyLightweightIndexCore());
+
+        async Task OpeningLoadsOnlyLightweightIndexCore()
+        {
+            await CharacterUiArt.CreateAsync(assets, lifetime);
+            Assert.That(requests, Is.EqualTo(new[] { Index }));
+        }
+
+        [UnityTest]
+        public IEnumerator RequestedThumbnailsShareOneGroupAndReleaseExactlyOnce() => Complete(RequestedThumbnailsShareOneGroupAndReleaseExactlyOnceCore());
+
+        async Task RequestedThumbnailsShareOneGroupAndReleaseExactlyOnceCore()
+        {
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            using var thumbnails = await art.AcquireThumbnailsAsync(new[] { "c1002", "c1001", "c1002" }, owner);
+            Assert.That(requests, Is.EqualTo(new[] { Index, Group }));
+            Assert.That(thumbnails.Get("c1001"), Is.SameAs(first));
+            Assert.That(thumbnails.Get("c1002"), Is.SameAs(second));
+            thumbnails.Dispose();
+            owner.Dispose();
+            Assert.That(thumbnails.Get("c1002"), Is.Null);
+            Assert.That(releases.FindAll(x => x == Group), Has.Count.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator SpriteAndSkillResolveOnlyTheirDeclaredAddresses() => Complete(SpriteAndSkillResolveOnlyTheirDeclaredAddressesCore());
+
+        async Task SpriteAndSkillResolveOnlyTheirDeclaredAddressesCore()
+        {
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            using var card = await art.AcquireSpriteAsync("c1001", CharacterSpriteUse.Card, owner);
+            using var icon = await art.AcquireSkillIconAsync("c1001", "c1001.s1", owner, "speedUp");
+            Assert.That(requests, Is.EqualTo(new[] { Index, SpriteA, SpriteB }));
+            Assert.That(card.Value, Is.SameAs(first));
+            Assert.That(icon.Value, Is.SameAs(second));
+            lifetime.Dispose();
+            Assert.That(card.Value, Is.Null);
+            Assert.That(icon.Value, Is.Null);
+            Assert.That(releases, Is.EquivalentTo(requests));
+        }
+
+        [UnityTest]
+        public IEnumerator PortraitPreservesSourcePagesAndLoadBoundary() =>
+            Complete(SkeletonPreservesSourcePagesAndLoadBoundaryCore(CharacterSkeletonUse.Portrait, "portrait"));
+
+        [UnityTest]
+        public IEnumerator ModelPreservesSourcePagesAndLoadBoundary() =>
+            Complete(SkeletonPreservesSourcePagesAndLoadBoundaryCore(CharacterSkeletonUse.Model, "model"));
+
+        async Task SkeletonPreservesSourcePagesAndLoadBoundaryCore(CharacterSkeletonUse use, string suffix)
+        {
+            var data = Own(ScriptableObject.CreateInstance<CharacterSkeletonArt>());
+            data.skeleton = Own(new TextAsset("skeleton"));
+            data.atlas = Own(new TextAsset("atlas"));
+            data.pageNames = new[] { "Hero (A).png", "part-2.png" };
+            data.pages = new[] { Own(new Texture2D(2,2)), Own(new Texture2D(1,1)) };
+            data.scale = 0.7f; data.premultipliedAlpha = true;
+            string address = "character/ui/skeleton/c1001/" + suffix;
+            values[address] = data;
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            using var lease = await art.AcquireSkeletonAsync("c1001", use, owner);
+            Assert.That(requests, Is.EqualTo(new[] { Index, address }));
+            Assert.That(lease.Value.Json, Is.EqualTo(data.skeleton.text));
+            Assert.That(lease.Value.Atlas, Is.EqualTo(data.atlas.text));
+            Assert.That(lease.Value.Scale, Is.EqualTo(data.scale));
+            Assert.That(lease.Value.PremultipliedAlpha, Is.True);
+            for (int i = 0; i < data.pages.Length; i++)
+                Assert.That(lease.Value.Textures[data.pageNames[i]], Is.SameAs(data.pages[i]));
+        }
+
+        [UnityTest]
+        public IEnumerator FailedGroupReleasesAlreadyLoadedHandles() => Complete(FailedGroupReleasesAlreadyLoadedHandlesCore());
+
+        async Task FailedGroupReleasesAlreadyLoadedHandlesCore()
+        {
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            try
+            {
+                await art.AcquireThumbnailsAsync(new[] { "c1001", "c1062" }, owner);
+                Assert.Fail("Missing second group must reject the entire list.");
+            }
+            catch (KeyNotFoundException) { }
+            Assert.That(requests, Is.EqualTo(new[] { Index, Group, "character/ui/thumbs/g0033" }));
+            Assert.That(releases.FindAll(x => x == Group), Has.Count.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator UnrequestedMemberOfLoadedGroupIsHidden() => Complete(UnrequestedMember());
+
+        async Task UnrequestedMember()
+        {
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            using var thumbnails = await art.AcquireThumbnailsAsync(new[] { "c1001" }, owner);
+            Assert.That(thumbnails.Get("c1001"), Is.SameAs(first));
+            Assert.That(thumbnails.Get("c1002"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator ExternalCancellationReleasesEvenWithoutOwnerDispose() => Complete(ExternalCancellation());
+
+        async Task ExternalCancellation()
+        {
+            using var token = new CancellationTokenSource();
+            using var externalOwner = new BindingScope(token.Token);
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            using var card = await art.AcquireSpriteAsync("c1001", CharacterSpriteUse.Card, externalOwner);
+            token.Cancel();
+            for (int frame = 0; frame < 8 && card.Value != null; frame++) await Task.Yield();
+            Assert.That(card.Value, Is.Null);
+            Assert.That(releases.FindAll(x => x == SpriteA), Has.Count.EqualTo(1));
+        }
+        [UnityTest]
+        public IEnumerator ReboundRowRejectsLateSuccess() => Complete(Rebind());
+
+        async Task Rebind()
+        {
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            assets.block = SpriteA;
+            var old = art.AcquireSpriteAsync("c1001", CharacterSpriteUse.Card, owner);
+            Assert.That(requests, Does.Contain(SpriteA));
+            owner.Dispose();
+            using var next = new BindingScope(default);
+            using var current = await art.AcquireSpriteAsync("c1002", CharacterSpriteUse.Card, next);
+            // The owner stops waiting even when the provider ignores cancellation.
+            await AssertCancelled(old);
+            assets.gate.SetResult(true);
+            for (int frame = 0; frame < 8 && !releases.Contains(SpriteA); frame++) await Task.Yield();
+            Assert.That(releases.FindAll(x => x == SpriteA), Has.Count.EqualTo(1));
+            Assert.That(current.Value, Is.SameAs(second));
+            Assert.That(releases, Does.Not.Contain(SpriteB));
+        }
+
+        static async Task AssertCancelled(Task task)
+        {
+            try { await task; Assert.Fail("Closed owner returned a lease."); }
+            catch (OperationCanceledException) { }
+        }
+
+        static IEnumerator Complete(Task work)
+        {
+            float limit = Time.realtimeSinceStartup + 5;
+            while (!work.IsCompleted && Time.realtimeSinceStartup < limit) yield return null;
+            Assert.That(work.IsCompleted, Is.True, "Owner cancellation did not complete promptly.");
+            work.GetAwaiter().GetResult();
+        }
+    }
+}

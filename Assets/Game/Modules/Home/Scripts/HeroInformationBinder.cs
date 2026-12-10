@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
@@ -10,18 +11,16 @@ namespace AstralOath.Client.Home
 {
     public sealed class HeroInformationBinder
     {
-        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0)
+        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, CharacterUiArt characterArt, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0)
         {
             var map=view.Map;
             var dismiss=map.Require<GameButton>("close");
             dismiss.KeepBrightnessOnPress=true;
             Hook(dismiss,()=>close());
             var portrait= new HeroRosterPortrait(map.Require<RawImage>("animated"),1024,true,15000,1.19f,.18f);
-            var animated=portrait.Show(hero);
-            portrait.SetVisible(animated);
-            var fallback=map.Require<Image>("illustration");
-            fallback.sprite=hero.illustration;
-            fallback.enabled=!animated&&fallback.sprite;
+            var images=new HeroArtImages(characterArt,scope);
+            portrait.Attach(characterArt,scope);
+            portrait.ShowWithFallback(hero,images,map.Require<Image>("illustration"));
             Canvas.willRenderCanvases+=portrait.Tick;
             scope.Add(()=>{ Canvas.willRenderCanvases-=portrait.Tick;portrait.Dispose(); });
             var inspect=new InspectionPanel(map.Require<GameObject>("skillTemplate"),(RectTransform)view.Root.transform,scope.Token);
@@ -63,14 +62,13 @@ namespace AstralOath.Client.Home
                 if(skill==null) continue;
                 int slot=i;
                 var icon=map.Require<Image>("skillIcon"+i);
-                icon.sprite=skill.icon;
-                icon.enabled=icon.sprite;
+                images.Skill(icon,hero.id,skill.id);
                 map.Require<Image>("skillSoul"+i).enabled=!string.IsNullOrEmpty(skill.burnCost);
                 var anchor = map.Require<RectTransform>("skillAnchor"+i);
                 GameLongPress hold = null;
                 hold = HoldTooltipBinding.Bind(button.gameObject,scope,()=>
                 {
-                    ShowSkill(inspect,anchor,hero,slot,awakenings,locale,hold);
+                    ShowSkill(inspect,anchor,hero,slot,awakenings,locale,hold,icon.sprite);
                 });
             }
             view.Show();
@@ -100,27 +98,27 @@ namespace AstralOath.Client.Home
         }
 
         internal static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Hero hero, int slot,
-            int awakenings, ILocaleService locale, GameLongPress hold)
+            int awakenings, ILocaleService locale, GameLongPress hold, Sprite icon)
         {
             var skill = hero.skills[slot];
             if (hero.id == "c1011" && slot == 1 && awakenings < 3)
             {
-                ShowSkill(panel, anchor, skill, hold, locale.Resolve("battle.skill.c1011.s2.unawakened.description"),
+                ShowSkill(panel, anchor, skill, hold, icon, locale.Resolve("battle.skill.c1011.s2.unawakened.description"),
                     locale.Resolve("battle.inspect.extra_turn.name"));
                 return;
             }
-            ShowSkill(panel, anchor, skill, hold);
+            ShowSkill(panel, anchor, skill, hold, icon);
         }
 
         internal static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Skill skill,
-            GameLongPress hold, string description = null, string hiddenMechanic = null)
+            GameLongPress hold, Sprite icon, string description = null, string hiddenMechanic = null)
         {
             var related = skill.effects ?? Array.Empty<HomeHeroArt.RelatedEffect>();
             if (hiddenMechanic != null)
                 related = Array.FindAll(related, effect => effect.isStatus || effect.name != hiddenMechanic);
             var effects=Array.ConvertAll(related,
                 effect=>InfoPanelBinder.Card.Related(effect.icon,effect.name,effect.description,effect.isStatus,effect.debuff));
-            panel.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,skill.name,description ?? skill.description,
+            panel.ShowSkill(anchor,new InfoPanelBinder.Card(icon,skill.name,description ?? skill.description,
                 soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
                 burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true,hold:hold);
         }

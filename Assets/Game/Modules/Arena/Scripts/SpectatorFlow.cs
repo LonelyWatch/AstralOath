@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
@@ -10,7 +11,7 @@ namespace AstralOath.Client.Arena
 {
     public static class SpectatorFlow
     {
-        public static async Task OpenAsync(SpectatorSession session, IAssetService assets, ISceneAssetService scenes,
+        public static async Task OpenAsync(SpectatorSession session, IAssetService assets, ISceneAssetService scenes, CharacterUiArt characterArt,
             Transform parent, ILocaleService locale, Func<Func<BindingScope, Task>, Task> showPage,
             Func<Task> returnToRoom, CancellationToken token, Func<string, string> realmName = null)
         {
@@ -26,14 +27,12 @@ namespace AstralOath.Client.Arena
                 await showPage(scope =>
                 {
                     scope.Add(owned.Dispose);
-                    return ArenaDraftBinder.OpenSpectatorAsync(view, art, locale, session, scope, returnToRoom,
+                    return ArenaDraftBinder.OpenSpectatorAsync(view, art, characterArt, locale, session, scope, returnToRoom,
                         (observer, players, cancellation) =>
                         {
                             string realm = observer.Current.RealmId;
-                            var identities = new BattleOnlinePlayers(players.LocalName, players.OpponentName,
-                                players.LocalAvatarId, players.OpponentAvatarId, players.LocalAvatar, players.OpponentAvatar,
-                                realm != null ? realmName?.Invoke(realm) : null);
-                            return BattleOnlineLaunch.LoadSpectatorAsync(assets, scenes, observer, cancellation, identities);
+                            players.RealmName = realm != null ? realmName?.Invoke(realm) : null;
+                            return BattleOnlineLaunch.LoadSpectatorAsync(assets, scenes, observer, cancellation, players);
                         });
                 });
                 loading = null;

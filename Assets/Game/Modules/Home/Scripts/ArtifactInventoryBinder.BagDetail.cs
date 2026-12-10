@@ -59,9 +59,8 @@ namespace AstralOath.Client.Home
                 ? new Color32(225,124,233,255) : new Color32(109,175,239,255);
             SetImage(ui.Get<Image>("DetailEmblem"), entry.combatIcon);
             detailBadge.Set(false, selected.level, 15 + 3 * selected.limitBreaks);
-            var portrait = HasWearer(selected) ? heroPortrait?.Invoke(selected.heroInstanceId) : null;
-            SetImage(ui.Get<Image>("DetailWearer"), portrait);
-            ui.Get<GameObject>("DetailWearerFrame").SetActive(portrait);
+            ui.Get<GameObject>("DetailWearerFrame").SetActive(HasWearer(selected));
+            heroPortrait?.Invoke(ui.Get<Image>("DetailWearer"),HasWearer(selected)?selected.heroInstanceId:null);
             int role = Array.IndexOf(FilterClasses, entry.template.HeroClass);
             SetImage(ui.Get<Image>("DetailClass"), role > 0 ? classIcons[role] : null);
             var icon = ui.Get<Image>(selected.locked ? "LockOn" : "LockOff");

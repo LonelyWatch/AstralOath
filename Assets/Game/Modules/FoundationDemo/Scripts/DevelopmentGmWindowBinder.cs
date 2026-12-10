@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.Home;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -40,6 +42,9 @@ namespace AstralOath.Client.FoundationDemo
         private bool inBattle;
         private const string TowerKey = "towerStage";
         private Func<string, string, Sprite> artwork;
+        private CharacterUiArt characterArt;
+        private HeroArtImages heroImages;
+        internal void ConfigureCharacterArtwork(CharacterUiArt art) => characterArt = art ?? throw new ArgumentNullException(nameof(art));
 
         internal void ConfigureArtwork(Func<string, string, Sprite> resolve) => artwork = resolve ?? throw new ArgumentNullException(nameof(resolve));
 
@@ -110,6 +115,7 @@ namespace AstralOath.Client.FoundationDemo
         private void Open(BindingScope scope)
         {
             opening = scope;
+            heroImages = characterArt == null ? null : new HeroArtImages(characterArt, scope);
             fps = 0;
             panels.OpenScoped(view.Panel, scope);
             var events = EventSystem.current;
@@ -343,6 +349,7 @@ namespace AstralOath.Client.FoundationDemo
                 _ => snapshot.equipment
             };
             string filter = view.Filter.text.Trim();
+            var characterRows = new List<(Image image, string id)>();
             foreach (string key in keys)
             {
                 string name = Name(key);
@@ -357,7 +364,9 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     var resource = kind == "set" ? snapshot.resources.FirstOrDefault(item => item.key == key) : null;
                     icon.sprite = artwork?.Invoke(kind, !string.IsNullOrEmpty(resource?.icon) ? resource.icon : key);
-                    icon.gameObject.SetActive(icon.sprite);
+                    bool heroImage = kind == "hero" && heroImages != null;
+                    icon.gameObject.SetActive(heroImage || icon.sprite);
+                    if (heroImage) characterRows.Add((icon, key));
                 }
                 var quantity = row.transform.Find(NodeLabel.Path("Owned"))?.GetComponent<GameText>();
                 if (quantity)
@@ -373,6 +382,7 @@ namespace AstralOath.Client.FoundationDemo
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(view.Items.content);
             view.Items.verticalNormalizedPosition = preservePosition ? Mathf.Clamp01(position) : 1;
+            foreach (var item in characterRows) heroImages.Thumb(item.image, item.id);
             Select(rows.Any(row => row.key == selected) ? selected : rows.FirstOrDefault().key);
         }
 
@@ -380,6 +390,8 @@ namespace AstralOath.Client.FoundationDemo
         {
             foreach (var (row, _) in rows)
             {
+                var icon = row.transform.Find(NodeLabel.Path("ItemIcon"))?.GetComponent<Image>();
+                if (icon) heroImages?.Clear(icon);
                 row.gameObject.SetActive(false);
                 Object.Destroy(row.gameObject);
             }

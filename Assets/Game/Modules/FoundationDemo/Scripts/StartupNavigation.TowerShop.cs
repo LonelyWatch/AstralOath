@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -62,9 +63,11 @@ namespace AstralOath.Client.FoundationDemo
         {
             var window = towerView.Get();
             var artLoad = towerArt.Get();
-            await WaitForPageLoadAsync(Task.WhenAll(window, artLoad), request);
+            var characterLoad = pages.CharacterArt.Get();
+            await WaitForPageLoadAsync(Task.WhenAll(window, artLoad, characterLoad), request);
             var view = await window;
             var art = await artLoad;
+            var characterArt = await characterLoad;
             var byId = art.Heroes.ToDictionary(x=>x.Id);
             await ShowPageWithMail(scope =>
             {
@@ -86,7 +89,7 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<TowerPageDto>("/api/arena/tower",null,ct),
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
                     ReadTowerRoster,
-                    (stage,heroes,ct)=>StartTowerBattle(stage,heroes,Face,ct), Face,
+                    (stage,heroes,ct)=>StartTowerBattle(stage,heroes,ct), characterArt,
                     ShowHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => ShowTowerAsync(token, waitForReadyFrame: false)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
@@ -103,7 +106,6 @@ namespace AstralOath.Client.FoundationDemo
                 binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
                 return binder.OpenAsync(scope);
             }, waitForReadyFrame);
-            Sprite Face(string id)=>id!=null && byId.TryGetValue(id,out var hero)?hero.Face:null;
         }
 
         [Serializable,Preserve] private sealed class SquadNumber { public int number; }
@@ -111,10 +113,11 @@ namespace AstralOath.Client.FoundationDemo
         [Serializable,Preserve] private sealed class ShopInput { public string requestId,offerId; }
         [Serializable,Preserve] private sealed class FailureCode { public string code; }
 
-        private async Task StartTowerBattle(TowerStageDto stage,string[] heroes,Func<string,Sprite> face,CancellationToken ct)
+        private async Task StartTowerBattle(TowerStageDto stage,string[] heroes,CancellationToken ct)
         {
             if (startingTower || BattleOnlineLaunch.IsActive) return;
             startingTower = true;
+            BindingScope avatars = new BindingScope(CancellationToken.None);
             try
             {
                 var bearer = await socialBearer(ct);
@@ -136,16 +139,19 @@ namespace AstralOath.Client.FoundationDemo
                 var self=profileSession.Self;
                 var avatarId=self?.avatarId ?? api.Player?.avatarId;
                 var opponentAvatar=stage.heroIds.FirstOrDefault();
-                var players=new BattleOnlinePlayers(self?.displayName ?? api.Player?.displayName,
+                var characterArt = await pages.CharacterArt.Get();
+                var faces = await characterArt.AcquireThumbnailsAsync(new[] { avatarId, opponentAvatar }.Where(id => !string.IsNullOrEmpty(id)), avatars);
+                using var players=new BattleOnlinePlayers(self?.displayName ?? api.Player?.displayName,
                     string.Format(locale.Resolve("tower.stage"),stage.stage),avatarId,opponentAvatar,
-                    face(avatarId),face(opponentAvatar));
+                    faces.Get(avatarId),faces.Get(opponentAvatar)).OwnArtwork(avatars);
+                avatars = null;
                 await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
                     bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation);
                 towerBattleToReturn = invitation.roomId;
                 pending.Complete();
             }
-            finally { startingTower = false; }
+            finally { avatars?.Dispose(); startingTower = false; }
         }
 
         private Task OpenArenaShop(CancellationToken request,Func<Task> back,string category="arena") =>

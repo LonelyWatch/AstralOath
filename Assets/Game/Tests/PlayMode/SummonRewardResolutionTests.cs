@@ -32,8 +32,12 @@ namespace AstralOath.Client.Tests
         {
             var hero = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset")
                 .heroes.Single(row => row.id == "c1004");
-            Assert.That(new Vector2Int(hero.page.width, hero.page.height), Is.EqualTo(new Vector2Int(2001, 634)));
-            Assert.That(new Vector2Int(hero.modelPage.width, hero.modelPage.height), Is.EqualTo(new Vector2Int(126, 2017)));
+            var portraitSource=global::AstralOath.Editor.TestCharacterArt.Source(hero.id);
+            var modelSource=global::AstralOath.Editor.TestCharacterArt.Source(hero.id,global::AstralOath.Client.CharacterPresentation.CharacterSkeletonUse.Model);
+            var portraitPage=portraitSource.Textures.Values.Single();
+            var modelPage=modelSource.Textures.Values.Single();
+            Assert.That(new Vector2Int(portraitPage.width, portraitPage.height), Is.EqualTo(new Vector2Int(2001, 634)));
+            Assert.That(new Vector2Int(modelPage.width, modelPage.height), Is.EqualTo(new Vector2Int(126, 2017)));
             var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Reward test camera"), typeof(Camera)).GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.cullingMask = 1 << 5;
@@ -64,9 +68,10 @@ namespace AstralOath.Client.Tests
                     Canvas.ForceUpdateCanvases();
                     if (!actorCamera)
                     {
-                        Assert.That(portrait.Show(hero), Is.True);
+                        Assert.That(portrait.ShowSource(portraitSource), Is.True);
                         actorCamera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == actor.texture);
-                        show.ShowRewardDetail(false, art, hero);
+                        show.ShowRewardDetail(false, art);
+                        show.ShowHeroMiniature(modelSource);
                     }
                     yield return null;
                     Canvas.ForceUpdateCanvases();

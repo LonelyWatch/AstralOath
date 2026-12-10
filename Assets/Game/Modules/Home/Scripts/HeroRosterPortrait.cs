@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +21,14 @@ namespace AstralOath.Client.Home
         private readonly bool animated;
         private readonly bool matchSurfaceAspect;
         private readonly bool equipment;
-        private readonly HeroPortraitSources sources;
+        private CharacterUiArt art;
+        private CharacterArtBinding<SkeletonPlayerSource> binding;
+        private Action<bool> ready;
+        private string displayedId, fallbackId;
+        private HeroArtImages fallbackImages;
+        private Image fallbackImage;
+        private HomeHeroArt.PromotionStar pendingStar;
+        private RawImage pendingLight;
         private readonly float framing, headFocus;
         private readonly HomeHeroArt.GrowthCircle growthCircle;
         private readonly Shader promotionRingShader;
@@ -29,7 +39,7 @@ namespace AstralOath.Client.Home
         private RenderTexture target;
         private Material material;
         private ISkeletonPlayer player;
-        private HomeHeroArt.Hero source;
+        private SkeletonPlayerSource source;
         private bool visible;
         private int lastFrame = -1;
         private RectTransform authoredStage;
@@ -106,8 +116,8 @@ namespace AstralOath.Client.Home
             camera.transform.localPosition=new Vector3(position.x,position.y,-10);
         }
 
-        public HeroRosterPortrait(RawImage equipmentPortrait, HeroPortraitSources sources = null)
-            : this(equipmentPortrait, 768, matchSurfaceAspect: true) { equipment = true; this.sources = sources; }
+        public HeroRosterPortrait(RawImage equipmentPortrait)
+            : this(equipmentPortrait, 768, matchSurfaceAspect: true) { equipment = true; }
 
         public HeroRosterPortrait(RawImage output, int renderSize, bool animated = true,
             int positionOffset = 0, float framing = 1.07f, float headFocus = 0f, HomeHeroArt.GrowthCircle growthCircle=null,
@@ -129,17 +139,90 @@ namespace AstralOath.Client.Home
             this.promotionRingShader=promotionRingShader;
         }
 
-        public bool Show(HomeHeroArt.Hero next)
+        public void Attach(CharacterUiArt characterArt, BindingScope owner)
+        {
+            binding?.Dispose();
+            art = characterArt ?? throw new ArgumentNullException(nameof(characterArt));
+            binding = new CharacterArtBinding<SkeletonPlayerSource>(owner, next =>
+            {
+                if (next == null) Clear();
+                else { bool shown = ShowSource(next); if(shown) ApplyPromotionStar(); ready?.Invoke(shown); }
+            }, Debug.LogException);
+        }
+
+        public bool Show(HomeHeroArt.Hero hero, Action<bool> whenReady = null)
+        {
+            _ = ShowAsync(hero,whenReady);
+            return player != null && RenderVisible(true);
+        }
+
+        public Task ShowAsync(HomeHeroArt.Hero hero, Action<bool> whenReady = null)
+        {
+            if (binding == null) throw new InvalidOperationException("Attach character art before showing a hero.");
+            if (hero == null || !output) { SetVisible(false); whenReady?.Invoke(false); return Task.CompletedTask; }
+            ready = whenReady ?? IgnoreResult;
+            bool same = displayedId == hero.id;
+            var slot=binding;
+            var work=slot.BindAsync(hero.id, async owner =>
+            {
+                try
+                {
+                    var lease = await art.AcquireSkeletonAsync(hero.id,CharacterSkeletonUse.Portrait,owner);
+                    lease.BeforeRelease(() => { if (slot.IsCurrent(owner)) slot.Clear(); });
+                    owner.Token.ThrowIfCancellationRequested();
+                    displayedId = hero.id;
+                    return lease.Value;
+                }
+                catch when (!owner.Token.IsCancellationRequested)
+                {
+                    ready?.Invoke(false);
+                    throw;
+                }
+            });
+            if (same) whenReady?.Invoke(RenderVisible(true));
+            return work;
+        }
+
+
+        static void IgnoreResult(bool _) { }
+
+        public void ShowWithFallback(HomeHeroArt.Hero hero, HeroArtImages images, Image image)
+        {
+            if (fallbackImage != image || fallbackId != hero?.id)
+            {
+                ReleaseFallback();
+                images.Clear(image);
+                image.sprite = null;
+                image.enabled = false;
+            }
+            fallbackImage = image;
+            fallbackImages = images;
+            fallbackId = hero?.id;
+            Show(hero, rendered =>
+            {
+                if (!image || hero == null) return;
+                if (rendered) images.Clear(image);
+                else images.Sprite(image,hero.id,CharacterSpriteUse.Detail);
+            });
+        }
+
+        private void ReleaseFallback()
+        {
+            if (fallbackImage) fallbackImages?.Clear(fallbackImage);
+            fallbackImage = null;
+            fallbackImages = null;
+            fallbackId = null;
+        }
+
+        public bool ShowSource(SkeletonPlayerSource next)
         {
             if (ReferenceEquals(next, source) && player != null)
-                return SetVisible(true);
+                return RenderVisible(true);
             Clear();
-            if (next == null || !next.skeleton || !next.atlas || !next.page || !output)
-                return false;
+            if (next == null || !output) return false;
             try
             {
-                var skeleton = sources == null ? HeroPortraitSources.Create(next) : sources.Get(next);
-                if (skeleton == null) return false;
+                var skeleton = next;
                 var shader = authoredMaterial ? authoredMaterial.shader : Resources.Load<Shader>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathArenaDraftPortrait"));
                 if (!shader) return false;
                 stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory hero portrait")) { layer = Layer, hideFlags = HideFlags.HideAndDontSave };
@@ -193,7 +276,7 @@ namespace AstralOath.Client.Home
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
                 output.material = authoredMaterial ? authoredMaterial : material;
                 source = next;
-                return SetVisible(true);
+                return RenderVisible(true);
             }
             catch (Exception error)
             {
@@ -204,6 +287,12 @@ namespace AstralOath.Client.Home
         }
 
         public bool SetVisible(bool active)
+        {
+            if (!active) { ready = null; displayedId = null; pendingStar = null; pendingLight = null; ReleaseFallback(); binding?.Clear(); }
+            return RenderVisible(active);
+        }
+
+        private bool RenderVisible(bool active)
         {
             visible = active && player != null;
             if(!visible){circlePlayer?.EndPromotionSweep();zoomElapsed=zoomSeconds;equipmentElapsed=equipmentSeconds;}
@@ -229,13 +318,19 @@ namespace AstralOath.Client.Home
 
         public void ShowPromotionStar(HomeHeroArt.PromotionStar art,RawImage light)
         {
-            if(!stage || !light || art==null)
+            pendingStar=art; pendingLight=light;
+            ApplyPromotionStar();
+        }
+
+        private void ApplyPromotionStar()
+        {
+            if(!stage || !pendingLight || pendingStar==null)
             {
                 promotionPlayer?.Dispose();
                 promotionPlayer=null;
                 return;
             }
-            promotionPlayer??=new HeroPromotionStarPlayback(art,stage.transform,promotionRingShader,light,output.material);
+            promotionPlayer??=new HeroPromotionStarPlayback(pendingStar,stage.transform,promotionRingShader,pendingLight,output.material);
         }
 
         public void ReplayPromotionStar()
@@ -295,7 +390,7 @@ namespace AstralOath.Client.Home
 
         private void Clear()
         {
-            SetVisible(false);
+            RenderVisible(false);
             circlePlayer?.Dispose();
             circlePlayer=null;
             promotionPlayer?.Dispose();promotionPlayer=null;
@@ -320,6 +415,6 @@ namespace AstralOath.Client.Home
             else Object.DestroyImmediate(instance);
         }
 
-        public void Dispose() => Clear();
+        public void Dispose() { ReleaseFallback(); binding?.Dispose(); binding=null; ready=null; Clear(); }
     }
 }

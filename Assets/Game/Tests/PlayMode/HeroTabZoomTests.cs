@@ -27,7 +27,7 @@ namespace AstralOath.Client.Tests
             try
             {
                 var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-                Assert.That(portrait.Show(art.heroes.Single(hero=>hero.id=="c1001")),Is.True);
+                Assert.That(portrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source("c1001")),Is.True);
                 var camera=Resources.FindObjectsOfTypeAll<Camera>().Single(item=>item.targetTexture==surface.texture);
                 Assert.That(camera.orthographicSize,Is.EqualTo(4.5f).Within(.001f));
                 float baseY=camera.transform.localPosition.y;

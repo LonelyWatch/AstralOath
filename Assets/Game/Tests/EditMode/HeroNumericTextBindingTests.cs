@@ -97,6 +97,8 @@ namespace AstralOath.Client.Tests
                 var value = map.Require<GameText>("bagLevel");
                 var cardType = typeof(HeroInventoryBinder).GetNestedType("Card", BindingFlags.NonPublic);
                 var card = Activator.CreateInstance(cardType, Instance, null, new object[] { instance, false }, CultureInfo.InvariantCulture);
+                var artScope=global::AstralOath.Editor.TestCharacterArt.Scope(instance);
+                card.GetType().GetField("Images",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(card,new HeroArtImages(global::AstralOath.Editor.TestCharacterArt.Open(artScope),artScope));
                 int nodes = instance.GetComponentsInChildren<Transform>(true).Length;
                 var item = new HeroInventoryItem { instanceId = "hero", level = level, stars = 6 };
                 for (int i = 0; i < 3; i++) cardType.GetMethod("Display", Instance).Invoke(card,

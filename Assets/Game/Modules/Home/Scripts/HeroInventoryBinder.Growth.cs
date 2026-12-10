@@ -64,6 +64,9 @@ namespace AstralOath.Client.Home
             trainingPortrait.FrameToStage((RectTransform)page.transform,720,new Vector2(.5f,0),new Vector2(6,0));
             resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.87f,.24f,matchSurfaceAspect:true);
             potionPortrait=new HeroRosterPortrait(G<RawImage>("potionLive"),1024,true,36500,.97f,.25f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
+            trainingPortrait.Attach(characterArt,scope);
+            resultPortrait.Attach(characterArt,scope);
+            potionPortrait.Attach(characterArt,scope);
             potionPortrait.FrameToStage((RectTransform)Node("potionPrelude").transform,720,
                 new Vector2(.5f,0),new Vector2(6,0));
             var result=Node("result");
@@ -178,7 +181,7 @@ namespace AstralOath.Client.Home
                 hold=HoldTooltipBinding.Bind(btn.gameObject,scope,()=>
                 {
                     if(selected==null || !artwork.TryGetValue(selected.templateId,out var hero) || index>=hero.skills.Length) return;
-                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero.skills[index],hold);
+                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero.skills[index],hold,Inv<Image>("heroGrowthSkillArt"+index).sprite);
                 });
                 G<GameButton>("skill"+i).BindBack(scope,()=>{if(pendingCommand==null){chosenSkill=index;PaintGrowth();}return Task.CompletedTask;});
                 G<GameButton>("remove"+i).BindBack(scope,()=>{ChangeFood(index,-1);return Task.CompletedTask;});
@@ -258,7 +261,7 @@ namespace AstralOath.Client.Home
             for(int i=0;i<3;i++)
             {
                 var skill=art.skills?.ElementAtOrDefault(i);
-                SetSprite(Inv<Image>("heroGrowthSkillArt"+i),skill?.icon);
+                images.Skill(Inv<Image>("heroGrowthSkillArt"+i),art.id,skill?.id);
                 Inv<Image>("heroGrowthSkillSoul"+i).enabled=!string.IsNullOrEmpty(skill?.burnCost);
                 Inv<GameButton>("heroGrowthSkill"+i).gameObject.SetActive(i<(art.skills?.Length ?? 0));
             }

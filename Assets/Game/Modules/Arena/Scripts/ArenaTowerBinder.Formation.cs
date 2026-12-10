@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using TMPro;
@@ -55,6 +56,7 @@ namespace AstralOath.Client.Arena
             var roster=ui.Require<ScrollRect>("list");
             var visible=Array.Empty<TowerHeroDto>();
             var cards=new List<HeroRosterCard>();
+            var cardArt = new List<CharacterArtBinding<Sprite>>();
             var assigned=new List<TowerHeroDto>();
             var rename=ui.Require<TMP_InputField>("renameInput");
             var feedback=ui.Require<GameText>("feedback");
@@ -414,6 +416,14 @@ namespace AstralOath.Client.Arena
                     var row=Clone(ui.Require<GameObject>("row"),roster.content,scope);
                     int poolIndex=cards.Count;
                     var card=new HeroRosterCard(row);cards.Add(card);assigned.Add(null);
+                    var face = row.Require<Image>("portrait");
+                    cardArt.Add(new CharacterArtBinding<Sprite>(scope, sprite =>
+                    {
+                        if (!face) return;
+                        face.sprite = sprite;
+                        face.enabled = sprite;
+                        HeroRosterCard.FitPortrait(face);
+                    }, Debug.LogException));
                     void Click()
                     {
                         int index=Array.IndexOf(visible,assigned[poolIndex]);
@@ -428,16 +438,17 @@ namespace AstralOath.Client.Arena
                 {
                     var card=cards[i];
                     card.Root.SetActive(i<count);
-                    if(i>=count){assigned[i]=null;continue;}
+                    if(i>=count){assigned[i]=null;cardArt[i].Clear();continue;}
                     int index=start+i;
                     var hero=visible[index];
                     if(assigned[i]!=hero)
                     {
                         assigned[i]=hero;
                         art.TryGetValue(hero.heroId,out var a);
-                        card.DisplayPower(Name(hero),a!=null && a.Card?a.Card:portrait(hero.heroId),a?.ClassIcon,a?.ElementIcon,hero.stars,hero.combatPower);
+                        card.DisplayPower(Name(hero),card.Root.GetComponent<BindingMap>().Require<Image>("portrait").sprite,a?.ClassIcon,a?.ElementIcon,hero.stars,hero.combatPower);
                         HeroGradeStars.ShowRoster(card.Root.GetComponent<BindingMap>(),hero.stars,hero.awakenings);
                     }
+                    _ = ArenaArt.BindPortrait(cardArt[i], characterArt, hero.heroId, card: true);
                     FocusedRosterPresentation.Place(focus,card.Rect,index,step);
                     card.Mark(index==nearest,Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0);
                 }

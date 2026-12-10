@@ -41,7 +41,7 @@ namespace AstralOath.Client.Tests
                 foreach(var b in instance.GetComponentsInChildren<Behaviour>(true))if(b is RawImage||b is AudioSource||b is Animator||b is Animation||(b.GetType().FullName??"").IndexOf("Spine",StringComparison.OrdinalIgnoreCase)>=0)b.enabled=false;
                 foreach(var p in instance.GetComponentsInChildren<ParticleSystem>(true)){var main=p.main;main.playOnAwake=false;}
                 var view=new HeroInventory();Invoke(typeof(UIBaseView),view,"Attach",instance);var map=instance.GetComponent<BindingMap>();map.Require<GameObject>("bag").SetActive(true);var filter=map.Require<BindingMap>("wornFilters");filter.gameObject.SetActive(true);
-                var binder=new HeroInventoryBinder(view,art,new Labels(),null,null);Set(binder,"wornFilters",filter);
+                var binder=new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),new Labels(),null,null);Set(binder,"wornFilters",filter);
                 var elements=(HashSet<string>)typeof(HeroInventoryBinder).GetField("wornElements",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(binder);var stars=(HashSet<string>)typeof(HeroInventoryBinder).GetField("wornStars",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(binder);surface.gameObject.SetActive(true);
                 foreach(var viewport in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(2464,1080),new Vector2Int(1280,1080)})
                 {

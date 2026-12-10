@@ -84,7 +84,7 @@ namespace AstralOath.Client.Tests
                     new HeroInventoryItem{instanceId="reviewras",templateId="c1001",level=1,stars=3},
                     new HeroInventoryItem{instanceId="reviewmercedes",templateId="c1005",level=1,stars=4},
                     new HeroInventoryItem{instanceId="reviewangelica",templateId="c1062",level=1,stars=4}}};
-                var binder=new HeroInventoryBinder(view,art,locale,_=>Task.FromResult(account),()=>Task.CompletedTask);
+                var binder=new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),locale,_=>Task.FromResult(account),()=>Task.CompletedTask);
                 var opening=binder.OpenAsync(true,scope,account,null);yield return new WaitUntil(()=>opening.IsCompleted);opening.GetAwaiter().GetResult();
                 yield return null;
                 var page=view.Root.GetComponent<BindingMap>();page.Require<GameButton>("rosterFilterButton").onClick.Invoke();
@@ -346,7 +346,7 @@ namespace AstralOath.Client.Tests
                         instanceId = "filtergear" + index, slot = slot, equippedHeroId = "low", setId = "critical",
                         grade = "good", itemLevel = 15, mainStat = new EquipmentStatValue { kind = "attack", value = 20 },
                         substats = Array.Empty<EquipmentStatValue>() }).ToArray() };
-                var binder = new HeroInventoryBinder(view, art, new InventoryText(), _ => Task.FromResult(account),
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), new InventoryText(), _ => Task.FromResult(account),
                     () => Task.CompletedTask, equipmentApi: gearApi);
                 binder.OpenAsync(true, scope, account, null, gear).GetAwaiter().GetResult();
                 yield return null;

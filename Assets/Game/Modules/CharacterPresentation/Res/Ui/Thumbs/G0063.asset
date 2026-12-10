@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4879543f8ff344aab3c203a5c4fe3ab2, type: 3}
+  m_Name: G0063
+  m_EditorClassIdentifier: 
+  heroes:
+  - id: c2017
+    sprite: {fileID: 21300000, guid: 7ab534a8ab78529e8d2add8d14f90281, type: 3}
+  - id: c2018
+    sprite: {fileID: 21300000, guid: 9609481d5b2f569f986837ba981423ad, type: 3}
+  - id: c2020
+    sprite: {fileID: 21300000, guid: 40fb70eb691d54bea74b3bfadb5388c2, type: 3}
+  - id: c2021
+    sprite: {fileID: 21300000, guid: 5d040c9f840a77e40a50fbb49bd75a49, type: 3}
+  - id: c2022
+    sprite: {fileID: 21300000, guid: 9b6189f24891576c90867994425caa21, type: 3}
+  - id: c2028
+    sprite: {fileID: 21300000, guid: dea2e2a1a287b9d4caa10eeac618c08d, type: 3}
+  - id: c2031
+    sprite: {fileID: 21300000, guid: f61af57ecea15de4b7f349de0a670b3b, type: 3}
+  - id: c2032
+    sprite: {fileID: 21300000, guid: cdb9d89a633e5295b09fd1e07cdc87fc, type: 3}
+  - id: c2033
+    sprite: {fileID: 21300000, guid: a0df2c6fcbc65cbcb319ba212fca70d3, type: 3}
+  - id: c2035
+    sprite: {fileID: 21300000, guid: 7560c20b61775b01add3f02caaedc4d3, type: 3}
+  - id: c2037
+    sprite: {fileID: 21300000, guid: 2001a4715ba655b784cb89e196493a3f, type: 3}
+  - id: c2038
+    sprite: {fileID: 21300000, guid: 25c83ad1781a2a94caec2c94fff2c0a6, type: 3}
+  - id: c2047
+    sprite: {fileID: 21300000, guid: 9b7d9dcc551a5531b7ca64404eff1dd3, type: 3}
+  - id: c2048
+    sprite: {fileID: 21300000, guid: c7a45874a95c1ad44818c7a4ec191d0d, type: 3}

@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -12,7 +13,7 @@ using UnityEngine;
 
 namespace AstralOath.Client.FoundationDemo
 {
-    // The current login owns the three hidden prefab instances and their four shared source assets.
+    // The current login owns the three hidden prefab instances and their shared metadata and presentation assets.
     // Binders still own actors, render targets, event handlers and rows for an open page.
     internal sealed class HomePagePreparation
     {
@@ -29,6 +30,7 @@ namespace AstralOath.Client.FoundationDemo
         internal readonly Resource<HeroInventory> Inventory;
         internal readonly Resource<SummonWindow> Summon;
         internal readonly Resource<HomeHeroArt> Heroes;
+        internal readonly Resource<CharacterUiArt> CharacterArt;
         internal readonly Resource<ArtifactArtCatalog> Artifacts;
         internal readonly Resource<SummonPresentation> Presentation;
 
@@ -38,6 +40,7 @@ namespace AstralOath.Client.FoundationDemo
             Inventory = new Resource<HeroInventory>(() => views.CreateAsync<HeroInventory>(assets, parent, owner));
             Summon = new Resource<SummonWindow>(() => views.CreateAsync<SummonWindow>(assets, parent, owner));
             Heroes = new Resource<HomeHeroArt>(() => assets.LoadAsync<HomeHeroArt>(HomeHeroArt.Address, owner));
+            CharacterArt = new Resource<CharacterUiArt>(() => CharacterUiArt.CreateAsync(assets, owner));
             Artifacts = new Resource<ArtifactArtCatalog>(() => assets.LoadAsync<ArtifactArtCatalog>(ArtifactArtCatalog.Address, owner));
             Presentation = new Resource<SummonPresentation>(() => assets.LoadAsync<SummonPresentation>(SummonPresentation.Address, owner));
         }
@@ -46,7 +49,7 @@ namespace AstralOath.Client.FoundationDemo
         {
             try
             {
-                await Task.WhenAll(More.Get(), Inventory.Get(), Summon.Get(), Heroes.Get(), Artifacts.Get(), Presentation.Get());
+                await Task.WhenAll(More.Get(), Inventory.Get(), Summon.Get(), Heroes.Get(), CharacterArt.Get(), Artifacts.Get(), Presentation.Get());
             }
             catch (Exception error) when (!token.IsCancellationRequested)
             {

@@ -154,7 +154,7 @@ namespace AstralOath.Client.Tests
             var view=await registry.CreateAsync<HeroInventory>(assets,canvas.transform,scope);
             var locale=await AstralOath.Client.Arena.ArenaLabels.LoadAsync(assets,scope,"zh-Hans","ja");
             var heroArt=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            var binder=new HeroInventoryBinder(view,heroArt,locale,_=>Task.FromResult(account),()=>Task.CompletedTask,
+            var binder=new HeroInventoryBinder(view, heroArt, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),locale,_=>Task.FromResult(account),()=>Task.CompletedTask,
                 art,api,fetchArtifacts:_=>Task.FromResult(inventory));
             await binder.OpenAsync(roster,scope,account,inventory);
             return view.Root.GetComponent<BindingMap>();

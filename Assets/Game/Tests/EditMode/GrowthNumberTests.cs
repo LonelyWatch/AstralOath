@@ -95,7 +95,7 @@ namespace AstralOath.Client.Tests
                 var view = new HeroInventory();
                 typeof(UIBaseView).GetMethod("Attach", Members).Invoke(view, new object[] { root });
                 var growth = root.GetComponent<BindingMap>().Require<BindingMap>("growth");
-                var hero = new HomeHeroArt.Hero { id = "NumberFixture", illustration = growth.Require<Image>("goldIcon").sprite };
+                var hero = new HomeHeroArt.Hero { id = "c1001"};
                 var field = typeof(HomeHeroArt.Hero).GetField("growth");
                 var preset = Activator.CreateInstance(field.FieldType);
                 foreach (var value in new[] { ("nativeStars", 4), ("attackCoefficientMilli", 150000),
@@ -104,10 +104,13 @@ namespace AstralOath.Client.Tests
                 preset.GetType().GetField("id").SetValue(preset, hero.id);
                 field.SetValue(hero, preset);
                 art.heroes = new[] { hero };
-                var binder = new HeroInventoryBinder(view, art, new Labels(), null, null);
+                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                var binder = new HeroInventoryBinder(view, art, imageArt, new Labels(), null, null);
+                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));
                 void Set(string name, object value) => typeof(HeroInventoryBinder).GetField(name, Members).SetValue(binder, value);
                 Set("growth", growth);
-                portrait = new HeroRosterPortrait(growth.Require<RawImage>("resultLive"), 32, false);
+                portrait = new HeroRosterPortrait(null, 32, false);portrait.Attach(imageArt,imageScope);
                 Set("resultPortrait", portrait);
                 Set("enterGrowthResult", new Func<float, double?, Task<bool>>((seconds, start) => Task.FromResult(true)));
                 surface.SetActive(true);

@@ -11,6 +11,12 @@ namespace AstralOath.Client.Tests
     public sealed class ChannelChatPrefabTests
     {
         private const string Res="Assets/Game/Modules/ChannelChat/Res/Prefab/";
+        [Test] public void PageReceivesScopedCharacterArt()
+        {
+            var parameters = typeof(AstralOath.Client.ChannelChat.ChannelChatBinder).GetConstructors().Single().GetParameters();
+            Assert.That(parameters.Any(parameter => parameter.Name == "characterArt" &&
+                parameter.ParameterType.FullName == "AstralOath.Client.CharacterPresentation.CharacterUiArt"), Is.True);
+        }
         [Test] public void HeaderEntryUsesOriginalArtAndOneConfiguredNormalSound()
         {
             var root=AssetDatabase.LoadAssetAtPath<GameObject>(Res+"ChatEntry.prefab");Assert.That(root,Is.Not.Null,"公共频道顶栏入口尚未生成");

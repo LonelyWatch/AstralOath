@@ -50,7 +50,7 @@ namespace AstralOath.Client.Tests
                 foreach (string heroId in new[] { "c1001", "c1005", "c1062" })
                 {
                     var hero = catalog.heroes.Single(item => item.id == heroId);
-                    Assert.That(nativePortrait.Show(hero) && growthPortrait.Show(hero), Is.True, heroId);
+                    Assert.That(nativePortrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(hero.id)) && growthPortrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(hero.id)), Is.True, heroId);
                     Compare("Show");
                     foreach (var portrait in new[] { nativePortrait, growthPortrait }) portrait.BeginZoom(.88f, .05f);
                     for (int frame = 0; frame < 4; frame++)

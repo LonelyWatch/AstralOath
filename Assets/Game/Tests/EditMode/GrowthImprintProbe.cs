@@ -48,8 +48,11 @@ namespace AstralOath.Client.Tests
                 var view=new HeroInventory();Invoke(typeof(UIBaseView),view,"Attach",instance);var map=instance.GetComponent<BindingMap>();var growth=map.Require<BindingMap>("growth");
                 growth.gameObject.SetActive(true);growth.Require<GameObject>("page").SetActive(false);growth.Require<GameObject>("imprintModal").SetActive(true);
                 var icon=growth.Require<Image>("goldIcon").sprite;Assert.That(icon,Is.Not.Null);
-                var hero=new HomeHeroArt.Hero{id="GeometryOnly",name="刻印测量",imprintFormation=icon};
-                var binder=new HeroInventoryBinder(view,art,new Labels(),null,null);Set(binder,"growth",growth);Set(binder,"inventoryMap",map);var scroll=growth.Require<ScrollRect>("imprintScroll");surface.gameObject.SetActive(true);
+                var hero=new HomeHeroArt.Hero{id="c1001",name="刻印测量",imprintFormation=icon};
+                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                var binder=new HeroInventoryBinder(view, art, imageArt,new Labels(),null,null);
+                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));Set(binder,"growth",growth);Set(binder,"inventoryMap",map);var scroll=growth.Require<ScrollRect>("imprintScroll");surface.gameObject.SetActive(true);
                 string Grades(int count)=>string.Join("\n",new[]{"D","C","B","A","S","SS","SSS"}.Take(count).Select((rank,i)=>rank+" +"+(150+75*i)));
                 foreach(var viewport in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(2464,1080),new Vector2Int(1280,1080)})
                 {

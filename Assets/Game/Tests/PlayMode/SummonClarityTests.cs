@@ -74,7 +74,7 @@ namespace AstralOath.Client.Tests
                 foreach (var sound in view.Root.GetComponentsInChildren<AudioSource>(true)) sound.mute = true;
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
                 api = new SummonApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("unused"), scope.Token);
-                binder = new SummonWindowBinder(view, api, art,
+                binder = new SummonWindowBinder(view, api, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),
                     AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<SummonPresentation>("Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset"),
                     assets,
@@ -344,7 +344,7 @@ namespace AstralOath.Client.Tests
             try
             {
                 using var portrait = new HeroRosterPortrait(image, 480, animated: false, positionOffset: 12500);
-                Assert.That(portrait.Show(art.heroes[0]), Is.True);
+                Assert.That(portrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(art.heroes[0].id)), Is.True);
                 yield return null; portrait.Tick();
                 Assert.That(image.texture.width, Is.EqualTo(480), "A large summon fix must not silently upscale all static list cards.");
             }

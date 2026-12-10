@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Portrait
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: a3e5d24574c64134782b10ca9729b06b, type: 3}
+  atlas: {fileID: 4900000, guid: 9b5604199bb82b240a6b70cb4ed5da85, type: 3}
+  pageNames:
+  - c1017.sct
+  pages:
+  - {fileID: 2800000, guid: 35681b278f8f00e4786ee1bb93e10ad6, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

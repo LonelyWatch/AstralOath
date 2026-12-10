@@ -38,6 +38,9 @@ namespace AstralOath.Editor.Tests
             Assert.That(create, Is.Not.Null, "Foundation needs an explicit atlas and sprite collection rule.");
             var group = (AssetBundleCollectorGroup)create.Invoke(null, null);
             var package = AssetBundleCollectorSettingData.Setting.Packages.Single(entry => entry.PackageName == "Foundation");
+            var previous = package.Groups.SingleOrDefault(g => g.GroupName == group.GroupName);
+            int index = previous == null ? -1 : package.Groups.IndexOf(previous);
+            if (previous != null) package.Groups.RemoveAt(index);
             package.Groups.Add(group);
             try
             {
@@ -70,7 +73,7 @@ namespace AstralOath.Editor.Tests
                 Assert.That(wallet.AllDependAssetInfos.Any(asset => spriteAtlasBundles.Contains(asset.BundleName)), Is.True,
                     "An ordinary addressed prefab must gain its atlas bundle through its serialized sprite references.");
             }
-            finally { package.Groups.Remove(group); }
+            finally { package.Groups.Remove(group); if (previous != null) package.Groups.Insert(index, previous); }
         }
     }
 }

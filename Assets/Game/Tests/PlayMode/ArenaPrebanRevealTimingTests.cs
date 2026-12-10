@@ -7,6 +7,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -32,13 +33,20 @@ namespace AstralOath.Client.Tests
             chips.transform.SetParent(root.transform, false);
             var type = typeof(ArenaDraftArt).Assembly.GetType("AstralOath.Client.Arena.ArenaPrebanReveal", true);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            using var owner = new AstralOath.Client.Core.BindingScope(default);
             using var reveal = (IDisposable)Activator.CreateInstance(type, flags, null, new object[] { root, chips }, null);
             var tick = (Func<float, bool>)Delegate.CreateDelegate(typeof(Func<float, bool>), reveal, type.GetMethod("Tick", flags));
             try
             {
                 type.GetMethod("Start", flags).Invoke(reveal, new object[] {
-                    new[] { Hero("c1001"), Hero("c1002") }, new[] { Hero("c1003"), Hero("c1004") }, null, null
+                    new[] { Hero("c1001"), Hero("c1002") }, new[] { Hero("c1003"), Hero("c1004") }, null, null, TestArt.Open(owner), owner
                 });
+                var ready = (System.Threading.Tasks.Task)type.GetField("ready", flags).GetValue(reveal);
+                float deadline = Time.realtimeSinceStartup + 10f;
+                while (!ready.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(ready.IsCompleted, Is.True);
+                ready.GetAwaiter().GetResult();
+                tick(0f);
                 string PortraitName(string side, string id) => global::AstralOath.Client.Core.NodeLabel.Format(side + " reveal portrait " + id);
                 RawImage Portrait(string side)
                 {

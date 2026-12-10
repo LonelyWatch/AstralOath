@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Shared.Battle;
@@ -50,12 +51,13 @@ namespace AstralOath.Client.Home
         private Tab tab;
         private string classFilter;
         private HeroRosterPortrait portrait;
-        private readonly HeroPortraitSources portraitSources;
+        private readonly CharacterUiArt characterArt;
+        private HeroArtImages images;
 
-        public HeroInventoryBinder(HeroInventory view, HomeHeroArt art, ILocaleService locale,
+        public HeroInventoryBinder(HeroInventory view, HomeHeroArt art, CharacterUiArt characterArt, ILocaleService locale,
             Func<CancellationToken, Task<HeroInventorySnapshot>> fetch, Func<Task> goHome,
             ArtifactArtCatalog artifactArt = null, ArtifactInventoryApi artifactApi = null,
-            Func<CancellationToken, Task<ArtifactInventorySnapshot>> fetchArtifacts = null, HeroPortraitSources portraitSources = null,
+            Func<CancellationToken, Task<ArtifactInventorySnapshot>> fetchArtifacts = null,
             EquipmentInventoryApi equipmentApi = null, Func<CancellationToken,Task<EquipmentInventorySnapshot>> readEquipment = null,
             HeroInventoryApi growthApi = null)
         {
@@ -64,7 +66,7 @@ namespace AstralOath.Client.Home
             this.fetch = fetch;
             this.goHome = goHome;
             this.growthApi = growthApi;
-            this.portraitSources = portraitSources;
+            this.characterArt = characterArt ?? throw new ArgumentNullException(nameof(characterArt));
             heroArt = art;
             artwork = art.heroes.ToDictionary(item => item.id, StringComparer.Ordinal);
             star = art.star;
@@ -94,6 +96,7 @@ namespace AstralOath.Client.Home
             ArtifactInventorySnapshot initialArtifacts, EquipmentInventorySnapshot initialEquipment = null)
         {
             screen = scope;
+            images = new HeroArtImages(characterArt,scope);
             panels = new UIPanelBase.Panels(scope.Token);
             this.roster = roster;
             expanded = false;
@@ -113,6 +116,7 @@ namespace AstralOath.Client.Home
                 foreach (var card in bagCards.Concat(rosterCards))
                 {
                     if (!card.Root) continue;
+                    card.ClearArt();
                     card.Root.gameObject.SetActive(false);
                     UnityEngine.Object.Destroy(card.Root.gameObject);
                 }
@@ -253,10 +257,10 @@ namespace AstralOath.Client.Home
             return item == null ? locale.Resolve(TextPrefix + "unknown_hero") : Name(item);
         }
 
-        private Sprite EquipmentWearerPortrait(string instanceId)
+        private void EquipmentWearerPortrait(Image image,string instanceId)
         {
             var hero = snapshot?.heroes?.FirstOrDefault(item => item.instanceId == instanceId);
-            return hero != null && artwork.TryGetValue(hero.templateId,out var art) ? art.portrait : null;
+            images.Thumb(image,hero?.templateId);
         }
 
         private string EquipmentHeroName(string instanceId)
@@ -416,6 +420,7 @@ namespace AstralOath.Client.Home
             while (cards.Count < count)
             {
                 var card = new Card(UnityEngine.Object.Instantiate(roster ? view.RosterRow : view.BagRow, Scroll.content, false), roster);
+                card.Images = images;
                 if (roster) card.Button.onClick.AddListener(() => Select(card.Item));
                 else BindWornRow(card);
                 cards.Add(card);
@@ -426,6 +431,7 @@ namespace AstralOath.Client.Home
                 var card = cards[index];
                 if (index >= count)
                 {
+                    card.ClearArt();
                     card.Root.gameObject.SetActive(false);
                     continue;
                 }
@@ -475,9 +481,8 @@ namespace AstralOath.Client.Home
             view.Title.text = selected == null ? locale.Resolve(TextPrefix + "heroes") : Name(selected);
             view.DetailName.text = selected == null ? "" : Name(selected);
             view.DetailLevel.text = selected == null ? "" : Level(selected);
-            SetSprite(view.DetailIllustration, art?.illustration ? art.illustration : art?.portrait);
-            bool native = expanded ? portrait.SetVisible(false) : portrait.Show(art);
-            if (native) view.DetailIllustration.enabled = false;
+            if (expanded) { portrait.SetVisible(false); images.Sprite(view.DetailIllustration,art?.id,CharacterSpriteUse.Detail); }
+            else portrait.ShowWithFallback(art,images,view.DetailIllustration);
             SetSprite(view.DetailElement, art?.element);
             SetSprite(view.DetailRole, art?.role);
             SetSprite(view.DetailZodiac, art?.zodiacIcon);
@@ -573,6 +578,8 @@ namespace AstralOath.Client.Home
 
             internal readonly RectTransform Root;
             internal readonly GameButton Button;
+            internal HeroArtImages Images;
+            internal void ClearArt() => Images.Clear(portrait);
             internal HeroInventoryItem Item { get; private set; }
 
             internal Card(GameObject instance, bool roster)
@@ -626,14 +633,14 @@ namespace AstralOath.Client.Home
                 Root.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
                 if (roster)
                 {
-                    rosterCard.DisplayPower(title, art?.cardPortrait ? art.cardPortrait : art?.portrait, art?.role,
+                    rosterCard.DisplayPower(title, portrait.sprite, art?.role,
                         art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower);
                 }
                 else
                 {
                     name.text = title;
                     level.text = levelText;
-                    SetSprite(portrait, art?.portrait);
+
                     SetSprite(element, art?.element);
                     SetSprite(role, art?.role);
                     bool max = item.level == (item.stars == 1 ? 15 : item.stars * 10);
@@ -645,6 +652,8 @@ namespace AstralOath.Client.Home
                     HeroGradeStars.Paint(stars[index], index, item.stars, item.awakenings, star, awakenedStar);
                 bagPortraitStars?.Show(star ? item.stars : 0);
                 Root.gameObject.SetActive(true);
+                if(roster) Images.Sprite(portrait,art?.id,CharacterSpriteUse.Card,HeroRosterCard.FitPortrait);
+                else Images.Thumb(portrait,art?.id);
                 if(!roster)foreach(var slot in Root.GetComponentsInChildren<EquipmentSlotLayout>(true))slot.EnsureLayout();
             }
         }

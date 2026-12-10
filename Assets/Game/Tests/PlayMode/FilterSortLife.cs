@@ -307,7 +307,7 @@ namespace AstralOath.Client.Tests
                     bool potion = kind == "Promotion" || kind == "Awakening";
                     var account = new HeroInventorySnapshot { capacity = 10, used = 0, heroes = Array.Empty<HeroInventoryItem>() };
                     var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-                    var binder = new HeroInventoryBinder(inventory, art, locale, _ => Task.FromResult(account), () => Task.CompletedTask);
+                    var binder = new HeroInventoryBinder(inventory, art, global::AstralOath.Editor.TestCharacterArt.Open(inventory.Root), locale, _ => Task.FromResult(account), () => Task.CompletedTask);
                     var opening = binder.OpenAsync(!potion, scope, account, null); while (!opening.IsCompleted) yield return null; opening.GetAwaiter().GetResult();
                     if (potion)
                     {

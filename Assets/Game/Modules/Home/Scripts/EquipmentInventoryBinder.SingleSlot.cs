@@ -48,8 +48,11 @@ namespace AstralOath.Client.Home
             scope.Add(ResetSingleSlot);
         }
 
-        private void BindSlotArt(EquipmentItemCardBinder card, EquipmentInventoryItem item) =>
-            card.Set(Icon(item), GradeArt(item), SetArt(item), null, WearerArt(item), item.itemLevel, item.enhanceLevel, null);
+        private void BindSlotArt(EquipmentItemCardBinder card, EquipmentInventoryItem item)
+        {
+            card.Set(Icon(item), GradeArt(item), SetArt(item), null, null, item.itemLevel, item.enhanceLevel, null);
+            card.BindWearer(item.equippedHeroId,heroPortrait);
+        }
 
         private EquipmentInventoryItem WornSlotItem() =>
             Items.FirstOrDefault(item => item.equippedHeroId == slotHero && item.slot == slotName);

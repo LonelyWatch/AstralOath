@@ -95,8 +95,7 @@ namespace AstralOath.Client.Home
             for (int i = 0; i < 6; i++)
                 HeroGradeStars.Paint(Get<Image>("manageHeroStar" + i), i, hero?.stars ?? 0, hero?.awakenings ?? 0, gradeGold, gradeAwakened);
             var portrait = Get<Image>("manageHeroIcon");
-            portrait.sprite = hero == null ? null : heroPortrait(hero.instanceId);
-            portrait.enabled = portrait.sprite;
+            heroPortrait(portrait,hero?.instanceId);
             if (hero == null) return;
 
             var current = loadouts.TryGetValue(hero.instanceId,out var worn) ? worn : new EquipmentInventoryItem[Slots.Length];

@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.FoundationDemo;
@@ -177,7 +178,7 @@ namespace AstralOath.Client.Tests
                         rejectFirstEntry=false;
                         return Task.FromException(new IOException("Test challenge unavailable."));
                     },
-                    id => art.Heroes.First(h => h.Id == id).Face,
+                    TestArt.Open(life),
                     () => Task.CompletedTask,
                     () => {rooms++; return Task.CompletedTask;},
                     () => {shops++; return Task.CompletedTask;}, s => notice=s, draftArt:art,
@@ -246,7 +247,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.Require<Image>("historyAlly0").enabled,Is.True);
                 Assert.That(overlay.Require<Image>("historyAlly3").enabled,Is.False);
                 Assert.That(overlay.Require<Image>("historyEnemy3").enabled,Is.True);
-                Assert.That(overlay.Require<Image>("historyEnemy0").sprite,Is.SameAs(art.Heroes.First(h=>h.Id=="c1001").Face));
+                Assert.That(overlay.Require<Image>("historyEnemy0").sprite,Is.SameAs(TestArt.Thumb("c1001")));
                 await Capture("02-tower-clear-team");
                 overlay.Require<GameButton>("historyBack").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();

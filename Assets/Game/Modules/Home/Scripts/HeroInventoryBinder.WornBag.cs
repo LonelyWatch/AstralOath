@@ -26,7 +26,8 @@ namespace AstralOath.Client.Home
             rosterStage = view.RosterDetail;
             focusedRoster = FocusedRosterScroll.Bind(view.RosterScroll, owner, null, SelectFocusedInstance);
             Canvas.willRenderCanvases += OnRosterResized;
-            var current = portrait = new HeroRosterPortrait(view.DetailPortrait, portraitSources);
+            var current = portrait = new HeroRosterPortrait(view.DetailPortrait);
+            current.Attach(characterArt,owner);
             Canvas.willRenderCanvases += current.Tick;
             bool released = false;
             void Release()

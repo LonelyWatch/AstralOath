@@ -30,7 +30,7 @@ namespace AstralOath.Client.Home
         private readonly Func<HeroInventoryItem> currentHero;
         private readonly Func<string, string> heroClass;
         private readonly Func<string, string> heroName;
-        private readonly Func<string, Sprite> heroPortrait;
+        private readonly Action<Image,string> heroPortrait;
         private readonly Action onChanged;
         private readonly ScrollRect scroll;
         private readonly RectTransform browser;
@@ -57,7 +57,7 @@ namespace AstralOath.Client.Home
         internal ArtifactInventoryBinder(ArtifactInventoryBindings ui, ArtifactInventoryApi api, ArtifactArtCatalog art,
             ILocaleService locale, Func<HeroInventoryItem> currentHero, Func<string, string> heroClass,
             Func<string, string> heroName, Action onChanged, Func<CancellationToken, Task<ArtifactInventorySnapshot>> fetch = null,
-            Func<string, Sprite> heroPortrait = null, Func<string, HeroInventoryItem> findWearer = null)
+            Action<Image,string> heroPortrait = null, Func<string, HeroInventoryItem> findWearer = null)
         {
             this.ui = ui;
             equipmentSlot = new EquipmentSlotBinder(ui.Get<BindingMap>("EquipmentSlot"));
@@ -450,7 +450,8 @@ namespace AstralOath.Client.Home
                 card.Root.anchoredPosition = new Vector2(col * CellWidth + 4, -(index / Columns) * RowHeight);
                 int role = Array.IndexOf(FilterClasses, entry.template.HeroClass);
                 var roleIcon = role > 0 ? classIcons[role] : null;
-                card.Display(item, entry, roleIcon, ArtifactSkillLevel(item), item == selected, HasWearer(item) ? heroPortrait?.Invoke(item.heroInstanceId) : null);
+                card.Display(item, entry, roleIcon, ArtifactSkillLevel(item), item == selected);
+                card.BindWearer(HasWearer(item)?item.heroInstanceId:null,heroPortrait);
             }
         }
 

@@ -10,6 +10,8 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using AstralOath.Client.CharacterPresentation;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -42,7 +44,7 @@ namespace AstralOath.Client.Tests
             try
             {
                 yield return Done(session.ReadAsync(0, scope.Token));
-                opening = SpectatorFlow.OpenAsync(session, gate, null, parent.transform, new Labels(),
+                opening = SpectatorFlow.OpenAsync(session, gate, null, TestArt.Open(scope), parent.transform, new Labels(),
                     _ => Task.CompletedTask, () => Task.CompletedTask, scope.Token);
                 yield return Until(() => gate.Address != null);
                 Assert.That(gate.Address, Is.EqualTo(ArenaDraft.Address), "Watching must load the existing draft, not a parallel page.");
@@ -103,7 +105,7 @@ namespace AstralOath.Client.Tests
                             string id = (string)source.State["draft"][seat]["picks"][index];
                             var portrait = card.Require<Image>("portrait");
                             Assert.That(portrait.enabled && portrait.gameObject.activeInHierarchy, Is.True);
-                            Assert.That(portrait.sprite, Is.SameAs(fixture.Art.Heroes.Single(hero => hero.Id == id).Card));
+                            Assert.That(portrait.sprite, Is.SameAs(TestArt.Sprite(id, CharacterSpriteUse.Card)));
                             Assert.That(portrait.canvasRenderer.GetColor().r, Is.EqualTo(1f).Within(.00001f));
                         }
                     }
@@ -156,7 +158,7 @@ namespace AstralOath.Client.Tests
                 host = new ArenaDraftSeat { player = new ArenaPlayer { id = "host", displayName = "fixture host", avatarId = "c1001" } },
                 guest = new ArenaDraftSeat { player = new ArenaPlayer { id = "guest", displayName = "fixture guest", avatarId = "c1003" } } };
             source.State = initial;
-            var binder = new ArenaDraftBinder(fixture.View, api, new Labels(), fixture.Art, windows, null, null, () => Task.CompletedTask);
+            var binder = new ArenaDraftBinder(fixture.View, api, new Labels(), fixture.Art, TestArt.Open(scope), windows, null, null, () => Task.CompletedTask);
             try
             {
                 yield return Done(binder.OpenAsync(initial, scope));
@@ -170,13 +172,13 @@ namespace AstralOath.Client.Tests
         static MethodInfo Entry()
         {
             var method = typeof(ArenaDraftBinder).GetMethod("OpenSpectatorAsync", Static, null,
-                new[] { typeof(ArenaDraft), typeof(ArenaDraftArt), typeof(ILocaleService), typeof(SpectatorSession), typeof(BindingScope),
+                new[] { typeof(ArenaDraft), typeof(ArenaDraftArt), typeof(CharacterUiArt), typeof(ILocaleService), typeof(SpectatorSession), typeof(BindingScope),
                     typeof(Func<Task>), typeof(Func<SpectatorSession, BattleOnlinePlayers, CancellationToken, Task>) }, null);
             Assert.That(method, Is.Not.Null, "Reuse the original draft through an explicit read-only entry."); return method;
         }
         static Task Open(MethodInfo method, Fixture f, SpectatorSession session, BindingScope scope, Func<Task> back,
             Func<SpectatorSession, BattleOnlinePlayers, CancellationToken, Task> launch) =>
-            (Task)method.Invoke(null, new object[] { f.View, f.Art, new Labels(), session, scope, back, launch });
+            (Task)method.Invoke(null, new object[] { f.View, f.Art, TestArt.Open(scope), new Labels(), session, scope, back, launch });
         static SpectatorSession Session(Feed source, BindingScope owner) =>
             new SpectatorSession(new SpectatorApi(new Uri("http://127.0.0.1:1"), "fixture", Archive, source), Room, owner.Token);
         static ArenaDraftArt Art() => (ArenaDraftArt)typeof(SpectateCapture).GetMethod("NarrowArt", Static).Invoke(null, new object[] { new JArray(), new JObject() });

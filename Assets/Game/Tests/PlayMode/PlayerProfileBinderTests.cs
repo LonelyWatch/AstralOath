@@ -11,6 +11,7 @@ using System.Collections;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.PlayerProfile;
@@ -28,12 +29,19 @@ namespace AstralOath.Client.Tests
         {public GameObject prefab;public Task<T> LoadAsync<T>(string address,BindingScope scope)where T:UnityEngine.Object=>Task.FromResult(prefab as T);}
         private sealed class Api:IPlayerProfileApi
         {
-            public TaskCompletionSource<PlayerProfileData> first;public int writes;
+            public TaskCompletionSource<PlayerProfileData> first, conflictRefresh;public int writes, refreshCalls;
             public PlayerProfileData self;
-            public Task<PlayerProfileData> MeAsync(CancellationToken token)=>Task.FromResult(self ?? Data("self",true));
+            public Task<PlayerProfileData> MeAsync(CancellationToken token)
+            {
+                if (conflictRefresh == null) return Task.FromResult(self ?? Data("self",true));
+                refreshCalls++;
+                return conflictRefresh.Task;
+            }
             public Task<PlayerProfileData> PlayerAsync(string id,CancellationToken token)=>id=="slow"?first.Task:Task.FromResult(Data(id,false));
             public Task<NicknameCheck> CheckNicknameAsync(string name,CancellationToken token)=>Task.FromResult(new NicknameCheck{available=true});
-            public Task<PlayerProfileData> ActAsync(ProfileActionRequest request,CancellationToken token){writes++;return Task.FromResult(Data("self",true));}
+            public Task<PlayerProfileData> ActAsync(ProfileActionRequest request,CancellationToken token){writes++;
+                if (conflictRefresh != null) throw new PlayerProfileRequestException(System.Net.HttpStatusCode.Conflict,"profile_version_conflict");
+                return Task.FromResult(Data("self",true));}
             public void Dispose(){}
         }
         private static PlayerProfileData Data(string id,bool self)=>new PlayerProfileData{playerId=id,uid="1234567890",realmId="test",displayName="<b>"+id+"</b>",avatarId="c1001",isSelf=self,canEdit=self,version=1,greetingIsDefault=true,visibility=new ProfileVisibility(),seasonRecord=new ProfileRecord{visible=false},bestRecord=new ProfileRecord{visible=false}};
@@ -41,6 +49,62 @@ namespace AstralOath.Client.Tests
         [UnityTest]public IEnumerator LateReadNeverReplacesNewSubjectAndOtherPlayerCannotEdit()=>Done(Late());
 
 #if UNITY_EDITOR
+        [UnityTest] public IEnumerator ReplacedProfileRejectsItsLateAvatar() => Done(LateAvatar());
+        private async Task LateAvatar()
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            var canvas=new GameObject("ProfileLateAvatarTest",typeof(RectTransform),typeof(Canvas));
+            try
+            {
+                using var scope=new BindingScope(default);
+                var registry=new UIViewRegistry(); registry.Register<ProfileView>();
+                var view=await registry.CreateAsync<ProfileView>(new Assets { prefab=prefab },canvas.transform,scope);
+                var api=new Api { self=Data("self",true) }; api.self.avatarId="c1062";
+                using var session=new PlayerProfileSession(api);
+                var assets=new ProfileChatArtTestAssets { BlockedAddress="character/ui/thumbs/g0033", Gate=new TaskCompletionSource<bool>() };
+                var art=await CharacterUiArt.CreateAsync(assets,scope);
+                var binder=new PlayerProfileBinder(view,scope,session,()=>{},_=>{},characterArt:art);
+                await binder.OpenAsync(null,default);
+                Assert.That(assets.Requested,Does.Contain(assets.BlockedAddress));
+                await binder.OpenAsync("other",default);
+                var face=view.Map.Require<Image>("avatar");
+                Assert.That(SourceAssetKey.Of(face.sprite),Is.EqualTo("c1001_s"));
+                assets.Gate.SetResult(true);
+                for(int frame=0; frame<12 && !assets.Released.Contains(assets.BlockedAddress);frame++)await Task.Yield();
+                Assert.That(assets.Released,Does.Contain(assets.BlockedAddress));
+                Assert.That(SourceAssetKey.Of(face.sprite),Is.EqualTo("c1001_s"));
+                scope.Dispose();
+                Assert.That(assets.Released,Is.EquivalentTo(assets.Requested));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(canvas); }
+        }
+
+        [UnityTest] public IEnumerator LateConflictRefreshKeepsTheNewProfile() => Done(VerifyLateConflict());
+        private async Task VerifyLateConflict()
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
+            var canvas=new GameObject("ProfileConflictTest",typeof(RectTransform),typeof(Canvas));
+            try
+            {
+                using var scope=new BindingScope(default);
+                var registry=new UIViewRegistry(); registry.Register<ProfileView>();
+                var view=await registry.CreateAsync<ProfileView>(new Assets { prefab=prefab },canvas.transform,scope);
+                var api=new Api(); using var session=new PlayerProfileSession(api);
+                string copied=null;
+                var binder=new PlayerProfileBinder(view,scope,session,()=>{},_=>{},copyId:uid=>copied=uid);
+                await binder.OpenAsync(null,default);
+                api.conflictRefresh=new TaskCompletionSource<PlayerProfileData>();
+                view.Map.Require<GameButton>("seasonPrivacy").onClick.Invoke();
+                Assert.That(api.refreshCalls,Is.EqualTo(1));
+                await binder.OpenAsync("other",default);
+                var stale=Data("self",true); stale.version=2; stale.uid="old-account";
+                api.conflictRefresh.SetResult(stale); await Task.Yield();
+                view.Map.Require<GameButton>("copyId").onClick.Invoke();
+                Assert.That(copied,Is.EqualTo("1234567890"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(canvas); }
+        }
+
         [UnityTest] public IEnumerator ProfileUsesAuthoritativeAvatarAndRankAndKeepsUnknownRankDistinct() => Done(VerifyRankAndAvatar());
 
         private async Task VerifyRankAndAvatar()
@@ -59,7 +123,9 @@ namespace AstralOath.Client.Tests
                 data.avatarId = "c1019";
                 data.rank = new ProfileRank { available = true, value = 14 };
                 using var session = new PlayerProfileSession(new Api { self = data });
-                var binder = new PlayerProfileBinder(view, scope, session, () => {}, _ => {}, heroArt: art);
+                var artAssets = new ProfileChatArtTestAssets();
+                var characterArt = await CharacterUiArt.CreateAsync(artAssets,scope);
+                var binder = new PlayerProfileBinder(view, scope, session, () => {}, _ => {}, heroArt: art, characterArt: characterArt);
                 await binder.OpenAsync(null, default);
                 var rank = view.Map.Require<GameText>("rank");
                 var unknown = view.Map.Require<GameText>("rankUnknown");
@@ -114,7 +180,11 @@ namespace AstralOath.Client.Tests
 #if UNITY_EDITOR
                 if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_PROFILE_CAPTURE_DIR")))art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
 #endif
-                string copied=null;var binder=new PlayerProfileBinder(view,scope,session,()=>{},_=>{},heroArt:art,copyId:id=>copied=id);
+                CharacterUiArt characterArt=null;
+#if UNITY_EDITOR
+                if(art)characterArt=await CharacterUiArt.CreateAsync(new ProfileChatArtTestAssets(),scope);
+#endif
+                string copied=null;var binder=new PlayerProfileBinder(view,scope,session,()=>{},_=>{},heroArt:art,characterArt:characterArt,copyId:id=>copied=id);
                 var first=binder.OpenAsync("slow",default);await binder.OpenAsync("other",default);api.first.SetResult(Data("slow",false));await first;
                 Assert.That(view.Map.Require<GameText>("displayName").text,Is.EqualTo("<b>other</b>"));Assert.That(view.Map.Require<GameText>("displayName").richText,Is.False);
                 Assert.That(view.Map.Require<GameButton>("nickname").gameObject.activeSelf,Is.False);Assert.That(view.Map.Require<GameObject>("selfActions").activeSelf,Is.False);

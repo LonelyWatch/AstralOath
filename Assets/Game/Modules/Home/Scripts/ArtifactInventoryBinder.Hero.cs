@@ -190,7 +190,7 @@ namespace AstralOath.Client.Home
             string prefix = inspectingWorn ? "popup" : "card";
             SetImage(HeroControl<Image>(prefix+"Portrait"),entry.card);
             SetImage(HeroControl<Image>(prefix+"Emblem"),entry.combatIcon);
-            SetImage(HeroControl<Image>(prefix+"Wearer"),HasWearer(item) ? heroPortrait?.Invoke(item.heroInstanceId) : null);
+            heroPortrait?.Invoke(HeroControl<Image>(prefix+"Wearer"),HasWearer(item)?item.heroInstanceId:null);
             new NotificationBadgeBinder(HeroControl<BindingMap>(prefix+"Badge")).Set(false,item.level,15 + 3 * item.limitBreaks);
             for (int i = 0; i < 5; ++i)
             {
@@ -271,8 +271,8 @@ namespace AstralOath.Client.Home
                 var item=heroChoices[first+i];
                 var entry=art.Find(item.templateId);
                 int role=Array.IndexOf(FilterClasses,entry.template.HeroClass);
-                row.Display(item,entry,role>0 ? classIcons[role] : null,ArtifactSkillLevel(item),selected==item,
-                    HasWearer(item) ? heroPortrait?.Invoke(item.heroInstanceId) : null);
+                row.Display(item,entry,role>0 ? classIcons[role] : null,ArtifactSkillLevel(item),selected==item);
+                row.BindWearer(HasWearer(item)?item.heroInstanceId:null,heroPortrait);
             }
         }
 

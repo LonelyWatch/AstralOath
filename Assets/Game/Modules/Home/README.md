@@ -1,5 +1,7 @@
 # Home
 
+HomeHeroArt 仅提供文字、成长与共用装饰元数据。窗口注入 CharacterUiArt，HeroArtImages 为可见行取得图片，HeroRosterPortrait 为当前立绘取得骨骼；换项、滚出和关闭先清显示再释放。索引、导入及强更边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
+
 ## 养成数字与提示暗底
 
 企鹅升等、花升星预览与成功页的等级、上限和增量复用 `HeroLevelDigits`；白色旧值使用现有白色数字，`Lv.` 使用原前缀图，避免缺字回退。预览战力与属性按原 CSB 各自的描边设置显示，成功页新值保留原来的无描边样式。企鹅材料和提示背后复用 `SourceShadows/Grow` 原图，放在人物之后、交互之前。`GrowthNumberAuthor.Generate` 只投影数字样式和新节点，保留旧矩形、节点身份与其他序列化字段；完整页面作者同步这些设置。

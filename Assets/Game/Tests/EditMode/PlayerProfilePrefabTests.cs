@@ -14,6 +14,12 @@ namespace AstralOath.Client.Tests
 {
     public sealed class PlayerProfilePrefabTests
     {
+        [Test] public void PageReceivesScopedCharacterArt()
+        {
+            var parameters = typeof(AstralOath.Client.PlayerProfile.PlayerProfileBinder).GetConstructors().Single().GetParameters();
+            Assert.That(parameters.Any(parameter => parameter.Name == "characterArt" &&
+                parameter.ParameterType.FullName == "AstralOath.Client.CharacterPresentation.CharacterUiArt"), Is.True);
+        }
         [Test] public void AccountAvatarReusesTheCommonMaskedFaceAndKeepsTheProfileRing()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");

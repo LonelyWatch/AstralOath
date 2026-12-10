@@ -8,6 +8,7 @@ using System.Linq;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.ChannelChat;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -43,20 +44,76 @@ namespace AstralOath.Client.Tests
         {
             public readonly GameObject canvas;public readonly BindingScope scope=new BindingScope(default);public readonly Api api;public readonly ChannelChatSession session;private readonly bool ownsSession;public ChatView view;public ChannelChatBinder binder;public int closes;public string selected,unavailable;
             public Fixture(Api api,ChannelChatSession sharedSession=null){this.api=api;ownsSession=sharedSession==null;session=sharedSession??new ChannelChatSession(api);canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Channel chat test canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;}
-            public async Task Open()
+            public async Task Open(Func<string,Sprite> avatarArt=null,CharacterUiArt characterArt=null,Func<string,string,Sprite> rewardIcon=null)
             {
                 GameObject prefab=null;
 #if UNITY_EDITOR
                 prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab");
 #endif
                 Assert.That(prefab,Is.Not.Null);var registry=new UIViewRegistry();registry.Register<ChatView>();view=await registry.CreateAsync<ChatView>(new Assets{prefab=prefab},canvas.transform,scope);
-                binder=new ChannelChatBinder(view,scope,session,()=>closes++,value=>unavailable=value,value=>selected=value,()=>"self");await binder.OpenAsync(default);
+                binder=new ChannelChatBinder(view,scope,session,()=>closes++,value=>unavailable=value,value=>selected=value,()=>"self",avatarArt:avatarArt,characterArt:characterArt){RewardIcon=rewardIcon};await binder.OpenAsync(default);
             }
             public void Click(string key)=>view.Map.Require<GameButton>(key).onClick.Invoke();
             public void Dispose(){scope.Dispose();if(ownsSession)session.Dispose();UnityEngine.Object.DestroyImmediate(canvas);}
         }
         private static ChatMessage Message(string id,string player,string text,int channel=1)=>new ChatMessage{id=id,kind="text",text=text,channel=channel,createdAt=DateTimeOffset.UtcNow.ToString("O"),player=new ChatSender{id=player,displayName="<b>"+player+"</b>",avatarId="c1001"}};
         private static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;if(task.IsFaulted)throw task.Exception.InnerException;Assert.That(task.IsCanceled,Is.False);}
+#if UNITY_EDITOR
+        [UnityTest] public IEnumerator HeroRewardAndAvatarReleaseWhenTheirRowsLeaveView() => Done(ScopedRowArt());
+        private async Task ScopedRowArt()
+        {
+            var api=new Api();
+            for(int n=1;n<=30;n++)
+            {
+                var message=Message(n.ToString(),"other","row " + n);
+                if(n==29){message.kind="artifact5";message.templateId="artifact-test";}
+                if(n==30){message.kind="hero5";message.templateId="c1019";}
+                api.messages.Add(message);
+            }
+            var assets=new ProfileChatArtTestAssets();
+            using var life=new BindingScope(default);
+            var characterArt=await CharacterUiArt.CreateAsync(assets,life);
+            var rewardKinds=new List<string>();
+            using var fixture=new Fixture(api);
+            await fixture.Open(_=>throw new Exception("Unexpected synchronous hero lookup"),characterArt,(kind,id)=>
+            { rewardKinds.Add(kind);return null; });
+            Canvas.ForceUpdateCanvases();
+            await Task.Yield();
+            var last=fixture.view.Root.GetComponentsInChildren<BindingMap>().Single(m=>m.name==NodeLabel.Format("Message 30"));
+            Assert.That(SourceAssetKey.Of(last.Require<Image>("face").sprite),Is.EqualTo("c1001_s"));
+            Assert.That(SourceAssetKey.Of(last.Require<Image>("rewardIcon").sprite),Is.EqualTo("c1019_s"));
+            Assert.That(rewardKinds,Does.Contain("artifact5"));
+            Assert.That(rewardKinds,Does.Not.Contain("hero5"));
+            var list=fixture.view.Map.Require<ScrollRect>("messages");
+            list.verticalNormalizedPosition=1;list.onValueChanged.Invoke(list.normalizedPosition);
+            Assert.That(last.Require<Image>("face").sprite,Is.Null);
+            Assert.That(last.Require<Image>("rewardIcon").sprite,Is.Null);
+            fixture.scope.Dispose();
+            Assert.That(assets.Released,Is.EquivalentTo(assets.Requested));
+        }
+#endif
+        [UnityTest] public IEnumerator OnlyViewportRowsResolveTheirAvatars() => Done(ViewportAvatars());
+        private async Task ViewportAvatars()
+        {
+            var api = new Api();
+            for (int i = 1; i <= 40; i++)
+            {
+                var message = Message(i.ToString(),"other","row " + i);
+                message.player.avatarId = "face-" + i;
+                api.messages.Add(message);
+            }
+            var seen = new HashSet<string>();
+            using var fixture = new Fixture(api);
+            await fixture.Open(id => { seen.Add(id); return null; });
+            var list = fixture.view.Map.Require<ScrollRect>("messages");
+            Canvas.ForceUpdateCanvases();
+            Assert.That(list.content.rect.height, Is.GreaterThan(list.viewport.rect.height * 2));
+            Assert.That(seen, Does.Contain("face-40"));
+            Assert.That(seen, Does.Not.Contain("face-1"), "Offscreen history requested image art before it entered the viewport.");
+            list.verticalNormalizedPosition = 1;
+            list.onValueChanged.Invoke(list.normalizedPosition);
+            Assert.That(seen, Does.Contain("face-1"));
+        }
         [UnityTest]public IEnumerator PlainTextMessagesAvatarsStickersAndChannelSwitchUseSession()=>Done(Messages());
         private async Task Messages()
         {

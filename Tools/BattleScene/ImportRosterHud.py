@@ -113,7 +113,7 @@ def import_art(source, files, check=False):
     if check and additions:
         raise ValueError("Missing roster entries in the source manifest: " + ", ".join(row["asset"] for row in additions))
     for target, metadata, data in outputs:
-        __name_paths.write_path(target.parent).mkdir(parents=True, exist_ok=True)
+        __name_paths.write_path(target).parent.mkdir(parents=True, exist_ok=True)
         if not __name_paths.read_path(target).exists() or __name_paths.read_path(target).read_bytes() != data:
             __name_paths.write_path(target).write_bytes(data)
         if not __name_paths.read_path(metadata).exists():

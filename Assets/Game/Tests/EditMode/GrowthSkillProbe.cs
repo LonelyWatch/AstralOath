@@ -44,8 +44,11 @@ namespace AstralOath.Client.Tests
                 var view=new HeroInventory();Invoke(typeof(UIBaseView),view,"Attach",instance);var growth=instance.GetComponent<BindingMap>().Require<BindingMap>("growth");
                 growth.gameObject.SetActive(true);growth.Require<GameObject>("page").SetActive(true);growth.Require<GameObject>("skillPage").SetActive(true);growth.Require<GameObject>("training").SetActive(false);
                 var icon=growth.Require<Image>("goldIcon").sprite;Assert.That(icon,Is.Not.Null);
-                var hero=new HomeHeroArt.Hero{id="GeometryOnly",name="矩形测量",skills=Enumerable.Range(0,3).Select(i=>new HomeHeroArt.Skill{name="技能测量"+i,icon=icon,soul="获得灵魂1点",cooldown="3回合",description="只核对节点布局",upgrades=string.Join("\n",Enumerable.Range(1,7).Select(r=>"+"+r+" 测量效果"))}).ToArray()};
-                var binder=new HeroInventoryBinder(view,art,new Labels(),null,null);Set(binder,"growth",growth);Set(binder,"chosenSkill",0);surface.gameObject.SetActive(true);
+                var hero=new HomeHeroArt.Hero{id="c1001",name="矩形测量",skills=Enumerable.Range(0,3).Select(i=>new HomeHeroArt.Skill{name="技能测量"+i,id="c1001.s"+(i+1),soul="获得灵魂1点",cooldown="3回合",description="只核对节点布局",upgrades=string.Join("\n",Enumerable.Range(1,7).Select(r=>"+"+r+" 测量效果"))}).ToArray()};
+                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                var binder=new HeroInventoryBinder(view, art, imageArt,new Labels(),null,null);
+                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));Set(binder,"growth",growth);Set(binder,"chosenSkill",0);surface.gameObject.SetActive(true);
                 foreach(var viewport in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(2464,1080),new Vector2Int(1280,1080)})
                 {
                     float scale=viewport.y/1080f;surface.sizeDelta=new Vector2(viewport.x/scale,1080);surface.localScale=new Vector3(scale,scale,1);

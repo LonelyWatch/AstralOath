@@ -107,17 +107,8 @@ MonoBehaviour:
     - effect_dispel
     - effect_dual_attack
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: 9202a49f69995d947b4cd2718f213774, type: 3}
-    Card: {fileID: 21300000, guid: 7678d41886b7539a880c01f9e9a679a8, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: db8688112d998024899828f50dcd1130, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: c38307dfb5200954d99a8c9baa665b53, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: b6e25bc4dd82cd441a648a747d527fa4, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 5a996d4f61ee77246abea1aaa51036f8, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3c9c288cc874cb04394b8382954764cf, type: 3}
-    ModelPage: {fileID: 2800000, guid: a278d9cad861bc94bb2f2e2da7dad2b4, type: 3}
   - Id: c1002
     Name: "\u8D5B\u897F\u8389\u4E9A"
     Element: fire
@@ -137,17 +128,8 @@ MonoBehaviour:
     - status_Provoke
     - status_Immunity
     - status_Barrier
-    Face: {fileID: 21300000, guid: 11baebe6e0d1567b89e066ae056e4170, type: 3}
-    Card: {fileID: 21300000, guid: 5be1f88321d858b39e30378a55a03c67, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 47d34938b87c7b849ae1fec048d8d764, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 9afb7c7215da41448b7e4f2afabe0c9e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: af3ea90ff19f9d74985a9ceebf4c8db4, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 9956e51eaf4f42347be44d1b43a0b722, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f2e747c0482d09647b73cd7d4036600b, type: 3}
-    ModelPage: {fileID: 2800000, guid: 648afb8a4d3a673418c96d20a2324276, type: 3}
   - Id: c1003
     Name: "\u841D\u5B63"
     Element: ice
@@ -167,17 +149,8 @@ MonoBehaviour:
     - status_Barrier
     - effect_raise
     - status_AttackUp
-    Face: {fileID: 21300000, guid: 5562df32c7b954a1aa7b6a881ab502cc, type: 3}
-    Card: {fileID: 21300000, guid: c63c9bafae1051d8b2cede318766a1af, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: ea003c82cc1b39e45b5ed147bfa9eea0, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 13a7634764539f14994aef6c9daab836, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 00992de16d2cf9f48ba3751e2b385d2f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 266a92fb1f0c22a4f91613c3014f2982, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 6487565ba0d8931438bba79311e8e255, type: 3}
-    ModelPage: {fileID: 2800000, guid: cbca2fe6093fc9a418b4bc91b3892097, type: 3}
   - Id: c1004
     Name: "\u5E2D\u53EF"
     Element: wind
@@ -196,17 +169,8 @@ MonoBehaviour:
     - effect_raise
     - status_SpeedDown
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: e137b5fe767552c2b6ceb84a44bb4f5c, type: 3}
-    Card: {fileID: 21300000, guid: 08e37aeeb4755203be15a70783e40f43, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c1fd642f62b46d24581b5e49a8c7dc3a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: dcf46d7a8353fd84a80b30548a66275c, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1e04b57be887aff4bb0068d0c7df1c5e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6f3c3d15eca389845ae5470e54b9c786, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a0cfc6bb7526dc34594914626ee5f98f, type: 3}
-    ModelPage: {fileID: 2800000, guid: b7b8f697a8f9cfe45b52f69d959d5984, type: 3}
   - Id: c1005
     Name: "\u6885\u8D5B\u5FB7\u4E1D"
     Element: fire
@@ -223,17 +187,8 @@ MonoBehaviour:
     - effect_raise
     - effect_dispel
     - status_AttackUp
-    Face: {fileID: 21300000, guid: be214f168c4eda54ca8a921b54ebb7d0, type: 3}
-    Card: {fileID: 21300000, guid: d6bb72d58a025e9db76d76002bc9d533, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c46f783fa76fa9146a56e54636954697, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 089d9a10b5cc26c4fb9bc994f58bdbb8, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8c1822d6d56ea9949a69b5a19d825a75, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 44253665a66244b47b5c2ac6f0d62d36, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d2ba732c80932174a8780c4d2bfedcd0, type: 3}
-    ModelPage: {fileID: 2800000, guid: 4e0f8ce6ae0351b4b98f350ef0075f4f, type: 3}
   - Id: c1006
     Name: "\u7EEE\u4E16"
     Element: ice
@@ -251,17 +206,8 @@ MonoBehaviour:
     - status_Stealth
     - status_Barrier
     - effect_raise
-    Face: {fileID: 21300000, guid: 6d7640d52e40598d8e5b63223edb7579, type: 3}
-    Card: {fileID: 21300000, guid: c1c5ff96d0385800abdc422e3e31a375, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c1b5e30e71a9a8745a96673986552a63, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 0716136df624ca842b1232302a4ca48a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 124711c0d5115ba4aae2498ff60e7010, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 63a8fb6f93eb55e44896cb603fe2429d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 1479cf1e7761e9541bcf01a7950d74f3, type: 3}
-    ModelPage: {fileID: 2800000, guid: e889527c572a8e64ea8eb39caab9aa74, type: 3}
   - Id: c1007
     Name: "\u7EF4\u5FB7\u745E"
     Element: wind
@@ -277,17 +223,8 @@ MonoBehaviour:
     FilterEffects:
     - status_AttackUp
     - effect_raise
-    Face: {fileID: 21300000, guid: 448e322fde635263bcdaef818bacc502, type: 3}
-    Card: {fileID: 21300000, guid: 000f566dae40570fb71e8be71276c376, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: fad30dfb16ab4974b9d96926be9c0074, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f6a47255da3e2374c8fb57dbe8b510c9, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 48ceeab5395776b41a1f743bd4f1e09e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c727bfeacb2b6ef40a0092851a9f0007, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 16da3a7c76da86d46957ae496b2c2c65, type: 3}
-    ModelPage: {fileID: 2800000, guid: 287943d404155cb41b5ef9d42eee900d, type: 3}
   - Id: c1008
     Name: "\u4E9A\u654F"
     Element: wind
@@ -306,17 +243,8 @@ MonoBehaviour:
     - effect_cleanse
     - status_DefenseUp
     - status_Barrier
-    Face: {fileID: 21300000, guid: 20337eb99a5d582f8d838c48433039e8, type: 3}
-    Card: {fileID: 21300000, guid: e26a46f84ce5593abedfb4448dd02694, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5a668c769a851f2488f1eb6898e386c0, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 262c04dff255b9841a2ad973d73a45df, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: dd5ecd0380226ca4bb4dc448cf15b060, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 548a2305954635941b87fa001874e825, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 9a927424dc8bdc540b136adf9919eb65, type: 3}
-    ModelPage: {fileID: 2800000, guid: cdbbda664e7d31f4ab5fd0b879488677, type: 3}
   - Id: c1009
     Name: "\u590F\u7EFF\u8482"
     Element: fire
@@ -333,17 +261,8 @@ MonoBehaviour:
     - effect_raise
     - status_Barrier
     - status_Unhealable
-    Face: {fileID: 21300000, guid: e9668edeb1b45f5fabb87351e8e5cb1c, type: 3}
-    Card: {fileID: 21300000, guid: e9d23099bf0f5f51b3d0ca5a57207925, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 4a8327f4064aa2944988f02bd4ce58fd, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a5e91ce3cfc7191468adcd154855fd13, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 56fc5d882160156459b1757b1ab001aa, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: f2637db07402a0a45abfda3a01c9f55d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d93192116057c3c479c0efe36f36b542, type: 3}
-    ModelPage: {fileID: 2800000, guid: b7a327b5901c8bc429935c5ce5108901, type: 3}
   - Id: c1010
     Name: "\u6770\u62C9\u56FE"
     Element: ice
@@ -360,17 +279,8 @@ MonoBehaviour:
     - status_SpeedDown
     - effect_raise
     - status_Stun
-    Face: {fileID: 21300000, guid: 4649584fd4db547781e91608084d53b9, type: 3}
-    Card: {fileID: 21300000, guid: e76ecb728d1e5e41a061d50dfe0ac67e, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: a59a3d49b8f110b4b83e6098c6123c69, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f18b77bc060076848908fd7b39debfbe, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8320d8f86cea4394abed81d9facb4bb4, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 9e9b835f351eb954fbef07f1fe5799d9, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 27e19ffefb7e47a45a681e1b1490096d, type: 3}
-    ModelPage: {fileID: 2800000, guid: c7a4518d42536594ba956d7e556ee1c7, type: 3}
   - Id: c1011
     Name: "\u5361\u7433"
     Element: ice
@@ -387,17 +297,8 @@ MonoBehaviour:
     - effect_reduce_cd
     - status_DefenseDown
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: afb05d3456d75b53a1b37fe6dec14102, type: 3}
-    Card: {fileID: 21300000, guid: a0eef900bcb7541099e53bd86471b45a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 4501fdd848c66f441a8eeb970681f325, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 068e4a1af5d128445940e7837900a8f7, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: deb98a3f47c6fa346b8f04d65d858421, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: de25e6104e36c3e4fbec707b6deb420c, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 7ee850f660a9a994a96d5afd8984eab2, type: 3}
-    ModelPage: {fileID: 2800000, guid: da9c6d14134f6244fbc3b837c89a5638, type: 3}
   - Id: c1012
     Name: "\u79D1\u5C14\u5E03\u601D"
     Element: fire
@@ -417,17 +318,8 @@ MonoBehaviour:
     - status_Indomitable
     - effect_heal
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: 1fcdfee00a5c50b9a4732be28a0c6f9b, type: 3}
-    Card: {fileID: 21300000, guid: 42f191c206525feea81da1b4d1f62dd2, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 71ea4533171cf1a4fb1e8f13d7e49410, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a3867550316be494c81b0151a065343e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1de91a10fb8ec0840ad8e791b8950ef3, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: f4e4feed351d0aa45ad3d4ac3e695b19, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d829c0b7ec54e594cb75957e79a30e5a, type: 3}
-    ModelPage: {fileID: 2800000, guid: ecc29c75603d4eb4291534d3fe14df40, type: 3}
   - Id: c1013
     Name: "\u5361\u5C14\u56FE\u54C8"
     Element: wind
@@ -446,17 +338,8 @@ MonoBehaviour:
     - status_AttackDown
     - effect_heal
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: ae934e69c0a05489afc29375d2f233b7, type: 3}
-    Card: {fileID: 21300000, guid: 75effa8fefd45c41bdfc643f94df0598, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c553db0acc565744483cc98319bba729, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b24bf34f039fc5e4cbc5d69fe2a132e5, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 7ef14e6aaeda7294db4f2d663a9663c0, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 964e2094f8b1b6e48a9cc3df867daee2, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 999d25ce07ae2fa4abb4043e7b12598c, type: 3}
-    ModelPage: {fileID: 2800000, guid: fafb225a28f057348af7a2e372f764f4, type: 3}
   - Id: c1014
     Name: "\u5E2D\u5FB7"
     Element: wind
@@ -478,17 +361,8 @@ MonoBehaviour:
     - status_EffectivenessUp
     - status_GreaterSpeedUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: bc23bcb05cfb5202bde46dc48cfd3c56, type: 3}
-    Card: {fileID: 21300000, guid: 2ac22e9494ff519c9e8544bbe6e28f52, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 48dd38e6e974cbd46aeb9c53d487f999, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: e42ca17fccccfaa4bbd2458480220518, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a06437e35795daf4881acf833657076a, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 54973e5c48ca5b04094e4993cd4c9f65, type: 3}
-    PortraitPage: {fileID: 2800000, guid: e1961fc4fc8a97a4cb87f8d0dccfbd64, type: 3}
-    ModelPage: {fileID: 2800000, guid: 87d1692c817f1d24198c6db2693f6c67, type: 3}
   - Id: c1015
     Name: "\u5DF4\u5C14\uFF06\u585E\u5C1A"
     Element: fire
@@ -507,17 +381,8 @@ MonoBehaviour:
     - status_DefenseDown
     - status_SpeedDown
     - status_Unhealable
-    Face: {fileID: 21300000, guid: e1ab9ba896ab53ffa75cf53830eab883, type: 3}
-    Card: {fileID: 21300000, guid: a3895489f67d573bab000a8c199eaeda, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: ba5ea96947f3df1459d2e46fa1f92c19, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: ef6b676aad0114648bba3a3bbf8cab2b, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a7180da1f1550014fae78c36c5c5e268, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: f21d1fb22d7b74f4b8ba6b1d6aacbd3d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 504a92d924d48a04f8ba8e7c6c2441b8, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5a35f85f37557ed4f86bdc2d3673e8cc, type: 3}
   - Id: c1016
     Name: "\u4F18\u82AC\u59AE"
     Element: wind
@@ -537,17 +402,8 @@ MonoBehaviour:
     - status_AttackUp
     - effect_extra_turn
     - effect_raise
-    Face: {fileID: 21300000, guid: b119c892076054aba89f7953e7bdf122, type: 3}
-    Card: {fileID: 21300000, guid: 89ace76fdb805fadb9db5944727ce35d, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c8640772998afe14f8bc202a753167c4, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: e6c1d7cc5facf0a4397e946b0766766d, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 65d9ec4bcd25f1645b34d430327fec83, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 5f09ba1342934434cbb287efab8c3aa1, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 78cf0d2265b7fe54891b3ec28424e9c6, type: 3}
-    ModelPage: {fileID: 2800000, guid: 956d37c8ee82afb49aeaac702baf99f4, type: 3}
   - Id: c1017
     Name: "\u96C5\u5361\u6CF0\u4E1D"
     Element: fire
@@ -567,17 +423,8 @@ MonoBehaviour:
     - status_Invincible
     - effect_reduce_cd
     - effect_cleanse
-    Face: {fileID: 21300000, guid: c4e428f1a4cf5b7c86b1a806c48ac3cf, type: 3}
-    Card: {fileID: 21300000, guid: b319e8cbff2850b98ec7904aeab14d84, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: a3e5d24574c64134782b10ca9729b06b, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 9b5604199bb82b240a6b70cb4ed5da85, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 63c9ddfa4e2f6df408f785a156431920, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 580cee3c373463942955822ab8810f84, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 35681b278f8f00e4786ee1bb93e10ad6, type: 3}
-    ModelPage: {fileID: 2800000, guid: 66c86945e05bc2d499673e83e298c48c, type: 3}
   - Id: c1018
     Name: "\u57C3\u5FB7\u52D2"
     Element: ice
@@ -596,17 +443,8 @@ MonoBehaviour:
     - effect_heal
     - effect_raise
     - effect_barrier
-    Face: {fileID: 21300000, guid: 2286363045d65ea7a622eae835d0e28d, type: 3}
-    Card: {fileID: 21300000, guid: 5736709e71d85622acd2fef81eacddb6, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: a3de6f9a923e1a24daa1cd239aff96cb, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 2f75db380f63700428244b062397d0a3, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 2c013f600314f2548b2d67cdbb3955d1, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 757fa238f0e2be144832f6c5fa21754a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 91b2ca991f4aa0e4ca3010c024f93f7b, type: 3}
-    ModelPage: {fileID: 2800000, guid: 36fe3a1000218e743835e9a28f35fb36, type: 3}
   - Id: c1019
     Name: "\u841D\u83F2"
     Element: fire
@@ -625,17 +463,8 @@ MonoBehaviour:
     - effect_cleanse
     - effect_injury
     - status_Stun
-    Face: {fileID: 21300000, guid: 43aba22eca045d5da36509b264efc3a0, type: 3}
-    Card: {fileID: 21300000, guid: dcb868c4a5535d00aac34b04a468fe1f, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 471ee3d0b128a0449b273923b6f82e8c, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 39de02abce7a3f54ab4c987773886c4a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 3e530ad8b7bf6504dad9deffdea4feda, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 171a438931b83e1458b110ef63e32f2d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: eb09582b0643a834683fab25b4b0f7ba, type: 3}
-    ModelPage: {fileID: 2800000, guid: 19a8916798e0b72469576c2677d35a75, type: 3}
   - Id: c1020
     Name: "\u4FEE\u91CC"
     Element: fire
@@ -651,17 +480,8 @@ MonoBehaviour:
     FilterEffects:
     - effect_raise
     - effect_reduce
-    Face: {fileID: 21300000, guid: 10bf3f43d4f85343b12e96a92ec5f972, type: 3}
-    Card: {fileID: 21300000, guid: e92f2eac7b4f50c9896d3db9bdf6948e, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 6d4ceb8179ee28a4c9a7154481976b1d, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 9383ef4fc07314048ab8a74ea896a9de, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 137d667b2549bd649b14f2228bb490cb, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 5b83db22d4be8f64498da6cf50ed2aad, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 38d408d941753394ca0a55c7bde5c47e, type: 3}
-    ModelPage: {fileID: 2800000, guid: ed1f7c67a62484a47bd766a5aad685fc, type: 3}
   - Id: c1021
     Name: "\u6C40\u679C"
     Element: fire
@@ -682,17 +502,8 @@ MonoBehaviour:
     - status_CriticalChanceUp
     - effect_reduce_cd
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: c109ca7f1d6952e08e81df7d08065a03, type: 3}
-    Card: {fileID: 21300000, guid: 7e5076cea9545c3ab849f8b46e4a1ef4, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: ae3833f7469b3714b81c447445b61267, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: d06240e149bb098439250ddc4a1a13f8, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 236e29a863548de44844375bd273d7c9, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 64114806f808e5a4498c11956bf48be8, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3e21a86575335514387ee6fe515552e9, type: 3}
-    ModelPage: {fileID: 2800000, guid: 4de95605cc375b6498745d76cb85cd59, type: 3}
   - Id: c1022
     Name: "\u5149\u4E4B\u745E\u513F"
     Element: light
@@ -713,17 +524,8 @@ MonoBehaviour:
     - effect_revive
     - status_Invincible
     - status_SpiritlordProtection
-    Face: {fileID: 21300000, guid: 3af817f59e6f536682897677d6c80eb8, type: 3}
-    Card: {fileID: 21300000, guid: 1f841e66fc7e5d00ac18ed5210ce9b3b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 7e6390991f5b4d143a1b183041d04755, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 291930363621b404c8eda1092675ab1d, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 29001777f195b9e499007062fd8c4d62, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 328c1684ab163794083d22611513ed1a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: cbdd59516a27aa24f8f1633a372e08c2, type: 3}
-    ModelPage: {fileID: 2800000, guid: fbd30bdde6a60774381ca608e883cb3d, type: 3}
   - Id: c1023
     Name: "\u51EF\u9686"
     Element: fire
@@ -743,17 +545,8 @@ MonoBehaviour:
     - effect_reduce_cd
     - effect_heal
     - status_AttackUp
-    Face: {fileID: 21300000, guid: e4bc80d884945b2391b50ab81938eb6a, type: 3}
-    Card: {fileID: 21300000, guid: 5c60e4116fbc5879abe290e0cac9c159, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 49012964336f68044905a8be644324c2, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b0d6526d8d1b2d94c96d1a5043b853a5, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 947b17b7a81cbd74599630b880ca1b32, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: d88d5d2326668ca43ba0eb3b5556ec87, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 1ad34e99811fc7541b7c2896617c7325, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3e102699f9329a541bf7203b0e7180b8, type: 3}
   - Id: c1024
     Name: "\u4F0A\u8D5B\u4E3D\u4E9A"
     Element: wind
@@ -773,17 +566,8 @@ MonoBehaviour:
     - effect_extra_turn
     - effect_dispel
     - status_Unbuffable
-    Face: {fileID: 21300000, guid: 036a5c25539256aa89d9c6c46ca492dd, type: 3}
-    Card: {fileID: 21300000, guid: a895a37223865ae9a759560a118cc100, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d4520ad4c6bb88c40ad5abc6741f2491, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 05a6533491222fc408921344c39b9010, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: cafe34b3962c22d4795cf0e48ca4732a, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 52075197569ec2a4ab149e0c49189990, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 19b2417f23df1af44a71007233ead447, type: 3}
-    ModelPage: {fileID: 2800000, guid: bfa5ac20439dc9d4db18067829252f19, type: 3}
   - Id: c1027
     Name: "\u67E5\u5C14\u65AF"
     Element: wind
@@ -803,17 +587,8 @@ MonoBehaviour:
     - status_AttackUp
     - status_DefenseUp
     - status_Counter
-    Face: {fileID: 21300000, guid: fd0ae3cacc8b57d69cf97cf0cdf3abf3, type: 3}
-    Card: {fileID: 21300000, guid: 7c843771788a5bcbb02a94df9ba56984, type: 3}
-    Illustration: {fileID: 21300000, guid: 35ae5cce2af45296ace722a378fa2758, type: 3}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 6f799cd6dcf5bf04f9c456c96bf073be, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 0b9fc2d27222ea449ae47af9e32d1a10, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: f2e5b91e9457e1548ab529cb64716a86, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: e6f5a83edf8381841a4a17c08229a614, type: 3}
-    PortraitPage: {fileID: 2800000, guid: caeefd42b6906754fb89e27b82868b56, type: 3}
-    ModelPage: {fileID: 2800000, guid: 8da15d2a08e21d04fb5ba500a6555c3a, type: 3}
   - Id: c1028
     Name: "\u514B\u83B1\u8389\u838E"
     Element: ice
@@ -832,17 +607,8 @@ MonoBehaviour:
     - effect_soul
     - status_Bleed
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: 327cde401301574289bc95708689ae2b, type: 3}
-    Card: {fileID: 21300000, guid: 51ec9bc48ee55b46b98250828c5a4fe2, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 76b00db61f90cde4bb0f20c825f56837, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 020b5db8775443946937ba73189041f6, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 7918fc6a58154c64dbefb6c220bb404b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c64c39dd7fd43c14a924f6e16e4e7ecc, type: 3}
-    PortraitPage: {fileID: 2800000, guid: b76d52a598cdf5b42a5b28fcbf6d2847, type: 3}
-    ModelPage: {fileID: 2800000, guid: 416364c5baa76f644848cfe9c62e3b60, type: 3}
   - Id: c1029
     Name: "\u96F7\u6B27"
     Element: wind
@@ -859,17 +625,8 @@ MonoBehaviour:
     - status_Stun
     - status_DefenseDown
     - status_SpeedDown
-    Face: {fileID: 21300000, guid: 79bb02e8e9ad504a8fea7214d32b6551, type: 3}
-    Card: {fileID: 21300000, guid: 90c90d7d0b435e4ab95bd532b58ae081, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 99163ee2ce4ec5b4e9751e9c3a81108c, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 7cd53b9550d4ffe4496ce6230b1fb9ed, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: b0b05e3d2f37f6044ac8e17ffdd2e50c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 000e954d06333224fb78023ee5d70e8b, type: 3}
-    PortraitPage: {fileID: 2800000, guid: fc64d1066f617b545a36fddeb4472fcf, type: 3}
-    ModelPage: {fileID: 2800000, guid: dad423c360e47df4e917ed20c21afa48, type: 3}
   - Id: c1030
     Name: "\u5C24\u5A1C"
     Element: ice
@@ -887,17 +644,8 @@ MonoBehaviour:
     - status_AttackUp
     - status_SpeedUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: da9c90708a9d5d1d8641c697e871b249, type: 3}
-    Card: {fileID: 21300000, guid: 31875815c1f85765a58c2897c5aa6421, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: bcf737681fd17ec41b2bce10e7c4d10b, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a2dc478b4da57b94b98d3293ddef69c4, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: bcc791543dbe51c48b09995dc209d1c5, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 2c252197031ca2c41890e5de9b586266, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d933e12260736dc44a631640eb49a629, type: 3}
-    ModelPage: {fileID: 2800000, guid: 06bdd24b038f56b47b18013ae2a9482b, type: 3}
   - Id: c1031
     Name: "\u62C9\u5179"
     Element: wind
@@ -915,17 +663,8 @@ MonoBehaviour:
     - effect_raise
     - effect_heal
     - status_ContinuousHealing
-    Face: {fileID: 21300000, guid: 95cc45e35e0e54c3b6897f27a908a7ca, type: 3}
-    Card: {fileID: 21300000, guid: 139df6a0d6895ea9ae22e3b950bc74d5, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 67094add024528247bdefe787bf57329, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 7d0c900ca12ab36479b3903dd14dd3b9, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: d404d85c7cf1c0c4486e30c070c5f1a2, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: ced10dab62955744fbfb697f989f989b, type: 3}
-    PortraitPage: {fileID: 2800000, guid: cc830adcf71e0de4597ffa63dc88b86e, type: 3}
-    ModelPage: {fileID: 2800000, guid: cd25dfec5acda96499db727278d97b71, type: 3}
   - Id: c1032
     Name: "\u739B\u96C5"
     Element: fire
@@ -944,17 +683,8 @@ MonoBehaviour:
     - status_Provoke
     - status_AttackDown
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: fbb0616815d85ca4bb4c3f2e83f199af, type: 3}
-    Card: {fileID: 21300000, guid: 779222edfa165ff2959fc2f8fa2e3cee, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d01941a87c08c4d4490aba7e435f73fd, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 474f0479bfb7d484c92d0da969f6d334, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 5519b982743caf64cb6f3fe219b24fdf, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 841fe776ed6111f4e87fb69a6b03f1bf, type: 3}
-    PortraitPage: {fileID: 2800000, guid: dc2ae21be7c3fd0429f447a746fc813e, type: 3}
-    ModelPage: {fileID: 2800000, guid: b9a2bb86f0391ae4f8d985f9a197d017, type: 3}
   - Id: c1033
     Name: "\u53EF\u4E3D"
     Element: ice
@@ -972,17 +702,8 @@ MonoBehaviour:
     - status_Bleed
     - status_Bomb
     - effect_raise
-    Face: {fileID: 21300000, guid: f9388e722c235a5ea2fb2578a6084434, type: 3}
-    Card: {fileID: 21300000, guid: ae47a53dbb325b88b1800e105760d408, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 20cfec65246bbdb4299c4f0df07b43e9, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 0572aa366d5c23845ac7a8367f88de2a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 16ed10506daad9642a4aaad604299dc2, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 191afe3eb03132f4dba3eee5aa446f1f, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f3294c08e960e0c4baac8a04f5fda3c7, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3c4d86db2b7eeb342acbaf3c24078fcc, type: 3}
   - Id: c1034
     Name: "\u53F2\u745E\u6770\u601D"
     Element: dark
@@ -999,17 +720,8 @@ MonoBehaviour:
     - effect_raise
     - effect_dispel
     - status_Invincible
-    Face: {fileID: 21300000, guid: 3ab3f97da7dd53db8653cfe2cc2f3372, type: 3}
-    Card: {fileID: 21300000, guid: 9e50c4070645504b8093e1b540b312e5, type: 3}
-    Illustration: {fileID: 21300000, guid: c7022fb1b83f5d609ecfb947432e4a75, type: 3}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 7ecbfd45a75ff0e41bb07ac2d80d50cb, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 555704858d731f347ba7881044aeebcb, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e55f4dbea46169b4aaaca94ddaad72f5, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: cbeab585bfe985e45a57ec489a637dbb, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3cac8035f4876b049baffabe0cc4cfa2, type: 3}
-    ModelPage: {fileID: 2800000, guid: 82aee9b9e3434974385fdd8122136d92, type: 3}
   - Id: c1035
     Name: "\u6CD5\u6D4E\u65AF"
     Element: wind
@@ -1028,17 +740,8 @@ MonoBehaviour:
     - effect_counter
     - status_Stun
     - effect_soul
-    Face: {fileID: 21300000, guid: 88162dbefdd2550896ecfddb040cde89, type: 3}
-    Card: {fileID: 21300000, guid: 5edb0502756856b1be771e6e5c8bf31e, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c4431a7a902347b4e9ba7a8634db42d4, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: e2c8044c405d3b744a96abbf9014b43a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 2b9bfa0eb3b608e419742e249e3a268c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: cb6db8f8265caed4ca49fe93d44c0d42, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 7f824e8fda132c14a944f44f1e4f6f4b, type: 3}
-    ModelPage: {fileID: 2800000, guid: dd757ea632e27fd449b6f0ba580f42aa, type: 3}
   - Id: c1036
     Name: "\u514B\u7F57\u6CFD"
     Element: ice
@@ -1057,17 +760,8 @@ MonoBehaviour:
     - status_DefenseUp
     - effect_reduce
     - status_Provoke
-    Face: {fileID: 21300000, guid: 1f670da86c265e49ad2a65c77704f4ad, type: 3}
-    Card: {fileID: 21300000, guid: 1427fd9824695bd7ad94dd667afd7733, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: fdd6701fb9c936c48a0b644566a2b158, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 9c58edb77ba2c684d8afceb266f3e8e1, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: fca6267e881048f4aa53c7041787d44c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 59c44161f0b8451479146018432e8c62, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5c39a0a12049d3347b2c28d67db1f489, type: 3}
-    ModelPage: {fileID: 2800000, guid: 096e0449bdb8c0d4684198765cdf562b, type: 3}
   - Id: c1037
     Name: "\u591A\u7C73\u59AE\u5C14"
     Element: ice
@@ -1086,17 +780,8 @@ MonoBehaviour:
     - status_Reflect
     - effect_reduce
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: 78c2ebc16e3c5e69871c84e56e9c8ab5, type: 3}
-    Card: {fileID: 21300000, guid: 1eb1d98570ba5446b45429e08bef3346, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 9a0cd68bc6407a745af92f9c46cb28a8, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 2733df22dccd0564b8c1361e1b4fb20c, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 99d948d4ea73c1040ab1f201f156dd60, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 0bbc9c067f2452345b3e1d27594c092f, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 6a9a5a8981315144b85e49aea1d2d584, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5f457155300f88e4a966738b57cb6bb4, type: 3}
   - Id: c1038
     Name: "\u8D5B\u5179"
     Element: ice
@@ -1112,17 +797,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Unhealable
     - effect_raise
-    Face: {fileID: 21300000, guid: a49b3946c8de5379a1957f0fd3e8c80e, type: 3}
-    Card: {fileID: 21300000, guid: 68cdf331339f5dbb897e80ff8727d2d6, type: 3}
-    Illustration: {fileID: 21300000, guid: 0b44f67e8c78592688c2cc30c5762859, type: 3}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5b7d0625def0f43478acdee0817a7312, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 192da2e76343a3941a0355417f02dfc8, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: b785a50bfa8eb554bb4aae63bffabf9c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: f91342218aaa9df44aa05c6e8daea88d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f46e44fba9eba2e41acb2037c6055f46, type: 3}
-    ModelPage: {fileID: 2800000, guid: 41755603b32fdac4787b8a1e2d1d77c9, type: 3}
   - Id: c1039
     Name: "\u6D77\u65AF\u7279"
     Element: fire
@@ -1141,17 +817,8 @@ MonoBehaviour:
     - status_VampiricTouch
     - effect_dispel
     - status_Bleed
-    Face: {fileID: 21300000, guid: 0039e9a71e5c5bca9048a7467266d4c9, type: 3}
-    Card: {fileID: 21300000, guid: d0f671fd44a459c4a2b5766610ecdd55, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: dad178f71399a0d40b74dce40adc2042, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: ff5450e83f153da4185c99d1d6b45bed, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6838f545ec3e988448f761f3615a0333, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: b64db6515c14e9643b1b2eb8ea740556, type: 3}
-    PortraitPage: {fileID: 2800000, guid: e9057be1cc80ad5419b3d1131e70763f, type: 3}
-    ModelPage: {fileID: 2800000, guid: 634f5bdc51162614c86c6b788d5a07b0, type: 3}
   - Id: c1040
     Name: "\u585E\u4E3D\u62C9"
     Element: fire
@@ -1171,17 +838,8 @@ MonoBehaviour:
     - effect_heal
     - effect_reduce_cd
     - status_Burn
-    Face: {fileID: 21300000, guid: b376b780e86c584cb297989b0a12b98f, type: 3}
-    Card: {fileID: 21300000, guid: ca0e287af0175c8c82e2d3079bc949f9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: a2cddb3bb1c9a074b9e3f7aca2ca0b90, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 2c959b41c1ce3894da4dbab0200e7882, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 02b196e7527272c44b6e5c234f641263, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 689075859c41537498da62c03fce5f37, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 14c8404eef918b84dbe7182a062837e5, type: 3}
-    ModelPage: {fileID: 2800000, guid: a9d7c832a9d90dd43879d68fc5d76f14, type: 3}
   - Id: c1042
     Name: "\u6CF0\u6E29"
     Element: ice
@@ -1200,17 +858,8 @@ MonoBehaviour:
     - status_Immunity
     - status_Barrier
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: 217b734729db5b7581b2e67fb729a239, type: 3}
-    Card: {fileID: 21300000, guid: ce440bb4e7d5520881aad739b708b62a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: bf0638c7decaf9043834988ee8486a64, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: c50b5763a23e85c4c82edb6601ef2fbf, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: c49ffdabe7919f64595a502d84b66062, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: cbc3c263256d94f4db63c1cb1bedaad0, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 049e85e2fc589c84f9bfdcdec8f8f529, type: 3}
-    ModelPage: {fileID: 2800000, guid: d836e3c515d231a419e9b44daadc0fe4, type: 3}
   - Id: c1043
     Name: "\u6D1B\u66FC"
     Element: ice
@@ -1229,17 +878,8 @@ MonoBehaviour:
     - effect_dispel
     - status_Restrict
     - status_Poison
-    Face: {fileID: 21300000, guid: 960f878dcecc5749ab2ca5a99d80fe10, type: 3}
-    Card: {fileID: 21300000, guid: aedfe754e07d50bd88ba8996a29a6b37, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c5e66d47254e4aa4186d4c4c3497d7ad, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 3e2ea46beb06c0d4998821205248524b, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: bac20851c861582469ee5c61d117a537, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: fdfc4d2ba0fe05448995de46c8dcfbc5, type: 3}
-    PortraitPage: {fileID: 2800000, guid: e2d8a1c36e0460e42af6550b4b2fc5f8, type: 3}
-    ModelPage: {fileID: 2800000, guid: c0e36aaaf29f24846ab164f76e273b93, type: 3}
   - Id: c1044
     Name: "\u7F2A\u4F0A"
     Element: wind
@@ -1260,17 +900,8 @@ MonoBehaviour:
     - effect_dispel
     - effect_raise
     - status_AttackUp
-    Face: {fileID: 21300000, guid: b9f0f0644df45eeaad26d058544c4856, type: 3}
-    Card: {fileID: 21300000, guid: 5dec5887519050b8806a801e35ce1cb2, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: f0a6504698783014099a9f579a5edc6f, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f8288aad4442293419d1465d3d4b65c0, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e3b6ef6b6f0041140addd820edc67c02, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 8372c2ac08876ee4885b281561de392d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: cc87cb57d9b839f478695c949b141fe9, type: 3}
-    ModelPage: {fileID: 2800000, guid: 0bafce4f6874819438c6061217fc07db, type: 3}
   - Id: c1046
     Name: "\u4E3D\u8FEA\u5361"
     Element: fire
@@ -1291,17 +922,8 @@ MonoBehaviour:
     - status_DefenseDown
     - effect_reduce
     - status_SkillNullifier
-    Face: {fileID: 21300000, guid: 45dd1ad1ea68524a86f215c22ef491d3, type: 3}
-    Card: {fileID: 21300000, guid: 23eb9da568325132a3bb607ce7fa5710, type: 3}
-    Illustration: {fileID: 21300000, guid: 7535e310867358e292282e3f17c6e82e, type: 3}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 76d02a89ca864564d9fe6fffe3876b82, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 492f7ae5905eb0f4688edfa448ddc3c8, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e9e669c0c8fa3cd4d8606b1ab726e08e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c2d0a5600c4da1943985f368d9d5262a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 83089f3f55ad63b4c906da16dc4da72b, type: 3}
-    ModelPage: {fileID: 2800000, guid: e51e555713847604981e8f4f063806bf, type: 3}
   - Id: c1047
     Name: "\u80AF\u6069"
     Element: fire
@@ -1321,17 +943,8 @@ MonoBehaviour:
     - status_AttackDown
     - status_Stun
     - status_Vigor
-    Face: {fileID: 21300000, guid: 8bc4feaa9ec656399a34de78cbd6ebee, type: 3}
-    Card: {fileID: 21300000, guid: 8a240c047f3e5e62b02bbe82f4b8880a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: cb1a03bc4cfea5f4eb35c31d63ae6364, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 7275db77308e5a84eb1fd13ec124deb4, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 5ee6357ae48d45b43b33379902cab41b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 00d1ca5bad1559c4a9fb2a44088a92a3, type: 3}
-    PortraitPage: {fileID: 2800000, guid: c317bf953533d94418463048e6117b00, type: 3}
-    ModelPage: {fileID: 2800000, guid: 924472b2eeb97b64a9a05459e579df3a, type: 3}
   - Id: c1048
     Name: "\u96C5\u62C9\u654F\u5854"
     Element: fire
@@ -1352,17 +965,8 @@ MonoBehaviour:
     - effect_raise
     - status_Stun
     - status_Barrier
-    Face: {fileID: 21300000, guid: 1fa897a38a335a7b838b0432158b4ed4, type: 3}
-    Card: {fileID: 21300000, guid: 288a687968e95179afaa93188853e75e, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d299edcae811579468d79bfa017e4af9, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: ba499dd10ee626743a89f44b852b2523, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6e71a846ab31d504890b7612f9272e8f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 895a1fe5682861041af88737d535870c, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 12b33594c0618a242a83f26508c7f2f4, type: 3}
-    ModelPage: {fileID: 2800000, guid: 1409e2a77bd406043873d65ec5a40173, type: 3}
   - Id: c1049
     Name: "\u514B\u841D\u7231"
     Element: ice
@@ -1380,17 +984,8 @@ MonoBehaviour:
     - status_MagicNail
     - effect_raise
     - status_Stun
-    Face: {fileID: 21300000, guid: b6c60b0e8c5757338a21214adad9413e, type: 3}
-    Card: {fileID: 21300000, guid: ee2d78423f465940a709f87c775f8fca, type: 3}
-    Illustration: {fileID: 21300000, guid: 869bffac50f553719ece7dcc47b2d5ce, type: 3}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 2165cd6141c9b17408f0cb68bf28a274, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f7667e6c73cc7364bb23c1dce0f36762, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 62a2bf57ea109f343a82d13796a99a2e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 3da8e9a49b77de24a897d8b5ed7f31f3, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 50a15c5862d59014db2e20ac4a2eb3f5, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5dd078a21833d6d4f8e796bca574b152, type: 3}
   - Id: c1050
     Name: "\u6CF0\u59AE\u5E03\u91CC\u96C5"
     Element: fire
@@ -1412,17 +1007,8 @@ MonoBehaviour:
     - status_Unbuffable
     - status_DefenseDown
     - status_AttackUp
-    Face: {fileID: 21300000, guid: 5bc0c8cf67175c7c97e42ce7cd80ad5e, type: 3}
-    Card: {fileID: 21300000, guid: 4706746f7cf55422aa0588a65ec2ef63, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: efdec245a820d9f4bb436de06955290a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 30cafcbcb2b13124c944c31befdfa51e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: bc828083c2a82084986686737badc4ee, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: fdccda839510e97489dd4e2568762905, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3443b28344453a54ebd9e6e421e68326, type: 3}
-    ModelPage: {fileID: 2800000, guid: b672e8a62888a394c8c484f09e7091ef, type: 3}
   - Id: c1053
     Name: "\u5DF4\u8428\u5C14"
     Element: wind
@@ -1445,17 +1031,8 @@ MonoBehaviour:
     - effect_dispel
     - status_Unbuffable
     - effect_reduce
-    Face: {fileID: 21300000, guid: b6583c5283d15aaf903371c15ceb9fa7, type: 3}
-    Card: {fileID: 21300000, guid: d1aeeaa66b71573d93f3bff74ad8c742, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: dfbba247fd2d1a2449e87f4ef803f1c3, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: cbc1edfa1c68c1e44b8f71a2f227917f, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8d1b1e294de8c364fb07e7eb9139a1b4, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 2f095d861e42907478ab0f9eb5719b24, type: 3}
-    PortraitPage: {fileID: 2800000, guid: ac2774a73b4a51b4b8054715d0bf24a8, type: 3}
-    ModelPage: {fileID: 2800000, guid: d01a8ce59f32e404e8e98f386891129d, type: 3}
   - Id: c1054
     Name: "\u94C3\u513F"
     Element: wind
@@ -1480,17 +1057,8 @@ MonoBehaviour:
     - status_ContinuousHealing
     - status_EvasionUp
     - status_Immunity
-    Face: {fileID: 21300000, guid: f804b62d2d2159008993488700abc19b, type: 3}
-    Card: {fileID: 21300000, guid: cb1c96430c7f5241b257586578fa0b12, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 982aff4d313802846adcb8e12bbb3c85, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: cdf1ebf844f094f498a832a7ce6d70cd, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: cb570cc1ed9b44f4caab2318c4c86004, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: da937d0e4fe47e542af12de7b43bedad, type: 3}
-    PortraitPage: {fileID: 2800000, guid: fb836058c22cfcb4aa8a33638302bb7e, type: 3}
-    ModelPage: {fileID: 2800000, guid: cc17c808852d7f9499d714a9340cd43d, type: 3}
   - Id: c1055
     Name: "\u6D4E\u7EBD\u4E9A"
     Element: fire
@@ -1511,17 +1079,8 @@ MonoBehaviour:
     - status_Rage
     - effect_raise
     - effect_heal
-    Face: {fileID: 21300000, guid: 0e8432db030c50febdcc177573af5e91, type: 3}
-    Card: {fileID: 21300000, guid: 9751beda0af7563d8b591b5e13418a2c, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: de7c2cefe485538468f4fe1a22cc3617, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 57d0abb5bd2832640b2758019d2523a4, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: fd88f83d524253e4da1b4f3a7e99ce5e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 2e0b761d490545644a22583e6be48681, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3ec485dc8cdf66d4690a8d9ddea84e20, type: 3}
-    ModelPage: {fileID: 2800000, guid: be8b5fab747a15546a4ae12812088ed4, type: 3}
   - Id: c1060
     Name: "\u4FEE\u5C3C\u5C14"
     Element: wind
@@ -1542,17 +1101,8 @@ MonoBehaviour:
     - effect_reduce_cd
     - status_DefenseUp
     - effect_barrier
-    Face: {fileID: 21300000, guid: c8f41fc019a256cba1a9bff4dbe0efb1, type: 3}
-    Card: {fileID: 21300000, guid: 57907d0157a75b3a902520213a22adde, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 419bec01ea287ef48bd7fb1c95b02e4d, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 0857e1e3551407543b3d565736a8d41f, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1c0bc3330ee32a54e92483a8523f6ad9, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 19c0365cbdbdf614f9ad9c510f48b3e9, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 68167491ce9f3b34e99be8dc51becae6, type: 3}
-    ModelPage: {fileID: 2800000, guid: 7240c1b6930559a43bfd7c42553c0760, type: 3}
   - Id: c1062
     Name: "\u5B89\u6D01\u8389\u5361"
     Element: ice
@@ -1570,17 +1120,8 @@ MonoBehaviour:
     - effect_heal
     - status_Immunity
     - status_Barrier
-    Face: {fileID: 21300000, guid: 70dd63de62ab84546bb9ad1f6201901a, type: 3}
-    Card: {fileID: 21300000, guid: 3afca5907d3e5476925d1b665172484d, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5de454b7253bdd34f87d353784031d06, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 5e3bcab32e9f7cf42844fb4e784f773c, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 11819ff6121a6ce48ae6202698c28558, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 9cad130ffe4a5f848a63740f62a24665, type: 3}
-    PortraitPage: {fileID: 2800000, guid: ea32c45f2505c5044b116e5055435f07, type: 3}
-    ModelPage: {fileID: 2800000, guid: db1573e9fb447434abfe032107dc2a4d, type: 3}
   - Id: c1065
     Name: "\u82CF\u7433"
     Element: fire
@@ -1597,17 +1138,8 @@ MonoBehaviour:
     - status_Bleed
     - status_AttackDown
     - effect_raise
-    Face: {fileID: 21300000, guid: 81c2c9ff9be7526daa4c452d2a144c10, type: 3}
-    Card: {fileID: 21300000, guid: be3704510dbe58f88dfecd530738cbf8, type: 3}
-    Illustration: {fileID: 21300000, guid: b6af293dab05510fa4b471850f9e1d8b, type: 3}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 015b42b4540358c4a8144e71bf4618ea, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: ac5a6e11ad4e6274c882e617723c455d, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 70626cf0c5ffe1646a8737227a3459eb, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 98b3162236e6cf541906faab50d07735, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 33b7d2d1e72b6984ca946f720823ea0c, type: 3}
-    ModelPage: {fileID: 2800000, guid: 4420915f462c84e4faa0efdd75629f52, type: 3}
   - Id: c1066
     Name: "\u9732\u5A1C"
     Element: ice
@@ -1623,17 +1155,8 @@ MonoBehaviour:
     FilterEffects:
     - status_DefenseDown
     - effect_soul
-    Face: {fileID: 21300000, guid: 732afa06f81c5ee389e439cc59e01134, type: 3}
-    Card: {fileID: 21300000, guid: ed438279da9454db8112762146561ea8, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 1162325a677bab24f9e7f850050dff1b, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 881afdcf44d36de4998bab3fcfd3e103, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 39f7f515ce16dc041b55cec72e065f83, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 8bf038cad9faced43acbbe73d5a217c2, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 323d4b8987472414da0e2af3214e42c7, type: 3}
-    ModelPage: {fileID: 2800000, guid: 1347adaa10029114797805140c8549b3, type: 3}
   - Id: c1067
     Name: "\u5854\u739B\u6797\u5C14"
     Element: fire
@@ -1656,17 +1179,8 @@ MonoBehaviour:
     - effect_cleanse
     - effect_extra_turn
     - status_Idol
-    Face: {fileID: 21300000, guid: a458e17c267a5509b12d9d96cded3453, type: 3}
-    Card: {fileID: 21300000, guid: f206b0bed762588b935c2721a664f515, type: 3}
-    Illustration: {fileID: 21300000, guid: ac2fafa367bd5390b85334dc971acdde, type: 3}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: e6b861821a0a206428d8d728a5b610db, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 189517be9b507354fb856afec57af11e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e0dc3338af5610e4285c68c1e78f16e0, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 85bec4adab1bd6f4a9c285e367adc5fd, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 07e3ef53a0bf3a248bb836c268a07ea1, type: 3}
-    ModelPage: {fileID: 2800000, guid: 8646c6a06048b4546868feec1e10b8b2, type: 3}
   - Id: c1069
     Name: "\u9C81\u7279\u6BD4"
     Element: wind
@@ -1683,17 +1197,8 @@ MonoBehaviour:
     - effect_raise
     - status_Stun
     - status_Invincible
-    Face: {fileID: 21300000, guid: 4f92aa53c5b2574c9fb9eb207e5ed837, type: 3}
-    Card: {fileID: 21300000, guid: 04c68fc3dea45ec98cdf6eaa24d3a4f8, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c1fbf51dc2b769545974862d199856ac, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b4494ce25fe74bf4582ba08ed0a0c247, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 3f638699e4749ad408dd33d20427deba, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 03d113b84594fe74590bbcbe48f7c32d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 8bf95f91ff45aaf4fb50d72da4e14231, type: 3}
-    ModelPage: {fileID: 2800000, guid: f87fb9c86420934409282050eb2f5367, type: 3}
   - Id: c1070
     Name: "\u514B\u52B3\u4E4C"
     Element: ice
@@ -1711,17 +1216,8 @@ MonoBehaviour:
     - effect_reduce
     - status_DefenseUp
     - effect_heal
-    Face: {fileID: 21300000, guid: 2655a33c59f15fdbb1c26b52d373ce76, type: 3}
-    Card: {fileID: 21300000, guid: 19dbea611e805db4ba57b79408bd5253, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 0a1c479971c0f444fb0cb1a4199e46cc, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a2249c9e7972d084aa77bb45206bc3c9, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 9e5c2dcd7c046cd4ab4b4281b402c338, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c730bb5a1a2868340ac9316fc7af4e6c, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 32568ab7067d5c347afe11507de5dbc8, type: 3}
-    ModelPage: {fileID: 2800000, guid: 088debc134517a14bb9030e476f521c4, type: 3}
   - Id: c1071
     Name: "\u7EF4\u5C14\u841D\u5A1C"
     Element: wind
@@ -1737,17 +1233,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Immunity
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: 490d146967035c9683dcd7c982c76174, type: 3}
-    Card: {fileID: 21300000, guid: 0817218555135e5399bdf65f553b6fb9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 272037d4f70bead41af07a8212af9247, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: c292c5c0a27e8ae48bd11036bd1bd60b, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 98e8dd999f4508a4d86cace1c145125d, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6d3df949311b5b04281ad27e7ea81c3a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 366ac8a1cc3572245833be7426a1b13f, type: 3}
-    ModelPage: {fileID: 2800000, guid: 2eb814be13cef76468fc3adcec102729, type: 3}
   - Id: c1072
     Name: "\u8D5B\u73C2\u5170\u7279"
     Element: ice
@@ -1763,17 +1250,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Bleed
     - status_Unhealable
-    Face: {fileID: 21300000, guid: d84006a8dec95f9c881bd6e3ef27954a, type: 3}
-    Card: {fileID: 21300000, guid: 83f7e4b1436c529ba2fcca85cf85d141, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 7fe6f11b139fe8948bf059285783a1c6, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: eb8385b73dc7e314f8c9361080559994, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: f9117e1c723d4b447a974304b89d28b8, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 2c6796f4b52969742a39d320972d8731, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 98782db6b64008b42a99c0c277766375, type: 3}
-    ModelPage: {fileID: 2800000, guid: 91c22adefcda8bf439cfd9edb4b59e30, type: 3}
   - Id: c1073
     Name: "\u5361\u5A01\u5229"
     Element: fire
@@ -1793,17 +1271,8 @@ MonoBehaviour:
     - effect_extra_turn
     - status_MagicBarrier
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: 402c32884fe55344ba194cfd1fd6d3b7, type: 3}
-    Card: {fileID: 21300000, guid: 95a262e1943e558eba042821a3e8cdae, type: 3}
-    Illustration: {fileID: 21300000, guid: fdbb0e37f23d5562be94f4443fdb23c7, type: 3}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: abcc67855d4edff40931966f49f66a46, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 4712ddcb5554565409ea41cb1737ffb9, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 3ceea1824c68dfa488869c5e4ddfa5e1, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: e8e4d2ef4be7d5f498a6db5ca9c13ee9, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 40415c3292981f24497a2284dab2bff2, type: 3}
-    ModelPage: {fileID: 2800000, guid: 70e23a9ebc9ed024280d959567ee75e1, type: 3}
   - Id: c1074
     Name: "\u83F2\u5965\u96F7\u6258"
     Element: wind
@@ -1824,17 +1293,8 @@ MonoBehaviour:
     - effect_heal
     - effect_extra_turn
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: fc61d5df7fc4586d9363f5fe876b2c7f, type: 3}
-    Card: {fileID: 21300000, guid: c58627fdc00b5f2bbfeb7dccdd18c0f3, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 9af15732a01483f4c9bf5229db2eac05, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: d75b19381c8057444aa8f90ce8f95bdf, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 025411e3933f71743895807b1e26d396, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: fb29c656956e66b41b0d984e79e99303, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d6506d29c2b98a743b11e7d14e09115b, type: 3}
-    ModelPage: {fileID: 2800000, guid: 9ef3e270a40ffaa4fbb9a18cc034d086, type: 3}
   - Id: c1076
     Name: "\u8FEA\u57C3\u59AE"
     Element: ice
@@ -1855,17 +1315,8 @@ MonoBehaviour:
     - status_DefenseUp
     - status_PenetrationResistanceUp
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: fa4069c517bb557eb38310b385bf3a17, type: 3}
-    Card: {fileID: 21300000, guid: 30f8a1a792015d0f9ce4c3f8d255ea6b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: dc1fd2b116700fb44a54f364371483d5, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: bbb34275f84106644bd99f15a3fe15d3, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e7499116045e4544889f71c8bad35532, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 946ffe74f3d808e4fb2fa014cebc06be, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a4ef5351d741b704ea76d62b2036ff99, type: 3}
-    ModelPage: {fileID: 2800000, guid: e5f1bf49bf0be49438b81fefb4c21e86, type: 3}
   - Id: c1079
     Name: "\u6D01\u82E5\u7C73\u4E9A"
     Element: fire
@@ -1883,17 +1334,8 @@ MonoBehaviour:
     - status_GreaterAttackUp
     - effect_reduce_cd
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: 9e8f8ee4cfe15621a4d091ddecd4b5f1, type: 3}
-    Card: {fileID: 21300000, guid: ec022413bcc655da8814d0b05f26fb40, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 0ae631f5e59b9054983019fd7c4042e8, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 9e7016fd06ef2294ba13f696c4f5c90f, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 858a45ec94266b14389b87113d05e50a, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 0d20733c97c8a3943bae0af1d61154e1, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 7e5177f929ce18348b19f08bc1b92e68, type: 3}
-    ModelPage: {fileID: 2800000, guid: 4073a657b9fa6a145b5d61166be4b97e, type: 3}
   - Id: c1080
     Name: "\u5E15\u8D1D\u5C14"
     Element: wind
@@ -1909,17 +1351,8 @@ MonoBehaviour:
     FilterEffects:
     - status_HitChanceDown
     - status_AttackUp
-    Face: {fileID: 21300000, guid: eeb19496bf0e52dda60a13d48142ce04, type: 3}
-    Card: {fileID: 21300000, guid: b518e8a8ca525531a0c4d82bfcf6f7c4, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: ebc70c3c0c60cb1428c87fe7e8dcda0f, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 2d6ad9bcdaac82f4897f7a8d15e64f93, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 330b3c20010a1fc49962702c70ed2e48, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: be9edb315f729b24a8ea6edc7acadc37, type: 3}
-    PortraitPage: {fileID: 2800000, guid: b365e0a68bb415b4f8feaa74c02d905a, type: 3}
-    ModelPage: {fileID: 2800000, guid: e98ade5631c12f8489e76c7098af2a14, type: 3}
   - Id: c1081
     Name: "\u8D5B\u745E\u4E1D"
     Element: ice
@@ -1939,17 +1372,8 @@ MonoBehaviour:
     - status_SpeedDown
     - status_Restrict
     - status_Invincible
-    Face: {fileID: 21300000, guid: 746ec9605f135dc49123b02f72092f34, type: 3}
-    Card: {fileID: 21300000, guid: 7200e4848fd15d9d9a260c39926905fa, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: a034d99f89683e3428c1a6d4a767d5c3, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 3d526551bbd686344818c9862407ad44, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: f2a58110e5b84f2428c23bf4839f0741, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 9deea646ec86e3b40a7d2687f52f9088, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 64a6b38b79511cc4cbd0f10a1a780677, type: 3}
-    ModelPage: {fileID: 2800000, guid: 20d134ecab8aceb4298b109d523db31c, type: 3}
   - Id: c1082
     Name: "\u7490\u7490\u5361"
     Element: ice
@@ -1967,17 +1391,8 @@ MonoBehaviour:
     - status_DefenseUp
     - effect_barrier
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: c7601e5ec10a52499d1156f21fb8d9c9, type: 3}
-    Card: {fileID: 21300000, guid: fc44994ff9d15eb5ae4495f8e7f5d2b1, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: fc0784155f3af4f42894d113640edc70, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 453842e2a02a7eb4fbb2ba34d05e061f, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 4fdc3d327f666784e85b5d4a72985efd, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 10e45184b6c487a4a96e981f7d68646c, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 556edd72023b2f847bcd50e091154488, type: 3}
-    ModelPage: {fileID: 2800000, guid: f50b9a3bbe699ff4fba978d2b2fd6f1b, type: 3}
   - Id: c1083
     Name: "\u6770\u8BFA"
     Element: ice
@@ -1997,17 +1412,8 @@ MonoBehaviour:
     - effect_dispel
     - status_Rupture
     - status_Unbuffable
-    Face: {fileID: 21300000, guid: 09814d08166b5df28ee46469af63d7f0, type: 3}
-    Card: {fileID: 21300000, guid: 430ec87e9eb35f8394e415f68e12d32b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 340828b249e69324888e7b8e7907c89d, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a03a4eee986fbf545a5328392f0ac4df, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 35a36b203102ee14b840ec8300c4efb6, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: d198a1a946bc14a4cb4684a99a4cfe36, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 140f29232370b224fb826660f6244404, type: 3}
-    ModelPage: {fileID: 2800000, guid: 47eaad368d9696647949ced503c62cf1, type: 3}
   - Id: c1085
     Name: "\u5361\u74E6\u6731"
     Element: fire
@@ -2026,17 +1432,8 @@ MonoBehaviour:
     - effect_cleanse
     - status_AttackUp
     - status_Unhealable
-    Face: {fileID: 21300000, guid: 3f3b0845875557b6b6a631d162550db6, type: 3}
-    Card: {fileID: 21300000, guid: aa94c3be9dbf545e854da722d7f089a9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 36bdd7bcb8c661945a07f0ee5037b2bc, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 87d7e8717fa84d146aac4e75b8b39b8e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 709e8fd5aae6fef4e9e825664e2aabed, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 4333a38eb760d4a4aa96ecd7b4eaf15a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d664ce13009e7ee4b95ddc4339d6a762, type: 3}
-    ModelPage: {fileID: 2800000, guid: a52fe57a5d9232946ac98d0e364c85ca, type: 3}
   - Id: c1086
     Name: "\u5361\u74E6\u5A1C"
     Element: fire
@@ -2056,17 +1453,8 @@ MonoBehaviour:
     - effect_dispel
     - status_Stun
     - effect_raise
-    Face: {fileID: 21300000, guid: 02ca1423e4765ed48fec0803244ca6df, type: 3}
-    Card: {fileID: 21300000, guid: 63f67ee6e0d9568bb3ad5b9678316f7a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 7fe4c632b3935e54187ea46a350aa42e, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: d355dfc3ae9c6c94384249357250bcba, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: f0b68eeffc613ad4f9b3fe05cd5e599f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6a8322e8f1a513f44b458a22dca595fb, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 6e366a00c5525824da99d005c3d63aa9, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5be6294891b8f7242842a9a1cdd6ae8c, type: 3}
   - Id: c1087
     Name: "\u5C24\u8D1D\u4E4C\u65AF"
     Element: ice
@@ -2084,17 +1472,8 @@ MonoBehaviour:
     - status_CriticalChanceUp
     - effect_extra_turn
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: c8ba7c45a69c555e890620ef2841dfb7, type: 3}
-    Card: {fileID: 21300000, guid: e03d8a2222e8539a9ee6cb54eedec5b0, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5eda1f95d4b554b4aa1c88aa1bfbccd3, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 557a2b8df4f367d409cae03f8e24ab33, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 0194b5a59cd0aae4c91afdeea403b732, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 11182e3221cf16a448af803c549e8697, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 70edacec34a3f8645b8754873966e03c, type: 3}
-    ModelPage: {fileID: 2800000, guid: 145bf6358214fc9409ba5ede84f12fb5, type: 3}
   - Id: c1088
     Name: "\u8587\u8587\u5B89"
     Element: wind
@@ -2112,17 +1491,8 @@ MonoBehaviour:
     - status_Immunity
     - status_GreaterAttackUp
     - status_AttackUp
-    Face: {fileID: 21300000, guid: cc27624ad10251a5a92ddf41adc036ec, type: 3}
-    Card: {fileID: 21300000, guid: 2c194c18ab445bc88ab00a37d6e6524d, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: bc8747e31adb0b14199bcaba94a23161, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b920d6b696b1df348816eee5ed9a2547, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8529d35e1b172da4ca8b578015068b30, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 54fb3913c28269d4d89a9a9c4c1d27bc, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 1df6876551e500241a42e9cd4c7896f1, type: 3}
-    ModelPage: {fileID: 2800000, guid: b97434c320e02104d80f6c7ab036f9b0, type: 3}
   - Id: c1092
     Name: "\u7D22\u5C14"
     Element: fire
@@ -2140,17 +1510,8 @@ MonoBehaviour:
     - status_Unbuffable
     - status_Silence
     - effect_raise
-    Face: {fileID: 21300000, guid: 9013196692b013a47987df754a1bb5fa, type: 3}
-    Card: {fileID: 21300000, guid: 8e1e5355590a8fe4d8540ca6cb2cfe72, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 73eb7a3373cf112499aeeeca73f9fdc7, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 702af1ff5dee0ce44a6d3e689a49812a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: be4bf635daa714640b7b808b1d6eb90c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 29a83cc305a733b489561c23375df973, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a4ab3b16ba1f85f40acd975294d7d43c, type: 3}
-    ModelPage: {fileID: 2800000, guid: f946c7d39339bb947be5a24b660b137d, type: 3}
   - Id: c1093
     Name: "\u6885\u55A7"
     Element: wind
@@ -2168,17 +1529,8 @@ MonoBehaviour:
     - effect_reduce_cd
     - effect_extra_turn
     - effect_raise
-    Face: {fileID: 21300000, guid: 7a8dc35a76406134cbc4f10f062139c3, type: 3}
-    Card: {fileID: 21300000, guid: 510a1e341a512b941a0789775e5791e9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: f1aed8049783f804893d49960a5b9ec8, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 000d0e3a4b5505144886184a3f5d7712, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 4e0475ed2112291428519f7c0102ca35, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: ee1c5896b0c502841912b1f0b9373f83, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 885e45205fca7e2468b67e209a00987e, type: 3}
-    ModelPage: {fileID: 2800000, guid: 19939e97bde59214e8c34074c7e8a00b, type: 3}
   - Id: c1094
     Name: "\u8482\u59EC"
     Element: ice
@@ -2194,17 +1546,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Stun
     - effect_reduce
-    Face: {fileID: 21300000, guid: f12dc8c9063d67240a8df04dd80f0668, type: 3}
-    Card: {fileID: 21300000, guid: 27e3b6db844bbe94f84ec926f22b90c6, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 1ccdc307c0b9dcf4eb9bf21f37fee8bc, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 3a24bf84242bf1145ab2057e39caad73, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 5cab143190a382346afddcde3ed5a510, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 4174dfcee797fc6459111948b4c3286f, type: 3}
-    PortraitPage: {fileID: 2800000, guid: bd85464088c2f3d409c3401645dbd392, type: 3}
-    ModelPage: {fileID: 2800000, guid: d64ff4edccf2b33419bff754a3150974, type: 3}
   - Id: c2002
     Name: "\u5815\u843D\u7684\u8D5B\u897F\u8389\u4E9A"
     Element: dark
@@ -2223,17 +1566,8 @@ MonoBehaviour:
     - effect_dispel
     - effect_cleanse
     - status_SkillNullifier
-    Face: {fileID: 21300000, guid: 99acd61c477f6614697a95aa324b1864, type: 3}
-    Card: {fileID: 21300000, guid: 0a661a6a81b998c4fa8d095a9a7585ec, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5079ff723eb85f34aa7e36dc94c13196, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 744e189f6d883c94785d2d08033c0dc0, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1ed95f3cfec189a419019357ae741f4b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 86cf60892f92bb44fafcfa3cfc827113, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 464d8ae79011d8c4ca433152d499939c, type: 3}
-    ModelPage: {fileID: 2800000, guid: 6b9012aff4e8bcf4c98f20890248e3b4, type: 3}
   - Id: c2003
     Name: "\u6697\u5F71\u841D\u5B63"
     Element: dark
@@ -2254,17 +1588,8 @@ MonoBehaviour:
     - status_AttackUp
     - effect_reduce
     - effect_raise
-    Face: {fileID: 21300000, guid: f5c9961ec98e5b979f64192d007e8b3d, type: 3}
-    Card: {fileID: 21300000, guid: 7ecd47294db25bfc946613b348406975, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 3a3c26f0bdbc8544c9f2911ce3249bfe, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b78f08b5eec4ed346a19a4aae0114d3f, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 7c38868c3811f1c42a70a1d724026335, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: ea069b49a47356644ace8a3058d585d4, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f04959fd511f51040bc586f38455adbc, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3beea5d252111bd45bb796110d6d270a, type: 3}
   - Id: c2004
     Name: "\u6D41\u6D6A\u8005\u5E2D\u53EF"
     Element: light
@@ -2284,17 +1609,8 @@ MonoBehaviour:
     - status_Silence
     - status_AttackDown
     - effect_reduce
-    Face: {fileID: 21300000, guid: 77cade21180f5392af6137b1aca4697f, type: 3}
-    Card: {fileID: 21300000, guid: 0af9aa8448145cb2bb0b6af5674bcd96, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 639b209e05d563c4e95be699b549d818, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a4a025d3edcbf8a4aa1053d0ed13aae0, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a5d60397429a4b342920199e7d4aa2e8, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6541d636b745ffe46a47780879fe89d5, type: 3}
-    PortraitPage: {fileID: 2800000, guid: aae329bb3273f39429c3e6a007dfdb70, type: 3}
-    ModelPage: {fileID: 2800000, guid: cf15cab7e88f03445bd61446947b31ef, type: 3}
   - Id: c2005
     Name: "\u5916\u592A\u7A7A\u7684\u73AB\u52D2\u8D5B\u5FB7\u4E1D"
     Element: dark
@@ -2311,17 +1627,8 @@ MonoBehaviour:
     - effect_heal
     - status_AttackUp
     - effect_raise
-    Face: {fileID: 21300000, guid: 42d8f95a9dd75e6193364437a40356dd, type: 3}
-    Card: {fileID: 21300000, guid: 5c6b122a7ddd5f4f82921a1080d127e9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d75d7ce3f4ff48c4ca27a04eceaf0978, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 75eea8ef53daaa24796441bc23bea034, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: afe131d97b46e7b4fa69f54c7a7411df, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 8ec0f6d4d67bcaa4f97322f989b6893f, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 2a7d04bf7610c884bb7501fbb5f6b2d8, type: 3}
-    ModelPage: {fileID: 2800000, guid: fd0b901eab632e74a843151bc756accb, type: 3}
   - Id: c2006
     Name: "\u5BA1\u5224\u8005\u7EEE\u4E16"
     Element: light
@@ -2341,17 +1648,8 @@ MonoBehaviour:
     - effect_raise
     - effect_extend_cd
     - status_Invincible
-    Face: {fileID: 21300000, guid: f94b73a9e66257f988268643513ed86c, type: 3}
-    Card: {fileID: 21300000, guid: 5326ea74b1e3527a9ab51707f3a8af67, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c2bd17780640c7346bf2c7b24fa34015, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f1008dbdf344a544ba3f1c6eae9f19ce, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a67b85b3055407541b0cf864c9580b08, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: bb81a14113f56f848b63bb938533df59, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5178a397147efbc41b36375fd6b4b950, type: 3}
-    ModelPage: {fileID: 2800000, guid: 6d10263f9e19b2544840af6eeb3fc8fe, type: 3}
   - Id: c2007
     Name: "\u6267\u884C\u5B98\u7EF4\u5FB7\u745E"
     Element: dark
@@ -2370,17 +1668,8 @@ MonoBehaviour:
     - effect_raise
     - status_AttackUp
     - status_HitChanceDown
-    Face: {fileID: 21300000, guid: def4b15d55c7561baf1756768072100c, type: 3}
-    Card: {fileID: 21300000, guid: a435c012333c5faa9b23d01c57f032e7, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 6ed59be4385d5bb408a4c1fe2b15cfcf, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: be8b29f4b02b9fc4da961c27d943a8fa, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 84f521761fa11444b868a74205b87e05, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 334e6c80b92507a4694c5d3b90aa013d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5bad12453aef88849ba730cc1087599a, type: 3}
-    ModelPage: {fileID: 2800000, guid: c68fabcf5f5f3cb44942420654383894, type: 3}
   - Id: c2008
     Name: "\u7EA2\u7130\u4E9A\u654F"
     Element: light
@@ -2397,17 +1686,8 @@ MonoBehaviour:
     - status_Provoke
     - status_Immunity
     - status_Invincible
-    Face: {fileID: 21300000, guid: fa5fe103a8cc57478f6c92e84ed94390, type: 3}
-    Card: {fileID: 21300000, guid: 9e0f06a8dca65971bd254040e844578f, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: b0125d3303f3c9e4f9241fcdcf5695cf, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 8a0fe32e76389424c9072dc5ad9c354c, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: d96998400d5fc134689a15edae16791f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: e37460ff792875445b15c2ef4b985631, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 0b639c4d163b4fe40a22605bb3a203b9, type: 3}
-    ModelPage: {fileID: 2800000, guid: f771a5cfaffce0644905dce3a0d1b267, type: 3}
   - Id: c2010
     Name: "\u7EC8\u7ED3\u8005\u6770\u62C9\u56FE"
     Element: dark
@@ -2426,17 +1706,8 @@ MonoBehaviour:
     - status_DefenseDown
     - status_AttackDown
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: c6e3f3909373cb24fb1fb411021a64ee, type: 3}
-    Card: {fileID: 21300000, guid: d737601bc48c724448a0a4c70c1bdd4b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: b69fa6d62d9e1fc47b443437af2165ad, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 2077f0ac40bdf3949a5ca53d3b82f774, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: cbdacb779e3fd9b4087d28d0f4dee9b1, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 56cdfe3b9b241f048ba4e6e21d933c88, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 756b8db4de37e2247b7d4b0d6a8d266d, type: 3}
-    ModelPage: {fileID: 2800000, guid: ec07f262907c9624089bce62e936c8a4, type: 3}
   - Id: c2011
     Name: "\u8840\u5251\u5361\u7433"
     Element: dark
@@ -2455,17 +1726,8 @@ MonoBehaviour:
     - status_Immortality
     - status_AttackUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: 4593cecff3af58de9c3e868273b1c617, type: 3}
-    Card: {fileID: 21300000, guid: 712620596dc95236b22708d150bc4af5, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 49c85bd4916376f46a3f40c7e43e5251, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 495973421f574974bbabb34559324fb8, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 26ba50a0929f2714cb39626851c1586c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 366393436d67cfc4db955c87d222a24f, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5d025d5d8b2128543955c21986ec71e6, type: 3}
-    ModelPage: {fileID: 2800000, guid: 9a9739a749ca3524894b5e728256e47b, type: 3}
   - Id: c2012
     Name: "\u9ED1\u6697\u7684\u79D1\u5C14\u5E03\u601D"
     Element: dark
@@ -2481,17 +1743,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Provoke
     - effect_heal
-    Face: {fileID: 21300000, guid: 14acdd0defac5cd4960d9ce47cbbfb18, type: 3}
-    Card: {fileID: 21300000, guid: 04b550a380d8558fb1958e5e43520f49, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 80cf36b6f9653634fac98b612c9e6aa2, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 54110ca48f4fe9e4db58258e6d501f22, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 9fd2613beb2b09f43b7924ae443f2e78, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 1e7478bc6e524194e8ee321be2bcc13e, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 4ac39806196e1bc408dfdac114b9b795, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5e1d2df2ddd14be4c9a4e236927b8581, type: 3}
   - Id: c2013
     Name: "\u6740\u624B\u5361\u5C14\u56FE\u54C8"
     Element: dark
@@ -2508,17 +1761,8 @@ MonoBehaviour:
     - status_Provoke
     - status_DefenseDown
     - status_Stun
-    Face: {fileID: 21300000, guid: a303b7e0171653eda164d18ff08ce85b, type: 3}
-    Card: {fileID: 21300000, guid: f50ceaf80f5057b3a0b30741e531e5cb, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 2b44a0e7f66384f4f9650e9378586004, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 4ea57a5afb67fdf44b3228267c7b2fef, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 61b151e18ae2a274998d852d9cb220a9, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6df9f6e84fe5d854ea4ff3ad44d8ebc4, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a340253f060eb584da7a95495162ce2f, type: 3}
-    ModelPage: {fileID: 2800000, guid: cf0bdef10f1c34b4ea89732f2f810383, type: 3}
   - Id: c2014
     Name: "\u6740\u624B\u5E2D\u5FB7"
     Element: dark
@@ -2538,17 +1782,8 @@ MonoBehaviour:
     - status_Silence
     - effect_reduce
     - status_EvasionUp
-    Face: {fileID: 21300000, guid: 8e7fb5ceb4a258d4a9006fd438f7e682, type: 3}
-    Card: {fileID: 21300000, guid: 6bcc9c5515d7b2e4bbd332997881689c, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 59afc3db32d065045abb1d21060fd68d, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 268a1623c11d94640b680dec50eff714, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e6ca72e8310234344bf0264c27602bd5, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c0c14232a22c7564d906dbb36d7f2b05, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 8a8989f3b786e6f4eba73a031d7bdd4e, type: 3}
-    ModelPage: {fileID: 2800000, guid: 1ecbbb8f8f423fc4b8cdb33398f7e3b3, type: 3}
   - Id: c2015
     Name: "\u8D24\u8005\u5DF4\u5C14\uFF06\u585E\u5C1A"
     Element: light
@@ -2565,17 +1800,8 @@ MonoBehaviour:
     - status_Sleep
     - effect_dispel
     - effect_raise
-    Face: {fileID: 21300000, guid: 3017deb371df61c47834ae7cf87cf830, type: 3}
-    Card: {fileID: 21300000, guid: bee9ea5ee5d66b146b397fc520fcd958, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 88d929a3752e1784cb39840e41e3dc24, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 42617e12b188a8f4d89663b79bca6aaa, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 94a29bfeddf45c64dbfea9de4b3fd59b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 1bc33c69e8aad8a4f880ad461891c0a3, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a9a6918ce15631249b9f6157eaa3f7b2, type: 3}
-    ModelPage: {fileID: 2800000, guid: d78ed65eef1ab5549993a7e4e3d2aae5, type: 3}
   - Id: c2017
     Name: "\u6D41\u661F\u96C5\u5361\u6CF0\u4E1D"
     Element: dark
@@ -2595,17 +1821,8 @@ MonoBehaviour:
     - status_Immortality
     - effect_cleanse
     - effect_heal
-    Face: {fileID: 21300000, guid: 7ab534a8ab78529e8d2add8d14f90281, type: 3}
-    Card: {fileID: 21300000, guid: 84fc3e6484f65bfa8c03ee47de2d9c69, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 63fb05d60d0f21643b8c55821a090bd2, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 822186cd4bc2f664fbe5d15d88a1de39, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 7dd4233577c18434e8902df4083d5a5c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: cf05a9adb6e06a340aa0e91e3da79dd1, type: 3}
-    PortraitPage: {fileID: 2800000, guid: e64c90d2cb718c64abb40812b8aa6401, type: 3}
-    ModelPage: {fileID: 2800000, guid: 6199011ef4ee48e43be7673e46261f3e, type: 3}
   - Id: c2018
     Name: "\u6C42\u9053\u8005\u57C3\u5FB7\u52D2"
     Element: light
@@ -2624,17 +1841,8 @@ MonoBehaviour:
     - effect_dispel
     - status_AttackUp
     - effect_raise
-    Face: {fileID: 21300000, guid: 9609481d5b2f569f986837ba981423ad, type: 3}
-    Card: {fileID: 21300000, guid: 2b4a515af90c5aae9c0ceb7657e3babf, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 300b897e3b66e944c9ebf5b4eaab3825, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 1001f54adbb84b74380c480607edf5ff, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: d7f75b0ddc2b19840a2ccd7aafa17f66, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6e72601477de6d040b2b638deaf4433a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 7324b89e493a82c46a7340bf1c90a0db, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3af2646fb6bbb704e98fa718dae5a25c, type: 3}
   - Id: c2020
     Name: "\u6CE8\u89C6\u8005\u4FEE\u91CC"
     Element: light
@@ -2651,17 +1859,8 @@ MonoBehaviour:
     - status_Targeted
     - effect_dispel
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: 40fb70eb691d54bea74b3bfadb5388c2, type: 3}
-    Card: {fileID: 21300000, guid: 05b89a614c49536dbfcdeec8dbdaabae, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 91b8058b949448847bd936f3bb18f818, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 3884bc12c209d594ea23c4f776b3ed3c, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 9740b8673c4011a448ecfe0a143e59d5, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 1325d94fea71f2f4c8c42772eb681957, type: 3}
-    PortraitPage: {fileID: 2800000, guid: ab304ccfe5237b24c8e7df593334c572, type: 3}
-    ModelPage: {fileID: 2800000, guid: c1b25eea7736b7043b18a9147ca0b519, type: 3}
   - Id: c2021
     Name: "\u70C8\u706B\u6C40\u679C"
     Element: light
@@ -2678,17 +1877,8 @@ MonoBehaviour:
     - status_DefenseDown
     - status_Invincible
     - status_AttackUp
-    Face: {fileID: 21300000, guid: 5d040c9f840a77e40a50fbb49bd75a49, type: 3}
-    Card: {fileID: 21300000, guid: aa915a82278687a4bb966345f5f0d8f2, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c9f592720ab215445bd2e94f73bf7cd0, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 10630c8d6fbea0f44aba1e3f1be0a594, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 395a588dc3746c84fb9a89beb71963af, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 687f9ad4ff552ac4f805171c8989a6c4, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 55d02221c4e2c8f40885772e1877ce5f, type: 3}
-    ModelPage: {fileID: 2800000, guid: 7d85123d0f3b4624cbe6e199ea557616, type: 3}
   - Id: c2022
     Name: "\u6234\u4E1D\u8482\u5A1C"
     Element: wind
@@ -2707,17 +1897,8 @@ MonoBehaviour:
     - effect_raise
     - effect_revive
     - status_SpiritBlessing
-    Face: {fileID: 21300000, guid: 9b6189f24891576c90867994425caa21, type: 3}
-    Card: {fileID: 21300000, guid: 304a6a17dddf503c8bd02635506d41c9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 4a0fac338931f0244b775c584a158984, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 8327df6ff32d47d4482949ff9d0e7dd6, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6caf238b479833b4c95fd72dd7cc7bd4, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6651c43e9ca17ed489bca939c728f38d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: fd1f5e3acf0bc184e8f51ef71e368bbd, type: 3}
-    ModelPage: {fileID: 2800000, guid: ab302f3f4bb6900499d71f4bafdca492, type: 3}
   - Id: c2028
     Name: "\u732B\u54AA\u514B\u83B1\u8389\u838E"
     Element: dark
@@ -2735,17 +1916,8 @@ MonoBehaviour:
     - status_Immunity
     - status_Lovely
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: dea2e2a1a287b9d4caa10eeac618c08d, type: 3}
-    Card: {fileID: 21300000, guid: 9beab400114087445bb9c51489fe36ee, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: baeae53cafc965944a9e3c7f82022d79, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: cc448cff53320ef4a95040d54a5c3783, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e6151067768ed6849a286080bb23a13f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 891ac36f544bc704987a6d6827967ac7, type: 3}
-    PortraitPage: {fileID: 2800000, guid: bea5d842ed53cd94091defe467a1c460, type: 3}
-    ModelPage: {fileID: 2800000, guid: 32ce5d8af33a19746bba78ce82232177, type: 3}
   - Id: c2031
     Name: "\u8F85\u52A9\u578B\u62C9\u5179"
     Element: dark
@@ -2763,17 +1935,8 @@ MonoBehaviour:
     - status_AttackUp
     - status_WeaknessExploit
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: f61af57ecea15de4b7f349de0a670b3b, type: 3}
-    Card: {fileID: 21300000, guid: 9e16c760d400572eb25e1e58d1b2aa71, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 0306cd2a47ef7f841aae785543b89c2b, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: db4ed342405696f41b375597e74420b0, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 84b48bc7ed9267f47a6aba5d9836a63f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 04e9e8df4718f424db417f9e11757d06, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 49085ba93f0ec6c47a04b6948db2d948, type: 3}
-    ModelPage: {fileID: 2800000, guid: 10fed58e35bda2047a917055a1ae91ff, type: 3}
   - Id: c2032
     Name: "\u6218\u6597\u578B\u739B\u96C5"
     Element: light
@@ -2789,17 +1952,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Provoke
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: cdb9d89a633e5295b09fd1e07cdc87fc, type: 3}
-    Card: {fileID: 21300000, guid: e40028eb767752a6bde7196e35cea83b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 936dd1a16b09fca4daa362b6901ec984, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 3c7d7dad78e0bdb40ac8bd2c080a6ecf, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 34ffb966452cf9f4d8dbd7af4730529b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 288ebcc9f88a193498732417bcb1a597, type: 3}
-    PortraitPage: {fileID: 2800000, guid: ebb4449adfeb77f40a36d042c4d763f8, type: 3}
-    ModelPage: {fileID: 2800000, guid: e7378e6076274524f89b1774c3d48ab0, type: 3}
   - Id: c2033
     Name: "\u6740\u624B\u53EF\u4E3D"
     Element: dark
@@ -2818,17 +1972,8 @@ MonoBehaviour:
     - status_Stealth
     - status_Stun
     - status_Silence
-    Face: {fileID: 21300000, guid: a0df2c6fcbc65cbcb319ba212fca70d3, type: 3}
-    Card: {fileID: 21300000, guid: da66e13b974f59f8b5e42b09b8c45c79, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 037780ce4d7308542bf0b969420afa9c, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 83254d722f686be4483f88f2a0bb45be, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 17ecfb7fa0a777d449fabefbb00e2c74, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 2b37c6fcfca24c749a25cbdf60b3488e, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5bfd2d676d7c77d4385d55570a68a18f, type: 3}
-    ModelPage: {fileID: 2800000, guid: f095009715a0aa949a2c2894b8d53ed3, type: 3}
   - Id: c2035
     Name: "\u5927\u5C06\u6CD5\u6D4E\u65AF"
     Element: light
@@ -2846,17 +1991,8 @@ MonoBehaviour:
     - effect_raise
     - status_Stun
     - status_AttackUp
-    Face: {fileID: 21300000, guid: 7560c20b61775b01add3f02caaedc4d3, type: 3}
-    Card: {fileID: 21300000, guid: 720b1b9a51595711abc63041c70ddb04, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 0624102415e18b449b9c797b34247b30, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: abb7694fa6d601b42bdc817693cbe92a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6607210019ccc5e41bdb369a93fed357, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 45df47b241a4cb5479319523e398d18d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3da6bf67ff3677347abdaa812cd0ee6b, type: 3}
-    ModelPage: {fileID: 2800000, guid: f5fd62a7f1cf92244a863c25fdeb5b57, type: 3}
   - Id: c2037
     Name: "\u6311\u6218\u8005\u591A\u7C73\u59AE\u5C14"
     Element: dark
@@ -2873,17 +2009,8 @@ MonoBehaviour:
     - effect_raise
     - status_CriticalDamageUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: 2001a4715ba655b784cb89e196493a3f, type: 3}
-    Card: {fileID: 21300000, guid: e294d19fd24b5b58a6d4ff10dc3860a5, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 15734f2d21b08cb48a100ac1ae77f784, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: ebf27ca1445ad3c4188daae7ca2491a4, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 2476f16e71992f64e9c254ae322762e3, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 70727434777caa24ab940279d06ca38b, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 7bd47b67687075e4eaf1cf467dc228b4, type: 3}
-    ModelPage: {fileID: 2800000, guid: 6ebaa8cc56fe8664ab09b1b96f8ebd94, type: 3}
   - Id: c2038
     Name: "\u5B9E\u9A8C\u4F53\u8D5B\u5179"
     Element: light
@@ -2902,17 +2029,8 @@ MonoBehaviour:
     - effect_raise
     - effect_heal
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: 25c83ad1781a2a94caec2c94fff2c0a6, type: 3}
-    Card: {fileID: 21300000, guid: 8e98f5f8674f1374c8248e0d71ce7217, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 927c9d1610557d54fa6ed655b336f186, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 79d3b47c422bf35419a757169e1b5a74, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a9c910d1d76312641aa72f12706378f9, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: bf7121c631face9469e38e302d2d4600, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a38a0b457ed19f748a5b420b26c2ac4e, type: 3}
-    ModelPage: {fileID: 2800000, guid: 45177f91656c8b6469777ee2f330aee1, type: 3}
   - Id: c2047
     Name: "\u6B66\u6597\u5BB6\u80AF\u6069"
     Element: dark
@@ -2931,17 +2049,8 @@ MonoBehaviour:
     - status_Vigor
     - status_DefenseDown
     - status_AttackUp
-    Face: {fileID: 21300000, guid: 9b7d9dcc551a5531b7ca64404eff1dd3, type: 3}
-    Card: {fileID: 21300000, guid: b3c8cb5ef9555d07a1b032a6affa5ee2, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c410d5f6cb8eb8c4d954584adb331b3a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 05d8b20429090d74eae63f2d8e74ce43, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 5c7b88b09ed1f4d49a4d401c5574d46d, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: f1b203aba0aa1b041a94a91e3e34b2e8, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 7184eec1fdda08a4c8161a7121eb3e55, type: 3}
-    ModelPage: {fileID: 2800000, guid: 8bfd78fc6c3bbf3469419a685f8370f3, type: 3}
   - Id: c2048
     Name: "\u767D\u94F6\u5200\u5203\u7684\u96C5\u62C9\u654F\u5854"
     Element: light
@@ -2959,17 +2068,8 @@ MonoBehaviour:
     - effect_raise
     - status_Stun
     - effect_reduce
-    Face: {fileID: 21300000, guid: c7a45874a95c1ad44818c7a4ec191d0d, type: 3}
-    Card: {fileID: 21300000, guid: 179b68f09846fce4ca97a4d7e72fcbc4, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: bc0c73d58f03ae546aec5b0daa486203, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 87a8dd5de2fa70e4ab4ee6c6d1243c31, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 30caea2b7d9a1f3409f712b1dded2dc3, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: f928d72e49af53943aa25ece63946a16, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5631428fe27a60d44b00838ed66f18fa, type: 3}
-    ModelPage: {fileID: 2800000, guid: 9d60780bf1a37f4479c9d975fefc62da, type: 3}
   - Id: c2049
     Name: "\u4EC6\u4EBA\u514B\u841D\u7231"
     Element: light
@@ -2990,17 +2090,8 @@ MonoBehaviour:
     - status_ReviveBuff
     - effect_revive
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: 417ace826956f374ab24fd35d9760eda, type: 3}
-    Card: {fileID: 21300000, guid: cc98353878d1f834a85bc723f7b520f0, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: e1f20b9035e2f224caf84612be4f2a52, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: aea97bda5ff1d2642b093d525ae66ef3, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1e13349356de1274db4225481e4ec1c6, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 1e8b015d02b70854497a95e2801f46db, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 4ffa018f3ec4e764dbbe43e61ff61554, type: 3}
-    ModelPage: {fileID: 2800000, guid: c37bff08c5f4f49479dd9aebae0ca55d, type: 3}
   - Id: c2050
     Name: "\u5E7B\u5F71\u7684\u6CF0\u59AE\u5E03\u91CC\u96C5"
     Element: dark
@@ -3018,17 +2109,8 @@ MonoBehaviour:
     - status_Phantom
     - status_Stun
     - effect_reduce
-    Face: {fileID: 21300000, guid: 7e0566acd504575881dbb3f4b1624629, type: 3}
-    Card: {fileID: 21300000, guid: a300c9367e6e5d0b9714b22cb9fd37cd, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 8a9e57423724cc44b973ca0bb0e05a98, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: dbda823f794b1a04fa3fa6bc7bf79a7b, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: c5a5659bcc4daaa479b07c1803c28f43, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 54f6d2aa19a1b604dac9b5a848eff057, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 92327a9d76f92b9469c0b282012d1ee4, type: 3}
-    ModelPage: {fileID: 2800000, guid: ed1adb3de2baa5742a3b1636c178c449, type: 3}
   - Id: c2054
     Name: "\u65B0\u6708\u821E\u59EC\u94C3\u513F"
     Element: dark
@@ -3046,17 +2128,8 @@ MonoBehaviour:
     - effect_dispel
     - status_CriticalDamageUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: c41b76e389bdfb54d8bd74083249f6fd, type: 3}
-    Card: {fileID: 21300000, guid: d6f6e4d352dd8974fb9b913a2dac695a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d5cd9ec96fc6cba4889f029791601dce, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 6e576be1fc5ceec499126f59ccbc0d29, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8f817b4637ca9ed4e995591776b1ce21, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 0a1c8a377b2f3814bbc4d74117dca533, type: 3}
-    PortraitPage: {fileID: 2800000, guid: e8ea82bfce9326747b1677c08466d8ad, type: 3}
-    ModelPage: {fileID: 2800000, guid: 809261794d0c2194695b4e74291a069c, type: 3}
   - Id: c3001
     Name: "\u5C60\u6740\u90E8\u961F\u5458"
     Element: fire
@@ -3072,17 +2145,8 @@ MonoBehaviour:
     FilterEffects:
     - effect_dispel
     - effect_heal
-    Face: {fileID: 21300000, guid: 2ffe3381f4065470a14684dc4c195f43, type: 3}
-    Card: {fileID: 21300000, guid: 1b8e49f975e351f4a5c123a862e7e2bb, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: e07668fff8ae60b4b81a37adbc48ce62, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: fa778b26e58b6df42b4e7e50e302080b, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 698ce879c2eeb2242bd3311f5fa787ba, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 930e7a5c742dd094797c9da8e2901434, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 05044d0460719364aa8741ac630e0a9f, type: 3}
-    ModelPage: {fileID: 2800000, guid: a1c7b5de42eec994a83c0bbfaebd5fbb, type: 3}
   - Id: c3002
     Name: "\u5854\u62C9\u8BFA\u5C14\u738B\u5BAB\u58EB\u5175"
     Element: ice
@@ -3099,17 +2163,8 @@ MonoBehaviour:
     - status_Provoke
     - effect_dispel
     - effect_heal
-    Face: {fileID: 21300000, guid: 7ac37e8eaee25471ba1b408aefdac6ff, type: 3}
-    Card: {fileID: 21300000, guid: c9fc751bd081567eb6a5e4dd757b247a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5cf7094dee8205643b0613b10a19b501, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b7bac4fa20e2bdc4b90a4c8fdc45cab2, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1c24ce7cf84fa0a4785a475dee01c76b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 10f5d3e2f3d442b4dadd9da9ee3ceb41, type: 3}
-    PortraitPage: {fileID: 2800000, guid: e453fbe170587474195e5469b90feb75, type: 3}
-    ModelPage: {fileID: 2800000, guid: 820c5d1bbfa8d8341b89803edc4be61c, type: 3}
   - Id: c3003
     Name: "\u53EF\u9732\u8389"
     Element: wind
@@ -3127,17 +2182,8 @@ MonoBehaviour:
     - effect_heal
     - status_Provoke
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: a1c20b7015e35a0ea619f03ab1ba5492, type: 3}
-    Card: {fileID: 21300000, guid: c0e38a5b993e5c96ba1ca8601aa1d1be, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 8f6e18ed42f0677409bcb68dc1772690, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 03d93371541c92c41a9bf4b38ae089c2, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: fd518c82b8cc4ef41a1dbf0db8b87fb5, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 1600fa45e40082c4b8f52e04cea1b496, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 899889c5c6834fb45b0cbcbf7a37ac64, type: 3}
-    ModelPage: {fileID: 2800000, guid: e78cd963b9558ab4faad7ccbe75817a7, type: 3}
   - Id: c3004
     Name: "\u96C5\u6D1B\u8587"
     Element: light
@@ -3156,17 +2202,8 @@ MonoBehaviour:
     - status_Stun
     - status_Barrier
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: 9cd9bd52a7c75106bae993253ee8b251, type: 3}
-    Card: {fileID: 21300000, guid: 8f50e95febb758e4b03d3ca34d09c5bc, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: dbc85149ae6b79b41b5e8fb52918e904, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b321e3c20d10b25458f9ee4e30c55190, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 5ac3e484f47894841be0c48811d02b51, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 25d43712ad2d8014f9334fc257b34d70, type: 3}
-    PortraitPage: {fileID: 2800000, guid: da655f9579bef334982c3c30dffbd177, type: 3}
-    ModelPage: {fileID: 2800000, guid: 7a5d25dba73abc54da5ae3813d2c98d9, type: 3}
   - Id: c3005
     Name: "\u8D39\u8389\u4E1D"
     Element: dark
@@ -3182,17 +2219,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Provoke
     - status_Barrier
-    Face: {fileID: 21300000, guid: 82b7409bc5005e5583fd314fbba68d30, type: 3}
-    Card: {fileID: 21300000, guid: 687389659f8e548bbc88aad276100e87, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 6369fc5f50a5e90498cd1397c7e963e1, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 52d7630160c433d4e8d3390129d64426, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 9c0f9312c330df241a3f59353971b21c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 916f48df775d24748b99c816e6d9b844, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 3aaf797afb3ea6144a358796bed033e1, type: 3}
-    ModelPage: {fileID: 2800000, guid: d60b9d2f44798fa47a548b8c73936f3c, type: 3}
   - Id: c3011
     Name: "\u8331\u8FEA\u4E1D"
     Element: fire
@@ -3209,17 +2237,8 @@ MonoBehaviour:
     - status_Stun
     - effect_raise
     - status_Stealth
-    Face: {fileID: 21300000, guid: 48e91053156c58db8fdeb8fdfb2c89bf, type: 3}
-    Card: {fileID: 21300000, guid: 04e1afd76b9e549589f34916a6dea153, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 01ecfe355be81f54ab5046968aa23d0a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: eb937db347792ea45947da925020eba2, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 00b70ea693bce7e438ed2b219429af44, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: b5f5ca914e473e2458ae8e99511e0b00, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a7d3e5a7109d8bf4c86e6e01c46bc9a1, type: 3}
-    ModelPage: {fileID: 2800000, guid: f22a9724b9cb29042ab8ec9bdba73536, type: 3}
   - Id: c3012
     Name: "\u96C5\u8389\u838E"
     Element: ice
@@ -3235,17 +2254,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Poison
     - effect_raise
-    Face: {fileID: 21300000, guid: d5b8d22eb48552c89631f952bddf423e, type: 3}
-    Card: {fileID: 21300000, guid: 3ed6595ac2b251399aaf4d0d9ecd85a2, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 1284cfaa443b92b40aeda2d8beabd8c7, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 9f3a1f11c4c79fb4bbe8b45ef31f0293, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: b8b84c32366401c43a468a4cc2046aea, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 66a719e7a01f9bb42ad2ee01986da624, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 926b3393ec8969e4ea1a8043dbfa830d, type: 3}
-    ModelPage: {fileID: 2800000, guid: d410661c1bf1b474eaf63a0d89645a1d, type: 3}
   - Id: c3013
     Name: "\u9C81\u5179\u5FB7"
     Element: wind
@@ -3263,17 +2273,8 @@ MonoBehaviour:
     - status_AttackDown
     - effect_raise
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: e9a4cab13ec15c018b341a5fe7713243, type: 3}
-    Card: {fileID: 21300000, guid: ff23701d258a559290425e00ac97c93b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 8dd1e8b8cd9b260489fe92a26065e16a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: bc55187348a5bbc45a41d2abeae11004, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a99b5fb5802474e4a8b5ffe01c45c35f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c8e6c118487e221459d1bf000e691007, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d9ad15b464448dd49bfe5c76af6c898c, type: 3}
-    ModelPage: {fileID: 2800000, guid: b73d1296b566674488a1fe6373e6fdc1, type: 3}
   - Id: c3014
     Name: "\u7C73\u52D2\u838E"
     Element: light
@@ -3291,17 +2292,8 @@ MonoBehaviour:
     - effect_reduce_cd
     - status_SpeedUp
     - status_Silence
-    Face: {fileID: 21300000, guid: 5b65fdbb26905c4e8572b46fbaed9a12, type: 3}
-    Card: {fileID: 21300000, guid: 215fd75d01ce5da7b356abada4a58ea1, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 8458715ecdf4f964a958bcbe19c0fc65, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b25f5a91bd916cf4ca83d0aa6d0730ed, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 4b32d3a34b3986e4eacf50dfd16e5c4b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 52c013941d04d524aa3188730521c26e, type: 3}
-    PortraitPage: {fileID: 2800000, guid: b7cd927ead075674bb568570cf6d0479, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3560c43e973c2764e8bb2810218000c2, type: 3}
   - Id: c3015
     Name: "\u53F2\u5BBE"
     Element: dark
@@ -3317,17 +2309,8 @@ MonoBehaviour:
     FilterEffects:
     - status_Immortality
     - status_AttackUp
-    Face: {fileID: 21300000, guid: b39e38c82ad55e2ebffaf1bbf56547ff, type: 3}
-    Card: {fileID: 21300000, guid: 453a4160e75552de88614179d436a978, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: b23fff1b097f44a46a5a63cac7f1c413, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: d360d5eb2cc7d5e4dad40a714d3361fb, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 4836e22df3e93b540833bc0ec841acc6, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 1307003b1f5bfca4392963dbcbecfcf3, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 0f724d0b4e065144883748ec81ca82ea, type: 3}
-    ModelPage: {fileID: 2800000, guid: 84837a698ff1b484facb9aaecbbdad3f, type: 3}
   - Id: c3021
     Name: "\u9EDB\u8389\u4E9A"
     Element: fire
@@ -3343,17 +2326,8 @@ MonoBehaviour:
     FilterEffects:
     - status_HitChanceDown
     - effect_raise
-    Face: {fileID: 21300000, guid: 0c4df32cf09c541796ffb11700331095, type: 3}
-    Card: {fileID: 21300000, guid: f026ca9b0e56551bbd533931bb6737af, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: f751a3216b2e60c4cb3a8bc6eddaf59d, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: d0084a1509f33854f9e20350ae854d2e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: db05dd48c51b20942a0f91613babed64, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: d68064a60f4bf124bb66596c95d0a0f2, type: 3}
-    PortraitPage: {fileID: 2800000, guid: cb7b77b9e05670e40b064b1949705846, type: 3}
-    ModelPage: {fileID: 2800000, guid: 0cf6f39ea96d55143bb827164487df38, type: 3}
   - Id: c3022
     Name: "\u827E\u8BFA\u7279"
     Element: ice
@@ -3373,17 +2347,8 @@ MonoBehaviour:
     - status_AttackUp
     - status_CriticalChanceUp
     - effect_raise
-    Face: {fileID: 21300000, guid: 9d161b5a0ba253c48687e5446e6952c4, type: 3}
-    Card: {fileID: 21300000, guid: dabfeb1e2b185b8e8d5b7b26a55eac90, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 8413e8cab58c90043ac647b552d56fac, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 7624f634bd7dd9c4db6ae322a6098cbe, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: ad2b663a1fa582944993bde835d2ca3c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 0c8b20bc1e4be7c4dbd5cf782d4ab6f6, type: 3}
-    PortraitPage: {fileID: 2800000, guid: c2527320de555744abd53e5b0880f609, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5f3589aa53919d5438cf1ce6349d325d, type: 3}
   - Id: c3023
     Name: "\u8D6B\u5C14\u5609"
     Element: wind
@@ -3400,17 +2365,8 @@ MonoBehaviour:
     - status_DefenseDown
     - status_AttackUp
     - effect_raise
-    Face: {fileID: 21300000, guid: 98709a0f6a9155c1a8c90d21bd2b3ae3, type: 3}
-    Card: {fileID: 21300000, guid: 1c1a3d91e76a5a659754866db7105059, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 2077d7719694f574f86f64b2d9b50da5, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f8879e7b420aa4d4dbf4d297b0663c66, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: be31a6445838ff64d9b1c097a1601adb, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 31c960b5ca28a4e41b9512a37d2ad5f8, type: 3}
-    PortraitPage: {fileID: 2800000, guid: a8975fa314d17eb4da81b3abe881328a, type: 3}
-    ModelPage: {fileID: 2800000, guid: a8f5fd4698e074548a4b050414185fe9, type: 3}
   - Id: c3024
     Name: "\u5764\u7279"
     Element: light
@@ -3427,17 +2383,8 @@ MonoBehaviour:
     - status_Bleed
     - status_Stun
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: d01219aa59285550869a213822521239, type: 3}
-    Card: {fileID: 21300000, guid: f9c05c0c4c3d5a71b9eafdfefc56c19c, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 59bf2e5311d2c504bb3d449de14889c1, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 4a63cdc4968328c4a9922e0392c6880d, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6d7941d54e867d049a104be5d1635736, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 789297cc1cb5d6b4a94f03d7aa8d953d, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 2ded3de4f498b974aa3aea5460536b22, type: 3}
-    ModelPage: {fileID: 2800000, guid: 56e9710dd983b9045ae9d2ae5e4be4bf, type: 3}
   - Id: c3025
     Name: "\u4F0A\u5229\u6B27\u65AF\u6559\u65A7\u5175"
     Element: dark
@@ -3455,17 +2402,8 @@ MonoBehaviour:
     - effect_heal
     - effect_dispel
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: 45f01515234456389f10fc490382c0e9, type: 3}
-    Card: {fileID: 21300000, guid: 293e8e0b5e405795b0f4cf424b00dea5, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 4e73d27e0500a54468ecf3314fb4759a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: aa786e9857b7b5c4db66c1ebc543d426, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 74042b861ad83ef4c9e3b5be9a4d8fc2, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 5e3f23c791e7e8141b97151d422b258b, type: 3}
-    PortraitPage: {fileID: 2800000, guid: dcc464d412f14694ba01421bff5d2d6b, type: 3}
-    ModelPage: {fileID: 2800000, guid: cea172f10b0014441a0bcf276370edd8, type: 3}
   - Id: c3031
     Name: "\u4E9A\u6D01\u7406\u4E9A"
     Element: fire
@@ -3484,17 +2422,8 @@ MonoBehaviour:
     - status_Unhealable
     - status_SpeedDown
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: 530480659c23500189f91b7d692d9629, type: 3}
-    Card: {fileID: 21300000, guid: 8bdbb94a412f58cea4a5123818371197, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 14d33d71c9f88a34eb3e988a5585cf4a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: bee1e15737c207642b4e5447f3ea5906, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 7a494445361789a4391199363ba1ff7b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: b394156ff8894cd4591d1852588603d3, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 8c51135922f8325478d6474d214dbe5e, type: 3}
-    ModelPage: {fileID: 2800000, guid: e102bae6dfde16c4388ac1cdedca5eed, type: 3}
   - Id: c3032
     Name: "\u5854\u62C9\u8BFA\u5C14\u7981\u536B\u961F\u5458"
     Element: ice
@@ -3512,17 +2441,8 @@ MonoBehaviour:
     - status_AttackUp
     - effect_raise
     - effect_reduce
-    Face: {fileID: 21300000, guid: 52a72dedb9d759fe97b18be1690e7ca4, type: 3}
-    Card: {fileID: 21300000, guid: 6c12d8520b5455e68d4a54c7741a446a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5161c198c37c19149adcec87bd15c317, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 8a89725b04526c7419f1b339864eeeaa, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8cbdb07c6bd27f44399d50d9ac41590f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c62da822493ccaa408ca91a3bf45d8fa, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 4f95f59176a0613479e3e754f736caa1, type: 3}
-    ModelPage: {fileID: 2800000, guid: 128137d5d8c802d43b233c2990312296, type: 3}
   - Id: c3033
     Name: "\u7A46\u5361\u5BDF"
     Element: wind
@@ -3539,17 +2459,8 @@ MonoBehaviour:
     - effect_raise
     - status_DefenseDown
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: 9744d5b7c23b5e5dbae3181564d3684a, type: 3}
-    Card: {fileID: 21300000, guid: 2a7a9e969b1052a69fe95628f697a1ac, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: da83c2b4932734b4ba8803304a0926a0, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 51f68b6bac5fc9249ae1d6812bc3e8d3, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: bf3546b18b6ebd343b68f8fbf8a7a5cd, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 355053ded72f2a741b826ac8fe597b25, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 258f11876b10c2446b62612b31f9642f, type: 3}
-    ModelPage: {fileID: 2800000, guid: 72251dc15429d3f40ba019309e221dd4, type: 3}
   - Id: c3034
     Name: "\u91CC\u79D1\u9ECE\u53F8"
     Element: light
@@ -3568,17 +2479,8 @@ MonoBehaviour:
     - status_SpeedUp
     - status_SpeedDown
     - status_Restrict
-    Face: {fileID: 21300000, guid: 1820efb0991c5f62801a2ddb27f6a48e, type: 3}
-    Card: {fileID: 21300000, guid: c861f74b4c525682bbab6575bcee0a55, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 70b2fb28b8dfb734db2e82852541cc1b, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f16448b10b3df2146987b72315401902, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: a5ffaa518f5be404a842b4f920cb6d53, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: b656e805bd70e654c9438912453fd1db, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 81e8724910ace0a4da6030dc12243947, type: 3}
-    ModelPage: {fileID: 2800000, guid: 6617ef05c3e5cf24b8e8016680b03958, type: 3}
   - Id: c3035
     Name: "\u841D\u91CC\u5A1C"
     Element: dark
@@ -3593,17 +2495,8 @@ MonoBehaviour:
     Speed: 101
     FilterEffects:
     - effect_raise
-    Face: {fileID: 21300000, guid: a6e8b17ebcae5a15955bf121cc35eb5d, type: 3}
-    Card: {fileID: 21300000, guid: 1e57814168f75121801ec0afd40c3ad9, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 892af51bde4ed9e43a933a725a0666ce, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 47b0922ce38fad446b92f57893ed839e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 78c877c29498c2c40a7c1de7b0ab877e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: b186cefc80c408c46b2e222c7e0e7646, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5e3eff6395851844bb124be8400d63d1, type: 3}
-    ModelPage: {fileID: 2800000, guid: 4bcdebc20865f104290e241b0b59782d, type: 3}
   - Id: c3041
     Name: "\u6D77\u5179"
     Element: fire
@@ -3622,17 +2515,8 @@ MonoBehaviour:
     - effect_raise
     - status_AttackUp
     - effect_cleanse
-    Face: {fileID: 21300000, guid: f1c3a48902aa5e44b33c835e2a0517fa, type: 3}
-    Card: {fileID: 21300000, guid: af323b429a8a53219c37b2925702b327, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 555e0a61abb6d15409508c9b3f05e396, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 962dcb5986c53204c886230e30d579b5, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 36cec551fd57f774e825971a1b12ba56, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 29774a04223e32f44bf4a6a1c3c8b915, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 9c07aef7f8f46bf44a38bd0af1bbde09, type: 3}
-    ModelPage: {fileID: 2800000, guid: bf28e49aaad38bb49bb2e0114ccdb808, type: 3}
   - Id: c3042
     Name: "\u8499\u8309\u6717\u897F"
     Element: ice
@@ -3651,17 +2535,8 @@ MonoBehaviour:
     - effect_heal
     - status_Immunity
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: 468d3efcfc685036b1e1d44355aca5c4, type: 3}
-    Card: {fileID: 21300000, guid: f7986b0ffb15584986830e8916cab9a7, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d66fe26a24be56548ab3130b96d393c5, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: a6961a697c495744296f5ac988657887, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: f4e2832d3bb5f234c8e63d58ed15ae7a, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 0325771b420ec5c4d98e1d2c1684866a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: b2371e83ea5779742b559d8b6b4e9793, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5084d6de5ca519346ab4f60a6255d58a, type: 3}
   - Id: c3043
     Name: "\u4E9A\u8FEA\u8D56"
     Element: wind
@@ -3678,17 +2553,8 @@ MonoBehaviour:
     - status_Stun
     - effect_dispel
     - effect_extend_cd
-    Face: {fileID: 21300000, guid: f6692ae0b33b5bcbaa84b5c09c70b3a3, type: 3}
-    Card: {fileID: 21300000, guid: 7cebf7045f255331870ad725e976a578, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c3d0e80e68e2a1947a5bb4c9e8ded852, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 8f0da975e937e2b4fb79cc1f012b44ac, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 7424721186f24634eab0fb4e7d78cbf0, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: c69c9d1f2cdfa654ebd08167510fec30, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 883ce1b97b1a86b45917e50d43dd09de, type: 3}
-    ModelPage: {fileID: 2800000, guid: 789483df89f652b4ba0e074af98b9bc5, type: 3}
   - Id: c3044
     Name: "\u6735\u8389\u601D"
     Element: light
@@ -3707,17 +2573,8 @@ MonoBehaviour:
     - effect_heal
     - status_DefenseUp
     - effect_raise
-    Face: {fileID: 21300000, guid: 2badbce5d5b8556fbaa42dfe89d49bd1, type: 3}
-    Card: {fileID: 21300000, guid: 03dcfb5e523355a49804c01399874122, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 36de8557c46a18548826f77d4fc56009, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 7058efc3e83293e45b3f38f9e58cfc75, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6657eea82a7200b4abab9ab0dcfc2fc2, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 6770c20350f5b1747b14158548ab0268, type: 3}
-    PortraitPage: {fileID: 2800000, guid: da9b474d989588148976b3ec83c219b2, type: 3}
-    ModelPage: {fileID: 2800000, guid: 24118a301567fc743b666d4d393d568f, type: 3}
   - Id: c3045
     Name: "\u5965\u7F07\u8389\u5C14"
     Element: dark
@@ -3735,17 +2592,8 @@ MonoBehaviour:
     - effect_reduce
     - status_Unbuffable
     - status_Silence
-    Face: {fileID: 21300000, guid: f28c3526a4c85891989beea984ae28bf, type: 3}
-    Card: {fileID: 21300000, guid: bd44816096315049970671d087ed9013, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d2cc92b7a346c6c41baa6feb8307b236, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: fbb0ef1293e0237429074b1ac32a3953, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 94f5337417907fd42a83df399fa3b8c2, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 0c16a071573f0c54c82bffa01df3b718, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d996840e13b8f3a4ebb87838697f958c, type: 3}
-    ModelPage: {fileID: 2800000, guid: 5a59484b1a298af42b94ecf38423a523, type: 3}
   - Id: c3051
     Name: "\u5361\u841D"
     Element: fire
@@ -3763,17 +2611,8 @@ MonoBehaviour:
     - status_AttackUp
     - status_Barrier
     - effect_dispel
-    Face: {fileID: 21300000, guid: 0cbb7c591f2556cca99c3daf6566505b, type: 3}
-    Card: {fileID: 21300000, guid: 1ade2fc901e758e987d536ee1bb92180, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: afb05040efc5dde4c9a8fc23d010373a, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b327b1009008abb4ea9bebd0c6a2d9e2, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 2b863d36eef646945992bf4e6c8d6303, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 37bb71a01a854c445ae57383bdfd6a32, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 2bf6aa5b979097242bcd179f4a68f7c6, type: 3}
-    ModelPage: {fileID: 2800000, guid: fd71f7d6cc5fb82438baff85d91a9d8f, type: 3}
   - Id: c3052
     Name: "\u6377\u5A1C"
     Element: ice
@@ -3792,17 +2631,8 @@ MonoBehaviour:
     - status_Immunity
     - status_DefenseDown
     - effect_reduce
-    Face: {fileID: 21300000, guid: 2dc6abd9ba9e57949c2117f6a77f39b3, type: 3}
-    Card: {fileID: 21300000, guid: 2b2d70b33c7a530ebb6e388ee62d3147, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 4d712e74d95060f4fb8afcf732aec654, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f869c8857fd88134385f2ed2cc5e3761, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 0fa4d977c0827984bb10bdbdae0d133f, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 938ff0e2d5321de43878b5e5cd08f263, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 5a6d303f95159b64f974dfa27576cec9, type: 3}
-    ModelPage: {fileID: 2800000, guid: cfc4e1939bfc37e4dbbcad905c8ce14b, type: 3}
   - Id: c3053
     Name: "\u6770\u514B\u6258"
     Element: wind
@@ -3819,17 +2649,8 @@ MonoBehaviour:
     - status_HitChanceDown
     - status_ContinuousHealing
     - status_SpeedUp
-    Face: {fileID: 21300000, guid: 32d3fbeedc3d5909ba34f99a9d0a4282, type: 3}
-    Card: {fileID: 21300000, guid: 15497a7a05f552278c2c3aee8517ee01, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: aa6a63192ebf0a7499405476ff40c66e, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 109654f43475b7943a961fb478ec91ae, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: f8774a22a9aaac1469c262ea0a7eabad, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 214b0da20686206429e59462fbfd2daf, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f10138f7a47206441932c817e3527c69, type: 3}
-    ModelPage: {fileID: 2800000, guid: ae31f7a1022d4f44b941aba2ee63a1ee, type: 3}
   - Id: c3054
     Name: "\u827E\u5C14\u68EE"
     Element: light
@@ -3847,17 +2668,8 @@ MonoBehaviour:
     - effect_heal
     - status_AttackUp
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: 3c6f2af77b1c536689d2ec8220d5a84c, type: 3}
-    Card: {fileID: 21300000, guid: 554e6d4b3e90552c952a1e2ee81081c6, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: d7c012717060d444190794b69e7164e7, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 8cf4874807c0f3a44b03907a0426e1ca, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e0a84ece1e0f6cd40bc18782c7483308, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 837878c674104bf4e89a4e9288fdca61, type: 3}
-    PortraitPage: {fileID: 2800000, guid: ff9277fd1fc38e945a2d9016e0843fbf, type: 3}
-    ModelPage: {fileID: 2800000, guid: e506136f76b6deb4b96da530549ac789, type: 3}
   - Id: c3055
     Name: "\u4FEE\u62C9\u675C"
     Element: dark
@@ -3875,17 +2687,8 @@ MonoBehaviour:
     - effect_raise
     - effect_dispel
     - effect_reduce
-    Face: {fileID: 21300000, guid: 3f3628af6cff51bea9d5b3a13303f855, type: 3}
-    Card: {fileID: 21300000, guid: efc55595072f5e2d872c64ee97ec6602, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 49c519f730a721a42acdfba6fd35d8a2, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 8315afec0ab67314f8aea93ae552def4, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: fb939e362fb8d6543a582025310abe23, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: e28cc9cc362d0ca4ca2ac848c9a7d40b, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 97d1f6f9068668446bd4976ec51c745d, type: 3}
-    ModelPage: {fileID: 2800000, guid: bdfc145c9a5ecf24a935ec8c0d45cb7f, type: 3}
   - Id: c3061
     Name: "\u5C3C\u59C6\u62C9\u65AF"
     Element: fire
@@ -3903,17 +2706,8 @@ MonoBehaviour:
     - status_HitChanceDown
     - status_AttackUp
     - effect_cleanse
-    Face: {fileID: 21300000, guid: 2ff161d6624448c49a46a10b138d2e0d, type: 3}
-    Card: {fileID: 21300000, guid: d6e7b282937ae0b4ab8b765467f93eea, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: dcbc29fa8f65de44b8b6b13d7e1db1be, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: fb2caded8c68563478103123e87b9cf9, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: e43e17ac98bc36d4285a6595cdcc5495, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: a8df6f39cd1fd3a48a03669a4c8fa0cf, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f9b21a33f7e6758418ca8c108a454947, type: 3}
-    ModelPage: {fileID: 2800000, guid: b39bbaca665dcb945baa7ee9b4ef499b, type: 3}
   - Id: c3062
     Name: "\u9ECE\u739B"
     Element: ice
@@ -3929,17 +2723,8 @@ MonoBehaviour:
     FilterEffects:
     - effect_reduce_cd
     - status_Sleep
-    Face: {fileID: 21300000, guid: 04f830c5591e8b3459408968fecd14f1, type: 3}
-    Card: {fileID: 21300000, guid: 39e55b14d30850c4ab61ada366c76e3b, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c988d37d84e89254d954ca4c80388c2d, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 86038348c0f371643bf44efd91554c0f, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 8a6bd809a4d2e964987a71457d880ef9, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 5686bf31ff03f3f48a65783a93153f69, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 489dfbbfa8db53847af58599ab8121ae, type: 3}
-    ModelPage: {fileID: 2800000, guid: 18909c2731456ab4f959ee8d522ffa9d, type: 3}
   - Id: c3063
     Name: "\u5947\u4E3D\u4E1D"
     Element: wind
@@ -3957,17 +2742,8 @@ MonoBehaviour:
     - status_KirisFocus
     - effect_raise
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: e8c0750359d13d847a99508980f4cf00, type: 3}
-    Card: {fileID: 21300000, guid: ba1629fbfeaaae243a811cfb5cff6cb8, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: ec02625fed544604e864489b68b765c0, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 19b8be437bd6e914cb5890313e3a78d2, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: bfab6741dde803a418487ddb9d5276b6, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: d9d5e58a2b46a7a43b7964ae5629c879, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d3206bbc8ac8f6e46975dded26d0a374, type: 3}
-    ModelPage: {fileID: 2800000, guid: 076bbbdf4f668e44cba78245fece01c1, type: 3}
   - Id: c3064
     Name: "\u8D5B\u96F7\u65AF\u7279"
     Element: light
@@ -3987,17 +2763,8 @@ MonoBehaviour:
     - effect_heal
     - status_AttackUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: 7909b365fffbc2a4c8ee8f688c8d3cb2, type: 3}
-    Card: {fileID: 21300000, guid: 117ee663793049941a2e237173d44685, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: cca3429e924488d48b6329da5d7f7713, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: c732edac377f914469cf814dc853d7fa, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1e2e451558f6560449b2033036e64a36, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: d2c105ef04d7f184785a090b47f6ae58, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 9c8f541284cf06149a64d930cc26c604, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3ca5b5b0cad0ea14190e4101fc755a73, type: 3}
   - Id: c3065
     Name: "\u6C6A\u8FBE"
     Element: dark
@@ -4013,17 +2780,8 @@ MonoBehaviour:
     FilterEffects:
     - effect_reduce
     - status_Stun
-    Face: {fileID: 21300000, guid: 193e91fbcc88617448f8182f09de396c, type: 3}
-    Card: {fileID: 21300000, guid: af7efbb61a1d5d5479a7052581184fa5, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5c6e037c1060aca42be048d0453ee1d7, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 49f1a6e327552d44297caf4ee7674578, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 9f548d39903949c4a8aeeff76a356a32, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 524b8c134dba08342bbb4a264f3d7675, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 9ff911d58d4517c4f991fdc3ad9e2656, type: 3}
-    ModelPage: {fileID: 2800000, guid: 8fef5720b6badb44c83a231a8e84c980, type: 3}
   - Id: c3071
     Name: "\u5361\u9EA6\u841D\u5179"
     Element: fire
@@ -4044,17 +2802,8 @@ MonoBehaviour:
     - effect_dispel
     - status_AttackUp
     - status_DefenseUp
-    Face: {fileID: 21300000, guid: 062a5b1c29307b74d9e3512829d2bc93, type: 3}
-    Card: {fileID: 21300000, guid: ec96fe4a9b7b49441961d69f156a1c36, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 2f0de1fa98ee1a94ebae3154c6ca4a02, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 24019f77989b66e42af00e06d6cdf2f3, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 9e3e37e2e81d6b54a9bcdde7b920c990, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: a2cec3dd3133c2d4a845ec1d31add254, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 62403e7e18352b54eaa53c1ae117f136, type: 3}
-    ModelPage: {fileID: 2800000, guid: 140f151a02eff7a4cb6eddf81296731f, type: 3}
   - Id: c3072
     Name: "\u7F8E\u4E1D\u7F07\u5F69"
     Element: ice
@@ -4071,17 +2820,8 @@ MonoBehaviour:
     - status_Unhealable
     - status_AttackDown
     - status_ReviveBuff
-    Face: {fileID: 21300000, guid: 5d17748dd9c8f6543897b482d5e71fd8, type: 3}
-    Card: {fileID: 21300000, guid: 4e8d0e7e44bcf5341ba99e00b3f23465, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: a7001283b9f47624d993af7bf177eb07, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 0d98ccb300c0f9048b8ae719b9f78018, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6eab5bd67027e634c890ddbe0f956d23, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 332a8dc62ed11cf469daf31128708c62, type: 3}
-    PortraitPage: {fileID: 2800000, guid: db4eb2cdfb11fe4438ff9dc928d700e0, type: 3}
-    ModelPage: {fileID: 2800000, guid: 7b8ed3f12be2d0e4ca22e93805dd0fde, type: 3}
   - Id: c3073
     Name: "\u6CE2\u841D\u83B1\u73CD"
     Element: wind
@@ -4099,17 +2839,8 @@ MonoBehaviour:
     - status_Sleep
     - effect_raise
     - status_Stun
-    Face: {fileID: 21300000, guid: fe4bc718359b46c4aa5e97e295fd58ed, type: 3}
-    Card: {fileID: 21300000, guid: 171a502a4429a464b9c100ac70b96c38, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 79e188567f6204f4a84f610e4f98bfc2, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 35d103f320546d242984ee6db8e9e43a, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 0a1fd5962bf43f64691a99710b67724d, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 088c153904c9886489463936ec349fe3, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 4e7712aba357d124580dff3d6bb2bf2c, type: 3}
-    ModelPage: {fileID: 2800000, guid: f08cb18f1b7d9074bb67141c161a6292, type: 3}
   - Id: c3074
     Name: "\u683C\u9C81\u7F8E\u5170"
     Element: light
@@ -4124,17 +2855,8 @@ MonoBehaviour:
     Speed: 107
     FilterEffects:
     - effect_cleanse
-    Face: {fileID: 21300000, guid: 41bd7559f8f70284fa185617439d52c2, type: 3}
-    Card: {fileID: 21300000, guid: 6335c06a676c09c428904fef41de4e17, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 240a4536b674dd8458eefde235e7df96, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f96b8dc1721b35247ae63534b7dd5d4d, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: c45af86db0ae8e542a1fda109064713b, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 06a51906ad1021e46b5fcc03c6ee7f4e, type: 3}
-    PortraitPage: {fileID: 2800000, guid: db54e6af68f43114e88786f1ce0ac382, type: 3}
-    ModelPage: {fileID: 2800000, guid: 65f7c10dd95d7c14a8e0e18cc9bf55c3, type: 3}
   - Id: c3075
     Name: "\u96F7\u594E\u59C6\u6D1B"
     Element: dark
@@ -4151,17 +2873,8 @@ MonoBehaviour:
     - status_AttackDown
     - status_DefenseDown
     - effect_raise
-    Face: {fileID: 21300000, guid: f241175d9f5cbe34aa652cac3d63c5c9, type: 3}
-    Card: {fileID: 21300000, guid: f55a687fbe798ba4a99db51e0842b950, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c46b234e0a4c0da42aa480ce75d03a01, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 4bd92383bf633cd458d97579b7e53f5e, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 5d011d68eea73da4491a2fc3fb538bce, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 44205961e36e35d43accd2f93df14842, type: 3}
-    PortraitPage: {fileID: 2800000, guid: f07b5bfc4f31c9d4fbc45c5ad7c6aec1, type: 3}
-    ModelPage: {fileID: 2800000, guid: 13acffabdc93db84d979f38f38ea4622, type: 3}
   - Id: c4003
     Name: "\u9E70\u730E\u4EBA\u53EF\u9732\u8389"
     Element: wind
@@ -4181,17 +2894,8 @@ MonoBehaviour:
     - effect_dispel
     - status_Provoke
     - status_DefenseDown
-    Face: {fileID: 21300000, guid: 939878074c8ce854ca3d8fa6371bc37d, type: 3}
-    Card: {fileID: 21300000, guid: ef0c677a12596f04f927249d369dec9a, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 911305833c86dd54ea3dbd78b26646fc, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 6c1a33e822a11cc48b9eac21d6af1424, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 81ca575c81a976041b0e7614f34dc213, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 81c493bed0e762941a56c5144eafa814, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 6ac5d5beb79cfcc419e32c1f92c5448a, type: 3}
-    ModelPage: {fileID: 2800000, guid: 2289a109bef1755428ffab179b5d1f15, type: 3}
   - Id: c4013
     Name: "\u4E49\u8D3C\u9C81\u5179\u5FB7"
     Element: wind
@@ -4213,17 +2917,8 @@ MonoBehaviour:
     - status_SpeedUp
     - status_AttackUp
     - effect_extra_turn
-    Face: {fileID: 21300000, guid: 7477de3cd51267f448e38b5d2096aae7, type: 3}
-    Card: {fileID: 21300000, guid: 545b891b002c63e49b6e14f83f73cc18, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: eed9b7d60dc1f8c41a70f63a7e23bf3e, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 16e7dd69707fd3c4687a9775d1d1b486, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 23dd9926d9fffb347bdedd7530c323fa, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 9f3a46204ee00ee48a82b74b8a07f9c9, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 4f9be411a1a03874db281fbcb273dc6e, type: 3}
-    ModelPage: {fileID: 2800000, guid: d334bbb1eb406b44a84a0910f1feae15, type: 3}
   - Id: c4025
     Name: "\u6DF7\u6C8C\u6559\u5DE8\u65A7\u5927\u5C06\u519B"
     Element: dark
@@ -4242,17 +2937,8 @@ MonoBehaviour:
     - effect_raise
     - effect_dispel
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: 8170b8432a5843f4db536986130f4653, type: 3}
-    Card: {fileID: 21300000, guid: 991c9fa101349c247a861970cc9fc3ba, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: c5c183d41a3539e40a49819a836669e1, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: b1b793cae876966448cce421f170f4b7, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 0301f130c734377478f61f9c1f391aad, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 3b7ada0921950a74d97a0a1b8795fff7, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 88a469382cebff443af149cc1e476ab1, type: 3}
-    ModelPage: {fileID: 2800000, guid: db2973241faaef44aa303608215fc9d7, type: 3}
   - Id: c4034
     Name: "\u5148\u950B\u961F\u957F\u91CC\u79D1\u9ECE\u53F8"
     Element: light
@@ -4273,17 +2959,8 @@ MonoBehaviour:
     - effect_reduce_cd
     - status_SpeedDown
     - status_Restrict
-    Face: {fileID: 21300000, guid: 84a8654ab62e768469930ec6ff3ecdf6, type: 3}
-    Card: {fileID: 21300000, guid: 8d97bd6cc2c58f140b25460727d7a909, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 71c1e608ef5e78e419dd2cc5b7624bb2, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 16a41715c7a3ae04e8e56b335e5b2c98, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 6ab9903a28a0a7345a48c8a4eeae6b5c, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 30e04ac7ea405ed44abe8dc4cbeee61a, type: 3}
-    PortraitPage: {fileID: 2800000, guid: d99764a7f203f60468aa5a1f96888ee6, type: 3}
-    ModelPage: {fileID: 2800000, guid: 3c6ade7c516a44848bd4e5a6ccef1c88, type: 3}
   - Id: c4035
     Name: "\u6307\u6325\u5B98\u841D\u91CC\u5A1C"
     Element: dark
@@ -4299,17 +2976,8 @@ MonoBehaviour:
     FilterEffects:
     - effect_raise
     - effect_reduce
-    Face: {fileID: 21300000, guid: 9c0ba2cae9eca084c953f9700960b97a, type: 3}
-    Card: {fileID: 21300000, guid: 36ea352837f6423419fb902e3427d716, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 6fd4c9722b010bf4286bce4b778dc37b, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f65d7f79fe7f4ad49a4528bb2098a812, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 800c12e254beb6544ab9775b06a3f758, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 86718ae1d2e9132449726a5f7e2e3216, type: 3}
-    PortraitPage: {fileID: 2800000, guid: c2e866a42687c444aad3283c0ff2636c, type: 3}
-    ModelPage: {fileID: 2800000, guid: 1643c9405a26c0e41b2c8efe70ac626e, type: 3}
   - Id: c4041
     Name: "\u5409\u7965\u7269\u6D77\u5179"
     Element: fire
@@ -4330,17 +2998,8 @@ MonoBehaviour:
     - status_GreaterAttackUp
     - status_AttackUp
     - status_ContinuousHealing
-    Face: {fileID: 21300000, guid: 90fe6189a611b05478d2232fbf0198f6, type: 3}
-    Card: {fileID: 21300000, guid: 1faa5cb8bd555784e8cee1fd7fb996f3, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: fa11bb0f99d812c40929aba910f31128, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: f396d0477f3153d47a89c101ca3076b8, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 2eec68fdc029ab54cb93082e838d0ab5, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 71bff6d650b7bc34190ff2e9893ca90e, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 70fea8ca43751ee40b5f01b201e82c72, type: 3}
-    ModelPage: {fileID: 2800000, guid: 0214c4a562ab784499a149896bb59e62, type: 3}
   - Id: c4042
     Name: "\u5B88\u62A4\u5929\u4F7F\u8499\u8309\u6717\u897F"
     Element: ice
@@ -4360,17 +3019,8 @@ MonoBehaviour:
     - effect_raise
     - status_Immunity
     - effect_reduce_cd
-    Face: {fileID: 21300000, guid: b122ee21e1c01eb47a27b32e80d16d74, type: 3}
-    Card: {fileID: 21300000, guid: 4c129ad5e75209543abe014b08354348, type: 3}
-    Illustration: {fileID: 0}
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
     ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
-    PortraitSkeleton: {fileID: 4900000, guid: 5d7a5375f839ef24c97dee3ab9a015dc, type: 3}
-    PortraitAtlas: {fileID: 4900000, guid: 406350724d2d67546add5d5938b9200c, type: 3}
-    ModelSkeleton: {fileID: 4900000, guid: 1159ea062df1694448fab20dd56ab38e, type: 3}
-    ModelAtlas: {fileID: 4900000, guid: 736c300e26ad9204ca1da0f21e73fc16, type: 3}
-    PortraitPage: {fileID: 2800000, guid: 85dee79580b3ac84495a0acf5889a311, type: 3}
-    ModelPage: {fileID: 2800000, guid: 153959b376af90541921f671f223bc12, type: 3}
   ScoreDigits: []
   scoreFont: {fileID: 11400000, guid: ad93dd33fbc0aa74e84b8369f288ffd5, type: 2}
   GradeGold: {fileID: 21300000, guid: e93df5533bda5ca3ac9df9b4358c85cc, type: 3}

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using Newtonsoft.Json.Linq;
@@ -56,7 +57,7 @@ namespace AstralOath.Client.Tests
                     var labels=(ILocaleService)Activator.CreateInstance(typeof(ThumbnailRefCapture).GetNestedType("Labels",BindingFlags.NonPublic),true);
                     Task Forbidden()=>throw new InvalidOperationException("The rank fixture cannot invoke navigation or economic callbacks.");
                     var binder=new ArenaTowerBinder(view,labels,windows,_=>throw new InvalidOperationException(),(_,__)=>throw new InvalidOperationException(),
-                        _=>throw new InvalidOperationException(),(_,__,___)=>throw new InvalidOperationException(),_=>null,Forbidden,Forbidden,Forbidden,_=>throw new InvalidOperationException());
+                        _=>throw new InvalidOperationException(),(_,__,___)=>throw new InvalidOperationException(),TestArt.Open(life),Forbidden,Forbidden,Forbidden,_=>throw new InvalidOperationException());
                     var data=new TowerPageDto{playerName="RankArtwork",rankId="master",flags=5,winStreak=2};
                     typeof(ArenaTowerBinder).GetField("pageData",flags).SetValue(binder,data);
                     var paint=typeof(ArenaTowerBinder).GetMethod("PaintFormationFooter",flags);

@@ -446,7 +446,7 @@ namespace AstralOath.Client.Tests
         }
 
         private BattleRecordsBinder Binder(BattleRecords view,BattleRecordApi api,Func<Task> back,Func<JObject,string,CancellationToken,Task> play,Func<string,bool> available)=>
-            new BattleRecordsBinder(view,api,locale,id=>art.heroes.FirstOrDefault(h=>h.id==id)?.portrait,Hero,back,play,available);
+            new BattleRecordsBinder(view,api,locale,null,Hero,back,play,available,global::AstralOath.Editor.TestCharacterArt.Open(view.Root));
         private string Hero(string id)=>art.heroes.FirstOrDefault(h=>h.id==id)?.name??id;
         private static BindingMap[] Rows(BindingMap root)=>root.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.gameObject!=root.Require<GameObject>("row")).Select(t=>t.GetComponent<BindingMap>()).Where(m=>m).ToArray();
         private BindingMap RowFor(BindingMap root,string id)=>Rows(root).Single(m=>m.Require<GameText>("number").text.EndsWith(records.OfType<JObject>().Single(r=>(string)r["id"]==id)["number"].ToString(),StringComparison.Ordinal));

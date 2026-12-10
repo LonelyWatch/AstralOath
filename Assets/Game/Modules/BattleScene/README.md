@@ -1,5 +1,9 @@
 # BattleScene
 
+## 玩家头像的场景持有
+
+`BattleOnlinePlayers.OwnArtwork` 将玩家头像租约交给 `BattleOnlineLaunch`，场景成功卸载后才释放；卸载失败保留到重试成功。未接受的进入请求仍由调用方回收，页面返回不能提前释放战斗 HUD 正在显示的头像。[角色美术与释放顺序](../../../../Docs/Development/HeroArt.md)
+
 ## 预览音频所有权
 
 `BattleSkillPreviewSession` 为自己的 `BattleVoice` 分配独立随机种子，使反复重建的原生音频系统可以选择原事件中的不同完整台词。普通战斗、回放和时间线调用保持默认零种子；暂停、取消和释放仍由同一预览作用域管理。底层初始化的新增重载位于 Bootstrap AOT，分发时需要匹配母包。

@@ -49,7 +49,7 @@ namespace AstralOath.Client.Tests
                 var labels = JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/arena-zh-hans.json"))["rows"]
                     .ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
                 var locale = new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>>{["zh"]=labels},"zh","ja","ja");
-                var binder = new HeroInventoryBinder(view, art, locale, _=>Task.FromResult(heroes), ()=>Task.CompletedTask,
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), locale, _=>Task.FromResult(heroes), ()=>Task.CompletedTask,
                     equipmentApi:api,readEquipment:_=>Task.FromResult(equipment));
                 binder.OpenAsync(false,scope,heroes,null,equipment).GetAwaiter().GetResult();
                 var map = view.Root.GetComponent<BindingMap>();

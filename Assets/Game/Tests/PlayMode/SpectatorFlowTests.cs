@@ -13,8 +13,10 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
 using AstralOath.Shared.Battle;
@@ -38,6 +40,7 @@ namespace AstralOath.Client.Tests
         const string Room = "11111111111111111111111111111111", Draft = "22222222222222222222222222222222", Archive = "33333333333333333333333333333333";
         readonly List<Scene> scenes = new List<Scene>();
         string captureFolder;
+        BindingScope routeOwner;
 
         [UnityTest]
         public IEnumerator ActualLeaveButtonPinsTheReturnedDraftBeforeReadAndExplicitJoinCanReenter()
@@ -49,7 +52,7 @@ namespace AstralOath.Client.Tests
             // Only the route's dependencies are installed. No full startup, account,
             // inventory, metadata bundle or server is initialized by this fixture.
             var navigation = FormatterServices.GetUninitializedObject(navType);
-            using var lifetime = new BindingScope(default);
+            using var lifetime = routeOwner = new BindingScope(default);
             var canvas = new GameObject("SpectatorRoute", typeof(RectTransform), typeof(Canvas));
             canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
             var roomRead = new PendingRoom();
@@ -67,13 +70,14 @@ namespace AstralOath.Client.Tests
                 Set(navigation, "roomId", Room); Set(navigation, "activeDraftId", Draft); Set(navigation, "noticeRoomId", Room);
                 Set(navigation, "token", lifetime.Token); Set(navigation, "lifetime", lifetime); Set(navigation, "api", arena);
                 Set(navigation, "parent", canvas.transform); Set(navigation, "assets", blocked);
+                InstallCharacterPages(navigation, canvas.transform, lifetime);
                 var source = new PublicFeed { Current = Public(null) };
                 using var session = new SpectatorSession(new SpectatorApi(new Uri("http://127.0.0.1:1"), "fixture", Archive, source), Room, lifetime.Token);
                 yield return Done(session.ReadAsync(0, lifetime.Token));
                 var registry = new UIViewRegistry(); registry.Register<ArenaDraft>();
                 var create = registry.CreateAsync<ArenaDraft>(new NoticePage(), canvas.transform, lifetime);
                 yield return Done(create); var view = create.Result;
-                yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, new Labels(), session, lifetime,
+                yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(lifetime), new Labels(), session, lifetime,
                     () => (Task)returning.Invoke(navigation, null), (_, __, ___) => throw new InvalidOperationException("No battle may launch in the route fixture.")));
                 var leave = view.Root.GetComponent<BindingMap>().Require<GameButton>("watchExit"); leave.FeedbackSound = GameUiFeedback.Sound.Silent;
                 leave.onClick.Invoke();
@@ -102,7 +106,9 @@ namespace AstralOath.Client.Tests
                     new PublicFeed { Current = Public(null) }), Room, lifetime.Token);
                 yield return Done(fresh.ReadAsync(0, lifetime.Token));
                 reenter = (Task)opening.Invoke(navigation, new object[] { fresh });
-                yield return Until(() => blocked.Calls == 1, "Explicit re-entry must be allowed to load the actual spectator page again.");
+                yield return Until(() => blocked.Calls == 1 || reenter.IsCompleted, "Explicit re-entry must be allowed to load the actual spectator page again.");
+                if (reenter.IsCompleted) reenter.GetAwaiter().GetResult();
+                Assert.That(blocked.Calls, Is.EqualTo(1));
                 lifetime.Dispose();
                 yield return Until(() => reenter.IsCompleted && roomRead.Finished, "Closing login must cancel both actual pending operations.");
                 Assert.That(reenter.IsCanceled, Is.True); Assert.That(roomRead.Posts, Is.Zero);
@@ -266,6 +272,9 @@ namespace AstralOath.Client.Tests
         [UnityTearDown]
         public IEnumerator ReleaseScenesEvenAfterAnAssertion()
         {
+            // A nested coroutine assertion can stop the test before its iterator finally runs.
+            routeOwner?.Dispose();
+            routeOwner = null;
             foreach (var scene in scenes) if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
             scenes.Clear();
         }
@@ -309,6 +318,24 @@ namespace AstralOath.Client.Tests
             public void SelectText(string value) { } public void SelectVoice(string value) { }
             public string Resolve(string key) => rows.TryGetValue(key, out var value) ? value : key;
         }
+        internal static void InstallCharacterPages(object navigation, Transform parent, BindingScope login)
+        {
+            var pages = navigation.GetType().GetField("pages", Members);
+            var value = Activator.CreateInstance(pages.FieldType, Members, null,
+                new object[] { new UIViewRegistry(), new CharacterIndexAssets(), parent, login }, null);
+            pages.SetValue(navigation, value);
+        }
+
+        sealed class CharacterIndexAssets : IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                scope.Token.ThrowIfCancellationRequested();
+                Assert.That(address, Is.EqualTo(CharacterArtIndex.Address));
+                return Task.FromResult(TestArt.Read<T>(address));
+            }
+        }
+
         sealed class NoticePage : IAssetService
         {
             public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object

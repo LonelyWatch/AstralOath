@@ -9,6 +9,7 @@ using System.Runtime.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -38,7 +39,7 @@ namespace AstralOath.Client.Tests
             var destination = new TaskCompletionSource<bool>(); int returns = 0, launches = 0;
             try
             {
-                yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, new Labels(), observer, owner,
+                yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(owner), new Labels(), observer, owner,
                     () => { returns++; return destination.Task; }, (_, __, ___) => { launches++; return Task.CompletedTask; }));
                 yield return Until(() => feed.SecondStarted, "The controlled second public read must actually be in flight.");
                 var leave = view.Root.GetComponent<BindingMap>().Require<GameButton>("watchExit");
@@ -78,13 +79,16 @@ namespace AstralOath.Client.Tests
             int originalClosed = 0, directoryClosed = 0;
             Set(navigation, "windows", windows); Set(navigation, "lifetime", login); Set(navigation, "token", navigationWork.Token);
             Set(navigation, "navigationWork", navigationWork);
+            SpectatorFlowTests.InstallCharacterPages(navigation, parent, login);
             Set(navigation, "parent", parent); Set(navigation, "locale", new Labels()); Set(navigation, "assets", assets);
             Set(navigation, "roomId", Room); Set(navigation, "noticeRoomId", Room);
             try
             {
                 yield return Done(windows.ShowPageAsync(scope => { scope.Add(() => originalClosed++); return Task.CompletedTask; }));
                 opening = Call(navigation, "OpenSpectatorAsync", observer);
-                yield return Until(() => assets.Requests == 1, "The real registry must be waiting on its original draft resource.");
+                yield return Until(() => assets.Requests == 1 || opening.IsCompleted, "The real registry must be waiting on its original draft resource.");
+                if (opening.IsCompleted) opening.GetAwaiter().GetResult();
+                Assert.That(assets.Requests, Is.EqualTo(1));
                 Assert.That(opening.IsCompleted, Is.False);
                 Func<BindingScope, Task> directory = scope => { scope.Add(() => directoryClosed++); return Task.CompletedTask; };
                 yield return Done(Call(navigation, "ShowDirectory", directory));
@@ -123,7 +127,7 @@ namespace AstralOath.Client.Tests
             int launches = 0, returns = 0;
             try
             {
-                yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, new Labels(), observer, owner,
+                yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(owner), new Labels(), observer, owner,
                     () => { returns++; return destination.Task; }, async (_, __, token) =>
                     {
                         launches++;

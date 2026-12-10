@@ -101,7 +101,7 @@ def write(path, data, check):
         if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != data:
             raise ValueError(f"Missing or different import: {path.relative_to(REPO)}")
         return
-    __name_paths.write_path(path.parent).mkdir(parents=True, exist_ok=True)
+    __name_paths.write_path(path).parent.mkdir(parents=True, exist_ok=True)
     if not __name_paths.read_path(path).is_file() or __name_paths.read_path(path).read_bytes() != data:
         __name_paths.write_path(path).write_bytes(data)
 

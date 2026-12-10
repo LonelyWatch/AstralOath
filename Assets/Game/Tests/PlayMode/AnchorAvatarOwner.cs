@@ -36,22 +36,23 @@ namespace AstralOath.Client.Tests
                     var artwork=AnchorRenderScope.Box(root,"OwnerProbe",Vector2.one*126,Vector2.zero);
                     foreach(var child in children)child.SetParent(artwork,false);
                 }
-                var sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png");
+                using var owner=new AstralOath.Client.Core.BindingScope(default);
+                var sprite=global::AstralOath.Editor.TestCharacterArt.Thumb("c1001");
                 Assert.That(sprite,Is.Not.Null);
                 var binder=new ArenaTowerBinder(view:null,locale:null,windows:null,list:null,clearTeam:null,inventory:null,
-                    startBattle:null,portrait:_=>sprite,home:null,simulation:null,shop:null,notice:_=>{});
+                    startBattle:null,characterArt:global::AstralOath.Editor.TestCharacterArt.Open(owner),home:null,simulation:null,shop:null,notice:_=>{});
                 var method=typeof(ArenaTowerBinder).GetMethod("SetBadge",BindingFlags.Instance|BindingFlags.NonPublic);
                 Assert.That(method,Is.Not.Null);var face=map.Require<Image>("face");
-                Invoke("fixture",9,3,2);
+                Invoke("c1001",9,3,2);
                 Assert.That(face.sprite,Is.SameAs(sprite));Assert.That(map.gameObject.activeSelf,Is.True);
                 Assert.That(map.Require<BindingMap>("level").Require<GameText>("value").text,Is.EqualTo("09"));
                 Assert.That(map.Require<Image>("star2").enabled,Is.True);Assert.That(map.Require<Image>("star3").enabled,Is.False);
                 Invoke(null,0,0,0);Assert.That(map.gameObject.activeSelf,Is.False);
-                Invoke("fixture",60,6,0);Assert.That(map.gameObject.activeSelf,Is.True,"Nearest avatar lookup must include inactive ancestors when a pooled row is rebound.");
+                Invoke("c1001",60,6,0);Assert.That(map.gameObject.activeSelf,Is.True,"Nearest avatar lookup must include inactive ancestors when a pooled row is rebound.");
                 Assert.That(map.Require<BindingMap>("level").Require<GameText>("value").text,Is.EqualTo("60"));
                 Assert.That(map.Require<Image>("star5").enabled,Is.True);
                 void Invoke(string id,int level,int grade,int awakened)=>Assert.DoesNotThrow(
-                    ()=>method.Invoke(binder,new object[]{face,id,level,grade,awakened}),
+                    ()=>method.Invoke(binder,new object[]{owner,face,id,level,grade,awakened}),
                     "The actual SetBadge must own the same BindingMap across the added artwork parent and hide/rebind cycle.");
             }
             finally{Object.DestroyImmediate(instance);}

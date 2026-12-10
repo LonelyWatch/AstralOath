@@ -46,14 +46,17 @@ namespace AstralOath.Client.Tests
                 var card=map.Require<GameObject>("rosterRow").GetComponent<BindingMap>();art.star=card.Require<Image>("baseStar").sprite;art.awakenedStar=card.Require<Image>("awakenedStar").sprite;Assert.That(art.star&&art.awakenedStar,Is.True);
                 HomeHeroArt.Hero Hero(string id,string name)
                 {
-                    var hero=new HomeHeroArt.Hero{id=id,name=name,heroClass="knight",elementId="fire",zodiac="libra",role=icon,element=icon,zodiacIcon=icon,illustration=icon,skills=Enumerable.Range(0,3).Select(i=>new HomeHeroArt.Skill{name="技能"+i,icon=icon,burnCost=i==1?"10":null}).ToArray()};
+                    var hero=new HomeHeroArt.Hero{id=id,name=name,heroClass="knight",elementId="fire",zodiac="libra",role=icon,element=icon,zodiacIcon=icon,skills=Enumerable.Range(0,3).Select(i=>new HomeHeroArt.Skill{name="技能"+i,id="c1001.s"+(i+1),burnCost=i==1?"10":null}).ToArray()};
                     var field=typeof(HomeHeroArt.Hero).GetField("growth");var preset=Activator.CreateInstance(field.FieldType);preset.GetType().GetField("id").SetValue(preset,id);
                     foreach(var v in new[]{("nativeStars",3),("attackCoefficientMilli",150000),("healthCoefficientMilli",250000),("defenseCoefficientMilli",70000),("speedMilli",100000)})preset.GetType().GetField(v.Item1).SetValue(preset,v.Item2);field.SetValue(hero,preset);
                     var stepsField=typeof(HomeHeroArt.Hero).GetField("awakeningSteps");var type=stepsField.FieldType.GetElementType();var steps=Array.CreateInstance(type,6);for(int i=0;i<6;i++){var step=Activator.CreateInstance(type);type.GetField("rank").SetValue(step,i+1);steps.SetValue(step,i);}stepsField.SetValue(hero,steps);return hero;
                 }
-                var shortHero=Hero("GeometryShort","拉斯");var longHero=Hero("GeometryLong","用于节点测试的长名字英雄");art.heroes=new[]{shortHero,longHero};
-                var binder=new HeroInventoryBinder(view,art,new Labels(),null,null);Set(binder,"potionPicker",picker);var grid=picker.Require<GridLayoutGroup>("grid");Set(binder,"pickerGrid",grid);
-                portrait=new HeroRosterPortrait(picker.Require<RawImage>("live"),32,false);portrait.FrameToStage((RectTransform)picker.Require<RawImage>("live").transform.parent.parent,470,Vector2.zero,new Vector2(469,-200));Set(binder,"pickerPortrait",portrait);
+                var shortHero=Hero("c1001","拉斯");var longHero=Hero("c1002","用于节点测试的长名字英雄");art.heroes=new[]{shortHero,longHero};
+                var imageScope=global::AstralOath.Editor.TestCharacterArt.Scope(view.Root);
+                var imageArt=global::AstralOath.Editor.TestCharacterArt.Open(imageScope);
+                var binder=new HeroInventoryBinder(view, art, imageArt,new Labels(),null,null);
+                typeof(HeroInventoryBinder).GetField("images",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(binder,new HeroArtImages(imageArt,imageScope));Set(binder,"potionPicker",picker);var grid=picker.Require<GridLayoutGroup>("grid");Set(binder,"pickerGrid",grid);
+                portrait=new HeroRosterPortrait(null,32,false);portrait.Attach(imageArt,imageScope);portrait.FrameToStage((RectTransform)picker.Require<RawImage>("live").transform.parent.parent,470,Vector2.zero,new Vector2(469,-200));Set(binder,"pickerPortrait",portrait);
                 var buttons=(HeroSkillButton[])typeof(HeroInventoryBinder).GetField("potionSkillButtons",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(binder);for(int i=0;i<3;i++)buttons[i]=new HeroSkillButton(picker.Require<BindingMap>("skillButton"+i));
                 surface.gameObject.SetActive(true);
                 foreach(var viewport in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(2464,1080),new Vector2Int(1280,1080)})
@@ -65,7 +68,7 @@ namespace AstralOath.Client.Tests
                         Set(binder,"potionTarget",stage.Item2);Invoke(typeof(HeroInventoryBinder),binder,"PaintPotionDetail");Invoke(typeof(HeroInventoryBinder),binder,"FitGrowthGrids");
                         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)instance.transform);Canvas.ForceUpdateCanvases();
                         var name=picker.Require<GameText>("name");var stars=picker.Require<RectTransform>("stars");Assert.That(stars.anchoredPosition.x,Is.EqualTo(name.preferredWidth+15f));Assert.That(stars.rect.size,Is.EqualTo(new Vector2(186,50)));
-                        Assert.That(shortHero.skeleton,Is.Null);Assert.That(longHero.skeleton,Is.Null);
+                        Assert.That(typeof(HomeHeroArt.Hero).GetField("skeleton"),Is.Null);
                         frames.Add(new JObject{["mode"]=stage.Item1,["width"]=viewport.x,["height"]=viewport.y,["preferredNameWidth"]=name.preferredWidth,["rarityPosition"]=new JArray(stars.anchoredPosition.x,stars.anchoredPosition.y),["cell"]=new JArray(grid.cellSize.x,grid.cellSize.y),["spacing"]=new JArray(grid.spacing.x,grid.spacing.y),["padding"]=new JArray(grid.padding.left,grid.padding.right,grid.padding.top,grid.padding.bottom),["gridChildren"]=grid.transform.childCount});
                         foreach(var e in entries)
                         {

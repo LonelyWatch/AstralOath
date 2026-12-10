@@ -1,4 +1,5 @@
 using System;
+using AstralOath.Client.CharacterPresentation;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -90,9 +91,11 @@ namespace AstralOath.Client.FoundationDemo
                 owner=new BindingScope(ct);
                 var labels=await BattleRecordLabels.LoadAsync(assets,owner,context.TextLocale,context.VoiceLocale);
                 var controls=await assets.LoadAsync<GameObject>(ReplayBar.Address,owner);
-                var portraits=await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,owner);
+                var artLifetime = new BindingScope(CancellationToken.None);
+                owner.Add(artLifetime.Dispose);
+                var characterArt=await CharacterUiArt.CreateAsync(assets,artLifetime);
                 sceneAttempted=true;
-                proof["rankContext43"]=await RankContextProbe.RunAsync(context,lease,controls,portraits,labels.Resolve,output,
+                proof["rankContext43"]=await RankContextProbe.RunAsync(context,lease,controls,characterArt,labels.Resolve,output,
                     async()=>{await lease.CloseAsync();lease=null;},ct);
                 Require(lease==null&&!BattleOnlineLaunch.IsActive,"Original43 must close its scene and history lease before record44.");
                 double reopened=Time.realtimeSinceStartupAsDouble;
@@ -104,10 +107,13 @@ namespace AstralOath.Client.FoundationDemo
                 Save();
                 var detail=(JObject)input["detail"];var tape=(JArray)input["steps"];
                 var data=BattleReplayData.Parse(detail.ToString(),tape.ToString(),lease.ArchiveId);
-                Sprite Face(string id)=>portraits.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
                 var record=detail["record"];string ally=(string)record["ally"]["avatarId"],enemy=(string)record["enemy"]["avatarId"];
+                var avatarOwner=new BindingScope(CancellationToken.None);
+                owner.Add(avatarOwner.Dispose);
+                var faces=await characterArt.AcquireThumbnailsAsync(new[]{ally,enemy},avatarOwner);
+                Sprite Face(string id)=>faces.Get(id);
                 Require(Face(ally)&&Face(enemy),"Both recorded player avatars must resolve.");
-                var players=new BattleOnlinePlayers((string)record["ally"]["name"],(string)record["enemy"]["name"],ally,enemy,Face(ally),Face(enemy));
+                using var players=new BattleOnlinePlayers((string)record["ally"]["name"],(string)record["enemy"]["name"],ally,enemy,Face(ally),Face(enemy)).OwnArtwork(avatarOwner);
                 sceneAttempted=true;
                 await BattleOnlineLaunch.LoadReplayAsync(lease.Assets,lease.Scenes,data,controls,labels.Resolve,ct,players);
                 var scene=SceneManager.GetActiveScene();

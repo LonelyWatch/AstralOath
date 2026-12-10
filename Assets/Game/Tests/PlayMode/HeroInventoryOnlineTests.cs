@@ -148,7 +148,7 @@ namespace AstralOath.Client.Tests
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
                 var heroes = new HeroInventorySnapshot { capacity = 1000, used = 3, heroes = Enumerable.Range(0, 3)
                     .Select(i => new HeroInventoryItem { instanceId = "resize-" + i, templateId = "c1001", level = 3 - i, stars = 3 }).ToArray() };
-                var binder = new HeroInventoryBinder(view, art, new InventoryText(), _ => Task.FromResult(heroes), () => Task.CompletedTask);
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), new InventoryText(), _ => Task.FromResult(heroes), () => Task.CompletedTask);
                 binder.OpenAsync(true, scope, heroes, null).GetAwaiter().GetResult();
                 var map = view.Root.GetComponent<BindingMap>();
                 var detail = map.Require<RectTransform>("rosterDetail");
@@ -170,11 +170,11 @@ namespace AstralOath.Client.Tests
                     foreach (var name in new[] { "weapon", "helm", "armor", "neck", "ring", "boots", "artifact" })
                     {
                         bool artifact = name == "artifact";
-                        var plate = (RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hero equipment slots/Empty " + name + " slot"));
+                        var slot = map.Require<BindingMap>(artifact ? "artifactEquipmentSlot" : "equipmentSlot_" + name);
+                        var plate = (RectTransform)slot.transform;
                         Rect outer = InWindow(plate);
                         float width = artifact ? 123 : 98, height = artifact ? 137 : 99;
                         Assert.That(outer.width / outer.height, Is.EqualTo(width / height).Within(.01f), name + " plate " + size);
-                        var slot = plate.GetComponent<BindingMap>();
                         Assert.That(slot, Is.Not.Null, name + " must use the shared equipment slot.");
                         Rect icon = InWindow(slot.Require<Image>("placeholder").rectTransform);
                         Assert.That(icon.width / icon.height, Is.EqualTo(1f).Within(.01f), name + " icon " + size);
@@ -184,10 +184,11 @@ namespace AstralOath.Client.Tests
                         Assert.That((icon.center.y - outer.yMin) / outer.height,
                             Is.EqualTo((artifact ? 32f : 28f) / height).Within(.01f), name);
                     }
-                    var manage = (RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("roster_manage_equipment"));
-                    Assert.That(manage.Find(global::AstralOath.Client.Core.NodeLabel.Path("Action caption")), Is.Not.Null, "Caption must follow the equipment control at " + size);
+                    var manage = map.Require<GameButton>("gearManage");
+                    var caption = manage.GetComponent<BindingMap>().Require<GameText>("caption");
+                    Assert.That(caption.transform.IsChildOf(manage.transform), Is.True, "Caption must follow the equipment control at " + size);
                     Rect focused = InWindow((RectTransform)list.content.Find(global::AstralOath.Client.Core.NodeLabel.Path("resize-0")));
-                    Rect necklace = InWindow((RectTransform)detail.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hero equipment slots/Empty neck slot")));
+                    Rect necklace = InWindow((RectTransform)map.Require<BindingMap>("equipmentSlot_neck").transform);
                     Assert.That(focused.xMin, Is.GreaterThan(necklace.xMax - necklace.width * .15f),
                         "The roster obscured the right equipment column at " + size);
                     Assert.That(InWindow(map.Require<GameText>("title").rectTransform).center.y,
@@ -217,7 +218,7 @@ namespace AstralOath.Client.Tests
                 var load = registry.CreateAsync<HeroInventory>(new InventoryPrefab(),canvas.transform,scope);
                 yield return new WaitUntil(() => load.IsCompleted);
                 var view = load.GetAwaiter().GetResult();
-                var binder = new HeroInventoryBinder(view,art,new InventoryText(),_ => Task.FromResult(snapshot),() => Task.CompletedTask);
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),new InventoryText(),_ => Task.FromResult(snapshot),() => Task.CompletedTask);
                 var open = binder.OpenAsync(true,scope);
                 yield return new WaitUntil(() => open.IsCompleted);
                 open.GetAwaiter().GetResult();
@@ -284,7 +285,7 @@ namespace AstralOath.Client.Tests
                 var load = registry.CreateAsync<HeroInventory>(new InventoryPrefab(), canvas.transform, scope);
                 yield return new WaitUntil(() => load.IsCompleted);
                 var view = load.GetAwaiter().GetResult();
-                var binder = new HeroInventoryBinder(view, art, new InventoryText(), _ => Task.FromResult(snapshot), () => Task.CompletedTask);
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), new InventoryText(), _ => Task.FromResult(snapshot), () => Task.CompletedTask);
                 var open = binder.OpenAsync(true, scope);
                 yield return new WaitUntil(() => open.IsCompleted);
                 open.GetAwaiter().GetResult();
@@ -298,9 +299,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(name.fontSize, Is.EqualTo(20.4f).Within(.1f));
                 Assert.That(name.isTextTruncated, Is.False);
                 Assert.That(name.textInfo.characterCount, Is.EqualTo(name.text.Length));
-                var portrait = first.Require<Image>("portrait").rectTransform;
-                Assert.That(portrait.anchorMax.y, Is.EqualTo(1f - 10f / 112f).Within(.001f));
-                Assert.That(portrait.anchorMin.y, Is.EqualTo(1f - 99f / 112f).Within(.001f));
+                var portrait = first.Require<Image>("portrait");
+                var expectedPortrait = global::AstralOath.Editor.TestCharacterArt.Sprite("c1001",
+                    global::AstralOath.Client.CharacterPresentation.CharacterSpriteUse.Card);
+                yield return Wait(() => portrait.isActiveAndEnabled && portrait.sprite == expectedPortrait,
+                    "The first visible row did not bind its indexed card portrait.");
+                Canvas.ForceUpdateCanvases();
+                var faceBounds = NormalizedBounds(portrait.rectTransform,(RectTransform)first.transform);
+                Assert.That(faceBounds.yMax, Is.EqualTo(1f - 10f / 112f).Within(.001f));
+                Assert.That(faceBounds.yMin, Is.EqualTo(1f - 99f / 112f).Within(.001f));
                 var observed = new List<string>();
                 foreach (var hero in snapshot.heroes)
                 {
@@ -364,7 +371,7 @@ namespace AstralOath.Client.Tests
                 var load = registry.CreateAsync<HeroInventory>(new InventoryPrefab(), canvas.transform, scope);
                 yield return new WaitUntil(() => load.IsCompleted);
                 var view = load.GetAwaiter().GetResult();
-                var binder = new HeroInventoryBinder(view, art, new InventoryText(), _ => Task.FromResult(snapshot), () => Task.CompletedTask);
+                var binder = new HeroInventoryBinder(view, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), new InventoryText(), _ => Task.FromResult(snapshot), () => Task.CompletedTask);
                 var open = binder.OpenAsync(true, scope);
                 yield return new WaitUntil(() => open.IsCompleted);
                 open.GetAwaiter().GetResult();
@@ -1226,7 +1233,7 @@ namespace AstralOath.Client.Tests
             var view = await registry.CreateAsync<HeroInventory>(assets, canvas.transform, scope);
             var locale = await AstralOath.Client.Arena.ArenaLabels.LoadAsync(assets, scope, "zh-Hans", "ja");
             var heroArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            var binder = new HeroInventoryBinder(view, heroArt, locale, heroes.FetchAsync, () => Task.CompletedTask, art, api,
+            var binder = new HeroInventoryBinder(view, heroArt, global::AstralOath.Editor.TestCharacterArt.Open(view.Root), locale, heroes.FetchAsync, () => Task.CompletedTask, art, api,
                 equipmentApi: equipment,readEquipment: readEquipment,growthApi: heroes);
             onCreated?.Invoke(binder);
             await binder.OpenAsync(roster, scope, initialHeroes, initialArtifacts);

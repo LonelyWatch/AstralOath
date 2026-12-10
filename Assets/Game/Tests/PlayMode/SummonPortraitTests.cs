@@ -62,7 +62,7 @@ namespace AstralOath.Client.Tests
                     var view=create.GetAwaiter().GetResult();var map=view.Root.GetComponent<BindingMap>();
                     foreach(var source in view.Root.GetComponentsInChildren<AudioSource>(true))source.mute=true;
                     using var api=new SummonApi(new Uri("http://127.0.0.1:1"),_=>throw new InvalidOperationException("No account/API call is allowed in this fixture."),scope.Token);
-                    var binder=new SummonWindowBinder(view,api,heroes,artifact,presentation,assets,new Labels(),()=>Task.CompletedTask);
+                    var binder=new SummonWindowBinder(view, api, heroes, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),artifact,presentation,assets,new Labels(),()=>Task.CompletedTask);
                     var state=new SummonState{banners=new[]{new SummonBanner{id="qa-pickup",title="Pickup",featuredHero=id,bookmarksPerDraw=5,entries=Array.Empty<SummonEntry>()}},
                         wishHeroes=Array.Empty<string>(),wishArtifacts=Array.Empty<string>(),wishHeroCandidates=Array.Empty<string>(),wishArtifactCandidates=Array.Empty<string>(),ownedWishIds=Array.Empty<string>()};
                     var open=binder.OpenAsync(scope,state);while(!open.IsCompleted)yield return null;open.GetAwaiter().GetResult();
@@ -116,7 +116,7 @@ namespace AstralOath.Client.Tests
             }
             string raw=Regex.Match(block,@"(?m)^    name: (.*)$").Groups[1].Value.Trim();
             return new HomeHeroArt.Hero{id=id,name=raw.StartsWith("\"")?JsonConvert.DeserializeObject<string>(raw):raw,
-                skeleton=Asset<TextAsset>("skeleton"),atlas=Asset<TextAsset>("atlas"),page=Asset<Texture2D>("page"),portrait=Asset<Sprite>("portrait"),element=Asset<Sprite>("element"),role=Asset<Sprite>("role")};
+                element=Asset<Sprite>("element"),role=Asset<Sprite>("role")};
         }
         sealed class Assets:IAssetService
         {

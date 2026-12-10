@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 7ef14e6aaeda7294db4f2d663a9663c0, type: 3}
+  atlas: {fileID: 4900000, guid: 964e2094f8b1b6e48a9cc3df867daee2, type: 3}
+  pageNames:
+  - kartua.sct
+  pages:
+  - {fileID: 2800000, guid: fafb225a28f057348af7a2e372f764f4, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

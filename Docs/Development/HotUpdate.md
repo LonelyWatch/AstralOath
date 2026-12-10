@@ -1,5 +1,9 @@
 # 热更与强更构建
 
+## 2026-12-10 角色美术索引边界
+
+Foundation 保持 CharacterPresentation 的 AOT 归属；本轮新增 CharacterUiArt、CharacterArtBinding、CharacterThumbGroup 和 CharacterSkeletonArt 定义，需要新同源母包。已核 R70 对应母包 ed2b040191a8426f9b3bce1d7aa74716 的真实裁剪 CP DLL，22 条 TypeDef 不含新增类型；Foundation 的 11 个热更程序集不含 CP。仅把 CP 加入热更名单还会留下旧 AOT CharacterLab 对 CP 的静态引用，因此本轮不扩大程序集归属。Editor 验证不能证明 R70 兼容，也不代替新母包裁剪与原生冷启动；当前未构建、未签名、未分发新母包。维护方式见[角色美术](HeroArt.md)。
+
 ## 2026-12-10 预览语音初始化边界
 
 召唤实时技能预览使用 Bootstrap 的新增带随机种子的音频初始化重载，旧重载保留，但新调用需要同源 AOT 母包。通用下拉和步进位于 `Common/HotUI` 的热更程序集；不得仅按命名空间推断 AOT 归属。本轮按用户要求不打包、不分发，现有 R70 不包含这次语音与 UI 修订。

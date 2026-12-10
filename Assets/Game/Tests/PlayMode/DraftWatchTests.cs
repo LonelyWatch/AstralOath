@@ -10,6 +10,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -39,7 +40,7 @@ namespace AstralOath.Client.Tests
             Assert.That(expected, Is.EqualTo("正在选择要出战的英雄。"), "Actual Simplified Chinese source text.");
             var feed = new Feed { State = Public(art, 1) }; using var session = Session(feed, owner);
             yield return Done(session.ReadAsync(0, owner.Token));
-            yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, labels, session, owner,
+            yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(owner), labels, session, owner,
                 () => Task.CompletedTask, (_, __, ___) => throw new InvalidOperationException("No battle in title fixture.")));
             var frames = new JArray(); var failures = new List<string>();
             foreach (var size in new[] { new Vector2Int(2464, 1200), new Vector2Int(1920, 1080), new Vector2Int(3440, 1440), new Vector2Int(1600, 1200) })
@@ -80,7 +81,7 @@ namespace AstralOath.Client.Tests
             var view = Field<ArenaDraft>(fixture, "View"); var art = Field<ArenaDraftArt>(fixture, "Art");
             var map = GetMap(view); var feed = new Feed { State = Public(art, 1) };
             using var session = Session(feed, owner); yield return Done(session.ReadAsync(0, owner.Token));
-            yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, new Labels(), session, owner,
+            yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(owner), new Labels(), session, owner,
                 () => Task.CompletedTask, (_, __, ___) => throw new InvalidOperationException("No battle in feedback fixture.")));
             foreach (string side in new[] { "blue", "red" })
                 for (int i = 0; i < 5; i++) Assert.That(map.Require<BindingMap>(side + i).Require<UnityEngine.UI.RawImage>("confirm").enabled, Is.False,
@@ -136,7 +137,7 @@ namespace AstralOath.Client.Tests
                 .Select(t => (t, t.fontSize, t.fontStyle, t.color, t.overflowMode, t.enableWordWrapping)).ToArray();
             var feed = new Feed { State = Public(art, 1) }; using var session = Session(feed, owner);
             yield return Done(session.ReadAsync(0, owner.Token));
-            yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, new Labels(), session, owner,
+            yield return Done(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(owner), new Labels(), session, owner,
                 () => Task.CompletedTask, (_, __, ___) => Task.CompletedTask));
             // watching.csb LEFT/n_my_info/txt_name and RIGHT/n_enemy_info/txt_name.
             Assert.That((Color32)map.Require<GameText>("host").color, Is.EqualTo(new Color32(68, 148, 255, 255)), "Original watch host ink");
@@ -186,7 +187,7 @@ namespace AstralOath.Client.Tests
             var source = (HttpMessageHandler)Activator.CreateInstance(typeof(DraftObserverTests).GetNestedType("ParticipantFeed", BindingFlags.NonPublic), true);
             source.GetType().GetField("State", Instance).SetValue(source, initial);
             using var api = new ArenaApi(new Uri("http://127.0.0.1:1"), owner.Token, null, source);
-            var binder = new ArenaDraftBinder(view, api, new Labels(), art,
+            var binder = new ArenaDraftBinder(view, api, new Labels(), art, TestArt.Open(owner),
                 windows, null, null, () => Task.CompletedTask);
             try
             {

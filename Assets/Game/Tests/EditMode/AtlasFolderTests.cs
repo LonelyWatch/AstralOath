@@ -92,7 +92,8 @@ namespace AstralOath.Editor.Tests
             string viewPath = "Assets/Game/Tests/EditMode/" + stem + ".prefab";
             var pixels = new Texture2D(4, 4, TextureFormat.RGBA32, false);
             var view = new GameObject(stem, typeof(RectTransform), typeof(UnityEngine.CanvasRenderer), typeof(UnityEngine.UI.Image));
-            YooAsset.Editor.AssetBundleCollectorGroup atlasGroup = null, consumerGroup = null;
+            YooAsset.Editor.AssetBundleCollectorGroup atlasGroup = null, consumerGroup = null, previous = null;
+            int priorSlot = -1;
             var package = YooAsset.Editor.AssetBundleCollectorSettingData.Setting.Packages.Single(entry => entry.PackageName == "Foundation");
             try
             {
@@ -115,6 +116,8 @@ namespace AstralOath.Editor.Tests
                     CollectorType = YooAsset.Editor.ECollectorType.StaticAssetCollector,
                     PackRuleName = nameof(UiAtlasPackRule), UserData = "AtlasProbeConsumer"
                 });
+                previous = package.Groups.SingleOrDefault(g => g.GroupName == atlasGroup.GroupName);
+                if (previous != null) { priorSlot = package.Groups.IndexOf(previous); package.Groups.RemoveAt(priorSlot); }
                 package.Groups.Add(atlasGroup); package.Groups.Add(consumerGroup);
                 var map = new YooAsset.Editor.TaskGetBuildMap().CreateBuildMap(false, new YooAsset.Editor.BuiltinBuildParameters
                 {
@@ -133,6 +136,7 @@ namespace AstralOath.Editor.Tests
             {
                 if (atlasGroup != null) package.Groups.Remove(atlasGroup);
                 if (consumerGroup != null) package.Groups.Remove(consumerGroup);
+                if (previous != null) package.Groups.Insert(priorSlot, previous);
                 AssetDatabase.DeleteAsset(viewPath); AssetDatabase.DeleteAsset(imagePath);
                 UnityEngine.Object.DestroyImmediate(view); UnityEngine.Object.DestroyImmediate(pixels);
             }

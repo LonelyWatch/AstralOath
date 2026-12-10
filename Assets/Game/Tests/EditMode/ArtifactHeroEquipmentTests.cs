@@ -30,11 +30,13 @@ namespace AstralOath.Client.Tests
                 var map = instance.GetComponent<BindingMap>();
                 var type = typeof(HeroInventoryBinder).GetNestedType("Card", BindingFlags.NonPublic);
                 var card = Activator.CreateInstance(type, Internal, null, new object[] { instance, false }, null);
+                var artScope=global::AstralOath.Editor.TestCharacterArt.Scope(instance);
+                card.GetType().GetField("Images",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(card,new HeroArtImages(global::AstralOath.Editor.TestCharacterArt.Open(artScope),artScope));
                 var star = owner.Require<Image>("artifactSlotStar0").sprite;
                 foreach (int count in new[] { 3, 6, 1, 2, 5, 4, 0, 3 })
                 {
                     var item = new HeroInventoryItem { instanceId = "hero", stars = count, level = 1 };
-                    type.GetMethod("Display", Internal).Invoke(card, new object[] { item, "", "", null, star, false });
+                    type.GetMethod("Display", Internal).Invoke(card, new object[] { item, "", "", null, star, star, false, 0 });
                     CheckRow(map, "star", 6, count, map.Require<Image>("portrait").rectTransform);
                     int artifactCount = Math.Min(5, count);
                     type.GetMethod("DisplayArtifact", Internal).Invoke(card, new object[] { (star, 0, artifactCount, false) });

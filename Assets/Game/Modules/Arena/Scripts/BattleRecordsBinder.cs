@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using Newtonsoft.Json;
@@ -20,6 +21,7 @@ namespace AstralOath.Client.Arena
         private readonly BattleRecordApi api;
         private readonly ILocaleService locale;
         private readonly Func<string,Sprite> portrait;
+        private readonly CharacterUiArt characterArt;
         private readonly Func<string,string> heroName;
         private readonly Func<Task> back;
         private readonly Func<JObject,string,CancellationToken,Task> play;
@@ -34,8 +36,8 @@ namespace AstralOath.Client.Arena
         private JObject selected;
         public BattleRecordsBinder(BattleRecords view,BattleRecordApi api,ILocaleService locale,
             Func<string,Sprite> portrait,Func<string,string> heroName,Func<Task> back,
-            Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive)
-        {this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.heroName=heroName;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
+            Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive,CharacterUiArt characterArt=null)
+        {this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.heroName=heroName;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
 
         public async Task OpenAsync(BindingScope scope)
         {
@@ -69,6 +71,15 @@ namespace AstralOath.Client.Arena
                 rows?.Dispose();rows=new BindingScope(owner.Token);
                 var records=result["records"]as JArray??throw new InvalidOperationException();
                 if(records.Count>20)throw new InvalidOperationException("Unbounded record page.");
+                CharacterThumbLease pageFaces = null;
+                if (characterArt != null)
+                {
+                    var ids = records.OfType<JObject>().SelectMany(record => new[] {
+                        (string)record["ally"]?["avatarId"], (string)record["enemy"]?["avatarId"]
+                    }).Where(id => !string.IsNullOrEmpty(id));
+                    pageFaces = await characterArt.AcquireThumbnailsAsync(ids, rows);
+                    current.Token.ThrowIfCancellationRequested();
+                }
                 var template=view.Map.Require<GameObject>("row");var parent=view.Map.Require<ScrollRect>("list").content;
                 foreach(var record in records.OfType<JObject>())
                 {
@@ -80,7 +91,7 @@ namespace AstralOath.Client.Arena
                     Set(map,"outcome",Outcome((int)record["outcome"]));
                     Set(map,"metadata",Format("record.summary",L((string)record["mode"]=="tower"?"record.tower":"record.arena"),(int)record["turns"],Date(record["completedAt"])));
                     Set(map,"resultLabel",L("record.result"));Set(map,"replayLabel",L("record.replay"));
-                    Face(map,"allyFace",(string)record["ally"]?["avatarId"]);Face(map,"enemyFace",(string)record["enemy"]?["avatarId"]);
+                    Face(map,"allyFace",(string)record["ally"]?["avatarId"], pageFaces);Face(map,"enemyFace",(string)record["enemy"]?["avatarId"], pageFaces);
                     map.Require<GameButton>("result").Bind(rows,token=>OpenResult((string)record["id"],false,token));
                     var replay=map.Require<GameButton>("replay");replay.interactable=(bool?)record["replayAvailable"]==true&&play!=null;
                     replay.Bind(rows,token=>OpenResult((string)record["id"],true,token));
@@ -171,7 +182,20 @@ namespace AstralOath.Client.Arena
         }
         private void Text(string key,string text)=>Set(view.Map,key,text);
         private static void Set(BindingMap map,string key,string text){var t=map.Require<GameText>(key);t.richText=false;t.text=text??"";}
-        private void Face(BindingMap map,string key,string id){var i=map.Require<Image>(key);i.sprite=portrait?.Invoke(id);i.enabled=i.sprite;}
+        private void Face(BindingMap map, string key, string id, CharacterThumbLease faces)
+        {
+            var image = map.Require<Image>(key);
+            image.sprite = faces == null ? portrait?.Invoke(id) : faces.Get(id);
+            image.enabled = image.sprite;
+            void ClearFace()
+            {
+                if (!image) return;
+                image.sprite = null;
+                image.enabled = false;
+            }
+            if (faces != null) faces.BeforeRelease(ClearFace);
+            else rows.Add(ClearFace);
+        }
         private string L(string key)=>locale.Resolve(key);
         private string Format(string key,params object[] args)=>string.Format(CultureInfo.InvariantCulture,L(key),args);
         private string Outcome(int n)=>L(n==1?"record.allyWin":n==2?"record.enemyWin":"record.draw");

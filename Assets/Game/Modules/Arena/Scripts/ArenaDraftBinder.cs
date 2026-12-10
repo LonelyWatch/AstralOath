@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
@@ -33,6 +34,11 @@ namespace AstralOath.Client.Arena
         private int previewSequence;
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
         private readonly ArenaDraftArt artwork;
+        private readonly CharacterUiArt characterArt;
+        private readonly Dictionary<Image, CharacterArtBinding<Sprite>> avatarArt = new();
+        private readonly ArenaHeroSurface[] formationArt = new ArenaHeroSurface[4];
+        private ArenaHeroSurface featureArt;
+        private Task featureReady = Task.CompletedTask;
         private readonly bool observing;
         private readonly RectTransform gridViewport, recentGrid;
         private readonly GridLayoutGroup prebanLayout, recentLayout;
@@ -54,9 +60,8 @@ namespace AstralOath.Client.Arena
         private static readonly int[] NativeSlotWidths = { 291, 226, 196, 196, 226 };
         private float lastPickFeedbackUntil;
         private bool banIntroPlaying, revealBanCards;
-        private readonly string[] shownFormation = new string[4];
 
-        private BindingScope scope;
+        private BindingScope scope, visibleArt;
         private BattleOnlineLaunch.Preparation battlePreload;
         private ArenaDraftState draft;
         private string candidate, featured, featuredBan, loadedBattle;
@@ -65,11 +70,11 @@ namespace AstralOath.Client.Arena
         private bool sending, launching;
         private DateTimeOffset deadline;
 
-        public ArenaDraftBinder(ArenaDraft view, ArenaApi api, ILocaleService locale, ArenaDraftArt artwork,
+        public ArenaDraftBinder(ArenaDraft view, ArenaApi api, ILocaleService locale, ArenaDraftArt artwork, CharacterUiArt characterArt,
             WindowCoordinator windows, IAssetService assets, ISceneAssetService scenes, Func<Task> returnToRoom)
-            : this(view, api, locale, artwork, windows, assets, scenes, returnToRoom, false) { }
+            : this(view, api, locale, artwork, characterArt, windows, assets, scenes, returnToRoom, false) { }
 
-        private ArenaDraftBinder(ArenaDraft view, ArenaApi api, ILocaleService locale, ArenaDraftArt artwork,
+        private ArenaDraftBinder(ArenaDraft view, ArenaApi api, ILocaleService locale, ArenaDraftArt artwork, CharacterUiArt characterArt,
             WindowCoordinator windows, IAssetService assets, ISceneAssetService scenes, Func<Task> returnToRoom, bool observing)
         {
             this.view = view;
@@ -82,6 +87,7 @@ namespace AstralOath.Client.Arena
             rosterFilter = new ArenaDraftRosterFilter(view, locale, windows, ApplySearch);
             prebanFilter = new ArenaDraftRosterFilter(view, locale, windows, ApplySearch, preban: true);
             rosterScroll = view.Scroll("roster");
+            this.characterArt = characterArt ?? throw new ArgumentNullException(nameof(characterArt));
             this.artwork = artwork;
             art = artwork.Heroes.ToDictionary(hero => hero.Id, StringComparer.Ordinal);
             gridViewport = view.Scroll("grid").viewport;
@@ -158,6 +164,9 @@ namespace AstralOath.Client.Arena
             view.Show();
             view.FitLayout();
             owner.Add(Close);
+            visibleArt = new BindingScope(owner.Token);
+            owner.Add(visibleArt.Dispose);
+            featureArt = new ArenaHeroSurface(characterArt, visibleArt, feature, view.Picture("featuredFallback"), CharacterSkeletonUse.Portrait);
             BindClocks(owner);
             view.Label("status").text = "";
             view.Search("search").SetTextWithoutNotify("");
@@ -198,14 +207,14 @@ namespace AstralOath.Client.Arena
             return Task.CompletedTask;
         }
 
-        public static Task OpenSpectatorAsync(ArenaDraft view, ArenaDraftArt artwork, ILocaleService locale,
+        public static Task OpenSpectatorAsync(ArenaDraft view, ArenaDraftArt artwork, CharacterUiArt characterArt, ILocaleService locale,
             SpectatorSession session, BindingScope owner, Func<Task> returnToRoom,
             Func<SpectatorSession, BattleOnlinePlayers, CancellationToken, Task> launch)
         {
             owner.Token.ThrowIfCancellationRequested();
             var windows = new WindowCoordinator(owner.Token);
             owner.Add(windows.Dispose);
-            var display = new ArenaDraftBinder(view, null, locale, artwork, windows, null, null, returnToRoom, observing: true);
+            var display = new ArenaDraftBinder(view, null, locale, artwork, characterArt, windows, null, null, returnToRoom, observing: true);
             var observer = new SpectatorBinder(view, display, locale, session, returnToRoom, launch);
             owner.Add(observer.Dispose);
             return observer.OpenAsync(owner);
@@ -216,6 +225,9 @@ namespace AstralOath.Client.Arena
             if (!observing || scope != null) throw new InvalidOperationException("Observer display has one owner.");
             scope = owner;
             owner.Add(Close);
+            visibleArt = new BindingScope(owner.Token);
+            owner.Add(visibleArt.Dispose);
+            featureArt = new ArenaHeroSurface(characterArt, visibleArt, feature, view.Picture("featuredFallback"), CharacterSkeletonUse.Portrait);
             owner.Add(view.UseWatchLayout().Dispose);
             view.Show();
             view.FitLayout();
@@ -258,7 +270,7 @@ namespace AstralOath.Client.Arena
             // participant presenters and native effect assets, without preban flips.
             if (hostPicked) PlayPicks(true, oldHost, Count(draft.host.picks));
             if (guestPicked) PlayPicks(false, oldGuest, Count(draft.guest.picks));
-            if (hostPicked || guestPicked) feature.PlaySelectionFeedback();
+            if (hostPicked || guestPicked) _ = PlayFeatureSelectionAsync();
             bool hostBan = !initial && draft.host.ban != null && draft.host.ban != prior.host.ban;
             bool guestBan = !initial && draft.guest.ban != null && draft.guest.ban != prior.guest.ban;
             if (hostBan || guestBan)
@@ -269,14 +281,37 @@ namespace AstralOath.Client.Arena
             }
         }
 
-        internal BattleOnlinePlayers ObserverPlayers(SpectatorState state) => new BattleOnlinePlayers(
-            state.Host.DisplayName, state.Guest.DisplayName, state.Host.AvatarId, state.Guest.AvatarId,
-            GetArt(state.Host.AvatarId)?.Face, GetArt(state.Guest.AvatarId)?.Face);
+        internal Task<BattleOnlinePlayers> ObserverPlayersAsync(SpectatorState state) =>
+            PlayerArtAsync(state.Host.DisplayName, state.Guest.DisplayName, state.Host.AvatarId, state.Guest.AvatarId);
+
+        private async Task<BattleOnlinePlayers> PlayerArtAsync(string ownName, string otherName, string own, string other)
+        {
+            var page = scope;
+            page.Token.ThrowIfCancellationRequested();
+            var avatars = new BindingScope(CancellationToken.None);
+            // Until the identities are ready, a page close can release the in-flight load.
+            var detach = page.Add(avatars.Dispose);
+            try
+            {
+                var ids = new[] { own, other }.Where(id => GetArt(id) != null);
+                var faces = await characterArt.AcquireThumbnailsAsync(ids, avatars);
+                page.Token.ThrowIfCancellationRequested();
+                return new BattleOnlinePlayers(ownName, otherName, own, other, faces.Get(own), faces.Get(other))
+                    .OwnArtwork(avatars);
+            }
+            catch
+            {
+                avatars.Dispose();
+                throw;
+            }
+            finally { detach(); }
+        }
 
         internal void BeginObservedBattle()
         {
             if (!observing) throw new InvalidOperationException("Only an observer can transfer this display.");
             launching = true;
+            visibleArt.Dispose();
             feature.Clear(); blueGuide.Clear(); redGuide.Clear(); banFeedback.Clear();
             foreach (var effect in blueFeedback) effect.Clear();
             foreach (var effect in redFeedback) effect.Clear();
@@ -310,12 +345,13 @@ namespace AstralOath.Client.Arena
             SetFeatured(id, false);
             view.Label("hint").text = GetArt(id)?.Name ?? "";
             view.Label("hint").color = draft.activeSide == "host" ? (Color)new Color32(68, 148, 255, 255) : new Color32(254, 30, 30, 255);
+            UpdateGridArt();
             UpdateTimer();
         }
 
         private void Tick(float seconds)
         {
-            if (scope == null || launching || !view.Root) return;
+            if (scope == null || launching || !view.Root || !view.Root.activeInHierarchy) return;
             view.FitLayout();
             if (observing)
             {
@@ -340,6 +376,7 @@ namespace AstralOath.Client.Arena
             LayoutRoster();
             FitGrid(prebanLayout, gridViewport.rect.width);
             FitGrid(recentLayout, recentGrid.rect.width);
+            UpdateGridArt();
             feature.Tick(seconds);
             blueGuide.Tick(seconds);
             redGuide.Tick(seconds);
@@ -422,12 +459,16 @@ namespace AstralOath.Client.Arena
             {
                 var own = match.Own.player;
                 var opponent = match.Opponent.player;
-                var identities = new BattleOnlinePlayers(own.displayName, opponent.displayName, own.avatarId, opponent.avatarId,
-                    GetArt(own.avatarId)?.Face, GetArt(opponent.avatarId)?.Face);
+                using var identities = await PlayerArtAsync(own.displayName, opponent.displayName, own.avatarId, opponent.avatarId);
+                token.ThrowIfCancellationRequested();
                 await BattleOnlineLaunch.LoadAsync(assets, scenes, api.Endpoint, match.roomId, match.battleId, match.contentHash,
                     api.Bearer, match.IsHost, token, identities, prepared, api.Presentation);
                 loadedBattle = match.battleId;
-                if (!token.IsCancellationRequested) view.Hide();
+                if (!token.IsCancellationRequested)
+                {
+                    view.Hide();
+                    visibleArt.Dispose();
+                }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { prepared?.Dispose(); }
             catch (Exception error)
@@ -496,13 +537,13 @@ namespace AstralOath.Client.Arena
             SyncChips(revealedEnemy, "revealedEnemy", draft.Opponent.prebans ?? Empty);
             if (revealPreban)
                 prebanReveal.Start(RevealHeroes(draft.Own.prebans), RevealHeroes(draft.Opponent.prebans),
-                    artwork.FinalBan, particleTextures);
+                    artwork.FinalBan, particleTextures, characterArt, visibleArt);
             else if (draft.phase != "pick" && prebanReveal.IsPlaying)
                 prebanReveal.Clear();
             if (!prebanReveal.IsPlaying && (changedPhase || hostPicked || guestPicked)) WarmBattleRoster();
             view.Label("status").text = "";
             Render();
-            if (hostPicked || guestPicked) feature.PlaySelectionFeedback();
+            if (hostPicked || guestPicked) _ = PlayFeatureSelectionAsync();
             if (hostPicked) PlayPicks(draft.IsHost, priorHostPicks, draft.host.picks.Length);
             if (guestPicked) PlayPicks(!draft.IsHost, priorGuestPicks, draft.guest.picks.Length);
         }
@@ -615,6 +656,7 @@ namespace AstralOath.Client.Arena
             foreach (var choice in revealedOwn.Concat(revealedEnemy)) choice.Button.interactable = false;
 
             if (arrange) RenderFormation(canAct);
+            else foreach (var surface in formationArt) if (surface != null) _ = surface.ShowAsync(null, null);
             if (arrange && draft.phase == "formation" && revealBanCards)
             {
                 revealBanCards = false;
@@ -629,6 +671,8 @@ namespace AstralOath.Client.Arena
             SetFeatured(portraitId, ban && (candidate != null || draft.Own.ban != null));
             UpdateTimer();
             ApplySearch();
+            FitGrid(prebanLayout, gridViewport.rect.width);
+            UpdateGridArt();
         }
 
         private void RenderActions(bool canAct, bool pick, bool ban, bool arrange, bool finishingBan)
@@ -677,7 +721,13 @@ namespace AstralOath.Client.Arena
         {
             var portrait = avatar.Require<Image>("portrait");
             var hero = GetArt(player.avatarId);
-            if (hero != null) portrait.sprite = hero.Face;
+            if (!avatarArt.TryGetValue(portrait, out var binding))
+                avatarArt.Add(portrait, binding = new CharacterArtBinding<Sprite>(visibleArt, sprite =>
+                {
+                    if (portrait) { portrait.sprite = sprite; portrait.enabled = sprite; }
+                }, Debug.LogException));
+            if (hero == null) binding.Clear();
+            else _ = ArenaArt.BindPortrait(binding, characterArt, hero.Id, card: false);
             ArenaArt.SetAvatar(avatar, player, false);
         }
 
@@ -694,6 +744,7 @@ namespace AstralOath.Client.Arena
                 var hero = GetArt(id ?? preview);
                 bool provisional = id == null && hero != null;
                 item.Set(id, hero, asCard: true, tags: true, levelLabel: true);
+                item.UpdateArt(characterArt, visibleArt, !prebanReveal.IsPlaying && draft.phase != "preban");
                 item.SetProvisional(provisional);
                 bool protect = id != null && id == seat.protectedHeroId;
                 bool isBanned = id != null && !ban && (draft.phase is "formation" or "battle") && id == opponent.ban;
@@ -730,10 +781,9 @@ namespace AstralOath.Client.Arena
                 item.Button.interactable = draft.phase == "formation" && canAct && hero != null;
                 item.Selection.enabled = index == swapIndex;
                 item.Change.enabled = canAct && swapIndex >= 0 && swapIndex != index;
-                if (shownFormation[index] == id) { if (hero != null) item.Portrait.enabled = !item.Model.enabled; continue; }
-                shownFormation[index] = id;
-                if (hero == null) { modelSurfaces[index].Clear(); continue; }
-                item.Portrait.enabled = !modelSurfaces[index].Show(hero.MakeModel(), hero.Element);
+                formationArt[index] ??= new ArenaHeroSurface(characterArt, visibleArt, modelSurfaces[index],
+                    item.Portrait, CharacterSkeletonUse.Model);
+                _ = formationArt[index].ShowAsync(hero?.Id, hero?.Element);
             }
         }
 
@@ -748,15 +798,22 @@ namespace AstralOath.Client.Arena
             var surface = view.Surface("featured");
             Color tone = ban ? new Color(.43f, .43f, .43f, 1) : Color.white;
             surface.color = fallback.color = tone;
-            if (hero == null)
-            {
-                feature.Clear();
-                fallback.enabled = false;
-                return;
-            }
-            fallback.sprite = hero.Illustration ? hero.Illustration : hero.Card;
-            fallback.enabled = !feature.Show(hero.MakePortrait());
-            feature.SetDesaturation(ban ? .72f : 0f);
+            featureReady = ShowFeatureAsync(featureArt, hero, featuredBan, ban);
+        }
+
+        private async Task ShowFeatureAsync(ArenaHeroSurface slot, ArenaDraftArt.Hero hero, string key, bool ban)
+        {
+            await slot.ShowAsync(hero?.Id, null);
+            if (featureArt == slot && featuredBan == key) feature.SetDesaturation(ban ? .72f : 0f);
+        }
+
+        private async Task PlayFeatureSelectionAsync()
+        {
+            var ready = featureReady;
+            var owner = visibleArt;
+            await ready;
+            if (ready == featureReady && owner != null && !owner.Token.IsCancellationRequested)
+                feature.PlaySelectionFeedback();
         }
 
         private void Select(string id, Choice clicked = null)
@@ -950,6 +1007,7 @@ namespace AstralOath.Client.Arena
             if (changed) rosterScrollController.ResetMotion();
             Filter(grid, view.Search("preSearch").text);
             int index = 0;
+            gridLayoutDirty = true;
             foreach (var choice in prebanFilter.Order(grid, row => art[row.Id]))
             {
                 var row = choice.Button.transform;
@@ -968,6 +1026,7 @@ namespace AstralOath.Client.Arena
                     hero.Id.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
                 if (ReferenceEquals(list, roster)) matches &= rosterFilter.Matches(hero);
                 if (ReferenceEquals(list, grid)) matches &= prebanFilter.Matches(hero);
+                if (!matches) choice.DropArt();
                 if (choice.Button.gameObject.activeSelf != matches) choice.Button.gameObject.SetActive(matches);
             }
         }
@@ -976,21 +1035,74 @@ namespace AstralOath.Client.Arena
         {
             var scroll = rosterScroll;
             float width = scroll.viewport.rect.width, height = scroll.viewport.rect.height;
-            if (width <= 8f || height <= 0f) return;
+            if (width <= 8f || height <= 0f || rosterScrollController == null) return;
             float step = rosterScrollController.LayoutCards(visibleRoster.Length, view.Layout.rect.height, rosterFilter.Compact);
             float offset = scroll.content.anchoredPosition.y;
-            if (Mathf.Abs(lastRosterOffset - offset) < .02f && lastRosterWidth == width && lastRosterHeight == height &&
+            bool showing = (draft?.phase is "pick" or "ban") && !prebanReveal.IsPlaying && scroll.gameObject.activeInHierarchy;
+            if (lastShowingRoster == showing && Mathf.Abs(lastRosterOffset - offset) < .02f && lastRosterWidth == width && lastRosterHeight == height &&
                 lastRosterStep == step) return;
+            lastShowingRoster = showing;
             lastRosterOffset = offset;
             lastRosterWidth = width;
             lastRosterHeight = height;
             lastRosterStep = step;
             int nearest = rosterScrollController.Nearest;
             for (int i = 0; i < visibleRoster.Length; i++)
-                FocusedRosterPresentation.Place(rosterScrollController, (RectTransform)visibleRoster[i].Button.transform, i, step);
+            {
+                var row = visibleRoster[i];
+                var rect = (RectTransform)row.Button.transform;
+                FocusedRosterPresentation.Place(rosterScrollController, rect, i, step);
+                row.UpdateArt(characterArt, visibleArt, showing && InViewport(rect, scroll.viewport, step));
+            }
             if (visibleRoster.Length == 0 || nearest == lastRosterFocus) return;
             lastRosterFocus = nearest;
             FocusedRosterScroll.RaiseNearest(visibleRoster.Length, nearest, RaiseRosterCard);
+        }
+
+        private bool lastShowingRoster;
+        internal static bool InsideViewport(float bottom, float top, float min, float max, float buffer) =>
+            top >= min - buffer && bottom <= max + buffer;
+
+        private static bool InViewport(RectTransform rect, RectTransform viewport, float buffer)
+        {
+            var bounds = rect.rect;
+            float bottom = viewport.InverseTransformPoint(rect.TransformPoint(new Vector2(0, bounds.yMin))).y;
+            float top = viewport.InverseTransformPoint(rect.TransformPoint(new Vector2(0, bounds.yMax))).y;
+            return InsideViewport(bottom, top, viewport.rect.yMin, viewport.rect.yMax, buffer);
+        }
+
+        private bool gridLayoutDirty;
+        private Vector2 measuredGridCell, measuredGridViewport;
+        private float lastGridOffset = float.NaN;
+        private bool showingGrid;
+
+        private void UpdateGridArt()
+        {
+            bool pre = draft?.phase == "preban" && prebanLayout.gameObject.activeInHierarchy;
+            var content = (RectTransform)prebanLayout.transform;
+            bool rebuild = gridLayoutDirty || measuredGridCell != prebanLayout.cellSize || measuredGridViewport != gridViewport.rect.size;
+            if (pre && rebuild)
+            {
+                // Newly instantiated grid cells share the template position until the layout pass.
+                LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+                measuredGridCell = prebanLayout.cellSize;
+                measuredGridViewport = gridViewport.rect.size;
+                gridLayoutDirty = false;
+            }
+            float offset = content.anchoredPosition.y;
+            if (showingGrid != pre || pre && (rebuild || !Mathf.Approximately(lastGridOffset, offset)))
+            {
+                showingGrid = pre;
+                lastGridOffset = offset;
+                float buffer = prebanLayout.cellSize.y + prebanLayout.spacing.y;
+                foreach (var row in grid)
+                    row.UpdateArt(characterArt, visibleArt, pre && row.Button.gameObject.activeInHierarchy &&
+                        InViewport((RectTransform)row.Button.transform, gridViewport, buffer));
+            }
+            foreach (var row in recent) row.UpdateArt(characterArt, visibleArt, draft?.phase == "preban");
+            foreach (var row in selected) row.UpdateArt(characterArt, visibleArt, draft?.phase == "preban");
+            foreach (var row in revealedOwn) row.UpdateArt(characterArt, visibleArt, true);
+            foreach (var row in revealedEnemy) row.UpdateArt(characterArt, visibleArt, true);
         }
 
         private void RaiseRosterCard(int index) => visibleRoster[index].Button.transform.SetAsLastSibling();
@@ -1074,6 +1186,8 @@ namespace AstralOath.Client.Arena
         {
             foreach (var card in grid) card.ReleasePreban();
             foreach (var card in recent) card.ReleasePreban();
+            featureArt?.Dispose();
+            foreach (var slot in formationArt) slot?.Dispose();
             feature.Dispose();
             blueGuide.Dispose();
             redGuide.Dispose();
@@ -1090,6 +1204,8 @@ namespace AstralOath.Client.Arena
             prebanFilter.Close();
             battlePreload?.Dispose();
             battlePreload = null;
+            visibleArt?.Dispose();
+            visibleArt = null;
             scope = null;
             visibleRoster = Array.Empty<Choice>();
             feature.Clear();
@@ -1099,7 +1215,11 @@ namespace AstralOath.Client.Arena
             foreach (var effect in blueFeedback) effect.Clear();
             foreach (var effect in redFeedback) effect.Clear();
             foreach (var model in modelSurfaces) model.Clear();
-            Array.Clear(shownFormation, 0, shownFormation.Length);
+            featureArt?.Dispose();
+            featureArt = null;
+            for (int i = 0; i < formationArt.Length; i++) { formationArt[i]?.Dispose(); formationArt[i] = null; }
+            avatarArt.Clear();
+            foreach (var card in left.Concat(right)) card.DropArt();
             prebanReveal.Clear();
             Release(roster); Release(grid); Release(selected); Release(revealedOwn); Release(revealedEnemy); Release(recent);
             if (view.Root) view.Hide();
@@ -1109,6 +1229,7 @@ namespace AstralOath.Client.Arena
         {
             foreach (var item in list)
             {
+                item.DropArt();
                 item.ReleasePreban();
                 if (!item.Button) continue;
                 item.Button.gameObject.SetActive(false);
@@ -1147,7 +1268,41 @@ namespace AstralOath.Client.Arena
             private static readonly int StampFlash = Shader.PropertyToID("_WhiteFlash");
             private float stampElapsed = StampImpactSeconds;
             private ArenaDraftArt.Hero displayedHero;
-            private bool provisional;
+            private bool provisional, cardArt;
+            private string boundArtId;
+            private CharacterArtBinding<Sprite> binding;
+
+            internal void DropArt()
+            {
+                binding?.Dispose();
+                binding = null;
+                boundArtId = null;
+                if (Portrait) { Portrait.sprite = null; Portrait.enabled = false; }
+            }
+
+            internal void UpdateArt(CharacterUiArt art, BindingScope owner, bool visible)
+            {
+                if (!visible || !Button.gameObject.activeInHierarchy || displayedHero == null)
+                {
+                    if (binding != null) DropArt();
+                    return;
+                }
+                if (boundArtId == displayedHero.Id) return;
+                binding ??= new CharacterArtBinding<Sprite>(owner, sprite =>
+                {
+                    if (!Portrait) return;
+                    Portrait.sprite = sprite;
+                    Portrait.enabled = sprite;
+                    if (levelVisibility && sprite)
+                    {
+                        var rect = Portrait.rectTransform;
+                        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                            rect.rect.height * sprite.rect.width / sprite.rect.height);
+                    }
+                }, error => { boundArtId = null; Debug.LogException(error); });
+                string id = boundArtId = displayedHero.Id;
+                _ = ArenaArt.BindPortrait(binding, art, id, cardArt);
+            }
             internal Choice(BindingMap map, ArenaDraftArt artwork, bool teamSlot = false, bool protectedSlot = false,
                 bool miniature = false, bool rosterCard = false, ArenaDraftArt prebanArt = null)
             {
@@ -1155,6 +1310,8 @@ namespace AstralOath.Client.Arena
                 gradeArt = artwork;
                 Button = map.Require<GameButton>("button");
                 Portrait = map.Require<Image>("portrait");
+                Portrait.sprite = null;
+                Portrait.enabled = false;
                 Selection = map.Require<Image>("selection");
                 Guard = map.Require<Image>("guard");
                 Mark = map.Require<Image>("mark");
@@ -1209,20 +1366,11 @@ namespace AstralOath.Client.Arena
                     starVisibility.gameObject.SetActive(hero != null);
                     if (hero != null)
                     {
-                        if (hero.Card)
-                        {
-                            // The full face sheet shares the tray's outer edge, including transparent padding.
-                            var rect = Portrait.rectTransform;
-                            float width = rect.rect.height * hero.Card.rect.width / hero.Card.rect.height;
-                            // The authored right-edge point retains the exact source outset/pivot.
-                            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-                        }
                         levelValue.text = Mathf.Clamp(hero.Level, 0, 99).ToString(CultureInfo.InvariantCulture);
                         PaintGrade(hero.Stars, hero.Awakenings);
                     }
                 }
-                Portrait.sprite = asCard ? hero?.Card : hero?.Face;
-                Portrait.enabled = Portrait.sprite;
+                cardArt = asCard;
                 title.text = levelLabel && hero != null ? "Lv." + hero.Level : asCard ? hero?.Name ?? "" : "";
                 element.sprite = hero?.ElementIcon;
                 role.sprite = hero?.ClassIcon;

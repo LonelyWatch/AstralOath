@@ -21,7 +21,7 @@ namespace AstralOath.Client.Home
         private static readonly string[] AuthoredSlots = { "weapon", "helm", "armor", "neck", "ring", "boots" };
         private const string Prefix = "home.gear.";
         private readonly BindingMap page, ui, bagPane;
-        private readonly Func<string,Sprite> heroPortrait;
+        private readonly Action<Image,string> heroPortrait;
         private readonly Dictionary<string,EquipmentItemCardBinder> itemCards = new Dictionary<string,EquipmentItemCardBinder>();
         private readonly EquipmentStatRowBinder bagMain;
         private readonly EquipmentItemCardBinder bagThumbnail;
@@ -59,7 +59,7 @@ namespace AstralOath.Client.Home
         internal EquipmentInventoryBinder(BindingMap page, ILocaleService locale, EquipmentInventoryApi api,
             Func<CancellationToken,Task<EquipmentInventorySnapshot>> fetch, Func<HeroInventoryItem[]> heroes,
             Func<HeroInventoryItem> currentHero, Func<string,string> heroName, Func<HeroInventoryItem,BattleStats> baseStats,
-            Func<string,(int attack,int health)> artifactStats, Func<string,Sprite> heroPortrait, Action changed, Sprite gradeGold, Sprite gradeAwakened)
+            Func<string,(int attack,int health)> artifactStats, Action<Image,string> heroPortrait, Action changed, Sprite gradeGold, Sprite gradeAwakened)
         {
             this.page = page;
             this.locale = locale;
@@ -312,17 +312,18 @@ namespace AstralOath.Client.Home
         private Sprite GradeArt(EquipmentInventoryItem item) => Get<Image>("grade_" + item.grade).sprite;
         private Sprite SetArt(EquipmentInventoryItem item) => Get<Image>("set_" + item.setId).sprite;
         private Sprite StatArt(EquipmentStatValue stat) => Get<Image>("stat_" + stat.kind.Replace("Pct",string.Empty)).sprite;
-        private Sprite WearerArt(EquipmentInventoryItem item) => string.IsNullOrEmpty(item.equippedHeroId) ? null : heroPortrait(item.equippedHeroId);
+
 
         private EquipmentItemCardBinder CreateCard(EquipmentInventoryItem item, GameObject source, RectTransform parent, Action click)
         {
             var row = Object.Instantiate(source,parent,false);
             row.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
             var card = new EquipmentItemCardBinder(row.GetComponent<BindingMap>());
-            card.Set(Icon(item),GradeArt(item),SetArt(item),StatArt(item.mainStat),WearerArt(item),
+            card.Set(Icon(item),GradeArt(item),SetArt(item),StatArt(item.mainStat),null,
                 item.itemLevel,item.enhanceLevel,StatValue(item.mainStat));
             card.Select.onClick.AddListener(() => click());
             row.SetActive(true);
+            card.BindWearer(item.equippedHeroId,heroPortrait);
             return card;
         }
 

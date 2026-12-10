@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using TMPro;
@@ -20,6 +21,10 @@ namespace AstralOath.Client.ChannelChat
         private sealed class Row:IDisposable
         {
             internal GameObject root;internal BindingMap map;internal BindingScope bindings;
+            internal ChatMessage message;
+            internal Image face, reward;
+            internal CharacterArtBinding<Sprite> faceBinding, rewardBinding;
+            internal bool visible;
             public void Dispose(){bindings?.Dispose();if(root)Object.Destroy(root);}
         }
         private readonly UIPanelBase.Panels panels;
@@ -30,6 +35,9 @@ namespace AstralOath.Client.ChannelChat
         public Func<string,string,string> RewardName { private get; set; }
         public Action<string,string> RewardSelected { private get; set; }
         private readonly bool embedded;
+        private readonly CharacterUiArt characterArt;
+        private readonly Vector3[] corners = new Vector3[4];
+        private bool artPageVisible;
         private readonly Dictionary<string,Sprite> stickers=new Dictionary<string,Sprite>(StringComparer.Ordinal);
         private readonly List<GameObject> stickerCells=new List<GameObject>();
         private CancellationTokenSource opening;private bool loading,sending,saving,opened,rendering;private int generation,shownChannel;private float lastWidth=-1,lastHeight=-1;
@@ -37,11 +45,11 @@ namespace AstralOath.Client.ChannelChat
         private T Get<T>(string key)where T:Object=>view.Map.Require<T>(key);
         private static string L(string key)=>ChannelChatLabels.Text(key);
         public ChannelChatBinder(ChannelChat view,BindingScope pageScope,ChannelChatSession loginSession,Action close,Action<string> unavailable,Action<string> playerSelected,
-            Func<string> ownPlayerId=null,Func<string,Sprite> avatarArt=null,bool embedded=false)
+            Func<string> ownPlayerId=null,Func<string,Sprite> avatarArt=null,bool embedded=false,CharacterUiArt characterArt=null)
         {
             this.view=view??throw new ArgumentNullException(nameof(view));scope=pageScope??throw new ArgumentNullException(nameof(pageScope));session=loginSession??throw new ArgumentNullException(nameof(loginSession));
             panels=new UIPanelBase.Panels(scope.Token);
-            this.close=close;this.unavailable=unavailable;this.playerSelected=playerSelected;this.ownPlayerId=ownPlayerId;this.avatarArt=avatarArt;this.embedded=embedded;
+            this.close=close;this.unavailable=unavailable;this.playerSelected=playerSelected;this.ownPlayerId=ownPlayerId;this.avatarArt=avatarArt;this.embedded=embedded;this.characterArt=characterArt;
             windows=new WindowCoordinator(scope.Token);windows.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();toast=new GameToastBinder(GameToast.ForInstance(Get<GameObject>("messageChrome")));
             scope.Add(()=>{opened=false;++generation;CancelOpening();windows.Dispose();session.Changed-=Changed;session.PreferencesChanged-=PreferencesChanged;session.Faulted-=Faulted;session.Uncertain-=Uncertain;Canvas.willRenderCanvases-=Layout;foreach(var row in rows.Values)row.Dispose();rows.Clear();foreach(var cell in stickerCells)if(cell)Object.Destroy(cell);stickerCells.Clear();toast.Hide();view.Hide();});
             session.Changed+=Changed;session.PreferencesChanged+=PreferencesChanged;session.Faulted+=Faulted;session.Uncertain+=Uncertain;Canvas.willRenderCanvases+=Layout;
@@ -50,7 +58,7 @@ namespace AstralOath.Client.ChannelChat
             Hook(scope,"favorite",()=>Editor("favorite"));Hook(scope,"channelSwitch",()=>Editor("channel"));Hook(scope,"opacity",()=>_=Background());Hook(scope,"settings",()=>Settings());Hook(scope,"emoji",()=>Picker());Hook(scope,"send",()=>_=Send(null));
             foreach(string key in new[]{"favoriteLayer","channelLayer","settingsLayer","stickerLayer"})Get<GameObject>(key).SetActive(false);
             foreach(var image in Get<BindingMap>("stickerArt").GetComponentsInChildren<Image>(true))if(image.sprite)stickers.Add(SourceAssetKey.Of(image.sprite),image.sprite);
-            var history=Get<ScrollRect>("messages");UnityAction<Vector2> read=_=>{if(!rendering)ReadVisible();};history.onValueChanged.AddListener(read);scope.Add(()=>{if(history)history.onValueChanged.RemoveListener(read);});
+            var history=Get<ScrollRect>("messages");UnityAction<Vector2> read=_=>{if(!rendering){RefreshRowArt();ReadVisible();}};history.onValueChanged.AddListener(read);scope.Add(()=>{if(history)history.onValueChanged.RemoveListener(read);});
             if(embedded)
             {
                 foreach(string key in new[]{"close","publicTab","guildTab","notice"})Get<GameButton>(key).gameObject.SetActive(false);
@@ -105,18 +113,29 @@ namespace AstralOath.Client.ChannelChat
                 if(!rows.TryGetValue(message.id,out var row))
                 {
                     var root=Object.Instantiate(Get<GameObject>("row"),scroll.content,false);root.name=global::AstralOath.Client.Core.NodeLabel.Format("Message "+message.id);root.SetActive(true);row=new Row{root=root,map=root.GetComponent<BindingMap>(),bindings=new BindingScope(scope.Token)};rows.Add(message.id,row);
-                    if (message.IsReward)
-                        Hook(row.bindings, row.map.Require<GameButton>("rewardButton"), () =>
-                        {
-                            if (!Closed) RewardSelected?.Invoke(message.kind, message.templateId);
-                        });
-                    string playerId=message.player?.id;Hook(row.bindings,row.map.Require<GameButton>("avatar"),()=>{if(!Closed&&!string.IsNullOrEmpty(playerId))playerSelected?.Invoke(playerId);});
+                    row.face=row.map.Require<Image>("face");row.reward=row.map.Require<Image>("rewardIcon");
+                    var cell=row;
+                    row.faceBinding=new CharacterArtBinding<Sprite>(row.bindings,value=>SetImage(cell.face,value),Debug.LogException);
+                    row.rewardBinding=new CharacterArtBinding<Sprite>(row.bindings,value=>SetImage(cell.reward,value),Debug.LogException);
+                    SetImage(row.face,null);SetImage(row.reward,null);
+                    Hook(row.bindings,row.map.Require<GameButton>("rewardButton"),()=>
+                    {
+                        var selected=cell.message;
+                        if (!Closed && selected.IsReward) RewardSelected?.Invoke(selected.kind,selected.templateId);
+                    });
+                    Hook(row.bindings,row.map.Require<GameButton>("avatar"),()=>
+                    {
+                        string id=cell.message.player?.id;
+                        if (!Closed && !string.IsNullOrEmpty(id)) playerSelected?.Invoke(id);
+                    });
                 }
+                row.message=message;
                 row.root.transform.SetAsLastSibling();RenderRow(row,message);
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);if(follow)scroll.verticalNormalizedPosition=0;
             }
             finally{rendering=false;}
+            RefreshRowArt(true);
             ReadVisible();
         }
         private bool TryCloseOverlay()
@@ -138,22 +157,72 @@ namespace AstralOath.Client.ChannelChat
         }
         private static bool AtBottom(ScrollRect list) =>
             list.content.rect.height <= list.viewport.rect.height + .5f || list.verticalNormalizedPosition <= .08f;
+        private static void SetImage(Image image, Sprite value)
+        {
+            if(!image)return;
+            image.sprite=value;
+            image.enabled=value;
+        }
+
+        private void RefreshRowArt(bool changed=false)
+        {
+            if(Closed||rendering)return;
+            artPageVisible=opened && view.Root.activeInHierarchy;
+            var viewport=Get<ScrollRect>("messages").viewport;
+            foreach(var row in rows.Values)
+            {
+                bool visible=false;
+                if(artPageVisible)
+                {
+                    ((RectTransform)row.root.transform).GetWorldCorners(corners);
+                    var low=viewport.InverseTransformPoint(corners[0]);
+                    var high=viewport.InverseTransformPoint(corners[2]);
+                    visible=viewport.rect.Overlaps(Rect.MinMaxRect(low.x,low.y,high.x,high.y),true);
+                }
+                if(row.visible==visible && !changed)continue;
+                row.visible=visible;
+                if(!visible)
+                {
+                    row.faceBinding.Clear();row.rewardBinding.Clear();
+                    SetImage(row.face,null);SetImage(row.reward,null);
+                    continue;
+                }
+                var msg=row.message;
+                BindIcon(row.faceBinding,row.face,msg.player?.avatarId,true,null);
+                BindIcon(row.rewardBinding,row.reward,msg.IsReward?msg.templateId:null,msg.kind=="hero5",msg.kind);
+            }
+        }
+
+        private void BindIcon(CharacterArtBinding<Sprite> binding,Image image,string id,bool hero,string rewardKind)
+        {
+            if(string.IsNullOrEmpty(id)){binding.Clear();SetImage(image,null);return;}
+            if(hero && characterArt!=null)
+                _=binding.BindAsync("hero/"+id,async owner =>
+                {
+                    var lease=await characterArt.AcquireThumbnailsAsync(new[]{id},owner);
+                    lease.BeforeRelease(() => { if (binding.IsCurrent(owner)) binding.Clear(); });
+                    return lease.Get(id);
+                });
+            else
+            {
+                binding.Clear();
+                SetImage(image,rewardKind==null?avatarArt?.Invoke(id):RewardIcon?.Invoke(rewardKind,id));
+            }
+        }
+
         private void RenderRow(Row row,ChatMessage message)
         {
             string own=ownPlayerId?.Invoke();bool self=!string.IsNullOrEmpty(own)&&message.player?.id==own;var name=row.map.Require<GameText>("sender");
             name.text=(message.player?.displayName??"")+(self?L("self"):"");name.richText=false;name.color=self?new Color32(125,204,18,255):Color.white;
             var nameRect=(RectTransform)name.transform.parent;float nameWidth=Mathf.Min(510,name.GetPreferredValues().x+6);nameRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,nameWidth);
             var time=row.map.Require<GameText>("time");time.text=RelativeTime(message.createdAt);((RectTransform)time.transform.parent).anchoredPosition=new Vector2(108+nameWidth+8,-7.5f);
-            var avatar=row.map.Require<Image>("face");avatar.sprite=avatarArt?.Invoke(message.player?.avatarId);avatar.enabled=avatar.sprite;row.map.Require<GameButton>("avatar").interactable=!string.IsNullOrEmpty(message.player?.id);
+            row.map.Require<GameButton>("avatar").interactable=!string.IsNullOrEmpty(message.player?.id);
             bool isSticker=message.kind=="sticker";var body=row.map.Require<GameText>("body");var sticker=row.map.Require<Image>("sticker");body.gameObject.SetActive(!isSticker);sticker.gameObject.SetActive(isSticker);
             row.map.Require<GameObject>("reward").SetActive(message.IsReward);
             float height;
             if (message.IsReward)
             {
                 body.gameObject.SetActive(false);
-                var icon=row.map.Require<Image>("rewardIcon");
-                icon.sprite=RewardIcon?.Invoke(message.kind,message.templateId);
-                icon.enabled=icon.sprite;
                 row.map.Require<Image>("rewardHeroBase").enabled=message.kind=="hero5";
                 row.map.Require<Image>("rewardHeroRing").enabled=message.kind=="hero5";
                 var title=RewardName?.Invoke(message.kind,message.templateId)??message.templateId;
@@ -269,12 +338,14 @@ namespace AstralOath.Client.ChannelChat
         }
         private void Layout()
         {
-            if(Closed||!view.Root)return;var bounds=((RectTransform)view.Root.transform).rect;float width=bounds.width,height=bounds.height;
+            if(Closed||!view.Root)return;
+            if(!rendering && artPageVisible!=(opened && view.Root.activeInHierarchy))RefreshRowArt();
+            var bounds=((RectTransform)view.Root.transform).rect;float width=bounds.width,height=bounds.height;
             if(width<=0||height<=0||(Mathf.Abs(lastWidth-width)<.5f&&Mathf.Abs(lastHeight-height)<.5f))return;lastWidth=width;lastHeight=height;
             var panel=Get<RectTransform>("stickerPanel");float offset=Mathf.Min(844.5f,Mathf.Max(0,width-panel.rect.width-12));panel.anchoredPosition=new Vector2(-offset,-36);
             var messageList=Get<ScrollRect>("messages");
             var historyHeight=Get<LayoutElement>("historyHeight");
-            if(!embedded){historyHeight.minHeight=messageList.viewport.rect.height;return;}
+            if(!embedded){historyHeight.minHeight=messageList.viewport.rect.height;RefreshRowArt();return;}
             float scale=width/924f;var drawer=Get<RectTransform>("drawer");drawer.anchorMin=drawer.anchorMax=drawer.pivot=Vector2.zero;drawer.anchoredPosition=Vector2.zero;drawer.sizeDelta=new Vector2(924,height/scale);drawer.localScale=Vector3.one*scale;
             var history=(RectTransform)Get<ScrollRect>("messages").transform.parent;history.anchorMin=Vector2.zero;history.anchorMax=Vector2.one;history.offsetMin=new Vector2(81,132);history.offsetMax=new Vector2(-24,-95);
             historyHeight.minHeight=messageList.viewport.rect.height;
@@ -282,6 +353,7 @@ namespace AstralOath.Client.ChannelChat
             PlaceBottom((RectTransform)Get<TMP_InputField>("input").transform,159,18);
             PlaceBottom((RectTransform)Get<GameButton>("send").transform,669,18);
             PlaceBottom((RectTransform)Get<GameObject>("enteredStrip").transform,81,132);
+            RefreshRowArt();
             void PlaceBottom(RectTransform rect,float x,float y){rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.zero;rect.anchoredPosition=new Vector2(x,y);}
         }
         private static int Scalars(string value){int count=0;for(int i=0;i<value.Length;i++,count++)if(char.IsHighSurrogate(value[i])&&i+1<value.Length&&char.IsLowSurrogate(value[i+1]))i++;return count;}

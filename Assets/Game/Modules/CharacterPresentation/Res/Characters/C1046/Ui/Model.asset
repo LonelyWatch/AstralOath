@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: e9e669c0c8fa3cd4d8606b1ab726e08e, type: 3}
+  atlas: {fileID: 4900000, guid: c2d0a5600c4da1943985f368d9d5262a, type: 3}
+  pageNames:
+  - lidica.sct
+  pages:
+  - {fileID: 2800000, guid: e51e555713847604981e8f4f063806bf, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

@@ -56,6 +56,12 @@ namespace AstralOath.Client.Home
             view.Show();
         }
 
+        internal void BindWearer(string hero,System.Action<Image,string> bind)
+        {
+            view.WearerFrame.SetActive(!string.IsNullOrEmpty(hero));
+            bind?.Invoke(view.Wearer,hero);
+        }
+
         internal void DisplayMaterial(string key, Sprite emblem, Sprite banner, string title, string amount)
         {
             Item = null;

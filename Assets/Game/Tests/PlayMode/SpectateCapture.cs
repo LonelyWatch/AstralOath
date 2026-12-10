@@ -13,6 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -104,7 +105,7 @@ namespace AstralOath.Client.Tests
             var actual = BattlePreviewFactory.Create(Draft, 7723, catalog,
                 new[] { "c1001", "c1002", "c1008", "c1005" }, new[] { "c1003", "c1004", "c1062", "c1007" }, duel: true).Snapshot;
             var identities = new BattleOnlinePlayers("主办", "客席", "c1001", "c1003",
-                art.Heroes.Single(hero => hero.Id == "c1001").Face, art.Heroes.Single(hero => hero.Id == "c1003").Face);
+                TestArt.Thumb("c1001"), TestArt.Thumb("c1003"));
             var background = new GameObject("FixtureBackdrop", typeof(RectTransform), typeof(Image));
             background.transform.SetParent(canvasObject.transform, false); Stretch((RectTransform)background.transform);
             background.GetComponent<Image>().sprite = backdrop; background.GetComponent<Image>().raycastTarget = false;
@@ -134,7 +135,7 @@ namespace AstralOath.Client.Tests
                         using var beforeApi = new ArenaApi(new Uri("http://127.0.0.1:1"), beforeScope.Token, null, beforeTransport);
                         var beforeRoot = Object.Instantiate(Load<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/ArenaDraft.prefab"), canvasObject.transform, false);
                         var beforeView = new ArenaDraft(); Attach(beforeView, beforeRoot);
-                        var beforeBinder = new ArenaDraftBinder(beforeView, beforeApi, labels, art, beforeWindows, null, null, () => Task.CompletedTask);
+                        var beforeBinder = new ArenaDraftBinder(beforeView, beforeApi, labels, art, TestArt.Open(beforeScope), beforeWindows, null, null, () => Task.CompletedTask);
                         try
                         {
                             yield return Wait(beforeBinder.OpenAsync(beforeData, beforeScope));
@@ -156,7 +157,7 @@ namespace AstralOath.Client.Tests
                         try
                         {
                             var view = new ArenaDraft(); Attach(view, root);
-                            yield return Wait(ArenaDraftBinder.OpenSpectatorAsync(view, art, labels, session, scope,
+                            yield return Wait(ArenaDraftBinder.OpenSpectatorAsync(view, art, TestArt.Open(scope), labels, session, scope,
                                 () => { returned++; return Task.CompletedTask; },
                                 (_, __, ___) => { launches++; throw new InvalidOperationException("This visual fixture must never launch a battle or flip cards."); }));
                             tag.transform.SetAsLastSibling();
@@ -289,7 +290,7 @@ namespace AstralOath.Client.Tests
                             var image = chips[i].Require<Image>("portrait");
                             Assert.That(image.gameObject.activeInHierarchy && image.enabled && image.sprite, Is.True,
                                 "An existing shared preban chip must actually render: " + banned[i]);
-                            Assert.That(image.sprite, Is.SameAs(art.Heroes.Single(hero => hero.Id == banned[i]).Face));
+                            Assert.That(image.sprite, Is.SameAs(TestArt.Thumb(banned[i])));
                         }
                     }
                 }
@@ -398,11 +399,8 @@ namespace AstralOath.Client.Tests
                 int Number(string key) => int.Parse(Text(key), CultureInfo.InvariantCulture);
                 return new ArenaDraftArt.Hero { Id = id, Name = Text("Name"), Element = Text("Element"), Class = Text("Class"),
                     Level = Number("Level"), Stars = Number("Stars"), Awakenings = Number("Awakenings"), BaseStars = Number("BaseStars"),
-                    Face = Reference<Sprite>(body, "Face", references, id), Card = Reference<Sprite>(body, "Card", references, id),
-                    ElementIcon = Reference<Sprite>(body, "ElementIcon", references, id), ClassIcon = Reference<Sprite>(body, "ClassIcon", references, id),
-                    PortraitSkeleton = id == "c1001" ? Reference<TextAsset>(body, "PortraitSkeleton", references, id) : null,
-                    PortraitAtlas = id == "c1001" ? Reference<TextAsset>(body, "PortraitAtlas", references, id) : null,
-                    PortraitPage = id == "c1001" ? Reference<Texture2D>(body, "PortraitPage", references, id) : null };
+                    ElementIcon = Reference<Sprite>(body, "ElementIcon", references, id),
+                    ClassIcon = Reference<Sprite>(body, "ClassIcon", references, id) };
             }).ToArray();
             Assert.That(art.Heroes[0].Id, Is.EqualTo("c1001"));
             art.GradeGold = Reference<Sprite>(source, "GradeGold", references, "Art"); art.GradeAwakened = Reference<Sprite>(source, "GradeAwakened", references, "Art");

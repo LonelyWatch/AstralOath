@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 6e71a846ab31d504890b7612f9272e8f, type: 3}
+  atlas: {fileID: 4900000, guid: 895a1fe5682861041af88737d535870c, type: 3}
+  pageNames:
+  - araminta.sct
+  pages:
+  - {fileID: 2800000, guid: 1409e2a77bd406043873d65ec5a40173, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

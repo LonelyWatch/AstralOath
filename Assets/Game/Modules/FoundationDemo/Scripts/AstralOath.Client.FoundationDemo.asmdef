@@ -1,6 +1,7 @@
 {
   "name": "AstralOath.Client.FoundationDemo",
   "references": [
+    "AstralOath.Client.CharacterPresentation",
     "AstralOath.Client.UI",
     "AstralOath.Client.ChannelChat",
     "AstralOath.Client.PlayerProfile",

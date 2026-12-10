@@ -20,6 +20,7 @@
     "YooAsset.Editor",
     "AstralOath.Shared",
     "HybridCLR.Editor",
+    "AstralOath.Client.CharacterPresentation",
     "AstralOath.Client.CharacterLab",
     "AstralOath.Client.Skeletons", "AstralOath.Battle"
   ],

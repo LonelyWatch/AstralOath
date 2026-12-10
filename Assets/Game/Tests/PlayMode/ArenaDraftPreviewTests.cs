@@ -14,6 +14,8 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using AstralOath.Client.CharacterPresentation;
+using TestArt = global::AstralOath.Editor.TestCharacterArt;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
@@ -120,7 +122,7 @@ namespace AstralOath.Client.Tests
             using var lifetime = new BindingScope(CancellationToken.None);
             using var windows = new WindowCoordinator(lifetime.Token);
             var labels = ArenaLabels.LoadAsync(new DraftAssets(), lifetime, "zh-Hans", "ja").GetAwaiter().GetResult();
-            var binder = new ArenaDraftBinder(screen.View, null, labels, screen.Art, windows, null, null, null);
+            var binder = new ArenaDraftBinder(screen.View, null, labels, screen.Art, TestArt.Open(lifetime), windows, null, null, null);
             var binderType = typeof(ArenaDraftBinder);
             binderType.GetMethod("BindClocks", Internal).Invoke(binder, new object[] { lifetime });
             binderType.GetField("deadline", Internal).SetValue(binder, DateTimeOffset.UtcNow.AddSeconds(seconds - .25));
@@ -162,8 +164,7 @@ namespace AstralOath.Client.Tests
             for (var parent = surface.transform; parent; parent = parent.parent) parent.gameObject.SetActive(true);
             var type = typeof(ArenaDraftArt).Assembly.GetType("AstralOath.Client.Arena.ArenaDraftPortrait", true);
             using var preview = (IDisposable)Activator.CreateInstance(type, Internal, null, new object[] { surface, miniature }, null);
-            var source = typeof(ArenaDraftArt.Hero).GetMethod(miniature ? "MakeModel" : "MakePortrait", Internal)
-                .Invoke(screen.Art.Heroes.First(hero => hero.ModelSkeleton && hero.PortraitSkeleton), null);
+            var source = TestArt.Source(screen.Art.Heroes[0].Id, miniature ? CharacterSkeletonUse.Model : CharacterSkeletonUse.Portrait);
             type.GetMethod("Show", Internal).Invoke(preview, new[] { source, null, null });
             var player = (ISkeletonPlayer)type.GetField("player", Internal).GetValue(preview);
             var tick = type.GetMethod("Tick", Internal);
@@ -182,23 +183,38 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        [Test]
-        public void DraftPrebanRevealRendersOnlyVisiblePairsAndResumesAfterAnInterruptedReveal()
+        [UnityTest]
+        public IEnumerator DraftPrebanRevealRendersOnlyVisiblePairsAndResumesAfterAnInterruptedReveal()
         {
             using var screen = new DraftScreen();
             var root = screen.Map.Require<GameObject>("reveal");
             var type = typeof(ArenaDraftArt).Assembly.GetType("AstralOath.Client.Arena.ArenaPrebanReveal", true);
             using var reveal = (IDisposable)Activator.CreateInstance(type, Internal, null,
                 new object[] { root, screen.Map.Require<GameObject>("revealHeroes") }, null);
-            var heroes = screen.Art.Heroes.Where(hero => hero.PortraitSkeleton).Take(4).ToArray();
+            using var owner = new BindingScope(default);
+            var heroes = screen.Art.Heroes.Take(4).ToArray();
             var parameters = new object[] { heroes.Take(2).ToArray(), heroes.Skip(2).ToArray(), screen.Art.FinalBan,
-                screen.Art.ParticleTextures.ToDictionary(texture => global::AstralOath.Client.Common.SourceAssetKey.Of(texture), StringComparer.Ordinal) };
+                screen.Art.ParticleTextures.ToDictionary(texture => global::AstralOath.Client.Common.SourceAssetKey.Of(texture), StringComparer.Ordinal), TestArt.Open(owner), owner };
             void Start() => type.GetMethod("Start", Internal).Invoke(reveal, parameters);
             void Tick(float seconds) => type.GetMethod("Tick", Internal).Invoke(reveal, new object[] { seconds });
+            var portraitNames = heroes.Select((hero, index) =>
+                NodeLabel.Format((index < 2 ? "Own" : "Opponent") + " reveal portrait " + hero.Id)).ToArray();
             RawImage[] Surfaces() => root.GetComponentsInChildren<RawImage>(true)
-                .Where(image => global::AstralOath.Client.Core.NodeLabel.Original(image.name).Contains(" reveal portrait ")).ToArray();
-            Start();
+                .Where(image => portraitNames.Contains(image.name)).ToArray();
+            IEnumerator StartReady()
+            {
+                Start();
+                var ready = (Task)type.GetField("ready", Internal).GetValue(reveal);
+                float deadline = Time.realtimeSinceStartup + 10f;
+                while (!ready.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(ready.IsCompleted, Is.True, "The four requested reveal portraits must finish loading.");
+                ready.GetAwaiter().GetResult();
+                Canvas.ForceUpdateCanvases();
+                Tick(0f);
+            }
+            yield return StartReady();
             var portraits = Surfaces();
+            Assert.That(portraits.Select(image => image.name), Is.EquivalentTo(portraitNames));
             var stamp = root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Preban BANNED stamp")).GetComponent<RawImage>();
             Assert.That(portraits.Count(image => image.texture), Is.EqualTo(2));
             foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(3840, 2160) })
@@ -217,7 +233,7 @@ namespace AstralOath.Client.Tests
             type.GetMethod("Clear", Internal).Invoke(reveal, null);
             Assert.That(portraits.All(image => !image.texture), Is.True);
             Assert.That(stamp.texture, Is.Null);
-            Start();
+            yield return StartReady();
             Tick(.033f);
             Assert.That(Surfaces().Count(image => image.texture), Is.EqualTo(2));
             screen.AssertResolution(stamp);
@@ -236,7 +252,7 @@ namespace AstralOath.Client.Tests
             var view = registry.CreateAsync<ArenaDraft>(assets, canvas.transform, lifetime).GetAwaiter().GetResult();
             var locale = ArenaLabels.LoadAsync(assets, lifetime, "zh-Hans", "ja").GetAwaiter().GetResult();
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
-            var binder = new ArenaDraftBinder(view, null, locale, art, windows, null, null, null);
+            var binder = new ArenaDraftBinder(view, null, locale, art, TestArt.Open(lifetime), windows, null, null, null);
             var bindings = view.Root.GetComponent<BindingMap>();
             var heroes = art.Heroes.OrderBy(hero => hero.BaseStars).Take(3)
                 .Concat(art.Heroes.OrderByDescending(hero => hero.BaseStars).Take(3)).ToArray();
@@ -346,7 +362,7 @@ namespace AstralOath.Client.Tests
             var view = registry.CreateAsync<ArenaDraft>(assets, canvas.transform, lifetime).GetAwaiter().GetResult();
             var labels = ArenaLabels.LoadAsync(assets, lifetime, "zh-Hans", "ja").GetAwaiter().GetResult();
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
-            var binder = new ArenaDraftBinder(view, null, labels, art, windows, null, null, null);
+            var binder = new ArenaDraftBinder(view, null, labels, art, TestArt.Open(lifetime), windows, null, null, null);
             var ids = art.Heroes.OrderByDescending(hero => hero.BaseStars).ThenBy(hero => hero.Id, StringComparer.Ordinal)
                 .Take(18).Select(hero => hero.Id).ToArray();
             ArenaDraftSeat Seat() => new ArenaDraftSeat { player = new ArenaPlayer { avatarId = ids[0], displayName = "test" },
@@ -480,7 +496,7 @@ namespace AstralOath.Client.Tests
             var view = registry.CreateAsync<ArenaDraft>(assets, canvas.transform, lifetime).GetAwaiter().GetResult();
             var labels = ArenaLabels.LoadAsync(assets, lifetime, "zh-Hans", "ja").GetAwaiter().GetResult();
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
-            var binder = new ArenaDraftBinder(view, null, labels, art, windows, null, null, null);
+            var binder = new ArenaDraftBinder(view, null, labels, art, TestArt.Open(lifetime), windows, null, null, null);
             var bindings = view.Root.GetComponent<BindingMap>();
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var update = typeof(ArenaDraftBinder).GetMethod("Adopt", flags);
@@ -557,6 +573,8 @@ namespace AstralOath.Client.Tests
         public void ProtectedSlotKeepsFullPortraitHeightAcrossDifferentSourceWidths(string slot)
         {
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
+            using var owner = new BindingScope(default);
+            var characterArt = TestArt.Open(owner);
             var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Game/Modules/Arena/Res/Prefab/ArenaDraft.prefab"));
             try
@@ -572,12 +590,15 @@ namespace AstralOath.Client.Tests
                 var choice = typeof(ArenaDraftBinder).GetNestedType("Choice", BindingFlags.NonPublic);
                 var item = Activator.CreateInstance(choice, flags, null,
                     new object[] { card, art, true, true, false, false, null }, null);
+                for (var parent = card.transform; parent; parent = parent.parent) parent.gameObject.SetActive(true);
                 foreach (string id in new[] { "c1088", "c1001", "c1088" })
                 {
                     var hero = art.Heroes.Single(entry => entry.Id == id);
                     choice.GetMethod("Set", flags).Invoke(item, new object[] { id, hero, true, true, true });
-                    Assert.That(portrait.sprite, Is.SameAs(hero.Card));
-                    Assert.That(rect.rect.width, Is.EqualTo(originalHeight * hero.Card.rect.width / hero.Card.rect.height)
+                    choice.GetMethod("UpdateArt", flags).Invoke(item, new object[] { characterArt, owner, true });
+                    var expected = TestArt.Sprite(id, CharacterSpriteUse.Card);
+                    Assert.That(portrait.sprite, Is.SameAs(expected));
+                    Assert.That(rect.rect.width, Is.EqualTo(originalHeight * expected.rect.width / expected.rect.height)
                         .Within(.01f), id + " must use the native face width at the slot's full height.");
                     Assert.That(rect.anchorMax.x, Is.EqualTo(originalEdge));
                     Assert.That(rect.rect.height, Is.EqualTo(originalHeight).Within(.01f));
@@ -635,8 +656,8 @@ namespace AstralOath.Client.Tests
             {
                 foreach (var hero in art.Heroes)
                 {
-                    var source = typeof(ArenaDraftArt.Hero).GetMethod("MakeModel", flags).Invoke(hero, null);
-                    Assert.That((bool)type.GetMethod("Show", flags).Invoke(preview, new[] { source, hero.Element, null }), Is.True, hero.Id);
+                    var source = TestArt.Source(hero.Id, CharacterSkeletonUse.Model);
+                    Assert.That((bool)type.GetMethod("Show", flags).Invoke(preview, new object[] { source, hero.Element, null }), Is.True, hero.Id);
                     var camera = (Camera)type.GetField("camera", flags).GetValue(preview);
                     var player = (ISkeletonPlayer)type.GetField("player", flags).GetValue(preview);
                     if (player.Animations.Any(clip => clip.Name == "idle"))

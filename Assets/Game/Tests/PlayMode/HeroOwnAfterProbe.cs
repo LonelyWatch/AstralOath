@@ -42,7 +42,7 @@ namespace AstralOath.Client.Tests
             var nt=typeof(ArtifactCardProbe).GetNestedType("NarrowAssets",BindingFlags.NonPublic);var data=(IDisposable)Activator.CreateInstance(nt,I,null,new object[]{Environment.GetEnvironmentVariable("ASTRAL_HERO_OWN_DATA")},null);
             try
             {
-                var heroes=(HomeHeroArt)Field(data,"Heroes");var art=(ArtifactArtCatalog)Field(data,"Artifacts");var hero=heroes.heroes.Single();hero.growth=stats["growth"].ToObject<global::AstralOath.Shared.Battle.BattleCatalogData.GrowthRow>();hero.awakeningSteps=stats["awakeningSteps"].ToObject<global::AstralOath.Shared.Battle.BattleCatalogData.AwakeningRow[]>();hero.skills=Array.Empty<HomeHeroArt.Skill>();Assert.That(hero.skeleton||hero.illustration,Is.False);
+                var heroes=(HomeHeroArt)Field(data,"Heroes");var art=(ArtifactArtCatalog)Field(data,"Artifacts");var hero=heroes.heroes.Single();hero.growth=stats["growth"].ToObject<global::AstralOath.Shared.Battle.BattleCatalogData.GrowthRow>();hero.awakeningSteps=stats["awakeningSteps"].ToObject<global::AstralOath.Shared.Battle.BattleCatalogData.AwakeningRow[]>();hero.skills=Array.Empty<HomeHeroArt.Skill>();Assert.That(typeof(HomeHeroArt.Hero).GetField("skeleton"),Is.Null);
                 foreach(var ratio in scope["ratios"])
                 {
                     var size=new Vector2Int((int)ratio[0],(int)ratio[1]);using var render=new AnchorRenderScope(size);render.Camera.enabled=false;Sources.Clear();var ft=Up.GetNestedType("Fixture",BindingFlags.NonPublic);var fixture=(IDisposable)Activator.CreateInstance(ft,true);

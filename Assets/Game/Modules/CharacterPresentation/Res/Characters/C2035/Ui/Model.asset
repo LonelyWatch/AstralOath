@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 6607210019ccc5e41bdb369a93fed357, type: 3}
+  atlas: {fileID: 4900000, guid: 45df47b241a4cb5479319523e398d18d, type: 3}
+  pageNames:
+  - fuzzies_m.sct
+  pages:
+  - {fileID: 2800000, guid: f5fd62a7f1cf92244a863c25fdeb5b57, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

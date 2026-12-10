@@ -28,7 +28,7 @@ namespace AstralOath.Client.Home
             scope.Add(effect.Stop);
             var portrait=new HeroRosterPortrait(map.Require<RawImage>("portrait"),1024,true,positionOffset:800,framing:.98f);
             scope.Add(portrait.Dispose);
-            if(!portrait.Show(art.courier)) throw new InvalidDataException("Missing attendance courier.");
+            if(!portrait.ShowSource(art.courier?.CreateSource())) throw new InvalidDataException("Missing attendance courier.");
             Canvas.willRenderCanvases+=view.FitCalendarLayout;
             scope.Add(()=>Canvas.willRenderCanvases-=view.FitCalendarLayout);
             Canvas.willRenderCanvases+=portrait.Tick;

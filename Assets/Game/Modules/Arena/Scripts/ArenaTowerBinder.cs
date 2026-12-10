@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using TMPro;
@@ -23,7 +24,8 @@ namespace AstralOath.Client.Arena
         private readonly Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam;
         private readonly Func<CancellationToken, Task<TowerHeroDto[]>> inventory;
         private readonly Func<TowerStageDto, string[], CancellationToken, Task> startBattle;
-        private readonly Func<string, Sprite> portrait;
+        private readonly CharacterUiArt characterArt;
+        private readonly Dictionary<Image, CharacterArtBinding<Sprite>> badges = new();
         private readonly Func<string, string> heroName;
         private readonly Dictionary<string, ArenaDraftArt.Hero> art;
         private readonly ArenaDraftArt draftArt;
@@ -47,7 +49,7 @@ namespace AstralOath.Client.Arena
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
             Func<CancellationToken, Task<TowerHeroDto[]>> inventory, Func<TowerStageDto, string[], CancellationToken, Task> startBattle,
-            Func<string, Sprite> portrait, Func<Task> home, Func<Task> simulation, Func<Task> shop, Action<string> notice,
+            CharacterUiArt characterArt, Func<Task> home, Func<Task> simulation, Func<Task> shop, Action<string> notice,
             Func<string, string> heroName = null, ArenaDraftArt draftArt = null,
             Func<CancellationToken,Task<TowerSquadsDto>> loadSquads=null,
             Func<TowerSquadDto,CancellationToken,Task> saveSquad=null,
@@ -56,7 +58,7 @@ namespace AstralOath.Client.Arena
         {
             this.view = view; this.locale = locale; this.windows = windows; listing = list;
             this.clearTeam = clearTeam; this.inventory = inventory; this.startBattle = startBattle;
-            this.portrait = portrait; this.home = home; this.simulation = simulation; this.shop = shop;
+            this.characterArt = characterArt ?? throw new ArgumentNullException(nameof(characterArt)); this.home = home; this.simulation = simulation; this.shop = shop;
             this.notice = notice; this.heroName = heroName;
             this.loadSquads=loadSquads; this.saveSquad=saveSquad; this.selectSquad=selectSquad;
             this.addSquad=addSquad; this.headerAction=headerAction;
@@ -191,14 +193,14 @@ namespace AstralOath.Client.Arena
                     row.Require<GameText>("label").text = Format("tower.stage", stage.stage);
                     string stateKey = stage.cleared ? "cleared" : stage.unlocked ? "current" : "locked";
                     row.Require<GameText>("state").text = Format("tower.row",stage.level,locale.Resolve("tower."+stateKey));
-                    SetBadge(row.Require<Image>("leader"),stage.heroIds.FirstOrDefault(),stage.level);
+                    SetBadge(scope, row.Require<Image>("leader"),stage.heroIds.FirstOrDefault(),stage.level);
                     for (int i=0;i<4;i++)
                     {
                         bool present = i < stage.heroIds.Length;
                         var defender = row.Require<GameButton>("defender"+i);
                         defender.gameObject.SetActive(present);
                         defender.interactable = stage.unlocked;
-                        SetBadge(row.Require<Image>("portrait"+i),present ? stage.heroIds[i] : null,stage.level,
+                        SetBadge(scope, row.Require<Image>("portrait"+i),present ? stage.heroIds[i] : null,stage.level,
                             stage.heroStars != null && i < stage.heroStars.Length ? stage.heroStars[i] : 0,
                             stage.heroAwakenings != null && i < stage.heroAwakenings.Length ? stage.heroAwakenings[i] : 0);
                     }
@@ -263,8 +265,8 @@ namespace AstralOath.Client.Arena
                     for (int i = 0; i < 4; i++)
                     {
                         var ally = i < record.heroes.Length ? record.heroes[i] : null;
-                        SetBadge(overlay.Require<Image>("historyAlly" + i), ally?.heroId, ally?.level ?? 0, ally?.stars ?? 0, ally?.awakenings ?? 0);
-                        SetBadge(overlay.Require<Image>("historyEnemy" + i), i < record.defenderHeroIds.Length ? record.defenderHeroIds[i] : null,
+                        SetBadge(scope, overlay.Require<Image>("historyAlly" + i), ally?.heroId, ally?.level ?? 0, ally?.stars ?? 0, ally?.awakenings ?? 0);
+                        SetBadge(scope, overlay.Require<Image>("historyEnemy" + i), i < record.defenderHeroIds.Length ? record.defenderHeroIds[i] : null,
                             stage.level, stage.heroStars != null && i < stage.heroStars.Length ? stage.heroStars[i] : 0,
                             stage.heroAwakenings != null && i < stage.heroAwakenings.Length ? stage.heroAwakenings[i] : 0);
                     }
@@ -281,9 +283,16 @@ namespace AstralOath.Client.Arena
                 var chosen=new string[4];
                 PaintFormationFooter(overlay,stage);
                 var surfaces = new ArenaDraftPortrait[8];
+                var models = new ArenaHeroSurface[surfaces.Length];
                 scope.Add(() => { foreach (var model in surfaces) model?.Dispose(); });
-                for (int i = 0; i < 8; i++)
-                    surfaces[i] = new ArenaDraftPortrait(overlay.Require<RawImage>((i < 4 ? "ally" : "enemy") + "Model" + (i % 4)), miniature: true);
+                for (int i = 0; i < surfaces.Length; i++)
+                {
+                    string side = i < 4 ? "ally" : "enemy";
+                    var output = overlay.Require<RawImage>(side + "Model" + (i % 4));
+                    var fallback = overlay.Require<Image>(side + "Face" + (i % 4));
+                    surfaces[i] = new ArenaDraftPortrait(output, miniature: true);
+                    models[i] = new ArenaHeroSurface(characterArt, scope, surfaces[i], fallback, CharacterSkeletonUse.Model);
+                }
                 await BindFormation(scope,overlay,stage,heroes,squads,slots=>
                 {
                     chosen=slots;
@@ -317,11 +326,7 @@ namespace AstralOath.Client.Arena
                         role.enabled = role.sprite;
                         var badge=overlay.Require<BindingMap>(side + "Level" + at);
                         SetElement(badge.Require<Image>("element"),definition?.Element);
-                        var fallback = overlay.Require<Image>(side + "Face" + at);
-                        SetPortrait(fallback, id);
-                        if (definition != null && surfaces[i].Show(definition.MakeModel(), definition.Element))
-                            fallback.enabled = false;
-                        else surfaces[i].Clear();
+                        _ = models[i].ShowAsync(id, definition?.Element);
                         if (id != null) HeroLevelBadgeBinder.Show(badge, member?.level ?? stage.level);
                     }
                 }
@@ -371,16 +376,20 @@ namespace AstralOath.Client.Arena
             return row.GetComponent<BindingMap>();
         }
 
-        private void SetPortrait(Image image, string hero)
+        private void SetBadge(BindingScope scope, Image face, string id, int level, int configuredStars = 0, int awakenings = 0)
         {
-            image.sprite = string.IsNullOrEmpty(hero) ? null : portrait(hero);
-            image.enabled = image.sprite;
-            image.preserveAspect = true;
-        }
-
-        private void SetBadge(Image face, string id, int level, int configuredStars = 0, int awakenings = 0)
-        {
-            SetPortrait(face, id);
+            if (!badges.TryGetValue(face, out var binding))
+            {
+                binding = new CharacterArtBinding<Sprite>(scope, sprite =>
+                {
+                    if (face) { face.sprite = sprite; face.enabled = sprite; }
+                }, Debug.LogException);
+                badges.Add(face, binding);
+                scope.Add(() => badges.Remove(face));
+                face.preserveAspect = true;
+            }
+            if (string.IsNullOrEmpty(id)) binding.Clear();
+            else _ = ArenaArt.BindPortrait(binding, characterArt, id, card: false);
             var map = face.GetComponentInParent<BindingMap>(true);
             map.gameObject.SetActive(id != null);
             if (id == null) return;

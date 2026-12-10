@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: af3ea90ff19f9d74985a9ceebf4c8db4, type: 3}
+  atlas: {fileID: 4900000, guid: 9956e51eaf4f42347be44d1b43a0b722, type: 3}
+  pageNames:
+  - cecilia.sct
+  pages:
+  - {fileID: 2800000, guid: 648afb8a4d3a673418c96d20a2324276, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01

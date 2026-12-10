@@ -560,14 +560,6 @@ namespace AstralOath.Editor
         [Serializable] private sealed class DraftHero { public string id, nameKey, element, heroClass; public int level, stars, awakenings; }
         [Serializable] private sealed class DraftMessage { public string key, zhCn; }
 
-        private static Dictionary<string,string> ReadRosterBaseModels()
-        {
-            const string path="Assets/Game/Modules/CharacterLab/Configs/catalog.json";
-            var roster=JsonUtility.FromJson<AstralOath.Client.CharacterLab.CharacterLabCatalog>(File.ReadAllText(path));
-            return roster.characters.ToDictionary(hero=>hero.id,
-                hero=>Path.GetFileNameWithoutExtension(hero.battleSkeletonAddress),StringComparer.Ordinal);
-        }
-
         private static void BuildDraftArt()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(DraftArtPath);
@@ -622,30 +614,17 @@ namespace AstralOath.Editor
         private static void PopulateDraftHeroes(ArenaDraftArt catalog)
         {
             const string battleCatalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
-            const string chars = "Assets/Game/Modules/CharacterPresentation/Res/Characters/";
             var source = JsonUtility.FromJson<DraftCatalog>(File.ReadAllText(battleCatalog));
-            var baseModels=ReadRosterBaseModels();
             var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
             catalog.Heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
             {
-                string directory = chars + hero.id + "/";
-                string model=baseModels[hero.id];
                 string role = hero.heroClass == "soul_weaver" ? "manauser" : hero.heroClass == "thief" ? "assassin" : hero.heroClass;
                 return new ArenaDraftArt.Hero
                 {
                     Id = hero.id, Name = names[hero.nameKey], Element = hero.element, Class = hero.heroClass,
                     Level = hero.level, Stars = hero.stars, Awakenings = hero.awakenings,
-                    Face = HudSprite("Faces/" + hero.id + "_s"),
-                    Card = DraftSprite("Heroes/" + hero.id + "_l"),
-                    Illustration = AssetDatabase.LoadAssetAtPath<Sprite>(Arena + "Res/Textures/Draft/Heroes/" + hero.id + "_fu.png"),
                     ElementIcon = HudSprite("cm_icon_prom" + hero.element),
                     ClassIcon = HudSprite("cm_icon_role_" + role),
-                    PortraitSkeleton = Load<TextAsset>(directory + "Animations/portrait/" + hero.id + ".spine.json"),
-                    PortraitAtlas = Load<TextAsset>(directory + "Atlas/portrait/" + hero.id + ".atlas.txt"),
-                    PortraitPage = Load<Texture2D>(directory + "Textures/portrait/" + hero.id + ".png"),
-                    ModelSkeleton = Load<TextAsset>(directory + "Animations/model/" + model + ".spine.json"),
-                    ModelAtlas = Load<TextAsset>(directory + "Atlas/model/" + model + ".atlas.txt"),
-                    ModelPage = Load<Texture2D>(directory + "Textures/model/" + model + ".png")
                 };
             }).ToArray();
             PopulateDraftFilterData(catalog);

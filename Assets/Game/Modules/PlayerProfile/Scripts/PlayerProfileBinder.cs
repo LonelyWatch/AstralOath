@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
@@ -20,7 +21,9 @@ namespace AstralOath.Client.PlayerProfile
         private readonly UIPanelBase.Panels panels;
         private readonly PlayerProfile view;private readonly BindingScope scope;private readonly PlayerProfileSession session;
         private readonly WindowCoordinator windows;private readonly Action close;private readonly Action<string> unavailable;private readonly Action<string> copy;
-        private readonly HomeHeroArt art;private readonly HeroPortraitSources sources;private readonly HeroRosterPortrait portrait;private readonly GameToastBinder toast;private readonly Func<string,string> realmName;
+        private readonly HomeHeroArt art;private readonly CharacterUiArt characterArt;
+        private readonly CharacterArtBinding<Sprite> avatarBinding;
+        private readonly HeroRosterPortrait portrait;private readonly GameToastBinder toast;private readonly Func<string,string> realmName;
         private readonly PlayerAvatar accountAvatar;
         private CancellationTokenSource read,check;private int generation,checkGeneration;private string checkedName;private bool saving,loading;
         private PlayerProfileData current;private HomeHeroArt.Hero shownHero;
@@ -28,16 +31,22 @@ namespace AstralOath.Client.PlayerProfile
         private T Get<T>(string key)where T:Object=>view.Map.Require<T>(key);
         private static string L(string key)=>PlayerProfileLabels.Text(key);
         public PlayerProfileBinder(PlayerProfile view,BindingScope scope,PlayerProfileSession session,Action close,Action<string> unavailable,
-            HomeHeroArt heroArt=null,HeroPortraitSources portraitSources=null,Action<string> copyId=null,Func<string,string> realmName=null)
+            HomeHeroArt heroArt=null,CharacterUiArt characterArt=null,Action<string> copyId=null,Func<string,string> realmName=null)
         {
             panels=new UIPanelBase.Panels(scope.Token);
-            this.view=view;this.scope=scope;this.session=session;this.close=close;this.unavailable=unavailable;art=heroArt;sources=portraitSources;this.realmName=realmName;
+            this.view=view;this.scope=scope;this.session=session;this.close=close;this.unavailable=unavailable;art=heroArt;this.characterArt=characterArt;this.realmName=realmName;
             copy=copyId??(value=>GUIUtility.systemCopyBuffer=value);
             accountAvatar = PlayerAvatar.FromInstance(Get<GameObject>("avatarRoot"));
             portrait=new HeroRosterPortrait(Get<RawImage>("portrait"),1024,true,positionOffset:720,framing:1.07f);
+            accountAvatar.Set(null);
+            if (characterArt != null)
+            {
+                portrait.Attach(characterArt,scope);
+                avatarBinding = new CharacterArtBinding<Sprite>(scope, value => accountAvatar.Set(value), Debug.LogException);
+            }
             toast=new GameToastBinder(GameToast.ForInstance(Get<GameObject>("messageChrome")));
             windows=new WindowCoordinator(scope.Token);windows.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();
-            scope.Add(windows.Dispose);scope.Add(()=>{++generation;++checkGeneration;Cancel(ref read);Cancel(ref check);session.Changed-=Changed;Canvas.willRenderCanvases-=Tick;portrait.Dispose();toast.Hide();view.Hide();});
+            scope.Add(windows.Dispose);scope.Add(()=>{++generation;++checkGeneration;Cancel(ref read);Cancel(ref check);session.Changed-=Changed;Canvas.willRenderCanvases-=Tick;avatarBinding?.Dispose();portrait.Dispose();toast.Hide();view.Hide();});
             session.Changed+=Changed;Canvas.willRenderCanvases+=Tick;
             Hook(scope,"close",()=>{if(!windows.TryCloseOverlay())close();});Hook(scope,"closeLabelButton",()=>close());
             Get<GameButton>("close").KeepBrightnessOnPress=true;
@@ -56,7 +65,7 @@ namespace AstralOath.Client.PlayerProfile
         private static void Cancel(ref CancellationTokenSource source){var old=source;source=null;if(old==null)return;old.Cancel();old.Dispose();}
         public async Task OpenAsync(string playerId,CancellationToken token)
         {
-            Cancel(ref read);int mine=++generation;current=null;shownHero=null;loading=true;saving=false;portrait.SetVisible(false);
+            Cancel(ref read);int mine=++generation;current=null;shownHero=null;loading=true;saving=false;avatarBinding?.Clear();portrait.SetVisible(false);
             Get<GameObject>("profileContent").SetActive(false);windows.TryCloseOverlay();view.Show();toast.Hide();
             read=CancellationTokenSource.CreateLinkedTokenSource(scope.Token,token);var reading=read;bool pendingNotice=false;
             try
@@ -67,15 +76,14 @@ namespace AstralOath.Client.PlayerProfile
                 {try{await session.RetryPendingAsync(reading.Token);}catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation){pendingNotice=true;Notice("pending");}}}
                 var data=await session.ReadAsync(playerId,reading.Token);reading.Token.ThrowIfCancellationRequested();
                 if(Closed||mine!=generation)return;current=data;loading=false;Render();
-                var hero=Hero(data);if(hero!=null&&sources!=null)await sources.PrepareAsync(hero,reading.Token);
-                if(Closed||mine!=generation)return;ShowPortrait(hero);if(session.HasPending)Notice("pending");else toast.Hide();
+                ShowPortrait(Hero(data));if(session.HasPending)Notice("pending");else toast.Hide();
                 },()=>{if(!Closed&&mine==generation&&loading&&!pendingNotice)Notice("loading");},reading.Token);
             }
             catch(OperationCanceledException)when(reading.IsCancellationRequested){}
             catch(Exception error)when(IsRequestError(error)){if(!Closed&&mine==generation){loading=false;Notice("error");}}
         }
         private HomeHeroArt.Hero Hero(PlayerProfileData data)=>art?.heroes?.FirstOrDefault(h=>h.id==(data.representativeHero?.templateId??data.avatarId));
-        private void ShowPortrait(HomeHeroArt.Hero hero){if(ReferenceEquals(shownHero,hero))return;shownHero=hero;if(hero==null)portrait.SetVisible(false);else portrait.Show(hero);}
+        private void ShowPortrait(HomeHeroArt.Hero hero){if(ReferenceEquals(shownHero,hero))return;shownHero=hero;if(hero==null||characterArt==null)portrait.SetVisible(false);else portrait.Show(hero);}
         private void Changed(PlayerProfileData data)
         {if(Closed||current==null||!current.isSelf||current.playerId!=data.playerId||current.realmId!=data.realmId||data.version<current.version)return;current=data;Render();ShowPortrait(Hero(data));}
         private void Render()
@@ -100,8 +108,18 @@ namespace AstralOath.Client.PlayerProfile
                 Get<Image>(prefix+"Private").enabled=!visible;Get<Image>(prefix+"Eye").color=visible?Color.white:Color.black;
             }
             foreach(string key in new[]{"nickname","support","representative","frame","customCard"})Get<GameButton>(key).interactable=CanEdit;
-            var hero = art?.heroes?.FirstOrDefault(h => h.id == current.avatarId);
-            accountAvatar.Set(hero?.portrait);
+            string avatarId = current.avatarId;
+            if (string.IsNullOrEmpty(avatarId)) avatarBinding?.Clear();
+            else if (avatarBinding != null)
+            {
+                var slot=avatarBinding;
+                _ = slot.BindAsync(avatarId, async owner =>
+                {
+                    var lease=await characterArt.AcquireThumbnailsAsync(new[] { avatarId },owner);
+                    lease.BeforeRelease(() => { if (slot.IsCurrent(owner)) slot.Clear(); });
+                    return lease.Get(avatarId);
+                });
+            }
             // Representative and support are distinct selections. No support authority exists in this contract yet.
             Get<Image>("supportAvatar").sprite=null;Get<Image>("supportAvatar").transform.parent.gameObject.SetActive(false);
         }
@@ -175,7 +193,15 @@ namespace AstralOath.Client.PlayerProfile
                 if(Closed||mine!=generation||owner.Token.IsCancellationRequested)return;
                 Notice(session.HasPending?"pending":error is PlayerProfileRequestException e?e.Code:"error");
                 if(error is PlayerProfileRequestException conflict&&conflict.Code=="profile_version_conflict")
-                {checkedName=null;try{current=await session.ReadAsync(null,scope.Token);}catch(Exception refresh)when(IsRequestError(refresh)||refresh is OperationCanceledException){}}
+                {
+                    checkedName=null;
+                    try
+                    {
+                        var updated=await session.ReadAsync(null,owner.Token);
+                        if(!Closed && mine==generation && !owner.Token.IsCancellationRequested) current=updated;
+                    }
+                    catch(Exception refresh)when(IsRequestError(refresh)||refresh is OperationCanceledException){}
+                }
             }
             finally{if(!Closed&&mine==generation){saving=false;Render();}}
         }

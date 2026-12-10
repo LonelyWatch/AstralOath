@@ -53,11 +53,12 @@ namespace AstralOath.Client.Tests
                 var controls=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
                 var labels=JObject.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/BattleRecordText.json").text)["rows"]
                     .ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
-                var portraits=await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,owner);
-                Sprite Face(string id)=>portraits.Heroes.FirstOrDefault(hero=>hero.Id==id)?.Face;
+                // Header art belongs to the current UI; the battle still loads from the pinned R67 archive.
                 string ally=(string)detail["record"]["ally"]["avatarId"],enemy=(string)detail["record"]["enemy"]["avatarId"];
-                Assert.That(Face(ally)&&Face(enemy),Is.True,"Use actual recorded player faces, not blank test headers.");
-                var players=new BattleOnlinePlayers((string)detail["record"]["ally"]["name"],(string)detail["record"]["enemy"]["name"],ally,enemy,Face(ally),Face(enemy));
+                var allyFace=global::AstralOath.Editor.TestCharacterArt.Thumb(ally);
+                var enemyFace=global::AstralOath.Editor.TestCharacterArt.Thumb(enemy);
+                Assert.That(allyFace&&enemyFace,Is.True,"Use actual recorded player faces, not blank test headers.");
+                var players=new BattleOnlinePlayers((string)detail["record"]["ally"]["name"],(string)detail["record"]["enemy"]["name"],ally,enemy,allyFace,enemyFace);
                 await BattleOnlineLaunch.LoadReplayAsync(assets,assets,data,controls,key=>labels[key],owner.Token,players);
                 var scene=SceneManager.GetActiveScene();
                 var roots=scene.GetRootGameObjects();

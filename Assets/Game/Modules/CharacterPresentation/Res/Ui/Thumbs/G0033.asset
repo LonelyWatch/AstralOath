@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4879543f8ff344aab3c203a5c4fe3ab2, type: 3}
+  m_Name: G0033
+  m_EditorClassIdentifier: 
+  heroes:
+  - id: c1060
+    sprite: {fileID: 21300000, guid: c8f41fc019a256cba1a9bff4dbe0efb1, type: 3}
+  - id: c1062
+    sprite: {fileID: 21300000, guid: 70dd63de62ab84546bb9ad1f6201901a, type: 3}
+  - id: c1065
+    sprite: {fileID: 21300000, guid: 81c2c9ff9be7526daa4c452d2a144c10, type: 3}
+  - id: c1066
+    sprite: {fileID: 21300000, guid: 732afa06f81c5ee389e439cc59e01134, type: 3}
+  - id: c1067
+    sprite: {fileID: 21300000, guid: a458e17c267a5509b12d9d96cded3453, type: 3}
+  - id: c1069
+    sprite: {fileID: 21300000, guid: 4f92aa53c5b2574c9fb9eb207e5ed837, type: 3}
+  - id: c1070
+    sprite: {fileID: 21300000, guid: 2655a33c59f15fdbb1c26b52d373ce76, type: 3}
+  - id: c1071
+    sprite: {fileID: 21300000, guid: 490d146967035c9683dcd7c982c76174, type: 3}
+  - id: c1072
+    sprite: {fileID: 21300000, guid: d84006a8dec95f9c881bd6e3ef27954a, type: 3}
+  - id: c1073
+    sprite: {fileID: 21300000, guid: 402c32884fe55344ba194cfd1fd6d3b7, type: 3}
+  - id: c1074
+    sprite: {fileID: 21300000, guid: fc61d5df7fc4586d9363f5fe876b2c7f, type: 3}
+  - id: c1076
+    sprite: {fileID: 21300000, guid: fa4069c517bb557eb38310b385bf3a17, type: 3}
+  - id: c1079
+    sprite: {fileID: 21300000, guid: 9e8f8ee4cfe15621a4d091ddecd4b5f1, type: 3}
+  - id: c1080
+    sprite: {fileID: 21300000, guid: eeb19496bf0e52dda60a13d48142ce04, type: 3}
+  - id: c1081
+    sprite: {fileID: 21300000, guid: 746ec9605f135dc49123b02f72092f34, type: 3}
+  - id: c1082
+    sprite: {fileID: 21300000, guid: c7601e5ec10a52499d1156f21fb8d9c9, type: 3}
+  - id: c1083
+    sprite: {fileID: 21300000, guid: 09814d08166b5df28ee46469af63d7f0, type: 3}
+  - id: c1085
+    sprite: {fileID: 21300000, guid: 3f3b0845875557b6b6a631d162550db6, type: 3}
+  - id: c1086
+    sprite: {fileID: 21300000, guid: 02ca1423e4765ed48fec0803244ca6df, type: 3}
+  - id: c1087
+    sprite: {fileID: 21300000, guid: c8ba7c45a69c555e890620ef2841dfb7, type: 3}
+  - id: c1088
+    sprite: {fileID: 21300000, guid: cc27624ad10251a5a92ddf41adc036ec, type: 3}

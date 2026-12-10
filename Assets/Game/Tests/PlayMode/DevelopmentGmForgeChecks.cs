@@ -74,6 +74,14 @@ namespace AstralOath.Client.Tests
             Assert.That(Input("forgeRolls0").text, Is.EqualTo("1"), "Changing grade keeps a valid user allocation.");
             Input("forgeRolls0").text = "1";
             Input("forgeValue0").text = "6";
+            // Previous grade edits retain allowed rolls. Explicitly leave the epic +3 recipe one roll short.
+            Input("forgeRolls1").text = "1";
+            Input("forgeValue1").text = "4";
+            Input("forgeRolls2").text = "1";
+            Input("forgeValue2").text = "100";
+            Input("forgeRolls3").text = "1";
+            Input("forgeValue3").text = "4";
+            Assert.That(panel.Require<GameText>("forgeBudget").text,Does.Contain("副属性掷次合计须为 5"));
             Assert.That(make.interactable, Is.False);
             Input("forgeRolls1").text = "2";
             Input("forgeValue1").text = "4";

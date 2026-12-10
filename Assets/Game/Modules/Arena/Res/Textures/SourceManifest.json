@@ -1911,7 +1911,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1001L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1001/Ui/Card/C1001L.png",
       "sources": [
         {
           "source": "face/c1001_l.png",
@@ -1927,7 +1927,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1002L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1002/Ui/Card/C1002L.png",
       "sources": [
         {
           "source": "face/c1002_l.png",
@@ -1943,7 +1943,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1003L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1003/Ui/Card/C1003L.png",
       "sources": [
         {
           "source": "face/c1003_l.png",
@@ -1959,7 +1959,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1004L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1004/Ui/Card/C1004L.png",
       "sources": [
         {
           "source": "face/c1004_l.png",
@@ -1975,7 +1975,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1005L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1005/Ui/Card/C1005L.png",
       "sources": [
         {
           "source": "face/c1005_l.png",
@@ -1991,7 +1991,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1006L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1006/Ui/Card/C1006L.png",
       "sources": [
         {
           "source": "face/c1006_l.png",
@@ -2007,7 +2007,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1007L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1007/Ui/Card/C1007L.png",
       "sources": [
         {
           "source": "face/c1007_l.png",
@@ -2023,7 +2023,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1008L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1008/Ui/Card/C1008L.png",
       "sources": [
         {
           "source": "face/c1008_l.png",
@@ -2039,7 +2039,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1009L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1009/Ui/Card/C1009L.png",
       "sources": [
         {
           "source": "face/c1009_l.png",
@@ -2055,7 +2055,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1010L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1010/Ui/Card/C1010L.png",
       "sources": [
         {
           "source": "face/c1010_l.png",
@@ -2071,7 +2071,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1011L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1011/Ui/Card/C1011L.png",
       "sources": [
         {
           "source": "face/c1011_l.png",
@@ -2087,7 +2087,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1012L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1012/Ui/Card/C1012L.png",
       "sources": [
         {
           "source": "face/c1012_l.png",
@@ -2103,7 +2103,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1062L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1062/Ui/Card/C1062L.png",
       "sources": [
         {
           "source": "face/c1062_l.png",
@@ -2119,7 +2119,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1013L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1013/Ui/Card/C1013L.png",
       "sources": [
         {
           "source": "face/c1013_l.png",
@@ -2135,7 +2135,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1014L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1014/Ui/Card/C1014L.png",
       "sources": [
         {
           "source": "face/c1014_l.png",
@@ -2151,7 +2151,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1015L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1015/Ui/Card/C1015L.png",
       "sources": [
         {
           "source": "face/c1015_l.png",
@@ -2167,7 +2167,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1016L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1016/Ui/Card/C1016L.png",
       "sources": [
         {
           "source": "face/c1016_l.png",
@@ -2183,7 +2183,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1017L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1017/Ui/Card/C1017L.png",
       "sources": [
         {
           "source": "face/c1017_l.png",
@@ -2199,7 +2199,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1018L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1018/Ui/Card/C1018L.png",
       "sources": [
         {
           "source": "face/c1018_l.png",
@@ -2215,7 +2215,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1019L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1019/Ui/Card/C1019L.png",
       "sources": [
         {
           "source": "face/c1019_l.png",
@@ -2231,7 +2231,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1020L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1020/Ui/Card/C1020L.png",
       "sources": [
         {
           "source": "face/c1020_l.png",
@@ -2247,7 +2247,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1021L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1021/Ui/Card/C1021L.png",
       "sources": [
         {
           "source": "face/c1021_l.png",
@@ -2263,7 +2263,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1022L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1022/Ui/Card/C1022L.png",
       "sources": [
         {
           "source": "face/c1022_l.png",
@@ -2279,7 +2279,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1023L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1023/Ui/Card/C1023L.png",
       "sources": [
         {
           "source": "face/c1023_l.png",
@@ -2295,7 +2295,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1024L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1024/Ui/Card/C1024L.png",
       "sources": [
         {
           "source": "face/c1024_l.png",
@@ -2311,7 +2311,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1027L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1027/Ui/Card/C1027L.png",
       "sources": [
         {
           "source": "face/c1027_l.png",
@@ -2327,7 +2327,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1027Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1027/Ui/Detail/C1027Fu.png",
       "sources": [
         {
           "source": "face/c1027_fu.png",
@@ -2343,7 +2343,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1028L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1028/Ui/Card/C1028L.png",
       "sources": [
         {
           "source": "face/c1028_l.png",
@@ -2359,7 +2359,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1029L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1029/Ui/Card/C1029L.png",
       "sources": [
         {
           "source": "face/c1029_l.png",
@@ -2375,7 +2375,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1030L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1030/Ui/Card/C1030L.png",
       "sources": [
         {
           "source": "face/c1030_l.png",
@@ -2391,7 +2391,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1031L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1031/Ui/Card/C1031L.png",
       "sources": [
         {
           "source": "face/c1031_l.png",
@@ -2407,7 +2407,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1032L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1032/Ui/Card/C1032L.png",
       "sources": [
         {
           "source": "face/c1032_l.png",
@@ -2423,7 +2423,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1033L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1033/Ui/Card/C1033L.png",
       "sources": [
         {
           "source": "face/c1033_l.png",
@@ -2439,7 +2439,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1034L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1034/Ui/Card/C1034L.png",
       "sources": [
         {
           "source": "face/c1034_l.png",
@@ -2455,7 +2455,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1034Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1034/Ui/Detail/C1034Fu.png",
       "sources": [
         {
           "source": "face/c1034_fu.png",
@@ -2471,7 +2471,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1035L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1035/Ui/Card/C1035L.png",
       "sources": [
         {
           "source": "face/c1035_l.png",
@@ -2487,7 +2487,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1036L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1036/Ui/Card/C1036L.png",
       "sources": [
         {
           "source": "face/c1036_l.png",
@@ -2503,7 +2503,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1037L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1037/Ui/Card/C1037L.png",
       "sources": [
         {
           "source": "face/c1037_l.png",
@@ -2519,7 +2519,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1038L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1038/Ui/Card/C1038L.png",
       "sources": [
         {
           "source": "face/c1038_l.png",
@@ -2535,7 +2535,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1038Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1038/Ui/Detail/C1038Fu.png",
       "sources": [
         {
           "source": "face/c1038_fu.png",
@@ -2551,7 +2551,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1039L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1039/Ui/Card/C1039L.png",
       "sources": [
         {
           "source": "face/c1039_l.png",
@@ -2567,7 +2567,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1040L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1040/Ui/Card/C1040L.png",
       "sources": [
         {
           "source": "face/c1040_l.png",
@@ -2583,7 +2583,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1042L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1042/Ui/Card/C1042L.png",
       "sources": [
         {
           "source": "face/c1042_l.png",
@@ -2599,7 +2599,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1043L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1043/Ui/Card/C1043L.png",
       "sources": [
         {
           "source": "face/c1043_l.png",
@@ -2615,7 +2615,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1044L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1044/Ui/Card/C1044L.png",
       "sources": [
         {
           "source": "face/c1044_l.png",
@@ -2631,7 +2631,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1046L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1046/Ui/Card/C1046L.png",
       "sources": [
         {
           "source": "face/c1046_l.png",
@@ -2647,7 +2647,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1046Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1046/Ui/Detail/C1046Fu.png",
       "sources": [
         {
           "source": "face/c1046_fu.png",
@@ -2663,7 +2663,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1047L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1047/Ui/Card/C1047L.png",
       "sources": [
         {
           "source": "face/c1047_l.png",
@@ -2679,7 +2679,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1048L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1048/Ui/Card/C1048L.png",
       "sources": [
         {
           "source": "face/c1048_l.png",
@@ -2695,7 +2695,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1049L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1049/Ui/Card/C1049L.png",
       "sources": [
         {
           "source": "face/c1049_l.png",
@@ -2711,7 +2711,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1049Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1049/Ui/Detail/C1049Fu.png",
       "sources": [
         {
           "source": "face/c1049_fu.png",
@@ -2727,7 +2727,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1050L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1050/Ui/Card/C1050L.png",
       "sources": [
         {
           "source": "face/c1050_l.png",
@@ -2743,7 +2743,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1053L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1053/Ui/Card/C1053L.png",
       "sources": [
         {
           "source": "face/c1053_l.png",
@@ -2759,7 +2759,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1054L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1054/Ui/Card/C1054L.png",
       "sources": [
         {
           "source": "face/c1054_l.png",
@@ -2775,7 +2775,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1055L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1055/Ui/Card/C1055L.png",
       "sources": [
         {
           "source": "face/c1055_l.png",
@@ -2791,7 +2791,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1060L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1060/Ui/Card/C1060L.png",
       "sources": [
         {
           "source": "face/c1060_l.png",
@@ -2807,7 +2807,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1065L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1065/Ui/Card/C1065L.png",
       "sources": [
         {
           "source": "face/c1065_l.png",
@@ -2823,7 +2823,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1065Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1065/Ui/Detail/C1065Fu.png",
       "sources": [
         {
           "source": "face/c1065_fu.png",
@@ -2839,7 +2839,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1066L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1066/Ui/Card/C1066L.png",
       "sources": [
         {
           "source": "face/c1066_l.png",
@@ -2855,7 +2855,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1067L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1067/Ui/Card/C1067L.png",
       "sources": [
         {
           "source": "face/c1067_l.png",
@@ -2871,7 +2871,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1067Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1067/Ui/Detail/C1067Fu.png",
       "sources": [
         {
           "source": "face/c1067_fu.png",
@@ -2887,7 +2887,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1069L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1069/Ui/Card/C1069L.png",
       "sources": [
         {
           "source": "face/c1069_l.png",
@@ -2903,7 +2903,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1070L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1070/Ui/Card/C1070L.png",
       "sources": [
         {
           "source": "face/c1070_l.png",
@@ -2919,7 +2919,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1071L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1071/Ui/Card/C1071L.png",
       "sources": [
         {
           "source": "face/c1071_l.png",
@@ -2935,7 +2935,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1072L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1072/Ui/Card/C1072L.png",
       "sources": [
         {
           "source": "face/c1072_l.png",
@@ -2951,7 +2951,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1073L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1073/Ui/Card/C1073L.png",
       "sources": [
         {
           "source": "face/c1073_l.png",
@@ -2967,7 +2967,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Full/C1073Fu.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1073/Ui/Detail/C1073Fu.png",
       "sources": [
         {
           "source": "face/c1073_fu.png",
@@ -2983,7 +2983,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1074L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1074/Ui/Card/C1074L.png",
       "sources": [
         {
           "source": "face/c1074_l.png",
@@ -2999,7 +2999,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1076L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1076/Ui/Card/C1076L.png",
       "sources": [
         {
           "source": "face/c1076_l.png",
@@ -3015,7 +3015,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1079L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1079/Ui/Card/C1079L.png",
       "sources": [
         {
           "source": "face/c1079_l.png",
@@ -3031,7 +3031,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1080L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1080/Ui/Card/C1080L.png",
       "sources": [
         {
           "source": "face/c1080_l.png",
@@ -3047,7 +3047,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1081L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1081/Ui/Card/C1081L.png",
       "sources": [
         {
           "source": "face/c1081_l.png",
@@ -3063,7 +3063,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1082L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1082/Ui/Card/C1082L.png",
       "sources": [
         {
           "source": "face/c1082_l.png",
@@ -3079,7 +3079,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1083L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1083/Ui/Card/C1083L.png",
       "sources": [
         {
           "source": "face/c1083_l.png",
@@ -3095,7 +3095,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1085L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1085/Ui/Card/C1085L.png",
       "sources": [
         {
           "source": "face/c1085_l.png",
@@ -3111,7 +3111,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1086L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1086/Ui/Card/C1086L.png",
       "sources": [
         {
           "source": "face/c1086_l.png",
@@ -3127,7 +3127,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1087L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1087/Ui/Card/C1087L.png",
       "sources": [
         {
           "source": "face/c1087_l.png",
@@ -3143,7 +3143,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1088L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1088/Ui/Card/C1088L.png",
       "sources": [
         {
           "source": "face/c1088_l.png",
@@ -3159,7 +3159,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2022L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2022/Ui/Card/C2022L.png",
       "sources": [
         {
           "source": "face/c2022_l.png",
@@ -3175,7 +3175,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2003L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2003/Ui/Card/C2003L.png",
       "sources": [
         {
           "source": "face/c2003_l.png",
@@ -3191,7 +3191,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2004L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2004/Ui/Card/C2004L.png",
       "sources": [
         {
           "source": "face/c2004_l.png",
@@ -3207,7 +3207,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2005L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2005/Ui/Card/C2005L.png",
       "sources": [
         {
           "source": "face/c2005_l.png",
@@ -3223,7 +3223,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2006L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2006/Ui/Card/C2006L.png",
       "sources": [
         {
           "source": "face/c2006_l.png",
@@ -3239,7 +3239,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2007L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2007/Ui/Card/C2007L.png",
       "sources": [
         {
           "source": "face/c2007_l.png",
@@ -3255,7 +3255,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2008L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2008/Ui/Card/C2008L.png",
       "sources": [
         {
           "source": "face/c2008_l.png",
@@ -3271,7 +3271,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2011L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2011/Ui/Card/C2011L.png",
       "sources": [
         {
           "source": "face/c2011_l.png",
@@ -3287,7 +3287,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2012L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2012/Ui/Card/C2012L.png",
       "sources": [
         {
           "source": "face/c2012_l.png",
@@ -3303,7 +3303,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2013L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2013/Ui/Card/C2013L.png",
       "sources": [
         {
           "source": "face/c2013_l.png",
@@ -3319,7 +3319,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2017L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2017/Ui/Card/C2017L.png",
       "sources": [
         {
           "source": "face/c2017_l.png",
@@ -3335,7 +3335,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2018L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2018/Ui/Card/C2018L.png",
       "sources": [
         {
           "source": "face/c2018_l.png",
@@ -3351,7 +3351,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2020L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2020/Ui/Card/C2020L.png",
       "sources": [
         {
           "source": "face/c2020_l.png",
@@ -3367,7 +3367,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2031L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2031/Ui/Card/C2031L.png",
       "sources": [
         {
           "source": "face/c2031_l.png",
@@ -3383,7 +3383,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2032L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2032/Ui/Card/C2032L.png",
       "sources": [
         {
           "source": "face/c2032_l.png",
@@ -3399,7 +3399,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2033L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2033/Ui/Card/C2033L.png",
       "sources": [
         {
           "source": "face/c2033_l.png",
@@ -3415,7 +3415,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2035L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2035/Ui/Card/C2035L.png",
       "sources": [
         {
           "source": "face/c2035_l.png",
@@ -3431,7 +3431,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2037L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2037/Ui/Card/C2037L.png",
       "sources": [
         {
           "source": "face/c2037_l.png",
@@ -3447,7 +3447,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2047L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2047/Ui/Card/C2047L.png",
       "sources": [
         {
           "source": "face/c2047_l.png",
@@ -3463,7 +3463,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2050L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2050/Ui/Card/C2050L.png",
       "sources": [
         {
           "source": "face/c2050_l.png",
@@ -3479,7 +3479,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3001L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3001/Ui/Card/C3001L.png",
       "sources": [
         {
           "source": "face/c3001_l.png",
@@ -3495,7 +3495,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3002L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3002/Ui/Card/C3002L.png",
       "sources": [
         {
           "source": "face/c3002_l.png",
@@ -3511,7 +3511,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3003L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3003/Ui/Card/C3003L.png",
       "sources": [
         {
           "source": "face/c3003_l.png",
@@ -3527,7 +3527,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3004L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3004/Ui/Card/C3004L.png",
       "sources": [
         {
           "source": "face/c3004_l.png",
@@ -3543,7 +3543,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3005L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3005/Ui/Card/C3005L.png",
       "sources": [
         {
           "source": "face/c3005_l.png",
@@ -3559,7 +3559,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3011L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3011/Ui/Card/C3011L.png",
       "sources": [
         {
           "source": "face/c3011_l.png",
@@ -3575,7 +3575,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3012L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3012/Ui/Card/C3012L.png",
       "sources": [
         {
           "source": "face/c3012_l.png",
@@ -3591,7 +3591,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3013L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3013/Ui/Card/C3013L.png",
       "sources": [
         {
           "source": "face/c3013_l.png",
@@ -3607,7 +3607,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3014L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3014/Ui/Card/C3014L.png",
       "sources": [
         {
           "source": "face/c3014_l.png",
@@ -3623,7 +3623,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3015L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3015/Ui/Card/C3015L.png",
       "sources": [
         {
           "source": "face/c3015_l.png",
@@ -4107,7 +4107,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3021L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3021/Ui/Card/C3021L.png",
       "sources": [
         {
           "source": "face/c3021_l.png",
@@ -4123,7 +4123,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3022L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3022/Ui/Card/C3022L.png",
       "sources": [
         {
           "source": "face/c3022_l.png",
@@ -4139,7 +4139,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3023L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3023/Ui/Card/C3023L.png",
       "sources": [
         {
           "source": "face/c3023_l.png",
@@ -4155,7 +4155,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3024L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3024/Ui/Card/C3024L.png",
       "sources": [
         {
           "source": "face/c3024_l.png",
@@ -4171,7 +4171,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3025L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3025/Ui/Card/C3025L.png",
       "sources": [
         {
           "source": "face/c3025_l.png",
@@ -4187,7 +4187,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3031L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3031/Ui/Card/C3031L.png",
       "sources": [
         {
           "source": "face/c3031_l.png",
@@ -4203,7 +4203,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3032L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3032/Ui/Card/C3032L.png",
       "sources": [
         {
           "source": "face/c3032_l.png",
@@ -4219,7 +4219,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3033L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3033/Ui/Card/C3033L.png",
       "sources": [
         {
           "source": "face/c3033_l.png",
@@ -4235,7 +4235,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3034L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3034/Ui/Card/C3034L.png",
       "sources": [
         {
           "source": "face/c3034_l.png",
@@ -4251,7 +4251,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3035L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3035/Ui/Card/C3035L.png",
       "sources": [
         {
           "source": "face/c3035_l.png",
@@ -4267,7 +4267,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3041L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3041/Ui/Card/C3041L.png",
       "sources": [
         {
           "source": "face/c3041_l.png",
@@ -4283,7 +4283,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3042L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3042/Ui/Card/C3042L.png",
       "sources": [
         {
           "source": "face/c3042_l.png",
@@ -4299,7 +4299,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3043L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3043/Ui/Card/C3043L.png",
       "sources": [
         {
           "source": "face/c3043_l.png",
@@ -4315,7 +4315,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3044L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3044/Ui/Card/C3044L.png",
       "sources": [
         {
           "source": "face/c3044_l.png",
@@ -4331,7 +4331,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3045L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3045/Ui/Card/C3045L.png",
       "sources": [
         {
           "source": "face/c3045_l.png",
@@ -4347,7 +4347,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3051L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3051/Ui/Card/C3051L.png",
       "sources": [
         {
           "source": "face/c3051_l.png",
@@ -4363,7 +4363,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3052L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3052/Ui/Card/C3052L.png",
       "sources": [
         {
           "source": "face/c3052_l.png",
@@ -4379,7 +4379,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3053L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3053/Ui/Card/C3053L.png",
       "sources": [
         {
           "source": "face/c3053_l.png",
@@ -4395,7 +4395,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3054L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3054/Ui/Card/C3054L.png",
       "sources": [
         {
           "source": "face/c3054_l.png",
@@ -4411,7 +4411,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3055L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3055/Ui/Card/C3055L.png",
       "sources": [
         {
           "source": "face/c3055_l.png",
@@ -4427,7 +4427,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3061L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3061/Ui/Card/C3061L.png",
       "sources": [
         {
           "source": "face/c3061_l.png",
@@ -4443,7 +4443,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3062L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3062/Ui/Card/C3062L.png",
       "sources": [
         {
           "source": "face/c3062_l.png",
@@ -4459,7 +4459,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3063L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3063/Ui/Card/C3063L.png",
       "sources": [
         {
           "source": "face/c3063_l.png",
@@ -4475,7 +4475,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3064L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3064/Ui/Card/C3064L.png",
       "sources": [
         {
           "source": "face/c3064_l.png",
@@ -4491,7 +4491,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3065L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3065/Ui/Card/C3065L.png",
       "sources": [
         {
           "source": "face/c3065_l.png",
@@ -4507,7 +4507,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3071L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3071/Ui/Card/C3071L.png",
       "sources": [
         {
           "source": "face/c3071_l.png",
@@ -4523,7 +4523,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3072L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3072/Ui/Card/C3072L.png",
       "sources": [
         {
           "source": "face/c3072_l.png",
@@ -4539,7 +4539,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3073L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3073/Ui/Card/C3073L.png",
       "sources": [
         {
           "source": "face/c3073_l.png",
@@ -4555,7 +4555,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3074L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3074/Ui/Card/C3074L.png",
       "sources": [
         {
           "source": "face/c3074_l.png",
@@ -4571,7 +4571,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C3075L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3075/Ui/Card/C3075L.png",
       "sources": [
         {
           "source": "face/c3075_l.png",
@@ -4587,7 +4587,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4003L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4003/Ui/Card/C4003L.png",
       "sources": [
         {
           "source": "face/c4003_l.png",
@@ -4603,7 +4603,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4035L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4035/Ui/Card/C4035L.png",
       "sources": [
         {
           "source": "face/c4035_l.png",
@@ -4619,7 +4619,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2014L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2014/Ui/Card/C2014L.png",
       "sources": [
         {
           "source": "face/c2014_l.png",
@@ -4635,7 +4635,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2049L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2049/Ui/Card/C2049L.png",
       "sources": [
         {
           "source": "face/c2049_l.png",
@@ -4651,7 +4651,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4025L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4025/Ui/Card/C4025L.png",
       "sources": [
         {
           "source": "face/c4025_l.png",
@@ -4667,7 +4667,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4013L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4013/Ui/Card/C4013L.png",
       "sources": [
         {
           "source": "face/c4013_l.png",
@@ -4683,7 +4683,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2038L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2038/Ui/Card/C2038L.png",
       "sources": [
         {
           "source": "face/c2038_l.png",
@@ -4699,7 +4699,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2028L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2028/Ui/Card/C2028L.png",
       "sources": [
         {
           "source": "face/c2028_l.png",
@@ -4715,7 +4715,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4041L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4041/Ui/Card/C4041L.png",
       "sources": [
         {
           "source": "face/c4041_l.png",
@@ -4731,7 +4731,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2021L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2021/Ui/Card/C2021L.png",
       "sources": [
         {
           "source": "face/c2021_l.png",
@@ -4747,7 +4747,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2048L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2048/Ui/Card/C2048L.png",
       "sources": [
         {
           "source": "face/c2048_l.png",
@@ -4763,7 +4763,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4034L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4034/Ui/Card/C4034L.png",
       "sources": [
         {
           "source": "face/c4034_l.png",
@@ -4779,7 +4779,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1092L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1092/Ui/Card/C1092L.png",
       "sources": [
         {
           "source": "face/c1092_l.png",
@@ -4795,7 +4795,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1093L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1093/Ui/Card/C1093L.png",
       "sources": [
         {
           "source": "face/c1093_l.png",
@@ -4811,7 +4811,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2015L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2015/Ui/Card/C2015L.png",
       "sources": [
         {
           "source": "face/c2015_l.png",
@@ -4827,7 +4827,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2054L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2054/Ui/Card/C2054L.png",
       "sources": [
         {
           "source": "face/c2054_l.png",
@@ -4843,7 +4843,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1094L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1094/Ui/Card/C1094L.png",
       "sources": [
         {
           "source": "face/c1094_l.png",
@@ -4859,7 +4859,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C4042L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4042/Ui/Card/C4042L.png",
       "sources": [
         {
           "source": "face/c4042_l.png",
@@ -4875,7 +4875,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2002L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2002/Ui/Card/C2002L.png",
       "sources": [
         {
           "source": "face/c2002_l.png",
@@ -4891,7 +4891,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C2010L.png",
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2010/Ui/Card/C2010L.png",
       "sources": [
         {
           "source": "face/c2010_l.png",

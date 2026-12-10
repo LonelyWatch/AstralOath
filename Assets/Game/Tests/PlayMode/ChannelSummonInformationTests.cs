@@ -47,16 +47,14 @@ namespace AstralOath.Client.Tests
         private sealed class Feed : IChannelChatApi
         {
             public Task<ChatPreferences> PreferencesAsync(CancellationToken token)=>Task.FromResult(new ChatPreferences{notifications=new ChatNotifications(),keywords=Array.Empty<string>()});
-            public Task<ChatPage> ListAsync(int channel,string after,int wait,CancellationToken token)
+            internal readonly ChatMessage[] Messages = { Message("1","hero5","c1024"), Message("2","artifact5","efr02") };
+            private static ChatMessage Message(string id,string kind,string template) => new ChatMessage
             {
-                ChatMessage Message(string id,string kind,string template)=>new ChatMessage
-                {
-                    id=id,kind=kind,templateId=template,channel=1,createdAt=DateTime.UtcNow.AddMinutes(-2).ToString("O"),
-                    player=new ChatSender{id="other",displayName="圣剑多旺达",avatarId="c1001"}
-                };
-                return Task.FromResult(new ChatPage{channel=1,nextAfter="2",messages=after=="0"?
-                    new[]{Message("1","hero5","c1024"),Message("2","artifact5","efr02")}:Array.Empty<ChatMessage>()});
-            }
+                id=id,kind=kind,templateId=template,channel=1,createdAt=DateTime.UtcNow.AddMinutes(-2).ToString("O"),
+                player=new ChatSender{id="other",displayName="圣剑多旺达",avatarId="c1001"}
+            };
+            public Task<ChatPage> ListAsync(int channel,string after,int wait,CancellationToken token) =>
+                Task.FromResult(new ChatPage{channel=1,nextAfter=Messages.Last().id,messages=after=="0"?Messages:Array.Empty<ChatMessage>()});
             public Task<ChatPreferences> SavePreferencesAsync(ChatPreferenceRequest req,CancellationToken token)=>throw new NotSupportedException();
             public Task<ChatMessage> SendAsync(int channel,ChatSendRequest req,CancellationToken token)=>throw new NotSupportedException();
             public Task WatchAsync(int channel,Action changed,CancellationToken token)=>Task.Delay(Timeout.Infinite,token);
@@ -100,17 +98,19 @@ namespace AstralOath.Client.Tests
             towerData.highestCleared=54;towerData.currentStage=55;towerData.rankId="master";
             foreach(var stage in towerData.stages){stage.cleared=stage.stage<55;stage.unlocked=stage.stage<=55;}
             var draftArt=AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(Modules+"Arena/Configs/ArenaDraftArt.asset");
+            var characterArt=global::AstralOath.Editor.TestCharacterArt.Open(scope);
             var tower=new ArenaTowerBinder(underlay,locale,towerWindows,_=>Task.FromResult(towerData),
                 (stage,token)=>Task.FromResult(new TowerTeamDto()),_=>Task.FromResult(Array.Empty<TowerHeroDto>()),
-                (stage,ids,token)=>Task.CompletedTask,id=>draftArt.Heroes.First(h=>h.Id==id).Face,
+                (stage,ids,token)=>Task.CompletedTask,characterArt,
                 ()=>Task.CompletedTask,()=>Task.CompletedTask,()=>Task.CompletedTask,key=>{}, draftArt:draftArt);
             var underlayOpened=towerWindows.ShowPageAsync(tower.OpenAsync);
             while(!underlayOpened.IsCompleted)yield return null;
             underlayOpened.GetAwaiter().GetResult();
             var chat=registry.CreateAsync<ChatView>(prefabs,root.transform,scope).GetAwaiter().GetResult();
-            using var session=new ChannelChatSession(new Feed());
-            var binder=new ChannelChatBinder(chat,scope,session,()=>{},k=>{},p=>{},avatarArt:id=>heroes.heroes.First(h=>h.id==id).portrait);
-            binder.RewardIcon=(kind,id)=>kind=="hero5"?hero.portrait:artifact.combatIcon;
+            var feed=new Feed();
+            using var session=new ChannelChatSession(feed);
+            var binder=new ChannelChatBinder(chat,scope,session,()=>{},k=>{},p=>{},characterArt:characterArt);
+            binder.RewardIcon=(kind,id)=>kind=="artifact5"?artifact.combatIcon:null;
             binder.RewardName=(kind,id)=>kind=="hero5"?hero.name:artifact.template.Name;
             BindingScope detail=null;
             UIBaseView opened=null;
@@ -122,7 +122,7 @@ namespace AstralOath.Client.Tests
                 {
                     Assert.That(id,Is.EqualTo(hero.id));
                     var v=registry.CreateAsync<HeroInformation>(prefabs,root.transform,detail).GetAwaiter().GetResult();
-                    new HeroInformationBinder(v,hero,locale,detail,Close);opened=v;
+                    new HeroInformationBinder(v,hero,characterArt,locale,detail,Close);opened=v;
                 }
                 else
                 {
@@ -137,9 +137,12 @@ namespace AstralOath.Client.Tests
                 while(!load.IsCompleted)yield return null;
                 load.GetAwaiter().GetResult();
                 yield return null;
-                var rows=chat.Map.Require<ScrollRect>("messages").content.GetComponentsInChildren<BindingMap>(false)
-                    .Where(m=>global::AstralOath.Client.Core.NodeLabel.Original(m.name).StartsWith("Message ")).ToArray();
-                Assert.That(rows.Length,Is.EqualTo(2));
+                var content=chat.Map.Require<ScrollRect>("messages").content;
+                var visible=content.Cast<Transform>().Where(child=>child.gameObject.activeInHierarchy).ToArray();
+                var messageNames=feed.Messages.Select(message=>NodeLabel.Format("Message "+message.id)).ToArray();
+                Assert.That(visible.Length,Is.EqualTo(2));
+                Assert.That(visible.Select(child=>child.name),Is.EqualTo(messageNames),"Visible rows must match the two DTOs in feed order.");
+                var rows=visible.Select(child=>child.GetComponent<BindingMap>()).ToArray();
                 Assert.That(rows[0].Require<GameText>("rewardText").text,Does.Contain(hero.name));
                 var rewardLabel=rows[0].Require<GameText>("rewardText");
                 Assert.That(rewardLabel.fontSize,Is.InRange(25f,26.5f));
@@ -173,12 +176,14 @@ namespace AstralOath.Client.Tests
                 Assert.That(opened.Root.GetComponentsInChildren<GameText>(false).Any(t=>t.text==hero.skills[2].name),Is.True);
                 Assert.That(hero.skills[2].upgrades,Does.Contain("强化技能"));
                 var effects=panelRoot.GetComponentsInChildren<BindingMap>(false)
-                    .Where(m=>m.name.StartsWith("SkillEffectPanel")).ToArray();
+                    .Where(m=>m.name=="SkillEffectPanel(Clone)").ToArray();
                 Assert.That(effects.Select(m=>m.Require<GameText>("title").text),
                     Is.EquivalentTo(new[]{"无法强化","防御力降低"}));
+                var rankNames=Enumerable.Range(1,6).Select(rank=>NodeLabel.Format("Upgrade rank "+rank)).ToArray();
                 var upgradeRows=panelRoot.GetComponentsInChildren<GameText>(false)
-                    .Where(t=>global::AstralOath.Client.Core.NodeLabel.Original(t.name).StartsWith("Upgrade rank ")).ToArray();
+                    .Where(label=>rankNames.Contains(label.name)).ToArray();
                 Assert.That(upgradeRows.Length,Is.EqualTo(6));
+                Assert.That(upgradeRows.Select(label=>label.name),Is.EqualTo(rankNames));
                 Assert.That(upgradeRows.All(t=>t.color.r>.95f && t.color.g>.5f),Is.True);
                 yield return new WaitForSecondsRealtime(.20f);
                 Frame("03-hero-skill");
